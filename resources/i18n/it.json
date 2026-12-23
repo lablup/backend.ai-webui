@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "L’immagine selezionata non può usare questi acceleratori della revisione precedente, che vengono quindi omessi: {{slots}}",
     "AccessToken": "Token di accesso",
     "AccessTokens": "Token di accesso",
     "ActivePool": "Pool Attivo",

@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "선택한 이미지에서 쓸 수 없어 앞 리비전의 가속기가 빠집니다: {{slots}}",
     "AccessToken": "액세스 토큰",
     "AccessTokens": "액세스 토큰",
     "ActivePool": "활성 풀",

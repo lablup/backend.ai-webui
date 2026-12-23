@@ -1410,6 +1410,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "所選映像檔無法使用上一修訂版本的以下加速器，因此將其省略: {{slots}}",
     "AccessToken": "存取令牌",
     "AccessTokens": "存取令牌",
     "ActivePool": "活躍池",

@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "Imej yang dipilih tidak dapat menggunakan pemecut semakan sebelumnya ini, jadi ia digugurkan: {{slots}}",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",

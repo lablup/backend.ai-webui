@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "選択したイメージでは使用できないため、以前のリビジョンのアクセラレーターは除外されます: {{slots}}",
     "AccessToken": "アクセストークン",
     "AccessTokens": "アクセストークン",
     "ActivePool": "アクティブプール",

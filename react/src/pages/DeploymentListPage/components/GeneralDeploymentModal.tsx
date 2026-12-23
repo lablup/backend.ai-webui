@@ -30,6 +30,10 @@ import ResourceAllocationFormItems, {
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
   type ResourceAllocationFormValue,
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
+import {
+  getSupportedAcceleratorTypes,
+  type RuleContext,
+} from '../../../components/SessionFormItems/resourceAllocationRules';
 import { Form, type FormInstance } from '../../../form-engine';
 import {
   convertToBinaryUnit,
@@ -79,6 +83,7 @@ import React, {
   Suspense,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -225,7 +230,17 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const formRef = useRef<FormInstance<FormValues>>(null);
   const [refusal, setRefusal] = useState<unknown>(null);
   const [autoActivate, setAutoActivate] = useState(true);
-  const [isResolvingImage, setIsResolvingImage] = useState(false);
+  // From the click to the mutation: validation and the lookups before it.
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const isOpenRef = useRef(open);
+  useLayoutEffect(() => {
+    isOpenRef.current = open;
+    return () => {
+      isOpenRef.current = false;
+    };
+  }, [open]);
+  const [isAcceleratorPicked, setIsAcceleratorPicked] = useState(false);
   const [isImagePicked, setIsImagePicked] = useState(false);
   const resourceGroupNameRead = useRef<Subscription>(null);
 
@@ -352,6 +367,60 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       selected !== previousImage
     );
   };
+  /**
+   * The accelerators of the revision to send. The resource form zeroes or
+   * switches the one the image declares no support for, so an untouched one of
+   * an unchanged image goes as the previous revision wrote it.
+   */
+  const planAccelerators = ({
+    environments,
+    resource,
+  }: Partial<Pick<FormValues, 'environments' | 'resource'>>) => {
+    const selected = environments?.manual || environments?.version;
+    const isImageChanged = !!selected && selected !== previousImage;
+    const slotNames = sourceSlots.map((s) => s.slotName);
+    const supported = isImageChanged
+      ? getSupportedAcceleratorTypes({
+          slotsInRG: slotNames,
+          acceleratorSlotsInRG: slotNames,
+          image: environments?.image,
+          manualImage: environments?.manual,
+        } as RuleContext)
+      : undefined;
+    const isUsable = (slot: (typeof sourceSlots)[number]) =>
+      !supported || supported.includes(slot.slotName);
+    const keepsFirst = !isAcceleratorPicked && !isImageChanged;
+    const fromForm =
+      !(keepsFirst && acceleratorSlot) &&
+      resource?.acceleratorType &&
+      (resource.accelerator ?? 0) > 0
+        ? {
+            slotName: resource.acceleratorType,
+            quantity: String(resource.accelerator),
+          }
+        : undefined;
+    const previous = [
+      ...(keepsFirst && acceleratorSlot ? [acceleratorSlot] : []),
+      ...otherAcceleratorSlots,
+    ].filter((s) => s.slotName !== fromForm?.slotName);
+    return {
+      fromForm,
+      kept: previous.filter(isUsable),
+      // Left out because of the image, not because the user chose another.
+      dropped: isImageChanged
+        ? [
+            ...(acceleratorSlot &&
+            !isAcceleratorPicked &&
+            acceleratorSlot.slotName !== fromForm?.slotName
+              ? [acceleratorSlot]
+              : []),
+            ...previous.filter((s) => !isUsable(s)),
+          ]
+        : [],
+    };
+  };
+  const slotList = (slots: ReadonlyArray<(typeof sourceSlots)[number]>) =>
+    slots.map((s) => `${s.slotName} ${Number(s.quantity)}`).join(', ');
   // A purged folder has no id to mount again.
   const purgedMounts = (source?.mounts ?? []).filter(
     (mount) => !mount.vfolderId,
@@ -691,15 +760,12 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const submit = async (values: FormValues) => {
     setRefusal(null);
     let imageId: string | null | undefined;
-    setIsResolvingImage(true);
     try {
       imageId = safeDecodeUuid((await resolveImageId(values)) ?? '');
     } catch (error) {
       logger.error('Failed to resolve the image name', error);
       message.error(t('general.ErrorOccurred'));
       return;
-    } finally {
-      setIsResolvingImage(false);
     }
     if (!imageId) {
       const manual = !!values.environments?.manual?.trim();
@@ -784,6 +850,9 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       message.error(t('general.ErrorOccurred'));
       return;
     }
+    // Closed while the lookups ran: nothing is sent.
+    if (!isOpenRef.current) return;
+    const accelerators = planAccelerators(values);
     const resourceOpts = {
       ...(_.isPlainObject(source?.resourceOpts)
         ? _.omit(source?.resourceOpts as Record<string, unknown>, 'shmem')
@@ -819,20 +888,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       resourceSlots: [
         { slotName: 'cpu', quantity: String(resource.cpu) },
         { slotName: 'mem', quantity: memory },
-        ...(resource.acceleratorType && (resource.accelerator ?? 0) > 0
-          ? [
-              {
-                slotName: resource.acceleratorType,
-                quantity: String(resource.accelerator),
-              },
-            ]
-          : []),
-        ...otherAcceleratorSlots
-          .filter((s) => s.slotName !== resource.acceleratorType)
-          .map(({ slotName, quantity }) => ({
-            slotName,
-            quantity: String(quantity),
-          })),
+        ...(accelerators.fromForm ? [accelerators.fromForm] : []),
+        ...accelerators.kept.map(({ slotName, quantity }) => ({
+          slotName,
+          quantity: String(quantity),
+        })),
       ],
       ...(_.isEmpty(resourceOpts) ? {} : { resourceOpts }),
     };
@@ -915,24 +975,37 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         disabled:
           !projectContext || (!!deployment && !deployment.resourceGroup?.name),
       }}
-      confirmLoading={isCreating || isAdding || isResolvingImage}
+      confirmLoading={isCreating || isAdding || isSubmitting}
       onOk={() => {
         const form = formRef.current;
+        if (!form || isSubmittingRef.current) return;
+        isSubmittingRef.current = true;
+        setIsSubmitting(true);
         // The whole store, not only the mounted fields: a part of the form
         // still loading must not drop the values read from the revision.
-        form?.validateFields().then(
-          () => submit(form.getFieldsValue(true)),
-          ({ errorFields }) => {
-            // The resource group name is a hidden field: say why nothing happens,
-            // and read it again for a group already chosen.
-            if (_.some(errorFields, { name: ['resourceGroup'] })) {
-              const id = formRef.current?.getFieldValue('resourceGroupId');
-              if (id) setResourceGroupName(id);
-              message.error(t('deployment.ResourceGroupNameNotRead'));
-            }
-            formRef.current?.scrollToField(errorFields[0].name);
-          },
-        );
+        form
+          .validateFields()
+          .then(
+            () => submit(form.getFieldsValue(true)),
+            ({ errorFields }) => {
+              // The resource group name is a hidden field: say why nothing
+              // happens, and on a create read it again for the group chosen.
+              if (_.some(errorFields, { name: ['resourceGroup'] })) {
+                const id = form.getFieldValue('resourceGroupId');
+                if (!project) {
+                  message.error(t('deployment.ResourceGroupUnreadable'));
+                } else if (id) {
+                  setResourceGroupName(id);
+                  message.error(t('deployment.ResourceGroupNameNotRead'));
+                }
+              }
+              form.scrollToField(errorFields[0].name);
+            },
+          )
+          .finally(() => {
+            isSubmittingRef.current = false;
+            setIsSubmitting(false);
+          });
       }}
       onCancel={() => onRequestClose()}
       footer={(_originNode, { OkBtn, CancelBtn }) => (
@@ -989,7 +1062,22 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         initialValues={initialValues}
         onValuesChange={(changed) => {
           // Only what the user does comes here, not what the selector writes.
-          if (changed.environments) setIsImagePicked(true);
+          if (changed.environments) {
+            // Emptying the typed name picks nothing: the selector fills in the
+            // first listed image, which the user has to accept.
+            const isCleared =
+              'manual' in changed.environments && !changed.environments.manual;
+            setIsImagePicked(!isCleared);
+            formRef.current?.setFieldValue('replacementImageAccepted', false);
+          }
+          // A preset chosen by the user brings its own accelerator.
+          if (
+            'allocationPreset' in changed ||
+            _.has(changed, 'resource.accelerator') ||
+            _.has(changed, 'resource.acceleratorType')
+          ) {
+            setIsAcceleratorPicked(true);
+          }
           if (changed.resourceGroupId) {
             setResourceGroupName(changed.resourceGroupId);
           }
@@ -1237,24 +1325,35 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             </Suspense>
           </>
         ) : null}
-        {otherAcceleratorSlots.length ? (
+        {acceleratorSlot ? (
           <BAIFormItem noStyle shouldUpdate>
             {({ getFieldValue }) => {
-              const chosen = getFieldValue(['resource', 'acceleratorType']);
-              const kept = otherAcceleratorSlots.filter(
-                (s) => s.slotName !== chosen,
+              const { kept, dropped } = planAccelerators({
+                environments: getFieldValue('environments'),
+                resource: getFieldValue('resource'),
+              });
+              return (
+                <>
+                  {kept.length ? (
+                    <Banner
+                      status="info"
+                      title={t('deployment.OtherAcceleratorsKept', {
+                        slots: slotList(kept),
+                      })}
+                      style={{ marginBottom: token('--spacing-5') }}
+                    />
+                  ) : null}
+                  {dropped.length ? (
+                    <Banner
+                      status="warning"
+                      title={t('deployment.AcceleratorsDropped', {
+                        slots: slotList(dropped),
+                      })}
+                      style={{ marginBottom: token('--spacing-5') }}
+                    />
+                  ) : null}
+                </>
               );
-              return kept.length ? (
-                <Banner
-                  status="info"
-                  title={t('deployment.OtherAcceleratorsKept', {
-                    slots: kept
-                      .map((s) => `${s.slotName} ${Number(s.quantity)}`)
-                      .join(', '),
-                  })}
-                  style={{ marginBottom: token('--spacing-5') }}
-                />
-              ) : null;
             }}
           </BAIFormItem>
         ) : null}

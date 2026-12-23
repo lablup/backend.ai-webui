@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "Seçilen imaj, önceki revizyonun bu hızlandırıcılarını kullanamadığından çıkarılıyor: {{slots}}",
     "AccessToken": "Erişim Jetonu",
     "AccessTokens": "Erişim Jetonları",
     "ActivePool": "Aktif Havuz",

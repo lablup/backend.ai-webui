@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "所选镜像无法使用上一修订版本的以下加速器，因此将其省略: {{slots}}",
     "AccessToken": "访问令牌",
     "AccessTokens": "访问令牌",
     "ActivePool": "活跃池",

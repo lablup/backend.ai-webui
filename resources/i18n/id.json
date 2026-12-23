@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "Image yang dipilih tidak dapat memakai akselerator revisi sebelumnya berikut, sehingga dihilangkan: {{slots}}",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",

@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "Image đã chọn không dùng được các bộ tăng tốc này của bản sửa đổi trước nên chúng bị bỏ qua: {{slots}}",
     "AccessToken": "Mã thông báo truy cập",
     "AccessTokens": "Mã thông báo truy cập",
     "ActivePool": "Pool Hoạt Động",

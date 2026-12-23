@@ -1409,6 +1409,7 @@
     }
   },
   "deployment": {
+    "AcceleratorsDropped": "Das ausgewählte Image kann diese Beschleuniger der vorherigen Revision nicht verwenden, daher entfallen sie: {{slots}}",
     "AccessToken": "Zugriffstoken",
     "AccessTokens": "Zugriffstoken",
     "ActivePool": "Aktiver Pool",

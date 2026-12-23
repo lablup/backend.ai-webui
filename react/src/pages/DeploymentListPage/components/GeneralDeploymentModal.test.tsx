@@ -10,7 +10,7 @@ import { App } from '../../../app-shim';
 import GeneralDeploymentModal from './GeneralDeploymentModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import { Suspense, useState } from 'react';
@@ -105,6 +105,24 @@ vi.mock('../../../hooks/hooksUsingRelay', async (importOriginal) => ({
     vi.fn(),
   ],
 }));
+
+const login = vi.hoisted(() => ({
+  allowCustomResourceAllocation: true,
+  allowManualImageName: false,
+}));
+
+vi.mock('../../../hooks/useWebUIConfig', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../../hooks/useWebUIConfig')>();
+  return {
+    ...actual,
+    useEffectiveLoginConfig: () => ({
+      ...actual.useEffectiveLoginConfig(),
+      allowCustomResourceAllocation: login.allowCustomResourceAllocation,
+      allow_manual_image_name_for_session: login.allowManualImageName,
+    }),
+  };
+});
 
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
@@ -219,17 +237,30 @@ const preset = (sharedMemory: number) => ({
 interface Server {
   presets?: ReturnType<typeof preset>[];
   failsGroupName?: boolean;
+  /** Leaves the preset lookup before the mutation unanswered. */
+  holdsPresetLookup?: boolean;
+  /** What the listed image declares; none is an image with no label. */
+  accelerators?: string[];
 }
 
 // Answers each query the window makes, as often as it is asked.
 const answerQueries = (
   environment: RelayMockEnvironment,
-  { presets = [], failsGroupName }: Server = {},
+  {
+    presets = [],
+    failsGroupName,
+    holdsPresetLookup,
+    accelerators = ['*'],
+  }: Server = {},
 ) => {
   for (let i = 0; i < 60; i += 1) {
     environment.mock.queueOperationResolver((operation) => {
       const { name, operationKind } = operation.request.node.params;
-      if (operationKind === 'mutation' || name.includes('TestQuery')) {
+      if (
+        operationKind === 'mutation' ||
+        name.includes('TestQuery') ||
+        (holdsPresetLookup && name === 'GeneralDeploymentModalPresetsQuery')
+      ) {
         return null;
       }
       if (
@@ -246,9 +277,12 @@ const answerQueries = (
         ResourcePresetAvailabilitiesPayload: () => ({ presets }),
         ImageConnection: () => ({
           totalCount: 1,
-          items: [launcherImage('1.4')],
+          items: [{ ...launcherImage('1.4'), accelerators }],
         }),
-        ImagePage: () => ({ totalCount: 1, items: [launcherImage('1.4')] }),
+        ImagePage: () => ({
+          totalCount: 1,
+          items: [{ ...launcherImage('1.4'), accelerators }],
+        }),
         ContainerRegistryNamespacePage: () => ({ totalCount: 0, items: [] }),
         // The window's own single-group pick finds none; the form's group list
         // and name lookups find the one group.
@@ -299,17 +333,21 @@ const renderWith = (
     </QueryClientProvider>,
   );
 
+const Create = () => {
+  const [open, setOpen] = useState(true);
+  return (
+    <GeneralDeploymentModal
+      open={open}
+      project={{ id: 'project-id', name: 'project' }}
+      onRequestClose={() => setOpen(false)}
+    />
+  );
+};
+
 const renderCreate = (server?: Server) => {
   const environment = createMockEnvironment();
   answerQueries(environment, server);
-  renderWith(
-    environment,
-    <GeneralDeploymentModal
-      open
-      project={{ id: 'project-id', name: 'project' }}
-      onRequestClose={vi.fn()}
-    />,
-  );
+  renderWith(environment, <Create />);
   return environment;
 };
 
@@ -333,7 +371,7 @@ const AddRevision = () => {
   ) : null;
 };
 
-const renderAddRevision = async (deployment: object = {}) => {
+const renderAddRevision = async (deployment: object = {}, server?: Server) => {
   const environment = createMockEnvironment();
   renderWith(environment, <AddRevision />);
   await act(async () => {
@@ -351,7 +389,7 @@ const renderAddRevision = async (deployment: object = {}) => {
         }),
       }),
     );
-    answerQueries(environment);
+    answerQueries(environment, server);
   });
   return environment;
 };
@@ -746,6 +784,34 @@ describe('general deployment window', () => {
     expect(input).toEqual(UNCHANGED);
   });
 
+  it('asks again after the typed name of an unlisted image is emptied', async () => {
+    login.allowManualImageName = true;
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({
+      currentRevision: {
+        ...REVISION,
+        image: { ...REVISION.image, tag: '0.9' },
+      },
+    });
+    await user.clear(
+      await screen.findByDisplayValue('cr.example.io/apps/web-app:0.9@x86_64'),
+    );
+    expect(
+      await screen.findByText('deployment.PreviousImageUnavailable'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+
+    expect(
+      await screen.findByText('deployment.ConfirmReplacementImage'),
+    ).toBeInTheDocument();
+    expect(
+      operationNamed(environment, 'GeneralDeploymentModalAddMutation'),
+    ).toBeUndefined();
+    login.allowManualImageName = false;
+  });
+
   it('adds the first revision of a deployment that has none', async () => {
     const user = userEvent.setup();
     const environment = await renderAddRevision({ currentRevision: null });
@@ -859,5 +925,164 @@ describe('general deployment window', () => {
       'GeneralDeploymentModalAddMutation',
     );
     expect(input).toEqual(UNCHANGED);
+  });
+
+  const [CUDA, ROCM] = REVISION.resourceSlots.slice(2);
+
+  // An image with no accelerator label: the form holds 0 for the first one.
+  it.each([
+    ['one kind', true, [CUDA]],
+    ['two kinds', true, [CUDA, ROCM]],
+    ['one kind, custom allocation off', false, [CUDA]],
+  ])(
+    'keeps the accelerators of an unchanged image: %s',
+    async (_case, allowsCustom, accelerators) => {
+      login.allowCustomResourceAllocation = allowsCustom;
+      const user = userEvent.setup();
+      const resourceSlots = [
+        ...REVISION.resourceSlots.slice(0, 2),
+        ...accelerators,
+      ];
+      const environment = await renderAddRevision(
+        { currentRevision: { ...REVISION, resourceSlots } },
+        { accelerators: [] },
+      );
+      await imageVersionSelected();
+      await user.clear(command());
+      await user.type(command(), 'node server.js');
+      expect(
+        await screen.findByText('deployment.OtherAcceleratorsKept'),
+      ).toBeInTheDocument();
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.AddRevision' }),
+      );
+
+      const { input } = await sentInput(
+        environment,
+        'GeneralDeploymentModalAddMutation',
+      );
+      expect(input).toEqual({
+        ...UNCHANGED,
+        startupCommand: 'node server.js',
+        resourceSlots,
+      });
+      login.allowCustomResourceAllocation = true;
+    },
+  );
+
+  it('says which accelerators another image cannot use, and leaves them out', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision(
+      {
+        currentRevision: {
+          ...REVISION,
+          image: { ...REVISION.image, tag: '0.9' },
+        },
+      },
+      { accelerators: [] },
+    );
+    expect(
+      await screen.findByText('deployment.AcceleratorsDropped'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.OtherAcceleratorsKept'),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('checkbox', { name: 'deployment.UseSelectedImage' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+
+    const { input } = await sentInput(
+      environment,
+      'GeneralDeploymentModalAddMutation',
+    );
+    expect(input).toEqual({
+      ...UNCHANGED,
+      resourceSlots: REVISION.resourceSlots.slice(0, 2),
+    });
+  });
+
+  const fillCreate = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'docs-web',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await imageVersionSelected();
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'deployment.Port 1' }),
+      '8080',
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  };
+
+  const answerPresetLookup = (environment: RelayMockEnvironment) =>
+    act(async () => {
+      for (const operation of environment.mock.getAllOperations()) {
+        if (
+          operation.request.node.params.name ===
+          'GeneralDeploymentModalPresetsQuery'
+        ) {
+          environment.mock.resolve(
+            operation,
+            MockPayloadGenerator.generate(operation, {
+              ResourcePresetAvailabilitiesPayload: () => ({ presets: [] }),
+            }),
+          );
+        }
+      }
+    });
+
+  const operationsNamed = (environment: RelayMockEnvironment, name: string) =>
+    environment.mock
+      .getAllOperations()
+      .filter((operation) => operation.request.node.params.name === name);
+
+  it('sends one create when the button is pressed twice during a lookup', async () => {
+    const user = userEvent.setup();
+    const environment = renderCreate({ holdsPresetLookup: true });
+    await fillCreate(user);
+    const create = screen.getByRole('button', { name: 'button.Create' });
+    await user.click(create);
+    await user.click(create);
+    await answerPresetLookup(environment);
+
+    expect(
+      operationsNamed(environment, 'GeneralDeploymentModalCreateMutation'),
+    ).toHaveLength(1);
+  });
+
+  it('sends nothing when the screen leaves during a lookup', async () => {
+    const user = userEvent.setup();
+    const environment = renderCreate({ holdsPresetLookup: true });
+    await fillCreate(user);
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    cleanup();
+    await answerPresetLookup(environment);
+
+    expect(
+      operationsNamed(environment, 'GeneralDeploymentModalCreateMutation'),
+    ).toHaveLength(0);
+  });
+
+  it('does not blame the group name when no group is chosen', async () => {
+    const user = userEvent.setup();
+    renderCreate();
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'docs-web',
+    );
+    await imageVersionSelected();
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+
+    expect(
+      (await screen.findAllByText(/session\.ResourceGroup|resourceGroupId/))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText('deployment.ResourceGroupNameNotRead'),
+    ).not.toBeInTheDocument();
   });
 });
