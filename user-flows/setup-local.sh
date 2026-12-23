@@ -17,6 +17,7 @@
 set -euo pipefail
 
 api=${FLOW_API:-http://127.0.0.1:18740}
+api=${api%/}
 project_name=${FLOW_PROJECT:-default}
 
 die() {

@@ -49,7 +49,7 @@
 - 경로: /project/default/dashboard?settings=logs
 - 하는 동작: 로그 항목을 연다
 - 기대 결과: 이 브라우저가 보낸 요청의 로그가 보인다
-- 실행: wait "[data-testid=user-settings-modal] table tbody tr"
+- 실행: wait "[data-testid=user-settings-modal] table tbody tr[aria-rowindex]"
 - 실행: wait 3000
 
 ## 로그인 세션
@@ -63,7 +63,7 @@
 - 경로: /project/default/dashboard?settings=login-history
 - 하는 동작: 로그인 기록 항목을 연다
 - 기대 결과: 로그인 시도 기록이 보인다
-- 실행: wait "[data-testid=user-settings-modal] table tbody tr"
+- 실행: wait "[data-testid=user-settings-modal] table tbody tr[aria-rowindex]"
 - 실행: wait 3000
 
 ## 사용자 메뉴

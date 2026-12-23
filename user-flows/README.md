@@ -56,8 +56,8 @@ The user console is the same as a user's. After switching consoles only two menu
 | Scenario | Menu key | Path | Flow file |
 |---|---|---|---|
 | Switch to the admin console | - | user menu | `domain-admin.md` |
-| Manage the users of the own domain (no login sessions tab) | `credential` | `/admin/users` | `domain-admin.md` |
-| View the sessions of the own domain (no pending sessions tab, no resource policy choice) | `admin-session` | `/admin/session` | `domain-admin.md` |
+| Manage the users of the own domain (no login sessions tab, no resource policy choice) | `credential` | `/admin/users` | `domain-admin.md` |
+| View the sessions of the own domain (no pending sessions tab) | `admin-session` | `/admin/session` | `domain-admin.md` |
 
 ### Project admin
 
@@ -140,6 +140,7 @@ Keep the step so that the blocked screen is captured.
 - `fill` only an empty field. The runner does not clear the value of a React input and appends to it, so fill a field that still has a value on a page reloaded by changing `경로`
 - When a command fails, the rest of that step is skipped, the screen is captured where it stopped, and the next step runs
 - Every step `wait`s for an element that shows the expected result. Do not end a step with `wait <ms>` alone. When the screen needs time to draw, add `wait <ms>` after the element `wait`
+- Do not use a selector that also matches the placeholder row of an empty list
 
 ### Selectors
 
