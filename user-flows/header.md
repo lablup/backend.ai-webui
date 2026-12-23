@@ -122,7 +122,7 @@
 - 하는 동작: 헤더의 도우미 버튼을 누른다
 - 기대 결과: 모델을 연결하는 창이 열린다. 연결은 하지 않는다
 - 실행: click "[data-testid=button-webui-assistant]"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=radiogroup]"
+- 실행: wait "text=WebUI 도우미 연결"
 - 실행: wait 1000
 
 ## WebUI 도우미 끄기
