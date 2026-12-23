@@ -120,32 +120,67 @@
 - 실행: wait 2000
 
 ## 사용자 할당 창
-- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=1
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=assign-open
 - 하는 동작: 사용자 할당을 누른다
 - 기대 결과: 사용자를 고르는 창이 열린다
+- 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr button"
+- 실행: wait "dialog.astryx-drawer[open]"
+- 실행: wait 1000
+- 실행: click "text=역할 할당"
+- 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-plus)"
 - 실행: click "dialog.astryx-drawer[open] button:has(.lucide-plus)"
-- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
+- 실행: wait 1000
 - 실행: wait 1000
 
 ## 할당할 사용자 선택
-- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=1
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=assign-select
 - 하는 동작: 목록에서 만든 사용자를 검색해 고른다
 - 기대 결과: 고른 사용자가 창에 보인다
-- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
+- 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr button"
+- 실행: wait "dialog.astryx-drawer[open]"
+- 실행: wait 1000
+- 실행: click "text=역할 할당"
+- 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-plus)"
+- 실행: click "dialog.astryx-drawer[open] button:has(.lucide-plus)"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
 - 실행: wait ":popover-open input"
 - 실행: fill ":popover-open input" "flow-rbac-user@example.com"
 - 실행: wait 2000
 - 실행: click "text=flow-rbac-user@example.com"
 - 실행: wait 1000
 - 실행: press "Escape"
-- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
 - 실행: wait "text=flow-rbac-user@example.com"
 
 ## 사용자 할당
-- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=1
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=assign
 - 하는 동작: 할당을 누른다
 - 기대 결과: 창이 닫히고 할당한 사용자가 목록에 보인다
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr button"
+- 실행: wait "dialog.astryx-drawer[open]"
+- 실행: wait 1000
+- 실행: click "text=역할 할당"
+- 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-plus)"
+- 실행: click "dialog.astryx-drawer[open] button:has(.lucide-plus)"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
+- 실행: wait ":popover-open input"
+- 실행: fill ":popover-open input" "flow-rbac-user@example.com"
+- 실행: wait 2000
+- 실행: click "text=flow-rbac-user@example.com"
+- 실행: wait 1000
+- 실행: press "Escape"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
 - 실행: wait "text=flow-rbac-user@example.com"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
@@ -170,11 +205,21 @@
 - 실행: wait 1000
 
 ## 할당 해제
-- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=2
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=release
 - 하는 동작: 확인 창의 해제를 누른다
 - 기대 결과: 사용자가 할당 목록에서 사라진다
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr button"
+- 실행: wait "dialog.astryx-drawer[open]"
+- 실행: wait 1000
+- 실행: click "text=역할 할당"
+- 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-plus)"
+- 실행: wait "dialog.astryx-drawer[open] tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
+- 실행: click "dialog.astryx-drawer[open] tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant]"
 - 실행: wait "text=flow-rbac-user@example.com"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary], .uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "dialog.astryx-drawer[open]:not(:has([data-testid=bai-name-action-delete]))"
