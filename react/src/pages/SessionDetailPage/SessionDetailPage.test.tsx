@@ -4,14 +4,14 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
+import { useWebUINavigate } from '../../hooks';
 import SessionDetailPage from './SessionDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import { vi } from 'vitest';
 
@@ -68,35 +68,45 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 
+const RouterProbe = () => {
+  const navigate = useWebUINavigate();
+  return (
+    <>
+      <output data-testid="search">{useLocation().search}</output>
+      <button type="button" onClick={() => navigate(-1)}>
+        back
+      </button>
+    </>
+  );
+};
+
 const renderPage = (sessionId = SESSION_ID, search = '') => {
   const environment = createMockEnvironment();
-  const onUrlUpdate = vi.fn();
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate}>
-        <MemoryRouter
-          initialEntries={[`/project/default/session/${sessionId}`]}
-        >
-          <Routes>
-            <Route
-              path="/project/:projectName/session/:sessionId"
-              element={
-                <Suspense fallback="loading">
-                  <SessionDetailPage />
-                </Suspense>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
-      </NuqsTestingAdapter>
+      <MemoryRouter
+        initialEntries={[`/project/default/session/${sessionId}${search}`]}
+      >
+        <RouterProbe />
+        <Routes>
+          <Route
+            path="/project/:projectName/session/:sessionId"
+            element={
+              <Suspense fallback="loading">
+                <SessionDetailPage />
+              </Suspense>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
-  return { environment, onUrlUpdate };
+  return { environment };
 };
 
 const resolveSession = (
   environment: ReturnType<typeof createMockEnvironment>,
-  ownerId: string,
+  ownerId: string | null,
 ) =>
   act(async () => {
     environment.mock.resolveMostRecentOperation((operation) =>
@@ -109,7 +119,7 @@ const resolveSession = (
           priority: 7,
           startedAt: '2026-12-23T00:00:00Z',
           project: { entityId: 'project-id' },
-          user: { entityId: ownerId, email: 'owner@example.com' },
+          user: ownerId && { entityId: ownerId, email: 'owner@example.com' },
           resourceGroup: { name: 'gpu-group' },
           mainKernelGroup: {
             imageName: 'python:3.12',
@@ -157,18 +167,29 @@ describe('SessionDetailPage', () => {
     expect(screen.getByText('owner@example.com')).toBeInTheDocument();
   });
 
-  it('keeps the selected tab in the URL', async () => {
-    const { environment, onUrlUpdate } = renderPage();
+  it('shows a dash for an owner the server does not return', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, null);
+
+    expect(screen.getByText('session.Owner').parentElement).toHaveTextContent(
+      'session.Owner-',
+    );
+  });
+
+  it('keeps the selected tab in the URL, and back returns to the last one', async () => {
+    const { environment } = renderPage();
     await resolveSession(environment, 'viewer-uuid');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'kernel.Kernels' }),
     );
-
     expect(await screen.findByTestId('kernels')).toBeInTheDocument();
-    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tab')).toBe(
-      'kernels',
-    );
+    expect(screen.getByTestId('search')).toHaveTextContent('?tab=kernels');
+
+    await userEvent.click(screen.getByRole('button', { name: 'back' }));
+    expect(await screen.findByText('python train.py')).toBeInTheDocument();
+    expect(screen.queryByTestId('kernels')).not.toBeInTheDocument();
+    expect(screen.getByTestId('search')).toBeEmptyDOMElement();
   });
 
   it('opens the tab the URL names', async () => {

@@ -11,6 +11,7 @@ import SessionActionButtons from '../../../components/ComputeSessionNodeItems/Se
 import SessionReservation from '../../../components/ComputeSessionNodeItems/SessionReservation';
 import SessionStatusBadge from '../../../components/ComputeSessionNodeItems/SessionStatusBadge';
 import { getErrorCode } from '../../../helper/forbiddenError';
+import { useTabQuerySnapshot } from '../../../hooks';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import SessionOverview from './SessionOverview';
@@ -23,15 +24,18 @@ import {
   BAISkeleton,
   BAIText,
   INITIAL_FETCH_KEY,
+  useBAIBreakpoint,
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsStringLiteral } from 'nuqs';
 import React, { Suspense, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-const TABS = ['overview', 'kernels'] as const;
+const tabParser = parseAsStringLiteral(['overview', 'kernels']).withDefault(
+  'overview',
+);
 
 interface SessionDetailProps {
   sessionId: string;
@@ -49,10 +53,8 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsStringLiteral(TABS).withDefault('overview'),
-  );
+  const { sm } = useBAIBreakpoint();
+  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
 
@@ -157,7 +159,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
               dimmed={isEnded}
               editable={!isEnded}
             />
-            <BAIFlex gap="xs" align="center">
+            <BAIFlex gap="xs" align="center" justify="end" wrap="wrap">
               <AutoUpdateFetchKeyButton
                 settingId="session-page"
                 defaultAutoUpdateDelay={10_000}
@@ -179,17 +181,18 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
                     'stop',
                     'start',
                   ]}
-                  showLabels
+                  showLabels={sm}
                 />
               </Suspense>
             </BAIFlex>
           </BAIFlex>
           <BAIFlex gap="md" align="center" wrap="wrap">
             <SessionStatusBadge sessionFrgmt={session} />
-            {session.user && session.user.entityId !== currentUser.uuid && (
+            {/* `user` is null for a deleted or unreadable owner. */}
+            {session.user?.entityId !== currentUser.uuid && (
               <BAIFlex gap="xs">
                 <BAIText type="secondary">{t('session.Owner')}</BAIText>
-                <BAIText>{session.user.email}</BAIText>
+                <BAIText>{session.user?.email ?? '-'}</BAIText>
               </BAIFlex>
             )}
             <BAIFlex gap="xs">
@@ -208,20 +211,14 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
               />
             </BAIFlex>
           </BAIFlex>
-          <TabList
-            hasDivider
-            value={tab}
-            onChange={(key) => {
-              void setTab(TABS.find((value) => value === key) ?? 'overview');
-            }}
-          >
+          <TabList hasDivider value={currentTab} onChange={onTabChange}>
             <Tab value="overview" label={t('session.Overview')} />
             <Tab value="kernels" label={t('kernel.Kernels')} />
           </TabList>
         </BAIFlex>
       </BAICard>
-      {tab === 'overview' && <SessionOverview sessionFrgmt={session} />}
-      {tab === 'kernels' && (
+      {currentTab === 'overview' && <SessionOverview sessionFrgmt={session} />}
+      {currentTab === 'kernels' && (
         <BAICard>
           <ConnectedKernelList
             kernelsFrgmt={session.kernels.items}
