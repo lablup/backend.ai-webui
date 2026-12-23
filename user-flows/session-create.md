@@ -74,6 +74,42 @@
 - 기대 결과: 자원 그룹, 자원 프리셋, 클러스터 모드가 보인다
 - 실행: wait "text=클러스터 모드"
 - 실행: wait 3000
+- 실행: click "input[role=spinbutton][aria-valuenow='1']"
+- 실행: wait 1000
+
+## 자원 프리셋 목록
+- 경로: /project/default/session/start?step=1&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%7D
+- 하는 동작: 자원 프리셋 목록을 연다
+- 기대 결과: 고를 수 있는 자원 프리셋이 보인다
+- 실행: wait "button[aria-label='자원 프리셋']"
+- 실행: wait 3000
+- 실행: click "button[aria-label='자원 프리셋']"
+- 실행: wait "button[aria-label='자원 프리셋'][aria-expanded=true]"
+- 실행: wait 1000
+
+## 자원 한도 초과
+- 경로: /project/default/session/start?step=1&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%2C%22allocationPreset%22%3A%22custom%22%2C%22resource%22%3A%7B%22cpu%22%3A999%2C%22mem%22%3A%22999g%22%2C%22shmem%22%3A%2264m%22%2C%22accelerator%22%3A0%7D%7D
+- 하는 동작: 한 노드보다 큰 CPU 와 메모리를 넣는다
+- 기대 결과: 자원 입력에 한도를 넘었다는 오류가 보인다
+- 실행: wait "input[role=spinbutton][aria-invalid=true]"
+- 실행: click "input[role=spinbutton][aria-invalid=true]"
+- 실행: wait 2000
+
+## 클러스터 크기
+- 경로: /project/default/session/start?step=1&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%2C%22cluster_mode%22%3A%22single-node%22%2C%22cluster_size%22%3A2%7D
+- 하는 동작: 단일 노드 클러스터의 크기를 2 로 넣는다
+- 기대 결과: 클러스터 모드가 단일 노드이고 크기가 2 다
+- 실행: wait "[role=radio][data-value=single-node][aria-checked=true]"
+- 실행: wait "input[role=spinbutton][aria-valuenow='2']"
+- 실행: click "input[role=spinbutton][aria-valuenow='2']"
+- 실행: wait 2000
+
+## 클러스터 크기 검토
+- 경로: /project/default/session/start?step=4&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%2C%22cluster_mode%22%3A%22single-node%22%2C%22cluster_size%22%3A2%7D
+- 하는 동작: 클러스터 크기 2 의 구성을 검토한다. 에이전트가 한 대라 만들지 않는다
+- 기대 결과: 검토 화면에 단일 노드와 크기 2 가 보인다
+- 실행: wait "text=단일 노드"
+- 실행: wait 3000
 
 ## 폴더 마운트 단계
 - 경로: /project/default/session/start?step=2&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%7D
