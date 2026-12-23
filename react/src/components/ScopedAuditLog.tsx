@@ -94,7 +94,7 @@ export interface ScopedAuditLogProps extends Omit<
  * The emails of the requesters of the page. The viewer's own is always there;
  * others come from a user search, and one the viewer cannot read has no entry.
  */
-const useAuditLogUserEmails = (
+export const useScopedAuditLogUserEmails = (
   ids: string[],
   { projectId, domainId }: ScopedAuditLogProps['targetScope'],
 ) => {
@@ -167,7 +167,7 @@ const ScopedAuditLog = ({
   );
 
   const items = data.scopedAuditLogs.items;
-  const userEmails = useAuditLogUserEmails(
+  const userEmails = useScopedAuditLogUserEmails(
     _.uniq(_.compact(_.map(items, (item) => item.triggeredBy))),
     targetScope,
   );

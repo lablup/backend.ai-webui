@@ -262,6 +262,7 @@ export type {
 export {
   default as BAIAuditLogNodes,
   useAuditLogActionLabel,
+  AUDIT_LOG_ACTION_NAMES,
 } from './BAIAuditLogNodes';
 export type {
   BAIAuditLogNodesProps,

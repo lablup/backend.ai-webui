@@ -81,6 +81,7 @@ export const VALID_MENU_KEYS = [
   'pipeline',
   // adminMenu keys
   'admin-session',
+  'admin-audit-log',
   'credential',
   'environment',
   'scheduler',
@@ -93,6 +94,7 @@ export const VALID_MENU_KEYS = [
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
+  'project-admin-audit-log',
   'agent',
   'project',
   'settings',
@@ -110,6 +112,7 @@ export type MenuKeys = (typeof VALID_MENU_KEYS)[number];
 // Used for 401 vs 404 distinction regardless of the current user's role-filtered menu.
 const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'admin-session',
+  'admin-audit-log',
   'credential',
   'environment',
   'scheduler',
@@ -123,6 +126,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
+  'project-admin-audit-log',
   'agent',
   'project',
   'settings',
@@ -144,6 +148,7 @@ const PROJECT_ADMIN_PAGE_KEYS = [
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
+  'project-admin-audit-log',
 ] as const;
 
 export const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
@@ -371,6 +376,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     createAdminMenuItem('project-admin-users', 'admin-operations'),
     createAdminMenuItem('project-admin-session', 'admin-operations'),
     createAdminMenuItem('project-admin-deployments', 'admin-operations'),
+    createAdminMenuItem('project-admin-audit-log', 'admin-operations'),
     isSuperAdmin && createAdminMenuItem('project', 'admin-operations'),
     isSuperAdmin && createAdminMenuItem('admin-data', 'admin-operations'),
     createAdminMenuItem('admin-session', 'admin-operations'),
@@ -381,6 +387,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
       createAdminMenuItem('reservoir', 'admin-operations'),
     isSuperAdmin && createAdminMenuItem('scheduler', 'admin-operations'),
     createAdminMenuItem('resource-policy', 'admin-operations'),
+    isSuperAdmin && createAdminMenuItem('admin-audit-log', 'admin-operations'),
     // --- Infrastructure group (superadmin only) ---
     isSuperAdmin && createAdminMenuItem('agent', 'admin-infrastructure'),
     isSuperAdmin && createAdminMenuItem('maintenance', 'admin-infrastructure'),

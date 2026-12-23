@@ -103,6 +103,8 @@ describe('route-handle access declarations (FR-3383)', () => {
     ['/admin/agent', 'superadmin'],
     // Project-admin subtree.
     ['/project/foo/admin/users', 'projectAdmin'],
+    ['/project/foo/admin/audit-log', 'projectAdmin'],
+    ['/admin/audit-log', 'superadmin'],
     ['/project/foo/admin/session', 'projectAdmin'],
     // General pages declare nothing.
     ['/project/foo/start', undefined],

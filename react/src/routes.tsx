@@ -208,6 +208,12 @@ const AdminDeploymentPresetSettingPage = React.lazy(
 const AdminVFolderNodeListPage = React.lazy(
   () => import('./pages/AdminVFolderNodeListPage/AdminVFolderNodeListPage'),
 );
+const AdminAuditLogPage = React.lazy(
+  () => import('./pages/AdminAuditLogPage/AdminAuditLogPage'),
+);
+const ProjectAdminAuditLogPage = React.lazy(
+  () => import('./pages/ProjectAdminAuditLogPage/ProjectAdminAuditLogPage'),
+);
 const ProjectAdminUsersPage = React.lazy(
   () => import('./pages/ProjectAdminUsersPage/ProjectAdminUsersPage'),
 );
@@ -617,6 +623,26 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             ],
           },
           {
+            path: 'audit-log',
+            Component: () => {
+              useSuspendedBackendaiClient();
+              const currentProject = useCurrentProjectValue();
+              return (
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <ProjectAdminAuditLogPage />
+                  <SessionDetailAndContainerLogOpenerLegacy
+                    project={toProjectContext(currentProject)}
+                  />
+                </Suspense>
+              );
+            },
+            handle: {
+              scope: 'projectAdmin',
+              menuKey: 'project-admin-audit-log',
+              labelKey: 'auditLog.AuditLog',
+            },
+          },
+          {
             path: 'users',
             Component: () => {
               useSuspendedBackendaiClient();
@@ -876,6 +902,22 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             },
           },
         ],
+      },
+      {
+        path: 'audit-log',
+        element: (
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <AdminAuditLogPage />
+            {/* Super-admin page (ADR-0001): no ambient project context. */}
+            <SessionDetailAndContainerLogOpenerLegacy project={null} />
+          </Suspense>
+        ),
+        handle: {
+          scope: 'admin',
+          menuKey: 'admin-audit-log',
+          access: 'superadmin',
+          labelKey: 'auditLog.AuditLog',
+        },
       },
       {
         path: 'scheduler',

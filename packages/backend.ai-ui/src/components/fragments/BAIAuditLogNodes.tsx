@@ -8,6 +8,7 @@ import {
   formatCompactDuration,
 } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import enLocale from '../../locale/en.json';
 import BAIId from '../BAIId';
 import BAIText from '../BAIText';
 import {
@@ -22,6 +23,13 @@ import { graphql, useFragment } from 'react-relay';
 export type AuditLogNodeInList = NonNullable<
   BAIAuditLogNodesFragment$data[number]
 >;
+
+/** The action names that have a label. */
+export const AUDIT_LOG_ACTION_NAMES: ReadonlyArray<string> = Object.keys(
+  enLocale['comp:BAIAuditLogNodes'],
+).flatMap((key) =>
+  key.startsWith('ActionName_') ? [key.slice('ActionName_'.length)] : [],
+);
 
 /** An audit log action's label, as the audit log table shows it; the raw name when no label exists. */
 export const useAuditLogActionLabel = () => {
