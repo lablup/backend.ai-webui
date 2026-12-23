@@ -16,17 +16,17 @@ import SourceCodeView from './SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Divider } from '@lablup/ui-common/Divider';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Stack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   filterOutEmpty,
   BAISelect,
 } from 'backend.ai-ui';
-import { map, toUpper } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,18 +42,18 @@ const DesktopAppDownloadTab: React.FC = () => {
     // columns="single"` (MAPPING §4). `bordered` has NO destination and is
     // dropped: MetadataList lays out label/value rows without a grid frame.
     <BAIMetadataList columns="single">
-      <MetadataListItem label={t('summary.OS')}>
+      <BAIMetadataListItem label={t('summary.OS')}>
         <BAISelect
           showSearch={false}
           aria-label={t('summary.OS')}
           value={selectedOS}
           onChange={(value) => setSelectedOS(value as typeof selectedOS)}
-          options={map(OS, (os) => ({ value: os, label: os }))}
+          options={_.map(OS, (os) => ({ value: os, label: os }))}
         />
-      </MetadataListItem>
-      <MetadataListItem label={t('webui.menu.Architecture')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('webui.menu.Architecture')}>
         <BAIFlex gap={'xs'} justify="between">
-          {map(architectures, (arch: 'arm64' | 'x64') => (
+          {_.map(architectures, (arch: 'arm64' | 'x64') => (
             // antd v6 `Button variant="outlined" color="primary"` ->
             // Astryx `variant="secondary"` (the bordered, non-filled
             // treatment); `style={{flex:1}}` -> `width="100%"` inside the
@@ -71,12 +71,12 @@ const DesktopAppDownloadTab: React.FC = () => {
                 width="100%"
                 variant="secondary"
                 icon={<Download size="1em" />}
-                label={toUpper(arch)}
+                label={_.toUpper(arch)}
               />
             </Tooltip>
           ))}
         </BAIFlex>
-      </MetadataListItem>
+      </BAIMetadataListItem>
     </BAIMetadataList>
   );
 };
@@ -151,7 +151,7 @@ const CLIDownloadTab: React.FC = () => {
           <BAIFlex direction="column" align="stretch" gap="sm">
             <Text weight="semibold">{t('summary.CLIDownloadExecutable')}</Text>
             <BAIMetadataList columns="single">
-              <MetadataListItem label={t('summary.OS')}>
+              <BAIMetadataListItem label={t('summary.OS')}>
                 <BAISelect
                   showSearch={false}
                   aria-label={t('summary.OS')}
@@ -159,12 +159,12 @@ const CLIDownloadTab: React.FC = () => {
                   onChange={(value) =>
                     setSelectedOS(value as typeof selectedOS)
                   }
-                  options={map(OS, (os) => ({ value: os, label: os }))}
+                  options={_.map(OS, (os) => ({ value: os, label: os }))}
                 />
-              </MetadataListItem>
-              <MetadataListItem label={t('webui.menu.Architecture')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('webui.menu.Architecture')}>
                 <BAIFlex gap={'xs'} justify="between">
-                  {map(architectures, (arch: 'x86_64' | 'aarch64') => (
+                  {_.map(architectures, (arch: 'x86_64' | 'aarch64') => (
                     <Tooltip
                       content={t('webui.menu.ClickToDownload')}
                       key={arch}
@@ -186,7 +186,7 @@ const CLIDownloadTab: React.FC = () => {
                     </Tooltip>
                   ))}
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
             {selectedOS === 'MacOS' ? (
               <Banner

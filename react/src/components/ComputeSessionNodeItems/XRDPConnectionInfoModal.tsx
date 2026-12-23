@@ -4,8 +4,8 @@
  */
 import { Banner } from '@lablup/ui-common/Banner';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -40,11 +40,11 @@ const XRDPConnectionInfoModal: React.FC<XRDPConnectionInfoModalProps> = ({
           columns="single"
           title={t('session.ConnectionInformation')}
         >
-          <MetadataListItem label="RDP URL">
+          <BAIMetadataListItem label="RDP URL">
             <Link href={rdpUrl} target="_blank">
               {rdpUrl}
             </Link>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAIFlex>
     </BAIModal>
