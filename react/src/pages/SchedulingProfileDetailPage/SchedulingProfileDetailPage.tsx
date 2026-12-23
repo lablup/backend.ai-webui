@@ -34,7 +34,7 @@ import type { GraphQLFormattedError } from 'graphql';
 import * as _ from 'lodash-es';
 import { ArrowLeft, ChevronRight, CopyIcon, TriangleAlert } from 'lucide-react';
 import { parseAsStringLiteral } from 'nuqs';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
@@ -82,6 +82,7 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
   // Below `md` the rail and the pane are a drill-down (ADR 0020 section 6):
   // without a `tab` in the URL the category list is on screen.
   const isListView = isNarrow && !new URLSearchParams(search).has('tab');
+  const [editingTab, setEditingTab] = useState<string | null>(null);
 
   const { schedulingProfile: result } =
     useLazyLoadQuery<SchedulingProfileDetailPageQuery>(
@@ -118,15 +119,28 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
   const profile = result.value;
   if (!profile) return <SchedulingProfileNotFound />;
 
+  // Leaving the category (its form asks first) ends the edit.
+  if (editingTab !== null && (editingTab !== currentTab || isListView)) {
+    setEditingTab(null);
+  }
+  const editing =
+    editingTab === currentTab
+      ? { profileId, onClose: () => setEditingTab(null) }
+      : undefined;
+
   const categoryLabel = t(
     _.find(CATEGORIES, { key: currentTab })?.labelKey ?? CATEGORIES[0].labelKey,
   );
   // The default category has no state of its own, and a stored empty query
   // string would leave it out of the URL.
-  const selectCategory = (key: string) =>
-    key === tabParser.defaultValue
-      ? webuiNavigate({ search: `?tab=${key}` })
-      : onTabChange(key);
+  const selectCategory = (key: string) => {
+    if (key === currentTab && !isListView) return;
+    if (key === tabParser.defaultValue) {
+      webuiNavigate({ search: `?tab=${key}` });
+    } else {
+      onTabChange(key);
+    }
+  };
 
   const categoryList = (
     <List density="spacious">
@@ -148,36 +162,71 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
 
   const categoryPane = (
     <BAIFlex direction="column" align="stretch" gap="md">
-      <BAIFlex gap="xs">
-        {isNarrow ? (
+      <BAIFlex gap="xs" justify="between">
+        <BAIFlex gap="xs">
+          {isNarrow ? (
+            <Button
+              label={t('webui.menu.GoBack')}
+              variant="ghost"
+              size="sm"
+              isIconOnly
+              icon={<Icon icon={ArrowLeft} size="sm" />}
+              onClick={() => webuiNavigate({ search: '' })}
+            />
+          ) : null}
+          <Heading level={5}>{categoryLabel}</Heading>
+        </BAIFlex>
+        {currentTab !== 'resourceGroups' && !editing ? (
           <Button
-            label={t('webui.menu.GoBack')}
-            variant="ghost"
-            size="sm"
-            isIconOnly
-            icon={<Icon icon={ArrowLeft} size="sm" />}
-            onClick={() => webuiNavigate({ search: '' })}
+            variant="primary"
+            label={t('button.Edit')}
+            onClick={() => {
+              // With the category in the URL, a narrow screen keeps the form.
+              const params = new URLSearchParams(search);
+              if (!params.has('tab')) {
+                params.set('tab', currentTab);
+                webuiNavigate({ search: `?${params}` }, { replace: true });
+              }
+              setEditingTab(currentTab);
+            }}
           />
         ) : null}
-        <Heading level={5}>{categoryLabel}</Heading>
       </BAIFlex>
       {currentTab === 'ordering' && (
-        <SchedulingOrderingSettings schedulingProfileFrgmt={profile} />
+        <SchedulingOrderingSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'placement' && (
-        <SchedulingPlacementSettings schedulingProfileFrgmt={profile} />
+        <SchedulingPlacementSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'session' && (
-        <SchedulingSessionDefaultSettings schedulingProfileFrgmt={profile} />
+        <SchedulingSessionDefaultSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'preemption' && (
-        <SchedulingPreemptionSettings schedulingProfileFrgmt={profile} />
+        <SchedulingPreemptionSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'fairShare' && (
-        <SchedulingFairShareSettings schedulingProfileFrgmt={profile} />
+        <SchedulingFairShareSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'deployment' && (
-        <SchedulingDeploymentDefaultSettings schedulingProfileFrgmt={profile} />
+        <SchedulingDeploymentDefaultSettings
+          schedulingProfileFrgmt={profile}
+          editing={editing}
+        />
       )}
       {currentTab === 'resourceGroups' && (
         <BAIErrorBoundary>
@@ -200,17 +249,12 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
         />
       </BAIFlex>
       <BAICard>
-        {isNarrow ? (
-          isListView ? (
-            categoryList
-          ) : (
-            categoryPane
-          )
-        ) : (
-          <Layout
-            height="auto"
-            padding={0}
-            start={
+        {/* One tree for every width: a change of width keeps the form mounted. */}
+        <Layout
+          height="auto"
+          padding={0}
+          start={
+            isNarrow ? undefined : (
               <LayoutPanel
                 hasDivider
                 padding={0}
@@ -221,14 +265,14 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
               >
                 {categoryList}
               </LayoutPanel>
-            }
-            content={
-              <LayoutContent padding={6} isScrollable={false}>
-                {categoryPane}
-              </LayoutContent>
-            }
-          />
-        )}
+            )
+          }
+          content={
+            <LayoutContent padding={6} isScrollable={false}>
+              {isListView ? categoryList : categoryPane}
+            </LayoutContent>
+          }
+        />
       </BAICard>
       <BAIUnmountAfterClose>
         <SchedulingProfileCreateModal

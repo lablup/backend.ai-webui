@@ -9,7 +9,7 @@ import {
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { Token } from '@lablup/ui-common/Token';
-import { BAIFlex, BAITable } from 'backend.ai-ui';
+import { BAIFlex, BAITable, tokenColorForStatus } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -82,7 +82,10 @@ const SchedulingProfileResourceGroups: React.FC<{
           dataIndex: 'isActive',
           render: (isActive: boolean) => (
             <Token
-              color={isActive ? 'green' : 'default'}
+              color={tokenColorForStatus(
+                'resourceGroup',
+                isActive ? 'ACTIVE' : 'INACTIVE',
+              )}
               label={isActive ? t('general.Active') : t('general.Inactive')}
             />
           ),
