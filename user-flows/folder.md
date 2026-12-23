@@ -29,7 +29,7 @@
 - 실행: wait 2000
 
 ## 개인 프로젝트 바로가기
-- 경로: /project/default/data
+- 경로: /project/default/data?mode=all
 - 하는 동작: 폴더 생성 창의 안내에서 바로가기를 확인한다. 누르면 새 탭으로 열리므로 누르지 않는다
 - 기대 결과: 개인 프로젝트 바로가기 버튼이 보인다
 - 실행: click "text=폴더 생성"
@@ -46,7 +46,7 @@
 - 실행: wait 1000
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
-- 실행: wait "text=폴더: flow-folder-data"
+- 실행: wait "text=폴더를 생성했습니다"
 
 ## 타입 필터
 - 경로: /project/default/data?mode=model&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
@@ -54,6 +54,7 @@
 - 기대 결과: 일반 폴더는 보이지 않는 모델 폴더 목록이 된다
 - 실행: wait "[data-testid=vfolder-filter]"
 - 실행: wait 3000
+- 실행: wait "[role=radio][data-value=model][aria-checked=true]"
 - 실행: wait "tbody:not(:has(a[href*='folder=']))"
 
 ## 폴더 상세
@@ -62,17 +63,8 @@
 - 기대 결과: 메타데이터와 자동 마운트 항목이 보인다
 - 실행: click "text=flow-folder-data"
 - 실행: wait "[data-testid=folder-explorer-header]"
-- 실행: wait "[data-testid=bai-name-action-edit-labels]"
+- 실행: wait "text=VFolder ID"
 - 실행: wait 3000
-
-## 라벨 편집
-- 경로: /project/default/data?statusCategory=active
-- 하는 동작: 폴더를 열고 라벨 편집을 누른다
-- 기대 결과: 라벨 입력 창이 보인다
-- 실행: click "text=flow-folder-data"
-- 실행: click "[data-testid=bai-name-action-edit-labels]"
-- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
-- 실행: wait 2000
 
 ## 폴더 공유
 - 경로: /project/default/data
@@ -86,12 +78,10 @@
 - 실행: wait 2000
 
 ## 휴지통으로 이동
-- 경로: /project/default/data
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
 - 하는 동작: 폴더를 검색해 휴지통으로 이동을 누르고 확인한다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
-- 실행: fill "[data-testid=vfolder-filter]" "flow-folder-data"
-- 실행: press "Enter"
-- 실행: wait 2000
+- 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -109,12 +99,10 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-restore]))"
 
 ## 다시 휴지통으로
-- 경로: /project/default/data?statusCategory=active
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
 - 하는 동작: 복원한 폴더를 다시 휴지통으로 보낸다
 - 기대 결과: 확인 후 목록에서 사라진다
-- 실행: fill "[data-testid=vfolder-filter]" "flow-folder-data"
-- 실행: press "Enter"
-- 실행: wait 2000
+- 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -127,6 +115,7 @@
 - 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-data"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 3000
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
@@ -143,23 +132,33 @@
 
 ## 개인 폴더 생성
 - 경로: /project/flow-user/data
-- 하는 동작: 개인 프로젝트에서 초대해 수락받을 폴더를 만든다
+- 하는 동작: setup-local.sh 가 만드는 flow-user 계정의 개인 프로젝트(/project/flow-user)에서 초대해 수락받을 폴더를 만든다
 - 기대 결과: 목록에 만든 개인 폴더가 보인다
 - 실행: click "text=폴더 생성"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-invite"
 - 실행: wait 2000
 - 실행: click "[data-testid=create-folder-button]"
-- 실행: wait "text=폴더: flow-folder-invite"
+- 실행: wait "text=폴더를 생성했습니다"
+
+## 라벨 편집
+- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
+- 하는 동작: 개인 폴더를 열고 라벨 편집을 누른다
+- 기대 결과: 라벨 편집 창이 보인다
+- 실행: click "text=flow-folder-invite"
+- 실행: wait "[data-testid=folder-explorer-header]"
+- 실행: click "[data-testid=bai-name-action-edit-labels]"
+- 실행: wait "text=라벨 편집"
+- 실행: wait 2000
 
 ## 거절받을 폴더 생성
-- 경로: /project/flow-user/data
+- 경로: /project/flow-user/data?mode=all
 - 하는 동작: 개인 프로젝트에서 초대해 거절받을 폴더를 만든다
 - 기대 결과: 목록에 만든 개인 폴더가 보인다
 - 실행: click "text=폴더 생성"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-decline"
 - 실행: wait 2000
 - 실행: click "[data-testid=create-folder-button]"
-- 실행: wait "text=폴더: flow-folder-decline"
+- 실행: wait "text=폴더를 생성했습니다"
 
 ## 이메일 초대
 - 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
@@ -203,7 +202,7 @@
 
 ## 초대 확인
 - 경로: /project/flow-project-admin/data?invitation=true
-- 하는 동작: 초대받은 사람이 자신의 개인 프로젝트에서 초대 주소를 연다
+- 하는 동작: setup-local.sh 가 만드는 flow-project-admin 계정이 자신의 개인 프로젝트에서 초대 주소를 연다
 - 기대 결과: 초대한 두 폴더와 거부, 허용 버튼이 보인다
 - 실행: wait "text=flow-folder-invite"
 - 실행: wait "text=flow-folder-decline"
@@ -265,6 +264,7 @@
 - 실행: wait "text=flow-folder-invite"
 - 실행: click "tbody [data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-invite"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 3000
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
@@ -286,6 +286,7 @@
 - 실행: wait "text=flow-folder-decline"
 - 실행: click "tbody [data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-decline"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 3000
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"

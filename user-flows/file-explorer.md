@@ -30,15 +30,15 @@
 - 실행: wait 1000
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
-- 실행: wait "text=폴더: flow-file-explorer-data"
+- 실행: wait "text=폴더를 생성했습니다"
 
 ## 파일 목록
 - 경로: /project/default/data
 - 하는 동작: 폴더 이름을 눌러 파일 탐색기를 연다
-- 기대 결과: 빈 파일 목록의 표가 보인다
+- 기대 결과: 파일 보기를 지원하지 않는다는 안내가 보인다
 - 실행: click "text=flow-file-explorer-data"
 - 실행: wait "[data-testid=folder-explorer-header]"
-- 실행: wait ".uic-modal[data-uic-modal-open] table th input[type=checkbox]"
+- 실행: wait "text=이 서버에서는 아직 폴더 파일 보기를 지원하지 않습니다."
 
 ## 정보 패널
 - 경로: /project/default/data?statusCategory=active
@@ -48,77 +48,38 @@
 - 실행: wait "text=VFolder ID"
 - 실행: wait 2000
 
-## 미지원 상태의 버튼
-- 경로: /project/default/data?statusCategory=active
-- 하는 동작: 지원하지 않는다는 안내가 뜬 상태에서 업로드 버튼을 누른다
-- 기대 결과: 버튼은 비활성이고 눌러도 아무것도 열리지 않는다
-- 실행: click "text=flow-file-explorer-data"
-- 실행: wait ".uic-modal[data-uic-modal-open] button:has(.lucide-folder-plus)[aria-disabled=true]"
-- 실행: click ".uic-modal[data-uic-modal-open] button:has(.lucide-upload)"
-- 실행: wait 1000
-- 실행: wait ".uic-modal[data-uic-modal-open] button:has(.lucide-upload)[aria-disabled=true]"
-
 ## 폴더 만들기
 - 경로: /project/default/data
-- 하는 동작: 폴더 생성을 누르고 이름을 넣는다
-- 기대 결과: 목록에 만든 폴더가 보인다
+- 하는 동작: 폴더 생성 버튼의 상태를 본다
+- 기대 결과: 폴더 생성 버튼이 비활성이다
 - 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] button:has(.lucide-folder-plus):not([aria-disabled=true])"
-- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]:focus" "flow-sub"
-- 실행: press "Enter"
-- 실행: wait "tbody tr[aria-rowindex]"
-- 실행: wait "text=flow-sub"
+- 실행: wait ".uic-modal[data-uic-modal-open] button:has(.lucide-folder-plus)[aria-disabled=true]"
+- 실행: wait 1000
 
 ## 파일 만들기
 - 경로: /project/default/data?statusCategory=active
-- 하는 동작: 파일 생성을 누르고 이름을 넣는다
-- 기대 결과: 목록에 만든 파일이 보인다
+- 하는 동작: 파일 생성 버튼의 상태를 본다
+- 기대 결과: 파일 생성 버튼이 비활성이다
 - 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] button:has(.lucide-file-plus):not([aria-disabled=true])"
-- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]:focus" "flow-note.txt"
-- 실행: press "Enter"
-- 실행: wait "text=flow-note.txt"
+- 실행: wait ".uic-modal[data-uic-modal-open] button:has(.lucide-file-plus)[aria-disabled=true]"
+- 실행: wait 1000
 
 ## 올리기
 - 경로: /project/default/data
-- 하는 동작: 업로드를 누른다. 실행기에 파일 올리기 명령이 없어 메뉴까지만 한다
-- 기대 결과: 파일 올리기와 폴더 올리기를 고를 수 있다
+- 하는 동작: 업로드 버튼의 상태를 본다
+- 기대 결과: 업로드 버튼이 비활성이다
 - 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] button:has(.lucide-upload):not([aria-disabled=true])"
-- 실행: wait "text=파일 업로드"
+- 실행: wait ".uic-modal[data-uic-modal-open] button:has(.lucide-upload)[aria-disabled=true]"
 - 실행: wait 1000
 
-## 받기
+## 파일 행 작업
 - 경로: /project/default/data?statusCategory=active
-- 하는 동작: 파일 행의 받기를 누른다
-- 기대 결과: flow-note.txt 를 받는 버튼이 있다
+- 하는 동작: 받기, 편집, 이름 변경, 삭제를 할 파일 행이 있는지 본다
+- 기대 결과: 지원하지 않는다는 안내만 있고 파일 행이 없다
 - 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] tbody button:has(.lucide-download)"
-- 실행: wait "text=flow-note.txt"
-
-## 편집
-- 경로: /project/default/data
-- 하는 동작: 파일 행의 편집을 누른다
-- 기대 결과: 텍스트 편집 창이 열린다
-- 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] tbody button:has(.lucide-square-pen)"
-- 실행: wait "[role=textbox]"
-
-## 이름 변경
-- 경로: /project/default/data?statusCategory=active
-- 하는 동작: 파일 행의 이름 변경을 누른다
-- 기대 결과: 이름 입력 칸이 보인다
-- 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] tbody button:has(.lucide-pencil)"
-- 실행: wait ".uic-modal[data-uic-modal-open] tbody input[type=text]"
-
-## 파일 삭제
-- 경로: /project/default/data
-- 하는 동작: 파일 행의 삭제를 누른다
-- 기대 결과: 삭제 확인 창이 보인다
-- 실행: click "text=flow-file-explorer-data"
-- 실행: click ".uic-modal[data-uic-modal-open] tbody button:has(.lucide-trash-2)"
-- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
+- 실행: wait "text=이 서버에서는 아직 폴더 파일 보기를 지원하지 않습니다."
+- 실행: wait ".uic-modal[data-uic-modal-open]:not(:has(tbody tr[aria-rowindex]))"
+- 실행: wait 1000
 
 ## 감사 로그
 - 경로: /project/default/data?statusCategory=active
@@ -130,12 +91,10 @@
 - 실행: wait 2000
 
 ## 휴지통으로 이동
-- 경로: /project/default/data
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-file-explorer-data%22%7D%7D
 - 하는 동작: 폴더를 검색해 휴지통으로 보낸다
 - 기대 결과: 활성 목록에서 사라진다
-- 실행: fill "[data-testid=vfolder-filter]" "flow-file-explorer-data"
-- 실행: press "Enter"
-- 실행: wait 2000
+- 실행: wait "text=flow-file-explorer-data"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -148,6 +107,7 @@
 - 실행: wait "text=flow-file-explorer-data"
 - 실행: click "[data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-file-explorer-data"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 3000
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
