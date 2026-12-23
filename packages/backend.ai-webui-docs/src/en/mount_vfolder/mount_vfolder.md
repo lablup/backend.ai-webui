@@ -23,10 +23,11 @@ and then create a session.
 
 
 :::note
-By looking at the data and folder information within that project, users can see information such as usage mode,
-the storage host the folder belongs to, permissions, and more.
-Note that the 'Data & Storage' step only lists storage folders that are mountable by the current user.
-For example, folders that belong to other projects cannot be viewed.
+The dropdown lists the folders of the current project and the folders that you own or that are shared with you.
+Each folder shows information such as its owning project, usage mode, storage host, and your permission.
+Folders in your personal project are shown as **My Project**. A folder that belongs to any project other than the current project and your personal project is marked **Invited**.
+If you have no access to that project, `-` appears instead of its name.
+You can select only folders that you have permission to mount.
 :::
 
 :::note
