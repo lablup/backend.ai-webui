@@ -8,7 +8,7 @@ import { DeploymentSettingModalResourceGroupsQuery } from '../__generated__/Depl
 import { DeploymentSettingModalUpdateMutation } from '../__generated__/DeploymentSettingModalUpdateMutation.graphql';
 import { DeploymentSettingModal_deployment$key } from '../__generated__/DeploymentSettingModal_deployment.graphql';
 import { App } from '../app-shim';
-import { Form } from '../form-engine';
+import { Form, type FormInstance } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -29,7 +29,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -146,8 +146,8 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const { token } = useTheme();
   const [form] = Form.useForm<FormValues>();
   // A create splits its settings around the first revision's inputs, so they
-  // live in two forms: `form` above them and `footerForm` below.
-  const [footerForm] = Form.useForm<FormValues>();
+  // live in two forms: `form` above them and the footer form below.
+  const footerFormRef = useRef<FormInstance<FormValues>>(null);
   const resourceGroupId = Form.useWatch('resourceGroup', form);
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -283,7 +283,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         path[0] === 'resourceGroupId' ? ['resourceGroup'] : path,
     });
     form.setFields(fieldErrors);
-    if (!deployment) footerForm.setFields(fieldErrors);
+    if (!deployment) footerFormRef.current?.setFields(fieldErrors);
   };
 
   const handleUpdate = (values: FormValues) => {
@@ -525,7 +525,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         }
         footer={
           <Form<FormValues>
-            form={footerForm}
+            ref={footerFormRef}
             layout="vertical"
             initialValues={createInitialValues}
             style={formStyle}
@@ -534,13 +534,16 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           </Form>
         }
         validateSettings={() =>
-          Promise.all([form.validateFields(), footerForm.validateFields()])
+          Promise.all([
+            form.validateFields(),
+            footerFormRef.current?.validateFields(),
+          ])
         }
         onSubmit={(initialRevision) =>
           handleCreate(
             {
               ...form.getFieldsValue(),
-              ...footerForm.getFieldsValue(),
+              ...footerFormRef.current?.getFieldsValue(),
             },
             initialRevision,
           )
