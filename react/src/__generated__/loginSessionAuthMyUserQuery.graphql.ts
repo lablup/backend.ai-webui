@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<35b9838040a54b3d63d11e6974d3ffdc>>
+ * @generated SignedSource<<f323b5c2e41aff066f715772ad77ab90>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -248,7 +248,8 @@ v16 = {
         "names": [
           "publicConfigByDomain",
           "domainConfig",
-          "userConfig"
+          "userConfig",
+          "publicConfig"
         ]
       }
     }
@@ -278,7 +279,7 @@ v16 = {
       "storageKey": null
     }
   ],
-  "storageKey": "myAppConfigs(input:{\"names\":[\"publicConfigByDomain\",\"domainConfig\",\"userConfig\"]})"
+  "storageKey": "myAppConfigs(input:{\"names\":[\"publicConfigByDomain\",\"domainConfig\",\"userConfig\",\"publicConfig\"]})"
 };
 return {
   "fragment": {
@@ -377,16 +378,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "5d3302dbbc02c88a4f2a6ae0ff8bac79",
+    "cacheID": "83c67c85302fafa6eaef18c0bba09a05",
     "id": null,
     "metadata": {},
     "name": "loginSessionAuthMyUserQuery",
     "operationKind": "query",
-    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n) {\n  myUser {\n    id\n    entityId\n    email\n    fullName\n    role\n    domain {\n      entityId\n      name\n      id\n    }\n    recentProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    defaultProject: projects(filter: {state: {equals: READY}, type: {equals: GENERAL}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    fallbackProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n  }\n  myAppConfigs(input: {names: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\"]}) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
+    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n) {\n  myUser {\n    id\n    entityId\n    email\n    fullName\n    role\n    domain {\n      entityId\n      name\n      id\n    }\n    recentProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    defaultProject: projects(filter: {state: {equals: READY}, type: {equals: GENERAL}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    fallbackProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n  }\n  myAppConfigs(input: {names: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\", \"publicConfig\"]}) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8da2a66822cd86c674bfd281e6b1cf6f";
+(node as any).hash = "8a81c597d508e56273b537b73c0016f4";
 
 export default node;

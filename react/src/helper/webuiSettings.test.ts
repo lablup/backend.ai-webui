@@ -7,7 +7,7 @@ import {
   applyWebUISettings,
   buildWebUISettingsDocument,
   isValidWebUISetting,
-  readDomainWebUISettings,
+  readWebUISettingsRow,
   WEBUI_SETTING_DEFINITIONS,
   withForeignWebUISettings,
   ownedWebUISettings,
@@ -157,6 +157,23 @@ describe('applyWebUISettings', () => {
   });
 });
 
+describe('the settings every domain shares', () => {
+  const state = getDefaultLoginConfig();
+
+  it('applies only from the global document', () => {
+    const doc = { maxDecimalPlaces: 3 };
+    expect(applyWebUISettings(state, doc, 'global').maxDecimalPlaces).toBe(3);
+    expect(applyWebUISettings(state, doc, 'domain').maxDecimalPlaces).toBe(2);
+  });
+
+  it.each([-1, 7, 1.5, '3', null])('ignores %s', (value) => {
+    expect(
+      applyWebUISettings(state, { maxDecimalPlaces: value }, 'global')
+        .maxDecimalPlaces,
+    ).toBe(2);
+  });
+});
+
 describe('buildWebUISettingsDocument', () => {
   const defaults = getDefaultLoginConfig();
 
@@ -273,10 +290,10 @@ describe('isValidWebUISetting', () => {
   });
 });
 
-describe('readDomainWebUISettings', () => {
+describe('readWebUISettingsRow', () => {
   it('returns the settings sub-key of domainConfig', () => {
     expect(
-      readDomainWebUISettings({
+      readWebUISettingsRow('domainConfig', {
         items: [
           {
             name: 'domainConfig',
@@ -288,10 +305,10 @@ describe('readDomainWebUISettings', () => {
   });
 
   it('is undefined without a document or when the read failed', () => {
-    expect(readDomainWebUISettings({ items: [] })).toBeUndefined();
-    expect(readDomainWebUISettings(null)).toBeUndefined();
+    expect(readWebUISettingsRow('domainConfig', { items: [] })).toBeUndefined();
+    expect(readWebUISettingsRow('domainConfig', null)).toBeUndefined();
     expect(
-      readDomainWebUISettings({
+      readWebUISettingsRow('domainConfig', {
         items: [{ name: 'domainConfig', settings: {} }],
       }),
     ).toBeUndefined();

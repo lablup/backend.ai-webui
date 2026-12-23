@@ -2,18 +2,20 @@
  * Helpers for the System Settings page (`/admin/system-settings`) and the
  * `settings` app-config documents behind it (#10436).
  *
- * The page edits one flat `settings` sub-key in two documents:
+ * The page edits one flat `settings` sub-key in three documents:
  * `publicConfigByDomain.<domain>.settings` (PUBLIC scope, read anonymously
- * before sign-in) and `domainConfig.settings` (DOMAIN scope, read at sign-in).
+ * before sign-in), `domainConfig.settings` (DOMAIN scope, read at sign-in) and
+ * `publicConfig.settings` (PUBLIC scope, one for every domain, scope `global`).
  * A key no document carries keeps its code default (`getDefaultLoginConfig`);
  * `config.toml` no longer feeds these settings (#10664). Each row saves on
  * change and the write lands in the background (#10941): assert the stored
  * document with `WebUISettingsApi.expectSaved`. Settings are not on
  * `backendaiclient._config`; `effectiveValuesOf` derives what the app uses.
  *
- * Both documents are cluster-wide, so a spec that writes them must run its
+ * The documents are cluster-wide, so a spec that writes them must run its
  * tests sequentially and restore what it found (`WebUISettingsApi.snapshot`
- * / `restore`). Other sub-keys of the same documents (`appearance`, …) belong
+ * / `restore`). No spec writes `publicConfig`: every domain reads it, so
+ * `restore` and `clear` leave it alone. Other sub-keys of the same documents (`appearance`, …) belong
  * to other features and are never touched: every write is a read-modify-write
  * of the `settings` sub-key alone, and inside it every key no row owns
  * (`settings.announcement`, #10713) is carried over as read.
@@ -41,7 +43,7 @@ import {
 
 export const WEBUI_SETTINGS_KEY = 'settings';
 
-export type WebUISettingScope = 'public' | 'domain';
+export type WebUISettingScope = 'public' | 'domain' | 'global';
 export type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
 export type WebUISettingGroup =
   | 'login'
@@ -53,6 +55,7 @@ export type WebUISettingGroup =
   | 'menu'
   | 'downloads'
   | 'account'
+  | 'display'
   | 'plugins';
 
 export interface WebUISettingRow {
@@ -194,6 +197,9 @@ export const WEBUI_SETTING_ROWS: ReadonlyArray<WebUISettingRow> = [
   row('allowSignout', 'domain', 'boolean', 'account'),
   row('allowThemeMode', 'domain', 'boolean', 'account'),
   row('enableExtendLoginSession', 'domain', 'boolean', 'account'),
+
+  // Display.
+  row('maxDecimalPlaces', 'global', 'number', 'display', null),
 ];
 
 const ROW_KEYS = new Set(WEBUI_SETTING_ROWS.map((row) => row.key));
@@ -208,6 +214,7 @@ export const WEBUI_SETTING_GROUPS: ReadonlyArray<WebUISettingGroup> = [
   'menu',
   'downloads',
   'account',
+  'display',
   'plugins',
 ];
 
@@ -235,7 +242,7 @@ export function defaultValueOf(setting: WebUISettingRow): unknown {
 /**
  * The value a signed-in app uses for each row, keyed by setting key: the
  * domain value if valid, else the public value (public keys only), else the
- * code default. Built with the app's own `withWebUISettings`.
+ * code default; a `global` key takes the shared value or the code default. Built with the app's own `withWebUISettings`.
  */
 export function effectiveValuesOf(
   snapshot: SettingsSnapshot,
@@ -245,6 +252,7 @@ export function effectiveValuesOf(
     getDefaultLoginConfig(),
     snapshot.public,
     snapshot.domain,
+    snapshot.global,
   );
   return Object.fromEntries(
     rows.map((setting) => [setting.key, state[definitionOf(setting).field]]),
@@ -287,10 +295,11 @@ const CREATE_PUBLIC_MUTATION = `mutation ($input: AdminCreateAppConfigFragmentIn
 export interface SettingsSnapshot {
   public: SettingsDocument | undefined;
   domain: SettingsDocument | undefined;
+  global: SettingsDocument | undefined;
 }
 
 /**
- * Superadmin access to the two `settings` documents, through the webserver's
+ * Superadmin access to the `settings` documents, through the webserver's
  * GraphQL proxy. Create one per spec file (`beforeAll`) and `dispose()` it.
  */
 export class WebUISettingsApi {
@@ -341,7 +350,11 @@ export class WebUISettingsApi {
   }
 
   private configName(scope: WebUISettingScope) {
-    return scope === 'public' ? 'publicConfigByDomain' : 'domainConfig';
+    return {
+      public: 'publicConfigByDomain',
+      domain: 'domainConfig',
+      global: 'publicConfig',
+    }[scope];
   }
 
   /** The fragment of `scope`'s document, or `undefined` when none is saved. */
@@ -356,8 +369,8 @@ export class WebUISettingsApi {
       };
     }>(
       this.api,
-      scope === 'public' ? PUBLIC_FRAGMENTS_QUERY : DOMAIN_FRAGMENTS_QUERY,
-      scope === 'public'
+      scope === 'domain' ? DOMAIN_FRAGMENTS_QUERY : PUBLIC_FRAGMENTS_QUERY,
+      scope !== 'domain'
         ? { limit: FRAGMENT_PAGE_LIMIT }
         : { scope: { domainId: this.domainId }, limit: FRAGMENT_PAGE_LIMIT },
     );
@@ -426,7 +439,7 @@ export class WebUISettingsApi {
         id: fragment.entityId,
         input: { settings: doc },
       });
-    } else if (scope === 'public') {
+    } else if (scope !== 'domain') {
       await gqlAdmin(this.api, CREATE_PUBLIC_MUTATION, {
         input: { name: this.configName(scope), settings: doc },
       });
@@ -445,6 +458,7 @@ export class WebUISettingsApi {
     return {
       public: await this.readSettings('public'),
       domain: await this.readSettings('domain'),
+      global: await this.readSettings('global'),
     };
   }
 
@@ -476,7 +490,7 @@ export class WebUISettingsApi {
     await this.writeSettings('domain', snapshot.domain);
   }
 
-  /** Removes every row-owned key from both documents (file values only). */
+  /** Removes every row-owned key from the public and domain documents. */
   async clear(): Promise<void> {
     await this.writeSettings('public', undefined);
     await this.writeSettings('domain', undefined);
@@ -676,6 +690,7 @@ export async function readEffectiveWebUISetting(
     const served: SettingsSnapshot = {
       public: withRequestedSettings(page, 'public', stored.public),
       domain: withRequestedSettings(page, 'domain', stored.domain),
+      global: stored.global,
     };
     return effectiveValuesOf(served, [rowByKey(key)])[key];
   } finally {

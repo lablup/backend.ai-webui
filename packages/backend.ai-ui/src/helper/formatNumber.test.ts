@@ -1,4 +1,8 @@
-import { formatNumber, formatNumberWithUnit } from './formatNumber';
+import {
+  formatNumber,
+  formatNumberWithUnit,
+  setMaxDecimalPlaces,
+} from './formatNumber';
 
 describe('formatNumber', () => {
   it.each([
@@ -37,5 +41,25 @@ describe('formatNumber with a rounding direction', () => {
     [0, 'ceil', '0'],
   ] as const)('shows %s by %s as %s', (value, rounding, expected) => {
     expect(formatNumber(value, { rounding })).toBe(expected);
+  });
+});
+
+describe('formatNumber with the saved number of decimals', () => {
+  afterEach(() => setMaxDecimalPlaces(undefined));
+
+  it.each([
+    [15.66360855102539, '15.664'],
+    [0.0004, '<0.001'],
+    [-0.0004, '>-0.001'],
+    [0.5, '0.5'],
+  ])('shows %s as %s with 3 places', (value, expected) => {
+    setMaxDecimalPlaces(3);
+    expect(formatNumber(value)).toBe(expected);
+  });
+
+  it('goes back to 2 places when the value is unset', () => {
+    setMaxDecimalPlaces(3);
+    setMaxDecimalPlaces(undefined);
+    expect(formatNumber(15.66360855102539)).toBe('15.66');
   });
 });

@@ -49,6 +49,7 @@ vi.mock('../../../hooks', async (importOriginal) => ({
 type Write = (update: AppConfigUpdate) => Promise<void>;
 const domainWrite = vi.fn<Write>();
 const publicWrite = vi.fn<Write>();
+const globalWrite = vi.fn<Write>();
 
 vi.mock('../../../components/AnnouncementEditModal', () => ({
   default: () => null,
@@ -71,7 +72,10 @@ const deferred = () => {
 const writtenDoc = (write: typeof domainWrite, call: number) =>
   (write.mock.calls[call][0] as (current: unknown) => unknown)(undefined);
 
-const renderList = (store = createStore()) => {
+const renderList = (
+  store = createStore(),
+  savedGlobalSettings: Record<string, unknown> = {},
+) => {
   if (!store.get(loginConfigState)) {
     store.set(baseLoginConfigState, getDefaultLoginConfig());
   }
@@ -81,8 +85,10 @@ const renderList = (store = createStore()) => {
         <WebUISettingList
           savedDomainSettings={{}}
           savedPublicSettings={{}}
+          savedGlobalSettings={savedGlobalSettings}
           setDomainSettings={domainWrite}
           setPublicSettings={publicWrite}
+          setGlobalSettings={globalWrite}
         />
       </JotaiProvider>
     </MemoryRouter>,
@@ -104,6 +110,7 @@ describe('WebUISettingList', () => {
   beforeEach(() => {
     domainWrite.mockReset();
     publicWrite.mockReset();
+    globalWrite.mockReset();
     modalError.mockReset();
   });
   afterEach(() => vi.clearAllMocks());
@@ -125,6 +132,53 @@ describe('WebUISettingList', () => {
     await act(async () => write.resolve());
     expect(store.get(loginConfigState)?.hideAgents).toBe(false);
     expect(modalError).not.toHaveBeenCalled();
+  });
+
+  it('saves the decimal places to the shared document, keeping its other keys', async () => {
+    globalWrite.mockResolvedValue();
+    renderList();
+    const input = within(
+      screen.getByTestId('webui-setting-maxDecimalPlaces'),
+    ).getByRole('spinbutton');
+    expect(input).toHaveAttribute('placeholder', '2');
+
+    fireEvent.change(input, { target: { value: '3' } });
+    await act(async () => {
+      fireEvent.blur(input);
+    });
+
+    expect(globalWrite).toHaveBeenCalledTimes(1);
+    const update = globalWrite.mock.calls[0][0] as (
+      current: unknown,
+    ) => unknown;
+    expect(update({ other: 'kept' })).toEqual({
+      other: 'kept',
+      maxDecimalPlaces: 3,
+    });
+    expect(domainWrite).not.toHaveBeenCalled();
+    expect(publicWrite).not.toHaveBeenCalled();
+  });
+
+  it('leaves the shared document alone on reset all', async () => {
+    domainWrite.mockResolvedValue();
+    publicWrite.mockResolvedValue();
+    const store = renderList(createStore(), { maxDecimalPlaces: 3 });
+
+    // The list's header button comes before the dialog it opens.
+    fireEvent.click(screen.getAllByText('button.Reset')[0]);
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByRole('textbox'), {
+      target: { value: 'button.Reset' },
+    });
+    await act(async () => {
+      fireEvent.click(
+        dialog.getAllByRole('button', { name: /button\.Reset/ }).at(-1)!,
+      );
+    });
+
+    expect(domainWrite).toHaveBeenCalledTimes(1);
+    expect(globalWrite).not.toHaveBeenCalled();
+    expect(store.get(loginConfigState)?.maxDecimalPlaces).toBe(3);
   });
 
   it('rounds a fraction typed into a whole-number row to the nearest whole number', async () => {

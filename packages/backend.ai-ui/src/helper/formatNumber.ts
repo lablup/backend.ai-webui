@@ -5,8 +5,15 @@
 
 const DEFAULT_MAX_DECIMAL_PLACES = 2;
 
+let maxDecimalPlacesSetting = DEFAULT_MAX_DECIMAL_PLACES;
+
 /** The one place the number of decimals shown on screen is read from. */
-export const getMaxDecimalPlaces = (): number => DEFAULT_MAX_DECIMAL_PLACES;
+export const getMaxDecimalPlaces = (): number => maxDecimalPlacesSetting;
+
+/** Set by the host from the saved setting; `undefined` restores the default. */
+export const setMaxDecimalPlaces = (value: number | undefined): void => {
+  maxDecimalPlacesSetting = value ?? DEFAULT_MAX_DECIMAL_PLACES;
+};
 
 export interface FormatNumberOptions {
   maxDecimalPlaces?: number;
