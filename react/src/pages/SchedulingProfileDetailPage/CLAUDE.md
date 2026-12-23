@@ -1,7 +1,8 @@
 # SchedulingProfileDetailPage
 
 - Route: `/admin/scheduler/profiles/:profileId` (menu "Scheduler"), superadmin only.
-- Read-only view of one scheduling profile. The category is the search param `tab`; below `md` the category list shows until one is picked.
-- Each category is its own component with its own fragment (`components/`), so an edit form can replace one category.
+- One scheduling profile, a category at a time. The category is the search param `tab`; below `md` the category list shows until one is picked.
+- Each category is its own component with its own fragment (`components/`). "Edit" turns its values into inputs inside `SchedulingProfileEditForm`, which saves only the changed values and asks before unsaved input is left. One category is edited at a time.
+- `schedulerSettings` and `handlerOptions` are replaced as a whole by the server, so the keys with no input are sent back. The Fair Share slot weights have their own mutation, sent after the values.
 - A value marked "Not applied yet" is stored and not used by the server (`isNotApplied` in the category components).
 - Project-agnostic admin page (ADR 0001).
