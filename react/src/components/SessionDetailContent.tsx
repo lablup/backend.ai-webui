@@ -49,6 +49,7 @@ import {
   INITIAL_FETCH_KEY,
   useToggle,
   useBAIBreakpoint,
+  formatNumber,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';
@@ -298,19 +299,14 @@ const SessionDetailContent: React.FC<{
     parseSlotsToNumbers(session?.resourceAllocation.used),
     unifiedSlotName,
   ) as Record<string, number>;
-  // Normalize a slot value to its displayed precision (binary slots render as
-  // GiB with 2 decimals; the rest round to the slot's `round_length`) so the
-  // label warning only fires on a difference the user can actually see —
-  // matching the per-chip sub-precision guard in `BAIResourceNumberWithIcon`.
-  const toDisplayedNumber = (slotType: string, value: number) => {
-    const numberFormat = mergedResourceSlots?.[slotType]?.number_format;
-    const roundLength = numberFormat?.round_length || 0;
-    return numberFormat?.binary
-      ? Number(convertToBinaryUnit(value.toString(), 'g', 2, true)?.numberFixed)
-      : roundLength > 0
-        ? Number(value.toFixed(roundLength))
-        : value;
-  };
+  // The slot value as the chips show it, so the label warning only fires on a
+  // difference the user can actually see.
+  const toDisplayed = (slotType: string, value: number) =>
+    formatNumber(
+      mergedResourceSlots?.[slotType]?.number_format.binary
+        ? (convertToBinaryUnit(value.toString(), 'g')?.number ?? value)
+        : value,
+    );
   // Slot types whose allocated amount is *less* than what was requested — the
   // round-down case the `AllocatedLessThanRequested` warning label describes.
   // Only meaningful once the session is actually allocated (occupied_slots
@@ -320,9 +316,14 @@ const SessionDetailContent: React.FC<{
   // `ResourceNumbersOfSession` itself.
   const slotTypesAllocatedLessThanRequested = hasOccupiedSlots
     ? _.union(_.keys(requestedSlotNumbers), _.keys(occupiedSlotNumbers)).filter(
-        (slotType) =>
-          toDisplayedNumber(slotType, occupiedSlotNumbers[slotType] ?? 0) <
-          toDisplayedNumber(slotType, requestedSlotNumbers[slotType] ?? 0),
+        (slotType) => {
+          const occupied = occupiedSlotNumbers[slotType] ?? 0;
+          const requested = requestedSlotNumbers[slotType] ?? 0;
+          return (
+            occupied < requested &&
+            toDisplayed(slotType, occupied) !== toDisplayed(slotType, requested)
+          );
+        },
       )
     : [];
   const hasResourceAllocationDifference =

@@ -17,7 +17,7 @@ import {
   BAITable,
   BAITableProps,
   BAIText,
-  toFixedFloorWithoutTrailingZeros,
+  formatNumber,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -129,11 +129,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       dataIndex: 'effectiveWeight',
       render: (weight, record) => (
         <BAIFlex gap="xxs">
-          <BAIText>
-            {_.isNil(weight)
-              ? '-'
-              : toFixedFloorWithoutTrailingZeros(weight, 1)}
-          </BAIText>
+          <BAIText>{_.isNil(weight) ? '-' : formatNumber(weight)}</BAIText>
           <BAIText
             type="secondary"
             style={{ fontSize: token('--font-size-sm') }}
@@ -158,7 +154,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       sorter: isEnableSorter('fairShareFactor'),
       render: (fairShareFactor) =>
         fairShareFactor !== null && fairShareFactor !== undefined
-          ? toFixedFloorWithoutTrailingZeros(fairShareFactor, 2)
+          ? formatNumber(fairShareFactor)
           : '-',
     },
     {
@@ -187,7 +183,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
                 )}
                 <BAIResourceNumberWithIcon
                   type={entry.slotName}
-                  value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
+                  value={entry.quantity}
                   extra={
                     <BAIText type="secondary">
                       / {t('fairShare.DayUnit')}

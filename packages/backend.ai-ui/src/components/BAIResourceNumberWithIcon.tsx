@@ -12,7 +12,7 @@
  the SAME value (0.75rem = 12px, checked against the built theme — P9/P19) and
  is declared by the brand theme, so no `var(--x, literal)` fallback is needed.
 */
-import { convertToBinaryUnit } from '../helper';
+import { convertToBinaryUnit, formatNumber } from '../helper';
 import {
   splitAntdPlacement,
   type AntdPlacement,
@@ -96,17 +96,10 @@ const BAIResourceNumberWithIcon = ({
   const { t } = useBAIi18n();
   const { mergedResourceSlots } = useBAIResourceSlots();
 
-  const formatAmount = (amount: string) => {
-    const roundLength =
-      mergedResourceSlots[type]?.number_format.round_length || 0;
-    return mergedResourceSlots[type]?.number_format.binary
-      ? Number(
-          convertToBinaryUnit(amount, 'g', 2, true)?.numberFixed,
-        ).toString()
-      : roundLength > 0
-        ? parseFloat(amount).toFixed(roundLength)
-        : amount;
-  };
+  const formatAmount = (amount: string) =>
+    mergedResourceSlots[type]?.number_format.binary
+      ? formatNumber(convertToBinaryUnit(amount, 'g')?.number ?? amount)
+      : formatNumber(amount);
 
   // Drop a compared value that rounds to the same displayed number — a
   // sub-display-precision difference (e.g. mem bytes 4294967296 vs 4294967295)
@@ -175,7 +168,8 @@ const BAIResourceNumberWithIcon = ({
 
       {type === 'mem' && opts?.shmem && opts?.shmem > 0 ? (
         <BAIText type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
-          (SHM: {convertToBinaryUnit(opts.shmem, 'g', 2, true)?.numberFixed}
+          (SHM:{' '}
+          {formatNumber(convertToBinaryUnit(opts.shmem, 'g')?.number ?? 0)}
           GiB)
         </BAIText>
       ) : null}

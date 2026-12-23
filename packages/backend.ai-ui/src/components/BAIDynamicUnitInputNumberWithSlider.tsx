@@ -9,10 +9,7 @@
  PILOT-DECISION — Astryx `Slider` has no slot or per-mark styling, so a mark's
  `style` and the `warn` track tint are accepted and ignored.
 */
-import {
-  convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../helper';
+import { convertToBinaryUnit, formatNumber } from '../helper';
 import { nodeToAccessibleLabel } from '../helper/astryxLabel';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import useControllableValue from '../hooks/useControllableValue';
@@ -213,8 +210,8 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
             valueDisplay={isMinOversMaxValue ? 'none' : 'tooltip'}
             formatValue={(sliderValue = 0) =>
               sliderValue < 1
-                ? `${(sliderValue * 1024).toFixed(2)} MiB`
-                : `${sliderValue.toFixed(2)} GiB`
+                ? `${formatNumber(sliderValue * 1024)} MiB`
+                : `${formatNumber(sliderValue)} GiB`
             }
             onChange={(newNumValue: number) => {
               if (minGiB?.number && minGiB.number > newNumValue) {
@@ -236,8 +233,11 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
                       minGiB.number === 0
                         ? minGiB.number
                         : minGiB.number >= 1
-                          ? minGiB.number + 'g'
-                          : minGiB.number * 1024 + 'm',
+                          ? formatNumber(minGiB.number, { rounding: 'ceil' }) +
+                            'g'
+                          : formatNumber(minGiB.number * 1024, {
+                              rounding: 'ceil',
+                            }) + 'm',
                   },
                 }),
               // extra: remaining mark code should be located before max mark code to prevent overlapping when it is same value
@@ -252,12 +252,11 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
                     maxGiB.number === 0
                       ? maxGiB.number
                       : maxGiB.number >= 1
-                        ? toFixedFloorWithoutTrailingZeros(maxGiB.number, 2) +
+                        ? formatNumber(maxGiB.number, { rounding: 'floor' }) +
                           'g'
-                        : toFixedFloorWithoutTrailingZeros(
-                            maxGiB.number * 1024,
-                            2,
-                          ) + 'm',
+                        : formatNumber(maxGiB.number * 1024, {
+                            rounding: 'floor',
+                          }) + 'm',
                 },
               }),
             })}

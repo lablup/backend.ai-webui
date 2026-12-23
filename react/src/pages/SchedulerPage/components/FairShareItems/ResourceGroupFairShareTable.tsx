@@ -21,6 +21,7 @@ import {
   BAIUnmountAfterClose,
   ResourceTypeIcon,
   convertToBinaryUnit,
+  formatNumber,
   type BAIColumnsType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -151,8 +152,8 @@ const ResourceGroupFairShareTable: React.FC<
                       />
                       <Text>
                         {slotName === 'mem'
-                          ? `${convertToBinaryUnit(used, 'g', 0)?.numberFixed ?? 0} / ${convertToBinaryUnit(quantity, 'g', 0)?.numberFixed ?? 0}`
-                          : `${used} / ${quantity}`}
+                          ? `${formatNumber(convertToBinaryUnit(used, 'g')?.number ?? 0)} / ${formatNumber(convertToBinaryUnit(quantity, 'g')?.number ?? 0)}`
+                          : `${formatNumber(used)} / ${formatNumber(quantity)}`}
                       </Text>
                       <Text
                         color="secondary"

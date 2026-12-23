@@ -14,7 +14,7 @@ import {
   BAIText,
   convertToBinaryUnit,
   ResourceTypeIcon,
-  toFixedFloorWithoutTrailingZeros,
+  formatNumber,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
@@ -58,18 +58,10 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentFrgmt }) => {
                 (_.toNumber(resource.used) / capacity) * 100,
               );
               const isMem = key === 'mem';
-              const roundLength = isMem
-                ? 2
-                : (slot?.number_format?.round_length ?? 0);
               const format = (value: string) =>
                 isMem
-                  ? `${toFixedFloorWithoutTrailingZeros(
-                      convertToBinaryUnit(value, 'g', 0)?.number ?? 0,
-                      2,
-                    )} GiB`
-                  : roundLength > 0
-                    ? parseFloat(value).toFixed(roundLength)
-                    : value;
+                  ? `${convertToBinaryUnit(value, 'g')?.displayValue}`
+                  : formatNumber(value);
               const reserved = _.toNumber(resource.reserved);
               return (
                 <SimpleProgressWithLabel

@@ -6,7 +6,6 @@ import { QuotaSettingModalPoliciesQuery } from '../../../__generated__/QuotaSett
 import { QuotaSettingModalProjectMutation } from '../../../__generated__/QuotaSettingModalProjectMutation.graphql';
 import { QuotaSettingModalUserMutation } from '../../../__generated__/QuotaSettingModalUserMutation.graphql';
 import { message } from '../../../app-shim';
-import { bytesToGB } from '../../../helper';
 import {
   BAIFlex,
   BAIModal,
@@ -15,6 +14,7 @@ import {
   BAISkeleton,
   BAIText,
   useBAILogger,
+  formatNumber,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -67,7 +67,7 @@ const PolicySelect: React.FC<{
         description: `${t('storageHost.MaxQuotaScopeSize')}: ${
           policy.maxQuotaScopeSize == null
             ? '-'
-            : `${bytesToGB(policy.maxQuotaScopeSize)} GB`
+            : `${formatNumber(policy.maxQuotaScopeSize / 10 ** 9)} GB`
         }`,
       }))}
     />

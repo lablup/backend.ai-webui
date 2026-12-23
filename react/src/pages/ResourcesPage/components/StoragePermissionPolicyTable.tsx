@@ -10,7 +10,6 @@ import {
   StoragePermissionPolicyTable_policiesFrgmt$data,
   StoragePermissionPolicyTable_policiesFrgmt$key,
 } from '../../../__generated__/StoragePermissionPolicyTable_policiesFrgmt.graphql';
-import { bytesToGB } from '../../../helper';
 import StoragePermissionEditModal from './StoragePermissionEditModal';
 import { STORAGE_PERMISSION_LABEL_KEYS } from './storagePermissionKeys';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -20,6 +19,7 @@ import {
   BAIText,
   BAIUnmountAfterClose,
   type BAITableProps,
+  formatNumber,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
@@ -152,7 +152,9 @@ const StoragePermissionPolicyTable: React.FC<
             title: t('storageHost.MaxQuotaScopeSize') + ' (GB)',
             key: 'maxQuotaScopeSize',
             render: (_value: StoragePolicyRow, row: StoragePolicyRow) =>
-              bytesToGB(row.maxQuotaScopeSize ?? 0) || '-',
+              row.maxQuotaScopeSize
+                ? formatNumber(row.maxQuotaScopeSize / 10 ** 9)
+                : '-',
           },
           ...permissionKeys.map((permKey) => ({
             title: t(STORAGE_PERMISSION_LABEL_KEYS[permKey]),

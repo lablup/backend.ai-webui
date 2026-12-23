@@ -17,7 +17,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Renders a byte-style quantity converted into a target unit, with the number in the primary text colour and the unit in the secondary one. It parses the incoming value-plus-unit string through `convertToBinaryUnit` or `convertToDecimalUnit` (1024-based or 1000-based) and rounds to two decimals. When the value rounds to zero in the requested unit but is not actually zero, it appends the auto-picked unit in parentheses — `0 GiB (512 MiB)` — so a small non-zero amount never reads as nothing. Layout is a BAIFlex row of Astryx Text nodes; it takes no styling props.',
+      'Renders a byte-style quantity converted into a target unit, with the number in the primary text colour and the unit in the secondary one. It parses the incoming value-plus-unit string through `convertToBinaryUnit` or `convertToDecimalUnit` (1024-based or 1000-based) and formats it with `formatNumber` (at most two decimals). When a non-zero value is below 0.01 in the requested unit, it shows `<0.01` and appends the auto-picked unit in parentheses — `<0.01 GiB (1 MiB)` — so a small non-zero amount never reads as nothing. Layout is a BAIFlex row of Astryx Text nodes; it takes no styling props.',
     bestPractices: [
       {
         guidance: true,

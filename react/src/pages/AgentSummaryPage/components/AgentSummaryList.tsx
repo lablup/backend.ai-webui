@@ -26,7 +26,7 @@ import {
   ResourceTypeIcon,
   combineFilters,
   convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
+  formatNumber,
   useToggle,
   type BAIColumnType,
   type BAIColumnsType,
@@ -173,7 +173,10 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
               (_.toNumber(resource.used) / capacity) * 100,
             );
             const isMem = key === 'mem';
-            const digits = key === 'cpu' ? 0 : 2;
+            const format = (value: string) =>
+              isMem
+                ? formatNumber(convertToBinaryUnit(value, 'g')?.number ?? 0)
+                : formatNumber(value);
             return (
               <BAIFlex
                 key={key}
@@ -184,18 +187,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                 <BAIFlex gap="xxs">
                   <ResourceTypeIcon type={key} />
                   <Text>
-                    {isMem
-                      ? (convertToBinaryUnit(resource.used, 'g', 0)
-                          ?.numberFixed ?? 0)
-                      : toFixedFloorWithoutTrailingZeros(resource.used, digits)}
-                    /
-                    {isMem
-                      ? (convertToBinaryUnit(resource.capacity, 'g', 0)
-                          ?.numberFixed ?? 0)
-                      : toFixedFloorWithoutTrailingZeros(
-                          resource.capacity,
-                          digits,
-                        )}
+                    {format(resource.used)}/{format(resource.capacity)}
                   </Text>
                   <Text color="secondary" size="2xs">
                     {isMem ? 'GiB' : mergedResourceSlots?.[key]?.display_unit}
@@ -209,9 +201,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                       : token('--color-success')
                   }
                   width={120}
-                  valueLabel={
-                    toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'
-                  }
+                  valueLabel={formatNumber(percent) + ' %'}
                 />
               </BAIFlex>
             );
