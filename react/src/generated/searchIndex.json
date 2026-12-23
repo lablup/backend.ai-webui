@@ -5236,23 +5236,6 @@
       "labelKey": "webui.menu.Data",
       "tabs": [
         {
-          "param": "mode",
-          "key": "all",
-          "labelKey": "data.All"
-        },
-        {
-          "param": "mode",
-          "key": "data"
-        },
-        {
-          "param": "mode",
-          "key": "general"
-        },
-        {
-          "param": "mode",
-          "key": "model"
-        },
-        {
           "param": "statusCategory",
           "key": "active",
           "labelKey": "data.Active"
@@ -5331,6 +5314,7 @@
         "button.Share",
         "button.Yes",
         "credential.LastUsed",
+        "data.All",
         "data.AllowsLettersNumbersAnd-_Dot",
         "data.BelongsToDifferentProject",
         "data.CannotLaunchSessionInAdminMenu",

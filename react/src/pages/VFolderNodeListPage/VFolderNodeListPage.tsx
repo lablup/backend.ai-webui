@@ -91,11 +91,6 @@ interface VFolderNodeListPageProps {}
 const DEFAULT_ORDER = '-created_at';
 const statusCategoryValues = ['active', 'deleted'] as const;
 const projectScopeValues = ['all', 'current', 'personal'] as const;
-const legacyUsageModes = {
-  general: 'GENERAL',
-  data: 'DATA',
-  model: 'MODEL',
-} as const;
 
 // V2 `VFolderOperationStatus` has no PERFORMING / MOUNTED / ERROR values
 // (unlike V1's `VirtualFolderNode.status`), so the status filter property
@@ -188,40 +183,6 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     };
   }, [queryParams, tablePaginationOption]);
 
-  // Links from before the scope switch carry the usage mode as `mode`.
-  const [legacyMode, setLegacyMode] = useQueryState(
-    'mode',
-    parseAsStringLiteral(['all', 'general', 'data', 'model'] as const),
-  );
-  const legacyUsageMode =
-    legacyMode === 'general' ||
-    (legacyMode === 'data' && loginConfig.fasttrackEndpoint) ||
-    (legacyMode === 'model' && loginConfig.enableModelFolders)
-      ? legacyUsageModes[legacyMode]
-      : undefined;
-  // A usage mode already in `filter` wins over the legacy one.
-  const filterHasUsageMode =
-    !!queryParams.filter?.usageMode ||
-    _.some(queryParams.filter?.AND, (condition) => !!condition.usageMode);
-  const legacyUsageModeFilter: VFolderFilter | undefined =
-    legacyUsageMode && !filterHasUsageMode
-      ? { usageMode: { equals: legacyUsageMode } }
-      : undefined;
-  const migrateLegacyMode = useEffectEvent(() => {
-    if (!legacyMode) return;
-    if (legacyUsageModeFilter) {
-      setQuery({
-        filter: queryParams.filter
-          ? { AND: [queryParams.filter, legacyUsageModeFilter] }
-          : legacyUsageModeFilter,
-      });
-    }
-    setLegacyMode(null);
-  });
-  useEffect(() => {
-    migrateLegacyMode();
-  }, [legacyMode]);
-
   const [fetchKey, updateFetchKey] = useFetchKey();
 
   const statusFilter =
@@ -232,12 +193,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized.
   const combinedFilter: VFolderFilter = {
-    AND: [
-      statusFilter,
-      ...(queryParams.filter ? [queryParams.filter] : []),
-      // Until the effect above moves it into `filter`, so the first request is narrowed too.
-      ...(legacyUsageModeFilter ? [legacyUsageModeFilter] : []),
-    ],
+    AND: [statusFilter, ...(queryParams.filter ? [queryParams.filter] : [])],
   };
 
   const refetchOnInvitationChange = useEffectEvent(() => {
