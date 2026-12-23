@@ -20,7 +20,7 @@ import SessionUsageTrend from './SessionUsageTrend';
 import { Banner } from '@lablup/ui-common/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
-import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BAICard,
   BAIFlex,
@@ -60,8 +60,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
-  // Lets a refresh read the usage trend again after it failed.
-  const { reset: resetQueryError } = useQueryErrorResetBoundary();
+  const queryClient = useQueryClient();
 
   const { session: result } = useLazyLoadQuery<SessionDetailQuery>(
     graphql`
@@ -235,7 +234,17 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
               </BAIText>
             }
           >
-            <BAIErrorBoundary resetKeys={[fetchKey]} onReset={resetQueryError}>
+            <BAIErrorBoundary
+              resetKeys={[fetchKey]}
+              // A failed first read would be thrown again, by a refresh or a
+              // later visit, without being sent.
+              onError={() =>
+                queryClient.removeQueries({
+                  queryKey: ['SessionUsageTrend', session.entityId],
+                  predicate: (query) => query.state.data === undefined,
+                })
+              }
+            >
               <Suspense fallback={<BAISkeleton />}>
                 <SessionUsageTrend sessionFrgmt={session} fetchKey={fetchKey} />
               </Suspense>

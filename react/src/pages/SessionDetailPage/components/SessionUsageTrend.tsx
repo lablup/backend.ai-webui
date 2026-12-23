@@ -165,7 +165,11 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   // Not `useLazyLoadQuery`: the field is non-null, so a refusal answers with no
   // data at all, which Relay throws and `@catch` cannot take. Not suspense
   // either: a refresh must not hold the page's transition on a slow store.
-  const { data: metric, refetch } = useTanQuery({
+  const {
+    data: metric,
+    isError,
+    refetch,
+  } = useTanQuery({
     queryKey: [
       'SessionUsageTrend',
       session.entityId,
@@ -224,13 +228,18 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       }
     },
     retry: false,
+    staleTime: ({ state: { data } }) =>
+      isEnded && session.terminatedAt && data && !data.code ? Infinity : 0,
     throwOnError: true,
   });
+  // The range of an ended session no longer moves: one successful read is enough.
+  const isFinal =
+    isEnded && !!session.terminatedAt && !!metric && !metric.code && !isError;
   // A refresh of the page reads again, unless the last read is still running:
   // a user runs a few metric queries at a time.
   useEffect(() => {
-    void refetch({ cancelRefetch: false });
-  }, [fetchKey, refetch]);
+    if (!isFinal) void refetch({ cancelRefetch: false });
+  }, [fetchKey, isFinal, refetch]);
 
   if (!session.startedAt) {
     return (
@@ -283,7 +292,9 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
               label.value === graph.metricName,
           ),
         )
-        .flatMap((item) => [...item.values]);
+        .flatMap((item) => [...item.values])
+        // The store answers `NaN` or `+Inf` for some samples.
+        .filter((point) => Number.isFinite(Number(point.value)));
       const points = _.sortBy(
         _.map(_.groupBy(values, 'timestamp'), (group) => {
           const numbers = group.map((point) => Number(point.value));

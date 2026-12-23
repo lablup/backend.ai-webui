@@ -519,4 +519,67 @@ describe('SessionDetailPage', () => {
 
     expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
   });
+
+  it('reads an ended session once, unless the read was refused', async () => {
+    const { environment } = renderPage();
+    const ended = {
+      state: 'TERMINATED',
+      terminatedAt: '2026-12-23T05:00:00.000Z',
+    };
+    await resolveSession(environment, 'viewer-uuid', ended);
+    await resolvePreset(environment);
+    await failMetrics(environment, 'metric-store_read_unavailable');
+
+    await answerRefresh(environment, ended);
+    await answerMetrics(environment, '20');
+    await answerRefresh(environment, ended);
+
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('leaves the values that are not finite out of the graph', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await resolveMetrics(environment, [
+      series('mem', 'a', '20'),
+      series('mem', 'b', 'NaN'),
+      series('mem', 'c', '+Inf'),
+      {
+        ...series('mem', 'a', 'NaN'),
+        values: [{ timestamp: 1060, value: 'NaN' }],
+      },
+    ]);
+
+    expect(screen.getByTestId('points').textContent).toBe(
+      JSON.stringify([{ timestamp: 1000, value: 20 }]),
+    );
+  });
+
+  it('reads again when the card comes back after a failed first read', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'kernel.Kernels' }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'session.Overview' }),
+    );
+    await answerMetrics(environment, '20');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
 });
