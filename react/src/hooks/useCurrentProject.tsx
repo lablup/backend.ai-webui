@@ -162,6 +162,7 @@ export const useCurrentResourceGroupState = () => {
 };
 
 const emptyResourceGroupsResult = {
+  allResourceGroups: undefined,
   nonSftpResourceGroups: undefined,
   vhostInfo: undefined,
   sftpResourceGroups: undefined,
@@ -205,6 +206,7 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
     : undefined;
 
   return {
+    allResourceGroups: resourceGroups?.scaling_groups,
     nonSftpResourceGroups:
       resourceGroups && vhostInfo && sftpResourceGroups
         ? _.filter(
@@ -226,7 +228,8 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
 );
 
 // `isMissing`: the loaded list has no resource group a session or deployment can
-// use. Both flags stay false after a failed request.
+// use. `isMissingIncludingSFTP`: it has no SFTP one either. All flags stay false
+// after a failed request.
 export const useResourceGroupStatusForCurrentProject = () => {
   'use memo';
   useSuspendedBackendaiClient();
@@ -241,6 +244,11 @@ export const useResourceGroupStatusForCurrentProject = () => {
       resourceGroups.state === 'hasData' &&
       Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
       resourceGroups.data.nonSftpResourceGroups.length === 0,
+    isMissingIncludingSFTP:
+      !!currentProject.id &&
+      resourceGroups.state === 'hasData' &&
+      Array.isArray(resourceGroups.data.allResourceGroups) &&
+      resourceGroups.data.allResourceGroups.length === 0,
   };
 };
 
