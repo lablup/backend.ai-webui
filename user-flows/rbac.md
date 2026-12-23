@@ -260,7 +260,7 @@
 ## 할당한 사용자 영구 삭제
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 확인 문구를 넣고 영구 삭제한다
-- 기대 결과: 사용자가 목록에서 사라진다
+- 기대 결과: 영구 삭제 요청 안내가 보인다
 - 실행: wait "text=flow-rbac-user@example.com"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
@@ -269,5 +269,14 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "영구 삭제"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
-- 실행: wait "body:not(:has(tbody tr[aria-rowindex]))"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 3000
+
+## 할당한 사용자 삭제 결과
+- 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D&status=INACTIVE&v=2
+- 하는 동작: 비활성 목록을 다시 연다
+- 기대 결과: 삭제한 사용자가 목록에 없다
+- 실행: wait "text=표시할 데이터가 없습니다"
+- 실행: wait "body:not(:has(tbody tr[aria-rowindex]))"
+- 실행: wait 2000

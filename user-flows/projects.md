@@ -79,7 +79,7 @@
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-set-project-admin]"
-- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
+- 실행: click "text=사용자 검색 및 선택"
 - 실행: wait ":popover-open [role=option]"
 - 실행: wait 1000
 
@@ -140,5 +140,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-projects-project"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-purge]))"
 - 실행: wait 3000
