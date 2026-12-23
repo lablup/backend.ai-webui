@@ -20,8 +20,7 @@ import {
 } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
-// The deployment shells these tests make have no model, so they are general ones.
-const ADMIN_DEPLOYMENTS_URL = `${webuiEndpoint}/admin/deployments?tab=deployments&kind=general`;
+const ADMIN_DEPLOYMENTS_URL = `${webuiEndpoint}/admin/deployments?tab=deployments`;
 
 // The `e2e-plan-` prefix is what `sweepLeftoverDeploymentsViaApi` (global
 // teardown) removes, so an interrupted run cannot leak this deployment.
