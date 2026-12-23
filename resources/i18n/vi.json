@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Số lượng bộ tăng tốc",
+    "AcceleratorAmountRequired": "Nhập số lượng lớn hơn 0.",
+    "AcceleratorTypeRequired": "Chọn bộ tăng tốc cần thêm.",
     "AccessToken": "Mã thông báo truy cập",
     "AccessTokens": "Mã thông báo truy cập",
     "ActivePool": "Pool Hoạt Động",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Chế độ Preset",
     "PresetValue": "Giá trị của preset",
     "PresetValues": "Giá trị của preset",
+    "PresetValuesNotReadable": "Không thể đọc giá trị của cấu hình đặt sẵn.",
     "PresetVariableNameTaken": "Preset đã có biến này. Hãy đổi giá trị của nó ở trên.",
     "Private": "Riêng tư",
     "PrivateDeploymentAlertTitle": "Triển khai riêng tư - sử dụng mã thông báo truy cập để truy cập điểm cuối.",

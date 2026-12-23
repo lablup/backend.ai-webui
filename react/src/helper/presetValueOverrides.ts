@@ -164,10 +164,14 @@ export const buildPresetOverrideDraft = ({
         ? [{ slotName, quantity: toSlotQuantity(String(current)) }]
         : [];
     });
-    if (values.addedSlotType && Number(values.addedSlotQuantity) > 0) {
+    if (
+      values.addedSlotType &&
+      isFilled(values.addedSlotQuantity) &&
+      sizeOf(values.addedSlotQuantity) > 0
+    ) {
       slots.push({
         slotName: values.addedSlotType,
-        quantity: String(values.addedSlotQuantity),
+        quantity: toSlotQuantity(String(values.addedSlotQuantity)),
       });
     }
     if (slots.length > 0) {
@@ -181,7 +185,8 @@ export const buildPresetOverrideDraft = ({
     values.shmem &&
     (!base.shmemText || sizeOf(values.shmem) !== sizeOf(base.shmemText))
   ) {
-    overrides.resourceOpts = { shmem: values.shmem };
+    // The server refuses a size that is not a whole number of bytes.
+    overrides.resourceOpts = { shmem: toSlotQuantity(values.shmem) };
     changedRows.push('shmem');
   }
 

@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "アクセラレーターの数量",
+    "AcceleratorAmountRequired": "0より大きい数量を入力してください。",
+    "AcceleratorTypeRequired": "追加するアクセラレータを選択してください。",
     "AccessToken": "アクセストークン",
     "AccessTokens": "アクセストークン",
     "ActivePool": "アクティブプール",
@@ -1560,6 +1562,7 @@
     "PresetMode": "プリセットモード",
     "PresetValue": "プリセットの値",
     "PresetValues": "プリセットの値",
+    "PresetValuesNotReadable": "プリセットの値を読み取れません。",
     "PresetVariableNameTaken": "プリセットにある変数です。上で値を変更してください。",
     "Private": "非公開",
     "PrivateDeploymentAlertTitle": "非公開デプロイメントです。エンドポイントの使用にはアクセストークンが必要です。",

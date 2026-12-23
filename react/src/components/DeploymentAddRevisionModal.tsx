@@ -625,6 +625,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // (Custom mode) is an async pre-step before the mutation; surface it in the
   // submit button loading state alongside `isAddInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
+  const [isReadingOverrides, setIsReadingOverrides] = useState(false);
 
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
@@ -1956,9 +1957,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       message.error(t('deployment.ModelSourceMissingModelFolder'));
       return;
     }
+    // `submit()` does not wait for this, so the button needs its own state.
+    setIsReadingOverrides(true);
     const overrides = presetOverridesRef.current
       ? await presetOverridesRef.current.getOverrides()
       : {};
+    setIsReadingOverrides(false);
     if (!overrides) return;
     addRevision(
       {
@@ -2141,6 +2145,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         isAddInFlight ||
         isAddModelInFlight ||
         isResolvingImage ||
+        isReadingOverrides ||
         !!firstRevision?.confirmLoading
       }
       {...restModalProps}

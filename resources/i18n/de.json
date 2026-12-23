@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Anzahl Beschleuniger",
+    "AcceleratorAmountRequired": "Geben Sie eine Menge größer als 0 ein.",
+    "AcceleratorTypeRequired": "Wählen Sie den hinzuzufügenden Beschleuniger aus.",
     "AccessToken": "Zugriffstoken",
     "AccessTokens": "Zugriffstoken",
     "ActivePool": "Aktiver Pool",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Preset-Modus",
     "PresetValue": "Wert der Voreinstellung",
     "PresetValues": "Voreinstellungswerte",
+    "PresetValuesNotReadable": "Die Werte der Voreinstellung konnten nicht gelesen werden.",
     "PresetVariableNameTaken": "Die Voreinstellung enthält diese Variable bereits. Ändern Sie oben ihren Wert.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Private Bereitstellung - verwenden Sie ein Zugriffstoken, um auf den Endpunkt zuzugreifen.",

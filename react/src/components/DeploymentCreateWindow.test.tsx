@@ -38,6 +38,19 @@ vi.mock('../hooks', async (importOriginal) => ({
     isManagerVersionCompatibleWith: () => false,
   }),
   useWebUINavigate: () => vi.fn(),
+  useCurrentDomain: () => ({ id: 'domain-id', name: 'default' }),
+}));
+
+vi.mock('../hooks/useThemeMode', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useThemeMode')>()),
+  useThemeMode: () => ({ isDarkMode: false }),
+}));
+
+vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => ({
+    allow_manual_image_name_for_session: true,
+  }),
 }));
 
 vi.mock('../hooks/useRouteScope', async (importOriginal) => ({
@@ -120,6 +133,12 @@ const VALUE_QUERIES: Record<string, object> = {
   useRuntimeParameterSchemaQuery: {
     data: { publicRuntimeVariants: { items: [] } },
   },
+  launcherImagesPublicQuery: {
+    data: { publicImages: { totalCount: 0, items: [] } },
+  },
+  launcherImagesNamespacesQuery: {
+    data: { scopedContainerRegistryNamespaces: { totalCount: 0, items: [] } },
+  },
   backendaiResourceSlotTypesQuery: {
     data: { publicResourceSlotTypes: { items: [] } },
   },
@@ -132,7 +151,12 @@ const answerQueries = (environment: RelayMockEnvironment) => {
   for (let i = 0; i < 20; i += 1) {
     environment.mock.queueOperationResolver((operation) => {
       const { name, operationKind } = operation.request.node.params;
-      if (operationKind === 'mutation' || name.includes('TestQuery')) {
+      // The image lookup is left pending for a test to answer.
+      if (
+        operationKind === 'mutation' ||
+        name.includes('TestQuery') ||
+        name === 'PresetValueFieldsImageQuery'
+      ) {
         return null;
       }
       asked[name] = operation.request.variables;
@@ -299,6 +323,101 @@ describe('model deployment create window with a changed preset value', () => {
         models: [{ service: { start_command: 'serve --seed 1' } }],
       },
     });
+  });
+});
+
+describe('model deployment create window while a typed image is read', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"imageInfo":{},"tagAlias":{}}')),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('takes no second press and creates one deployment', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    answerQueries(environment);
+    renderWith(
+      environment,
+      <DeploymentSettingModal
+        open
+        project={{ id: 'project-id', name: 'project' }}
+        FirstRevisionModal={DeploymentFirstRevisionModal}
+        onRequestClose={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'llama-chat',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await user.click(screen.getByRole('button', { name: 'pick-folder' }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'modelStore.Preset' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'deployment.Image: general.Change',
+      }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', {
+        name: 'session.launcher.ManualImageName',
+      }),
+      'cr.example/other:2@x86_64',
+    );
+    const create = screen.getByRole('button', { name: 'button.Create' });
+    await user.click(create);
+    const lookup = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'PresetValueFieldsImageQuery',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    expect(create).toHaveAttribute('aria-busy', 'true');
+    await user.click(create);
+
+    act(() =>
+      environment.mock.resolve(lookup, {
+        data: {
+          project: {
+            images: {
+              items: [{ entityId: '2f1b1c0a-0000-4000-8000-000000000001' }],
+            },
+          },
+        },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(
+        operationNamed(environment, 'DeploymentSettingModalCreateMutation'),
+      ).toBeDefined();
+    });
+    expect(
+      environment.mock
+        .getAllOperations()
+        .filter(
+          (o) =>
+            o.request.node.params.name ===
+            'DeploymentSettingModalCreateMutation',
+        ),
+    ).toHaveLength(1);
   });
 });
 

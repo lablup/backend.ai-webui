@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "가속기 수량",
+    "AcceleratorAmountRequired": "0보다 큰 수량을 입력해주세요.",
+    "AcceleratorTypeRequired": "추가할 가속기를 선택해주세요.",
     "AccessToken": "액세스 토큰",
     "AccessTokens": "액세스 토큰",
     "ActivePool": "활성 풀",
@@ -1560,6 +1562,7 @@
     "PresetMode": "프리셋 모드",
     "PresetValue": "프리셋 값",
     "PresetValues": "프리셋 값",
+    "PresetValuesNotReadable": "프리셋의 값을 읽을 수 없습니다.",
     "PresetVariableNameTaken": "프리셋에 있는 변수입니다. 위에서 값을 바꾸세요.",
     "Private": "비공개",
     "PrivateDeploymentAlertTitle": "비공개 배포입니다. 엔드포인트에 접근하려면 액세스 토큰이 필요합니다.",

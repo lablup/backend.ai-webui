@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "加速器数量",
+    "AcceleratorAmountRequired": "请输入大于0的数量。",
+    "AcceleratorTypeRequired": "请选择要添加的加速器。",
     "AccessToken": "访问令牌",
     "AccessTokens": "访问令牌",
     "ActivePool": "活跃池",
@@ -1560,6 +1562,7 @@
     "PresetMode": "预设模式",
     "PresetValue": "预设值",
     "PresetValues": "预设值",
+    "PresetValuesNotReadable": "无法读取预设的值。",
     "PresetVariableNameTaken": "预设中已有此变量。请在上方修改其值。",
     "Private": "私有",
     "PrivateDeploymentAlertTitle": "私有部署 - 使用访问令牌访问端点。",

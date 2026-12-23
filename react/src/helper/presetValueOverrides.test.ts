@@ -54,6 +54,17 @@ describe('buildPresetOverrideDraft', () => {
     ).toEqual({});
   });
 
+  // The server refuses a size that is not a whole number of bytes.
+  it.each([
+    ['0.06g', '64424509'],
+    ['0.3g', '322122547'],
+    ['1.5g', '1610612736'],
+  ])('sends a shared memory of %s as %s bytes', (shmem, bytes) => {
+    expect(draft(['shmem'], { shmem }).overrides).toEqual({
+      resourceOpts: { shmem: bytes },
+    });
+  });
+
   it('sends only the runtime parameter that differs from the preset', () => {
     expect(
       draft(

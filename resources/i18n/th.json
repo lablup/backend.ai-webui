@@ -1407,6 +1407,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "จำนวนตัวเร่ง",
+    "AcceleratorAmountRequired": "ป้อนจำนวนที่มากกว่า 0",
+    "AcceleratorTypeRequired": "เลือกตัวเร่งความเร็วที่จะเพิ่ม",
     "AccessToken": "โทเค็นการเข้าถึง",
     "AccessTokens": "โทเค็นการเข้าถึง",
     "ActivePool": "แอ็กทีฟพูล",
@@ -1557,6 +1559,7 @@
     "PresetMode": "โหมดพรีเซต",
     "PresetValue": "ค่าของพรีเซ็ต",
     "PresetValues": "ค่าของพรีเซ็ต",
+    "PresetValuesNotReadable": "ไม่สามารถอ่านค่าของพรีเซ็ตได้",
     "PresetVariableNameTaken": "พรีเซ็ตมีตัวแปรนี้อยู่แล้ว เปลี่ยนค่าได้ด้านบน",
     "Private": "ส่วนตัว",
     "PrivateDeploymentAlertTitle": "การปรับใช้แบบส่วนตัว - ใช้โทเค็นการเข้าถึงเพื่อเข้าถึงปลายทาง",

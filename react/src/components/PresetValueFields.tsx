@@ -27,6 +27,7 @@ import RuntimeParameterFormSection, {
   type RuntimeCustomParamRow,
 } from './RuntimeParameterFormSection';
 import { Button } from '@lablup/ui-common/Button';
+import { Divider } from '@lablup/ui-common/Divider';
 import {
   BAIDynamicUnitInputNumber,
   BAIFlex,
@@ -81,12 +82,13 @@ const OverrideRow: React.FC<{
   'use memo';
   const { t } = useTranslation();
   return (
-    <BAIFlex direction="column" align="stretch" gap="xxs">
+    <BAIFlex direction="column" align="stretch" gap="xs">
+      <Divider />
       <BAIFlex justify="between" align="center" gap="sm" wrap="wrap">
         <BAIText strong>{label}</BAIText>
         {isEditing ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             label={t('deployment.RevertToPresetValue')}
             aria-label={`${label}: ${t('deployment.RevertToPresetValue')}`}
@@ -94,7 +96,7 @@ const OverrideRow: React.FC<{
           />
         ) : (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             label={t('general.Change')}
             aria-label={`${label}: ${t('general.Change')}`}
@@ -226,6 +228,10 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const [touchedKeys, setTouchedKeys] = useState<Set<string>>(new Set());
   const [customRows, setCustomRows] = useState<RuntimeCustomParamRow[]>([]);
   const watched = Form.useWatch([], { form, preserve: true });
+  const addedSlotType = Form.useWatch('addedSlotType', {
+    form,
+    preserve: true,
+  });
 
   const draftOf = (values: PresetOverrideValues) =>
     buildPresetOverrideDraft({
@@ -320,7 +326,13 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
     MULTI_NODE: t('session.launcher.MultiNode'),
   };
 
-  if (!preset) return null;
+  if (!preset) {
+    return (
+      <BAIText type="secondary">
+        {t('deployment.PresetValuesNotReadable')}
+      </BAIText>
+    );
+  }
 
   return (
     <Form<PresetOverrideValues>
@@ -337,7 +349,12 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
         startCommand: base.startCommand,
       }}
     >
-      <BAIFlex direction="column" align="stretch" gap="md">
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        gap="sm"
+        style={{ paddingTop: 'var(--spacing-3)' }}
+      >
         <OverrideRow
           label={t('deployment.Image')}
           presetText={
@@ -384,15 +401,62 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
                 name="addedSlotType"
                 label={t('deployment.AddAccelerator')}
                 style={{ flex: 1 }}
+                dependencies={['addedSlotQuantity']}
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator: async (_rule: unknown, type?: string) => {
+                      const amount = getFieldValue('addedSlotQuantity');
+                      if (!type && amount) {
+                        throw new Error(
+                          t('deployment.AcceleratorTypeRequired'),
+                        );
+                      }
+                    },
+                  }),
+                ]}
               >
-                <BAISelect allowClear options={acceleratorOptions} />
+                <BAISelect
+                  allowClear
+                  options={acceleratorOptions}
+                  onChange={(next) => {
+                    // A count and a size are not the same text.
+                    if (
+                      addedSlotType &&
+                      isBinary(addedSlotType) !== isBinary(String(next))
+                    ) {
+                      form.resetFields(['addedSlotQuantity']);
+                    }
+                  }}
+                />
               </Form.Item>
               <Form.Item
                 name="addedSlotQuantity"
                 label={t('deployment.AcceleratorAmount')}
                 style={{ flex: 1 }}
+                dependencies={['addedSlotType']}
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator: async (_rule: unknown, amount?: unknown) => {
+                      if (
+                        getFieldValue('addedSlotType') &&
+                        !(amount && Number(toSlotQuantity(String(amount))) > 0)
+                      ) {
+                        throw new Error(
+                          t('deployment.AcceleratorAmountRequired'),
+                        );
+                      }
+                    },
+                  }),
+                ]}
               >
-                <BAINumberInput min={0} width="100%" />
+                {addedSlotType && isBinary(addedSlotType) ? (
+                  <BAIDynamicUnitInputNumber
+                    label={t('deployment.AcceleratorAmount')}
+                    defaultUnit="g"
+                  />
+                ) : (
+                  <BAINumberInput min={0} width="100%" />
+                )}
               </Form.Item>
             </BAIFlex>
           ) : null}

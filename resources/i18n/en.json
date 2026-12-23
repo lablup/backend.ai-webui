@@ -1397,6 +1397,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Accelerator amount",
+    "AcceleratorAmountRequired": "Enter an amount greater than 0.",
+    "AcceleratorTypeRequired": "Select the accelerator to add.",
     "AccessToken": "Access Token",
     "AccessTokens": "Access Tokens",
     "ActivePool": "Active Pool",
@@ -1547,6 +1549,7 @@
     "PresetMode": "Preset Mode",
     "PresetValue": "Preset value",
     "PresetValues": "Preset values",
+    "PresetValuesNotReadable": "Preset values could not be read.",
     "PresetVariableNameTaken": "The preset already has this variable. Change its value above.",
     "Private": "Private",
     "PrivateDeploymentAlertTitle": "Private deployment - use an access token to access the endpoint.",

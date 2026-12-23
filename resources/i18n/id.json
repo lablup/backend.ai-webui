@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Jumlah akselerator",
+    "AcceleratorAmountRequired": "Masukkan jumlah lebih besar dari 0.",
+    "AcceleratorTypeRequired": "Pilih akselerator yang akan ditambahkan.",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Mode Preset",
     "PresetValue": "Nilai preset",
     "PresetValues": "Nilai preset",
+    "PresetValuesNotReadable": "Nilai preset tidak dapat dibaca.",
     "PresetVariableNameTaken": "Preset sudah memiliki variabel ini. Ubah nilainya di atas.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Penerapan privat - gunakan token akses untuk mengakses endpoint.",

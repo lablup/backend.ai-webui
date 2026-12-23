@@ -47,6 +47,7 @@ vi.mock('../hooks', async (importOriginal) => {
   return {
     ...originalModule,
     useWebUINavigate: () => vi.fn(),
+    useCurrentDomain: () => ({ id: 'domain-id', name: 'default' }),
   };
 });
 
@@ -58,6 +59,18 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
     useProjectPath: () => (path: string) => `/${path}`,
   };
 });
+
+vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => ({
+    allow_manual_image_name_for_session: true,
+  }),
+}));
+
+vi.mock('../hooks/useThemeMode', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useThemeMode')>()),
+  useThemeMode: () => ({ isDarkMode: false }),
+}));
 
 // Preset detail modal drags in its own fragment; irrelevant to the contract.
 vi.mock('./DeploymentPresetDetailModal', () => ({
@@ -147,7 +160,12 @@ const resolveByName: Record<string, object> = {
   },
 };
 
-const renderModal = (presets = [VLLM_PRESET], totalCount = presets.length) => {
+const renderModal = (
+  presets = [VLLM_PRESET],
+  totalCount = presets.length,
+  answers: Record<string, object> = {},
+) => {
+  const byName = { ...resolveByName, ...answers };
   const environment: RelayMockEnvironment = createMockEnvironment();
   const onClose = vi.fn();
   // Mirrors the opener: the query is started in the click event and the modal
@@ -179,8 +197,8 @@ const renderModal = (presets = [VLLM_PRESET], totalCount = presets.length) => {
   // What the preset and runtime selects ask for, as often as they ask.
   for (let i = 0; i < 12; i += 1) {
     environment.mock.queueOperationResolver((operation) =>
-      resolveByName[operation.request.node.params.name]
-        ? (resolveByName[operation.request.node.params.name] as never)
+      byName[operation.request.node.params.name]
+        ? (byName[operation.request.node.params.name] as never)
         : operation.request.node.params.name.includes('Select')
           ? MockPayloadGenerator.generate(operation, {
               RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
@@ -412,9 +430,9 @@ describe('VFolderDeployModal preset values', () => {
     modelMountConfig: { vfolderId: 'vf-0000' },
   };
 
-  const openValues = async () => {
+  const openValues = async (answers?: Record<string, object>) => {
     const user = userEvent.setup();
-    const { environment } = renderModal();
+    const { environment } = renderModal(undefined, undefined, answers);
     await user.click(await screen.findByTestId('mock-resource-group-select'));
     await user.click(
       screen.getByRole('button', { name: /deployment.PresetValues/ }),
@@ -516,6 +534,259 @@ describe('VFolderDeployModal preset values', () => {
         models: [{ service: { start_command: 'serve --port 8000' } }],
       },
     });
+  });
+});
+
+describe('VFolderDeployModal preset values at submit', () => {
+  const BASE_REVISION = {
+    revisionPresetId: PRESET_ID,
+    runtimeVariantId: 'vllm-id',
+    modelMountConfig: { vfolderId: 'vf-0000' },
+  };
+  const IMAGE_ID = '2f1b1c0a-0000-4000-8000-000000000001';
+
+  const slotType = (slotName: string, binary: boolean) => ({
+    slotName,
+    slotType: binary ? 'BYTES' : 'COUNT',
+    displayName: slotName,
+    description: '',
+    displayUnit: '',
+    displayIcon: '',
+    numberFormatBinary: binary,
+    numberFormatRoundLength: 0,
+  });
+
+  // A preset without an accelerator, on a server that has two kinds.
+  const NO_ACCELERATOR = {
+    PresetValueFieldsQuery: {
+      data: {
+        deploymentRevisionPreset: {
+          ...PRESET_VALUES,
+          resourceSlots: PRESET_VALUES.resourceSlots.filter(
+            ({ slotName }) => slotName !== 'cuda.device',
+          ),
+        },
+      },
+    },
+    backendaiResourceSlotTypesQuery: {
+      data: {
+        publicResourceSlotTypes: {
+          items: [slotType('cuda.device', false), slotType('cuda.mem', true)],
+        },
+      },
+    },
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"imageInfo":{},"tagAlias":{}}')),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const start = async (answers?: Record<string, object>) => {
+    const user = userEvent.setup();
+    const { environment } = renderModal(undefined, undefined, answers);
+    await user.click(await screen.findByTestId('mock-resource-group-select'));
+    const trigger = screen.getByRole('button', {
+      name: /deployment.PresetValues/,
+    });
+    await user.click(trigger);
+    const change = async (row: string) =>
+      user.click(
+        await screen.findByRole('button', { name: `${row}: general.Change` }),
+      );
+    const deploy = () =>
+      user.click(screen.getByRole('button', { name: 'modelStore.Deploy' }));
+    const revision = async () => {
+      await waitFor(() => {
+        expect(
+          environment.mock.getMostRecentOperation().request.node.params.name,
+        ).toBe('VFolderDeployModalMutation');
+      });
+      return environment.mock.getMostRecentOperation().request.variables.input
+        .initialRevision;
+    };
+    const sent = () =>
+      environment.mock
+        .getAllOperations()
+        .some(
+          (o) => o.request.node.params.name === 'VFolderDeployModalMutation',
+        );
+    return { user, environment, trigger, change, deploy, revision, sent };
+  };
+
+  it('sends a changed value while the list is folded', async () => {
+    const { user, trigger, change, deploy, revision } = await start();
+    await change('modelService.StartCommand');
+    const command = screen.getByRole('textbox', {
+      name: 'modelService.StartCommand',
+    });
+    await user.clear(command);
+    await user.type(command, 'serve --seed 1');
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await deploy();
+
+    expect(await revision()).toEqual({
+      ...BASE_REVISION,
+      modelDefinition: {
+        models: [{ service: { start_command: 'serve --seed 1' } }],
+      },
+    });
+  });
+
+  it('unfolds the list and sends nothing when a value cannot be sent', async () => {
+    const { user, trigger, change, deploy, sent } = await start();
+    await change('deployment.Resources');
+    await user.clear(screen.getByRole('spinbutton', { name: /cpu/ }));
+    await user.tab();
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await deploy();
+
+    await waitFor(() => {
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+    expect(sent()).toBe(false);
+  });
+
+  it('says so when the preset cannot be read, and deploys it as it is', async () => {
+    const { deploy, revision } = await start({
+      PresetValueFieldsQuery: { data: { deploymentRevisionPreset: null } },
+    });
+
+    expect(
+      await screen.findByText('deployment.PresetValuesNotReadable'),
+    ).toBeInTheDocument();
+    await deploy();
+    expect(await revision()).toEqual(BASE_REVISION);
+  });
+
+  it('asks for the amount of an added accelerator', async () => {
+    const { user, change, deploy, sent } = await start(NO_ACCELERATOR);
+    await change('deployment.Resources');
+    await user.click(
+      screen.getByRole('button', { name: /deployment.AddAccelerator/ }),
+    );
+    await user.click(
+      await screen.findByRole('option', { name: /cuda.device/ }),
+    );
+    await deploy();
+
+    expect(
+      await screen.findByText('deployment.AcceleratorAmountRequired'),
+    ).toBeInTheDocument();
+    expect(sent()).toBe(false);
+  });
+
+  it('asks for the kind of an added amount', async () => {
+    const { user, change, deploy, sent } = await start(NO_ACCELERATOR);
+    await change('deployment.Resources');
+    await user.type(
+      screen.getByRole('spinbutton', {
+        name: 'deployment.AcceleratorAmount',
+      }),
+      '2',
+    );
+    await user.tab();
+    await deploy();
+
+    expect(
+      await screen.findByText('deployment.AcceleratorTypeRequired'),
+    ).toBeInTheDocument();
+    expect(sent()).toBe(false);
+  });
+
+  it('sends a memory accelerator in bytes', async () => {
+    const { user, change, deploy, revision } = await start(NO_ACCELERATOR);
+    await change('deployment.Resources');
+    await user.click(
+      screen.getByRole('button', { name: /deployment.AddAccelerator/ }),
+    );
+    await user.click(await screen.findByRole('option', { name: /cuda.mem/ }));
+    const amounts = screen.getAllByRole('spinbutton');
+    await user.type(amounts[amounts.length - 1], '2');
+    await user.tab();
+    await deploy();
+
+    expect(await revision()).toEqual({
+      ...BASE_REVISION,
+      resourceSlots: [{ slotName: 'cuda.mem', quantity: '2147483648' }],
+    });
+  });
+
+  const typeImageName = async (found: boolean) => {
+    const view = await start({
+      launcherImagesPublicQuery: {
+        data: { publicImages: { totalCount: 0, items: [] } },
+      },
+      launcherImagesNamespacesQuery: {
+        data: {
+          scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
+        },
+      },
+      PresetValueFieldsImageQuery: {
+        data: {
+          project: { images: { items: found ? [{ entityId: IMAGE_ID }] : [] } },
+        },
+      },
+    });
+    await view.change('deployment.Image');
+    const manual = await screen.findByRole('textbox', {
+      name: 'session.launcher.ManualImageName',
+    });
+    await view.user.clear(manual);
+    await view.user.type(manual, 'cr.example/other:2@x86_64');
+    await view.deploy();
+    return view;
+  };
+
+  it('sends the image of a typed name', async () => {
+    const { revision } = await typeImageName(true);
+
+    expect(await revision()).toEqual({ ...BASE_REVISION, imageId: IMAGE_ID });
+  });
+
+  it('takes no second press while a typed image name is read', async () => {
+    const view = await start({
+      launcherImagesPublicQuery: {
+        data: { publicImages: { totalCount: 0, items: [] } },
+      },
+      launcherImagesNamespacesQuery: {
+        data: {
+          scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
+        },
+      },
+    });
+    await view.change('deployment.Image');
+    const manual = await screen.findByRole('textbox', {
+      name: 'session.launcher.ManualImageName',
+    });
+    await view.user.clear(manual);
+    await view.user.type(manual, 'cr.example/other:2@x86_64');
+    await view.deploy();
+    await waitFor(() => {
+      expect(
+        view.environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('PresetValueFieldsImageQuery');
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'modelStore.Deploy' }),
+    ).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('says a typed image name is not found and sends nothing', async () => {
+    const { sent } = await typeImageName(false);
+
+    expect(
+      await screen.findByText('modelService.ManualImageNotFound'),
+    ).toBeInTheDocument();
+    expect(sent()).toBe(false);
   });
 });
 

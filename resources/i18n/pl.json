@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Liczba akceleratorów",
+    "AcceleratorAmountRequired": "Wprowadź ilość większą niż 0.",
+    "AcceleratorTypeRequired": "Wybierz akcelerator do dodania.",
     "AccessToken": "Token dostępu",
     "AccessTokens": "Tokeny dostępu",
     "ActivePool": "Aktywna pula",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Tryb presetu",
     "PresetValue": "Wartość z presetu",
     "PresetValues": "Wartości z presetu",
+    "PresetValuesNotReadable": "Nie można odczytać wartości ustawienia wstępnego.",
     "PresetVariableNameTaken": "Preset ma już tę zmienną. Zmień jej wartość powyżej.",
     "Private": "Prywatne",
     "PrivateDeploymentAlertTitle": "Wdrożenie prywatne - użyj tokenu dostępu, aby uzyskać dostęp do punktu końcowego.",

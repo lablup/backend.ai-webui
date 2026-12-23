@@ -321,6 +321,63 @@ describe('ModelCardDeployModal with only non-model presets listed', () => {
   });
 });
 
+describe('ModelCardDeployModal without a model runtime preset', () => {
+  it('says there is no preset when the card has only general ones', async () => {
+    const environment = createMockEnvironment();
+    const resolve = (operation: any) =>
+      MockPayloadGenerator.generate(operation, {
+        ModelCard: () => ({
+          name: 'card',
+          entityId: 'card-id',
+          vfolderId: 'vfolder-id',
+          availablePresets: {
+            totalCount: 1,
+            items: [
+              {
+                entityId: 'custom-preset',
+                name: 'custom-preset',
+                runtimeVariantId: 'custom-id',
+                runtimeVariant: { name: 'custom' },
+              },
+            ],
+          },
+        }),
+        ResourceGroupPage: () => ({
+          items: [{ entityId: 'rg-id', name: 'rg', isDefault: true }],
+        }),
+      });
+    for (let i = 0; i < 10; i += 1) {
+      environment.mock.queueOperationResolver((operation) =>
+        operation.request.node.params.name.includes('Select')
+          ? MockPayloadGenerator.generate(operation)
+          : null,
+      );
+    }
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <TestRenderer />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    for (const name of [
+      'ModelCardDeployModalTestQuery',
+      'ModelCardDeployModalResourceGroupsQuery',
+    ]) {
+      await waitFor(() => {
+        expect(
+          environment.mock.getMostRecentOperation().request.node.params.name,
+        ).toBe(name);
+      });
+      act(() => environment.mock.resolveMostRecentOperation(resolve));
+    }
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
+  });
+});
+
 // jsdom has none; the selects scroll the highlighted option into view.
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();

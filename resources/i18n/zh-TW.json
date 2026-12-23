@@ -1411,6 +1411,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "加速器數量",
+    "AcceleratorAmountRequired": "請輸入大於0的數量。",
+    "AcceleratorTypeRequired": "請選擇要新增的加速器。",
     "AccessToken": "存取令牌",
     "AccessTokens": "存取令牌",
     "ActivePool": "活躍池",
@@ -1561,6 +1563,7 @@
     "PresetMode": "預設模式",
     "PresetValue": "預設組合的值",
     "PresetValues": "預設組合的值",
+    "PresetValuesNotReadable": "無法讀取預設的值。",
     "PresetVariableNameTaken": "預設組合中已有此變數。請在上方修改其值。",
     "Private": "私有",
     "PrivateDeploymentAlertTitle": "私有部署 - 使用存取權杖存取端點。",

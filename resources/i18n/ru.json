@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Количество ускорителей",
+    "AcceleratorAmountRequired": "Введите количество больше 0.",
+    "AcceleratorTypeRequired": "Выберите добавляемый ускоритель.",
     "AccessToken": "Токен доступа",
     "AccessTokens": "Токены доступа",
     "ActivePool": "Активный пул",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Режим пресета",
     "PresetValue": "Значение пресета",
     "PresetValues": "Значения пресета",
+    "PresetValuesNotReadable": "Не удалось прочитать значения пресета.",
     "PresetVariableNameTaken": "Эта переменная уже есть в пресете. Измените её значение выше.",
     "Private": "Приватный",
     "PrivateDeploymentAlertTitle": "Приватное развертывание - используйте токен доступа для обращения к конечной точке.",

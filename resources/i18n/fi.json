@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Kiihdyttimien määrä",
+    "AcceleratorAmountRequired": "Anna määrä, joka on suurempi kuin 0.",
+    "AcceleratorTypeRequired": "Valitse lisättävä kiihdytin.",
     "AccessToken": "Pääsytunnus",
     "AccessTokens": "Pääsytunnukset",
     "ActivePool": "Aktiivinen allas",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Mallitila",
     "PresetValue": "Esiasetuksen arvo",
     "PresetValues": "Esiasetuksen arvot",
+    "PresetValuesNotReadable": "Esiasetuksen arvoja ei voitu lukea.",
     "PresetVariableNameTaken": "Esiasetuksessa on jo tämä muuttuja. Muuta sen arvoa yllä.",
     "Private": "Yksityinen",
     "PrivateDeploymentAlertTitle": "Yksityinen käyttöönotto - käytä käyttöoikeustunnusta päätepisteen käyttämiseen.",

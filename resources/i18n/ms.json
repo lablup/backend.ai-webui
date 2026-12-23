@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Jumlah pemecut",
+    "AcceleratorAmountRequired": "Masukkan jumlah lebih besar daripada 0.",
+    "AcceleratorTypeRequired": "Pilih pemecut untuk ditambah.",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Mod Praset",
     "PresetValue": "Nilai pratetapan",
     "PresetValues": "Nilai pratetapan",
+    "PresetValuesNotReadable": "Nilai pratetap tidak dapat dibaca.",
     "PresetVariableNameTaken": "Pratetapan sudah mempunyai pemboleh ubah ini. Ubah nilainya di atas.",
     "Private": "Peribadi",
     "PrivateDeploymentAlertTitle": "Penerapan persendirian - gunakan token akses untuk mengakses titik akhir.",

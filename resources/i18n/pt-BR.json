@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Quantidade de aceleradores",
+    "AcceleratorAmountRequired": "Insira uma quantidade maior que 0.",
+    "AcceleratorTypeRequired": "Selecione o acelerador a ser adicionado.",
     "AccessToken": "Token de acesso",
     "AccessTokens": "Tokens de acesso",
     "ActivePool": "Pool Ativo",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Modo Preset",
     "PresetValue": "Valor da predefinição",
     "PresetValues": "Valores da predefinição",
+    "PresetValuesNotReadable": "Não foi possível ler os valores da predefinição.",
     "PresetVariableNameTaken": "A predefinição já tem esta variável. Altere o valor acima.",
     "Private": "Privado",
     "PrivateDeploymentAlertTitle": "Implantação privada - use um token de acesso para acessar o endpoint.",

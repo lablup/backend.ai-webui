@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Хурдасгуурын тоо",
+    "AcceleratorAmountRequired": "0-ээс их тоо хэмжээг оруулна уу.",
+    "AcceleratorTypeRequired": "Нэмэх хурдасгуурыг сонгоно уу.",
     "AccessToken": "Хандалтын токен",
     "AccessTokens": "Хандалтын токенууд",
     "ActivePool": "Идэвхтэй сан",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Урьдчилсан тохиргооны горим",
     "PresetValue": "Урьдчилсан тохиргооны утга",
     "PresetValues": "Урьдчилсан тохиргооны утгууд",
+    "PresetValuesNotReadable": "Урьдчилсан тохиргооны утгыг уншиж чадсангүй.",
     "PresetVariableNameTaken": "Урьдчилсан тохиргоонд энэ хувьсагч байна. Дээрээс утгыг нь өөрчилнө үү.",
     "Private": "Хувийн",
     "PrivateDeploymentAlertTitle": "Хувийн хэрэгжүүлэлт - төгсгөлийн цэгт хандахын тулд хандалтын токен ашиглана уу.",

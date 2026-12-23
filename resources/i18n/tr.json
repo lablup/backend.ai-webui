@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "Hızlandırıcı miktarı",
+    "AcceleratorAmountRequired": "0'dan büyük bir miktar girin.",
+    "AcceleratorTypeRequired": "Eklenecek hızlandırıcıyı seçin.",
     "AccessToken": "Erişim Jetonu",
     "AccessTokens": "Erişim Jetonları",
     "ActivePool": "Aktif Havuz",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Ön Ayar Modu",
     "PresetValue": "Ön ayar değeri",
     "PresetValues": "Ön ayar değerleri",
+    "PresetValuesNotReadable": "Ön ayar değerleri okunamadı.",
     "PresetVariableNameTaken": "Ön ayarda bu değişken zaten var. Değerini yukarıdan değiştirin.",
     "Private": "Özel",
     "PrivateDeploymentAlertTitle": "Özel dağıtım - uç noktasına erişmek için bir erişim belirteci kullanın.",

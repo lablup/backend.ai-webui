@@ -1410,6 +1410,8 @@
   },
   "deployment": {
     "AcceleratorAmount": "QuantitÃ© d’accÃ©lÃ©rateurs",
+    "AcceleratorAmountRequired": "Saisissez une quantité supérieure à 0.",
+    "AcceleratorTypeRequired": "Sélectionnez l'accélérateur à ajouter.",
     "AccessToken": "Jeton d'accès",
     "AccessTokens": "Jetons d'accès",
     "ActivePool": "Pool actif",
@@ -1560,6 +1562,7 @@
     "PresetMode": "Mode Preset",
     "PresetValue": "Valeur du préréglage",
     "PresetValues": "Valeurs du préréglage",
+    "PresetValuesNotReadable": "Impossible de lire les valeurs du préréglage.",
     "PresetVariableNameTaken": "Le préréglage contient déjà cette variable. Modifiez sa valeur ci-dessus.",
     "Private": "Privé",
     "PrivateDeploymentAlertTitle": "Déploiement privé - utilisez un jeton d'accès pour accéder au point de terminaison.",

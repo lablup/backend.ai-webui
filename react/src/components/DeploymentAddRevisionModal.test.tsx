@@ -521,12 +521,18 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
   // A `null` count leaves the preset lookup pending.
   const renderFirstRevision = ({
     presetCount = 1,
-  }: { presetCount?: number | null } = {}) => {
+    presetRuntimeName,
+  }: { presetCount?: number | null; presetRuntimeName?: string } = {}) => {
     const environment: RelayMockEnvironment = createMockEnvironment();
     if (presetCount !== null) {
       environment.mock.queueOperationResolver((operation) =>
         MockPayloadGenerator.generate(operation, {
-          DeploymentRevisionPresetPage: () => ({ totalCount: presetCount }),
+          DeploymentRevisionPresetPage: () => ({
+            totalCount: presetCount,
+            ...(presetRuntimeName
+              ? { items: [{ runtimeVariant: { name: presetRuntimeName } }] }
+              : {}),
+          }),
           JSON: () => ({}),
         }),
       );
@@ -641,6 +647,22 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
     expect(
       screen.queryByTestId('mock-resource-allocation-form'),
     ).not.toBeInTheDocument();
+  });
+
+  it('says there is no preset when every preset is of a general runtime', async () => {
+    const user = userEvent.setup();
+    renderFirstRevision({ presetRuntimeName: 'custom' });
+
+    expect(
+      await screen.findByTestId('mock-resource-allocation-form'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('radio', { name: 'deployment.PresetMode' }),
+    );
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
   });
 });
 
