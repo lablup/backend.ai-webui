@@ -1529,6 +1529,7 @@
     "EndpointURL": "URL do ponto final",
     "FailedToDeleteDeployment": "Falha ao excluir o deployment.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Imagem",
     "Lifecycle": "Ciclo de vida",
     "Model": "Modelo",
     "Name": "Nome",
@@ -1537,6 +1538,7 @@
     "Paused": "Pausado",
     "PausedByAutoScaling": "Escalonamento automático",
     "PausedByUser": "Definido pelo usuário",
+    "Port": "Porta",
     "Project": "Projeto",
     "ProjectID": "ID do projeto",
     "ReplicaSummary": "Réplicas",
@@ -1545,6 +1547,7 @@
     "ResourceGroup": "Grupo de Recursos",
     "RevisionNumber": "Revisão",
     "RevisionNumberTooltip": "O número de revisão atual do deployment.",
+    "RuntimeVariant": "Variante de Runtime",
     "StrategyType": "Estratégia",
     "UpdatedAt": "Atualizado em"
   },

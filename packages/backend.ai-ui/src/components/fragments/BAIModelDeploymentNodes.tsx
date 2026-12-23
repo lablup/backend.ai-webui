@@ -2,6 +2,7 @@ import {
   BAIModelDeploymentNodesFragment$data,
   BAIModelDeploymentNodesFragment$key,
 } from '../../__generated__/BAIModelDeploymentNodesFragment.graphql';
+import type { BAIModelDeploymentNodes_modelDeployments$key } from '../../__generated__/BAIModelDeploymentNodes_modelDeployments.graphql';
 import { filterOutEmpty, filterOutNullAndUndefined } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { useIsLabelableEntityType } from '../../hooks/useLabelableEntityTypes';
@@ -24,6 +25,7 @@ import {
 import BAIDeploymentOwnerInfo from './BAIDeploymentOwnerInfo';
 import BAIEntityLabelCell from './BAIEntityLabelCell';
 import type { BAIEntityLabel } from './BAIEntityLabelTokens';
+import BAIImageNodeSimpleTagV2 from './BAIImageNodeSimpleTagV2';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import dayjs from 'dayjs';
@@ -63,6 +65,13 @@ export interface BAIModelDeploymentNodesProps extends Omit<
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
   deploymentsFrgmt: BAIModelDeploymentNodesFragment$key;
+  /**
+   * The model deployments of the rows, matched by `entityId`. Adds the runtime
+   * variant column and reads the model from their model revision.
+   */
+  modelDeploymentsFrgmt?: BAIModelDeploymentNodes_modelDeployments$key;
+  /** Adds the image and port columns; spread the fragment with `withImage: true`. */
+  showImageColumns?: boolean;
   customizeColumns?: (
     baseColumns: BAIColumnsType<ModelDeploymentNodeInList>,
   ) => BAIColumnsType<ModelDeploymentNodeInList>;
@@ -79,6 +88,8 @@ export interface BAIModelDeploymentNodesProps extends Omit<
 
 const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
   deploymentsFrgmt,
+  modelDeploymentsFrgmt,
+  showImageColumns = false,
   customizeColumns,
   disableSorter,
   onChangeOrder,
@@ -101,6 +112,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       @argumentDefinitions(
         # false skips what only the optional columns read.
         withDetails: { type: "Boolean", defaultValue: true }
+        # true reads the image and the ports of the current revision.
+        withImage: { type: "Boolean", defaultValue: false }
       ) {
         id
         entityId
@@ -131,6 +144,16 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         url @include(if: $withDetails)
         openToPublic @include(if: $withDetails)
         strategy @include(if: $withDetails)
+        servingRevision: currentRevision @include(if: $withImage) {
+          id
+          image {
+            id
+            ...BAIImageNodeSimpleTagV2Fragment
+          }
+          ports {
+            port
+          }
+        }
         currentRevision @include(if: $withDetails) {
           id
           revisionNumber
@@ -152,6 +175,35 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       }
     `,
     deploymentsFrgmt,
+  );
+
+  const modelDeployments = useFragment(
+    graphql`
+      fragment BAIModelDeploymentNodes_modelDeployments on ModelDeployment
+      @relay(plural: true) {
+        entityId
+        currentRevision {
+          id
+          modelMountConfig {
+            vfolder {
+              id
+              name
+            }
+          }
+          runtimeVariant {
+            id
+            name
+          }
+        }
+      }
+    `,
+    modelDeploymentsFrgmt,
+  );
+  const modelRevisions = new Map(
+    _.map(filterOutNullAndUndefined(modelDeployments), (item) => [
+      item.entityId,
+      item.currentRevision,
+    ]),
   );
 
   const baseColumns = _.map(
@@ -260,8 +312,10 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'model',
         title: t('comp:BAIModelDeploymentNodes.Model'),
         render: (__, record) => {
-          const modelName =
-            record.currentRevision?.modelMountConfig?.vfolder?.name ?? null;
+          const modelName = modelDeploymentsFrgmt
+            ? modelRevisions.get(record.entityId)?.modelMountConfig.vfolder
+                ?.name
+            : record.currentRevision?.modelMountConfig?.vfolder?.name;
           if (!modelName) {
             return <Text color="secondary">-</Text>;
           }
@@ -272,6 +326,39 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
             >
               {modelName}
             </BAIText>
+          );
+        },
+      },
+      !!modelDeploymentsFrgmt && {
+        key: 'runtimeVariant',
+        title: t('comp:BAIModelDeploymentNodes.RuntimeVariant'),
+        render: (__, record) =>
+          modelRevisions.get(record.entityId)?.runtimeVariant?.name ?? (
+            <Text color="secondary">-</Text>
+          ),
+      },
+      showImageColumns && {
+        key: 'image',
+        title: t('comp:BAIModelDeploymentNodes.Image'),
+        render: (__, record) =>
+          record.servingRevision?.image ? (
+            <BAIImageNodeSimpleTagV2
+              imageFrgmt={record.servingRevision.image}
+              copyable={false}
+            />
+          ) : (
+            <Text color="secondary">-</Text>
+          ),
+      },
+      showImageColumns && {
+        key: 'port',
+        title: t('comp:BAIModelDeploymentNodes.Port'),
+        render: (__, record) => {
+          const ports = _.map(record.servingRevision?.ports, 'port');
+          return ports.length > 0 ? (
+            <Text>{ports.join(', ')}</Text>
+          ) : (
+            <Text color="secondary">-</Text>
           );
         },
       },

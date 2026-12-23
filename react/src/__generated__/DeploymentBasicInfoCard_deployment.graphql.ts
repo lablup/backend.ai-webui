@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aaca90dc86bc07784d9d7219ed168c6f>>
+ * @generated SignedSource<<3516dace13fded03438b39913068f62a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentBasicInfoCard_deployment$data = {
@@ -23,6 +24,7 @@ export type DeploymentBasicInfoCard_deployment$data = {
     readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
   };
   readonly id: string;
+  readonly managedBy: DeploymentManager | null | undefined;
   readonly name: string;
   readonly openToPublic: boolean;
   readonly project: {
@@ -122,6 +124,13 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "managedBy",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "replicaCount",
       "storageKey": null
     },
@@ -214,6 +223,6 @@ return {
 };
 })();
 
-(node as any).hash = "fd7a3a0177adffc1ee90e0ce4cc8afa7";
+(node as any).hash = "bda9851f65479e54ee4835f4772eb0fc";
 
 export default node;

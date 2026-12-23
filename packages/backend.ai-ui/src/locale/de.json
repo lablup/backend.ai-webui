@@ -1523,6 +1523,7 @@
     "EndpointURL": "Endpunkt URL",
     "FailedToDeleteDeployment": "Fehler beim Löschen des Deployments.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Image",
     "Lifecycle": "Lebenszyklus",
     "Model": "Modell",
     "Name": "Name",
@@ -1531,6 +1532,7 @@
     "Paused": "Pausiert",
     "PausedByAutoScaling": "Auto-Scaling",
     "PausedByUser": "Vom Benutzer festgelegt",
+    "Port": "Port",
     "Project": "Projekt",
     "ProjectID": "Projekt-ID",
     "ReplicaSummary": "Replikate",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Ressourcengruppe",
     "RevisionNumber": "Revision",
     "RevisionNumberTooltip": "Die aktuelle Revisionsnummer des Deployments.",
+    "RuntimeVariant": "Laufzeitvariante",
     "StrategyType": "Strategie",
     "UpdatedAt": "Aktualisiert am"
   },

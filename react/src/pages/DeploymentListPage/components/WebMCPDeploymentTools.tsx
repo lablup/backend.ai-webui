@@ -56,7 +56,7 @@ export interface WebMCPDeploymentListToolsProps {
   total?: number | null;
   /** The rows are still those of the previous view. */
   pending?: boolean;
-  /** The list's URL params (`statusCategory`, `filter`, `order`). */
+  /** The list's URL params (`tab`, `statusCategory`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
   /** UUID of the deployment whose settings modal is open. */
   editingDeploymentId?: string | null;

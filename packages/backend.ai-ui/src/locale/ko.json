@@ -1523,6 +1523,7 @@
     "EndpointURL": "엔드포인트 URL",
     "FailedToDeleteDeployment": "배포 삭제에 실패했습니다.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "이미지",
     "Lifecycle": "라이프사이클",
     "Model": "모델",
     "Name": "이름",
@@ -1531,6 +1532,7 @@
     "Paused": "일시 중지됨",
     "PausedByAutoScaling": "오토스케일링",
     "PausedByUser": "직접 설정",
+    "Port": "포트",
     "Project": "프로젝트",
     "ProjectID": "프로젝트 ID",
     "ReplicaSummary": "복제본 수",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "자원 그룹",
     "RevisionNumber": "리비전",
     "RevisionNumberTooltip": "배포의 현재 리비전 번호입니다.",
+    "RuntimeVariant": "런타임",
     "StrategyType": "전략",
     "UpdatedAt": "수정 시각"
   },

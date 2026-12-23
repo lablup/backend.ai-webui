@@ -39,31 +39,37 @@ export const useWebUILocation = () => useLocation();
  * (ADR 0021). Reads the tab from router location, not nuqs —
  * nuqs applies external URL changes in a transition that can hang on the
  * incoming tab's Suspense.
+ *
+ * `key` names the search param, for a tab set nested in a page tab. Pass
+ * `isActive: false` while that page tab is hidden, so the URL of another tab
+ * is not stored as this set's.
  */
 export const useTabQuerySnapshot = <T extends string>(
   tabParser: ReturnType<SingleParserBuilder<T>['withDefault']>,
+  { key: paramKey = 'tab', isActive = true } = {},
 ) => {
   'use memo';
   const location = useWebUILocation();
   const navigate = useWebUINavigate();
 
   const currentTab =
-    tabParser.parse(new URLSearchParams(location.search).get('tab') ?? '') ??
+    tabParser.parse(new URLSearchParams(location.search).get(paramKey) ?? '') ??
     tabParser.defaultValue;
 
-  const queryMapRef = useRef<Record<string, string>>({
-    [currentTab]: location.search,
-  });
+  const queryMapRef = useRef<Record<string, string>>(
+    isActive ? { [currentTab]: location.search } : {},
+  );
 
   useEffect(() => {
-    queryMapRef.current[currentTab] = location.search;
-  }, [currentTab, location.search]);
+    if (isActive) queryMapRef.current[currentTab] = location.search;
+  }, [isActive, currentTab, location.search]);
 
   const onTabChange = (key: string) => {
     // No pathname — a partial { search } resolves against the current location.
     navigate({
       search:
-        queryMapRef.current[key] ?? `?${new URLSearchParams({ tab: key })}`,
+        queryMapRef.current[key] ??
+        `?${new URLSearchParams({ [paramKey]: key })}`,
     });
   };
 
