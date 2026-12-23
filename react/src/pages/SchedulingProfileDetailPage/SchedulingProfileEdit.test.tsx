@@ -15,9 +15,14 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
+const breakpoint = vi.hoisted(() => ({ md: true }));
+const translate = vi.hoisted(() =>
+  vi.fn((key: string, _params?: object) => key),
+);
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: translate,
     i18n: { language: 'en' },
   }),
   Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
@@ -26,7 +31,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
-  useBAIBreakpoint: () => ({ md: true }),
+  useBAIBreakpoint: () => breakpoint,
 }));
 
 vi.mock('../../hooks/backendai', () => ({
@@ -38,7 +43,10 @@ vi.mock('../../hooks/backendai', () => ({
 
 const PROFILE_ID = '11111111-1111-4111-8111-111111111111';
 
-const renderPage = (tab: string) => {
+const renderPage = (
+  tab?: string,
+  groups = { items: [{ name: 'gpu-a100' }], totalCount: 1 },
+) => {
   const environment = createMockEnvironment();
   const resolve = () => {
     environment.mock.queueOperationResolver((operation) => {
@@ -56,6 +64,7 @@ const renderPage = (tab: string) => {
           schedulerSettings: { unknown_key: 1 },
           pendingTimeoutSeconds: 0,
           handlerOptions: {},
+          cudaShareUnitMemory: '4294967296',
         }),
         SchedulingFairShare: () => ({
           halfLifeDays: 7,
@@ -63,16 +72,14 @@ const renderPage = (tab: string) => {
           defaultWeight: '1.0000',
           resourceWeights: [],
         }),
-        ResourceGroupPage: () => ({
-          items: [{ name: 'gpu-a100' }],
-          totalCount: 1,
-        }),
+        ResourceGroupPage: () => groups,
       });
     });
   };
   resolve();
   const router = createMemoryRouter(
     [
+      { path: '/scheduler', element: 'scheduler' },
       {
         path: '/profiles/:profileId',
         element: (
@@ -84,7 +91,13 @@ const renderPage = (tab: string) => {
         ),
       },
     ],
-    { initialEntries: [`/profiles/${PROFILE_ID}?tab=${tab}`] },
+    {
+      initialEntries: [
+        '/scheduler',
+        `/profiles/${PROFILE_ID}${tab ? `?tab=${tab}` : ''}`,
+      ],
+      initialIndex: 1,
+    },
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -109,7 +122,14 @@ const startEditing = async () => {
 const save = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: 'button.Save' }));
 
+const retryInput = () =>
+  screen.getByRole('spinbutton', { name: 'schedulingProfile.RetryCount' });
+
 describe('editing a scheduling profile', () => {
+  beforeEach(() => {
+    breakpoint.md = true;
+  });
+
   it('sends only the changed values and keeps the unknown settings', async () => {
     const { pending } = renderPage('ordering');
     const user = await startEditing();
@@ -247,5 +267,175 @@ describe('editing a scheduling profile', () => {
     expect(
       screen.getByRole('button', { name: 'button.Edit' }),
     ).toBeInTheDocument();
+  });
+
+  it('blocks cancel and the inputs while saving', async () => {
+    const { pending } = renderPage('session');
+    const user = await startEditing();
+    await user.click(
+      screen.getByRole('switch', {
+        name: 'schedulingProfile.DefaultPreemptible',
+      }),
+    );
+    await save(user);
+    await waitFor(() => expect(pending()).toHaveLength(1));
+
+    // Astryx keeps a disabled control focusable and marks it with ARIA.
+    const controls = [
+      screen.getByRole('button', { name: 'button.Cancel' }),
+      ...screen.getAllByRole('spinbutton'),
+      ...screen.getAllByRole('switch'),
+      ...screen.getAllByRole('combobox'),
+    ];
+    expect(controls).toHaveLength(7);
+    for (const control of controls) {
+      expect(control).toHaveAttribute('aria-disabled', 'true');
+    }
+    await user.click(screen.getByRole('button', { name: 'button.Cancel' }));
+    expect(
+      screen.getByRole('button', { name: 'button.Save' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the form of another category open on a late answer', async () => {
+    const { environment, pending } = renderPage('ordering');
+    const user = await startEditing();
+    await user.type(retryInput(), '5');
+    await save(user);
+    await waitFor(() => expect(pending()).toHaveLength(1));
+    const first = pending()[0];
+
+    await user.click(
+      screen.getByRole('button', { name: 'schedulingProfile.Placement' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'button.Discard' }),
+    );
+    await startEditing();
+    act(() => {
+      environment.mock.resolve(first, MockPayloadGenerator.generate(first));
+    });
+
+    await waitFor(() => expect(pending()).toHaveLength(0));
+    expect(
+      screen.getByRole('button', { name: 'button.Save' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the input when the screen gets narrow', async () => {
+    const { router } = renderPage();
+    const user = await startEditing();
+    await user.type(retryInput(), '5');
+    await user.tab();
+
+    breakpoint.md = false;
+    await act(() => router.navigate(router.state.location, { replace: true }));
+
+    expect(retryInput()).toHaveValue('5');
+    // One step back still leaves the page, through the leave dialog.
+    await act(() => router.navigate(-1));
+    await user.click(
+      await screen.findByRole('button', { name: 'button.Discard' }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/scheduler'),
+    );
+  });
+
+  it('counts a value still being typed as unsaved', async () => {
+    const { router } = renderPage('ordering');
+    const user = await startEditing();
+    await user.type(retryInput(), '5');
+
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
+
+    await act(() => router.navigate(-1));
+    expect(
+      await screen.findByText('schedulingProfile.LeaveWithoutSaving'),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['', 'the button'],
+    ['{Enter}', 'Enter and the button'],
+  ])('saves a value typed just before %s (%s)', async (key) => {
+    const { pending } = renderPage('ordering');
+    const user = await startEditing();
+    await user.type(retryInput(), `7${key}`);
+    await save(user);
+
+    await waitFor(() => expect(pending()).toHaveLength(1));
+    expect(pending()[0].request.variables.input).toEqual({
+      schedulerSettings: { unknown_key: 1, num_retries_to_skip: 7 },
+    });
+  });
+
+  // Both ways Relay reports a refusal that names no input.
+  it.each([
+    ['with no data', null],
+    ['beside the data', {}],
+  ])('shows the reason of a refusal sent %s', async (_name, data) => {
+    const { environment, pending } = renderPage('fairShare');
+    const user = await startEditing();
+    const refuse = (message: string) =>
+      act(() => {
+        const operation = pending()[0];
+        environment.mock.resolve(operation, {
+          data: data && MockPayloadGenerator.generate(operation).data,
+          errors: [{ message }],
+        } as never);
+      });
+    const halfLife = screen.getByRole('spinbutton', {
+      name: 'fairShare.HalfLifeDays',
+    });
+    await user.clear(halfLife);
+    await user.type(halfLife, '14');
+    await save(user);
+    await waitFor(() => expect(pending()).toHaveLength(1));
+    refuse('Permission denied.');
+
+    expect(await screen.findByText('Permission denied.')).toBeInTheDocument();
+
+    await user.clear(halfLife);
+    await user.type(halfLife, '21');
+    await user.type(screen.getByRole('spinbutton', { name: 'cpu' }), '2');
+    await save(user);
+    await waitFor(() => expect(pending()).toHaveLength(1));
+    act(() => {
+      environment.mock.resolve(
+        pending()[0],
+        MockPayloadGenerator.generate(pending()[0]),
+      );
+    });
+    await waitFor(() =>
+      expect(pending()[0]?.request.node.params.name).toBe(
+        'SchedulingProfileEditFormWeightsMutation',
+      ),
+    );
+    refuse('Unknown slot.');
+
+    await waitFor(() =>
+      expect(translate).toHaveBeenCalledWith(
+        'schedulingProfile.ValuesSavedButWeightsFailed',
+        { message: 'Unknown slot.' },
+      ),
+    );
+  });
+
+  it('names the first resource groups and counts the rest', async () => {
+    renderPage('ordering', {
+      items: [{ name: 'a' }, { name: 'b' }, { name: 'c' }],
+      totalCount: 5,
+    });
+    await startEditing();
+
+    await waitFor(() =>
+      expect(translate).toHaveBeenCalledWith('schedulingProfile.NamesAndMore', {
+        names: 'a, b, c',
+        count: 2,
+      }),
+    );
   });
 });

@@ -175,7 +175,15 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
           <Button
             variant="primary"
             label={t('button.Edit')}
-            onClick={() => setEditingTab(currentTab)}
+            onClick={() => {
+              // With the category in the URL, a narrow screen keeps the form.
+              const params = new URLSearchParams(search);
+              if (!params.has('tab')) {
+                params.set('tab', currentTab);
+                webuiNavigate({ search: `?${params}` }, { replace: true });
+              }
+              setEditingTab(currentTab);
+            }}
           />
         ) : null}
       </BAIFlex>
@@ -229,17 +237,12 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
     <BAIFlex direction="column" align="stretch" gap="md">
       <Heading level={3}>{profile.name}</Heading>
       <BAICard>
-        {isNarrow ? (
-          isListView ? (
-            categoryList
-          ) : (
-            categoryPane
-          )
-        ) : (
-          <Layout
-            height="auto"
-            padding={0}
-            start={
+        {/* One tree for every width: a change of width keeps the form mounted. */}
+        <Layout
+          height="auto"
+          padding={0}
+          start={
+            isNarrow ? undefined : (
               <LayoutPanel
                 hasDivider
                 padding={0}
@@ -250,14 +253,14 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
               >
                 {categoryList}
               </LayoutPanel>
-            }
-            content={
-              <LayoutContent padding={6} isScrollable={false}>
-                {categoryPane}
-              </LayoutContent>
-            }
-          />
-        )}
+            )
+          }
+          content={
+            <LayoutContent padding={6} isScrollable={false}>
+              {isListView ? categoryList : categoryPane}
+            </LayoutContent>
+          }
+        />
       </BAICard>
     </BAIFlex>
   );

@@ -71,6 +71,18 @@ const SchedulingProfileEditForm = <V extends object>({
   const [base, setBase] = useState(initialValues);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // A save that answers after the form is gone must not close another one.
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  // `NumberInput` commits on blur or Enter; until then the store has the old value.
+  const focusedRef = useRef<{ input: HTMLInputElement; value: string } | null>(
+    null,
+  );
 
   const [commitProfile] = useMutation<SchedulingProfileEditFormMutation>(
     graphql`
@@ -105,9 +117,18 @@ const SchedulingProfileEditForm = <V extends object>({
   );
 
   const currentValues = () => formRef.current?.getFieldsValue(true) as V;
+  const isTyping = () => {
+    const focused = focusedRef.current;
+    return (
+      !!focused &&
+      focused.input === document.activeElement &&
+      focused.input.value !== focused.value
+    );
+  };
   const hasChanges = () =>
     !!formRef.current &&
-    (!_.isEmpty(toInput(base, currentValues())) ||
+    (isTyping() ||
+      !_.isEmpty(toInput(base, currentValues())) ||
       !!toWeights?.(base, currentValues()));
 
   const blocker = useBlocker(
@@ -145,28 +166,6 @@ const SchedulingProfileEditForm = <V extends object>({
   const fieldNameOf = (text: string) =>
     _.find(serverErrorFields, ([pattern]) => pattern.test(text))?.[1];
 
-  // Shows the reason under the field it belongs to, or else above the buttons.
-  const showError = (error: unknown, prefix?: (reason: string) => string) => {
-    const fieldErrors = getFormFieldErrors(error, {
-      mapPath: (path) => {
-        const name = fieldNameOf(path.join('.'));
-        return name === undefined ? null : _.castArray(name);
-      },
-    });
-    if (fieldErrors.length > 0) {
-      formRef.current?.setFields(fieldErrors);
-      if (prefix) setFormError(prefix(fieldErrors[0].errors[0]));
-      return;
-    }
-    const reason = getErrorMessage(error);
-    const name = fieldNameOf(reason);
-    if (name !== undefined) {
-      formRef.current?.setFields([{ name, errors: [reason] }]);
-    }
-    if (prefix) setFormError(prefix(reason));
-    else if (name === undefined) setFormError(reason);
-  };
-
   const handleSave = async () => {
     try {
       await formRef.current?.validateFields();
@@ -188,7 +187,7 @@ const SchedulingProfileEditForm = <V extends object>({
               input: input as UpdateSchedulingProfileInput,
             },
             onCompleted: (_response, errors) =>
-              errors?.length ? reject({ errors }) : resolve(),
+              errors?.length ? reject({ source: { errors } }) : resolve(),
             onError: reject,
           });
         });
@@ -199,7 +198,7 @@ const SchedulingProfileEditForm = <V extends object>({
           commitWeights({
             variables: { id: profileId, input: { weights } },
             onCompleted: (_response, errors) =>
-              errors?.length ? reject({ errors }) : resolve(),
+              errors?.length ? reject({ source: { errors } }) : resolve(),
             onError: reject,
           });
         });
@@ -207,37 +206,69 @@ const SchedulingProfileEditForm = <V extends object>({
       if (!_.isEmpty(input) || weights) {
         message.success(t('notification.SuccessfullyUpdated'));
       }
-      onClose();
+      if (isMountedRef.current) onClose();
     } catch (error) {
+      // The reason goes under the field it belongs to, or else above the buttons.
+      const fieldErrors = getFormFieldErrors(error, {
+        mapPath: (path) => {
+          const name = fieldNameOf(path.join('.'));
+          return name === undefined ? null : _.castArray(name);
+        },
+      });
+      const reason = fieldErrors[0]?.errors[0] ?? getErrorMessage(error);
+      const shownReason = isProfileSaved
+        ? t('schedulingProfile.ValuesSavedButWeightsFailed', {
+            message: reason,
+          })
+        : reason;
+      if (!isMountedRef.current) {
+        message.error(shownReason);
+        return;
+      }
+      const name = fieldNameOf(reason);
+      if (fieldErrors.length > 0) {
+        formRef.current?.setFields(fieldErrors);
+      } else if (name !== undefined) {
+        formRef.current?.setFields([{ name, errors: [reason] }]);
+      }
       if (isProfileSaved) {
         // The values are stored; only the weights are left to send.
-        setBase({
-          ...values,
-          ..._.pick(base, 'resourceWeights'),
-        });
-        showError(error, (reason) =>
-          t('schedulingProfile.ValuesSavedButWeightsFailed', {
-            message: reason,
-          }),
-        );
-      } else {
-        showError(error);
+        setBase({ ...values, ..._.pick(base, 'resourceWeights') });
+        setFormError(shownReason);
+      } else if (fieldErrors.length === 0 && name === undefined) {
+        setFormError(shownReason);
       }
       setIsSaving(false);
     }
   };
 
   return (
-    <BAIFlex direction="column" align="stretch" gap="md">
+    <BAIFlex
+      direction="column"
+      align="stretch"
+      gap="md"
+      onFocus={(event) => {
+        if (event.target instanceof HTMLInputElement) {
+          focusedRef.current = {
+            input: event.target,
+            value: event.target.value,
+          };
+        }
+      }}
+    >
       <Suspense fallback={<BAISkeleton />}>
         <SchedulingProfileSharedNotice schedulingProfileId={profileId} />
       </Suspense>
-      <Form ref={formRef} initialValues={initialValues}>
+      <Form ref={formRef} initialValues={initialValues} disabled={isSaving}>
         {children}
       </Form>
       {formError ? <BAIAlert type="error" showIcon title={formError} /> : null}
       <BAIFlex justify="end" gap="xs">
-        <Button label={t('button.Cancel')} onClick={onClose} />
+        <Button
+          label={t('button.Cancel')}
+          isDisabled={isSaving}
+          onClick={onClose}
+        />
         <Button
           variant="primary"
           label={t('button.Save')}

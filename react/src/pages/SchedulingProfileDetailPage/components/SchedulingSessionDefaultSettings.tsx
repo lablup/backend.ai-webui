@@ -176,7 +176,8 @@ const SchedulingSessionDefaultSettings: React.FC<{
               ]}
             >
               <BAIDynamicUnitInputNumber
-                aria-label={t('schedulingProfile.CudaShareMemory')}
+                label={t('schedulingProfile.CudaShareMemory')}
+                isLabelHidden
               />
             </Form.Item>
           ) : (
