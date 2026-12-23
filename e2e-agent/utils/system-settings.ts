@@ -136,6 +136,7 @@ export const SETTING_GROUPS = [
   "menu",
   "downloads",
   "account",
+  "display",
   "diagnostics",
   "plugins",
 ] as const;

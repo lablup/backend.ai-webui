@@ -4,7 +4,7 @@
 
 - A WebUI setting that has one value for every domain lives in the `publicConfig` app config document, under `settings`. The first one is `maxDecimalPlaces`.
 - Only a superadmin writes it, on System Settings. Every signed-in user reads it at sign-in.
-- This document replaces only the part of [ADR 0028](0028-webui-settings-in-the-app-config-settings-key.md) that keeps the settings in the public and domain documents. It adds `publicConfig` to the sign-in read and the settings layers of [ADR 0033](0033-scoped-and-merged-app-config-hooks.md).
+- This document replaces only the part of [ADR 0028](0028-webui-settings-in-the-app-config-settings-key.md) that keeps the settings in the public and domain documents. It adds `publicConfig` to the sign-in read and the settings layers of [ADR 0033](0033-scoped-and-merged-app-config-hooks.md), and as a third layer to the rebuild in section 2 of [ADR 0034](0034-system-settings-changes-applied-without-a-reload.md).
 
 ## Context
 

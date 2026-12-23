@@ -1668,8 +1668,9 @@ function settingsFromToml(config: Record<string, any>): SettingsByScope {
       if (raw === undefined) continue;
       const key = RENAMED_SETTING_KEYS[`${section}.${field}`] ?? field;
       const definition = WEBUI_SETTING_DEFINITIONS.find((d) => d.key === key);
-      if (!definition) continue;
-      const scope = definition.scope as SettingScope;
+      // No spec requests a shared (`global`) setting through `config.toml`.
+      if (!definition || definition.scope === 'global') continue;
+      const scope: SettingScope = definition.scope;
       const value = toSettingValue(definition.type, raw);
       if (value === CLEARED) {
         settings.cleared[scope].add(key);

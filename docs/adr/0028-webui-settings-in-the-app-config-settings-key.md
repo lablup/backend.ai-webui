@@ -4,7 +4,7 @@
 
 > ADR 0034 replaces the `applyConfigToClient` edge of the first diagram, the "Saving" diagram, the `_config` copy and the "Apply and Reset" wording of section 4, and the "Reload to apply" consequence.
 
-> [ADR 0062](0062-settings-every-domain-shares-in-publicconfig.md) replaces "two documents" for the settings every domain shares: they live in `publicConfig.settings`.
+> [ADR 0062](0062-settings-every-domain-shares-in-publicconfig.md) replaces "two documents" for the settings every domain shares: they live in `publicConfig.settings`. `readDomainWebUISettings`, named under "Read failures", is now `readWebUISettingsRow`.
 
 ## Summary
 

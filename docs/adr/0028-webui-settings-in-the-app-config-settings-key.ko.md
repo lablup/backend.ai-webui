@@ -4,7 +4,7 @@
 
 > ADR 0034이 첫 설계도의 `applyConfigToClient` 간선, "저장" 설계도, 4절의 `_config` 복사와 "Apply and Reset" 문구, "Reload to apply" consequence를 대체한다.
 
-> 모든 도메인이 함께 쓰는 설정에 대해서는 [ADR 0062](0062-settings-every-domain-shares-in-publicconfig.ko.md)가 "두 문서"를 대체한다. 그 설정은 `publicConfig.settings`에 둔다.
+> 모든 도메인이 함께 쓰는 설정에 대해서는 [ADR 0062](0062-settings-every-domain-shares-in-publicconfig.ko.md)가 "두 문서"를 대체한다. 그 설정은 `publicConfig.settings`에 둔다. "읽기 실패"가 가리키는 `readDomainWebUISettings`는 이제 `readWebUISettingsRow`다.
 
 ## Summary
 

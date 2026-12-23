@@ -77,9 +77,13 @@ test.describe(
 
       const dialog = await openJsonConfig(page);
 
-      await test.step('the editor holds the public and domain documents', async () => {
+      await test.step('the editor holds the public, domain and global settings', async () => {
         const json = JSON.parse(await readEditorText(page));
-        expect(Object.keys(json).sort()).toEqual(['domain', 'public']);
+        expect(Object.keys(json).sort()).toEqual([
+          'domain',
+          'global',
+          'public',
+        ]);
         // An unsaved number row shows its default as the placeholder.
         const cpuShown =
           cpuBefore ||

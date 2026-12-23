@@ -4,7 +4,7 @@
 
 - 모든 도메인에 값이 하나인 WebUI 설정은 `publicConfig` app config 문서의 `settings` 아래에 둔다. 첫 설정은 `maxDecimalPlaces`다.
 - 시스템 설정에서 superadmin만 저장한다. 로그인한 모든 사용자가 로그인할 때 읽는다.
-- 이 문서는 [ADR 0028](0028-webui-settings-in-the-app-config-settings-key.ko.md) 가운데 설정을 public 문서와 domain 문서에 둔다는 부분만 대체한다. [ADR 0033](0033-scoped-and-merged-app-config-hooks.ko.md)의 로그인 읽기와 settings 층에는 `publicConfig`를 더한다.
+- 이 문서는 [ADR 0028](0028-webui-settings-in-the-app-config-settings-key.ko.md) 가운데 설정을 public 문서와 domain 문서에 둔다는 부분만 대체한다. [ADR 0033](0033-scoped-and-merged-app-config-hooks.ko.md)의 로그인 읽기와 settings 층에는 `publicConfig`를 더하고, [ADR 0034](0034-system-settings-changes-applied-without-a-reload.ko.md) 2절의 다시 만들기에는 세 번째 층으로 더한다.
 
 ## Context
 
