@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL punktu końcowego",
     "FailedToDeleteDeployment": "Nie udało się usunąć wdrożenia.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Obraz",
     "Lifecycle": "Cykl życia",
     "Model": "Model",
     "Name": "Nazwa",
@@ -1531,6 +1532,7 @@
     "Paused": "Wstrzymane",
     "PausedByAutoScaling": "Autoskalowanie",
     "PausedByUser": "Ustawione przez użytkownika",
+    "Port": "Port",
     "Project": "Projekt",
     "ProjectID": "ID projektu",
     "ReplicaSummary": "Repliki",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Grupa zasobów",
     "RevisionNumber": "Rewizja",
     "RevisionNumberTooltip": "Bieżący numer rewizji wdrożenia.",
+    "RuntimeVariant": "Wariant środowiska uruchomieniowego",
     "StrategyType": "Strategia",
     "UpdatedAt": "Zaktualizowano"
   },

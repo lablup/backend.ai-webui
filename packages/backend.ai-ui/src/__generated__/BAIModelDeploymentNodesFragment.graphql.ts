@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c9add09a037687521486b3dcf499bcc5>>
+ * @generated SignedSource<<eaaf6857cb1df271223b0e4444136715>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -54,6 +54,16 @@ export type BAIModelDeploymentNodesFragment$data = ReadonlyArray<{
   readonly runningReplicas: {
     readonly totalCount: number;
   };
+  readonly servingRevision?: {
+    readonly id: string;
+    readonly image: {
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
+    } | null | undefined;
+    readonly ports: ReadonlyArray<{
+      readonly port: number;
+    }>;
+  } | null | undefined;
   readonly state: DeploymentState;
   readonly strategy?: string;
   readonly updatedAt: string;
@@ -90,6 +100,11 @@ return {
       "defaultValue": true,
       "kind": "LocalArgument",
       "name": "withDetails"
+    },
+    {
+      "defaultValue": false,
+      "kind": "LocalArgument",
+      "name": "withImage"
     }
   ],
   "kind": "Fragment",
@@ -340,6 +355,60 @@ return {
           "name": "ownerInfo"
         }
       ]
+    },
+    {
+      "condition": "withImage",
+      "kind": "Condition",
+      "passingValue": true,
+      "selections": [
+        {
+          "alias": "servingRevision",
+          "args": null,
+          "concreteType": "DeploymentRevision",
+          "kind": "LinkedField",
+          "name": "currentRevision",
+          "plural": false,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "Image",
+              "kind": "LinkedField",
+              "name": "image",
+              "plural": false,
+              "selections": [
+                (v0/*: any*/),
+                {
+                  "args": null,
+                  "kind": "FragmentSpread",
+                  "name": "BAIImageNodeSimpleTagV2Fragment"
+                }
+              ],
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "DeploymentRevisionPort",
+              "kind": "LinkedField",
+              "name": "ports",
+              "plural": true,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "port",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ]
     }
   ],
   "type": "Deployment",
@@ -347,6 +416,6 @@ return {
 };
 })();
 
-(node as any).hash = "b5ccc4c5d8376cd733eba1b1578d5107";
+(node as any).hash = "818f6160729cd86be08764e7086676b2";
 
 export default node;

@@ -1,0 +1,13 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import { parseAsStringLiteral } from 'nuqs';
+
+/** The kind tabs of the three deployment lists (ADR 0065); the first is the default. */
+export const DEPLOYMENT_KINDS = ['model', 'general'] as const;
+
+export type DeploymentKind = (typeof DEPLOYMENT_KINDS)[number];
+
+export const deploymentKindParser =
+  parseAsStringLiteral(DEPLOYMENT_KINDS).withDefault('model');

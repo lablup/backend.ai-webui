@@ -9,11 +9,12 @@ import { BAIFlex, BAIFlexProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMatches } from 'react-router-dom';
+import { useLocation, useMatches } from 'react-router-dom';
 
 interface WebUIBreadcrumbProps extends BAIFlexProps {}
 const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
-  // const location = useLocation();
+  // A list passes its address, so the crumb back to it keeps its tab.
+  const listHref: string | undefined = useLocation().state?.listHref;
   const matches = useMatches();
   // matches[0].handle.
 
@@ -57,9 +58,10 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
       <Breadcrumbs variant="supporting">
         {_.map(breadcrumbMatches, (match, index) => {
           const isLast = index === breadcrumbMatches.length - 1;
-          const href =
-            // @ts-ignore
-            match?.handle?.altPath || match.pathname;
+          const href = listHref?.startsWith(`${match.pathname}?`)
+            ? listHref
+            : // @ts-ignore
+              match?.handle?.altPath || match.pathname;
           // @ts-ignore
           const title = match?.handle?.title || t(match?.handle?.labelKey);
           return isLast ? (

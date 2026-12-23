@@ -6,7 +6,9 @@ import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/
 import type {
   DeploymentOrderBy,
   ProjectAdminDeploymentsPageQuery,
+  ModelDeploymentOrderBy,
   ScopedDeploymentFilter,
+  ScopedModelDeploymentFilter,
 } from '../../__generated__/ProjectAdminDeploymentsPageQuery.graphql';
 import type { ProjectAdminDeploymentsPageTerminateMutation } from '../../__generated__/ProjectAdminDeploymentsPageTerminateMutation.graphql';
 import { App } from '../../app-shim';
@@ -20,13 +22,22 @@ import DeploymentStatusCategoryControl, {
   isDeploymentTerminationRequested,
   sanitizeDeploymentFilter,
   DEPLOYMENT_FILTER_KEYS,
+  MODEL_DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
-import { useWebUINavigate } from '../../hooks';
+import {
+  useTabQuerySnapshot,
+  useWebUILocation,
+  useWebUINavigate,
+} from '../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import {
+  deploymentKindParser,
+  type DeploymentKind,
+} from '../DeploymentListPage/helper/deploymentKind';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -58,17 +69,20 @@ import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 interface ProjectAdminDeploymentsContentProps {
   projectId: string;
+  kind: DeploymentKind;
 }
 
 const ProjectAdminDeploymentsContent: React.FC<
   ProjectAdminDeploymentsContentProps
-> = ({ projectId }) => {
+> = ({ projectId, kind }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const webUINavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const location = useWebUILocation();
+  const isModel = kind === 'model';
 
   const [editingDeploymentId, setEditingDeploymentId] = useState<string | null>(
     null,
@@ -110,15 +124,30 @@ const ProjectAdminDeploymentsContent: React.FC<
     'table_column_overrides.ProjectAdminDeploymentsPage',
   );
 
-  const filter = sanitizeDeploymentFilter(rawFilter, DEPLOYMENT_FILTER_KEYS);
+  const filter = sanitizeDeploymentFilter(
+    rawFilter,
+    isModel ? MODEL_DEPLOYMENT_FILTER_KEYS : DEPLOYMENT_FILTER_KEYS,
+  );
+  const scopedFilter =
+    combineFilters<ScopedDeploymentFilter>([
+      filter,
+      deploymentStatusCategoryFilter(statusCategory),
+      // Also matches a deployment nothing manages.
+      isModel ? null : { managedBy: { notEquals: 'MODEL_DEPLOYMENT' } },
+    ]) ?? undefined;
   const queryVariables = {
+    isModel,
     scope: { projectIds: [projectId] },
-    filter:
-      combineFilters<ScopedDeploymentFilter>([
-        filter,
-        deploymentStatusCategoryFilter(statusCategory),
-      ]) ?? undefined,
-    orderBy: variables.orderBy,
+    modelScope: { projectIds: [projectId] },
+    filter: isModel ? undefined : scopedFilter,
+    // The keys left on the model tab are ones both filters have.
+    modelFilter: isModel
+      ? (scopedFilter as ScopedModelDeploymentFilter | undefined)
+      : undefined,
+    orderBy: isModel ? undefined : variables.orderBy,
+    modelOrderBy: isModel
+      ? (variables.orderBy as ReadonlyArray<ModelDeploymentOrderBy> | undefined)
+      : undefined,
     limit: variables.limit,
     offset: variables.offset,
   };
@@ -129,19 +158,50 @@ const ProjectAdminDeploymentsContent: React.FC<
   const data = useLazyLoadQuery<ProjectAdminDeploymentsPageQuery>(
     graphql`
       query ProjectAdminDeploymentsPageQuery(
+        $isModel: Boolean!
         $scope: DeploymentScope!
+        $modelScope: ModelDeploymentScope!
         $filter: ScopedDeploymentFilter
+        $modelFilter: ScopedModelDeploymentFilter
         $orderBy: [DeploymentOrderBy!]
+        $modelOrderBy: [ModelDeploymentOrderBy!]
         $limit: Int
         $offset: Int
       ) {
+        scopedModelDeployments(
+          scope: $modelScope
+          filter: $modelFilter
+          orderBy: $modelOrderBy
+          limit: $limit
+          offset: $offset
+        ) @include(if: $isModel) {
+          totalCount
+          items {
+            ...BAIModelDeploymentNodes_modelDeployments
+            deployment {
+              id
+              entityId
+              name
+              state
+              desiredState
+              targetRevisionId
+              ...BAIModelDeploymentNodesFragment
+              ...DeploymentSettingModal_deployment
+              currentRevision {
+                id
+                revisionNumber
+                ...DeploymentRevisionDetail_revision
+              }
+            }
+          }
+        }
         scopedDeployments(
           scope: $scope
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
-        ) {
+        ) @skip(if: $isModel) {
           totalCount
           items {
             id
@@ -150,7 +210,7 @@ const ProjectAdminDeploymentsContent: React.FC<
             state
             desiredState
             targetRevisionId
-            ...BAIModelDeploymentNodesFragment
+            ...BAIModelDeploymentNodesFragment @arguments(withImage: true)
             ...DeploymentSettingModal_deployment
             currentRevision {
               id
@@ -165,11 +225,18 @@ const ProjectAdminDeploymentsContent: React.FC<
     queryOptions,
   );
 
+  const modelDeployments = filterOutNullAndUndefined(
+    data.scopedModelDeployments?.items,
+  );
   const deploymentNodes = filterOutNullAndUndefined(
-    data.scopedDeployments.items,
+    isModel
+      ? modelDeployments.map((item) => item.deployment)
+      : data.scopedDeployments?.items,
   );
   useDeploymentStatusPolling(deploymentNodes, updateFetchKey);
-  const total = data.scopedDeployments.totalCount;
+  const total =
+    (isModel ? data.scopedModelDeployments : data.scopedDeployments)
+      ?.totalCount ?? 0;
   const editingDeployment =
     editingDeploymentId == null
       ? null
@@ -186,8 +253,19 @@ const ProjectAdminDeploymentsContent: React.FC<
 
   const [commitTerminateMutation, isInFlightTerminateMutation] =
     useMutation<ProjectAdminDeploymentsPageTerminateMutation>(graphql`
-      mutation ProjectAdminDeploymentsPageTerminateMutation($id: UUID!) {
-        terminateDeployment(id: $id) {
+      mutation ProjectAdminDeploymentsPageTerminateMutation(
+        $id: UUID!
+        $isModel: Boolean!
+      ) {
+        terminateModelDeployment(id: $id) @include(if: $isModel) {
+          id
+          deployment {
+            id
+            state
+            desiredState
+          }
+        }
+        terminateDeployment(id: $id) @skip(if: $isModel) {
           id
           state
           desiredState
@@ -211,7 +289,7 @@ const ProjectAdminDeploymentsContent: React.FC<
       propertyLabel: t('deployment.filter.OpenToPublic'),
       type: 'boolean',
     },
-    ...(isLabelable
+    ...(isLabelable && !isModel
       ? [
           {
             key: 'labels.some.key',
@@ -256,8 +334,14 @@ const ProjectAdminDeploymentsContent: React.FC<
         <BAIModelDeploymentNodes
           onEditLabels={isLabelable ? setLabelingDeployment : undefined}
           showLabelsByDefault
-          onLabelClick={(label) => setFilter(toEntityLabelFilter(label))}
+          onLabelClick={
+            isModel
+              ? undefined
+              : (label) => setFilter(toEntityLabelFilter(label))
+          }
           deploymentsFrgmt={deploymentNodes}
+          modelDeploymentsFrgmt={isModel ? modelDeployments : undefined}
+          showImageColumns={!isModel}
           loading={isLoading}
           order={order}
           onChangeOrder={(nextOrder) => setOrder(nextOrder)}
@@ -278,11 +362,11 @@ const ProjectAdminDeploymentsContent: React.FC<
           customizeColumns={(base) => {
             const allowedKeys = [
               'name',
+              ...(isModel ? ['model', 'runtimeVariant'] : ['image', 'port']),
               'status',
+              'replicaSummary',
               'endpointUrl',
               'openToPublic',
-              'replicaSummary',
-              'model',
               'currentRevisionNumber',
               'createdAt',
               'owner',
@@ -300,6 +384,9 @@ const ProjectAdminDeploymentsContent: React.FC<
               'openToPublic',
               'replicaSummary',
               'model',
+              'runtimeVariant',
+              'image',
+              'port',
               'currentRevisionNumber',
               'createdAt',
               'owner',
@@ -328,6 +415,11 @@ const ProjectAdminDeploymentsContent: React.FC<
                               buildProjectPath(
                                 `deployments/${record.entityId}`,
                               ),
+                              {
+                                state: {
+                                  listHref: `${location.pathname}${location.search}`,
+                                },
+                              },
                             )
                           }
                           copyable
@@ -440,7 +532,7 @@ const ProjectAdminDeploymentsContent: React.FC<
         onOk={() => {
           if (!deletingDeployment) return;
           commitTerminateMutation({
-            variables: { id: deletingDeployment.entityId },
+            variables: { id: deletingDeployment.entityId, isModel },
             onCompleted: (_response, errors) => {
               if (errors && errors.length > 0) {
                 logger.error('Failed to terminate deployment', errors);
@@ -474,6 +566,8 @@ const ProjectAdminDeploymentsPage: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
+  const { currentTab: kind, onTabChange } =
+    useTabQuerySnapshot(deploymentKindParser);
 
   return (
     <BAICard
@@ -483,11 +577,20 @@ const ProjectAdminDeploymentsPage: React.FC = () => {
         header: { borderBottom: 'none' },
         body: { paddingTop: 0 },
       }}
+      activeTabKey={kind}
+      onTabChange={onTabChange}
+      tabList={[
+        { key: 'model', label: t('deployment.ModelDeployments') },
+        { key: 'general', label: t('deployment.GeneralDeployments') },
+      ]}
     >
-      <BAIErrorBoundary>
+      <BAIErrorBoundary key={kind}>
         <Suspense fallback={<BAISkeleton />}>
           {currentProject.id ? (
-            <ProjectAdminDeploymentsContent projectId={currentProject.id} />
+            <ProjectAdminDeploymentsContent
+              projectId={currentProject.id}
+              kind={kind}
+            />
           ) : (
             <BAISkeleton />
           )}

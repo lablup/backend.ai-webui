@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL конечной точки",
     "FailedToDeleteDeployment": "Не удалось удалить развёртывание.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Образ",
     "Lifecycle": "Жизненный цикл",
     "Model": "Модель",
     "Name": "Имя",
@@ -1531,6 +1532,7 @@
     "Paused": "Приостановлено",
     "PausedByAutoScaling": "Автомасштабирование",
     "PausedByUser": "Задано пользователем",
+    "Port": "Порт",
     "Project": "Проект",
     "ProjectID": "ID проекта",
     "ReplicaSummary": "Реплики",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Группа ресурсов",
     "RevisionNumber": "Ревизия",
     "RevisionNumberTooltip": "Текущий номер ревизии развёртывания.",
+    "RuntimeVariant": "Вариант среды выполнения",
     "StrategyType": "Стратегия",
     "UpdatedAt": "Обновлено"
   },

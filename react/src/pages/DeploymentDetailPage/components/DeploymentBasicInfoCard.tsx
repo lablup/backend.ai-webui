@@ -153,14 +153,20 @@ const DeploymentOverviewContent: React.FC<{
                 ? t('deployment.DeploymentStopped')
                 : undefined
             }
-            onLabelClick={(label) => {
-              webuiNavigate({
-                pathname: buildProjectPath('deployments'),
-                search: new URLSearchParams({
-                  filter: JSON.stringify(toEntityLabelFilter(label)),
-                }).toString(),
-              });
-            }}
+            // The model deployment list cannot filter by label.
+            onLabelClick={
+              deployment?.managedBy === 'MODEL_DEPLOYMENT'
+                ? undefined
+                : (label) => {
+                    webuiNavigate({
+                      pathname: buildProjectPath('deployments'),
+                      search: new URLSearchParams({
+                        tab: 'general',
+                        filter: JSON.stringify(toEntityLabelFilter(label)),
+                      }).toString(),
+                    });
+                  }
+            }
           />
         </MetadataListItem>
       )}
@@ -217,6 +223,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         projectId
         url
         openToPublic
+        managedBy
         replicaCount
         desiredReplicaCount
         project {

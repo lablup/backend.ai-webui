@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL ปลายทาง",
     "FailedToDeleteDeployment": "ไม่สามารถลบการปรับใช้ได้",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "อิมเมจ",
     "Lifecycle": "วงจรชีวิต",
     "Model": "โมเดล",
     "Name": "ชื่อ",
@@ -1531,6 +1532,7 @@
     "Paused": "หยุดชั่วคราว",
     "PausedByAutoScaling": "ปรับขนาดอัตโนมัติ",
     "PausedByUser": "ผู้ใช้ตั้งค่า",
+    "Port": "พอร์ต",
     "Project": "โปรเจกต์",
     "ProjectID": "รหัสโปรเจกต์",
     "ReplicaSummary": "จำนวนสำเนา",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "กลุ่มทรัพยากร",
     "RevisionNumber": "ฉบับแก้ไข",
     "RevisionNumberTooltip": "หมายเลขฉบับแก้ไขปัจจุบันของการปรับใช้",
+    "RuntimeVariant": "ตัวแปรรันไทม์",
     "StrategyType": "กลยุทธ์",
     "UpdatedAt": "วันที่อัปเดต"
   },

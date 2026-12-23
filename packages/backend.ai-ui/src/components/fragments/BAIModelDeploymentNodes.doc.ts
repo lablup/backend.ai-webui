@@ -54,6 +54,19 @@ export const docs = {
       required: true,
     },
     {
+      name: 'modelDeploymentsFrgmt',
+      type: 'BAIModelDeploymentNodes_modelDeployments$key',
+      description:
+        'Plural fragment reference on `ModelDeployment`, matched to the rows by `entityId`. Adds the runtime variant column and reads the model column from the current model revision.',
+    },
+    {
+      name: 'showImageColumns',
+      type: 'boolean',
+      description:
+        'Adds the image and port columns of the current revision. Spread the row fragment with `@arguments(withImage: true)`.',
+      default: 'false',
+    },
+    {
       name: 'customizeColumns',
       type: '(baseColumns: BAIColumnsType<ModelDeploymentNodeInList>) => BAIColumnsType<ModelDeploymentNodeInList>',
       description:

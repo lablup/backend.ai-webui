@@ -86,17 +86,20 @@ flowchart TD
 
 ### 3. 자기 상태를 가진 tab을 둔 host는 `useTabQuerySnapshot`을 부른다
 
-- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser)`는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
+- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser, { key, isActive })`(중첩 탭 묶음이 아니면 `key`는 `tab`, `isActive`는 `true`, ADR 0065)는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
 - **What the hook stores**: hook은 방문한 각 tab의 `location.search` 원문을 `queryMapRef`에 둔다. `onTabChange(key)`는 `search`만 넘겨 `useWebUINavigate()`를 부르고, `search`는 저장된 문자열이나 `?tab=<key>`다. 그래서 pathname은 그대로다. 이 navigation은 history entry를 하나 쌓는다.
 - **Children**: 각 child tab은 자기 URL key를 선언하고, host는 child를 바꾸지 않는다. host는 child의 key를 자기 state로 끌어올리지 않고 prop으로 내려 주지도 않는다.
 - **Callers**:
 
-| Page               | Tabs                                         |
-| ------------------ | -------------------------------------------- |
-| `AdminSessionPage` | `compute-sessions`, `pending-sessions`       |
-| `EnvironmentPage`  | `image`, `preset`, `registry`                |
-| `ResourcesPage`    | `agents`, `storages`, `resourceGroup`        |
-| `StatisticsPage`   | `allocation-history`, `user-session-history` |
+| Page                           | Tabs                                         |
+| ------------------------------ | -------------------------------------------- |
+| `AdminSessionPage`             | `compute-sessions`, `pending-sessions`       |
+| `EnvironmentPage`              | `image`, `preset`, `registry`                |
+| `ResourcesPage`                | `agents`, `storages`, `resourceGroup`        |
+| `StatisticsPage`               | `allocation-history`, `user-session-history` |
+| `DeploymentListPage`           | `model`, `general`                           |
+| `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
+| `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 
@@ -113,7 +116,7 @@ flowchart TD
 - **Switch order**: tab handler는 먼저 nuqs setter(`setQueryParams`나 `setQuery`)에 `null`을 넘긴다. 그다음 새 `type`이나 `statusCategory` 값과 함께 저장된 `queryParams`나 기본 `queryParams`를 쓴다. 마지막으로 `tablePaginationOption`을 되살린다. 처음의 reset이 떠나는 tab의 key가 URL에 남지 않게 한다.
 - **Page-level keys**: `AdminComputeSessionListPage`의 `view`처럼 tab이 아니라 page에 속한 key는 snapshot에 넣지 않고 전환마다 다시 쓴다.
 - **Files**: `AdminComputeSessionListPage`, `ComputeSessionListPage`, `VFolderNodeListPage`, `AdminVFolderNodeListPage`.
-- **Page-level tab set with this order**: `AdminDeploymentPage`는 `queryMapRef`의 key를 `tab`으로 하고, 같은 순서로 `history: 'replace'`를 써서 전환한다. 이 page는 click handler에서 들어오는 tab의 query도 시작한다. 이 page는 mount와 tab click 때만 load하므로, 뒤로 가기나 앞으로 가기는 목록을 다시 load하지 않는다.
+- **Page-level tab set with this order**: `AdminDeploymentPage`는 `queryMapRef`의 key를 `tab`으로 하고, 같은 순서로 `history: 'replace'`를 써서 전환한다. 이 page는 click handler에서 들어오는 tab의 query도 시작한다. 이 page는 mount와 tab click 때만 load하므로, 뒤로 가기나 앞으로 가기는 목록을 다시 load하지 않는다. 배포 tab은 자기 목록을 스스로 load하므로 다시 load한다.
 
 ### 6. router가 바꾸는 tab은 router location에서 읽는다
 

@@ -7,11 +7,6 @@ import type {
   DeploymentRevisionPresetOrderBy,
 } from '../../__generated__/AdminDeploymentPresetQuery.graphql';
 import type {
-  AdminDeploymentFilter,
-  AdminDeploymentQuery as AdminDeploymentQueryType,
-  DeploymentOrderBy,
-} from '../../__generated__/AdminDeploymentQuery.graphql';
-import type {
   AdminModelCardQuery as AdminModelCardQueryType,
   ModelCardOrderBy,
   ScopedModelCardFilter,
@@ -32,13 +27,8 @@ import type {
   RuntimeVariantPresetOrderBy,
 } from '../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import {
-  deploymentStatusCategoryFilter,
-  deploymentStatusCategoryOf,
-  omitDeploymentStatusCategoryScope,
-  sanitizeDeploymentFilter,
-  ADMIN_DEPLOYMENT_FILTER_KEYS,
-} from '../../components/DeploymentStatusCategoryControl';
+import BAITabs from '../../components/BAITabs';
+import { sanitizeDeploymentFilter } from '../../components/DeploymentStatusCategoryControl';
 import {
   convertFirstV2OrderByToString,
   convertToV2OrderBy,
@@ -47,13 +37,11 @@ import {
   ADMIN_MODEL_CARD_FILTER_KEYS,
   sanitizeModelCardFilter,
 } from '../../helper/modelCardFilter';
-import { useCurrentDomain } from '../../hooks';
+import { useCurrentDomain, useTabQuerySnapshot } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import AdminDeployment, {
-  AdminDeploymentQuery,
-  sanitizeDeploymentOrder,
-} from './components/AdminDeployment';
+import { deploymentKindParser } from '../DeploymentListPage/helper/deploymentKind';
+import AdminDeployment from './components/AdminDeployment';
 import AdminDeploymentPreset, {
   AdminDeploymentPresetQuery,
 } from './components/AdminDeploymentPreset';
@@ -73,7 +61,7 @@ import AdminRuntimeVariantList, {
 import AdminRuntimeVariantPreset, {
   AdminRuntimeVariantPresetQuery,
 } from './components/AdminRuntimeVariantPreset';
-import { BAISkeleton } from 'backend.ai-ui';
+import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
 import { BAICard, type BAICardProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -121,6 +109,8 @@ const DEFAULT_ORDER_BY_TAB: Record<TabKey, string | null> = {
 type DeploymentTabQueryParams = {
   filter: unknown;
   order: string | null;
+  /** The kind tab of the deployments tab. */
+  kind?: string | null;
 };
 
 const AdminDeploymentPage: React.FC = () => {
@@ -141,6 +131,8 @@ const AdminDeploymentPage: React.FC = () => {
       tab: tabParser,
       order: parseAsString,
       filter: parseAsJson<unknown>((value) => value),
+      // Listed so a tab switch clears and restores it with the rest.
+      kind: parseAsString,
     },
     { history: 'replace' },
   );
@@ -161,19 +153,28 @@ const AdminDeploymentPage: React.FC = () => {
     >
   >({
     [currentTab]: {
-      queryParams: { filter: queryParams.filter, order: queryParams.order },
+      queryParams: {
+        filter: queryParams.filter,
+        order: queryParams.order,
+        kind: queryParams.kind,
+      },
       tablePaginationOption,
     },
   });
   useEffect(() => {
     queryMapRef.current[currentTab] = {
-      queryParams: { filter: queryParams.filter, order: queryParams.order },
+      queryParams: {
+        filter: queryParams.filter,
+        order: queryParams.order,
+        kind: queryParams.kind,
+      },
       tablePaginationOption,
     };
   }, [
     currentTab,
     queryParams.filter,
     queryParams.order,
+    queryParams.kind,
     tablePaginationOption,
   ]);
 
@@ -182,27 +183,15 @@ const AdminDeploymentPage: React.FC = () => {
   // switch; only a full page reload resets it.
 
   // --- Deployments tab ---
-  const [deploymentQueryRef, loadDeploymentQuery] =
-    useQueryLoader<AdminDeploymentQueryType>(AdminDeploymentQuery);
+  // It loads its own list; the page holds the kind tabs so their stored
+  // addresses outlive a switch to another tab.
+  const { currentTab: deploymentKind, onTabChange: onDeploymentKindChange } =
+    useTabQuerySnapshot(deploymentKindParser, {
+      key: 'kind',
+      isActive: currentTab === 'deployments',
+    });
   const [deploymentColumnOverrides, setDeploymentColumnOverrides] =
     useBAISettingUserState('table_column_overrides.AdminDeployment');
-
-  const reloadDeployments = (
-    variables: AdminDeploymentQueryType['variables'],
-    options?: UseQueryLoaderLoadQueryOptions,
-  ) => {
-    const nextLimit = variables.limit ?? 10;
-    const nextOffset = variables.offset ?? 0;
-    setQueryParams({
-      filter: variables.filter ?? null,
-      order: convertFirstV2OrderByToString(variables.orderBy),
-    });
-    setTablePaginationOption({
-      pageSize: nextLimit,
-      current: nextOffset > 0 ? Math.floor(nextOffset / nextLimit) + 1 : 1,
-    });
-    loadDeploymentQuery(variables, options);
-  };
 
   // --- Model store management tab ---
   const { id: currentDomainId } = useCurrentDomain();
@@ -350,36 +339,6 @@ const AdminDeploymentPage: React.FC = () => {
         ? (pagination.current - 1) * pagination.pageSize
         : 0;
     switch (tab) {
-      case 'deployments':
-        if (!deploymentQueryRef) {
-          const urlFilter = params.filter as AdminDeploymentFilter | null;
-          loadDeploymentQuery(
-            {
-              // The tab owns `desiredState` and `replicaCount`: a link from
-              // elsewhere, or one saved before v2, is rescoped.
-              filter: {
-                ...omitDeploymentStatusCategoryScope(
-                  sanitizeDeploymentFilter(
-                    urlFilter,
-                    ADMIN_DEPLOYMENT_FILTER_KEYS,
-                  ),
-                ),
-                ...deploymentStatusCategoryFilter(
-                  deploymentStatusCategoryOf(urlFilter),
-                ),
-              },
-              // `loadTab` runs before the tab mounts, so a URL-supplied
-              // sorter the table does not know is dropped here.
-              orderBy: convertToV2OrderBy<DeploymentOrderBy>(
-                sanitizeDeploymentOrder(params.order),
-              ),
-              limit,
-              offset,
-            },
-            { fetchPolicy: 'store-and-network' },
-          );
-        }
-        break;
       case 'model-store-management': {
         // No longer project-scoped, so loading once is enough.
         if (!modelCardQueryRef) {
@@ -500,6 +459,7 @@ const AdminDeploymentPage: React.FC = () => {
       tab,
       filter: stored.queryParams.filter,
       order: stored.queryParams.order,
+      kind: stored.queryParams.kind ?? null,
     });
     setTablePaginationOption(nextPagination);
     loadTab(tab, stored.queryParams, nextPagination);
@@ -562,18 +522,31 @@ const AdminDeploymentPage: React.FC = () => {
       <Suspense fallback={<BAISkeleton />}>
         {currentTab === 'deployments' && (
           <BAIErrorBoundary>
-            {deploymentQueryRef ? (
-              <AdminDeployment
-                queryRef={deploymentQueryRef}
-                onReload={reloadDeployments}
-                tableSettings={{
-                  columnOverrides: deploymentColumnOverrides,
-                  onColumnOverridesChange: setDeploymentColumnOverrides,
-                }}
+            <BAIFlex direction="column" align="stretch" gap="sm">
+              <BAITabs
+                activeKey={deploymentKind}
+                onChange={onDeploymentKindChange}
+                items={[
+                  {
+                    key: 'model',
+                    label: t('deployment.ModelDeployments'),
+                  },
+                  {
+                    key: 'general',
+                    label: t('deployment.GeneralDeployments'),
+                  },
+                ]}
               />
-            ) : (
-              <BAISkeleton />
-            )}
+              <Suspense key={deploymentKind} fallback={<BAISkeleton />}>
+                <AdminDeployment
+                  kind={deploymentKind}
+                  tableSettings={{
+                    columnOverrides: deploymentColumnOverrides,
+                    onColumnOverridesChange: setDeploymentColumnOverrides,
+                  }}
+                />
+              </Suspense>
+            </BAIFlex>
           </BAIErrorBoundary>
         )}
         {currentTab === 'model-store-management' && (

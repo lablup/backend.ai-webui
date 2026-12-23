@@ -86,17 +86,20 @@ flowchart TD
 
 ### 3. A host with self-contained tabs calls `useTabQuerySnapshot`
 
-- **Signature**: `useTabQuerySnapshot(tabParser)` in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`.
+- **Signature**: `useTabQuerySnapshot(tabParser, { key, isActive })` (`key` is `tab` and `isActive` is `true` unless a nested tab set says otherwise, ADR 0065) in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`.
 - **What the hook stores**: The hook keeps the raw `location.search` of each visited tab in a `queryMapRef`. `onTabChange(key)` calls `useWebUINavigate()` with only `search`, set to the stored string or to `?tab=<key>`, so the pathname stays. The navigation pushes a history entry.
 - **Children**: Each child tab declares its own URL keys and is not changed by the host. The host does not hoist a child's keys into its own state and does not pass them down as props.
 - **Callers**:
 
-| Page               | Tabs                                         |
-| ------------------ | -------------------------------------------- |
-| `AdminSessionPage` | `compute-sessions`, `pending-sessions`       |
-| `EnvironmentPage`  | `image`, `preset`, `registry`                |
-| `ResourcesPage`    | `agents`, `storages`, `resourceGroup`        |
-| `StatisticsPage`   | `allocation-history`, `user-session-history` |
+| Page                           | Tabs                                         |
+| ------------------------------ | -------------------------------------------- |
+| `AdminSessionPage`             | `compute-sessions`, `pending-sessions`       |
+| `EnvironmentPage`              | `image`, `preset`, `registry`                |
+| `ResourcesPage`                | `agents`, `storages`, `resourceGroup`        |
+| `StatisticsPage`               | `allocation-history`, `user-session-history` |
+| `DeploymentListPage`           | `model`, `general`                           |
+| `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
+| `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
 
 ### 4. A page that owns its tabs' queries uses `useKeyedSnapshot`
 
@@ -113,7 +116,7 @@ flowchart TD
 - **Switch order**: The tab handler first passes `null` to its nuqs setter (`setQueryParams` or `setQuery`), then writes the stored or default `queryParams` with the new `type` or `statusCategory` value, then restores `tablePaginationOption`. The reset keeps keys of the departing tab from staying in the URL.
 - **Page-level keys**: A key that belongs to the page and not to a tab, such as `view` in `AdminComputeSessionListPage`, stays out of the snapshot and is written back on every switch.
 - **Files**: `AdminComputeSessionListPage`, `ComputeSessionListPage`, `VFolderNodeListPage`, `AdminVFolderNodeListPage`.
-- **Page-level tab set with this order**: `AdminDeploymentPage` keys its `queryMapRef` by `tab` and switches in the same order, with `history: 'replace'`. It also starts the arriving tab's query in the click handler. It loads only on mount and on a tab click, so a back or forward does not reload its list.
+- **Page-level tab set with this order**: `AdminDeploymentPage` keys its `queryMapRef` by `tab` and switches in the same order, with `history: 'replace'`. It also starts the arriving tab's query in the click handler. It loads only on mount and on a tab click, so a back or forward does not reload its list; its Deployments tab loads its own list and does.
 
 ### 6. A router-driven tab is read from the router location
 

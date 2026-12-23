@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL điểm cuối",
     "FailedToDeleteDeployment": "Không thể xóa triển khai.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Image",
     "Lifecycle": "Vòng đời",
     "Model": "Mô hình",
     "Name": "Tên",
@@ -1531,6 +1532,7 @@
     "Paused": "Tạm dừng",
     "PausedByAutoScaling": "Tự động mở rộng quy mô",
     "PausedByUser": "Do người dùng đặt",
+    "Port": "Cổng",
     "Project": "Dự án",
     "ProjectID": "ID dự án",
     "ReplicaSummary": "Số bản sao",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Nhóm tài nguyên",
     "RevisionNumber": "Phiên bản",
     "RevisionNumberTooltip": "Số phiên bản hiện tại của triển khai.",
+    "RuntimeVariant": "Biến thể thời gian chạy",
     "StrategyType": "Chiến lược",
     "UpdatedAt": "Ngày cập nhật"
   },

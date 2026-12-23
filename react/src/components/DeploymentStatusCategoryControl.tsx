@@ -121,6 +121,23 @@ export const ADMIN_DEPLOYMENT_FILTER_KEYS = [
   'replicas.some.traffic',
 ] as const;
 
+/** `ScopedModelDeploymentFilter` has no `labels`. */
+export const MODEL_DEPLOYMENT_FILTER_KEYS = [
+  'name',
+  'url',
+  'openToPublic',
+] as const;
+
+/** `AdminModelDeploymentFilter` has no `labels` and no `replicas`. */
+export const ADMIN_MODEL_DEPLOYMENT_FILTER_KEYS = [
+  ...MODEL_DEPLOYMENT_FILTER_KEYS,
+  'resourceGroupId',
+  'projectId',
+  'createdAt',
+  'terminatedAt',
+  'creatorId',
+] as const;
+
 /**
  * Keeps the conditions of a stored (URL) filter whose key is one of `keys`
  * (dotted paths) and the `AND`, `OR` and `NOT` combinators around them. The

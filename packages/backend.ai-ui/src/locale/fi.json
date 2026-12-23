@@ -1523,6 +1523,7 @@
     "EndpointURL": "Päätepisteen URL",
     "FailedToDeleteDeployment": "Käyttöönoton poistaminen epäonnistui.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Kuva",
     "Lifecycle": "Elinkaari",
     "Model": "Malli",
     "Name": "Nimi",
@@ -1531,6 +1532,7 @@
     "Paused": "Keskeytetty",
     "PausedByAutoScaling": "Automaattinen skaalaus",
     "PausedByUser": "Käyttäjän asettama",
+    "Port": "Portti",
     "Project": "Projekti",
     "ProjectID": "Projektin tunnus",
     "ReplicaSummary": "Kopioita",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Resurssiryhmä",
     "RevisionNumber": "Revisio",
     "RevisionNumberTooltip": "Käyttöönoton nykyinen revisionumero.",
+    "RuntimeVariant": "Suoritusaikamuunnos",
     "StrategyType": "Strategia",
     "UpdatedAt": "Päivitetty"
   },
