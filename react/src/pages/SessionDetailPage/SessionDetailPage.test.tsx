@@ -511,6 +511,10 @@ describe('SessionDetailPage', () => {
     expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
 
     await answerRefresh(environment);
+    // Nothing read before the start stands in for the running session.
+    expect(
+      screen.queryByText('session.usageTrend.NoMetricsYet'),
+    ).not.toBeInTheDocument();
     await answerMetrics(environment, '20');
 
     expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
