@@ -47,15 +47,32 @@ const renderPanel = async (presets: Array<typeof PRESET> = [PRESET]) => {
       <QueryClientProvider client={client}>
         <RelayEnvironmentProvider environment={environment}>
           <NodeGpuUtilizationPanel
-            fetchKey="first"
-            {...({
-              vars: {
-                timeRange: {
-                  after: '2026-01-01T00:00:00.000Z',
-                  before: '2026-01-01T01:00:00.000Z',
-                },
+            panel={{
+              id: 'panel-id',
+              key: 'nodeGpuUtilization',
+              columnSpan: 2,
+              rowSpan: 3,
+            }}
+            scope={{
+              kind: 'projects',
+              projectIds: 'all',
+              domain: { id: 'domain-id', name: 'default' },
+            }}
+            vars={{
+              range: 'now-1h',
+              timeRange: {
+                after: '2026-01-01T00:00:00.000Z',
+                before: '2026-01-01T01:00:00.000Z',
               },
-            } as any)}
+              refreshedAt: Date.parse('2026-01-01T01:00:00.000Z'),
+              currentProjectId: null,
+              resourceGroup: 'rg',
+            }}
+            fetchKey="first"
+            manualFetchKey="first"
+            isRefetching={false}
+            queryRefs={{}}
+            onRefresh={() => {}}
           />
         </RelayEnvironmentProvider>
       </QueryClientProvider>,
