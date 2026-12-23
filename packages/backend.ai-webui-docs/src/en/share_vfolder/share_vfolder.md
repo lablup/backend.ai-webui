@@ -144,8 +144,10 @@ button next to the folder in the folder list to open the Shared Folder
 Permission modal. In the permission table, click the leave icon in the
 **Controls** column to leave the shared folder. A confirmation dialog will
 appear before the action is completed. If the folder is also shared with the
-current project, you leave the project's share under **Current Project** and your
-own share under **My Project**; under **All**, you leave the project's share if
-you are allowed to, and otherwise your own.
+current project, you leave your own share under **My Project** and the project's
+share under **Current Project**; under **All**, you leave the project's share if
+you have permission to, and otherwise your own. Leaving the project's share
+requires permission and removes the folder for all members of the project. To
+give up only your own access, select **My Project** first.
 
 ![=650px](../images/leave_shared_folder.webp)
