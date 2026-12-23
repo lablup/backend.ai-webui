@@ -207,7 +207,7 @@
 ## 영구 삭제
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 확인 문구를 넣고 영구 삭제를 누른다
-- 기대 결과: 창이 닫히고 영구 삭제 요청 안내가 보인다
+- 기대 결과: 창이 닫히고 삭제 요청 안내가 보인다
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "영구 삭제"

@@ -175,6 +175,7 @@ const generateMockProject = (id: number, overrides = {}) => ({
   name: `project-${id}`,
   description: `Description for project ${id}`,
   state: id % 3 !== 0 ? 'READY' : 'DELETED',
+  desiredState: null,
   createdAt: new Date(Date.now() - id * 7 * 24 * 60 * 60 * 1000).toISOString(),
   updatedAt: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
   integrationName: id % 2 === 0 ? `integration-${id}` : null,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2af01c640f61259c0784c30bbfc8b922>>
+ * @generated SignedSource<<32d3e9b06ac7ebd0f9c540b726f2559d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectDesiredState = "PURGED" | "%future added value";
 export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
 export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -27,6 +28,7 @@ export type BAIProjectTableFragment$data = ReadonlyArray<{
   };
   readonly createdAt: string;
   readonly description: string | null | undefined;
+  readonly desiredState: ProjectDesiredState | null | undefined;
   readonly domain: {
     readonly name: string;
   } | null | undefined;
@@ -129,6 +131,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
       "storageKey": null
     },
     {
@@ -298,6 +307,6 @@ return {
 };
 })();
 
-(node as any).hash = "1239d100f26c28991b4e1fbbc52f925c";
+(node as any).hash = "b214bde741d5ccb3f0832bb599ba1de1";
 
 export default node;

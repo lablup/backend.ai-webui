@@ -22,6 +22,8 @@ import ProjectAdminSettingModal, {
   selectProjectAdminRoles,
 } from './components/ProjectAdminSettingModal';
 import ProjectMembersModal from './components/ProjectMembersModal';
+import { useLastPageFallback } from './hooks/useLastPageFallback';
+import { Badge } from '@lablup/ui-common/Badge';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
@@ -45,6 +47,8 @@ import {
   useToggle,
   BAISegmentedControl,
   BAISegmentedControlItem,
+  BAIText,
+  useStatusPolling,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -179,6 +183,8 @@ const ProjectPage = () => {
           items {
             id
             entityId
+            state
+            desiredState
             ...BAIProjectSettingModalFragment
             ...BAIProjectTableFragment
             ...BAIProjectBulkEditModalFragment
@@ -217,10 +223,51 @@ const ProjectPage = () => {
         purgeProject(id: $id) {
           id
           state
+          desiredState
         }
       }
     `,
   );
+
+  useLastPageFallback({
+    current: tablePaginationOption.current,
+    pageSize: tablePaginationOption.pageSize,
+    totalCount: adminProjects.totalCount,
+    isStale:
+      deferredFetchKey !== fetchKey ||
+      deferredValueQueryVariables !== queryVariables,
+    onChangePage: (current) => setTablePaginationOption({ current }),
+  });
+
+  // The worker purges later: the rows being purged are re-read until they go.
+  useStatusPolling({
+    nodesQuery: graphql`
+      query ProjectPagePurgingQuery($ids: [ID!]!) {
+        nodes(ids: $ids) {
+          ... on Project {
+            id
+            state
+            desiredState
+          }
+        }
+      }
+    `,
+    transitionIds: _.map(
+      _.filter(
+        adminProjects.items,
+        (project) =>
+          project.state === 'PURGING' || project.desiredState != null,
+      ),
+      'id',
+    ),
+    onStableTick: _.noop,
+    onVanished: (ids) => {
+      setSelectedProjectList((prev) =>
+        prev.filter((project) => !ids.includes(project.id)),
+      );
+      updateFetchKey();
+    },
+  });
 
   // Open the project admin setting modal with a preloaded query so the row
   // action button (not the modal) carries the initial loading state: the
@@ -301,7 +348,7 @@ const ProjectPage = () => {
     }
     try {
       await mutatePurgeProject({ id: purgingProject.entityId });
-      message.success(t('project.ProjectPurged'));
+      message.success(t('project.ProjectPurgeRequested'));
       removeFromSelection(purgingProject.id);
       setPurgingProject(null);
       updateFetchKey();
@@ -456,9 +503,26 @@ const ProjectPage = () => {
                     ...col,
                     render: (_name: string, record: ProjectInList) => {
                       const isModelStore = record.type === 'MODEL_STORE';
+                      const isPurging =
+                        record.state === 'PURGING' ||
+                        record.desiredState != null;
                       return (
                         <BAINameActionCell
-                          title={record.name}
+                          title={
+                            isPurging ? (
+                              <BAIFlex gap="xs">
+                                <BAIText ellipsis={{ tooltip: true }}>
+                                  {record.name}
+                                </BAIText>
+                                <Badge
+                                  variant="warning"
+                                  label={t('general.Deleting')}
+                                />
+                              </BAIFlex>
+                            ) : (
+                              record.name
+                            )
+                          }
                           showActions="always"
                           actions={[
                             ...(record.state === 'READY'
@@ -467,6 +531,7 @@ const ProjectPage = () => {
                                     key: 'members',
                                     title: t('project.Members'),
                                     icon: <UsersIcon />,
+                                    disabled: isPurging,
                                     onClick: () => {
                                       setMembersProject(record);
                                     },
@@ -477,7 +542,7 @@ const ProjectPage = () => {
                               key: 'set-project-admin',
                               title: t('project.SetProjectAdmin'),
                               icon: <ShieldUserIcon />,
-                              disabled: isModelStore,
+                              disabled: isModelStore || isPurging,
                               action: () =>
                                 openProjectAdminSettingModal(record),
                             },
@@ -485,7 +550,7 @@ const ProjectPage = () => {
                               key: 'edit',
                               title: t('project.EditProject'),
                               icon: <SquarePenIcon />,
-                              disabled: isModelStore,
+                              disabled: isModelStore || isPurging,
                               onClick: () => {
                                 const node = _.find(adminProjects.items, {
                                   id: record.id,
@@ -503,7 +568,7 @@ const ProjectPage = () => {
                                     title: t('project.Deactivate'),
                                     icon: <BanIcon />,
                                     type: 'danger' as const,
-                                    disabled: isModelStore,
+                                    disabled: isModelStore || isPurging,
                                     popConfirm: {
                                       title: t('project.DeactivateProject'),
                                       description: record.name,
@@ -519,9 +584,7 @@ const ProjectPage = () => {
                                     key: 'activate',
                                     title: t('project.Activate'),
                                     icon: <UndoIcon />,
-                                    disabled:
-                                      isModelStore ||
-                                      record.state === 'PURGING',
+                                    disabled: isModelStore || isPurging,
                                     popConfirm: {
                                       title: t('project.ActivateProject'),
                                       description: record.name,
@@ -535,9 +598,7 @@ const ProjectPage = () => {
                                     title: t('project.Purge'),
                                     icon: <Trash2 size="1em" />,
                                     type: 'danger' as const,
-                                    disabled:
-                                      isModelStore ||
-                                      record.state === 'PURGING',
+                                    disabled: isModelStore || isPurging,
                                     onClick: () => {
                                       setPurgingProject(record);
                                     },
@@ -573,7 +634,10 @@ const ProjectPage = () => {
             },
             selectedRowKeys: _.map(selectedProjectList, 'id'),
             getCheckboxProps: (record) => ({
-              disabled: _.get(record, 'type') === 'MODEL_STORE',
+              disabled:
+                record.type === 'MODEL_STORE' ||
+                record.state === 'PURGING' ||
+                record.desiredState != null,
             }),
           }}
         />

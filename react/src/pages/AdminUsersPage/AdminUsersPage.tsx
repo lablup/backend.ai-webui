@@ -20,8 +20,8 @@ import AdminUserLoginSessionList from './components/AdminUserLoginSessionList';
 import AdminUserManagement, {
   AdminUserManagementQuery,
   USER_LIST_DEFAULT_PAGE_SIZE,
+  userListFilterOf,
   type AdminUserListState,
-  type AdminUserListStatus,
 } from './components/AdminUserManagement';
 // The tab-list item shape now comes from `BAICard` itself (`BAICardTabItem`,
 // restated in BUI when the card stopped being antd's) instead of the deep
@@ -31,7 +31,6 @@ import {
   BAICard,
   BAISkeleton,
   availableUserV2SorterValues,
-  combineFilters,
   toV2GraphQLFilter,
   type BAICardTabItem,
 } from 'backend.ai-ui';
@@ -79,17 +78,6 @@ const defaultSnapshotOf = (): TabSnapshot => ({
     pageSize: USER_LIST_DEFAULT_PAGE_SIZE,
   },
 });
-
-// The Inactive tab lists every user that cannot log in: an inactive user, a
-// deleted one and one being purged. Without a `state` condition the server
-// returns only the `READY` users.
-const statusFilterOf = (status: AdminUserListStatus): ScopedUserFilter =>
-  status === 'ACTIVE'
-    ? { isActive: true }
-    : {
-        state: { in: ['READY', 'DELETED', 'PURGING'] },
-        OR: [{ isActive: false }, { state: { in: ['DELETED', 'PURGING'] } }],
-      };
 
 const AdminUsersPage: React.FC = () => {
   'use memo';
@@ -149,11 +137,7 @@ const AdminUsersPage: React.FC = () => {
 
   const usersVariablesOf = (state: AdminUserListState): UsersVariables => ({
     scope: { domainIds: [currentDomainId] },
-    filter:
-      combineFilters<ScopedUserFilter>([
-        statusFilterOf(state.status),
-        state.filter,
-      ]) ?? undefined,
+    filter: userListFilterOf(state.status, state.filter),
     orderBy: convertToV2OrderBy<UserOrderBy>(state.order),
     limit: state.pageSize,
     offset: (state.current - 1) * state.pageSize,

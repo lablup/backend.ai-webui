@@ -7,7 +7,8 @@ import '../../../../__test__/resizeObserver.mock.js';
 import type { AdminUserManagementQuery as QueryType } from '../../../__generated__/AdminUserManagementQuery.graphql';
 import AdminUserManagement from './AdminUserManagement';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider, type PreloadedQuery } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -55,7 +56,9 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   BAIAdminUserV2Table: ({
     usersFrgmt,
     customizeColumns,
+    rowSelection,
   }: {
+    rowSelection: { onChange: (keys: string[]) => void };
     usersFrgmt: ReadonlyArray<{ id: string }>;
     customizeColumns: (columns: object[]) => Array<{
       render: (value: unknown, record: object) => React.ReactNode;
@@ -64,6 +67,14 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
     const [nameColumn] = customizeColumns([{}]);
     return (
       <table>
+        <caption>
+          <button
+            type="button"
+            onClick={() => rowSelection.onChange(['member'])}
+          >
+            select member
+          </button>
+        </caption>
         <tbody>
           {usersFrgmt.map((item) => (
             <tr key={item.id}>
@@ -97,7 +108,14 @@ const users = vi.hoisted(() => [
   { entityId: 'watcher', email: 'watcher@example.com', role: 'MONITOR' },
 ]);
 
-const renderList = async () => {
+const renderList = async ({
+  purging = [] as string[],
+  onReload = vi.fn(),
+  userState = {} as { state?: string; desiredState?: string | null },
+  current = 1,
+  // What the query on screen was loaded with.
+  queryVariables = {} as { offset?: number; filter?: object },
+} = {}) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
@@ -107,16 +125,23 @@ const renderList = async () => {
           ...user,
           id: user.entityId,
           isActive: true,
-          state: 'READY',
-          desiredState: null,
+          state: purging.includes(user.entityId) ? 'DELETED' : 'READY',
+          desiredState: purging.includes(user.entityId) ? 'PURGED' : null,
+          ...(user.entityId === 'member' ? userState : {}),
         })),
       }),
     }),
   );
   const queryRef = {
-    variables: { scope: { domainIds: ['domain-id'] }, limit: 10, offset: 0 },
+    variables: {
+      scope: { domainIds: ['domain-id'] },
+      limit: 10,
+      offset: (current - 1) * 10,
+      filter: { isActive: true },
+      ...queryVariables,
+    },
   } as unknown as PreloadedQuery<QueryType>;
-  render(
+  const listOf = (page: number) => (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
         <AdminUserManagement
@@ -125,15 +150,19 @@ const renderList = async () => {
             status: 'ACTIVE',
             filter: null,
             order: null,
-            current: 1,
+            current: page,
             pageSize: 10,
           }}
-          onReload={vi.fn()}
+          onReload={onReload}
         />
       </Suspense>
-    </RelayEnvironmentProvider>,
+    </RelayEnvironmentProvider>
   );
+  const { rerender } = render(listOf(current));
   await screen.findAllByText('member@example.com');
+  return Object.assign(environment, {
+    goToPage: (page: number) => rerender(listOf(page)),
+  });
 };
 
 const actionsOf = (email: string) => {
@@ -187,4 +216,138 @@ describe('AdminUserManagement', () => {
     expect(createButton()).not.toBeInTheDocument();
     users.forEach(({ email }) => expect(actionsOf(email)).toEqual([]));
   });
+
+  it('marks a user being purged and hides its write actions', async () => {
+    viewer.isSuperAdmin = true;
+    viewer.isDomainAdmin = false;
+    await renderList({ purging: ['member'] });
+
+    const row = screen.getByText('member@example.com').closest('tr')!;
+    expect(row).toHaveTextContent('general.Deleting');
+    expect(actionsOf('member@example.com')).toEqual([]);
+    expect(
+      row.querySelector('[data-testid="bai-name-action-purge"]'),
+    ).toBeNull();
+    expect(screen.getAllByText('general.Deleting')).toHaveLength(1);
+  });
+
+  it('reads the purging users again and reloads once they are gone', async () => {
+    const onReload = vi.fn();
+    const environment = await renderList({ purging: ['member'], onReload });
+
+    await waitFor(
+      () => expect(environment.mock.getAllOperations()).toHaveLength(1),
+      { timeout: 3000 },
+    );
+    const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.variables).toEqual({ ids: ['member'] });
+    act(() => {
+      environment.mock.resolve(operation, { data: { nodes: [null] } });
+    });
+
+    await waitFor(() =>
+      expect(onReload).toHaveBeenCalledWith(
+        expect.objectContaining({ current: 1 }),
+        { fetchPolicy: 'network-only' },
+      ),
+    );
+  });
+
+  it('asks for nothing while no user is being purged', async () => {
+    const environment = await renderList();
+
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+
+  it('hides the writes of a ready user whose purge is requested', async () => {
+    viewer.isSuperAdmin = true;
+    viewer.isDomainAdmin = false;
+    await renderList({ userState: { desiredState: 'PURGED' } });
+
+    const row = screen.getByText('member@example.com').closest('tr')!;
+    ['edit', 'toggle-status', 'delete', 'act-as', 'unblock-login'].forEach(
+      (key) =>
+        expect(
+          row.querySelector(`[data-testid="bai-name-action-${key}"]`),
+        ).toBeNull(),
+    );
+  });
+
+  it('reloads the page the user is on when the answer arrives', async () => {
+    const onReload = vi.fn();
+    const environment = await renderList({
+      purging: ['member'],
+      onReload,
+    });
+    await waitFor(
+      () => expect(environment.mock.getAllOperations()).toHaveLength(1),
+      { timeout: 3000 },
+    );
+    const operation = environment.mock.getMostRecentOperation();
+    environment.goToPage(2);
+    onReload.mockClear();
+    act(() => {
+      environment.mock.resolve(operation, { data: { nodes: [null] } });
+    });
+
+    await waitFor(() => expect(onReload).toHaveBeenCalled());
+    expect(onReload).not.toHaveBeenCalledWith(
+      expect.objectContaining({ current: 1 }),
+      expect.anything(),
+    );
+  });
+
+  it('goes back to the last page from a page past the end', async () => {
+    const onReload = vi.fn();
+    await renderList({ current: 3, onReload });
+
+    await waitFor(() =>
+      expect(onReload).toHaveBeenCalledWith(
+        expect.objectContaining({ current: 1 }),
+        { fetchPolicy: 'network-only' },
+      ),
+    );
+  });
+
+  it('drops a user that is gone from the selection', async () => {
+    viewer.isSuperAdmin = true;
+    const environment = await renderList({ purging: ['member'] });
+    await userEvent.click(screen.getByText('select member'));
+    expect(
+      screen.getByText(/general\.NSelected|selected/i),
+    ).toBeInTheDocument();
+
+    await waitFor(
+      () => expect(environment.mock.getAllOperations()).toHaveLength(1),
+      { timeout: 3000 },
+    );
+    act(() => {
+      environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+        data: { nodes: [null] },
+      });
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText(/general\.NSelected|selected/i),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it.each([
+    ['another page', { offset: 0 }],
+    ['another filter', { filter: { email: { contains: 'member' } } }],
+  ])(
+    'does not move the page by the total of a query of %s',
+    async (_name, queryVariables) => {
+      const onReload = vi.fn();
+      await renderList({ current: 3, onReload, queryVariables });
+
+      await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+      expect(onReload).not.toHaveBeenCalled();
+    },
+  );
 });

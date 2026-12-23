@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d0e0436e0fdc32bcb6f3a61381424609>>
+ * @generated SignedSource<<c85676b8e412fb654dff3dadbf8a32b3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,14 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ContainerRegistryNamespaceDesiredState = "PURGED" | "%future added value";
 export type ContainerRegistryNamespaceState = "PURGING" | "READY" | "%future added value";
 export type ContainerRegistryListPurgeNamespaceMutation$variables = {
   id: string;
 };
 export type ContainerRegistryListPurgeNamespaceMutation$data = {
   readonly purgeContainerRegistryNamespace: {
+    readonly desiredState: ContainerRegistryNamespaceDesiredState | null | undefined;
     readonly id: string;
     readonly state: ContainerRegistryNamespaceState;
   };
@@ -60,6 +62,13 @@ v1 = [
         "kind": "ScalarField",
         "name": "state",
         "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "desiredState",
+        "storageKey": null
       }
     ],
     "storageKey": null
@@ -83,16 +92,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3d10f716b440b0694a1fe5cd7005007d",
+    "cacheID": "33c659d855c746833b452c6a6fe60dfc",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistryListPurgeNamespaceMutation",
     "operationKind": "mutation",
-    "text": "mutation ContainerRegistryListPurgeNamespaceMutation(\n  $id: UUID!\n) {\n  purgeContainerRegistryNamespace(id: $id) {\n    id\n    state\n  }\n}\n"
+    "text": "mutation ContainerRegistryListPurgeNamespaceMutation(\n  $id: UUID!\n) {\n  purgeContainerRegistryNamespace(id: $id) {\n    id\n    state\n    desiredState\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "699260feac159a17079ddf032a3f73f4";
+(node as any).hash = "fa52c98792e2269dd6210ee4ec4cdfe9";
 
 export default node;

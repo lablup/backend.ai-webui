@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a07a2b2481ae9fb6311eb7625264510d>>
+ * @generated SignedSource<<4eb5c911ea7d2db83a4ecbf2f63aa418>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -156,6 +156,13 @@ return {
                 "args": null,
                 "kind": "ScalarField",
                 "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
                 "storageKey": null
               },
               {
@@ -333,12 +340,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c4738b7795a61b2dc5db44078a0410c5",
+    "cacheID": "d14ce83ecfa08e0b95b1cc2e33358a0d",
     "id": null,
     "metadata": {},
     "name": "BAIProjectTableStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIProjectTableStoriesQuery {\n  adminProjects(limit: 100) {\n    items {\n      id\n      ...BAIProjectTableFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIProjectTableStoriesQuery {\n  adminProjects(limit: 100) {\n    items {\n      id\n      ...BAIProjectTableFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  desiredState\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();

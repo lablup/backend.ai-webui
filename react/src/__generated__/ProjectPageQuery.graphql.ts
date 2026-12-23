@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<43a782c37923f9fba54afb1382978c8e>>
+ * @generated SignedSource<<dd1092ad80a89aea4aa3b6fc8d4fa582>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -219,8 +219,10 @@ export type ProjectPageQuery$variables = {
 export type ProjectPageQuery$data = {
   readonly adminProjects: {
     readonly items: ReadonlyArray<{
+      readonly desiredState: ProjectDesiredState | null | undefined;
       readonly entityId: string;
       readonly id: string;
+      readonly state: ProjectState;
       readonly " $fragmentSpreads": FragmentRefs<"BAIProjectBulkEditModalFragment" | "BAIProjectSettingModalFragment" | "BAIProjectTableFragment">;
     }>;
     readonly totalCount: number;
@@ -292,22 +294,36 @@ v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "totalCount",
+  "name": "state",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "desiredState",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v9 = [
+v11 = [
   (v6/*: any*/),
   (v5/*: any*/),
-  (v8/*: any*/)
+  (v10/*: any*/)
 ],
-v10 = [
+v12 = [
   {
     "kind": "Literal",
     "name": "limit",
@@ -344,6 +360,8 @@ return {
             "selections": [
               (v5/*: any*/),
               (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -362,7 +380,7 @@ return {
             ],
             "storageKey": null
           },
-          (v7/*: any*/)
+          (v9/*: any*/)
         ],
         "storageKey": null
       }
@@ -399,7 +417,9 @@ return {
             "selections": [
               (v5/*: any*/),
               (v6/*: any*/),
+              (v7/*: any*/),
               (v8/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -417,7 +437,7 @@ return {
                 "selections": [
                   (v6/*: any*/),
                   (v5/*: any*/),
-                  (v8/*: any*/),
+                  (v10/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -453,12 +473,12 @@ return {
                 "kind": "LinkedField",
                 "name": "storagePolicy",
                 "plural": false,
-                "selections": (v9/*: any*/),
+                "selections": (v11/*: any*/),
                 "storageKey": null
               },
               {
                 "alias": null,
-                "args": (v10/*: any*/),
+                "args": (v12/*: any*/),
                 "concreteType": "ResourceGroupPage",
                 "kind": "LinkedField",
                 "name": "resourceGroups",
@@ -471,7 +491,7 @@ return {
                     "kind": "LinkedField",
                     "name": "items",
                     "plural": true,
-                    "selections": (v9/*: any*/),
+                    "selections": (v11/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -479,7 +499,7 @@ return {
               },
               {
                 "alias": null,
-                "args": (v10/*: any*/),
+                "args": (v12/*: any*/),
                 "concreteType": "ProjectContainerRegistryPage",
                 "kind": "LinkedField",
                 "name": "containerRegistries",
@@ -570,13 +590,6 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "state",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "createdAt",
                 "storageKey": null
               },
@@ -595,7 +608,7 @@ return {
                 "name": "domain",
                 "plural": false,
                 "selections": [
-                  (v8/*: any*/),
+                  (v10/*: any*/),
                   (v5/*: any*/)
                 ],
                 "storageKey": null
@@ -603,23 +616,23 @@ return {
             ],
             "storageKey": null
           },
-          (v7/*: any*/)
+          (v9/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "2f4870d593153c7a8c3ad45a38267509",
+    "cacheID": "30f678ce873fb271071ca1742a2811fb",
     "id": null,
     "metadata": {},
     "name": "ProjectPageQuery",
     "operationKind": "query",
-    "text": "query ProjectPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminProjectFilter\n  $orderBy: [ProjectOrderBy!]\n) {\n  adminProjects(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      ...BAIProjectSettingModalFragment\n      ...BAIProjectTableFragment\n      ...BAIProjectBulkEditModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on Project {\n  entityId\n  name\n}\n\nfragment BAIProjectSettingModalFragment on Project {\n  id\n  entityId\n  name\n  description\n  resourcePolicy {\n    entityId\n    id\n  }\n  storagePolicy {\n    entityId\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      namespaceId\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query ProjectPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminProjectFilter\n  $orderBy: [ProjectOrderBy!]\n) {\n  adminProjects(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      state\n      desiredState\n      ...BAIProjectSettingModalFragment\n      ...BAIProjectTableFragment\n      ...BAIProjectBulkEditModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on Project {\n  entityId\n  name\n}\n\nfragment BAIProjectSettingModalFragment on Project {\n  id\n  entityId\n  name\n  description\n  resourcePolicy {\n    entityId\n    id\n  }\n  storagePolicy {\n    entityId\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      namespaceId\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  desiredState\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7c5347931c01be039979869f1b256956";
+(node as any).hash = "d552bcf2ea0b5c77d89dc50011b89db5";
 
 export default node;

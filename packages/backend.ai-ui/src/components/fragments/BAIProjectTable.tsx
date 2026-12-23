@@ -77,6 +77,7 @@ const BAIProjectTable = ({
         integrationName
         type
         state
+        desiredState
         createdAt
         updatedAt
         domain {
@@ -153,22 +154,19 @@ const BAIProjectTable = ({
       key: 'state',
       title: t('comp:BAIProjectTable.Status'),
       dataIndex: 'state',
-      render: (value) => {
+      render: (value, row) => {
         if (_.isNil(value)) return '-';
+        const isPurging = value === 'PURGING' || row.desiredState != null;
         return (
           <BAIBadge
             color={
-              value === 'READY'
-                ? 'success'
-                : value === 'PURGING'
-                  ? 'warning'
-                  : 'default'
+              isPurging ? 'warning' : value === 'READY' ? 'success' : 'default'
             }
             text={
-              value === 'READY'
-                ? t('comp:BAIProjectTable.Active')
-                : value === 'PURGING'
-                  ? t('comp:BAIProjectTable.Purging')
+              isPurging
+                ? t('comp:BAIProjectTable.Purging')
+                : value === 'READY'
+                  ? t('comp:BAIProjectTable.Active')
                   : t('comp:BAIProjectTable.Inactive')
             }
           />

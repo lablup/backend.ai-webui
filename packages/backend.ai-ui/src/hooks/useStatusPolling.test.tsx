@@ -124,4 +124,51 @@ describe('useStatusPolling', () => {
     });
     expect(onVanished).toHaveBeenCalledWith(['b']);
   });
+
+  const renderWithPendingAnswer = () => {
+    let resolve: (value: unknown) => void = () => {};
+    vi.mocked(fetchQuery).mockImplementation((() => ({
+      toPromise: () => new Promise((done) => (resolve = done)),
+    })) as never);
+    const first = vi.fn();
+    const view = renderHook(
+      ({ onVanished }) =>
+        useStatusPolling({
+          nodesQuery,
+          transitionIds: ['a'],
+          onStableTick: vi.fn(),
+          onVanished,
+        }),
+      { initialProps: { onVanished: first } },
+    );
+    const answerGone = () =>
+      act(async () => {
+        resolve({ nodes: [null] });
+      });
+    return { ...view, first, answerGone };
+  };
+
+  it('calls the callback of the latest render when an answer arrives', async () => {
+    const { rerender, first, answerGone } = renderWithPendingAnswer();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(TRANSITION_POLL_INTERVAL_MS);
+    });
+    const latest = vi.fn();
+    rerender({ onVanished: latest });
+    await answerGone();
+
+    expect(latest).toHaveBeenCalledWith(['a']);
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it('calls no callback for an answer that arrives after unmount', async () => {
+    const { unmount, first, answerGone } = renderWithPendingAnswer();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(TRANSITION_POLL_INTERVAL_MS);
+    });
+    unmount();
+    await answerGone();
+
+    expect(first).not.toHaveBeenCalled();
+  });
 });
