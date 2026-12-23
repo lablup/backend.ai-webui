@@ -23,7 +23,7 @@
 - 실행: wait 1000
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
-- 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "text=폴더를 생성했습니다"
 - 실행: wait "text=flow-deployment-model"
 
 ## 폴더에서 배포 시작
