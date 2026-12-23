@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ProjectMemberList from './ProjectMemberList';
 import {
   BAIButton,
@@ -44,11 +43,9 @@ const ProjectMembersModal = ({
         </BAIFlex>
       }
     >
-      <BAIErrorBoundary>
-        <Suspense fallback={<BAISkeleton />}>
-          <ProjectMemberList projectId={projectId} />
-        </Suspense>
-      </BAIErrorBoundary>
+      <Suspense fallback={<BAISkeleton />}>
+        <ProjectMemberList projectId={projectId} />
+      </Suspense>
     </BAIModal>
   );
 };
