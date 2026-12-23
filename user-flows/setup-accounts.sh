@@ -42,14 +42,18 @@ gql() {
 
 jq -n '{slug: "password", username: env.FLOW_ADMIN_EMAIL, password: env.FLOW_ADMIN_PASSWORD}' |
 	post /api/v2/auth/login >/dev/null
+gql 'query { myUser { entityId } }' '{}' | jq -er '.data.myUser.entityId' >/dev/null || die "the system admin cannot sign in"
 
 # 이메일이 정확히 같은 계정을 삭제 상태로 만든 후 완전히 지운다.
 remove_user() {
-	local email=$1 found out id
-	found=$(gql 'query($e: String!) { adminUsers(filter: {email: {equals: $e}}) { items { entityId } } }' \
+	local email=$1 found ids out id
+	found=$(gql 'query($e: String!) { adminUsers(filter: {email: {equals: $e}, state: {in: [READY, DELETED]}}) { items { entityId desiredState } } }' \
 		"$(jq -n --arg e "$email" '{e: $e}')")
 	jq -e '.errors == null' <<<"$found" >/dev/null || die "adminUsers: $(jq -c '.errors' <<<"$found")"
-	for id in $(jq -r '.data.adminUsers.items[].entityId' <<<"$found"); do
+	# 완전 삭제를 이미 요청한 항목은 건너뛴다.
+	ids=$(jq -er '.data.adminUsers.items | map(select(.desiredState != "PURGED").entityId) | join(" ")' <<<"$found") ||
+		die "adminUsers: no item list"
+	for id in $ids; do
 		# 이미 삭제 상태면 첫 단계는 실패해도 된다.
 		gql 'mutation($id: UUID!) { deleteUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
 		out=$(gql 'mutation($id: UUID!) { purgeUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')")
@@ -58,13 +62,15 @@ remove_user() {
 	done
 }
 
-# remove <목록 필드> <필터 타입> <이름> <삭제 mutation> <완전 삭제 mutation>
+# remove <목록 필드> <필터 타입> <이름> <삭제 mutation> <완전 삭제 mutation> <state 목록> <항목 필드>
 remove() {
-	local list=$1 type=$2 value=$3 soft=$4 purge=$5 found out id
-	found=$(gql "query(\$f: $type) { $list(filter: \$f) { items { entityId } } }" \
-		"$(jq -n --arg v "$value" '{f: {name: {equals: $v}}}')")
+	local list=$1 type=$2 value=$3 soft=$4 purge=$5 states=$6 fields=$7 found ids out id
+	found=$(gql "query(\$f: $type) { $list(filter: \$f) { items { $fields } } }" \
+		"$(jq -n --arg v "$value" --arg s "$states" '{f: {name: {equals: $v}, state: {in: ($s | split(" "))}}}')")
 	jq -e '.errors == null' <<<"$found" >/dev/null || die "$list: $(jq -c '.errors' <<<"$found")"
-	for id in $(jq -r ".data.$list.items[].entityId" <<<"$found"); do
+	ids=$(jq -er ".data.$list.items | map(select(.desiredState != \"PURGED\").entityId) | join(\" \")" <<<"$found") ||
+		die "$list: no item list"
+	for id in $ids; do
 		gql "mutation(\$id: UUID!) { $soft(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
 		out=$(gql "mutation(\$id: UUID!) { $purge(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')")
 		jq -e '.errors == null' <<<"$out" >/dev/null || die "$purge $value: $(jq -c '.errors' <<<"$out")"
@@ -72,9 +78,10 @@ remove() {
 	done
 }
 
-remove adminVFolders AdminVFolderFilter flow-admin-data-folder deleteVFolder purgeVFolder
-remove adminRoles AdminRoleFilter flow-rbac-role deleteRole purgeRole
+remove adminVFolders AdminVFolderFilter flow-admin-data-folder deleteVFolder purgeVFolder \
+	"CREATING READY FAILED DELETED" "entityId desiredState"
+remove adminRoles AdminRoleFilter flow-rbac-role deleteRole purgeRole "READY DELETED" "entityId"
 remove_user flow-users-user@example.com
 remove_user flow-rbac-user@example.com
-remove adminProjects AdminProjectFilter flow-projects-project deleteProject purgeProject
+remove adminProjects AdminProjectFilter flow-projects-project deleteProject purgeProject "READY DELETED" "entityId desiredState"
 echo "no leftovers of the users, projects, admin-data and rbac flows"

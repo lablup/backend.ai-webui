@@ -25,7 +25,7 @@
 - 실행: wait 3000
 
 ## 폴더 생성 창
-- 경로: /admin/data
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
 - 하는 동작: 폴더 생성을 누른다
 - 기대 결과: 대상 프로젝트, 이름, 위치를 넣는 창이 열린다
 - 실행: click "button:has(.lucide-plus)"
@@ -33,29 +33,35 @@
 - 실행: wait 1000
 
 ## 대상 프로젝트 선택
-- 경로: /admin/data
-- 하는 동작: 대상 프로젝트 목록을 열고 첫 항목인 default 를 누른다
-- 기대 결과: 고른 프로젝트가 보인다
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
+- 하는 동작: 대상 프로젝트 목록에서 default 를 검색해 누른다
+- 기대 결과: default 가 골라지고 그 프로젝트의 공유 폴더 안내가 보인다
 - 실행: click "[data-testid=folder-create-project-select]"
-- 실행: wait ":popover-open [role=option]"
-- 실행: press "Enter"
-- 실행: wait "text=default"
+- 실행: wait ":popover-open input"
+- 실행: fill ":popover-open input" "default"
+- 실행: wait 2000
+- 실행: wait ":popover-open [role=listbox]:not(:has([role=option] ~ [role=option]))"
+- 실행: click ":popover-open [role=option]"
+- 실행: wait "body:not(:has(:popover-open))"
+- 실행: wait "text=프로젝트 폴더는 이 프로젝트(default)의"
 - 실행: wait 1000
 
 ## 폴더 정보 입력
-- 경로: /admin/data
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
 - 하는 동작: 폴더 이름을 넣고 위치를 local 로 고른다
 - 기대 결과: 입력한 이름과 위치가 보인다
 - 실행: fill ".uic-modal[data-uic-modal-open] #name" "flow-admin-data-folder"
 - 실행: wait 1000
-- 실행: click "text=호스트를 선택하세요"
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup]:not([data-testid=folder-create-project-select])"
+- 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option]"
+- 실행: wait "body:not(:has(:popover-open))"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-admin-data-folder']"
 - 실행: wait "text=local"
 - 실행: wait 1000
 
 ## 폴더 생성 확인
-- 경로: /admin/data
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
 - 하는 동작: 생성을 누른다
 - 기대 결과: 프로젝트 폴더를 다른 멤버도 본다는 확인 창이 열린다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-admin-data-folder']"
@@ -64,17 +70,18 @@
 - 실행: wait 1000
 
 ## 폴더 생성
-- 경로: /admin/data
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
 - 하는 동작: 확인 창의 생성을 누른다
 - 기대 결과: 창이 닫히고 새 폴더가 목록에 보인다
 - 실행: wait "[data-testid=shared-folder-confirm-modal]"
 - 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-admin-data-folder"
 - 실행: wait 3000
 
 ## 모델 유형 필터
-- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&v=model
 - 하는 동작: 이름으로 거른 목록에서 모델을 누른다
 - 기대 결과: 일반 폴더는 모델 목록에 보이지 않는다
 - 실행: wait "text=flow-admin-data-folder"

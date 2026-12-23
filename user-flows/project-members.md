@@ -25,8 +25,9 @@
 - 하는 동작: 비활성을 누른다
 - 기대 결과: 비활성 멤버 목록이 열리고 비활성 버튼이 선택된다
 - 실행: click "text=비활성"
-- 실행: wait "[role=radio] ~ [role=radio][aria-checked=true]"
 - 실행: wait 3000
+- 실행: wait "[role=radio] ~ [role=radio][aria-checked=true]"
+- 실행: wait "text=표시할 데이터가 없습니다"
 
 ## 멤버 검색
 - 경로: /project/default/admin/users?v=search

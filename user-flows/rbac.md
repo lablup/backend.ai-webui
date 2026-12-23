@@ -61,7 +61,7 @@
 - 실행: wait 2000
 
 ## 역할 생성 창
-- 경로: /admin/rbac
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=create
 - 하는 동작: 역할 생성을 누른다
 - 기대 결과: 이름, 적용 범위, 적용 대상을 넣는 창이 열린다
 - 실행: click "button:has(.lucide-plus)"
@@ -69,23 +69,26 @@
 - 실행: wait 1000
 
 ## 역할 생성 입력
-- 경로: /admin/rbac
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=create
 - 하는 동작: 이름을 넣고 적용 범위를 도메인, 적용 대상을 default 로 고른다
 - 기대 결과: 입력한 이름과 고른 범위, 대상이 보인다
 - 실행: fill ".uic-modal[data-uic-modal-open] #name" "flow-rbac-role"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] #scopeType"
 - 실행: wait ":popover-open [role=option]"
-- 실행: click ":popover-open [role=option][id$='-item-0']"
-- 실행: wait 1000
+- 실행: click "text=도메인"
+- 실행: wait "body:not(:has(:popover-open))"
 - 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]:not(#scopeType):not([aria-disabled=true])"
 - 실행: wait ":popover-open [role=option]"
-- 실행: click ":popover-open [role=option]"
+- 실행: click "text=default"
+- 실행: wait "body:not(:has(:popover-open))"
+- 실행: wait "text=도메인"
+- 실행: wait "text=default"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-rbac-role']"
 - 실행: wait 1000
 
 ## 역할 생성
-- 경로: /admin/rbac
+- 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=create
 - 하는 동작: OK 를 누른다
 - 기대 결과: 창이 닫히고 생성 안내가 보인다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-rbac-role']"
@@ -202,6 +205,7 @@
 - 실행: click "dialog.astryx-drawer[open] tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
 - 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant]"
 - 실행: wait "text=flow-rbac-user@example.com"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=list]:not(:has([role=listitem] ~ [role=listitem])) [role=listitem]"
 - 실행: wait 1000
 
 ## 할당 해제
@@ -218,6 +222,7 @@
 - 실행: wait "dialog.astryx-drawer[open] tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
 - 실행: click "dialog.astryx-drawer[open] tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
 - 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=list]:not(:has([role=listitem] ~ [role=listitem])) [role=listitem]"
 - 실행: wait "text=flow-rbac-user@example.com"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary], .uic-modal[data-uic-modal-open] button[data-variant=destructive]"

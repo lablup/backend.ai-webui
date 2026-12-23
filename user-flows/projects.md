@@ -60,16 +60,17 @@
 
 ## 프로젝트 수정 저장
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D
-- 하는 동작: 설명을 넣고 OK 를 누른 후 수정 창을 다시 연다
-- 기대 결과: 저장한 설명이 수정 창에 보인다
+- 하는 동작: 설명을 넣고 OK 를 누른 후 목록에서 설명을 확인하고 수정 창을 다시 연다
+- 기대 결과: 저장한 설명이 목록에 보이고 수정 창이 다시 열린다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-projects-project']"
 - 실행: click ".uic-modal[data-uic-modal-open] textarea"
 - 실행: press "flow projects description"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
-- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
 - 실행: wait "text=flow projects description"
+- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-projects-project']"
 - 실행: wait 1000
 
 ## 프로젝트 관리자 지정 창
@@ -89,7 +90,7 @@
 - 기대 결과: 관리자 권한 설정, 수정, 비활성화만 있고 멤버 관리는 없다
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
-- 실행: wait "tbody:not(:has(tr ~ tr)):not(:has([data-testid^=bai-name-action]:not([data-testid=bai-name-action-set-project-admin]):not([data-testid=bai-name-action-edit]):not([data-testid=bai-name-action-deactivate])))"
+- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-set-project-admin]):has([data-testid=bai-name-action-edit]):has([data-testid=bai-name-action-deactivate]):not(:has(.lucide-ellipsis-vertical)):not(:has([data-testid^=bai-name-action]:not([data-testid=bai-name-action-set-project-admin]):not([data-testid=bai-name-action-edit]):not([data-testid=bai-name-action-deactivate])))"
 - 실행: wait 2000
 
 ## 비활성화 확인
