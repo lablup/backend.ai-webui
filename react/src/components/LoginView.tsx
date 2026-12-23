@@ -90,13 +90,7 @@ import i18n from 'i18next';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { CircleAlert } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import React, {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type ConnectionMode = 'SESSION' | 'API';
@@ -415,13 +409,11 @@ const LoginView: React.FC<{
     }
   }, []);
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
-  const notification = useCallback((text: string, detail?: string) => {
+  const notification = (text: string, detail?: string) => {
     setLoginError({ message: text, description: detail });
-  }, []);
+  };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
-  const open = useCallback(() => {
+  const open = () => {
     // Cancel any pending block timer so the block modal doesn't overlay
     // the login panel (and any error notifications) after a login failure.
     if (blockTimerRef.current) {
@@ -483,16 +475,9 @@ const LoginView: React.FC<{
       });
       setOpenIDLoginErrorParam(null);
     }
-  }, [
-    loginConfig.signup_support,
-    loginConfig.ssoRealmName,
-    apiEndpoint,
-    setOpenIDLoginErrorParam,
-    t,
-  ]);
+  };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of postConnectSetup
-  const close = useCallback(() => {
+  const close = () => {
     // Cancel any pending block timer so a delayed timer from block()
     // doesn't re-open the block panel after a successful login.
     if (blockTimerRef.current) {
@@ -503,10 +488,9 @@ const LoginView: React.FC<{
     setIsBlockPanelOpen(false);
     setServerUnreachableRetry(null);
     setLoginError(null);
-  }, []);
+  };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
-  const block = useCallback((message = '', type = '') => {
+  const block = (message = '', type = '') => {
     setBlockMessage(message);
     setBlockType(type);
 
@@ -528,7 +512,7 @@ const LoginView: React.FC<{
         return currentIsLoginPanelOpen;
       });
     }, 2000);
-  }, []);
+  };
 
   const showSessionLoadError = (err: LoginBootstrapIncompleteError) => {
     if (blockTimerRef.current) {
@@ -569,93 +553,80 @@ const LoginView: React.FC<{
     setUnsupportedManager(err);
   };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of postConnectSetup
-  const clearSavedLoginInfo = useCallback(() => {
+  const clearSavedLoginInfo = () => {
     localStorage.removeItem('backendaiwebui.login.api_key');
     localStorage.removeItem('backendaiwebui.login.secret_key');
     localStorage.removeItem('backendaiwebui.login.user_id');
     localStorage.removeItem('backendaiwebui.login.password');
-  }, []);
+  };
 
   // Shared post-connection setup used by both the regular session login
   // (doGQLConnect) and the sToken SSO path. Keeps the two flows consistent:
   // saved-credentials cleanup, panel close, connected-event dispatch, and
   // endpoint persistence.
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of doGQLConnect
-  const postConnectSetup = useCallback(
-    (client: ReturnType<typeof createBackendAIClient>['client']) => {
-      const event = new CustomEvent('backend-ai-connected', {
-        detail: client,
+  const postConnectSetup = (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ) => {
+    const event = new CustomEvent('backend-ai-connected', {
+      detail: client,
+    });
+    document.dispatchEvent(event);
+    // Delay closing the login panel until MainLayout has rendered to avoid
+    // a blank screen flash between the login modal and the main UI.
+    // Routes without MainLayout (e.g. /interactive-login) pass
+    // waitForMainLayout={false} so the panel closes immediately.
+    if (!waitForMainLayout || (globalThis as any).__mainLayoutReady) {
+      close();
+    } else {
+      document.addEventListener('main-layout-ready', () => close(), {
+        once: true,
       });
-      document.dispatchEvent(event);
-      // Delay closing the login panel until MainLayout has rendered to avoid
-      // a blank screen flash between the login modal and the main UI.
-      // Routes without MainLayout (e.g. /interactive-login) pass
-      // waitForMainLayout={false} so the panel closes immediately.
-      if (!waitForMainLayout || (globalThis as any).__mainLayoutReady) {
-        close();
-      } else {
-        document.addEventListener('main-layout-ready', () => close(), {
-          once: true,
-        });
-      }
-      forceLoginApprovedRef.current = false;
-      clearSavedLoginInfo();
-      // Read the endpoint from the connected client to avoid stale closure
-      // values. When handleLogin calls setApiEndpoint(ep) then immediately
-      // invokes connectUsingSession, the closure still captures the OLD
-      // apiEndpoint (often "" on first launch). The client object always
-      // has the correct endpoint that was used for the connection.
-      const connectedEndpoint =
-        (globalThis as any).backendaiclient?._config?.endpoint || apiEndpoint;
-      localStorage.setItem('backendaiwebui.api_endpoint', connectedEndpoint);
-      setPluginApiEndpoint(connectedEndpoint);
-    },
-    [
-      close,
-      clearSavedLoginInfo,
-      apiEndpoint,
-      setPluginApiEndpoint,
-      waitForMainLayout,
-    ],
-  );
+    }
+    forceLoginApprovedRef.current = false;
+    clearSavedLoginInfo();
+    // Read the endpoint from the connected client to avoid stale closure
+    // values. When handleLogin calls setApiEndpoint(ep) then immediately
+    // invokes connectUsingSession, the closure still captures the OLD
+    // apiEndpoint (often "" on first launch). The client object always
+    // has the correct endpoint that was used for the connection.
+    const connectedEndpoint =
+      (globalThis as any).backendaiclient?._config?.endpoint || apiEndpoint;
+    localStorage.setItem('backendaiwebui.api_endpoint', connectedEndpoint);
+    setPluginApiEndpoint(connectedEndpoint);
+  };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
-  const doGQLConnect = useCallback(
-    async (
-      client: ReturnType<typeof createBackendAIClient>['client'],
-      bootstrap?: LoginBootstrap | null,
-      attempt = loginAttemptRef.current,
-    ) => {
-      // Read directly from Jotai store to get the latest config synchronously,
-      // including any merged webserver config from loadConfigFromWebServer().
-      // Using configRef.current here would return stale config because React
-      // hasn't re-rendered yet after the Jotai atom update.
-      const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
+  const doGQLConnect = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+    bootstrap?: LoginBootstrap | null,
+    attempt = loginAttemptRef.current,
+  ) => {
+    // Read directly from Jotai store to get the latest config synchronously,
+    // including any merged webserver config from loadConfigFromWebServer().
+    // Using configRef.current here would return stale config because React
+    // hasn't re-rendered yet after the Jotai atom update.
+    const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
-      let updatedEndpoints: string[];
-      try {
-        updatedEndpoints = await connectViaGQL(
-          client,
-          cfg,
-          endpoints,
-          bootstrap,
-          () => attempt !== loginAttemptRef.current,
-          // ADR 0052: the shell downloads only once the manager is supported.
-          waitForMainLayout ? preloadAfterSignIn : undefined,
-        );
-      } catch (err: unknown) {
-        if (!(err instanceof UnsupportedManagerVersionError)) throw err;
-        // No `backend-ai-connected`: the app stays closed behind this notice.
-        showUnsupportedManager(err);
-        return;
-      }
-      setEndpoints(updatedEndpoints);
+    let updatedEndpoints: string[];
+    try {
+      updatedEndpoints = await connectViaGQL(
+        client,
+        cfg,
+        endpoints,
+        bootstrap,
+        () => attempt !== loginAttemptRef.current,
+        // ADR 0052: the shell downloads only once the manager is supported.
+        waitForMainLayout ? preloadAfterSignIn : undefined,
+      );
+    } catch (err: unknown) {
+      if (!(err instanceof UnsupportedManagerVersionError)) throw err;
+      // No `backend-ai-connected`: the app stays closed behind this notice.
+      showUnsupportedManager(err);
+      return;
+    }
+    setEndpoints(updatedEndpoints);
 
-      postConnectSetup(client);
-    },
-    [endpoints, postConnectSetup, waitForMainLayout],
-  );
+    postConnectSetup(client);
+  };
 
   /**
    * Unified login error handler. Classifies errors from client.login() and
@@ -949,158 +920,142 @@ const LoginView: React.FC<{
     sessionProbeRef.current = startSessionProbe(endpoint);
   };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- its deps leave out handleLoginError, so a new function each render reads a different `otpRequired`
-  const connectUsingSession = useCallback(
-    async (
-      showError = true,
-      endpointOverride?: string,
-      isReloginAfterPasswordChange = false,
-    ) => {
-      const ep = (endpointOverride ?? apiEndpoint).trim();
-      if (ep === '') {
-        setIsBlockPanelOpen(false);
-        open();
-        return;
-      }
-      const attempt = loginAttemptRef.current;
-      const isCancelled = () => attempt !== loginAttemptRef.current;
+  const connectUsingSession = async (
+    showError = true,
+    endpointOverride?: string,
+    isReloginAfterPasswordChange = false,
+  ) => {
+    const ep = (endpointOverride ?? apiEndpoint).trim();
+    if (ep === '') {
+      setIsBlockPanelOpen(false);
+      open();
+      return;
+    }
+    const attempt = loginAttemptRef.current;
+    const isCancelled = () => attempt !== loginAttemptRef.current;
 
-      const userId = (form.getFieldValue('user_id') || '').trim();
-      const password = form.getFieldValue('password') || '';
-      const otp = form.getFieldValue('otp') || '';
+    const userId = (form.getFieldValue('user_id') || '').trim();
+    const password = form.getFieldValue('password') || '';
+    const otp = form.getFieldValue('otp') || '';
 
-      if (showError) sessionProbeRef.current = null;
-      const probe = showError
-        ? startSessionProbe(ep, userId, password)
-        : takeSessionProbe(ep);
-      let client = probe.client;
-      clientRef.current = client;
+    if (showError) sessionProbeRef.current = null;
+    const probe = showError
+      ? startSessionProbe(ep, userId, password)
+      : takeSessionProbe(ep);
+    let client = probe.client;
+    clientRef.current = client;
 
-      let bootstrap: LoginBootstrap | null;
-      try {
-        bootstrap = await probe.bootstrap;
-      } catch (err: unknown) {
-        if (isCancelled()) return;
-        if (err instanceof UnsupportedManagerVersionError) {
-          showUnsupportedManager(err);
-          return;
-        }
-        if (err instanceof LoginBootstrapIncompleteError) {
-          showSessionLoadError(err);
-          return;
-        }
-        if (!showError && !(err instanceof LoginProbeCancelledError)) {
-          showServerUnreachable(async () => {
-            await connectUsingSessionRef.current?.(false, ep);
-          });
-          return;
-        }
-        setIsBlockPanelOpen(false);
-        open();
-        setIsLoading(false);
-        if (showError && !(err instanceof LoginProbeCancelledError)) {
-          notification(t('error.CannotConnectToServer'));
-        }
-        return;
-      }
+    let bootstrap: LoginBootstrap | null;
+    try {
+      bootstrap = await probe.bootstrap;
+    } catch (err: unknown) {
       if (isCancelled()) return;
-      // A session a failed logout left on the server may belong to another
-      // account; sign in as the account typed in instead of reusing it (#10667).
-      // An act-as tab shares the super admin's cookie; never log it out.
-      if (bootstrap && showError && userId && !getActAsTarget()) {
-        // Exact match on email, as the manager looks a login account up.
-        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
-          await client.logout().catch(() => {});
-          if (isCancelled()) return;
-          client = createBackendAIClient(
-            userId,
-            password,
-            ep,
-            'SESSION',
-          ).client;
-          clientRef.current = client;
-          bootstrap = null;
-        }
-      }
-      if (bootstrap) {
-        await probe.managerVersion;
-        try {
-          await doGQLConnect(client, bootstrap, attempt);
-        } catch (err: unknown) {
-          if (!isCancelled()) handleGQLError(err, showError);
-        }
+      if (err instanceof UnsupportedManagerVersionError) {
+        showUnsupportedManager(err);
         return;
       }
-
-      if (!showError) {
-        if (!userId || !password) {
-          setIsBlockPanelOpen(false);
-          open();
-          setIsLoading(false);
-          return;
-        }
-        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
-        clientRef.current = client;
-      }
-
-      // Not yet authenticated. Show block panel while connecting (only for user-initiated login).
-      if (showError) {
-        block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
-      }
-
-      // Do session login
-      // client.login() returns only on success (authenticated === true).
-      // All failure cases throw: login errors carry `isLoginError: true` with
-      // `data.type` for classification; server errors carry `isError: true`
-      // with structured info from _wrapWithPromise.
-      try {
-        await client.login(otp, forceLoginApprovedRef.current);
-        await doGQLConnect(client, undefined, attempt);
+      if (err instanceof LoginBootstrapIncompleteError) {
+        showSessionLoadError(err);
         return;
-      } catch (err: unknown) {
-        if (isCancelled()) return;
-        if (err instanceof LoginBootstrapIncompleteError) {
-          showSessionLoadError(err);
-          return;
-        }
-        setIsBlockPanelOpen(false);
-
-        // The server can report a password change as applied when it was not
-        // (BA-8218); retrying the unapplied password only burns the lockout budget.
-        if (
-          isReloginAfterPasswordChange &&
-          isCredentialMismatchLoginError(err)
-        ) {
-          form.setFieldValue('password', '');
-          notification(
-            t('login.NewPasswordMayNotBeApplied'),
-            t('login.NewPasswordMayNotBeAppliedDesc'),
-          );
-        } else {
-          const handled = handleLoginError(err, showError, userId, password);
-          if (handled === 'keep-open') {
-            // A dedicated modal (password reset, TOTP registration) was opened.
-            // Keep the login panel open to preserve form values for child modals.
-            setIsLoading(false);
-            return;
-          }
-        }
       }
-
+      if (!showError && !(err instanceof LoginProbeCancelledError)) {
+        showServerUnreachable(async () => {
+          await connectUsingSessionRef.current?.(false, ep);
+        });
+        return;
+      }
       setIsBlockPanelOpen(false);
       open();
       setIsLoading(false);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
-  );
+      if (showError && !(err instanceof LoginProbeCancelledError)) {
+        notification(t('error.CannotConnectToServer'));
+      }
+      return;
+    }
+    if (isCancelled()) return;
+    // A session a failed logout left on the server may belong to another
+    // account; sign in as the account typed in instead of reusing it (#10667).
+    // An act-as tab shares the super admin's cookie; never log it out.
+    if (bootstrap && showError && userId && !getActAsTarget()) {
+      // Exact match on email, as the manager looks a login account up.
+      if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
+        await client.logout().catch(() => {});
+        if (isCancelled()) return;
+        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+        clientRef.current = client;
+        bootstrap = null;
+      }
+    }
+    if (bootstrap) {
+      await probe.managerVersion;
+      try {
+        await doGQLConnect(client, bootstrap, attempt);
+      } catch (err: unknown) {
+        if (!isCancelled()) handleGQLError(err, showError);
+      }
+      return;
+    }
+
+    if (!showError) {
+      if (!userId || !password) {
+        setIsBlockPanelOpen(false);
+        open();
+        setIsLoading(false);
+        return;
+      }
+      client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+      clientRef.current = client;
+    }
+
+    // Not yet authenticated. Show block panel while connecting (only for user-initiated login).
+    if (showError) {
+      block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
+    }
+
+    // Do session login
+    // client.login() returns only on success (authenticated === true).
+    // All failure cases throw: login errors carry `isLoginError: true` with
+    // `data.type` for classification; server errors carry `isError: true`
+    // with structured info from _wrapWithPromise.
+    try {
+      await client.login(otp, forceLoginApprovedRef.current);
+      await doGQLConnect(client, undefined, attempt);
+      return;
+    } catch (err: unknown) {
+      if (isCancelled()) return;
+      if (err instanceof LoginBootstrapIncompleteError) {
+        showSessionLoadError(err);
+        return;
+      }
+      setIsBlockPanelOpen(false);
+
+      // The server can report a password change as applied when it was not
+      // (BA-8218); retrying the unapplied password only burns the lockout budget.
+      if (isReloginAfterPasswordChange && isCredentialMismatchLoginError(err)) {
+        form.setFieldValue('password', '');
+        notification(
+          t('login.NewPasswordMayNotBeApplied'),
+          t('login.NewPasswordMayNotBeAppliedDesc'),
+        );
+      } else {
+        const handled = handleLoginError(err, showError, userId, password);
+        if (handled === 'keep-open') {
+          // A dedicated modal (password reset, TOTP registration) was opened.
+          // Keep the login panel open to preserve form values for child modals.
+          setIsLoading(false);
+          return;
+        }
+      }
+    }
+
+    setIsBlockPanelOpen(false);
+    open();
+    setIsLoading(false);
+  };
   // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
-  useEffect(
-    function syncConnectUsingSessionRef() {
-      connectUsingSessionRef.current = connectUsingSession;
-    },
-    [connectUsingSession],
-  );
+  useEffect(function syncConnectUsingSessionRef() {
+    connectUsingSessionRef.current = connectUsingSession;
+  });
 
   const connectUsingAPI = async (
     _showError = true,

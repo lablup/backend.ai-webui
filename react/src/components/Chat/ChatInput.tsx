@@ -9,7 +9,6 @@ import { atom, useAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -145,25 +144,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- ChatSender's drop-listener effect depends on it; the compiler skips this component
-  const handleFilesChange = useCallback(
-    (nextFiles: File[]) => {
-      setFiles(nextFiles);
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
 
-      if (sync) {
-        setSynchronizedAttachment(nextFiles);
-      }
-    },
-    [sync, setFiles, setSynchronizedAttachment],
-  );
+    if (sync) {
+      setSynchronizedAttachment(nextFiles);
+    }
+  };
 
-  // eslint-disable-next-line bai/no-manual-memoization -- ChatSender's drop-listener effect depends on it; the compiler skips this component
-  const handleAttachmentOpenChange = useCallback(
-    (open: boolean) => {
-      setIsOpenAttachments(open);
-    },
-    [setIsOpenAttachments],
-  );
+  const handleAttachmentOpenChange = (open: boolean) => {
+    setIsOpenAttachments(open);
+  };
 
   return (
     <>

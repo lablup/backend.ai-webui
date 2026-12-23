@@ -19,7 +19,7 @@ import { Thumbnail } from '@lablup/ui-common/Thumbnail';
 import { Token } from '@lablup/ui-common/Token';
 import * as _ from 'lodash-es';
 import { PaperclipIcon } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** Mirrors the legacy `Attachments accept` filter. */
@@ -68,6 +68,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
   onFilesChange,
   onAttachmentOpenChange,
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const inputHandleRef = useRef<ChatComposerInputHandle>(null);
@@ -81,22 +82,20 @@ const ChatSender: React.FC<ChatSenderProps> = ({
     }
   }, [autoFocus]);
 
-  // eslint-disable-next-line bai/no-manual-memoization -- the drop-listener effect below depends on it
-  const addFiles = useCallback(
-    (incoming: File[]) => {
-      const accepted = incoming.filter(isAcceptedFile);
-      if (_.isEmpty(accepted)) {
-        return;
-      }
-      onFilesChange?.([...(files ?? []), ...accepted]);
-      onAttachmentOpenChange?.(true);
-    },
-    [files, onFilesChange, onAttachmentOpenChange],
-  );
+  const addFiles = (incoming: File[]) => {
+    const accepted = incoming.filter(isAcceptedFile);
+    if (_.isEmpty(accepted)) {
+      return;
+    }
+    onFilesChange?.([...(files ?? []), ...accepted]);
+    onAttachmentOpenChange?.(true);
+  };
 
   const removeFileAt = (index: number) => {
     onFilesChange?.((files ?? []).filter((_file, i) => i !== index));
   };
+
+  const onDropFiles = useEffectEvent((dropped: File[]) => addFiles(dropped));
 
   // Drag-and-drop over the whole chat card. The legacy `Attachments`
   // `getDropContainer` did the same through rc-upload; wired natively here so
@@ -119,7 +118,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
         return;
       }
       event.preventDefault();
-      addFiles(dropped);
+      onDropFiles(dropped);
     };
     container.addEventListener('dragover', handleDragOver);
     container.addEventListener('drop', handleDrop);
@@ -127,7 +126,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
       container.removeEventListener('dragover', handleDragOver);
       container.removeEventListener('drop', handleDrop);
     };
-  }, [dropContainerRef, disabled, addFiles]);
+  }, [dropContainerRef, disabled]);
 
   // Object URLs for the image previews, revoked when the file set changes so
   // the blobs do not leak across sends.
