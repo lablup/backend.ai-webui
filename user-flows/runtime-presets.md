@@ -25,22 +25,22 @@
 - 실행: wait 2000
 
 ## 프로메테우스 프리셋 생성 창
-- 경로: /admin/deployments?tab=prometheus-preset
-- 하는 동작: 프리셋 생성을 누른다
+- 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}
+- 하는 동작: 만들 이름으로 검색한 상태에서 프리셋 생성을 누른다
 - 기대 결과: 이름, 지표 이름, 쿼리 템플릿을 입력하는 창이 열린다
 - 실행: click "#astryx-app-shell-main button:has(.lucide-plus)"
 - 실행: wait "[role=dialog] #name"
 
 ## 프로메테우스 프리셋 만들기
-- 경로: /admin/deployments?tab=prometheus-preset
+- 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}
 - 하는 동작: 이름, 지표 이름, 쿼리 템플릿을 입력하고 생성을 누른다
 - 기대 결과: 만든 프리셋이 표에 보인다
 - 실행: fill "[role=dialog] #name" "flow-runtime-presets-metric"
 - 실행: fill "[role=dialog] #metricName" "container_cpu_percent"
-- 실행: fill "[role=dialog] #queryTemplate" "avg(backendai_container_utilization)"
+- 실행: click "[role=dialog] #queryTemplate"
+- 실행: press "avg(backendai_container_utilization)"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait "#astryx-app-shell-main tbody [data-testid=bai-name-action-edit]"
-- 실행: wait "text=flow-runtime-presets-metric"
 - 실행: wait 1000
 
 ## 프로메테우스 프리셋 수정 창
@@ -53,12 +53,12 @@
 
 ## 프로메테우스 프리셋 수정 저장
 - 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}
-- 하는 동작: 지표 이름을 바꾸고 저장한다
-- 기대 결과: 저장했다는 알림이 보이고 표에 바뀐 지표 이름이 보인다
-- 실행: fill "[role=dialog] #metricName" "container_mem_percent"
+- 하는 동작: 시간 범위를 입력하고 저장한다
+- 기대 결과: 저장했다는 알림이 보이고 표에 입력한 시간 범위가 보인다
+- 실행: fill "[role=dialog] #timeWindow" "37m"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
-- 실행: wait "text=container_mem_percent"
+- 실행: wait "text=37m"
 
 ## 프로메테우스 프리셋 삭제 확인
 - 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}&step=delete
@@ -85,30 +85,30 @@
 - 실행: wait 2000
 
 ## 런타임 파라미터 생성 창
-- 경로: /admin/deployments?tab=runtime-variant-presets&order=-createdAt
-- 하는 동작: 파라미터 생성을 누른다
+- 경로: /admin/deployments?tab=runtime-variant-presets&filter={"name":{"iContains":"flow-runtime-presets-param"}}&order=-createdAt
+- 하는 동작: 만들 이름으로 검색한 상태에서 파라미터 생성을 누른다
 - 기대 결과: 런타임, 이름, 대상, 값 유형, 키를 입력하는 창이 열린다
 - 실행: click "#astryx-app-shell-main button:has(.lucide-plus)"
 - 실행: wait "[role=dialog] #name"
 
 ## 런타임 변형 선택
-- 경로: /admin/deployments?tab=runtime-variant-presets&order=-createdAt
+- 경로: /admin/deployments?tab=runtime-variant-presets&filter={"name":{"iContains":"flow-runtime-presets-param"}}&order=-createdAt
 - 하는 동작: 런타임 목록에서 변형을 고른다
 - 기대 결과: 창의 런타임 칸에 고른 변형이 보인다
 - 실행: click "[role=dialog] #runtimeVariantId"
 - 실행: click "text=flow-serving-runtime"
+- 실행: wait "[role=dialog] #runtimeVariantId[aria-expanded=false]"
 - 실행: wait "text=flow-serving-runtime"
 - 실행: wait 1000
 
 ## 런타임 파라미터 만들기
-- 경로: /admin/deployments?tab=runtime-variant-presets&order=-createdAt
+- 경로: /admin/deployments?tab=runtime-variant-presets&filter={"name":{"iContains":"flow-runtime-presets-param"}}&order=-createdAt
 - 하는 동작: 이름과 키를 입력하고 생성을 누른다
 - 기대 결과: 만든 파라미터가 표에 보인다
 - 실행: fill "[role=dialog] #name" "flow-runtime-presets-param"
 - 실행: fill "[role=dialog] #key" "FLOW_PARAM"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait "#astryx-app-shell-main tbody [data-testid=bai-name-action-edit]"
-- 실행: wait "text=flow-runtime-presets-param"
 - 실행: wait 1000
 
 ## 런타임 파라미터 수정 창

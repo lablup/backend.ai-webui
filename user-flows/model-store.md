@@ -25,13 +25,12 @@
 ## 모델 검색
 - 경로: /project/default/model-store?filter={"name":{"iContains":"flow"}}
 - 하는 동작: 모델 이름에 flow 가 든 모델을 검색한다
-- 기대 결과: 검색 조건과 조건에 맞는 모델 카드가 보인다
-- 실행: wait "#astryx-app-shell-main input[role=combobox]"
-- 실행: wait "#astryx-app-shell-main .astryx-pagination"
+- 기대 결과: 검색 조건과 조건에 맞는 모델 카드만 보인다
+- 실행: wait "#astryx-app-shell-main .astryx-grid:not(:has(.astryx-card:not(:has(.uic-text-highlighter__match)))) .uic-text-highlighter__match"
 
 ## 모델 정렬
 - 경로: /project/default/model-store?sort=NAME_ASC
 - 하는 동작: 정렬을 이름 오름차순으로 바꾼다
 - 기대 결과: 모델 카드가 이름 순으로 보인다
-- 실행: wait "#astryx-app-shell-main input[role=combobox]"
-- 실행: wait "#astryx-app-shell-main .astryx-pagination"
+- 실행: wait "text=이름 (A→Z)"
+- 실행: wait "#astryx-app-shell-main .astryx-grid .astryx-card"
