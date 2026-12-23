@@ -10,7 +10,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 
 interface CreationRefusalBannerProps {
-  /** A permission refusal of a deployment or revision create. */
+  /** Why the server rejected a deployment or revision create. */
   error: unknown;
   kind: Exclude<CreationKind, 'session'>;
 }
@@ -36,7 +36,7 @@ const CreationRefusalBanner: React.FC<CreationRefusalBannerProps> = ({
       status="error"
       title={failure.title}
       description={
-        failure.isKnownReason
+        failure.isKnownReason || !failure.code
           ? failure.reason
           : `${failure.reason} (${failure.code})`
       }

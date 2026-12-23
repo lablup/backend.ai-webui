@@ -7,7 +7,6 @@ import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuer
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
-import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -23,7 +22,6 @@ import {
   BAIModal,
   BAIScopedResourceGroupSelect,
   BAITextInput,
-  useErrorMessageResolver,
   type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
@@ -114,7 +112,6 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
 
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const { getErrorMessage } = useErrorMessageResolver();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const { token } = useTheme();
@@ -178,7 +175,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     }
 
     setRefusal(null);
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve) => {
       commitDeploy({
         variables: {
           input: {
@@ -195,25 +192,16 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
         onCompleted: (response, errors) => {
           // Backend validation failures arrive as a null payload plus
           // top-level GraphQL errors routed here (not to `onError`, which
-          // only fires for network errors). Surface the backend message.
+          // only fires for network errors).
           if (errors && errors.length > 0) {
-            const firstError = errors[0];
-            if (parseForbiddenCode(getErrorCode(firstError))) {
-              setRefusal(firstError);
-              resolve();
-              return;
-            }
-            const errorMessage =
-              firstError?.message ?? getErrorMessage(firstError);
-            message.error(errorMessage);
-            reject(new Error(errorMessage));
+            setRefusal(errors[0]);
+            resolve();
             return;
           }
           const payload = response.createDeployment;
           if (!payload) {
-            const error = new Error(t('modelStore.DeployFailed'));
-            message.error(error.message);
-            reject(error);
+            setRefusal(new Error(t('modelStore.DeployFailed')));
+            resolve();
             return;
           }
           message.success(t('modelStore.DeploySuccess'));
@@ -222,14 +210,9 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           resolve();
         },
         onError: (error) => {
-          if (parseForbiddenCode(getErrorCode(error))) {
-            // Handled: the dialog stays open and says why.
-            setRefusal(error);
-            resolve();
-            return;
-          }
-          message.error(error.message || t('modelStore.DeployFailed'));
-          reject(error);
+          // Handled: the dialog stays open and says why.
+          setRefusal(error);
+          resolve();
         },
       });
     });
