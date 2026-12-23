@@ -11,40 +11,15 @@
 # 필요한 명령: curl, jq
 set -euo pipefail
 
-api=${FLOW_API:-http://127.0.0.1:18740}
-api=${api%/}
+# shellcheck source=setup-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/setup-common.sh"
 variant=flow-serving-runtime
+require_env FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
 
-die() {
-	echo "$*" >&2
-	exit 1
-}
-
-[[ $api =~ ^https?://(127\.0\.0\.1|localhost|\[::1\])(:[0-9]+)?/?$ ]] || die "FLOW_API must be a loopback address"
-for name in FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD; do
-	[ -n "${!name:-}" ] || die "$name is required"
-done
-command -v curl >/dev/null || die "curl is required"
-command -v jq >/dev/null || die "jq is required"
-
-umask 077
-jar=$(mktemp)
-trap 'rm -f "$jar"' EXIT
-
-# 비밀번호가 프로세스 목록에 남지 않게 본문은 표준 입력으로 보낸다.
-post() {
-	curl -sS --max-time 30 -b "$jar" -c "$jar" -H 'Content-Type: application/json' \
-		--data-binary @- "$api$1"
-}
-
-status=$(jq -n '{slug: "password", username: env.FLOW_ADMIN_EMAIL, password: env.FLOW_ADMIN_PASSWORD}' |
-	post /api/v2/auth/login | jq -r '.status')
-[ "$status" = authenticated ] || die "the system admin cannot sign in: $status"
-
-out=$(jq -n --arg n "$variant" '{query: "query($n: String!) { adminRuntimeVariants(filter: {name: {equals: $n}}) { items { entityId } } }", variables: {n: $n}}' |
-	post /api/admin/gql)
-jq -e '.errors == null' <<<"$out" >/dev/null || die "GraphQL: $(jq -c '.errors' <<<"$out")"
-if [ -n "$(jq -r '.data.adminRuntimeVariants.items[0].entityId // empty' <<<"$out")" ]; then
+login FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
+found=$(gql 'query($n: String!) { adminRuntimeVariants(filter: {name: {equals: $n}}) { items { entityId } } }' \
+	"$(jq -n --arg n "$variant" '{n: $n}')")
+if [ -n "$(jq -r '.adminRuntimeVariants.items[0].entityId // empty' <<<"$found")" ]; then
 	echo "exists: $variant"
 	exit 0
 fi

@@ -12,42 +12,13 @@
 # 필요한 명령: curl, jq
 set -euo pipefail
 
-api=${FLOW_API:-http://127.0.0.1:18740}
-api=${api%/}
+# shellcheck source=setup-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/setup-common.sh"
 project_name=${FLOW_PROJECT:-default}
 
-die() {
-	echo "$*" >&2
-	exit 1
-}
+require_env FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD FLOW_SCREENS_EMAIL FLOW_SCREENS_PASSWORD
 
-[[ $api =~ ^https?://(127\.0\.0\.1|localhost|\[::1\])(:[0-9]+)?/?$ ]] || die "FLOW_API must be a loopback address"
-
-for name in FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD FLOW_SCREENS_EMAIL FLOW_SCREENS_PASSWORD; do
-	[ -n "${!name:-}" ] || die "$name is required"
-done
-command -v curl >/dev/null || die "curl is required"
-command -v jq >/dev/null || die "jq is required"
-
-umask 077
-jar=$(mktemp)
-trap 'rm -f "$jar"' EXIT
-
-# 비밀번호가 프로세스 목록에 남지 않게 본문은 표준 입력으로 보낸다.
-post() {
-	curl -sS --max-time 30 -b "$jar" -c "$jar" -H 'Content-Type: application/json' \
-		--data-binary @- "$api$1"
-}
-
-gql() {
-	local out
-	out=$(jq -n --arg q "$1" --argjson v "$2" '{query: $q, variables: $v}' | post /api/admin/gql)
-	jq -e '.errors == null' <<<"$out" >/dev/null || die "GraphQL: $(jq -c '.errors' <<<"$out")"
-	jq -c '.data' <<<"$out"
-}
-
-jq -n '{slug: "password", username: env.FLOW_ADMIN_EMAIL, password: env.FLOW_ADMIN_PASSWORD}' |
-	post /api/v2/auth/login >/dev/null
+login FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
 me=$(gql 'query { myUser { domain { entityId } } }' '{}')
 domain_id=$(jq -er '.myUser.domain.entityId' <<<"$me") || die "the system admin cannot sign in"
 

@@ -92,6 +92,8 @@
 - 하는 동작: OK 를 누른다
 - 기대 결과: 창이 닫히고 생성 안내가 보인다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-rbac-role']"
+- 실행: wait "text=도메인"
+- 실행: wait "text=default"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait ".astryx-toast[data-type=info]"

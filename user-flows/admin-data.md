@@ -65,6 +65,7 @@
 - 하는 동작: 생성을 누른다
 - 기대 결과: 프로젝트 폴더를 다른 멤버도 본다는 확인 창이 열린다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-admin-data-folder']"
+- 실행: wait "text=프로젝트 폴더는 이 프로젝트(default)의"
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: wait "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
 - 실행: wait 1000

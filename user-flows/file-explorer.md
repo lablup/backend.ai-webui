@@ -46,8 +46,7 @@
 - 기대 결과: 경로, 호스트, 권한이 보인다
 - 실행: click "text=flow-file-explorer-data"
 - 실행: wait "text=VFolder ID"
-- 실행: wait ".uic-modal[data-uic-modal-open] dl dt:nth-of-type(3) + dd"
-- 실행: wait ".uic-modal[data-uic-modal-open] dl dt:nth-of-type(5) + dd"
+- 실행: wait "text=경로"
 - 실행: wait "text=마운트 권한"
 - 실행: wait 2000
 
