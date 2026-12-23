@@ -38,6 +38,8 @@
 - 실행: wait "[data-testid=bai-name-action-info]"
 - 실행: wait "[data-testid=bai-name-action-edit]"
 - 실행: wait "button[data-variant=primary]:has(.lucide-plus)"
+- 실행: wait "button[data-variant=primary]:has(.lucide-plus)"
+- 실행: wait "button[data-variant=primary]:has(.lucide-plus)"
 
 ## 도메인 세션 목록
 - 경로: /admin/session

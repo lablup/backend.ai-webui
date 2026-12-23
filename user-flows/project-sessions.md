@@ -16,7 +16,7 @@
 - 경로: /project/default/session
 - 하는 동작: 사용자 콘솔의 세션 화면을 열고 콘솔 전환 안내를 닫는다
 - 기대 결과: 세션 목록이 보인다
-- 실행: wait "input[role=combobox]"
+- 실행: wait "[role=radio]"
 - 실행: wait 3000
 - 실행: press "Escape"
 - 실행: wait 1000
@@ -68,7 +68,7 @@
 - 기대 결과: 이 세션의 감사 로그 행이 보인다
 - 실행: click "text=flow-project-sessions-main"
 - 실행: click "text=감사로그"
-- 실행: wait "[role=tabpanel] table tbody tr[aria-rowindex]"
+- 실행: wait "text=create_session"
 - 실행: wait 2000
 
 ## 세션 종료 확인
@@ -84,6 +84,9 @@
 - 경로: /project/default/admin/session?flow=terminate
 - 하는 동작: 확인 창의 종료를 누른다
 - 기대 결과: 세션 상태가 종료 중이거나 종료됨으로 바뀐다
+- 실행: click "text=flow-project-sessions-main"
+- 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
+- 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait "text=TERMINAT"
 - 실행: wait 4000
@@ -93,5 +96,5 @@
 - 하는 동작: 종료됨을 누른다
 - 기대 결과: 종료한 세션이 보인다
 - 실행: click "text=종료됨"
+- 실행: wait 4000
 - 실행: wait "text=flow-project-sessions-main"
-- 실행: wait 2000
