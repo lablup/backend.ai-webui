@@ -440,4 +440,35 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
       await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
     ).toBeInTheDocument();
   });
+
+  it('shows the caller-provided reason before the missing SFTP group one', async () => {
+    // The mocked host lists no SFTP group in this case.
+    mockListHosts.mockResolvedValue({
+      allowed: ['local:volume1'],
+      default: 'local:volume1',
+      volume_info: {
+        'local:volume1': {
+          backend: 'vfs',
+          capabilities: [],
+          sftp_scaling_groups: [],
+        },
+      },
+    });
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.UnavailableWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('data.explorer.NoSFTPSupportingScalingGroup'),
+    ).not.toBeInTheDocument();
+  });
 });

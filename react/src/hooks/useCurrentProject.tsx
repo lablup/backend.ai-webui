@@ -228,8 +228,8 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
 );
 
 // `isMissing`: the loaded list has no resource group a session or deployment can
-// use. `isMissingIncludingSFTP`: it has no SFTP one either. All flags stay false
-// after a failed request.
+// use. `isMissingIncludingSFTP`: it has no SFTP one either (a regular user's list
+// leaves private groups out). All flags stay false after a failed request.
 export const useResourceGroupStatusForCurrentProject = () => {
   'use memo';
   useSuspendedBackendaiClient();

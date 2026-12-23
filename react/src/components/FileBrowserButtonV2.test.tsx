@@ -130,9 +130,14 @@ vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   };
 });
 
+const { mockFileBrowserImage } = vi.hoisted(() => ({
+  mockFileBrowserImage: vi.fn<() => string | null>(
+    () => 'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+  ),
+}));
+
 vi.mock('../hooks/useDefaultImagesWithFallback', () => ({
-  useDefaultFileBrowserImageWithFallback: () =>
-    'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+  useDefaultFileBrowserImageWithFallback: mockFileBrowserImage,
   useDefaultSystemSSHImageWithFallback: () => ({
     systemSSHImage: 'cr.backend.ai/stable/ssh:latest@x86_64',
   }),
@@ -238,6 +243,10 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
   beforeEach(() => {
     mockCreateIfNotExists.mockClear();
     mockListHosts.mockClear();
+    mockFileBrowserImage.mockReset();
+    mockFileBrowserImage.mockReturnValue(
+      'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+    );
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {
@@ -311,5 +320,25 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     expect(
       await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
     ).toBeInTheDocument();
+  });
+
+  it('shows the caller-provided reason before the missing-image one', async () => {
+    mockFileBrowserImage.mockReturnValue(null);
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.UnavailableWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /ExecuteFileBrowser/,
+    });
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('data.explorer.NoImagesSupportingFileBrowser'),
+    ).not.toBeInTheDocument();
   });
 });
