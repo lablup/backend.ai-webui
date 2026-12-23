@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b8cf4e6f6d2ac7b844ca7238fadee86a>>
+ * @generated SignedSource<<56c92f08ac9fb015a8cc30ec9ea161dd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -30,7 +30,7 @@ export type DeploymentRevisionCompareDrawer_revision$data = {
       readonly name: string;
     } | null | undefined;
     readonly vfolderId: string | null | undefined;
-  };
+  } | null | undefined;
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
     readonly mountPermission: VFolderMountPermission;

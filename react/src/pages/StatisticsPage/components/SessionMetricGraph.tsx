@@ -4,6 +4,7 @@
  */
 import type { SessionMetricGraphQuery } from '../../../__generated__/SessionMetricGraphQuery.graphql';
 import { convertToBinaryUnit, convertToDecimalUnit } from '../../../helper';
+import { addLabelMatchers, groupByLabels } from '../../../helper/metricQuery';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
@@ -37,7 +38,8 @@ interface PrometheusMetricGraphProps {
   queryProps: {
     startDate: string;
     endDate: string;
-    presetId: string;
+    /** The query of the container utilization preset. */
+    queryTemplate: string;
     metricName: string;
     userId: string;
     dayDiff: number;
@@ -109,7 +111,14 @@ const stepOf = (dayDiff: number) =>
   dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d';
 
 const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
-  queryProps: { startDate, endDate, presetId, metricName, userId, dayDiff },
+  queryProps: {
+    startDate,
+    endDate,
+    queryTemplate,
+    metricName,
+    userId,
+    dayDiff,
+  },
   fetchKey,
 }) => {
   'use memo';
@@ -117,45 +126,43 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   const { token } = useTheme();
   const step = stepOf(dayDiff);
 
-  const { scopedMetricPresetResult } =
-    useLazyLoadQuery<SessionMetricGraphQuery>(
-      graphql`
-        query SessionMetricGraphQuery(
-          $id: UUID!
-          $scope: MetricPresetScope!
-          $input: ExecuteMetricPresetInput
-        ) {
-          scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {
-            result {
-              metric {
-                key
-                value
-              }
-              values {
-                timestamp
-                value
-              }
+  // Every graph asks the same query, which Relay sends once.
+  const { scopedSessionMetric } = useLazyLoadQuery<SessionMetricGraphQuery>(
+    graphql`
+      query SessionMetricGraphQuery(
+        $scope: SessionMetricScope!
+        $input: SessionMetricQueryInput!
+      ) {
+        scopedSessionMetric(scope: $scope, input: $input) {
+          result {
+            metric {
+              key
+              value
+            }
+            values {
+              timestamp
+              value
             }
           }
         }
-      `,
-      {
-        id: presetId,
-        scope: { userId },
-        input: {
-          filterLabels: metricFilterLabels(metricName),
-          timeRange: {
-            start: dayjs.unix(Number(startDate)).toISOString(),
-            end: dayjs.unix(Number(endDate)).toISOString(),
-            step,
-          },
+      }
+    `,
+    {
+      scope: { userId },
+      input: {
+        query: toContainerMetricsQuery(queryTemplate),
+        timeRange: {
+          start: dayjs.unix(Number(startDate)).toISOString(),
+          end: dayjs.unix(Number(endDate)).toISOString(),
+          step,
         },
       },
-      {
-        fetchPolicy: 'store-and-network',
-        fetchKey,
-      },
-    );
+    },
+    {
+      fetchPolicy: 'store-and-network',
+      fetchKey,
+    },
+  );
 
   const convertMetricFunction: Record<
     string,
@@ -164,7 +171,12 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     cpu_util: (value: string) => _.toNumber(value) / 10,
   };
 
-  const values = scopedMetricPresetResult.result[0]?.values ?? [];
+  const values =
+    scopedSessionMetric.result.find((series) =>
+      series.metric.some(
+        (label) => label.key === METRIC_LABEL && label.value === metricName,
+      ),
+    )?.values ?? [];
   const metricData = getMetricData(
     values,
     startDate,
@@ -247,14 +259,20 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
 
 export default SessionMetricGraph;
 
+const METRIC_LABEL = 'container_metric_name';
+
 /**
- * The labels that pick one metric out of the container utilization preset; `current` is the raw
- * value the `cpu_util` `/ 10` conversion below expects.
+ * The preset's query as one series per metric; `current` is the raw value the `cpu_util`
+ * `/ 10` conversion above expects.
  */
-export const metricFilterLabels = (metricName: string) => [
-  { key: 'container_metric_name', value: metricName },
-  { key: 'value_type', value: 'current' },
-];
+export const toContainerMetricsQuery = (queryTemplate: string): string => {
+  const filtered = addLabelMatchers(
+    queryTemplate,
+    'backendai_container_utilization',
+    [{ key: 'value_type', value: 'current' }],
+  );
+  return groupByLabels(filtered, [METRIC_LABEL]) ?? filtered;
+};
 
 const getMetricData = (
   values: ReadonlyArray<{ readonly timestamp: number; readonly value: string }>,

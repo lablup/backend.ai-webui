@@ -42,7 +42,7 @@ describe('PrometheusQueryPresetEditorModal', () => {
             initialValues={{
               name: 'gpu-by-node',
               metricName: 'DCGM_FI_DEV_GPU_UTIL',
-              queryTemplate: 'avg(DCGM_FI_DEV_GPU_UTIL{${{labels}}})',
+              queryTemplate: 'avg(DCGM_FI_DEV_GPU_UTIL)',
               groupLabels: ['Hostname'],
             }}
             onRequestClose={vi.fn()}
@@ -63,7 +63,7 @@ describe('PrometheusQueryPresetEditorModal', () => {
       screen.getByRole('textbox', {
         name: 'prometheusQueryPreset.QueryTemplate',
       }),
-    ).toHaveValue('avg(DCGM_FI_DEV_GPU_UTIL{${{labels}}})');
+    ).toHaveValue('avg(DCGM_FI_DEV_GPU_UTIL)');
     expect(screen.getByText('Hostname')).toBeInTheDocument();
     expect(
       screen.getByText('prometheusQueryPreset.CreatePreset'),

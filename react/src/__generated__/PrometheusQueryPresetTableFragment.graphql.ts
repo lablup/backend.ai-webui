@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ff1ed0c8f100597262d2851d8ada4c67>>
+ * @generated SignedSource<<964e724e62ab94cfab4c1ec8719b8a30>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,6 @@ import { FragmentRefs } from "relay-runtime";
 export type PrometheusQueryPresetTableFragment$data = ReadonlyArray<{
   readonly category: {
     readonly entityId: string;
-    readonly id: string;
     readonly name: string;
   } | null | undefined;
   readonly categoryId: string | null | undefined;
@@ -23,7 +22,6 @@ export type PrometheusQueryPresetTableFragment$data = ReadonlyArray<{
   readonly entityId: string;
   readonly filterLabels: ReadonlyArray<string>;
   readonly groupLabels: ReadonlyArray<string>;
-  readonly id: string;
   readonly metricName: string;
   readonly name: string;
   readonly queryTemplate: string;
@@ -44,17 +42,10 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v2 = {
+v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -71,7 +62,6 @@ return {
   "selections": [
     (v0/*: any*/),
     (v1/*: any*/),
-    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -158,8 +148,7 @@ return {
       "plural": false,
       "selections": [
         (v0/*: any*/),
-        (v1/*: any*/),
-        (v2/*: any*/)
+        (v1/*: any*/)
       ],
       "storageKey": null
     },
@@ -174,6 +163,6 @@ return {
 };
 })();
 
-(node as any).hash = "2fe3d13422a95a3cf873579df4b9626f";
+(node as any).hash = "7390815a33fd0b8a88735a4e7a8dc48f";
 
 export default node;

@@ -96,7 +96,6 @@ const PrometheusQueryPresetEditorModal: React.FC<
   const preset = useFragment(
     graphql`
       fragment PrometheusQueryPresetEditorModalFragment on MetricPreset {
-        id
         entityId
         name
         description
@@ -117,6 +116,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
   // are never carried across reopens (FR-3326).
   const [form] = Form.useForm<PrometheusQueryPresetFormValues>();
   const watchedQueryTemplate = Form.useWatch('queryTemplate', form);
+  const watchedTargetType = Form.useWatch('targetType', form);
 
   const [commitCreateMutation, isInflightCreate] =
     useMutation<PrometheusQueryPresetEditorModalCreateMutation>(graphql`
@@ -124,7 +124,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         $input: CreateMetricPresetInput!
       ) {
         adminCreateMetricPreset(input: $input) {
-          id
+          entityId
           name
           description
           rank
@@ -146,7 +146,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         $input: UpdateMetricPresetInput!
       ) {
         updateMetricPreset(id: $id, input: $input) {
-          id
+          entityId
           name
           description
           rank
@@ -159,7 +159,6 @@ const PrometheusQueryPresetEditorModal: React.FC<
           targetType
           updatedAt
           category {
-            id
             entityId
             name
           }
@@ -371,6 +370,11 @@ const PrometheusQueryPresetEditorModal: React.FC<
           extra={
             currentUserRole === 'superadmin' ? (
               <PrometheusQueryTemplatePreview
+                isNodeMetric={
+                  (watchedTargetType ??
+                    preset?.targetType ??
+                    initialValues?.targetType) === 'AGENT'
+                }
                 queryTemplate={
                   // `Form.useWatch` is `undefined` on the first render; the
                   // known template lets the preview fetch without waiting a tick.

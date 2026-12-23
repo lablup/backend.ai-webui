@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<325df8549f8296629b89453a9972676d>>
+ * @generated SignedSource<<59257ffa20691cf821c82e7e2c25c5f1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -31,7 +31,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
       readonly name: string;
     } | null | undefined;
     readonly vfolderId: string | null | undefined;
-  };
+  } | null | undefined;
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
     readonly mountPermission: VFolderMountPermission;
@@ -52,7 +52,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     readonly name: string;
     readonly readsVfolderConfigFiles: boolean;
   } | null | undefined;
-  readonly runtimeVariantId: string;
+  readonly runtimeVariantId: string | null | undefined;
   readonly " $fragmentType": "DeploymentAddRevisionModal_revisionSource";
 };
 export type DeploymentAddRevisionModal_revisionSource$key = {

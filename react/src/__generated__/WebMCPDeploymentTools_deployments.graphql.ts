@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<23bbafd2c776fdf276bc60d0084e7009>>
+ * @generated SignedSource<<ae79570bdfcfd56a4e17da8814ca9f75>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,7 +18,7 @@ export type WebMCPDeploymentTools_deployments$data = ReadonlyArray<{
       readonly vfolder: {
         readonly name: string;
       } | null | undefined;
-    };
+    } | null | undefined;
     readonly revisionNumber: number;
   } | null | undefined;
   readonly desiredReplicaCount: number | null | undefined;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<60be44045a6fbe30a3c88250bf6cd686>>
+ * @generated SignedSource<<0e65a2abdb468be4953d03a74284c0d3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
 export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
@@ -203,6 +204,7 @@ export type DeploymentFilter = {
   desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
   domainId?: UUIDFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  managedBy?: DeploymentManagerEnumFilter | null | undefined;
   name?: StringFilter | null | undefined;
   openToPublic?: boolean | null | undefined;
   ownerId?: UUIDFilter | null | undefined;
@@ -227,6 +229,12 @@ export type DeploymentStateEnumFilter = {
   in?: ReadonlyArray<DeploymentState> | null | undefined;
   notEquals?: DeploymentState | null | undefined;
   notIn?: ReadonlyArray<DeploymentState> | null | undefined;
+};
+export type DeploymentManagerEnumFilter = {
+  equals?: DeploymentManager | null | undefined;
+  in?: ReadonlyArray<DeploymentManager> | null | undefined;
+  notEquals?: DeploymentManager | null | undefined;
+  notIn?: ReadonlyArray<DeploymentManager> | null | undefined;
 };
 export type useCurrentProjectResourceGroupsQuery$variables = {
   filter: ScopedResourceGroupFilter;

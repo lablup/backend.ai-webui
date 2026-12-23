@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<999740d3768fca2102f4a5e0dda78b8a>>
+ * @generated SignedSource<<5158a56f1b42e5f21a36f61a5d3f2df0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type AdminPrometheusPresetDeleteMutation$variables = {
 };
 export type AdminPrometheusPresetDeleteMutation$data = {
   readonly purgeMetricPreset: {
-    readonly id: string;
+    readonly entityId: string;
   };
 };
 export type AdminPrometheusPresetDeleteMutation = {
@@ -49,7 +49,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "id",
+        "name": "entityId",
         "storageKey": null
       }
     ],
@@ -74,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "9b1871e5e8b3de8bccde7b3d40294b40",
+    "cacheID": "4bdf1d6efbb92764fa6525feef918392",
     "id": null,
     "metadata": {},
     "name": "AdminPrometheusPresetDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminPrometheusPresetDeleteMutation(\n  $id: UUID!\n) {\n  purgeMetricPreset(id: $id) {\n    id\n  }\n}\n"
+    "text": "mutation AdminPrometheusPresetDeleteMutation(\n  $id: UUID!\n) {\n  purgeMetricPreset(id: $id) {\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4670a14e17ad5da8f93e9bd6e799faa4";
+(node as any).hash = "d4fd396d040384cfd7b6364b4186b86f";
 
 export default node;

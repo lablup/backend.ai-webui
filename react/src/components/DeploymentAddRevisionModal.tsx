@@ -758,7 +758,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Preset form's initial folder reflects the deployment, not whichever
   // source revision was passed in.
   const defaultModelFolderId =
-    deployment?.currentRevision?.modelMountConfig.vfolderId ?? undefined;
+    deployment?.currentRevision?.modelMountConfig?.vfolderId ?? undefined;
 
   // The `BAIAvailablePresetSelect` paginates independently of this modal's
   // main query (it can scroll past the first page on demand), so the user
@@ -1106,13 +1106,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         ];
       }),
       runtimeVariantId: rev.runtimeVariantId,
-      modelFolderId: rev.modelMountConfig.vfolderId ?? undefined,
+      modelFolderId: rev.modelMountConfig?.vfolderId ?? undefined,
       // Model-folder mount config (destination + subpath) for the plain inputs
       // beneath the folder selector (FR-3205).
-      modelMountDestination: rev.modelMountConfig.mountDestination,
-      modelSubpath: rev.modelMountConfig.subpath ?? undefined,
+      modelMountDestination: rev.modelMountConfig?.mountDestination,
+      modelSubpath: rev.modelMountConfig?.subpath ?? undefined,
       definitionPath: prefillDefinitionPath(
-        rev.modelMountConfig.definitionPath,
+        rev.modelMountConfig?.definitionPath,
         hideModelDefinitionPath,
       ),
       // `ImageEnvironmentSelectFormItems` matches the form's
@@ -1280,7 +1280,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       presetModelSource: 'folder',
       modelCardId: undefined,
       revisionPresetId: sourceRevision.revisionPresetId,
-      modelFolderId: sourceRevision.modelMountConfig.vfolderId ?? undefined,
+      modelFolderId: sourceRevision.modelMountConfig?.vfolderId ?? undefined,
     });
   });
 

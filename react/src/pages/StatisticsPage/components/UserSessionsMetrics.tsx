@@ -68,9 +68,9 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
       query UserSessionsMetricsQuery($limit: Int!) {
         publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit) {
           items {
-            entityId
             metricName
             targetType
+            queryTemplate
           }
         }
       }
@@ -84,20 +84,20 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
 
   // The default preset: the lowest rank over the container utilization gauge. Each graph runs it
   // for one `container_metric_name`.
-  const defaultPresetId = useMemo(
+  const defaultQueryTemplate = useMemo(
     () =>
       publicMetricPresets.items.find(
         (preset) =>
           preset.targetType === 'SESSION' &&
           preset.metricName === CONTAINER_METRIC,
-      )?.entityId,
+      )?.queryTemplate,
     [publicMetricPresets.items],
   );
   const { mergedResourceSlots } = useResourceSlotsDetails();
   // v2 lists no metric names, so the graphs follow the known container metrics and the device slots.
   const metricNames = useMemo(
     () =>
-      defaultPresetId
+      defaultQueryTemplate
         ? [
             ...BASE_METRIC_NAMES,
             ..._.uniq(
@@ -107,7 +107,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
             ).flatMap((device) => [`${device}_util`, `${device}_mem`]),
           ]
         : [],
-    [defaultPresetId, mergedResourceSlots],
+    [defaultQueryTemplate, mergedResourceSlots],
   );
 
   const sortedMetricMetadata = useMemo(() => {
@@ -189,7 +189,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
               queryProps={{
                 startDate: dayjs(startDate).unix().toString(),
                 endDate: dayjs(endDate).unix().toString(),
-                presetId: defaultPresetId ?? '',
+                queryTemplate: defaultQueryTemplate ?? '',
                 metricName: metric,
                 userId: userInfo[0]?.uuid ?? '',
                 dayDiff: dayDiff,
@@ -345,7 +345,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
                             queryProps={{
                               startDate: dayjs(startDate).unix().toString(),
                               endDate: dayjs(endDate).unix().toString(),
-                              presetId: defaultPresetId ?? '',
+                              queryTemplate: defaultQueryTemplate ?? '',
                               metricName: item.id,
                               userId: userInfo[0]?.uuid ?? '',
                               dayDiff: dayDiff,

@@ -59,7 +59,6 @@ export const AdminPrometheusPresetQuery = graphql`
     ) {
       totalCount
       items {
-        id
         ...PrometheusQueryPresetTableFragment
       }
     }
@@ -137,7 +136,7 @@ const AdminPrometheusPreset = ({
     useMutation<AdminPrometheusPresetDeleteMutation>(graphql`
       mutation AdminPrometheusPresetDeleteMutation($id: UUID!) {
         purgeMetricPreset(id: $id) {
-          id
+          entityId
         }
       }
     `);
@@ -261,11 +260,9 @@ const AdminPrometheusPreset = ({
           onRequestClose={(success) => {
             setIsOpenEditorModal(false);
             setEditingPreset(null);
-            // A create adds a new row the offset query can't know about, so it
-            // needs a refetch. An update returns every field, so Relay merges
-            // the record by id into the store and the list reflects it
-            // without one.
-            if (success && editingPreset === null) {
+            // `MetricPreset` has no `id`, so Relay cannot merge the mutation's
+            // record into the list's: both a create and an update refetch.
+            if (success) {
               onReload(queryRef.variables, { fetchPolicy: 'network-only' });
             }
           }}

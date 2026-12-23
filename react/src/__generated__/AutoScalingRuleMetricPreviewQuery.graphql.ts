@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<00502de159ae6f9c04374115e6be4de9>>
+ * @generated SignedSource<<702586be1fe2c88f09f4e575b9a6a98a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type AutoScalingRuleMetricPreviewQuery$variables = {
   deploymentId: string;
-  presetId: string;
+  query: string;
 };
 export type AutoScalingRuleMetricPreviewQuery$data = {
-  readonly scopedMetricPresetResult: {
+  readonly scopedSessionMetric: {
     readonly result: ReadonlyArray<{
       readonly values: ReadonlyArray<{
         readonly timestamp: number;
@@ -30,24 +30,32 @@ export type AutoScalingRuleMetricPreviewQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "deploymentId"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "presetId"
-},
-v2 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "deploymentId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "query"
+  }
+],
+v1 = [
   {
     "alias": null,
     "args": [
       {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "presetId"
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "query",
+            "variableName": "query"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "input"
       },
       {
         "fields": [
@@ -61,9 +69,9 @@ v2 = [
         "name": "scope"
       }
     ],
-    "concreteType": "MetricPresetResult",
+    "concreteType": "SessionMetricResult",
     "kind": "LinkedField",
-    "name": "scopedMetricPresetResult",
+    "name": "scopedSessionMetric",
     "plural": false,
     "selections": [
       {
@@ -76,7 +84,7 @@ v2 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "MetricPresetSeries",
+        "concreteType": "SessionMetricSeries",
         "kind": "LinkedField",
         "name": "result",
         "plural": true,
@@ -84,7 +92,7 @@ v2 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "MetricPresetValue",
+            "concreteType": "SessionMetricValue",
             "kind": "LinkedField",
             "name": "values",
             "plural": true,
@@ -115,38 +123,32 @@ v2 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AutoScalingRuleMetricPreviewQuery",
-    "selections": (v2/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AutoScalingRuleMetricPreviewQuery",
-    "selections": (v2/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "6aa7b6c254dae8c41ee06504187ebc51",
+    "cacheID": "39dc090e13c1cc73abc3be52c63107f2",
     "id": null,
     "metadata": {},
     "name": "AutoScalingRuleMetricPreviewQuery",
     "operationKind": "query",
-    "text": "query AutoScalingRuleMetricPreviewQuery(\n  $presetId: UUID!\n  $deploymentId: UUID!\n) {\n  scopedMetricPresetResult(id: $presetId, scope: {deploymentId: $deploymentId}) {\n    status\n    result {\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query AutoScalingRuleMetricPreviewQuery(\n  $deploymentId: UUID!\n  $query: String!\n) {\n  scopedSessionMetric(scope: {deploymentId: $deploymentId}, input: {query: $query}) {\n    status\n    result {\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fe34f49809918749d239a892d74eccc4";
+(node as any).hash = "ccc756e528fbcb4896957531a99b3741";
 
 export default node;

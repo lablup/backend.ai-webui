@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<813534c6b54ea25d023160fa9907af0f>>
+ * @generated SignedSource<<614b740f4ef0517da63bae4a7ce923a8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -34,7 +34,7 @@ export type DeploymentRevisionDetail_revision$data = {
       readonly name: string;
     } | null | undefined;
     readonly vfolderId: string | null | undefined;
-  };
+  } | null | undefined;
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
     readonly mountPermission: VFolderMountPermission;
@@ -63,7 +63,7 @@ export type DeploymentRevisionDetail_revision$data = {
       }>;
     };
   } | null | undefined;
-  readonly runtimeVariantId: string;
+  readonly runtimeVariantId: string | null | undefined;
   readonly " $fragmentType": "DeploymentRevisionDetail_revision";
 };
 export type DeploymentRevisionDetail_revision$key = {
