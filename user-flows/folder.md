@@ -37,7 +37,7 @@
 - 실행: wait 1000
 
 ## 폴더 생성
-- 경로: /project/default/dashboard
+- 경로: /project/default/dashboard?step=create
 - 하는 동작: 데이터 메뉴에서 폴더 생성을 눌러 이름을 넣고 생성한다. 프로젝트 공개 확인 창에서도 생성한다
 - 기대 결과: 폴더를 생성했다는 알림과 함께 목록에 만든 폴더가 보인다
 - 실행: click "a[href='/project/default/data']"
@@ -78,7 +78,7 @@
 - 실행: wait 2000
 
 ## 휴지통으로 이동
-- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D&step=trash
 - 하는 동작: 폴더를 검색해 휴지통으로 이동을 누르고 확인한다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
@@ -88,7 +88,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 폴더 복원
-- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D&step=restore
 - 하는 동작: 휴지통에서 폴더를 복원한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
@@ -99,7 +99,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-restore]))"
 
 ## 다시 휴지통으로
-- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D&step=trash-again
 - 하는 동작: 복원한 폴더를 다시 휴지통으로 보낸다
 - 기대 결과: 확인 후 목록에서 사라진다
 - 실행: wait "text=flow-folder-data"
@@ -109,7 +109,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 영구 삭제
-- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D&step=purge
 - 하는 동작: 휴지통에서 폴더 이름을 입력해 영구 삭제한다
 - 기대 결과: 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
@@ -131,7 +131,7 @@
 - 실행: wait 3000
 
 ## 개인 폴더 생성
-- 경로: /project/flow-user/data
+- 경로: /project/flow-user/data?step=create-invite
 - 하는 동작: setup-local.sh 가 만드는 flow-user 계정의 개인 프로젝트(/project/flow-user)에서 초대해 수락받을 폴더를 만든다
 - 기대 결과: 목록에 만든 개인 폴더가 보인다
 - 실행: click "text=폴더 생성"
@@ -147,11 +147,11 @@
 - 실행: click "text=flow-folder-invite"
 - 실행: wait "[data-testid=folder-explorer-header]"
 - 실행: click "[data-testid=bai-name-action-edit-labels]"
-- 실행: wait "text=라벨 편집"
+- 실행: wait "text=라벨 추가"
 - 실행: wait 2000
 
 ## 거절받을 폴더 생성
-- 경로: /project/flow-user/data?mode=all
+- 경로: /project/flow-user/data?mode=all&step=create-decline
 - 하는 동작: 개인 프로젝트에서 초대해 거절받을 폴더를 만든다
 - 기대 결과: 목록에 만든 개인 폴더가 보인다
 - 실행: click "text=폴더 생성"
@@ -161,9 +161,10 @@
 - 실행: wait "text=폴더를 생성했습니다"
 
 ## 이메일 초대
-- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D&step=invite
 - 하는 동작: 수락받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
 - 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
+- 실행: wait "text=flow-folder-invite"
 - 실행: click "tbody [data-testid=bai-name-action-share]"
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
@@ -172,12 +173,14 @@
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr"
 - 실행: wait 2000
 
 ## 거절받을 초대
-- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D&step=invite-decline
 - 하는 동작: 거절받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
 - 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
+- 실행: wait "text=flow-folder-decline"
 - 실행: click "tbody [data-testid=bai-name-action-share]"
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
@@ -186,6 +189,7 @@
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr"
 - 실행: wait 2000
 
 ## 초대받은 계정 로그인
@@ -213,6 +217,7 @@
 - 경로: /project/flow-project-admin/data?invitation=true
 - 하는 동작: 목록 맨 위(가장 최근)의 초대에서 거부를 누른다
 - 기대 결과: 초대를 거부했다는 알림이 보이고 다른 초대는 남는다
+- 실행: wait "text=flow-folder-decline"
 - 실행: click "text=거부"
 - 실행: wait "text=초대를 거부했습니다"
 - 실행: wait "text=flow-folder-invite"
@@ -222,6 +227,8 @@
 - 경로: /project/flow-project-admin/data?invitation=true
 - 하는 동작: 남은 초대에서 허용을 누른다
 - 기대 결과: 초대를 수락했다는 알림이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator]))"
+- 실행: wait "text=flow-folder-invite"
 - 실행: click "text=허용"
 - 실행: wait "text=초대를 수락했습니다"
 - 실행: wait 1000
@@ -248,7 +255,7 @@
 - 실행: wait 4000
 
 ## 개인 폴더 휴지통
-- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D&step=trash
 - 하는 동작: 개인 폴더를 휴지통으로 보낸다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-invite"
@@ -258,7 +265,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 개인 폴더 영구 삭제
-- 경로: /project/flow-user/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D&step=purge
 - 하는 동작: 휴지통에서 이름을 입력해 영구 삭제한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-invite"
@@ -270,7 +277,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
 
 ## 거절받은 폴더 휴지통
-- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D&step=trash
 - 하는 동작: 거절받은 폴더를 휴지통으로 보낸다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-decline"
@@ -280,7 +287,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 거절받은 폴더 영구 삭제
-- 경로: /project/flow-user/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D
+- 경로: /project/flow-user/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D&step=purge
 - 하는 동작: 휴지통에서 이름을 입력해 영구 삭제한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-decline"

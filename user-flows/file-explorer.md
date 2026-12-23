@@ -21,7 +21,7 @@
 - 실행: wait 2000
 
 ## 탐색할 폴더 생성
-- 경로: /project/default/dashboard
+- 경로: /project/default/dashboard?step=create
 - 하는 동작: 데이터 메뉴에서 폴더 생성을 눌러 이름을 넣고 생성한다. 프로젝트 공개 확인 창에서도 생성한다
 - 기대 결과: 폴더를 생성했다는 알림과 함께 목록에 만든 폴더가 보인다
 - 실행: click "a[href='/project/default/data']"
@@ -87,11 +87,11 @@
 - 기대 결과: 폴더 감사 로그 행이 보인다
 - 실행: click "text=flow-file-explorer-data"
 - 실행: click "text=감사로그"
-- 실행: wait "[role=tabpanel] table tbody tr[aria-rowindex]"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 휴지통으로 이동
-- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-file-explorer-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-file-explorer-data%22%7D%7D&step=trash
 - 하는 동작: 폴더를 검색해 휴지통으로 보낸다
 - 기대 결과: 활성 목록에서 사라진다
 - 실행: wait "text=flow-file-explorer-data"
@@ -101,7 +101,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 영구 삭제
-- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-file-explorer-data%22%7D%7D
+- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-file-explorer-data%22%7D%7D&step=purge
 - 하는 동작: 휴지통에서 폴더 이름을 입력해 영구 삭제한다
 - 기대 결과: 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-file-explorer-data"
