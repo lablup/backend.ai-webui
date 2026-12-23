@@ -33,10 +33,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const TABS = ['overview', 'kernels'] as const;
 
-/** A refused or missing session; any other failure is not the page's to show. */
-const isInaccessibleCode = (code: string | undefined) =>
-  /_(forbidden|not-found)$/.test(code ?? '');
-
 interface SessionDetailProps {
   sessionId: string;
   isValidId: boolean;
@@ -101,10 +97,14 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
     },
   );
 
+  // A refused or missing session is expected; any other failure is not the
+  // page's to show.
   if (
     result &&
     !result.ok &&
-    !result.errors.every((error) => isInaccessibleCode(getErrorCode(error)))
+    !result.errors.every((error) =>
+      /_(forbidden|not-found)$/.test(getErrorCode(error) ?? ''),
+    )
   ) {
     throw new Error(
       result.errors.map((error) => getErrorCode(error)).join(', ') ||
