@@ -44,6 +44,7 @@
 - 기대 결과: 배포 목록과 배포 생성 버튼이 보인다
 - 실행: click "a[href='/project/default/deployments']"
 - 실행: wait "text=배포 생성"
+- 실행: wait ".bai-power-search"
 - 실행: wait 3000
 
 ## 배포 기본 정보 입력
@@ -86,6 +87,7 @@
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
 - 실행: wait 2000
+- 실행: wait "text=최소 요구사항 할당"
 
 ## 배포 만들기
 - 경로: /project/default/deployments?step=create
@@ -97,17 +99,20 @@
 
 ## 리비전 추가 방식 되돌리기
 - 경로: /project/default/deployments?step=restore
-- 하는 동작: 리비전 추가에서 처음 값인 프리셋 모드를 다시 고른다. 계정에 저장되는 설정이다. 추가하지 않는다
+- 하는 동작: 배포 생성에서 다음까지 다시 가서 처음 값인 프리셋 모드를 고른다. 계정에 저장되는 설정이다. 만들지 않는다
 - 기대 결과: 프리셋 모드의 창이 보인다
-- 실행: wait "tbody tr[aria-rowindex]"
-- 실행: click "text=flow-project-deployments-app"
-- 실행: wait "button:has(.lucide-ellipsis-vertical)"
-- 실행: wait "text=리비전 히스토리"
-- 실행: wait 3000
-- 실행: click "text=리비전 추가"
+- 실행: click "text=배포 생성"
+- 실행: fill "[role=dialog] #name" "flow-project-deployments-app"
+- 실행: wait 1000
+- 실행: click "[role=dialog] #resourceGroup"
+- 실행: wait ".uic-paged-selector__option"
+- 실행: wait "body:not(:has(.uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: click ".uic-paged-selector__option"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(#runtimeVariantId))"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(.bai-collapsible-section))"
 - 실행: wait 3000
 
 ## 프로젝트 관리자로 전환
@@ -190,6 +195,7 @@
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=destructive]"
 - 실행: wait "text=배포를 종료하는 중입니다"
+- 실행: wait "button[aria-disabled=true]:has(.lucide-square-pen)"
 
 ## 종료됨 탭
 - 경로: /project/default/admin/deployments?filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-project-deployments-app%22%7D%7D&step=finished
@@ -233,7 +239,7 @@
 - 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']"
 - 실행: wait 3000
 - 실행: click "body:has(.bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']) tbody:has(> tr:only-child) [data-testid=bai-name-action-delete]"
-- 실행: click "text=확인"
+- 실행: click "[role=dialog]:not(.uic-modal [role=dialog]) button[data-variant=destructive]"
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
 

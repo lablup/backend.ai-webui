@@ -54,6 +54,7 @@
 - 기대 결과: 배포 목록과 배포 생성 버튼이 보인다
 - 실행: click "a[href='/project/default/deployments']"
 - 실행: wait "text=배포 생성"
+- 실행: wait ".bai-power-search"
 - 실행: wait 3000
 
 ## 배포 기본 정보 입력
@@ -96,6 +97,7 @@
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
 - 실행: wait 2000
+- 실행: wait "text=최소 요구사항 할당"
 
 ## 배포 만들기
 - 경로: /project/default/deployments?step=create
@@ -120,7 +122,7 @@
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(#runtimeVariantId))"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(.bai-collapsible-section))"
 - 실행: wait 3000
 
 ## 모델 폴더 휴지통으로
@@ -137,7 +139,7 @@
 - 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-deployment-model']"
 - 실행: wait 3000
 - 실행: click "body:has(.bai-power-search .astryx-token button[aria-label$='flow-deployment-model']) tbody:has(> tr:only-child) [data-testid=bai-name-action-delete]"
-- 실행: click "text=확인"
+- 실행: click "[role=dialog]:not(.uic-modal [role=dialog]) button[data-variant=destructive]"
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
 
@@ -200,6 +202,7 @@
 - 기대 결과: 배포 목록과 배포 생성 버튼이 보인다
 - 실행: click "a[href='/project/default/deployments']"
 - 실행: wait "text=배포 생성"
+- 실행: wait ".bai-power-search"
 - 실행: wait 3000
 
 ## 관리자 배포 기본 정보 입력
@@ -242,6 +245,7 @@
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
 - 실행: wait 2000
+- 실행: wait "text=최소 요구사항 할당"
 
 ## 관리자 배포 만들기
 - 경로: /project/default/deployments?step=create
@@ -283,6 +287,7 @@
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
 - 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
+- 실행: wait "text=배포가 준비되었습니다"
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait "text=replica-"
 - 실행: wait 1000
@@ -298,6 +303,7 @@
 - 실행: wait 3000
 - 실행: click "text=액세스 토큰 생성"
 - 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]"
+- 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[aria-label='만료일']"
 - 실행: wait "text=만료일 직접 설정"
 
 ## 리비전 히스토리
@@ -310,8 +316,7 @@
 - 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: click "text=리비전 히스토리"
-- 실행: wait "tbody tr[aria-rowindex]"
-- 실행: wait "text=#1"
+- 실행: wait "tbody tr[aria-rowindex]:has([data-testid=bai-name-action-deploy])"
 - 실행: wait 2000
 
 ## 감사로그
@@ -353,6 +358,7 @@
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
 - 실행: wait "text=현재 리비전 불러오기"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(.bai-collapsible-section))"
 - 실행: wait 2000
 
 ## 리비전 추가 고급 모드
@@ -386,9 +392,11 @@
 - 실행: click "text=현재 리비전 불러오기"
 - 실행: wait 3000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
-- 실행: wait 5000
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
+- 실행: press "Escape"
+- 실행: wait 1000
 - 실행: click "text=리비전 히스토리"
-- 실행: wait "text=#2"
+- 실행: wait "tbody tr[aria-rowindex]:has([data-testid=bai-name-action-deploy]) ~ tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 관리자 리비전 추가 방식 되돌리기
@@ -403,7 +411,7 @@
 - 실행: click "text=리비전 추가"
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(#runtimeVariantId))"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(.bai-collapsible-section))"
 - 실행: wait 3000
 
 ## 복제본 수 변경
@@ -443,15 +451,17 @@
 - 실행: wait 3000
 - 실행: click "button:has(.lucide-ellipsis-vertical)"
 - 실행: click "text=배포 삭제"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog] input[placeholder='flow-deployment-app']"
 - 실행: fill ".uic-modal[data-uic-modal-open] [role=dialog] input[type=text]" "flow-deployment-app"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=destructive]"
 - 실행: wait "text=배포를 종료하는 중입니다"
+- 실행: wait "button[aria-disabled=true]:has(.lucide-square-pen)"
 
 ## 종료됨 탭
 - 경로: /project/default/deployments?statusCategory=paused&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-deployment-app%22%7D%7D&step=finished
 - 하는 동작: 이름으로 거른 일시 중지됨 목록에 지운 배포가 없는 것을 확인하고 종료됨 상태를 고른다
-- 기대 결과: 지운 배포가 진행 중 목록에서 빠지고 종료됨 목록에 보인다
+- 기대 결과: 지운 배포가 일시 중지됨 목록에서 빠지고 종료됨 목록에 보인다
 - 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-deployment-app']"
 - 실행: wait "tbody:not(:has(tr[aria-rowindex])) .lucide-inbox"
 - 실행: click "text=종료됨"
@@ -473,7 +483,7 @@
 - 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-deployment-model']"
 - 실행: wait 3000
 - 실행: click "body:has(.bai-power-search .astryx-token button[aria-label$='flow-deployment-model']) tbody:has(> tr:only-child) [data-testid=bai-name-action-delete]"
-- 실행: click "text=확인"
+- 실행: click "[role=dialog]:not(.uic-modal [role=dialog]) button[data-variant=destructive]"
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
 
