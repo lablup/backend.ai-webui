@@ -11,92 +11,92 @@ The sources are `react/src/routes.tsx`, the menu definition (`react/src/hooks/us
 
 ### Common (before login, external entry)
 
-| Scenario | Path | Flow file |
-|---|---|---|
-| Enter the server address, log in, failed login, log out | `/` | `login.md` |
-| Expired password screen (not submitted), confirm a concurrent login, saved server addresses, invalid `sToken` | `/`, `/?sToken=` | `login.md` |
-| Log in with a valid `sToken`, TOTP registration and entry (the stack has no token issuer and no second factor set up, so these cannot be produced) | `/`, `/?sToken=` | `external-entry.md` |
-| Login refusals and outages: inactive account, unverified email, monitor role, disallowed IP, block after repeated failures, unsupported Manager version, unreachable server, account info load failure, external authentication failure (each needs its own account state or server setup; no flow step yet) | `/` | `login.md` |
-| The account changes in another tab (cannot be produced: the runner uses one tab) | `/` | `login.md` |
-| Menu blocklist and inactive list in `config.toml` (no flow step: needs a change to the shared `config.toml`) | every screen | `access-control.md` |
-| Password change link, email verification link (not available on v2) | `/change-password`, `/verify-email` | `login.md` |
-| Login through external authentication, CLI login approval | `/interactive-login`, `/cli-login` | `external-entry.md` |
-| Launch an app with a token (education launcher, app launcher) | `/edu-applauncher`, `/applauncher` | `external-entry.md` |
-| Unknown address, error screen | `/*`, `/error`, `/project/:projectName/*`, `/admin/*`, `/project/:projectName/admin/*` | `access-control.md` |
-| A role without access opens an admin screen | `/admin/users`, `/project/:projectName/admin/users` | `access-control.md` |
+| Scenario                                                                                                                                                                                                                                                                                                     | Path                                                                                   | Flow file           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------- |
+| Enter the server address, log in, failed login, log out                                                                                                                                                                                                                                                      | `/`                                                                                    | `login.md`          |
+| Expired password screen (not submitted), confirm a concurrent login, saved server addresses, invalid `sToken`                                                                                                                                                                                                | `/`, `/?sToken=`                                                                       | `login.md`          |
+| Log in with a valid `sToken`, TOTP registration and entry (the stack has no token issuer and no second factor set up, so these cannot be produced)                                                                                                                                                           | `/`, `/?sToken=`                                                                       | `external-entry.md` |
+| Login refusals and outages: inactive account, unverified email, monitor role, disallowed IP, block after repeated failures, unsupported Manager version, unreachable server, account info load failure, external authentication failure (each needs its own account state or server setup; no flow step yet) | `/`                                                                                    | `login.md`          |
+| The account changes in another tab (cannot be produced: the runner uses one tab)                                                                                                                                                                                                                             | `/`                                                                                    | `login.md`          |
+| Menu blocklist and inactive list in `config.toml` (no flow step: needs a change to the shared `config.toml`)                                                                                                                                                                                                 | every screen                                                                           | `access-control.md` |
+| Password change link, email verification link (not available on v2)                                                                                                                                                                                                                                          | `/change-password`, `/verify-email`                                                    | `login.md`          |
+| Login through external authentication, CLI login approval                                                                                                                                                                                                                                                    | `/interactive-login`, `/cli-login`                                                     | `external-entry.md` |
+| Launch an app with a token (education launcher, app launcher)                                                                                                                                                                                                                                                | `/edu-applauncher`, `/applauncher`                                                     | `external-entry.md` |
+| Unknown address, error screen                                                                                                                                                                                                                                                                                | `/*`, `/error`, `/project/:projectName/*`, `/admin/*`, `/project/:projectName/admin/*` | `access-control.md` |
+| A role without access opens an admin screen                                                                                                                                                                                                                                                                  | `/admin/users`, `/project/:projectName/admin/users`                                    | `access-control.md` |
 
 ### User
 
-| Scenario | Menu key | Path | Flow file |
-|---|---|---|---|
-| Preferences: theme mode, notifications, language, SSH keypair, shell scripts, experimental features | - | `?settings=general` | `settings.md` |
-| Request log, login sessions, login history | - | `?settings=logs`, `?settings=login-sessions`, `?settings=login-history` | `settings.md` |
-| Edit my account (full name, allowed IPs) | - | user menu | `settings.md` |
-| Dashboard: view; add, edit and remove panels; refresh interval and panel time range; open details from a panel; switch project | `dashboard`, `start`, `summary` | `/project/:projectName`, `/project/:projectName/dashboard`, `/project/:projectName/start` | `dashboard.md` |
-| Dashboard start cards: start a session from recent history, batch session, interactive session, create a folder, start a deployment, import from URL | - | `/project/:projectName/dashboard` | `dashboard.md` |
-| Import from URL window (Notebook, GitHub, GitLab, and Hugging Face when the experimental feature is on). `?type=url&data=` and `/import`, `/github` links open it too | - | `/project/:projectName/dashboard?type=url&data=` | `dashboard.md` |
-| Header: global search, notifications, theme toggle, downloads, about, terms, privacy policy, session monitor, assistant (help opens a new tab, no flow step) | - | every screen | `header.md` |
-| Create a session: interactive, batch, input errors, cluster mode, recent history, resource presets, an over-limit input (the launcher has no model definition or dependency input) | `session`, `job` | `/project/:projectName/session/start` | `session-create.md` |
-| Session list (type, status, search), detail (`?sessionDetail=`), status badge, scheduling history, resource grid, session monitor, logs, audit log, terminate (apps and terminal are disabled on v2; no flow step for dependencies) | `session` | `/project/:projectName/session` | `session-list.md` |
-| Data folders: list (type tabs, filters), create, auto mount, labels, share, accept and decline an invitation (`?invitation=`), trash, restore, delete forever | `data` | `/project/:projectName/data` | `folder.md` |
-| File explorer (`?folder=`): info panel, audit log; no file list on v2, so creating and uploading are disabled and there are no file actions | `data` | `/project/:projectName/data` | `file-explorer.md` |
-| Deployments: list, create, detail, add a revision (preset, custom, health check; no start command field with the stack's variant, no extra mount added), replicas, access tokens, audit log, delete | `deployments` | `/project/:projectName/deployments`, `/project/:projectName/deployments/:deploymentId` | `deployment.md` |
-| Model store: search and sort (model card window and deploy have no flow step: the stack has no model card) | `model-store` | `/project/:projectName/model-store` | `model-store.md` |
-| Chat: attachments, several panes with synced input, parameters, history, errors | `chat` | `/project/:projectName/chat/:id?` | `chat.md` |
-| My environments (customized images): list (no flow step for delete: the stack has no customized image) | `my-environment` | `/project/:projectName/my-environment` | `my-environment.md` |
-| Allocation history, session history | `statistics` | `/project/:projectName/statistics` | `statistics.md` |
-| Agent summary (hidden by default) | `agent-summary` | `/project/:projectName/agent-summary` | `statistics.md` |
-| AI agents (when the experimental feature is on) | `ai-agent` | `/project/:projectName/ai-agent` | `ai-agent.md` |
-| Pipeline (external link when a FastTrack address is set; no flow step, the stack sets none) | `pipeline` | external | `header.md` |
+| Scenario                                                                                                                                                                                                                                                                                              | Menu key                        | Path                                                                                      | Flow file           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
+| Preferences: theme mode, notifications, language, SSH keypair, shell scripts, experimental features                                                                                                                                                                                                   | -                               | `?settings=general`                                                                       | `settings.md`       |
+| Request log, login sessions, login history                                                                                                                                                                                                                                                            | -                               | `?settings=logs`, `?settings=login-sessions`, `?settings=login-history`                   | `settings.md`       |
+| Edit my account (full name, allowed IPs)                                                                                                                                                                                                                                                              | -                               | user menu                                                                                 | `settings.md`       |
+| Dashboard: view; add, edit and remove panels; refresh interval and panel time range; open details from a panel; switch project                                                                                                                                                                        | `dashboard`, `start`, `summary` | `/project/:projectName`, `/project/:projectName/dashboard`, `/project/:projectName/start` | `dashboard.md`      |
+| Dashboard start cards: start a session from recent history, batch session, interactive session, create a folder, start a deployment, import from URL                                                                                                                                                  | -                               | `/project/:projectName/dashboard`                                                         | `dashboard.md`      |
+| Import from URL window (Notebook, GitHub, GitLab, and Hugging Face when the experimental feature is on). `?type=url&data=` and `/import`, `/github` links open it too                                                                                                                                 | -                               | `/project/:projectName/dashboard?type=url&data=`                                          | `dashboard.md`      |
+| Header: global search, notifications, theme toggle, downloads, about, terms, privacy policy, session monitor, assistant (help opens a new tab, no flow step)                                                                                                                                          | -                               | every screen                                                                              | `header.md`         |
+| Create a session: interactive, batch, input errors, cluster mode, recent history, resource presets, an over-limit input (the launcher has no model definition or dependency input)                                                                                                                    | `session`, `job`                | `/project/:projectName/session/start`                                                     | `session-create.md` |
+| Session list (type, status, search), detail (`?sessionDetail=`), session page `session/:sessionId` in each console (no flow step), status badge, scheduling history, resource grid, session monitor, logs, audit log, terminate (apps and terminal are disabled on v2; no flow step for dependencies) | `session`                       | `/project/:projectName/session`                                                           | `session-list.md`   |
+| Data folders: list (type tabs, filters), create, auto mount, labels, share, accept and decline an invitation (`?invitation=`), trash, restore, delete forever                                                                                                                                         | `data`                          | `/project/:projectName/data`                                                              | `folder.md`         |
+| File explorer (`?folder=`): info panel, audit log; no file list on v2, so creating and uploading are disabled and there are no file actions                                                                                                                                                           | `data`                          | `/project/:projectName/data`                                                              | `file-explorer.md`  |
+| Deployments: list, create, detail, add a revision (preset, custom, health check; no start command field with the stack's variant, no extra mount added), replicas, access tokens, audit log, delete                                                                                                   | `deployments`                   | `/project/:projectName/deployments`, `/project/:projectName/deployments/:deploymentId`    | `deployment.md`     |
+| Model store: search and sort (model card window and deploy have no flow step: the stack has no model card)                                                                                                                                                                                            | `model-store`                   | `/project/:projectName/model-store`                                                       | `model-store.md`    |
+| Chat: attachments, several panes with synced input, parameters, history, errors                                                                                                                                                                                                                       | `chat`                          | `/project/:projectName/chat/:id?`                                                         | `chat.md`           |
+| My environments (customized images): list (no flow step for delete: the stack has no customized image)                                                                                                                                                                                                | `my-environment`                | `/project/:projectName/my-environment`                                                    | `my-environment.md` |
+| Allocation history, session history                                                                                                                                                                                                                                                                   | `statistics`                    | `/project/:projectName/statistics`                                                        | `statistics.md`     |
+| Agent summary (hidden by default)                                                                                                                                                                                                                                                                     | `agent-summary`                 | `/project/:projectName/agent-summary`                                                     | `statistics.md`     |
+| AI agents (when the experimental feature is on)                                                                                                                                                                                                                                                       | `ai-agent`                      | `/project/:projectName/ai-agent`                                                          | `ai-agent.md`       |
+| Pipeline (external link when a FastTrack address is set; no flow step, the stack sets none)                                                                                                                                                                                                           | `pipeline`                      | external                                                                                  | `header.md`         |
 
 ### Domain admin
 
 The user console is the same as a user's. After switching consoles only two menus show, users and sessions. The login sessions tab and the pending sessions tab are hidden.
 
-| Scenario | Menu key | Path | Flow file |
-|---|---|---|---|
-| Switch to the admin console | - | user menu | `domain-admin.md` |
-| Manage the users of the own domain (no login sessions tab, no resource policy choice) | `credential` | `/admin/users` | `domain-admin.md` |
-| View the sessions of the own domain (no pending sessions tab) | `admin-session` | `/admin/session` | `domain-admin.md` |
+| Scenario                                                                              | Menu key        | Path             | Flow file         |
+| ------------------------------------------------------------------------------------- | --------------- | ---------------- | ----------------- |
+| Switch to the admin console                                                           | -               | user menu        | `domain-admin.md` |
+| Manage the users of the own domain (no login sessions tab, no resource policy choice) | `credential`    | `/admin/users`   | `domain-admin.md` |
+| View the sessions of the own domain (no pending sessions tab)                         | `admin-session` | `/admin/session` | `domain-admin.md` |
 
 ### Project admin
 
-| Scenario | Menu key | Path | Flow file |
-|---|---|---|---|
-| Enter project settings, project dashboard and panels | `admin-dashboard` | `/project/:projectName/admin`, `/project/:projectName/admin/dashboard` | `project-dashboard.md` |
-| Project members: list, inactive list, search (adding and removing are on the system admin's Projects page; role changes have no screen) | `project-admin-users` | `/project/:projectName/admin/users` | `project-members.md` |
-| View and terminate the project's sessions | `project-admin-session` | `/project/:projectName/admin/session` | `project-sessions.md` |
-| Audit log of the project (no flow yet) | `project-admin-audit-log` | `/project/:projectName/admin/audit-log` | - |
-| View and manage the project's deployments | `project-admin-deployments` | `/project/:projectName/admin/deployments`, `/project/:projectName/admin/deployments/:deploymentId` | `project-deployments.md` |
-| Chat on the project admin pages | `admin-chat` | `/project/:projectName/admin/chat/:id?` | `chat.md` |
+| Scenario                                                                                                                                | Menu key                    | Path                                                                                               | Flow file                |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------ |
+| Enter project settings, project dashboard and panels                                                                                    | `admin-dashboard`           | `/project/:projectName/admin`, `/project/:projectName/admin/dashboard`                             | `project-dashboard.md`   |
+| Project members: list, inactive list, search (adding and removing are on the system admin's Projects page; role changes have no screen) | `project-admin-users`       | `/project/:projectName/admin/users`                                                                | `project-members.md`     |
+| View and terminate the project's sessions                                                                                               | `project-admin-session`     | `/project/:projectName/admin/session`                                                              | `project-sessions.md`    |
+| Audit log of the project (no flow yet)                                                                                                  | `project-admin-audit-log`   | `/project/:projectName/admin/audit-log`                                                            | -                        |
+| View and manage the project's deployments                                                                                               | `project-admin-deployments` | `/project/:projectName/admin/deployments`, `/project/:projectName/admin/deployments/:deploymentId` | `project-deployments.md` |
+| Chat on the project admin pages                                                                                                         | `admin-chat`                | `/project/:projectName/admin/chat/:id?`                                                            | `chat.md`                |
 
 ### System admin
 
-| Scenario | Menu key | Path | Flow file |
-|---|---|---|---|
-| Admin dashboard: audit log panel, panel add window, console switch (first visit tour is in `login.md`; no flow step for board tabs or the failed logins panel) | `admin-dashboard` | `/admin`, `/admin/dashboard` | `admin-dashboard.md` |
-| Users: create (bulk, CSV), detail, edit, allowed IPs, project membership, unblock login, deactivate, delete forever, login sessions tab | `credential` | `/admin/users` | `users.md` |
-| Projects: create, edit, active and inactive lists, delete, members | `project` | `/admin/project` | `projects.md` |
-| Manage all data folders, create a folder | `admin-data` | `/admin/data` | `admin-data.md` |
-| All sessions, pending sessions | `admin-session` | `/admin/session` | `admin-sessions.md` |
-| Audit log of the system (no flow yet) | `admin-audit-log` | `/admin/audit-log` | - |
-| Manage all deployments | `admin-deployments` | `/admin/deployments`, `/admin/deployments/:deploymentId` | `admin-deployments.md` |
-| Model cards: list and create window | `admin-deployments` | `/admin/deployments` | `model-card.md` |
-| Create and edit deployment presets | `admin-deployments` | `/admin/deployments/deployment-presets/new`, `/admin/deployments/deployment-presets/:presetId/edit` | `deployment-presets.md` |
-| Prometheus presets, runtime variant presets | `admin-deployments` | `/admin/deployments` | `runtime-presets.md` |
-| Admin chat | `admin-chat` | `/admin/chat/:id?` | `chat.md` |
-| Images, resource presets, container registries | `environment` | `/admin/environment` | `environments.md` |
-| Artifact reservoir (flow steps cover `enableReservoir` off; no step for the detail) | `reservoir` | `/admin/reservoir`, `/admin/reservoir/:artifactId` | `reservoir.md` |
-| Fair share scheduler, scheduling profile detail (no flow step for the detail) | `scheduler` | `/admin/scheduler`, `/admin/scheduler/profiles/:profileId` | `scheduler.md` |
-| Resource policy tab, storage policy tab | `resource-policy` | `/admin/resource-policy` | `resource-policy.md` |
-| Agents (status tabs, detail), storage proxies, resource groups (detail) | `agent` | `/admin/agent` | `resources.md` |
-| Maintenance, retention policy, client IP masking | `maintenance` | `/admin/maintenance` | `maintenance.md` |
-| Diagnostics (CSP, storage, endpoint, config and app config sections) | `diagnostics` | `/admin/diagnostics` | `diagnostics.md` |
-| Roles tab (detail window, permissions, assignments), role presets tab | `rbac` | `/admin/rbac` | `rbac.md` |
-| Branding, theme | `branding` | `/admin/branding` | `branding.md` |
-| System settings, configurations, JSON editing | `system-settings`, `settings` | `/admin/system-settings`, `/admin/settings` | `system-settings.md` |
-| System information | `information` | `/admin/information` | `information.md` |
-| Menus added by plugins (when a plugin is installed; no flow step) | - | plugin path | `information.md` |
+| Scenario                                                                                                                                                       | Menu key                      | Path                                                                                                | Flow file               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------- |
+| Admin dashboard: audit log panel, panel add window, console switch (first visit tour is in `login.md`; no flow step for board tabs or the failed logins panel) | `admin-dashboard`             | `/admin`, `/admin/dashboard`                                                                        | `admin-dashboard.md`    |
+| Users: create (bulk, CSV), detail, edit, allowed IPs, project membership, unblock login, deactivate, delete forever, login sessions tab                        | `credential`                  | `/admin/users`                                                                                      | `users.md`              |
+| Projects: create, edit, active and inactive lists, delete, members                                                                                             | `project`                     | `/admin/project`                                                                                    | `projects.md`           |
+| Manage all data folders, create a folder                                                                                                                       | `admin-data`                  | `/admin/data`                                                                                       | `admin-data.md`         |
+| All sessions, pending sessions                                                                                                                                 | `admin-session`               | `/admin/session`                                                                                    | `admin-sessions.md`     |
+| Audit log of the system (no flow yet)                                                                                                                          | `admin-audit-log`             | `/admin/audit-log`                                                                                  | -                       |
+| Manage all deployments                                                                                                                                         | `admin-deployments`           | `/admin/deployments`, `/admin/deployments/:deploymentId`                                            | `admin-deployments.md`  |
+| Model cards: list and create window                                                                                                                            | `admin-deployments`           | `/admin/deployments`                                                                                | `model-card.md`         |
+| Create and edit deployment presets                                                                                                                             | `admin-deployments`           | `/admin/deployments/deployment-presets/new`, `/admin/deployments/deployment-presets/:presetId/edit` | `deployment-presets.md` |
+| Prometheus presets, runtime variant presets                                                                                                                    | `admin-deployments`           | `/admin/deployments`                                                                                | `runtime-presets.md`    |
+| Admin chat                                                                                                                                                     | `admin-chat`                  | `/admin/chat/:id?`                                                                                  | `chat.md`               |
+| Images, resource presets, container registries                                                                                                                 | `environment`                 | `/admin/environment`                                                                                | `environments.md`       |
+| Artifact reservoir (flow steps cover `enableReservoir` off; no step for the detail)                                                                            | `reservoir`                   | `/admin/reservoir`, `/admin/reservoir/:artifactId`                                                  | `reservoir.md`          |
+| Fair share scheduler, scheduling profile detail (no flow step for the detail)                                                                                  | `scheduler`                   | `/admin/scheduler`, `/admin/scheduler/profiles/:profileId`                                          | `scheduler.md`          |
+| Resource policy tab, storage policy tab                                                                                                                        | `resource-policy`             | `/admin/resource-policy`                                                                            | `resource-policy.md`    |
+| Agents (status tabs, detail), storage proxies, resource groups (detail)                                                                                        | `agent`                       | `/admin/agent`                                                                                      | `resources.md`          |
+| Maintenance, retention policy, client IP masking                                                                                                               | `maintenance`                 | `/admin/maintenance`                                                                                | `maintenance.md`        |
+| Diagnostics (CSP, storage, endpoint, config and app config sections)                                                                                           | `diagnostics`                 | `/admin/diagnostics`                                                                                | `diagnostics.md`        |
+| Roles tab (detail window, permissions, assignments), role presets tab                                                                                          | `rbac`                        | `/admin/rbac`                                                                                       | `rbac.md`               |
+| Branding, theme                                                                                                                                                | `branding`                    | `/admin/branding`                                                                                   | `branding.md`           |
+| System settings, configurations, JSON editing                                                                                                                  | `system-settings`, `settings` | `/admin/system-settings`, `/admin/settings`                                                         | `system-settings.md`    |
+| System information                                                                                                                                             | `information`                 | `/admin/information`                                                                                | `information.md`        |
+| Menus added by plugins (when a plugin is installed; no flow step)                                                                                              | -                             | plugin path                                                                                         | `information.md`        |
 
 ### Redirect-only paths
 
@@ -104,20 +104,20 @@ These have no screen of their own and move to another path. `access-control.md` 
 `/usersettings` opens the preferences window for every role. `/admin-dashboard` and `/admin-chat` go to the project admin page for anyone but a system admin.
 `?type=url&data=` on `/import` and `/github` opens the import window.
 
-| Old path | Goes to |
-|---|---|
-| `/start`, `/dashboard`, `/summary`, `/session`, `/session/start`, `/job`, `/deployments`, `/deployments/:deploymentId`, `/serving`, `/serving/:serviceId`, `/service`, `/service/:endpointId`, `/model-store`, `/chat/:id?`, `/data`, `/my-environment`, `/agent-summary`, `/statistics`, `/ai-agent`, `/import`, `/github` | the user page of the current project |
-| `/project-admin-session`, `/project-admin-users`, `/project-admin-deployments`, `/project-admin-deployments/:deploymentId` | the project admin page |
-| `/admin-session`, `/admin-deployments`, `/admin-deployments/deployment-presets/new`, `/admin-deployments/deployment-presets/:presetId/edit`, `/admin-deployments/:deploymentId`, `/admin-serving`, `/admin-serving/:serviceId`, `/admin-data`, `/admin-dashboard`, `/admin-chat`, `/credential`, `/environment`, `/resource-policy`, `/reservoir`, `/reservoir/:artifactId`, `/scheduler`, `/agent`, `/project`, `/settings`, `/maintenance`, `/diagnostics`, `/rbac`, `/branding`, `/information`, `/storage-settings/:hostname` | the admin page |
-| `/usersettings` | the preferences window over the current screen |
-| `/admin/settings` | `/admin/system-settings?tab=configurations` |
-| `/app/index.html`, `/build/electron-app/app/index.html` | the first screen |
+| Old path                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Goes to                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `/start`, `/dashboard`, `/summary`, `/session`, `/session/start`, `/job`, `/deployments`, `/deployments/:deploymentId`, `/serving`, `/serving/:serviceId`, `/service`, `/service/:endpointId`, `/model-store`, `/chat/:id?`, `/data`, `/my-environment`, `/agent-summary`, `/statistics`, `/ai-agent`, `/import`, `/github`                                                                                                                                                                                                       | the user page of the current project           |
+| `/project-admin-session`, `/project-admin-users`, `/project-admin-deployments`, `/project-admin-deployments/:deploymentId`                                                                                                                                                                                                                                                                                                                                                                                                        | the project admin page                         |
+| `/admin-session`, `/admin-deployments`, `/admin-deployments/deployment-presets/new`, `/admin-deployments/deployment-presets/:presetId/edit`, `/admin-deployments/:deploymentId`, `/admin-serving`, `/admin-serving/:serviceId`, `/admin-data`, `/admin-dashboard`, `/admin-chat`, `/credential`, `/environment`, `/resource-policy`, `/reservoir`, `/reservoir/:artifactId`, `/scheduler`, `/agent`, `/project`, `/settings`, `/maintenance`, `/diagnostics`, `/rbac`, `/branding`, `/information`, `/storage-settings/:hostname` | the admin page                                 |
+| `/usersettings`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | the preferences window over the current screen |
+| `/admin/settings`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `/admin/system-settings?tab=configurations`    |
+| `/app/index.html`, `/build/electron-app/app/index.html`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | the first screen                               |
 
 ### Paths without a screen
 
-| Path | Note |
-|---|---|
-| `/logs` | nothing to render |
+| Path                                 | Note                   |
+| ------------------------------------ | ---------------------- |
+| `/logs`                              | nothing to render      |
 | `/project/:projectName/stylex-probe` | for development checks |
 
 ### Screens that are blocked or limited on v2
@@ -157,16 +157,16 @@ Keep the step so that the blocked screen is captured.
 
 `${NAME}` is replaced only in the value of `fill`, not in a `click` selector.
 
-| Name | Value |
-|---|---|
-| `SERVER` | the address passed as `--api-server` |
-| `FLOW_USER_EMAIL`, `FLOW_USER_PASSWORD` | user |
-| `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD` | project admin |
-| `FLOW_ADMIN_EMAIL`, `FLOW_ADMIN_PASSWORD` | system admin |
-| `FLOW_DOMAIN_ADMIN_EMAIL`, `FLOW_DOMAIN_ADMIN_PASSWORD` | domain admin |
-| `FLOW_EXPIRED_EMAIL`, `FLOW_EXPIRED_PASSWORD` | a user who has to change the password |
-| `FLOW_LIMITED_EMAIL`, `FLOW_LIMITED_PASSWORD` | a user limited to one concurrent login |
-| `FLOW_SCREENS_EMAIL`, `FLOW_SCREENS_PASSWORD` | the user of `dashboard`, `header` and `ai-agent`, whose saved settings change |
+| Name                                                      | Value                                                                         |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `SERVER`                                                  | the address passed as `--api-server`                                          |
+| `FLOW_USER_EMAIL`, `FLOW_USER_PASSWORD`                   | user                                                                          |
+| `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD` | project admin                                                                 |
+| `FLOW_ADMIN_EMAIL`, `FLOW_ADMIN_PASSWORD`                 | system admin                                                                  |
+| `FLOW_DOMAIN_ADMIN_EMAIL`, `FLOW_DOMAIN_ADMIN_PASSWORD`   | domain admin                                                                  |
+| `FLOW_EXPIRED_EMAIL`, `FLOW_EXPIRED_PASSWORD`             | a user who has to change the password                                         |
+| `FLOW_LIMITED_EMAIL`, `FLOW_LIMITED_PASSWORD`             | a user limited to one concurrent login                                        |
+| `FLOW_SCREENS_EMAIL`, `FLOW_SCREENS_PASSWORD`             | the user of `dashboard`, `header` and `ai-agent`, whose saved settings change |
 
 ### Data setup and cleanup
 
@@ -205,14 +205,17 @@ The v2 Manager sends no CORS headers, so the WebUI dev server forwards `/api` to
 3. Put a Vite config that adds the proxy at `react/node_modules/.cache/user-flows/vite.config.ts`.
 
    ```ts
-   import type { ConfigEnv, UserConfig } from 'vite';
-   import base from '../../../vite.config';
+   import type { ConfigEnv, UserConfig } from "vite";
+   import base from "../../../vite.config";
 
    export default async (env: ConfigEnv): Promise<UserConfig> => {
-     const config = await (typeof base === 'function' ? base(env) : base);
+     const config = await (typeof base === "function" ? base(env) : base);
      return {
        ...config,
-       server: { ...config.server, proxy: { '/api': 'http://127.0.0.1:18740' } },
+       server: {
+         ...config.server,
+         proxy: { "/api": "http://127.0.0.1:18740" },
+       },
      };
    };
    ```
@@ -246,13 +249,13 @@ The v2 Manager sends no CORS headers, so the WebUI dev server forwards `/api` to
 Each script can be run again. They share `setup-common.sh`, accept only a loopback `FLOW_API` (Manager address, default `http://127.0.0.1:18740`) and need `FLOW_ADMIN_EMAIL` and `FLOW_ADMIN_PASSWORD`.
 `setup-local.sh` and `setup-user-screens.sh` put accounts in `FLOW_PROJECT` (default `default`).
 
-| Script | What it does | Run before | Other variables |
-|---|---|---|---|
-| `setup-local.sh` | creates the flow accounts and the `flow-one-login` resource policy, clears the admin's dismissed first visit tour, leaves one login session of the limited user open | every flow (accounts); again before every run of `login` | the `FLOW_*` pairs of user, project admin, domain admin, expired and limited |
-| `setup-serving.sh` | creates the runtime variant `flow-serving-runtime` | `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets`, `runtime-presets` | - |
-| `setup-user-screens.sh` | creates the screens user and the project `flow-screens-project`, and adds the user to it | `dashboard`, `header`, `ai-agent` | `FLOW_SCREENS_EMAIL`, `FLOW_SCREENS_PASSWORD` |
-| `setup-people.sh` | turns off the audit log panel's failed-only filter that a stopped run left on | `admin-dashboard`, `project-dashboard` | `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD` |
-| `setup-accounts.sh` | deletes resources a stopped run left, by exact name, and waits up to 60 seconds for each purge; prints `purge still in progress` for what remains | `users`, `projects`, `admin-data`, `rbac` | - |
+| Script                  | What it does                                                                                                                                                         | Run before                                                                                        | Other variables                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `setup-local.sh`        | creates the flow accounts and the `flow-one-login` resource policy, clears the admin's dismissed first visit tour, leaves one login session of the limited user open | every flow (accounts); again before every run of `login`                                          | the `FLOW_*` pairs of user, project admin, domain admin, expired and limited |
+| `setup-serving.sh`      | creates the runtime variant `flow-serving-runtime`                                                                                                                   | `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets`, `runtime-presets` | -                                                                            |
+| `setup-user-screens.sh` | creates the screens user and the project `flow-screens-project`, and adds the user to it                                                                             | `dashboard`, `header`, `ai-agent`                                                                 | `FLOW_SCREENS_EMAIL`, `FLOW_SCREENS_PASSWORD`                                |
+| `setup-people.sh`       | turns off the audit log panel's failed-only filter that a stopped run left on                                                                                        | `admin-dashboard`, `project-dashboard`                                                            | `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD`                    |
+| `setup-accounts.sh`     | deletes resources a stopped run left, by exact name, and waits up to 60 seconds for each purge; prints `purge still in progress` for what remains                    | `users`, `projects`, `admin-data`, `rbac`                                                         | -                                                                            |
 
 ### What stays on the server
 
