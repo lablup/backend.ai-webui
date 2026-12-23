@@ -34,9 +34,10 @@
 ## 도메인 사용자 관리 도구
 - 경로: /admin/users?flow=manage
 - 하는 동작: 사용자를 만들거나 고치는 버튼을 찾는다
-- 기대 결과: 사용자 목록에 수정 버튼이 있다
+- 기대 결과: 도메인 사용자를 관리할 수 있게 목록에 수정 버튼과 생성 버튼이 있다
 - 실행: wait "[data-testid=bai-name-action-info]"
 - 실행: wait "[data-testid=bai-name-action-edit]"
+- 실행: wait "button[data-variant=primary]:has(.lucide-plus)"
 
 ## 도메인 세션 목록
 - 경로: /admin/session
