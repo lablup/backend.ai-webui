@@ -4704,7 +4704,7 @@
     "PluginLogin": "Login plugin path",
     "PluginPage": "Page plugin paths",
     "ResetAllSettings": "Reset all System Settings?",
-    "ResetAllSettingsDesc": "Every value saved on this page for the {{domain}} domain is deleted and each row returns to its default value.",
+    "ResetAllSettingsDesc": "Every value saved on this page for the {{domain}} domain is deleted and each row returns to its default value. Settings shared by every domain are kept.",
     "SaveNotice": "Changed settings apply to every user.",
     "SaveNoticeDesc": "Some settings may require a page refresh.",
     "ServerLimit": "Use the server limit",

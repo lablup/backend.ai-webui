@@ -4723,7 +4723,7 @@
     "PluginLogin": "登入外掛路徑",
     "PluginPage": "頁面外掛路徑",
     "ResetAllSettings": "重置所有系統設定？",
-    "ResetAllSettingsDesc": "透過此頁面為 {{domain}} 網域儲存的所有值都會被刪除，每一項都會恢復為預設值。",
+    "ResetAllSettingsDesc": "透過此頁面為 {{domain}} 網域儲存的所有值都會被刪除，每一項都會恢復為預設值。所有網域共用的設定會保留。",
     "SaveNotice": "變更的設定會套用至所有使用者。",
     "SaveNoticeDesc": "部分設定可能需要重新整理頁面。",
     "ServerLimit": "使用伺服器限制",

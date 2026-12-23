@@ -4721,7 +4721,7 @@
     "PluginLogin": "Đường dẫn plugin đăng nhập",
     "PluginPage": "Đường dẫn plugin trang",
     "ResetAllSettings": "Đặt lại toàn bộ Cài đặt hệ thống?",
-    "ResetAllSettingsDesc": "Mọi giá trị đã lưu trên trang này cho miền {{domain}} sẽ bị xóa và mỗi dòng trở về giá trị mặc định.",
+    "ResetAllSettingsDesc": "Mọi giá trị đã lưu trên trang này cho miền {{domain}} sẽ bị xóa và mỗi dòng trở về giá trị mặc định. Các cài đặt dùng chung cho mọi miền được giữ nguyên.",
     "SaveNotice": "Cài đặt đã thay đổi áp dụng cho mọi người dùng.",
     "SaveNoticeDesc": "Một số cài đặt có thể cần tải lại trang.",
     "ServerLimit": "Dùng giới hạn của máy chủ",

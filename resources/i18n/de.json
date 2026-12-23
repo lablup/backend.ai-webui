@@ -4721,7 +4721,7 @@
     "PluginLogin": "Pfad des Anmelde-Plugins",
     "PluginPage": "Pfade der Seiten-Plugins",
     "ResetAllSettings": "Alle Systemeinstellungen zurücksetzen?",
-    "ResetAllSettingsDesc": "Alle auf dieser Seite für die Domain {{domain}} gespeicherten Werte werden gelöscht, und jede Zeile kehrt zu ihrem Standardwert zurück.",
+    "ResetAllSettingsDesc": "Alle auf dieser Seite für die Domain {{domain}} gespeicherten Werte werden gelöscht, und jede Zeile kehrt zu ihrem Standardwert zurück. Einstellungen, die für alle Domänen gelten, bleiben erhalten.",
     "SaveNotice": "Geänderte Einstellungen gelten für alle Benutzer.",
     "SaveNoticeDesc": "Einige Einstellungen erfordern möglicherweise ein Neuladen der Seite.",
     "ServerLimit": "Serverlimit verwenden",

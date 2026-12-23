@@ -4721,7 +4721,7 @@
     "PluginLogin": "登录插件路径",
     "PluginPage": "页面插件路径",
     "ResetAllSettings": "重置所有系统设置？",
-    "ResetAllSettingsDesc": "通过此页面为 {{domain}} 域保存的所有值都将被删除，每一项都将恢复为默认值。",
+    "ResetAllSettingsDesc": "通过此页面为 {{domain}} 域保存的所有值都将被删除，每一项都将恢复为默认值。所有域共用的设置会保留。",
     "SaveNotice": "更改的设置将应用于所有用户。",
     "SaveNoticeDesc": "部分设置可能需要刷新页面。",
     "ServerLimit": "使用服务器限制",

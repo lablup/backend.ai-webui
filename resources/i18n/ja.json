@@ -4721,7 +4721,7 @@
     "PluginLogin": "ログインプラグインのパス",
     "PluginPage": "ページプラグインのパス",
     "ResetAllSettings": "システム設定をすべて初期化しますか？",
-    "ResetAllSettingsDesc": "{{domain}} ドメインでこのページから保存した値はすべて削除され、各項目は既定値に戻ります。",
+    "ResetAllSettingsDesc": "{{domain}} ドメインでこのページから保存した値はすべて削除され、各項目は既定値に戻ります。すべてのドメインに共通の設定は保持されます。",
     "SaveNotice": "変更した設定はすべてのユーザーに適用されます。",
     "SaveNoticeDesc": "一部の設定はページの再読み込みが必要な場合があります。",
     "ServerLimit": "サーバーの上限を使用",

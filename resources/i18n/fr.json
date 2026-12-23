@@ -4722,7 +4722,7 @@
     "PluginLogin": "Chemin du plugin de connexion",
     "PluginPage": "Chemins des plugins de pages",
     "ResetAllSettings": "Réinitialiser tous les paramètres système ?",
-    "ResetAllSettingsDesc": "Toutes les valeurs enregistrées sur cette page pour le domaine {{domain}} sont supprimées et chaque ligne revient à sa valeur par défaut.",
+    "ResetAllSettingsDesc": "Toutes les valeurs enregistrées sur cette page pour le domaine {{domain}} sont supprimées et chaque ligne revient à sa valeur par défaut. Les paramètres communs à tous les domaines sont conservés.",
     "SaveNotice": "Les paramètres modifiés s'appliquent à tous les utilisateurs.",
     "SaveNoticeDesc": "Certains paramètres peuvent nécessiter un rechargement de la page.",
     "ServerLimit": "Utiliser la limite du serveur",

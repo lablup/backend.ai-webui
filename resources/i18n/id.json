@@ -4723,7 +4723,7 @@
     "PluginLogin": "Jalur plugin login",
     "PluginPage": "Jalur plugin halaman",
     "ResetAllSettings": "Atur ulang semua Pengaturan Sistem?",
-    "ResetAllSettingsDesc": "Semua nilai yang disimpan di halaman ini untuk domain {{domain}} dihapus dan setiap baris kembali ke nilai bawaannya.",
+    "ResetAllSettingsDesc": "Semua nilai yang disimpan di halaman ini untuk domain {{domain}} dihapus dan setiap baris kembali ke nilai bawaannya. Pengaturan yang berlaku untuk semua domain tetap dipertahankan.",
     "SaveNotice": "Pengaturan yang diubah berlaku untuk semua pengguna.",
     "SaveNoticeDesc": "Beberapa pengaturan mungkin memerlukan pemuatan ulang halaman.",
     "ServerLimit": "Gunakan batas server",

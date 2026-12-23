@@ -76,7 +76,7 @@ export const globalWebUISettingsState = atom<unknown>(undefined);
 
 /**
  * The effective config: base with every setting reset to its code default,
- * then the public settings, then the domain's (`withWebUISettings`).
+ * then the public settings, the domain's and the shared ones (`withWebUISettings`).
  */
 export const loginConfigState = atom<LoginConfigState | null>((get) => {
   const base = get(baseLoginConfigState);

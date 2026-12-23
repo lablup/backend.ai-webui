@@ -4721,7 +4721,7 @@
     "PluginLogin": "Caminho do plugin de início de sessão",
     "PluginPage": "Caminhos dos plugins de páginas",
     "ResetAllSettings": "Repor todas as definições do sistema?",
-    "ResetAllSettingsDesc": "Todos os valores guardados nesta página para o domínio {{domain}} são eliminados e cada linha volta ao valor predefinido.",
+    "ResetAllSettingsDesc": "Todos os valores guardados nesta página para o domínio {{domain}} são eliminados e cada linha volta ao valor predefinido. As definições comuns a todos os domínios são mantidas.",
     "SaveNotice": "As definições alteradas aplicam-se a todos os utilizadores.",
     "SaveNoticeDesc": "Algumas definições podem exigir o recarregamento da página.",
     "ServerLimit": "Usar o limite do servidor",

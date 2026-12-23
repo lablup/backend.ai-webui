@@ -4720,7 +4720,7 @@
     "PluginLogin": "Kirjautumisliitännäisen polku",
     "PluginPage": "Sivuliitännäisten polut",
     "ResetAllSettings": "Nollataanko kaikki järjestelmäasetukset?",
-    "ResetAllSettingsDesc": "Kaikki tällä sivulla toimialueelle {{domain}} tallennetut arvot poistetaan, ja jokainen rivi palaa oletusarvoonsa.",
+    "ResetAllSettingsDesc": "Kaikki tällä sivulla toimialueelle {{domain}} tallennetut arvot poistetaan, ja jokainen rivi palaa oletusarvoonsa. Kaikille toimialueille yhteiset asetukset säilyvät.",
     "SaveNotice": "Muutetut asetukset koskevat kaikkia käyttäjiä.",
     "SaveNoticeDesc": "Jotkin asetukset saattavat vaatia sivun uudelleenlatauksen.",
     "ServerLimit": "Käytä palvelimen rajaa",

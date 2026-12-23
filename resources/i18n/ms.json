@@ -4719,7 +4719,7 @@
     "PluginLogin": "Laluan pemalam log masuk",
     "PluginPage": "Laluan pemalam halaman",
     "ResetAllSettings": "Tetapkan semula semua Tetapan Sistem?",
-    "ResetAllSettingsDesc": "Semua nilai yang disimpan pada halaman ini untuk domain {{domain}} dipadam dan setiap baris kembali kepada nilai lalainya.",
+    "ResetAllSettingsDesc": "Semua nilai yang disimpan pada halaman ini untuk domain {{domain}} dipadam dan setiap baris kembali kepada nilai lalainya. Tetapan yang dikongsi oleh semua domain dikekalkan.",
     "SaveNotice": "Tetapan yang ditukar terpakai kepada semua pengguna.",
     "SaveNoticeDesc": "Sesetengah tetapan mungkin memerlukan halaman dimuat semula.",
     "ServerLimit": "Guna had pelayan",

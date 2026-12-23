@@ -4719,7 +4719,7 @@
     "PluginLogin": "Ruta del plugin de inicio de sesión",
     "PluginPage": "Rutas de los plugins de páginas",
     "ResetAllSettings": "¿Restablecer toda la configuración del sistema?",
-    "ResetAllSettingsDesc": "Se eliminan todos los valores guardados en esta página para el dominio {{domain}} y cada fila vuelve a su valor predeterminado.",
+    "ResetAllSettingsDesc": "Se eliminan todos los valores guardados en esta página para el dominio {{domain}} y cada fila vuelve a su valor predeterminado. Los ajustes comunes a todos los dominios se conservan.",
     "SaveNotice": "Los ajustes modificados se aplican a todos los usuarios.",
     "SaveNoticeDesc": "Algunos ajustes pueden requerir recargar la página.",
     "ServerLimit": "Usar el límite del servidor",

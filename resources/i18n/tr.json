@@ -4719,7 +4719,7 @@
     "PluginLogin": "Giriş eklentisi yolu",
     "PluginPage": "Sayfa eklentisi yolları",
     "ResetAllSettings": "Tüm Sistem Ayarları sıfırlansın mı?",
-    "ResetAllSettingsDesc": "Bu sayfada {{domain}} etki alanı için kaydedilen tüm değerler silinir ve her satır varsayılan değerine döner.",
+    "ResetAllSettingsDesc": "Bu sayfada {{domain}} etki alanı için kaydedilen tüm değerler silinir ve her satır varsayılan değerine döner. Tüm etki alanlarında ortak olan ayarlar korunur.",
     "SaveNotice": "Değiştirilen ayarlar tüm kullanıcılara uygulanır.",
     "SaveNoticeDesc": "Bazı ayarlar sayfanın yeniden yüklenmesini gerektirebilir.",
     "ServerLimit": "Sunucu sınırını kullan",
