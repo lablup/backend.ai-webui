@@ -2089,6 +2089,18 @@
       "SelectDateRange": "Seleccionar rango de fechas"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "No se puede añadir la revisión",
+    "CannotCreateDeployment": "No se puede crear el despliegue",
+    "CannotStartSession": "No se puede iniciar la sesión",
+    "CreateDeployment": "No tiene permiso para crear un despliegue en este proyecto. Pida al administrador del proyecto permiso para crear despliegues.",
+    "CreateSession": "No tiene permiso para crear una sesión en este proyecto. Pida al administrador del proyecto permiso para crear sesiones.",
+    "ImageDeployment": "No tiene permiso para crear un despliegue con esta imagen. Pida a su administrador permiso para usar la imagen.",
+    "ImageRevision": "No tiene permiso para añadir una revisión con esta imagen. Pida a su administrador permiso para usar la imagen.",
+    "ImageSession": "No tiene permiso para crear una sesión con esta imagen. Pida a su administrador permiso para usar la imagen.",
+    "UpdateDeployment": "No tiene permiso para cambiar este despliegue. Pida al administrador del proyecto permiso para editar despliegues.",
+    "VFolder": "No tiene permiso para usar la carpeta seleccionada. Pida acceso a la carpeta a su propietario o a su administrador."
+  },
   "general": {
     "AIAgent": "Agente de IA",
     "AccessKey": "Clave de acceso",

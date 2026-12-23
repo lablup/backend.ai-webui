@@ -36,6 +36,7 @@ import {
   useCurrentResourceGroupState,
 } from '../../hooks/useCurrentProject';
 import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
+import { useShowSessionCreationError } from '../../hooks/useShowSessionCreationError';
 import { useStartSession } from '../../hooks/useStartSession';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
@@ -229,6 +230,7 @@ const SessionLauncherPageContent: React.FC<{
 
   const { startSession, defaultFormValues, upsertSessionNotification } =
     useStartSession();
+  const showSessionCreationError = useShowSessionCreationError();
   const StepParam = parseAsInteger.withDefault(0);
   // Migrate at the parser so every reader of `formValuesFromQueryParams` sees
   // `vfolderMounts`, never the legacy mount fields.
@@ -512,10 +514,10 @@ const SessionLauncherPageContent: React.FC<{
               content: getErrorMessage(error),
             });
           } else {
-            app.modal.error({
-              title: error?.title,
-              content: getErrorMessage(error),
-            });
+            showSessionCreationError(
+              error,
+              values.environments.manual || values.environments.version,
+            );
           }
         }
       })

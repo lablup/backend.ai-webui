@@ -8,6 +8,7 @@ import { useWebUINavigate } from '../hooks';
 import { useDefaultFileBrowserImageWithFallback } from '../hooks/useDefaultImagesWithFallback';
 import { useMyStorageVolumePermissions } from '../hooks/useMyStorageVolumePermissions';
 import { useProjectPath } from '../hooks/useRouteScope';
+import { useShowSessionCreationError } from '../hooks/useShowSessionCreationError';
 import {
   StartSessionWithDefaultValue,
   useStartSession,
@@ -18,12 +19,7 @@ import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import {
-  BAIButton,
-  BAIButtonProps,
-  useBAILogger,
-  useErrorMessageResolver,
-} from 'backend.ai-ui';
+import { BAIButton, BAIButtonProps, useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Ellipsis } from 'lucide-react';
 import React from 'react';
@@ -105,7 +101,7 @@ const FileBrowserButtonWithProject: React.FC<
 > = ({ showTitle, vfolderNodeFrgmt, project, ...buttonProps }) => {
   'use memo';
   const { t } = useTranslation();
-  const { message, modal } = App.useApp();
+  const { message } = App.useApp();
   const { logger } = useBAILogger();
 
   const webuiNavigate = useWebUINavigate();
@@ -113,9 +109,9 @@ const FileBrowserButtonWithProject: React.FC<
 
   const { permissionsOf } = useMyStorageVolumePermissions();
 
-  const { getErrorMessage } = useErrorMessageResolver();
   const { startSessionWithDefault, upsertSessionNotification } =
     useStartSession();
+  const showSessionCreationError = useShowSessionCreationError();
 
   const filebrowserImage = useDefaultFileBrowserImageWithFallback();
 
@@ -218,10 +214,7 @@ const FileBrowserButtonWithProject: React.FC<
                 }
                 if (results?.rejected && results.rejected.length > 0) {
                   const error = results.rejected[0].reason;
-                  modal.error({
-                    title: error?.title,
-                    content: getErrorMessage(error),
-                  });
+                  showSessionCreationError(error);
                 }
               })
               .catch((error) => {

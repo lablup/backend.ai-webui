@@ -2092,6 +2092,18 @@
       "SelectDateRange": "選擇日期範圍"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "無法新增修訂版本",
+    "CannotCreateDeployment": "無法建立部署",
+    "CannotStartSession": "無法啟動工作階段",
+    "CreateDeployment": "您沒有在此專案中建立部署的權限。請向專案管理員申請建立部署的權限。",
+    "CreateSession": "您沒有在此專案中建立工作階段的權限。請向專案管理員申請建立工作階段的權限。",
+    "ImageDeployment": "您沒有使用此映像檔建立部署的權限。請向管理員申請該映像檔的使用權限。",
+    "ImageRevision": "您沒有使用此映像檔新增修訂版本的權限。請向管理員申請該映像檔的使用權限。",
+    "ImageSession": "您沒有使用此映像檔建立工作階段的權限。請向管理員申請該映像檔的使用權限。",
+    "UpdateDeployment": "您沒有變更此部署的權限。請向專案管理員申請編輯部署的權限。",
+    "VFolder": "您沒有使用所選資料夾的權限。請向資料夾擁有者或管理員申請資料夾存取權限。"
+  },
   "general": {
     "AIAgent": "AI 代理",
     "AccessKey": "訪問密鑰",

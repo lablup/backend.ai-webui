@@ -2090,6 +2090,18 @@
       "SelectDateRange": "Sélectionner une plage de dates"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Impossible d'ajouter la révision",
+    "CannotCreateDeployment": "Impossible de créer le déploiement",
+    "CannotStartSession": "Impossible de démarrer la session",
+    "CreateDeployment": "Vous n'êtes pas autorisé à créer un déploiement dans ce projet. Demandez à l'administrateur du projet l'autorisation de créer des déploiements.",
+    "CreateSession": "Vous n'êtes pas autorisé à créer une session dans ce projet. Demandez à l'administrateur du projet l'autorisation de créer des sessions.",
+    "ImageDeployment": "Vous n'êtes pas autorisé à créer un déploiement avec cette image. Demandez à votre administrateur l'autorisation d'utiliser l'image.",
+    "ImageRevision": "Vous n'êtes pas autorisé à ajouter une révision avec cette image. Demandez à votre administrateur l'autorisation d'utiliser l'image.",
+    "ImageSession": "Vous n'êtes pas autorisé à créer une session avec cette image. Demandez à votre administrateur l'autorisation d'utiliser l'image.",
+    "UpdateDeployment": "Vous n'êtes pas autorisé à modifier ce déploiement. Demandez à l'administrateur du projet l'autorisation de modifier les déploiements.",
+    "VFolder": "Vous n'êtes pas autorisé à utiliser le dossier sélectionné. Demandez l'accès au dossier à son propriétaire ou à votre administrateur."
+  },
   "general": {
     "AIAgent": "Agent IA",
     "AccessKey": "Clef d'accès",

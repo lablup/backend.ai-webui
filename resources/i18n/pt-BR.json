@@ -2089,6 +2089,18 @@
       "SelectDateRange": "Selecionar intervalo de datas"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Não é possível adicionar a revisão",
+    "CannotCreateDeployment": "Não é possível criar a implantação",
+    "CannotStartSession": "Não é possível iniciar a sessão",
+    "CreateDeployment": "Você não tem permissão para criar uma implantação neste projeto. Peça ao administrador do projeto permissão para criar implantações.",
+    "CreateSession": "Você não tem permissão para criar uma sessão neste projeto. Peça ao administrador do projeto permissão para criar sessões.",
+    "ImageDeployment": "Você não tem permissão para criar uma implantação com esta imagem. Peça ao administrador permissão para usar a imagem.",
+    "ImageRevision": "Você não tem permissão para adicionar uma revisão com esta imagem. Peça ao administrador permissão para usar a imagem.",
+    "ImageSession": "Você não tem permissão para criar uma sessão com esta imagem. Peça ao administrador permissão para usar a imagem.",
+    "UpdateDeployment": "Você não tem permissão para alterar esta implantação. Peça ao administrador do projeto permissão para editar implantações.",
+    "VFolder": "Você não tem permissão para usar a pasta selecionada. Peça acesso à pasta ao proprietário ou ao administrador."
+  },
   "general": {
     "AIAgent": "Agente de IA",
     "AccessKey": "Chave de acesso",

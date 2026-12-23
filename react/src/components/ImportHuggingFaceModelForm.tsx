@@ -7,6 +7,7 @@ import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import { useShowSessionCreationError } from '../hooks/useShowSessionCreationError';
 import {
   StartSessionWithDefaultValue,
   useStartSession,
@@ -250,6 +251,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
   const currentProject = useCurrentProjectValue();
   const { startSessionWithDefault, upsertSessionNotification } =
     useStartSession();
+  const showSessionCreationError = useShowSessionCreationError();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
 
   const vfolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
@@ -322,10 +324,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
 
       if (results?.rejected && results.rejected.length > 0) {
         const error = results.rejected[0].reason;
-        app.modal.error({
-          title: error?.title,
-          content: getErrorMessage(error),
-        });
+        showSessionCreationError(error);
       }
     } catch (error: any) {
       app.message.error(getErrorMessage(error));

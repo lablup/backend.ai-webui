@@ -31,6 +31,7 @@ import {
   parseModelDefinition,
   toSlotQuantity,
 } from '../helper/deploymentRevisionJson';
+import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -70,6 +71,7 @@ import type {
   PreStartActionFormValue,
 } from './AdminDeploymentPresetFormTypes';
 import BAIFormItem from './BAIFormItem';
+import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
 import type {
   DeploymentFirstRevisionModalProps,
@@ -241,6 +243,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
     project: ProjectContextOrNull;
     resourceGroupName?: string;
     confirmLoading: boolean;
+    refusal?: unknown;
     onSubmit: (initialRevision: DeploymentInitialRevisionInput) => void;
   };
   // Optional source revision. When provided (e.g. "Add new revision from
@@ -644,6 +647,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // user clicks the (i) button next to the preset selector. The modal owns
   // its own Relay query keyed by this id.
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
+  // A permission refusal of the last submit, shown above the entered form.
+  const [refusedAdd, setRefusedAdd] = useState<unknown>(null);
   // Drives the (i) button's loading spinner while the preset-detail prefetch
   // query is in flight (see the persistent Suspense boundary below).
   const [isPresetDetailPending, startPresetDetailTransition] = useTransition();
@@ -1729,6 +1734,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       return;
     }
 
+    setRefusedAdd(null);
     commitAdd({
       variables: {
         deploymentId: deployment?.entityId ?? '',
@@ -1737,6 +1743,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
           const err = errors[0];
+          if (parseForbiddenCode(getErrorCode(err))) {
+            setRefusedAdd(err);
+            return;
+          }
           const isInProgress = err?.message?.includes(
             'Another deployment is already in progress',
           );
@@ -1752,6 +1762,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         onRequestClose(true, response.addDeploymentRevision);
       },
       onError: (err) => {
+        if (parseForbiddenCode(getErrorCode(err))) {
+          setRefusedAdd(err);
+          return;
+        }
         const isInProgress = err.message?.includes(
           'Another deployment is already in progress',
         );
@@ -1796,6 +1810,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       firstRevision.onSubmit(presetInput);
       return;
     }
+    setRefusedAdd(null);
     commitAdd({
       variables: {
         deploymentId: deployment?.entityId ?? '',
@@ -1804,6 +1819,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
           const err = errors[0];
+          if (parseForbiddenCode(getErrorCode(err))) {
+            setRefusedAdd(err);
+            return;
+          }
           const isInProgress = err?.message?.includes(
             'Another deployment is already in progress',
           );
@@ -1823,6 +1842,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         onRequestClose(true, response.addDeploymentRevision);
       },
       onError: (error) => {
+        if (parseForbiddenCode(getErrorCode(error))) {
+          setRefusedAdd(error);
+          return;
+        }
         const isInProgress = error.message?.includes(
           'Another deployment is already in progress',
         );
@@ -1991,7 +2014,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAIFlex>
         </BAIFlex>
       )}
-      onCancel={() => onRequestClose()}
+      onCancel={() => {
+        setRefusedAdd(null);
+        onRequestClose();
+      }}
       confirmLoading={
         isAddInFlight || isResolvingImage || !!firstRevision?.confirmLoading
       }
@@ -2005,6 +2031,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           vanishes — there is nothing left to load. In Preset mode the click
           flips to Custom first and applies once the form mounts (see
           `handleLoadCurrent`). */}
+      {firstRevision?.refusal ? (
+        <CreationRefusalBanner
+          error={firstRevision.refusal}
+          kind="deployment"
+        />
+      ) : refusedAdd ? (
+        <CreationRefusalBanner error={refusedAdd} kind="revision" />
+      ) : null}
       {!deploymentProject ? (
         <Banner
           role="alert"
@@ -2783,6 +2817,7 @@ export const DeploymentFirstRevisionModal: React.FC<
   project,
   resourceGroupId,
   confirmLoading,
+  refusal,
   onSubmit,
   onCancel,
 }) => {
@@ -2805,6 +2840,7 @@ export const DeploymentFirstRevisionModal: React.FC<
         project,
         resourceGroupName: data.resourceGroup?.name,
         confirmLoading,
+        refusal,
         onSubmit,
       }}
       onRequestClose={() => onCancel()}

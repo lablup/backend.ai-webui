@@ -2091,6 +2091,18 @@
       "SelectDateRange": "Chọn khoảng thời gian"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Không thể thêm bản sửa đổi",
+    "CannotCreateDeployment": "Không thể tạo bản triển khai",
+    "CannotStartSession": "Không thể khởi động phiên",
+    "CreateDeployment": "Bạn không có quyền tạo bản triển khai trong dự án này. Hãy xin quản trị viên dự án quyền tạo bản triển khai.",
+    "CreateSession": "Bạn không có quyền tạo phiên trong dự án này. Hãy xin quản trị viên dự án quyền tạo phiên.",
+    "ImageDeployment": "Bạn không có quyền tạo bản triển khai với image này. Hãy xin quản trị viên quyền sử dụng image.",
+    "ImageRevision": "Bạn không có quyền thêm bản sửa đổi với image này. Hãy xin quản trị viên quyền sử dụng image.",
+    "ImageSession": "Bạn không có quyền tạo phiên với image này. Hãy xin quản trị viên quyền sử dụng image.",
+    "UpdateDeployment": "Bạn không có quyền thay đổi bản triển khai này. Hãy xin quản trị viên dự án quyền chỉnh sửa bản triển khai.",
+    "VFolder": "Bạn không có quyền sử dụng thư mục đã chọn. Hãy xin chủ sở hữu thư mục hoặc quản trị viên quyền truy cập thư mục."
+  },
   "general": {
     "AIAgent": "Tác tử AI",
     "AccessKey": "Khóa truy cập",

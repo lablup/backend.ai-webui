@@ -2090,6 +2090,18 @@
       "SelectDateRange": "Wybierz zakres dat"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Nie można dodać rewizji",
+    "CannotCreateDeployment": "Nie można utworzyć wdrożenia",
+    "CannotStartSession": "Nie można uruchomić sesji",
+    "CreateDeployment": "Nie masz uprawnień do tworzenia wdrożeń w tym projekcie. Poproś administratora projektu o uprawnienie do tworzenia wdrożeń.",
+    "CreateSession": "Nie masz uprawnień do tworzenia sesji w tym projekcie. Poproś administratora projektu o uprawnienie do tworzenia sesji.",
+    "ImageDeployment": "Nie masz uprawnień do utworzenia wdrożenia z tym obrazem. Poproś administratora o uprawnienie do korzystania z obrazu.",
+    "ImageRevision": "Nie masz uprawnień do dodania rewizji z tym obrazem. Poproś administratora o uprawnienie do korzystania z obrazu.",
+    "ImageSession": "Nie masz uprawnień do utworzenia sesji z tym obrazem. Poproś administratora o uprawnienie do korzystania z obrazu.",
+    "UpdateDeployment": "Nie masz uprawnień do zmiany tego wdrożenia. Poproś administratora projektu o uprawnienie do edycji wdrożeń.",
+    "VFolder": "Nie masz uprawnień do korzystania z wybranego folderu. Poproś właściciela folderu lub administratora o dostęp do folderu."
+  },
   "general": {
     "AIAgent": "Agent AI",
     "AccessKey": "Klucz dostępu",

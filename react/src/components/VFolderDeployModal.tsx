@@ -7,9 +7,11 @@ import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuer
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
+import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
+import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -116,6 +118,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const { token } = useTheme();
+  const [refusal, setRefusal] = useState<unknown>(null);
 
   // Render-as-you-fetch: the request was already started by the opener's
   // `loadQuery` in the click event, so there is no `open`-derived fetch policy
@@ -174,6 +177,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
       return Promise.resolve();
     }
 
+    setRefusal(null);
     return new Promise<void>((resolve, reject) => {
       commitDeploy({
         variables: {
@@ -194,6 +198,11 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           // only fires for network errors). Surface the backend message.
           if (errors && errors.length > 0) {
             const firstError = errors[0];
+            if (parseForbiddenCode(getErrorCode(firstError))) {
+              setRefusal(firstError);
+              resolve();
+              return;
+            }
             const errorMessage =
               firstError?.message ?? getErrorMessage(firstError);
             message.error(errorMessage);
@@ -213,6 +222,12 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           resolve();
         },
         onError: (error) => {
+          if (parseForbiddenCode(getErrorCode(error))) {
+            // Handled: the dialog stays open and says why.
+            setRefusal(error);
+            resolve();
+            return;
+          }
           message.error(error.message || t('modelStore.DeployFailed'));
           reject(error);
         },
@@ -240,6 +255,9 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
       onOk={handleDeploy}
       onCancel={onClose}
     >
+      {refusal ? (
+        <CreationRefusalBanner error={refusal} kind="deployment" />
+      ) : null}
       {noAvailablePresets && (
         // `type` -> `status`; `showIcon` dropped (Banner always shows it).
         <Banner

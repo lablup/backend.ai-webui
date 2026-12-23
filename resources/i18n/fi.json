@@ -2089,6 +2089,18 @@
       "SelectDateRange": "Valitse päivämääräväli"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Versiota ei voi lisätä",
+    "CannotCreateDeployment": "Käyttöönottoa ei voi luoda",
+    "CannotStartSession": "Istuntoa ei voi käynnistää",
+    "CreateDeployment": "Sinulla ei ole oikeutta luoda käyttöönottoa tässä projektissa. Pyydä projektin ylläpitäjältä oikeus luoda käyttöönottoja.",
+    "CreateSession": "Sinulla ei ole oikeutta luoda istuntoa tässä projektissa. Pyydä projektin ylläpitäjältä oikeus luoda istuntoja.",
+    "ImageDeployment": "Sinulla ei ole oikeutta luoda käyttöönottoa tällä levykuvalla. Pyydä järjestelmänvalvojalta oikeus käyttää levykuvaa.",
+    "ImageRevision": "Sinulla ei ole oikeutta lisätä versiota tällä levykuvalla. Pyydä järjestelmänvalvojalta oikeus käyttää levykuvaa.",
+    "ImageSession": "Sinulla ei ole oikeutta luoda istuntoa tällä levykuvalla. Pyydä järjestelmänvalvojalta oikeus käyttää levykuvaa.",
+    "UpdateDeployment": "Sinulla ei ole oikeutta muuttaa tätä käyttöönottoa. Pyydä projektin ylläpitäjältä oikeus muokata käyttöönottoja.",
+    "VFolder": "Sinulla ei ole oikeutta käyttää valittua kansiota. Pyydä kansion omistajalta tai järjestelmänvalvojalta oikeus kansioon."
+  },
   "general": {
     "AIAgent": "Tekoälyagentti",
     "AccessKey": "Käyttöavain",

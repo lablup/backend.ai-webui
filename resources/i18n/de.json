@@ -2091,6 +2091,18 @@
       "SelectDateRange": "Datumsbereich auswählen"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Revision kann nicht hinzugefügt werden",
+    "CannotCreateDeployment": "Deployment kann nicht erstellt werden",
+    "CannotStartSession": "Sitzung kann nicht gestartet werden",
+    "CreateDeployment": "Sie haben keine Berechtigung, in diesem Projekt ein Deployment zu erstellen. Bitten Sie Ihren Projektadministrator um die Berechtigung, Deployments zu erstellen.",
+    "CreateSession": "Sie haben keine Berechtigung, in diesem Projekt eine Sitzung zu erstellen. Bitten Sie Ihren Projektadministrator um die Berechtigung, Sitzungen zu erstellen.",
+    "ImageDeployment": "Sie haben keine Berechtigung, mit diesem Image ein Deployment zu erstellen. Bitten Sie Ihren Administrator um die Berechtigung, das Image zu verwenden.",
+    "ImageRevision": "Sie haben keine Berechtigung, mit diesem Image eine Revision hinzuzufügen. Bitten Sie Ihren Administrator um die Berechtigung, das Image zu verwenden.",
+    "ImageSession": "Sie haben keine Berechtigung, mit diesem Image eine Sitzung zu erstellen. Bitten Sie Ihren Administrator um die Berechtigung, das Image zu verwenden.",
+    "UpdateDeployment": "Sie haben keine Berechtigung, dieses Deployment zu ändern. Bitten Sie Ihren Projektadministrator um die Berechtigung, Deployments zu bearbeiten.",
+    "VFolder": "Sie haben keine Berechtigung, den ausgewählten Ordner zu verwenden. Bitten Sie den Ordnerbesitzer oder Ihren Administrator um Zugriff auf den Ordner."
+  },
   "general": {
     "AIAgent": "KI-Agent",
     "AccessKey": "Zugangsschlüssel",
