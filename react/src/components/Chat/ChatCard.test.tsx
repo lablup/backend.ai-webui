@@ -50,7 +50,6 @@ const renderCard = (deploymentId?: string) => {
           project={null}
           chat={{
             id: 'chat-1',
-            label: '',
             sync: false,
             usingParameters: false,
             parameters: {} as ChatData['parameters'],
