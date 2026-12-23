@@ -30,7 +30,7 @@
 
 ## 일반 사용자 생성 시도
 - 경로: /project/default/session/start?step=4&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-user%22%7D
-- 하는 동작: 검토 단계에서 시작을 누르고 확인한다. 생성되면 세션 목록에서 종료한다
+- 하는 동작: 검토 단계에서 시작을 누르고 확인한다
 - 기대 결과: 세션이 만들어져 세션 목록에 보인다
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500

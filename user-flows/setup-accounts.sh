@@ -11,77 +11,79 @@
 # 필요한 명령: curl, jq
 set -euo pipefail
 
-api=${FLOW_API:-http://127.0.0.1:18740}
-api=${api%/}
+# shellcheck source=setup-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/setup-common.sh"
+require_env FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
 
-die() {
-	echo "$*" >&2
-	exit 1
+login FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
+
+# 완전 삭제는 서버가 뒤에서 처리하므로 목록에서 없어질 때까지 기다린다.
+pending=0
+wait_seconds=60
+
+# wait_gone <이름> <항목 배열을 출력하는 명령>...
+wait_gone() {
+	local label=$1 items deadline=$((SECONDS + wait_seconds))
+	shift
+	while :; do
+		items=$("$@")
+		[ "$(jq length <<<"$items")" != 0 ] || return 0
+		[ "$SECONDS" -lt "$deadline" ] || break
+		sleep 2
+	done
+	echo "purge still in progress: $label" >&2
+	pending=1
 }
 
-[[ $api =~ ^https?://(127\.0\.0\.1|localhost|\[::1\])(:[0-9]+)?/?$ ]] || die "FLOW_API must be a loopback address"
-for name in FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD; do
-	[ -n "${!name:-}" ] || die "$name is required"
-done
-command -v curl >/dev/null || die "curl is required"
-command -v jq >/dev/null || die "jq is required"
-
-umask 077
-jar=$(mktemp)
-trap 'rm -f "$jar"' EXIT
-
-# 비밀번호가 프로세스 목록에 남지 않게 본문은 표준 입력으로 보낸다.
-post() {
-	curl -sS --max-time 30 -b "$jar" -c "$jar" -H 'Content-Type: application/json' \
-		--data-binary @- "$api$1"
+# user_items <email>
+user_items() {
+	gql 'query($e: String!) { adminUsers(filter: {email: {equals: $e}, state: {in: [READY, DELETED, PURGING]}}) { items { entityId desiredState } } }' \
+		"$(jq -n --arg e "$1" '{e: $e}')" | jq -ec '.adminUsers.items' || die "adminUsers: no item list"
 }
 
-gql() {
-	jq -n --arg q "$1" --argjson v "$2" '{query: $q, variables: $v}' | post /api/admin/gql
+# list_items <목록 필드> <필터 타입> <이름> <state 목록> <항목 필드>
+list_items() {
+	gql "query(\$f: $2) { $1(filter: \$f) { items { $5 } } }" \
+		"$(jq -n --arg v "$3" --arg s "$4" '{f: {name: {equals: $v}, state: {in: ($s | split(" "))}}}')" |
+		jq -ec ".$1.items" || die "$1: no item list"
 }
-
-jq -n '{slug: "password", username: env.FLOW_ADMIN_EMAIL, password: env.FLOW_ADMIN_PASSWORD}' |
-	post /api/v2/auth/login >/dev/null
-gql 'query { myUser { entityId } }' '{}' | jq -er '.data.myUser.entityId' >/dev/null || die "the system admin cannot sign in"
 
 # 이메일이 정확히 같은 계정을 삭제 상태로 만든 후 완전히 지운다.
 remove_user() {
 	local email=$1 found ids out id
-	found=$(gql 'query($e: String!) { adminUsers(filter: {email: {equals: $e}, state: {in: [READY, DELETED]}}) { items { entityId desiredState } } }' \
-		"$(jq -n --arg e "$email" '{e: $e}')")
-	jq -e '.errors == null' <<<"$found" >/dev/null || die "adminUsers: $(jq -c '.errors' <<<"$found")"
+	found=$(user_items "$email")
 	# 완전 삭제를 이미 요청한 항목은 건너뛴다.
-	ids=$(jq -er '.data.adminUsers.items | map(select(.desiredState != "PURGED").entityId) | join(" ")' <<<"$found") ||
-		die "adminUsers: no item list"
+	ids=$(jq -r 'map(select(.desiredState != "PURGED").entityId) | join(" ")' <<<"$found")
 	for id in $ids; do
 		# 이미 삭제 상태면 첫 단계는 실패해도 된다.
-		gql 'mutation($id: UUID!) { deleteUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
-		out=$(gql 'mutation($id: UUID!) { purgeUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')")
+		gql_raw 'mutation($id: UUID!) { deleteUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
+		out=$(gql_raw 'mutation($id: UUID!) { purgeUser(id: $id) { entityId } }' "$(jq -n --arg id "$id" '{id: $id}')")
 		jq -e '.errors == null' <<<"$out" >/dev/null || die "purgeUser $email: $(jq -c '.errors' <<<"$out")"
-		echo "removed: $email" >&2
+		echo "purge requested: $email" >&2
 	done
+	wait_gone "$email" user_items "$email"
 }
 
 # remove <목록 필드> <필터 타입> <이름> <삭제 mutation> <완전 삭제 mutation> <state 목록> <항목 필드>
 remove() {
 	local list=$1 type=$2 value=$3 soft=$4 purge=$5 states=$6 fields=$7 found ids out id
-	found=$(gql "query(\$f: $type) { $list(filter: \$f) { items { $fields } } }" \
-		"$(jq -n --arg v "$value" --arg s "$states" '{f: {name: {equals: $v}, state: {in: ($s | split(" "))}}}')")
-	jq -e '.errors == null' <<<"$found" >/dev/null || die "$list: $(jq -c '.errors' <<<"$found")"
-	ids=$(jq -er ".data.$list.items | map(select(.desiredState != \"PURGED\").entityId) | join(\" \")" <<<"$found") ||
-		die "$list: no item list"
+	found=$(list_items "$list" "$type" "$value" "$states" "$fields")
+	ids=$(jq -r 'map(select(.desiredState != "PURGED").entityId) | join(" ")' <<<"$found")
 	for id in $ids; do
-		gql "mutation(\$id: UUID!) { $soft(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
-		out=$(gql "mutation(\$id: UUID!) { $purge(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')")
+		gql_raw "mutation(\$id: UUID!) { $soft(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
+		out=$(gql_raw "mutation(\$id: UUID!) { $purge(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')")
 		jq -e '.errors == null' <<<"$out" >/dev/null || die "$purge $value: $(jq -c '.errors' <<<"$out")"
-		echo "removed: $value" >&2
+		echo "purge requested: $value" >&2
 	done
+	wait_gone "$value" list_items "$list" "$type" "$value" "$states" "$fields"
 }
 
 remove adminVFolders AdminVFolderFilter flow-admin-data-folder deleteVFolder purgeVFolder \
-	"CREATING READY FAILED DELETED" "entityId desiredState"
+	"CREATING READY FAILED DELETED PURGING" "entityId desiredState"
 remove adminRoles AdminRoleFilter flow-rbac-role deleteRole purgeRole "READY DELETED" "entityId"
 remove_user flow-users-user@example.com
 remove_user flow-rbac-user@example.com
-remove adminProjects AdminProjectFilter flow-projects-project deleteProject purgeProject "READY DELETED" "entityId desiredState"
-echo "no leftovers of the users, projects, admin-data and rbac flows"
+remove adminProjects AdminProjectFilter flow-projects-project deleteProject purgeProject "READY DELETED PURGING" "entityId desiredState"
+if [ "$pending" = 0 ]; then
+	echo "no leftovers of the users, projects, admin-data and rbac flows"
+fi

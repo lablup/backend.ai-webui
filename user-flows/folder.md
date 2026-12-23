@@ -69,7 +69,7 @@
 
 ## 폴더 공유
 - 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
-- 하는 동작: 만든 폴더를 검색하고 공유를 누른다
+- 하는 동작: 만든 폴더의 이름으로 거른 목록을 열고 공유를 누른다
 - 기대 결과: 프로젝트 폴더의 공유 권한이 보인다. 프로젝트 폴더라 이메일 초대는 없다
 - 실행: wait "text=flow-folder-data"
 - 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
@@ -245,6 +245,7 @@
 - 실행: wait "text=flow-folder-decline"
 - 실행: wait ".uic-modal[data-uic-modal-open] [role=separator]"
 - 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator] ~ [role=separator]))"
+- 실행: wait "tbody:not(:has(a[href*='folder=']))"
 - 실행: click "text=거부"
 - 실행: wait "text=초대를 거부했습니다"
 - 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator]))"
