@@ -82,6 +82,8 @@
 - 하는 동작: 폴더를 검색해 휴지통으로 이동을 누르고 확인한다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -92,6 +94,8 @@
 - 하는 동작: 휴지통에서 폴더를 복원한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "[data-testid=bai-name-action-restore]"
 - 실행: wait 1500
 - 실행: click "[popover]:popover-open button[data-variant=primary]"
@@ -103,6 +107,8 @@
 - 하는 동작: 복원한 폴더를 다시 휴지통으로 보낸다
 - 기대 결과: 확인 후 목록에서 사라진다
 - 실행: wait "text=flow-folder-data"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -113,6 +119,8 @@
 - 하는 동작: 휴지통에서 폴더 이름을 입력해 영구 삭제한다
 - 기대 결과: 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "[data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-data"
 - 실행: wait 1000
@@ -260,6 +268,8 @@
 - 하는 동작: 개인 폴더를 휴지통으로 보낸다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-invite"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -270,6 +280,8 @@
 - 하는 동작: 휴지통에서 이름을 입력해 영구 삭제한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-invite"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-invite"
 - 실행: wait 1000
@@ -282,6 +294,8 @@
 - 하는 동작: 거절받은 폴더를 휴지통으로 보낸다
 - 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-decline"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
@@ -292,6 +306,8 @@
 - 하는 동작: 휴지통에서 이름을 입력해 영구 삭제한다
 - 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-decline"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-decline"
 - 실행: wait 1000
