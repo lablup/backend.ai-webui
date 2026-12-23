@@ -202,7 +202,6 @@ const DeploymentAutoScalingCardContent: React.FC<
             limit: $limit
           ) @skip(if: $skip) {
             items {
-              id
               entityId
               name
             }

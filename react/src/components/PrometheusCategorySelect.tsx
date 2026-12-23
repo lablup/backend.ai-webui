@@ -28,7 +28,6 @@ const PrometheusCategorySelect: React.FC<BAISelectProps> = (props) => {
         query PrometheusCategorySelectQuery($limit: Int) {
           adminMetricPresetCategories(orderBy: [{ name: ASC }], limit: $limit) {
             items {
-              id
               entityId
               name
             }

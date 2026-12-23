@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<51d9b9be6be250cc91b93aff8f54debe>>
+ * @generated SignedSource<<c9add09a037687521486b3dcf499bcc5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,7 +21,7 @@ export type BAIModelDeploymentNodesFragment$data = ReadonlyArray<{
         readonly id: string;
         readonly name: string;
       } | null | undefined;
-    };
+    } | null | undefined;
     readonly revisionNumber: number;
   } | null | undefined;
   readonly currentRevisionId: string | null | undefined;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a4e8df23e8f2e9795f695b36bf2fb8a2>>
+ * @generated SignedSource<<ec389a7428a0ff2bd490a74d7f34ceb3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,7 +17,6 @@ export type PrometheusQueryPresetEditorModalFragment$data = {
   readonly entityId: string;
   readonly filterLabels: ReadonlyArray<string>;
   readonly groupLabels: ReadonlyArray<string>;
-  readonly id: string;
   readonly metricName: string;
   readonly name: string;
   readonly queryTemplate: string;
@@ -36,13 +35,6 @@ const node: ReaderFragment = {
   "metadata": null,
   "name": "PrometheusQueryPresetEditorModalFragment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
     {
       "alias": null,
       "args": null,
@@ -118,6 +110,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "b18d56571ebed25fedefbdd828131118";
+(node as any).hash = "396574cf0fcd76895cee940e91b9bcb8";
 
 export default node;

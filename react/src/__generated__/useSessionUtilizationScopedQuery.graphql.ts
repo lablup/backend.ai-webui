@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ed4acbf9762ddda8e1a1e58d06ea6d3>>
+ * @generated SignedSource<<1e8ea3c0f9683735a8fb8cc681fa9925>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type MetricPresetScope = {
+export type SessionMetricScope = {
   agentId?: string | null | undefined;
   deploymentId?: string | null | undefined;
   domainId?: string | null | undefined;
@@ -18,28 +18,23 @@ export type MetricPresetScope = {
   sessionId?: string | null | undefined;
   userId?: string | null | undefined;
 };
-export type ExecuteMetricPresetInput = {
-  filterLabels?: ReadonlyArray<MetricPresetLabelInput> | null | undefined;
-  groupLabels?: ReadonlyArray<string> | null | undefined;
-  timeRange?: MetricPresetTimeRangeInput | null | undefined;
-  timeWindow?: string | null | undefined;
+export type SessionMetricQueryInput = {
+  dataSourceId?: string | null | undefined;
+  query: string;
+  time?: string | null | undefined;
+  timeRange?: SessionMetricTimeRangeInput | null | undefined;
 };
-export type MetricPresetTimeRangeInput = {
+export type SessionMetricTimeRangeInput = {
   end: string;
   start: string;
   step: string;
 };
-export type MetricPresetLabelInput = {
-  key: string;
-  value: string;
-};
 export type useSessionUtilizationScopedQuery$variables = {
-  id: string;
-  input?: ExecuteMetricPresetInput | null | undefined;
-  scope: MetricPresetScope;
+  input: SessionMetricQueryInput;
+  scope: SessionMetricScope;
 };
 export type useSessionUtilizationScopedQuery$data = {
-  readonly scopedMetricPresetResult: {
+  readonly scopedSessionMetric: {
     readonly result: ReadonlyArray<{
       readonly metric: ReadonlyArray<{
         readonly key: string;
@@ -60,34 +55,24 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "id"
+  "name": "input"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "input"
-},
-v2 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "scope"
 },
-v3 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v4 = [
+v3 = [
   {
     "alias": null,
     "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      },
       {
         "kind": "Variable",
         "name": "input",
@@ -99,15 +84,15 @@ v4 = [
         "variableName": "scope"
       }
     ],
-    "concreteType": "MetricPresetResult",
+    "concreteType": "SessionMetricResult",
     "kind": "LinkedField",
-    "name": "scopedMetricPresetResult",
+    "name": "scopedSessionMetric",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "MetricPresetSeries",
+        "concreteType": "SessionMetricSeries",
         "kind": "LinkedField",
         "name": "result",
         "plural": true,
@@ -115,7 +100,7 @@ v4 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "MetricPresetLabel",
+            "concreteType": "SessionMetricLabel",
             "kind": "LinkedField",
             "name": "metric",
             "plural": true,
@@ -127,19 +112,19 @@ v4 = [
                 "name": "key",
                 "storageKey": null
               },
-              (v3/*: any*/)
+              (v2/*: any*/)
             ],
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "MetricPresetValue",
+            "concreteType": "SessionMetricValue",
             "kind": "LinkedField",
             "name": "values",
             "plural": true,
             "selections": [
-              (v3/*: any*/)
+              (v2/*: any*/)
             ],
             "storageKey": null
           }
@@ -154,38 +139,36 @@ return {
   "fragment": {
     "argumentDefinitions": [
       (v0/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/)
+      (v1/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "useSessionUtilizationScopedQuery",
-    "selections": (v4/*: any*/),
+    "selections": (v3/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v0/*: any*/),
-      (v2/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "useSessionUtilizationScopedQuery",
-    "selections": (v4/*: any*/)
+    "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "870a90935f13d4945fafe674e05438a0",
+    "cacheID": "91716403f231d6f78b974c4411d9f136",
     "id": null,
     "metadata": {},
     "name": "useSessionUtilizationScopedQuery",
     "operationKind": "query",
-    "text": "query useSessionUtilizationScopedQuery(\n  $id: UUID!\n  $scope: MetricPresetScope!\n  $input: ExecuteMetricPresetInput\n) {\n  scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query useSessionUtilizationScopedQuery(\n  $scope: SessionMetricScope!\n  $input: SessionMetricQueryInput!\n) {\n  scopedSessionMetric(scope: $scope, input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f2130f7a7189989466ea630d58dafafd";
+(node as any).hash = "546f83342ee94f3470a80cce05865977";
 
 export default node;

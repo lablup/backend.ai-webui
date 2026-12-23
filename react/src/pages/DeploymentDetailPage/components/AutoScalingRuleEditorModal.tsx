@@ -111,21 +111,21 @@ const AutoScalingRuleEditorModalContent: React.FC<{
         ) {
           publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit) {
             items {
-              id
               entityId
               name
               targetType
+              queryTemplate
               category {
-                id
+                entityId
                 name
               }
             }
           }
           selectedPreset: metricPreset(id: $selectedId)
             @include(if: $hasSelected) {
-            id
             entityId
             name
+            queryTemplate
           }
         }
       `,
@@ -154,6 +154,11 @@ const AutoScalingRuleEditorModalContent: React.FC<{
   const [selectedPresetId, setSelectedPresetId] = useState<string | undefined>(
     autoScalingRule?.metricPresetId,
   );
+
+  const selectedQueryTemplate = _.find(
+    _.compact([...publicMetricPresets.items, storedPreset]),
+    (preset) => preset.entityId === selectedPresetId,
+  )?.queryTemplate;
 
   type PresetOption = {
     label: string;
@@ -241,9 +246,9 @@ const AutoScalingRuleEditorModalContent: React.FC<{
           },
         ]}
         extra={
-          selectedPresetId ? (
+          selectedQueryTemplate ? (
             <AutoScalingRuleMetricPreview
-              presetId={selectedPresetId}
+              queryTemplate={selectedQueryTemplate}
               deploymentId={deploymentId}
             />
           ) : undefined

@@ -73,7 +73,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
     graphql`
       fragment PrometheusQueryPresetTableFragment on MetricPreset
       @relay(plural: true) {
-        id
         entityId
         name
         description
@@ -88,7 +87,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
         createdAt
         updatedAt
         category {
-          id
           entityId
           name
         }
@@ -130,7 +128,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
     },
     {
       title: t('prometheusQueryPreset.Id'),
-      dataIndex: 'id',
+      dataIndex: 'entityId',
       key: 'id',
       defaultHidden: true,
       onCell: () => ({ style: { maxWidth: 120 } }),
@@ -283,7 +281,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
     <BAITable
       scroll={{ x: 'max-content' }}
       size="small"
-      rowKey="id"
+      rowKey="entityId"
       dataSource={filterOutNullAndUndefined(presets)}
       columns={allColumns}
       onChangeOrder={(order) => {

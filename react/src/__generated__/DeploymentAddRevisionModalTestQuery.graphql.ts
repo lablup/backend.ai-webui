@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b5659946703c1f2bb00ae29c267ccfd0>>
+ * @generated SignedSource<<361983d53e368cec60db7cd2bc0e51cd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -491,7 +491,7 @@ return {
         },
         "deployment.currentRevision.modelMountConfig": {
           "enumValues": null,
-          "nullable": false,
+          "nullable": true,
           "plural": false,
           "type": "ModelMountConfig"
         },
@@ -564,7 +564,7 @@ return {
           "plural": false,
           "type": "Boolean"
         },
-        "deployment.currentRevision.runtimeVariantId": (v9/*: any*/),
+        "deployment.currentRevision.runtimeVariantId": (v13/*: any*/),
         "deployment.entityId": (v9/*: any*/),
         "deployment.id": (v10/*: any*/),
         "deployment.project": {

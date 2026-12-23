@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e6f295f5460e0bebd5acec30f4935154>>
+ * @generated SignedSource<<805ae77994f34d65cf2934b000bf752d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,7 +32,7 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
     readonly slotName: string;
   }>;
   readonly revisionNumber: number;
-  readonly runtimeVariantId: string;
+  readonly runtimeVariantId: string | null | undefined;
   readonly " $fragmentType": "AdminDeploymentPresetSettingPageContent_sourceRevision";
 };
 export type AdminDeploymentPresetSettingPageContent_sourceRevision$key = {

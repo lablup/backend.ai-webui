@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0894eb0e5e8fb007a2e898a38fc0d64f>>
+ * @generated SignedSource<<66abd2a04c22d67f194f7e15ba79e530>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type ReplicaState = "CREATING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
@@ -27,6 +28,7 @@ export type AdminDeploymentFilter = {
   domainId?: UUIDFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   labels?: EntityLabelRelationFilter | null | undefined;
+  managedBy?: DeploymentManagerEnumFilter | null | undefined;
   name?: StringFilter | null | undefined;
   openToPublic?: boolean | null | undefined;
   ownerId?: UUIDFilter | null | undefined;
@@ -89,6 +91,12 @@ export type IntFilter = {
   lessThan?: number | null | undefined;
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
+};
+export type DeploymentManagerEnumFilter = {
+  equals?: DeploymentManager | null | undefined;
+  in?: ReadonlyArray<DeploymentManager> | null | undefined;
+  notEquals?: DeploymentManager | null | undefined;
+  notIn?: ReadonlyArray<DeploymentManager> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
