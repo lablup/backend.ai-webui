@@ -49,7 +49,7 @@ export const pruneRow = (
   hiddenFields: ReadonlyArray<string>,
 ): PageToolRow => _.omit(row, _.without(hiddenFields, 'id')) as PageToolRow;
 
-export interface VisibleRowsResult {
+interface VisibleRowsResult {
   rows: Array<PageToolRow>;
   count: number;
   page: number;
@@ -90,7 +90,7 @@ export const visibleRowsResult = ({
 
 export type ViewParamValue = string | number | boolean | null | undefined;
 
-export interface ViewStateResult {
+interface ViewStateResult {
   /** In-app path that reopens this view; pass it to `bai_navigate {path}`. */
   path: string;
   /** The page's own URL params, exactly as they appear in `path`. */
@@ -131,7 +131,7 @@ export const pathWithSearchParam = (
 };
 
 /** The opened item, with the in-app path that reopens it (`null`: no deep link). */
-export type CurrentItem = PageToolRow & { path: string | null };
+type CurrentItem = PageToolRow & { path: string | null };
 
 /**
  * The opened item as `bai_get_current_<noun>` reports it. An item that is not
@@ -147,9 +147,9 @@ export const openedItem = (
   return { ...(row ?? { id: openedId }), path };
 };
 
-export const listVisibleToolName = (noun: string) => `bai_list_visible_${noun}`;
-export const filterToolName = (noun: string) => `bai_get_${noun}_filter`;
-export const currentToolName = (noun: string) => `bai_get_current_${noun}`;
+const listVisibleToolName = (noun: string) => `bai_list_visible_${noun}`;
+const filterToolName = (noun: string) => `bai_get_${noun}_filter`;
+const currentToolName = (noun: string) => `bai_get_current_${noun}`;
 
 const markPending = <T extends object>(result: T, pending: boolean): T =>
   pending ? { ...result, pending: true as const } : result;
@@ -183,7 +183,7 @@ const NO_INPUT: WebMCPInputSchema = {
 // Rows, filters and paths carry names and filter text the user typed.
 const READ_ANNOTATIONS = { readOnlyHint: true, untrustedContentHint: true };
 
-export interface PageReadToolsConfig {
+interface PageReadToolsConfig {
   /** snake_case singular noun, e.g. `session`. */
   noun: string;
   /** Plural for the descriptions, e.g. `sessions`. */

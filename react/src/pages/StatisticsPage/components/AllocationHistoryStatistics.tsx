@@ -42,7 +42,7 @@ interface GraphCardProps {
   children: React.ReactNode;
 }
 // Inner card: `padding={4}` and a level-5 heading (16px) so it sits below the outer card titles.
-export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
+const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
   <BAICard
     padding={4}
     width="100%"

@@ -68,7 +68,7 @@ import {
 /** How many allowed projects a row shows before the "and N more" indicator; also the `first:` on `projects`. */
 export const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
 
-export type ContainerRegistry = NonNullable<
+type ContainerRegistry = NonNullable<
   NonNullable<
     NonNullable<
       NonNullable<ContainerRegistryListQuery$data>['adminContainerRegistriesV2']

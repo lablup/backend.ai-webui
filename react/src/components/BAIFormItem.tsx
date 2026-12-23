@@ -9,5 +9,4 @@ export {
   BAIFormItem as default,
   BAIFormItemVisual,
   type FormItemProps as BAIFormItemProps,
-  type BAIFormItemVisualProps,
 } from '../form-engine';

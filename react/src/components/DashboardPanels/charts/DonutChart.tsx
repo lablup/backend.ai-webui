@@ -163,7 +163,7 @@ const legendHeight = (density: LegendDensity, rowCount: number) =>
   (Math.ceil(rowCount / density.columns) + (density.hasHeader ? 1 : 0)) *
   density.rowHeight;
 
-export interface DonutChartProps {
+interface DonutChartProps {
   rows: ReadonlyArray<DonutRow>;
   /** The chart's accessible name. */
   label: string;

@@ -29,7 +29,7 @@ const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
 
 /** `VFolderNodesV2` columns that render a reported field, with their defaults. */
-export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
@@ -40,7 +40,7 @@ export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'created_at', fields: ['createdAt'], defaultHidden: true },
 ];
 
-export interface WebMCPVFolderListToolsProps {
+interface WebMCPVFolderListToolsProps {
   vfoldersFrgmt: WebMCPVFolderListToolsFragment$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;

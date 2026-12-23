@@ -29,9 +29,6 @@ import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type Domain = NonNullable<
-  NonNullable<DomainFairShareTableFragment$data[number]>
->['domain'];
 export type DomainFairShare = NonNullable<
   NonNullable<DomainFairShareTableFragment$data[number]>
 >;

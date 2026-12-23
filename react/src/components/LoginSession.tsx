@@ -55,7 +55,7 @@ export const LoginSessionQuery = graphql`
   }
 `;
 
-export interface LoginSessionProps extends Omit<
+interface LoginSessionProps extends Omit<
   BAILoginSessionTableProps,
   | 'loginSessionsFrgmt'
   | 'loading'

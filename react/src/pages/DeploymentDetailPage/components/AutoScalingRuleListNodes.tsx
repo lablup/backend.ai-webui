@@ -23,7 +23,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type AutoScalingRuleNode = NonNullable<
+type AutoScalingRuleNode = NonNullable<
   AutoScalingRuleListNodesFragment$data[number]
 >;
 

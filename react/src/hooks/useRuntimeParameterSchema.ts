@@ -9,16 +9,16 @@ import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /** Target for how the preset value is applied to the inference container. */
-export type PresetTarget = 'ENV' | 'ARGS';
+type PresetTarget = 'ENV' | 'ARGS';
 
 /** Data type for preset value validation. */
-export type PresetValueType = 'STR' | 'INT' | 'FLOAT' | 'BOOL' | 'FLAG';
+type PresetValueType = 'STR' | 'INT' | 'FLOAT' | 'BOOL' | 'FLAG';
 
 /** UI rendering type for the preset control. */
 export type PresetUIType =
   'slider' | 'number_input' | 'select' | 'checkbox' | 'text_input';
 
-export interface SelectOption {
+interface SelectOption {
   value: string;
   label: string;
 }

@@ -54,7 +54,7 @@ export interface EndpointHistoryEntry {
   isFromEnv?: boolean;
 }
 
-export interface EndpointHistoryFieldProps {
+interface EndpointHistoryFieldProps {
   history: EndpointHistoryEntry[];
   onSelect: (endpoint: string) => void;
   onDelete: (endpoint: string) => void;

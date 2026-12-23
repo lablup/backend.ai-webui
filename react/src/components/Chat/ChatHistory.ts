@@ -37,7 +37,7 @@ export function generateChatId(): string {
   });
 }
 
-export function createLocalStorageCache<T>(cacheName: string) {
+function createLocalStorageCache<T>(cacheName: string) {
   const cache = new Map<string, T>(
     JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
   );
@@ -329,7 +329,7 @@ export function getChatById(id: string) {
   return chatHistoryCache.get(id);
 }
 
-export function createChatData({ provider }: { provider: ChatProviderData }) {
+function createChatData({ provider }: { provider: ChatProviderData }) {
   return {
     id: generateChatDataId('/chat'),
     sync: true,
@@ -340,7 +340,7 @@ export function createChatData({ provider }: { provider: ChatProviderData }) {
   };
 }
 
-export function createChat({
+function createChat({
   chats,
   provider,
 }: {

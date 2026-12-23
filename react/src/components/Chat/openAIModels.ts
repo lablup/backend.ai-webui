@@ -11,12 +11,12 @@ export type ModelsFetchError =
   | { kind: 'timeout' }
   | { kind: 'invalid-response' };
 
-export interface ModelsFetchResult {
+interface ModelsFetchResult {
   data: Array<ChatModel>;
   error?: ModelsFetchError;
 }
 
-export function createModelsURL(baseURL: string) {
+function createModelsURL(baseURL: string) {
   const { origin, pathname: path } = new URL(baseURL.trim());
   const normalizedPath = path === '/' ? '/models' : `${path}/models`;
 

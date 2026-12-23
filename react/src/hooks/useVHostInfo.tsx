@@ -14,7 +14,7 @@ interface VHostVolumeInfo {
   sftp_scaling_groups?: string[];
 }
 
-export interface VHostInfo {
+interface VHostInfo {
   allowed: string[];
   default: string;
   volume_info: {

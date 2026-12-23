@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 export const mineProjectId = (scope: DashboardScope): string | null =>
   scope.kind === 'mine' ? scope.projectId : null;
 
-export interface MemberCardProps {
+interface MemberCardProps {
   title: string;
   tooltip?: React.ReactNode;
   extra?: React.ReactNode;

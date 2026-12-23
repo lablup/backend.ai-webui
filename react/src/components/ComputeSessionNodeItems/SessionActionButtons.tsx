@@ -52,7 +52,7 @@ type SessionActionButtonKey =
  * `BAIComputeSessionNodeNotificationItem` (`"small"`) — stay at zero diff, and
  * the translation to the Astryx enum below is unchanged.
  */
-export type SessionActionButtonSize = 'small' | 'middle' | 'large';
+type SessionActionButtonSize = 'small' | 'middle' | 'large';
 
 export type PrimaryAppOption = {
   appName: 'jupyter' | 'filebrowser';

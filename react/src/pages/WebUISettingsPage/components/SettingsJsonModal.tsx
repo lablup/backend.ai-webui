@@ -33,7 +33,7 @@ interface SettingsJsonFormValues {
   text: string;
 }
 
-export interface SettingsJsonModalProps {
+interface SettingsJsonModalProps {
   open: boolean;
   /** The value the page shows now for a setting (saved, else the default). */
   currentValueOf: (definition: WebUISettingDefinition) => unknown;

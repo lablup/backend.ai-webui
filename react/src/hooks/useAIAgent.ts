@@ -11,7 +11,7 @@ import { useEffect } from 'react';
  * AgentProfile schema, aligned with lablup/agent-catalog.
  * https://github.com/lablup/agent-catalog/blob/main/schemas/agent-profile.schema.json
  */
-export type AgentCategory =
+type AgentCategory =
   | 'code_assistant'
   | 'research_analyst'
   | 'document_creator'
@@ -44,7 +44,7 @@ export interface AgentSettingsOverrides {
   allowedPaths?: string[] | null;
 }
 
-export interface ProfileTranslation {
+interface ProfileTranslation {
   name?: string;
   description?: string;
   systemPrompt?: string;
@@ -79,7 +79,7 @@ export interface AgentProfile {
  */
 export type AIAgent = AgentProfile & { isCustom?: boolean };
 
-export interface AIAgentsBundle {
+interface AIAgentsBundle {
   version: number;
   updatedAt: string;
   profiles: AgentProfile[];

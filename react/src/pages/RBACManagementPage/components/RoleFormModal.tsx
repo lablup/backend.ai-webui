@@ -44,7 +44,7 @@ import {
 
 // Scope types with a scope-id picker, in the uppercase spelling of the retired
 // `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
-export const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
+const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
   // Scope ID select implemented
   'DOMAIN',
   'PROJECT',
@@ -113,10 +113,10 @@ const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
 };
 
 /** True for the DOMAIN scope, whose id is the signed-in domain and is never shown. */
-export const isDomainScopeType = (scopeType?: string) =>
+const isDomainScopeType = (scopeType?: string) =>
   scopeType?.toUpperCase() === 'DOMAIN';
 
-export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
+const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {

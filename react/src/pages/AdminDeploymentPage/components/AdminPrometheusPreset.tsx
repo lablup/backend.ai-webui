@@ -62,7 +62,7 @@ export const AdminPrometheusPresetQuery = graphql`
 
 type DeletingPresetTarget = { entityId: string; name: string };
 
-export interface AdminPrometheusPresetProps {
+interface AdminPrometheusPresetProps {
   queryRef: PreloadedQuery<AdminPrometheusPresetQueryType>;
   onReload: (
     variables: AdminPrometheusPresetQueryType['variables'],

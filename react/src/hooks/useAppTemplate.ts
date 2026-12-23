@@ -14,11 +14,11 @@ export type TemplateItem = {
   title: string;
 };
 
-export type AppTemplate = {
+type AppTemplate = {
   [key: string]: TemplateItem[];
 };
 
-export type AppTemplateConfig = {
+type AppTemplateConfig = {
   appTemplate: AppTemplate;
   /**
    * When true, the app launcher (app control modal) is hidden for batch-type

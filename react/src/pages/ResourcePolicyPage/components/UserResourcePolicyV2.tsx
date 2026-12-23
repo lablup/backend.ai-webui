@@ -93,7 +93,7 @@ type UserResourcePolicyExportRow = Pick<
   (typeof availableUserResourcePolicyExportFields)[number]
 >;
 
-export interface UserResourcePolicyV2Props extends Omit<
+interface UserResourcePolicyV2Props extends Omit<
   BAIUserResourcePolicyV2TableProps,
   | 'userResourcePoliciesFrgmt'
   | 'loading'

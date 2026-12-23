@@ -147,7 +147,7 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 
-export type FormValues = ImageEnvironmentFormInput &
+type FormValues = ImageEnvironmentFormInput &
   ResourceAllocationFormValue & {
     runtimeVariantId: string;
     /** The additional folders mounted next to the model folder. */
@@ -187,9 +187,9 @@ const PRESET_MODE_MODAL_WIDTH = 800;
 const CUSTOM_MODE_MODAL_WIDTH = 1100;
 const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
-export type PresetModelSource = 'folder' | 'card';
+type PresetModelSource = 'folder' | 'card';
 
-export type PresetFormValues = {
+type PresetFormValues = {
   /** Which model source drives this preset revision. */
   presetModelSource: PresetModelSource;
   revisionPresetId: string;

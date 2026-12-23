@@ -209,22 +209,6 @@ export const useLoadOnNavigation = (load: (search: string) => void) => {
   }, [key, navigationType, search]);
 };
 
-export const useBackendAIConnectedState = () => {
-  const [time, setTime] = useState<string>();
-
-  useEffect(() => {
-    const listener = () => {
-      setTime(new Date().toISOString());
-    };
-    document.addEventListener('backend-ai-connected', listener);
-    return () => {
-      document.removeEventListener('backend-ai-connected', listener);
-    };
-  }, []);
-
-  return time;
-};
-
 export const useCurrentDomainValue = () => {
   const baiClient = useSuspendedBackendaiClient();
   return baiClient._config.domainName;

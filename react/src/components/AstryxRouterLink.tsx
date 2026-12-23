@@ -16,7 +16,7 @@
 import WebUILink from './WebUILink';
 import React from 'react';
 
-export interface AstryxRouterLinkProps extends Omit<
+interface AstryxRouterLinkProps extends Omit<
   React.ComponentProps<typeof WebUILink>,
   'to'
 > {
