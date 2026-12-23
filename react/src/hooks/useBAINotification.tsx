@@ -44,7 +44,7 @@ const _activeNotificationKeys: Key[] = [];
  * repo). Only the fields call sites actually set are kept; anything else
  * antd's toast accepted was never reaching a renderer.
  */
-export interface BAINotificationArgs {
+interface BAINotificationArgs {
   /** Headline. */
   title?: ReactNode;
   /** @deprecated antd's pre-v6 name for `title`; most call sites still use it. */
@@ -125,16 +125,16 @@ interface NotificationOptions {
   skipOverrideByStatus?: boolean;
 }
 
-export type NotificationStateForOnChange = Partial<
+type NotificationStateForOnChange = Partial<
   Omit<NotificationState, 'key' | 'created'>
 >;
 
-export const notificationListState = atom<NotificationState[]>([]);
+const notificationListState = atom<NotificationState[]>([]);
 
 export const CLOSING_DURATION = 4; //second
 
 /** How many notices float at once (FR-3829). The rest wait in the drawer. */
-export const MAX_VISIBLE_NOTIFICATIONS = 3;
+const MAX_VISIBLE_NOTIFICATIONS = 3;
 
 /**
  * Custom hook that returns the BAI notification state.

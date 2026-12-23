@@ -40,7 +40,7 @@ const styles = stylex.create({
  * `occupied_slots` only counts kernel allocations the manager has not freed
  * yet, so it shrinks toward one node's worth while a session transitions.
  */
-export const selectDisplaySlots = (
+const selectDisplaySlots = (
   status: string | null | undefined,
   occupiedSlots: string | null | undefined,
   requestedSlots: string | null | undefined,

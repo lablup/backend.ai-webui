@@ -79,13 +79,13 @@ type ScalingGroup = {
   remaining: ResourceRemaining;
 };
 
-export type ResourceSlots = {
+type ResourceSlots = {
   cpu: string;
   mem: string;
   [key: string]: string;
 };
 
-export type RemainingSlots = {
+type RemainingSlots = {
   cpu?: number;
   mem?: number;
   accelerators: {
@@ -101,7 +101,7 @@ export type ResourcePreset = {
   allocatable: boolean;
 };
 
-export type ResourceAllocation = {
+type ResourceAllocation = {
   keypair_limits: ResourceLimits;
   keypair_using: ResourceUsing;
   keypair_remaining: ResourceRemaining;

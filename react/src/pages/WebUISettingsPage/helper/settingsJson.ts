@@ -13,7 +13,7 @@ import {
 import * as _ from 'lodash-es';
 
 /** The settings as the two app config documents hold them (ADR 0028). */
-export type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
+type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
 
 const SCOPES: ReadonlyArray<WebUISettingScope> = ['public', 'domain'];
 
@@ -29,7 +29,7 @@ export const toSettingsJson = (
 };
 
 /** Whether `value` can be set; plugin paths follow the page's path input. */
-export const isApplicableSettingValue = (
+const isApplicableSettingValue = (
   definition: WebUISettingDefinition,
   value: unknown,
 ): boolean => {
@@ -43,7 +43,7 @@ export const isApplicableSettingValue = (
   return true;
 };
 
-export interface SettingsJsonIssue {
+interface SettingsJsonIssue {
   /** `scope.key`, or the scope alone when the whole entry is wrong. */
   path: string;
   reason: 'unknown' | 'invalid' | 'notInteger';
@@ -58,7 +58,7 @@ const isFractionForIntegerRow = (
   Number.isFinite(value) &&
   !Number.isInteger(value);
 
-export type SettingsJsonParse =
+type SettingsJsonParse =
   | {
       ok: true;
       values: Array<{ definition: WebUISettingDefinition; value: unknown }>;

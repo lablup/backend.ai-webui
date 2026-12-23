@@ -103,20 +103,14 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 // Re-export form types for backward compatibility with existing consumers.
 export type {
   AdminDeploymentPresetFormValue,
-  ModelConfigFormValue,
   ModelDefinitionFormValue,
-  ModelHealthCheckFormValue,
-  ModelMetadataFormValue,
-  ModelServiceFormValue,
-  PreStartActionFormValue,
-  ResourceSlotTypeInfo,
 } from '../../../components/AdminDeploymentPresetFormTypes';
 
 // ---------------------------------------------------------------------------
 // Component props
 // ---------------------------------------------------------------------------
 
-export interface AdminDeploymentPresetSettingPageContentProps {
+interface AdminDeploymentPresetSettingPageContentProps {
   mode: 'create' | 'edit';
   form: FormInstance<AdminDeploymentPresetFormValue>;
   presetFrgmt?: AdminDeploymentPresetSettingPageContent_preset$key | null;

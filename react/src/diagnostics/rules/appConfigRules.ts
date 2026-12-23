@@ -8,7 +8,7 @@ import * as _ from 'lodash-es';
 
 export type AppConfigScopeType = 'PUBLIC' | 'DOMAIN' | 'USER';
 
-export interface AppConfigFixtureAllowListEntry {
+interface AppConfigFixtureAllowListEntry {
   configName: AppConfigName;
   scopeType: AppConfigScopeType;
   rank: number;
@@ -40,7 +40,7 @@ export interface RegisteredAppConfigAllowListEntry {
   rank: number;
 }
 
-export interface AppConfigFixtureAnalysis {
+interface AppConfigFixtureAnalysis {
   missingDefinitions: string[];
   missingAllowList: AppConfigFixtureAllowListEntry[];
   /** Allow-list entries of a fixture pair registered with another rank. */

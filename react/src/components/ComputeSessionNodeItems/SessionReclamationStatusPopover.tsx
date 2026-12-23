@@ -19,7 +19,7 @@ import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type UtilizationCheckerResult = {
+type UtilizationCheckerResult = {
   color: 'red' | 'orange' | 'green';
   /**
    * The utilization percentage the color pivots on: red is bounded above by
@@ -29,7 +29,7 @@ export type UtilizationCheckerResult = {
   boundary: number;
 };
 
-export function getUtilizationCheckerColor(
+function getUtilizationCheckerColor(
   resource: number[],
 ): UtilizationCheckerResult {
   const [utilization, threshold] = resource;

@@ -8,7 +8,7 @@ import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { convertToNumber, convertToBinaryUnit } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
-export type KeypairResourceUsageRow = {
+type KeypairResourceUsageRow = {
   key: string;
   name: string;
   /** Display values: memory in GiB, everything else as-is. */

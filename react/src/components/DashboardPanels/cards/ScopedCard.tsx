@@ -12,7 +12,7 @@ import MemberCard, { NoProjectText } from '../memberCards/MemberCard';
 import type { DashboardScope } from '../types';
 import React from 'react';
 
-export interface ScopedCardProps {
+interface ScopedCardProps {
   scope: DashboardScope;
   /** The title and tooltip on each page the card is on. */
   heading: Partial<

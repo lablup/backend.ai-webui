@@ -49,7 +49,7 @@ export const LoginHistoryQuery = graphql`
   }
 `;
 
-export interface LoginHistoryProps extends Omit<
+interface LoginHistoryProps extends Omit<
   BAILoginHistoryTableProps,
   | 'loginHistoryFrgmt'
   | 'loading'

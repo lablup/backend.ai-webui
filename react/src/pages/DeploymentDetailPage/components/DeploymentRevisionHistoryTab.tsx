@@ -109,7 +109,7 @@ const availableRevisionSorterValues = [
   ...availableRevisionSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
-export interface DeploymentRevisionHistoryTabProps {
+interface DeploymentRevisionHistoryTabProps {
   deploymentFrgmt: DeploymentRevisionHistoryTab_deployment$key;
   deploymentId: string;
   fetchKey?: string;

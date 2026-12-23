@@ -54,7 +54,7 @@ export const PREPARE_SESSION_LINK_TOO_LONG =
 
 export { WEBUI_URL_SOFT_LIMIT };
 
-export interface PrepareSessionToolDeps {
+interface PrepareSessionToolDeps {
   /** Looks the requested names up among the folders this user can mount here. */
   findFolders: (names: ReadonlyArray<string>) => Promise<FolderLookup>;
   allowCustomResourceAllocation: boolean;

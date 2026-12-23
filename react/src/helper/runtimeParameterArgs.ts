@@ -33,7 +33,7 @@ const FLAG_RE = /^--?[A-Za-z][\w.-]*$/;
  * Split on unquoted whitespace, keeping each token's quotes and escapes.
  * A backslash-newline (a copied multi-line command) counts as whitespace.
  */
-export function tokenizeArgs(input: string): string[] {
+function tokenizeArgs(input: string): string[] {
   const tokens: string[] = [];
   let current = '';
   let quote: '"' | "'" | null = null;

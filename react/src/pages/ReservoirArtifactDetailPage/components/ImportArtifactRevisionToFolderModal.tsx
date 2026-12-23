@@ -30,7 +30,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-export interface ImportArtifactRevisionToFolderModalProps extends Omit<
+interface ImportArtifactRevisionToFolderModalProps extends Omit<
   BAIModalProps,
   'onOk'
 > {

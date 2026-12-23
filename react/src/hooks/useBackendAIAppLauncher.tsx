@@ -1279,7 +1279,7 @@ const PROXY_REQUEST_TIMEOUT_MS = 30000;
  * @param request - Request configuration object
  * @returns Parsed response body or error object with status
  */
-export interface SendRequestConfig extends RequestInit {
+interface SendRequestConfig extends RequestInit {
   uri: string;
   method?: string;
 }

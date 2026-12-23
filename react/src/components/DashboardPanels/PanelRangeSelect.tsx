@@ -63,7 +63,7 @@ const toInputValue = (
   return durationMs ? lastSpan(durationMs, now) : null;
 };
 
-export interface PanelRangeSelectProps extends Omit<
+interface PanelRangeSelectProps extends Omit<
   BAIDateTimeRangeInputProps,
   | 'value'
   | 'defaultValue'

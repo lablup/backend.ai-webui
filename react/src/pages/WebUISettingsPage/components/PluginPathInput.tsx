@@ -24,7 +24,7 @@ type MultipleProps = {
   value: ReadonlyArray<string>;
   onChange: (value: Array<string>) => void;
 };
-export type PluginPathInputProps = (SingleProps | MultipleProps) & {
+type PluginPathInputProps = (SingleProps | MultipleProps) & {
   /** Accessible name of the path box (hidden). */
   label: string;
   'data-testid'?: string;

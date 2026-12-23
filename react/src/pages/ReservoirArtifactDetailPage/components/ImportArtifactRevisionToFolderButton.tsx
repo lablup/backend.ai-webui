@@ -10,7 +10,7 @@ import { FolderInput } from 'lucide-react';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-export interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProps {
+interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProps {
   loading?: boolean;
   revisionsFrgmt: ImportArtifactRevisionToFolderButtonFragment$key;
 }

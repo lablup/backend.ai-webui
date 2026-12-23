@@ -67,15 +67,15 @@ interface FolderCreateFormItemsType {
   auto_mount_permission?: 'READ_ONLY' | 'READ_WRITE' | 'RW_DELETE';
 }
 
-export type FolderCreationResponse = NonNullable<
+type FolderCreationResponse = NonNullable<
   FolderCreateModalProjectMutation$data['createVFolderInProject']
 >['vfolder'];
 
-export type FolderAutoMountCreationResponse = NonNullable<
+type FolderAutoMountCreationResponse = NonNullable<
   FolderCreateModalAutoMountMutation$data['createVfolderAutoMount']
 >['vfolderAutoMount'];
 
-export interface FolderCreateModalProps extends Omit<
+interface FolderCreateModalProps extends Omit<
   BAIModalProps,
   'isOpen' | 'onOpenChange'
 > {

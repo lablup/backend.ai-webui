@@ -70,7 +70,7 @@ export const isUserSettingsPath = (pathname: string): boolean =>
  * fragment in `state` (`ComputeSessionListPage`), so losing it puts the drawer
  * back on its fetch fallback.
  */
-export type NonSettingsLocation = Pick<
+type NonSettingsLocation = Pick<
   Location,
   'pathname' | 'search' | 'hash' | 'state'
 >;

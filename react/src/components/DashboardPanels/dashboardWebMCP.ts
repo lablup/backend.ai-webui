@@ -57,7 +57,7 @@ const ID_TYPES = [
   'editPanel',
 ];
 
-export const PREPARE_DASHBOARD_INPUT_SCHEMA: WebMCPInputSchema = {
+const PREPARE_DASHBOARD_INPUT_SCHEMA: WebMCPInputSchema = {
   type: 'object',
   properties: {
     type: {
@@ -140,7 +140,7 @@ export const PREPARE_DASHBOARD_INPUT_SCHEMA: WebMCPInputSchema = {
   additionalProperties: false,
 };
 
-export interface PrepareDashboardInput {
+interface PrepareDashboardInput {
   type: (typeof ACTION_TYPES)[number];
   id?: string;
   columnSpan?: number;
@@ -294,7 +294,7 @@ export const rawActionsOfParam = (
   }
 };
 
-export const MAX_DRAFT_ACTIONS = 50;
+const MAX_DRAFT_ACTIONS = 50;
 
 /**
  * Whether `action` changes nothing after the earlier draft changes. Only shown /
@@ -401,20 +401,20 @@ const rejectionOf = (
   };
 };
 
-export const PREPARE_DASHBOARD_NEXT_STEP =
+const PREPARE_DASHBOARD_NEXT_STEP =
   'The change is previewed on the dashboard in this tab, marked as proposed by an AI agent; nothing is saved. Call again for more changes, then give webui_url to the user: they open it in their own signed-in browser, review the preview and press Apply or Discard (the user must do this).';
 
-export const PREPARE_DASHBOARD_REJECTED =
+const PREPARE_DASHBOARD_REJECTED =
   'The change was not added, and the preview was left as it was. Fix the rejected field and call again, or tell the user what could not be done.';
 
-export const PREPARE_DASHBOARD_PARTLY_APPLIED =
+const PREPARE_DASHBOARD_PARTLY_APPLIED =
   'The change is previewed without the conditions listed in rejected. Call again with editPanel and valid conditions, or tell the user which ones were left out. Nothing is saved.';
 
-export const PREPARE_DASHBOARD_LINK_TOO_LONG =
+const PREPARE_DASHBOARD_LINK_TOO_LONG =
   'webui_url is long enough that a server may refuse it (see warnings). Tell the user to apply the changes so far in this tab first, or call with clearDraft and fewer changes.';
 
 /** Field rules for addPanel / editPanel in this tool's flat input. */
-export const PREPARE_PANEL_FIELDS_HELP = `panelType: resourceTable (rows), resourceCount (a number), resourceChart (a chart), sessionResourceGrid (session cards). chartType (charts only): ${CHART_TYPES.join(' ')}. range (charts over time only): ${RANGE_PRESETS.join(' ')}. conditions: text, "<property> <operator> <value>" separated by ";", with the keys, operators and values sourcesHelp lists for the source. For the signed-in user's own sessions ("my sessions"), a panel on the session source (any panelType, sessionResourceGrid included) takes the condition "user_id == <userId>" with the userId bai_whoami returns (the email may be masked); other sources have no user_id property.`;
+const PREPARE_PANEL_FIELDS_HELP = `panelType: resourceTable (rows), resourceCount (a number), resourceChart (a chart), sessionResourceGrid (session cards). chartType (charts only): ${CHART_TYPES.join(' ')}. range (charts over time only): ${RANGE_PRESETS.join(' ')}. conditions: text, "<property> <operator> <value>" separated by ";", with the keys, operators and values sourcesHelp lists for the source. For the signed-in user's own sessions ("my sessions"), a panel on the session source (any panelType, sessionResourceGrid included) takes the condition "user_id == <userId>" with the userId bai_whoami returns (the email may be masked); other sources have no user_id property.`;
 
 export interface DashboardWebMCPDeps {
   /** The board on screen as the assistant reads it, draft included. */
