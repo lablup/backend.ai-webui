@@ -15,7 +15,10 @@ import { getErrorCode } from '../../../helper/forbiddenError';
 import { useTabQuerySnapshot } from '../../../hooks';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { ProjectContextOrNull } from '../../../types/projectContext';
+import SessionAuditLogTab from './SessionAuditLogTab';
+import SessionLinkedItems from './SessionLinkedItems';
 import SessionOverview from './SessionOverview';
+import SessionSchedulingHistoryTab from './SessionSchedulingHistoryTab';
 import SessionUsageTrend from './SessionUsageTrend';
 import { Banner } from '@lablup/ui-common/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
@@ -32,13 +35,17 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { parseAsStringLiteral } from 'nuqs';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-const tabParser = parseAsStringLiteral(['overview', 'kernels']).withDefault(
+const tabParser = parseAsStringLiteral([
   'overview',
-);
+  'kernels',
+  'scheduling-history',
+  'linked-items',
+  'audit-log',
+]).withDefault('overview');
 
 interface SessionDetailProps {
   sessionId: string;
@@ -61,6 +68,10 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const queryClient = useQueryClient();
+  // Relay rethrows a failed read for the same key without sending it again, so
+  // a tab opened again after a failure needs a key of its own.
+  const [failedTabReads, setFailedTabReads] = useState(0);
+  const tabFetchKey = `${fetchKey}-${failedTabReads}`;
 
   const { session: result } = useLazyLoadQuery<SessionDetailQuery>(
     graphql`
@@ -72,6 +83,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           startedAt
           project {
             entityId
+            domainId
           }
           user {
             entityId
@@ -219,6 +231,12 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           <TabList hasDivider value={currentTab} onChange={onTabChange}>
             <Tab value="overview" label={t('session.Overview')} />
             <Tab value="kernels" label={t('kernel.Kernels')} />
+            <Tab
+              value="scheduling-history"
+              label={t('session.SchedulingHistory')}
+            />
+            <Tab value="linked-items" label={t('session.LinkedItems')} />
+            <Tab value="audit-log" label={t('auditLog.AuditLog')} />
           </TabList>
         </BAIFlex>
       </BAICard>
@@ -258,6 +276,49 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           <ConnectedKernelList
             kernelsFrgmt={session.kernels.items}
             sessionFrgmtForLogModal={session}
+          />
+        </BAICard>
+      )}
+      {currentTab === 'scheduling-history' && (
+        <BAICard key="scheduling-history">
+          <BAIErrorBoundary
+            resetKeys={[fetchKey]}
+            onError={() => setFailedTabReads((count) => count + 1)}
+          >
+            <Suspense fallback={<BAISkeleton />}>
+              <SessionSchedulingHistoryTab
+                sessionId={session.entityId}
+                fetchKey={tabFetchKey}
+              />
+            </Suspense>
+          </BAIErrorBoundary>
+        </BAICard>
+      )}
+      {currentTab === 'linked-items' && (
+        <BAICard key="linked-items">
+          <BAIErrorBoundary
+            resetKeys={[fetchKey]}
+            onError={() => setFailedTabReads((count) => count + 1)}
+          >
+            <Suspense fallback={<BAISkeleton />}>
+              <SessionLinkedItems
+                sessionId={session.entityId}
+                fetchKey={tabFetchKey}
+                listPath={listPath}
+              />
+            </Suspense>
+          </BAIErrorBoundary>
+        </BAICard>
+      )}
+      {currentTab === 'audit-log' && (
+        <BAICard key="audit-log">
+          <SessionAuditLogTab
+            sessionId={session.entityId}
+            fetchKey={fetchKey}
+            targetScope={{
+              projectId: session.project?.entityId,
+              domainId: session.project?.domainId,
+            }}
           />
         </BAICard>
       )}
