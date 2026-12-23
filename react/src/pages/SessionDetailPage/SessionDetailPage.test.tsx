@@ -6,6 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { useWebUINavigate } from '../../hooks';
 import SessionDetailPage from './SessionDetailPage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -99,23 +100,25 @@ const RouterProbe = () => {
 const renderPage = (sessionId = SESSION_ID, search = '') => {
   const environment = createMockEnvironment();
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter
-        initialEntries={[`/project/default/session/${sessionId}${search}`]}
-      >
-        <RouterProbe />
-        <Routes>
-          <Route
-            path="/project/:projectName/session/:sessionId"
-            element={
-              <Suspense fallback="loading">
-                <SessionDetailPage />
-              </Suspense>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <MemoryRouter
+          initialEntries={[`/project/default/session/${sessionId}${search}`]}
+        >
+          <RouterProbe />
+          <Routes>
+            <Route
+              path="/project/:projectName/session/:sessionId"
+              element={
+                <Suspense fallback="loading">
+                  <SessionDetailPage />
+                </Suspense>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   return { environment };
 };
@@ -199,15 +202,15 @@ const failMetrics = (
 ) =>
   act(async () => {
     environment.mock.resolve(environment.mock.getMostRecentOperation(), {
-      data: { scopedSessionMetric: null },
+      data: null,
       errors: [
         {
           message: code,
           path: ['scopedSessionMetric'],
           extensions: { code },
-        } as any,
+        },
       ],
-    });
+    } as any);
   });
 
 const failSession = (
@@ -333,7 +336,7 @@ describe('SessionDetailPage', () => {
   });
 
   it.each([
-    ['metric_store_read_unavailable', 'StoreUnavailable'],
+    ['metric-store_read_unavailable', 'StoreUnavailable'],
     ['metric-preset_read_bad-gateway', 'StoreUnavailable'],
     ['session_read_forbidden', 'Forbidden'],
     ['session_read_too-many-requests', 'TooManyRequests'],
@@ -354,9 +357,6 @@ describe('SessionDetailPage', () => {
     const { environment } = renderPage();
     await resolveSession(environment, 'viewer-uuid');
     await resolvePreset(environment, null);
-    await act(async () => {
-      environment.mock.resolveMostRecentOperation({ data: {} });
-    });
 
     expect(screen.getByText('session.usageTrend.NoPreset')).toBeInTheDocument();
   });
@@ -368,9 +368,6 @@ describe('SessionDetailPage', () => {
       startedAt: null,
     });
     await resolvePreset(environment);
-    await act(async () => {
-      environment.mock.resolveMostRecentOperation({ data: {} });
-    });
 
     expect(
       screen.getByText('session.usageTrend.NoMetricsYet'),

@@ -9,6 +9,7 @@ import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfS
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { selectAllocatedResource } from '../../../helper/sessionAllocatedResource';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
+import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   getUtilizationMetricName,
   toCpuUtilizationPercent,
@@ -29,7 +30,13 @@ import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 import {
   CartesianGrid,
   Line,
@@ -41,8 +48,7 @@ import {
 } from 'recharts';
 
 // The store is absent or does not answer.
-const STORE_ERROR =
-  /^(metric_store|metric-preset)_read_(unavailable|bad-gateway)$/;
+const STORE_ERROR = /^metric-(store|preset)_read_(unavailable|bad-gateway)$/;
 
 interface SessionUsageTrendProps {
   sessionFrgmt: SessionUsageTrendFragment$key;
@@ -60,6 +66,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
+  const environment = useRelayEnvironment();
   const { token } = useTheme();
   const session = useFragment(
     graphql`
@@ -157,43 +164,57 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   const end = dayjs(
     isEnded ? (session.terminatedAt ?? refreshedAt) : refreshedAt,
   );
-  const { scopedSessionMetric } = useLazyLoadQuery<SessionUsageTrendQuery>(
-    graphql`
-      query SessionUsageTrendQuery(
-        $scope: SessionMetricScope!
-        $input: SessionMetricQueryInput!
-        $hasQuery: Boolean!
-      ) {
-        scopedSessionMetric(scope: $scope, input: $input)
-          @include(if: $hasQuery)
-          @catch {
-          result {
-            metric {
-              key
-              value
-            }
-            values {
-              timestamp
-              value
-            }
-          }
-        }
-      }
-    `,
-    {
-      scope: { sessionId: session.entityId },
-      input: {
-        query: query ?? '',
-        timeRange: {
-          start: end.subtract(1, 'hour').toISOString(),
-          end: end.toISOString(),
-          step: '1m',
-        },
+  const variables: SessionUsageTrendQuery['variables'] = {
+    scope: { sessionId: session.entityId },
+    input: {
+      query: query ?? '',
+      timeRange: {
+        start: end.subtract(1, 'hour').toISOString(),
+        end: end.toISOString(),
+        step: '1m',
       },
-      hasQuery: query !== null && !!session.startedAt,
     },
-    { fetchPolicy: 'store-and-network', fetchKey },
-  );
+  };
+  // Not `useLazyLoadQuery`: the field is non-null, so a refusal answers with no
+  // data at all, which Relay throws and `@catch` cannot take.
+  const { data: metric } = useSuspenseTanQuery({
+    queryKey: ['SessionUsageTrend', variables, fetchKey],
+    queryFn: async () => {
+      if (query === null || !session.startedAt) return { series: [] };
+      try {
+        const data = await fetchQuery<SessionUsageTrendQuery>(
+          environment,
+          graphql`
+            query SessionUsageTrendQuery(
+              $scope: SessionMetricScope!
+              $input: SessionMetricQueryInput!
+            ) {
+              scopedSessionMetric(scope: $scope, input: $input) {
+                result {
+                  metric {
+                    key
+                    value
+                  }
+                  values {
+                    timestamp
+                    value
+                  }
+                }
+              }
+            }
+          `,
+          variables,
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        return { series: data?.scopedSessionMetric.result ?? [] };
+      } catch (error) {
+        const code = getErrorCode(error);
+        if (!code) throw error;
+        return { series: [], code };
+      }
+    },
+    retry: false,
+  });
 
   if (!session.startedAt) {
     return (
@@ -205,18 +226,15 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
     );
   }
 
-  const codes =
-    scopedSessionMetric && !scopedSessionMetric.ok
-      ? scopedSessionMetric.errors.map((error) => getErrorCode(error) ?? '')
-      : [];
+  const code = metric.code ?? '';
   const unreadableReason =
-    query === null || codes.some((code) => code.endsWith('_bad-request'))
+    query === null || code.endsWith('_bad-request')
       ? t('session.usageTrend.NoPreset')
-      : codes.some((code) => STORE_ERROR.test(code))
+      : STORE_ERROR.test(code)
         ? t('session.usageTrend.StoreUnavailable')
-        : codes.some((code) => code.endsWith('_forbidden'))
+        : code.endsWith('_forbidden')
           ? t('session.usageTrend.Forbidden')
-          : codes.some((code) => code.endsWith('_too-many-requests'))
+          : code.endsWith('_too-many-requests')
             ? t('session.usageTrend.TooManyRequests')
             : null;
 
@@ -233,13 +251,11 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       </BAIFlex>
     );
   }
-  if (codes.length > 0) {
-    throw new Error(codes.join(', ') || 'SessionUsageTrendQuery failed.');
+  if (code) {
+    throw new Error(code);
   }
 
-  const series = scopedSessionMetric?.ok
-    ? scopedSessionMetric.value.result
-    : [];
+  const { series } = metric;
   const drawn = graphs
     .map((graph) => {
       // One series per kernel: the mean, except CPU, a share of all its slots.
