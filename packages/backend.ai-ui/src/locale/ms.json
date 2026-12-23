@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL Titik Akhir",
     "FailedToDeleteDeployment": "Gagal memadamkan penggunaan.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Imej",
     "Lifecycle": "Kitaran Hayat",
     "Model": "Model",
     "Name": "Nama",
@@ -1531,6 +1532,7 @@
     "Paused": "Dijeda",
     "PausedByAutoScaling": "Penskalaan automatik",
     "PausedByUser": "Ditetapkan oleh pengguna",
+    "Port": "Port",
     "Project": "Projek",
     "ProjectID": "ID Projek",
     "ReplicaSummary": "Replika",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Kumpulan Sumber",
     "RevisionNumber": "Semakan",
     "RevisionNumberTooltip": "Nombor semakan semasa penggunaan.",
+    "RuntimeVariant": "Varian Masa Jalan",
     "StrategyType": "Strategi",
     "UpdatedAt": "Dikemas kini pada"
   },

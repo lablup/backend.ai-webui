@@ -5,7 +5,9 @@
 import {
   DeploymentListPageQuery,
   DeploymentOrderBy,
+  ModelDeploymentOrderBy,
   ScopedDeploymentFilter,
+  ScopedModelDeploymentFilter,
 } from '../../__generated__/DeploymentListPageQuery.graphql';
 import type { DeploymentListPageTerminateMutation } from '../../__generated__/DeploymentListPageTerminateMutation.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
@@ -20,8 +22,13 @@ import DeploymentStatusCategoryControl, {
   isDeploymentTerminationRequested,
   sanitizeDeploymentFilter,
   DEPLOYMENT_FILTER_KEYS,
+  MODEL_DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
-import { useWebUINavigate } from '../../hooks';
+import {
+  useTabQuerySnapshot,
+  useWebUILocation,
+  useWebUINavigate,
+} from '../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
@@ -33,6 +40,10 @@ import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolli
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { toProjectContext } from '../../types/projectContext';
 import WebMCPDeploymentListTools from './components/WebMCPDeploymentTools';
+import {
+  deploymentKindParser,
+  type DeploymentKind,
+} from './helper/deploymentKind';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
@@ -65,12 +76,14 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 interface DeploymentListPageContentProps {
+  kind: DeploymentKind;
   /** Owned by the page so the trigger can live in the card's `extra` slot. */
   isCreating: boolean;
   onCloseCreate: () => void;
 }
 
 const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
+  kind,
   isCreating,
   onCloseCreate,
 }) => {
@@ -80,6 +93,8 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   const { logger } = useBAILogger();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const location = useWebUILocation();
+  const isModel = kind === 'model';
 
   const [editingDeploymentId, setEditingDeploymentId] = useState<string | null>(
     null,
@@ -122,19 +137,36 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   });
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
-    'table_column_overrides.DeploymentListPage',
+    isModel
+      ? 'table_column_overrides.DeploymentListPage'
+      : 'table_column_overrides.DeploymentListPageGeneral',
   );
 
-  const filter = sanitizeDeploymentFilter(rawFilter, DEPLOYMENT_FILTER_KEYS);
+  const filter = sanitizeDeploymentFilter(
+    rawFilter,
+    isModel ? MODEL_DEPLOYMENT_FILTER_KEYS : DEPLOYMENT_FILTER_KEYS,
+  );
+  const scopedFilter =
+    combineFilters<ScopedDeploymentFilter>([
+      filter,
+      deploymentStatusCategoryFilter(statusCategory),
+      currentProject.id ? { projectId: { equals: currentProject.id } } : null,
+      // Also matches a deployment nothing manages.
+      isModel ? null : { managedBy: { notEquals: 'MODEL_DEPLOYMENT' } },
+    ]) ?? undefined;
   const queryVariables = {
+    isModel,
     scope: userScope,
-    filter:
-      combineFilters<ScopedDeploymentFilter>([
-        filter,
-        deploymentStatusCategoryFilter(statusCategory),
-        currentProject.id ? { projectId: { equals: currentProject.id } } : null,
-      ]) ?? undefined,
-    orderBy: variables.orderBy,
+    modelScope: userScope,
+    filter: isModel ? undefined : scopedFilter,
+    // The keys left on the model tab are ones both filters have.
+    modelFilter: isModel
+      ? (scopedFilter as ScopedModelDeploymentFilter | undefined)
+      : undefined,
+    orderBy: isModel ? undefined : variables.orderBy,
+    modelOrderBy: isModel
+      ? (variables.orderBy as ReadonlyArray<ModelDeploymentOrderBy> | undefined)
+      : undefined,
     limit: variables.limit,
     offset: variables.offset,
   };
@@ -142,22 +174,54 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { scopedDeployments } = useLazyLoadQuery<DeploymentListPageQuery>(
+  const data = useLazyLoadQuery<DeploymentListPageQuery>(
     graphql`
       query DeploymentListPageQuery(
+        $isModel: Boolean!
         $scope: DeploymentScope!
+        $modelScope: ModelDeploymentScope!
         $filter: ScopedDeploymentFilter
+        $modelFilter: ScopedModelDeploymentFilter
         $orderBy: [DeploymentOrderBy!]
+        $modelOrderBy: [ModelDeploymentOrderBy!]
         $limit: Int
         $offset: Int
       ) {
+        scopedModelDeployments(
+          scope: $modelScope
+          filter: $modelFilter
+          orderBy: $modelOrderBy
+          limit: $limit
+          offset: $offset
+        ) @include(if: $isModel) {
+          totalCount
+          items {
+            ...BAIModelDeploymentNodes_modelDeployments
+            deployment {
+              id
+              entityId
+              name
+              state
+              desiredState
+              targetRevisionId
+              ...BAIModelDeploymentNodesFragment
+              ...DeploymentSettingModal_deployment
+              ...WebMCPDeploymentTools_deployments
+              currentRevision {
+                id
+                revisionNumber
+                ...DeploymentRevisionDetail_revision
+              }
+            }
+          }
+        }
         scopedDeployments(
           scope: $scope
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
-        ) {
+        ) @skip(if: $isModel) {
           totalCount
           items {
             id
@@ -166,7 +230,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
             state
             desiredState
             targetRevisionId
-            ...BAIModelDeploymentNodesFragment
+            ...BAIModelDeploymentNodesFragment @arguments(withImage: true)
             ...DeploymentSettingModal_deployment
             ...WebMCPDeploymentTools_deployments
             currentRevision {
@@ -182,9 +246,18 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
     queryOptions,
   );
 
-  const deploymentNodes = filterOutNullAndUndefined(scopedDeployments.items);
+  const modelDeployments = filterOutNullAndUndefined(
+    data.scopedModelDeployments?.items,
+  );
+  const deploymentNodes = filterOutNullAndUndefined(
+    isModel
+      ? modelDeployments.map((item) => item.deployment)
+      : data.scopedDeployments?.items,
+  );
   useDeploymentStatusPolling(deploymentNodes, updateFetchKey);
-  const total = scopedDeployments.totalCount;
+  const total =
+    (isModel ? data.scopedModelDeployments : data.scopedDeployments)
+      ?.totalCount ?? 0;
   const editingDeployment =
     editingDeploymentId == null
       ? null
@@ -201,8 +274,19 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
 
   const [commitTerminateMutation, isInFlightTerminateMutation] =
     useMutation<DeploymentListPageTerminateMutation>(graphql`
-      mutation DeploymentListPageTerminateMutation($id: UUID!) {
-        terminateDeployment(id: $id) {
+      mutation DeploymentListPageTerminateMutation(
+        $id: UUID!
+        $isModel: Boolean!
+      ) {
+        terminateModelDeployment(id: $id) @include(if: $isModel) {
+          id
+          deployment {
+            id
+            state
+            desiredState
+          }
+        }
+        terminateDeployment(id: $id) @skip(if: $isModel) {
           id
           state
           desiredState
@@ -226,7 +310,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
       propertyLabel: t('deployment.filter.OpenToPublic'),
       type: 'boolean',
     },
-    ...(isLabelable
+    ...(isLabelable && !isModel
       ? [
           {
             key: 'labels.some.key',
@@ -278,6 +362,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           total={total}
           pending={deferredQueryVariables !== queryVariables}
           viewParams={{
+            tab: kind,
             statusCategory,
             filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
             order,
@@ -286,8 +371,14 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         />
         <BAIModelDeploymentNodes
           onEditLabels={isLabelable ? setLabelingDeployment : undefined}
-          onLabelClick={(label) => setFilter(toEntityLabelFilter(label))}
+          onLabelClick={
+            isModel
+              ? undefined
+              : (label) => setFilter(toEntityLabelFilter(label))
+          }
           deploymentsFrgmt={deploymentNodes}
+          modelDeploymentsFrgmt={isModel ? modelDeployments : undefined}
+          showImageColumns={!isModel}
           loading={isPending}
           order={order}
           onChangeOrder={(nextOrder) => setOrder(nextOrder)}
@@ -308,11 +399,11 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           customizeColumns={(base) => {
             const allowedKeys = [
               'name',
+              ...(isModel ? ['model', 'runtimeVariant'] : ['image', 'port']),
               'status',
+              'replicaSummary',
               'endpointUrl',
               'openToPublic',
-              'replicaSummary',
-              'model',
               'currentRevisionNumber',
               'createdAt',
               'labels',
@@ -327,6 +418,9 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
               'openToPublic',
               'replicaSummary',
               'model',
+              'runtimeVariant',
+              'image',
+              'port',
               'currentRevisionNumber',
               'createdAt',
             ]);
@@ -351,6 +445,11 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
                           onTitleClick={() =>
                             webuiNavigate(
                               `${buildProjectPath('deployments')}/${record.entityId}`,
+                              {
+                                state: {
+                                  listHref: `${location.pathname}${location.search}`,
+                                },
+                              },
                             )
                           }
                           copyable
@@ -470,7 +569,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         onOk={() => {
           if (!deletingDeployment) return;
           commitTerminateMutation({
-            variables: { id: deletingDeployment.entityId },
+            variables: { id: deletingDeployment.entityId, isModel },
             onCompleted: (_response, errors) => {
               if (errors && errors.length > 0) {
                 logger.error('Failed to terminate deployment', errors);
@@ -511,21 +610,33 @@ const DeploymentListPage: React.FC = () => {
   const [isCreating, { setLeft: closeCreate, setRight: openCreate }] =
     useToggle(false);
   useCreateActionArrival(openCreate);
+  // Above the Suspense boundary, so the stored tab addresses outlive a switch.
+  const { currentTab: kind, onTabChange } =
+    useTabQuerySnapshot(deploymentKindParser);
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAICard
         variant="borderless"
         title={t('webui.menu.Deployments')}
         extra={
-          <Button
-            variant="primary"
-            label={t('deployment.CreateDeployment')}
-            onClick={openCreate}
-          />
+          kind === 'model' && (
+            <Button
+              variant="primary"
+              label={t('deployment.CreateDeployment')}
+              onClick={openCreate}
+            />
+          )
         }
+        activeTabKey={kind}
+        onTabChange={onTabChange}
+        tabList={[
+          { key: 'model', label: t('deployment.ModelDeployments') },
+          { key: 'general', label: t('deployment.GeneralDeployments') },
+        ]}
       >
-        <Suspense fallback={<BAISkeleton />}>
+        <Suspense key={kind} fallback={<BAISkeleton />}>
           <DeploymentListPageContent
+            kind={kind}
             isCreating={isCreating}
             onCloseCreate={closeCreate}
           />

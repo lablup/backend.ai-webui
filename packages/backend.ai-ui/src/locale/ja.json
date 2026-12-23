@@ -1523,6 +1523,7 @@
     "EndpointURL": "エンドポイントURL",
     "FailedToDeleteDeployment": "デプロイメントの削除に失敗しました。",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "イメージ",
     "Lifecycle": "ライフサイクル",
     "Model": "モデル",
     "Name": "名前",
@@ -1531,6 +1532,7 @@
     "Paused": "一時停止中",
     "PausedByAutoScaling": "オートスケーリング",
     "PausedByUser": "ユーザー設定",
+    "Port": "ポート",
     "Project": "プロジェクト",
     "ProjectID": "プロジェクトID",
     "ReplicaSummary": "レプリカ",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "リソースグループ",
     "RevisionNumber": "リビジョン",
     "RevisionNumberTooltip": "デプロイメントの現在のリビジョン番号。",
+    "RuntimeVariant": "ランタイムバリアント",
     "StrategyType": "戦略",
     "UpdatedAt": "更新日時"
   },

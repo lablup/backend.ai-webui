@@ -1523,6 +1523,7 @@
     "EndpointURL": "URL Τελικού Σημείου",
     "FailedToDeleteDeployment": "Αποτυχία διαγραφής ανάπτυξης.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Εικόνα",
     "Lifecycle": "Κύκλος ζωής",
     "Model": "Μοντέλο",
     "Name": "Όνομα",
@@ -1531,6 +1532,7 @@
     "Paused": "Σε παύση",
     "PausedByAutoScaling": "Αυτόματη κλιμάκωση",
     "PausedByUser": "Ορίστηκε από χρήστη",
+    "Port": "Θύρα",
     "Project": "Έργο",
     "ProjectID": "ID Έργου",
     "ReplicaSummary": "Αντίγραφα",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Ομάδα πόρων",
     "RevisionNumber": "Αναθεώρηση",
     "RevisionNumberTooltip": "Ο τρέχων αριθμός αναθεώρησης της ανάπτυξης.",
+    "RuntimeVariant": "Χρόνος Εκτέλεσης",
     "StrategyType": "Στρατηγική",
     "UpdatedAt": "Ενημερώθηκε"
   },

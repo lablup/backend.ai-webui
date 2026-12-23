@@ -1523,6 +1523,7 @@
     "EndpointURL": "端點URL",
     "FailedToDeleteDeployment": "刪除部署失敗。",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "映像檔",
     "Lifecycle": "生命週期",
     "Model": "模型",
     "Name": "名稱",
@@ -1531,6 +1532,7 @@
     "Paused": "已暫停",
     "PausedByAutoScaling": "自動擴縮容",
     "PausedByUser": "使用者設定",
+    "Port": "連接埠",
     "Project": "專案",
     "ProjectID": "專案ID",
     "ReplicaSummary": "副本數",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "資源群組",
     "RevisionNumber": "修訂版本",
     "RevisionNumberTooltip": "部署的目前修訂版本號碼。",
+    "RuntimeVariant": "執行環境變體",
     "StrategyType": "策略",
     "UpdatedAt": "更新時間"
   },

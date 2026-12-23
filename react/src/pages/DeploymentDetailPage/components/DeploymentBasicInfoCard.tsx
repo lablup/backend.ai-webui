@@ -13,7 +13,8 @@ import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
 import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import { useWebUINavigate } from '../../../hooks';
 import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
-import { useProjectPath } from '../../../hooks/useRouteScope';
+import { useProjectPath, useRouteScope } from '../../../hooks/useRouteScope';
+import { deploymentKindParamKey } from '../../DeploymentListPage/helper/deploymentKind';
 import DeploymentSchedulingHistoryModal, {
   DeploymentSchedulingHistoryQuery,
 } from './DeploymentSchedulingHistoryModal';
@@ -80,6 +81,7 @@ const DeploymentOverviewContent: React.FC<{
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const kindParamKey = deploymentKindParamKey(useRouteScope());
   const isLabelable = useIsLabelableEntityType('deployment');
 
   const projectName = deployment?.project?.name ?? deployment?.projectId;
@@ -153,14 +155,20 @@ const DeploymentOverviewContent: React.FC<{
                 ? t('deployment.DeploymentStopped')
                 : undefined
             }
-            onLabelClick={(label) => {
-              webuiNavigate({
-                pathname: buildProjectPath('deployments'),
-                search: new URLSearchParams({
-                  filter: JSON.stringify(toEntityLabelFilter(label)),
-                }).toString(),
-              });
-            }}
+            // The model deployment list cannot filter by label.
+            onLabelClick={
+              deployment?.managedBy === 'MODEL_DEPLOYMENT'
+                ? undefined
+                : (label) => {
+                    webuiNavigate({
+                      pathname: buildProjectPath('deployments'),
+                      search: new URLSearchParams({
+                        [kindParamKey]: 'general',
+                        filter: JSON.stringify(toEntityLabelFilter(label)),
+                      }).toString(),
+                    });
+                  }
+            }
           />
         </MetadataListItem>
       )}
@@ -217,6 +225,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         projectId
         url
         openToPublic
+        managedBy
         replicaCount
         desiredReplicaCount
         project {

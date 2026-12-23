@@ -1523,6 +1523,7 @@
     "EndpointURL": "端点URL",
     "FailedToDeleteDeployment": "删除部署失败。",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "镜像",
     "Lifecycle": "生命周期",
     "Model": "模型",
     "Name": "名称",
@@ -1531,6 +1532,7 @@
     "Paused": "已暂停",
     "PausedByAutoScaling": "自动扩缩容",
     "PausedByUser": "用户设置",
+    "Port": "端口",
     "Project": "项目",
     "ProjectID": "项目ID",
     "ReplicaSummary": "副本数",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "资源组",
     "RevisionNumber": "修订版本",
     "RevisionNumberTooltip": "部署的当前修订版本号。",
+    "RuntimeVariant": "运行时变体",
     "StrategyType": "策略",
     "UpdatedAt": "更新时间"
   },

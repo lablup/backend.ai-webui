@@ -1523,6 +1523,7 @@
     "EndpointURL": "Төгсгөлийн цэгийн URL",
     "FailedToDeleteDeployment": "Байршуулалт устгаж чадсангүй.",
     "HealthySummary": "{{healthy}} / {{total}}",
+    "Image": "Дүрс",
     "Lifecycle": "Амьдралын мөчлөг",
     "Model": "Загвар",
     "Name": "Нэр",
@@ -1531,6 +1532,7 @@
     "Paused": "Түр зогссон",
     "PausedByAutoScaling": "Автомат масштаблалт",
     "PausedByUser": "Хэрэглэгч тохируулсан",
+    "Port": "Порт",
     "Project": "Төсөл",
     "ProjectID": "Төслийн ID",
     "ReplicaSummary": "Хуулбар",
@@ -1539,6 +1541,7 @@
     "ResourceGroup": "Нөөцийн бүлэг",
     "RevisionNumber": "Засвар",
     "RevisionNumberTooltip": "Байршуулалтын одоогийн засварын дугаар.",
+    "RuntimeVariant": "Ажиллах орчин",
     "StrategyType": "Стратеги",
     "UpdatedAt": "Шинэчлэгдсэн огноо"
   },
