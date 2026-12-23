@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "アクセラレーターの数量",
     "AcceleratorAmountRequired": "0より大きい数量を入力してください。",
     "AcceleratorTypeRequired": "追加するアクセラレータを選択してください。",
-    "AcceleratorsDropped": "選択したイメージでは使用できないため、以前のリビジョンのアクセラレーターは除外されます: {{slots}}",
+    "AcceleratorsDropped": "イメージに合わせた結果、次のアクセラレーターは除外されます: {{slots}}",
     "AccessToken": "アクセストークン",
     "AccessTokens": "アクセストークン",
     "ActivePool": "アクティブプール",

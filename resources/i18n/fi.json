@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Kiihdyttimien määrä",
     "AcceleratorAmountRequired": "Anna määrä, joka on suurempi kuin 0.",
     "AcceleratorTypeRequired": "Valitse lisättävä kiihdytin.",
-    "AcceleratorsDropped": "Valittu levykuva ei voi käyttää näitä edellisen version kiihdyttimiä, joten ne jätetään pois: {{slots}}",
+    "AcceleratorsDropped": "Levykuvaan sovitettaessa nämä kiihdyttimet jätetään pois: {{slots}}",
     "AccessToken": "Pääsytunnus",
     "AccessTokens": "Pääsytunnukset",
     "ActivePool": "Aktiivinen allas",

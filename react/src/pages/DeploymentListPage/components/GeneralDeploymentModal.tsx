@@ -415,19 +415,19 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     const lost = isImageChanged
       ? previous.filter((s) => !isUsable(s.slotName))
       : [];
-    // The user's choice the form took back because of the image.
+    // The user's choice the form took back for an image. It stays at 0 when a
+    // supporting image follows, so support now says nothing about it.
     const { slotName, quantity } = pickedAccelerator ?? {};
     const lostChoice =
-      !fromForm && slotName && (quantity ?? 0) > 0 && !isUsable(slotName)
+      !fromForm && slotName && (quantity ?? 0) > 0
         ? [{ slotName, quantity }]
         : [];
+    const isLostChoice = (s: { slotName: string }) =>
+      s.slotName === lostChoice[0]?.slotName;
     return {
       fromForm,
-      kept: previous.filter((s) => !lost.includes(s)),
-      dropped: [
-        ...lostChoice,
-        ...lost.filter((s) => s.slotName !== lostChoice[0]?.slotName),
-      ],
+      kept: previous.filter((s) => !lost.includes(s) && !isLostChoice(s)),
+      dropped: [...lostChoice, ...lost.filter((s) => !isLostChoice(s))],
     };
   };
   const slotList = (

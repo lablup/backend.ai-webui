@@ -492,6 +492,21 @@ const command = () =>
 const imageVersionSelected = () =>
   waitFor(() => expect(screen.getAllByText(/1\.4/).length).toBeGreaterThan(0));
 
+// Whether the form picks a preset itself depends on whether the presets or the
+// group's slots answer first, so a test that needs one chooses it.
+const choosePreset = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(
+    await waitFor(() => {
+      const trigger = document.querySelector<HTMLElement>(
+        '[data-uic-field-item="allocationPreset"] [aria-haspopup=listbox]',
+      );
+      expect(trigger).toBeInTheDocument();
+      return trigger!;
+    }),
+  );
+  await user.click(await screen.findByRole('option', { name: /small/ }));
+};
+
 describe('general deployment window', () => {
   it('creates a deployment from an image with no model field', async () => {
     const user = userEvent.setup();
@@ -561,8 +576,7 @@ describe('general deployment window', () => {
         screen.getByRole('spinbutton', { name: 'deployment.Port 1' }),
         '8080',
       );
-      // The slots of the group arrive late; the preset is applied after them.
-      await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+      await choosePreset(user);
       await user.click(screen.getByRole('button', { name: 'button.Create' }));
 
       const { input } = await sentInput(
@@ -1210,6 +1224,28 @@ describe('general deployment window', () => {
     expect(input.resourceSlots).toEqual(BASE_SLOTS);
   });
 
+  it('keeps warning while a chosen accelerator stays at zero on a supporting image', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({}, { secondImage: [] });
+    await imageVersionSelected();
+    await settle();
+    await user.clear(acceleratorInput());
+    await user.type(acceleratorInput(), '3');
+    await user.tab();
+    await pickSecondImage(user);
+    await settle();
+    await user.click(document.getElementById('environments_version')!);
+    await user.click(screen.getByRole('option', { name: /1\.4/ }));
+    await settle();
+    expect(acceleratorInput()).toHaveValue('0');
+    expect(
+      screen.getByText('deployment.AcceleratorsDropped'),
+    ).toBeInTheDocument();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual([...BASE_SLOTS, KEPT_ROCM]);
+  });
+
   it('warns about the accelerator of a preset the image cannot use', async () => {
     const user = userEvent.setup();
     const environment = await renderAddRevision(
@@ -1225,12 +1261,7 @@ describe('general deployment window', () => {
     );
     await imageVersionSelected();
     await settle();
-    await user.click(
-      document.querySelector<HTMLElement>(
-        '[data-uic-field-item="allocationPreset"] [aria-haspopup=listbox]',
-      )!,
-    );
-    await user.click(screen.getByRole('option', { name: /small/ }));
+    await choosePreset(user);
     await settle();
 
     const input = await addRevision(user, environment);

@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Anzahl Beschleuniger",
     "AcceleratorAmountRequired": "Geben Sie eine Menge größer als 0 ein.",
     "AcceleratorTypeRequired": "Wählen Sie den hinzuzufügenden Beschleuniger aus.",
-    "AcceleratorsDropped": "Das ausgewählte Image kann diese Beschleuniger der vorherigen Revision nicht verwenden, daher entfallen sie: {{slots}}",
+    "AcceleratorsDropped": "Beim Anpassen an das Image entfallen diese Beschleuniger: {{slots}}",
     "AccessToken": "Zugriffstoken",
     "AccessTokens": "Zugriffstoken",
     "ActivePool": "Aktiver Pool",

@@ -1413,7 +1413,7 @@
     "AcceleratorAmount": "加速器數量",
     "AcceleratorAmountRequired": "請輸入大於0的數量。",
     "AcceleratorTypeRequired": "請選擇要新增的加速器。",
-    "AcceleratorsDropped": "所選映像檔無法使用上一修訂版本的以下加速器，因此將其省略: {{slots}}",
+    "AcceleratorsDropped": "依映像檔調整後，將省略以下加速器: {{slots}}",
     "AccessToken": "存取令牌",
     "AccessTokens": "存取令牌",
     "ActivePool": "活躍池",

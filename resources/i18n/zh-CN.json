@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "加速器数量",
     "AcceleratorAmountRequired": "请输入大于0的数量。",
     "AcceleratorTypeRequired": "请选择要添加的加速器。",
-    "AcceleratorsDropped": "所选镜像无法使用上一修订版本的以下加速器，因此将其省略: {{slots}}",
+    "AcceleratorsDropped": "根据镜像调整后，将省略以下加速器: {{slots}}",
     "AccessToken": "访问令牌",
     "AccessTokens": "访问令牌",
     "ActivePool": "活跃池",

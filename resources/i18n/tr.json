@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Hızlandırıcı miktarı",
     "AcceleratorAmountRequired": "0'dan büyük bir miktar girin.",
     "AcceleratorTypeRequired": "Eklenecek hızlandırıcıyı seçin.",
-    "AcceleratorsDropped": "Seçilen imaj, önceki revizyonun bu hızlandırıcılarını kullanamadığından çıkarılıyor: {{slots}}",
+    "AcceleratorsDropped": "İmaja göre ayarlanırken şu hızlandırıcılar çıkarılıyor: {{slots}}",
     "AccessToken": "Erişim Jetonu",
     "AccessTokens": "Erişim Jetonları",
     "ActivePool": "Aktif Havuz",

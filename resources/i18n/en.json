@@ -1399,7 +1399,7 @@
     "AcceleratorAmount": "Accelerator amount",
     "AcceleratorAmountRequired": "Enter an amount greater than 0.",
     "AcceleratorTypeRequired": "Select the accelerator to add.",
-    "AcceleratorsDropped": "The selected image cannot use these accelerators of the previous revision, so they are left out: {{slots}}",
+    "AcceleratorsDropped": "These accelerators are left out after adjusting to the image: {{slots}}",
     "AccessToken": "Access Token",
     "AccessTokens": "Access Tokens",
     "ActivePool": "Active Pool",
