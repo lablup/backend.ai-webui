@@ -33,6 +33,18 @@ performed tasks right away.
     repository, or a Hugging Face model from its URL. See
     [Start from URL](#start-from-url).
 
+:::note
+If no resource group that can run sessions or deployments is assigned to the
+current project (SFTP-only resource groups do not count), the buttons on the
+**Start Interactive Session**, **Start Batch Session**, **Start Session from
+Recent History**, **Start Deployment** and **Start From URL** cards are
+disabled. Hovering over a disabled button shows "Unavailable because no resource
+group is assigned to this project." You can still use **Create New Storage
+Folder**. Ask your administrator to assign a resource group to the project.
+Administrators can find how to do this in
+[Manage resource group](#manage-resource-group).
+:::
+
 ![](../images/dashboard.webp)
 
 The other cards summarize your sessions, resource usage and recent activity in
@@ -295,12 +307,16 @@ Experimental features may change or be removed in future updates.
    the address you entered already contains a revision, that revision is used.
 3. Optionally enter a **Hugging Face Token**. A token is required for gated or
    private models.
-4. Select the **Model Folder** to download into. As the helper text under the
-   field notes, only model folders in the current project that you can mount
-   with write permission are listed — the download session writes into the
-   folder, so folders you can only mount read-only are excluded. The buttons
-   next to the selector let you open the selected folder, create a new model
-   folder, and refresh the list.
+4. Select the **Model Folder** to download into. The list shows the model
+   folders of the current project, your own model folders, and model folders
+   shared with you, limited to those you can mount with write permission — the
+   download session writes into the folder, so folders you can only mount
+   read-only are excluded. Each folder shows the project that owns it
+   (**My Project** for your personal project), and an **Invited** label if that
+   project is neither the current project nor your personal project. If you have
+   no access to that project, `-` appears instead of its name. The buttons next
+   to the selector let you open the selected folder, create a new model folder,
+   and refresh the list.
 5. Click **Download Model To Folder**.
 
 The dialog closes and Backend.AI starts a batch session that performs the
