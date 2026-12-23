@@ -21,16 +21,16 @@
 - 실행: wait 2000
 
 ## 탐색할 폴더 생성
-- 경로: /project/default/data
-- 하는 동작: 폴더 생성에서 이름을 넣고 생성한다. 프로젝트 공개 확인 창에서도 생성한다
-- 기대 결과: 목록에 만든 폴더가 보인다
+- 경로: /project/default/dashboard
+- 하는 동작: 데이터 메뉴에서 폴더 생성을 눌러 이름을 넣고 생성한다. 프로젝트 공개 확인 창에서도 생성한다
+- 기대 결과: 폴더를 생성했다는 알림과 함께 목록에 만든 폴더가 보인다
+- 실행: click "a[href='/project/default/data']"
 - 실행: click "text=폴더 생성"
-- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-file-explorer-data"
+- 실행: fill ".uic-modal[data-uic-modal-open] [role=dialog] input[type=text]" "flow-file-explorer-data"
+- 실행: wait 1000
 - 실행: click "[data-testid=create-folder-button]"
-- 실행: wait 1500
-- 실행: click ".uic-modal[data-uic-modal-open]:not(:has([data-testid=create-folder-button])) button[data-variant=primary]"
-- 실행: wait 3000
-- 실행: wait "text=flow-file-explorer-data"
+- 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
+- 실행: wait "text=폴더: flow-file-explorer-data"
 
 ## 파일 목록
 - 경로: /project/default/data
