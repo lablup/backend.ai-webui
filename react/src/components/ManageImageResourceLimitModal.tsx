@@ -156,7 +156,13 @@ const ManageImageResourceLimitModal: React.FC<
       // With nothing to edit there is nothing to save.
       cancelText={hasNoLimits ? t('button.Close') : undefined}
       footer={
-        hasNoLimits ? (_origin, { CancelBtn }) => <CancelBtn /> : undefined
+        hasNoLimits
+          ? (_origin, { CancelBtn }) => (
+              <BAIFlex justify="end">
+                <CancelBtn />
+              </BAIFlex>
+            )
+          : undefined
       }
       {...BAIModalProps}
     >

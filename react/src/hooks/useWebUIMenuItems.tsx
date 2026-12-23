@@ -684,9 +684,9 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
       getRouteScopeAndKey(item.to ?? '').scope === currentUrlScope);
 
   // The URL scope also counts: a page whose menu item is turned off (config or
-  // blocklist) keeps the menu of its console.
+  // blocklist) keeps the menu of its console, if the user has one.
   const isSelectedProjectAdminMenu =
-    currentUrlScope === 'projectAdmin' ||
+    (currentUrlScope === 'projectAdmin' && projectAdminMenu.length > 0) ||
     _.some(projectAdminMenu, isCurrentMenuItem);
 
   const isSelectedAdminCategoryMenu =
