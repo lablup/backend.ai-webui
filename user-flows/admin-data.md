@@ -42,7 +42,7 @@
 - 실행: wait 2000
 - 실행: wait ":popover-open [role=listbox]:not(:has([role=option] ~ [role=option]))"
 - 실행: click ":popover-open [role=option]"
-- 실행: wait "body:not(:has(:popover-open))"
+- 실행: wait "body:not(:has(:popover-open [role=option]))"
 - 실행: wait "text=프로젝트 폴더는 이 프로젝트(default)의"
 - 실행: wait 1000
 
@@ -55,7 +55,7 @@
 - 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup]:not([data-testid=folder-create-project-select])"
 - 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option]"
-- 실행: wait "body:not(:has(:popover-open))"
+- 실행: wait "body:not(:has(:popover-open [role=option]))"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-admin-data-folder']"
 - 실행: wait "text=local"
 - 실행: wait 1000
