@@ -582,4 +582,31 @@ describe('SessionDetailPage', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
   });
+
+  it('recovers on the next refresh from a refresh that failed', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await answerMetrics(environment, '20');
+
+    await answerRefresh(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
+
+    await answerRefresh(environment);
+    await answerMetrics(environment, '30');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":30');
+  });
 });
