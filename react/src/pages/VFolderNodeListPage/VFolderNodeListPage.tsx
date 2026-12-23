@@ -194,9 +194,14 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     (legacyMode === 'model' && loginConfig.enableModelFolders)
       ? legacyUsageModes[legacyMode]
       : undefined;
-  const legacyUsageModeFilter: VFolderFilter | undefined = legacyUsageMode
-    ? { usageMode: { equals: legacyUsageMode } }
-    : undefined;
+  // A usage mode already in `filter` wins over the legacy one.
+  const filterHasUsageMode =
+    !!queryParams.filter?.usageMode ||
+    _.some(queryParams.filter?.AND, (condition) => !!condition.usageMode);
+  const legacyUsageModeFilter: VFolderFilter | undefined =
+    legacyUsageMode && !filterHasUsageMode
+      ? { usageMode: { equals: legacyUsageMode } }
+      : undefined;
   const migrateLegacyMode = useEffectEvent(() => {
     if (!legacyMode) return;
     if (legacyUsageModeFilter) {
@@ -581,7 +586,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
             pending={deferredQueryVariables !== queryVariables}
             viewParams={{
               ...queryParams,
-              scope: projectScope,
+              scope: hasScopeSwitch ? projectScope : null,
               filter: queryParams.filter
                 ? JSON.stringify(queryParams.filter)
                 : null,
