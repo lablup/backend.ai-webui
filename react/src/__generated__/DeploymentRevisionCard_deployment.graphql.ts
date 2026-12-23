@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f49b83cf74e60d1d6ef0fe80b08dd838>>
+ * @generated SignedSource<<5151fa925c5946578d319ea3159af37d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentRevisionCard_deployment$data = {
   readonly domainId: string;
   readonly entityId: string;
   readonly id: string;
+  readonly managedBy: DeploymentManager | null | undefined;
   readonly projectId: string;
   readonly " $fragmentSpreads": FragmentRefs<"DeploymentCurrentRevisionTab_deployment" | "DeploymentRevisionHistoryTab_deployment">;
   readonly " $fragmentType": "DeploymentRevisionCard_deployment";
@@ -58,6 +60,13 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "managedBy",
+      "storageKey": null
+    },
+    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "DeploymentCurrentRevisionTab_deployment"
@@ -72,6 +81,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "e4da0e80eeb34c8332ae14b7ae2404ad";
+(node as any).hash = "477cf2860794715ff02e84e1a70bfec7";
 
 export default node;
