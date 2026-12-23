@@ -46,8 +46,10 @@ beforeEach(async () => {
   const {
     baseLoginConfigState,
     domainWebUISettingsState,
+    globalWebUISettingsState,
     publicWebUISettingsState,
   } = await import('../hooks/useWebUIConfig');
+  jotaiStore.set(globalWebUISettingsState, undefined);
   jotaiStore.set(baseLoginConfigState, null);
   jotaiStore.set(publicWebUISettingsState, undefined);
   jotaiStore.set(domainWebUISettingsState, undefined);
@@ -81,6 +83,7 @@ const meWith = (
     role: string | null;
     domain: { entityId: string; name: string } | null;
     domainConfig: Record<string, unknown>;
+    publicConfig: Record<string, unknown>;
   }> = {},
 ) => ({
   myUser: {
@@ -98,9 +101,14 @@ const meWith = (
     fallbackProject: items(projects.fallback ?? projects.default ?? []),
   },
   myAppConfigs: {
-    items: overrides.domainConfig
-      ? [{ name: 'domainConfig', settings: overrides.domainConfig }]
-      : [],
+    items: [
+      ...(overrides.domainConfig
+        ? [{ name: 'domainConfig', settings: overrides.domainConfig }]
+        : []),
+      ...(overrides.publicConfig
+        ? [{ name: 'publicConfig', settings: overrides.publicConfig }]
+        : []),
+    ],
   },
 });
 
@@ -168,6 +176,29 @@ describe('connectViaGQL', () => {
       hideAgents: !cfg.hideAgents,
     });
   });
+
+  // A server without the `publicConfig` definition answers `{}` for the name.
+  test.each([
+    ['the saved value', { settings: { maxDecimalPlaces: 3 } }, 3],
+    ['no value', undefined, 2],
+    ['an empty document', {}, 2],
+    ['a value out of range', { settings: { maxDecimalPlaces: 7 } }, 2],
+    ['a fraction', { settings: { maxDecimalPlaces: 1.5 } }, 2],
+  ])(
+    'formats numbers by %s of the shared decimal places',
+    async (_name, publicConfig, expected) => {
+      const { getMaxDecimalPlaces, setMaxDecimalPlaces } =
+        await import('backend.ai-ui');
+      // The previous sign-in's value must not survive.
+      setMaxDecimalPlaces(5);
+      queueResponses([
+        meWith({ default: [[PROJECT_A, 'alpha']] }, { publicConfig }),
+      ]);
+
+      await connectViaGQL(makeClient(), cfg, []);
+      expect(getMaxDecimalPlaces()).toBe(expected);
+    },
+  );
 
   test('stores the user, the default project, and the domain name + uuid from one myUser read', async () => {
     const variables = queueResponses([

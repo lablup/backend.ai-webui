@@ -16,7 +16,7 @@ const sample = (key: string): unknown => {
     case 'boolean':
       return true;
     case 'number':
-      return 7;
+      return Math.min(7, definition.max ?? 7);
     case 'stringList':
       return definition.options ? [definition.options[0].value] : ['a'];
     default:

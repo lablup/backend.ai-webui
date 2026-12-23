@@ -65,7 +65,7 @@ describe('app config fixture check', () => {
       'diagnostics.AppConfigFixtureRepairFix',
     );
     expect(results[0].interpolationValues?.items).toBe(
-      'userConfig, domainConfig, publicConfigByDomain, userConfig @ domain (200), userConfig @ user (300), domainConfig @ domain (200), publicConfigByDomain @ public (100)',
+      'userConfig, domainConfig, publicConfigByDomain, publicConfig, userConfig @ domain (200), userConfig @ user (300), domainConfig @ domain (200), publicConfigByDomain @ public (100), publicConfig @ public (100)',
     );
     expect(plan.createDefinitions).toEqual(APP_CONFIG_FIXTURE.definitions);
     expect(plan.createAllowList).toEqual(APP_CONFIG_FIXTURE.allowList);

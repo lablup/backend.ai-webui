@@ -55,8 +55,11 @@ interface WebUISettingListProps {
   savedDomainSettings?: WebUISettingsDocument;
   /** The saved `publicConfigByDomain.<domain>.settings` document, if any. */
   savedPublicSettings?: WebUISettingsDocument;
+  /** The saved `publicConfig.settings` document every domain shares, if any. */
+  savedGlobalSettings?: WebUISettingsDocument;
   setDomainSettings: (update: AppConfigUpdate) => Promise<void>;
   setPublicSettings: (update: AppConfigUpdate) => Promise<void>;
+  setGlobalSettings: (update: AppConfigUpdate) => Promise<void>;
 }
 
 // One width for every editable row; the plugin path rows keep their wider
@@ -68,7 +71,7 @@ const MENU_KEY_SETTINGS: ReadonlySet<string> = new Set([
   'menuInactivelist',
 ]);
 
-const SCOPES: ReadonlyArray<WebUISettingScope> = ['domain', 'public'];
+const SCOPES: ReadonlyArray<WebUISettingScope> = ['domain', 'public', 'global'];
 
 type WriteState = { running: boolean; rerun: boolean; force: boolean };
 
@@ -109,8 +112,10 @@ const parseStringList = (raw: string): Array<string> =>
 const WebUISettingList: React.FC<WebUISettingListProps> = ({
   savedDomainSettings,
   savedPublicSettings,
+  savedGlobalSettings,
   setDomainSettings,
   setPublicSettings,
+  setGlobalSettings,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -131,6 +136,10 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       ownedWebUISettings({ ...savedDomainSettings }),
       'domain',
     ),
+    ...pickWebUISettingsOfScope(
+      ownedWebUISettings({ ...savedGlobalSettings }),
+      'global',
+    ),
   };
   const sessionValues = useAtomValue(sessionValuesAtom);
   const values = sessionValues ?? saved;
@@ -145,6 +154,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       writes: {
         domain: { running: false, rerun: false, force: false },
         public: { running: false, rerun: false, force: false },
+        global: { running: false, rerun: false, force: false },
       },
       onBeforeUnload: (e) => {
         if (SCOPES.some((scope) => created.writes[scope].running)) {
@@ -168,16 +178,23 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       store,
       buildWebUISettingsDocument('public', next),
       buildWebUISettingsDocument('domain', next),
+      buildWebUISettingsDocument('global', next),
     );
   };
 
   const writeScope = (
     scope: WebUISettingScope,
     doc: WebUISettingsDocument | undefined,
-  ) =>
-    (scope === 'domain' ? setDomainSettings : setPublicSettings)(
-      (current: unknown) => withForeignWebUISettings(current, doc),
+  ) => {
+    const setters: Record<WebUISettingScope, typeof setDomainSettings> = {
+      domain: setDomainSettings,
+      public: setPublicSettings,
+      global: setGlobalSettings,
+    };
+    return setters[scope]((current: unknown) =>
+      withForeignWebUISettings(current, doc),
     );
+  };
 
   // Puts back the confirmed value of each key the failed write carried, unless
   // the row has been changed again since.
@@ -295,7 +312,8 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
     const session = sessionOf();
     show(next);
     for (const scope of SCOPES) {
-      if (force) {
+      // Reset drops what this domain saved; the shared value stays.
+      if (force && scope !== 'global') {
         session.writes[scope].force = true;
         void flush(scope);
       } else if (
@@ -579,7 +597,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
         confirmText={t('button.Reset')}
         okText={t('button.Reset')}
         onOk={() => {
-          commit({}, true);
+          commit(pickWebUISettingsOfScope(currentValues(), 'global'), true);
           setIsResetConfirmOpen(false);
         }}
         onCancel={() => setIsResetConfirmOpen(false)}

@@ -244,6 +244,10 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.AllowThemeMode'),
         description: t('webuiSettings.DescAllowThemeMode'),
       },
+      maxDecimalPlaces: {
+        title: t('webuiSettings.MaxDecimalPlaces'),
+        description: t('webuiSettings.DescMaxDecimalPlaces'),
+      },
       enableExtendLoginSession: {
         title: t('webuiSettings.EnableExtendLoginSession'),
         description: t('webuiSettings.DescEnableExtendLoginSession'),
@@ -259,6 +263,7 @@ export const useWebUISettingLabels = (): {
       menu: t('webuiSettings.group.Menu'),
       downloads: t('webuiSettings.group.Downloads'),
       account: t('webuiSettings.group.Account'),
+      display: t('webuiSettings.group.Display'),
       plugins: t('webuiSettings.group.Plugins'),
     },
   };

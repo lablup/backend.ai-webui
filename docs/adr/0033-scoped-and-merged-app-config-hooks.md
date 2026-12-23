@@ -1,5 +1,7 @@
 # 0033 — App config hooks
 
+> [ADR 0062](0062-settings-every-domain-shares-in-publicconfig.md) adds `publicConfig` to the names read at sign-in, and its `settings` document as a third layer of `loginConfigState`.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -74,9 +76,9 @@ flowchart LR
 
 ### 2. `useMyAppConfig`
 
-| Call                                                                | Returns                                 | Reads                                     | Writes                                                         |
-| ------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
-| `useMyAppConfig<T>('userConfig', subKey)`                           | `[value, set, reset, status]`           | `configs.userConfig` at `subKey`          | the USER scope, through `myAtomicBulkUpsertAppConfigFragments` |
+| Call                                                                   | Returns                                 | Reads                                     | Writes                                                         |
+| ---------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
+| `useMyAppConfig<T>('userConfig', subKey)`                              | `[value, set, reset, status]`           | `configs.userConfig` at `subKey`          | the USER scope, through `myAtomicBulkUpsertAppConfigFragments` |
 | `useMyAppConfig<T>('domainConfig' \| 'publicConfigByDomain', subKey?)` | `[value, undefined, undefined, status]` | `configs[configName]` at `subKey`, or all | nothing                                                        |
 
 - **Write base**: `set(update)` applies `update` (a value, or a function of the current value; `undefined` removes the key) to the merged `userConfig` in the atom at once (`applyMyUserConfig`), then sends the atom's whole `userConfig` as the USER document (`sendMyUserConfig`). A send whose document equals the one the server last accepted sends nothing.

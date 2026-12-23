@@ -19,7 +19,7 @@ const tabParser = parseAsStringLiteral([
   'configurations',
 ]).withDefault('settings');
 
-/** Reads both saved documents: the public (pre-login) slice and the domain one. */
+/** Reads the saved documents: the public (pre-login) slice, the domain one and the shared one. */
 const SavedWebUISettingList: React.FC = () => {
   'use memo';
   const { id: domainId, name: domainName } = useCurrentDomain();
@@ -28,6 +28,7 @@ const SavedWebUISettingList: React.FC = () => {
   const domain = useScopedAppConfig(domainScope, ['domainConfig']);
   const publicConfig = useScopedAppConfig(PUBLIC_SCOPE, [
     'publicConfigByDomain',
+    'publicConfig',
   ]);
   // A change rebuilds both settings layers from these reads, so an unreadable
   // scope would reset its live settings to the defaults: show the error instead.
@@ -46,6 +47,9 @@ const SavedWebUISettingList: React.FC = () => {
           WEBUI_SETTINGS_CONFIG_KEY
         ]
       }
+      savedGlobalSettings={
+        publicConfig.scopedAppConfig.publicConfig?.[WEBUI_SETTINGS_CONFIG_KEY]
+      }
       setDomainSettings={async (value) => {
         await domain.upsertScopedAppConfig({
           configName: 'domainConfig',
@@ -57,6 +61,13 @@ const SavedWebUISettingList: React.FC = () => {
         await publicConfig.upsertScopedAppConfig({
           configName: 'publicConfigByDomain',
           subKey: [domainName, WEBUI_SETTINGS_CONFIG_KEY],
+          value,
+        });
+      }}
+      setGlobalSettings={async (value) => {
+        await publicConfig.upsertScopedAppConfig({
+          configName: 'publicConfig',
+          subKey: WEBUI_SETTINGS_CONFIG_KEY,
           value,
         });
       }}

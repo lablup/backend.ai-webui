@@ -140,7 +140,8 @@ test(
     for (const definition of WEBUI_SETTING_DEFINITIONS) {
       const row = settingRow(screen, definition.key);
       await expect(row, definition.key).toBeVisible();
-      if (definition.key in stored) continue;
+      // A shared setting may be saved for every domain; `stored` holds no such key.
+      if (definition.key in stored || definition.scope === "global") continue;
       await expect(changedMarker(row), definition.key).toHaveCount(0);
       if (definition.type === "boolean") {
         await expect(row.getByRole("checkbox"), definition.key).toBeChecked({
