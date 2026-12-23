@@ -190,6 +190,10 @@ const ReservoirArtifactDetailPage = React.lazy(
 const SchedulerPage = React.lazy(
   () => import('./pages/SchedulerPage/SchedulerPage'),
 );
+const SchedulingProfileDetailPage = React.lazy(
+  () =>
+    import('./pages/SchedulingProfileDetailPage/SchedulingProfileDetailPage'),
+);
 const BrandingPage = React.lazy(
   () => import('./pages/BrandingPage/BrandingPage'),
 );
@@ -980,20 +984,40 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       },
       {
         path: 'scheduler',
-        element: (
-          <Suspense fallback={<BAISkeleton rows={4} />}>
-            <SchedulerPage />
-            {/* Super-admin page (ADR-0001): no ambient project context —
-                the session-detail project-mismatch alert is suppressed. */}
-            <SessionDetailAndContainerLogOpenerLegacy project={null} />
-          </Suspense>
-        ),
         handle: {
           scope: 'admin',
           menuKey: 'scheduler',
           access: 'superadmin',
           labelKey: 'webui.menu.Scheduler',
         },
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SchedulerPage />
+                {/* Super-admin page (ADR-0001): no ambient project context —
+                    the session-detail project-mismatch alert is suppressed. */}
+                <SessionDetailAndContainerLogOpenerLegacy project={null} />
+              </Suspense>
+            ),
+            handle: { scope: 'admin', menuKey: 'scheduler' },
+          },
+          {
+            path: 'profiles/:profileId',
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SchedulingProfileDetailPage />
+              </Suspense>
+            ),
+            handle: {
+              scope: 'admin',
+              menuKey: 'scheduler',
+              access: 'superadmin',
+              labelKey: 'webui.menu.SchedulingProfileDetail',
+            },
+          },
+        ],
       },
       {
         path: 'agent',
