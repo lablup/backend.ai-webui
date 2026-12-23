@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-v2-decimal-places-setting",
   "baseSha": "58986e42cd6c0b37bd2b690e53e5c543816f9743",
-  "headSha": "0f032319c2fa4596110ef0e879ccfaf3c4c7158a",
+  "headSha": "59389c42dda6ded54fa1356c8b08fb417d08912d",
   "adrs": [
     {
       "id": "0028",
@@ -15,6 +15,21 @@
         },
         "ko": {
           "path": "adr/0028-webui-settings-in-the-app-config-settings-key.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0033",
+      "status": "modified",
+      "title": "App config hooks",
+      "files": {
+        "en": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.ko.md",
           "status": "modified"
         }
       }
