@@ -30,7 +30,10 @@
 - 실행: click "[role=switch]"
 - 실행: wait "div:has(> input[role=switch]:checked) ~ div label"
 - 실행: wait 3000
-- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:has(tbody tr):not(.uic-data-grid__body--loading):not(:has(tbody td:nth-child(4) > span:not(:has(> *))))"
+- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr):not(:has(tbody tr:nth-child(1) td:nth-child(4))), [data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr:nth-child(1) td:nth-child(4) .bai-text)"
+- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr):not(:has(tbody tr:nth-child(2) td:nth-child(4))), [data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr:nth-child(2) td:nth-child(4) .bai-text)"
+- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr):not(:has(tbody tr:nth-child(3) td:nth-child(4))), [data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr:nth-child(3) td:nth-child(4) .bai-text)"
+- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr):not(:has(tbody tr:nth-child(4) td:nth-child(4))), [data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:not(.uic-data-grid__body--loading):has(tbody tr:nth-child(4) td:nth-child(4) .bai-text)"
 
 ## 감사 로그 패널 되돌리기
 - 경로: /admin/dashboard
