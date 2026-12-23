@@ -15,6 +15,7 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import ContainerLogModal from './ContainerLogModalLazy';
 import TerminateSessionModal from './TerminateSessionModal';
+import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -66,6 +67,8 @@ interface SessionActionButtonsProps {
   hiddenButtonKeys?: SessionActionButtonKey[];
   onAction?: (action: SessionActionButtonKey) => void;
   primaryAppOption?: PrimaryAppOption;
+  /** Write the label on the logs and terminate buttons. */
+  showLabels?: boolean;
 }
 
 const isActive = (session: SessionActionButtonsFragment$data) => {
@@ -99,6 +102,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   hiddenButtonKeys,
   primaryAppOption,
   onAction,
+  showLabels,
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -186,6 +190,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   };
 
   const astryxSize = toAstryxSize(size);
+  const LabelableButton = showLabels ? Button : IconButton;
 
   // TODO(needs-backend): the v2 API has no app access, so the app, terminal
   // and SFTP buttons stay disabled until it does.
@@ -294,7 +299,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           />
         ),
         isVisible('logs') && (
-          <IconButton
+          <LabelableButton
             key="logs"
             data-testid="session-container-logs-button"
             size={astryxSize}
@@ -340,7 +345,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           />
         ),
         isVisible('terminate') && (
-          <IconButton
+          <LabelableButton
             key="terminate"
             size={astryxSize}
             variant={variantWhenEnabled(isTerminateDisabled, 'secondary')}

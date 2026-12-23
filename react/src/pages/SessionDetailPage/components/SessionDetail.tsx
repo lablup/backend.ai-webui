@@ -1,0 +1,233 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { SessionDetailQuery } from '../../../__generated__/SessionDetailQuery.graphql';
+import AstryxRouterLink from '../../../components/AstryxRouterLink';
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import ConnectedKernelList from '../../../components/ComputeSessionNodeItems/ConnectedKernelList';
+import EditableSessionName from '../../../components/ComputeSessionNodeItems/EditableSessionName';
+import SessionActionButtons from '../../../components/ComputeSessionNodeItems/SessionActionButtons';
+import SessionReservation from '../../../components/ComputeSessionNodeItems/SessionReservation';
+import SessionStatusBadge from '../../../components/ComputeSessionNodeItems/SessionStatusBadge';
+import { getErrorCode } from '../../../helper/forbiddenError';
+import { useTabQuerySnapshot } from '../../../hooks';
+import { useCurrentUserInfo } from '../../../hooks/backendai';
+import { ProjectContextOrNull } from '../../../types/projectContext';
+import SessionOverview from './SessionOverview';
+import { Banner } from '@lablup/ui-common/Banner';
+import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
+import { Tab, TabList } from '@lablup/ui-common/TabList';
+import {
+  BAICard,
+  BAIFlex,
+  BAISkeleton,
+  BAIText,
+  INITIAL_FETCH_KEY,
+  useBAIBreakpoint,
+  useFetchKey,
+} from 'backend.ai-ui';
+import dayjs from 'dayjs';
+import { parseAsStringLiteral } from 'nuqs';
+import React, { Suspense, useTransition } from 'react';
+import { useTranslation } from 'react-i18next';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+const tabParser = parseAsStringLiteral(['overview', 'kernels']).withDefault(
+  'overview',
+);
+
+interface SessionDetailProps {
+  sessionId: string;
+  isValidId: boolean;
+  project: ProjectContextOrNull;
+  listPath: string;
+}
+
+const SessionDetail: React.FC<SessionDetailProps> = ({
+  sessionId,
+  isValidId,
+  project,
+  listPath,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const [currentUser] = useCurrentUserInfo();
+  const { sm } = useBAIBreakpoint();
+  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
+  const [isPendingReload, startReloadTransition] = useTransition();
+  const [fetchKey, updateFetchKey] = useFetchKey();
+
+  const { session: result } = useLazyLoadQuery<SessionDetailQuery>(
+    graphql`
+      query SessionDetailQuery($id: UUID!, $isValidId: Boolean!) {
+        session(id: $id) @include(if: $isValidId) @catch {
+          entityId
+          name
+          state
+          startedAt
+          project {
+            entityId
+          }
+          user {
+            entityId
+            email
+          }
+          kernels(limit: 100) {
+            items {
+              ...ConnectedKernelListFragment
+            }
+          }
+          ...EditableSessionNameFragment
+          ...SessionStatusBadgeFragment
+          ...SessionReservationFragment
+          ...SessionActionButtonsFragment
+          ...ContainerLogModalFragment
+          ...SessionOverviewFragment
+        }
+      }
+    `,
+    {
+      // The server rejects a non-UUID argument even when the field is skipped.
+      id: isValidId ? sessionId : '00000000-0000-0000-0000-000000000000',
+      isValidId,
+    },
+    {
+      fetchKey,
+      fetchPolicy:
+        fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
+    },
+  );
+
+  // A refused or missing session is expected; any other failure is not the
+  // page's to show.
+  if (
+    result &&
+    !result.ok &&
+    !result.errors.every((error) =>
+      /_(forbidden|not-found)$/.test(getErrorCode(error) ?? ''),
+    )
+  ) {
+    throw new Error(
+      result.errors.map((error) => getErrorCode(error)).join(', ') ||
+        'SessionDetailQuery failed.',
+    );
+  }
+  const session = result?.ok ? result.value : null;
+
+  const breadcrumbs = (
+    <Breadcrumbs variant="supporting">
+      <BreadcrumbItem href={listPath} as={AstryxRouterLink}>
+        {t('webui.menu.Sessions')}
+      </BreadcrumbItem>
+      <BreadcrumbItem isCurrent>{session?.name ?? sessionId}</BreadcrumbItem>
+    </Breadcrumbs>
+  );
+
+  if (!session) {
+    return (
+      <BAIFlex direction="column" align="stretch" gap="md">
+        {breadcrumbs}
+        <Banner
+          role="alert"
+          status="error"
+          title={t('session.SessionNotFound')}
+          description={sessionId}
+        />
+      </BAIFlex>
+    );
+  }
+
+  const isEnded = ['TERMINATED', 'CANCELLED'].includes(session.state);
+
+  return (
+    <BAIFlex direction="column" align="stretch" gap="md">
+      {breadcrumbs}
+      {project !== null && session.project?.entityId !== project.id && (
+        <Banner
+          role="alert"
+          status="warning"
+          title={t('session.NotInProject')}
+        />
+      )}
+      <BAICard>
+        <BAIFlex direction="column" align="stretch" gap="sm">
+          <BAIFlex justify="between" align="start" gap="sm" wrap="wrap">
+            <EditableSessionName
+              sessionFrgmt={session}
+              level={3}
+              dimmed={isEnded}
+              editable={!isEnded}
+            />
+            <BAIFlex gap="xs" align="center" justify="end" wrap="wrap">
+              <AutoUpdateFetchKeyButton
+                settingId="session-page"
+                defaultAutoUpdateDelay={10_000}
+                loading={isPendingReload}
+                value={fetchKey}
+                onChange={(newFetchKey) => {
+                  startReloadTransition(() => {
+                    updateFetchKey(newFetchKey);
+                  });
+                }}
+              />
+              <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+                <SessionActionButtons
+                  sessionFrgmt={session}
+                  hiddenButtonKeys={[
+                    'appLauncher',
+                    'terminal',
+                    'sftp',
+                    'stop',
+                    'start',
+                  ]}
+                  showLabels={sm}
+                />
+              </Suspense>
+            </BAIFlex>
+          </BAIFlex>
+          <BAIFlex gap="md" align="center" wrap="wrap">
+            <SessionStatusBadge sessionFrgmt={session} />
+            {/* `user` is null for a deleted or unreadable owner. */}
+            {session.user?.entityId !== currentUser.uuid && (
+              <BAIFlex gap="xs">
+                <BAIText type="secondary">{t('session.Owner')}</BAIText>
+                <BAIText>{session.user?.email ?? '-'}</BAIText>
+              </BAIFlex>
+            )}
+            <BAIFlex gap="xs">
+              <BAIText type="secondary">{t('session.StartsAt')}</BAIText>
+              <BAIText>
+                {session.startedAt
+                  ? dayjs(session.startedAt).format('lll')
+                  : '-'}
+              </BAIText>
+            </BAIFlex>
+            <BAIFlex gap="xs">
+              <BAIText type="secondary">{t('session.ElapsedTime')}</BAIText>
+              <SessionReservation
+                mode="simple-elapsed"
+                sessionFrgmt={session}
+              />
+            </BAIFlex>
+          </BAIFlex>
+          <TabList hasDivider value={currentTab} onChange={onTabChange}>
+            <Tab value="overview" label={t('session.Overview')} />
+            <Tab value="kernels" label={t('kernel.Kernels')} />
+          </TabList>
+        </BAIFlex>
+      </BAICard>
+      {currentTab === 'overview' && <SessionOverview sessionFrgmt={session} />}
+      {currentTab === 'kernels' && (
+        <BAICard>
+          <ConnectedKernelList
+            kernelsFrgmt={session.kernels.items}
+            sessionFrgmtForLogModal={session}
+          />
+        </BAICard>
+      )}
+    </BAIFlex>
+  );
+};
+
+export default SessionDetail;

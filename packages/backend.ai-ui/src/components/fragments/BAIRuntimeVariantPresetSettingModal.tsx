@@ -123,11 +123,19 @@ export interface BAIRuntimeVariantPresetSettingModalProps extends Omit<
   onRequestClose: (success?: boolean) => void;
   /** Category values already used by other presets, offered as autocomplete suggestions. */
   categoryOptions?: ReadonlyArray<string>;
+  /** Runtime variant `entityId` selected when the modal opens to create. */
+  defaultRuntimeVariantId?: string;
 }
 
 const BAIRuntimeVariantPresetSettingModal: React.FC<
   BAIRuntimeVariantPresetSettingModalProps
-> = ({ presetFrgmt, onRequestClose, categoryOptions, ...baiModalProps }) => {
+> = ({
+  presetFrgmt,
+  onRequestClose,
+  categoryOptions,
+  defaultRuntimeVariantId,
+  ...baiModalProps
+}) => {
   'use memo';
 
   const { t } = useBAIi18n();
@@ -480,6 +488,7 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
                 textPlaceholder: storedUIOption.text?.placeholder ?? undefined,
               }
             : {
+                runtimeVariantId: defaultRuntimeVariantId,
                 presetTarget: 'ENV',
                 valueType: DEFAULT_VALUE_TYPE,
                 required: false,
