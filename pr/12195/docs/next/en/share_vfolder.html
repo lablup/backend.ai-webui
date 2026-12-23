@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Share Storage Folders" />
   <meta name="twitter:description" content="You may need to share the contents of storage folders with other users or project members to collaborate." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"You may need to share the contents of storage folders with other users or project members to collaborate.","dateModified":"2026-12-23T16:48:06.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"You may need to share the contents of storage folders with other users or project members to collaborate.","dateModified":"2026-12-23T16:51:29.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (78941f3)">v26.11.0-alpha.0 (78941f3)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4da8240)">v26.11.0-alpha.0 (4da8240)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -339,9 +339,11 @@ button next to the folder in the folder list to open the Shared Folder
 Permission modal. In the permission table, click the leave icon in the
 <strong>Controls</strong> column to leave the shared folder. A confirmation dialog will
 appear before the action is completed. If the folder is also shared with the
-current project, you leave the project&#39;s share under <strong>Current Project</strong> and your
-own share under <strong>My Project</strong>; under <strong>All</strong>, you leave the project&#39;s share if
-you are allowed to, and otherwise your own.</p>
+current project, you leave your own share under <strong>My Project</strong> and the project&#39;s
+share under <strong>Current Project</strong>; under <strong>All</strong>, you leave the project&#39;s share if
+you have permission to, and otherwise your own. Leaving the project&#39;s share
+requires permission and removes the folder for all members of the project. To
+give up only your own access, select <strong>My Project</strong> first.</p>
 <p><figure data-bai-block="41" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>Figure 16.14</figcaption></figure>
 </p>
 

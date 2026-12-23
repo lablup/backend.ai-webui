@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-23T16:50:40.206Z",
+  "generatedAt": "2026-12-23T16:53:14.761Z",
   "languages": [
     "en",
     "ja",
@@ -38,7 +38,7 @@
           "fingerprints": [
             "a4137e4dc78b",
             "82c0e20792b1",
-            "3b9032e02496"
+            "3f2b9b2a4c37"
           ]
         }
       ]
@@ -71,7 +71,7 @@
           "fingerprints": [
             "3590ff0b3d22",
             "69cc4febb4f9",
-            "732630f50e0e"
+            "82984b1678c6"
           ]
         }
       ]
@@ -104,7 +104,7 @@
           "fingerprints": [
             "cc75c4247e8c",
             "3c5b2a61316c",
-            "dfe1b5004ebe"
+            "ec330a855e65"
           ]
         }
       ]
@@ -137,7 +137,7 @@
           "fingerprints": [
             "0db098dcb430",
             "3c09dc28c5b2",
-            "5cc55d5d3870"
+            "ada179940ec5"
           ]
         }
       ]
