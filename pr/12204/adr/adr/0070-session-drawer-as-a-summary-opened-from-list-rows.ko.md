@@ -1,4 +1,4 @@
-# 0070 — Session lists open the drawer and the page
+# 0070 — Session drawer as a summary opened from list rows
 
 ## Summary
 
@@ -16,13 +16,15 @@
 flowchart LR
   lists["세 콘솔의 세션 목록과<br/>대기 목록"]
   notice["시작 알림"]
-  others["대시보드 패널, 에이전트 상세 등<br/>다른 화면"]
+  others["대시보드 패널 등<br/>다른 화면"]
+  owners["에이전트 상세, 배포의 복제본,<br/>세션 모니터"]
   drawer["SessionDetailDrawer"]
   page["SessionDetailPage"]
   lists -->|"행: ?sessionDetail="| drawer
   lists -->|"이름 링크: :sessionId"| page
   notice -->|"이름 링크: :sessionId"| page
   others -->|"?sessionDetail="| drawer
+  owners -->|"자기 상태의 sessionId"| drawer
   drawer -->|"단추: :sessionId"| page
 ```
 
@@ -38,9 +40,10 @@ flowchart LR
 - **Lists**: 세 콘솔의 세션 목록과 대기 목록에서 행은 클릭이나 키보드로 옆 창을 연다(`getRowOpenProps`).
 - **Name**: 이름은 지금 콘솔의 세션 페이지 주소를 가진 링크다. 시작 알림의 이름도 같다.
 
-### 3. query parameter 는 그대로다
+### 3. 옆 창을 여는 다른 방법은 그대로다
 
-- **Address**: `?sessionDetail=` 는 옆 창을 연다. 대시보드 패널, 에이전트 상세, 이 값을 넣는 다른 화면도 같다.
+- **Address**: `?sessionDetail=` 는 옆 창을 연다. 대시보드 패널과 이 값을 넣는 다른 화면도 같다.
+- **Own state**: 에이전트 상세(`AgentSessions`), 배포의 복제본(`DeploymentReplicasCard`), 세션 모니터(`SessionMonitorDetailDrawer`)는 자기 상태로 `SessionDetailDrawer` 를 연다.
 
 ## 대안과 기각 사유
 
