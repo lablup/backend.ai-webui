@@ -730,8 +730,20 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
               ? 'model'
               : 'general',
         }}
-        onRequestClose={(success) => {
-          if (success) {
+        onRequestClose={(created) => {
+          if (created) {
+            const createdProjectId = created.ownership?.projectId;
+            const isHiddenByScope =
+              hasScopeSwitch &&
+              ((projectScope === 'current' &&
+                createdProjectId === personalProject?.id) ||
+                (projectScope === 'personal' &&
+                  createdProjectId === projectContext?.id));
+            // Show the new folder even when it lands outside the selected scope.
+            if (isHiddenByScope) {
+              setQuery({ scope: 'all' });
+              setTablePaginationOption({ current: 1 });
+            }
             updateFetchKey();
           }
           toggleCreateModal();

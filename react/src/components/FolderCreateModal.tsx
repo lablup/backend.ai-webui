@@ -178,7 +178,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
-  const hasNotices = canCreateInSharedProject !== undefined || !!alertMessage;
+  // With a target choice, the choice's form item explains visibility instead of the banner.
+  const showsSharedBanner =
+    canCreateInSharedProject !== undefined && !hasProjectOptions;
+  const hasNotices = showsSharedBanner || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -468,7 +471,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         <VStack align="stretch" gap={5}>
           {hasNotices ? (
             <VStack align="stretch" gap={5}>
-              {canCreateInSharedProject !== undefined ? (
+              {showsSharedBanner ? (
                 <Banner
                   role="status"
                   status={canCreateInSharedProject ? 'info' : 'warning'}
@@ -518,6 +521,18 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   label={t('data.folders.TargetProject')}
                   layout="horizontal"
                   required
+                  validateStatus={
+                    canCreateInSharedProject === false ? 'warning' : undefined
+                  }
+                  help={
+                    canCreateInSharedProject === false
+                      ? t('data.folders.NoPermissionToCreateFolderPickPersonal')
+                      : isSharedTarget
+                        ? t('data.folders.ProjectFolderVisibleToMembers', {
+                            projectName: effectiveProject?.name,
+                          })
+                        : t('data.folders.PersonalProjectFolderVisibility')
+                  }
                 >
                   <BAIRadioList
                     data-testid="folder-create-target-project"
