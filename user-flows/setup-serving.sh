@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 모델 서빙 흐름(deployment, admin-deployments, project-deployments, deployment-presets,
-# runtime-presets, chat)이 쓰는 런타임 변형을 로컬 v2 스택에 만든다. 런타임 변형은 만드는
+# runtime-presets)이 쓰는 런타임 변형을 로컬 v2 스택에 만든다. 런타임 변형은 만드는
 # 화면이 없어 API 로 만든다. 다시 실행해도 된다: 있으면 그대로 둔다.
 #
 # 필수 환경 변수

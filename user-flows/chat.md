@@ -23,10 +23,10 @@
 ## 배포 선택 목록
 - 경로: /project/default/chat
 - 하는 동작: 배포 선택을 누른다
-- 기대 결과: 고를 수 있는 배포가 없다는 목록이 열린다
+- 기대 결과: 배포가 하나도 없는 상태를 전제로, 목록에 결과 없음 안내가 보인다
 - 실행: click "text=배포 선택"
 - 실행: wait 2000
-- 실행: wait "[role=dialog] input[role=combobox]"
+- 실행: wait "text=결과 없음"
 
 ## 배포 없는 입력 상태
 - 경로: /project/default/chat
@@ -63,17 +63,29 @@
 - 실행: wait "button:has([class*=lucide-trash])"
 - 실행: wait 1500
 
+## 커스텀 배포 연결 실패
+- 경로: /project/default/dashboard
+- 하는 동작: 채팅 메뉴로 돌아가 배포 선택의 커스텀 배포 연결을 누르고, 응답하지 않는 이 컴퓨터의 주소를 Base URL 에 넣어 연결한다. API 키는 비워 둔다
+- 기대 결과: 엔드포인트에 연결할 수 없다는 오류가 보인다
+- 실행: click "a[href='/project/default/chat']"
+- 실행: click "text=배포 선택"
+- 실행: click "text=커스텀 배포 연결"
+- 실행: fill "input[placeholder='https://api.example.com/v1']" "http://127.0.0.1:18999/v1"
+- 실행: click "button[data-variant=primary]:has(.lucide-link)"
+- 실행: wait "text=엔드포인트에 연결할 수 없습니다"
+- 실행: wait 1000
+
 ## 비교 채팅과 입력 동기화
 - 경로: /project/default/dashboard
-- 하는 동작: 채팅 메뉴로 돌아가 비교 채팅 추가를 누르고 입력 동기화를 바꾼다
-- 기대 결과: 채팅 창 두 개가 나란히 보이고 입력 동기화 단추가 있다
+- 하는 동작: 채팅 메뉴로 돌아가 비교 채팅 추가를 누르고 첫 창의 입력 동기화 단추를 누른다
+- 기대 결과: 채팅 창 두 개가 나란히 보이고 누른 창의 동기화가 꺼진다
 - 실행: click "a[href='/project/default/chat']"
 - 실행: click "text=비교 채팅 추가"
 - 실행: wait "[aria-label='채팅 입력 동기화']"
 - 실행: wait 1000
 - 실행: click "[aria-label='채팅 입력 동기화']"
 - 실행: wait 2000
-- 실행: wait "[aria-label='채팅 입력 동기화']"
+- 실행: wait "[aria-label='채팅 입력 동기화']:has(.lucide-toggle-left)"
 
 ## 프로젝트 관리자 로그인
 - 경로: /project/default/chat
