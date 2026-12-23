@@ -9,7 +9,7 @@ import SchedulerSettingModal from './SchedulerSettingModal';
 import SettingList, { SettingGroup } from './SettingList';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
-import { useToggle } from 'backend.ai-ui';
+import { BAIUnmountAfterClose, useToggle } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -419,10 +419,12 @@ const ConfigurationsSettingList = () => {
         onRequestClose={toggleOverlayNetworkModal}
         open={isOpenOverlayNetworkModal}
       />
-      <SchedulerSettingModal
-        onRequestClose={toggleSchedulerModal}
-        open={isOpenSchedulerModal}
-      />
+      <BAIUnmountAfterClose>
+        <SchedulerSettingModal
+          onRequestClose={toggleSchedulerModal}
+          open={isOpenSchedulerModal}
+        />
+      </BAIUnmountAfterClose>
     </>
   );
 };

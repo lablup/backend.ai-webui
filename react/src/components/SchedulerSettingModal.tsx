@@ -28,7 +28,7 @@ interface SchedulerSettingModalProps extends BAIModalProps {
 
 const SchedulerSettingModal = ({
   onRequestClose,
-  open,
+  ...modalProps
 }: SchedulerSettingModalProps) => {
   const { t } = useTranslation();
   const [isFetchingSchedulerOptions, setIsFetchingSchedulerOptions] =
@@ -41,6 +41,7 @@ const SchedulerSettingModal = ({
 
   return (
     <BAIModal
+      {...modalProps}
       title={
         <BAIFlex align="center" gap="xxs">
           {t('settings.ConfigPerJobSchduler')}
@@ -50,7 +51,6 @@ const SchedulerSettingModal = ({
         </BAIFlex>
       }
       confirmLoading={isFetchingSchedulerOptions}
-      open={open}
       centered
       width={'auto'}
       onCancel={onRequestClose}

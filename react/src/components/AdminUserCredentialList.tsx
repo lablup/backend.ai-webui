@@ -27,6 +27,7 @@ import {
   BAINameActionCell,
   BAIDeleteConfirmModal,
   BAISelectionLabel,
+  BAIUnmountAfterClose,
   useBAILogger,
   BAIText,
   PRIMARY_TOKEN_COLOR,
@@ -704,22 +705,24 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           setKeypairInfoModalFrgmt(null);
         }}
       />
-      <KeypairSettingModal
-        keypairSettingModalFrgmt={keypairSettingModalFrgmt}
-        loading={isPendingSettingModalOpen}
-        open={
-          !!keypairSettingModalFrgmt ||
-          isPendingSettingModalOpen ||
-          openUserKeypairSettingModal
-        }
-        onRequestClose={(success) => {
-          setKeypairSettingModalFrgmt(null);
-          setOpenUserKeypairSettingModal(false);
-          if (success) {
-            onReload(variables, { fetchPolicy: 'network-only' });
+      <BAIUnmountAfterClose>
+        <KeypairSettingModal
+          keypairSettingModalFrgmt={keypairSettingModalFrgmt}
+          loading={isPendingSettingModalOpen}
+          open={
+            !!keypairSettingModalFrgmt ||
+            isPendingSettingModalOpen ||
+            openUserKeypairSettingModal
           }
-        }}
-      />
+          onRequestClose={(success) => {
+            setKeypairSettingModalFrgmt(null);
+            setOpenUserKeypairSettingModal(false);
+            if (success) {
+              onReload(variables, { fetchPolicy: 'network-only' });
+            }
+          }}
+        />
+      </BAIUnmountAfterClose>
       <BAIDeleteConfirmModal
         open={!!deletingKeypair}
         title={t('credential.DeleteCredential')}

@@ -17,6 +17,7 @@ import {
   BAIAdminResourceGroupSelect,
   BAIModal,
   BAIModalProps,
+  BAIUnmountAfterClose,
   toLocalId,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
@@ -84,82 +85,88 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
       }
     `);
 
+  // The component stays mounted to keep its resource group query; only the form resets.
   return (
-    <BAIModal
-      {...modalProps}
-      title={t('agent.AgentSetting')}
-      onCancel={() => onRequestClose()}
-      width={400}
-      confirmLoading={isInFlightCommitModifyAgentSetting}
-      onOk={() => {
-        formRef.current
-          ?.validateFields()
-          .then((values) => {
-            commitModifyAgentSetting({
-              variables: {
-                id: toLocalId(agent?.id ?? ''),
-                props: {
-                  schedulable: values.schedulable,
-                  ...(baiClient?.supports('admin-resource-group-select') && {
-                    scaling_group: values.scaling_group,
-                  }),
+    <BAIUnmountAfterClose>
+      <BAIModal
+        {...modalProps}
+        title={t('agent.AgentSetting')}
+        onCancel={() => onRequestClose()}
+        width={400}
+        confirmLoading={isInFlightCommitModifyAgentSetting}
+        onOk={() => {
+          formRef.current
+            ?.validateFields()
+            .then((values) => {
+              commitModifyAgentSetting({
+                variables: {
+                  id: toLocalId(agent?.id ?? ''),
+                  props: {
+                    schedulable: values.schedulable,
+                    ...(baiClient?.supports('admin-resource-group-select') && {
+                      scaling_group: values.scaling_group,
+                    }),
+                  },
                 },
-              },
-              updater: (store) => {
-                const agentRecord = store.get(agent?.id || '');
-                if (agentRecord) {
-                  agentRecord.setValue(values.schedulable, 'schedulable');
-                  if (baiClient?.supports('admin-resource-group-select')) {
-                    agentRecord.setValue(values.scaling_group, 'scaling_group');
+                updater: (store) => {
+                  const agentRecord = store.get(agent?.id || '');
+                  if (agentRecord) {
+                    agentRecord.setValue(values.schedulable, 'schedulable');
+                    if (baiClient?.supports('admin-resource-group-select')) {
+                      agentRecord.setValue(
+                        values.scaling_group,
+                        'scaling_group',
+                      );
+                    }
                   }
-                }
-              },
-              onCompleted(res, errors) {
-                if (!res?.modify_agent?.ok || errors) {
-                  message.error(res?.modify_agent?.msg);
-                  onRequestClose();
-                } else {
-                  message.success(t('agent.AgentSettingUpdated'));
-                  onRequestClose(true);
-                }
-              },
-              onError(err) {
-                message.error(err?.message);
-              },
-            });
-          })
-          .catch(() => {});
-      }}
-    >
-      <Form
-        layout="vertical"
-        ref={formRef}
-        preserve={false}
-        initialValues={{ ...agent }}
+                },
+                onCompleted(res, errors) {
+                  if (!res?.modify_agent?.ok || errors) {
+                    message.error(res?.modify_agent?.msg);
+                    onRequestClose();
+                  } else {
+                    message.success(t('agent.AgentSettingUpdated'));
+                    onRequestClose(true);
+                  }
+                },
+                onError(err) {
+                  message.error(err?.message);
+                },
+              });
+            })
+            .catch(() => {});
+        }}
       >
-        {baiClient?.supports('admin-resource-group-select') && (
+        <Form
+          layout="vertical"
+          ref={formRef}
+          preserve={false}
+          initialValues={{ ...agent }}
+        >
+          {baiClient?.supports('admin-resource-group-select') && (
+            <BAIFormItem
+              name="scaling_group"
+              label={t('agent.ResourceGroup')}
+              required={true}
+            >
+              <BAIAdminResourceGroupSelect
+                label={t('agent.ResourceGroup')}
+                isLabelHidden
+                queryRef={queryRef}
+              />
+            </BAIFormItem>
+          )}
           <BAIFormItem
-            name="scaling_group"
-            label={t('agent.ResourceGroup')}
+            name="schedulable"
+            label={t('agent.Schedulable')}
+            valuePropName="checked"
             required={true}
           >
-            <BAIAdminResourceGroupSelect
-              label={t('agent.ResourceGroup')}
-              isLabelHidden
-              queryRef={queryRef}
-            />
+            <AstryxFormSwitch label={t('agent.Schedulable')} />
           </BAIFormItem>
-        )}
-        <BAIFormItem
-          name="schedulable"
-          label={t('agent.Schedulable')}
-          valuePropName="checked"
-          required={true}
-        >
-          <AstryxFormSwitch label={t('agent.Schedulable')} />
-        </BAIFormItem>
-      </Form>
-    </BAIModal>
+        </Form>
+      </BAIModal>
+    </BAIUnmountAfterClose>
   );
 };
 

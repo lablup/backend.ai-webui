@@ -707,10 +707,12 @@ const ResourceGroupList: React.FC = () => {
           />
         </Suspense>
       ) : (
-        <ResourceGroupSettingModal
-          open={openCreateModal}
-          onRequestClose={closeSettingModal}
-        />
+        <BAIUnmountAfterClose>
+          <ResourceGroupSettingModal
+            open={openCreateModal}
+            onRequestClose={closeSettingModal}
+          />
+        </BAIUnmountAfterClose>
       )}
       <BAIUnmountAfterClose>
         <UpdateResourceGroupsModal

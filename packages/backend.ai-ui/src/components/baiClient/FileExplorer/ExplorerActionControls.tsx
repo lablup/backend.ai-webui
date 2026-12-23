@@ -7,6 +7,7 @@ import { theme, useBAIBreakpoint } from '../../../theme-shim';
 import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAISelectionLabel from '../../BAISelectionLabel';
+import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import { FolderInfoContext } from './BAIFileExplorer';
@@ -329,27 +330,31 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
           toggleDeleteModal();
         }}
       />
-      <CreateDirectoryModal
-        open={openCreateModal}
-        onRequestClose={(success: boolean, createdFolderName?: string) => {
-          if (success) {
-            onRequestClose(true);
-            if (createdFolderName) {
-              onFolderCreated?.(createdFolderName);
+      <BAIUnmountAfterClose>
+        <CreateDirectoryModal
+          open={openCreateModal}
+          onRequestClose={(success: boolean, createdFolderName?: string) => {
+            if (success) {
+              onRequestClose(true);
+              if (createdFolderName) {
+                onFolderCreated?.(createdFolderName);
+              }
             }
-          }
-          toggleCreateModal();
-        }}
-      />
-      <CreateFileModal
-        open={openCreateFileModal}
-        onRequestClose={(success: boolean) => {
-          if (success) {
-            onRequestClose(true);
-          }
-          toggleCreateFileModal();
-        }}
-      />
+            toggleCreateModal();
+          }}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <CreateFileModal
+          open={openCreateFileModal}
+          onRequestClose={(success: boolean) => {
+            if (success) {
+              onRequestClose(true);
+            }
+            toggleCreateFileModal();
+          }}
+        />
+      </BAIUnmountAfterClose>
       {extra}
     </BAIFlex>
   );
