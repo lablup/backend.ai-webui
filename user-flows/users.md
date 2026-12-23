@@ -94,11 +94,13 @@
 ## 사용자 수정 저장
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=1
 - 하는 동작: 저장을 누른다
-- 기대 결과: 창이 닫히고 목록에 성명이 보인다
+- 기대 결과: 목록에 성명이 보이고 다시 연 수정 창에 허용 IP 가 남아 있다
 - 실행: wait ".uic-modal[data-uic-modal-open] input#email[value='flow-users-user@example.com']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=Flow Users User"
+- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
+- 실행: wait "text=10.0.0.0/8"
 - 실행: wait 2000
 
 ## 프로젝트 소속 변경 창
