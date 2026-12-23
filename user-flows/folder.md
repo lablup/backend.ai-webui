@@ -144,7 +144,7 @@
 - 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D
 - 하는 동작: 개인 폴더를 열고 라벨 편집을 누른다
 - 기대 결과: 라벨 편집 창이 보인다
-- 실행: click "text=flow-folder-invite"
+- 실행: click "tbody a[href*='folder=']"
 - 실행: wait "[data-testid=folder-explorer-header]"
 - 실행: click "[data-testid=bai-name-action-edit-labels]"
 - 실행: wait "text=라벨 추가"
