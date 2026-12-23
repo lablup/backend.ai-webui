@@ -102,7 +102,7 @@
 - 기대 결과: 컨테이너 로그 창이 열린다. v2 에서는 본문이 비어 있다
 - 실행: click "text=flow-session-list-main"
 - 실행: click "[data-testid=session-container-logs-button]"
-- 실행: wait "text=matches"
+- 실행: wait "input[placeholder=Search]"
 - 실행: wait 3000
 
 ## 이름 변경 입력
