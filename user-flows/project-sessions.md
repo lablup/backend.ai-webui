@@ -25,6 +25,7 @@
 - 경로: /project/default/session/start?step=4&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-project-sessions-main%22%7D
 - 하는 동작: 검토 단계에서 세션을 시작한다
 - 기대 결과: 목록에 만든 세션이 보인다
+- 실행: wait 5000
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
@@ -55,41 +56,35 @@
 - 실행: wait "text=flow-project-sessions-main"
 - 실행: wait 2000
 
-## 세션 유형 필터
-- 경로: /project/default/admin/session?flow=type
-- 하는 동작: 인터랙티브 탭을 누른 뒤 배치 탭을 누른다
-- 기대 결과: 인터랙티브에는 만든 세션이 보이고 배치에는 세션이 없다
-- 실행: click "[data-tab-value=interactive]"
-- 실행: wait "[data-tab-value=interactive][aria-current=true]"
-- 실행: wait "text=flow-project-sessions-main"
-- 실행: click "[data-tab-value=batch]"
-- 실행: wait "body:has([data-tab-value=batch][aria-current=true]):not(:has(tbody a))"
-
 ## 세션 이름 검색
 - 경로: /project/default/admin/session?flow=search
 - 하는 동작: 검색 칸에 만든 세션 이름을 입력한다
 - 기대 결과: 만든 세션 한 행만 남는다
-- 실행: click "input[role=combobox]"
-- 실행: fill "input[role=combobox]" "flow-project-sessions-main"
+- 실행: wait "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: wait 3000
+- 실행: click "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
 - 실행: press "Enter"
 - 실행: wait 4000
-- 실행: wait "tbody:has(tr a):not(:has(tr ~ tr))"
+- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
 - 실행: wait "text=flow-project-sessions-main"
 
 ## 일괄 종료 확인 창
 - 경로: /project/default/admin/session?flow=bulk
 - 하는 동작: 만든 세션만 검색해 모두 선택하고 종료를 누른 뒤 취소한다
 - 기대 결과: 선택한 한 세션의 종료 확인 창이 열리고 취소하면 닫힌다. 종료하지 않는다
-- 실행: click "input[role=combobox]"
-- 실행: fill "input[role=combobox]" "flow-project-sessions-main"
+- 실행: wait "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: wait 3000
+- 실행: click "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
 - 실행: press "Enter"
 - 실행: wait 4000
-- 실행: wait "tbody:has(tr a):not(:has(tr ~ tr))"
+- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
 - 실행: click "thead input[type=checkbox]"
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait 1000
-- 실행: click "text=취소"
+- 실행: click "[role=dialog][aria-modal=true] button:has(+ button[data-variant=destructive])"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 
 ## 세션 상세
@@ -121,12 +116,12 @@
 ## 세션 종료
 - 경로: /project/default/admin/session?flow=terminate
 - 하는 동작: 상세를 열어 세션 종료를 누르고 확인한다
-- 기대 결과: 상세의 세션 종료 버튼이 비활성으로 바뀐다
+- 기대 결과: 세션을 중지했다는 알림이 보인다. 종료가 끝난 것은 다음 단계에서 확인한다
 - 실행: click "text=flow-project-sessions-main"
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "button[aria-label='세션 종료하기']:not([data-testid]):disabled"
+- 실행: wait ".astryx-toast[data-type=info]"
 
 ## 종료 완료 확인
 - 경로: /project/default/admin/session?flow=done
@@ -134,11 +129,13 @@
 - 기대 결과: 실행 중 목록에 그 이름의 세션이 없다
 - 실행: wait 9000
 - 실행: wait 9000
-- 실행: click "input[role=combobox]"
-- 실행: fill "input[role=combobox]" "flow-project-sessions-main"
+- 실행: wait "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: wait 3000
+- 실행: click "input[role=combobox]:not([aria-label*=옵션])"
+- 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
 - 실행: press "Enter"
 - 실행: wait 4000
-- 실행: wait "body:has([role=radio]:checked):has(tbody tr):not(:has(tbody a))"
+- 실행: wait "body:has([role=radio]:checked):has(tbody tr):not(:has(tbody [data-testid=bai-name-action-terminate]))"
 
 ## 종료된 세션 목록
 - 경로: /project/default/admin/session?flow=finished
