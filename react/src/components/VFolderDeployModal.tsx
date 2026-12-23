@@ -240,7 +240,9 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     });
   };
 
-  const noAvailablePresets = availablePresets.length === 0;
+  // A list holding only non-model presets may have model ones past its limit,
+  // so the runtime can still be picked.
+  const noAvailablePresets = !publicDeploymentRevisionPresets?.items?.length;
 
   return (
     <BAIModal
@@ -352,7 +354,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
               onChange={(value) =>
                 setUserSelectedPresetId(value as string | undefined)
               }
-              isDisabled={noAvailablePresets}
+              isDisabled={noAvailablePresets || !effectiveRuntimeId}
             />
             {/* MAPPING §3.3: an icon-only button is `IconButton`, which
                 carries its own tooltip and required accessible name — so both

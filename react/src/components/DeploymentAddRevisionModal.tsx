@@ -2944,7 +2944,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 /**
  * The window of a model deployment create: the revision modal without a
  * deployment, around the settings `DeploymentSettingModal` hands it. Fills its
- * `FirstRevisionModal` prop, which places the Suspense boundary.
+ * `FirstRevisionModal` prop; the screen opening that modal places the Suspense
+ * boundary.
  */
 export const DeploymentFirstRevisionModal: React.FC<
   DeploymentFirstRevisionModalProps

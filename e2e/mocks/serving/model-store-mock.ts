@@ -357,12 +357,30 @@ const SELECTABLE_PRESETS = MULTI_PRESET_NODES.map((preset, index) => ({
   rank: index + 1,
 }));
 
+/** The runtimes of the multi-preset card, as the Runtime select reads them. */
+const RUNTIME_VARIANT_NODES = MULTI_PRESET_NODES.map((preset) => ({
+  ...preset.runtimeVariant,
+  entityId: preset.runtimeVariantId,
+  readsVfolderConfigFiles: false,
+}));
+
 /**
  * Mocks for the dropdown's option list (`BAIAvailablePresetSelectPaginatedQuery`)
- * and its selected-label lookup (`BAIAvailablePresetSelectValueQuery`).
+ * and its selected-label lookup (`BAIAvailablePresetSelectValueQuery`), and for
+ * the Runtime select above it, whose real queries would refuse the mock ids.
  */
 export function availablePresetSelectMocks() {
   return {
+    BAIRuntimeVariantSelectPaginatedQuery: () => ({
+      publicRuntimeVariants: {
+        totalCount: RUNTIME_VARIANT_NODES.length,
+        items: RUNTIME_VARIANT_NODES,
+      },
+    }),
+    BAIRuntimeVariantSelectValueQuery: (vars: Record<string, any>) => ({
+      runtimeVariant:
+        RUNTIME_VARIANT_NODES.find((node) => node.entityId === vars.id) ?? null,
+    }),
     BAIAvailablePresetSelectPaginatedQuery: () => ({
       publicDeploymentRevisionPresets: {
         totalCount: SELECTABLE_PRESETS.length,

@@ -102,6 +102,13 @@ const VLLM_PRESET = {
   runtimeVariant: { id: 'vllm-global', name: 'vllm' },
 };
 
+// jsdom has none; the selects scroll the highlighted option into view.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+const VARIANT = { id: 'variant-global', entityId: 'vllm-id', name: 'vllm' };
+
 const renderModal = (presets = [VLLM_PRESET]) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const onClose = vi.fn();
@@ -131,11 +138,18 @@ const renderModal = (presets = [VLLM_PRESET]) => {
       }),
     }),
   );
-  // The preset and runtime selects read the label of what they hold.
-  for (let i = 0; i < 4; i += 1) {
+  // What the preset and runtime selects ask for, as often as they ask.
+  for (let i = 0; i < 12; i += 1) {
     environment.mock.queueOperationResolver((operation) =>
       operation.request.node.params.name.includes('Select')
-        ? MockPayloadGenerator.generate(operation)
+        ? MockPayloadGenerator.generate(operation, {
+            RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
+            RuntimeVariant: () => VARIANT,
+            DeploymentRevisionPresetPage: () => ({
+              totalCount: 1,
+              items: [VLLM_PRESET],
+            }),
+          })
         : null,
     );
   }
@@ -299,5 +313,50 @@ describe('VFolderDeployModal permission refusal', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'no widgets for you (widget_create_forbidden)',
     );
+  });
+});
+
+describe('VFolderDeployModal with only non-model presets listed', () => {
+  it('lets a runtime and its preset be picked, and deploys nothing before', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal([
+      {
+        id: 'custom-preset-global',
+        entityId: 'custom-preset',
+        name: 'custom-preset',
+        runtimeVariantId: 'custom-id',
+        runtimeVariant: { id: 'custom-global', name: 'custom' },
+      },
+    ]);
+    await user.click(await screen.findByTestId('mock-resource-group-select'));
+    const deploy = screen.getByRole('button', { name: 'modelStore.Deploy' });
+    const preset = () =>
+      screen.getByRole('combobox', { name: 'modelStore.Preset' });
+    expect(deploy).toHaveAttribute('aria-disabled', 'true');
+    expect(preset()).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    expect(deploy).toHaveAttribute('aria-disabled', 'true');
+    await user.click(preset());
+    await user.click(
+      await screen.findByRole('option', { name: /mock-preset/ }),
+    );
+    await user.click(deploy);
+
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('VFolderDeployModalMutation');
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input
+        .initialRevision,
+    ).toMatchObject({
+      revisionPresetId: PRESET_ID,
+      runtimeVariantId: 'vllm-id',
+    });
   });
 });

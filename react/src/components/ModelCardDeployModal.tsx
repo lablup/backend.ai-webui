@@ -305,7 +305,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     return null;
   }
 
-  const noAvailablePresets = availablePresets.length === 0;
+  // A list holding only non-model presets may have model ones past its limit,
+  // so the runtime can still be picked.
+  const noAvailablePresets = !modelCard?.availablePresets.items?.length;
 
   // Selection UI — the user picks a preset and a resource group.
   return (
@@ -421,7 +423,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
               onChange={(value) =>
                 setUserSelectedPresetId(value as string | undefined)
               }
-              isDisabled={noAvailablePresets}
+              isDisabled={noAvailablePresets || !effectiveRuntimeId}
             />
             {/* `Space.Compact` wrapped a single child, so it welded nothing
                 together and is dropped rather than translated to an
