@@ -28,6 +28,7 @@
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait "text=종료됨"
 - 실행: wait "text=flow-admin-sessions-main"
 - 실행: wait 5000
 
@@ -81,12 +82,13 @@
 - 기대 결과: 종료한 세션이 보인다
 - 실행: click "text=종료됨"
 - 실행: wait 4000
+- 실행: wait "text=TERMINATED"
 - 실행: wait "text=flow-admin-sessions-main"
 
 ## 대기 세션
 - 경로: /admin/session?tab=pending
 - 하는 동작: 대기 세션 탭을 연다
 - 기대 결과: 자원 그룹을 고르는 칸과 대기 세션 표가 보인다
+- 실행: wait "body:not(:has([role=radio])) table thead th"
 - 실행: wait "[role=combobox]"
-- 실행: wait "table thead th"
 - 실행: wait 3000

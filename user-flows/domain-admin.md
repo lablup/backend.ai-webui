@@ -44,7 +44,7 @@
 ## 도메인 세션 목록
 - 경로: /admin/session
 - 하는 동작: 메뉴의 세션을 연다
-- 기대 결과: 대기 세션 탭이 없는 세션 목록 화면이 보인다
+- 기대 결과: 세션 목록 화면이 보인다(대기 세션 탭이 없는 것은 캡처로 본다)
 - 실행: wait "a[href='/admin/session']"
 - 실행: wait "input[role=combobox]"
 - 실행: wait "table thead th"

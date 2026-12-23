@@ -28,6 +28,7 @@
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait "text=종료됨"
 - 실행: wait "text=flow-project-sessions-main"
 - 실행: wait 5000
 
@@ -97,4 +98,5 @@
 - 기대 결과: 종료한 세션이 보인다
 - 실행: click "text=종료됨"
 - 실행: wait 4000
+- 실행: wait "text=TERMINATED"
 - 실행: wait "text=flow-project-sessions-main"
