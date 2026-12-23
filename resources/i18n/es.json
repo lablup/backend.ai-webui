@@ -3821,6 +3821,21 @@
       "ViewMode": "Modo de vista",
       "WordWrap": "Ajuste de línea"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Memoria de {{name}}",
+      "AcceleratorUtilization": "Utilización de {{name}}",
+      "Forbidden": "No tiene permiso para ver las métricas de esta sesión.",
+      "HourBeforeEnd": "Última hora antes del final",
+      "LastHour": "Última hora",
+      "NeverStarted": "Esta sesión nunca se ejecutó, por lo que no tiene métricas.",
+      "NoMetricsInRange": "No se recopilaron métricas en este periodo.",
+      "NoMetricsYet": "Aún no se han recopilado métricas.",
+      "NoPreset": "Ningún ajuste de métricas puede leer la tendencia de uso.",
+      "QueryRefused": "El servidor rechazó la consulta de la tendencia de uso.",
+      "StoreUnavailable": "No se puede leer la tendencia de uso del almacén de métricas.",
+      "Title": "Tendencia de uso",
+      "TooManyRequests": "Hay demasiadas consultas de métricas en curso. Actualice para volver a intentarlo."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Ingrese una combinación de al menos 4 letras, números, '.', '_' y '-'.",
       "SessionNameInvalidCharacter": "El centro de un nombre sólo puede contener letras del alfabeto, números y \"_\".",

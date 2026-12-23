@@ -1,0 +1,13 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Recharts axis theming for SessionUsageTrend.
+*/
+.session-usage-trend-chart .recharts-cartesian-axis-line,
+.session-usage-trend-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--color-border);
+}
+.session-usage-trend-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-secondary);
+}

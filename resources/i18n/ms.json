@@ -3821,6 +3821,21 @@
       "ViewMode": "Mod paparan",
       "WordWrap": "Balut perkataan"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Memori {{name}}",
+      "AcceleratorUtilization": "Penggunaan {{name}}",
+      "Forbidden": "Anda tidak mempunyai kebenaran untuk melihat metrik sesi ini.",
+      "HourBeforeEnd": "1 jam terakhir sebelum tamat",
+      "LastHour": "1 jam terakhir",
+      "NeverStarted": "Sesi ini tidak pernah dijalankan, jadi ia tiada metrik.",
+      "NoMetricsInRange": "Tiada metrik dikumpulkan dalam tempoh ini.",
+      "NoMetricsYet": "Belum ada metrik dikumpulkan.",
+      "NoPreset": "Tiada pratetap metrik yang boleh membaca trend penggunaan.",
+      "QueryRefused": "Pelayan menolak pertanyaan trend penggunaan.",
+      "StoreUnavailable": "Trend penggunaan tidak dapat dibaca daripada storan metrik.",
+      "Title": "Trend penggunaan",
+      "TooManyRequests": "Terlalu banyak pertanyaan metrik sedang berjalan. Muat semula untuk mencuba lagi."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Sila masukkan gabungan sekurang-kurangnya 4 huruf, nombor, '.', '_' dan '-'.",
       "SessionNameInvalidCharacter": "Bahagian tengah nama hanya boleh mengandungi huruf abjad, nombor dan '_'.",

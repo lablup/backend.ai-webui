@@ -5,6 +5,7 @@
 import type { SessionDetailQuery } from '../../../__generated__/SessionDetailQuery.graphql';
 import AstryxRouterLink from '../../../components/AstryxRouterLink';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ConnectedKernelList from '../../../components/ComputeSessionNodeItems/ConnectedKernelList';
 import EditableSessionName from '../../../components/ComputeSessionNodeItems/EditableSessionName';
 import SessionActionButtons from '../../../components/ComputeSessionNodeItems/SessionActionButtons';
@@ -15,9 +16,11 @@ import { useTabQuerySnapshot } from '../../../hooks';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import SessionOverview from './SessionOverview';
+import SessionUsageTrend from './SessionUsageTrend';
 import { Banner } from '@lablup/ui-common/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BAICard,
   BAIFlex,
@@ -57,6 +60,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
+  const queryClient = useQueryClient();
 
   const { session: result } = useLazyLoadQuery<SessionDetailQuery>(
     graphql`
@@ -84,6 +88,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           ...SessionActionButtonsFragment
           ...ContainerLogModalFragment
           ...SessionOverviewFragment
+          ...SessionUsageTrendFragment
         }
       }
     `,
@@ -217,7 +222,37 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           </TabList>
         </BAIFlex>
       </BAICard>
-      {currentTab === 'overview' && <SessionOverview sessionFrgmt={session} />}
+      {currentTab === 'overview' && (
+        <>
+          <BAICard
+            title={t('session.usageTrend.Title')}
+            extra={
+              <BAIText type="secondary">
+                {isEnded
+                  ? t('session.usageTrend.HourBeforeEnd')
+                  : t('session.usageTrend.LastHour')}
+              </BAIText>
+            }
+          >
+            <BAIErrorBoundary
+              resetKeys={[fetchKey]}
+              // A failed first read would be thrown again, by a refresh or a
+              // later visit, without being sent.
+              onError={() =>
+                queryClient.removeQueries({
+                  queryKey: ['SessionUsageTrend', session.entityId],
+                  predicate: (query) => query.state.data === undefined,
+                })
+              }
+            >
+              <Suspense fallback={<BAISkeleton />}>
+                <SessionUsageTrend sessionFrgmt={session} fetchKey={fetchKey} />
+              </Suspense>
+            </BAIErrorBoundary>
+          </BAICard>
+          <SessionOverview sessionFrgmt={session} />
+        </>
+      )}
       {currentTab === 'kernels' && (
         <BAICard>
           <ConnectedKernelList

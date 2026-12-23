@@ -3808,6 +3808,21 @@
       "ViewMode": "View mode",
       "WordWrap": "Word-wrap"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}} memory",
+      "AcceleratorUtilization": "{{name}} utilization",
+      "Forbidden": "You do not have permission to view the metrics of this session.",
+      "HourBeforeEnd": "Last hour before the end",
+      "LastHour": "Last hour",
+      "NeverStarted": "This session never ran, so it has no metrics.",
+      "NoMetricsInRange": "No metrics were collected in this period.",
+      "NoMetricsYet": "No metrics have been collected yet.",
+      "NoPreset": "No metric preset can read the usage trend.",
+      "QueryRefused": "The server refused the usage trend query.",
+      "StoreUnavailable": "The usage trend cannot be read from the metric store.",
+      "Title": "Usage trend",
+      "TooManyRequests": "Too many metric queries are running. Refresh to try again."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Please enter a combination of at least 4 letters, numbers, '.', '_', and '-'.",
       "SessionNameInvalidCharacter": "The middle of a name can only contain alphabet letters, numbers, and '_'.",

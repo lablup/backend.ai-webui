@@ -3821,6 +3821,21 @@
       "ViewMode": "Görünüm modu",
       "WordWrap": "Satır kaydırma"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}} belleği",
+      "AcceleratorUtilization": "{{name}} kullanımı",
+      "Forbidden": "Bu oturumun metriklerini görüntüleme izniniz yok.",
+      "HourBeforeEnd": "Bitişten önceki 1 saat",
+      "LastHour": "Son 1 saat",
+      "NeverStarted": "Bu oturum hiç çalışmadığı için metriği yok.",
+      "NoMetricsInRange": "Bu dönemde metrik toplanmadı.",
+      "NoMetricsYet": "Henüz metrik toplanmadı.",
+      "NoPreset": "Kullanım eğilimini okuyabilecek bir metrik ön ayarı yok.",
+      "QueryRefused": "Sunucu, kullanım eğilimi sorgusunu reddetti.",
+      "StoreUnavailable": "Kullanım eğilimi metrik deposundan okunamıyor.",
+      "Title": "Kullanım eğilimi",
+      "TooManyRequests": "Çok fazla metrik sorgusu çalışıyor. Yeniden denemek için yenileyin."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Lütfen en az 4 harf, rakam, '.', '_' ve '-' kombinasyonunu girin.",
       "SessionNameInvalidCharacter": "Bir adın ortasında yalnızca alfabe harfleri, sayılar ve '_' bulunabilir.",

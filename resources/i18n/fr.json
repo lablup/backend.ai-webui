@@ -3824,6 +3824,21 @@
       "ViewMode": "Mode d'affichage",
       "WordWrap": "Retour à la ligne"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Mémoire {{name}}",
+      "AcceleratorUtilization": "Utilisation {{name}}",
+      "Forbidden": "Vous n'avez pas l'autorisation de voir les métriques de cette session.",
+      "HourBeforeEnd": "Dernière heure avant la fin",
+      "LastHour": "Dernière heure",
+      "NeverStarted": "Cette session n'a jamais été exécutée et n'a donc aucune métrique.",
+      "NoMetricsInRange": "Aucune métrique n'a été collectée sur cette période.",
+      "NoMetricsYet": "Aucune métrique n'a encore été collectée.",
+      "NoPreset": "Aucun préréglage de métriques ne permet de lire l'évolution de l'utilisation.",
+      "QueryRefused": "Le serveur a refusé la requête d'évolution de l'utilisation.",
+      "StoreUnavailable": "L'évolution de l'utilisation ne peut pas être lue depuis le stockage de métriques.",
+      "Title": "Évolution de l'utilisation",
+      "TooManyRequests": "Trop de requêtes de métriques sont en cours. Actualisez pour réessayer."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Veuillez saisir une combinaison d'au moins 4 lettres, chiffres, '.', '_' et '-'.",
       "SessionNameInvalidCharacter": "Le milieu d'un nom ne peut contenir que des lettres de l'alphabet, des chiffres et des \"_\".",

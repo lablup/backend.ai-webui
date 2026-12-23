@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9b3bc27cd2d836e902b90b62dca0313e>>
+ * @generated SignedSource<<f91723d66a178022bccafbc904c26b7c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -33,7 +33,7 @@ export type SessionDetailQuery$data = {
       readonly email: string;
       readonly entityId: string;
     } | null | undefined;
-    readonly " $fragmentSpreads": FragmentRefs<"ContainerLogModalFragment" | "EditableSessionNameFragment" | "SessionActionButtonsFragment" | "SessionOverviewFragment" | "SessionReservationFragment" | "SessionStatusBadgeFragment">;
+    readonly " $fragmentSpreads": FragmentRefs<"ContainerLogModalFragment" | "EditableSessionNameFragment" | "SessionActionButtonsFragment" | "SessionOverviewFragment" | "SessionReservationFragment" | "SessionStatusBadgeFragment" | "SessionUsageTrendFragment">;
   } | null | undefined, unknown>;
 };
 export type SessionDetailQuery = {
@@ -109,7 +109,30 @@ v8 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-};
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "tag",
+  "storageKey": null
+},
+v10 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -217,6 +240,11 @@ return {
                   "args": null,
                   "kind": "FragmentSpread",
                   "name": "SessionOverviewFragment"
+                },
+                {
+                  "args": null,
+                  "kind": "FragmentSpread",
+                  "name": "SessionUsageTrendFragment"
                 }
               ],
               "storageKey": null
@@ -439,13 +467,7 @@ return {
                     "plural": false,
                     "selections": [
                       (v3/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "tag",
-                        "storageKey": null
-                      },
+                      (v9/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -492,6 +514,38 @@ return {
                 "kind": "ScalarField",
                 "name": "clusterMode",
                 "storageKey": null
+              },
+              (v9/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "SessionResourceAllocation",
+                "kind": "LinkedField",
+                "name": "resourceAllocation",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
+                    "kind": "LinkedField",
+                    "name": "requested",
+                    "plural": true,
+                    "selections": (v10/*: any*/),
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
+                    "kind": "LinkedField",
+                    "name": "used",
+                    "plural": true,
+                    "selections": (v10/*: any*/),
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
               }
             ],
             "storageKey": null
@@ -501,16 +555,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6970cc593ac4f92c44538f3618df64ba",
+    "cacheID": "739f548597293e53cd366026b21fbaff",
     "id": null,
     "metadata": {},
     "name": "SessionDetailQuery",
     "operationKind": "query",
-    "text": "query SessionDetailQuery(\n  $id: UUID!\n  $isValidId: Boolean!\n) {\n  session(id: $id) @include(if: $isValidId) {\n    entityId\n    name\n    state\n    startedAt\n    project {\n      entityId\n      id\n    }\n    user {\n      entityId\n      email\n      id\n    }\n    kernels(limit: 100) {\n      items {\n        ...ConnectedKernelListFragment\n        id\n      }\n    }\n    ...EditableSessionNameFragment\n    ...SessionStatusBadgeFragment\n    ...SessionReservationFragment\n    ...SessionActionButtonsFragment\n    ...ContainerLogModalFragment\n    ...SessionOverviewFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionOverviewFragment on Session {\n  entityId\n  priority\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    id\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...BAISessionAgentIdsFragment\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query SessionDetailQuery(\n  $id: UUID!\n  $isValidId: Boolean!\n) {\n  session(id: $id) @include(if: $isValidId) {\n    entityId\n    name\n    state\n    startedAt\n    project {\n      entityId\n      id\n    }\n    user {\n      entityId\n      email\n      id\n    }\n    kernels(limit: 100) {\n      items {\n        ...ConnectedKernelListFragment\n        id\n      }\n    }\n    ...EditableSessionNameFragment\n    ...SessionStatusBadgeFragment\n    ...SessionReservationFragment\n    ...SessionActionButtonsFragment\n    ...ContainerLogModalFragment\n    ...SessionOverviewFragment\n    ...SessionUsageTrendFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionOverviewFragment on Session {\n  entityId\n  priority\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    id\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...BAISessionAgentIdsFragment\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SessionUsageTrendFragment on Session {\n  entityId\n  state\n  tag\n  startedAt\n  terminatedAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a480aa227a4c1f8a14768d5172cd130e";
+(node as any).hash = "3ab041c8696315143a14166e5e44cc00";
 
 export default node;

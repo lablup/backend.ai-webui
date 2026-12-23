@@ -3823,6 +3823,21 @@
       "ViewMode": "表示モード",
       "WordWrap": "折り返し"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}} メモリ",
+      "AcceleratorUtilization": "{{name}} 使用率",
+      "Forbidden": "このセッションのメトリックを表示する権限がありません。",
+      "HourBeforeEnd": "終了前の1時間",
+      "LastHour": "直近1時間",
+      "NeverStarted": "このセッションは実行されなかったため、メトリックがありません。",
+      "NoMetricsInRange": "この期間に収集されたメトリックはありません。",
+      "NoMetricsYet": "まだメトリックは収集されていません。",
+      "NoPreset": "使用量の推移を読み取れるメトリックプリセットがありません。",
+      "QueryRefused": "サーバーが使用量の推移のクエリを拒否しました。",
+      "StoreUnavailable": "メトリックストアから使用量の推移を読み取れません。",
+      "Title": "使用量の推移",
+      "TooManyRequests": "実行中のメトリッククエリが多すぎます。更新して再試行してください。"
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "少なくとも4文字以上の文字、数字、「.」、「_」、「-」の組み合わせで入力してください。",
       "SessionNameInvalidCharacter": "名前の真ん中にはアルファベット、数字、'_'しか入れられません。",

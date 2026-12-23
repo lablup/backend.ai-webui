@@ -3821,6 +3821,21 @@
       "ViewMode": "Modalità di visualizzazione",
       "WordWrap": "A capo automatico"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Memoria {{name}}",
+      "AcceleratorUtilization": "Utilizzo {{name}}",
+      "Forbidden": "Non hai l’autorizzazione per vedere le metriche di questa sessione.",
+      "HourBeforeEnd": "Ultima ora prima della fine",
+      "LastHour": "Ultima ora",
+      "NeverStarted": "Questa sessione non è mai stata eseguita, quindi non ha metriche.",
+      "NoMetricsInRange": "In questo periodo non sono state raccolte metriche.",
+      "NoMetricsYet": "Non sono ancora state raccolte metriche.",
+      "NoPreset": "Nessun preset di metriche può leggere l’andamento dell’utilizzo.",
+      "QueryRefused": "Il server ha rifiutato la query sull’andamento dell’utilizzo.",
+      "StoreUnavailable": "Impossibile leggere l’andamento dell’utilizzo dall’archivio delle metriche.",
+      "Title": "Andamento dell’utilizzo",
+      "TooManyRequests": "Sono in esecuzione troppe query di metriche. Aggiorna per riprovare."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Inserisci una combinazione di almeno 4 lettere, numeri, \".\", \"_\" e \"-\".",
       "SessionNameInvalidCharacter": "Il centro di un nome può contenere solo lettere dell'alfabeto, numeri e '_'.",

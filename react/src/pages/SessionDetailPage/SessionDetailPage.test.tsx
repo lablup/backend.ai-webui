@@ -6,6 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { useWebUINavigate } from '../../hooks';
 import SessionDetailPage from './SessionDetailPage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -23,16 +24,32 @@ vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
   useSuspendedBackendaiClient: () => ({ _config: {} }),
 }));
-vi.mock('../../hooks/backendai', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
-  useCurrentUserInfo: () => [{ uuid: 'viewer-uuid' }, vi.fn()],
-}));
 vi.mock('../../hooks/useCurrentProject', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useCurrentProject')>()),
   useCurrentProjectValue: () => ({ id: 'project-id', name: 'default' }),
 }));
 vi.mock('../../hooks/useIsProjectAgnosticPage', () => ({
   useIsProjectAgnosticPage: () => false,
+}));
+
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useCurrentUserInfo: () => [{ uuid: 'viewer-uuid' }, vi.fn()],
+  useResourceSlotsDetails: () => ({
+    mergedResourceSlots: { 'cuda.device': { human_readable_name: 'GPU' } },
+  }),
+}));
+// jsdom has no layout: the chart prints the points it was given.
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }: any) => children,
+  LineChart: ({ data }: any) => (
+    <output data-testid="points">{JSON.stringify(data)}</output>
+  ),
+  CartesianGrid: () => null,
+  Line: () => null,
+  Tooltip: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
 }));
 
 // Children with their own queries, settings or client calls.
@@ -44,7 +61,16 @@ const { stub } = vi.hoisted(() => ({
     };
   },
 }));
-vi.mock('../../components/AutoUpdateFetchKeyButton', stub('refresh'));
+vi.mock('../../components/AutoUpdateFetchKeyButton', () => {
+  let count = 0;
+  return {
+    default: ({ onChange }: { onChange: (fetchKey: string) => void }) => (
+      <button type="button" onClick={() => onChange(`refresh-${++count}`)}>
+        refresh
+      </button>
+    ),
+  };
+});
 vi.mock(
   '../../components/ComputeSessionNodeItems/SessionActionButtons',
   stub('actions'),
@@ -83,53 +109,167 @@ const RouterProbe = () => {
 const renderPage = (sessionId = SESSION_ID, search = '') => {
   const environment = createMockEnvironment();
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter
-        initialEntries={[`/project/default/session/${sessionId}${search}`]}
-      >
-        <RouterProbe />
-        <Routes>
-          <Route
-            path="/project/:projectName/session/:sessionId"
-            element={
-              <Suspense fallback="loading">
-                <SessionDetailPage />
-              </Suspense>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <MemoryRouter
+          initialEntries={[`/project/default/session/${sessionId}${search}`]}
+        >
+          <RouterProbe />
+          <Routes>
+            <Route
+              path="/project/:projectName/session/:sessionId"
+              element={
+                <Suspense fallback="loading">
+                  <SessionDetailPage />
+                </Suspense>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   return { environment };
 };
 
+const sessionPayload =
+  (ownerId: string | null, overrides: Record<string, unknown> = {}) =>
+  (operation: any) =>
+    MockPayloadGenerator.generate(operation, {
+      Session: () => ({
+        entityId: SESSION_ID,
+        name: 'train-batch-01',
+        state: 'RUNNING',
+        sessionType: 'BATCH',
+        priority: 7,
+        startedAt: '2026-12-23T00:00:00Z',
+        project: { entityId: 'project-id' },
+        user: ownerId && { entityId: ownerId, email: 'owner@example.com' },
+        resourceGroup: { name: 'gpu-group' },
+        mainKernelGroup: {
+          imageName: 'python:3.12',
+          startupCommand: 'python train.py',
+          image: null,
+        },
+        terminatedAt: null,
+        tag: null,
+        resourceAllocation: {
+          requested: [
+            { slotName: 'cpu', quantity: '2' },
+            { slotName: 'cuda.device', quantity: '1' },
+          ],
+          used: [],
+        },
+        ...overrides,
+      }),
+    });
+
 const resolveSession = (
   environment: ReturnType<typeof createMockEnvironment>,
   ownerId: string | null,
+  overrides: Record<string, unknown> = {},
 ) =>
   act(async () => {
-    environment.mock.resolveMostRecentOperation((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        Session: () => ({
-          entityId: SESSION_ID,
-          name: 'train-batch-01',
-          state: 'RUNNING',
-          sessionType: 'BATCH',
-          priority: 7,
-          startedAt: '2026-12-23T00:00:00Z',
-          project: { entityId: 'project-id' },
-          user: ownerId && { entityId: ownerId, email: 'owner@example.com' },
-          resourceGroup: { name: 'gpu-group' },
-          mainKernelGroup: {
-            imageName: 'python:3.12',
-            startupCommand: 'python train.py',
-            image: null,
-          },
-        }),
-      }),
+    environment.mock.resolveMostRecentOperation(
+      sessionPayload(ownerId, overrides),
     );
   });
+
+const TEMPLATE =
+  'sum by (value_type) (backendai_container_utilization{value_type!=""})';
+
+// react-query notifies its observers in a timer.
+const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+const resolvePreset = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  queryTemplate: string | null = TEMPLATE,
+) =>
+  act(async () => {
+    environment.mock.resolveMostRecentOperation({
+      data: {
+        publicMetricPresets: {
+          items: queryTemplate ? [{ queryTemplate }] : [],
+        },
+      },
+    });
+    await tick();
+  });
+
+const series = (metric: string, kernel: string, value: string) => ({
+  metric: [
+    { key: 'container_metric_name', value: metric },
+    { key: 'backendai_kernel_id', value: kernel },
+  ],
+  values: [{ timestamp: 1000, value }],
+});
+
+const resolveMetrics = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  result: ReadonlyArray<ReturnType<typeof series>>,
+) =>
+  act(async () => {
+    environment.mock.resolveMostRecentOperation({
+      data: { scopedSessionMetric: { result } },
+    });
+    await tick();
+  });
+
+const failMetrics = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  code: string,
+) =>
+  act(async () => {
+    environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+      data: null,
+      errors: [
+        {
+          message: code,
+          path: ['scopedSessionMetric'],
+          extensions: { code },
+        },
+      ],
+    } as any);
+    await tick();
+  });
+
+type Environment = ReturnType<typeof createMockEnvironment>;
+
+const pending = (environment: Environment, name: string) =>
+  environment.mock
+    .getAllOperations()
+    .filter((operation) => operation.request.node.params.name === name);
+
+const refresh = () =>
+  userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+const answerMetrics = (environment: Environment, value: string) =>
+  act(async () => {
+    environment.mock.resolve(
+      pending(environment, 'SessionUsageTrendQuery')[0],
+      {
+        data: {
+          scopedSessionMetric: { result: [series('mem', 'a', value)] },
+        },
+      },
+    );
+    await tick();
+  });
+
+const answerRefresh = async (
+  environment: Environment,
+  overrides: Record<string, unknown> = {},
+) => {
+  await refresh();
+  await act(async () => {
+    const operation = pending(environment, 'SessionDetailQuery')[0];
+    environment.mock.resolve(
+      operation,
+      sessionPayload('viewer-uuid', overrides)(operation),
+    );
+    await tick();
+  });
+};
 
 const failSession = (
   environment: ReturnType<typeof createMockEnvironment>,
@@ -216,5 +356,257 @@ describe('SessionDetailPage', () => {
     });
 
     expect(screen.getByText('session.SessionNotFound')).toBeInTheDocument();
+  });
+
+  it('draws the last hour of each resource, merging the kernels', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+
+    const { variables } = environment.mock.getMostRecentOperation().request;
+    expect(variables.scope).toEqual({ sessionId: SESSION_ID });
+    expect(variables.input.query).toContain('cpu_util|mem|cuda_util|cuda_mem');
+    const { start, end } = variables.input.timeRange;
+    expect(Date.parse(end) - Date.parse(start)).toBe(3_600_000);
+
+    await resolveMetrics(environment, [
+      series('cpu_util', 'a', '100'),
+      series('cpu_util', 'b', '40'),
+      series('mem', 'a', '20'),
+      series('mem', 'b', '40'),
+      series('cuda_mem', 'a', '88'),
+    ]);
+
+    expect(screen.getByText('session.launcher.CPU')).toBeInTheDocument();
+    expect(screen.getByText('session.launcher.Memory')).toBeInTheDocument();
+    expect(
+      screen.getByText('session.usageTrend.AcceleratorMemory'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('session.usageTrend.AcceleratorUtilization'),
+    ).not.toBeInTheDocument();
+    // 140 % of one core over 2 slots, then the mean of the kernels.
+    expect(
+      screen.getAllByTestId('points').map((node) => node.textContent),
+    ).toEqual(
+      [70, 30, 88].map((value) => JSON.stringify([{ timestamp: 1000, value }])),
+    );
+  });
+
+  it.each([
+    ['metric-store_read_unavailable', 'StoreUnavailable'],
+    ['metric-store_read_bad-gateway', 'StoreUnavailable'],
+    ['session-metric_read_bad-request', 'QueryRefused'],
+    ['session_read_forbidden', 'Forbidden'],
+    ['session_read_too-many-requests', 'TooManyRequests'],
+  ])('shows the allocation with the reason for %s', async (code, key) => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await failMetrics(environment, code);
+
+    expect(screen.getByText(`session.usageTrend.${key}`)).toBeInTheDocument();
+    expect(
+      screen.getByText('session.launcher.ResourceAllocation'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('python train.py')).toBeInTheDocument();
+  });
+
+  it('shows the allocation when no preset can be used', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment, null);
+
+    expect(screen.getByText('session.usageTrend.NoPreset')).toBeInTheDocument();
+  });
+
+  it('says a session that has not started has no metrics yet', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'PENDING',
+      startedAt: null,
+    });
+    await resolvePreset(environment);
+
+    expect(
+      screen.getByText('session.usageTrend.NoMetricsYet'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('session.launcher.ResourceAllocation'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('reads the hour before an ended session was terminated', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'TERMINATED',
+      terminatedAt: '2026-12-23T05:00:00.000Z',
+    });
+    await resolvePreset(environment);
+
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input
+        .timeRange,
+    ).toMatchObject({
+      start: '2026-12-23T04:00:00.000Z',
+      end: '2026-12-23T05:00:00.000Z',
+    });
+    await resolveMetrics(environment, []);
+    expect(
+      screen.getByText('session.usageTrend.NoMetricsInRange'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('session.usageTrend.HourBeforeEnd'),
+    ).toBeInTheDocument();
+  });
+
+  it('recovers on the next refresh from a failed read', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
+
+    await answerRefresh(environment);
+    await answerMetrics(environment, '20');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('shows the refreshed session while the metrics do not answer', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await answerMetrics(environment, '20');
+
+    await answerRefresh(environment, { priority: 42 });
+
+    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    // The read in flight is not repeated by the next refresh.
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(1);
+    await answerRefresh(environment, { priority: 43 });
+    expect(screen.getByText('43')).toBeInTheDocument();
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(1);
+  });
+
+  it('reads the metrics once a waiting session starts', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'PENDING',
+      startedAt: null,
+    });
+    await resolvePreset(environment);
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
+
+    await answerRefresh(environment);
+    // Nothing read before the start stands in for the running session.
+    expect(
+      screen.queryByText('session.usageTrend.NoMetricsYet'),
+    ).not.toBeInTheDocument();
+    await answerMetrics(environment, '20');
+
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('reads an ended session once, unless the read was refused', async () => {
+    const { environment } = renderPage();
+    const ended = {
+      state: 'TERMINATED',
+      terminatedAt: '2026-12-23T05:00:00.000Z',
+    };
+    await resolveSession(environment, 'viewer-uuid', ended);
+    await resolvePreset(environment);
+    await failMetrics(environment, 'metric-store_read_unavailable');
+
+    await answerRefresh(environment, ended);
+    await answerMetrics(environment, '20');
+    await answerRefresh(environment, ended);
+
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('leaves the values that are not finite out of the graph', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await resolveMetrics(environment, [
+      series('mem', 'a', '20'),
+      series('mem', 'b', 'NaN'),
+      series('mem', 'c', '+Inf'),
+      {
+        ...series('mem', 'a', 'NaN'),
+        values: [{ timestamp: 1060, value: 'NaN' }],
+      },
+    ]);
+
+    expect(screen.getByTestId('points').textContent).toBe(
+      JSON.stringify([{ timestamp: 1000, value: 20 }]),
+    );
+  });
+
+  it('reads again when the card comes back after a failed first read', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'kernel.Kernels' }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'session.Overview' }),
+    );
+    await answerMetrics(environment, '20');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('recovers on the next refresh from a refresh that failed', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await answerMetrics(environment, '20');
+
+    await answerRefresh(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
+
+    await answerRefresh(environment);
+    await answerMetrics(environment, '30');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":30');
   });
 });

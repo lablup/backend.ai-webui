@@ -3825,6 +3825,21 @@
       "ViewMode": "Mode tampilan",
       "WordWrap": "Bungkus kata"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Memori {{name}}",
+      "AcceleratorUtilization": "Utilisasi {{name}}",
+      "Forbidden": "Anda tidak memiliki izin untuk melihat metrik sesi ini.",
+      "HourBeforeEnd": "Satu jam terakhir sebelum berakhir",
+      "LastHour": "Satu jam terakhir",
+      "NeverStarted": "Sesi ini tidak pernah berjalan, sehingga tidak memiliki metrik.",
+      "NoMetricsInRange": "Tidak ada metrik yang dikumpulkan pada periode ini.",
+      "NoMetricsYet": "Belum ada metrik yang dikumpulkan.",
+      "NoPreset": "Tidak ada preset metrik yang dapat membaca tren penggunaan.",
+      "QueryRefused": "Server menolak kueri tren penggunaan.",
+      "StoreUnavailable": "Tren penggunaan tidak dapat dibaca dari penyimpanan metrik.",
+      "Title": "Tren penggunaan",
+      "TooManyRequests": "Terlalu banyak kueri metrik yang berjalan. Segarkan untuk mencoba lagi."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Silakan masukkan kombinasi minimal 4 huruf, angka, '.', '_', dan '-'.",
       "SessionNameInvalidCharacter": "Bagian tengah nama hanya boleh berisi huruf alfabet, angka, dan '_'.",
