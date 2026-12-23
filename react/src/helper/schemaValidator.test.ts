@@ -198,6 +198,9 @@ describe.each([
     sectioned:
       '[resource_slots]\ncpu = 1\n\n[custom.environment]\nimage = "a"\n',
     sectionLine: 4,
+    imageOnly: 'image = "a"\n',
+    architectureOnly: 'architecture = "x86_64"\n',
+    nestedTwin: '[environ]\nmem = "a"\n\n[mem.sub]\nx = 1\n',
   },
   {
     file: 'deployment-config.yaml',
@@ -210,6 +213,9 @@ describe.each([
     sectioned:
       'resource_slots:\n  cpu: 1\ncustom:\n  environment:\n    image: a\n',
     sectionLine: 3,
+    imageOnly: 'image: a\n',
+    architectureOnly: 'architecture: x86_64\n',
+    nestedTwin: 'environ:\n  mem: a\n\nmem: 2g\n',
   },
 ])('$file schema', (c) => {
   const check = (text: string) =>
@@ -237,5 +243,42 @@ describe.each([
         line: c.sectionLine,
       },
     ]);
+  });
+
+  it('reports an unknown field at its own line, not at a nested key of the same name', async () => {
+    expect(await check(c.nestedTwin)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must NOT have additional properties ('mem')",
+        line: 4,
+      },
+    ]);
+  });
+
+  it('reports image and architecture given without each other', async () => {
+    expect(await check(c.imageOnly)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must have required property 'architecture'",
+      },
+    ]);
+    expect(await check(c.architectureOnly)).toEqual([
+      { kind: 'schema', message: "root: must have required property 'image'" },
+    ]);
+  });
+});
+
+describe('deployment-config.yaml blank keys', () => {
+  const check = (text: string) =>
+    validateTextAgainstSchema(text, 'yaml', deploymentConfigValidator);
+
+  it('reports an image whose architecture is blank', async () => {
+    expect(await check('image: a\narchitecture:\n')).toEqual([
+      { kind: 'schema', message: 'architecture: must be string', line: 2 },
+    ]);
+  });
+
+  it('accepts a blank image alone', async () => {
+    expect(await check('image:\n')).toEqual([]);
   });
 });

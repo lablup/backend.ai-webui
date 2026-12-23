@@ -5,10 +5,28 @@
   "description": "Default values for deployments created from a model folder. Stored as service-definition.toml in the folder root; deprecated in favour of deployment-config.yaml. Follows DeploymentConfigInput of the Backend.AI manager; a field the manager would ignore is reported.",
   "type": ["object", "null"],
   "additionalProperties": false,
-  "dependentRequired": {
-    "image": ["architecture"],
-    "architecture": ["image"]
-  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["image"],
+        "properties": { "image": { "type": "string" } }
+      },
+      "then": {
+        "required": ["architecture"],
+        "properties": { "architecture": { "type": "string" } }
+      }
+    },
+    {
+      "if": {
+        "required": ["architecture"],
+        "properties": { "architecture": { "type": "string" } }
+      },
+      "then": {
+        "required": ["image"],
+        "properties": { "image": { "type": "string" } }
+      }
+    }
+  ],
   "properties": {
     "image": {
       "type": ["string", "null"],
