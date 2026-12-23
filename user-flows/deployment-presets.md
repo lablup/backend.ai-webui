@@ -78,6 +78,7 @@
 - 실행: fill "#cpu" "1"
 - 실행: fill "#mem" "1"
 - 실행: fill "#replicaCount" "1"
+- 실행: wait 1000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
 - 실행: wait "[data-test-id=deployment-preset-step-navigation]:not(:has(.lucide-chevrons-right)) button[data-variant=primary]:not([aria-disabled=true]):not([disabled])"
 - 실행: wait "text=flow-deployment-presets-basic"
@@ -96,6 +97,7 @@
 - 실행: fill "#cpu" "1"
 - 실행: fill "#mem" "1"
 - 실행: fill "#replicaCount" "1"
+- 실행: wait 1000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
 - 실행: wait 2000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button[data-variant=primary]"
@@ -125,9 +127,11 @@
 - 실행: click "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
 - 실행: wait "#revisionHistoryLimit"
 - 실행: wait 2000
+- 실행: wait "#name[value=flow-deployment-presets-basic]"
 - 실행: click "#description"
 - 실행: press "flow-described"
 - 실행: fill "#revisionHistoryLimit" "37"
+- 실행: wait 1000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
 - 실행: wait 2000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button[data-variant=primary]"
@@ -156,6 +160,7 @@
 - 하는 동작: 프리셋 이름을 입력하고 삭제한다
 - 기대 결과: 삭제했다는 알림이 보이고 프리셋이 목록에서 사라진다
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-deployment-presets-basic"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait "#astryx-app-shell-main:not(:has([data-testid=bai-name-action-delete])) tbody"
