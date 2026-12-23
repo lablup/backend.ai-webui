@@ -1504,7 +1504,7 @@
     "FailedToUpdateDeployment": "배포 업데이트에 실패했습니다.",
     "FolderMounts": "폴더 마운트",
     "FolderMountsReadOnly": "새로 고른 폴더는 읽기 전용으로 마운트됩니다.",
-    "FolderMountsTooltip": "각 레플리카에 마운트하는 폴더입니다.",
+    "FolderMountsTooltip": "각 복제본에 마운트하는 폴더입니다.",
     "FromStatus": "이전 상태",
     "GeneralDeployments": "기본 배포",
     "GoToDetailPage": "배포 자세히 보기",
