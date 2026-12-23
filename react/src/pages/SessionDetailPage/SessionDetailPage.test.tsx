@@ -44,6 +44,10 @@ vi.mock('../../hooks/backendai', async (importOriginal) => ({
     mergedResourceSlots: { 'cuda.device': { human_readable_name: 'GPU' } },
   }),
 }));
+vi.mock('../../hooks/useIsDomainAdmin', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/useIsDomainAdmin')>()),
+  useEffectiveUserRole: () => 'superadmin',
+}));
 // jsdom has no layout: the chart prints the points it was given.
 vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: any) => children,
@@ -266,8 +270,10 @@ const pending = (environment: Environment, name: string) =>
     .getAllOperations()
     .filter((operation) => operation.request.node.params.name === name);
 
-const refresh = () =>
-  userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+// The page's button comes first; a tab's table may have its own.
+const refreshButton = () =>
+  screen.getAllByRole('button', { name: 'refresh' })[0];
+const refresh = () => userEvent.click(refreshButton());
 
 const answerMetrics = (environment: Environment, value: string) =>
   act(async () => {
@@ -740,10 +746,7 @@ describe('SessionDetailPage', () => {
     });
 
     expect(screen.getByText('renamed@example.com')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'refresh' })).toHaveAttribute(
-      'data-loading',
-      'false',
-    );
+    expect(refreshButton()).toHaveAttribute('data-loading', 'false');
     expect(screen.getByText('no agent 1')).toBeInTheDocument();
     await answerHistory(environment, [1, 2]);
     expect(screen.getByText('no agent 2')).toBeInTheDocument();
@@ -945,5 +948,46 @@ describe('SessionDetailPage', () => {
       await tick();
     });
     expect(errorTitle()).not.toBeInTheDocument();
+  });
+
+  const auditReads = (environment: Environment) =>
+    pending(environment, 'ScopedAuditLogQuery');
+  const answerAudit = (environment: Environment) =>
+    act(async () => {
+      const operation = auditReads(environment).at(-1)!;
+      environment.mock.resolve(
+        operation.request.node,
+        MockPayloadGenerator.generate(operation, {
+          AuditLogPage: () => ({
+            totalCount: 25,
+            // No requester, so no user search follows.
+            items: [{ id: 'log-1', triggeredBy: null }],
+          }),
+        }),
+      );
+      await tick();
+    });
+  const busyTable = () => document.querySelector('[aria-busy="true"]');
+
+  it('rereads the audit log on refresh without dimming the current page', async () => {
+    const { environment } = renderPage(SESSION_ID, '?tab=audit-log');
+    await resolveSession(environment, 'someone-else');
+    await answerAudit(environment);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
+    expect(busyTable()).toBeInTheDocument();
+    await answerAudit(environment);
+    expect(busyTable()).not.toBeInTheDocument();
+
+    await answerRefresh(environment);
+    expect(auditReads(environment).at(-1)!.request.variables.offset).toBe(10);
+    expect(busyTable()).not.toBeInTheDocument();
+
+    // The header of the next refresh does not wait for that read.
+    await answerRefresh(environment, {
+      user: { entityId: 'someone-else', email: 'renamed@example.com' },
+    });
+    expect(screen.getByText('renamed@example.com')).toBeInTheDocument();
+    expect(refreshButton()).toHaveAttribute('data-loading', 'false');
   });
 });

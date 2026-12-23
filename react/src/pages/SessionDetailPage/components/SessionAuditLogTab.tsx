@@ -8,7 +8,12 @@ import ScopedAuditLog, {
   ScopedAuditLogQuery,
 } from '../../../components/ScopedAuditLog';
 import { BAISkeleton } from 'backend.ai-ui';
-import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import React, {
+  startTransition,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+} from 'react';
 import { useQueryLoader } from 'react-relay';
 
 const SessionAuditLogTab: React.FC<{
@@ -21,15 +26,22 @@ const SessionAuditLogTab: React.FC<{
     useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
 
   // Reads on mount and again on each page refresh, keeping filter and page.
+  // A reread is a transition, so the current rows stay usable until it answers.
   const load = useEffectEvent(() => {
-    loadQuery(
-      queryRef?.variables ?? {
-        target: { entity: { type: 'session', id: sessionId } },
-        limit: 10,
-        offset: 0,
-      },
-      { fetchPolicy: queryRef ? 'network-only' : 'store-and-network' },
-    );
+    if (!queryRef) {
+      loadQuery(
+        {
+          target: { entity: { type: 'session', id: sessionId } },
+          limit: 10,
+          offset: 0,
+        },
+        { fetchPolicy: 'store-and-network' },
+      );
+      return;
+    }
+    startTransition(() => {
+      loadQuery(queryRef.variables, { fetchPolicy: 'network-only' });
+    });
   });
   useEffect(() => {
     load();
