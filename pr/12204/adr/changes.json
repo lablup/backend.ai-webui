@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-v2-session-drawer-summary",
+  "baseSha": "2b2b3d1b8d57578bcf932b252d5d2174a8a5fb0d",
+  "headSha": "6dc0135d44d788fe8dcc91efb3903f1059c4610b",
+  "adrs": [
+    {
+      "id": "0063",
+      "status": "modified",
+      "title": "A session page with its own address next to the session drawer",
+      "files": {
+        "en": {
+          "path": "adr/0063-session-page-with-its-own-address.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0063-session-page-with-its-own-address.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
