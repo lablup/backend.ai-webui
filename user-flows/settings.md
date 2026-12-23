@@ -42,27 +42,28 @@
 - 실행: press "Escape"
 - 실행: wait 1000
 - 실행: click "[data-testid=items-edit-bootstrap-script] button"
-- 실행: wait 3000
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=textbox]"
+- 실행: wait 1000
 
 ## 로그
 - 경로: /project/default/dashboard?settings=logs
 - 하는 동작: 로그 항목을 연다
 - 기대 결과: 이 브라우저가 보낸 요청의 로그가 보인다
-- 실행: wait "[data-testid=user-settings-modal]"
+- 실행: wait "[data-testid=user-settings-modal] table tbody tr"
 - 실행: wait 3000
 
 ## 로그인 세션
 - 경로: /project/default/dashboard?settings=login-sessions
 - 하는 동작: 로그인 세션 항목을 연다
 - 기대 결과: 이 계정의 로그인 세션 목록이 보인다
-- 실행: wait "[data-testid=user-settings-modal]"
+- 실행: wait "[data-testid=bai-name-action-revoke]"
 - 실행: wait 3000
 
 ## 로그인 기록
 - 경로: /project/default/dashboard?settings=login-history
 - 하는 동작: 로그인 기록 항목을 연다
 - 기대 결과: 로그인 시도 기록이 보인다
-- 실행: wait "[data-testid=user-settings-modal]"
+- 실행: wait "[data-testid=user-settings-modal] table tbody tr"
 - 실행: wait 3000
 
 ## 사용자 메뉴
