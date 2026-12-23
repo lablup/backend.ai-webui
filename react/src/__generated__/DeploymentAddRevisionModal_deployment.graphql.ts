@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<89fc876a4b85cc8d965e7ed4e6be6dd8>>
+ * @generated SignedSource<<c2a55beb1b99d2288d964d814a095049>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,7 +19,7 @@ export type DeploymentAddRevisionModal_deployment$data = {
   readonly currentRevision: {
     readonly modelMountConfig: {
       readonly vfolderId: string | null | undefined;
-    };
+    } | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource">;
   } | null | undefined;
   readonly entityId: string;

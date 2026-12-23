@@ -14,10 +14,10 @@ import type { PanelComponentProps } from '../types';
 import {
   GPU_UTIL_SOURCES,
   type GpuUtilSource,
-  gpuUtilGroupOptions,
   gpuUtilRange,
   pickGpuUtilPreset,
   seriesKey,
+  toNodeGpuQuery,
   toNodeGpuRows,
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
@@ -71,23 +71,21 @@ const readOrThrow = <T,>(
   return value;
 };
 
+type GpuUtilPreset = {
+  readonly queryTemplate: string;
+  readonly timeWindow: string | null | undefined;
+  readonly groupLabels: ReadonlyArray<string>;
+  readonly targetType: string | null | undefined;
+};
+
 const GpuUtilizationChart: React.FC<{
-  presetId: string;
+  preset: GpuUtilPreset;
   resourceGroupId: string;
   source: GpuUtilSource;
-  allowedGroupLabels: ReadonlyArray<string>;
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-}> = ({
-  presetId,
-  resourceGroupId,
-  source,
-  allowedGroupLabels,
-  timeRange,
-  label,
-  fetchKey,
-}) => {
+}> = ({ preset, resourceGroupId, source, timeRange, label, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
@@ -97,23 +95,40 @@ const GpuUtilizationChart: React.FC<{
     source,
     fetchKey,
     variables: {
-      id: presetId,
       scope: { resourceGroupId },
       input: {
+        query: toNodeGpuQuery(preset, source, timeWindow),
         timeRange: { start, end, step },
-        timeWindow,
-        ...gpuUtilGroupOptions(allowedGroupLabels, source),
       },
+      isAgent: preset.targetType === 'AGENT',
     },
   });
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
     graphql`
       query NodeGpuUtilizationPanelResultQuery(
-        $id: UUID!
-        $scope: MetricPresetScope!
-        $input: ExecuteMetricPresetInput
+        $scope: SessionMetricScope!
+        $agentScope: AgentMetricScope!
+        $input: SessionMetricQueryInput!
+        $agentInput: AgentMetricQueryInput!
+        $isAgent: Boolean!
       ) {
-        scopedMetricPresetResult(id: $id, scope: $scope, input: $input)
+        scopedSessionMetric(scope: $scope, input: $input)
+          @skip(if: $isAgent)
+          @catch(to: RESULT) {
+          status
+          result {
+            metric {
+              key
+              value
+            }
+            values {
+              timestamp
+              value
+            }
+          }
+        }
+        scopedAgentMetric(scope: $agentScope, input: $agentInput)
+          @include(if: $isAgent)
           @catch(to: RESULT) {
           status
           result {
@@ -129,11 +144,17 @@ const GpuUtilizationChart: React.FC<{
         }
       }
     `,
-    deferred.variables,
+    {
+      ...deferred.variables,
+      agentScope: deferred.variables.scope,
+      agentInput: deferred.variables.input,
+    },
     { fetchPolicy: 'store-and-network', fetchKey: deferred.fetchKey },
   );
   const result = readOrThrow(
-    data.scopedMetricPresetResult,
+    deferred.variables.isAgent
+      ? data.scopedAgentMetric
+      : data.scopedSessionMetric,
     'the GPU utilization preset result',
   );
   if (result && result.status !== 'success') {
@@ -232,9 +253,10 @@ const NodeGpuUtilization: React.FC<{
         publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit)
           @catch(to: RESULT) {
           items {
-            entityId
             metricName
             queryTemplate
+            timeWindow
+            targetType
             rank
             groupLabels
           }
@@ -245,12 +267,7 @@ const NodeGpuUtilization: React.FC<{
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   const picked = pickGpuUtilPreset(
-    (
-      readOrThrow(data.publicMetricPresets, 'the metric presets')?.items ?? []
-    ).map((preset) => ({
-      ...preset,
-      options: { groupLabels: preset.groupLabels },
-    })),
+    readOrThrow(data.publicMetricPresets, 'the metric presets')?.items ?? [],
   );
   const source = picked?.source ?? null;
   const reportSource = useEffectEvent(() => onSourceChange(source));
@@ -269,10 +286,9 @@ const NodeGpuUtilization: React.FC<{
   }
   return (
     <GpuUtilizationChart
-      presetId={picked.preset.entityId}
+      preset={picked.preset}
       resourceGroupId={resourceGroupId}
       source={picked.source}
-      allowedGroupLabels={picked.preset.groupLabels}
       timeRange={timeRange}
       label={label}
       fetchKey={fetchKey}

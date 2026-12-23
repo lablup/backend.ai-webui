@@ -26,7 +26,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -93,10 +93,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
   const { logger } = useBAILogger();
   const currentUserRole = useCurrentUserRole();
 
-  const preset = useFragment(
+  const presetData = useFragment(
     graphql`
       fragment PrometheusQueryPresetEditorModalFragment on MetricPreset {
-        id
         entityId
         name
         description
@@ -111,12 +110,16 @@ const PrometheusQueryPresetEditorModal: React.FC<
     `,
     presetFrgmt ?? null,
   );
+  // `MetricPreset` has no `id`, so Relay keys a list's record by its position and a refetch
+  // can put another preset in it: the preset the modal opened with is kept.
+  const [preset] = useState(presetData);
 
   // The parent unmounts this modal on close via `BAIUnmountAfterClose`, so a
   // fresh form instance re-applies `initialValues` on every open — stale values
   // are never carried across reopens (FR-3326).
   const [form] = Form.useForm<PrometheusQueryPresetFormValues>();
   const watchedQueryTemplate = Form.useWatch('queryTemplate', form);
+  const watchedTargetType = Form.useWatch('targetType', form);
 
   const [commitCreateMutation, isInflightCreate] =
     useMutation<PrometheusQueryPresetEditorModalCreateMutation>(graphql`
@@ -124,7 +127,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         $input: CreateMetricPresetInput!
       ) {
         adminCreateMetricPreset(input: $input) {
-          id
+          entityId
           name
           description
           rank
@@ -146,7 +149,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         $input: UpdateMetricPresetInput!
       ) {
         updateMetricPreset(id: $id, input: $input) {
-          id
+          entityId
           name
           description
           rank
@@ -159,7 +162,6 @@ const PrometheusQueryPresetEditorModal: React.FC<
           targetType
           updatedAt
           category {
-            id
             entityId
             name
           }
@@ -371,6 +373,11 @@ const PrometheusQueryPresetEditorModal: React.FC<
           extra={
             currentUserRole === 'superadmin' ? (
               <PrometheusQueryTemplatePreview
+                isNodeMetric={
+                  (watchedTargetType ??
+                    preset?.targetType ??
+                    initialValues?.targetType) === 'AGENT'
+                }
                 queryTemplate={
                   // `Form.useWatch` is `undefined` on the first render; the
                   // known template lets the preview fetch without waiting a tick.

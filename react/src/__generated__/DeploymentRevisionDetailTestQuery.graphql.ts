@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d6553c3262e41ce5e02dfc01c09eb455>>
+ * @generated SignedSource<<293853439961cac4ee28532ea3646dc2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -488,7 +488,7 @@ return {
         },
         "deploymentRevision.modelMountConfig": {
           "enumValues": null,
-          "nullable": false,
+          "nullable": true,
           "plural": false,
           "type": "ModelMountConfig"
         },
@@ -573,7 +573,7 @@ return {
         "deploymentRevision.runtimeVariant.presets.items.id": (v12/*: any*/),
         "deploymentRevision.runtimeVariant.presets.items.key": (v13/*: any*/),
         "deploymentRevision.runtimeVariant.presets.items.name": (v13/*: any*/),
-        "deploymentRevision.runtimeVariantId": (v11/*: any*/)
+        "deploymentRevision.runtimeVariantId": (v15/*: any*/)
       }
     },
     "name": "DeploymentRevisionDetailTestQuery",

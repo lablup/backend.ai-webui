@@ -12,6 +12,8 @@
 - A card shows counts over time only as counts the manager computed. A total for the whole period is the sum of the bucket counts the card read. A card that reads a field giving values only per project or per resource group shows them as separate rows, and the client does not add values across projects or resource groups.
 - A card the viewer has no permission to read is hidden. When data the client already has tells, the catalog leaves the card out; otherwise the error code in the response tells. No separate request checks permissions. A card whose range a card setting narrowed, and a custom panel, are not hidden and show a notice inside the card.
 
+> How the node GPU utilization card runs its preset (`prometheusQueryPresetResult`) is superseded by [ADR 0067](0067-metric-preset-queries-composed-in-the-webui.md).
+
 ## Context
 
 - **Card scope**: Before #10580, each dashboard card decided its own range. The "My Sessions" card counted every session in the project for an admin, and the screen did not show which range it used (#9839, #7843).

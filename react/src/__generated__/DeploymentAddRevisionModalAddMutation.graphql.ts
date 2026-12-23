@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c09e75f6ef73ce318786121137c81914>>
+ * @generated SignedSource<<593eb1bce1fcb7d9400cb771feea348d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type AddDeploymentRevisionInput = {
   activate?: boolean | null | undefined;
@@ -20,10 +21,13 @@ export type AddDeploymentRevisionInput = {
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
   environ?: unknown | null | undefined;
+  healthCheck?: DeploymentHealthCheckInput | null | undefined;
   imageId?: string | null | undefined;
+  metricsEndpoint?: DeploymentMetricsEndpointInput | null | undefined;
   modelDefinition?: unknown | null | undefined;
-  modelMountConfig: ModelMountConfigInput;
+  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
+  ports?: ReadonlyArray<DeploymentRevisionPortInput> | null | undefined;
   presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
   resourceOpts?: unknown | null | undefined;
   resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
@@ -46,6 +50,23 @@ export type ModelMountConfigInput = {
   permission?: VFolderMountPermission | null | undefined;
   subpath?: string | null | undefined;
   vfolderId: string;
+};
+export type DeploymentRevisionPortInput = {
+  port: number;
+  protocol: DeploymentPortProtocol;
+};
+export type DeploymentHealthCheckInput = {
+  expectedStatusCode?: number | null | undefined;
+  initialDelay?: number | null | undefined;
+  interval?: number | null | undefined;
+  maxRetries?: number | null | undefined;
+  maxWaitTime?: number | null | undefined;
+  path?: string | null | undefined;
+  port: number;
+};
+export type DeploymentMetricsEndpointInput = {
+  path: string;
+  port: number;
 };
 export type DeploymentRevisionMountInput = {
   mountDestination?: string | null | undefined;

@@ -30,7 +30,7 @@ const renderPreview = (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
         <AutoScalingRuleMetricPreview
-          presetId="11111111-1111-4111-8111-111111111111"
+          queryTemplate="avg(backendai_container_utilization)"
           deploymentId="22222222-2222-4222-8222-222222222222"
         />
       </Suspense>
@@ -40,23 +40,39 @@ const renderPreview = (
 };
 
 describe('AutoScalingRuleMetricPreview', () => {
-  it('shows the latest value of the preset for the deployment', async () => {
-    const environment = renderPreview({
-      MetricPresetResult: () => ({
+  it('shows the latest value of the query', async () => {
+    renderPreview({
+      SessionMetricResult: () => ({
         status: 'success',
         result: [{ values: [{ timestamp: 1, value: '42.456' }] }],
       }),
     });
     expect(await screen.findByText('42.46')).toBeInTheDocument();
-    expect(
-      environment.mock.getAllOperations().length === 0 ||
-        environment.mock.getAllOperations()[0].request.variables,
-    ).toBeTruthy();
+  });
+
+  it('runs the query for the deployment', () => {
+    const environment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <AutoScalingRuleMetricPreview
+            queryTemplate="avg(backendai_container_utilization)"
+            deploymentId="22222222-2222-4222-8222-222222222222"
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    expect(environment.mock.getMostRecentOperation().request.variables).toEqual(
+      {
+        query: 'avg(backendai_container_utilization)',
+        deploymentId: '22222222-2222-4222-8222-222222222222',
+      },
+    );
   });
 
   it('shows no data when the result has no series', async () => {
     renderPreview({
-      MetricPresetResult: () => ({ status: 'success', result: [] }),
+      SessionMetricResult: () => ({ status: 'success', result: [] }),
     });
     expect(
       await screen.findByText('autoScalingRule.NoDataAvailable'),
@@ -65,7 +81,7 @@ describe('AutoScalingRuleMetricPreview', () => {
 
   it('shows the failure when the status is not success', async () => {
     renderPreview({
-      MetricPresetResult: () => ({ status: 'error', result: [] }),
+      SessionMetricResult: () => ({ status: 'error', result: [] }),
     });
     expect(
       await screen.findByText('autoScalingRule.QueryExecutionFailed'),

@@ -15,23 +15,24 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface AutoScalingRuleMetricPreviewProps {
-  presetId: string;
+  /** The query of the selected metric preset. */
+  queryTemplate: string;
   deploymentId: string;
 }
 
 /**
- * The current value of a metric preset for one deployment
- * (`scopedMetricPresetResult`). Server errors (no permission, no metric
+ * The current value of a metric preset's query for one deployment
+ * (`scopedSessionMetric`). Server errors (no permission, no metric
  * store) are shown inline.
  */
 const AutoScalingRuleMetricPreview: React.FC<
   AutoScalingRuleMetricPreviewProps
-> = ({ presetId, deploymentId }) => {
+> = ({ queryTemplate, deploymentId }) => {
   'use memo';
   const { t } = useTranslation();
   return (
     <ErrorBoundary
-      resetKeys={[presetId, deploymentId]}
+      resetKeys={[queryTemplate, deploymentId]}
       fallbackRender={({ error }) => (
         <BAIText type="danger">
           {extractErrorMessage(
@@ -45,7 +46,7 @@ const AutoScalingRuleMetricPreview: React.FC<
         fallback={<LoaderCircle className="bai-icon-spin" size="1em" />}
       >
         <AutoScalingRuleMetricPreviewContent
-          presetId={presetId}
+          queryTemplate={queryTemplate}
           deploymentId={deploymentId}
         />
       </Suspense>
@@ -55,22 +56,22 @@ const AutoScalingRuleMetricPreview: React.FC<
 
 const AutoScalingRuleMetricPreviewContent: React.FC<
   AutoScalingRuleMetricPreviewProps
-> = ({ presetId, deploymentId }) => {
+> = ({ queryTemplate, deploymentId }) => {
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredKey = useDeferredValue(fetchKey);
 
-  const { scopedMetricPresetResult } =
+  const { scopedSessionMetric } =
     useLazyLoadQuery<AutoScalingRuleMetricPreviewQuery>(
       graphql`
         query AutoScalingRuleMetricPreviewQuery(
-          $presetId: UUID!
           $deploymentId: UUID!
+          $query: String!
         ) {
-          scopedMetricPresetResult(
-            id: $presetId
+          scopedSessionMetric(
             scope: { deploymentId: $deploymentId }
+            input: { query: $query }
           ) {
             status
             result {
@@ -82,11 +83,11 @@ const AutoScalingRuleMetricPreviewContent: React.FC<
           }
         }
       `,
-      { presetId, deploymentId },
+      { deploymentId, query: queryTemplate },
       { fetchPolicy: 'network-only', fetchKey: deferredKey },
     );
 
-  const hadDomainError = scopedMetricPresetResult.status !== 'success';
+  const hadDomainError = scopedSessionMetric.status !== 'success';
 
   return hadDomainError ? (
     <BAIText type="danger">{t('autoScalingRule.QueryExecutionFailed')}</BAIText>
@@ -94,7 +95,7 @@ const AutoScalingRuleMetricPreviewContent: React.FC<
     <BAIFlex gap="xxs">
       <BAIText type="secondary">{t('autoScalingRule.CurrentValue')}:</BAIText>
       <BAIText type="secondary">
-        {formatPreviewValue(scopedMetricPresetResult.result, t) ??
+        {formatPreviewValue(scopedSessionMetric.result, t) ??
           t('autoScalingRule.NoDataAvailable')}
       </BAIText>
       <BAIButton

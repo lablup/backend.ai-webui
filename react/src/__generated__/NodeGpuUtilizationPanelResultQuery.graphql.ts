@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fe202ec4af38529eb09b9297160fbff6>>
+ * @generated SignedSource<<9dc7de2f83c9e2874d66c36de14779bf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type MetricPresetScope = {
+export type SessionMetricScope = {
   agentId?: string | null | undefined;
   deploymentId?: string | null | undefined;
   domainId?: string | null | undefined;
@@ -19,28 +19,54 @@ export type MetricPresetScope = {
   sessionId?: string | null | undefined;
   userId?: string | null | undefined;
 };
-export type ExecuteMetricPresetInput = {
-  filterLabels?: ReadonlyArray<MetricPresetLabelInput> | null | undefined;
-  groupLabels?: ReadonlyArray<string> | null | undefined;
-  timeRange?: MetricPresetTimeRangeInput | null | undefined;
-  timeWindow?: string | null | undefined;
+export type AgentMetricScope = {
+  agentId?: string | null | undefined;
+  resourceGroupId?: string | null | undefined;
 };
-export type MetricPresetTimeRangeInput = {
+export type SessionMetricQueryInput = {
+  dataSourceId?: string | null | undefined;
+  query: string;
+  time?: string | null | undefined;
+  timeRange?: SessionMetricTimeRangeInput | null | undefined;
+};
+export type SessionMetricTimeRangeInput = {
   end: string;
   start: string;
   step: string;
 };
-export type MetricPresetLabelInput = {
-  key: string;
-  value: string;
+export type AgentMetricQueryInput = {
+  dataSourceId?: string | null | undefined;
+  query: string;
+  time?: string | null | undefined;
+  timeRange?: AgentMetricTimeRangeInput | null | undefined;
+};
+export type AgentMetricTimeRangeInput = {
+  end: string;
+  start: string;
+  step: string;
 };
 export type NodeGpuUtilizationPanelResultQuery$variables = {
-  id: string;
-  input?: ExecuteMetricPresetInput | null | undefined;
-  scope: MetricPresetScope;
+  agentInput: AgentMetricQueryInput;
+  agentScope: AgentMetricScope;
+  input: SessionMetricQueryInput;
+  isAgent: boolean;
+  scope: SessionMetricScope;
 };
 export type NodeGpuUtilizationPanelResultQuery$data = {
-  readonly scopedMetricPresetResult: Result<{
+  readonly scopedAgentMetric?: Result<{
+    readonly result: ReadonlyArray<{
+      readonly metric: ReadonlyArray<{
+        readonly key: string;
+        readonly value: string;
+      }>;
+      readonly values: ReadonlyArray<{
+        readonly timestamp: number;
+        readonly value: string;
+      }>;
+    }>;
+    readonly status: string;
+  }, unknown>;
+  readonly scopedSessionMetric?: Result<{
     readonly result: ReadonlyArray<{
       readonly metric: ReadonlyArray<{
         readonly key: string;
@@ -63,33 +89,65 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "id"
+  "name": "agentInput"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "input"
+  "name": "agentScope"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "input"
 },
 v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "isAgent"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scope"
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "status",
+  "storageKey": null
+},
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v4 = {
+v7 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "key",
+    "storageKey": null
+  },
+  (v6/*: any*/)
+],
+v8 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "timestamp",
+    "storageKey": null
+  },
+  (v6/*: any*/)
+],
+v9 = {
   "alias": null,
   "args": [
-    {
-      "kind": "Variable",
-      "name": "id",
-      "variableName": "id"
-    },
     {
       "kind": "Variable",
       "name": "input",
@@ -101,22 +159,16 @@ v4 = {
       "variableName": "scope"
     }
   ],
-  "concreteType": "MetricPresetResult",
+  "concreteType": "SessionMetricResult",
   "kind": "LinkedField",
-  "name": "scopedMetricPresetResult",
+  "name": "scopedSessionMetric",
   "plural": false,
   "selections": [
+    (v5/*: any*/),
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "status",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "MetricPresetSeries",
+      "concreteType": "SessionMetricSeries",
       "kind": "LinkedField",
       "name": "result",
       "plural": true,
@@ -124,39 +176,75 @@ v4 = {
         {
           "alias": null,
           "args": null,
-          "concreteType": "MetricPresetLabel",
+          "concreteType": "SessionMetricLabel",
           "kind": "LinkedField",
           "name": "metric",
           "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "key",
-              "storageKey": null
-            },
-            (v3/*: any*/)
-          ],
+          "selections": (v7/*: any*/),
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
-          "concreteType": "MetricPresetValue",
+          "concreteType": "SessionMetricValue",
           "kind": "LinkedField",
           "name": "values",
           "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "timestamp",
-              "storageKey": null
-            },
-            (v3/*: any*/)
-          ],
+          "selections": (v8/*: any*/),
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": [
+    {
+      "kind": "Variable",
+      "name": "input",
+      "variableName": "agentInput"
+    },
+    {
+      "kind": "Variable",
+      "name": "scope",
+      "variableName": "agentScope"
+    }
+  ],
+  "concreteType": "AgentMetricResult",
+  "kind": "LinkedField",
+  "name": "scopedAgentMetric",
+  "plural": false,
+  "selections": [
+    (v5/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AgentMetricSeries",
+      "kind": "LinkedField",
+      "name": "result",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "AgentMetricLabel",
+          "kind": "LinkedField",
+          "name": "metric",
+          "plural": true,
+          "selections": (v7/*: any*/),
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "AgentMetricValue",
+          "kind": "LinkedField",
+          "name": "values",
+          "plural": true,
+          "selections": (v8/*: any*/),
           "storageKey": null
         }
       ],
@@ -170,16 +258,37 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "NodeGpuUtilizationPanelResultQuery",
     "selections": [
       {
-        "kind": "CatchField",
-        "field": (v4/*: any*/),
-        "to": "RESULT"
+        "condition": "isAgent",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "kind": "CatchField",
+            "field": (v9/*: any*/),
+            "to": "RESULT"
+          }
+        ]
+      },
+      {
+        "condition": "isAgent",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "kind": "CatchField",
+            "field": (v10/*: any*/),
+            "to": "RESULT"
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -188,27 +297,44 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v0/*: any*/),
+      (v4/*: any*/),
+      (v1/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/)
+      (v0/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Operation",
     "name": "NodeGpuUtilizationPanelResultQuery",
     "selections": [
-      (v4/*: any*/)
+      {
+        "condition": "isAgent",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          (v9/*: any*/)
+        ]
+      },
+      {
+        "condition": "isAgent",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          (v10/*: any*/)
+        ]
+      }
     ]
   },
   "params": {
-    "cacheID": "13f6de67aab278b1dc5d3d9344d64244",
+    "cacheID": "d4803df2a7677ec997aa2736450e6fcd",
     "id": null,
     "metadata": {},
     "name": "NodeGpuUtilizationPanelResultQuery",
     "operationKind": "query",
-    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $id: UUID!\n  $scope: MetricPresetScope!\n  $input: ExecuteMetricPresetInput\n) {\n  scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $scope: SessionMetricScope!\n  $agentScope: AgentMetricScope!\n  $input: SessionMetricQueryInput!\n  $agentInput: AgentMetricQueryInput!\n  $isAgent: Boolean!\n) {\n  scopedSessionMetric(scope: $scope, input: $input) @skip(if: $isAgent) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n  scopedAgentMetric(scope: $agentScope, input: $agentInput) @include(if: $isAgent) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9e2b2ffbf58ae7c75f50b88be867fec7";
+(node as any).hash = "2d7304f52e7f4df90dc3325440545fbc";
 
 export default node;
