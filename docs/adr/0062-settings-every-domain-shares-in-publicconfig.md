@@ -10,7 +10,6 @@
 
 - **Earlier rule**: ADR 0028 stores a setting per domain, in `publicConfigByDomain.<domain>.settings` or `domainConfig.settings`.
 - **Manager definition**: The v2 manager defines `publicConfig` with the single allow-list scope `public` (rank 100). The document is not split by domain.
-- **Older server**: A server without the definition answers an empty document for the name.
 
 ## Diagram
 
@@ -22,20 +21,20 @@ flowchart LR
   state["loginConfigState"]
   format["getMaxDecimalPlaces"]
   page -- "superadmin saves" --> doc
-  doc --> signin
-  signin --> state
-  state --> format
+  doc -- "myAppConfigs answer" --> signin
+  signin -- "readWebUISettingsRow result" --> state
+  state -- "setMaxDecimalPlaces" --> format
 ```
 
 ## Decision
 
 ### 1. A third scope in the definition table
 
-`WEBUI_SETTING_DEFINITIONS` gives a shared setting the scope `global`. The merge, the validation, and the save are those of ADR 0028.
+`WEBUI_SETTING_DEFINITIONS` gives a shared setting the scope `global`. `withWebUISettings` applies `globalWebUISettingsState` after the public and domain documents, and ignores a key found in a document of another scope. The validation is that of ADR 0028. System Settings saves with `upsertScopedAppConfig` on the `settings` key of `publicConfig` (ADR 0033), and its JSON Config reads and writes the values under `global`.
 
 ### 2. Read at sign-in
 
-The sign-in query asks `myAppConfigs` for `publicConfig` too. With no value the code default holds. A change shows to a user from the next sign-in.
+The sign-in query asks `myAppConfigs` for `publicConfig` too, and passes the value to `setMaxDecimalPlaces`. With no value, or on a server without the definition, the code default holds. A change shows to another user from the next sign-in or page load, and numbers already on screen are not formatted again. `loadConfigFromWebServer` clears the value when the user joins another server.
 
 ### 3. Reset all leaves it
 
