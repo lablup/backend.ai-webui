@@ -411,23 +411,26 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     const previous = [
       ...(followsPrevious && acceleratorSlot ? [acceleratorSlot] : []),
       ...otherAcceleratorSlots,
-    ].filter((s) => s.slotName !== fromForm?.slotName);
+      // A kind chosen in the field follows the screen, also at 0.
+    ].filter(
+      (s) =>
+        s.slotName !== fromForm?.slotName &&
+        s.slotName !== pickedAccelerator?.slotName,
+    );
     const lost = isImageChanged
       ? previous.filter((s) => !isUsable(s.slotName))
       : [];
-    // The user's choice the form took back for an image. It stays at 0 when a
-    // supporting image follows, so support now says nothing about it.
+    // The user's choice the form took back. It stays at 0 when a supporting
+    // image follows, so support now says nothing about it.
     const { slotName, quantity } = pickedAccelerator ?? {};
     const lostChoice =
-      !fromForm && slotName && (quantity ?? 0) > 0
+      slotName && slotName !== fromForm?.slotName && (quantity ?? 0) > 0
         ? [{ slotName, quantity }]
         : [];
-    const isLostChoice = (s: { slotName: string }) =>
-      s.slotName === lostChoice[0]?.slotName;
     return {
       fromForm,
-      kept: previous.filter((s) => !lost.includes(s) && !isLostChoice(s)),
-      dropped: [...lostChoice, ...lost.filter((s) => !isLostChoice(s))],
+      kept: previous.filter((s) => !lost.includes(s)),
+      dropped: [...lostChoice, ...lost],
     };
   };
   const slotList = (
@@ -881,8 +884,9 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       };
     });
     const { resource } = values;
-    // A create has no amounts until the resource form loaded.
-    if (!resource?.mem) {
+    // Until the resource form shows its fields, the amounts are the initial
+    // zeros. A revision read from the previous one has its own.
+    if (!source && !_.has(formRef.current?.getFieldsValue(), 'resource.mem')) {
       message.error(t('deployment.ResourcesNotReady'));
       return;
     }

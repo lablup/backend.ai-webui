@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Хурдасгуурын тоо",
     "AcceleratorAmountRequired": "0-ээс их тоо хэмжээг оруулна уу.",
     "AcceleratorTypeRequired": "Нэмэх хурдасгуурыг сонгоно уу.",
-    "AcceleratorsDropped": "Имижид тохируулахад дараах хурдасгуурууд орхигдоно: {{slots}}",
+    "AcceleratorsDropped": "Дараах хурдасгуурууд орхигдоно: {{slots}}",
     "AccessToken": "Хандалтын токен",
     "AccessTokens": "Хандалтын токенууд",
     "ActivePool": "Идэвхтэй сан",

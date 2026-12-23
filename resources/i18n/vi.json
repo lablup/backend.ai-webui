@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Số lượng bộ tăng tốc",
     "AcceleratorAmountRequired": "Nhập số lượng lớn hơn 0.",
     "AcceleratorTypeRequired": "Chọn bộ tăng tốc cần thêm.",
-    "AcceleratorsDropped": "Khi điều chỉnh theo image, các bộ tăng tốc sau bị bỏ qua: {{slots}}",
+    "AcceleratorsDropped": "Các bộ tăng tốc sau bị bỏ qua: {{slots}}",
     "AccessToken": "Mã thông báo truy cập",
     "AccessTokens": "Mã thông báo truy cập",
     "ActivePool": "Pool Hoạt Động",

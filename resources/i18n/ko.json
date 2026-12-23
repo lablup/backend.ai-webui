@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "가속기 수량",
     "AcceleratorAmountRequired": "0보다 큰 수량을 입력해주세요.",
     "AcceleratorTypeRequired": "추가할 가속기를 선택해주세요.",
-    "AcceleratorsDropped": "이미지에 맞추면서 다음 가속기가 빠집니다: {{slots}}",
+    "AcceleratorsDropped": "다음 가속기는 빠집니다: {{slots}}",
     "AccessToken": "액세스 토큰",
     "AccessTokens": "액세스 토큰",
     "ActivePool": "활성 풀",

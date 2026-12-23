@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Количество ускорителей",
     "AcceleratorAmountRequired": "Введите количество больше 0.",
     "AcceleratorTypeRequired": "Выберите добавляемый ускоритель.",
-    "AcceleratorsDropped": "После подстройки под образ эти ускорители пропускаются: {{slots}}",
+    "AcceleratorsDropped": "Эти ускорители пропускаются: {{slots}}",
     "AccessToken": "Токен доступа",
     "AccessTokens": "Токены доступа",
     "ActivePool": "Активный пул",

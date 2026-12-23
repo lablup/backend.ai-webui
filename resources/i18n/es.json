@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Cantidad de aceleradores",
     "AcceleratorAmountRequired": "Introduzca una cantidad mayor que 0.",
     "AcceleratorTypeRequired": "Seleccione el acelerador que desea añadir.",
-    "AcceleratorsDropped": "Al ajustar a la imagen se omiten estos aceleradores: {{slots}}",
+    "AcceleratorsDropped": "Se omiten estos aceleradores: {{slots}}",
     "AccessToken": "Token de acceso",
     "AccessTokens": "Tokens de acceso",
     "ActivePool": "Pool Activo",

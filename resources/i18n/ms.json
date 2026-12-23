@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Jumlah pemecut",
     "AcceleratorAmountRequired": "Masukkan jumlah lebih besar daripada 0.",
     "AcceleratorTypeRequired": "Pilih pemecut untuk ditambah.",
-    "AcceleratorsDropped": "Pemecut berikut digugurkan selepas diselaraskan dengan imej: {{slots}}",
+    "AcceleratorsDropped": "Pemecut berikut digugurkan: {{slots}}",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",

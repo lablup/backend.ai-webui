@@ -1412,7 +1412,7 @@
     "AcceleratorAmount": "Jumlah akselerator",
     "AcceleratorAmountRequired": "Masukkan jumlah lebih besar dari 0.",
     "AcceleratorTypeRequired": "Pilih akselerator yang akan ditambahkan.",
-    "AcceleratorsDropped": "Akselerator berikut dihilangkan setelah disesuaikan dengan image: {{slots}}",
+    "AcceleratorsDropped": "Akselerator berikut dihilangkan: {{slots}}",
     "AccessToken": "Token Akses",
     "AccessTokens": "Token Akses",
     "ActivePool": "Pool Aktif",

@@ -93,17 +93,24 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => {
   };
 });
 
+const resourceForm = vi.hoisted(() => ({ isLoading: false }));
+
 vi.mock('../../../hooks/hooksUsingRelay', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks/hooksUsingRelay')>()),
-  useCurrentResourcePolicyLazyLoadQuery: () => [
-    {
-      resourcePolicy: {
-        maxContainersPerSession: 4,
-        maxConcurrentSessions: 10,
+  // Only the resource form reads the policy, so withholding it leaves that
+  // form in its loading state.
+  useCurrentResourcePolicyLazyLoadQuery: () => {
+    if (resourceForm.isLoading) throw new Promise(() => {});
+    return [
+      {
+        resourcePolicy: {
+          maxContainersPerSession: 4,
+          maxConcurrentSessions: 10,
+        },
       },
-    },
-    vi.fn(),
-  ],
+      vi.fn(),
+    ];
+  },
 }));
 
 const login = vi.hoisted(() => ({
@@ -492,6 +499,23 @@ const command = () =>
 const imageVersionSelected = () =>
   waitFor(() => expect(screen.getAllByText(/1\.4/).length).toBeGreaterThan(0));
 
+// The accelerator number of the real resource form has no name of its own.
+const acceleratorInput = () =>
+  screen
+    .getAllByRole('spinbutton')
+    .find((input) =>
+      input
+        .closest('[class*=form-item]')
+        ?.textContent?.includes('session.launcher.AIAccelerator'),
+    )!;
+
+const settle = () =>
+  act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+
+// The resource fields show once the slots of the group have arrived.
+const resourcesShown = () =>
+  waitFor(() => expect(acceleratorInput()).toBeInTheDocument());
+
 // Whether the form picks a preset itself depends on whether the presets or the
 // group's slots answer first, so a test that needs one chooses it.
 const choosePreset = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -508,6 +532,10 @@ const choosePreset = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('general deployment window', () => {
+  afterEach(() => {
+    resourceForm.isLoading = false;
+  });
+
   it('creates a deployment from an image with no model field', async () => {
     const user = userEvent.setup();
     const environment = renderCreate();
@@ -530,6 +558,7 @@ describe('general deployment window', () => {
       screen.getByRole('textbox', { name: 'deployment.HealthCheckPath' }),
       '/health',
     );
+    await resourcesShown();
     await user.click(screen.getByRole('button', { name: 'button.Create' }));
 
     const { input } = await sentInput(
@@ -576,6 +605,7 @@ describe('general deployment window', () => {
         screen.getByRole('spinbutton', { name: 'deployment.Port 1' }),
         '8080',
       );
+      await settle();
       await choosePreset(user);
       await user.click(screen.getByRole('button', { name: 'button.Create' }));
 
@@ -593,6 +623,42 @@ describe('general deployment window', () => {
       });
     },
   );
+
+  it('creates nothing while the resource form is loading', async () => {
+    const user = userEvent.setup();
+    resourceForm.isLoading = true;
+    const environment = renderCreate();
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'docs-web',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await imageVersionSelected();
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'deployment.Port 1' }),
+      '8080',
+    );
+    await settle();
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+
+    expect(
+      (await screen.findAllByText('deployment.ResourcesNotReady')).length,
+    ).toBeGreaterThan(0);
+    expect(
+      operationNamed(environment, 'GeneralDeploymentModalCreateMutation'),
+    ).toBeUndefined();
+  });
+
+  it('adds a revision from the previous one while the resource form is loading', async () => {
+    const user = userEvent.setup();
+    resourceForm.isLoading = true;
+    const environment = await renderAddRevision();
+    await imageVersionSelected();
+    await settle();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual(REVISION.resourceSlots);
+  });
 
   it('says why nothing is created when the group name cannot be read', async () => {
     const user = userEvent.setup();
@@ -1122,19 +1188,6 @@ describe('general deployment window', () => {
     await user.click(screen.getByRole('option', { name: /2\.0/ }));
   };
 
-  // The accelerator number of the real resource form has no name of its own.
-  const acceleratorInput = () =>
-    screen
-      .getAllByRole('spinbutton')
-      .find((input) =>
-        input
-          .closest('[class*=form-item]')
-          ?.textContent?.includes('session.launcher.AIAccelerator'),
-      )!;
-
-  const settle = () =>
-    act(() => new Promise((resolve) => setTimeout(resolve, 400)));
-
   const addRevision = async (
     user: ReturnType<typeof userEvent.setup>,
     environment: RelayMockEnvironment,
@@ -1289,6 +1342,34 @@ describe('general deployment window', () => {
     expect(
       screen.queryByText('deployment.AcceleratorsDropped'),
     ).not.toBeInTheDocument();
+  });
+
+  it('sends nothing of a kind the user chose and set to zero', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision();
+    await imageVersionSelected();
+    await settle();
+    await user.click(
+      screen
+        .getAllByRole('button', { expanded: false })
+        .find((button) => button.textContent?.startsWith('GPU'))!,
+    );
+    // Both kinds are labelled `GPU`; the second one is ROCm.
+    await user.click(screen.getAllByRole('option', { name: 'GPU' })[1]);
+    await settle();
+    await user.clear(acceleratorInput());
+    await user.type(acceleratorInput(), '0');
+    await user.tab();
+    await settle();
+    expect(
+      screen.queryByText('deployment.OtherAcceleratorsKept'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.AcceleratorsDropped'),
+    ).not.toBeInTheDocument();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual(BASE_SLOTS);
   });
 
   it('sends the other kind the user chose', async () => {
