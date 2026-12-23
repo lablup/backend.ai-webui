@@ -5221,7 +5221,8 @@
       "tabs": [
         {
           "param": "mode",
-          "key": "all"
+          "key": "all",
+          "labelKey": "data.All"
         },
         {
           "param": "mode",
@@ -5314,7 +5315,6 @@
         "button.Share",
         "button.Yes",
         "credential.LastUsed",
-        "data.All",
         "data.AllowsLettersNumbersAnd-_Dot",
         "data.BelongsToDifferentProject",
         "data.CannotLaunchSessionInAdminMenu",
@@ -5337,7 +5337,6 @@
         "data.Models",
         "data.NotInProject",
         "data.Pipeline",
-        "data.ProjectScopeHelpAll",
         "data.ProjectScopeHelpCurrent",
         "data.ProjectScopeHelpPersonal",
         "data.QuotaPerStorageVolume",

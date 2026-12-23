@@ -41,6 +41,7 @@ import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { VisuallyHidden } from '@lablup/ui-common/VisuallyHidden';
 import {
   BAICard,
   BAISkeleton,
@@ -58,7 +59,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAIQuestionIconWithTooltip,
-  BAIText,
+  BAIFlex,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
@@ -74,6 +75,7 @@ import React, {
   useDeferredValue,
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   useState,
 } from 'react';
@@ -121,6 +123,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   const { personalProject } = useAccessibleProjects();
   const [currentUser] = useCurrentUserInfo();
   const loginConfig = useEffectiveLoginConfig();
+  const scopeHelpId = useId();
   // Deferred, so a project's first invitation read does not suspend the page.
   const invitationProjectId = useDeferredValue(projectContext?.id ?? null);
   const [invitations] = useVFolderInvitations(
@@ -411,46 +414,57 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           <HStack justify="between" wrap="wrap" gap={3}>
             <HStack gap={3} align="start" style={{ flexShrink: 1 }} wrap="wrap">
               {hasScopeSwitch && (
-                <HStack gap={1} align="center">
-                  <BAISegmentedControl
-                    data-testid="vfolder-project-scope"
-                    value={projectScope}
-                    onChange={(value) => {
-                      setQuery({ scope: value as typeof queryParams.scope });
-                      setTablePaginationOption({ current: 1 });
-                      setSelectedFolderList([]);
-                    }}
-                  >
-                    {(
-                      [
-                        ['all', t('data.All')],
-                        ['current', t('data.CurrentProject')],
-                        ['personal', t('projectSelect.MyProject')],
-                      ] as const
-                    ).map(([value, label]) => (
-                      <BAISegmentedControlItem
-                        key={value}
-                        value={value}
-                        label={label}
-                      />
-                    ))}
-                  </BAISegmentedControl>
-                  <BAIQuestionIconWithTooltip
-                    title={
-                      <VStack gap={1}>
-                        <BAIText inheritColor>
-                          {t('data.ProjectScopeHelpAll')}
-                        </BAIText>
-                        <BAIText inheritColor>
+                <BAISegmentedControl
+                  data-testid="vfolder-project-scope"
+                  value={projectScope}
+                  onChange={(value) => {
+                    setQuery({ scope: value as typeof queryParams.scope });
+                    setTablePaginationOption({ current: 1 });
+                    setSelectedFolderList([]);
+                  }}
+                >
+                  <BAISegmentedControlItem value="all" label={t('data.All')} />
+                  {/* The segment is named by its label and described by the help
+                      sentence; the icon inside its button is not focusable. */}
+                  <BAISegmentedControlItem
+                    value="current"
+                    aria-labelledby={`${scopeHelpId}-current-label`}
+                    aria-describedby={`${scopeHelpId}-current-help`}
+                    label={
+                      <BAIFlex gap="xxs" align="center">
+                        <BAIFlex id={`${scopeHelpId}-current-label`}>
+                          {t('data.CurrentProject')}
+                        </BAIFlex>
+                        <BAIQuestionIconWithTooltip
+                          title={t('data.ProjectScopeHelpCurrent')}
+                          focusable={false}
+                        />
+                        <VisuallyHidden id={`${scopeHelpId}-current-help`}>
                           {t('data.ProjectScopeHelpCurrent')}
-                        </BAIText>
-                        <BAIText inheritColor>
-                          {t('data.ProjectScopeHelpPersonal')}
-                        </BAIText>
-                      </VStack>
+                        </VisuallyHidden>
+                      </BAIFlex>
                     }
                   />
-                </HStack>
+                  <BAISegmentedControlItem
+                    value="personal"
+                    aria-labelledby={`${scopeHelpId}-personal-label`}
+                    aria-describedby={`${scopeHelpId}-personal-help`}
+                    label={
+                      <BAIFlex gap="xxs" align="center">
+                        <BAIFlex id={`${scopeHelpId}-personal-label`}>
+                          {t('projectSelect.MyProject')}
+                        </BAIFlex>
+                        <BAIQuestionIconWithTooltip
+                          title={t('data.ProjectScopeHelpPersonal')}
+                          focusable={false}
+                        />
+                        <VisuallyHidden id={`${scopeHelpId}-personal-help`}>
+                          {t('data.ProjectScopeHelpPersonal')}
+                        </VisuallyHidden>
+                      </BAIFlex>
+                    }
+                  />
+                </BAISegmentedControl>
               )}
               <BAIGraphQLPropertyFilter<VFolderFilter>
                 data-testid="vfolder-filter"
