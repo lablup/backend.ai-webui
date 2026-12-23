@@ -26,6 +26,14 @@
 - 실행: wait ".bai-card button[data-variant=primary]"
 - 실행: wait 2000
 
+## 저장소 링크
+- 경로: /github?lablup/backend.ai-examples
+- 하는 동작: 로그인한 상태로 저장소 주소가 든 /github 링크를 연다
+- 기대 결과: 가져오기 창이 GitHub 탭으로 열리고 저장소 주소가 채워진다
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github][data-selected]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input[value='https://github.com/lablup/backend.ai-examples']"
+- 실행: wait 1000
+
 ## CLI 로그인 승인
 - 경로: /cli-login?port=45999&state=flow-external-entry
 - 하는 동작: CLI 가 연 주소를 연다
