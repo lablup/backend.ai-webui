@@ -169,7 +169,8 @@ describe('SchedulerPage', () => {
 
     await screen.findByRole('link', { name: 'gpu-share' });
     expect(
-      environment.execute.mock.calls[0][0].operation.request.variables.filter,
+      vi.mocked(environment.execute).mock.calls[0][0].operation.request
+        .variables.filter,
     ).toBeNull();
   });
 
