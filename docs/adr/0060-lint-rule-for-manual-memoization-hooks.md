@@ -6,7 +6,7 @@
 
 - The [React Compiler](#glossary) memoizes every component and hook body that starts with `'use memo'`, so new code in `react/` and `packages/backend.ai-ui/` does not call `useMemo` or `useCallback` (`.claude/rules/react-compiler-memoization.md`, rule 2).
 - The custom ESLint rule `bai/no-manual-memoization` in `packages/eslint-config-bai/plugin.js` reports each reference to `useMemo` or `useCallback` from the `react` module, each re-export of the two hooks from `react`, and each export of a [React namespace](#glossary). `react/eslint.config.js` and `packages/backend.ai-ui/eslint.config.js` turn it on as `error`.
-- The PR that turns the rule on records the 93 existing usages in the [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.md#glossary) of ADR 0054: 81 in 38 files of `react/` and 12 in 10 files of `packages/backend.ai-ui/`. #12066 replaces them.
+- The PR that turns the rule on records the 93 existing usages in the [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.md#glossary) of ADR 0054: 81 in 38 files of `react/` and 12 in 10 files of `packages/backend.ai-ui/`. #12066 empties the baseline.
 - A callback an effect calls uses `useEffectEvent`, and a value that needs one identity across renders uses `useRef`. When neither fits, an `eslint-disable-next-line bai/no-manual-memoization -- <reason>` comment on that line stays allowed.
 
 ## Context
@@ -70,8 +70,8 @@ The rule treats these identifiers as a React namespace:
 
 ### 4. Existing usages
 
-- **Baseline entries**: `react/eslint-suppressions.json` holds 81 usages in 38 files, and `packages/backend.ai-ui/eslint-suppressions.json` holds 12 in 10 files, recorded with `lint:suppress bai/no-manual-memoization`.
-- **Replacement**: #12066 replaces them with plain values and functions, adds `'use memo'` where a body lacks it, and runs `lint:prune`. The baseline only shrinks, as ADR 0054 decides.
+- **Baseline entries**: when the rule was turned on, `react/eslint-suppressions.json` held 81 usages in 38 files and `packages/backend.ai-ui/eslint-suppressions.json` held 12 in 10 files, recorded with `lint:suppress bai/no-manual-memoization`.
+- **Replacement**: #12066 replaced them with plain values and functions, or kept them behind the comment of section 5, and pruned the baseline. Neither file holds an entry of the rule any more, and none is added again, because the baseline only shrinks (ADR 0054).
 
 ### 5. Sites that need a stable identity
 

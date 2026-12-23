@@ -10,7 +10,6 @@ export function useEventNotStable<Args extends unknown[], Return>(
     handlerRef.current = handler;
   });
 
-  // @ts-ignore
   // eslint-disable-next-line bai/no-manual-memoization -- this hook's contract is one function identity for the component's lifetime
   return useCallback((...args: Args) => {
     // In a real implementation, this would throw if called during render
