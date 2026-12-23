@@ -4,12 +4,18 @@
  */
 import type { SessionWaitingReasonFragment$key } from '../../__generated__/SessionWaitingReasonFragment.graphql';
 import type { SessionWaitingReasonQuery } from '../../__generated__/SessionWaitingReasonQuery.graphql';
+import { useTanQuery } from '../../hooks/reactQueryAlias';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import { Banner } from '@lablup/ui-common/Banner';
 import { BAIFlex, BAILink, BAIText } from 'backend.ai-ui';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
-import { useLocation } from 'react-router-dom';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useRelayEnvironment,
+} from 'react-relay';
 
 /**
  * Why a session that has not run yet waits, from what the server tells: the
@@ -23,7 +29,8 @@ const SessionWaitingReason: React.FC<{
 }> = ({ sessionFrgmt, fetchKey, sessionPagePath }) => {
   'use memo';
   const { t } = useTranslation();
-  const location = useLocation();
+  const buildProjectPath = useProjectPath();
+  const environment = useRelayEnvironment();
   const session = useFragment(
     graphql`
       fragment SessionWaitingReasonFragment on Session {
@@ -38,26 +45,42 @@ const SessionWaitingReason: React.FC<{
     `,
     sessionFrgmt,
   );
-  const { scopedTransitionHistories: history } =
-    useLazyLoadQuery<SessionWaitingReasonQuery>(
-      graphql`
-        query SessionWaitingReasonQuery($id: UUID!) {
-          scopedTransitionHistories(
-            target: { type: "session", id: $id }
-            limit: 1
-          ) @catch(to: RESULT) {
-            items {
-              id
-              message
-              errorCode
+  // Not `useLazyLoadQuery`: the field is non-null, so an error answers with no
+  // data at all, which Relay throws and `@catch` cannot take.
+  const {
+    data: history,
+    isError,
+    refetch,
+  } = useTanQuery({
+    queryKey: ['SessionWaitingReason', session.entityId],
+    queryFn: async () =>
+      (await fetchQuery<SessionWaitingReasonQuery>(
+        environment,
+        graphql`
+          query SessionWaitingReasonQuery($id: UUID!) {
+            scopedTransitionHistories(
+              target: { type: "session", id: $id }
+              limit: 1
+            ) {
+              items {
+                id
+                message
+                errorCode
+              }
             }
           }
-        }
-      `,
-      { id: session.entityId },
-      { fetchKey, fetchPolicy: 'store-and-network' },
-    );
-  const latest = history.ok ? history.value?.items[0] : undefined;
+        `,
+        { id: session.entityId },
+        { fetchPolicy: 'network-only' },
+      ).toPromise()) ?? null,
+    retry: false,
+    throwOnError: false,
+  });
+  // A refresh of the drawer reads again; the last records stay meanwhile.
+  useEffect(() => {
+    void refetch({ cancelRefetch: false });
+  }, [fetchKey, refetch]);
+  const latest = history?.scopedTransitionHistories.items[0];
   const reason = latest?.message || latest?.errorCode;
   const unfinished = session.dependencies.filter(
     (dependency) =>
@@ -76,26 +99,19 @@ const SessionWaitingReason: React.FC<{
           {unfinished.length > 0 && (
             <BAIFlex gap="xs" wrap="wrap">
               <BAIText>{t('session.WaitingForDependencies')}</BAIText>
-              {unfinished.map((dependency) => {
-                const search = new URLSearchParams(location.search);
-                search.set('sessionDetail', dependency.entityId);
-                return (
-                  <BAILink
-                    key={dependency.entityId}
-                    to={{
-                      pathname: location.pathname,
-                      search: search.toString(),
-                    }}
-                  >
-                    {dependency.name}
-                  </BAILink>
-                );
-              })}
+              {unfinished.map((dependency) => (
+                <BAILink
+                  key={dependency.entityId}
+                  to={buildProjectPath(`session/${dependency.entityId}`)}
+                >
+                  {dependency.name}
+                </BAILink>
+              ))}
             </BAIFlex>
           )}
-          {!reason && unfinished.length === 0 && (
+          {!reason && unfinished.length === 0 && (history || isError) && (
             <BAIText>
-              {!history.ok
+              {!history
                 ? t('session.WaitingReasonUnavailable')
                 : ['PREPARING', 'CREATING'].includes(session.state)
                   ? t('session.WaitingNoReasonPreparing')

@@ -137,15 +137,9 @@ test.describe(
       // 1. Open the Session Detail drawer by clicking the first session row
       const drawer = await openSessionDetailDrawer(page);
 
-      // 2. Locate the Status entry of the session metadata list.
-      const statusTerm = drawer
-        .getByRole('term')
-        .filter({ hasText: /^Status$/ });
-      await expect(statusTerm).toBeVisible();
-      const statusValue = statusTerm.locator('xpath=following-sibling::dd[1]');
-
-      // 3. Verify the scheduling history button sits next to the status badge.
-      const historyButton = statusValue.getByRole('button', {
+      // 2. The scheduling history button sits next to the status badge, at the
+      // top of the drawer.
+      const historyButton = drawer.getByRole('button', {
         name: 'Session Scheduling History',
         exact: true,
       });

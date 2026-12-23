@@ -325,13 +325,11 @@ const SessionDetailContent: React.FC<{
         {['PENDING', 'RESERVED', 'PREPARING', 'CREATING'].includes(
           session.state,
         ) ? (
-          <Suspense fallback={<BAISkeleton />}>
-            <SessionWaitingReason
-              sessionFrgmt={session}
-              fetchKey={fetchKey}
-              sessionPagePath={sessionPagePath}
-            />
-          </Suspense>
+          <SessionWaitingReason
+            sessionFrgmt={session}
+            fetchKey={fetchKey}
+            sessionPagePath={sessionPagePath}
+          />
         ) : (
           <SessionCurrentUsage sessionFrgmt={session} />
         )}
