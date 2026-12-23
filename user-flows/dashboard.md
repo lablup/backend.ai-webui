@@ -78,16 +78,21 @@
 
 ## 사용자 정의 패널 삭제
 - 경로: /project/default/dashboard?from=panel
-- 하는 동작: 카드 목록에서 만든 패널의 삭제를 누르고 확인한다
+- 하는 동작: 카드 목록을 만든 패널의 이름으로 거른 후 삭제를 누르고 확인한다
 - 기대 결과: 패널이 사라진다
+- 실행: fill "[data-testid=dashboard-card-search]" "flow-dashboard-panel"
+- 실행: wait 1000
+- 실행: wait "[data-testid=dashboard-custom-panels]:not(:has(li ~ li))"
+- 실행: wait "text=flow-dashboard-panel"
 - 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-trash-2)"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id^=session-]))"
 
 ## 배치 초기화
-- 경로: /project/default/dashboard?from=panel
-- 하는 동작: URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
+- 경로: /project/default/dashboard?from=reset
+- 하는 동작: 편집을 열고 URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
 - 기대 결과: 뺀 카드가 돌아와 기본 배치가 된다
+- 실행: click "[data-testid=dashboard-edit-toggle]"
 - 실행: fill "[data-testid=dashboard-card-search]" "URL"
 - 실행: wait 1000
 - 실행: click "li[data-pressable-container] input[type=checkbox]:checked"
@@ -98,7 +103,7 @@
 - 실행: wait 2000
 
 ## 자동 새로고침 주기
-- 경로: /project/default/dashboard?from=panel
+- 경로: /project/default/dashboard?from=reset
 - 하는 동작: 편집을 닫고 새로고침 주기 목록을 연다
 - 기대 결과: 주기를 고를 수 있다
 - 실행: click "[data-testid=dashboard-edit-toggle]"
