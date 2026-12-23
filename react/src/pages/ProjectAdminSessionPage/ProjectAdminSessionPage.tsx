@@ -11,6 +11,7 @@ import type {
 } from '../../__generated__/ProjectAdminSessionPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
+import BAITabs from '../../components/BAITabs';
 import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { handleRowSelectionChange } from '../../helper';
@@ -37,6 +38,7 @@ import {
   BAISelectionLabel,
   BAISessionNodesV2,
   BAIScopedUserSelect,
+  BAITabCountBadge,
   availableSessionV2SorterValues,
   filterOutEmpty,
   filterOutNullAndUndefined,
@@ -52,6 +54,19 @@ import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
+
+// The same type tabs, in the same order, as `ComputeSessionListPage`.
+const typeFilterValues = [
+  'all',
+  'interactive',
+  'batch',
+  'inference',
+  'system',
+] as const;
+type TypeFilterType = (typeof typeFilterValues)[number];
+
+const toSessionType = (type: Exclude<TypeFilterType, 'all'>) =>
+  type.toUpperCase() as 'INTERACTIVE' | 'BATCH' | 'INFERENCE' | 'SYSTEM';
 
 // The query-level session node. It carries the masked fragment refs for both
 // the table (`BAISessionNodesV2Fragment`) and the terminate modal
@@ -104,6 +119,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
 
   const [queryParams, setQueryParams] = useQueryStates(
     {
+      type: parseAsStringLiteral(typeFilterValues).withDefault('all'),
       statusCategory: parseAsStringLiteral(
         sessionStatusCategoryValues,
       ).withDefault('running'),
@@ -131,6 +147,13 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           queryParams.statusCategory
         ] as readonly SessionState[],
       },
+      ...(queryParams.type === 'all'
+        ? {}
+        : { sessionType: { equals: toSessionType(queryParams.type) } }),
+    },
+    // The tab counts ignore the search filter and the status switch.
+    countFilter: {
+      state: { in: statusBuckets.running as readonly SessionState[] },
     },
   };
 
@@ -144,6 +167,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
         $orderBy: [SessionOrderBy!]
         $limit: Int
         $offset: Int
+        $countFilter: ScopedSessionFilter
       ) {
         scopedSessions(
           scope: { projectIds: [$projectId] }
@@ -163,6 +187,21 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             ...TerminateSessionModalFragment
           }
         }
+        counts: scopedSessionAggregates(
+          scope: [{ projectId: $projectId }]
+          filter: $countFilter
+          groupBy: { sessionType: {} }
+        ) {
+          total {
+            count
+          }
+          groups {
+            key {
+              sessionType
+            }
+            count
+          }
+        }
       }
     `,
     deferredQueryVariables,
@@ -172,6 +211,26 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   const sessionNodes = filterOutNullAndUndefined(data.scopedSessions.items);
   useSessionStatusPolling(sessionNodes);
   const total = data.scopedSessions.totalCount;
+  const countEntry = data.counts[0];
+  const sessionCounts: Record<TypeFilterType, number> = {
+    all: countEntry?.total?.count ?? 0,
+    interactive: 0,
+    batch: 0,
+    inference: 0,
+    system: 0,
+  };
+  countEntry?.groups.forEach((group) => {
+    const type = group.key.sessionType?.toLowerCase() as
+      TypeFilterType | undefined;
+    if (type && type in sessionCounts) sessionCounts[type] = group.count;
+  });
+  const typeLabels: Record<TypeFilterType, string> = {
+    all: t('general.All'),
+    interactive: t('session.Interactive'),
+    batch: t('session.Batch'),
+    inference: t('session.Inference'),
+    system: t('session.System'),
+  };
 
   const openTerminateModal = (targets: Array<ProjectSessionNode>) => {
     setTerminateTargets(targets);
@@ -184,6 +243,24 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
+      <BAITabs
+        activeKey={queryParams.type}
+        onChange={(key) => {
+          setQueryParams({ type: key as TypeFilterType });
+          setTablePaginationOption({ current: 1 });
+          setSelectedSessionList([]);
+        }}
+        items={typeFilterValues.map((key) => ({
+          key,
+          label: typeLabels[key],
+          endContent: (
+            <BAITabCountBadge
+              count={sessionCounts[key]}
+              selected={queryParams.type === key}
+            />
+          ),
+        }))}
+      />
       <BAIFlex direction="row" justify="between" wrap="wrap" gap="sm">
         <BAIFlex gap="sm" align="start" wrap="wrap" style={{ flexShrink: 1 }}>
           <BAISegmentedControl
@@ -327,9 +404,11 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           selectedRowKeys: selectedSessionList.map((session) => session.id),
         }}
         customizeColumns={(cols) =>
-          cols.map((col) => {
-            if (col.key !== 'name') return col;
-            return {
+          // Owner sits right after the name, so it shows without scrolling.
+          cols.flatMap((col) => {
+            if (col.key === 'owner') return [];
+            if (col.key !== 'name') return [col];
+            const nameColumn: typeof col = {
               ...col,
               render: (_value, session) => {
                 const status = session.state;
@@ -372,6 +451,10 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 );
               },
             };
+            return [
+              nameColumn,
+              ...cols.filter((column) => column.key === 'owner'),
+            ];
           })
         }
         pagination={{
