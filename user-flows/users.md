@@ -191,12 +191,11 @@
 
 ## 영구 삭제 확인 창
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE&v=1
-- 하는 동작: 행의 추가 작업에서 영구 삭제를 누른다
+- 하는 동작: 행의 영구 삭제를 누른다
 - 기대 결과: 확인 문구를 넣어야 하는 영구 삭제 창이 열린다
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
-- 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
-- 실행: click ":popover-open [role=menuitem]:has(.lucide-trash-2)"
+- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: wait 1000

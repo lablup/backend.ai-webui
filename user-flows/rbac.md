@@ -78,7 +78,7 @@
 - 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option][id$='-item-0']"
 - 실행: wait 1000
-- 실행: click ".uic-modal[data-uic-modal-open] #scopeType ~ * button[role=combobox], .uic-modal[data-uic-modal-open] button[role=combobox]"
+- 실행: click ".uic-modal[data-uic-modal-open] button[role=combobox]:not(#scopeType)"
 - 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-rbac-role']"
@@ -263,8 +263,7 @@
 - 기대 결과: 사용자가 목록에서 사라진다
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-user@example.com"
-- 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
-- 실행: click ":popover-open [role=menuitem]:has(.lucide-trash-2)"
+- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait "text=flow-rbac-user@example.com"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "영구 삭제"
