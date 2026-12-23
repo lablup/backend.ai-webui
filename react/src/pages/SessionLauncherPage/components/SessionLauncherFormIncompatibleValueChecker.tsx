@@ -6,20 +6,19 @@ import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import type { SessionLauncherFormValue } from '../SessionLauncherPage';
 import * as _ from 'lodash-es';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const SessionLauncherFormIncompatibleValueChecker: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
 }> = ({ form }) => {
+  'use memo';
   // `mounts` has no Form.Item of its own; `preserve` reads the raw store.
   const mounts = Form.useWatch('mounts', { form, preserve: true });
   const app = App.useApp();
   const { t } = useTranslation();
 
-  const hasIncompatibleMountsParam = useMemo(() => {
-    return _.isArray(mounts) && mounts.length > 0;
-  }, [mounts]);
+  const hasIncompatibleMountsParam = _.isArray(mounts) && mounts.length > 0;
   useEffect(() => {
     if (hasIncompatibleMountsParam) {
       app.message.warning(

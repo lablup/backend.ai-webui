@@ -88,6 +88,12 @@ export interface BAIScopedVFolderSelectProps extends Omit<
   fallbackLabels?: Record<string, string>;
   /** Fires once the selected ids are looked up, and again whenever the outcome changes. */
   onResolve?: (resolution: ScopedVFolderResolution) => void;
+  /**
+   * The viewer's personal project. Given, each option names its owning project
+   * ("My Project" for this one) and marks a folder owned by a project outside
+   * `scope` and other than this one as invited.
+   */
+  personalProjectId?: string;
   ref?: React.Ref<BAIScopedVFolderSelectRef>;
 }
 
@@ -135,14 +141,25 @@ const VFolderPermissionTokens: React.FC<{ permission: string }> = ({
   );
 };
 
-/** Second line of a folder option: who made it, what it is for, where it is. */
-const VFolderOptionMeta: React.FC<{ folder: ScopedVFolderNode }> = ({
-  folder,
-}) => {
+/** Second line of a folder option: whose it is, who made it, what it is for, where it is. */
+const VFolderOptionMeta: React.FC<{
+  folder: ScopedVFolderNode;
+  projectLabel?: string;
+  isInvited?: boolean;
+}> = ({ folder, projectLabel, isInvited }) => {
   'use memo';
+  const { t } = useBAIi18n();
   const createdAt = dayjs(folder.metadata.createdAt);
   return (
     <span className="bai-scoped-vfolder-select__option-meta">
+      {projectLabel && (
+        <span>
+          {projectLabel}
+          {isInvited && (
+            <Token label={t('comp:BAIScopedVFolderSelect.Invited')} size="sm" />
+          )}
+        </span>
+      )}
       {folder.ownership.creatorEmail && (
         <span>{folder.ownership.creatorEmail}</span>
       )}
@@ -169,6 +186,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   disableUnmountable = false,
   fallbackLabels,
   onResolve,
+  personalProjectId,
   multiple = false,
   isLoading,
   ref,
@@ -228,6 +246,12 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
                 mountPermission
                 ownership {
                   creatorEmail
+                  projectId
+                  project {
+                    basicInfo {
+                      name
+                    }
+                  }
                 }
               }
             }
@@ -329,23 +353,46 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
     notifyResolve();
   }, [resolutionKey]);
 
-  const options = _.map(paginationData, (folder) => ({
-    value: folder.entityId,
-    label: folder.metadata.name,
-    disabled: isUnmountable(toSummary(folder))
-      ? { reason: t('comp:BAIScopedVFolderSelect.NoMountPermission') }
-      : false,
-    icon: (
-      <BAIVFolderIdenticon
-        vfolderId={folder.entityId}
-        className="bai-scoped-vfolder-select__option-icon"
-      />
-    ),
-    description: <VFolderOptionMeta folder={folder} />,
-    extra: (
-      <VFolderPermissionTokens permission={folder.mountPermission ?? 'NONE'} />
-    ),
-  }));
+  const scopeProjectIds = _.map(scope.project, 'value');
+  const options = _.map(paginationData, (folder) => {
+    const projectId = folder.ownership.projectId;
+    const projectLabel =
+      personalProjectId && projectId
+        ? projectId === personalProjectId
+          ? t('comp:BAIScopedVFolderSelect.MyProject')
+          : (folder.ownership.project?.basicInfo?.name ?? '-')
+        : undefined;
+    return {
+      value: folder.entityId,
+      label: folder.metadata.name,
+      disabled: isUnmountable(toSummary(folder))
+        ? { reason: t('comp:BAIScopedVFolderSelect.NoMountPermission') }
+        : false,
+      icon: (
+        <BAIVFolderIdenticon
+          vfolderId={folder.entityId}
+          className="bai-scoped-vfolder-select__option-icon"
+        />
+      ),
+      description: (
+        <VFolderOptionMeta
+          folder={folder}
+          projectLabel={projectLabel}
+          isInvited={
+            !!personalProjectId &&
+            !!projectId &&
+            projectId !== personalProjectId &&
+            !_.includes(scopeProjectIds, projectId)
+          }
+        />
+      ),
+      extra: (
+        <VFolderPermissionTokens
+          permission={folder.mountPermission ?? 'NONE'}
+        />
+      ),
+    };
+  });
 
   const nodeById = _.keyBy(paginationData, 'entityId');
   const labeled: Array<BAILabeledValue> = _.map(selectedIds, (id) => ({

@@ -10,6 +10,12 @@ import {
   readLoginState,
   writeLoginState,
 } from './login-state';
+import {
+  normalizeVFolderId,
+  readCreatedVFolders,
+  runRegistryAvailable,
+  trackVFoldersCreatedBy,
+} from './run-registry';
 import { userInfo, webServerEndpoint } from './test-util';
 import { request, type APIRequestContext } from '@playwright/test';
 
@@ -66,7 +72,7 @@ export async function createAccountApiContext(
     });
     const check = await api.post('/server/login-check').catch(() => undefined);
     const checked = check?.ok() ? await check.json().catch(() => ({})) : {};
-    if (checked?.authenticated === true) return api;
+    if (checked?.authenticated === true) return trackVFoldersCreatedBy(api);
     await api.dispose();
     // Only a definite "not signed in" drops the state; a failed check retries.
     if (checked?.authenticated === false) dropLoginState(stateFile);
@@ -111,7 +117,7 @@ export async function createAccountApiContext(
   if (stateFile) {
     writeLoginState(stateFile, await api.storageState(), account.password);
   }
-  return api;
+  return trackVFoldersCreatedBy(api);
 }
 
 /**
@@ -123,8 +129,12 @@ export async function gqlAdmin<T = any>(
   query: string,
   variables?: Record<string, unknown>,
 ): Promise<T> {
-  const res = await api.post('/func/admin/gql', {
-    data: { query, variables },
+  const send = () =>
+    api.post('/func/admin/gql', { data: { query, variables } });
+  // A failed DNS lookup never reached the server, so one retry is safe.
+  const res = await send().catch((error) => {
+    if (!/ENOTFOUND|EAI_AGAIN/.test(String(error))) throw error;
+    return send();
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok() || json?.errors) {
@@ -721,7 +731,22 @@ export async function createDeploymentWithRevisionViaApi(
         images: Array<{ id: string; name: string; installed: boolean }>;
       }>(api, `query { images(is_operation: false) { id name installed } }`),
     ]);
-  const resourceGroup = resourceGroups.map((g) => g.name).sort()[0];
+  // A project with no resource group of its own uses its domain's.
+  const candidates = resourceGroups.length
+    ? resourceGroups
+    : (
+        await gqlAdmin<{ scaling_groups_for_domain: Array<{ name: string }> }>(
+          api,
+          `query($d: String!) {
+            scaling_groups_for_domain(domain: $d, is_active: true) { name }
+          }`,
+          { d: options.domainName },
+        )
+      ).scaling_groups_for_domain;
+  const groupNames = candidates.map((g) => g.name).sort();
+  const resourceGroup = groupNames.includes('default')
+    ? 'default'
+    : groupNames[0];
   const variant = rv.runtimeVariants.edges.find(
     (e) => e.node.name === 'custom',
   )?.node;
@@ -802,7 +827,7 @@ export async function createDeploymentWithRevisionViaApi(
   // seconds to a minute later, even with zero replicas. Transient errors retry.
   const deadline = Date.now() + 120_000;
   let activated = false;
-  let lastError = '';
+  let lastError: string;
   for (;;) {
     try {
       const { deployment } = await read();
@@ -872,10 +897,14 @@ async function listVFoldersByName(
 async function purgeVFolderViaApi(
   api: APIRequestContext,
   name: string,
+  // Limits the purge to these (normalized) ids among the folders of that name.
+  onlyIds?: Set<string>,
 ): Promise<void> {
   const listRemaining = async () =>
     (await listVFoldersByName(api, name)).filter(
-      ({ status }) => !PURGED_VFOLDER_STATUSES.has(status),
+      ({ id, status }) =>
+        !PURGED_VFOLDER_STATUSES.has(status) &&
+        (!onlyIds || onlyIds.has(normalizeVFolderId(id))),
     );
   const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
   let lastFailure = '';
@@ -940,6 +969,62 @@ export async function purgeVFoldersByNameViaApi(
   if (failures.length > 0) {
     throw new Error(`Folder cleanup failed:\n${failures.join('\n')}`);
   }
+}
+
+/**
+ * Permanently deletes the `e2e-*` / `.e2e-*` folders this run created (the
+ * run registry), plus any older than `minAgeMs`: the leftovers of a run that
+ * never reached its teardown. Another run's live folders are neither.
+ * Best-effort: a folder the manager refuses (still mounted) is skipped.
+ */
+export async function sweepE2EVFoldersViaApi(
+  api: APIRequestContext,
+  // A day: no spec keeps a folder that long, so an old one has no live owner.
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  const data = await gqlAdmin<{
+    vfolder_list: {
+      items: Array<{ id: string; name: string; created_at: string }>;
+    };
+  }>(
+    api,
+    `query($filter: String) {
+      vfolder_list(limit: 500, offset: 0, filter: $filter) {
+        items { id name created_at }
+      }
+    }`,
+    {
+      filter:
+        '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
+    },
+  );
+  const ours = readCreatedVFolders();
+  if (!runRegistryAvailable()) {
+    console.warn(
+      '[sweepE2EVFolders] no run registry (E2E_LOGIN_STATE_RUN unset or not [\\w-]+): only folders past the age gate are swept',
+    );
+  }
+  // Selected by id, purged by id: a folder of the same name may be another run's.
+  const idsByName = new Map<string, Set<string>>();
+  for (const { id, name, created_at } of data.vfolder_list.items) {
+    const created = new Date(created_at).getTime();
+    const stale = Number.isFinite(created) && Date.now() - created > minAgeMs;
+    if (!ours.has(normalizeVFolderId(id)) && !stale) continue;
+    const ids = idsByName.get(name) ?? new Set<string>();
+    idsByName.set(name, ids.add(normalizeVFolderId(id)));
+  }
+  let removed = 0;
+  for (const [name, ids] of idsByName) {
+    try {
+      await purgeVFolderViaApi(api, name, ids);
+      removed += ids.size;
+    } catch (error) {
+      console.warn(
+        `[sweepE2EVFolders] could not remove "${name}" (skipping): ${String(error).slice(0, 300)}`,
+      );
+    }
+  }
+  return removed;
 }
 
 interface PrometheusQueryPresetRow {

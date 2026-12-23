@@ -94,7 +94,7 @@ export const useRawCustomThemeConfig = (): BAIAppearanceConfig | undefined => {
   return customThemeConfig;
 };
 
-export type ThemeFamilyCatalog = Record<string, { label?: string }>;
+type ThemeFamilyCatalog = Record<string, { label?: string }>;
 
 /**
  * The selectable family catalog: `theme.families` keys with their
@@ -113,7 +113,7 @@ export const resolveThemeFamilyCatalog = (
   );
 };
 
-export type UseCustomThemeConfigResult = {
+type UseCustomThemeConfigResult = {
   /** The resolved active family key. */
   activeThemeFamily: string;
   /**

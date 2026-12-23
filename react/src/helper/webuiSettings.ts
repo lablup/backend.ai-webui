@@ -14,11 +14,9 @@ import * as _ from 'lodash-es';
  * (`getDefaultLoginConfig`).
  */
 export const WEBUI_SETTINGS_CONFIG_KEY = 'settings';
-/** `WebUISettingsPage`'s `?tab=` default; kept a literal there for the search-index extractor. */
-export const WEBUI_SETTINGS_DEFAULT_TAB = 'settings';
 
 export type WebUISettingScope = 'public' | 'domain';
-export type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
+type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
 
 /** Display grouping for the admin page only; the stored document is flat. */
 export type WebUISettingGroup =
@@ -53,6 +51,8 @@ export interface WebUISettingDefinition {
   isInteger?: boolean;
   /** For a size `number`: edited with a unit picker and an Unlimited toggle. */
   size?: WebUISizeSetting;
+  /** `null` is a valid value: the setting is not set, which differs from an empty one. */
+  isNullable?: boolean;
 }
 
 export interface WebUISizeSetting {
@@ -80,7 +80,7 @@ export const AGENT_NETWORK_STAT_KEYS: ReadonlyArray<string> = [
 ];
 
 /** The SSO vendors the login form renders a button for. */
-export const SSO_VENDOR_OPTIONS: ReadonlyArray<{
+const SSO_VENDOR_OPTIONS: ReadonlyArray<{
   value: string;
   label: string;
 }> = [
@@ -318,8 +318,10 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
     def('enableReservoir', 'domain', 'boolean', 'menu'),
     def('fasttrackEndpoint', 'domain', 'string', 'menu'),
     // The Assistant reads the manual from `manualUrl` into its prompt, so only superadmins write it.
-    def('manualUrl', 'public', 'string', 'menu'),
+    // `null` opens the hosted manual; `''` hides help.
+    { ...def('manualUrl', 'public', 'string', 'menu'), isNullable: true },
     def('isManualUrlFixed', 'public', 'boolean', 'menu'),
+    def('hideExternalLinks', 'domain', 'boolean', 'menu'),
 
     // Downloads.
     def('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),
@@ -361,18 +363,19 @@ export const restrictToOptions = (
       )
     : value;
 
-/** The value has the definition's type and, for a number, lies in its range (whole when `isInteger`). */
+/** The value has the definition's type (or is `null` when `isNullable`) and, for a number, lies in its range (whole when `isInteger`). */
 export const isValidWebUISetting = (
   definition: WebUISettingDefinition,
   value: unknown,
 ): boolean =>
-  isValidWebUISettingValue(definition.type, value) &&
-  (definition.type !== 'number' ||
-    ((definition.min === undefined || (value as number) >= definition.min) &&
-      (definition.max === undefined || (value as number) <= definition.max) &&
-      (!definition.isInteger || Number.isInteger(value))));
+  (!!definition.isNullable && value === null) ||
+  (isValidWebUISettingValue(definition.type, value) &&
+    (definition.type !== 'number' ||
+      ((definition.min === undefined || (value as number) >= definition.min) &&
+        (definition.max === undefined || (value as number) <= definition.max) &&
+        (!definition.isInteger || Number.isInteger(value)))));
 
-export const isValidWebUISettingValue = (
+const isValidWebUISettingValue = (
   type: WebUISettingType,
   value: unknown,
 ): boolean => {

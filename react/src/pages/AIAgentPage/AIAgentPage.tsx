@@ -9,7 +9,6 @@ import { useProjectPath } from '../../hooks/useRouteScope';
 import './AIAgentPage.css';
 import AgentEditorModal from './components/AgentEditorModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -19,6 +18,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIDeleteConfirmModal,
   BAIFlex,
   BAISkeleton,
@@ -86,7 +86,8 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   ]);
 
   return (
-    <Card
+    <BAICard
+      padding={3}
       className="agent-card"
       style={{ position: 'relative', width: '100%', cursor: 'pointer' }}
     >
@@ -176,7 +177,7 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
           ))}
         </BAIFlex>
       </BAIFlex>
-    </Card>
+    </BAICard>
   );
 };
 
@@ -210,6 +211,7 @@ const AIAgentPage: React.FC = () => {
   };
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<BAISkeleton rows={4} />}>
       <BAIFlex direction="column" align="stretch" justify="center" gap="sm">
         <BAIFlex direction="row" justify="end" align="center">

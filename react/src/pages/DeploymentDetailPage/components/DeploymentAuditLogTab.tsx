@@ -7,7 +7,6 @@ import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ScopedAuditLog, {
   ScopedAuditLogQuery,
 } from '../../../components/ScopedAuditLog';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { BAISkeleton } from 'backend.ai-ui';
 import React, { Suspense, useEffect, useEffectEvent } from 'react';
@@ -26,7 +25,6 @@ const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
   deploymentId,
 }) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
   const [auditLogQueryRef, loadAuditLogQuery] =
     useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
 
@@ -50,11 +48,7 @@ const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
         scope: {
           entity: [
             {
-              // 26.9.0 names the entity by the manager's own `EntityType`;
-              // 26.4.4-26.8.x type this as the RBAC enum instead (FR-3982).
-              entityType: baiClient.isManagerVersionCompatibleWith('26.9.0')
-                ? 'deployment'
-                : 'MODEL_DEPLOYMENT',
+              entityType: 'deployment',
               entityId: deploymentId,
             },
           ],

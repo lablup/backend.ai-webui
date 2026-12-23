@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<306feba22d674fa638dfecb9375d75f0>>
+ * @generated SignedSource<<664e9380b67440a8d045799c57f1224d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -205,16 +205,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "7e97f307f159a14a6cd7feac4967275e",
+    "cacheID": "8bdeed8113062d51c31298d5ae7325a2",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  runtimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        readsVfolderConfigFiles @since(version: \"26.8.0\")\n      }\n    }\n  }\n}\n"
+    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  runtimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        readsVfolderConfigFiles\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2c40f4d14bfdfd9e4a20305a7c93b842";
+(node as any).hash = "30ea1094ab526b223103ac5b649a6b05";
 
 export default node;

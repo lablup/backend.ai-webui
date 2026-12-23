@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2396be948b5be159c5459b8b7c21fb33>>
+ * @generated SignedSource<<6b9faa7fccfd6ab7b907c404f843687d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -282,12 +282,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "61f645ead172f3418c2ed273d1c7144c",
+    "cacheID": "d8d789527937a92c4fde89746be4ab00",
     "id": null,
     "metadata": {},
     "name": "LoginHistoryQuery",
     "operationKind": "query",
-    "text": "query LoginHistoryQuery(\n  $filter: LoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistoryV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp @since(version: \"26.9.0\")\n  failReason\n  createdAt\n}\n"
+    "text": "query LoginHistoryQuery(\n  $filter: LoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistoryV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp\n  failReason\n  createdAt\n}\n"
   }
 };
 })();

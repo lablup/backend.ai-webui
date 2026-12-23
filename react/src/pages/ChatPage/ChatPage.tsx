@@ -16,25 +16,26 @@ import {
 } from '../../components/Chat/ChatModel';
 import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
-import {
-  useCurrentDomain,
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-} from '../../hooks';
+import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Card } from '@lablup/ui-common/Card';
 import { Divider } from '@lablup/ui-common/Divider';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton, BAITable, BAITextInput } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAISkeleton,
+  BAITable,
+  BAITextInput,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
@@ -52,7 +53,6 @@ import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
 
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
@@ -68,20 +68,16 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
       }
     `,
     {
-      // A RUNNING, traffic-active replica on manager 26.8.0+, not terminated
-      // before (FR-3303); the user's own deployments in the URL project.
+      // A RUNNING, traffic-active replica (FR-3303); the user's own
+      // deployments in the URL project.
       filter: {
         ...(project?.id ? { projectId: { equals: project.id } } : undefined),
-        ...(baiClient.isManagerVersionCompatibleWith('26.8.0')
-          ? {
-              replicas: {
-                some: {
-                  status: { equals: 'RUNNING' },
-                  trafficStatus: { equals: 'ACTIVE' },
-                },
-              },
-            }
-          : { status: { notIn: ['STOPPING', 'STOPPED'] } }),
+        replicas: {
+          some: {
+            status: { equals: 'RUNNING' },
+            trafficStatus: { equals: 'ACTIVE' },
+          },
+        },
       },
     },
   );
@@ -391,9 +387,8 @@ const PureChatPage = ({ id }: { id: string }) => {
             §5.1) — the header/body split is hand-composed (BAICardAstryx's
             generic recipe assumes a padded body, which collides with this
             page's full-bleed chat body). */}
-        <Card
+        <BAICard
           padding={6}
-          variant="default"
           style={{
             overflow: 'hidden',
             minHeight: 0,
@@ -526,7 +521,7 @@ const PureChatPage = ({ id }: { id: string }) => {
               }}
             />
           )}
-        </Card>
+        </BAICard>
       </BAIFlex>
     )
   );

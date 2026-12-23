@@ -14,8 +14,8 @@
  * Importing this module guarantees the stores are instantiated exactly
  * once and assigned to globalThis for backward compatibility.
  *
- * React code should prefer the typed re-exports (or the hooks in
- * hooks/useGlobalStores.ts) instead of touching globalThis directly.
+ * React code should prefer the typed re-exports instead of touching
+ * globalThis directly.
  */
 // ---------------------------------------------------------------------------
 // Backend.AI client classes on globalThis.

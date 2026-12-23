@@ -4,10 +4,15 @@
 // and write the pick into the git-ignored env files.
 // Conventions: DEV_ENVIRONMENT.md ("Dev servers and test accounts").
 import {
+  CATALOG_TOKEN_ENV,
+  CATALOG_TOKEN_FILE,
   GATE_SCAN_DIRS,
   PROBE_STALE_MINUTES,
   allSettings,
   ambiguityNote,
+  catalogAuthMessage,
+  catalogTokenHowTo,
+  catalogTokenPage,
   compatReport,
   downWarning,
   e2eFallbackWarning,
@@ -20,9 +25,11 @@ import {
   isGateAtOrBelowFloor,
   isGateScanFile,
   isGeneratedConfig,
+  isCatalogToken,
   keptPasswordEmails,
   loginPrefillVars,
   managerSettings,
+  mayCarryCatalogToken,
   parseCatalog,
   parseConfigSet,
   playwrightVars,
@@ -44,6 +51,7 @@ import {
 import dotenv from "dotenv";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,7 +89,10 @@ const USAGE = `Usage: pnpm run dev-env <command>
                              branch's own line with the catalog servers on
                              each, and the version gates in application code
                              at or below the floor — deletable per ADR 0010.
-                             Reports only; exit 0 even without a catalog`;
+                             Reports only; exit 0 even without a catalog
+
+The board answers only with a catalog token (prbcat_…, from <board>/auth/cli-token),
+read from LABLUP_PR_BOARD_TOKEN or ~/.config/lablup-pr-board/token.`;
 
 class UserError extends Error {}
 
@@ -109,6 +120,38 @@ function catalogSource() {
   return { url: boardUrl, label: boardUrl, fallbackUrl };
 }
 
+const misconfigured = (message) =>
+  Object.assign(new UserError(message), { misconfigured: true });
+
+/**
+ * The board's catalog token as `{ value, source }`, or null when none is set.
+ * `source` names the variable or the file, never the value; a value that is
+ * not a catalog token is refused here, so it never reaches a header.
+ */
+function readCatalogToken(catalogUrl) {
+  let value = process.env[CATALOG_TOKEN_ENV]?.trim();
+  let source = CATALOG_TOKEN_ENV;
+  if (!value) {
+    source = path.join(os.homedir(), CATALOG_TOKEN_FILE);
+    try {
+      value = fs.readFileSync(source, "utf8").trim();
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw misconfigured(
+        `Could not read the catalog token file ${source} (${error.code ?? "unreadable"}).`,
+      );
+    }
+    if (!value) return null;
+  }
+  if (!isCatalogToken(value)) {
+    throw misconfigured(
+      `${source} does not hold a catalog token (prbcat_ followed by letters, digits, "_" or "-"), so nothing was sent. ` +
+        `Get one at ${catalogTokenPage(catalogUrl)}.`,
+    );
+  }
+  return { value, source };
+}
+
 async function readCatalogBody(source) {
   if (source.file) {
     try {
@@ -119,10 +162,15 @@ async function readCatalogBody(source) {
       );
     }
   }
+  const token = readCatalogToken(source.url);
+  // Not on plain http to another host (the legacy board): the token would cross the network in clear.
+  const sent = Boolean(token) && mayCarryCatalogToken(source.url);
+  const headers = new Headers({ accept: "application/json" });
+  if (sent) headers.set("authorization", `Bearer ${token.value}`);
   let response;
   try {
     response = await fetch(source.url, {
-      headers: { accept: "application/json" },
+      headers,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch (error) {
@@ -134,18 +182,36 @@ async function readCatalogBody(source) {
       new UserError(
         `Could not reach the catalog at ${source.url}: ${reason}. Is the dev VPN up?`,
       ),
-      { timedOut: error.name === "TimeoutError" },
+      { timedOut: error.name === "TimeoutError", unreachable: true, reason },
+    );
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw Object.assign(
+      new UserError(
+        catalogAuthMessage({
+          url: source.url,
+          status: response.status,
+          token: token && { source: token.source },
+        }),
+      ),
+      { auth: true, tokenSet: Boolean(token) },
     );
   }
   if (!response.ok) {
-    throw new UserError(
-      `The catalog at ${source.url} answered HTTP ${response.status}.`,
+    throw Object.assign(
+      new UserError(
+        `The catalog at ${source.url} answered HTTP ${response.status}.`,
+      ),
+      { reason: `HTTP ${response.status}` },
     );
   }
   try {
     return await response.json();
   } catch {
-    throw new UserError(`The catalog at ${source.url} did not return JSON.`);
+    throw Object.assign(
+      new UserError(`The catalog at ${source.url} did not return JSON.`),
+      { reason: "not JSON" },
+    );
   }
 }
 
@@ -154,7 +220,9 @@ async function loadCatalogFrom(source) {
   try {
     return parseCatalog(body);
   } catch (error) {
-    throw new UserError(`${source.label}: ${error.message}`);
+    throw Object.assign(new UserError(`${source.label}: ${error.message}`), {
+      reason: error.message.split("\n")[0],
+    });
   }
 }
 
@@ -165,9 +233,14 @@ async function loadCatalog(source = catalogSource()) {
   try {
     return await loadCatalogFrom(source);
   } catch (error) {
-    if (!(error instanceof UserError) || !source.fallbackUrl || error.timedOut)
+    if (
+      !(error instanceof UserError) ||
+      !source.fallbackUrl ||
+      error.timedOut ||
+      error.misconfigured
+    )
       throw error;
-    const primary = error.message.split("\n")[0];
+    const [primary, ...primaryHint] = error.message.split("\n");
     console.error(`note: ${primary} Trying ${source.fallbackUrl}.`);
     const fallback = { url: source.fallbackUrl, label: source.fallbackUrl };
     let catalog;
@@ -175,8 +248,20 @@ async function loadCatalog(source = catalogSource()) {
       catalog = await loadCatalogFrom(fallback);
     } catch (fallbackError) {
       if (!(fallbackError instanceof UserError)) throw fallbackError;
+      const [fallbackFirst, ...fallbackHint] = fallbackError.message.split("\n");
+      // The legacy board's "reach the board over https" hint is no use while the https board is down.
+      let hint = fallbackHint;
+      if (error.auth) hint = primaryHint;
+      else if (fallbackError.auth) {
+        const state = error.unreachable ? "was unreachable" : "failed";
+        hint = [
+          `The https board at ${source.url} ${state} (${error.reason ?? primary}); ` +
+            "a catalog token works only there, so retry once it answers.",
+          ...(fallbackError.tokenSet ? [] : [catalogTokenHowTo(source.url)]),
+        ];
+      }
       throw new UserError(
-        `${primary} The legacy board failed too: ${fallbackError.message.split("\n")[0]}`,
+        [`${primary} The legacy board failed too: ${fallbackFirst}`, ...hint].join("\n"),
       );
     }
     Object.assign(source, fallback, { fallbackUrl: undefined });
@@ -595,7 +680,12 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(error.message.includes("Usage:") ? 2 : 1);
-});
+main().then(
+  // Exit once the output is flushed: an aborted fetch leaves a half-open
+  // connect that keeps the event loop alive for ~6 s more.
+  () => process.stdout.write("", () => process.exit()),
+  (error) => {
+    console.error(error.message);
+    process.exit(error.message.includes("Usage:") ? 2 : 1);
+  },
+);

@@ -6,11 +6,14 @@ import { useSuspendedBackendaiClient } from '.';
 import { useResourceLimitAndRemainingFragment$key } from '../__generated__/useResourceLimitAndRemainingFragment.graphql';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { AUTOMATIC_DEFAULT_SHMEM } from '../components/SessionFormItems/ResourceAllocationFormItems';
-import { addNumberWithUnits, convertToBinaryUnit } from '../helper';
 import { ResourceSlotName, useResourceSlots } from '../hooks/backendai';
-import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useResourceGroupsForCurrentProject } from './useCurrentProject';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
+import {
+  addNumberWithUnits,
+  convertToBinaryUnit,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -76,13 +79,13 @@ type ScalingGroup = {
   remaining: ResourceRemaining;
 };
 
-export type ResourceSlots = {
+type ResourceSlots = {
   cpu: string;
   mem: string;
   [key: string]: string;
 };
 
-export type RemainingSlots = {
+type RemainingSlots = {
   cpu?: number;
   mem?: number;
   accelerators: {
@@ -98,7 +101,7 @@ export type ResourcePreset = {
   allocatable: boolean;
 };
 
-export type ResourceAllocation = {
+type ResourceAllocation = {
   keypair_limits: ResourceLimits;
   keypair_using: ResourceUsing;
   keypair_remaining: ResourceRemaining;
@@ -114,6 +117,8 @@ export type ResourceAllocation = {
 
 interface Props {
   currentProjectName: string;
+  /** Id of `currentProjectName`; sent instead of the name when given. */
+  currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
   currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
@@ -137,6 +142,7 @@ export const useResourceLimitAndRemaining = ({
   currentResourceGroup = '',
   currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
   currentProjectName,
+  currentProjectId,
   ignorePerContainerConfig = false,
   fetchKey,
   accessibleResourceGroupNames,
@@ -172,13 +178,19 @@ export const useResourceLimitAndRemaining = ({
     queryKey: [
       'check-presets',
       currentProjectName,
+      currentProjectId,
       currentResourceGroup,
       fetchKey,
     ],
     queryFn: () => {
-      const params: { group: string; scaling_group?: string } = {
-        group: currentProjectName,
-      };
+      // The manager refuses a request that names the project both ways.
+      const params: {
+        group?: string;
+        project_id?: string;
+        scaling_group?: string;
+      } = currentProjectId
+        ? { project_id: currentProjectId }
+        : { group: currentProjectName };
 
       const validResourceGroupNames =
         accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');

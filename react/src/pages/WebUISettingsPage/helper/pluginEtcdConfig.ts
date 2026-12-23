@@ -30,7 +30,7 @@ export interface PluginSettingClient {
 export type PluginSecretStatus = 'set' | 'unset' | 'mismatch';
 
 /** The manager rejects one `/config/set` call with more leaves than this. */
-export const PLUGIN_CONFIG_SET_CHUNK = 16;
+const PLUGIN_CONFIG_SET_CHUNK = 16;
 
 export const emptyPluginConfigChange = (): PluginConfigChange => ({
   set: {},

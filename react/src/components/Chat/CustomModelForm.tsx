@@ -15,7 +15,7 @@ import { RotateCw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type CustomModelFormValues = {
+type CustomModelFormValues = {
   baseURL?: string;
   basePath?: string;
   token?: string;
@@ -49,8 +49,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [shrinkControlSize, setShrinkControlSize] = useState<boolean>(true);
-  // eslint-disable-next-line react-hooks/refs
-  useResizeObserver(containerRef.current, ({ contentRect }) => {
+  useResizeObserver(containerRef, ({ contentRect }) => {
     setShrinkControlSize(contentRect.width < 480);
   });
 

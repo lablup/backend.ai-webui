@@ -61,7 +61,7 @@ export type DeploymentListSelectProps = Omit<
   | 'isLoadingNext'
 > & { fetchKey?: string };
 
-export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
+const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   project,

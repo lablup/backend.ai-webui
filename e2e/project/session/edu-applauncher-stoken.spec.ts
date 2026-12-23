@@ -6,16 +6,9 @@
  *   - the boundary mounts on both route aliases,
  *   - an invalid token surfaces the error card with a Retry button.
  *
- * URL handling differs from the LoginView path:
- *   - LoginView (`/`, `/interactive-login`) strips `sToken` from the URL
- *     on successful auth (security, via `clearSToken(null)` in
- *     `onSuccess`).
- *   - EduAppLauncher (`/edu-applauncher`, `/applauncher`) intentionally
- *     does NOT strip: `_createEduSession` re-reads `sToken` for the
- *     customer-specific `eduApp.get_user_credential(sToken)` call, and
- *     the `app` / `session_id` / resource-hint params drive downstream
- *     Relay loaders. The edu token URL is LMS-issued so leaving it in
- *     browser history is an accepted trade-off.
+ * URL handling matches the LoginView path: `sToken` is stripped from the
+ * URL on successful auth and kept on failure. The `app` / `session_id` /
+ * resource-hint params stay, since they drive downstream Relay loaders.
  *
  * Valid-token happy-path is out of scope here for the same reason as
  * `stoken-login.spec.ts`: a customer-specific auth plugin is required
@@ -23,19 +16,22 @@
  *
  * The missing-token branch is covered below at route level.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import { webuiEndpoint } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 /**
- * Minimal ping + existing-session probes so the boundary reaches
- * `token_login` where test-specific responses are fulfilled. Kept local
- * to the EduAppLauncher spec to avoid cross-module coupling with the
- * auth spec's mocks.
+ * Mock answer for the manager version read (`GET /func/`) after sign-in.
+ * Kept local to the EduAppLauncher spec to avoid cross-module coupling with
+ * the auth spec's mocks.
  */
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /**
@@ -68,8 +64,8 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the config.toml mock, ping probe, and existing-session probe so
- * the boundary reaches `token_login`. Individual tests register
+ * Install the config.toml mock, the version read, and a refused session
+ * probe so the boundary reaches `token_login`. Individual tests register
  * `**\/server/token-login` on top of this to drive the flow they care about.
  *
  * Also installs a `config.toml` mock so that `useResolvedApiEndpoint`
@@ -78,8 +74,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  // `/func/health` is the reachability probe; `/func/` answers the version.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
       return;
@@ -115,47 +110,7 @@ test.describe(
   'EduAppLauncher sToken boundary',
   { tag: ['@regression', '@app-launcher', '@functional'] },
   () => {
-    test('invalid sToken on `/edu-applauncher` surfaces the boundary error card', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(AUTH_FAILED_INERT_RESPONSE),
-        });
-      });
-
-      await page.goto(
-        `${webuiEndpoint}/edu-applauncher?sToken=invalid-token-for-e2e&app=jupyter&session_id=test-session`,
-      );
-      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
-        timeout: 15_000,
-      });
-    });
-
-    test('invalid sToken on `/applauncher` (legacy alias) surfaces the same error card', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(AUTH_FAILED_INERT_RESPONSE),
-        });
-      });
-
-      await page.goto(
-        `${webuiEndpoint}/applauncher?sToken=invalid-token-for-e2e`,
-      );
-      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
-        timeout: 15_000,
-      });
-    });
-
-    test('error state keeps non-sToken URL params intact (app, session_id)', async ({
+    test('invalid sToken on `/edu-applauncher` surfaces the boundary error card and keeps the non-sToken URL params (app, session_id)', async ({
       page,
     }) => {
       await installBoundaryProbeMocks(page);
@@ -198,7 +153,7 @@ test.describe(
      * with an inert `auth-failed` response stops the flow before any
      * session-lookup step runs against the mocked backend.
      */
-    test('eduApp URL params (app, session_id, api_version, date, endpoint) all reach the token_login body', async ({
+    test('eduApp URL params (app, session_id, api_version, date, endpoint) all reach the token_login body, and the invalid sToken on `/applauncher` (legacy alias) surfaces the same error card', async ({
       page,
     }) => {
       await installBoundaryProbeMocks(page);
@@ -257,6 +212,9 @@ test.describe(
         api_version: apiVersion,
         date,
         endpoint,
+      });
+      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
+        timeout: 15_000,
       });
     });
 

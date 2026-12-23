@@ -17,7 +17,7 @@ import {
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Thumbnail } from '@lablup/ui-common/Thumbnail';
 import { Token } from '@lablup/ui-common/Token';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PaperclipIcon } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -84,7 +84,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
   const addFiles = useCallback(
     (incoming: File[]) => {
       const accepted = incoming.filter(isAcceptedFile);
-      if (isEmpty(accepted)) {
+      if (_.isEmpty(accepted)) {
         return;
       }
       onFilesChange?.([...(files ?? []), ...accepted]);
@@ -114,7 +114,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
     };
     const handleDrop = (event: DragEvent) => {
       const dropped = Array.from(event.dataTransfer?.files ?? []);
-      if (isEmpty(dropped)) {
+      if (_.isEmpty(dropped)) {
         return;
       }
       event.preventDefault();
@@ -143,7 +143,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
     };
   }, [previewURLs]);
 
-  const canSend = !disabled && (!isEmpty(value?.trim()) || !isEmpty(files));
+  const canSend = !disabled && (!_.isEmpty(value?.trim()) || !_.isEmpty(files));
 
   return (
     <ChatComposer
@@ -210,7 +210,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
         </>
       }
       drawer={
-        isEmpty(files) ? undefined : (
+        _.isEmpty(files) ? undefined : (
           <ChatComposerDrawer
             count={files?.length}
             label={t('chatui.Attachments')}

@@ -4,7 +4,7 @@
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- **Host seam**: review overlay client(`react/vite-plugins/review-overlay/client/`)가 dev server에서만 얻을 수 있는 것은 모두 [Host](#용어)가 답하는 option이 되었다. 시작점은 `client/boot.ts`의 `bootOverlay(options)` 하나이고, 이 module은 import될 때 아무 일도 하지 않는다. host가 넘기는 것은 항목이 전부 optional인 [`OverlayHostOptions`](#용어)다.
+- **Host seam**: review overlay client(`packages/backend.ai-review-overlay/client/`)가 dev server에서만 얻을 수 있는 것은 모두 [Host](#용어)가 답하는 option이 되었다. 시작점은 `client/boot.ts`의 `bootOverlay(options)` 하나이고, 이 module은 import될 때 아무 일도 하지 않는다. host가 넘기는 것은 항목이 전부 optional인 [`OverlayHostOptions`](#용어)다.
 - **Entry**: `client/main.ts`는 dev server가 `/__review/overlay.js`로 내보내고 static build가 번들하는 entry로 남는다. 이 파일은 module 평가 시점에 `location.hash`를 잡아 기본 host로 `bootOverlay`를 부르는 것이 전부다.
 - **Default host**: 기본값은 오늘의 동작 그대로다. `/__review/state`를 읽는 state source, page에서 가져가는 keyboard shortcut, link가 요구하는 page로의 자동 이동, page의 `--color-*` token 상속, 값이 빈 `data-bai-review-overlay` marker가 모두 기본값이다.
 - **One codec**: ADR 0002의 "읽는 쪽은 codec 하나"는 그대로 발효 중이다. Lablup Jira Helper chrome extension은 이 client를 다시 구현하지 않고 `client/*.ts`를 byte 단위로 그대로 vendoring하며, sync script와 CI의 `--check` gate와 함께 복사한 vitest suite가 그 동일성을 보증한다.
@@ -15,7 +15,7 @@
 
 review overlay는 화면의 element를 집어 note를 달고, 그 pin 전체를 `#bai=v3` link 하나로 복사하는 dev 도구다. link의 문법과 codec은 ADR 0002가, 구현한 session이 남기는 walkthrough stop은 ADR 0004가 정한다. 지금 이 client는 Web UI dev server와 nightly static build 두 곳에서만 돈다.
 
-Lablup Jira Helper chrome extension이 같은 pin을 임의의 site 위에서 찍고, 같은 link를 임의의 site 위에서 열려고 한다. client가 dev server에 대해 갖고 있던 가정은 네 가지다. `/__review/state` endpoint가 같은 origin에 있다는 것, react-grab이 page에 올라온다는 것, page가 Astryx `--color-*` token을 정의한다는 것, 그리고 이 page는 overlay가 주인이므로 ⌘C를 가져가고 fragment를 따라 이동해도 된다는 것이다. content script 안에서는 넷 다 성립하지 않는다.
+Lablup Jira Helper chrome extension이 같은 pin을 임의의 site 위에서 찍고, 같은 link를 임의의 site 위에서 열려고 한다. client가 dev server에 대해 갖고 있던 가정은 네 가지다. `/__review/state` endpoint가 같은 origin에 있다는 것, react-grab이 page에 올라온다는 것, page가 Astryx `--color-*` token을 정의한다는 것, 그리고 이 page는 overlay가 주인이므로 page의 key를 가져가고 fragment를 따라 이동해도 된다는 것이다. content script 안에서는 넷 다 성립하지 않는다.
 
 [**OverlayHostOptions**](#용어)는 그 네 가지를 포함한 일곱 항목이 전부 optional인 평범한 option 객체다. plugin system도 아니고 rendering을 추상화하는 layer도 아니다. host가 답하지 않은 항목은 기본값, 즉 오늘의 Web UI 동작이 된다.
 
@@ -60,7 +60,7 @@ host가 넘기는 `OverlayHostOptions`는 항목이 전부 optional이고, `boot
 |---|---|---|
 | `state` | `client/state.ts`의 `readEmbeddedState`와 `fetchServerState` | built document의 JSON block을 먼저 읽고, 없으면 `/__review/state`를 부른다 |
 | `bootHash` | `location.hash` | pin을 읽어 오는 fragment |
-| `pageChords` | `true` | overlay가 page의 key를 가져간다: pick mode의 ⌘C/Ctrl+C, card를 접는 ⌘⇧H, guided mode의 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]` |
+| `pageChords` | `true` | overlay가 page의 key를 가져간다: pick mode의 ⌘⌃C(Mac)·Ctrl+C(그 밖), card를 접는 ⌘⇧H, guided mode의 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]` |
 | `autoNavigate` | `true` | link의 pin이 전부 다른 page에 있으면 `location.assign`으로 그 page로 간다 |
 | `palette` | `'inherit'` | overlay의 색을 page의 `--color-*` token에서 읽는다 |
 | `marker` | `''` | shadow host의 `data-bai-review-overlay` 값 |
@@ -85,7 +85,7 @@ extension 고유의 코드는 전부 vendored directory 바깥의 host adapter�
 
 | option | extension 값 | 이유 |
 |---|---|---|
-| `pageChords` | `false` | `picker.ts`의 chord는 shift도 alt도 없는 ⌘C/Ctrl+C이고, guided mode는 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]`를 `preventDefault`한다. 임의의 site에서 이것을 가져가면 사용자가 글자를 복사할 수 없고, `c`는 GitHub과 Jira에서 "새로 만들기"다. extension은 popup button과 `chrome.commands` command에서 `handle.startPick()`을 부른다. |
+| `pageChords` | `false` | `picker.ts`의 chord는 shift도 alt도 없는 ⌘⌃C(Mac)·Ctrl+C(그 밖)이고, guided mode는 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]`를 `preventDefault`한다. 임의의 site에서 이것을 가져가면 사용자가 글자를 복사할 수 없고, `c`는 GitHub과 Jira에서 "새로 만들기"다. extension은 popup button과 `chrome.commands` command에서 `handle.startPick()`을 부른다. |
 | `autoNavigate` | `false` | 남이 만든 link를 여는 것이 extension의 기본 사용 방식이므로, 조작된 fragment가 독자를 같은 origin의 다른 경로로 옮기게 두지 않는다. pin은 그대로 set에 합쳐지고, dock의 "go"와 guided mode의 `›`는 사용자가 overlay의 chrome을 눌러야 하는 것이라 그대로 동작한다. guided mode가 stop 사이를 옮기는 `location.assign`은 이 option이 아니라 `pageChords`가 막는다: `pageChords: false`면 맨 `n`이 붙지 않으므로 그 이동은 click으로만 시작한다. |
 | `palette` | `'own'` | `--color-text-primary` 같은 이름은 흔하고, site마다 뜻이 다르다. `'own'`은 shadow root 안에서 literal light palette와 `prefers-color-scheme` dark palette를 정의하고 page의 custom property를 하나도 읽지 않는다. |
 | `marker` | `'extension'` | 한 page에 native overlay와 extension overlay 둘 중 무엇이 떠 있는지 구분한다. |
@@ -114,7 +114,7 @@ draft set, navigation guard, focus handover, dock 위치, walkthrough 진행률�
 - **Default host에서도 달라지는 것 — 전부 고침이고, 전부 의도한 것이다**: box가 없는 element에 pin을 그리던 세 자리가 이 PR에서 함께 고쳐졌고 그 고침은 default host에도 적용된다. `display: none` look-alike로 resolve되던 것, page가 숨긴 held element를 다시 찾지 않던 것, rect가 빈 사이에 marker·box·card를 (0,0)에 그리던 것이다. 그래서 box가 없는 element는 이제 (0,0)에 그려지는 대신 포기되고 ladder가 다시 찾는다 — `display: contents` wrapper처럼 자식만 그려지는 element도 여기에 들어간다. 그리고 dock의 away row는 "where"를 제 줄로 내려 note가 눌리지 않게 했다 — 이 PR에서 유일하게 순수한 화면 변경이다.
 - **New module served for free**: dev server는 `/__review/<name>.js`를 `client/<name>.ts`로 1:1 매핑하고 static build는 `main.ts`에서 도달하는 module을 전부 한 chunk로 묶으므로, `boot.ts`는 plugin을 고치지 않고도 serve되고 번들된다.
 - **Extension tsconfig compatibility**: extension의 `exactOptionalPropertyTypes: true`, `moduleResolution: node`, `DOM.Iterable` 없는 `lib`에서 client 전체가 컴파일된다. 고친 곳은 네 군데이고 동작은 바뀌지 않았다 — `anchor.ts`의 `tid` 대입, `boot.ts`의 pick state에 담기는 `component`, `ui.ts`의 `copyWithToast` payload(`pin.ts:654`가 `html: undefined`를 넘기던 자리), 그리고 `DOMTokenList`를 펼치던 `dock.ts`의 `Array.from`.
-- **A gate**: 위 문장은 저절로 참으로 남지 않으므로 `react/vite-plugins/review-overlay/tsconfig.host.json`이 extension의 flag로 client를 컴파일하고 `scripts/verify.sh`가 workspace의 `tsc`(TypeScript 7)로 lane을 돌린다. TypeScript 6과 7은 iterable DOM 선언을 `DOM` lib 본체로 합쳤고 TypeScript 7은 `moduleResolution: node`를 더 이상 받지 않으므로, lane은 `bundler` resolution으로 검사하며 `DOM.Iterable` 위반은 감지하지 못한다. 아직 TypeScript 5.x로 빌드하는 extension이라면 그 위반은 extension 자체 CI가 잡는다. `host-conformance.ts`가 extension host를 type으로만 적어 두어 `OverlayHost`가 다시 `OverlayHostOptions`에 담기지 않게 되면 gate가 깨진다.
+- **A gate**: 위 문장은 저절로 참으로 남지 않으므로 `packages/backend.ai-review-overlay/tsconfig.host.json`이 extension의 flag로 client를 컴파일하고 `scripts/verify.sh`가 workspace의 `tsc`(TypeScript 7)로 lane을 돌린다. TypeScript 6과 7은 iterable DOM 선언을 `DOM` lib 본체로 합쳤고 TypeScript 7은 `moduleResolution: node`를 더 이상 받지 않으므로, lane은 `bundler` resolution으로 검사하며 `DOM.Iterable` 위반은 감지하지 못한다. 아직 TypeScript 5.x로 빌드하는 extension이라면 그 위반은 extension 자체 CI가 잡는다. `host-conformance.ts`가 extension host를 type으로만 적어 두어 `OverlayHost`가 다시 `OverlayHostOptions`에 담기지 않게 되면 gate가 깨진다.
 - **Pick entry point without a chord**: `pageChords: false`인 host는 chord를 전혀 붙이지 않으므로 `handle.startPick()` 말고는 pick mode로 들어갈 길이 없다. 그 entry point를 주지 않는 host는 pin을 만들 수 없고 읽기만 할 수 있다.
 - **Two palettes to keep**: `palette: 'own'`의 dark 값은 `ui.ts`의 `TONES` table이 갖고 있고, app의 theme을 따라가지 않는다. `--color-*` token이 바뀌면 `inherit`는 따라가지만 `own`은 손으로 맞춰야 한다. 이 dark 값들은 이 저장소의 어떤 화면도 그리지 않으므로 대비를 잰 적이 없다. 실제 dark page에서 확인하는 것은 phase B의 몫이다.
 - **Known limits for v1**: extension host에는 ⚛️ component stack이 없고, `data-testid`가 없는 site에서는 anchor가 selector와 text에만 기댄다. iframe 안의 element는 pin할 수 없다.

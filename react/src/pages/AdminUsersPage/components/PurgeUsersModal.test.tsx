@@ -39,29 +39,6 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-// Controllable per-test so both the 26.9.0+ (`successes`) and the
-// deprecated (`purgedCount`) manager paths can be exercised.
-const { getSupportsPerIdResults, setSupportsPerIdResults } = vi.hoisted(() => {
-  let supportsPerIdResults = true;
-  return {
-    getSupportsPerIdResults: () => supportsPerIdResults,
-    setSupportsPerIdResults: (value: boolean) => {
-      supportsPerIdResults = value;
-    },
-  };
-});
-
-vi.mock('../../../hooks', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../../../hooks')>();
-  return {
-    ...originalModule,
-    useSuspendedBackendaiClient: () => ({
-      isManagerVersionCompatibleWith: () => getSupportsPerIdResults(),
-    }),
-  };
-});
-
 const useUsers = () => {
   const data = useLazyLoadQuery<PurgeUsersModalTestQuery>(
     graphql`
@@ -238,7 +215,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
         MockPayloadGenerator.generate(operation, {
           BulkPurgeUsersV2Payload: () => ({
             successes: ['u1'],
-            purgedCount: 1,
             failed: [{ userId: 'u2', message: 'boom' }],
           }),
         }),
@@ -269,7 +245,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
 // evidence of success, not failure — the modal must still close.
 describe('PurgeUsersModal (FR-4008)', () => {
   it('calls onOk when the mutation reports no successes and no failures', async () => {
-    setSupportsPerIdResults(true);
     const user = userEvent.setup();
     const { environment, onOk } = renderModal();
 
@@ -282,29 +257,6 @@ describe('PurgeUsersModal (FR-4008)', () => {
       MockPayloadGenerator.generate(operation, {
         BulkPurgeUsersV2Payload: () => ({
           successes: [],
-          purgedCount: 0,
-          failed: [],
-        }),
-      }),
-    );
-
-    await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
-  });
-
-  it('calls onOk on a deprecated manager reporting purgedCount 0 and no failures', async () => {
-    setSupportsPerIdResults(false);
-    const user = userEvent.setup();
-    const { environment, onOk } = renderModal();
-
-    await confirmAndSubmit(user);
-
-    await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
-    });
-    environment.mock.resolveMostRecentOperation((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        BulkPurgeUsersV2Payload: () => ({
-          purgedCount: 0,
           failed: [],
         }),
       }),

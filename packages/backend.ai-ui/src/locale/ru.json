@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Не удалось активировать артефакты: {{count}}",
     "SuccessfullyActivated": "Успешно активированные артефакты."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Выберите реестр контейнеров"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Выберите политику ресурсов ключевой пары"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Произошла непредвиденная ошибка. Попробуйте ещё раз позже или обратитесь в службу поддержки, если проблема сохраняется."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Выберите реестр контейнеров"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Вы уверены, что хотите деактивировать {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "Вы уверены, что хотите деактивировать {{count}} артефакты?",
@@ -1435,7 +1435,6 @@
     "Rank": "Ранг",
     "RankTooltip": "Порядок отображения среди параметров одного и того же runtime. Меньшие значения отображаются первыми.",
     "Required": "Обязательно",
-    "RuntimeVariantId": "ID варианта среды выполнения",
     "RuntimeVariantWithID": "Вариант среды выполнения (ID)",
     "UIType": "Тип интерфейса",
     "UITypeCheckbox": "Флажок",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Пригласить по электронной почте"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Приглашён",
+    "MyProject": "Мой проект",
     "NoMountPermission": "У вас нет прав на монтирование этой папки.",
     "SelectFolder": "Выбрать папку"
   },

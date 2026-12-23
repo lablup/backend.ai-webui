@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} 個製品啟用失敗",
     "SuccessfullyActivated": "成功激活的工件。"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "選擇容器映像倉庫"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "選擇金鑰對資源政策"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "發生未預期的錯誤。請稍後再試，若問題持續，請聯絡支援。"
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "選擇容器映像倉庫"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "您確定要停用{{name}}嗎？",
     "AreYouSureYouWantToDeactivateSome": "您確定要停用{{count}}文物嗎？",
@@ -1435,7 +1435,6 @@
     "Rank": "排名",
     "RankTooltip": "同一 runtime 的參數間的顯示順序，值越小排越前。",
     "Required": "必填",
-    "RuntimeVariantId": "執行環境變體 ID",
     "RuntimeVariantWithID": "執行環境變體 (ID)",
     "UIType": "UI 類型",
     "UITypeCheckbox": "核取方塊",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "透過電子郵件邀請"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "已受邀",
+    "MyProject": "我的專案",
     "NoMountPermission": "您沒有掛載此資料夾的權限。",
     "SelectFolder": "選擇資料夾"
   },

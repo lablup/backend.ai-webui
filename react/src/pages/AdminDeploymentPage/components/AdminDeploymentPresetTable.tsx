@@ -35,7 +35,7 @@ export type DeploymentPresetNodeInList = NonNullable<
 
 const availablePresetSorterKeys = ['name', 'rank', 'createdAt'] as const;
 
-export const availablePresetSorterValues = [
+const availablePresetSorterValues = [
   ...availablePresetSorterKeys,
   ...availablePresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;

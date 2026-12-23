@@ -16,11 +16,9 @@ import {
 } from '../__generated__/VFolderNodesV2Fragment.graphql';
 import { VFolderNodesV2RestoreMutation } from '../__generated__/VFolderNodesV2RestoreMutation.graphql';
 import { App } from '../app-shim';
-import { convertToDecimalUnit } from '../helper';
 import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useSuspenseTanQuery, useTanQuery } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -44,6 +42,7 @@ import {
   BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIFlex,
   BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
@@ -61,6 +60,9 @@ import {
   useIsLabelableEntityType,
   type BAIEntityLabel,
   type BAINameActionCellAction,
+  convertToDecimalUnit,
+  useSuspenseTanQuery,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -71,8 +73,6 @@ import {
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,9 +88,9 @@ export const formatBinarySizeInfo = (
 ) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
 
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, num_files, cur_size,
-// max_files, max_size) are intentionally omitted and kept as unsortable
-// columns. See FR-2573 for the V2 migration scope.
+// (last_used, cloneable, quota_scope_id, max_files, max_size)
+// are intentionally omitted and kept as unsortable columns. See FR-2573 for the
+// V2 migration scope.
 const availableVFolderSorterKeys = [
   'name',
   'host',
@@ -438,6 +438,7 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
 };
 
 const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
+  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
   <Suspense fallback={null}>
     <HostQuotaTriggerInner {...props} />
   </Suspense>
@@ -529,6 +530,9 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
+  personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -539,6 +543,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
   'use memo';
@@ -578,9 +584,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [isHostQuotaModalOpen, setIsHostQuotaModalOpen] = useState(false);
 
   // `vfolderStatus: status` aliases the V2 `VFolder.status`
-  // (`VFolderOperationStatus!`) so it doesn't collide with V1
-  // `VirtualFolderNode.status` (`String`) and `ComputeSessionNode.status`
-  // (`String`) — both reachable from here via `BAINodeNotificationItemFragment`.
+  // (`VFolderOperationStatus!`) so it doesn't collide with
+  // `ComputeSessionNode.status` (`String`), reachable from here via
+  // `BAINodeNotificationItemFragment`.
   // The Status column key + V2 OrderField sort value stay `status`.
   const vfolders = useFragment(
     graphql`
@@ -590,12 +596,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         vfolderStatus: status
         host
         unmanagedPath
-        usage {
-          numFiles
-          usedBytes {
-            expr @since(version: "26.8.0")
-          }
-        }
         metadata {
           name
           usageMode
@@ -608,11 +608,11 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           permission
           ownershipType
         }
-        permissions @since(version: "26.9.0rc1")
+        permissions
         quota {
           maxFiles
           maxSize {
-            expr @since(version: "26.8.0")
+            expr
           }
         }
         ownership {
@@ -837,33 +837,34 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             sorter: isEnableSorter('host'),
           },
           {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            dataIndex: ['accessControl', 'ownershipType'],
-            render: (type: string) => {
-              return type === 'USER' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              );
-            },
-            // V2 `VFolderOrderField` does not expose ownership_type.
-            sorter: isEnableSorter('ownership_type'),
-          },
-
-          {
             key: 'owner',
             title: t('data.folders.Owner'),
             render: (__, vfolder) =>
               vfolder.accessControl?.ownershipType === 'USER'
                 ? vfolder?.ownership?.user?.basicInfo?.email
                 : vfolder?.ownership?.project?.basicInfo?.name,
+          },
+          {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
+            },
           },
           {
             key: 'auto_mount',
@@ -876,7 +877,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {
@@ -890,24 +890,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                   return mode;
               }
             },
-          },
-          // Usage / quota are hidden by default as in `VFolderNodes`; the
-          // column keys are the persisted per-user settings keys.
-          {
-            key: 'num_files',
-            title: t('data.folders.NumberOfFiles'),
-            defaultHidden: true,
-            sorter: false,
-            render: (__, vfolder) =>
-              vfolder.usage ? vfolder.usage.numFiles.toLocaleString() : '-',
-          },
-          {
-            key: 'cur_size',
-            title: t('data.folders.FolderUsage'),
-            defaultHidden: true,
-            sorter: false,
-            render: (__, vfolder) =>
-              formatBinarySizeInfo(vfolder.usage?.usedBytes) ?? '-',
           },
           {
             key: 'max_files',
@@ -1017,7 +999,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       </BAIUnmountAfterClose>
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
-        project={project}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);

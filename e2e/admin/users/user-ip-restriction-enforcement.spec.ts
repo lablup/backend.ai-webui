@@ -1,287 +1,175 @@
-import { PurgeUsersModal } from '../../utils/classes/user/PurgeUsersModal';
 import {
-  KeyPairModal,
-  UserSettingModal,
-} from '../../utils/classes/user/UserSettingModal';
+  createAdminApiContext,
+  createUserViaApi,
+  purgeUserViaApi,
+} from '../../utils/admin-api';
 import {
-  loginAsAdmin,
-  loginAsCreatedAccount,
-  navigateTo,
-} from '../../utils/test-util';
+  getAllowedClientIpsViaApi,
+  loginToAdminUsersPage,
+} from '../../utils/api/admin-users';
+import { UserSettingModal } from '../../utils/classes/user/UserSettingModal';
+import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
+import { loginAsCreatedAccount, navigateTo } from '../../utils/test-util';
 import {
   clickRowAction,
   openProfileModal,
   getCurrentClientIp,
-  addIpTags,
+  getAllowedClientIpFormItem,
   removeAllIpTags,
   deriveDifferentIp,
   profileModal,
-  usersTabButton,
 } from '../../utils/user-profile-util';
-import test, { expect, type Page } from '@playwright/test';
+import test, { expect, type Locator, type Page } from '@playwright/test';
 
-// PowerSearch has no submit button: clicking the quoted free-text suggestion
-// commits the filter (same as AdminModelCardPage.applyNameFilter()).
-async function applyEmailFilter(page: Page, email: string): Promise<void> {
-  const searchBar = page.getByRole('combobox', { name: 'Search filters' });
-  await searchBar.fill(email);
-  await page.getByRole('option', { name: new RegExp(`^"${email}"$`) }).click();
-}
-
-// Generate unique identifiers for this test run
 const TEST_RUN_ID = Date.now().toString(36);
 const EMAIL = `e2e-ip-restrict-${TEST_RUN_ID}@lablup.com`;
-const USERNAME = `e2e-ip-restrict-${TEST_RUN_ID}`;
 const PASSWORD = 'testing@123';
 
-// Keep serial: tests share the user created in the first test and the
-// currentClientIp captured in the second; later tests depend on the IP
-// allow-list state set by earlier ones, and the last test cleans up.
-test.describe.serial(
+/** Adds one IP token, waiting for the Tokenizer's "Create" option instead of racing it with Enter. */
+async function addIpTag(adminPage: Page, modal: Locator, ip: string) {
+  const formItem = getAllowedClientIpFormItem(modal);
+  const input = formItem.getByRole('combobox');
+  await input.click();
+  await input.fill(ip);
+  await adminPage.getByRole('option').filter({ hasText: ip }).click();
+  await expect(
+    formItem.getByRole('button', { name: `Remove ${ip}` }),
+  ).toBeVisible();
+}
+
+/**
+ * Each navigation is a full app boot, which takes the login helpers' 60 s on a
+ * loaded server; it ends on the app shell or, when refused, the login form.
+ */
+async function expectBootedSignedIn(page: Page) {
+  const userMenu = page.getByTestId('user-dropdown-button');
+  await expect(
+    userMenu.or(page.getByLabel('Email or Username')).first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(userMenu).toBeVisible();
+}
+
+/** Opens the user's Edit modal on the admin page and saves the IP allow-list `edit` makes. */
+async function editAllowedIps(
+  adminPage: Page,
+  edit: (modal: Locator) => Promise<void>,
+  expectedIps: string[],
+) {
+  const userRow = adminPage.getByRole('row').filter({ hasText: EMAIL });
+  await expect(userRow).toBeVisible({ timeout: 20000 });
+  await clickRowAction(adminPage, userRow, 'Edit');
+  const editModal = UserSettingModal.forEdit(adminPage);
+  await editModal.waitForVisible();
+  await edit(editModal.getModal());
+  await editModal.clickOk();
+  await editModal.waitForHidden(30000);
+  const api = await createAdminApiContext();
+  try {
+    await expect
+      // The manager stores a bare address as a /32 network.
+      .poll(
+        async () =>
+          (await getAllowedClientIpsViaApi(api, EMAIL)).map((ip) =>
+            ip.replace(/\/32$/, ''),
+          ),
+        { timeout: 15000 },
+      )
+      .toEqual(expectedIps);
+  } finally {
+    await api.dispose();
+  }
+}
+
+test.describe(
   'IP restriction enforcement during active session',
   { tag: ['@functional', '@regression', '@user-profile'] },
   () => {
-    let currentClientIp: string;
-
-    test('Admin can create a test user', async ({ page, request }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to credential page
-      await navigateTo(page, 'credential');
-      // `BAICard`'s `tabList` renders a `nav[aria-label="Tabs"]` of plain
-      // `<button>`s (BAITabList / Astryx `TabList`), not ARIA `tab` elements —
-      // `role="tab"` is never emitted unless `TabList` is given `role="tablist"`,
-      // which this app never does (see registry.spec.ts's identical pattern).
-      await expect(usersTabButton(page)).toBeVisible();
-
-      // 3. Create the test user
-      await page.getByRole('button', { name: 'Create User' }).click();
-      const userSettingModal = new UserSettingModal(page);
-      await userSettingModal.createUser(EMAIL, USERNAME, PASSWORD);
-
-      // 4. Handle the key pair modal
-      const keyPairModal = new KeyPairModal(page);
-      await keyPairModal.waitForVisible();
-      await keyPairModal.close();
-      await userSettingModal.waitForHidden();
-
-      // 5. Verify user appears in Active users list
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 10000,
-      });
+    test.beforeAll(async () => {
+      const api = await createAdminApiContext();
+      try {
+        await createUserViaApi(api, {
+          email: EMAIL,
+          password: PASSWORD,
+          domainName: await getE2EDomainName(api),
+          projectName: await getE2EProjectName(api),
+        });
+      } finally {
+        await api.dispose();
+      }
     });
 
-    test('User can access pages when their current IP is in the allowed list', async ({
-      browser,
-    }) => {
-      // Create a context for the test user
-      const userContext = await browser.newContext();
-      const userPage = await userContext.newPage();
-      const userRequest = userContext.request;
-
-      // 1. Login as the created user
-      await loginAsCreatedAccount(userPage, userRequest, EMAIL, PASSWORD);
-
-      // 2. Open profile modal and get the current client IP
-      await openProfileModal(userPage);
-      currentClientIp = await getCurrentClientIp(userPage);
-      expect(currentClientIp).toBeTruthy();
-
-      // Close profile modal
-      await profileModal(userPage)
-        .getByRole('button', { name: 'Cancel' })
-        .click();
-
-      // 3. Now use admin to set allowed IP for this user to their current IP
-      const adminContext = await browser.newContext();
-      const adminPage = await adminContext.newPage();
-      const adminRequest = adminContext.request;
-
-      await loginAsAdmin(adminPage, adminRequest);
-      await navigateTo(adminPage, 'credential');
-      await expect(usersTabButton(adminPage)).toBeVisible();
-
-      // Find and edit the test user
-      const userRow = adminPage.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-      await clickRowAction(adminPage, userRow, 'Edit');
-
-      // Wait for edit modal
-      const editModal = UserSettingModal.forEdit(adminPage);
-      await editModal.waitForVisible();
-
-      // Add the current client IP to allowed list
-      const modal = editModal.getModal();
-      await addIpTags(modal, [currentClientIp]);
-      await editModal.clickOk();
-      await editModal.waitForHidden();
-
-      await adminContext.close();
-
-      // 4. Verify user can still access pages normally
-      await navigateTo(userPage, 'summary');
-      await expect(userPage.getByTestId('user-dropdown-button')).toBeVisible({
-        timeout: 15000,
-      });
-
-      // Navigate to another page to confirm access is working
-      await navigateTo(userPage, 'job');
-      await expect(userPage.getByTestId('user-dropdown-button')).toBeVisible({
-        timeout: 15000,
-      });
-
-      await userContext.close();
+    test.afterAll(async () => {
+      const api = await createAdminApiContext();
+      try {
+        await purgeUserViaApi(api, EMAIL);
+      } finally {
+        await api.dispose();
+      }
     });
 
-    test('User is denied access after admin revokes their IP and sets an arbitrary IP', async ({
-      browser,
-    }) => {
-      // 1. Login as the test user in a fresh context
-      const userContext = await browser.newContext();
-      const userPage = await userContext.newPage();
-      const userRequest = userContext.request;
-
-      await loginAsCreatedAccount(userPage, userRequest, EMAIL, PASSWORD);
-
-      // Verify user can navigate initially
-      await navigateTo(userPage, 'summary');
-      await expect(userPage.getByTestId('user-dropdown-button')).toBeVisible({
-        timeout: 15000,
-      });
-
-      // 2. Admin revokes the user's current IP and sets an arbitrary one
-      const adminContext = await browser.newContext();
-      const adminPage = await adminContext.newPage();
-      const adminRequest = adminContext.request;
-
-      await loginAsAdmin(adminPage, adminRequest);
-      await navigateTo(adminPage, 'credential');
-      await expect(usersTabButton(adminPage)).toBeVisible();
-
-      // Find and edit the test user
-      const userRow = adminPage.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-      await clickRowAction(adminPage, userRow, 'Edit');
-
-      const editModal = UserSettingModal.forEdit(adminPage);
-      await editModal.waitForVisible();
-
-      // Remove existing IP tags and add an arbitrary IP
-      const modal = editModal.getModal();
-      await removeAllIpTags(modal);
-      const arbitraryAllowedIp = deriveDifferentIp(currentClientIp);
-      await addIpTags(modal, [arbitraryAllowedIp]);
-      await editModal.clickOk();
-      await editModal.waitForHidden();
-
-      await adminContext.close();
-
-      // 3. Verify user is denied access when navigating
-      // After admin changed allowed IP, navigating should trigger an IP check
-      await navigateTo(userPage, 'job');
-
-      // The user should see either:
-      // - A login page (redirected due to unauthorized)
-      // - An error notification about IP restriction
-      // - The user dropdown is no longer visible (logged out)
-      // We check for the login form or an error indicator
-      await expect(
-        userPage
-          .getByLabel('Email or Username')
-          .or(userPage.getByText(/Unauthorized/i))
-          .or(userPage.getByText(/allowed/i))
-          .or(userPage.getByText(/restricted/i))
-          .or(userPage.getByText(/blocked/i)),
-      ).toBeVisible({ timeout: 30000 });
-
-      await userContext.close();
-    });
-
-    test('Admin can clean up: remove IP restriction and delete test user', async ({
+    test('User keeps access while their IP is allowed and is denied once the admin allows another IP', async ({
       page,
       request,
+      browser,
     }) => {
-      test.setTimeout(90000);
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate directly to the Active users view and filter by this user's email
-      // to reliably find the user regardless of table pagination.
-      await navigateTo(page, 'credential');
-      await expect(usersTabButton(page)).toBeVisible();
-      await page.getByText('Active', { exact: true }).click();
-
-      // Use the filter to search for this specific user's email.
-      await applyEmailFilter(page, EMAIL);
-
-      // 3. Check if the user is in the Active list
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      const isActive = await userRow
-        .isVisible({ timeout: 5000 })
-        .catch(() => false);
-
-      if (isActive) {
-        // 3a. Edit user to clear IP restrictions first (to avoid issues with deactivation)
-        await clickRowAction(page, userRow, 'Edit');
-        const editModal = UserSettingModal.forEdit(page);
-        await editModal.waitForVisible();
-
-        const modal = editModal.getModal();
-        await removeAllIpTags(modal);
-        await editModal.clickOk();
-        await editModal.waitForHidden();
-
-        // 3b. Deactivate the user — confirm the Popconfirm that appears
-        await expect(userRow).toBeVisible();
-        await clickRowAction(page, userRow, 'Deactivate');
-        const deactivatePopconfirm = page.getByRole('dialog', {
-          name: 'Deactivate',
-        });
-        await expect(deactivatePopconfirm).toBeVisible({ timeout: 5000 });
-        await deactivatePopconfirm
-          .getByRole('button', { name: 'Deactivate', exact: true })
+      const userContext = await browser.newContext();
+      try {
+        const userPage = await userContext.newPage();
+        await loginAsCreatedAccount(
+          userPage,
+          userContext.request,
+          EMAIL,
+          PASSWORD,
+        );
+        await openProfileModal(userPage);
+        const currentClientIp = await getCurrentClientIp(userPage);
+        expect(currentClientIp).toBeTruthy();
+        await profileModal(userPage)
+          .getByRole('button', { name: 'Cancel' })
           .click();
-        await expect(userRow).toBeHidden({ timeout: 10000 });
+
+        await loginToAdminUsersPage(
+          page,
+          request,
+          `credential?tab=users&filter=${encodeURIComponent(
+            JSON.stringify({ email: { equals: EMAIL } }),
+          )}`,
+        );
+
+        await test.step('User can access pages when their current IP is in the allowed list', async () => {
+          await editAllowedIps(
+            page,
+            (modal) => addIpTag(page, modal, currentClientIp),
+            [currentClientIp],
+          );
+          for (const path of ['summary', 'job']) {
+            await navigateTo(userPage, path);
+            await expectBootedSignedIn(userPage);
+          }
+        });
+
+        await test.step('User is denied access after admin revokes their IP and sets an arbitrary IP', async () => {
+          const otherIp = deriveDifferentIp(currentClientIp);
+          await editAllowedIps(
+            page,
+            async (modal) => {
+              await removeAllIpTags(modal);
+              await addIpTag(page, modal, otherIp);
+            },
+            [otherIp],
+          );
+          // The next page load re-checks the IP; the session is refused and the login form shows.
+          await navigateTo(userPage, 'job');
+          await expect(userPage.getByLabel('Email or Username')).toBeVisible({
+            timeout: 30000,
+          });
+          await expect(
+            userPage.getByTestId('user-dropdown-button'),
+          ).toBeHidden();
+        });
+      } finally {
+        await userContext.close();
       }
-
-      // 4. Switch to Inactive and purge the user.
-      // Click the Inactive radio (URL param is `activeType`, not `status`,
-      // so a query-string navigate won't toggle the view).
-      await page.getByText('Inactive', { exact: true }).click();
-      await expect(usersTabButton(page)).toBeVisible();
-
-      // The status toggle keeps the property filter, so the Email chip from
-      // the Active view still applies; re-typing would hit the collapsed input.
-      await expect(
-        page
-          .getByRole('group', { name: 'Search filters' })
-          .getByRole('button', { name: /^Email: contains / }),
-      ).toBeVisible();
-
-      // Wait for the filtered Inactive table to load and show this specific user
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 15000,
-      });
-
-      const inactiveUserRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await inactiveUserRow.getByRole('checkbox').click();
-      // Both bulk-toolbar IconButtons are named "Action"; key on the trash icon
-      // (name: 'delete' would hit the row-level "Permanently Delete" buttons).
-      await expect(page.getByText(/\d+ selected/)).toBeVisible({
-        timeout: 5000,
-      });
-      await page
-        .getByRole('button', { name: 'Action', exact: true })
-        .filter({ has: page.locator('svg.lucide-trash-2') })
-        .click();
-
-      const purgeModal = new PurgeUsersModal(page);
-      await purgeModal.waitForVisible();
-      await purgeModal.confirmDeletion();
-
-      // 5. Verify user is deleted
-      await expect(inactiveUserRow).toBeHidden({ timeout: 10000 });
     });
   },
 );

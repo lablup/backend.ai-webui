@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionSlotCellFragment$key } from '../../__generated__/SessionSlotCellFragment.graphql';
-import { convertToBinaryUnit } from '../../helper';
 import { isTransitionalSessionStatus } from '../../helper/sessionStatus';
 import { getUnifiedSlotNameFromTag } from '../../helper/unifiedAcceleratorSlot';
 import {
@@ -21,7 +20,12 @@ import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
-import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
+import {
+  BAIBadge,
+  BAIBadgeProps,
+  BAIFlex,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -36,7 +40,7 @@ const styles = stylex.create({
  * `occupied_slots` only counts kernel allocations the manager has not freed
  * yet, so it shrinks toward one node's worth while a session transitions.
  */
-export const selectDisplaySlots = (
+const selectDisplaySlots = (
   status: string | null | undefined,
   occupiedSlots: string | null | undefined,
   requestedSlots: string | null | undefined,
@@ -92,11 +96,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
       <UsageBadge
         percent={Math.min(CPUUtilPercent / CPUOccupiedSlot, 100)}
         text={CPUOccupiedSlot}
-        tooltip={
-          liveStat.cpu_util
-            ? `${CPUUtilPercent.toFixed(1)}% / ${CPUOccupiedSlot * 100}%`
-            : undefined
-        }
+        tooltip={`${
+          liveStat.cpu_util ? `${CPUUtilPercent.toFixed(1)}%` : '-'
+        } / ${CPUOccupiedSlot * 100}%`}
       />
     ) : (
       '-'
@@ -197,7 +199,12 @@ const UsageBadge: React.FC<UsageBadgeProps> = ({
 }) => {
   const { color, processing } = percentToSemantic(percent);
   return (
-    <Tooltip content={tooltip} placement="start">
+    // Astryx Tooltip opens an empty bubble when its content is empty.
+    <Tooltip
+      content={tooltip}
+      placement="start"
+      isEnabled={tooltip != null && tooltip !== ''}
+    >
       <div>
         <BAIBadge {...badgeProps} color={color} processing={processing} />
       </div>

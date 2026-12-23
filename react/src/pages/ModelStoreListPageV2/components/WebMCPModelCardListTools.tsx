@@ -20,7 +20,7 @@ import { useLocation } from 'react-router-dom';
 
 const MODEL_CARD_PARAM = 'modelCard';
 
-export interface WebMCPModelCardListToolsProps {
+interface WebMCPModelCardListToolsProps {
   modelCardsFrgmt: WebMCPModelCardListToolsFragment$key;
   page: number;
   pageSize: number;

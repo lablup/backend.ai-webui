@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<94a24fad8e06da2b57d1c08f878accfb>>
+ * @generated SignedSource<<56bc9af3f20a12fb52c13553224febd6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,7 +24,6 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
       readonly openToPublic: boolean;
     };
     readonly replicaState: {
-      readonly desiredReplicaCount: number;
       readonly replicaCount: number;
     };
   } | null | undefined;
@@ -74,6 +73,10 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
         readonly name: string;
         readonly value: string;
       }>;
+    } | null | undefined;
+    readonly runtimeVariant: {
+      readonly name: string;
+      readonly readsVfolderConfigFiles: boolean;
     } | null | undefined;
     readonly runtimeVariantId: string;
     readonly runtimeVariantPresetValues: ReadonlyArray<{
@@ -228,6 +231,25 @@ return {
           "args": null,
           "kind": "ScalarField",
           "name": "runtimeVariantId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "RuntimeVariant",
+          "kind": "LinkedField",
+          "name": "runtimeVariant",
+          "plural": false,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "readsVfolderConfigFiles",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         },
         {
@@ -578,13 +600,6 @@ return {
               "kind": "ScalarField",
               "name": "replicaCount",
               "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "desiredReplicaCount",
-              "storageKey": null
             }
           ],
           "storageKey": null
@@ -598,6 +613,6 @@ return {
 };
 })();
 
-(node as any).hash = "fe39bf8ed48c32c233056845052fcbc5";
+(node as any).hash = "bb0f445c4d55abb1c54deab32b6bbdb9";
 
 export default node;

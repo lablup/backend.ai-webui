@@ -116,7 +116,7 @@ export const selectProjectAdminRoles = (
     ['name', 'id'],
   );
 
-export interface ProjectAdminAssignment {
+interface ProjectAdminAssignment {
   userId: string;
   email: string | null | undefined;
   /** Every admin role of the project this user holds. */
@@ -147,19 +147,19 @@ export const groupProjectAdminAssignmentsByUser = (
   );
 
 /** One role grant of an Add: the users it was sent for and how it settled. */
-export interface ProjectAdminGrant {
+interface ProjectAdminGrant {
   userIds: Array<string>;
   result: PromiseSettledResult<
     ProjectAdminSettingModalAssignMutation['response']
   >;
 }
 
-export interface ProjectAdminGrantFailure {
+interface ProjectAdminGrantFailure {
   userId: string;
   message: string;
 }
 
-export interface ProjectAdminGrantOutcome {
+interface ProjectAdminGrantOutcome {
   /** At least one role was newly granted to at least one user. */
   hasAssigned: boolean;
   /** Users who already held every admin role of the project. */

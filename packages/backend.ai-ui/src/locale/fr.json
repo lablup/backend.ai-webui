@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Échec de l'activation de {{count}} artefact(s)",
     "SuccessfullyActivated": "Artefacts activés avec succès."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Sélectionner un registre de conteneurs"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Sélectionner une politique de ressources keypair"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Une erreur inattendue s'est produite. Veuillez réessayer plus tard ou contacter le support si le problème persiste."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Sélectionner un registre de conteneurs"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Êtes-vous sûr de vouloir désactiver {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "Êtes-vous sûr de vouloir désactiver les artefacts {{count}}?",
@@ -1435,7 +1435,6 @@
     "Rank": "Rang",
     "RankTooltip": "Ordre d'affichage parmi les paramètres du même runtime. Les valeurs les plus basses s'affichent en premier.",
     "Required": "Obligatoire",
-    "RuntimeVariantId": "ID de la variante d'exécution",
     "RuntimeVariantWithID": "Variante d'exécution (ID)",
     "UIType": "Type d'interface",
     "UITypeCheckbox": "Case à cocher",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Inviter par e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invité",
+    "MyProject": "Mon projet",
     "NoMountPermission": "Vous n'avez pas l'autorisation de monter ce dossier.",
     "SelectFolder": "Sélectionner un dossier"
   },

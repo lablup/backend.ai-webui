@@ -37,7 +37,7 @@ interface ScopeRouteHandle {
   menuKey?: string;
 }
 
-export interface RouteScopeInfo {
+interface RouteScopeInfo {
   scope: RouteScope;
   featureKey: FeatureKey;
   projectName?: string;
@@ -207,7 +207,7 @@ export const useCurrentMenuKey = (): string | undefined => {
 };
 
 /** The `:projectName` URL param of the current route, or `undefined` off project-scoped URLs. */
-export const useUrlProjectName = (): string | undefined => {
+const useUrlProjectName = (): string | undefined => {
   'use memo';
   const matches = useMatches();
   // Find the deepest match that carries a `projectName` param. Router params
@@ -277,7 +277,7 @@ export const useProjectPath = (): ((
   };
 };
 
-export interface SwitchProjectInput {
+interface SwitchProjectInput {
   projectId: string;
   projectName: string;
 }

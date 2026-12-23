@@ -10,7 +10,6 @@ import type {
 } from '../../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import { App } from '../../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import {
   BAIButton,
   BAIDeleteConfirmModal,
@@ -73,7 +72,7 @@ type RuntimeVariantPresetHostNode = NonNullable<
   AdminRuntimeVariantPresetQueryType['response']['runtimeVariantPresets']
 >['edges'][number]['node'];
 
-export interface AdminRuntimeVariantPresetProps {
+interface AdminRuntimeVariantPresetProps {
   /** Preloaded query reference produced by the opener via `useQueryLoader`. */
   queryRef: PreloadedQuery<AdminRuntimeVariantPresetQueryType>;
   /**
@@ -106,10 +105,6 @@ const AdminRuntimeVariantPreset = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
-  // AND/OR/NOT sub-filters need manager 26.7.0; older managers get a single
-  // condition so the filter stays flat.
-  const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('26.7.0');
 
   const [deletingPreset, setDeletingPreset] =
     useState<RuntimeVariantPresetNodeInList | null>(null);
@@ -162,7 +157,6 @@ const AdminRuntimeVariantPreset = ({
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
           <BAIGraphQLPropertyFilter<RuntimeVariantPresetFilter>
-            maxConditions={supportsSubFilter ? undefined : 1}
             filterProperties={[
               {
                 key: 'name',

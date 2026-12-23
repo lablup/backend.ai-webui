@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} артефактыг идэвхжүүлж чадсангүй",
     "SuccessfullyActivated": "Амжилттай идэвхжүүлсэн олдворууд."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Контейнер бүртгэл сонгох"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Keypair нөөцийн бодлого сонгох"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Гэнэтийн алдаа гарлаа. Дахин оролдоно уу эсвэл асуудал үргэлжилбэл дэмжлэгт хандана уу."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Контейнер бүртгэл сонгох"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Та {{name}} идэвхгүй болгохыг хүсч байна уу?}}?",
     "AreYouSureYouWantToDeactivateSome": "Та {{count}} олдворуудыг идэвхгүй болгохыг хүсч байна уу?",
@@ -1435,7 +1435,6 @@
     "Rank": "Зэрэглэл",
     "RankTooltip": "Ижил runtime-ийн параметрүүдийн дэлгэцийн дараалал. Бага утга эхэлж харагдана.",
     "Required": "Шаардлагатай",
-    "RuntimeVariantId": "Ажиллах орчны ID",
     "RuntimeVariantWithID": "Ажиллах орчин (ID)",
     "UIType": "UI төрөл",
     "UITypeCheckbox": "Чекбокс",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "И-мэйлээр урих"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Урьсан",
+    "MyProject": "Миний төсөл",
     "NoMountPermission": "Танд энэ хавтсыг холбох эрх байхгүй байна.",
     "SelectFolder": "Хавтас сонгох"
   },

@@ -6,13 +6,9 @@ import {
   SessionMetricGraphQuery,
   SessionMetricGraphQuery$data,
 } from '../../../__generated__/SessionMetricGraphQuery.graphql';
-import {
-  convertToBinaryUnit,
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
+import { ChartTooltipContent } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -20,10 +16,13 @@ import {
   BAIFlex,
   BAISkeleton,
   cssLengthToPx,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import {
@@ -64,18 +63,17 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   } = props;
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
-  const resourceSlotKey = useMemo(() => {
-    const parts = _.split(metricName, '_');
-    const devicePrefix =
-      parts.length > 1 ? parts.slice(0, -1).join('-') : parts[0];
-    return (
-      _.find(
-        _.keys(mergedResourceSlots),
-        (slotKey) =>
-          _.startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
-      ) ?? ''
-    );
-  }, [mergedResourceSlots, metricName]);
+  const metricNameParts = _.split(metricName, '_');
+  const devicePrefix =
+    metricNameParts.length > 1
+      ? metricNameParts.slice(0, -1).join('-')
+      : metricNameParts[0];
+  const resourceSlotKey =
+    _.find(
+      _.keys(mergedResourceSlots),
+      (slotKey) =>
+        _.startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
+    ) ?? '';
   const deviceDescription = mergedResourceSlots[resourceSlotKey]?.description;
 
   const getMetricTitle = () => {
@@ -201,6 +199,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d',
     convertMetricFunction[metricName] ?? undefined,
   );
+  const metricUnit = convertMetricUnit(undefined, metricName).numberUnit;
 
   return (
     <>
@@ -233,9 +232,11 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
               />
               <YAxis domain={[0, 'dataMax']} />
               <ChartTooltip
-                formatter={(value) => {
-                  return `${value}${convertMetricUnit(undefined, metricName).numberUnit}`;
-                }}
+                content={
+                  <ChartTooltipContent
+                    formatValue={(value) => `${value}${metricUnit}`}
+                  />
+                }
               />
               <Legend />
               <ReferenceLine

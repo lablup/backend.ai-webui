@@ -1,3 +1,4 @@
+import type { Browser } from "@e2e-dev/web";
 import { expect, unique } from "e2e";
 import { test, vfolderInfo } from "../../utils/cleanup";
 import {
@@ -7,6 +8,28 @@ import {
 } from "../../utils/project";
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The folder's auto-mount as the server records it, or null.
+function autoMountOf(browser: Browser, vfolderId: string) {
+  return browser
+    .evaluate(async (id: string) => {
+      const client = (globalThis as any).backendaiclient;
+      if (client?.ready !== true) return null;
+      const result = await client.query(
+        `query ($id: UUID!) {
+          vfolderV2(vfolderId: $id) {
+            vfolderAutoMounts(limit: 1) {
+              edges { node { scopeType mountDestination } }
+            }
+          }
+        }`,
+        { id },
+      );
+      return (result?.vfolderV2?.vfolderAutoMounts?.edges?.[0]?.node ??
+        null) as { scopeType: string; mountDestination: string } | null;
+    }, vfolderId)
+    .catch(() => null);
+}
 
 // ported from: e2e/vfolder/vfolder-type-selection.spec.ts › User creates a user folder without any Type selection
 test(
@@ -84,9 +107,10 @@ test(
   "the user creates an Auto Mount folder in their personal project",
   { session: "admin", timeout: 300_000 },
   async ({ app, agent, screen, browser, vfoldersToCleanup }) => {
-    const name = `.e2e-agent-automount-${Date.now()}`;
+    const name = `e2e-agent-automount-${Date.now()}`;
     vfoldersToCleanup.push(name);
     const params = { name: unique(name) };
+    const mountPath = `/home/work/${name}`;
     const createDialog = screen
       .getByRole("dialog")
       .filter({ hasText: "Create a new storage folder" })
@@ -99,6 +123,8 @@ test(
       .poll(() => personalProjectName(browser), { timeout: 30_000 })
       .toBeTruthy();
     const personal = (await personalProjectName(browser)) as string;
+    const personalId = await projectId(browser, personal);
+    expect(personalId).toBeTruthy();
     const projectUrl = new RegExp(
       `/project/(${escapeRegExp(personal)}|${escapeRegExp(encodeURIComponent(personal))})/data/?($|\\?)`,
     );
@@ -113,14 +139,21 @@ test(
 
     await agent.act('Press "Create Folder"');
     await expect(createDialog).toBeVisible({ timeout: 15_000 });
-    await expect(createDialog.getByRole("radio", "Auto Mount")).toBeVisible();
-
-    await agent.act('Choose "Auto Mount" as the usage mode');
-    await expect(createDialog.getByRole("radio", "Auto Mount")).toBeChecked();
 
     await agent.act('Enter {name} in the "Folder name" field', { params });
     await expect(createDialog.getByRole("textbox", "Folder name")).toHaveValue(
       name,
+    );
+
+    const autoMount = createDialog.getByRole("switch", "Auto-mount settings");
+    await expect(autoMount).toBeEnabled({ timeout: 15_000 });
+    await agent.act('Turn on the "Auto-mount settings" switch');
+    await expect(autoMount).toBeChecked();
+    await agent.act('Enter {path} in the "Mount path" field', {
+      params: { path: mountPath },
+    });
+    await expect(createDialog.getByRole("textbox", "Mount path")).toHaveValue(
+      mountPath,
     );
 
     await agent.act('Press "Create"');
@@ -134,6 +167,15 @@ test(
     ).toBeVisible({ timeout: 30_000 });
     await expect
       .poll(() => vfolderInfo(browser, name), { timeout: 30_000 })
-      .toMatchObject({ status: "ready", ownership_type: "user" });
+      .toMatchObject({
+        status: "ready",
+        ownership_type: "group",
+        group: personalId,
+      });
+    const folderId = (await vfolderInfo(browser, name))?.id as string;
+    expect(folderId).toBeTruthy();
+    await expect
+      .poll(() => autoMountOf(browser, folderId), { timeout: 30_000 })
+      .toEqual({ scopeType: "USER", mountDestination: mountPath });
   },
 );

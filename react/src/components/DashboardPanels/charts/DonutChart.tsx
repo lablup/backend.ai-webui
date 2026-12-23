@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DonutRow } from '../memberCards/memberCardData';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { HStack } from '@lablup/ui-common/HStack';
 import { Text } from '@lablup/ui-common/Text';
 import { VStack } from '@lablup/ui-common/VStack';
@@ -15,8 +16,7 @@ import {
 import { borderVars, colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import { BAIFlex } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import { Circle } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
@@ -163,7 +163,7 @@ const legendHeight = (density: LegendDensity, rowCount: number) =>
   (Math.ceil(rowCount / density.columns) + (density.hasHeader ? 1 : 0)) *
   density.rowHeight;
 
-export interface DonutChartProps {
+interface DonutChartProps {
   rows: ReadonlyArray<DonutRow>;
   /** The chart's accessible name. */
   label: string;
@@ -313,11 +313,20 @@ const DonutChart: React.FC<DonutChartProps> = ({
                 <RadialTooltip
                   highlight={false}
                   render={(datum) => (
-                    <BAIFlex direction="column" align="start">
-                      <Text weight="semibold">{datum.label}</Text>
-                      <Text>{`${columnLabels.value}: ${datum.value.toLocaleString()}`}</Text>
-                      <Text>{`${columnLabels.percent}: ${chartRows[datum.index]?.percent ?? 0}%`}</Text>
-                    </BAIFlex>
+                    <ChartTooltipSurface
+                      title={datum.label}
+                      items={[
+                        {
+                          name: columnLabels.value,
+                          value: datum.value.toLocaleString(),
+                          color: sliceColors[datum.index],
+                        },
+                        {
+                          name: columnLabels.percent,
+                          value: `${chartRows[datum.index]?.percent ?? 0}%`,
+                        },
+                      ]}
+                    />
                   )}
                 />
               </RadialChart>

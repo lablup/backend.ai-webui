@@ -1,6 +1,6 @@
 // spec: Diagnostics page — App Config fixture check (#10229)
 // Read-only: Repair App Config writes server-global app config, so the test never runs it.
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, { expect } from '@playwright/test';
 
 test.describe(
@@ -18,8 +18,7 @@ test.describe(
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'admin/diagnostics');
+      await loginAsAdmin(page, request, { path: 'admin/diagnostics' });
 
       const sectionTrigger = page.getByRole('button', {
         name: 'App Config',

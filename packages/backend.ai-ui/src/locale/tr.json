@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} yapıt etkinleştirilemedi",
     "SuccessfullyActivated": "Başarıyla etkinleştirilmiş eserler."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Konteyner Kayıt Defteri Seç"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Keypair kaynak politikası seçin"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin veya sorun devam ederse destekle iletişime geçin."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Konteyner Kayıt Defteri Seç"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "{{name}} 'ı devre dışı bırakmak istediğinizden emin misiniz?",
     "AreYouSureYouWantToDeactivateSome": "{{count}} artefaktları devre dışı bırakmak istediğinizden emin misiniz?",
@@ -1435,7 +1435,6 @@
     "Rank": "Sıra",
     "RankTooltip": "Aynı runtime'ın parametreleri arasında görüntüleme sırası. Düşük değerler önce görünür.",
     "Required": "Zorunlu",
-    "RuntimeVariantId": "Çalışma Zamanı Varyantı ID",
     "RuntimeVariantWithID": "Çalışma Zamanı Varyantı (ID)",
     "UIType": "UI Türü",
     "UITypeCheckbox": "Onay Kutusu",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "E-posta ile davet et"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Davetli",
+    "MyProject": "Projem",
     "NoMountPermission": "Bu klasörü bağlama izniniz yok.",
     "SelectFolder": "Klasör Seç"
   },

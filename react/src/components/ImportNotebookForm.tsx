@@ -211,7 +211,7 @@ const ImportNotebookForm: React.FC<ImportNotebookFormProps> = ({
             const importData = { url };
             const encodedData = encodeURIComponent(JSON.stringify(importData));
 
-            let baseURL = '';
+            let baseURL: string;
             if (globalThis.isElectron) {
               baseURL = 'https://cloud.backend.ai';
             } else {

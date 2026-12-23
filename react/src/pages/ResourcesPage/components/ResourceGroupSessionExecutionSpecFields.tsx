@@ -191,9 +191,7 @@ export const toKernelExecutionSpecInput = (
 };
 
 // The manager also requires `imageId` once any other spec value is set.
-export const specHasValueBesidesImage = (
-  value?: SessionExecutionSpecFormValue,
-) => {
+const specHasValueBesidesImage = (value?: SessionExecutionSpecFormValue) => {
   const input = toKernelExecutionSpecInput({ ...value, imageId: null });
   return !_.isNil(input);
 };
@@ -206,6 +204,7 @@ const ImageSelectField: React.FC<{
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense
       fallback={
         <BAISelect

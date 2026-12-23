@@ -217,6 +217,7 @@ const FileBrowserButtonWithProject: React.FC<
               ...createFilebrowserLauncherValue(),
               // Pin the session to exactly the passed project (FR-3412).
               projectName: project.name,
+              projectId: project.id,
             };
             await startSessionWithDefault(fileBrowserFormValue)
               .then((results) => {

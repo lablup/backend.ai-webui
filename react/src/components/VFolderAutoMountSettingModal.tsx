@@ -33,7 +33,7 @@ interface FormValues {
   mountPermission: MountPermission;
 }
 
-export interface VFolderAutoMountSettingModalProps extends Omit<
+interface VFolderAutoMountSettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel' | 'title' | 'children'
 > {

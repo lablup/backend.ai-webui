@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "No se pudieron activar {{count}} artefacto(s)",
     "SuccessfullyActivated": "Artefactos activados con éxito."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Seleccionar registro de contenedores"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Seleccionar política de recursos de keypair"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Se produjo un error inesperado. Inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Seleccionar registro de contenedores"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "¿Estás seguro de que quieres desactivar {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "¿Estás seguro de que quieres desactivar {{count}} artefactos?",
@@ -1435,7 +1435,6 @@
     "Rank": "Rango",
     "RankTooltip": "Orden de visualización entre parámetros del mismo runtime. Los valores más bajos aparecen primero.",
     "Required": "Obligatorio",
-    "RuntimeVariantId": "ID de Runtime",
     "RuntimeVariantWithID": "Runtime (ID)",
     "UIType": "Tipo de UI",
     "UITypeCheckbox": "Casilla de Verificación",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Invitar por correo electrónico"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invitado",
+    "MyProject": "Mi proyecto",
     "NoMountPermission": "No tiene permiso para montar esta carpeta.",
     "SelectFolder": "Seleccionar carpeta"
   },

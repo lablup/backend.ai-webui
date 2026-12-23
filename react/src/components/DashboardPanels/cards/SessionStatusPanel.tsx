@@ -10,7 +10,7 @@ import type {
   SessionV2Status,
   SessionV2Type,
 } from '../../../__generated__/SessionStatusPanelProjectQuery.graphql';
-import { getSessionV2StatusBuckets } from '../../../helper/sessionStatusBuckets';
+import { SESSION_V2_STATUS_BUCKETS } from '../../../helper/sessionStatusBuckets';
 import SessionListModal, {
   sessionMinilangIn,
   type SessionListSelection,
@@ -58,10 +58,10 @@ const COUNT_KEYS: ReadonlyArray<CountKey> = [
   ...SESSION_TYPES.map(({ key }) => key),
 ];
 
-const ACTIVE_STATUSES = getSessionV2StatusBuckets(true).running;
+const ACTIVE_STATUSES = SESSION_V2_STATUS_BUCKETS.running;
 
 /** One count alias per status group and per active session type, narrowed by `base`. */
-export const sessionCountFilters = (
+const sessionCountFilters = (
   base: SessionV2Filter = {},
 ): Record<CountKey, SessionV2Filter> => {
   const withStatus = (statuses: ReadonlyArray<SessionV2Status>) => ({

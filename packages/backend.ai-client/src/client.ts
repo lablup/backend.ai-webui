@@ -1232,6 +1232,9 @@ export class Client {
       if (resources['domain']) {
         params['domain'] = resources['domain'];
       }
+      if (resources['project_id']) {
+        params['project_id'] = resources['project_id'];
+      }
       if (resources['type']) {
         params['type'] = resources['type'];
       }

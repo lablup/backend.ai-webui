@@ -1,0 +1,33 @@
+{
+  "name": "backend.ai-review-overlay",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./vite-plugin.mjs",
+    "./client/types": "./client/types.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint . --max-warnings=0 --no-warn-ignored",
+    "lint:ci": "eslint . --max-warnings=0 --no-warn-ignored --cache --cache-strategy content --cache-location .eslintcache",
+    "lint:files": "eslint --max-warnings=0 --no-warn-ignored --cache --cache-strategy content --cache-location .eslintcache"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@lablup/ui-common": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "npm:typescript@~7.0.2",
+    "eslint": "catalog:",
+    "eslint-config-bai": "workspace:*",
+    "eslint-plugin-import-x": "catalog:",
+    "globals": "catalog:",
+    "jsdom": "^29.1.1",
+    "lucide-react": "catalog:",
+    "react-grab": "^0.1.50",
+    "typescript": "npm:@typescript/typescript6@~6.0.2",
+    "typescript-eslint": "catalog:",
+    "vite": "^8.3.7",
+    "vitest": "^4.1.12"
+  }
+}

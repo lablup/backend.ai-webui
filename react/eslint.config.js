@@ -1,15 +1,35 @@
+import * as importSurfaceParser from './scripts/eslint-import-surface-parser.mjs';
 import {
+  baiPlugin,
   base,
-  bailinkEllipsisRestriction,
   iconGlyphRestrictions,
-  nullFallbackErrorBoundaryRestrictions,
   react,
+  reactRestrictedSyntax,
+  suspenseRootRestriction,
 } from 'eslint-config-bai';
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
+} from 'eslint-config-bai';
+import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
-import jsoncParser from 'jsonc-eslint-parser';
+import * as jsoncParser from 'jsonc-eslint-parser';
+import path from 'node:path';
 
+// `no-unused-modules` resolves its globs from the process cwd, which is not
+// always this directory (an editor, a run from the repository root).
+const fromHere = (glob) => path.join(import.meta.dirname, glob);
+const unusedExportExtensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
+
+const crossPackageRelativeImportBan = {
+  regex: '\\.\\./packages/',
+  message:
+    "Import workspace packages by name ('backend.ai-ui', 'backend.ai-client'), not by a relative path into packages/. A new entry point goes in the package's exports.",
+};
 // Shared base for `no-restricted-imports` so the per-file allowlist blocks
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
@@ -18,6 +38,12 @@ const baseRestrictedImportPatterns = [
   {
     group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
   },
+  {
+    group: ['backend.ai-client/*'],
+    message:
+      "Import from 'backend.ai-client' only. A new entry point goes in the package's exports.",
+  },
+  crossPackageRelativeImportBan,
   // ADR 0009: Astryx is reached only through its @lablup/ui-common mirror.
   {
     group: ['@astryxdesign/*'],
@@ -33,6 +59,8 @@ const baseRestrictedImportPatterns = [
     message:
       'Page-local modules are private to their page folder; move the module to react/src (or BUI / ui-common) once shared code needs it (ADR 0024).',
   },
+  ...lodashImportBans,
+  ...buiWrapperImportBans,
 ];
 const restrictedImportPatterns = [
   ...baseRestrictedImportPatterns,
@@ -137,7 +165,18 @@ const restrictedImportPaths = [
   ...formControlImportBans,
 ];
 
+const devToolImportBan = [
+  "ImportDeclaration[importKind!='type'][source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]",
+  'ExportNamedDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ExportAllDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ImportExpression[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+].map((selector) => ({
+  selector,
+  message:
+    'Dev-only tool packages are loaded only by vite.config.ts; app code may import their types with `import type` (ADR 0030).',
+}));
 const restrictedSyntax = [
+  ...reactRestrictedSyntax,
   {
     selector: "JSXOpeningElement[name.name='style']",
     message:
@@ -145,8 +184,7 @@ const restrictedSyntax = [
   },
   ...astryxDynamicImportBan,
   ...posthogDynamicImportBan,
-  bailinkEllipsisRestriction,
-  ...nullFallbackErrorBoundaryRestrictions,
+  ...devToolImportBan,
 ];
 
 export default [
@@ -161,6 +199,15 @@ export default [
         ...globals.browser,
         ...globals.es2016,
       },
+    },
+  },
+
+  {
+    plugins: {
+      bai: baiPlugin,
+    },
+    rules: {
+      'bai/no-manual-memoization': 'error',
     },
   },
 
@@ -198,6 +245,50 @@ export default [
     },
   },
 
+  // ADR 0058: an export no other file imports is an error. The ignored files
+  // are tests and files that load without an import.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/index.tsx',
+      'src/setupTests.ts',
+      'src/astryx-theme/built/**',
+      '**/*.d.ts',
+      '**/*.test.*',
+      '**/*.spec.*',
+      '**/*.stories.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/__fixtures__/**',
+    ],
+    settings: {
+      'import-x/extensions': unusedExportExtensions,
+      'import-x/resolver-next': [
+        createNodeResolver({ extensions: unusedExportExtensions }),
+      ],
+      // The importer files' module surface, cached on disk; plain JS keeps
+      // import-x's lexer route.
+      'import-x/parsers-next': [
+        { extensions: ['.ts', '.tsx', '.jsx'], parser: importSurfaceParser },
+      ],
+    },
+    rules: {
+      'import-x/no-unused-modules': [
+        'error',
+        {
+          unusedExports: true,
+          // The files whose imports count; e2e imports helpers from src.
+          src: [
+            fromHere('src/*.{ts,tsx}'),
+            fromHere('src/!(__generated__)/**/*.{ts,tsx,js,jsx,mjs,cjs}'),
+            fromHere('../e2e'),
+            fromHere('../e2e-agent'),
+          ],
+        },
+      ],
+    },
+  },
+
   // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
   // a rule config replaces, so the entries above are repeated.
   {
@@ -215,6 +306,7 @@ export default [
         'error',
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
@@ -342,6 +434,18 @@ export default [
   },
 
   {
+    files: ['vite.config.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax.filter(
+          (entry) => !devToolImportBan.includes(entry),
+        ),
+      ],
+    },
+  },
+
+  {
     files: ['**/*.test.*'],
     rules: {
       'no-console': 'off',
@@ -358,6 +462,11 @@ export default [
   },
 
   {
+    files: ['**/*.ts', '**/*.tsx', '**/*.{js,jsx,mjs,cjs}'],
+    ...lodashNamespaceImport,
+  },
+
+  {
     files: ['**/*.json'],
     languageOptions: {
       parser: jsoncParser,
@@ -366,7 +475,7 @@ export default [
       'json-schema-validator': jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
+      'json-schema-validator/no-invalid': 'warn',
     },
   },
 

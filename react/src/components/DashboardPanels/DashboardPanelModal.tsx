@@ -68,7 +68,7 @@ import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface DashboardPanelModalProps {
+interface DashboardPanelModalProps {
   open: boolean;
   onRequestClose: () => void;
   /** When set, the modal edits this panel instead of creating a new one. */
@@ -154,6 +154,7 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
   'use memo';
   const { t } = useTranslation();
   return source === 'auditLog' ? (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<BAISkeleton />}>
       <AuditLogConditionFilter source={source} {...filterProps} />
     </Suspense>
@@ -258,10 +259,8 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
     try {
       values = await form.validateFields();
     } catch {
-      // BAIModal calls onOk without awaiting it, so letting this reject would
-      // surface as an unhandled rejection. The rejection carries no
-      // information we act on: the form has already marked the offending
-      // fields and the modal stays open, which IS the feedback.
+      // The form has already marked the offending fields and the modal stays
+      // open; letting this reject would only surface as an unhandled rejection.
       return;
     }
     onSubmit({

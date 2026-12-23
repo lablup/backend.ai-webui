@@ -1,5 +1,7 @@
 # 0011 — Manager compatibility policy in the team dev catalog
 
+> [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No number in this repository** item of Decision section 1 for one value: `MIN_SUPPORTED_MANAGER_LINE` in `packages/backend.ai-client/src/manager-compat.ts` writes the floor line of the branch for the sign-in check, and the person who raises the floor changes it in the deletion PR of section 3. Every other document and file still points at the catalog.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -123,7 +125,7 @@ flowchart TD
 
 ### 4. Verification is report-only
 
-- **verify.sh lane**: The `Compat floor` lane of `scripts/verify.sh` runs `node scripts/dev-env.mjs compat` with `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=4000`, prints the output unchanged, and does not affect `=== ALL PASS ===`. It is the same `report` kind as the Astryx token gate lane.
+- **verify.sh lane**: The `Compat floor` lane of `scripts/verify.sh` runs `node scripts/dev-env.mjs compat` with `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=1500`, prints the output unchanged, and does not affect `=== ALL PASS ===`. It is the same `report` kind as the Astryx token gate lane.
 - **Skip rule**: The lane skips with one line when `WEBUI_DEV_ENV_CATALOG` and `WEBUI_DEV_ENV_CATALOG_URL` are both absent and the `${DEV_GW_CONFIG:-~/.config/fw/dev-gw.json}` file does not exist either. A CI runner is in that case. The board is reachable only inside the dev VPN, so CI does not enforce the floor, and a reviewer finds the gates at or below the floor in the lane's output.
 
 ## Rejected alternatives

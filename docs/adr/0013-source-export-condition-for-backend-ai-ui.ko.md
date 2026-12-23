@@ -62,17 +62,18 @@ flowchart LR
 
 ### 2. react의 resolver는 condition만 켠다
 
-| 파일                     | 설정                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `react/tsconfig.json`    | `"customConditions": ["@backend.ai/source"]` (`moduleResolution: "bundler"`)                   |
-| `react/vite.config.ts`   | `resolve.conditions: ['@backend.ai/source', ...defaultClientConditions]`                       |
-| `react/vitest.config.ts` | `resolve.conditions: ['@backend.ai/source']`, `ssr.resolve.conditions: ['@backend.ai/source']` |
+| 파일                     | 설정                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `react/tsconfig.json`    | `"customConditions": ["@backend.ai/source"]` (`moduleResolution: "bundler"`)                                  |
+| `react/vite.config.ts`   | `resolve.conditions: ['@backend.ai/source', ...defaultClientConditions]`                                      |
+| `react/vitest.config.ts` | `resolve.conditions: ['@backend.ai/source', 'module-sync']`, `ssr.resolve.conditions: ['@backend.ai/source']` |
 
-- **Keep Vite defaults**: Vite 6는 `resolve.conditions`를 설정하면 기본값을 대신하므로 `vite.config.ts`는 `vite`의 `defaultClientConditions`를 뒤에 펼친다. Vitest는 설정값 뒤에 자기 기본값(`node`, `development|production`)을 붙이므로 `vitest.config.ts`는 condition만 적는다. 거기서 `defaultClientConditions`를 펼치면 `module`과 `browser`가 더해져 test가 package의 browser build를 고른다.
+- **Keep Vite defaults**: Vite 6는 `resolve.conditions`를 설정하면 기본값을 대신하므로 `vite.config.ts`는 `vite`의 `defaultClientConditions`를 뒤에 펼친다. Vitest는 설정값 뒤에 자기 기본값(`node`, `development|production`)을 붙이므로 `vitest.config.ts`는 그것을 펼치지 않는다. 거기서 `defaultClientConditions`를 펼치면 `module`과 `browser`가 더해져 test가 package의 browser build를 고른다.
+- **`module-sync` in tests**: `vitest.config.ts`는 `module-sync`도 적는다. 그래서 Vite가 `react-router-dom`을 Node가 `import`에서 고르는 ES module build로 resolve한다. 이 condition이 없으면 Vite는 CommonJS build를 고르는데, 실행이 `pnpm exec`로 시작되면 그 build의 `require('react-router/dom')`이 ES module build를 불러와 test 하나가 react-router 사본 둘을 갖게 된다(`useNavigate() may be used only in the context of a <Router>`). test가 도는 곳은 ADR 0036 5절이 다룬다.
 - **No redirects**: `react/`의 config는 `backend.ai-ui`를 위한 `paths`, `include`, `resolve.alias`를 두지 않는다. `backend.ai-client`의 `paths`와 alias는 이 결정의 범위 밖이다.
 - **buiSrc stays**: 두 Vite config의 `buiSrc` 상수는 resolve에 쓰이지 않고, `react/vite-plugins/relay.ts`의 `relay()` plugin이 BUI 파일에 BUI의 Relay `artifactDirectory`를 주는 판정에 남는다.
 - **SSR environment too**: Vite 6의 top-level `resolve.conditions`는 client environment에만 적용된다. Vitest는 `--changed`의 test 선택(import 추적)과 `@vitest-environment node` test를 ssr environment에서 처리하므로, `react/vitest.config.ts`는 `ssr.resolve.conditions`에도 `@backend.ai/source`를 둔다. 빠지면 그 단계에서 BUI가 `dist/`로 resolve되어, BUI만 바꾼 branch의 `vitest --changed`가 관련 react test를 하나도 고르지 않는다.
-- **Import surface**: `react/eslint.config.js`의 `no-restricted-imports`는 `backend.ai-ui/*`를 막고 `backend.ai-ui/locale`과 `backend.ai-ui/theme`만 허용한다.
+- **Import surface**: `react/eslint.config.js`의 `no-restricted-imports`는 `backend.ai-ui/*`를 막고 `backend.ai-ui/locale`과 `backend.ai-ui/theme`만 허용한다. 같은 규칙이 `backend.ai-client/*`도 막는다. 이 package는 `"."`만 export하기 때문이다. `packages/`로 들어가는 상대 경로도 막는다. 이 규칙은 `react/`의 TypeScript 파일과 `react/src` 아래 JavaScript 파일의 static import를 검사하므로, 그 파일들은 workspace package를 이름으로만 import한다.
 
 ### 3. react의 tsc는 BUI를 import한 만큼만 본다
 

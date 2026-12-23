@@ -1,14 +1,10 @@
 // Covers the Rank column added to Admin Settings > Deployments > Deployment
 // Presets in #9639 (FR-3914), which made the existing RANK ordering reachable.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
-import {
-  getSortableColumnHeader,
-  loginAsAdmin,
-  webuiEndpoint,
-} from '../../utils/test-util';
+import { getSortableColumnHeader, loginAsAdmin } from '../../utils/test-util';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
-const PRESETS_URL = `${webuiEndpoint}/admin/deployments?tab=deployment-presets`;
+const PRESETS_PATH = 'admin/deployments?tab=deployment-presets';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -99,9 +95,9 @@ test.describe(
 
     test.beforeEach(async ({ page, request }) => {
       prefix = `e2e-rank-preset-${Date.now()}-`;
-      await loginAsAdmin(page, request);
       api = await createAdminApiContext();
       await createRankedPresets(api, prefix, presetIds);
+      await loginAsAdmin(page, request, { path: PRESETS_PATH });
     });
 
     test.afterEach(async () => {
@@ -119,8 +115,6 @@ test.describe(
     });
 
     test('Admin can sort deployment presets by rank', async ({ page }) => {
-      await page.goto(PRESETS_URL);
-
       // The Rank column carries the "lower first" tooltip.
       const rankHeader = getSortableColumnHeader(page, 'Rank');
       await expect(rankHeader).toBeVisible({ timeout: 30000 });

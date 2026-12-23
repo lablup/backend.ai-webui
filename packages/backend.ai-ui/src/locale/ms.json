@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artifak gagal diaktifkan",
     "SuccessfullyActivated": "Artifak yang berjaya diaktifkan."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Pilih Registri Kontena"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Pilih Dasar Sumber Keypair"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Ralat tidak dijangka berlaku. Sila cuba lagi nanti atau hubungi sokongan jika masalah berterusan."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Pilih Registri Kontena"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Adakah anda pasti mahu menyahaktifkan {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "Adakah anda pasti mahu menyahaktifkan {{count}} artifak?",
@@ -1435,7 +1435,6 @@
     "Rank": "Kedudukan",
     "RankTooltip": "Susunan paparan antara parameter bagi runtime yang sama. Nilai yang lebih rendah dipaparkan dahulu.",
     "Required": "Diperlukan",
-    "RuntimeVariantId": "ID Varian Masa Jalan",
     "RuntimeVariantWithID": "Varian Masa Jalan (ID)",
     "UIType": "Jenis UI",
     "UITypeCheckbox": "Kotak Semak",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Jemput melalui e-mel"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Dijemput",
+    "MyProject": "Projek Saya",
     "NoMountPermission": "Anda tidak mempunyai kebenaran untuk melekapkan folder ini.",
     "SelectFolder": "Pilih Folder"
   },

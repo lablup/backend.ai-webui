@@ -2,15 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { UserSessionsMetricsQuery as UserSessionsMetricsQueryType } from '../../__generated__/UserSessionsMetricsQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import { useTabQuerySnapshot } from '../../hooks';
+import { useLoadOnNavigation, useTabQuerySnapshot } from '../../hooks';
 import AllocationHistory from './components/AllocationHistory';
-import UserSessionsMetrics from './components/UserSessionsMetrics';
+import UserSessionsMetrics, {
+  UserSessionsMetricsQuery,
+} from './components/UserSessionsMetrics';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQueryLoader } from 'react-relay';
 
 interface StatisticsPageProps {}
 
@@ -25,11 +29,25 @@ const StatisticsPage: React.FC<StatisticsPageProps> = () => {
   const { token } = useTheme();
 
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
+  const [metricsQueryRef, loadMetricsQuery] =
+    useQueryLoader<UserSessionsMetricsQueryType>(UserSessionsMetricsQuery);
+
+  const loadTabQuery = (tab: string) => {
+    if (tab === 'user-session-history') {
+      loadMetricsQuery({}, { fetchPolicy: 'store-and-network' });
+    }
+  };
+  useLoadOnNavigation(() => {
+    if (!metricsQueryRef) loadTabQuery(currentTab);
+  });
 
   return (
     <BAICard
       activeTabKey={currentTab}
-      onTabChange={onTabChange}
+      onTabChange={(key) => {
+        loadTabQuery(key);
+        onTabChange(key);
+      }}
       tabList={[
         {
           key: 'allocation-history',
@@ -76,7 +94,16 @@ const StatisticsPage: React.FC<StatisticsPageProps> = () => {
               </div>
             }
           >
-            <UserSessionsMetrics />
+            {metricsQueryRef ? (
+              <UserSessionsMetrics
+                queryRef={metricsQueryRef}
+                onReload={loadMetricsQuery}
+              />
+            ) : (
+              <div style={{ padding: token('--spacing-4') }}>
+                <BAISkeleton />
+              </div>
+            )}
           </Suspense>
         </BAIErrorBoundary>
       ) : null}

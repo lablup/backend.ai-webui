@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 type EndpointError = Extract<EndpointCheck, { ok: false }>['error'];
 
-export interface ElectronEndpointStep {
+interface ElectronEndpointStep {
   /** The endpoint step replaces the login form. */
   isStepOpen: boolean;
   /** A stored endpoint is being confirmed; show a loader, not the step. */

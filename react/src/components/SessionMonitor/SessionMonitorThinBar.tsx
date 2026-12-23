@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-export type SessionMonitorThinBarVariant =
-  'accent' | 'success' | 'warning' | 'error';
+type SessionMonitorThinBarVariant = 'accent' | 'success' | 'warning' | 'error';
 
 /**
  * A 6px track with a proportional fill and no minimum width, so 0% reads as

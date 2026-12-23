@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Không thể kích hoạt {{count}} artifact",
     "SuccessfullyActivated": "Cổ vật được kích hoạt thành công."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Chọn kho lưu trữ container"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Chọn chính sách tài nguyên Keypair"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Đã xảy ra lỗi bất ngờ. Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ nếu vấn đề vẫn tiếp diễn."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Chọn kho lưu trữ container"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Bạn có chắc bạn muốn hủy kích hoạt {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "Bạn có chắc là bạn muốn hủy kích hoạt {{count}} Artifacts?",
@@ -1435,7 +1435,6 @@
     "Rank": "Thứ hạng",
     "RankTooltip": "Thứ tự hiển thị trong số các tham số của cùng runtime. Giá trị thấp hơn được hiển thị trước.",
     "Required": "Bắt buộc",
-    "RuntimeVariantId": "ID biến thể thời gian chạy",
     "RuntimeVariantWithID": "Biến thể thời gian chạy (ID)",
     "UIType": "Loại giao diện",
     "UITypeCheckbox": "Hộp kiểm",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Mời qua e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Được mời",
+    "MyProject": "Dự án của tôi",
     "NoMountPermission": "Bạn không có quyền gắn thư mục này.",
     "SelectFolder": "Chọn thư mục"
   },

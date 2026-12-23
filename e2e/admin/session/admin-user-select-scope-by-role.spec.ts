@@ -2,20 +2,17 @@
 // single domain). The project-admin half is in
 // e2e/project-admin/session/user-select-scope-by-role.spec.ts.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
-import { loginAsAdmin, navigateTo, userInfo } from '../../utils/test-util';
+import { loginAsAdmin, userInfo } from '../../utils/test-util';
 import {
   recordUserSelectOperations,
   searchAndPickUser,
-  skipUnlessManager269,
 } from '../../utils/user-select-util';
 import test, { expect, Page } from '@playwright/test';
 
-/**
- * Opens Admin Settings > Resource Policies > Keypair and stages the 'User'
- * filter (the admin console is superadmin-only).
- */
+const KEYPAIR_POLICY_PATH = 'admin/resource-policy?tab=keypair';
+
+/** Stages the 'User' filter on the Keypair resource policy list. */
 async function openKeypairPolicyUserFilter(page: Page) {
-  await navigateTo(page, 'admin/resource-policy?tab=keypair');
   await page.getByRole('combobox', { name: 'Search filters' }).click();
   await page.getByRole('option', { name: 'User', exact: true }).click();
   return page.getByRole('combobox', { name: 'User', exact: true });
@@ -50,8 +47,7 @@ test.describe(
             'true',
           );
         });
-        await login(page, request);
-        await skipUnlessManager269(page);
+        await login(page, request, { path: KEYPAIR_POLICY_PATH });
 
         const domainName = await page.evaluate(
           () => (globalThis as any).backendaiclient._config.domainName,

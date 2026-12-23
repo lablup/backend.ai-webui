@@ -34,6 +34,7 @@ import { useWebUILocation, useWebUINavigate } from '../../hooks';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
+  useResourceGroupStatusForCurrentProject,
 } from '../../hooks/useCurrentProject';
 import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
 import { useStartSession } from '../../hooks/useStartSession';
@@ -122,6 +123,8 @@ type SessionLauncherFormData = Omit<
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** Sent instead of `group_name` / `domain`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
@@ -259,6 +262,10 @@ const SessionLauncherPageContent: React.FC<{
   // not resolvable (general pages always have one once login completes).
   const currentProject = useCurrentProjectValue();
   const currentProjectContext = toProjectContext(currentProject);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isLaunchBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   if (!currentProjectContext) {
     throw new Error('Project ID is required for ResourceAllocationFormItems');
   }
@@ -1331,11 +1338,13 @@ const SessionLauncherPageContent: React.FC<{
                     {currentStep === steps.length - 1 ? (
                       <Tooltip
                         content={
-                          hasError
-                            ? t('session.launcher.PleaseCompleteForm')
-                            : undefined
+                          isResourceGroupMissing
+                            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                            : hasError
+                              ? t('session.launcher.PleaseCompleteForm')
+                              : undefined
                         }
-                        isEnabled={hasError}
+                        isEnabled={hasError || isResourceGroupMissing}
                       >
                         {/* antd `Space.Compact` + Dropdown split button ->
                             Astryx ButtonGroup + DropdownMenu (MAPPING.md
@@ -1344,7 +1353,7 @@ const SessionLauncherPageContent: React.FC<{
                           <Button
                             variant="primary"
                             icon={<CirclePlay size="1em" />}
-                            isDisabled={hasError}
+                            isDisabled={hasError || isLaunchBlocked}
                             label={t('session.launcher.Launch')}
                             clickAction={() => performLaunch(1)}
                           />
@@ -1354,7 +1363,7 @@ const SessionLauncherPageContent: React.FC<{
                               variant: 'primary',
                               icon: <Ellipsis size="1em" />,
                               isIconOnly: true,
-                              isDisabled: hasError,
+                              isDisabled: hasError || isLaunchBlocked,
                               label: t(
                                 'session.launcher.LaunchMultipleSessions',
                               ),

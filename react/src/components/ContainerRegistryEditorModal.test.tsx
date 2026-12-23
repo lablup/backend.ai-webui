@@ -53,13 +53,9 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         'data-testid': 'allowed-projects-select',
       });
     },
+    // The Extra Information editor is outside what these tests cover.
+    BAICodeEditor: () => React.createElement('div'),
   };
-});
-
-// The Extra Information editor needs the host ThemeModeProvider.
-vi.mock('./BAICodeEditor', async () => {
-  const React = await import('react');
-  return { default: () => React.createElement('div') };
 });
 
 const renderModal = (

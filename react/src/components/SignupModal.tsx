@@ -7,11 +7,9 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { baiSignedRequestWithPromise } from '../helper';
 import { useAnonymousBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import BAIFormItem from './BAIFormItem';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
-import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
 import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
@@ -20,6 +18,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,19 +113,8 @@ const SignupModal: React.FC<SignupModalProps> = ({
         styles={{
           body: { fontSize: 14 },
         }}
-        footer={
-          // BUI `BAIButton.action` (async click + auto loading) IS Astryx's
-          // native `clickAction` (SKILL.md wrapper policy: BAIButton
-          // DISSOLVES), so the footer drops the wrapper entirely.
-          <HStack justify="end" gap={2}>
-            <Button onClick={onRequestClose} label={t('button.Cancel')} />
-            <Button
-              variant="primary"
-              clickAction={handleSubmit}
-              label={t('signUp.SignUp')}
-            />
-          </HStack>
-        }
+        okText={t('signUp.SignUp')}
+        onOk={handleSubmit}
         {...modalProps}
       >
         <Form
@@ -303,13 +291,9 @@ const SignupModal: React.FC<SignupModalProps> = ({
         title={t('signUp.ThankYou')}
         closable={false}
         getContainer={false}
-        footer={
-          <Button
-            variant="primary"
-            onClick={() => setShowEmailSentDialog(false)}
-            label={t('button.Okay')}
-          />
-        }
+        okText={t('button.Okay')}
+        onOk={() => setShowEmailSentDialog(false)}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         width={400}
       >
         <Text as="p" display="block" style={{ maxWidth: 350 }}>

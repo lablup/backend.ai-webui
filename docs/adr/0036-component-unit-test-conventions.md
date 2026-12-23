@@ -7,6 +7,7 @@
 - A component unit test mocks every API and network boundary the component reaches: the Relay environment, the Backend.AI client, and `fetch`. No unit test sends a request to a manager.
 - A component unit test checks the behavior the component is meant to have, given props and user actions its types allow. It does not try to cover every input.
 - A unit test does not assert what happens when the component is used the wrong way: a prop the type forbids, a missing provider, a call the API does not offer. A test for such a case is added only after it broke something, together with the fix.
+- A `react/` unit test runs in its own VM context on Vitest's `vmForks` pool. A test that needs the Node realm is listed in `forkPoolTests` in `react/vitest.config.ts` and runs on the `forks` pool.
 - The rules bind the Vitest unit tests of components and hooks under `react/src` and `packages/backend.ai-ui/src`. Existing tests are not rewritten to follow them; a file is brought in line when it is edited for another reason.
 - **Out of scope**: the Playwright suites under `e2e/` and `e2e-agent/`, which run against a real cluster, and the script tests the root `vitest.config.ts` runs.
 
@@ -54,7 +55,7 @@ flowchart LR
 - **Global client**: Code that reads `globalThis.backendaiclient` is tested with a fake assigned there and removed after each case, as `react/src/hooks/useLogout.test.ts` does.
 - **Backend.AI client in BUI**: A test replaces `useConnectedBAIClient` or `useAnonymousBAIClient` from `packages/backend.ai-ui/src/components/provider/BAIClientProvider/hooks/` with `vi.mock`, as `BAIFileExplorer.createFolder.test.tsx` does. `react/src` code that calls these hooks is tested the same way.
 - **Partial client objects**: The fake client holds only the members the component calls.
-- **Client package**: `react/vitest.config.ts` aliases `backend.ai-client` to `react/__test__/backendAiClient.mock.js`, which exports empty classes. A test of the client's own error handling may import the real `Client` by relative path with `fetch` stubbed, as `react/src/hooks/useBackendAIAppLauncher.errors.test.ts` does.
+- **Client package**: `react/vitest.config.ts` aliases `backend.ai-client` to the package's source entry, as `react/vite.config.ts` does, so a test that imports `Client` from `backend.ai-client` gets the real class. A test of the client's own error handling creates that `Client` with `fetch` stubbed, as `react/src/hooks/useBackendAIAppLauncher.errors.test.ts` does.
 - **`fetch`**: A component that calls `fetch` directly is tested with `vi.stubGlobal('fetch', ...)`, and the test restores it with `vi.unstubAllGlobals` after each case. `react/src/setupTests.ts` and `packages/backend.ai-ui/setupTests.ts` replace the global `fetch` with a function that throws, so a test that forgets its stub fails instead of sending a request.
 - **Other request paths**: A component that sends a request another way, such as an upload through `tus-js-client` over `XMLHttpRequest`, is tested with a `vi.mock` of the module that sends it.
 - **No real requests**: A unit test never reads an endpoint, a credential, or `config.toml`. Behavior against a real manager belongs to the e2e suites.
@@ -79,11 +80,25 @@ flowchart LR
 - **This ADR**: The rules live here. `AGENTS.md` (read through `CLAUDE.md`) has a short `Unit Tests` entry under Core Guidelines that points here, so agents writing tests load the rules in every session.
 - **Existing files**: The tree is not swept. A change brings the cases it adds or edits in line with sections 1 to 3, and the other cases in the same file stay as they are.
 
+### 5. Where a `react/` test runs
+
+- **Projects**: `react/vitest.config.ts` has two projects. The `vm` project runs the files matched by `testInclude` (`src/**` and `vite-plugins/**` tests) except those in `forkPoolTests`, on the `vmForks` pool: a worker process runs many files, and each file gets a fresh VM context with its own jsdom window and module graph. The `forks` project runs only the files in `forkPoolTests`, one process per file.
+- **One worker**: With a single worker, `vmForks` runs every file of the project in one context, so files share a window and module graph. The config therefore puts the `vm` project on the `forks` pool when `VITEST_MAX_WORKERS` is `1` or the machine has fewer than four cores (Vitest's default is one worker fewer than the cores, half of them in watch mode). A run that sets one worker on the command line (`--maxWorkers=1`) adds `--pool=forks`.
+- **What a VM context lacks**: The window is jsdom's own, not Node's global, so:
+  - `window.location` cannot be redefined (`Cannot redefine property: location`);
+  - `crypto.subtle` and `TransformStream` do not exist (`TransformStream is not defined`);
+  - `structuredClone` and `TextEncoder` return objects from another realm, so `value.constructor === Object` and `instanceof` checks against the window's classes are false;
+  - a CommonJS dependency cannot `require` an ES module, which is why a test that builds its own `JSDOM` fails to load (`Unexpected token 'export'`).
+- **Fork list**: A test that needs one of these is added to `forkPoolTests` as a path relative to `react/` (`'src/pages/CliLoginPage/CliLoginPage.test.tsx'`); the `vm` project then skips it. A test is not rewritten or weakened to fit the VM context.
+- **Pre-bundled dependencies**: `deps.optimizer.client.include` lists the packages Vite bundles once per run: `@astryxdesign/core`, its `@astryxdesign/core/*` subpaths, `@astryxdesign/lab`, `@astryxdesign/theme-neutral` (written `'@lablup/ui-common > @astryxdesign/theme-neutral'` because only ui-common depends on it), `lodash-es`, `lucide-react`, `@testing-library/jest-dom` and `@tanstack/react-query`. `react` is never bundled by Vitest's optimizer and `react-dom` is in `exclude`, so both stay a single copy. When an external package (one Vite does not transform: not matched by `server.deps.inline` and not in the include list) imports a listed package, Node loads a second copy of the listed package for it; add that external package to the include list as well.
+
 ## Rejected alternatives
 
 - **Rules only in `CLAUDE.md`**: A section in `AGENTS.md` alone loads in every agent session. It is rejected as the only home because a decision that review enforces lives in an ADR (`.claude/rules/adr.md`), and `AGENTS.md` keeps the pointer.
 - **MSW as the network mock**: MSW intercepts requests at the network layer and serves both tests and stories. It is rejected because no test uses it today, and Relay's mock environment already covers GraphQL without a new dependency.
 - **Exhaustive input coverage**: Testing every prop combination and error path finds edge cases early. It is rejected because the tests fix behavior no caller relies on and fail on harmless changes.
+- **`isolate: false`**: One shared module graph and jsdom per worker is faster than `vmForks`. It is rejected because it was tried in #8938 and reverted in #8968: later files in a worker slowed down and missed `waitFor` budgets on CI.
+- **Sharding the suite across runners**: Several CI jobs shorten the wall time without touching the runtime. It is rejected because it multiplies runner minutes and setup cost for the same work.
 - **A coverage threshold**: A minimum coverage percentage keeps tests from being skipped. It is rejected because it rewards tests written for the number, which section 2 excludes.
 
 ## Consequences
@@ -92,11 +107,12 @@ flowchart LR
 - **Fewer cases per component**: A new component ships with tests for what it is for. Reviewers judge a test by whether its behavior is intended, not by how many cases there are.
 - **Misuse can regress unseen**: A misuse that changes behavior is not caught until a user meets it. The fix then adds the test.
 - **Mixed tree**: Existing tests that assert misuse or reach past their types stay until a change edits those cases. A reader can meet both styles in one file.
+- **Faster runs**: The `react/` suite's CI step takes about half as long as on the `forks` pool (#11874).
 - **Mock drift**: A fake client returned from a `vi.mock` factory is not type-checked against the client, so it can drift from the real API while the unit test still passes. Resolver-map values and a `useFragment` mock that returns the ref are not checked against the schema either. Only the e2e suites catch that drift.
 
 ## Sources
 
-- GitHub issue: #11249.
+- GitHub issues: #11249; #11874 (section 5).
 - `react/vitest.config.ts`, `react/src/setupTests.ts`, `packages/backend.ai-ui/vitest.config.ts`, and `packages/backend.ai-ui/setupTests.ts`.
 - `react/src/components/ImageList.test.tsx` and `packages/backend.ai-ui/src/components/BAIUnmountAfterClose.test.tsx`.
 - Decided: 2026-11-16.

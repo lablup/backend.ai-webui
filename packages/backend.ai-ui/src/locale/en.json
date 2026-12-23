@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artifact(s) failed to activate",
     "SuccessfullyActivated": "Successfully activated artifacts."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Select Container Registry"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Select Keypair Resource Policy"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "An unexpected error occurred. Please try again later or contact support if the problem persists."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Select Container Registry"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Are you sure you want to deactivate {{name}}?",
     "AreYouSureYouWantToDeactivateSome": "Are you sure you want to deactivate {{count}} artifacts?",
@@ -1435,7 +1435,6 @@
     "Rank": "Rank",
     "RankTooltip": "Display ordering among parameters of the same runtime. Lower values are shown first.",
     "Required": "Required",
-    "RuntimeVariantId": "Runtime Variant ID",
     "RuntimeVariantWithID": "Runtime Variant (ID)",
     "UIType": "UI Type",
     "UITypeCheckbox": "Checkbox",
@@ -1469,6 +1468,8 @@
     "InviteByEmail": "Invite by e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invited",
+    "MyProject": "My Project",
     "NoMountPermission": "You don't have permission to mount this folder.",
     "SelectFolder": "Select Folder"
   },

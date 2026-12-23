@@ -70,6 +70,9 @@ export interface BAIAlertProps {
   style?: React.CSSProperties;
   children?: ReactNode;
   'data-testid'?: string;
+  id?: string;
+  /** Defaults to `bannerLiveRole(type)`; `none` for a banner announced some other way. */
+  role?: 'alert' | 'status' | 'none';
 }
 
 /**
@@ -96,13 +99,14 @@ export const toBannerProps = ({
   ghostInfoBg: _ghostInfoBg,
   className,
   children: _children,
+  role,
   ...restProps
 }: BAIAlertProps): Omit<BannerProps, 'children'> => {
   const resolvedTitle = title ?? message;
   const hasTitle = resolvedTitle !== undefined && resolvedTitle !== null;
   return {
-    role: bannerLiveRole(type),
     ...restProps,
+    role: role === 'none' ? undefined : (role ?? bannerLiveRole(type)),
     // The hook `BAIAlert.css` needs; every call site's own className still
     // rides along.
     className: classNames('bai-alert', className),

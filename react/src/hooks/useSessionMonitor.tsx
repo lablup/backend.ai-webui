@@ -102,7 +102,7 @@ const parseIdleChecks = (raw: string | null | undefined): IdleChecks | null => {
   }
 };
 
-export type SessionMonitorNode = NonNullable<
+type SessionMonitorNode = NonNullable<
   NonNullable<
     NonNullable<
       useSessionMonitorQuery['response']['compute_session_nodes']

@@ -2,12 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Client } from '../../../packages/backend.ai-client/src/client';
-import { ClientConfig } from '../../../packages/backend.ai-client/src/client-config';
 import {
   getTotpActivationErrorMessageKey,
   isTotpRegistrationTokenError,
 } from './totpErrorType';
+import { Client, ClientConfig } from 'backend.ai-client';
 
 /**
  * The shape `Client._wrapWithPromise` actually rejects with: its catch block

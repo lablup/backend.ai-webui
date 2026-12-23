@@ -680,20 +680,18 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         keyboard={false}
         onCancel={() => setCredentialResult(null)}
         width={640}
-        footer={
+        okText={t('credential.DownloadCSV')}
+        okButtonProps={{ icon: <DownloadIcon size="1em" /> }}
+        onOk={() => {
+          if (credentialResult) {
+            downloadCredentialCSV(credentialResult);
+          }
+        }}
+        footer={(_originNode, { OkBtn }) => (
           <BAIFlex justify="end">
-            <Button
-              variant="primary"
-              icon={<DownloadIcon size="1em" />}
-              label={t('credential.DownloadCSV')}
-              onClick={() => {
-                if (credentialResult) {
-                  downloadCredentialCSV(credentialResult);
-                }
-              }}
-            />
+            <OkBtn />
           </BAIFlex>
-        }
+        )}
       >
         <BAIFlex direction="column" gap="sm">
           <Banner

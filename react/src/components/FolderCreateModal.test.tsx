@@ -72,9 +72,8 @@ vi.mock('../hooks/useAccessibleProjects', () => ({
   }),
 }));
 
-vi.mock('../hooks/reactQueryAlias', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../hooks/reactQueryAlias')>();
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
     useTanQuery: () => ({
@@ -371,6 +370,32 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       expect(onRequestClose).toHaveBeenCalledTimes(1);
     });
     expect(onRequestClose.mock.calls[0][0]).toBeTruthy();
+  });
+
+  it('cannot be closed while the folder is being created', async () => {
+    const user = userEvent.setup();
+    const { environment, onRequestClose } = renderModal({
+      id: 'fixed-project-id',
+      name: 'fixed-project-name',
+    });
+
+    await fillFolderNameAndSubmit(user, 'contract-folder');
+    await waitFor(() => {
+      expect(folderOperations(environment)).toHaveLength(1);
+    });
+
+    expect(screen.getByTestId('create-folder-button')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    const cancel = screen.getByRole('button', {
+      name: 'general.button.Cancel',
+    });
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
+    await user.click(cancel);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 
   it('renders a required project selector when `project` is null and blocks submit until a project is chosen', async () => {

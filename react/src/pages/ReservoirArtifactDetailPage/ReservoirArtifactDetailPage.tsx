@@ -5,12 +5,14 @@
 import { ImportArtifactRevisionToFolderModalArtifactRevisionFragment$key } from '../../__generated__/ImportArtifactRevisionToFolderModalArtifactRevisionFragment.graphql';
 import {
   ArtifactRevisionFilter,
+  ArtifactRevisionOrderBy,
   ArtifactStatus,
   ReservoirArtifactDetailPageQuery,
   ReservoirArtifactDetailPageQuery$data,
   ReservoirArtifactDetailPageQuery$variables,
 } from '../../__generated__/ReservoirArtifactDetailPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
+import { convertToOrderBy } from '../../helper';
 import { buildPath } from '../../helper/pathBuilder';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../hooks/useBAINotification';
@@ -19,11 +21,12 @@ import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevi
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   ArtifactRevision,
+  availableArtifactRevisionSorterValues,
   BAIArtifactRevisionDeleteButton,
   BAIArtifactRevisionDownloadButton,
   BAIArtifactRevisionTable,
@@ -51,19 +54,25 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
-import { parseAsJson, useQueryStates } from 'nuqs';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 dayjs.extend(relativeTime);
 
+const DEFAULT_REVISION_ORDER_BY: ReadonlyArray<ArtifactRevisionOrderBy> = [
+  { field: 'VERSION', direction: 'DESC' },
+  { field: 'UPDATED_AT', direction: 'DESC' },
+];
+
 type RevisionNode = NonNullable<
   NonNullable<ReservoirArtifactDetailPageQuery$data['artifact']>['revisions']
 >['edges'][number]['node'];
 
 const ReservoirArtifactDetailPage = () => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('artifact');
@@ -91,6 +100,7 @@ const ReservoirArtifactDetailPage = () => {
       filter: parseAsJson<ArtifactRevisionFilter>(
         (value) => value as ArtifactRevisionFilter,
       ).withDefault({}),
+      order: parseAsStringLiteral(availableArtifactRevisionSorterValues),
     },
     { history: 'replace' },
   );
@@ -104,21 +114,15 @@ const ReservoirArtifactDetailPage = () => {
     pageSize: 10,
   });
 
-  const queryVariables: ReservoirArtifactDetailPageQuery$variables = useMemo(
-    () => ({
-      id: artifactId ?? '',
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-      filter: JSON.parse(jsonStringFilter || '{}'),
-    }),
-
-    [
-      artifactId,
-      baiPaginationOption.limit,
-      baiPaginationOption.offset,
-      jsonStringFilter,
-    ],
-  );
+  const queryVariables: ReservoirArtifactDetailPageQuery$variables = {
+    id: artifactId ?? '',
+    offset: baiPaginationOption.offset,
+    limit: baiPaginationOption.limit,
+    filter: JSON.parse(jsonStringFilter || '{}'),
+    orderBy:
+      convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ??
+      DEFAULT_REVISION_ORDER_BY,
+  };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
@@ -131,6 +135,7 @@ const ReservoirArtifactDetailPage = () => {
           $offset: Int!
           $limit: Int!
           $filter: ArtifactRevisionFilter!
+          $orderBy: [ArtifactRevisionOrderBy!]!
         ) {
           artifact(id: $id) {
             id
@@ -190,10 +195,7 @@ const ReservoirArtifactDetailPage = () => {
             revisions(
               offset: $offset
               limit: $limit
-              orderBy: [
-                { field: VERSION, direction: DESC }
-                { field: UPDATED_AT, direction: DESC }
-              ]
+              orderBy: $orderBy
               filter: $filter
             ) {
               count
@@ -372,21 +374,21 @@ const ReservoirArtifactDetailPage = () => {
             their own single-column list below it. That keeps them full width
             without a span mechanism, and keeps the short fields paired. */}
         <BAIMetadataList columns={2}>
-          <MetadataListItem label={t('reservoirPage.Name')}>
+          <BAIMetadataListItem label={t('reservoirPage.Name')}>
             {artifact?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Type')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Type')}>
             {artifact && <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Size')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Size')}>
             <BAIText monospace>
               {latestArtifact?.size
                 ? convertToDecimalUnit(latestArtifact.size, 'auto')
                     ?.displayValue
                 : 'N/A'}
             </BAIText>
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Source')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Source')}>
             {artifact?.source ? (
               // `Typography.Link` with an href -> Astryx `Link` (MAPPING §3.5
               // routes the href-carrying branch there). The explicit
@@ -398,22 +400,22 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Registry')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Registry')}>
             <Text>
               {artifact?.registry
                 ? `${artifact.registry.name} (${artifact.registry.url})`
                 : 'N/A'}
             </Text>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('reservoirPage.LastUpdated')}>
+          <BAIMetadataListItem label={t('reservoirPage.LastUpdated')}>
             {artifact?.updatedAt
               ? dayjs(artifact?.updatedAt).format('lll')
               : 'N/A'}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Description')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Description')}>
             {artifact?.description ? (
               // `Typography.Paragraph` -> `Text as="p" display="block"`.
               <Text as="p" display="block">
@@ -422,15 +424,15 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {isLabelable && artifact && (
-            <MetadataListItem label={t('entityLabel.Labels')}>
+            <BAIMetadataListItem label={t('entityLabel.Labels')}>
               <BAIEntityLabelTargetCell
                 entityType="artifact"
                 entityId={artifact.entityId}
                 name={artifact.name}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
@@ -552,6 +554,11 @@ const ReservoirArtifactDetailPage = () => {
             )}
             latestRevisionFrgmt={artifact?.latestVersion?.edges[0]?.node}
             loading={deferredQueryVariables !== queryVariables}
+            order={queryParams.order}
+            onChangeOrder={(order) => {
+              setQuery({ order: order ?? null });
+              setTablePaginationOption({ current: 1 });
+            }}
             pagination={{
               current: tablePaginationOption.current,
               pageSize: tablePaginationOption.pageSize,

@@ -15,7 +15,6 @@ import {
 } from '../helper/imageReferenceParser';
 import { queryWithinOpenModal } from '../helper/openModalRoot';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { usePainKiller } from '../hooks/usePainKiller';
 import { BAIFormItemVisual } from './BAIFormItem';
 import ContainerRegistryEditorModal, {
@@ -44,6 +43,7 @@ import {
   useFetchKey,
   BAITextArea,
   useErrorMessageResolver,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -192,7 +192,7 @@ const fetchAllRegistries = async (
   return { nodes };
 };
 
-export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
+interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
   onRequestClose: () => void;
   /** Canonicals the manager accepted, in submission order. */
   onAdded?: (added: Array<string>) => void;
@@ -920,15 +920,8 @@ const ImportImageModal: React.FC<ImportImageModalProps> = ({
       confirmLoading={isSubmitting}
       onOk={() => submitRef.current?.()}
       cancelText={t('button.Cancel')}
-      cancelButtonProps={{ disabled: isSubmitting }}
       maskClosable={false}
-      // While the scan loop runs, drop every dismissal affordance: no close
-      // icon, and `onCancel` short-circuits so Escape cannot sneak one past.
-      closable={!isSubmitting}
-      onCancel={() => {
-        if (isSubmitting) return;
-        onRequestClose();
-      }}
+      onCancel={() => onRequestClose()}
     >
       {/* The registry query lives in the content so the header stays on
           screen while it loads. */}

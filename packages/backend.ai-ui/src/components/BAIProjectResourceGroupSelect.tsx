@@ -6,6 +6,8 @@ import React, { useEffect, useState, useTransition } from 'react';
 
 interface BAIProjectResourceGroupSelectProps extends BAISelectProps {
   projectName: string;
+  /** Id of `projectName`; lets a superadmin list another domain's project. */
+  projectId?: string | null;
   autoSelectDefault?: boolean;
   filter?: (resourceGroupName: string) => boolean;
   /**
@@ -19,6 +21,7 @@ const BAIProjectResourceGroupSelect: React.FC<
   BAIProjectResourceGroupSelectProps
 > = ({
   projectName,
+  projectId,
   autoSelectDefault,
   filter,
   includeSFTPResourceGroups,
@@ -50,6 +53,7 @@ const BAIProjectResourceGroupSelect: React.FC<
   );
 
   const { resourceGroups } = useProjectResourceGroups(projectName, {
+    projectId,
     filter,
     includeSFTPResourceGroups,
   });

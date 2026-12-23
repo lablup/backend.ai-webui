@@ -206,7 +206,7 @@ const useFolderExplorerQuery = (vfolderID: string) => {
           metadata {
             name
           }
-          permissions @since(version: "26.9.0rc1")
+          permissions
           ownership {
             projectId
           }
@@ -381,11 +381,8 @@ const FolderExplorerBody: React.FC<{
         scope: {
           entity: [
             {
-              // 26.9.0 names the entity by the manager's own `EntityType`;
-              // 26.4.4-26.8.x type this as the RBAC enum instead (FR-3982).
-              entityType: baiClient.isManagerVersionCompatibleWith('26.9.0')
-                ? 'vfolder'
-                : 'VFOLDER',
+              // The manager's own `EntityType`, not the RBAC enum (FR-3982).
+              entityType: 'vfolder',
               entityId: vfolderUuid,
             },
           ],

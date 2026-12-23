@@ -94,7 +94,7 @@ const PresetTensorParallelFgpuWarningLoader: React.FC<{ presetId: string }> = ({
         deploymentRevisionPreset(id: $id) {
           runtimeVariant {
             name
-            readsVfolderConfigFiles @since(version: "26.8.0")
+            readsVfolderConfigFiles
           }
           resourceSlots {
             slotName
@@ -112,8 +112,7 @@ const PresetTensorParallelFgpuWarningLoader: React.FC<{ presetId: string }> = ({
   );
   const preset = data.deploymentRevisionPreset;
   const variantName = preset?.runtimeVariant?.name;
-  const reads =
-    preset?.runtimeVariant?.readsVfolderConfigFiles ?? variantName === 'custom';
+  const reads = preset?.runtimeVariant?.readsVfolderConfigFiles;
   const groups = useRuntimeParameterSchema(reads ? undefined : variantName);
   const tpParam = findTensorParallelParam(groups);
   const tpEntry = (preset?.presetValues ?? []).find(

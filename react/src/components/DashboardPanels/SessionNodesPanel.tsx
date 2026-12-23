@@ -134,5 +134,3 @@ export const SessionNodesPanelContent: React.FC<{
     />
   );
 };
-
-export default SessionNodesPanelContent;
