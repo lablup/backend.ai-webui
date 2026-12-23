@@ -136,7 +136,7 @@ const PRESET_VALUES = {
 };
 
 const resolveByName: Record<string, object> = {
-  PresetValueOverridesQuery: {
+  PresetValueFieldsQuery: {
     data: { deploymentRevisionPreset: PRESET_VALUES },
   },
   useRuntimeParameterSchemaQuery: {

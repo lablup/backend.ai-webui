@@ -44,7 +44,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 }));
 
 const VALUE_QUERIES: Record<string, object> = {
-  PresetValueOverridesQuery: {
+  PresetValueFieldsQuery: {
     data: {
       deploymentRevisionPreset: {
         id: 'preset-global',

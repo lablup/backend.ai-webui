@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<64d3b6e4f0fcf2b693bacb21610891ff>>
+ * @generated SignedSource<<e4df1cf357ef09f6753171366a5bc666>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -85,11 +85,11 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type PresetValueOverridesImageQuery$variables = {
+export type PresetValueFieldsImageQuery$variables = {
   filter?: ImageFilter | null | undefined;
   projectId: string;
 };
-export type PresetValueOverridesImageQuery$data = {
+export type PresetValueFieldsImageQuery$data = {
   readonly project: {
     readonly images: {
       readonly items: ReadonlyArray<{
@@ -98,9 +98,9 @@ export type PresetValueOverridesImageQuery$data = {
     };
   } | null | undefined;
 };
-export type PresetValueOverridesImageQuery = {
-  response: PresetValueOverridesImageQuery$data;
-  variables: PresetValueOverridesImageQuery$variables;
+export type PresetValueFieldsImageQuery = {
+  response: PresetValueFieldsImageQuery$data;
+  variables: PresetValueFieldsImageQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -155,7 +155,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "PresetValueOverridesImageQuery",
+    "name": "PresetValueFieldsImageQuery",
     "selections": [
       {
         "alias": null,
@@ -202,7 +202,7 @@ return {
       (v0/*: any*/)
     ],
     "kind": "Operation",
-    "name": "PresetValueOverridesImageQuery",
+    "name": "PresetValueFieldsImageQuery",
     "selections": [
       {
         "alias": null,
@@ -243,16 +243,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "cf5b19e409596c658e7b0097bbeafb85",
+    "cacheID": "dccfe0eb34ad298e440f26f078c37bc0",
     "id": null,
     "metadata": {},
-    "name": "PresetValueOverridesImageQuery",
+    "name": "PresetValueFieldsImageQuery",
     "operationKind": "query",
-    "text": "query PresetValueOverridesImageQuery(\n  $projectId: UUID!\n  $filter: ImageFilter\n) {\n  project(id: $projectId) {\n    images(filter: $filter, limit: 1) {\n      items {\n        entityId\n        id\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query PresetValueFieldsImageQuery(\n  $projectId: UUID!\n  $filter: ImageFilter\n) {\n  project(id: $projectId) {\n    images(filter: $filter, limit: 1) {\n      items {\n        entityId\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "aace0f3d6c4c5f389715ab5125edd80d";
+(node as any).hash = "29d04cde5b6dab8cd7f605db89970251";
 
 export default node;

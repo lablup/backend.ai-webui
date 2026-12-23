@@ -92,7 +92,7 @@ const PRESET = {
 };
 
 const VALUE_QUERIES: Record<string, object> = {
-  PresetValueOverridesQuery: {
+  PresetValueFieldsQuery: {
     data: {
       deploymentRevisionPreset: {
         id: 'preset-global',

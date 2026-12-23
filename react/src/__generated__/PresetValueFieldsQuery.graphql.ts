@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2afd80f5b7af9a5b12120e4ef471f94a>>
+ * @generated SignedSource<<ef81e04f295651f20aa7e7f5b067bfbd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,10 +10,10 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
-export type PresetValueOverridesQuery$variables = {
+export type PresetValueFieldsQuery$variables = {
   id: string;
 };
-export type PresetValueOverridesQuery$data = {
+export type PresetValueFieldsQuery$data = {
   readonly deploymentRevisionPreset: {
     readonly clusterMode: ClusterMode;
     readonly clusterSize: number;
@@ -42,9 +42,9 @@ export type PresetValueOverridesQuery$data = {
     readonly startupCommand: string | null | undefined;
   } | null | undefined;
 };
-export type PresetValueOverridesQuery = {
-  response: PresetValueOverridesQuery$data;
-  variables: PresetValueOverridesQuery$variables;
+export type PresetValueFieldsQuery = {
+  response: PresetValueFieldsQuery$data;
+  variables: PresetValueFieldsQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -201,7 +201,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "PresetValueOverridesQuery",
+    "name": "PresetValueFieldsQuery",
     "selections": [
       {
         "alias": null,
@@ -259,7 +259,7 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "PresetValueOverridesQuery",
+    "name": "PresetValueFieldsQuery",
     "selections": [
       {
         "alias": null,
@@ -314,16 +314,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "034bbb4b5856a178dec0cd780851f685",
+    "cacheID": "19122e9dd279cfbcd15fa56306f72064",
     "id": null,
     "metadata": {},
-    "name": "PresetValueOverridesQuery",
+    "name": "PresetValueFieldsQuery",
     "operationKind": "query",
-    "text": "query PresetValueOverridesQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    imageId\n    image {\n      name\n      architecture\n      id\n    }\n    clusterMode\n    clusterSize\n    resourceOpts\n    resourceSlots {\n      slotName\n      quantity\n    }\n    environ\n    presetValues {\n      runtimeVariantPresetId\n      value\n    }\n    startupCommand\n    modelDefinition\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      defaultModelDefinition\n      id\n    }\n  }\n}\n"
+    "text": "query PresetValueFieldsQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    imageId\n    image {\n      name\n      architecture\n      id\n    }\n    clusterMode\n    clusterSize\n    resourceOpts\n    resourceSlots {\n      slotName\n      quantity\n    }\n    environ\n    presetValues {\n      runtimeVariantPresetId\n      value\n    }\n    startupCommand\n    modelDefinition\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      defaultModelDefinition\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ac64400af29ba347d3d11f1db69393c5";
+(node as any).hash = "e1fc3de46fb08aba74acbb93faa47583";
 
 export default node;

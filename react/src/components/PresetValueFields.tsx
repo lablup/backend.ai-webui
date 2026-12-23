@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { PresetValueOverridesImageQuery } from '../__generated__/PresetValueOverridesImageQuery.graphql';
-import type { PresetValueOverridesQuery } from '../__generated__/PresetValueOverridesQuery.graphql';
+import type { PresetValueFieldsImageQuery } from '../__generated__/PresetValueFieldsImageQuery.graphql';
+import type { PresetValueFieldsQuery } from '../__generated__/PresetValueFieldsQuery.graphql';
 import { Form } from '../form-engine';
 import { toSlotQuantity } from '../helper/deploymentRevisionJson';
 import {
@@ -127,9 +127,9 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const commonEnvVars = useCommonEnvVarConfigs();
 
   const { deploymentRevisionPreset: preset } =
-    useLazyLoadQuery<PresetValueOverridesQuery>(
+    useLazyLoadQuery<PresetValueFieldsQuery>(
       graphql`
-        query PresetValueOverridesQuery($id: UUID!) {
+        query PresetValueFieldsQuery($id: UUID!) {
           deploymentRevisionPreset(id: $id) {
             id
             imageId
@@ -244,10 +244,10 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
 
   const resolveImageId = async (name: string) => {
     const [reference, architecture] = name.split('@');
-    const result = await fetchQuery<PresetValueOverridesImageQuery>(
+    const result = await fetchQuery<PresetValueFieldsImageQuery>(
       relayEnvironment,
       graphql`
-        query PresetValueOverridesImageQuery(
+        query PresetValueFieldsImageQuery(
           $projectId: UUID!
           $filter: ImageFilter
         ) {
