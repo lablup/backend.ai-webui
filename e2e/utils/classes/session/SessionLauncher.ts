@@ -475,9 +475,8 @@ export class SessionLauncher {
     const sessionRow = this.getSessionRow();
     await expect(sessionRow).toBeVisible({ timeout: 10000 });
 
-    // Click on the session name link
-    const sessionNameLink = sessionRow.getByText(this.options.sessionName);
-    await sessionNameLink.click();
+    // The name goes to the session page; the row opens the drawer.
+    await sessionRow.press('Enter');
 
     // Wait for drawer to open
     const sessionDetailDrawer = this.page

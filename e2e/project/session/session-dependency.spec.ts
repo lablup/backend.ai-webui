@@ -95,7 +95,7 @@ test.describe(
         .locator('tbody tr:not(.ant-table-measure-row)')
         .filter({ hasText: interactiveName });
       await expect(interactiveRow).toBeVisible({ timeout: 10000 });
-      await interactiveRow.getByText(interactiveName).click();
+      await interactiveRow.press('Enter');
 
       const interactiveDetail = page.getByRole('dialog', {
         name: 'Session Info',
@@ -223,7 +223,7 @@ test.describe(
         .locator('tbody tr:not(.ant-table-measure-row)')
         .filter({ hasText: sessionName });
       await expect(sessionRow).toBeVisible({ timeout: 10000 });
-      await sessionRow.getByText(sessionName).click();
+      await sessionRow.press('Enter');
 
       const detailDialog = page.getByRole('dialog', {
         name: 'Session Info',

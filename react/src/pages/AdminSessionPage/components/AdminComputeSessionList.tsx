@@ -20,7 +20,7 @@ import SessionNodes, {
 } from '../../../components/SessionNodes';
 import { handleRowSelectionChange } from '../../../helper';
 import { SESSION_V2_STATUS_BUCKETS } from '../../../helper/sessionStatusBuckets';
-import { useCurrentDomain, useWebUINavigate } from '../../../hooks';
+import { useCurrentDomain } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
@@ -49,7 +49,6 @@ import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useLocation } from 'react-router-dom';
 
 const typeFilterValues = [
   'all',
@@ -81,8 +80,6 @@ const AdminComputeSessionList = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const webUINavigate = useWebUINavigate();
-  const location = useLocation();
   const [selectedSessionList, setSelectedSessionList] = useState<
     Array<SessionNode>
   >([]);
@@ -483,23 +480,6 @@ const AdminComputeSessionList = () => {
                   ? null
                   : { domainId: currentDomainId }
               }
-              onClickSessionName={(session) => {
-                const newSearchParams = new URLSearchParams(location.search);
-                newSearchParams.set('sessionDetail', session.entityId);
-                webUINavigate(
-                  {
-                    pathname: location.pathname,
-                    hash: location.hash,
-                    search: newSearchParams.toString(),
-                  },
-                  {
-                    state: {
-                      sessionDetailDrawerFrgmt: session,
-                      createdAt: new Date().toISOString(),
-                    },
-                  },
-                );
-              }}
               loading={deferredQueryVariables !== queryVariables}
               rowSelection={{
                 type: 'checkbox',

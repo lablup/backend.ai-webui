@@ -82,7 +82,7 @@ function statusBadgeOf(page: Page, sessionName: string, status: string) {
   return page
     .getByRole('row')
     .filter({
-      has: page.getByRole('button', { name: sessionName, exact: true }),
+      has: page.getByRole('link', { name: sessionName, exact: true }),
     })
     .getByText(status, { exact: true });
 }

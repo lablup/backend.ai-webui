@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { SessionDetailContentFragment$key } from '../__generated__/SessionDetailContentFragment.graphql';
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
 import { convertToBinaryUnit } from '../helper';
@@ -15,27 +14,26 @@ import {
   useCurrentUserInfo,
   useResourceSlotsDetails,
 } from '../hooks/backendai';
-import { useBAIOffsetPageState } from '../hooks/reactPaginationQueryOptions';
-import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
+import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContextOrNull } from '../types/projectContext';
-import BAIErrorBoundary from './BAIErrorBoundary';
-import ConnectedKernelList from './ComputeSessionNodeItems/ConnectedKernelList';
+import AstryxRouterLink from './AstryxRouterLink';
 import EditableSessionName from './ComputeSessionNodeItems/EditableSessionName';
 import SessionActionButtons from './ComputeSessionNodeItems/SessionActionButtons';
+import SessionCurrentUsage from './ComputeSessionNodeItems/SessionCurrentUsage';
 import SessionIdleChecks, {
   getRemainingSeconds,
 } from './ComputeSessionNodeItems/SessionIdleChecks';
 import SessionReservation from './ComputeSessionNodeItems/SessionReservation';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
+import SessionWaitingReason from './ComputeSessionNodeItems/SessionWaitingReason';
 import FolderLink from './FolderLink';
 import IdleCheckDescriptionModal from './IdleCheckDescriptionModal';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
-import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
 import { Banner } from '@lablup/ui-common/Banner';
+import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
@@ -59,12 +57,7 @@ import * as _ from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  graphql,
-  useFragment,
-  useLazyLoadQuery,
-  useQueryLoader,
-} from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 // The highlighter modal carries shiki; load it when the modal first opens.
@@ -91,35 +84,16 @@ const SessionDetailContent: React.FC<{
   const location = useLocation();
 
   const [currentUser] = useCurrentUserInfo();
-  const userRole = useEffectiveUserRole();
+  const buildProjectPath = useProjectPath();
 
   const [openIdleCheckDescriptionModal, setOpenIdleCheckDescriptionModal] =
     useState<boolean>(false);
-  const [activeTabKey, setActiveTabKey] = useState<'kernels' | 'auditLog'>(
-    'kernels',
-  );
   const [openCodeHighlighterModal, { toggle: toggleOpenCodeHighlighterModal }] =
     useToggle(false);
   const [
     openSessionSchedulingHistoryModal,
     { toggle: toggleOpenSessionSchedulingHistoryModal },
   ] = useToggle(false);
-  const [auditLogQueryRef, loadAuditLogQuery] =
-    useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
-
-  const { variables: pageVariables, setTablePaginationOption } =
-    useBAIOffsetPageState({ pageSize: 10, orderFields: [] });
-  const reloadAuditLogQuery: React.ComponentProps<
-    typeof ScopedAuditLog
-  >['onReload'] = (variables, options) => {
-    const limit = variables.limit ?? 10;
-    setTablePaginationOption({
-      pageSize: limit,
-      current: variables.offset ? Math.floor(variables.offset / limit) + 1 : 1,
-    });
-    loadAuditLogQuery(variables, options);
-  };
-
   // TODO: Remove useLazyLoadQuery and use useRefetchableFragment instead of useFragment to fetch session data when deprecatedProjectId is removed.
   const { internalLoadedSession } = useLazyLoadQuery<SessionDetailContentQuery>(
     graphql`
@@ -157,7 +131,6 @@ const SessionDetailContent: React.FC<{
         terminatedAt
         project {
           entityId
-          domainId
         }
         user {
           entityId
@@ -193,11 +166,6 @@ const SessionDetailContent: React.FC<{
             }
           }
         }
-        kernels(limit: 100) {
-          items {
-            ...ConnectedKernelListFragment
-          }
-        }
         idleChecks(limit: 20) {
           items {
             expireAt
@@ -213,10 +181,11 @@ const SessionDetailContent: React.FC<{
         ...BAISessionTypeTokenFragment
         ...EditableSessionNameFragment
         ...SessionReservationFragment
-        ...ContainerLogModalFragment
         ...SessionIdleChecksNodeFragment
         ...BAISessionAgentIdsFragment
         ...BAISessionClusterModeFragment
+        ...SessionCurrentUsageFragment
+        ...SessionWaitingReasonFragment
       }
     `,
     (internalLoadedSession as SessionDetailContentFragment$key) || sessionFrgmt,
@@ -283,6 +252,9 @@ const SessionDetailContent: React.FC<{
   const hasResourceAllocationDifference =
     slotTypesAllocatedLessThanRequested.length > 0;
 
+  // The session page of the console the drawer is opened on.
+  const sessionPagePath = buildProjectPath(`session/${session?.entityId}`);
+
   return session ? (
     <BAIFlex direction="column" gap={'lg'} align="stretch">
       {project !== null && resolvedProjectIdOfSession !== project.id && (
@@ -308,23 +280,61 @@ const SessionDetailContent: React.FC<{
           />
         )}
       <BAIFlex direction="column" gap={'sm'} align="stretch">
-        <BAIFlex
-          direction="row"
-          justify="between"
-          align="start"
-          style={{
-            alignSelf: 'stretch',
-          }}
-          gap={'sm'}
-        >
+        <BAIFlex gap="sm" align="center" wrap="wrap">
           <EditableSessionName
             sessionFrgmt={session}
             level={3}
             dimmed={['TERMINATED', 'CANCELLED'].includes(session.state)}
             editable={!['TERMINATED', 'CANCELLED'].includes(session.state)}
           />
-          <SessionActionButtons size={'large'} compact sessionFrgmt={session} />
+          <BAIFlex gap="xs" align="center">
+            <SessionStatusBadge sessionFrgmt={session} />
+            {/* `.bai-action-accent` restores the legacy link tint on this
+                ghost button (see `backend.ai-ui/src/styles/actionAccent.css`). */}
+            <IconButton
+              className="bai-action-accent"
+              variant="ghost"
+              size="sm"
+              icon={<History size="1em" />}
+              label={t('session.SessionSchedulingHistory')}
+              tooltip={t('session.SessionSchedulingHistory')}
+              onClick={() => toggleOpenSessionSchedulingHistoryModal()}
+            />
+          </BAIFlex>
         </BAIFlex>
+        <BAIFlex gap="xs" align="center" wrap="wrap">
+          <Button
+            variant="primary"
+            label={t('session.OpenSessionPage')}
+            href={sessionPagePath}
+            as={AstryxRouterLink}
+          />
+          <SessionActionButtons showLabels sessionFrgmt={session} />
+        </BAIFlex>
+        {/* `user` is null for a deleted or unreadable owner. */}
+        {session.user?.entityId !== currentUser.uuid && (
+          <BAIFlex gap="xs">
+            <BAIText type="secondary">{t('session.Owner')}</BAIText>
+            <BAIText>{session.user?.email ?? '-'}</BAIText>
+          </BAIFlex>
+        )}
+        <BAIFlex gap="xs">
+          <BAIText type="secondary">{t('session.ElapsedTime')}</BAIText>
+          <SessionReservation mode="simple-elapsed" sessionFrgmt={session} />
+        </BAIFlex>
+        {['PENDING', 'RESERVED', 'PREPARING', 'CREATING'].includes(
+          session.state,
+        ) ? (
+          <Suspense fallback={<BAISkeleton />}>
+            <SessionWaitingReason
+              sessionFrgmt={session}
+              fetchKey={fetchKey}
+              sessionPagePath={sessionPagePath}
+            />
+          </Suspense>
+        ) : (
+          <SessionCurrentUsage sessionFrgmt={session} />
+        )}
 
         {/* Dropped from the antd original: per-item `span`. JSX labels
             (warning triangle / help icon) split so the label stays a plain
@@ -335,27 +345,6 @@ const SessionDetailContent: React.FC<{
               <BAIText code copyable ellipsis={{ tooltip: true }}>
                 {session.entityId}
               </BAIText>
-            </MetadataListItem>
-            {(userRole === 'admin' || userRole === 'superadmin') && (
-              <MetadataListItem label={t('credential.UserID')}>
-                {session.user?.email || '-'}
-              </MetadataListItem>
-            )}
-            <MetadataListItem label={t('session.Status')}>
-              <BAIFlex gap="xs">
-                <SessionStatusBadge sessionFrgmt={session} />
-                {/* `.bai-action-accent` restores the legacy link tint on this
-                    ghost button (see `backend.ai-ui/src/styles/actionAccent.css`). */}
-                <IconButton
-                  className="bai-action-accent"
-                  variant="ghost"
-                  size="sm"
-                  icon={<History size="1em" />}
-                  label={t('session.SessionSchedulingHistory')}
-                  tooltip={t('session.SessionSchedulingHistory')}
-                  onClick={() => toggleOpenSessionSchedulingHistoryModal()}
-                />
-              </BAIFlex>
             </MetadataListItem>
             <MetadataListItem label={t('session.SessionType')}>
               {/* The `<dd>` is `display: block`, so bare siblings align on the text
@@ -499,59 +488,6 @@ const SessionDetailContent: React.FC<{
             )}
           </BAIMetadataList>
         </BAICard>
-      </BAIFlex>
-      {/* antd `Tabs` -> Astryx `TabList` + `Tab` (navigation only — the
-          panels are rendered below; MAPPING.md §4). */}
-      <BAIFlex direction="column" align="stretch" gap="sm">
-        <TabList
-          hasDivider
-          value={activeTabKey}
-          onChange={(key) => {
-            if (key === 'auditLog' && session.entityId && !auditLogQueryRef) {
-              loadAuditLogQuery(
-                {
-                  target: {
-                    entity: { type: 'session', id: session.entityId },
-                  },
-                  limit: pageVariables.limit,
-                  offset: pageVariables.offset,
-                },
-                { fetchPolicy: 'store-and-network' },
-              );
-            }
-            setActiveTabKey(key as 'kernels' | 'auditLog');
-          }}
-        >
-          <Tab value="kernels" label={t('kernel.Kernels')} />
-          <Tab value="auditLog" label={t('auditLog.AuditLog')} />
-        </TabList>
-        {activeTabKey === 'kernels' && (
-          <Suspense fallback={<BAISkeleton />}>
-            <ConnectedKernelList
-              kernelsFrgmt={session.kernels.items}
-              sessionFrgmtForLogModal={session}
-            />
-          </Suspense>
-        )}
-        {activeTabKey === 'auditLog' && (
-          <BAIErrorBoundary>
-            {auditLogQueryRef ? (
-              <Suspense fallback={<BAISkeleton />}>
-                <ScopedAuditLog
-                  queryRef={auditLogQueryRef}
-                  onReload={reloadAuditLogQuery}
-                  targetScope={{
-                    projectId: session.project?.entityId,
-                    domainId: session.project?.domainId,
-                  }}
-                  tableSettings={{}}
-                />
-              </Suspense>
-            ) : (
-              <BAISkeleton />
-            )}
-          </BAIErrorBoundary>
-        )}
       </BAIFlex>
       <IdleCheckDescriptionModal
         open={openIdleCheckDescriptionModal}
