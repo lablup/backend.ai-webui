@@ -233,8 +233,11 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
                       minGiB.number === 0
                         ? minGiB.number
                         : minGiB.number >= 1
-                          ? formatNumber(minGiB.number) + 'g'
-                          : formatNumber(minGiB.number * 1024) + 'm',
+                          ? formatNumber(minGiB.number, { rounding: 'ceil' }) +
+                            'g'
+                          : formatNumber(minGiB.number * 1024, {
+                              rounding: 'ceil',
+                            }) + 'm',
                   },
                 }),
               // extra: remaining mark code should be located before max mark code to prevent overlapping when it is same value
@@ -249,8 +252,11 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
                     maxGiB.number === 0
                       ? maxGiB.number
                       : maxGiB.number >= 1
-                        ? formatNumber(maxGiB.number) + 'g'
-                        : formatNumber(maxGiB.number * 1024) + 'm',
+                        ? formatNumber(maxGiB.number, { rounding: 'floor' }) +
+                          'g'
+                        : formatNumber(maxGiB.number * 1024, {
+                            rounding: 'floor',
+                          }) + 'm',
                 },
               }),
             })}

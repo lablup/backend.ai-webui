@@ -168,7 +168,9 @@ const BAIResourceNumberWithIcon = ({
 
       {type === 'mem' && opts?.shmem && opts?.shmem > 0 ? (
         <BAIText type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
-          (SHM: {convertToBinaryUnit(opts.shmem, 'g')?.displayValue})
+          (SHM:{' '}
+          {formatNumber(convertToBinaryUnit(opts.shmem, 'g')?.number ?? 0)}
+          GiB)
         </BAIText>
       ) : null}
       {extra}

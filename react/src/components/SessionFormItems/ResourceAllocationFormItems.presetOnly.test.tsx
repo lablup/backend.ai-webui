@@ -462,6 +462,8 @@ describe('resource limit messages', () => {
       await form.validateFields([['resource', 'mem']]).catch(() => {});
     });
     await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('15.66GiB'));
+    // The slider's max mark names the same value.
+    expect(screen.getByText('15.66g')).toBeInTheDocument();
     // The value the message names passes.
     await act(async () => {
       form.setFieldValue(['resource', 'mem'], '15.66g');
@@ -479,7 +481,7 @@ describe('CPU limit', () => {
       label: 'custom',
       image: makeImage(['cuda']),
       assignable: UNLIMITED_ASSIGNABLE.map((slot) =>
-        slot.slotName === 'cpu' ? { ...slot, quantity: '3.3333333' } : slot,
+        slot.slotName === 'cpu' ? { ...slot, quantity: '3.336666' } : slot,
       ),
     });
     await validate(form);
@@ -489,6 +491,6 @@ describe('CPU limit', () => {
     });
     await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('3.33'));
     expect(screen.getAllByText('3.33').length).toBeGreaterThan(0);
-    expect(screen.queryByText('3.3333333')).toBeNull();
+    expect(screen.queryByText('3.336666')).toBeNull();
   });
 });

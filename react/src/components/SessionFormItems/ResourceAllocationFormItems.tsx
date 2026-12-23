@@ -627,6 +627,7 @@ const ResourceAllocationFormItems: React.FC<
                             ? {
                                 [resourceLimits.cpu?.min]: formatNumber(
                                   resourceLimits.cpu.min,
+                                  { rounding: 'ceil' },
                                 ),
                               }
                             : {}),
@@ -634,6 +635,7 @@ const ResourceAllocationFormItems: React.FC<
                             ? {
                                 [resourceLimits.cpu?.max]: formatNumber(
                                   resourceLimits.cpu.max,
+                                  { rounding: 'floor' },
                                 ),
                               }
                             : {}),
@@ -1130,6 +1132,7 @@ const ResourceAllocationFormItems: React.FC<
                                       resourceLimits.accelerators[
                                         currentAcceleratorType
                                       ]!.max!,
+                                      { rounding: 'floor' },
                                     ),
                                   }
                                 : {}),
