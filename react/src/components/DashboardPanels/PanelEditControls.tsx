@@ -10,7 +10,7 @@ import { SquarePenIcon, Trash2 } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface PanelEditControlsProps {
+interface PanelEditControlsProps {
   /** Panel title, used in the remove-confirm copy. */
   title: string;
   onEdit?: () => void;

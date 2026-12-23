@@ -150,7 +150,7 @@ export const useCurrentResourceGroupValue = () => {
   return nextResourceGroupName;
 };
 
-export const useSetCurrentResourceGroup = () => {
+const useSetCurrentResourceGroup = () => {
   return useSetAtom(previousSelectedResourceGroupNameAtom);
 };
 

@@ -34,7 +34,7 @@ export const DashboardRefreshProvider: React.FC<{
 
 export const useDashboardRefreshScheduler = () => use(DashboardRefreshContext);
 
-export interface DashboardFetchState {
+interface DashboardFetchState {
   fetchKey: string;
   /** Changes only on a manual refresh, for data that cannot change by itself. */
   manualFetchKey: string;

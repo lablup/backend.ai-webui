@@ -153,6 +153,9 @@ vi.mock('../../../components/RuntimeParameterFormSection', () => ({
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
 }));
 vi.mock('../../../components/EnvVarFormList', () => ({ default: () => null }));
+vi.mock('../../../hooks/useAccessibleProjects', () => ({
+  useAccessibleProjects: () => ({ personalProject: null }),
+}));
 vi.mock('../../../hooks/useMountableStorageHosts', () => ({
   useMountableStorageHosts: () => [],
 }));

@@ -28,7 +28,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type RBACPermissionBit =
+type RBACPermissionBit =
   'CREATE' | 'READ' | 'UPDATE' | 'SOFT_DELETE' | 'HARD_DELETE';
 
 /** The five permission bits, in column order. */
@@ -64,7 +64,7 @@ const PERMISSION_GROUPS: ReadonlyArray<{
 ];
 
 /** One granted permission row; `id` is the row's local id. */
-export interface RBACPermissionGrant {
+interface RBACPermissionGrant {
   id: string;
   entityType: string;
   permission: string;
@@ -93,7 +93,7 @@ interface EntityRow {
 /** Checkbox overrides per entity type and bit; absent means "as granted". */
 type Draft = Record<string, Partial<Record<RBACPermissionBit, boolean>>>;
 
-export interface RBACPermissionGridProps {
+interface RBACPermissionGridProps {
   scopeType: string;
   /** Rendered before the permission type filter (the scope's name, …). */
   toolbarStart?: React.ReactNode;

@@ -29,7 +29,7 @@ import React, { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type ResourcePanelType =
+type ResourcePanelType =
   | 'MyResource'
   | 'MyResourceWithinResourceGroup'
   | 'TotalResourceWithinResourceGroup';

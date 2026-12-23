@@ -210,6 +210,7 @@ interface SharedFolderPermissionInfoModalV2Props extends Omit<
   vfolderFrgmt: SharedFolderPermissionInfoModalV2Fragment$key | null;
   /** The page's project (ADR-0001): its share is the one shown and left; the caller's own on their personal project or with `null`. */
   project: ProjectContextOrNull;
+  fallsBackToOwnShare?: boolean;
   onLeaveFolder?: (folderId: string) => void;
   onRequestClose: (success?: boolean) => void;
 }
@@ -219,6 +220,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
 > = ({
   vfolderFrgmt,
   project,
+  fallsBackToOwnShare = false,
   onRequestClose,
   onLeaveFolder,
   ...modalProps
@@ -283,19 +285,26 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       folderId,
       userId,
       recipientProject?.id ?? null,
+      fallsBackToOwnShare,
     ],
-    queryFn: () =>
-      findLeavableShare(
+    queryFn: async () => {
+      const found = await findLeavableShare(
         relayEnvironment,
         folderId ?? '',
         userId,
         recipientProject,
-      ),
+      );
+      return found || !recipientProject || !fallsBackToOwnShare
+        ? found
+        : findLeavableShare(relayEnvironment, folderId ?? '', userId, null);
+    },
     enabled: !!modalProps.open && !!folderId && !!userId,
     staleTime: 0,
     gcTime: 0,
   });
   const share = leavableShare.data;
+  const shownProject =
+    share?.isProjectShare === false ? null : recipientProject;
   const cannotLeave = !share;
 
   const leaveFolder = useTanMutation({
@@ -402,15 +411,13 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                   key: 'shareType',
                   title: t('data.folders.ShareType'),
                   render: () =>
-                    recipientProject ? t('general.Project') : t('general.User'),
+                    shownProject ? t('general.Project') : t('general.User'),
                 },
                 {
                   key: 'recipient',
                   title: t('data.folders.Recipient'),
                   render: () =>
-                    recipientProject
-                      ? recipientProject.name
-                      : currentUser.email,
+                    shownProject ? shownProject.name : currentUser.email,
                 },
                 {
                   key: 'permissions',

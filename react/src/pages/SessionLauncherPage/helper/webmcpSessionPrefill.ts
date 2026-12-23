@@ -34,13 +34,13 @@ export interface PrepareSessionInput {
   folders?: string;
 }
 
-export interface PrefillRejection {
+interface PrefillRejection {
   field: string;
   reason: string;
 }
 
 /** A folder the launcher's mount select offers. */
-export interface MountableFolder {
+interface MountableFolder {
   vfolderId: string;
   name: string;
 }
@@ -59,7 +59,7 @@ export interface SessionPrefillContext {
   allowCustomResourceAllocation: boolean;
 }
 
-export interface SessionPrefill {
+interface SessionPrefill {
   formValues: DeepPartial<SessionLauncherFormValue>;
   /** Set verbatim, or read back from the form. */
   applied: Record<string, unknown>;

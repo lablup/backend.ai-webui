@@ -64,17 +64,7 @@ export const addQuotaScopeTypePrefix = (type: QuotaScopeType, str: string) => {
   return `${type}:${str}`;
 };
 
-export const usageIndicatorColor = (percentage: number | undefined) => {
-  return percentage === undefined
-    ? undefined
-    : percentage < 70
-      ? 'rgba(58, 178, 97, 1)'
-      : percentage < 90
-        ? 'rgb(223, 179, 23)'
-        : '#ef5350';
-};
-
-export const maskString = (
+const maskString = (
   value = '',
   maskChar = '*',
   startFrom = 0,
@@ -104,10 +94,6 @@ export const maskUserIdentity = (value: string): string => {
     : value.length;
   if (visibleLength <= maskStartIdx) return value;
   return maskString(value, '*', maskStartIdx, visibleLength - maskStartIdx);
-};
-
-export const offset_to_cursor = (offset: number): string => {
-  return window.btoa(`arrayconnection:${offset}`);
 };
 
 export const isOutsideRange = (
@@ -673,7 +659,7 @@ export function isValidIPOrCidr(value: string): boolean {
  * - If entry is a plain IP, checks exact match.
  * - If entry is a CIDR range, checks if the IP falls within the range.
  */
-export function isIpInRange(ip: string, entry: string): boolean {
+function isIpInRange(ip: string, entry: string): boolean {
   if (!isValidIPv4(ip)) return false;
 
   // Exact IP match

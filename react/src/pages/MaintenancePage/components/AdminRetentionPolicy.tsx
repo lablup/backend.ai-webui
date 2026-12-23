@@ -73,7 +73,7 @@ type RetentionPolicyNode = NonNullable<
   >['edges'][number]['node']
 >;
 
-export interface AdminRetentionPolicyProps {
+interface AdminRetentionPolicyProps {
   queryRef: PreloadedQuery<AdminRetentionPolicyQueryType>;
   onReload: (
     variables: AdminRetentionPolicyQueryType['variables'],

@@ -13,19 +13,19 @@ export const SESSION_MONITOR_FETCH_LIMIT = 50;
 export const SESSION_MONITOR_VISIBLE_LIMIT = 5;
 export const SESSION_MONITOR_POLL_INTERVAL_MS = 60_000;
 /** Every unfinished session: the status part of the default condition. */
-export const SESSION_MONITOR_DEFAULT_CONDITION =
+const SESSION_MONITOR_DEFAULT_CONDITION =
   'status != "TERMINATED" & status != "CANCELLED"';
 /** Seconds left that raise an idle-termination alert, loosest first. */
-export const IDLE_ALERT_THRESHOLDS_SEC = [30 * 60, 10 * 60] as const;
+const IDLE_ALERT_THRESHOLDS_SEC = [30 * 60, 10 * 60] as const;
 /** Sessions under this many seconds count toward the attention badge. */
 export const ATTENTION_THRESHOLD_SEC = 30 * 60;
 const ALERT_RECORD_TTL_MS = 24 * 60 * 60 * 1000;
-export const SESSION_MONITOR_ALERT_STORAGE_KEY =
+const SESSION_MONITOR_ALERT_STORAGE_KEY =
   'backendaiwebui.sessionMonitor.alerted';
 
-export type IdleCheckKey = keyof IdleChecks;
+type IdleCheckKey = keyof IdleChecks;
 
-export type NearestIdleCheck = {
+type NearestIdleCheck = {
   key: IdleCheckKey;
   remaining: number;
   remainingTimeType: IdleCheckItem['remaining_time_type'];
@@ -56,9 +56,6 @@ export const SESSION_MONITOR_RUNNING_FILTER = 'status == "RUNNING"';
 export const SESSION_MONITOR_STARTING_FILTER = `status in [${STARTING_STATUSES.map(
   (status) => `"${status}"`,
 ).join(',')}]`;
-
-export const isStartingStatus = (status: string | null | undefined) =>
-  !!status && STARTING_STATUSES.includes(status);
 
 export const SESSION_MONITOR_ERROR_FILTER = 'status == "ERROR"';
 
@@ -241,9 +238,9 @@ export const summarizeSessions = (
   };
 };
 
-export type AlertedRecords = Record<string, number>;
+type AlertedRecords = Record<string, number>;
 
-export const alertRecordKey = (sessionId: string, thresholdSec: number) =>
+const alertRecordKey = (sessionId: string, thresholdSec: number) =>
   `${sessionId}:${thresholdSec}`;
 
 export const readAlertedRecords = (
@@ -278,7 +275,7 @@ export const writeAlertedRecords = (
   }
 };
 
-export type DueAlert = {
+type DueAlert = {
   entry: SessionMonitorEntry;
   thresholdSec: number;
 };

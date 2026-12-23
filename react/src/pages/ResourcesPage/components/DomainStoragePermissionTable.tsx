@@ -31,7 +31,7 @@ interface DomainRow {
   allowed_vfolder_hosts: string | null | undefined;
 }
 
-export interface DomainStoragePermissionTableProps extends BAITableProps<DomainRow> {
+interface DomainStoragePermissionTableProps extends BAITableProps<DomainRow> {
   /** Fragment for the storage host — its `id` is read internally. */
   storageVolumeFrgmt: DomainStoragePermissionTable_storageVolumeFrgmt$key;
   /**

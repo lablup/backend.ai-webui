@@ -8,7 +8,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import { Bot } from 'lucide-react';
 import React, { Suspense, use } from 'react';
 
-export interface ModelBrandIconProps {
+interface ModelBrandIconProps {
   modelName: string;
   size?: number;
   style?: React.CSSProperties;

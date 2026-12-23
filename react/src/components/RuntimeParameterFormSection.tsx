@@ -94,7 +94,7 @@ const styles = stylex.create({
 });
 
 /** Native value type stored in form state for a runtime parameter. */
-export type RuntimeParameterFormValue = string | number | boolean | undefined;
+type RuntimeParameterFormValue = string | number | boolean | undefined;
 
 /**
  * Runtime parameter values keyed by the preset key (e.g. '--dtype', 'HF_TOKEN').

@@ -22,7 +22,7 @@ export interface PagedExportProgress {
   count: number;
 }
 
-export interface PagedExportResult<Row> extends PagedExportProgress {
+interface PagedExportResult<Row> extends PagedExportProgress {
   rows: Row[];
   truncated: boolean;
 }

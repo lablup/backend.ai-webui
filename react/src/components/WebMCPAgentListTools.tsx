@@ -24,7 +24,7 @@ import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 /** `BAIAgentTable` columns that render a reported field, with their defaults. */
-export const AGENT_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+const AGENT_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'row_id', fields: ['endpoint'] },
   { key: 'region', fields: ['region'] },
   { key: 'architecture', fields: ['architecture'] },
@@ -51,7 +51,7 @@ export const parseSlots = (value: string | null | undefined): unknown => {
   }
 };
 
-export interface WebMCPAgentListToolsProps {
+interface WebMCPAgentListToolsProps {
   agentsFrgmt: WebMCPAgentListToolsFragment$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;

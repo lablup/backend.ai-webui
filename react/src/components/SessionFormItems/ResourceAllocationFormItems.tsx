@@ -100,7 +100,7 @@ export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAlloca
     agent: ['auto'],
   };
 
-export const isMinOversMaxValue = (min: number, max: number) => {
+const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
 };
 

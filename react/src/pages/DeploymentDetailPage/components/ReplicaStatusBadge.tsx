@@ -21,7 +21,7 @@ export type ReplicaStatus =
   | 'TERMINATED'
   | 'FAILED_TO_START';
 
-export interface ReplicaStatusBadgeProps {
+interface ReplicaStatusBadgeProps {
   /**
    * Replica health/lifecycle state.
    * Health states: `HEALTHY`, `UNHEALTHY`, `DEGRADED`, `NOT_CHECKED`.

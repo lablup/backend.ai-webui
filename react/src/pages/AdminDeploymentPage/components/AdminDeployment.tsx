@@ -92,7 +92,7 @@ export const AdminDeploymentQuery = graphql`
   }
 `;
 
-export interface AdminDeploymentProps {
+interface AdminDeploymentProps {
   queryRef: PreloadedQuery<AdminDeploymentQueryType>;
   onReload: (
     variables: AdminDeploymentQueryType['variables'],

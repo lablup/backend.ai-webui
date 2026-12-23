@@ -644,7 +644,7 @@ const sensitivePatterns = [
   /OAUTH/i,
 ];
 
-export function isSensitiveEnv(key: string) {
+function isSensitiveEnv(key: string) {
   return _.some(sensitivePatterns, (pattern) => pattern.test(key));
 }
 

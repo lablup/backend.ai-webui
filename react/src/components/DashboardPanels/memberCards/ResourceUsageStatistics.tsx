@@ -21,10 +21,7 @@ type Statistic = {
 };
 
 /** A usage row in the slot's display unit; an unlimited limit is an infinite total. */
-export const toStatistic = (
-  row: UsageRow,
-  slot: SlotInfo | undefined,
-): Statistic => {
+const toStatistic = (row: UsageRow, slot: SlotInfo | undefined): Statistic => {
   const displayUnit = slot?.display_unit ?? '';
   const inUnit = (value: number) =>
     row.resourceType === 'mem' ? processMemoryValue(value, displayUnit) : value;

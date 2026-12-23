@@ -8,7 +8,7 @@
  * their names; the values live in `sessionStorage`, so they survive a reload
  * in the same tab and are never part of a shared link.
  */
-export interface PresetDraftValues {
+interface PresetDraftValues {
   /** Environment variable values, by variable name. */
   environ: Record<string, string>;
   /** Runtime parameter values, by preset id. */

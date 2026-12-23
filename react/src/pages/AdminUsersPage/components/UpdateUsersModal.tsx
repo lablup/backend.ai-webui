@@ -51,7 +51,7 @@ const statusToV2: Record<
   deleted: 'DELETED',
 };
 
-export interface UpdateUsersModalProps extends Omit<BAIModalProps, 'title'> {
+interface UpdateUsersModalProps extends Omit<BAIModalProps, 'title'> {
   usersFrgmt: UpdateUsersModalFragment$key;
 }
 
