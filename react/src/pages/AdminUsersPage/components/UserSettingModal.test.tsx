@@ -30,7 +30,11 @@ vi.mock('../../../hooks', () => ({
   useCurrentDomain: () => ({ id: 'domain-id', name: 'default' }),
 }));
 vi.mock('../../../components/UserResourcePolicySelect', () => ({
-  default: () => null,
+  default: ({ onChange }: { onChange?: (value: string) => void }) => (
+    <button type="button" onClick={() => onChange?.('other-policy-id')}>
+      pick-policy
+    </button>
+  ),
 }));
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
@@ -198,11 +202,23 @@ describe('UserSettingModal', () => {
     expect(await submittedInput(environment)).toEqual({ fullName: 'Renamed' });
   });
 
-  it('keeps the superadmin update input', async () => {
+  it('sends the policy and the container UID a superadmin changed', async () => {
     viewer.isSuperAdmin = true;
     const environment = renderModal('edit');
-    await renameUser();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: 'pick-policy' }),
+    );
+    const uid = screen.getByRole('spinbutton', {
+      name: 'credential.ContainerUID',
+    });
+    await user.clear(uid);
+    await user.type(uid, '2000');
+    await user.click(screen.getByRole('button', { name: 'button.Save' }));
 
-    expect(await submittedInput(environment)).toEqual({ fullName: 'Renamed' });
+    expect(await submittedInput(environment)).toEqual({
+      resourcePolicyId: 'other-policy-id',
+      containerUid: 2000,
+    });
   });
 });
