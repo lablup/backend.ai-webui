@@ -363,19 +363,25 @@ test.describe(
         await expect(page).toHaveURL(/\/admin\/scheduler/, {
           timeout: 15_000,
         });
-        // The Fair Share tab plus its first step prove the page body rendered
-        const fairShareTab = page
-          .getByRole('navigation', { name: 'Tabs' })
-          .getByRole('button', { name: 'Fair Share Setting' });
+        // The page opens on the profile list
+        const tabs = page.getByRole('navigation', { name: 'Tabs' });
+        const createProfileButton = page.getByRole('button', {
+          name: 'Create profile',
+        });
+        const fairShareTab = tabs.getByRole('button', {
+          name: 'Fair Share Setting',
+        });
         const resourceGroupStep = page.getByRole('button', {
           name: 'Go to step 1: Resource Group',
         });
+        await expect(createProfileButton).toBeVisible({ timeout: 15_000 });
         await expect(fairShareTab).toBeVisible({ timeout: 15_000 });
+        await fairShareTab.click();
         await expect(resourceGroupStep).toBeVisible({ timeout: 15_000 });
         await expect(forbiddenPageHeading(page)).toBeHidden();
 
         // 3. Entering the canonical URL directly opens it as well
-        await page.goto(`${webuiEndpoint}/admin/scheduler`);
+        await page.goto(`${webuiEndpoint}/admin/scheduler?tab=fair-share`);
         await expect(fairShareTab).toBeVisible({ timeout: 15_000 });
         await expect(resourceGroupStep).toBeVisible({ timeout: 15_000 });
         await expect(forbiddenPageHeading(page)).toBeHidden();

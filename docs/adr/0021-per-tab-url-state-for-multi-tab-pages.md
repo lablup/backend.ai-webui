@@ -75,7 +75,7 @@ flowchart TD
 ### 1. The active tab is the search param `tab`
 
 - **Parser**: Each multi-tab page declares `const tabParser = parseAsStringLiteral([...]).withDefault('<default tab>')` at module level. An unknown or missing `tab` value resolves to the default.
-- **Single-tab pages**: A page with one tab (`SchedulerPage`, `BrandingPage`, `ConfigurationsPage`, `DiagnosticsPage`, `MyEnvironmentPage`, `AgentSummaryPage`) reads `tab` with nuqs `useQueryState` and an inline parser, and keeps no snapshot, because its tab never changes. `MyEnvironmentPage` and `AgentSummaryPage` also call the setter from an `onTabChange` that accepts only their one key.
+- **Single-tab pages**: A page with one tab (`BrandingPage`, `ConfigurationsPage`, `DiagnosticsPage`, `MyEnvironmentPage`, `AgentSummaryPage`) reads `tab` with nuqs `useQueryState` and an inline parser, and keeps no snapshot, because its tab never changes. `MyEnvironmentPage` and `AgentSummaryPage` also call the setter from an `onTabChange` that accepts only their one key.
 
 ### 2. Per-tab state is swapped, never replaced or merged
 
@@ -96,6 +96,7 @@ flowchart TD
 | `AdminSessionPage` | `compute-sessions`, `pending-sessions`       |
 | `EnvironmentPage`  | `image`, `preset`, `registry`                |
 | `ResourcesPage`    | `agents`, `storages`, `resourceGroup`        |
+| `SchedulerPage`    | `profiles`, `fair-share`                     |
 | `StatisticsPage`   | `allocation-history`, `user-session-history` |
 
 ### 4. A page that owns its tabs' queries uses `useKeyedSnapshot`

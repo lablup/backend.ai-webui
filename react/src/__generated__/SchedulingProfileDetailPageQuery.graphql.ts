@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<949ac586feff8015bafb308aec7b87d5>>
+ * @generated SignedSource<<cf201f631b0900918bf5211c93f51c1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,7 +16,7 @@ export type SchedulingProfileDetailPageQuery$variables = {
 export type SchedulingProfileDetailPageQuery$data = {
   readonly schedulingProfile: Result<{
     readonly name: string;
-    readonly " $fragmentSpreads": FragmentRefs<"SchedulingDeploymentDefaultSettingsFragment" | "SchedulingFairShareSettingsFragment" | "SchedulingOrderingSettingsFragment" | "SchedulingPlacementSettingsFragment" | "SchedulingPreemptionSettingsFragment" | "SchedulingSessionDefaultSettingsFragment">;
+    readonly " $fragmentSpreads": FragmentRefs<"SchedulingDeploymentDefaultSettingsFragment" | "SchedulingFairShareSettingsFragment" | "SchedulingOrderingSettingsFragment" | "SchedulingPlacementSettingsFragment" | "SchedulingPreemptionSettingsFragment" | "SchedulingProfileCreateModalFragment" | "SchedulingSessionDefaultSettingsFragment">;
   } | null | undefined, unknown>;
 };
 export type SchedulingProfileDetailPageQuery = {
@@ -100,6 +100,11 @@ return {
               "args": null,
               "kind": "FragmentSpread",
               "name": "SchedulingDeploymentDefaultSettingsFragment"
+            },
+            {
+              "args": null,
+              "kind": "FragmentSpread",
+              "name": "SchedulingProfileCreateModalFragment"
             }
           ],
           "storageKey": null
@@ -329,6 +334,13 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "agentSelectorSettings",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "id",
             "storageKey": null
           }
@@ -338,16 +350,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1e20dc0cf4661a6885df3686c789883f",
+    "cacheID": "58a84beabd64b1cc388d87d6538da55e",
     "id": null,
     "metadata": {},
     "name": "SchedulingProfileDetailPageQuery",
     "operationKind": "query",
-    "text": "query SchedulingProfileDetailPageQuery(\n  $id: UUID!\n) {\n  schedulingProfile(id: $id) {\n    name\n    ...SchedulingOrderingSettingsFragment\n    ...SchedulingPlacementSettingsFragment\n    ...SchedulingSessionDefaultSettingsFragment\n    ...SchedulingPreemptionSettingsFragment\n    ...SchedulingFairShareSettingsFragment\n    ...SchedulingDeploymentDefaultSettingsFragment\n    id\n  }\n}\n\nfragment SchedulingDeploymentDefaultSettingsFragment on SchedulingProfile {\n  deployment {\n    defaultAgentSelectionPolicy\n    defaultDeployingTimeoutSeconds\n    routeCleanupTargetStatuses\n  }\n}\n\nfragment SchedulingFairShareSettingsFragment on SchedulingProfile {\n  fairShare {\n    halfLifeDays\n    lookbackDays\n    defaultWeight\n    resourceWeights {\n      slotName\n      weight\n    }\n  }\n}\n\nfragment SchedulingOrderingSettingsFragment on SchedulingProfile {\n  scheduler\n  schedulerSettings\n  pendingTimeoutSeconds\n  handlerOptions\n}\n\nfragment SchedulingPlacementSettingsFragment on SchedulingProfile {\n  agentSelector\n  allowFractionalResourceFragmentation\n}\n\nfragment SchedulingPreemptionSettingsFragment on SchedulingProfile {\n  preemption {\n    enabled\n    order\n    mode\n    minRuntimeSeconds\n    victimScope\n  }\n}\n\nfragment SchedulingSessionDefaultSettingsFragment on SchedulingProfile {\n  defaultTier\n  defaultPriority\n  defaultIsPreemptible\n  defaultAgentSelectionPolicy\n  cudaShareUnitMemory\n}\n"
+    "text": "query SchedulingProfileDetailPageQuery(\n  $id: UUID!\n) {\n  schedulingProfile(id: $id) {\n    name\n    ...SchedulingOrderingSettingsFragment\n    ...SchedulingPlacementSettingsFragment\n    ...SchedulingSessionDefaultSettingsFragment\n    ...SchedulingPreemptionSettingsFragment\n    ...SchedulingFairShareSettingsFragment\n    ...SchedulingDeploymentDefaultSettingsFragment\n    ...SchedulingProfileCreateModalFragment\n    id\n  }\n}\n\nfragment SchedulingDeploymentDefaultSettingsFragment on SchedulingProfile {\n  deployment {\n    defaultAgentSelectionPolicy\n    defaultDeployingTimeoutSeconds\n    routeCleanupTargetStatuses\n  }\n}\n\nfragment SchedulingFairShareSettingsFragment on SchedulingProfile {\n  fairShare {\n    halfLifeDays\n    lookbackDays\n    defaultWeight\n    resourceWeights {\n      slotName\n      weight\n    }\n  }\n}\n\nfragment SchedulingOrderingSettingsFragment on SchedulingProfile {\n  scheduler\n  schedulerSettings\n  pendingTimeoutSeconds\n  handlerOptions\n}\n\nfragment SchedulingPlacementSettingsFragment on SchedulingProfile {\n  agentSelector\n  allowFractionalResourceFragmentation\n}\n\nfragment SchedulingPreemptionSettingsFragment on SchedulingProfile {\n  preemption {\n    enabled\n    order\n    mode\n    minRuntimeSeconds\n    victimScope\n  }\n}\n\nfragment SchedulingProfileCreateModalFragment on SchedulingProfile {\n  name\n  scheduler\n  schedulerSettings\n  agentSelector\n  agentSelectorSettings\n  pendingTimeoutSeconds\n  allowFractionalResourceFragmentation\n  defaultTier\n  defaultPriority\n  defaultIsPreemptible\n  defaultAgentSelectionPolicy\n  cudaShareUnitMemory\n  handlerOptions\n  preemption {\n    enabled\n    order\n    mode\n    minRuntimeSeconds\n    victimScope\n  }\n  fairShare {\n    halfLifeDays\n    lookbackDays\n    defaultWeight\n    resourceWeights {\n      slotName\n      weight\n    }\n  }\n  deployment {\n    defaultAgentSelectionPolicy\n    defaultDeployingTimeoutSeconds\n    routeCleanupTargetStatuses\n  }\n}\n\nfragment SchedulingSessionDefaultSettingsFragment on SchedulingProfile {\n  defaultTier\n  defaultPriority\n  defaultIsPreemptible\n  defaultAgentSelectionPolicy\n  cudaShareUnitMemory\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5f72768b58fabea19930c1d003699045";
+(node as any).hash = "777dd02d9d9d2e6b4519e0593c46596b";
 
 export default node;
