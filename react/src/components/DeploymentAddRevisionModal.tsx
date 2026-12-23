@@ -1212,8 +1212,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           {
             vfolderId,
             name,
+            // No name yet: with the id here, `/home/work/<id>` would be
+            // taken for the default path and follow the folder name.
             mountDestination: mountDestinationToInput(
-              name,
+              '',
               m.mountDestination ?? undefined,
             ),
             subpath: m.subpath ?? '',

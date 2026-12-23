@@ -769,7 +769,7 @@ describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
 
   const mount = (
     vfolderId: string,
-    mountDestination: string,
+    mountDestination: string | null,
     subpath: string | null = null,
   ) => ({
     vfolderId,
@@ -959,4 +959,43 @@ describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
       ]),
     );
   });
+
+  it.each([
+    ['a path named after the folder id', `/home/work/${DATA_ID}`, DATA_ID],
+    ['no path', null, ''],
+    ['the default path', '/home/work/data', ''],
+  ])(
+    'shows %s as the same mount after the names arrive',
+    async (_case, mountDestination, shown) => {
+      const { environment, rows } = await loadRevision({
+        mounts: [mount(DATA_ID, mountDestination)],
+      });
+
+      const lookup = await waitFor(() => {
+        const operation = environment.mock
+          .getAllOperations()
+          .find(
+            ({ request }) =>
+              request.node.params.name ===
+              'DeploymentAddRevisionModalMountFoldersQuery',
+          );
+        expect(operation).toBeDefined();
+        return operation!;
+      });
+      await act(async () => {
+        environment.mock.resolve(
+          lookup,
+          MockPayloadGenerator.generate(lookup, {
+            VFolder: () => ({ entityId: DATA_ID, name: 'data' }),
+          }),
+        );
+      });
+
+      await waitFor(() =>
+        expect(rows().map((row) => [row.name, row.mountDestination])).toEqual([
+          ['data', shown],
+        ]),
+      );
+    },
+  );
 });
