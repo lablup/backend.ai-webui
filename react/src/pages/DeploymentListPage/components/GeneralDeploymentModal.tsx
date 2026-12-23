@@ -240,7 +240,13 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       isOpenRef.current = false;
     };
   }, [open]);
-  const [isAcceleratorPicked, setIsAcceleratorPicked] = useState(false);
+  // What the accelerator fields held right after the user last chose one.
+  const [pickedAccelerator, setPickedAccelerator] = useState<{
+    slotName?: string;
+    quantity?: number;
+  }>();
+  // Tells a late answer about an earlier choice from the last one.
+  const acceleratorChoice = useRef(0);
   const [isImagePicked, setIsImagePicked] = useState(false);
   const resourceGroupNameRead = useRef<Subscription>(null);
 
@@ -368,9 +374,9 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     );
   };
   /**
-   * The accelerators of the revision to send. The resource form zeroes or
-   * switches the one the image declares no support for, so an untouched one of
-   * an unchanged image goes as the previous revision wrote it.
+   * The accelerators to send. Until the user chooses one, the previous
+   * revision's go as it wrote them, without what another image cannot use: the
+   * resource form zeroes or switches its own value with the image's labels.
    */
   const planAccelerators = ({
     environments,
@@ -378,21 +384,23 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   }: Partial<Pick<FormValues, 'environments' | 'resource'>>) => {
     const selected = environments?.manual || environments?.version;
     const isImageChanged = !!selected && selected !== previousImage;
-    const slotNames = sourceSlots.map((s) => s.slotName);
-    const supported = isImageChanged
-      ? getSupportedAcceleratorTypes({
-          slotsInRG: slotNames,
-          acceleratorSlotsInRG: slotNames,
-          image: environments?.image,
-          manualImage: environments?.manual,
-          // It reads these four of the context only.
-        } as unknown as RuleContext)
-      : undefined;
-    const isUsable = (slot: (typeof sourceSlots)[number]) =>
-      !supported || supported.includes(slot.slotName);
-    const keepsFirst = !isAcceleratorPicked && !isImageChanged;
+    const slotNames = [
+      ...sourceSlots.map((s) => s.slotName),
+      ...(pickedAccelerator?.slotName ? [pickedAccelerator.slotName] : []),
+    ];
+    // Undefined while unknown; a typed name counts as supporting every one.
+    const supported = getSupportedAcceleratorTypes({
+      slotsInRG: slotNames,
+      acceleratorSlotsInRG: slotNames,
+      image: environments?.image,
+      manualImage: environments?.manual,
+      // It reads these four of the context only.
+    } as unknown as RuleContext);
+    const isUsable = (slotName: string) =>
+      !supported || supported.includes(slotName);
+    const followsPrevious = !pickedAccelerator && !!acceleratorSlot;
     const fromForm =
-      !(keepsFirst && acceleratorSlot) &&
+      !followsPrevious &&
       resource?.acceleratorType &&
       (resource.accelerator ?? 0) > 0
         ? {
@@ -401,27 +409,30 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
           }
         : undefined;
     const previous = [
-      ...(keepsFirst && acceleratorSlot ? [acceleratorSlot] : []),
+      ...(followsPrevious && acceleratorSlot ? [acceleratorSlot] : []),
       ...otherAcceleratorSlots,
     ].filter((s) => s.slotName !== fromForm?.slotName);
+    const lost = isImageChanged
+      ? previous.filter((s) => !isUsable(s.slotName))
+      : [];
+    // The user's choice the form took back because of the image.
+    const { slotName, quantity } = pickedAccelerator ?? {};
+    const lostChoice =
+      !fromForm && slotName && (quantity ?? 0) > 0 && !isUsable(slotName)
+        ? [{ slotName, quantity }]
+        : [];
     return {
       fromForm,
-      kept: previous.filter(isUsable),
-      // Left out because of the image, not because the user chose another.
-      dropped: isImageChanged
-        ? [
-            ...(acceleratorSlot &&
-            !isAcceleratorPicked &&
-            acceleratorSlot.slotName !== fromForm?.slotName
-              ? [acceleratorSlot]
-              : []),
-            ...previous.filter((s) => !isUsable(s)),
-          ]
-        : [],
+      kept: previous.filter((s) => !lost.includes(s)),
+      dropped: [
+        ...lostChoice,
+        ...lost.filter((s) => s.slotName !== lostChoice[0]?.slotName),
+      ],
     };
   };
-  const slotList = (slots: ReadonlyArray<(typeof sourceSlots)[number]>) =>
-    slots.map((s) => `${s.slotName} ${Number(s.quantity)}`).join(', ');
+  const slotList = (
+    slots: ReadonlyArray<{ slotName: string; quantity?: unknown }>,
+  ) => slots.map((s) => `${s.slotName} ${Number(s.quantity)}`).join(', ');
   // A purged folder has no id to mount again.
   const purgedMounts = (source?.mounts ?? []).filter(
     (mount) => !mount.vfolderId,
@@ -703,6 +714,63 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     return result?.project?.images.items[0]?.entityId;
   };
 
+  const fetchPresets = (resourceGroupId: string) =>
+    fetchQuery<GeneralDeploymentModalPresetsQuery>(
+      relayEnvironment,
+      graphql`
+        query GeneralDeploymentModalPresetsQuery(
+          $projectId: UUID!
+          $resourceGroupId: UUID!
+        ) {
+          resourcePresetAvailabilities(
+            input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+          ) {
+            presets {
+              presetId: id
+              sharedMemory
+              resourceSlots {
+                slotName
+                quantity
+              }
+            }
+          }
+        }
+      `,
+      { projectId: projectContext?.id ?? '', resourceGroupId },
+    ).toPromise();
+
+  /**
+   * A preset chosen by the user: its accelerator is the choice, also when the
+   * form takes it back at once, so it is read from the preset itself.
+   */
+  const recordPresetAccelerator = async (presetId: string) => {
+    const request = ++acceleratorChoice.current;
+    setPickedAccelerator({});
+    const resourceGroupId = project
+      ? formRef.current?.getFieldValue('resourceGroupId')
+      : deployment?.resourceGroupId;
+    try {
+      const answer = await fetchPresets(resourceGroupId ?? '');
+      const slot = answer?.resourcePresetAvailabilities?.presets
+        .find((preset) => preset.presetId === presetId)
+        ?.resourceSlots.find(
+          (s) =>
+            s.slotName !== 'cpu' &&
+            s.slotName !== 'mem' &&
+            Number(s.quantity) > 0,
+        );
+      if (slot && request === acceleratorChoice.current) {
+        setPickedAccelerator({
+          slotName: slot.slotName,
+          quantity: Number(slot.quantity),
+        });
+      }
+    } catch (error) {
+      // Only the warning about a left-out accelerator depends on it.
+      logger.error('Failed to read the resource presets', error);
+    }
+  };
+
   // The form holds sizes in GiB with two decimals, so an unchanged size goes
   // back as the revision wrote it.
   const isPrefilled = (values: FormValues, field: 'mem' | 'shmem') =>
@@ -718,30 +786,9 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     if (source && isPrefilled(values, 'shmem')) return sourceShmem;
     const { shmem } = values.resource;
     if (!shmem) return undefined;
-    const answer = await fetchQuery<GeneralDeploymentModalPresetsQuery>(
-      relayEnvironment,
-      graphql`
-        query GeneralDeploymentModalPresetsQuery(
-          $projectId: UUID!
-          $resourceGroupId: UUID!
-        ) {
-          resourcePresetAvailabilities(
-            input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
-          ) {
-            presets {
-              presetId: id
-              sharedMemory
-            }
-          }
-        }
-      `,
-      {
-        projectId: projectContext?.id ?? '',
-        resourceGroupId:
-          (project ? values.resourceGroupId : deployment?.resourceGroupId) ??
-          '',
-      },
-    ).toPromise();
+    const answer = await fetchPresets(
+      (project ? values.resourceGroupId : deployment?.resourceGroupId) ?? '',
+    );
     const matching = (
       answer?.resourcePresetAvailabilities?.presets ?? []
     ).filter(
@@ -1071,13 +1118,28 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             setIsImagePicked(!isCleared);
             formRef.current?.setFieldValue('replacementImageAccepted', false);
           }
-          // A preset chosen by the user brings its own accelerator.
-          if (
-            'allocationPreset' in changed ||
+          const preset: string | undefined = changed.allocationPreset;
+          // `custom` only unlocks the fields; it chooses no value.
+          const computed = ['minimum-required', 'auto-select'].includes(
+            preset ?? '',
+          );
+          if (preset && preset !== 'custom' && !computed) {
+            recordPresetAccelerator(preset);
+          } else if (
+            computed ||
             _.has(changed, 'resource.accelerator') ||
             _.has(changed, 'resource.acceleratorType')
           ) {
-            setIsAcceleratorPicked(true);
+            const request = ++acceleratorChoice.current;
+            // Read once the form's own rules for this change have run.
+            queueMicrotask(() => {
+              if (request !== acceleratorChoice.current) return;
+              const resource = formRef.current?.getFieldValue('resource');
+              setPickedAccelerator({
+                slotName: resource?.acceleratorType,
+                quantity: resource?.accelerator,
+              });
+            });
           }
           if (changed.resourceGroupId) {
             setResourceGroupName(changed.resourceGroupId);
@@ -1326,7 +1388,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             </Suspense>
           </>
         ) : null}
-        {acceleratorSlot ? (
+        {acceleratorSlot || pickedAccelerator ? (
           <BAIFormItem noStyle shouldUpdate>
             {({ getFieldValue }) => {
               const { kept, dropped } = planAccelerators({

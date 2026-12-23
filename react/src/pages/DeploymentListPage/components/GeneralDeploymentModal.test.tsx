@@ -153,6 +153,7 @@ beforeAll(() => {
 });
 
 const IMAGE_ID = '11111111-1111-4111-8111-111111111111';
+const SECOND_IMAGE_ID = '33333333-3333-4333-8333-333333333333';
 const FOLDER_ID = '22222222-2222-4222-8222-222222222222';
 
 const REVISION = {
@@ -221,13 +222,17 @@ const launcherImage = (tag: string) => ({
   resourceLimits: [],
 });
 
-const preset = (sharedMemory: number) => ({
+const preset = (
+  sharedMemory: number,
+  extraSlots: { slotName: string; quantity: string }[] = [],
+) => ({
   presetId: 'preset-id',
   id: 'preset-id',
   name: 'small',
   resourceSlots: [
     { slotName: 'cpu', quantity: '1' },
     { slotName: 'mem', quantity: '1073741824' },
+    ...extraSlots,
   ],
   sharedMemory: String(sharedMemory),
   resourceGroupId: null,
@@ -241,6 +246,8 @@ interface Server {
   holdsPresetLookup?: boolean;
   /** What the listed image declares; none is an image with no label. */
   accelerators?: string[];
+  /** A second listed image, tag 2.0, declaring these. */
+  secondImage?: string[];
 }
 
 // Answers each query the window makes, as often as it is asked.
@@ -251,8 +258,21 @@ const answerQueries = (
     failsGroupName,
     holdsPresetLookup,
     accelerators = ['*'],
+    secondImage,
   }: Server = {},
 ) => {
+  const images = () => [
+    { ...launcherImage('1.4'), accelerators },
+    ...(secondImage
+      ? [
+          {
+            ...launcherImage('2.0'),
+            entityId: SECOND_IMAGE_ID,
+            accelerators: secondImage,
+          },
+        ]
+      : []),
+  ];
   for (let i = 0; i < 60; i += 1) {
     environment.mock.queueOperationResolver((operation) => {
       const { name, operationKind } = operation.request.node.params;
@@ -275,14 +295,8 @@ const answerQueries = (
       }
       return MockPayloadGenerator.generate(operation, {
         ResourcePresetAvailabilitiesPayload: () => ({ presets }),
-        ImageConnection: () => ({
-          totalCount: 1,
-          items: [{ ...launcherImage('1.4'), accelerators }],
-        }),
-        ImagePage: () => ({
-          totalCount: 1,
-          items: [{ ...launcherImage('1.4'), accelerators }],
-        }),
+        ImageConnection: () => ({ totalCount: 2, items: images() }),
+        ImagePage: () => ({ totalCount: 2, items: images() }),
         ContainerRegistryNamespacePage: () => ({ totalCount: 0, items: [] }),
         // The window's own single-group pick finds none; the form's group list
         // and name lookups find the one group.
@@ -1084,5 +1098,175 @@ describe('general deployment window', () => {
     expect(
       screen.queryByText('deployment.ResourceGroupNameNotRead'),
     ).not.toBeInTheDocument();
+  });
+
+  const [, , KEPT_CUDA, KEPT_ROCM] = REVISION.resourceSlots;
+  const BASE_SLOTS = REVISION.resourceSlots.slice(0, 2);
+
+  const pickSecondImage = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(document.getElementById('environments_version')!);
+    await user.click(screen.getByRole('option', { name: /2\.0/ }));
+  };
+
+  // The accelerator number of the real resource form has no name of its own.
+  const acceleratorInput = () =>
+    screen
+      .getAllByRole('spinbutton')
+      .find((input) =>
+        input
+          .closest('[class*=form-item]')
+          ?.textContent?.includes('session.launcher.AIAccelerator'),
+      )!;
+
+  const settle = () =>
+    act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+
+  const addRevision = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+  ) => {
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+    return (await sentInput(environment, 'GeneralDeploymentModalAddMutation'))
+      .input;
+  };
+
+  it.each([
+    ['rocm only', ['rocm'], [KEPT_ROCM], true],
+    ['every accelerator', ['*'], [KEPT_CUDA, KEPT_ROCM], false],
+  ])(
+    'sends the previous accelerators an image picked after an unlabelled one supports: %s',
+    async (_case, supports, accelerators, warns) => {
+      const user = userEvent.setup();
+      const environment = await renderAddRevision(
+        {},
+        { accelerators: [], secondImage: supports },
+      );
+      await imageVersionSelected();
+      await settle();
+      await pickSecondImage(user);
+      await settle();
+      expect(
+        screen.queryAllByText('deployment.AcceleratorsDropped'),
+      ).toHaveLength(warns ? 1 : 0);
+
+      const input = await addRevision(user, environment);
+      expect(input.imageId).toBe(SECOND_IMAGE_ID);
+      expect(input.resourceSlots).toEqual([...BASE_SLOTS, ...accelerators]);
+    },
+  );
+
+  it('keeps the previous accelerators for a typed image name', async () => {
+    login.allowManualImageName = true;
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({}, { accelerators: [] });
+    await imageVersionSelected();
+    await settle();
+    await user.type(
+      screen.getByRole('textbox', { name: /ManualImageName|environments/i }),
+      'cr.example.io/apps/other:1@x86_64',
+    );
+    await settle();
+    expect(
+      screen.getByText('deployment.OtherAcceleratorsKept'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.AcceleratorsDropped'),
+    ).not.toBeInTheDocument();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual(REVISION.resourceSlots);
+    login.allowManualImageName = false;
+  });
+
+  it('warns when an image picked later cannot use the chosen accelerator', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({}, { secondImage: [] });
+    await imageVersionSelected();
+    await settle();
+    await user.clear(acceleratorInput());
+    await user.type(acceleratorInput(), '3');
+    await user.tab();
+    await pickSecondImage(user);
+    await settle();
+    expect(
+      screen.getByText('deployment.AcceleratorsDropped'),
+    ).toBeInTheDocument();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual(BASE_SLOTS);
+  });
+
+  it('warns about the accelerator of a preset the image cannot use', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision(
+      {
+        currentRevision: { ...REVISION, resourceSlots: BASE_SLOTS },
+      },
+      {
+        accelerators: [],
+        presets: [
+          preset(67108864, [{ slotName: 'cuda.device', quantity: '1' }]),
+        ],
+      },
+    );
+    await imageVersionSelected();
+    await settle();
+    await user.click(
+      document.querySelector<HTMLElement>(
+        '[data-uic-field-item="allocationPreset"] [aria-haspopup=listbox]',
+      )!,
+    );
+    await user.click(screen.getByRole('option', { name: /small/ }));
+    await settle();
+
+    const input = await addRevision(user, environment);
+    // The preset's sizes go; the form zeroes its accelerator, which is said.
+    expect(input.resourceSlots).toEqual([
+      { slotName: 'cpu', quantity: '1' },
+      { slotName: 'mem', quantity: '1073741824' },
+    ]);
+    expect(
+      screen.getByText('deployment.AcceleratorsDropped'),
+    ).toBeInTheDocument();
+  });
+
+  it('sends no first accelerator the user set to zero', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision();
+    await imageVersionSelected();
+    await settle();
+    await user.clear(acceleratorInput());
+    await user.type(acceleratorInput(), '0');
+    await user.tab();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual([...BASE_SLOTS, KEPT_ROCM]);
+    expect(
+      screen.queryByText('deployment.AcceleratorsDropped'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('sends the other kind the user chose', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision();
+    await imageVersionSelected();
+    await settle();
+    // The type select is the addon of the number field.
+    await user.click(
+      screen
+        .getAllByRole('button', { expanded: false })
+        .find((button) => button.textContent?.startsWith('GPU'))!,
+    );
+    // Both kinds are labelled `GPU`; the second one is ROCm.
+    await user.click(screen.getAllByRole('option', { name: 'GPU' })[1]);
+    await settle();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual([
+      ...BASE_SLOTS,
+      { slotName: 'rocm.device', quantity: '1' },
+    ]);
   });
 });

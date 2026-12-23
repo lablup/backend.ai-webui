@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a295795e2b4c5f9806cab68d0e222e4>>
+ * @generated SignedSource<<694ab95d0109830fe6c1d923dbe22106>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,10 @@ export type GeneralDeploymentModalPresetsQuery$data = {
   readonly resourcePresetAvailabilities: {
     readonly presets: ReadonlyArray<{
       readonly presetId: string;
+      readonly resourceSlots: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
       readonly sharedMemory: number | null | undefined;
     }>;
   };
@@ -86,6 +90,31 @@ v1 = [
             "kind": "ScalarField",
             "name": "sharedMemory",
             "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ResourceSlotQuantity",
+            "kind": "LinkedField",
+            "name": "resourceSlots",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "slotName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "quantity",
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
           }
         ],
         "storageKey": null
@@ -112,16 +141,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "2c9b30a4f5dc777708e883d28ff7ac90",
+    "cacheID": "c57515f9b1db4fb182a40d178baf2be4",
     "id": null,
     "metadata": {},
     "name": "GeneralDeploymentModalPresetsQuery",
     "operationKind": "query",
-    "text": "query GeneralDeploymentModalPresetsQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  resourcePresetAvailabilities(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    presets {\n      presetId: id\n      sharedMemory\n    }\n  }\n}\n"
+    "text": "query GeneralDeploymentModalPresetsQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  resourcePresetAvailabilities(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    presets {\n      presetId: id\n      sharedMemory\n      resourceSlots {\n        slotName\n        quantity\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a070ead856558dc6445edb72da7bb08f";
+(node as any).hash = "f9843c1708580bb3c642964f6258bb28";
 
 export default node;
