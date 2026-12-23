@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-12066-remaining-memo-hooks",
+  "baseSha": "df946f271bc13c141c85d055f199837dbccf4068",
+  "headSha": "510bcffcf87bb154378599cbc561736f991bb2ce",
+  "adrs": [
+    {
+      "id": "0060",
+      "status": "modified",
+      "title": "Lint rule for manual memoization hooks",
+      "files": {
+        "en": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
