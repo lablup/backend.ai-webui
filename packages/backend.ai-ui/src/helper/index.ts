@@ -1,3 +1,4 @@
+import { formatNumber } from './formatNumber';
 import { useTheme } from '@lablup/ui-common/theme';
 import Big from 'big.js';
 import * as _ from 'lodash-es';
@@ -6,6 +7,7 @@ export * from './astryxTagVariant';
 export * from './combineFilters';
 export { detectCodeLanguage } from './codeLanguage';
 export * from './durationFormatter';
+export * from './formatNumber';
 export * from './inputValidationError';
 export * from './lazyWithPreload';
 export * from './runtimeVariantPresetUI';
@@ -176,7 +178,7 @@ export const generateDisplayValues = <T extends number | Big>(
   const displayUnit = convertedValue.unit
     ? `${convertedValue.unit.toUpperCase()}${displayUnitSuffix}`
     : baseDisplayUnit;
-  const displayValue = `${convertedValue.numberFixed} ${displayUnit}`;
+  const displayValue = `${formatNumber(Number(convertedValue.number))} ${displayUnit}`;
   return {
     ...convertedValue,
     displayValue,

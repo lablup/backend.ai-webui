@@ -5,11 +5,7 @@
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import {
-  BAIFlex,
-  BAIProgressWithLabel,
-  toFixedFloorWithoutTrailingZeros,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIProgressWithLabel, formatNumber } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 interface SimpleProgressWithLabelProps {
@@ -31,7 +27,7 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
 
   const { token } = useTheme();
 
-  const formattedPercent = toFixedFloorWithoutTrailingZeros(percent || 0, 1);
+  const formattedPercent = formatNumber(percent || 0);
   const percentLabel = formattedPercent + '%';
 
   if (size === 'default') {
@@ -88,7 +84,7 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
             Astryx's `supporting` type owns its line-height, and the row is
             already vertically centred by BAIFlex. */}
         <Text type="supporting" color="primary">
-          {_.toNumber(percent).toFixed(0) + '%'}
+          {percentLabel}
         </Text>
       </BAIFlex>
     </Tooltip>

@@ -15,7 +15,12 @@ import './AllocationHistoryStatistics.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAICard, BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIQuestionIconWithTooltip,
+  formatNumber,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import * as _ from 'lodash-es';
@@ -175,6 +180,7 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
         <ChartTooltip
           content={
             <ChartTooltipContent
+              formatValue={(value) => formatNumber(Number(value))}
               formatLabel={(i) => chartData[Number(i)]?.tooltipLabel ?? ''}
             />
           }

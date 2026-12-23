@@ -3,11 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionMetricGraphQuery } from '../../../__generated__/SessionMetricGraphQuery.graphql';
-import {
-  convertToBinaryUnit,
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
+import { convertToBinaryUnit, convertToDecimalUnit } from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
@@ -18,6 +14,7 @@ import {
   BAIFlex,
   BAISkeleton,
   cssLengthToPx,
+  formatNumber,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -216,7 +213,9 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
               <ChartTooltip
                 content={
                   <ChartTooltipContent
-                    formatValue={(value) => `${value}${metricUnit}`}
+                    formatValue={(value) =>
+                      `${formatNumber(Number(value))}${metricUnit}`
+                    }
                   />
                 }
               />
@@ -299,10 +298,10 @@ const convertMetricUnit = (
     };
 
   if (_.includes(metricName.toLowerCase(), 'util')) {
-    number = Number(toFixedFloorWithoutTrailingZeros(value ?? 0, 1));
+    number = Number(value ?? 0);
     numberUnit = '%';
   } else if (_.includes(metricName.toLowerCase(), 'used')) {
-    number = Number((Number(value) / 1000).toFixed(1));
+    number = Number(value) / 1000;
     numberUnit = 's';
   } else {
     const decimalUnitMetrics = ['io', 'net'];
@@ -311,8 +310,8 @@ const convertMetricUnit = (
     );
     number = _.toNumber(
       isDecimalUnitMetric
-        ? convertToDecimalUnit(value ?? '0', 'g')?.numberFixed
-        : convertToBinaryUnit(value ?? '0', 'g')?.numberFixed,
+        ? convertToDecimalUnit(value ?? '0', 'g')?.number
+        : convertToBinaryUnit(value ?? '0', 'g')?.number,
     );
     numberUnit = isDecimalUnitMetric ? 'GB' : 'GiB';
   }

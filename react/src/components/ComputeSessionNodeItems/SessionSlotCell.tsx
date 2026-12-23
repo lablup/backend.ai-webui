@@ -24,7 +24,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
-import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
+import { BAIBadge, BAIBadgeProps, BAIFlex, formatNumber } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useContext } from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -117,12 +117,12 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
             ? 0
             : toCpuUtilizationPercent(cpuCoreSum, CPUOccupiedSlot)
         }
-        text={CPUOccupiedSlot}
+        text={formatNumber(CPUOccupiedSlot)}
         tooltip={`${
           cpuCoreSum === undefined
             ? '-'
-            : `${Math.min(cpuCoreSum, CPUOccupiedSlot * 100).toFixed(1)}%`
-        } / ${CPUOccupiedSlot * 100}%`}
+            : `${formatNumber(Math.min(cpuCoreSum, CPUOccupiedSlot * 100))}%`
+        } / ${formatNumber(CPUOccupiedSlot * 100)}%`}
       />
     ) : (
       '-'
@@ -137,7 +137,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
         tooltip={formatPercentTooltip(
           utilization[getUtilizationMetricName('mem')],
         )}
-        text={convertToBinaryUnit(mem, 'g', 3)?.displayValue}
+        text={convertToBinaryUnit(mem, 'g')?.displayValue}
       />
     );
   } else if (type === 'accelerator') {
@@ -167,10 +167,6 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
     return _.every(filteredAccelerators, (value) => parseFloat(value) === 0)
       ? '-'
       : _.map(filteredAccelerators, (value, key) => {
-          const roundLength =
-            mergedResourceSlots?.[key]?.number_format?.round_length || 0;
-          const formattedValue =
-            roundLength > 0 ? parseFloat(value).toFixed(roundLength) : value;
           return (
             <BAIFlex
               direction="row"
@@ -183,7 +179,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
                 tooltip={formatPercentTooltip(
                   utilization[getUtilizationMetricName(key)],
                 )}
-                text={formattedValue}
+                text={formatNumber(value)}
               />
               <Divider orientation="vertical" />
               <Text>{mergedResourceSlots?.[key]?.display_unit}</Text>
@@ -194,7 +190,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
 };
 
 const formatPercentTooltip = (percent: number | undefined) =>
-  percent === undefined ? undefined : `${percent.toFixed(1)} %`;
+  percent === undefined ? undefined : `${formatNumber(percent)} %`;
 
 const percentToSemantic = (
   percent: number,

@@ -65,6 +65,8 @@ import {
   BAISelect,
   useUpdatableState,
   BAISegmentedControl,
+  formatNumber,
+  formatNumberWithUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw } from 'lucide-react';
@@ -696,7 +698,9 @@ const ResourceAllocationFormItems: React.FC<
                                         name: t('session.launcher.Memory'),
                                         max:
                                           _.toUpper(
-                                            resourceLimits.mem?.max || '0g',
+                                            formatNumberWithUnit(
+                                              resourceLimits.mem?.max || '0g',
+                                            ),
                                           ) + 'iB',
                                       }),
                                       // t('session.launcher.MinMemory', {
@@ -730,7 +734,9 @@ const ResourceAllocationFormItems: React.FC<
                                     return Promise.reject(
                                       t('session.launcher.MinMemory', {
                                         size: _.toUpper(
-                                          resourceLimits.mem?.min || '0g',
+                                          formatNumberWithUnit(
+                                            resourceLimits.mem?.min || '0g',
+                                          ),
                                         ),
                                       }),
                                     );
@@ -889,6 +895,11 @@ const ResourceAllocationFormItems: React.FC<
                         ) * currentAcceleratorStep
                       : undefined;
 
+                    const maxAccelerator = isUniqueType
+                      ? 1
+                      : resourceLimits.accelerators[currentAcceleratorType]
+                          ?.max;
+
                     return (
                       <Form.Item
                         name={['resource', 'accelerator']}
@@ -938,12 +949,16 @@ const ResourceAllocationFormItems: React.FC<
                                     resourceLimits.accelerators[
                                       currentAcceleratorType
                                     ]?.min || 0,
+                                },
+                                {
+                                  type: 'number',
                                   // Unique type should only allow 0 or 1
-                                  max: isUniqueType
-                                    ? 1
-                                    : resourceLimits.accelerators[
-                                        currentAcceleratorType
-                                      ]?.max,
+                                  max: maxAccelerator,
+                                  // The default message prints the limit unrounded.
+                                  message: t('general.MaxValueNotification', {
+                                    name: t('session.launcher.AIAccelerator'),
+                                    max: formatNumber(maxAccelerator ?? ''),
+                                  }),
                                 },
                                 {
                                   validator: async (
@@ -1093,17 +1108,18 @@ const ResourceAllocationFormItems: React.FC<
                                     // @ts-ignore
                                     [resourceLimits.accelerators[
                                       currentAcceleratorType
-                                    ]?.max]:
+                                    ]?.max]: formatNumber(
                                       resourceLimits.accelerators[
                                         currentAcceleratorType
-                                      ]?.max,
+                                      ]!.max!,
+                                    ),
                                   }
                                 : {}),
                               ...(isUniqueType ? { 1: 1 } : {}),
                             },
                             tooltip: {
                               formatter: (value = 0) => {
-                                return `${value} ${mergedResourceSlots?.[currentAcceleratorType]?.display_unit || ''}`;
+                                return `${formatNumber(value)} ${mergedResourceSlots?.[currentAcceleratorType]?.display_unit || ''}`;
                               },
                               open:
                                 supportedAcceleratorTypesInRGByImage?.length ===

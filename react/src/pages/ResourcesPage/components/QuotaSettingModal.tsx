@@ -15,6 +15,7 @@ import {
   BAISkeleton,
   BAIText,
   useBAILogger,
+  formatNumber,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -67,7 +68,7 @@ const PolicySelect: React.FC<{
         description: `${t('storageHost.MaxQuotaScopeSize')}: ${
           policy.maxQuotaScopeSize == null
             ? '-'
-            : `${bytesToGB(policy.maxQuotaScopeSize)} GB`
+            : `${formatNumber(bytesToGB(policy.maxQuotaScopeSize))} GB`
         }`,
       }))}
     />

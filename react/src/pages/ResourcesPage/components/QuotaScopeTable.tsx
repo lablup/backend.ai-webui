@@ -12,6 +12,7 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
+  formatNumber,
 } from 'backend.ai-ui';
 import { SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
@@ -137,7 +138,9 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeType, scopeId }) => {
             title: t('storageHost.MaxQuotaScopeSize') + ' (GB)',
             key: 'maxQuotaScopeSize',
             render: (_value: unknown, record) =>
-              bytesToGB(record.storagePolicy?.maxQuotaScopeSize ?? 0) || '-',
+              formatNumber(
+                bytesToGB(record.storagePolicy?.maxQuotaScopeSize ?? 0) || '-',
+              ),
           },
           {
             title: t('storageHost.MaxFolderCount'),
