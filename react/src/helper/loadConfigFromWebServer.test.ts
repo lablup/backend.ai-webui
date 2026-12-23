@@ -7,7 +7,16 @@ import {
   fetchAppConfigOnce,
 } from '../hooks/useWebUIConfig';
 import { loadConfigFromWebServer } from './loginSessionAuth';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getMaxDecimalPlaces, setMaxDecimalPlaces } from 'backend.ai-ui';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 const store = new Map<unknown, unknown>();
 
@@ -47,6 +56,9 @@ const serverConfigs: Record<string, Record<string, any>> = {
 };
 
 describe('loadConfigFromWebServer', () => {
+  // A module-wide value: leave the default for whatever runs next.
+  afterEach(() => setMaxDecimalPlaces(undefined));
+
   beforeAll(async () => {
     // Installs globalThis.backendaiutils (mergeNestedObjects & co.).
     await import('../global-stores');
@@ -115,5 +127,11 @@ describe('loadConfigFromWebServer', () => {
     await loadConfigFromWebServer(window.location.origin);
     const merged = store.get(rawConfigState) as Record<string, any>;
     expect(merged.general).toEqual({ apiEndpoint: '' });
+  });
+
+  it("drops the previous server's decimal places", async () => {
+    setMaxDecimalPlaces(5);
+    await loadConfigFromWebServer('https://a.example');
+    expect(getMaxDecimalPlaces()).toBe(2);
   });
 });

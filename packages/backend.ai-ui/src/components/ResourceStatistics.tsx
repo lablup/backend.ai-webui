@@ -1,4 +1,5 @@
 import { convertToBinaryUnit, getDisplayUnitToInputSizeUnit } from '../helper';
+import { getMaxDecimalPlaces } from '../helper/formatNumber';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import { useIsInBAIBoardItem } from './BAIBoard';
 import BAIFlex from './BAIFlex';
@@ -75,7 +76,7 @@ const ResourceStatistics: React.FC<ResourceStatisticsProps> = ({
   displayType,
   progressMode = 'hidden',
   progressSteps,
-  precision = 2,
+  precision = getMaxDecimalPlaces(),
   notes,
 }) => {
   const { t } = useBAIi18n();

@@ -37,6 +37,7 @@ import {
   isSupportedManagerVersion,
   type RedirectStart,
 } from 'backend.ai-client';
+import { setMaxDecimalPlaces } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
@@ -708,6 +709,7 @@ export async function loadConfigFromWebServer(
   // The previous server's domain and shared settings stop applying until this one's sign-in.
   jotaiStore.set(domainWebUISettingsState, undefined);
   jotaiStore.set(globalWebUISettingsState, undefined);
+  setMaxDecimalPlaces(undefined);
   const { stopAccountUserSettingsSync } =
     await import('./accountUserSettingsSync');
   stopAccountUserSettingsSync();
