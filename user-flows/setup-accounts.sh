@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# users 흐름이 만드는 자원 중 남은 것을 지운다. 흐름을 실행하기 전에 돌린다.
-# 이 흐름은 고정 이름의 자원을 만들고 마지막에 지우므로, 앞 실행이 중간에 끊긴 경우에만 남는다.
-# 아래에 적은 이메일과 정확히 같은 계정만 지운다. 다시 실행해도 된다.
+# users, projects, admin-data, rbac 흐름이 만드는 자원 중 남은 것을 지운다. 흐름을 실행하기 전에 돌린다.
+# 이 흐름들은 고정 이름의 자원을 만들고 마지막에 지우므로, 앞 실행이 중간에 끊긴 경우에만 남는다.
+# 아래에 적은 이름과 정확히 같은 것만 지운다. 다시 실행해도 된다.
 #
 # 필수 환경 변수
 #   FLOW_ADMIN_EMAIL, FLOW_ADMIN_PASSWORD   시스템 관리자
@@ -58,5 +58,23 @@ remove_user() {
 	done
 }
 
+# remove <목록 필드> <필터 타입> <이름> <삭제 mutation> <완전 삭제 mutation>
+remove() {
+	local list=$1 type=$2 value=$3 soft=$4 purge=$5 found out id
+	found=$(gql "query(\$f: $type) { $list(filter: \$f) { items { entityId } } }" \
+		"$(jq -n --arg v "$value" '{f: {name: {equals: $v}}}')")
+	jq -e '.errors == null' <<<"$found" >/dev/null || die "$list: $(jq -c '.errors' <<<"$found")"
+	for id in $(jq -r ".data.$list.items[].entityId" <<<"$found"); do
+		gql "mutation(\$id: UUID!) { $soft(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')" >/dev/null
+		out=$(gql "mutation(\$id: UUID!) { $purge(id: \$id) { entityId } }" "$(jq -n --arg id "$id" '{id: $id}')")
+		jq -e '.errors == null' <<<"$out" >/dev/null || die "$purge $value: $(jq -c '.errors' <<<"$out")"
+		echo "removed: $value" >&2
+	done
+}
+
+remove adminVFolders AdminVFolderFilter flow-admin-data-folder deleteVFolder purgeVFolder
+remove adminRoles AdminRoleFilter flow-rbac-role deleteRole purgeRole
 remove_user flow-users-user@example.com
-echo "no leftovers of the users flow"
+remove_user flow-rbac-user@example.com
+remove adminProjects AdminProjectFilter flow-projects-project deleteProject purgeProject
+echo "no leftovers of the users, projects, admin-data and rbac flows"

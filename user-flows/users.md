@@ -27,25 +27,27 @@
 - 하는 동작: 사용자 생성을 누른다
 - 기대 결과: 이메일, 비밀번호, 프로젝트를 넣는 창이 열린다
 - 실행: click "button:has(.lucide-plus)"
-- 실행: wait "[role=dialog] #email"
+- 실행: wait ".uic-modal[data-uic-modal-open] #email"
 - 실행: wait 1000
 
 ## 사용자 생성 입력
 - 경로: /admin/users
 - 하는 동작: 새 사용자의 이메일, 사용자 이름, 비밀번호를 넣는다
 - 기대 결과: 비밀번호가 가려진 채 입력한 값이 보인다
-- 실행: fill "[role=dialog] #email" "flow-users-user@example.com"
-- 실행: fill "[role=dialog] #username" "flow-users-user"
-- 실행: fill "[role=dialog] #password" "${FLOW_USER_PASSWORD}"
-- 실행: fill "[role=dialog] #password_confirm" "${FLOW_USER_PASSWORD}"
-- 실행: wait "[role=dialog] #password_confirm"
+- 실행: fill ".uic-modal[data-uic-modal-open] #email" "flow-users-user@example.com"
+- 실행: fill ".uic-modal[data-uic-modal-open] #username" "flow-users-user"
+- 실행: fill ".uic-modal[data-uic-modal-open] #password" "${FLOW_USER_PASSWORD}"
+- 실행: fill ".uic-modal[data-uic-modal-open] #password_confirm" "${FLOW_USER_PASSWORD}"
+- 실행: wait ".uic-modal[data-uic-modal-open] #password_confirm"
 
 ## 사용자 생성
 - 경로: /admin/users
 - 하는 동작: 생성을 누른다
 - 기대 결과: 창이 닫히고 새 사용자가 목록에 보인다
+- 실행: wait 1000
+- 실행: wait ".uic-modal[data-uic-modal-open] input#email[value='flow-users-user@example.com']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
-- 실행: wait "body:not(:has(dialog[open] #email))"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: wait 2000
 
@@ -64,7 +66,7 @@
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-info]"
-- 실행: wait "[role=dialog] [data-testid=bai-name-action-edit-labels]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-testid=bai-name-action-edit-labels]"
 - 실행: wait 2000
 
 ## 사용자 수정 창
@@ -74,18 +76,18 @@
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
-- 실행: wait "[role=dialog] #full_name"
+- 실행: wait ".uic-modal[data-uic-modal-open] #full_name"
 - 실행: wait 1000
 
 ## 성명과 허용 IP 입력
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=1
 - 하는 동작: 성명과 허용된 클라이언트 IP 를 넣는다
 - 기대 결과: 입력한 성명과 IP 항목이 보인다
-- 실행: fill "[role=dialog] #full_name" "Flow Users User"
+- 실행: fill ".uic-modal[data-uic-modal-open] #full_name" "Flow Users User"
 - 실행: fill "input[aria-label='허용된 클라이언트 IP']" "10.0.0.0/8"
+- 실행: wait 1000
 - 실행: press "Enter"
-- 실행: press "Tab"
-- 실행: wait "[role=dialog] input#full_name[value='Flow Users User']"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#full_name[value='Flow Users User']"
 - 실행: wait "text=10.0.0.0/8"
 - 실행: wait 1000
 
@@ -93,8 +95,9 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=1
 - 하는 동작: 저장을 누른다
 - 기대 결과: 창이 닫히고 목록에 성명이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#email[value='flow-users-user@example.com']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
-- 실행: wait "body:not(:has(dialog[open] #full_name))"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=Flow Users User"
 - 실행: wait 2000
 
@@ -105,7 +108,7 @@
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
-- 실행: click "[role=dialog] #project_ids"
+- 실행: click ".uic-modal[data-uic-modal-open] #project_ids"
 - 실행: wait ":popover-open [role=option]"
 - 실행: wait 1000
 
@@ -124,14 +127,16 @@
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
 - 실행: click ":popover-open [role=menuitem]:has(.lucide-lock-open)"
-- 실행: wait "dialog[open] button[data-variant=primary]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait 1000
 
 ## 로그인 차단 해제
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=3
 - 하는 동작: 확인 창의 로그인 차단 해제를 누른다
 - 기대 결과: 차단을 해제했다는 안내가 보인다
-- 실행: click "dialog[open] button[data-variant=primary]"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: wait "text=flow-users-user@example.com"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 1000
 
@@ -149,6 +154,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=4
 - 하는 동작: 확인 창의 비활성화를 누른다
 - 기대 결과: 사용자가 활성 목록에서 사라진다
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: wait "text=flow-users-user@example.com"
 - 실행: click ":popover-open button[data-variant=destructive]"
 - 실행: wait "body:not(:has(tbody tr[aria-rowindex]))"
 - 실행: wait 2000
@@ -169,14 +176,16 @@
 - 실행: wait "text=flow-users-user@example.com"
 - 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
 - 실행: click ":popover-open [role=menuitem]:has(.lucide-trash-2)"
-- 실행: wait "dialog[open] button[data-variant=destructive]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 1000
 
 ## 사용자 삭제
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE
 - 하는 동작: 확인 창의 삭제를 누른다
 - 기대 결과: 삭제한 상태가 되어 다시 활성화와 영구 삭제를 고를 수 있다
-- 실행: click "dialog[open] button[data-variant=destructive]"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: wait "text=flow-users-user@example.com"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 1000
 
@@ -196,8 +205,11 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 확인 문구를 넣고 영구 삭제를 누른다
 - 기대 결과: 창이 닫히고 사용자가 목록에서 사라진다
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: wait "text=flow-users-user@example.com"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "영구 삭제"
-- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait "body:not(:has(tbody tr[aria-rowindex]))"
 - 실행: wait 3000
 
@@ -207,7 +219,7 @@
 - 기대 결과: 접두어, 접미어, 인원을 넣는 창이 열린다
 - 실행: click "button:has(.lucide-ellipsis)"
 - 실행: click "text=사용자 일괄 생성"
-- 실행: wait "[role=dialog] #email_prefix"
+- 실행: wait ".uic-modal[data-uic-modal-open] #email_prefix"
 - 실행: wait 1000
 
 ## CSV 일괄 생성 창
@@ -216,5 +228,5 @@
 - 기대 결과: CSV 파일을 올리는 창이 열린다
 - 실행: click "button:has(.lucide-ellipsis)"
 - 실행: click "text=CSV로 사용자"
-- 실행: wait "[role=dialog]"
+- 실행: wait ".uic-modal[data-uic-modal-open]"
 - 실행: wait 1000
