@@ -5864,6 +5864,7 @@
         "data.folders.TargetProjectFixedToDeployment",
         "data.folders.TargetProjectRequired",
         "data.folders.UnknownProject",
+        "deployment.AcceleratorsDropped",
         "deployment.AddPort",
         "deployment.AddRevision",
         "deployment.AdditionalMounts",

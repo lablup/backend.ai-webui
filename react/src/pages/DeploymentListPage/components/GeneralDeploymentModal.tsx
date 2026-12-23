@@ -385,7 +385,8 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
           acceleratorSlotsInRG: slotNames,
           image: environments?.image,
           manualImage: environments?.manual,
-        } as RuleContext)
+          // It reads these four of the context only.
+        } as unknown as RuleContext)
       : undefined;
     const isUsable = (slot: (typeof sourceSlots)[number]) =>
       !supported || supported.includes(slot.slotName);
