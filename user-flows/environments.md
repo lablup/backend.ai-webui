@@ -80,19 +80,16 @@
 - 실행: wait 2000
 
 ## 자원 프리셋 수정
-- 경로: /admin/environment?tab=preset&step=edit
+- 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D
 - 하는 동작: 새 프리셋의 수정을 눌러 CPU 창을 연다
 - 기대 결과: 저장된 이름과 값이 든 수정 창이 열린다
-- 실행: fill "input[role=combobox]" "flow-environments-preset"
-- 실행: press "Enter"
-- 실행: wait 2000
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-edit]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value=flow-environments-preset]"
 - 실행: wait 1000
 
 ## 자원 프리셋 수정 저장
-- 경로: /admin/environment?tab=preset&step=edit
+- 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D
 - 하는 동작: 값을 바꾸지 않고 저장을 누른다
 - 기대 결과: 창이 닫히고 목록이 그대로 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
@@ -100,19 +97,16 @@
 - 실행: wait "text=flow-environments-preset"
 
 ## 자원 프리셋 삭제 확인
-- 경로: /admin/environment?tab=preset&step=delete
+- 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D&step=delete
 - 하는 동작: 삭제를 누르고 프리셋 이름을 입력한다
 - 기대 결과: 삭제 버튼이 활성화된 확인 창이 보인다
-- 실행: fill "input[role=combobox]" "flow-environments-preset"
-- 실행: press "Enter"
-- 실행: wait 2000
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-environments-preset"
 - 실행: wait 1000
 
 ## 자원 프리셋 삭제
-- 경로: /admin/environment?tab=preset&step=delete
+- 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D&step=delete
 - 하는 동작: 삭제를 누른다
 - 기대 결과: 삭제 알림이 보이고 목록에서 사라진다
 - 실행: click "button[data-variant=destructive]:not([aria-disabled=true])"

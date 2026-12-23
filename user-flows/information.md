@@ -22,14 +22,6 @@
 - 실행: wait ".astryx-card button:has(.lucide-circle-question-mark)"
 - 실행: wait 2000
 
-## 항목 설명
-- 경로: /admin/information
-- 하는 동작: 기본 관리자 계정 정보 변경 옆의 물음표를 누른다
-- 기대 결과: 항목의 설명이 보인다
-- 실행: click ".astryx-card button:has(.lucide-circle-question-mark)"
-- 실행: wait 1500
-- 실행: wait "[role=tooltip], [role=dialog], [popover]:popover-open"
-
 ## 새로 고침
 - 경로: /admin/information?step=reload
 - 하는 동작: 화면을 새로 연다

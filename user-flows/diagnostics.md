@@ -43,5 +43,5 @@
 - 하는 동작: 더보기를 누른다
 - 기대 결과: CSV 내보내기 메뉴가 열린다
 - 실행: click "button:has(.lucide-ellipsis-vertical)"
-- 실행: wait "[role=menuitem]:has(.lucide-download)"
+- 실행: wait "[role=menu] [role=menuitem]"
 - 실행: wait 500

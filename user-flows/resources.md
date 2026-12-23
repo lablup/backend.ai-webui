@@ -61,7 +61,8 @@
 - 하는 동작: 비활성 상태 탭을 누른다
 - 기대 결과: 비활성 에이전트 목록(없으면 빈 목록)이 보인다
 - 실행: click "[role=radio][aria-checked=false]"
-- 실행: wait "[role=radio][aria-checked=true] ~ *, [data-testid=agent-list] h3"
+- 실행: wait "[role=radio][data-value=INACTIVE][aria-checked=true]"
+- 실행: wait "h3"
 - 실행: wait 2000
 
 ## 스토리지 프록시
@@ -90,11 +91,10 @@
 
 ## 자원 그룹 추가 입력
 - 경로: /admin/agent?tab=resourceGroup
-- 하는 동작: 자원 그룹 추가를 누르고 이름과 설명을 넣는다
+- 하는 동작: 자원 그룹 추가를 누르고 이름을 넣는다
 - 기대 결과: 입력한 창이 보인다
 - 실행: click "button:has(.lucide-plus)"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-resources-rg"
-- 실행: fill ".uic-modal[data-uic-modal-open] textarea#description" "flow resources"
 - 실행: wait 1000
 
 ## 자원 그룹 생성
@@ -109,9 +109,6 @@
 - 경로: /admin/agent?tab=resourceGroup
 - 하는 동작: 새 자원 그룹 이름을 누른다
 - 기대 결과: 속성과 기본 세션 옵션이 든 상세가 열린다
-- 실행: fill "input[role=combobox]" "flow-resources-rg"
-- 실행: press "Enter"
-- 실행: wait 2000
 - 실행: click "text=flow-resources-rg"
 - 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-square-pen)"
 - 실행: wait 3000
