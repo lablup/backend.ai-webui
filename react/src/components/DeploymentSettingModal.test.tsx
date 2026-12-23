@@ -133,6 +133,30 @@ const renderModal = (
   return { environment, onRequestClose };
 };
 
+// The resource-group lookup of a create is a request of its own.
+const getCreateMutations = (environment: RelayMockEnvironment) =>
+  environment.mock
+    .getAllOperations()
+    .filter(
+      (operation) =>
+        operation.request.node.params.name ===
+        'DeploymentSettingModalCreateMutation',
+    );
+
+const answerResourceGroups = (
+  environment: RelayMockEnvironment,
+  ids: string[],
+) =>
+  act(() =>
+    environment.mock.resolveMostRecentOperation((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        ResourceGroupPage: () => ({
+          items: ids.map((id) => ({ id, entityId: id })),
+        }),
+      }),
+    ),
+  );
+
 const fillRequiredFieldsAndSubmit = async (
   user: ReturnType<typeof userEvent.setup>,
 ) => {
@@ -159,7 +183,7 @@ describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
     await fillRequiredFieldsAndSubmit(user);
 
     await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
+      expect(getCreateMutations(environment)).toHaveLength(1);
     });
     const operation = environment.mock.getMostRecentOperation();
     expect(operation.request.node.params.name).toBe(
@@ -225,7 +249,7 @@ describe('DeploymentSettingModal deployment name length', () => {
     expect(
       await screen.findByText('deployment.NameMaxLength'),
     ).toBeInTheDocument();
-    expect(environment.mock.getAllOperations()).toHaveLength(0);
+    expect(getCreateMutations(environment)).toHaveLength(0);
   });
 
   it('accepts a 91-character name', async () => {
@@ -242,7 +266,7 @@ describe('DeploymentSettingModal deployment name length', () => {
     await user.click(await screen.findByTestId('mock-first-revision'));
 
     await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
+      expect(getCreateMutations(environment)).toHaveLength(1);
     });
     expect(
       environment.mock.getMostRecentOperation().request.variables.input.name,
@@ -291,37 +315,75 @@ describe('DeploymentSettingModal edit mode', () => {
   });
 });
 
-describe('DeploymentSettingModal permission refusal', () => {
-  it('stays on the first-revision step and hands it the refusal', async () => {
+describe('DeploymentSettingModal rejected create', () => {
+  it.each(['image_create_forbidden', 'deployment_create_conflict'])(
+    'stays on the first-revision step and hands it the %s failure',
+    async (code) => {
+      const user = userEvent.setup();
+      const { environment, onRequestClose } = renderModal({
+        id: 'fixed-project-id',
+        name: 'fixed-project-name',
+      });
+
+      await fillRequiredFieldsAndSubmit(user);
+      await waitFor(() => {
+        expect(getCreateMutations(environment)).toHaveLength(1);
+      });
+      const operation = environment.mock.getMostRecentOperation();
+      act(() => {
+        environment.mock.nextValue(operation, {
+          data: null,
+          errors: [
+            {
+              message: 'Refused',
+              extensions: { code },
+            },
+          ],
+        } as never);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mock-first-revision')).toHaveAttribute(
+          'data-refused',
+          'true',
+        );
+      });
+      expect(onRequestClose).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('DeploymentSettingModal resource group default', () => {
+  const project = { id: 'fixed-project-id', name: 'fixed-project-name' };
+  const goNext = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(
+      screen.getByPlaceholderText('deployment.NamePlaceholder'),
+      'single-group',
+    );
+    await user.click(screen.getByRole('button', { name: 'button.Next' }));
+  };
+
+  it('chooses the only resource group of the project', async () => {
     const user = userEvent.setup();
-    const { environment, onRequestClose } = renderModal({
-      id: 'fixed-project-id',
-      name: 'fixed-project-name',
-    });
+    const { environment } = renderModal(project);
+    answerResourceGroups(environment, ['only-group']);
 
-    await fillRequiredFieldsAndSubmit(user);
-    await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
-    });
-    const operation = environment.mock.getMostRecentOperation();
-    act(() => {
-      environment.mock.nextValue(operation, {
-        data: null,
-        errors: [
-          {
-            message: 'Forbidden',
-            extensions: { code: 'image_create_forbidden' },
-          },
-        ],
-      } as never);
-    });
+    await goNext(user);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('mock-first-revision')).toHaveAttribute(
-        'data-refused',
-        'true',
-      );
-    });
-    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(await screen.findByTestId('mock-first-revision')).toHaveAttribute(
+      'data-resource-group-id',
+      'only-group',
+    );
+  });
+
+  it('leaves the choice to the user when there are two', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal(project);
+    answerResourceGroups(environment, ['group-a', 'group-b']);
+
+    await goNext(user);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-first-revision')).not.toBeInTheDocument();
   });
 });

@@ -11,7 +11,6 @@ import {
   DEPLOYMENT_NAME_MAX_LENGTH,
   buildDeploymentNameWithSuffix,
 } from '../helper/deploymentName';
-import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -27,7 +26,6 @@ import {
   BAIModal,
   BAIScopedResourceGroupSelect,
   BAITextInput,
-  useErrorMessageResolver,
   type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
@@ -78,7 +76,6 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
 
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const { getErrorMessage } = useErrorMessageResolver();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const { token } = useTheme();
@@ -175,7 +172,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
   const [refusal, setRefusal] = useState<unknown>(null);
-  // A refused auto-deploy shows the selection UI to say why, and keeps it
+  // A failed auto-deploy shows the selection UI to say why, and keeps it
   // until it is closed: a resubmit clears the banner, not the dialog.
   const [wasRefused, setWasRefused] = useState(false);
   const isSilentDeploy = isAutoDeployScenario && !wasRefused;
@@ -196,7 +193,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     if (!presetId || !resourceGroupId || !name) return Promise.resolve();
 
     setRefusal(null);
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve) => {
       commitDeploy({
         variables: {
           input: {
@@ -213,26 +210,18 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
         onCompleted: (response, errors) => {
           // Backend validation failures arrive as a null payload plus
           // top-level GraphQL errors routed here (not to `onError`, which
-          // only fires for network errors). Surface the backend message.
+          // only fires for network errors).
           if (errors && errors.length > 0) {
-            const firstError = errors[0];
-            if (parseForbiddenCode(getErrorCode(firstError))) {
-              setRefusal(firstError);
-              setWasRefused(true);
-              resolve();
-              return;
-            }
-            const errorMessage =
-              firstError?.message ?? getErrorMessage(firstError);
-            message.error(errorMessage);
-            reject(new Error(errorMessage));
+            setRefusal(errors[0]);
+            setWasRefused(true);
+            resolve();
             return;
           }
           const payload = response.createDeployment;
           if (!payload) {
-            const error = new Error(t('modelStore.DeployFailed'));
-            message.error(error.message);
-            reject(error);
+            setRefusal(new Error(t('modelStore.DeployFailed')));
+            setWasRefused(true);
+            resolve();
             return;
           }
           message.success(t('modelStore.DeploySuccess'));
@@ -241,15 +230,10 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           resolve();
         },
         onError: (error) => {
-          if (parseForbiddenCode(getErrorCode(error))) {
-            // Handled: the dialog stays open and says why.
-            setRefusal(error);
-            setWasRefused(true);
-            resolve();
-            return;
-          }
-          message.error(error.message || t('modelStore.DeployFailed'));
-          reject(error);
+          // Handled: the dialog stays open and says why.
+          setRefusal(error);
+          setWasRefused(true);
+          resolve();
         },
       });
     });
@@ -263,16 +247,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const onAutoDeployed = useEffectEvent(() => {
     if (didAutoDeployRef.current) return;
     didAutoDeployRef.current = true;
-    handleDeploy().catch(() => {
-      // On failure there is no modal chrome the user can close, so close
-      // imperatively: `onClose()` clears the parent state, flipping `open`
-      // to false, which fires the mirrored `afterClose` below and lets
-      // `BAIUnmountAfterClose` unmount us — the next Deploy click mounts a
-      // fresh instance. The ref reset is a safety net in case this
-      // instance survives.
-      didAutoDeployRef.current = false;
-      onClose();
-    });
+    handleDeploy();
   });
 
   useEffect(() => {
@@ -326,8 +301,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
       {...modalProps}
       open={open}
       afterClose={afterClose}
-      // The failure is already reported; the dialog stays open.
-      onOk={() => handleDeploy().catch(() => {})}
+      onOk={handleDeploy}
       onCancel={onClose}
     >
       {refusal ? (

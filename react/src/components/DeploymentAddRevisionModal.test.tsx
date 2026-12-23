@@ -499,11 +499,11 @@ describe('DeploymentAddRevisionModal preset select (FR-3346)', () => {
 });
 
 describe('DeploymentAddRevisionModal first-revision mode', () => {
-  const renderFirstRevision = (onSubmit = vi.fn()) => {
+  const renderFirstRevision = ({ presetCount = 1 } = {}) => {
     const environment: RelayMockEnvironment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
-        DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+        DeploymentRevisionPresetPage: () => ({ totalCount: presetCount }),
         JSON: () => ({}),
       }),
     );
@@ -517,7 +517,7 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
                 project: { id: 'first-project-id', name: 'first-project' },
                 resourceGroupName: 'first-rg',
                 confirmLoading: false,
-                onSubmit,
+                onSubmit: vi.fn(),
               }}
               onRequestClose={vi.fn()}
             />
@@ -542,6 +542,26 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
     expect(folderSelect).toBeEnabled();
     // The first revision is always applied, so there is nothing to choose.
     expect(screen.queryByText('deployment.AutoApply')).not.toBeInTheDocument();
+  });
+
+  it('starts in custom mode without a preset and keeps a later switch', async () => {
+    const user = userEvent.setup();
+    renderFirstRevision({ presetCount: 0 });
+
+    expect(
+      await screen.findByTestId('mock-resource-allocation-form'),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('radio', { name: 'deployment.PresetMode' }),
+    );
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-resource-allocation-form'),
+    ).not.toBeInTheDocument();
   });
 });
 

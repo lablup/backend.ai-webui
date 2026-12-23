@@ -64,7 +64,7 @@ const TestRenderer = () => {
   );
 };
 
-describe('ModelCardDeployModal after a refused one-click deploy', () => {
+describe('ModelCardDeployModal after a failed one-click deploy', () => {
   it('keeps the selection dialog and sends the edited name', async () => {
     const user = userEvent.setup();
     const environment = createMockEnvironment();
@@ -118,22 +118,17 @@ describe('ModelCardDeployModal after a refused one-click deploy', () => {
       return operation.request.variables.input;
     };
 
-    await refuse('image_create_forbidden');
+    await refuse('deployment_create_conflict');
     const name = await screen.findByRole('textbox');
     await user.clear(name);
     await user.type(name, 'renamed');
     await user.click(screen.getByRole('button', { name: 'modelStore.Deploy' }));
 
-    // The second failure is not a permission refusal.
-    const input = await refuse('deployment_create_conflict');
+    const input = await refuse('image_create_forbidden');
     expect(input.name).toBe('renamed');
-    expect(screen.getByDisplayValue('renamed')).toBeInTheDocument();
-    // The OK button's action is a transition: the banner clears when it settles.
-    await waitFor(() => {
-      expect(
-        screen.queryByText('forbidden.CannotCreateDeployment'),
-      ).not.toBeInTheDocument();
-    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'forbidden.ImageDeployment',
+    );
     expect(screen.getByDisplayValue('renamed')).toBeInTheDocument();
   });
 });
