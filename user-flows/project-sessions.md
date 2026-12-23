@@ -139,7 +139,7 @@
 - 실행: press "Enter"
 - 실행: wait 9000
 - 실행: wait 9000
-- 실행: wait "body:has(button[aria-label*=flow-project-sessions-main]):has([role=radio]:checked):has(.uic-data-grid__body--empty):not(:has(.uic-data-grid__body--loading))"
+- 실행: wait "body:has(button[aria-label*=flow-project-sessions-main]):has([role=radio][aria-checked=true]):has(.uic-data-grid__body--empty):not(:has(.uic-data-grid__body--loading))"
 
 ## 종료된 세션 목록
 - 경로: /project/default/admin/session?flow=finished
