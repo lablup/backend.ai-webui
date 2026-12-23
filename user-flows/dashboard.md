@@ -33,6 +33,7 @@
 - 하는 동작: URL 카드를 찾아 선택을 푼다
 - 기대 결과: URL 로 시작 카드가 화면에서 빠진다
 - 실행: fill "[data-testid=dashboard-card-search]" "URL"
+- 실행: wait 1000
 - 실행: click "li[data-pressable-container] input[type=checkbox]:checked"
 - 실행: wait "li[data-pressable-container] input[type=checkbox]:not(:checked)"
 - 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id='start.url']))"
@@ -57,8 +58,21 @@
 - 하는 동작: 제목을 입력하고 추가한다
 - 기대 결과: 새 패널이 대시보드에 생긴다
 - 실행: fill ".uic-modal[data-uic-modal-open] input:not([role]):not([type=radio])" "flow-dashboard-panel"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "[data-board-item-id^=session-]"
+- 실행: wait 2000
+
+## 사용자 정의 패널 수정
+- 경로: /project/default/dashboard?from=panel
+- 하는 동작: 카드 목록에서 만든 패널의 수정을 누르고 제목 뒤에 -edited 를 붙여 저장한다
+- 기대 결과: 패널 제목이 바뀐다
+- 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-square-pen)"
+- 실행: wait ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']"
+- 실행: fill ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']" "-edited"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait "text=flow-dashboard-panel-edited"
 - 실행: wait 2000
 
 ## 사용자 정의 패널 삭제
@@ -74,6 +88,7 @@
 - 하는 동작: URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
 - 기대 결과: 뺀 카드가 돌아와 기본 배치가 된다
 - 실행: fill "[data-testid=dashboard-card-search]" "URL"
+- 실행: wait 1000
 - 실행: click "li[data-pressable-container] input[type=checkbox]:checked"
 - 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id='start.url']))"
 - 실행: click "[data-testid=dashboard-reset-layout]"
@@ -174,6 +189,23 @@
 - 실행: wait "[data-board-item-id='start.url'] button"
 - 실행: click "[data-board-item-id='start.url'] button:not([aria-roledescription]):not([aria-label])"
 - 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github]"
+- 실행: wait 2000
+
+## GitHub 가져오기 탭
+- 경로: /project/default/dashboard?from=github
+- 하는 동작: URL 로 시작 창에서 GitHub 탭을 누른다
+- 기대 결과: GitHub 저장소를 가져오는 칸이 보인다
+- 실행: click "[data-board-item-id='start.url'] button:not([aria-roledescription]):not([aria-label])"
+- 실행: click ".uic-modal[data-uic-modal-open] [data-tab-value=github]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github][data-selected]"
+- 실행: wait 2000
+
+## GitLab 가져오기 탭
+- 경로: /project/default/dashboard?from=github
+- 하는 동작: GitLab 탭을 누른다
+- 기대 결과: GitLab 저장소를 가져오는 칸이 보인다
+- 실행: click ".uic-modal[data-uic-modal-open] [data-tab-value=gitlab]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=gitlab][data-selected]"
 - 실행: wait 2000
 
 ## 주소로 가져오기 창 열기

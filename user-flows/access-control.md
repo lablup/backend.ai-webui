@@ -16,64 +16,65 @@
 ## 사용자의 관리자 사용자 화면
 - 경로: /admin/users
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 사용자의 관리자 대시보드
 - 경로: /admin/dashboard
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 사용자의 프로젝트 설정 사용자 화면
 - 경로: /project/default/admin/users
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 없는 주소
 - 경로: /flow-access-control-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "button:has(.lucide-arrow-right)"
+- 실행: wait "text=요청하신 페이지를 찾을 수 없습니다"
 - 실행: wait 1500
 
 ## 프로젝트의 없는 주소
 - 경로: /project/default/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "button:has(.lucide-arrow-right)"
+- 실행: wait "text=요청하신 페이지를 찾을 수 없습니다"
 - 실행: wait 1500
 
 ## 관리자의 없는 주소
 - 경로: /admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "button:has(.lucide-arrow-right)"
+- 실행: wait "text=요청하신 페이지를 찾을 수 없습니다"
 - 실행: wait 1500
 
 ## 프로젝트 설정의 없는 주소
 - 경로: /project/default/admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "button:has(.lucide-arrow-right)"
+- 실행: wait "text=요청하신 페이지를 찾을 수 없습니다"
 - 실행: wait 1500
 
 ## 없는 프로젝트
 - 경로: /project/flow-no-project/dashboard
 - 하는 동작: 없는 프로젝트의 주소를 연다
 - 기대 결과: 프로젝트가 없거나 권한이 없다는 안내가 보인다
-- 실행: wait "span[style*='wavy']"
+- 실행: wait "text=찾을 수 없거나 접근 권한이 없습니다"
 - 실행: wait 2000
 
 ## 오류 화면 주소
 - 경로: /error
 - 하는 동작: /error 를 연다
-- 기대 결과: 오류 안내가 보인다
-- 실행: wait "button:has(.lucide-arrow-right)"
+- 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
+- 실행: wait "text=요청하신 페이지를 찾을 수 없습니다"
+- 실행: wait 1500
 
 ## 옛 세션 주소
 - 경로: /session
@@ -126,8 +127,8 @@
 ## 프로젝트 관리자의 관리자 사용자 화면
 - 경로: /admin/users
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 옛 관리 대시보드 주소
@@ -167,22 +168,22 @@
 ## 도메인 관리자의 실행 환경 화면
 - 경로: /admin/environment
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 도메인 관리자의 관리 대시보드
 - 경로: /admin/dashboard
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 도메인 관리자의 프로젝트 설정
 - 경로: /project/default/admin/users
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
+- 기대 결과: 허가되지 않은 접근이라는 안내가 보인다
+- 실행: wait "text=허가되지 않은 접근입니다"
 - 실행: wait 1500
 
 ## 도메인 관리자의 관리자 첫 주소

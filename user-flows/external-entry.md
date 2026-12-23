@@ -45,12 +45,12 @@
 - 경로: /applauncher?app=jupyter
 - 하는 동작: 토큰 없이 로그인한 상태로 앱 실행 주소를 연다
 - 기대 결과: 준비 단계와, 세션 템플릿이 없다는 안내가 보인다
-- 실행: wait ".bai-card [role=alert]"
+- 실행: wait "text=사용 가능한 세션 템플릿이 없습니다"
 - 실행: wait 3000
 
 ## 교육용 앱 실행
 - 경로: /edu-applauncher?app=jupyter&sToken=flow-invalid-token
 - 하는 동작: 유효하지 않은 토큰이 든 교육용 주소를 연다
-- 기대 결과: 로그인한 세션으로 진행하거나 토큰 오류를 알린다
-- 실행: wait ".bai-card [role=alert], .bai-card-error"
+- 기대 결과: 로그인한 세션으로 진행해, 세션 템플릿이 없다는 안내가 보인다
+- 실행: wait "text=사용 가능한 세션 템플릿이 없습니다"
 - 실행: wait 3000

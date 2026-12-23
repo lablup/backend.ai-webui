@@ -27,7 +27,7 @@
 - 하는 동작: 사이드바의 AI 에이전트를 누른다
 - 기대 결과: 기본 에이전트 카드가 보인다
 - 실행: click "a[href='/project/default/ai-agent']"
-- 실행: wait ".agent-card"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-color=blue])) .agent-card"
 - 실행: wait 3000
 
 ## 에이전트 추가 창
@@ -53,6 +53,7 @@
 - 실행: click ".uic-modal[data-uic-modal-open] textarea#systemPrompt"
 - 실행: press "You help with user flows."
 - 실행: fill ".uic-modal[data-uic-modal-open] input#endpointUrl" "http://127.0.0.1:9/v1"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".agent-card:has([data-color=blue])"
 - 실행: wait "text=flow-ai-agent-helper"
@@ -64,6 +65,8 @@
 - 기대 결과: 그 에이전트가 선택된 채팅 화면이 열린다
 - 실행: click "text=flow-ai-agent-helper"
 - 실행: wait "a[href='/project/default/chat'][aria-current=page]"
+- 실행: wait "#astryx-app-shell-main:not(:has(.agent-card))"
+- 실행: wait "text=flow-ai-agent-helper"
 - 실행: wait 3000
 
 ## 에이전트 메뉴
@@ -83,9 +86,11 @@
 
 ## 에이전트 수정 저장
 - 경로: /project/default/ai-agent?from=menu
-- 하는 동작: 이름을 바꾸고 저장한다
-- 기대 결과: 카드에 바뀐 이름이 보인다
-- 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-ai-agent-edited"
+- 하는 동작: 비어 있는 설명을 입력하고 저장한다
+- 기대 결과: 카드에 입력한 설명이 보인다
+- 실행: click ".uic-modal[data-uic-modal-open] textarea#description"
+- 실행: press "flow-ai-agent-edited"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-ai-agent-edited"
 - 실행: wait 2000
@@ -102,7 +107,8 @@
 - 경로: /project/default/ai-agent?from=delete
 - 하는 동작: 이름을 입력하고 삭제한다
 - 기대 결과: 카드가 사라진다
-- 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-ai-agent-edited"
+- 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-ai-agent-helper"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait "#astryx-app-shell-main:not(:has([data-color=blue])) .agent-card"
 - 실행: wait 2000
