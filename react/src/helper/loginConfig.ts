@@ -79,6 +79,7 @@ export interface LoginConfigState {
   allowThemeMode: boolean;
   isDirectorySizeVisible: boolean;
   enableExtendLoginSession: boolean;
+  maxDecimalPlaces: number;
   enableInteractiveLoginAccountSwitch: boolean;
   enableModelFolders: boolean;
   enableReservoir: boolean;
@@ -156,6 +157,7 @@ export function getDefaultLoginConfig(): LoginConfigState {
     allowThemeMode: false,
     isDirectorySizeVisible: false,
     enableExtendLoginSession: false,
+    maxDecimalPlaces: 2,
     enableInteractiveLoginAccountSwitch: true,
     enableModelFolders: true,
     enableReservoir: false,

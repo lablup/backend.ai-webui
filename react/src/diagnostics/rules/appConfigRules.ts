@@ -19,12 +19,18 @@ export const APP_CONFIG_FIXTURE: {
   definitions: AppConfigName[];
   allowList: AppConfigFixtureAllowListEntry[];
 } = {
-  definitions: ['userConfig', 'domainConfig', 'publicConfigByDomain'],
+  definitions: [
+    'userConfig',
+    'domainConfig',
+    'publicConfigByDomain',
+    'publicConfig',
+  ],
   allowList: [
     { configName: 'userConfig', scopeType: 'DOMAIN', rank: 200 },
     { configName: 'userConfig', scopeType: 'USER', rank: 300 },
     { configName: 'domainConfig', scopeType: 'DOMAIN', rank: 200 },
     { configName: 'publicConfigByDomain', scopeType: 'PUBLIC', rank: 100 },
+    { configName: 'publicConfig', scopeType: 'PUBLIC', rank: 100 },
   ],
 };
 

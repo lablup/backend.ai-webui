@@ -699,7 +699,12 @@ describe('myAppConfigState', () => {
     const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
     expect(read.request.variables).toEqual({
       input: {
-        names: ['publicConfigByDomain', 'domainConfig', 'userConfig'],
+        names: [
+          'publicConfig',
+          'publicConfigByDomain',
+          'domainConfig',
+          'userConfig',
+        ],
       },
     });
     environment.mock.reject(read, new Error('down'));

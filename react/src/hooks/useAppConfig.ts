@@ -39,7 +39,7 @@ import {
  * - `useScopedAppConfig` reads and writes one scope's raw documents (admin pages).
  */
 export type AppConfigName =
-  'userConfig' | 'domainConfig' | 'publicConfigByDomain';
+  'userConfig' | 'domainConfig' | 'publicConfigByDomain' | 'publicConfig';
 export type AppConfigDocument = Record<string, any>;
 export type AppConfigDocuments = Partial<
   Record<AppConfigName, AppConfigDocument | undefined>
@@ -63,9 +63,11 @@ export interface AppConfigChange {
 }
 
 /** Names read from the merged view only; their writers use `useScopedAppConfig`. */
-export type MergedAppConfigName = 'domainConfig' | 'publicConfigByDomain';
+export type MergedAppConfigName =
+  'domainConfig' | 'publicConfigByDomain' | 'publicConfig';
 
 export const MY_APP_CONFIG_NAMES: ReadonlyArray<AppConfigName> = [
+  'publicConfig',
   'publicConfigByDomain',
   'domainConfig',
   'userConfig',
@@ -398,8 +400,8 @@ const runningLoads = new WeakMap<JotaiStore, Promise<void>>();
 const queuedLoads = new WeakMap<JotaiStore, Promise<void>>();
 
 /**
- * Reads the signed-in user's merged `publicConfigByDomain`, `domainConfig`
- * and `userConfig` into `myAppConfigState`. Calls made while a read runs
+ * Reads the signed-in user's merged `publicConfig`, `publicConfigByDomain`,
+ * `domainConfig` and `userConfig` into `myAppConfigState`. Calls made while a read runs
  * share one read that starts after it, so it reflects every write landed by then.
  */
 export const loadMyAppConfig = (
