@@ -15,7 +15,6 @@ import {
 } from '../helper/imageReferenceParser';
 import { queryWithinOpenModal } from '../helper/openModalRoot';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { usePainKiller } from '../hooks/usePainKiller';
 import { BAIFormItemVisual } from './BAIFormItem';
 import ContainerRegistryEditorModal, {
@@ -44,6 +43,7 @@ import {
   useFetchKey,
   BAITextArea,
   useErrorMessageResolver,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';

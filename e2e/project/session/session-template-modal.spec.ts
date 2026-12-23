@@ -1,8 +1,7 @@
 // E2E spec: Session Template Modal – Multi-Node Indicator & Real Session History
 import { SessionLauncher } from '../../utils/classes/session/SessionLauncher';
 import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
-import { Page } from '@playwright/test';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -19,66 +18,56 @@ function buildParams(formValues: Record<string, unknown>): string {
 }
 
 /**
- * Seed the user's `userConfig` with session history that contains both a
- * multi-node session and a single-node session, then reload so the app picks
- * them up.
+ * Serves a session history with a multi-node and a single-node entry in the
+ * `userConfig` the app reads, so the shared account's settings are untouched.
  */
-async function seedSessionHistory(page: import('@playwright/test').Page) {
-  const multiNodeEntry = {
-    id: 'e2e-multi-node-id',
-    name: 'multi-node-session',
-    params: buildParams({
-      cluster_mode: 'multi-node',
-      cluster_size: 4,
-      sessionName: 'multi-node-session',
-    }),
-    createdAt: new Date(Date.now() - 1000).toISOString(),
-  };
-
-  const singleNodeEntry = {
-    id: 'e2e-single-node-id',
-    name: 'single-node-session',
-    params: buildParams({
-      cluster_mode: 'single-node',
-      cluster_size: 1,
-      sessionName: 'single-node-session',
-    }),
-    createdAt: new Date(Date.now() - 2000).toISOString(),
-  };
-
-  const error = await page.evaluate(
-    async (history) => {
-      const client = (globalThis as any).backendaiclient;
-      try {
-        const raw = await client.query(
-          `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
-          {},
-        );
-        const config = {
-          ...(raw?.myAppConfigFragmentsByNames?.[0]?.config ?? {}),
-          recentSessionHistory: history,
-          pinnedSessionHistory: [],
-        };
-        const result = await client.query(
-          `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
-          myUpsertAppConfigFragments(input: $input) { failed { message } }
-        }`,
-          { input: { items: [{ configName: 'userConfig', config }] } },
-        );
-        const failed = result?.myUpsertAppConfigFragments?.failed ?? [];
-        return failed.length > 0 ? failed[0].message : null;
-      } catch (e: any) {
-        return e?.message || e?.title || String(e);
-      }
+async function mockSessionHistory(page: Page) {
+  const history = [
+    {
+      id: 'e2e-multi-node-id',
+      name: 'multi-node-session',
+      params: buildParams({
+        cluster_mode: 'multi-node',
+        cluster_size: 4,
+        sessionName: 'multi-node-session',
+      }),
+      createdAt: new Date(Date.now() - 1000).toISOString(),
     },
-    [multiNodeEntry, singleNodeEntry],
-  );
-  if (error) {
-    throw new Error(`Failed to seed session history: ${error}`);
-  }
-
-  // Reload so the app reads the seeded userConfig
-  await page.reload({ waitUntil: 'domcontentloaded' });
+    {
+      id: 'e2e-single-node-id',
+      name: 'single-node-session',
+      params: buildParams({
+        cluster_mode: 'single-node',
+        cluster_size: 1,
+        sessionName: 'single-node-session',
+      }),
+      createdAt: new Date(Date.now() - 2000).toISOString(),
+    },
+  ];
+  await page.route('**/admin/gql', async (route) => {
+    if (!(route.request().postData() ?? '').includes('myAppConfigs')) {
+      await route.fallback();
+      return;
+    }
+    const response = await route.fetch();
+    const json = await response.json().catch(() => undefined);
+    const rows = json?.data?.myAppConfigs;
+    if (!Array.isArray(rows)) {
+      await route.fulfill({ response });
+      return;
+    }
+    let row = rows.find((r: any) => r?.configName === 'userConfig');
+    if (!row) {
+      row = { configName: 'userConfig', config: {} };
+      rows.push(row);
+    }
+    row.config = {
+      ...row.config,
+      recentSessionHistory: history,
+      pinnedSessionHistory: [],
+    };
+    await route.fulfill({ response, json });
+  });
 }
 
 /**
@@ -86,11 +75,12 @@ async function seedSessionHistory(page: import('@playwright/test').Page) {
  * the Session Launcher page and waits for the modal to become visible.
  * Returns the modal locator.
  */
-async function openTemplateModal(page: import('@playwright/test').Page) {
+async function openTemplateModal(page: Page) {
   const recentHistoryButton = page.getByRole('button', {
     name: 'Recent History',
   });
-  await expect(recentHistoryButton).toBeVisible({ timeout: 10_000 });
+  // The launcher's first render waits on a dozen serial queries.
+  await expect(recentHistoryButton).toBeVisible({ timeout: 60_000 });
   await recentHistoryButton.click();
 
   const modal = page.getByRole('dialog', { name: 'Recent History' });
@@ -106,97 +96,42 @@ test.describe(
   'Session Template Modal – Multi-Node Indicator',
   { tag: ['@session', '@functional', '@regression'] },
   () => {
-    test.describe.configure({ mode: 'serial' });
-    test.setTimeout(60_000);
-
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'session/start');
-      await expect(
-        page.getByRole('button', { name: 'Recent History' }),
-      ).toBeVisible({ timeout: 15_000 });
-      // Seed session history via userConfig then reload
-      await seedSessionHistory(page);
-      // After reload, navigate back to session/start
-      await navigateTo(page, 'session/start');
-      await expect(
-        page.getByRole('button', { name: 'Recent History' }),
-      ).toBeVisible({ timeout: 15_000 });
-    });
-
-    test('User can open the Session Template Modal from the Recent History button', async ({
+    test('User sees the Multi Node badge with its node count only on multi-node history rows, and can close the modal with X or by picking a row', async ({
       page,
+      request,
     }) => {
-      const modal = await openTemplateModal(page);
-      await expect(modal).toBeVisible();
-    });
+      await mockSessionHistory(page);
+      await loginAsAdmin(page, request, { path: 'session/start' });
 
-    test('Multi-node sessions show a Multi Node badge next to the session name', async ({
-      page,
-    }) => {
-      const modal = await openTemplateModal(page);
-
+      let modal = await openTemplateModal(page);
       const multiNodeRow = modal
         .getByRole('row')
         .filter({ hasText: 'multi-node-session' });
-      await expect(multiNodeRow).toBeVisible({ timeout: 10_000 });
-
-      const multiNodeBadge = multiNodeRow.getByText(/Multi Node/);
-      await expect(multiNodeBadge).toBeVisible();
-    });
-
-    test('Multi Node badge displays the cluster size (node count)', async ({
-      page,
-    }) => {
-      const modal = await openTemplateModal(page);
-
-      const multiNodeRow = modal
-        .getByRole('row')
-        .filter({ hasText: 'multi-node-session' });
-      await expect(multiNodeRow).toBeVisible({ timeout: 10_000 });
-
-      // Badge text is "Multi Node ×4"
-      const multiNodeBadge = multiNodeRow.getByText(/Multi Node.*×.*4/);
-      await expect(multiNodeBadge).toBeVisible();
-    });
-
-    test('Single-node sessions do not show a Multi Node badge', async ({
-      page,
-    }) => {
-      const modal = await openTemplateModal(page);
-
       const singleNodeRow = modal
         .getByRole('row')
         .filter({ hasText: 'single-node-session' });
-      await expect(singleNodeRow).toBeVisible({ timeout: 10_000 });
 
-      await expect(singleNodeRow.getByText(/Multi Node/)).toHaveCount(0);
-    });
+      await test.step('multi-node row shows "Multi Node ×4"', async () => {
+        await expect(multiNodeRow).toBeVisible({ timeout: 10_000 });
+        await expect(multiNodeRow.getByText(/Multi Node.*×.*4/)).toBeVisible();
+      });
 
-    test('Clicking a session name in the modal closes the modal and applies the template', async ({
-      page,
-    }) => {
-      const modal = await openTemplateModal(page);
+      await test.step('single-node row has no Multi Node badge', async () => {
+        await expect(singleNodeRow).toBeVisible({ timeout: 10_000 });
+        await expect(singleNodeRow.getByText(/Multi Node/)).toHaveCount(0);
+      });
 
-      const multiNodeRow = modal
-        .getByRole('row')
-        .filter({ hasText: 'multi-node-session' });
-      await expect(multiNodeRow).toBeVisible({ timeout: 10_000 });
+      await test.step('the X button closes the modal', async () => {
+        await modal.getByRole('button', { name: 'Close' }).first().click();
+        await expect(modal).not.toBeVisible({ timeout: 5_000 });
+      });
 
-      await multiNodeRow.getByText('multi-node-session').click();
-
-      await expect(modal).not.toBeVisible({ timeout: 5_000 });
-    });
-
-    test('User can close the Session Template Modal using the X button', async ({
-      page,
-    }) => {
-      const modal = await openTemplateModal(page);
-      await expect(modal).toBeVisible();
-
-      await modal.getByRole('button', { name: 'Close' }).first().click();
-
-      await expect(modal).not.toBeVisible({ timeout: 5_000 });
+      await test.step('clicking a session name closes the modal', async () => {
+        modal = await openTemplateModal(page);
+        await expect(multiNodeRow).toBeVisible({ timeout: 10_000 });
+        await multiNodeRow.getByText('multi-node-session').click();
+        await expect(modal).not.toBeVisible({ timeout: 5_000 });
+      });
     });
   },
 );

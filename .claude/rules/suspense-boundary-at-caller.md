@@ -23,7 +23,9 @@ an `Inner` / `Content` twin that exists only to sit inside the boundary.
 3. **Every caller places the boundary.** Render the component inside a `<Suspense>` whose fallback
    keeps that place's layout: `null` for an icon or a closed modal, a skeleton the size of the
    content for a card body or a cell. A call site already inside a boundary with the right
-   fallback adds none.
+   fallback adds none. For a modal whose query a button's action preloads (ADR 0053), the
+   boundary is mounted before the click, around the `queryRef != null` condition, and never
+   together with the modal.
 4. **A boundary around part of the output is fine.** A component may put `<Suspense>` around one
    child it renders from another module (a card body under the `BAICard` header, one table cell)
    while the rest stays on screen. That is the component acting as a caller, not wrapping itself.
@@ -80,6 +82,12 @@ cannot see; a passing lint is not permission to wrap.
 - No component you added or changed returns `<Suspense>` around its own output, and its file has
   no helper that does it for it.
 - Every call site of a component that suspends sits inside a boundary with a fitting fallback.
+- No `<Suspense>` sits inside the `queryRef != null &&` condition of a modal that a button's
+  action preloads; a boundary for it stays mounted outside that condition (ADR 0053).
+  An opener that is not a button's action (a row click, a link) is not bound by this: it keeps
+  its own boundary, which may mount with the modal (ADR 0053, section 6). #11905 adds the
+  lint selector `suspenseWithPreloadedModalRestriction` for this; until it lands, review
+  checks it.
 - No new `eslint-disable … no-restricted-syntax` for this rule.
 - `bash scripts/verify.sh` passes.
 
@@ -87,3 +95,4 @@ cannot see; a passing lint is not permission to wrap.
 
 - `use-bai-card.md` — the Suspense boundary goes inside the `BAICard`, around the body.
 - ADR 0051 — the decision and the selector's coverage.
+- ADR 0053 — narrows rule 3 for a modal whose query a button's action preloads.

@@ -94,7 +94,6 @@ import React, {
   Suspense,
   useEffect,
   useEffectEvent,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -537,8 +536,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
 
   // Seed the runtime parameters section: in edit mode from the preset's saved
   // values, in create mode from the URL snapshot. Both are `{ presetId, value
-  // }`, the shape the section's `initialPresetValues` expects. No explicit
-  // useMemo — the React Compiler ('use memo') memoizes this derivation.
+  // }`, the shape the section's `initialPresetValues` expects.
   const initialRuntimePresetValues:
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined =
     mode === 'edit'
@@ -664,6 +662,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       groups,
       readRuntimeParamStringValues(),
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
   // Expose the collector to the parent page via ref (assigned in an effect — a
@@ -723,62 +722,58 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const readsVfolderConfigFiles =
     selectedRuntimeVariantForServiceConfig?.readsVfolderConfigFiles ?? false;
 
-  const initialValues: Partial<AdminDeploymentPresetFormValue> = useMemo(() => {
-    if (mode === 'edit' && preset) {
-      return {
-        name: preset.name,
-        description: preset.description ?? undefined,
-        runtimeVariantId: preset.runtimeVariantId,
-        imageId: preset.execution?.imageId ?? undefined,
-        clusterMode:
-          (preset.cluster?.clusterMode as
-            'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
-        clusterSize: preset.cluster?.clusterSize ?? undefined,
-        ...resourceSlotsToFormValue(preset.resourceSlots),
-        startupCommand: preset.execution?.startupCommand ?? undefined,
-        bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
-        environ: seedEnviron.environ ?? [],
-        resourceOpts:
-          preset.resource?.resourceOpts?.map((o) => ({
-            name: o.name,
-            value: o.value,
-          })) ?? [],
-        openToPublic: preset.deploymentDefaults?.openToPublic ?? undefined,
-        replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
-        revisionHistoryLimit:
-          preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
-        modelDefinition: modelDefinitionToFormValue(
-          preset.modelDefinition?.models,
-        ),
-      };
-    }
-    return {
-      // Single-node by default: multi-node needs an overlay network that
-      // all-in-one deployments may not have (FR-3677).
-      clusterMode: 'SINGLE_NODE' as const,
-      clusterSize: 1,
-      // Model definition is off by default (optional). Seed one empty model so
-      // it renders once the switch is turned on.
-      modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
-      ...(sourceRevision
-        ? _.omitBy(
-            {
-              ...revisionToPresetFormValues(sourceRevision),
-              environ: seedEnviron.environ,
-              ...(isSourceImageSelectable ? {} : { imageId: undefined }),
-            },
-            _.isUndefined,
-          )
-        : {}),
-    };
-  }, [mode, preset, sourceRevision, isSourceImageSelectable, seedEnviron]);
+  const initialValues: Partial<AdminDeploymentPresetFormValue> =
+    mode === 'edit' && preset
+      ? {
+          name: preset.name,
+          description: preset.description ?? undefined,
+          runtimeVariantId: preset.runtimeVariantId,
+          imageId: preset.execution?.imageId ?? undefined,
+          clusterMode:
+            (preset.cluster?.clusterMode as
+              'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
+          clusterSize: preset.cluster?.clusterSize ?? undefined,
+          ...resourceSlotsToFormValue(preset.resourceSlots),
+          startupCommand: preset.execution?.startupCommand ?? undefined,
+          bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
+          environ: seedEnviron.environ ?? [],
+          resourceOpts:
+            preset.resource?.resourceOpts?.map((o) => ({
+              name: o.name,
+              value: o.value,
+            })) ?? [],
+          openToPublic: preset.deploymentDefaults?.openToPublic ?? undefined,
+          replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
+          revisionHistoryLimit:
+            preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
+          modelDefinition: modelDefinitionToFormValue(
+            preset.modelDefinition?.models,
+          ),
+        }
+      : {
+          // Single-node by default: multi-node needs an overlay network that
+          // all-in-one deployments may not have (FR-3677).
+          clusterMode: 'SINGLE_NODE' as const,
+          clusterSize: 1,
+          // Model definition is off by default (optional). Seed one empty model so
+          // it renders once the switch is turned on.
+          modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
+          ...(sourceRevision
+            ? _.omitBy(
+                {
+                  ...revisionToPresetFormValues(sourceRevision),
+                  environ: seedEnviron.environ,
+                  ...(isSourceImageSelectable ? {} : { imageId: undefined }),
+                },
+                _.isUndefined,
+              )
+            : {}),
+        };
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
-      // Edit mode: `initialValues` is computed from the Relay fragment via
-      // useMemo and passed as the Form's `initialValues` prop, which antd
-      // applies on mount. resetFields() re-applies those values when the
-      // preset data changes (e.g. after a Relay store update from a mutation).
+      // Edit mode: the Form applies `initialValues` on mount; resetFields()
+      // re-applies them when the preset changes (e.g. a Relay store update).
       if (!preset) return;
       form.resetFields();
     } else {

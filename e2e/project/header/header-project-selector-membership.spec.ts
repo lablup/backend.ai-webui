@@ -59,7 +59,7 @@ test.describe(
           domainName: await getE2EDomainName(api),
         }),
       );
-      await loginAsUser(page, request);
+      await loginAsUser(page, request, { defer: true });
     });
 
     test.afterEach(async () => {
@@ -109,8 +109,7 @@ test.describe(
       page,
       request,
     }) => {
-      await loginAsUser(page, request);
-      await navigateTo(page, 'data');
+      await loginAsUser(page, request, { path: 'data' });
       const selector = page.getByRole('button', { name: 'Select Project' });
       await expect(selector).toBeVisible({ timeout: 15000 });
       await selector.click();
@@ -122,8 +121,11 @@ test.describe(
       await expect(personalOption).toHaveCount(1, { timeout: 15000 });
       await expect(personalOption).toBeEnabled();
       // The header labels the signed-in user's personal project "My Project"
-      // (#10670), so the real name comes from the API.
-      await expect(personalOption).toHaveText('My Project');
+      // (#10670), so the real name comes from the API. The option also holds
+      // the "Project Admin" role icon's label.
+      await expect(
+        personalOption.getByText('My Project', { exact: true }),
+      ).toBeVisible();
       const personalProject = await page.evaluate(async () => {
         const result = await (globalThis as any).backendaiclient.query(
           `query {
@@ -165,7 +167,7 @@ test.describe(
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request);
+      await loginAsAdmin(page, request, { defer: true });
       await navigateToUsersPage(page);
       const userRow = page
         .getByRole('row')

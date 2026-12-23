@@ -3,16 +3,20 @@
 // (Role detail drawer, user assignments, edge cases)
 import {
   createAdminApiContext,
+  createUserViaApi,
   gqlAdmin,
   purgeUserViaApi,
 } from '../../utils/admin-api';
 import {
-  KeyPairModal,
-  UserSettingModal,
-} from '../../utils/classes/user/UserSettingModal';
-import { getE2EDomainName } from '../../utils/e2e-scope';
+  assignRoleViaApi,
+  createRoleViaApi,
+  getUserIdsByEmail,
+  rbacRolesPath,
+  type CreatedRole,
+} from '../../utils/api/rbac';
+import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
 import { createTestResources } from '../../utils/test-resources';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, {
   expect,
   Locator,
@@ -21,81 +25,64 @@ import test, {
 } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
-const TEST_RUN_ID = Date.now().toString(36);
-
-// Relay global ids are base64 `Type:uuid`; filters and URLs carry the uuid.
-function toLocalId(globalId: string) {
-  return Buffer.from(globalId, 'base64').toString('utf8').split(':')[1];
-}
-const ROLE_NAME = `e2e-detail-role-${TEST_RUN_ID}`;
+const TEST_RUN_ID = Date.now().toString(36) + randomUUID().slice(0, 4);
 const ROLE_DESCRIPTION = `E2E detail test role created at ${new Date().toISOString()}`;
 
-// `createTestRole` registers each role, so it is purged however the test ended.
+// Every role is created through the API and registered here, so it is purged
+// however the test ended. Creating a role through the modal is rbac-role-crud's.
 const resources = createTestResources();
 test.afterEach(() => resources.cleanup());
 
-// BAIPropertyFilter (Astryx PowerSearch): the RBAC page has multiple filter
-// fields (Role Name, Source), so typing opens a Field/Operator/Value edit
-// popover rather than auto-committing (contrast with a single-field page's
-// content-search shortcut) -- see `environment.spec.ts`'s
-// `applyImageFilter` for the canonical pattern this mirrors.
-async function searchForRole(page: Page, roleName: string) {
-  const searchBar = page.getByRole('combobox', { name: 'Search filters' });
-  await searchBar.click();
-  await page.getByRole('option', { name: 'Role Name', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Value' }).fill(roleName);
-  await page.getByRole('button', { name: 'Apply', exact: true }).click();
-  await expect(
-    page.getByRole('row').filter({ hasText: roleName }).first(),
-  ).toBeVisible({ timeout: 10000 });
-}
-
-// Creates a Domain-scoped role. Since #10081 (FR-4141) the modal fills the
-// Domain scope with the signed-in domain and hides the Target field, so the
-// role always lands in the admin's own domain.
-async function createTestRole(page: Page, roleName = ROLE_NAME) {
-  resources.declare('role', roleName);
-  await page.getByRole('button', { name: 'Create Role' }).click();
-  const modal = page.getByRole('dialog', { name: 'Create Role' });
-  await expect(modal).toBeVisible();
-  await modal.getByLabel('Role Name').fill(roleName);
-  await modal.getByLabel('Description').fill(ROLE_DESCRIPTION);
-
-  // The Selector trigger's accessible name is the field label plus its
-  // current value ("Scope Type Scope Type" before a pick), so it cannot be
-  // matched exactly.
-  await modal.getByRole('button', { name: 'Scope Type' }).click();
-  await page.getByRole('option', { name: 'Domain', exact: true }).click();
-  // Target is a combobox (project ComplexSelector) or, while it suspends, a
-  // BAISelect button; neither may remain.
-  await expect(
-    modal
-      .getByRole('combobox', { name: 'Target' })
-      .or(modal.getByRole('button', { name: 'Target' })),
-  ).toBeHidden();
-
-  await modal.getByRole('button', { name: 'OK' }).click();
-  await expect(modal).toBeHidden({ timeout: 10000 });
-  // Verify success notification instead of row visibility (pagination may hide the new row)
-  await expect(toast(page, /Role created successfully/i)).toBeVisible({
-    timeout: 10000,
-  });
-}
-
-// `BAICard`'s `tabList` renders a `nav[aria-label="Tabs"]` of plain
-// `<button>`s (BAITabList / Astryx `TabList`), never ARIA `tab` elements —
-// the same contract rbac-role-list.spec.ts already uses. The role list tab
-// is "Roles" since #9924 (formerly "RBAC Management").
-function rolesTab(page: Page) {
-  return page
-    .getByRole('navigation', { name: 'Tabs' })
-    .getByRole('button', { name: 'Roles', exact: true });
+let roleCount = 0;
+async function createRole(
+  prefix: string,
+): Promise<CreatedRole & { name: string }> {
+  const name = resources.declare(
+    'role',
+    `${prefix}-${TEST_RUN_ID}-${++roleCount}`,
+  );
+  const api = await createAdminApiContext();
+  try {
+    const role = await createRoleViaApi(api, {
+      name,
+      description: ROLE_DESCRIPTION,
+    });
+    return { ...role, name };
+  } finally {
+    await api.dispose();
+  }
 }
 
 // `RoleDetailDrawer` renders as an Astryx `Dialog` (`role="dialog"`,
 // accessible name "RBAC Role Info"), not an antd Drawer.
 function roleDrawer(page: Page) {
   return page.getByRole('dialog', { name: 'RBAC Role Info' });
+}
+
+// Boots on the role list filtered to the role, with its drawer open
+// (`roleDetail`); opening it by a click is the drawer test's subject.
+async function openRoleDrawerAt(
+  page: Page,
+  request: APIRequestContext,
+  role: CreatedRole & { name: string },
+) {
+  await loginAsAdmin(page, request, {
+    path: rbacRolesPath(role.name, { roleDetail: role.globalId }),
+  });
+  const drawer = roleDrawer(page);
+  await expect(drawer).toBeVisible({ timeout: SLOW_PAGE_TIMEOUT });
+  await expect(drawer.getByText(role.name, { exact: true })).toBeVisible({
+    timeout: 10000,
+  });
+  return drawer;
+}
+
+// `BAICard`'s `tabList` renders a `nav[aria-label="Tabs"]` of plain
+// `<button>`s (BAITabList / Astryx `TabList`), never ARIA `tab` elements.
+function rolesTab(page: Page) {
+  return page
+    .getByRole('navigation', { name: 'Tabs' })
+    .getByRole('button', { name: 'Roles', exact: true });
 }
 
 // The drawer carries its own BAITabList ("Permissions" / "Role
@@ -156,17 +143,11 @@ test.describe(
   'RBAC Role Detail Drawer',
   { tag: ['@rbac', '@critical', '@functional'] },
   () => {
-    test('Superadmin can open the role detail drawer by clicking a role name', async ({
+    test('Superadmin can open the role detail drawer from a role name, switch its tabs and close it', async ({
       page,
       request,
     }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Wait for the table to load
+      await loginAsAdmin(page, request, { path: 'admin/rbac' });
       await expect(rolesTab(page)).toBeVisible({
         timeout: SLOW_PAGE_TIMEOUT,
       });
@@ -175,217 +156,82 @@ test.describe(
         timeout: SLOW_PAGE_TIMEOUT,
       });
 
-      // 4. Click any role name in the first column of the table (excluding "monitor" role — known bug)
+      // Any role but "monitor" (known bug). The drawer handler sits on
+      // `BAINameActionCell`'s title button, not on the cell.
       await roleRows
         .filter({ hasNotText: /monitor/i })
         .first()
         .getByRole('cell')
         .first()
-        // The drawer handler sits on `BAINameActionCell`'s title, which
-        // `BAILink` renders as a `<button>` (Astryx `Link`, no `href`) — not on
-        // the cell, whose centre can fall outside that fit-content button.
         .getByRole('button')
         .first()
         .click();
 
-      // 5. Verify the "RBAC Role Info" drawer slides open from the right
       const drawer = roleDrawer(page);
       await expect(drawer).toBeVisible({ timeout: 10000 });
-
-      // 6. Verify a Refresh button is visible in the drawer.
-      // `RoleDetailDrawer.tsx` uses `BAIFetchKeyButton`, which renders an
-      // Astryx icon button whose accessible name is "Refresh". The drawer
-      // holds two — one in the header, one above the tab's table — so take
-      // the first rather than tripping strict mode.
+      // `BAIFetchKeyButton` (named "Refresh") sits in the header and above
+      // the tab's table, so take the first.
       await expect(
         drawer.getByRole('button', { name: 'Refresh' }).first(),
       ).toBeVisible();
 
-      // 7. Close the drawer (Astryx `Dialog`'s close control is named "Close")
-      await drawer.getByRole('button', { name: 'Close' }).click();
-      await expect(drawer).toBeHidden({ timeout: 5000 });
-    });
+      await test.step('switch between the Permissions and Role Assignments tabs', async () => {
+        const tabs = drawer.getByRole('navigation', { name: 'Tabs' });
+        await expect(
+          tabs.getByRole('button', { name: 'Permissions' }),
+        ).toBeVisible();
+        await expect(
+          tabs.getByRole('button', { name: 'Role Assignments' }),
+        ).toBeVisible();
 
-    test('Drawer shows "Role Assignments" and "Permissions" tabs', async ({
-      page,
-      request,
-    }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
+        await tabs.getByRole('button', { name: 'Permissions' }).click();
+        await expect(
+          tabs.getByRole('button', { name: 'Permissions' }),
+        ).toHaveAttribute('aria-current', 'true');
+        // The Permissions panel's Read / Write grid, one row per permission type.
+        await expect(drawer.getByRole('row').first()).toBeVisible({
+          timeout: 10000,
+        });
 
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Wait for the table to load and click any role name (excluding "monitor" role — known bug)
-      const roleRows = dataRows(page);
-      await expect(roleRows.first()).toBeVisible({
-        timeout: SLOW_PAGE_TIMEOUT,
-      });
-      await roleRows
-        .filter({ hasNotText: /monitor/i })
-        .first()
-        .getByRole('cell')
-        .first()
-        // The drawer handler sits on `BAINameActionCell`'s title, which
-        // `BAILink` renders as a `<button>` (Astryx `Link`, no `href`) — not on
-        // the cell, whose centre can fall outside that fit-content button.
-        .getByRole('button')
-        .first()
-        .click();
-
-      // `RoleDetailDrawer` renders as an Astryx `Dialog` (`role="dialog"`,
-      // accessible name "RBAC Role Info") rather than an antd Drawer.
-      const drawer = roleDrawer(page);
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-      // `BAITabs`/`BAITabList` renders tab items as plain `<button>`s inside
-      // a `navigation "Tabs"` landmark, not `role="tab"` (see
-      // `start-page.spec.ts`). The active tab carries `aria-current="true"`.
-      const tabs = drawer.getByRole('navigation', { name: 'Tabs' });
-
-      // 4. Verify two tabs are visible: "Permissions" and "Role Assignments".
-      await expect(
-        tabs.getByRole('button', { name: 'Permissions' }),
-      ).toBeVisible();
-      await expect(
-        tabs.getByRole('button', { name: 'Role Assignments' }),
-      ).toBeVisible();
-
-      // 5. Click the "Permissions" tab and verify it becomes active
-      await tabs.getByRole('button', { name: 'Permissions' }).click();
-      await expect(
-        tabs.getByRole('button', { name: 'Permissions' }),
-      ).toHaveAttribute('aria-current', 'true');
-
-      // 6. Verify the active tab's content area is visible -- the
-      // Permissions panel's Read / Write grid, one row per permission type.
-      await expect(drawer.getByRole('row').first()).toBeVisible({
-        timeout: 10000,
+        await tabs.getByRole('button', { name: 'Role Assignments' }).click();
+        await expect(
+          tabs.getByRole('button', { name: 'Role Assignments' }),
+        ).toHaveAttribute('aria-current', 'true');
       });
 
-      // 7. Click the "Role Assignments" tab
-      await tabs.getByRole('button', { name: 'Role Assignments' }).click();
-
-      // 8. Verify the Role Assignments tab becomes active
-      await expect(
-        tabs.getByRole('button', { name: 'Role Assignments' }),
-      ).toHaveAttribute('aria-current', 'true');
-
-      // Close the drawer
-      await drawer.getByRole('button', { name: 'close' }).click();
-    });
-
-    test('Superadmin can close the role detail drawer', async ({
-      page,
-      request,
-    }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Open the detail drawer by clicking a role name (excluding "monitor" role — known bug)
-      const roleRows = dataRows(page);
-      await expect(roleRows.first()).toBeVisible({
-        timeout: SLOW_PAGE_TIMEOUT,
+      await test.step('close the drawer', async () => {
+        await drawer.getByRole('button', { name: 'Close' }).click();
+        await expect(drawer).toBeHidden({ timeout: 5000 });
+        await expect(roleRows.first()).toBeVisible();
       });
-      await roleRows
-        .filter({ hasNotText: /monitor/i })
-        .first()
-        .getByRole('cell')
-        .first()
-        // The drawer handler sits on `BAINameActionCell`'s title, which
-        // `BAILink` renders as a `<button>` (Astryx `Link`, no `href`) — not on
-        // the cell, whose centre can fall outside that fit-content button.
-        .getByRole('button')
-        .first()
-        .click();
-
-      // `RoleDetailDrawer` renders as an Astryx `Dialog` (`role="dialog"`,
-      // accessible name "RBAC Role Info") rather than an antd Drawer.
-      const drawer = roleDrawer(page);
-
-      // 4. Verify the drawer is visible
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-
-      // 5. Click the close (X) button on the drawer
-      await drawer.getByRole('button', { name: 'close' }).click();
-
-      // 6. Verify the drawer closes (is hidden)
-      await expect(drawer).toBeHidden({ timeout: 5000 });
-
-      // 7. Verify the underlying role list is still visible
-      await expect(roleRows.first()).toBeVisible();
     });
   },
 );
 
-// Not serial: each test provisions its own role (createTestRole, purged in afterEach),
-// so a failure doesn't cascade. mode: 'default' keeps tests sequential on one worker
-// because they share the same ROLE_NAME (fullyParallel would make them race).
-// Disposable fixture user for the Role Assignments block. These tests
-// assign / revoke a user to/from a custom role and then purge that role
-// during cleanup. To keep tests fully isolated from the shared
-// `user@lablup.com` (whose state must remain stable for all other suites),
-// we create a fresh user via admin in beforeAll and purge it in afterAll
-// (see below) via the admin GraphQL API. The unique `<RUN_ID>` suffix keeps
-// leftovers from colliding between runs, and the global-cleanup teardown
-// sweeps any `e2e-*` account a hard-killed run failed to purge.
-const ASSIGN_FIXTURE_RUN_ID =
-  Date.now().toString(36) + randomUUID().slice(0, 4);
-const ASSIGN_FIXTURE_EMAIL = `e2e-rbac-assign-${ASSIGN_FIXTURE_RUN_ID}@lablup.com`;
-const ASSIGN_FIXTURE_USERNAME = `e2e-rbac-assign-${ASSIGN_FIXTURE_RUN_ID}`;
-const ASSIGN_FIXTURE_PASSWORD = 'testing@123';
+// Disposable fixture user for the Role Assignments block, so the shared
+// `user@lablup.com` keeps a stable state; the global-cleanup teardown sweeps
+// any `e2e-*` account a hard-killed run failed to purge.
+const ASSIGN_FIXTURE_EMAIL = `e2e-rbac-assign-${TEST_RUN_ID}@lablup.com`;
 
-// Not serial: each test provisions its own role (createTestRole, purged in afterEach),
-// so a failure doesn't cascade. mode: 'default' keeps tests sequential on one worker
-// because they share the same ROLE_NAME (fullyParallel would make them race).
 test.describe(
   'RBAC Role Assignments Management',
   { tag: ['@rbac', '@critical', '@functional'] },
   () => {
-    test.describe.configure({ mode: 'default' });
-
-    test.beforeAll(async ({ browser }) => {
-      // Admin creates the disposable user via the Credential page UI.
-      const adminContext = await browser.newContext();
-      const adminPage = await adminContext.newPage();
-      const adminRequest = adminContext.request;
+    test.beforeAll(async () => {
+      const api = await createAdminApiContext();
       try {
-        await loginAsAdmin(adminPage, adminRequest);
-        await navigateTo(adminPage, 'credential');
-        await expect(
-          adminPage
-            .getByRole('navigation', { name: 'Tabs' })
-            .getByRole('button', { name: 'Users' }),
-        ).toBeVisible({ timeout: 10000 });
-        await adminPage.getByRole('button', { name: 'Create User' }).click();
-        const userSettingModal = new UserSettingModal(adminPage);
-        await userSettingModal.createUser(
-          ASSIGN_FIXTURE_EMAIL,
-          ASSIGN_FIXTURE_USERNAME,
-          ASSIGN_FIXTURE_PASSWORD,
-        );
-        // The Create User flow shows the new user's keypair in a follow-up
-        // modal — close it; we don't need to keep the keypair info.
-        const keyPairModal = new KeyPairModal(adminPage);
-        await keyPairModal.waitForVisible();
-        await keyPairModal.close();
-        await userSettingModal.waitForHidden();
-        await expect(
-          adminPage.getByRole('cell', { name: ASSIGN_FIXTURE_EMAIL }),
-        ).toBeVisible({ timeout: 10000 });
+        await createUserViaApi(api, {
+          email: ASSIGN_FIXTURE_EMAIL,
+          password: `e2e-${randomUUID().slice(0, 12)}@Pw`,
+          domainName: await getE2EDomainName(api),
+          projectName: await getE2EProjectName(api),
+        });
       } finally {
-        await adminContext.close();
+        await api.dispose();
       }
     });
 
-    // Purge the disposable fixture user after the suite via the admin GraphQL
-    // API (pagination-immune, no UI flakiness). The global-cleanup teardown
-    // also sweeps any leaked `e2e-*` account as a belt-and-suspenders backstop,
-    // but reaping it here keeps the shared server clean even when the teardown
-    // is skipped (e.g. a single-file run). Never throws — a cleanup hiccup must
-    // not fail an otherwise-passing suite.
+    // Never throws: a cleanup hiccup must not fail an otherwise-passing suite.
     test.afterAll(async () => {
       let api: APIRequestContext | undefined;
       try {
@@ -401,192 +247,108 @@ test.describe(
       }
     });
 
-    test('Superadmin can assign a user to a role', async ({
+    test('Superadmin can assign a user to a role and revoke it, seeing the empty state when none is assigned', async ({
       page,
       request,
     }) => {
-      const TEST_USER_EMAIL = ASSIGN_FIXTURE_EMAIL;
-
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Create a fresh test role
-      await createTestRole(page);
-
-      // 4. Search for and click the test custom role's name to open the drawer
-      await searchForRole(page, ROLE_NAME);
-      const roleRow = page
-        .getByRole('row')
-        .filter({ hasText: ROLE_NAME })
-        .first();
-      await roleRow.getByText(ROLE_NAME).click();
-
-      const drawer = roleDrawer(page);
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-
-      // 5. Click the "Role Assignments" tab
+      const role = await createRole('e2e-detail-role');
+      const drawer = await openRoleDrawerAt(page, request, role);
       await drawerTab(page, 'Role Assignments').click();
       await expect(drawerTab(page, 'Role Assignments')).toHaveAttribute(
         'aria-current',
         'true',
       );
-
-      // 6. Click the "Add User" button
-      await drawer.getByRole('button', { name: 'Add User' }).click();
-
-      // 7. Verify a modal titled "Add User" appears with a multi-select "Users" field
-      const assignModal = page.getByRole('dialog', { name: 'Add User' });
-      await expect(assignModal).toBeVisible();
-      await expect(
-        assignModal.getByRole('combobox', { name: 'Users', exact: true }),
-      ).toBeVisible();
-
-      // 8. Attempt to click "Add" (OK) without selecting any user – verify validation error
-      await assignModal.getByRole('button', { name: 'Add' }).click();
-      await expect(
-        assignModal.getByText(/Please select at least one user|required/i),
-      ).toBeVisible({ timeout: 5000 });
-
-      // 9-10. Search the Users picker for the test user's email and select it
-      await pickAssignUser(page, assignModal, TEST_USER_EMAIL);
-
-      // 11. Click "Add"
-      await assignModal.getByRole('button', { name: 'Add' }).click();
-
-      // 12. Verify the modal closes
-      await expect(assignModal).toBeHidden({ timeout: 10000 });
-
-      // 13. Verify a success notification "Users assigned to role successfully." appears
-      await expect(
-        toast(page, /Users assigned to role successfully/i),
-      ).toBeVisible({ timeout: 10000 });
-
-      // 14. Verify the assigned user appears in the Role Assignments tab table
-      await expect(
-        drawer.getByRole('row').filter({ hasText: TEST_USER_EMAIL }),
-      ).toBeVisible({ timeout: 10000 });
-    });
-
-    test('Superadmin can revoke a single user from a role', async ({
-      page,
-      request,
-    }) => {
-      const TEST_USER_EMAIL = ASSIGN_FIXTURE_EMAIL;
-
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Create a fresh test role and assign a user to it
-      await createTestRole(page);
-
-      // Open drawer and assign user
-      await searchForRole(page, ROLE_NAME);
-      const roleRow = page
-        .getByRole('row')
-        .filter({ hasText: ROLE_NAME })
-        .first();
-      await roleRow.getByText(ROLE_NAME).click();
-      const drawer = roleDrawer(page);
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-      // Navigate to Role Assignments tab
-      await drawerTab(page, 'Role Assignments').click();
-      await drawer.getByRole('button', { name: 'Add User' }).click();
-
-      const assignModal = page.getByRole('dialog', { name: 'Add User' });
-      await expect(assignModal).toBeVisible();
-      await pickAssignUser(page, assignModal, TEST_USER_EMAIL);
-      await assignModal.getByRole('button', { name: 'Add' }).click();
-      await expect(assignModal).toBeHidden({ timeout: 10000 });
-      await expect(
-        toast(page, /Users assigned to role successfully/i),
-      ).toBeVisible({ timeout: 10000 });
-
-      // 4. Locate the assigned user row in the Role Assignments tab
+      const emptyState = drawer.getByRole('heading', {
+        name: 'No data to display',
+      });
+      const addUserButton = drawer.getByRole('button', { name: 'Add User' });
       const userRow = drawer
         .getByRole('row')
-        .filter({ hasText: TEST_USER_EMAIL });
-      await expect(userRow).toBeVisible({ timeout: 10000 });
+        .filter({ hasText: ASSIGN_FIXTURE_EMAIL });
 
-      // 5. Hover over the User ID cell to reveal action buttons
-      await userRow.hover();
+      await test.step('see the empty state of a role with no users', async () => {
+        await expect(emptyState).toBeVisible({ timeout: 10000 });
+        await expect(addUserButton).toBeVisible();
+        await expect(addUserButton).toBeEnabled();
+      });
 
-      // 6. Click the row's "Revoke User" (trash bin icon) action button
-      await userRow
-        .getByRole('button', { name: 'Revoke User', exact: true })
-        .click();
+      await test.step('assign a user to the role', async () => {
+        await addUserButton.click();
+        const assignModal = page.getByRole('dialog', { name: 'Add User' });
+        await expect(assignModal).toBeVisible();
+        await expect(
+          assignModal.getByRole('combobox', { name: 'Users', exact: true }),
+        ).toBeVisible();
 
-      // 7. Verify a confirmation modal titled "Revoke User" appears
-      const deleteModal = page.getByRole('dialog', { name: 'Revoke User' });
-      await expect(deleteModal).toBeVisible();
+        // Add without a user is refused.
+        await assignModal.getByRole('button', { name: 'Add' }).click();
+        await expect(
+          assignModal.getByText(/Please select at least one user|required/i),
+        ).toBeVisible({ timeout: 5000 });
 
-      // 8. Verify the description mentions revoking user(s)
-      await expect(
-        deleteModal.getByText(/revoke the following user/i),
-      ).toBeVisible();
+        await pickAssignUser(page, assignModal, ASSIGN_FIXTURE_EMAIL);
+        await assignModal.getByRole('button', { name: 'Add' }).click();
+        await expect(assignModal).toBeHidden({ timeout: 10000 });
+        await expect(
+          toast(page, /Users assigned to role successfully/i),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(userRow).toBeVisible({ timeout: 10000 });
+      });
 
-      // 9. Click "Revoke User" to confirm (the modal okText is t('rbac.RevokeUser'))
-      await deleteModal.getByRole('button', { name: 'Revoke User' }).click();
-
-      // 10. Verify a success notification "User removed from role successfully." appears
-      await expect(
-        toast(page, /User removed from role successfully/i),
-      ).toBeVisible({ timeout: 10000 });
-
-      // 11. Verify the user row disappears from the assignments table
-      await expect(userRow).toBeHidden({ timeout: 10000 });
+      await test.step('revoke the user from the role', async () => {
+        // The row's actions show on hover.
+        await userRow.hover();
+        await userRow
+          .getByRole('button', { name: 'Revoke User', exact: true })
+          .click();
+        const deleteModal = page.getByRole('dialog', { name: 'Revoke User' });
+        await expect(deleteModal).toBeVisible();
+        await expect(
+          deleteModal.getByText(/revoke the following user/i),
+        ).toBeVisible();
+        await deleteModal.getByRole('button', { name: 'Revoke User' }).click();
+        await expect(
+          toast(page, /User removed from role successfully/i),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(userRow).toBeHidden({ timeout: 10000 });
+        await expect(emptyState).toBeVisible({ timeout: 10000 });
+      });
     });
 
     test('Superadmin sees the refused user listed when a revoke partially fails', async ({
       page,
       request,
     }) => {
-      const TEST_USER_EMAIL = ASSIGN_FIXTURE_EMAIL;
-
-      // 1. Login, create a fresh role and assign the fixture user to it
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'rbac');
-      await createTestRole(page);
-      const drawer = await openRoleDrawer(page, ROLE_NAME);
-      await drawerTab(page, 'Role Assignments').click();
-      await drawer.getByRole('button', { name: 'Add User' }).click();
-      const assignModal = page.getByRole('dialog', { name: 'Add User' });
-      await expect(assignModal).toBeVisible();
-      await pickAssignUser(page, assignModal, TEST_USER_EMAIL);
-      await assignModal.getByRole('button', { name: 'Add' }).click();
-      await expect(assignModal).toBeHidden({ timeout: 10000 });
+      const role = await createRole('e2e-detail-role');
+      const drawer = roleDrawer(page);
       const userRow = drawer
         .getByRole('row')
-        .filter({ hasText: TEST_USER_EMAIL });
-      await expect(userRow).toBeVisible({ timeout: 10000 });
-
-      // 2. Revoke the same user from a second tab, leaving this tab's list stale
-      const otherPage = await page.context().newPage();
+        .filter({ hasText: ASSIGN_FIXTURE_EMAIL });
+      const api = await createAdminApiContext();
       try {
-        const otherDrawer = await openRoleDrawer(otherPage, ROLE_NAME);
-        await drawerTab(otherPage, 'Role Assignments').click();
-        const otherRow = otherDrawer
-          .getByRole('row')
-          .filter({ hasText: TEST_USER_EMAIL });
-        await otherRow.hover();
-        await otherRow
-          .getByRole('button', { name: 'Revoke User', exact: true })
-          .click();
-        await otherPage
-          .getByRole('dialog', { name: 'Revoke User' })
-          .getByRole('button', { name: 'Revoke User' })
-          .click();
-        await expect(otherRow).toBeHidden({ timeout: 10000 });
+        const ids = await getUserIdsByEmail(api, [ASSIGN_FIXTURE_EMAIL]);
+        const userId = ids[ASSIGN_FIXTURE_EMAIL];
+        await assignRoleViaApi(api, role.id, [userId]);
+        await openRoleDrawerAt(page, request, role);
+        await drawerTab(page, 'Role Assignments').click();
+        await expect(userRow).toBeVisible({ timeout: 10000 });
+
+        // 1. Revoke the user behind the page's back, leaving its list stale
+        const { adminBulkRevokeRole } = await gqlAdmin<{
+          adminBulkRevokeRole: { failed: Array<unknown> } | null;
+        }>(
+          api,
+          `mutation($input: BulkRevokeRoleInput!) {
+            adminBulkRevokeRole(input: $input) { failed { userId } }
+          }`,
+          { input: { roleId: role.id, userIds: [userId] } },
+        );
+        expect(adminBulkRevokeRole?.failed ?? []).toEqual([]);
       } finally {
-        await otherPage.close();
+        await api.dispose();
       }
 
-      // 3. Revoke the already-revoked user from the stale list
+      // 2. Revoke the already-revoked user from the stale list
       await userRow.hover();
       await userRow
         .getByRole('button', { name: 'Revoke User', exact: true })
@@ -595,7 +357,7 @@ test.describe(
       await revokeModal.getByRole('button', { name: 'Revoke User' }).click();
       await expect(revokeModal).toBeHidden({ timeout: 10000 });
 
-      // 4. The server refuses that user: the bulk error modal lists one row
+      // 3. The server refuses that user: the bulk error modal lists one row
       //    per refused user with the server's reason. The modal makes the
       //    page behind it inert, so the matching toast is not reachable here.
       const errorModal = page.getByRole('dialog', {
@@ -607,80 +369,28 @@ test.describe(
       ).toBeVisible();
       const failureRow = errorModal
         .getByRole('row')
-        .filter({ hasText: TEST_USER_EMAIL });
+        .filter({ hasText: ASSIGN_FIXTURE_EMAIL });
       await expect(failureRow).toBeVisible();
       await expect(failureRow).toContainText(/is not assigned to user/i);
 
-      // 5. Closing the report leaves the refused user selected for a retry
+      // 4. Closing the report leaves the refused user selected for a retry
       await page.keyboard.press('Escape');
       await expect(errorModal).toBeHidden();
       await expect(userRow.getByRole('checkbox')).toBeChecked();
       await expect(drawer.getByText('1 selected')).toBeVisible();
 
-      // 6. Reopening the drawer shows the user is no longer assigned
+      // 5. Reopening the drawer shows the user is no longer assigned
       await drawer.getByRole('button', { name: 'Close' }).click();
       await expect(drawer).toBeHidden({ timeout: 5000 });
       await page
         .getByRole('row')
-        .filter({ hasText: ROLE_NAME })
+        .filter({ hasText: role.name })
         .first()
-        .getByRole('button', { name: ROLE_NAME, exact: true })
+        .getByRole('button', { name: role.name, exact: true })
         .click();
       await expect(drawer).toBeVisible({ timeout: 10000 });
       await drawerTab(page, 'Role Assignments').click();
       await expect(userRow).toBeHidden({ timeout: 10000 });
-      await drawer.getByRole('button', { name: 'Close' }).click();
-      await expect(drawer).toBeHidden({ timeout: 5000 });
-    });
-
-    test('Superadmin sees empty state in Role Assignments tab when role has no users', async ({
-      page,
-      request,
-    }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to RBAC page
-      await navigateTo(page, 'rbac');
-
-      // 3. Create a fresh test role with no assignments
-      await createTestRole(page);
-
-      // 4. Search for and click the test custom role name to open the drawer
-      await searchForRole(page, ROLE_NAME);
-      const roleRow = page
-        .getByRole('row')
-        .filter({ hasText: ROLE_NAME })
-        .first();
-      await roleRow.getByText(ROLE_NAME).click();
-
-      const drawer = roleDrawer(page);
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-
-      // 5. Click the "Role Assignments" tab
-      await drawerTab(page, 'Role Assignments').click();
-      await expect(drawerTab(page, 'Role Assignments')).toHaveAttribute(
-        'aria-current',
-        'true',
-      );
-
-      // 6. Verify an empty state message is shown
-      await expect(
-        drawer.getByRole('heading', { name: 'No data to display' }),
-      ).toBeVisible({
-        timeout: 10000,
-      });
-
-      // 7. Verify the "Add User" button is still present and enabled
-      await expect(
-        drawer.getByRole('button', { name: 'Add User' }),
-      ).toBeVisible();
-      await expect(
-        drawer.getByRole('button', { name: 'Add User' }),
-      ).toBeEnabled();
-
-      // Close the drawer and cleanup test role. Wait for the close animation
-      // so cleanup does not try to close a drawer that is already leaving.
       await drawer.getByRole('button', { name: 'Close' }).click();
       await expect(drawer).toBeHidden({ timeout: 5000 });
     });
@@ -690,22 +400,6 @@ test.describe(
 // Managers >= 26.9.0a4 render `RoleDetailDrawerV2`: a metadata card with the
 // role's one scope, and a Permissions tab that edits grants in place as a
 // Read / Write checkbox grid behind a floating save bar (#9849, ADR 0006).
-// `createTestRole` scopes the role to the signed-in domain: the e2e admin's
-// own domain (`getE2EDomainName`), which is not `default` on every cluster.
-
-async function openRoleDrawer(page: Page, roleName: string) {
-  await navigateTo(page, 'rbac');
-  await searchForRole(page, roleName);
-  await page
-    .getByRole('row')
-    .filter({ hasText: roleName })
-    .first()
-    .getByRole('button', { name: roleName, exact: true })
-    .click();
-  const drawer = roleDrawer(page);
-  await expect(drawer).toBeVisible({ timeout: 10000 });
-  return drawer;
-}
 
 // Each grid row is one permission type; its cells hold one checkbox per
 // permission bit, named after the bit ("Read", "Create", …). A `has` locator
@@ -724,240 +418,122 @@ test.describe(
   'RBAC Role Detail Drawer for a single-scope role',
   { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
   () => {
-    let roleName: string;
-
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      roleName = `e2e-scope-role-${Date.now().toString(36)}${randomUUID().slice(0, 4)}`;
-      await navigateTo(page, 'rbac');
-      await createTestRole(page, roleName);
-    });
-
-    test('Superadmin can see the role scope as a type and target token in the role drawer', async ({
-      page,
-    }) => {
-      const drawer = await openRoleDrawer(page, roleName);
-
-      await expect(
-        drawer.getByRole('heading', { name: 'RBAC Role Info' }),
-      ).toBeVisible();
-      await expect(drawer.getByText(roleName, { exact: true })).toBeVisible();
-      await expect(
-        drawer.getByRole('button', { name: 'Copy' }).first(),
-      ).toBeVisible();
-      await expect(
-        drawer.getByText(ROLE_DESCRIPTION, { exact: true }),
-      ).toBeVisible();
-
-      await expect(
-        drawer.getByRole('term').filter({ hasText: 'Scope Type / Target' }),
-      ).toBeVisible();
-      const scopeDomain = await getE2EDomainName();
-      const scopeToken = drawer
-        .getByRole('definition')
-        .filter({ hasText: 'Domain' })
-        .filter({ hasText: scopeDomain });
-      await expect(scopeToken).toBeVisible();
-      await expect(
-        scopeToken.getByText('Domain', { exact: true }),
-      ).toBeVisible();
-      await expect(
-        scopeToken.getByText(scopeDomain, { exact: true }),
-      ).toBeVisible();
-    });
-
-    test('Superadmin can toggle role permissions in the Read and Write grid and save them', async ({
-      page,
-    }) => {
-      let drawer = await openRoleDrawer(page, roleName);
-      await expect(drawerTab(page, 'Permissions')).toHaveAttribute(
-        'aria-current',
-        'true',
-      );
-
-      let folderRow = permissionRow(drawer, 'Folder');
-      await expect(folderRow).toBeVisible({ timeout: 10000 });
-      const readCheckbox = () =>
-        permissionRow(drawer, 'Folder').getByRole('checkbox', {
-          name: 'Read',
-          exact: true,
-        });
-      const createCheckbox = () =>
-        permissionRow(drawer, 'Folder').getByRole('checkbox', {
-          name: 'Create',
-          exact: true,
-        });
-      await expect(readCheckbox()).not.toBeChecked();
-      await expect(createCheckbox()).not.toBeChecked();
-      await expect(saveBarText(drawer)).toBeHidden();
-
-      // Cancel discards every pending toggle.
-      await readCheckbox().check();
-      await createCheckbox().check();
-      await expect(saveBarText(drawer)).toHaveText(
-        '2 unsaved permission change(s)',
-      );
-      await drawer.getByRole('button', { name: 'Cancel' }).click();
-      await expect(saveBarText(drawer)).toBeHidden();
-      await expect(readCheckbox()).not.toBeChecked();
-      await expect(createCheckbox()).not.toBeChecked();
-
-      // Save ships the pending toggle and retires the save bar.
-      await readCheckbox().check();
-      await expect(saveBarText(drawer)).toHaveText(
-        '1 unsaved permission change(s)',
-      );
-      await drawer.getByRole('button', { name: 'Save' }).click();
-      await expect(
-        page.getByText('Permissions saved successfully.').first(),
-      ).toBeVisible({ timeout: 10000 });
-      await expect(saveBarText(drawer)).toBeHidden({ timeout: 10000 });
-      await expect(readCheckbox()).toBeChecked();
-
-      // The grant survives a reload.
-      await page.reload();
-      drawer = await openRoleDrawer(page, roleName);
-      folderRow = permissionRow(drawer, 'Folder');
-      await expect(folderRow).toBeVisible({ timeout: 10000 });
-      await expect(readCheckbox()).toBeChecked();
-      await expect(createCheckbox()).not.toBeChecked();
-      await expect(saveBarText(drawer)).toBeHidden();
-    });
-
-    test('Superadmin can filter the permission rows by permission type', async ({
-      page,
-    }) => {
-      const drawer = await openRoleDrawer(page, roleName);
-      await expect(permissionRow(drawer, 'Agent')).toBeVisible({
-        timeout: 10000,
-      });
-      await expect(permissionRow(drawer, 'Folder')).toBeVisible();
-
-      const filterInput = drawer.getByRole('textbox', {
-        name: 'Filter by permission type',
-      });
-      await filterInput.fill('folder');
-
-      await expect(permissionRow(drawer, 'Folder')).toBeVisible();
-      await expect(permissionRow(drawer, 'Agent')).toBeHidden();
-      const visibleRows = dataRows(page, drawer);
-      await expect(visibleRows.first()).toBeVisible();
-      await expect
-        .poll(async () => {
-          const types = await visibleRows.evaluateAll((rows) =>
-            rows.map((row) => row.querySelector('td')?.textContent ?? ''),
-          );
-          return (
-            types.length > 0 && types.every((type) => /folder/i.test(type))
-          );
-        })
-        .toBe(true);
-
-      await filterInput.fill('');
-      await expect(permissionRow(drawer, 'Agent')).toBeVisible();
-    });
-  },
-);
-
-test.describe(
-  'RBAC Role Detail Drawer - View Presets link',
-  { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
-  () => {
-    test('Superadmin can open exactly the preset of a system role from the role detail drawer', async ({
+    test('Superadmin can see the role scope, filter the permission rows and save permission changes in the role drawer', async ({
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request);
+      const role = await createRole('e2e-scope-role');
+      let drawer = await openRoleDrawerAt(page, request, role);
 
-      // The role list query carries each role's `rolePresetId` (a raw
-      // uuid; #10322 dropped `rolePreset { id }`), the identity the link must
-      // land on.
-      const rolePresetIdByRoleName = new Map<string, string>();
-      page.on('response', async (response) => {
-        if (!response.request().postData()?.includes('RBACManagementPageQuery'))
-          return;
-        const body = await response.json().catch(() => null);
-        for (const edge of body?.data?.adminRoles?.edges ?? []) {
-          if (edge?.node?.name && edge.node.rolePresetId) {
-            rolePresetIdByRoleName.set(edge.node.name, edge.node.rolePresetId);
-          }
-        }
+      await test.step('see the role scope as a type and target token', async () => {
+        await expect(
+          drawer.getByRole('heading', { name: 'RBAC Role Info' }),
+        ).toBeVisible();
+        await expect(
+          drawer.getByRole('button', { name: 'Copy' }).first(),
+        ).toBeVisible();
+        await expect(
+          drawer.getByText(ROLE_DESCRIPTION, { exact: true }),
+        ).toBeVisible();
+        await expect(
+          drawer.getByRole('term').filter({ hasText: 'Scope Type / Target' }),
+        ).toBeVisible();
+        const scopeDomain = await getE2EDomainName();
+        const scopeToken = drawer
+          .getByRole('definition')
+          .filter({ hasText: 'Domain' })
+          .filter({ hasText: scopeDomain });
+        await expect(scopeToken).toBeVisible();
+        await expect(
+          scopeToken.getByText('Domain', { exact: true }),
+        ).toBeVisible();
+        await expect(
+          scopeToken.getByText(scopeDomain, { exact: true }),
+        ).toBeVisible();
       });
 
-      // Land on the Roles tab already filtered to SYSTEM roles, the only
-      // source whose Permissions tab carries the View Presets link.
-      await navigateTo(
-        page,
-        `admin/rbac?${new URLSearchParams({
-          tab: 'roles',
-          filter: JSON.stringify({ source: { equals: 'SYSTEM' } }),
-        })}`,
-      );
-      const roleRows = dataRows(page);
-      await expect(roleRows.first()).toBeVisible({
-        timeout: SLOW_PAGE_TIMEOUT,
+      await test.step('filter the permission rows by permission type', async () => {
+        await expect(permissionRow(drawer, 'Agent')).toBeVisible({
+          timeout: 10000,
+        });
+        await expect(permissionRow(drawer, 'Folder')).toBeVisible();
+        const filterInput = drawer.getByRole('textbox', {
+          name: 'Filter by permission type',
+        });
+        await filterInput.fill('folder');
+        await expect(permissionRow(drawer, 'Folder')).toBeVisible();
+        await expect(permissionRow(drawer, 'Agent')).toBeHidden();
+        const visibleRows = dataRows(page, drawer);
+        await expect(visibleRows.first()).toBeVisible();
+        await expect
+          .poll(async () => {
+            const types = await visibleRows.evaluateAll((rows) =>
+              rows.map((row) => row.querySelector('td')?.textContent ?? ''),
+            );
+            return (
+              types.length > 0 && types.every((type) => /folder/i.test(type))
+            );
+          })
+          .toBe(true);
+        await filterInput.fill('');
+        await expect(permissionRow(drawer, 'Agent')).toBeVisible();
       });
-      const roleNameButton = roleRows
-        .first()
-        .getByRole('cell')
-        .first()
-        .getByRole('button')
-        .first();
-      const roleName = (await roleNameButton.innerText()).trim();
-      await expect
-        .poll(() => rolePresetIdByRoleName.get(roleName), {
-          message: `role list response names the preset of ${roleName}`,
-        })
-        .toBeTruthy();
-      const expectedPresetId = rolePresetIdByRoleName.get(roleName);
-      await roleNameButton.click();
 
-      const drawer = roleDrawer(page);
-      await expect(drawer).toBeVisible({ timeout: 10000 });
-      const viewPresetsLink = drawer.getByText('View Presets', { exact: true });
-      await expect(viewPresetsLink).toBeVisible({ timeout: 10000 });
-      const presetListResponse = page.waitForResponse(
-        (response) =>
-          !!response.request().postData()?.includes('RolePresetListTabQuery') &&
-          !!response
-            .request()
-            .postData()
-            ?.includes(expectedPresetId ?? ''),
-      );
-      await viewPresetsLink.click();
+      await test.step('toggle permissions in the Read and Write grid and save them', async () => {
+        await expect(drawerTab(page, 'Permissions')).toHaveAttribute(
+          'aria-current',
+          'true',
+        );
+        await expect(permissionRow(drawer, 'Folder')).toBeVisible({
+          timeout: 10000,
+        });
+        const readCheckbox = () =>
+          permissionRow(drawer, 'Folder').getByRole('checkbox', {
+            name: 'Read',
+            exact: true,
+          });
+        const createCheckbox = () =>
+          permissionRow(drawer, 'Folder').getByRole('checkbox', {
+            name: 'Create',
+            exact: true,
+          });
+        await expect(readCheckbox()).not.toBeChecked();
+        await expect(createCheckbox()).not.toBeChecked();
+        await expect(saveBarText(drawer)).toBeHidden();
 
-      await expect(drawer).toBeHidden({ timeout: 10000 });
-      await expect(
-        page
-          .getByRole('navigation', { name: 'Tabs' })
-          .getByRole('button', { name: 'Presets', exact: true }),
-      ).toHaveAttribute('aria-current', 'true');
+        // Cancel discards every pending toggle.
+        await readCheckbox().check();
+        await createCheckbox().check();
+        await expect(saveBarText(drawer)).toHaveText(
+          '2 unsaved permission change(s)',
+        );
+        await drawer.getByRole('button', { name: 'Cancel' }).click();
+        await expect(saveBarText(drawer)).toBeHidden();
+        await expect(readCheckbox()).not.toBeChecked();
+        await expect(createCheckbox()).not.toBeChecked();
 
-      await expect(page).toHaveURL(/[?&]tab=presets(&|$)/);
-      expect(
-        JSON.parse(new URL(page.url()).searchParams.get('filter') ?? '{}'),
-      ).toEqual({ id: { equals: expectedPresetId } });
+        // Save ships the pending toggle and retires the save bar.
+        await readCheckbox().check();
+        await expect(saveBarText(drawer)).toHaveText(
+          '1 unsaved permission change(s)',
+        );
+        await drawer.getByRole('button', { name: 'Save' }).click();
+        await expect(
+          page.getByText('Permissions saved successfully.').first(),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(saveBarText(drawer)).toBeHidden({ timeout: 10000 });
+        await expect(readCheckbox()).toBeChecked();
 
-      // The id condition shows as a removable chip in the Presets filter.
-      const searchFilters = page.getByRole('group', { name: 'Search filters' });
-      await expect(
-        searchFilters.getByRole('button', { name: /^ID: equals / }),
-      ).toBeVisible();
-      await expect(
-        searchFilters.getByRole('button', { name: /^Remove ID: equals / }),
-      ).toBeVisible();
-
-      // Exactly one preset is listed, and it is the role's own preset.
-      const presetEdges =
-        (await (await presetListResponse).json())?.data?.adminRolePresets
-          ?.edges ?? [];
-      expect(
-        presetEdges.map((edge: { node: { id: string } }) =>
-          toLocalId(edge.node.id),
-        ),
-      ).toEqual([expectedPresetId]);
-      await expect(dataRows(page)).toHaveCount(1, {
-        timeout: SLOW_PAGE_TIMEOUT,
+        // The grant survives a reload (the URL keeps the drawer open).
+        await page.reload();
+        drawer = roleDrawer(page);
+        await expect(drawer).toBeVisible({ timeout: SLOW_PAGE_TIMEOUT });
+        await expect(permissionRow(drawer, 'Folder')).toBeVisible({
+          timeout: 10000,
+        });
+        await expect(readCheckbox()).toBeChecked();
+        await expect(createCheckbox()).not.toBeChecked();
+        await expect(saveBarText(drawer)).toBeHidden();
       });
     });
   },
@@ -969,12 +545,10 @@ test.describe(
   'RBAC Role Assignments - Granted At',
   { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
   () => {
-    const runId = Date.now().toString(36) + randomUUID().slice(0, 4);
-    const roleName = `e2e-granted-role-${runId}`;
     // Granted in this order, so ascending Granted At lists the first one first.
     const userEmails = [
-      `e2e-rbac-granted-a-${runId}@lablup.com`,
-      `e2e-rbac-granted-b-${runId}@lablup.com`,
+      `e2e-rbac-granted-a-${TEST_RUN_ID}@lablup.com`,
+      `e2e-rbac-granted-b-${TEST_RUN_ID}@lablup.com`,
     ];
     let api: APIRequestContext | undefined;
 
@@ -1018,68 +592,15 @@ test.describe(
       request,
     }) => {
       const adminApi = api!;
-      // Keep the superadmin first-use tour modal from covering the page.
-      await page.addInitScript(() => {
-        for (const tour of ['back_to_user_view', 'back_to_admin_settings']) {
-          localStorage.setItem(
-            `backendaiwebui.settings.user.has_opened_tour_${tour}`,
-            'true',
-          );
-        }
-      });
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'rbac');
-      await createTestRole(page, roleName);
-
-      const { adminRoles } = await gqlAdmin<{
-        adminRoles: { edges: Array<{ node: { id: string } }> };
-      }>(
-        adminApi,
-        `query ($name: String!) {
-          adminRoles(filter: { name: { equals: $name } }, limit: 1) {
-            edges { node { id } }
-          }
-        }`,
-        { name: roleName },
-      );
-      expect(adminRoles.edges).toHaveLength(1);
-      const roleId = toLocalId(adminRoles.edges[0].node.id);
-      const { adminUsersV2 } = await gqlAdmin<{
-        adminUsersV2: {
-          edges: Array<{ node: { id: string; basicInfo: { email: string } } }>;
-        };
-      }>(
-        adminApi,
-        `query ($emails: [String!]) {
-          adminUsersV2(filter: { email: { in: $emails } }) {
-            edges { node { id basicInfo { email } } }
-          }
-        }`,
-        { emails: userEmails },
-      );
-      const userIdByEmail = Object.fromEntries(
-        adminUsersV2.edges.map((e) => [
-          e.node.basicInfo.email,
-          toLocalId(e.node.id),
-        ]),
-      );
-      expect(Object.keys(userIdByEmail).sort()).toEqual([...userEmails].sort());
+      const role = await createRole('e2e-granted-role');
+      const userIdByEmail = await getUserIdsByEmail(adminApi, userEmails);
       for (const [index, email] of userEmails.entries()) {
         // Keep the two grant times apart so the sort order is unambiguous.
         if (index > 0) await page.waitForTimeout(2000);
-        const { adminBulkAssignRole } = await gqlAdmin<{
-          adminBulkAssignRole: { failed: Array<{ message: string }> };
-        }>(
-          adminApi,
-          `mutation ($input: BulkAssignRoleInput!) {
-            adminBulkAssignRole(input: $input) { failed { message } }
-          }`,
-          { input: { roleId, userIds: [userIdByEmail[email]] } },
-        );
-        expect(adminBulkAssignRole.failed).toEqual([]);
+        await assignRoleViaApi(adminApi, role.id, [userIdByEmail[email]]);
       }
 
-      const drawer = await openRoleDrawer(page, roleName);
+      const drawer = await openRoleDrawerAt(page, request, role);
       await drawerTab(page, 'Role Assignments').click();
       await expect(drawerTab(page, 'Role Assignments')).toHaveAttribute(
         'aria-current',

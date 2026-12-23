@@ -2,6 +2,8 @@
 
 > Decision 6 "Own Suspense"는 [ADR 0051](0051-suspense-boundary-placed-by-the-caller.ko.md)이 고쳤다
 
+> launcher route의 URL 처리(section 1의 행, section 4)는 [ADR 0057](0057-launcher-route-token-removal-from-the-url.ko.md)이 대체했다
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.

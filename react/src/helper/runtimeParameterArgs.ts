@@ -21,10 +21,7 @@ export const getExtraArgsEnvName = (
 ): string | undefined =>
   runtimeVariant ? EXTRA_ARGS_ENV_BY_RUNTIME[runtimeVariant] : undefined;
 
-/**
- * One argument. From `parseRuntimeArgs` the `value` is the typed text, quotes
- * included; everywhere else it is the plain value, one argv element.
- */
+/** One argument: its flag (or env var name) and its value as typed, quotes included. */
 export interface RuntimeArg {
   name: string;
   value: string;
@@ -90,43 +87,71 @@ export function hasUnbalancedQuotes(input: string): boolean {
   return quote !== null;
 }
 
-/** One token with its quoting removed, by the rules `shlex.split` applies. */
-const unquoteToken = (token: string): string => {
-  let out = '';
-  let quote: '"' | "'" | null = null;
-  for (let i = 0; i < token.length; i++) {
-    const ch = token[i];
-    if (quote === "'") {
-      if (ch === "'") quote = null;
-      else out += ch;
-    } else if (quote === '"') {
-      if (ch === '"') quote = null;
-      else if (ch === '\\' && '"\\'.includes(token[i + 1] ?? '')) {
-        out += token[++i];
-      } else out += ch;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === '\\' && i + 1 < token.length) {
-      out += token[++i];
-    } else {
-      out += ch;
+/**
+ * What in an argument's typed value the agent's `shlex.split` cannot read
+ * (an error), or likely reads differently than meant (a warning).
+ */
+export type ArgSyntaxIssue =
+  'unclosedQuote' | 'trailingBackslash' | 'unquotedJson';
+
+export function checkArgSyntax(value: string): ArgSyntaxIssue | null {
+  const text = value.trim();
+  if (hasUnbalancedQuotes(text)) return 'unclosedQuote';
+  // An even run of backslashes is escaped pairs; an odd one escapes nothing.
+  if ((text.match(/\\+$/)?.[0].length ?? 0) % 2 === 1) {
+    return 'trailingBackslash';
+  }
+  // Unquoted, the shell strips JSON's own quotes and splits it at spaces.
+  if (tokenizeArgs(text).some((token) => /^[{[]/.test(token))) {
+    return 'unquotedJson';
+  }
+  return null;
+}
+
+/** An issue the agent cannot get past, so the form must not submit. */
+export const isBlockingArgSyntaxIssue = (
+  issue: ArgSyntaxIssue | null,
+): boolean => issue === 'unclosedQuote' || issue === 'trailingBackslash';
+
+/**
+ * The text without the one pair of quotes around all of it, or as it is when
+ * it is not a single quoted word (`'a' 'b'` stays as typed).
+ */
+export function stripOuterQuotes(value: string): string {
+  const text = value.trim();
+  const quote = text[0];
+  if (text.length < 2 || (quote !== "'" && quote !== '"')) return value;
+  for (let i = 1; i < text.length; i++) {
+    if (quote === '"' && text[i] === '\\') {
+      i++;
+    } else if (text[i] === quote) {
+      return i === text.length - 1 ? text.slice(1, -1) : value;
     }
   }
-  return out;
-};
-
-/** The typed text of a value as the one plain value it stands for. */
-export function unquoteArgValue(raw: string): string {
-  return tokenizeArgs(raw).map(unquoteToken).join(' ');
+  return value;
 }
 
 /**
- * A plain value as one shell word, so `shlex.split` gives it back unchanged:
- * left alone when it has nothing a shell reads, single-quoted otherwise.
+ * True when a defined argument row delivers this text as a terminal would:
+ * one bare word, or one word wholly inside a pair of quotes with no escape.
+ * Any other text needs the agent's shell split, which custom arguments get.
  */
-export function shellQuote(value: string): string {
-  if (/^[\w@%+=:,./-]+$/.test(value)) return value;
-  return `'${value.replace(/'/g, `'"'"'`)}'`;
+export function isSingleLiteralValue(value: string): boolean {
+  const text = value.trim();
+  if (tokenizeArgs(text).length > 1) return false;
+  const inner = stripOuterQuotes(text);
+  if (inner === text) return !/['"\\]/.test(text);
+  return text[0] === "'" || !inner.includes('\\');
+}
+
+/** True when an env var value is wrapped in a pair of quotes, which it keeps. */
+export function isQuotedEnvValue(value: string): boolean {
+  const text = value.trim();
+  return (
+    text.length >= 2 &&
+    (text[0] === "'" || text[0] === '"') &&
+    text[text.length - 1] === text[0]
+  );
 }
 
 /**
@@ -159,46 +184,35 @@ export function parseRuntimeArgs(
 }
 
 /**
- * A stored extra-args string as plain arguments, one row each. A flag takes
- * the token after it as its value; any further token, and one before the first
- * flag, becomes a value-less row of its own, so the argv survives a round trip
- * through `formatExtraArgs`.
+ * A stored extra-args string as rows, values as stored. A flag takes every
+ * token up to the next flag; a token before the first flag is a value-less
+ * row of its own, so `formatExtraArgs` gives the same arguments back.
  */
 export function parseStoredExtraArgs(input: string): RuntimeArg[] {
   const args: RuntimeArg[] = [];
-  let takesValue = false;
+  let hasFlag = false;
   for (const token of tokenizeArgs(input)) {
     const eq = token.indexOf('=');
     const head = eq > 0 ? token.slice(0, eq) : token;
     const isNumber = Number.isFinite(Number(token));
     if (!isNumber && FLAG_RE.test(head)) {
-      args.push({
-        name: head,
-        value: eq > 0 ? unquoteToken(token.slice(eq + 1)) : '',
-      });
-      takesValue = eq <= 0;
-    } else if (takesValue) {
-      args[args.length - 1].value = unquoteToken(token);
-      takesValue = false;
+      args.push({ name: head, value: eq > 0 ? token.slice(eq + 1) : '' });
+      hasFlag = true;
+    } else if (hasFlag) {
+      const last = args[args.length - 1];
+      last.value = last.value ? `${last.value} ${token}` : token;
     } else {
-      args.push({ name: unquoteToken(token), value: '' });
+      args.push({ name: token, value: '' });
     }
   }
   return args;
 }
 
-/**
- * Plain arguments as the string the agent shell-splits. Each value is quoted
- * and escaped as one word, so a space or a quote in it stays inside the value.
- */
+/** Arguments as the string the agent shell-splits, each value as typed. */
 export function formatExtraArgs(args: ReadonlyArray<RuntimeArg>): string {
   return args
     .filter((arg) => arg.name.trim() !== '')
-    .map((arg) => {
-      const name = shellQuote(arg.name.trim());
-      const value = arg.value.trim();
-      return value ? `${name} ${shellQuote(value)}` : name;
-    })
+    .map((arg) => [arg.name.trim(), arg.value.trim()].filter(Boolean).join(' '))
     .join(' ');
 }
 

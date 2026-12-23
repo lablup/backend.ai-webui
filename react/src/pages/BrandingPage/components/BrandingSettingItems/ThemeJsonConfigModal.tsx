@@ -11,12 +11,8 @@ import {
 } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
-import {
-  fetchJsonSchema,
-  validateTextAgainstSchema,
-  type SchemaIssue,
-} from '../../../../helper/schemaValidator';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { useSchemaCheck } from '../../../../hooks/useSchemaCheck';
 import { useTypingPauseValidation } from '../../../../hooks/useTypingPauseValidation';
 import { Button } from '@lablup/ui-common/Button';
 import {
@@ -59,6 +55,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { afterTypingPause, validateNow, setValue, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
+  const schemaCheck = useSchemaCheck();
 
   return (
     <BAIModal
@@ -91,6 +88,9 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         if (!validated) {
           message.error(t('theme.CannotApplyInvalidJsonConfig'));
           return;
+        }
+        if (schemaCheck.wasSkipped()) {
+          message.warning(t('general.SchemaValidationSkipped'));
         }
         setPreviewThemeConfig(validated);
         message.success(t('theme.JsonConfigAppliedSuccessfully'));
@@ -168,6 +168,9 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   setValue(JSON.stringify(migrated, null, 2));
                   message.info(t('theme.ConvertedV1ThemeConfig'));
                   return;
+                }
+                if (schemaCheck.wasSkipped()) {
+                  message.warning(t('general.SchemaValidationSkipped'));
                 }
                 // Export the editor value, not the stored document.
                 const blob = new Blob([JSON.stringify(parsedValue, null, 2)], {
@@ -247,21 +250,14 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   }
                   // OK converts a v1 document, so the v2 schema is not held against it.
                   if (isV1AppearanceConfig(parsed)) return;
-                  // A schema that cannot be fetched does not block a draft:
+                  // A validator that cannot load does not block a draft:
                   // `pickValidAppearanceConfig` is still the gate every draft passes.
-                  let issues: SchemaIssue[] = [];
-                  try {
-                    const schema = await fetchJsonSchema(
-                      '/resources/theme.schema.json',
-                    );
-                    issues = await validateTextAgainstSchema(
-                      text,
-                      'json',
-                      schema,
-                    );
-                  } catch (error) {
-                    logger.warn('Theme schema validation could not run', error);
-                  }
+                  const issues = await schemaCheck.check(
+                    text,
+                    'json',
+                    () =>
+                      import('../../../../../../resources/theme.schema.json?validator'),
+                  );
                   if (issues.length > 0) {
                     return Promise.reject(
                       <ValidationIssueAlert

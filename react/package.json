@@ -146,7 +146,7 @@
     "compression": "^1.8.2",
     "eslint": "catalog:",
     "eslint-config-bai": "workspace:*",
-    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-relay": "^2.0.0",
     "globals": "catalog:",

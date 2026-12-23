@@ -1,4 +1,5 @@
 import { relay } from './vite-plugins/relay';
+import { schemaValidator } from './vite-plugins/schema-validator';
 import stylexVite from '@stylexjs/unplugin/vite';
 import react from '@vitejs/plugin-react';
 import { availableParallelism } from 'node:os';
@@ -33,6 +34,7 @@ const forkPoolTests = [
   'src/components/GlobalSearchPalette/GlobalSearchPalette.test.tsx',
   'src/components/WebUIAssistant/assistantToolChat.test.ts',
   'src/helper/loadConfigFromWebServer.test.ts',
+  'src/hooks/useBackendAIAppLauncher.errors.test.ts',
   'src/indexHtmlSplashBackspace.test.ts',
   'src/indexHtmlUnsupportedBrowser.test.ts',
   'src/pages/CliLoginPage/CliLoginPage.test.tsx',
@@ -107,6 +109,7 @@ export default defineConfig({
     ]),
     react({ compiler: { compilationMode: 'annotation' } }),
     svgr({ include: '**/*.svg?react' }),
+    schemaValidator(),
   ],
 
   test: {

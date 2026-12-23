@@ -52,7 +52,6 @@ import ResourceAllocationFormItems, {
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance, type NamePath } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -125,6 +124,7 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderFilter,
   type VFolderMountConfigValue,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
@@ -1419,6 +1419,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       groups,
       stringValues,
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
 

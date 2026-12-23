@@ -106,7 +106,7 @@ export const MOCK_DB_DEFAULT_INITIAL_DELAY = 33;
 /**
  * Expected placeholder values parsed from the seeded model folder's
  * `model-definition.yaml` (`e2e/fixtures/serving/model-definition.yaml`, uploaded
- * by `provisionDeploymentModelFolder`). They are intentionally DISTINCT from the
+ * by `createModelFolderWithFixturesViaApi`). They are intentionally DISTINCT from the
  * `MOCK_DB_DEFAULT_*` values above so a spec can prove the vfolder layer
  * overrides the DB `defaultModelDefinition` baseline (vfolder > DB precedence).
  *

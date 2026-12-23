@@ -8,6 +8,7 @@ import {
   FormItemProps,
   FormListProps,
 } from '../form-engine';
+import { isQuotedEnvValue } from '../helper/runtimeParameterArgs';
 import { usePopover } from '@lablup/ui-common/Popover';
 import {
   colorVars,
@@ -586,6 +587,18 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
                         message: t(
                           'session.launcher.EnvironmentVariableValueRequired',
                         ),
+                      },
+                      {
+                        warningOnly: true,
+                        validator: async (_rule, current) => {
+                          if (isQuotedEnvValue(String(current ?? ''))) {
+                            throw new Error(
+                              t(
+                                'session.launcher.EnvironmentVariableValueQuoted',
+                              ),
+                            );
+                          }
+                        },
                       },
                     ]}
                     validateTrigger={['onChange', 'onBlur']}

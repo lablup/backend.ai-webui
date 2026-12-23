@@ -40,7 +40,6 @@ import {
   variantDefaultModelDefinitionMock,
 } from '../../mocks/serving/add-revision-mock';
 import {
-  createDeploymentAndOpenPage,
   disableAutoApply,
   fillManualImageName,
   openAddRevisionAdvanced,
@@ -48,13 +47,18 @@ import {
   selectAvailableResourcePreset,
   submitAddRevision,
 } from '../../mocks/serving/add-revision-support';
-import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import {
-  cleanupDeploymentFixtures,
-  provisionDeploymentModelFolder,
-  selectRevisionModalOption,
-} from '../../utils/deployment-fixtures';
-import { createTestResources } from '../../utils/test-resources';
+  setupGraphQLMocks,
+  type GraphQLMockMap,
+} from '../../mocks/session/graphql-interceptor';
+import { createAdminApiContext } from '../../utils/admin-api';
+import {
+  createDeploymentShellViaApi,
+  createModelFolderWithFixturesViaApi,
+  deleteDeploymentsAndPurgeFolders,
+  uniqueSuffix,
+} from '../../utils/api/project-deployments';
+import { selectRevisionModalOption } from '../../utils/deployment-fixtures';
 import { loginAsAdmin, modifyConfigToml } from '../../utils/test-util';
 import {
   test,
@@ -63,148 +67,249 @@ import {
   type Page,
 } from '@playwright/test';
 
-// Every deployment a test names is declared here and deleted via the admin API
-// after each test, so a failure midway (or a broken UI delete) cannot leak it.
-const resources = createTestResources();
-test.afterEach(() => resources.cleanup());
+// Defines only `start_command`, so port and health check fall back to the DB.
+const PARTIAL_MODEL_DEFINITION = `models:
+  - name: "mock-openai"
+    model_path: "/models"
+    service:
+      start_command:
+        - python3
+        - /models/mock_openai_server.py
+`;
 
-async function loginWithVariantMocks(
+// Nothing here changes a deployment or a folder (the add mutation is mocked),
+// so each worker shares one no-revision deployment and two model folders.
+let deploymentId: string | undefined;
+let fullFolderName: string | undefined;
+let partialFolderName: string | undefined;
+
+test.beforeAll(async () => {
+  const api = await createAdminApiContext();
+  try {
+    const suffix = uniqueSuffix();
+    fullFolderName = `e2e-dfx-fld-${suffix}-full`;
+    partialFolderName = `e2e-dfx-fld-${suffix}-partial`;
+    // Only the model definition is read: the placeholders come from it.
+    const files = ['model-definition.yaml'];
+    [, , deploymentId] = await Promise.all([
+      createModelFolderWithFixturesViaApi(api, fullFolderName, { files }),
+      createModelFolderWithFixturesViaApi(api, partialFolderName, {
+        files,
+        yamlContent: PARTIAL_MODEL_DEFINITION,
+      }),
+      createDeploymentShellViaApi(api, `e2e-fr3342-defaults-${suffix}`),
+    ]);
+  } finally {
+    await api.dispose();
+  }
+});
+
+test.afterAll(async () => {
+  const api = await createAdminApiContext();
+  try {
+    await deleteDeploymentsAndPurgeFolders(
+      api,
+      deploymentId ? [deploymentId] : [],
+      [fullFolderName, partialFolderName].filter((n): n is string => !!n),
+    );
+  } finally {
+    await api.dispose();
+  }
+});
+
+const customVariantMocks = (): GraphQLMockMap => ({
+  ...runtimeVariantSelectMocks('custom', true),
+  DeploymentAddRevisionModalVariantDefaultQuery:
+    variantDefaultModelDefinitionMock(),
+});
+
+/** Boots on the shared deployment and opens Advanced mode with `variant`. */
+async function openModalWithVariant(
   page: Page,
   request: APIRequestContext,
-  extraMocks: Record<
-    string,
-    (vars: Record<string, any>) => Record<string, any>
-  >,
-): Promise<void> {
-  await loginAsAdmin(page, request);
-  await setupGraphQLMocks(page, extraMocks);
+  variant: 'custom' | 'vllm',
+  mocks: GraphQLMockMap,
+) {
+  await setupGraphQLMocks(page, mocks);
+  await loginAsAdmin(page, request, { path: `deployments/${deploymentId}` });
+  const modal = await openAddRevisionAdvanced(page);
+  await selectRuntimeVariant(page, modal, variant);
+  return modal;
 }
 
 test.describe(
   'Model Serving — Add Revision runtime-variant defaults (FR-3342)',
   { tag: ['@serving', '@deploy', '@functional', '@regression'] },
   () => {
-    test.describe.configure({ mode: 'serial' });
-
-    test('Admin sees the Service Configuration section for a config-reading variant (custom)', async ({
+    test('Admin sees the Service Configuration section for a config-reading variant (custom), with the variant defaultModelDefinition as placeholders that the Model Definition File Path leaves unchanged', async ({
       page,
       request,
     }) => {
-      const name = resources.name('deployment', 'e2e-fr3342-reads-true');
-      await loginWithVariantMocks(page, request, {
-        ...runtimeVariantSelectMocks('custom', true),
-        DeploymentAddRevisionModalVariantDefaultQuery:
-          variantDefaultModelDefinitionMock(),
+      const modal = await openModalWithVariant(
+        page,
+        request,
+        'custom',
+        customVariantMocks(),
+      );
+      const startCommand = modal.getByRole('textbox', {
+        name: 'Command',
+        exact: true,
       });
-      await createDeploymentAndOpenPage(page, name);
-      const modal = await openAddRevisionAdvanced(page);
-      await selectRuntimeVariant(page, modal, 'custom');
 
-      // reads=true → Service Configuration section + the command input are
-      // shown. Assert on the labeled command control ("Command" in the
-      // default Shell mode) rather than the Form.Item label text, whose
-      // <label> also wraps a tooltip icon.
-      await expect(
-        modal.getByText('Service Configuration', { exact: true }),
-      ).toBeVisible();
-      await expect(
-        modal.getByRole('textbox', { name: 'Command', exact: true }),
-      ).toBeVisible();
+      await test.step('reads=true shows Service Configuration, not runtime parameters', async () => {
+        await expect(
+          modal.getByText('Service Configuration', { exact: true }),
+        ).toBeVisible();
+        await expect(startCommand).toBeVisible();
+        await expect(
+          modal.getByText('Runtime Parameters', { exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          modal.getByText(
+            'The default start command for the selected inference runtime will be applied automatically.',
+          ),
+        ).toHaveCount(0);
+      });
 
-      // Runtime-parameter presets are hidden for a config-reading variant.
-      await expect(
-        modal.getByText('Runtime Parameters', { exact: true }),
-      ).toHaveCount(0);
-      // The "default command applied" warning is NOT shown for this variant.
-      await expect(
-        modal.getByText(
-          'The default start command for the selected inference runtime will be applied automatically.',
-        ),
-      ).toHaveCount(0);
+      await test.step('the DB defaultModelDefinition fills the placeholders, not the values', async () => {
+        await expect(startCommand).toHaveAttribute(
+          'placeholder',
+          MOCK_DB_DEFAULT_COMMAND,
+          { timeout: 10000 },
+        );
+        await expect(startCommand).toHaveValue('');
+        await expect(
+          modal.getByRole('spinbutton', { name: 'Port', exact: true }),
+        ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_PORT));
+      });
+
+      await test.step('typing a Model Definition File Path keeps the command placeholder', async () => {
+        await modal.getByRole('button', { name: 'Advanced Settings' }).click();
+        const modelDefPath = modal.getByRole('textbox', {
+          name: 'Model Definition File Path',
+          exact: true,
+        });
+        await expect(modelDefPath).toBeVisible({ timeout: 30000 });
+        await modelDefPath.fill('some-other-definition.yaml');
+        await expect(startCommand).toHaveAttribute(
+          'placeholder',
+          MOCK_DB_DEFAULT_COMMAND,
+        );
+      });
+
+      await test.step('the Max Retries placeholder is the DB default once Health Check is on', async () => {
+        await modal
+          .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
+          .check();
+        await expect(
+          modal.getByRole('spinbutton', { name: 'Max Retries', exact: true }),
+        ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_MAX_RETRIES), {
+          timeout: 10000,
+        });
+      });
     });
 
     test('Admin sees runtime-parameter presets and the default-command note for a non-config-reading variant (vllm)', async ({
       page,
       request,
     }) => {
-      const name = resources.name('deployment', 'e2e-fr3342-reads-false');
-      await loginWithVariantMocks(page, request, {
-        ...runtimeVariantSelectMocks('vllm', false),
-      });
-      await createDeploymentAndOpenPage(page, name);
-      const modal = await openAddRevisionAdvanced(page);
-      await selectRuntimeVariant(page, modal, 'vllm');
+      const modal = await openModalWithVariant(
+        page,
+        request,
+        'vllm',
+        runtimeVariantSelectMocks('vllm', false),
+      );
 
-      // reads=false → Service Configuration (custom command) is hidden.
       await expect(
         modal.getByText('Service Configuration', { exact: true }),
       ).toHaveCount(0);
-
-      // Runtime Parameters section shows for a preset-driven variant. Match
-      // loosely (substring, not exact): RuntimeParameterFormSection renders
-      // the title with a conditional trailing "(Optional)" span when the
-      // manager lacks required-field support, so the element text can be
-      // "Runtime Parameters (Optional)" — an { exact: true } match would miss
-      // it and fail version-dependently.
+      // The title may carry a trailing "(Optional)" depending on the manager.
       await expect(modal.getByText(/Runtime Parameters/).first()).toBeVisible({
         timeout: 10000,
       });
-
-      // The "default start command will be applied" warning note appears
-      // (rendered as the Runtime select's warning-only validation message,
-      // in the form item's warning explain slot).
       await expect(
         modal.locator('.uic-form-item__explain-warning').filter({
           hasText:
             'The default start command for the selected inference runtime will be applied automatically.',
         }),
       ).toBeVisible({ timeout: 10000 });
-
-      // The "Model Definition File Path" points at the model-definition.yaml
-      // the server reads, so it is gated on the variant reading the vfolder
-      // config files and is NOT rendered at all for a non-config-reading
-      // variant — regardless of the Advanced Settings collapse. (Its shown
-      // counterpart is asserted for the custom variant in
-      // add-revision-command-shell.spec.ts.)
+      // The path points at the file only config-reading variants read, so it
+      // is not rendered at all here, collapsed or not.
       await expect(modal.getByLabel('Model Definition File Path')).toHaveCount(
         0,
       );
     });
 
-    test('Admin sees the variant defaultModelDefinition fill the command / port / health-check placeholders', async ({
+    test('Admin sees a selected model folder’s model-definition.yaml override the DB-default command / port / health-check placeholders', async ({
       page,
       request,
     }) => {
-      const name = resources.name('deployment', 'e2e-fr3342-placeholders');
-      await loginWithVariantMocks(page, request, {
-        ...runtimeVariantSelectMocks('custom', true),
-        DeploymentAddRevisionModalVariantDefaultQuery:
-          variantDefaultModelDefinitionMock(),
-      });
-      await createDeploymentAndOpenPage(page, name);
-      const modal = await openAddRevisionAdvanced(page);
-      await selectRuntimeVariant(page, modal, 'custom');
+      // Precedence: DB defaultModelDefinition (low) < the folder's yaml (high).
+      const modal = await openModalWithVariant(
+        page,
+        request,
+        'custom',
+        customVariantMocks(),
+      );
+      await selectRevisionModalOption(page, 'Model Folder', fullFolderName!);
 
-      // The command input carries the DB default command as its placeholder
-      // (display-only) — NOT as its value.
+      // Guard: the override below would pass vacuously on equal values.
+      expect(MOCK_VFOLDER_COMMAND).not.toBe(MOCK_DB_DEFAULT_COMMAND);
+      expect(MOCK_VFOLDER_PORT).not.toBe(MOCK_DB_DEFAULT_PORT);
+      expect(MOCK_VFOLDER_MAX_RETRIES).not.toBe(MOCK_DB_DEFAULT_MAX_RETRIES);
+
       const startCommand = modal.getByRole('textbox', {
         name: 'Command',
         exact: true,
       });
       await expect(startCommand).toHaveAttribute(
         'placeholder',
-        MOCK_DB_DEFAULT_COMMAND,
-        { timeout: 10000 },
+        MOCK_VFOLDER_COMMAND,
+        { timeout: 15000 },
       );
       await expect(startCommand).toHaveValue('');
-
-      // The Port input's placeholder is the DB default port (as a string).
       await expect(
         modal.getByRole('spinbutton', { name: 'Port', exact: true }),
-      ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_PORT));
+      ).toHaveAttribute('placeholder', String(MOCK_VFOLDER_PORT), {
+        timeout: 10000,
+      });
+      await modal
+        .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
+        .check();
+      await expect(
+        modal.getByRole('spinbutton', { name: 'Max Retries', exact: true }),
+      ).toHaveAttribute('placeholder', String(MOCK_VFOLDER_MAX_RETRIES), {
+        timeout: 10000,
+      });
+    });
 
-      // The health-check "Max Retries" placeholder is the DB default (shown
-      // once Health Check is enabled).
+    test('Admin sees a partial model-definition.yaml override only the fields it defines, falling back to the DB baseline for the rest', async ({
+      page,
+      request,
+    }) => {
+      const modal = await openModalWithVariant(
+        page,
+        request,
+        'custom',
+        customVariantMocks(),
+      );
+      await selectRevisionModalOption(page, 'Model Folder', partialFolderName!);
+
+      expect(MOCK_VFOLDER_COMMAND).not.toBe(MOCK_DB_DEFAULT_COMMAND);
+      expect(MOCK_VFOLDER_PORT).not.toBe(MOCK_DB_DEFAULT_PORT);
+      expect(MOCK_VFOLDER_MAX_RETRIES).not.toBe(MOCK_DB_DEFAULT_MAX_RETRIES);
+
+      await expect(
+        modal.getByRole('textbox', { name: 'Command', exact: true }),
+      ).toHaveAttribute('placeholder', MOCK_VFOLDER_COMMAND, {
+        timeout: 15000,
+      });
+      // The yaml omits port and health_check: both stay at the DB baseline.
+      await expect(
+        modal.getByRole('spinbutton', { name: 'Port', exact: true }),
+      ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_PORT), {
+        timeout: 10000,
+      });
       await modal
         .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
         .check();
@@ -214,210 +319,6 @@ test.describe(
         timeout: 10000,
       });
     });
-
-    test('Admin sees a selected model folder’s model-definition.yaml override the DB-default command / port / health-check placeholders', async ({
-      page,
-      request,
-    }) => {
-      // Placeholder precedence is a TWO-layer merge (DeploymentAddRevisionModal
-      // ~L1588): DB `defaultModelDefinition` (low) < vfolder
-      // `model-definition.yaml` (high). The previous test pins the LOW layer
-      // (no folder selected → DB baseline shows). This one selects a real
-      // provisioned folder whose seeded yaml carries values distinct from the
-      // mocked DB baseline, proving the HIGH layer overrides the low one.
-      //
-      // Note on granularity: `useModelDefinitionDefaults` now parses the yaml
-      // via `parseModelDefinitionYamlPartial`, which returns ONLY the fields the
-      // yaml actually defines; the modal then merges field-by-field (DB baseline
-      // < partial vfolder parse), rather than overwriting the whole object. The
-      // seeded fixture yaml defines command, port, AND max_retries, so it
-      // overrides all three placeholders asserted below — but any field the yaml
-      // omitted would instead fall through to the DB baseline. That per-field
-      // fallthrough is exercised separately by the next test, which uploads a
-      // yaml defining only `start_command`.
-      test.setTimeout(240_000);
-      const name = resources.name('deployment', 'e2e-fr3342-vfolder-override');
-      let folderName: string | undefined;
-      try {
-        await loginWithVariantMocks(page, request, {
-          ...runtimeVariantSelectMocks('custom', true),
-          DeploymentAddRevisionModalVariantDefaultQuery:
-            variantDefaultModelDefinitionMock(),
-        });
-        // Seed a real model folder (its model-definition.yaml differs from the
-        // DB mock) BEFORE opening the deployment page — provisioning navigates
-        // to the Data page.
-        folderName = await provisionDeploymentModelFolder(page);
-
-        await createDeploymentAndOpenPage(page, name);
-        const modal = await openAddRevisionAdvanced(page);
-        await selectRuntimeVariant(page, modal, 'custom');
-
-        // Selecting the folder triggers the modal's `model-definition.yaml` read;
-        // its parsed values become the high-priority placeholder layer.
-        await selectRevisionModalOption(page, 'Model Folder', folderName);
-
-        // Guard: the vfolder fixture values must actually DIFFER from the DB
-        // mock, otherwise the override below would pass vacuously.
-        expect(MOCK_VFOLDER_COMMAND).not.toBe(MOCK_DB_DEFAULT_COMMAND);
-        expect(MOCK_VFOLDER_PORT).not.toBe(MOCK_DB_DEFAULT_PORT);
-        expect(MOCK_VFOLDER_MAX_RETRIES).not.toBe(MOCK_DB_DEFAULT_MAX_RETRIES);
-
-        // Command placeholder flips from the DB default to the vfolder command
-        // (display-only — the value stays empty). Generous timeout absorbs the
-        // vfolder download + parse round-trip.
-        const startCommand = modal.getByRole('textbox', {
-          name: 'Command',
-          exact: true,
-        });
-        await expect(startCommand).toHaveAttribute(
-          'placeholder',
-          MOCK_VFOLDER_COMMAND,
-          { timeout: 15000 },
-        );
-        await expect(startCommand).toHaveValue('');
-
-        // Port placeholder = the vfolder port, overriding the DB default port.
-        await expect(
-          modal.getByRole('spinbutton', { name: 'Port', exact: true }),
-        ).toHaveAttribute('placeholder', String(MOCK_VFOLDER_PORT), {
-          timeout: 10000,
-        });
-
-        // Health-check "Max Retries" placeholder = the vfolder max_retries,
-        // overriding the DB default (shown once Health Check is enabled).
-        await modal
-          .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
-          .check();
-        await expect(
-          modal.getByRole('spinbutton', { name: 'Max Retries', exact: true }),
-        ).toHaveAttribute('placeholder', String(MOCK_VFOLDER_MAX_RETRIES), {
-          timeout: 10000,
-        });
-      } finally {
-        if (folderName) {
-          await cleanupDeploymentFixtures(page, { folderName });
-        }
-      }
-    });
-
-    test('Admin sees a partial model-definition.yaml override only the fields it defines, falling back to the DB baseline for the rest', async ({
-      page,
-      request,
-    }) => {
-      // Exercises the field-by-field merge the previous test's fully-populated
-      // fixture cannot: this yaml defines ONLY `start_command`, omitting
-      // `port` and `health_check` entirely, so the command placeholder should
-      // flip to the vfolder value while port/max_retries fall through to the
-      // DB baseline untouched.
-      test.setTimeout(240_000);
-      const name = resources.name('deployment', 'e2e-fr3342-vfolder-partial');
-      let folderName: string | undefined;
-      try {
-        await loginWithVariantMocks(page, request, {
-          ...runtimeVariantSelectMocks('custom', true),
-          DeploymentAddRevisionModalVariantDefaultQuery:
-            variantDefaultModelDefinitionMock(),
-        });
-        folderName = await provisionDeploymentModelFolder(page, {
-          yamlContent: `models:
-  - name: "mock-openai"
-    model_path: "/models"
-    service:
-      start_command:
-        - python3
-        - /models/mock_openai_server.py
-`,
-        });
-
-        await createDeploymentAndOpenPage(page, name);
-        const modal = await openAddRevisionAdvanced(page);
-        await selectRuntimeVariant(page, modal, 'custom');
-        await selectRevisionModalOption(page, 'Model Folder', folderName);
-
-        // Guard: same vacuous-pass concern as the full-override test.
-        expect(MOCK_VFOLDER_COMMAND).not.toBe(MOCK_DB_DEFAULT_COMMAND);
-        expect(MOCK_VFOLDER_PORT).not.toBe(MOCK_DB_DEFAULT_PORT);
-        expect(MOCK_VFOLDER_MAX_RETRIES).not.toBe(MOCK_DB_DEFAULT_MAX_RETRIES);
-
-        // Command: the yaml defines it, so it overrides the DB baseline.
-        const startCommand = modal.getByRole('textbox', {
-          name: 'Command',
-          exact: true,
-        });
-        await expect(startCommand).toHaveAttribute(
-          'placeholder',
-          MOCK_VFOLDER_COMMAND,
-          { timeout: 15000 },
-        );
-
-        // Port: the yaml omits it, so the placeholder stays the DB baseline
-        // — NOT the (irrelevant, never-uploaded) vfolder port constant.
-        await expect(
-          modal.getByRole('spinbutton', { name: 'Port', exact: true }),
-        ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_PORT), {
-          timeout: 10000,
-        });
-
-        // Health-check max_retries: same field-by-field fallback, the yaml
-        // omits `health_check` entirely.
-        await modal
-          .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
-          .check();
-        await expect(
-          modal.getByRole('spinbutton', { name: 'Max Retries', exact: true }),
-        ).toHaveAttribute('placeholder', String(MOCK_DB_DEFAULT_MAX_RETRIES), {
-          timeout: 10000,
-        });
-      } finally {
-        if (folderName) {
-          await cleanupDeploymentFixtures(page, { folderName });
-        }
-      }
-    });
-
-    test('Admin sees the Model Definition File Path leave the command placeholder unchanged', async ({
-      page,
-      request,
-    }) => {
-      const name = resources.name('deployment', 'e2e-fr3342-def-path');
-      await loginWithVariantMocks(page, request, {
-        ...runtimeVariantSelectMocks('custom', true),
-        DeploymentAddRevisionModalVariantDefaultQuery:
-          variantDefaultModelDefinitionMock(),
-      });
-      await createDeploymentAndOpenPage(page, name);
-      const modal = await openAddRevisionAdvanced(page);
-      await selectRuntimeVariant(page, modal, 'custom');
-
-      const startCommand = modal.getByRole('textbox', {
-        name: 'Command',
-        exact: true,
-      });
-      await expect(startCommand).toHaveAttribute(
-        'placeholder',
-        MOCK_DB_DEFAULT_COMMAND,
-        { timeout: 10000 },
-      );
-
-      // Expand Advanced Settings and type into the Model Definition File
-      // Path. Its value must NOT feed back into the placeholders of the
-      // command fields above it (the lower field is deliberately excluded
-      // from the placeholder read).
-      await modal.getByRole('button', { name: 'Advanced Settings' }).click();
-      const modelDefPath = modal.getByRole('textbox', {
-        name: 'Model Definition File Path',
-        exact: true,
-      });
-      await expect(modelDefPath).toBeVisible({ timeout: 10000 });
-      await modelDefPath.fill('some-other-definition.yaml');
-
-      // The command placeholder is still the DB-default command, unchanged.
-      await expect(startCommand).toHaveAttribute(
-        'placeholder',
-        MOCK_DB_DEFAULT_COMMAND,
-      );
-    });
   },
 );
 
@@ -425,94 +326,64 @@ test.describe(
   'Model Serving — Add Revision with optional health-check fields (#10223)',
   { tag: ['@serving', '@deploy', '@functional', '@regression'] },
   () => {
-    test.describe.configure({ mode: 'serial', retries: 1 });
-
     test('Admin can add a revision with health check enabled and detail fields left blank', async ({
       page,
       request,
     }) => {
-      test.setTimeout(240_000);
-      const name = resources.name('deployment', 'e2e-gh10223-blank-hc');
       const capture: { input: any } = { input: null };
-      let folderName: string | undefined;
-      try {
-        await modifyConfigToml(page, request, {
-          general: { allowManualImageNameForSession: true },
-        });
-        await loginWithVariantMocks(page, request, {
-          ...runtimeVariantSelectMocks('custom', true),
-          DeploymentAddRevisionModalVariantDefaultQuery:
-            variantDefaultModelDefinitionMock(),
-          DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),
-          DeploymentAddRevisionModalAddMutation:
-            addRevisionMutationMock(capture),
-        });
-        // No health_check block, so the DB defaultModelDefinition (not the
-        // vfolder) supplies the definition-backed placeholders.
-        folderName = await provisionDeploymentModelFolder(page, {
-          yamlContent: `models:
-  - name: "mock-openai"
-    model_path: "/models"
-    service:
-      start_command:
-        - python3
-        - /models/mock_openai_server.py
-`,
-        });
+      await modifyConfigToml(page, request, {
+        general: { allowManualImageNameForSession: true },
+      });
+      const modal = await openModalWithVariant(page, request, 'custom', {
+        ...customVariantMocks(),
+        DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),
+        DeploymentAddRevisionModalAddMutation: addRevisionMutationMock(capture),
+      });
+      // No health_check block in the folder, so the DB definition supplies
+      // the definition-backed placeholders.
+      await selectRevisionModalOption(page, 'Model Folder', partialFolderName!);
+      await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+      await disableAutoApply(modal);
 
-        await createDeploymentAndOpenPage(page, name);
-        const modal = await openAddRevisionAdvanced(page);
-        await selectRuntimeVariant(page, modal, 'custom');
-        await selectRevisionModalOption(page, 'Model Folder', folderName);
-        await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
-        await selectAvailableResourcePreset(page, modal);
-        await disableAutoApply(modal);
+      await modal
+        .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
+        .check();
 
-        await modal
-          .getByRole('checkbox', { name: 'Enable Health Check', exact: true })
-          .check();
-
-        // The modal forwards only Path / Max Retries / Startup Grace Period
-        // from the model definition; the rest show the manager defaults.
-        const pathInput = modal.getByRole('textbox', {
-          name: 'Path',
+      // Only Path / Max Retries / Startup Grace Period come from the model
+      // definition; the rest show the manager defaults.
+      const pathInput = modal.getByRole('textbox', {
+        name: 'Path',
+        exact: true,
+      });
+      await expect(pathInput).toHaveAttribute(
+        'placeholder',
+        MOCK_DB_DEFAULT_HEALTH_PATH,
+        { timeout: 10000 },
+      );
+      await expect(pathInput).toHaveValue('');
+      const expectedNumberPlaceholders: Array<[string, string]> = [
+        ['Interval', '10'],
+        ['Max Retries', String(MOCK_DB_DEFAULT_MAX_RETRIES)],
+        ['Max Wait Time', '15'],
+        ['Status Code', '200'],
+        ['Startup Grace Period', String(MOCK_DB_DEFAULT_INITIAL_DELAY)],
+      ];
+      for (const [label, placeholder] of expectedNumberPlaceholders) {
+        const input = modal.getByRole('spinbutton', {
+          name: label,
           exact: true,
         });
-        await expect(pathInput).toHaveAttribute(
-          'placeholder',
-          MOCK_DB_DEFAULT_HEALTH_PATH,
-          { timeout: 10000 },
-        );
-        await expect(pathInput).toHaveValue('');
-        const expectedNumberPlaceholders: Array<[string, string]> = [
-          ['Interval', '10'],
-          ['Max Retries', String(MOCK_DB_DEFAULT_MAX_RETRIES)],
-          ['Max Wait Time', '15'],
-          ['Status Code', '200'],
-          ['Startup Grace Period', String(MOCK_DB_DEFAULT_INITIAL_DELAY)],
-        ];
-        for (const [label, placeholder] of expectedNumberPlaceholders) {
-          const input = modal.getByRole('spinbutton', {
-            name: label,
-            exact: true,
-          });
-          await expect(input).toHaveAttribute('placeholder', placeholder);
-          await expect(input).toHaveValue('');
-        }
-
-        await submitAddRevision(modal);
-
-        await expect
-          .poll(() => capture.input, { timeout: 30000 })
-          .not.toBeNull();
-        // Blank fields are omitted so the manager fills in its defaults.
-        const service = capture.input?.modelDefinition?.models?.[0]?.service;
-        expect(service?.healthCheck).toEqual({ enable: true });
-      } finally {
-        if (folderName) {
-          await cleanupDeploymentFixtures(page, { folderName });
-        }
+        await expect(input).toHaveAttribute('placeholder', placeholder);
+        await expect(input).toHaveValue('');
       }
+
+      await selectAvailableResourcePreset(page, modal);
+      await submitAddRevision(modal);
+
+      await expect.poll(() => capture.input, { timeout: 30000 }).not.toBeNull();
+      // Blank fields are omitted so the manager fills in its defaults.
+      const service = capture.input?.modelDefinition?.models?.[0]?.service;
+      expect(service?.healthCheck).toEqual({ enable: true });
     });
   },
 );

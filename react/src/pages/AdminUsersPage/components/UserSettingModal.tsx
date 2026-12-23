@@ -24,7 +24,6 @@ import {
   useSuspendedBackendaiClient,
 } from '../../../hooks';
 import { useCurrentUserRole, useTOTPSupported } from '../../../hooks/backendai';
-import { useTanMutation } from '../../../hooks/reactQueryAlias';
 import AccessKeySelect from './AccessKeySelect';
 import {
   BulkCreateUserErrorModal,
@@ -55,6 +54,7 @@ import {
   useToggle,
   useUpdatableState,
   SIGNED_32BIT_MAX_INT,
+  useTanMutation,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleAlert } from 'lucide-react';
