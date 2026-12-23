@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { RouteScope } from '../../../hooks/useRouteScope';
 import { parseAsStringLiteral } from 'nuqs';
 
 /** The kind tabs of the three deployment lists (ADR 0065); the first is the default. */
@@ -11,3 +12,7 @@ export type DeploymentKind = (typeof DEPLOYMENT_KINDS)[number];
 
 export const deploymentKindParser =
   parseAsStringLiteral(DEPLOYMENT_KINDS).withDefault('model');
+
+/** The search param of the kind tabs; on the admin page `tab` names its page tab. */
+export const deploymentKindParamKey = (scope: RouteScope) =>
+  scope === 'admin' ? 'kind' : 'tab';

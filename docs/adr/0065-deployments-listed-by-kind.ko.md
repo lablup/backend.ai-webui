@@ -70,4 +70,4 @@ flowchart LR
 
 - #11969 (에픽), 2026-12-24.
 
-Related: [ADR 0021](0021-per-tab-url-state-for-multi-tab-pages.md).
+관련: [ADR 0021](0021-per-tab-url-state-for-multi-tab-pages.ko.md).

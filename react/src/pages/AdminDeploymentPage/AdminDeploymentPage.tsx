@@ -37,10 +37,17 @@ import {
   ADMIN_MODEL_CARD_FILTER_KEYS,
   sanitizeModelCardFilter,
 } from '../../helper/modelCardFilter';
-import { useCurrentDomain, useTabQuerySnapshot } from '../../hooks';
+import {
+  useCurrentDomain,
+  useTabQuerySnapshot,
+  useWebUILocation,
+} from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { deploymentKindParser } from '../DeploymentListPage/helper/deploymentKind';
+import {
+  deploymentKindParamKey,
+  deploymentKindParser,
+} from '../DeploymentListPage/helper/deploymentKind';
 import AdminDeployment from './components/AdminDeployment';
 import AdminDeploymentPreset, {
   AdminDeploymentPresetQuery,
@@ -185,13 +192,22 @@ const AdminDeploymentPage: React.FC = () => {
   // --- Deployments tab ---
   // It loads its own list; the page holds the kind tabs so their stored
   // addresses outlive a switch to another tab.
+  // Read from the router like the address they store: nuqs's `currentTab` can
+  // be a render ahead of it.
+  const addressTab = tabParser.parse(
+    new URLSearchParams(useWebUILocation().search).get('tab') ?? '',
+  );
   const { currentTab: deploymentKind, onTabChange: onDeploymentKindChange } =
     useTabQuerySnapshot(deploymentKindParser, {
-      key: 'kind',
-      isActive: currentTab === 'deployments',
+      key: deploymentKindParamKey('admin'),
+      isActive: (addressTab ?? tabParser.defaultValue) === 'deployments',
     });
   const [deploymentColumnOverrides, setDeploymentColumnOverrides] =
-    useBAISettingUserState('table_column_overrides.AdminDeployment');
+    useBAISettingUserState(
+      deploymentKind === 'model'
+        ? 'table_column_overrides.AdminDeployment'
+        : 'table_column_overrides.AdminDeploymentGeneral',
+    );
 
   // --- Model store management tab ---
   const { id: currentDomainId } = useCurrentDomain();

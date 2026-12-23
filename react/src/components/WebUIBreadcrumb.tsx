@@ -58,7 +58,12 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
       <Breadcrumbs variant="supporting">
         {_.map(breadcrumbMatches, (match, index) => {
           const isLast = index === breadcrumbMatches.length - 1;
-          const href = listHref?.startsWith(`${match.pathname}?`)
+          // `match.pathname` is decoded and `listHref` is not.
+          const isListCrumb =
+            !!listHref &&
+            new URL(listHref, window.location.origin).pathname ===
+              new URL(match.pathname, window.location.origin).pathname;
+          const href = isListCrumb
             ? listHref
             : // @ts-ignore
               match?.handle?.altPath || match.pathname;

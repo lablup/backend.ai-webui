@@ -121,7 +121,9 @@ const ProjectAdminDeploymentsContent: React.FC<
   });
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
-    'table_column_overrides.ProjectAdminDeploymentsPage',
+    isModel
+      ? 'table_column_overrides.ProjectAdminDeploymentsPage'
+      : 'table_column_overrides.ProjectAdminDeploymentsPageGeneral',
   );
 
   const filter = sanitizeDeploymentFilter(

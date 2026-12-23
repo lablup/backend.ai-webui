@@ -137,7 +137,9 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   });
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
-    'table_column_overrides.DeploymentListPage',
+    isModel
+      ? 'table_column_overrides.DeploymentListPage'
+      : 'table_column_overrides.DeploymentListPageGeneral',
   );
 
   const filter = sanitizeDeploymentFilter(

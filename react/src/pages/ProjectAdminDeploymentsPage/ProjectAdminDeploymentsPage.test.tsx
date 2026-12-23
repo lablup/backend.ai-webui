@@ -22,9 +22,18 @@ vi.mock('../../hooks/useCurrentProject', () => ({
 vi.mock('../../hooks/useRouteScope', () => ({
   useProjectPath: () => (path: string) => `/project/default/admin/${path}`,
 }));
-vi.mock('../../hooks/useBAISetting', () => ({
-  useBAISettingUserState: () => [undefined, vi.fn()],
-}));
+// The general tab's stored settings hide its image column.
+vi.mock('../../hooks/useBAISetting', () => {
+  const general = { image: { hidden: true } };
+  return {
+    useBAISettingUserState: (name: string) => [
+      name === 'table_column_overrides.ProjectAdminDeploymentsPageGeneral'
+        ? general
+        : undefined,
+      vi.fn(),
+    ],
+  };
+});
 vi.mock('../../components/AutoUpdateFetchKeyButton', () => ({
   default: () => null,
 }));
@@ -148,6 +157,18 @@ describe('ProjectAdminDeploymentsPage kind tabs', () => {
     await waitFor(() =>
       expect(router.state.location.search).toBe('?statusCategory=paused'),
     );
+  });
+
+  it('keeps the column settings of each kind apart', async () => {
+    renderPage('?tab=general');
+
+    await screen.findByText('docs-web');
+    expect(
+      screen.getByText('comp:BAIModelDeploymentNodes.Port'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('comp:BAIModelDeploymentNodes.Image'),
+    ).not.toBeInTheDocument();
   });
 
   it('drops a label condition the model deployment filter lacks', async () => {
