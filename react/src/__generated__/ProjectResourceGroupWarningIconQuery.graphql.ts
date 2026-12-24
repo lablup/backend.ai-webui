@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<127511c3e4b85dd9dc6a9de1b0b967c6>>
+ * @generated SignedSource<<9a3d9ca565d76abd0600c29ff3f982c5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,7 @@ export type ProjectResourceGroupWarningIconQuery$data = {
     readonly scaling_groups: ReadonlyArray<string | null | undefined> | null | undefined;
   } | null | undefined;
   readonly group: {
+    readonly id: string | null | undefined;
     readonly scaling_groups: ReadonlyArray<string | null | undefined> | null | undefined;
   } | null | undefined;
 };
@@ -37,15 +38,13 @@ v1 = {
   "kind": "LocalArgument",
   "name": "projectId"
 },
-v2 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "scaling_groups",
-    "storageKey": null
-  }
-],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "scaling_groups",
+  "storageKey": null
+},
 v3 = [
   {
     "alias": null,
@@ -65,7 +64,16 @@ v3 = [
     "kind": "LinkedField",
     "name": "group",
     "plural": false,
-    "selections": (v2/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      (v2/*: any*/)
+    ],
     "storageKey": null
   },
   {
@@ -81,7 +89,9 @@ v3 = [
     "kind": "LinkedField",
     "name": "domain",
     "plural": false,
-    "selections": (v2/*: any*/),
+    "selections": [
+      (v2/*: any*/)
+    ],
     "storageKey": null
   }
 ];
@@ -109,16 +119,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "5f9b9b5f991a25f621b704689daacc25",
+    "cacheID": "607bab61ce5cc7f1a3960f22f0600878",
     "id": null,
     "metadata": {},
     "name": "ProjectResourceGroupWarningIconQuery",
     "operationKind": "query",
-    "text": "query ProjectResourceGroupWarningIconQuery(\n  $projectId: UUID!\n  $domainName: String\n) {\n  group(id: $projectId, domain_name: $domainName) {\n    scaling_groups\n  }\n  domain(name: $domainName) {\n    scaling_groups\n  }\n}\n"
+    "text": "query ProjectResourceGroupWarningIconQuery(\n  $projectId: UUID!\n  $domainName: String\n) {\n  group(id: $projectId, domain_name: $domainName) {\n    id\n    scaling_groups\n  }\n  domain(name: $domainName) {\n    scaling_groups\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "98245b3b56fdbf24ef2e876349e1344a";
+(node as any).hash = "29ec6fce256589bc4eb4a50b3fa9a49f";
 
 export default node;

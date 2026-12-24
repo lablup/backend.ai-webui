@@ -1,11 +1,11 @@
 import type { ProjectResourceGroupWarningIconFragment$key } from '../../../../__generated__/ProjectResourceGroupWarningIconFragment.graphql';
 import type { ProjectResourceGroupWarningIconQuery } from '../../../../__generated__/ProjectResourceGroupWarningIconQuery.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIIconWithTooltip, useRefreshedLazyLoadQuery } from 'backend.ai-ui';
+import { BAIIconWithTooltip } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface ProjectResourceGroupWarningIconProps {
   projectFairShareFrgmt: ProjectResourceGroupWarningIconFragment$key;
@@ -29,13 +29,14 @@ const ProjectResourceGroupWarningIcon: React.FC<
   );
 
   const { group, domain } =
-    useRefreshedLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
+    useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
       graphql`
         query ProjectResourceGroupWarningIconQuery(
           $projectId: UUID!
           $domainName: String
         ) {
           group(id: $projectId, domain_name: $domainName) {
+            id
             scaling_groups
           }
           domain(name: $domainName) {
@@ -44,6 +45,8 @@ const ProjectResourceGroupWarningIcon: React.FC<
         }
       `,
       { projectId, domainName },
+      // One request per row: saving a project's resource groups marks its record stale.
+      { fetchPolicy: 'store-or-network' },
     );
 
   const projectScalingGroups = group?.scaling_groups ?? [];
