@@ -6,7 +6,7 @@ import { RolePresetPermissionTableAddMutation } from '../../../__generated__/Rol
 import { RolePresetPermissionTableFragment$key } from '../../../__generated__/RolePresetPermissionTableFragment.graphql';
 import { RolePresetPermissionTableQuery } from '../../../__generated__/RolePresetPermissionTableQuery.graphql';
 import { RolePresetPermissionTableRemoveMutation } from '../../../__generated__/RolePresetPermissionTableRemoveMutation.graphql';
-import { reasonMessage } from '../../../helper/mutationError';
+import { reasonMessage } from '../helper/mutationError';
 import RBACPermissionGrid, {
   type RBACPermissionChanges,
   type RBACPermissionSaveFailure,

@@ -148,15 +148,17 @@ vi.mock('../../../components/FolderCreateModal', async () => {
 vi.mock('../../../components/ImageEnvironmentSelectFormItems', () => ({
   default: () => null,
 }));
-vi.mock('../../../components/RuntimeParameterFormSection', () => ({
+vi.mock('./RuntimeParameterFormSection', () => ({
   default: () => null,
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
 }));
-vi.mock('../../../components/EnvVarFormList', () => ({ default: () => null }));
+vi.mock('../../SessionLauncherPage/components/EnvVarFormList', () => ({
+  default: () => null,
+}));
 vi.mock('../../../hooks/useAccessibleProjects', () => ({
   useAccessibleProjects: () => ({ personalProject: null }),
 }));
-vi.mock('../../../hooks/useMountableStorageHosts', () => ({
+vi.mock('../../SessionLauncherPage/hooks/useMountableStorageHosts', () => ({
   useMountableStorageHosts: () => [],
 }));
 vi.mock('../../../components/DeploymentPresetDetailModal', () => ({

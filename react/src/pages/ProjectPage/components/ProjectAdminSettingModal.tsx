@@ -7,8 +7,8 @@ import { ProjectAdminSettingModalQuery } from '../../../__generated__/ProjectAdm
 import { ProjectAdminSettingModalRevokeMutation } from '../../../__generated__/ProjectAdminSettingModalRevokeMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, FormInstance } from '../../../form-engine';
-import { reasonMessage } from '../../../helper/mutationError';
 import { useWebUINavigate, useCurrentDomain } from '../../../hooks';
+import { reasonMessage } from '../../RBACManagementPage/helper/mutationError';
 import { isAlreadyAssignedFailure } from '../../RBACManagementPage/helper/roleAssignment';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Tooltip } from '@lablup/ui-common/Tooltip';

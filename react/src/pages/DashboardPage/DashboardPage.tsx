@@ -2,14 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import DashboardPanelBoard from '../../components/DashboardPanels/DashboardPanelBoard';
 import { DashboardRefreshProvider } from '../../components/DashboardPanels/DashboardRefreshContext';
 import { PANEL_CATALOG } from '../../components/DashboardPanels/panelCatalog';
-import FolderInvitationNotifier from '../../components/FolderInvitationNotifier';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
-import StartFromURLDeepLinkOpener from '../../components/StartFromURLDeepLinkOpener';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
+import DashboardPanelBoard from './components/DashboardPanels/DashboardPanelBoard';
+import FolderInvitationNotifier from './components/FolderInvitationNotifier';
+import StartFromURLDeepLinkOpener from './components/StartFromURLDeepLinkOpener';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 

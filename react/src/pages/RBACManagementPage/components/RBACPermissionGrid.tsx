@@ -4,8 +4,8 @@
  */
 import { RBACPermissionGridMatrixQuery } from '../../../__generated__/RBACPermissionGridMatrixQuery.graphql';
 import { App } from '../../../app-shim';
-import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
+import { reasonMessage } from '../helper/mutationError';
 import './RBACPermissionGrid.css';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';

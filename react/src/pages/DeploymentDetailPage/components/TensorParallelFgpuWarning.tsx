@@ -3,14 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { TensorParallelFgpuWarningPresetQuery } from '../../../__generated__/TensorParallelFgpuWarningPresetQuery.graphql';
-import type { RuntimeVariantPresetDef } from '../../../hooks/useRuntimeParameterSchema';
-import { useRuntimeParameterSchema } from '../../../hooks/useRuntimeParameterSchema';
 import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   fgpuQuantityFromResourceSlots,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
+import { useRuntimeParameterSchema } from '../hooks/useRuntimeParameterSchema';
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import React, { Suspense } from 'react';

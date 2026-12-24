@@ -3,11 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import BAIFormItem from '../../../components/BAIFormItem';
-import DatePickerISO from '../../../components/DatePickerISO';
 import { Form } from '../../../form-engine';
 import { formatDuration } from '../../../helper';
 import { useCurrentDomain } from '../../../hooks';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
+import DatePickerISO from '../../SessionLauncherPage/components/DatePickerISO';
 import FormListColumnHeader from './FormListColumnHeader';
 import ResourceGroupOptionsCollapsible from './ResourceGroupOptionsCollapsible';
 import { IconButton } from '@lablup/ui-common/IconButton';

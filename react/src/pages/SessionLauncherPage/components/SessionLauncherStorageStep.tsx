@@ -7,10 +7,10 @@ import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpene
 import { Form, type FormInstance } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
-import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
 import type { SessionLauncherFormValue } from '../SessionLauncherPage';
+import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import {
   BAIVFolderMountConfigInput,
   mountableVFolderScope,

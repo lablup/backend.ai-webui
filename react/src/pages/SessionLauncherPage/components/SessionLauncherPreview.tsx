@@ -22,12 +22,12 @@ import {
   useSuspendedBackendaiClient,
 } from '../../../hooks';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
-import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type {
   SessionLauncherFormValue,
   SessionLauncherStepKey,
 } from '../SessionLauncherPage';
+import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';

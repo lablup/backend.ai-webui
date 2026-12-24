@@ -52,11 +52,9 @@ vi.mock('../../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));
 
-vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
+vi.mock('../hooks/useSFTPResourceGroups', async (importOriginal) => {
   const originalModule =
-    await importOriginal<
-      typeof import('../../../hooks/useSFTPResourceGroups')
-    >();
+    await importOriginal<typeof import('../hooks/useSFTPResourceGroups')>();
   return {
     ...originalModule,
     useSFTPProxyResourceGroupsQuery: () => testState.sftpProxyMap,

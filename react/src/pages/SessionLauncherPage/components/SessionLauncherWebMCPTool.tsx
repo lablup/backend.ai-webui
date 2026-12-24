@@ -9,7 +9,6 @@ import {
   WEBUI_URL_SOFT_LIMIT,
 } from '../../../helper/webmcpConstants';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
 import {
@@ -22,6 +21,7 @@ import {
   type PrepareSessionInput,
   type ResolvedEnvironment,
 } from '../helper/webmcpSessionPrefill';
+import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import {
   mountableVFolderFilter,
   notAutoMountedVFolderFilter,

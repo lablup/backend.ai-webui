@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import DashboardPanelBoard from '../../components/DashboardPanels/DashboardPanelBoard';
 import { DashboardRefreshProvider } from '../../components/DashboardPanels/DashboardRefreshContext';
 import { PANEL_CATALOG } from '../../components/DashboardPanels/panelCatalog';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
+import DashboardPanelBoard from '../DashboardPage/components/DashboardPanels/DashboardPanelBoard';
 
 export interface AdminDashboardPageProps {
   /** `projectAdmin` at `/project/:projectName/admin/dashboard`, `admin` at `/admin/dashboard`. */

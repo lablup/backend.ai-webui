@@ -10,7 +10,7 @@ import {
 } from '../../../helper/customThemeConfig';
 import { useCurrentDomainValue } from '../../../hooks';
 import { PUBLIC_SCOPE, useScopedAppConfig } from '../../../hooks/useAppConfig';
-import { usePreviewThemeConfig } from '../../../hooks/usePreviewThemeConfig';
+import { usePreviewThemeConfig } from '../hooks/usePreviewThemeConfig';
 import FontFamilySettingItem from './BrandingSettingItems/FontFamilySettingItem';
 import LogoPreviewer, {
   getLogoThemeKey,

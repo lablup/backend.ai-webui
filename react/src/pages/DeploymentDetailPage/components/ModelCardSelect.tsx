@@ -13,8 +13,8 @@ import {
   ModelCardSelectQuery$data,
 } from '../../../__generated__/ModelCardSelectQuery.graphql';
 import { ModelCardSelectValueQuery } from '../../../__generated__/ModelCardSelectValueQuery.graphql';
-import ModelBrandIcon from '../../../components/ModelBrandIcon';
-import { useModelStoreProject } from '../../../hooks/useModelStoreProject';
+import ModelBrandIcon from '../../ModelStoreListPageV2/components/ModelBrandIcon';
+import { useModelStoreProject } from '../../ModelStoreListPageV2/hooks/useModelStoreProject';
 import {
   BAIComplexSelect,
   useControllableValue,

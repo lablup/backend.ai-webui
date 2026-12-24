@@ -17,7 +17,7 @@ import {
   useSuspendedBackendaiClient,
 } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useSFTPProxyResourceGroupsQuery } from '../../../hooks/useSFTPResourceGroups';
+import { useSFTPProxyResourceGroupsQuery } from '../hooks/useSFTPResourceGroups';
 import ResourceGroupDetailDrawer from './ResourceGroupDetailDrawer';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';

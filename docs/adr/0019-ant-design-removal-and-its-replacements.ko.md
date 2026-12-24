@@ -36,7 +36,7 @@ flowchart LR
   subgraph host["react/src"]
     hostshim["app-shim/index.tsx"]
     brand["components/brandIcons/"]
-    emoji["components/FluentEmojiIcon.tsx"]
+    emoji["pages/AIAgentPage/components/FluentEmojiIcon.tsx"]
     cocss["같은 위치에 둔 .css 파일"]
   end
   lucide["lucide-react"]
@@ -67,7 +67,7 @@ flowchart LR
 | `antd-style`            | 같은 위치에 둔 `.css` 파일, 5절                                                                |
 | `ahooks`                | `packages/backend.ai-ui/src/hooks/`의 hook, 3절                                                |
 | `@lobehub/icons`        | `react/src/components/brandIcons/`(`createBrandIcon.tsx`와 `generated/` 아래 정적 module 36개) |
-| `@lobehub/fluent-emoji` | `/resources/fluentemoji/...` URL을 스스로 만드는 `react/src/components/FluentEmojiIcon.tsx`    |
+| `@lobehub/fluent-emoji` | `/resources/fluentemoji/...` URL을 스스로 만드는 `react/src/pages/AIAgentPage/components/FluentEmojiIcon.tsx`    |
 
 - **Guard**: 막는 장치는 dependency graph 자체다. `pnpm-lock.yaml`에는 이 패키지도, `rc-*` 패키지도 없으므로 import는 `tsc`, Vite, Vitest에서 resolve되지 않는다. ESLint rule은 막는 장치가 아니다. Consequences에 적은 남은 항목 두 개는 project-agnostic 페이지만 다룬다.
 - **New need**: 기능에 삭제한 패키지가 주던 무언가가 필요하면, 기여자는 그것을 Astryx 위에 만들고 `.claude/rules/bui-component-home.md`가 정한 곳에 둔다. 제품 중립 component는 ui-common에, Backend.AI에 의존하는 component는 BUI에 둔다.
