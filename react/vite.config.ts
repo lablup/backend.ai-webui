@@ -657,21 +657,23 @@ const PRECACHE_ROOT_CHUNKS = [
   'MenuRedirects',
   'legacyRedirects',
   'DashboardPage',
+  'AdminDashboardPage',
+  'FolderInvitationResponseModalOpener',
+  'FileUploadManager',
 ];
 
-function firstScreenPrecachePlugin(precached: Set<string>): Plugin {
-  return {
+function firstScreenPrecache() {
+  const precached = new Set<string>();
+  let missingRoots: string[] = [];
+  const plugin: Plugin = {
     name: 'bai-first-screen-precache',
     apply: 'build',
     generateBundle(_options, bundle) {
       precached.clear();
       const chunks = Object.values(bundle).filter((c) => c.type === 'chunk');
-      const missing = PRECACHE_ROOT_CHUNKS.filter(
+      missingRoots = PRECACHE_ROOT_CHUNKS.filter(
         (name) => !chunks.some((c) => c.isDynamicEntry && c.name === name),
       );
-      if (missing.length > 0) {
-        this.error(`precache root chunks not found: ${missing.join(', ')}`);
-      }
       const queue = chunks
         .filter(
           (c) =>
@@ -689,6 +691,15 @@ function firstScreenPrecachePlugin(precached: Set<string>): Plugin {
       }
     },
   };
+  const manifestTransform = <T extends { url: string }>(entries: T[]) => {
+    if (missingRoots.length > 0) {
+      throw new Error(
+        `precache root chunks not found: ${missingRoots.join(', ')}`,
+      );
+    }
+    return { manifest: entries.filter((e) => precached.has(e.url)) };
+  };
+  return { plugin, manifestTransform };
 }
 
 const nodeModules = (packages: string) =>
@@ -744,7 +755,7 @@ const initialChunkGroups = [
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, projectRoot, '');
   Object.assign(process.env, env);
-  const firstScreenFiles = new Set<string>();
+  const firstScreenPrecached = firstScreenPrecache();
 
   // Resolve the dev CSP headers AFTER loadEnv() + Object.assign above, so a
   // `VITE_DEV_CSP` set in a `.env*` file is honoured (not only a shell var).
@@ -1204,7 +1215,7 @@ export default defineConfig(({ command, mode }) => {
       // the build manifest. We opt out of `registerType: 'autoUpdate'` to
       // preserve the legacy behaviour where index.html's inline script
       // registers `/sw.js` itself on load (see ../index.html:126-131).
-      firstScreenPrecachePlugin(firstScreenFiles),
+      firstScreenPrecached.plugin,
       VitePWA({
         strategies: 'generateSW',
         filename: 'sw.js',
@@ -1227,11 +1238,7 @@ export default defineConfig(({ command, mode }) => {
           // cache-first and answer `/` via Workbox's `directoryIndex` default,
           // which served the previous deploy's shell on the first load.
           globIgnores: ['**/*.map', '**/asset-manifest.json', 'index.html'],
-          manifestTransforms: [
-            (entries) => ({
-              manifest: entries.filter((e) => firstScreenFiles.has(e.url)),
-            }),
-          ],
+          manifestTransforms: [firstScreenPrecached.manifestTransform],
           // vite-plugin-pwa defaults navigateFallback to 'index.html', which
           // makes the SW serve cached HTML for ANY GET navigation that doesn't
           // match a precached asset — including OIDC/SAML callbacks like
