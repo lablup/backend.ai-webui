@@ -3,9 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useCurrentUserInfo } from '../../../hooks/backendai';
+import PanelFrame from '../PanelFrame';
 import ResourceChartPanel from '../ResourceChartPanel';
 import { cardScopeKind } from '../cardScope';
+import { FailedCardTitle } from '../memberCards/MemberCard';
+import { PanelPermissionBoundary } from '../panelPermission';
 import type { PanelChart, PanelComponentProps, ResourceKey } from '../types';
+import { BAIBoardItemErrorBoundary } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -28,19 +32,36 @@ export const chartCard = (
       resourceType === 'session' && cardScopeKind(scope) === 'mine'
         ? `user_email == ${JSON.stringify(userInfo.email)}`
         : undefined;
+    const title = t(titleKey);
+    const retryKeys = [
+      fetchKey,
+      JSON.stringify(panel.settings ?? null),
+      JSON.stringify(scope),
+    ];
     return (
-      <ResourceChartPanel
-        descriptor={{
-          resourceType,
-          title: t(titleKey),
-          filter,
-          chart,
-          range: vars.range,
-        }}
-        fetchKey={fetchKey}
-        refreshedAt={vars.refreshedAt}
-        panelId={panel.id}
-      />
+      <BAIBoardItemErrorBoundary
+        title={<FailedCardTitle title={title} />}
+        status="error"
+        resetKeys={retryKeys}
+      >
+        <PanelPermissionBoundary
+          resetKeys={retryKeys}
+          frame={(body) => <PanelFrame title={title}>{body}</PanelFrame>}
+        >
+          <ResourceChartPanel
+            descriptor={{
+              resourceType,
+              title,
+              filter,
+              chart,
+              range: vars.range,
+            }}
+            fetchKey={fetchKey}
+            refreshedAt={vars.refreshedAt}
+            panelId={panel.id}
+          />
+        </PanelPermissionBoundary>
+      </BAIBoardItemErrorBoundary>
     );
   };
   return ChartCard;
