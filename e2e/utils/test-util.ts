@@ -1,11 +1,33 @@
+import { WEBUI_SETTING_DEFINITIONS } from '../../react/src/helper/webuiSettings';
 import { FolderCreationModal } from './classes/vfolder/FolderCreationModal';
+import {
+  accountLabel,
+  applyLoginState,
+  clearLoginState,
+  dropLoginState,
+  extendTestTimeout,
+  forgetSharedSession,
+  holdsHelperSession,
+  isAnonymousRateLimit,
+  loginProblem,
+  markHelperSession,
+  noteUnusableState,
+  noteUsableState,
+  isAuthSpec,
+  loginStateFile,
+  rateLimitWaitMs,
+  readLocalStorage,
+  readLoginState,
+  saveLoginState,
+} from './login-state';
+import { trackVFoldersCreatedIn } from './run-registry';
 import TOML from '@iarna/toml';
 import {
   APIRequestContext,
   Locator,
   Page,
+  Response,
   expect,
-  request as apiRequest,
 } from '@playwright/test';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -74,26 +96,29 @@ type ThemeLogoConfig = {
   };
 };
 
-type ThemeSiderConfig = {
-  theme?: 'dark' | 'light' | 'auto';
+type ThemeSeedValue = string | [light: string, dark: string];
+
+type ThemeFamilyConfig = {
+  seeds?: Record<string, ThemeSeedValue | undefined>;
+  headerBg?: ThemeSeedValue;
 };
 
 type ThemeBrandingConfig = {
+  logo?: ThemeLogoConfig;
   companyName?: string;
   brandName?: string;
+  familyLabels?: Record<string, string>;
 };
 
-type AntdThemeConfig = {
-  token?: Record<string, any>;
-  components?: Record<string, any>;
-};
-
+/** The v2 `{theme, branding}` appearance document (FR-3605). */
 export type ThemeConfig = {
   $schema?: string;
-  light?: AntdThemeConfig;
-  dark?: AntdThemeConfig;
-  logo?: ThemeLogoConfig;
-  sider?: ThemeSiderConfig;
+  schemaVersion?: 2;
+  theme?: {
+    fontFamily?: string;
+    siderMode?: 'light' | 'dark';
+    families?: Record<string, ThemeFamilyConfig>;
+  };
   branding?: ThemeBrandingConfig;
 };
 
@@ -112,13 +137,144 @@ export const webServerEndpoint =
 export const isLocalEnvironment =
   webuiEndpoint.includes('127.0.0.1') || webuiEndpoint.includes('localhost');
 
+/**
+ * Remember `endpoint` as the last-used API endpoint before the app loads, so
+ * the login page probes its session on load.
+ * A dev server gets this from `VITE_DEFAULT_API_ENDPOINT`; a production build
+ * with an empty `apiEndpoint` has no endpoint until one is stored.
+ */
+export async function seedStoredApiEndpoint(
+  page: Page,
+  endpoint: string = webServerEndpoint,
+) {
+  await page.addInitScript((ep) => {
+    if (localStorage.getItem('backendaiwebui.api_endpoint') === null) {
+      localStorage.setItem('backendaiwebui.api_endpoint', ep);
+    }
+  }, endpoint);
+}
+
+/**
+ * Mark the superadmin view-switch tours (`AdminViewSwitchTour`) as seen, so
+ * their intro modal does not cover the page in a fresh context. Keys already
+ * set (e.g. `'false'` by a spec that walks the tour) are left alone.
+ */
+// TODO(e2e): the tour flags are account settings (ADR 0035), so this seed reaches
+// only an account without `settings`; write them through the API after sign-in.
+export async function skipAdminViewSwitchTours(page: Page) {
+  await page.addInitScript(() => {
+    for (const key of [
+      'backendaiwebui.settings.user.has_opened_tour_back_to_user_view',
+      'backendaiwebui.settings.user.has_opened_tour_back_to_admin_settings',
+    ]) {
+      if (localStorage.getItem(key) === null) {
+        localStorage.setItem(key, 'true');
+      }
+    }
+  });
+}
+
+/**
+ * Puts the login page on `endpoint` and leaves it on the account form. A
+ * config.toml without `apiEndpoint` asks for the server first (the endpoint
+ * step, #10872); once confirmed the form shows it beside "Change endpoint". An
+ * older form keeps the field under "Advanced", and a pinned server has none.
+ */
+export async function fillLoginEndpoint(page: Page, endpoint: string) {
+  const stepInput = page.getByTestId('login-endpoint-step-input');
+  const changeEndpoint = page.getByTestId('login-change-endpoint');
+  const email = page.getByLabel('Email or Username');
+  const confirm = async () => {
+    await stepInput.fill(endpoint);
+    await page.getByTestId('login-endpoint-step-continue').click();
+    await expect(email).toBeVisible({ timeout: 30_000 });
+  };
+  // A stored server is confirmed on its own first: the step shows it read-only
+  // until the check ends with the form (or an editable step on failure).
+  const editableStep = page.locator(
+    '[data-testid="login-endpoint-step-input"]:not([readonly])',
+  );
+  await expect(editableStep.or(email).first()).toBeVisible({
+    timeout: 30_000,
+  });
+  if (await editableStep.isVisible()) {
+    await confirm();
+    return;
+  }
+  if (await changeEndpoint.isVisible().catch(() => false)) {
+    const shown = await loginEndpointRow(page).innerText();
+    if (!shown.includes(endpoint.replace(/\/+$/, ''))) {
+      await changeEndpoint.click();
+      await confirm();
+    }
+    return;
+  }
+  // `getByLabel('Endpoint')` also matches the History / About buttons.
+  const endpointInput = page.getByRole('textbox', {
+    name: 'Endpoint',
+    exact: true,
+  });
+  if (!(await endpointInput.isVisible({ timeout: 500 }).catch(() => false))) {
+    const advanced = page.getByText('Advanced');
+    if (await advanced.isVisible().catch(() => false)) await advanced.click();
+  }
+  // No field at all means the server pins `apiEndpoint`.
+  try {
+    await endpointInput.waitFor({ state: 'visible', timeout: 3000 });
+    await endpointInput.fill(endpoint);
+  } catch {
+    // server-pinned endpoint: nothing to fill
+  }
+}
+
+/** The confirmed server beside "Change endpoint" on the login form. */
+export function loginEndpointRow(page: Page) {
+  return page.getByTestId('login-endpoint-row');
+}
+
+export type LoginOptions = {
+  /**
+   * Log in for real and keep the session private to this page: it neither
+   * reads nor writes the worker's saved login state. Use it for logins as
+   * the subject under test and before a logout, which ends the session.
+   */
+  fresh?: boolean;
+  /**
+   * Boot straight into this app path instead of the dashboard, so a test
+   * that works on another page pays for one app boot, not two.
+   */
+  path?: string;
+  /**
+   * Leave the boot to the next `navigateTo`, which signs in on the way. For
+   * a `beforeEach` login whose tests each open their own page first.
+   */
+  defer?: boolean;
+};
+
+type PendingLogin = {
+  request: APIRequestContext;
+  username: string;
+  password: string;
+  endpoint: string;
+  options: LoginOptions;
+};
+/** Logins asked for with `defer`, waiting for the page's first `navigateTo`. */
+const pendingLogins = new WeakMap<Page, PendingLogin>();
+
 export async function login(
   page: Page,
   request: APIRequestContext,
   username: string,
   password: string,
   endpoint: string,
+  options: LoginOptions = {},
 ) {
+  trackVFoldersCreatedIn(page.context());
+  if (options.defer) {
+    pendingLogins.set(page, { request, username, password, endpoint, options });
+    return;
+  }
+  pendingLogins.delete(page);
   // Modify config.toml to enable session-based login with manual endpoint input
   await modifyConfigToml(page, request, {
     general: {
@@ -128,9 +284,50 @@ export async function login(
     },
   });
 
-  await page.goto(webuiEndpoint);
+  await skipAdminViewSwitchTours(page);
+
+  const stateFile =
+    options.fresh || isAuthSpec()
+      ? undefined
+      : loginStateFile(endpoint, username);
+  if (
+    stateFile &&
+    (await restoreLogin(
+      page,
+      stateFile,
+      endpoint,
+      username,
+      password,
+      options.path,
+    ))
+  ) {
+    return;
+  }
+  // A context still holding a helper login would boot straight into it.
+  if (holdsHelperSession(page)) {
+    await clearLoginState(page, new URL(webuiEndpoint).origin);
+  }
+  const before = await submitLogin(page, username, password, endpoint);
+  markHelperSession(page);
+  if (stateFile) {
+    await saveLoginState(page, stateFile, username, password, before);
+  }
+  if (options.path) {
+    await gotoAppPath(page, options.path);
+    await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+      timeout: 60_000,
+    });
+  }
+}
+
+async function gotoAppPath(page: Page, path: string) {
+  await page.goto(new URL(path, webuiEndpoint).toString());
+  await removeDevServerOverlay(page);
+}
+
+function removeDevServerOverlay(page: Page) {
   // Remove webpack-dev-server overlay iframe that can intercept pointer events
-  await page
+  return page
     .evaluate(() => {
       const overlay = document.getElementById(
         'webpack-dev-server-client-overlay',
@@ -138,39 +335,207 @@ export async function login(
       if (overlay) overlay.remove();
     })
     .catch(() => {});
+}
+
+/** The signed-in account's email as the app's client holds it, or `''`. */
+async function signedInEmail(page: Page): Promise<string> {
+  return page
+    .waitForFunction(() => (globalThis as any).backendaiclient?.email, null, {
+      timeout: 15_000,
+    })
+    .then((handle) => handle.jsonValue() as Promise<string>)
+    .catch(() => '');
+}
+
+/** The path of `url` below `endpoint`'s own path (a webserver may sit under a prefix). */
+function pathBelow(endpoint: string, url: string): string | undefined {
+  const base = new URL(endpoint);
+  const target = new URL(url);
+  const prefix = base.pathname.replace(/\/+$/, '');
+  if (target.origin !== base.origin || !target.pathname.startsWith(prefix)) {
+    return undefined;
+  }
+  return target.pathname.slice(prefix.length) || '/';
+}
+
+/**
+ * Boots the app on a saved login state. `false` when it does not end signed
+ * in as `username`; the context is then cleared for a real login, and the
+ * state is dropped only when it is known dead (login form, 401, another
+ * account) rather than when the boot merely failed.
+ */
+async function restoreLogin(
+  page: Page,
+  stateFile: string,
+  endpoint: string,
+  username: string,
+  password: string,
+  path?: string,
+): Promise<boolean> {
+  const saved = readLoginState(stateFile, password);
+  if (!saved) return false;
+  const { state } = saved;
+  // The account the saved login showed; a username login compares to it.
+  const expected = (
+    saved.account ?? (username.includes('@') ? username : '')
+  ).toLowerCase();
+  const appOrigin = new URL(webuiEndpoint).origin;
+  let unauthorized: string | undefined;
+  const onResponse = (response: Response) => {
+    const path = pathBelow(endpoint, response.url());
+    // The health and version probes answer 401 to a signed-in app too.
+    const probe = path === undefined || /\/health$|^\/func\/?$/.test(path);
+    if (response.status() === 401 && !probe) unauthorized ??= path;
+  };
+  let dead: string | undefined;
+  let failed: string | undefined;
+  try {
+    await applyLoginState(page, stateFile, state, appOrigin);
+    page.on('response', onResponse);
+    await page.goto(
+      path ? new URL(path, webuiEndpoint).toString() : webuiEndpoint,
+    );
+    await removeDevServerOverlay(page);
+    const signedIn = page.getByTestId('user-dropdown-button');
+    const loginForm = page
+      .getByLabel('Email or Username')
+      .or(page.getByTestId('login-endpoint-step-input'));
+    await expect(signedIn.or(loginForm).first()).toBeVisible({
+      timeout: 60_000,
+    });
+    if (!(await signedIn.isVisible())) {
+      dead = 'login form shown';
+    } else {
+      const email = await signedInEmail(page);
+      if (!email) {
+        failed = 'signed-in account unknown';
+      } else if (expected && email.toLowerCase() !== expected) {
+        dead = `signed in as account ${accountLabel(email)}`;
+      }
+    }
+  } catch (error) {
+    failed = `boot failed: ${String(error).split('\n')[0].slice(0, 120)}`;
+  } finally {
+    page.off('response', onResponse);
+  }
+  if (!dead && unauthorized) dead = `401 on ${unauthorized}`;
+  if (!dead && !failed) {
+    noteUsableState(stateFile);
+    console.log(
+      `[login-cache] restored session for account ${accountLabel(username)}`,
+    );
+    return true;
+  }
+  console.log(
+    `[login-cache] ${dead ? 'stale' : 'unusable'} state for account ${accountLabel(username)} (${dead ?? failed}); logging in again`,
+  );
+  if (dead) dropLoginState(stateFile);
+  else if (noteUnusableState(stateFile)) {
+    console.log(
+      '[login-cache] second unusable restore in a row; state dropped',
+    );
+  }
+  // The restore spent part of the test's budget; the real login gets its own.
+  extendTestTimeout(90_000);
+  await clearLoginState(page, appOrigin);
+  return false;
+}
+
+/**
+ * The status and the problem `type`/`title` of a login answer — never the
+ * body itself, which carries the access key on success. `rateLimited` only
+ * for the anonymous rate limit, not the webserver's failed-login block.
+ */
+async function describeLoginAnswer(
+  response: Response,
+): Promise<{ text: string; rateLimited: boolean }> {
+  const { type, title } = loginProblem(await response.json().catch(() => ({})));
+  const path = new URL(response.url()).pathname;
+  const text = `${response.status()} on ${path}${type ? ` ${type}` : ''}${title ? ` "${title}"` : ''}`;
+  return {
+    text,
+    rateLimited: isAnonymousRateLimit(response.status(), type, title),
+  };
+}
+
+/**
+ * Fills and submits the login form until the app shows the signed-in header.
+ * Returns the app origin's localStorage as it was before the login form was
+ * touched, so the caller can tell what the login (endpoint step included)
+ * wrote.
+ */
+async function submitLogin(
+  page: Page,
+  username: string,
+  password: string,
+  endpoint: string,
+): Promise<Record<string, string>> {
+  await page.goto(webuiEndpoint);
+  await removeDevServerOverlay(page);
+  const before = await readLocalStorage(page);
+  await fillLoginEndpoint(page, endpoint);
   await page.getByLabel('Email or Username').fill(username);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   // Astryx Button exposes no aria-label — its accessible name is the visible text.
   const loginButton = page.getByRole('button', { name: 'Login', exact: true });
-  // Expand the endpoint section if it's not already visible. Must be the role
-  // locator: getByLabel('Endpoint') also matches the 'Endpoint History' /
-  // 'About Endpoint' controls once the section is open.
-  const endpointInput = page.getByRole('textbox', { name: 'Endpoint' });
-  if (!(await endpointInput.isVisible({ timeout: 500 }).catch(() => false))) {
-    await page.getByText('Advanced').click();
-  }
-  await endpointInput.fill(endpoint);
-  // A busy shared test backend can transiently reject a *valid* login (the
-  // manager surfaces an internal error, the UI renders it as "Login
-  // information mismatch"). Retry the submit a couple of times, with a fixed
-  // 5s delay between attempts, so a short server hiccup doesn't fail the whole
-  // (often serial) suite at a random beforeEach.
-  //
-  // Cost of that choice, since login() runs per test: against a backend that
-  // is genuinely down this burns up to 3 x 30s + 2 x 5s = 100s per test before
-  // reporting, instead of failing fast. The per-attempt wait stays at 30s on
-  // purpose — a rejection surfaces far sooner than that, but a slow-but-
-  // accepted login keeps the form up for an unknown while, and a shorter wait
-  // would misread it as a rejection and re-submit.
+  const account = accountLabel(username);
+  // A busy shared backend can transiently reject a valid login, so a
+  // rejection is retried twice, 5s apart. A 429 is the manager's per-IP
+  // anonymous window, which retries only refill: it waits for the reset once.
   const maxAttempts = 3;
   const retryDelayMs = 5000;
+  let rateLimitWaited = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    // The form's /server/login answer, or a 429 on a probe it sends first.
+    const loginResponse = page
+      .waitForResponse(
+        (response) => {
+          const { pathname } = new URL(response.url());
+          if (
+            response.request().method() === 'POST' &&
+            pathname.endsWith('/server/login')
+          ) {
+            return true;
+          }
+          // The session probe, version read and login-check the form sends before it.
+          const path = pathBelow(endpoint, response.url());
+          return (
+            response.status() === 429 &&
+            path !== undefined &&
+            /^\/func\/?$|^\/func\/admin\/gql$|^\/server\/login-check$/.test(
+              path,
+            )
+          );
+        },
+        { timeout: 30_000 },
+      )
+      .catch(() => undefined);
     await loginButton.click();
+    const response = await loginResponse;
+    const answer = response ? await describeLoginAnswer(response) : undefined;
+    if (response && answer?.rateLimited) {
+      if (rateLimitWaited) {
+        throw new Error(
+          `[login] rate limited (429) again for account ${account} after waiting for the window reset; the server's anonymous request limit is exhausted`,
+        );
+      }
+      rateLimitWaited = true;
+      const waitMs = rateLimitWaitMs(response.headers());
+      console.log(
+        `[login] rate limited (429) for account ${account}; waiting ${Math.round(waitMs / 1000)}s, then retrying once`,
+      );
+      extendTestTimeout(waitMs);
+      await page.waitForTimeout(waitMs);
+      attempt = maxAttempts - 1;
+      continue;
+    }
     try {
       await page.waitForSelector('[data-testid="user-dropdown-button"]', {
-        timeout: 30000,
+        // No answer at all in 30s: the submit most likely went nowhere.
+        timeout: response ? 30000 : 10000,
       });
-      return;
+      console.log(`[login-cache] real login for account ${account}`);
+      return before;
     } catch (error) {
       const stillOnLoginForm = await loginButton.isVisible().catch(() => false);
       if (!stillOnLoginForm) {
@@ -179,35 +544,21 @@ export async function login(
         await page.waitForSelector('[data-testid="user-dropdown-button"]', {
           timeout: 60000,
         });
-        return;
+        console.log(`[login-cache] real login for account ${account}`);
+        return before;
       }
-      // Diagnostic: surface the server's actual rejection reason (the UI
-      // collapses every failure into "Login information mismatch"). Runs in a
-      // throwaway context so a successful probe cannot leave its session
-      // cookie in the page's context and silently authenticate the next
-      // attempt.
-      let probeContext: APIRequestContext | undefined;
-      try {
-        probeContext = await apiRequest.newContext();
-        const probe = await probeContext.post(`${endpoint}/server/login`, {
-          data: { username, password },
-        });
-        console.log(
-          `[login] attempt ${attempt} rejected for ${username}; direct API login → ${probe.status()} ${(await probe.text()).slice(0, 300)}`,
-        );
-      } catch (probeError) {
-        console.log(
-          `[login] attempt ${attempt} rejected for ${username}; probe failed: ${String(probeError).slice(0, 200)}`,
-        );
-      } finally {
-        await probeContext?.dispose();
-      }
+      // The UI collapses every failure into "Login information mismatch";
+      // the form's own answer carries the server's reason.
+      console.log(
+        `[login] attempt ${attempt} rejected for account ${account}; server answered ${answer?.text ?? 'nothing'}`,
+      );
       if (attempt === maxAttempts) {
         throw error;
       }
       await page.waitForTimeout(retryDelayMs);
     }
   }
+  throw new Error(`[login] no login attempt left for account ${account}`);
 }
 
 export const userInfo = {
@@ -231,40 +582,26 @@ export const userInfo = {
     email: process.env.E2E_DOMAIN_ADMIN_EMAIL || 'domain-admin@lablup.com',
     password: process.env.E2E_DOMAIN_ADMIN_PASSWORD || 'cWbsM_vB',
   },
-  visualRegressionAdmin: {
-    email:
-      process.env.E2E_ADMIN_EMAIL_FOR_VISUAL ||
-      process.env.E2E_ADMIN_EMAIL ||
-      'admin@lablup.com',
-    password:
-      process.env.E2E_ADMIN_PASSWORD_FOR_VISUAL ||
-      process.env.E2E_ADMIN_PASSWORD ||
-      'wJalrXUt',
-  },
-  visualRegressionUser: {
-    email:
-      process.env.E2E_USER_EMAIL_FOR_VISUAL ||
-      process.env.E2E_USER_EMAIL ||
-      'user@lablup.com',
-    password:
-      process.env.E2E_USER_PASSWORD_FOR_VISUAL ||
-      process.env.E2E_USER_PASSWORD ||
-      'C8qnIo29',
-  },
 };
 
-export async function loginAsAdmin(page: Page, request: APIRequestContext) {
+export async function loginAsAdmin(
+  page: Page,
+  request: APIRequestContext,
+  options?: LoginOptions,
+) {
   await login(
     page,
     request,
     userInfo.admin.email,
     userInfo.admin.password,
     webServerEndpoint,
+    options,
   );
 }
 export async function loginAsDomainAdmin(
   page: Page,
   request: APIRequestContext,
+  options?: LoginOptions,
 ) {
   await login(
     page,
@@ -272,33 +609,49 @@ export async function loginAsDomainAdmin(
     userInfo.domainAdmin.email,
     userInfo.domainAdmin.password,
     webServerEndpoint,
+    options,
   );
 }
-export async function loginAsUser(page: Page, request: APIRequestContext) {
+export async function loginAsUser(
+  page: Page,
+  request: APIRequestContext,
+  options?: LoginOptions,
+) {
   await login(
     page,
     request,
     userInfo.user.email,
     userInfo.user.password,
     webServerEndpoint,
+    options,
   );
 }
-export async function loginAsUser2(page: Page, request: APIRequestContext) {
+export async function loginAsUser2(
+  page: Page,
+  request: APIRequestContext,
+  options?: LoginOptions,
+) {
   await login(
     page,
     request,
     userInfo.user2.email,
     userInfo.user2.password,
     webServerEndpoint,
+    options,
   );
 }
-export async function loginAsMonitor(page: Page, request: APIRequestContext) {
+export async function loginAsMonitor(
+  page: Page,
+  request: APIRequestContext,
+  options?: LoginOptions,
+) {
   await login(
     page,
     request,
     userInfo.monitor.email,
     userInfo.monitor.password,
     webServerEndpoint,
+    options,
   );
 }
 export async function loginAsCreatedAccount(
@@ -306,40 +659,40 @@ export async function loginAsCreatedAccount(
   request: APIRequestContext,
   email: string,
   password: string,
+  options: LoginOptions = {},
 ) {
-  await login(page, request, email, password, webServerEndpoint);
-}
-
-export async function loginAsVisualRegressionAdmin(
-  page: Page,
-  request: APIRequestContext,
-) {
-  await login(
-    page,
-    request,
-    userInfo.visualRegressionAdmin.email,
-    userInfo.visualRegressionAdmin.password,
-    webServerEndpoint,
-  );
-}
-
-export async function loginAsVisualRegressionUser(
-  page: Page,
-  request: APIRequestContext,
-) {
-  await login(
-    page,
-    request,
-    userInfo.visualRegressionUser.email,
-    userInfo.visualRegressionUser.password,
-    webServerEndpoint,
-  );
+  // Fresh by default: the login is usually the subject under test. A spec
+  // that only needs to act as the account passes `fresh: false` to reuse
+  // the worker's saved login (never before a logout or a password change).
+  await login(page, request, email, password, webServerEndpoint, {
+    fresh: true,
+    ...options,
+  });
 }
 
 export async function logout(page: Page) {
+  forgetSharedSession(page);
   await page.getByTestId('user-dropdown-button').click();
-  await page.getByText('Log Out').click();
-  await page.waitForTimeout(1000);
+  await page.getByRole('menuitem', { name: 'Log Out' }).click();
+  await expect(page.getByTestId('user-dropdown-button')).toBeHidden({
+    timeout: 15_000,
+  });
+}
+
+/**
+ * A top-level sidebar nav item by its visible label. Astryx `SideNavItem`
+ * renders an enabled item as `<a>` (role "link") and a disabled one as
+ * `<button disabled>` (role "button"), so both roles are matched, scoped to
+ * the sidebar landmark to avoid same-named links elsewhere (breadcrumb).
+ */
+export function getSideNavItem(
+  page: Page,
+  name: string | RegExp,
+): ReturnType<Page['getByRole']> {
+  const sideNav = page.getByRole('navigation', { name: 'Side navigation' });
+  return sideNav
+    .getByRole('link', { name, exact: typeof name === 'string' })
+    .or(sideNav.getByRole('button', { name, exact: typeof name === 'string' }));
 }
 
 /**
@@ -363,18 +716,18 @@ export function forbiddenPageHeading(page: Page) {
 }
 
 export async function navigateTo(page: Page, path: string) {
-  //merge the base url with the path
-  const url = new URL(path, webuiEndpoint);
-  await page.goto(url.toString());
-  // Remove webpack-dev-server overlay iframe that can intercept pointer events
-  await page
-    .evaluate(() => {
-      const overlay = document.getElementById(
-        'webpack-dev-server-client-overlay',
-      );
-      if (overlay) overlay.remove();
-    })
-    .catch(() => {});
+  const pending = pendingLogins.get(page);
+  if (pending) {
+    // A deferred login boots here, straight into the requested path.
+    const { request, username, password, endpoint, options } = pending;
+    await login(page, request, username, password, endpoint, {
+      ...options,
+      defer: false,
+      path,
+    });
+    return;
+  }
+  await gotoAppPath(page, path);
 }
 
 export async function fillOutVaadinGridCellFilter(
@@ -393,6 +746,34 @@ export async function fillOutVaadinGridCellFilter(
 }
 
 /**
+ * Astryx 0.7.0 (#7339, picked up in #10327) forwards `PowerSearch`'s
+ * `data-testid` through its `Tokenizer` onto the typeahead's combobox
+ * `<input>` itself instead of the field root, so the test id element no
+ * longer contains the tokens or the combobox. The tokens sit next to the
+ * input inside the field's `role="group"` (labelled by the control, e.g.
+ * "Search filters"). Return the test id element plus that enclosing group, so
+ * scoping through it works whether the test id lands on the root (before
+ * 0.7.0) or on the input (0.7.0+).
+ */
+function getPowerSearchScope(page: Page, testId: string = 'vfolder-filter') {
+  const testIdElement = page.getByTestId(testId);
+  return testIdElement.or(
+    page.getByRole('group').filter({ has: testIdElement }),
+  );
+}
+
+/**
+ * The PowerSearch typeahead (`role="combobox"`) of the `BAIPropertyFilter` /
+ * `BAIGraphQLPropertyFilter` with `testId`; see `getPowerSearchScope`.
+ */
+export function getPowerSearchInput(
+  page: Page,
+  testId: string = 'vfolder-filter',
+) {
+  return getPowerSearchScope(page, testId).getByRole('combobox').first();
+}
+
+/**
  * `BAIPropertyFilter` / `BAIGraphQLPropertyFilter` (to-astryx ticket 28) are
  * built on Astryx `PowerSearch`. A committed filter is a token whose remove
  * control carries `aria-label="Remove {label}"`
@@ -404,9 +785,9 @@ export async function fillOutVaadinGridCellFilter(
  */
 export async function removeSearchButton(page: Page, folderName: string) {
   try {
-    const removeButton = page
-      .getByTestId('vfolder-filter')
-      .getByRole('button', { name: `Remove Name: contains ${folderName}` });
+    const removeButton = getPowerSearchScope(page).getByRole('button', {
+      name: `Remove Name: contains ${folderName}`,
+    });
 
     // Only try to click if the filter token exists
     if (await removeButton.isVisible({ timeout: 1000 })) {
@@ -422,9 +803,9 @@ export async function clearAllFilters(page: Page) {
   try {
     // Every token's remove button carries an aria-label starting with
     // "Remove " (see `removeSearchButton` above).
-    const filterChips = page
-      .getByTestId('vfolder-filter')
-      .getByRole('button', { name: /^Remove / });
+    const filterChips = getPowerSearchScope(page).getByRole('button', {
+      name: /^Remove /,
+    });
 
     // Get count of filter chips
     const count = await filterChips.count();
@@ -449,11 +830,9 @@ export async function clearAllFilters(page: Page) {
  * `BAIGraphQLPropertyFilter` component (to-astryx ticket 28 rebuilt both on
  * Astryx `PowerSearch`: a single typeahead that, for a field with no
  * pre-filled value, opens an edit popover (Field/Operator/Value) on
- * selection — `PowerSearch.tsx` `handleTokenizerChange`). The `data-testid`
- * lands on `PowerSearch`'s own root (`data-testid={testId}`,
- * `PowerSearch.tsx`), which contains exactly one `role="combobox"` (the
- * typeahead), so scoping through it stays unambiguous regardless of any
- * per-page `label` override.
+ * selection — `PowerSearch.tsx` `handleTokenizerChange`). The typeahead is
+ * found through `testId` (`getPowerSearchInput`), so it stays unambiguous
+ * regardless of any per-page `label` override.
  * @param page - Playwright Page object
  * @param propertyName - Name of the property to filter by (e.g., 'Name', 'Status')
  * @param searchValue - Value to search for
@@ -465,33 +844,35 @@ export async function selectPropertyFilter(
   searchValue: string,
   testId: string = 'vfolder-filter',
 ) {
-  const filterContainer = page.getByTestId(testId);
-
   // Open the typeahead and pick the field.
-  const searchBar = filterContainer.getByRole('combobox').first();
+  const searchBar = getPowerSearchInput(page, testId);
   await searchBar.click();
   await page.getByRole('option', { name: propertyName, exact: true }).click();
 
-  // Fill the Value control in the edit popover it opens. The value editor's
-  // accessible name is "Value" (`t('@astryx.powersearch.valueEditor.value')`)
-  // regardless of which control renders it: free-text fields render a
-  // `TextInput` (`role="textbox"`, commits via the popover's Apply button);
-  // strict-selection fields render a `Selector` (`role="combobox"`, commits
-  // immediately on picking an option) — `PowerSearchValueEditor.tsx`.
-  const valueTextbox = page.getByRole('textbox', { name: 'Value' });
-  if (await valueTextbox.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await valueTextbox.fill(searchValue);
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
-  } else {
-    await page.getByRole('combobox', { name: 'Value' }).click();
+  // The popover renders a "Value" textbox (Apply commits) or combobox (a pick commits).
+  const valueControl = page
+    .getByRole('textbox', { name: 'Value', exact: true })
+    .or(page.getByRole('combobox', { name: 'Value', exact: true }))
+    .filter({ visible: true })
+    .first();
+  await expect(valueControl).toBeVisible({ timeout: 30000 });
+  if ((await valueControl.getAttribute('role')) === 'combobox') {
+    await valueControl.click();
     await page.getByRole('option', { name: searchValue, exact: true }).click();
+  } else {
+    await valueControl.fill(searchValue);
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
   }
 
   // Committing the value hands focus back to the search bar, which reopens
   // the field typeahead (listbox "Search results") over the first table rows
   // and intercepts clicks on their action buttons. Close it before returning.
   const typeahead = page.getByRole('listbox', { name: 'Search results' });
-  if (await typeahead.isVisible({ timeout: 1000 }).catch(() => false)) {
+  const reopened = await typeahead
+    .waitFor({ state: 'visible', timeout: 1000 })
+    .then(() => true)
+    .catch(() => false);
+  if (reopened) {
     await searchBar.press('Escape');
     await expect(typeahead).toBeHidden({ timeout: 5000 });
   }
@@ -516,7 +897,7 @@ export function getTableRefreshButton(page: Page) {
  * the display label) for sortable columns; match the header's visible TEXT
  * instead. Anchored exactly (`^...$`) so a short label doesn't substring-match
  * a longer header sharing a prefix. See
- * `e2e/auto-scaling-rule-preset/preset-crud.spec.ts` (`presetColumnHeader`) /
+ * `e2e/admin/deployments/prometheus-preset/preset-crud.spec.ts` (`presetColumnHeader`) /
  * `e2e/environment/registry.spec.ts` (`registryColumnHeader`) for the
  * original pattern (ledger id
  * `e2e/*::sortable-column-header-accessible-name-override`).
@@ -529,40 +910,84 @@ export function getSortableColumnHeader(scope: Page | Locator, label: string) {
 }
 
 /**
- * Runs `assertion` up to `attempts` times, clicking the table refresh button
- * between failures. The vfolder list never refetches on its own after the
- * initial (filtered) response, so when the backend lags a mutation the ONLY
- * way a row can appear/disappear/change is a new request — waiting longer on
- * the DOM is pure dead time. Short assertion windows + an explicit refetch
- * converge much faster than the old 10s visibility windows (FR-3361).
+ * `navigateTo(dataPath)` unless the page already shows that Data page with no
+ * dialog open; the vfolder helpers chain on one page instead of rebooting it.
+ */
+async function openDataPage(page: Page, dataPath: string) {
+  if (!pendingLogins.has(page) && page.url().startsWith(`${webuiEndpoint}/`)) {
+    const pathname = decodeURIComponent(new URL(page.url()).pathname).replace(
+      /\/$/,
+      '',
+    );
+    const target = `/${decodeURIComponent(dataPath).replace(/^\/|\/$/g, '')}`;
+    const onTarget =
+      target === '/data'
+        ? /^(\/project\/[^/]+)?\/data$/.test(pathname)
+        : pathname === target;
+    if (
+      onTarget &&
+      (await page.getByRole('dialog').filter({ visible: true }).count()) === 0
+    ) {
+      return;
+    }
+  }
+  await navigateTo(page, dataPath);
+}
+
+const isVFolderListQuery = (response: Response) =>
+  (response.request().postData() ?? '').includes('VFolderNodeListPageQuery');
+
+/**
+ * Runs `assertion` up to `attempts` times, refetching the vfolder list between
+ * failures: the list never refetches on its own, so only a new response can
+ * change a row. Each retry waits for that response, so a slow query is not
+ * mistaken for a missing row; the whole loop stays within `budgetMs`.
  */
 async function retryWithTableRefresh(
   page: Page,
   assertion: () => Promise<void>,
   attempts = 6,
+  budgetMs = 60_000,
 ) {
+  const deadline = Date.now() + budgetMs;
   let refreshFailures = 0;
   for (let attempt = 0; ; attempt++) {
     try {
       await assertion();
       return;
     } catch (error) {
-      if (attempt >= attempts - 1) throw error;
-      // A single click failure is tolerated: a closing modal's mask or a
-      // toast can briefly intercept pointer events, and mutation-driven
-      // refetches (updateFetchKey) may still land during the next window.
-      // But if the button is unavailable twice in a row the loop would just
-      // poll stale DOM, so fail fast with the real page-state problem
-      // instead of burning the remaining budget on a foregone conclusion.
-      const refreshed = await getTableRefreshButton(page)
+      if (attempt >= attempts - 1 || Date.now() >= deadline) throw error;
+      // A busy Refresh button is a list fetch already in flight (it is
+      // aria-disabled until it lands), so wait for it instead of failing the click.
+      const refreshButton = getTableRefreshButton(page);
+      await expect(refreshButton)
+        .not.toHaveAttribute('aria-busy', 'true', {
+          timeout: Math.max(1000, deadline - Date.now()),
+        })
+        .catch(() => {});
+      // One failed click is tolerated (a closing modal's mask or a toast can
+      // intercept it); two in a row means the page is in the wrong state.
+      const listResponse = page
+        .waitForResponse(isVFolderListQuery, {
+          timeout: Math.max(1000, deadline - Date.now()),
+        })
+        .catch(() => null);
+      const refreshed = await refreshButton
         .click({ timeout: 2000 })
         .then(() => true)
         .catch(() => false);
+      if (refreshed) {
+        await listResponse;
+        await expect(page.locator('.uic-data-grid__body[aria-busy="true"]'))
+          .toHaveCount(0, { timeout: Math.max(1000, deadline - Date.now()) })
+          .catch(() => {});
+      }
       refreshFailures = refreshed ? 0 : refreshFailures + 1;
       if (refreshFailures >= 2) {
         throw new Error(
           'Table refresh button unavailable while polling the vfolder list; ' +
             `last assertion failure: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
         );
       }
     }
@@ -570,8 +995,11 @@ async function retryWithTableRefresh(
 }
 
 export function getVFolderRow(page: Page, folderName: string) {
+  // The identicon renders `alt=""`, so the row's accessible name starts with
+  // the checkbox's "Select <global id>" — match the row by its exact name text.
   return page
-    .getByRole('row', { name: `VFolder Identicon ${folderName}` })
+    .getByRole('row')
+    .filter({ has: page.getByText(folderName, { exact: true }) })
     .first();
 }
 
@@ -581,8 +1009,7 @@ export async function verifyVFolder(
   statusTab: 'Active' | 'Trash' = 'Active',
   dataPath: string = 'data',
 ) {
-  // Use navigateTo for reliable navigation regardless of current page state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   // The Active/Trash tabs render a count Badge in their endContent when any
   // folder exists, which joins the tab's accessible name ("Active 3") — so a
   // whole-string name match fails exactly when there is something to clean
@@ -608,10 +1035,8 @@ export async function createVFolderAndVerify(
   page: Page,
   folderName: string,
   usageMode: 'general' | 'model' = 'general',
-  type: 'user' | 'project' = 'user',
-  permission: 'rw' | 'ro' = 'rw',
 ) {
-  await navigateTo(page, 'data');
+  await openDataPage(page, 'data');
   // VFolderNodeListPage's BAICard extra renders a single "Create Folder" button.
   // The previous `.nth(1)` assumed an older layout with a second header CTA and
   // breaks against the current React build, so use the first match.
@@ -630,25 +1055,10 @@ export async function createVFolderAndVerify(
     await (await modal.getModelUsageModeRadio()).click();
   }
 
-  // Select type
-  if (type === 'user') {
-    await (await modal.getUserTypeRadio()).click();
-  } else if (type === 'project') {
-    await (await modal.getProjectTypeRadio()).click();
-  }
-
-  // Select permission
-  if (permission === 'rw') {
-    await (await modal.getReadWritePermissionRadio()).click();
-  } else if (permission === 'ro') {
-    await (await modal.getReadOnlyPermissionRadio()).click();
-  }
-
-  await (await modal.getCreateButton()).click();
-  // Wait for the creation modal to close before verifying
-  await expect(
-    page.getByRole('dialog').filter({ hasText: 'Create a new storage folder' }),
-  ).toBeHidden({ timeout: 30000 });
+  // No mount permission step: every new folder is created read-only for
+  // shared users (#10647); the default is changed from the share modal.
+  await modal.submit();
+  await modal.waitForClosed();
   await verifyVFolder(page, folderName);
 }
 
@@ -657,13 +1067,13 @@ export async function moveToTrashAndVerify(
   folderName: string,
   dataPath: string = 'data',
 ) {
-  // Use navigateTo to ensure a clean navigation to the data page regardless of current state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Active/ })
     .or(page.getByRole('button', { name: /^Active/ }))
     .first()
     .click();
+  await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
 
   // Fail fast (with a bounded wait) if the folder is not in Active — for example,
@@ -687,26 +1097,27 @@ export async function moveToTrashAndVerify(
   });
   await expect(moveToTrashButton).toBeEnabled({ timeout: 10000 });
   await moveToTrashButton.click();
-  // The "Move to trash" confirmation is the app-shim `modal.confirm`, which
-  // renders as role="alertdialog" (not "dialog") with a "Confirm" button; the
-  // old `.ant-modal-confirm` scope matched nothing.
+  // The row action's confirm is an anchored popover (role="dialog", named
+  // after the action) whose description is the folder name.
   const confirmButton = page
-    .getByRole('alertdialog')
+    .getByRole('dialog', { name: 'Move to trash bin' })
+    .filter({ hasText: folderName })
     .getByRole('button', { name: 'Confirm', exact: true });
   await expect(confirmButton).toBeVisible();
-  // Wait for the DELETE /folders API response so a rejected request fails
-  // here with the status/body instead of surfacing as a row-gone timeout.
+  // Since #10051 the row action commits the `deleteVfolderV2` GraphQL
+  // mutation; surface its errors here instead of as a row-gone timeout.
   const deletionResponsePromise = page.waitForResponse(
     (response) =>
-      response.url().includes('/folders') &&
-      response.request().method() === 'DELETE',
+      response.request().method() === 'POST' &&
+      (response.request().postData() ?? '').includes('deleteVfolderV2'),
     { timeout: 30000 },
   );
   await confirmButton.click();
   const deletionResponse = await deletionResponsePromise;
-  if (!deletionResponse.ok()) {
+  const deletionBody = await deletionResponse.json().catch(() => null);
+  if (!deletionResponse.ok() || deletionBody?.errors?.length) {
     throw new Error(
-      `DELETE /folders returned ${deletionResponse.status()}: ${await deletionResponse.text()}`,
+      `deleteVfolderV2 for "${folderName}" failed (${deletionResponse.status()}): ${JSON.stringify(deletionBody?.errors ?? deletionBody).slice(0, 300)}`,
     );
   }
   // Verify in place: with the name filter still applied, the row must leave
@@ -720,13 +1131,29 @@ export async function moveToTrashAndVerify(
   await removeSearchButton(page, folderName);
 }
 
+/**
+ * Trash statuses the UI can no longer act on: the backend is purging (or has
+ * purged) the folder, so the row's Restore/Delete buttons stay disabled for
+ * good and the row lingers until the manager garbage-collects it. A folder
+ * lands here without the test's help when its deletion cascades from another
+ * resource (e.g. a model card's "also delete folder" / bulk delete).
+ */
+const TERMINAL_TRASH_STATUS = /^DELETE-(ONGOING|COMPLETE)$/i;
+
 export async function deleteForeverAndVerifyFromTrash(
   page: Page,
   folderName: string,
   dataPath: string = 'data',
+  options: {
+    /**
+     * Return quietly (instead of throwing) when the row is already in a
+     * terminal DELETE-ONGOING / DELETE-COMPLETE status — for cleanup hooks,
+     * a folder the backend already purged is a success, not a failure.
+     */
+    skipIfAlreadyDeleted?: boolean;
+  } = {},
 ) {
-  // Use navigateTo to ensure a clean navigation to the data page regardless of current state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Trash/ })
     .or(page.getByRole('button', { name: /^Trash/ }))
@@ -755,12 +1182,45 @@ export async function deleteForeverAndVerifyFromTrash(
   const deleteForeverButton = folderRowToDelete.getByRole('button', {
     name: 'Delete',
   });
-  await retryWithTableRefresh(page, () =>
-    expect(deleteForeverButton).toBeEnabled({ timeout: 2500 }),
-  );
+  // A terminal status never enables the button, so polling for it would
+  // only burn the retry budget (and a 30s click after it): stop as soon as
+  // the status cell says the backend already took the folder.
+  const terminalStatusCell = folderRowToDelete.getByRole('cell', {
+    name: TERMINAL_TRASH_STATUS,
+  });
+  const isAlreadyDeleted = () =>
+    terminalStatusCell.isVisible().catch(() => false);
+  // Resolves true when the row is terminal and the caller opted to treat that
+  // as done; throws when it is terminal otherwise; false when it is not.
+  const settleIfAlreadyDeleted = async (): Promise<boolean> => {
+    if (!(await isAlreadyDeleted())) return false;
+    const status = (await terminalStatusCell.textContent())?.trim();
+    await removeSearchButton(page, folderName);
+    if (!options.skipIfAlreadyDeleted) {
+      throw new Error(
+        `Folder "${folderName}" is already ${status} in Trash; its Delete button will never enable.`,
+      );
+    }
+    console.log(
+      `[deleteForeverAndVerifyFromTrash] "${folderName}" is already ${status}; nothing to delete forever.`,
+    );
+    return true;
+  };
+  await retryWithTableRefresh(page, async () => {
+    if (await isAlreadyDeleted()) return;
+    await expect(deleteForeverButton).toBeEnabled({ timeout: 2500 });
+  });
+  if (await settleIfAlreadyDeleted()) return;
 
-  // Click the delete forever button
-  await deleteForeverButton.click();
+  // The status may still flip to a terminal one between the enabled check and
+  // the click (the purge is asynchronous), so bound the click and re-check: an
+  // unbounded click would wait the full actionTimeout on a disabled button.
+  const clickError = await deleteForeverButton
+    .click({ timeout: 10000 })
+    .then(() => null)
+    .catch((error: unknown) => error);
+  if (await settleIfAlreadyDeleted()) return;
+  if (clickError) throw clickError;
 
   // Wait for confirmation modal to appear before interacting with it.
   // Use fill() directly (it waits for actionability) to avoid flakiness from
@@ -785,282 +1245,246 @@ export async function deleteForeverAndVerifyFromTrash(
   await removeSearchButton(page, folderName);
 }
 
+/** Waits for the GraphQL operation `name` sent while `action` runs; throws on its errors. */
+async function expectGraphQLOperation(
+  page: Page,
+  name: string,
+  action: () => Promise<void>,
+  timeout = 30_000,
+) {
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      (response.request().postData() ?? '').includes(name),
+    { timeout },
+  );
+  await action();
+  const response = await responsePromise;
+  const body = await response.json().catch(() => null);
+  if (!response.ok() || body?.errors?.length) {
+    throw new Error(
+      `${name} failed (${response.status()}): ${JSON.stringify(body?.errors ?? body).slice(0, 300)}`,
+    );
+  }
+  return body;
+}
+
+/**
+ * Shares the caller's own folder with `invitedUser` from the Share Folder
+ * modal, which only a folder the caller manages opens (a user folder lives on
+ * the personal project's Data page, `dataPath`).
+ */
 export async function shareVFolderAndVerify(
   page: Page,
   folderName: string,
   invitedUser: string,
+  dataPath: string = 'data',
 ) {
-  await navigateTo(page, 'data');
+  await openDataPage(page, dataPath);
+  await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
-
-  // Click the share button inside the BAINameActionCell of the folder row.
-  // Action buttons (share/trash) are embedded in the Name cell; locate the
-  // "share" button by its icon's aria-label rather than by td index.
-  const folderRow = page.getByRole('row', {
-    name: `VFolder Identicon ${folderName}`,
-  });
-  await expect(folderRow).toBeVisible({ timeout: 10000 });
-  await folderRow.getByRole('button', { name: 'share' }).first().click();
-
-  // Fill in invited user's email in the share modal
-  const shareModal = page.locator('.ant-modal');
-  await expect(shareModal).toBeVisible();
-  await shareModal.getByRole('textbox').fill(invitedUser);
-
-  // Set up the response promise before clicking Add to avoid a race condition
-  // where the response fires before we start listening.
-  // URL pattern: POST /folders/{id}/invite → 200 or 201
-  const inviteResponsePromise = page.waitForResponse(
-    (response) =>
-      response.url().includes('/invite') &&
-      response.request().method() === 'POST',
-    { timeout: 15000 },
+  const folderRow = getVFolderRow(page, folderName);
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeVisible({ timeout: 2500 }),
   );
-  await shareModal.getByRole('button', { name: 'Add' }).click();
-  const inviteResponse = await inviteResponsePromise;
-  if (!inviteResponse.ok()) {
-    throw new Error(
-      `POST /folders/.../invite returned ${inviteResponse.status()}: ${await inviteResponse.text()}`,
-    );
-  }
+  await folderRow.getByRole('button', { name: 'Share' }).first().click();
 
-  await shareModal.getByRole('button', { name: 'close' }).click();
+  const shareModal = page.getByRole('dialog', { name: 'Share Folder' });
+  await expect(shareModal).toBeVisible();
+  await expect(
+    shareModal.getByRole('radio', { name: 'Share with user' }),
+  ).toBeChecked();
+  const recipientSelect = shareModal.getByRole('combobox', {
+    name: 'Email',
+    exact: true,
+  });
+  const recipientPopup = page.getByRole('dialog', { name: 'Email' });
+  // A click while the modal still animates in does not open the popup.
+  await expect(async () => {
+    if (!(await recipientPopup.isVisible())) await recipientSelect.click();
+    await expect(recipientPopup).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+  await recipientPopup
+    .getByRole('combobox', { name: 'Search options' })
+    .fill(invitedUser.split('@')[0]);
+  await recipientPopup
+    .getByRole('option', { name: new RegExp(`^${invitedUser}`) })
+    .click({ timeout: 30_000 });
+  await expect(recipientSelect).toHaveText(invitedUser);
+  await expectGraphQLOperation(
+    page,
+    'InviteFolderSettingModalCreateShareMutation',
+    () => shareModal.getByRole('button', { name: 'Invite' }).click(),
+  );
+  await expect(page.getByText('Successfully invited').first()).toBeVisible();
+  await expect(
+    shareModal
+      .getByRole('row')
+      .filter({ hasText: invitedUser })
+      .filter({ hasText: 'Pending' }),
+  ).toBeVisible({ timeout: 20_000 });
 
+  await shareModal.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(shareModal).toBeHidden();
   await removeSearchButton(page, folderName);
 }
 
+/**
+ * Accepts the pending share of a folder from the Invited Folders modal of the
+ * invitee's personal project (`dataPath`), where the accepted folder lands.
+ * Before accepting, the invitee may not read the folder, so the modal names it
+ * by its id: pass `folderId` for that case.
+ */
 export async function acceptAllInvitationAndVerifySpecificFolder(
   page: Page,
   folderName: string,
   inviterEmail?: string,
+  options: { dataPath?: string; folderId?: string } = {},
 ) {
-  // When the caller wants to assert the inviter email, register a listener
-  // for the invitations/list response BEFORE navigation so we can inspect
-  // whether the backend actually populates `inviter_user_email`. Some manager
-  // RC builds (e.g. v26.4.4rc6) do not yet return this field even though the
-  // version-compatibility check passes; the email assertion is skipped in that
-  // case rather than producing a spurious failure unrelated to the frontend fix.
-  const firstInvitationsResponse = inviterEmail
-    ? page
-        .waitForResponse(
-          (resp) =>
-            resp.url().includes('/folders/invitations/list') &&
-            resp.status() === 200,
-          { timeout: 30_000 },
-        )
-        .catch(() => null)
-    : null;
-
-  // Open the FolderInvitationResponseModal directly via its query param.
-  // The notification-based "See Detail" entry was replaced by an Invited
-  // Folders badge + modal; using the query param avoids a brittle click path.
-  await navigateTo(page, 'data');
-  await page.evaluate(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('invitation', 'true');
-    window.history.pushState({}, '', url.toString());
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
-
-  const invitationModal = page.locator('.ant-modal').filter({
-    has: page.getByRole('button', { name: /Accept/i }),
-  });
-  await expect(invitationModal.first()).toBeVisible({ timeout: 15000 });
-
-  // Verify the inviter's email is rendered in the "From" field only if the
-  // backend actually returned `inviter_user_email` in the response. Catches
-  // regressions in the `invitation-inviter-email` capability check and
-  // `item.inviter_user_email` rendering without failing on backends that
-  // predate the field.
-  if (inviterEmail && firstInvitationsResponse) {
-    let backendReturnsInviterEmail = false;
-    try {
-      const resp = await firstInvitationsResponse;
-      if (resp) {
-        const body = await resp.json();
-        const inv = (body.invitations ?? []).find(
-          (i: any) => i.vfolder_name === folderName,
-        );
-        backendReturnsInviterEmail =
-          typeof inv?.inviter_user_email === 'string' &&
-          inv.inviter_user_email.length > 0;
-      }
-    } catch {
-      // JSON parse failed or response was not captured; skip the assertion
-    }
-    if (backendReturnsInviterEmail) {
-      await expect(invitationModal.first()).toContainText(inviterEmail, {
-        timeout: 10000,
-      });
-    }
-  }
-
-  // Accept the pending invitation for this specific folder. The modal renders
-  // one List.Item per invitation; scope to the item whose text contains the
-  // folder name so a stale invitation left over from a prior failed run is never
-  // accepted by mistake. The list shrinks as each acceptance resolves and the
-  // clicked button detaches mid-click, so re-query each iteration and tolerate
-  // detach races.
-  let folderInvitationAccepted = false;
-  for (let i = 0; i < 20; i++) {
-    const invitationItem = invitationModal
-      .locator('.ant-list-item')
-      .filter({ hasText: folderName })
-      .first();
-    const isItemVisible = await invitationItem
-      .isVisible({ timeout: 1000 })
-      .catch(() => false);
-
-    if (!isItemVisible) {
-      // Invitation not yet propagated into the list; wait briefly and retry.
-      await page.waitForTimeout(500);
-      continue;
-    }
-
-    // Click the Accept button inside this specific invitation item.
-    const acceptBtn = invitationItem.getByRole('button', { name: /^Accept$/i });
-    await expect(acceptBtn).toBeVisible({ timeout: 5000 });
-
-    const acceptResponsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes('/invitations/accept') &&
-        response.request().method() === 'POST',
-      { timeout: 10000 },
-    );
-    await acceptBtn.click();
-    const acceptResponse = await acceptResponsePromise.catch(() => null);
-    if (acceptResponse && !acceptResponse.ok()) {
-      const body = await acceptResponse.text().catch(() => '<unreadable>');
-      throw new Error(
-        `POST /invitations/accept returned HTTP ${acceptResponse.status()} — ` +
-          `folder "${folderName}" invitation acceptance failed.\nResponse body: ${body}`,
+  const { dataPath = 'data', folderId } = options;
+  const sameId = (id?: string) =>
+    !!id &&
+    !!folderId &&
+    id.replace(/-/g, '').toLowerCase() ===
+      folderId.replace(/-/g, '').toLowerCase();
+  // Read each body as it lands: the deferred sign-in boots the page again,
+  // and a body read after its document is gone fails.
+  const invitationEdges: any[][] = [];
+  const onResponse = (response: Response) => {
+    if (
+      (response.request().postData() ?? '').includes(
+        'useVFolderInvitationsQuery',
+      )
+    ) {
+      response.json().then(
+        (body) => invitationEdges.push(body?.data?.myEntityShares?.edges ?? []),
+        () => {},
       );
     }
+  };
+  const findShare = () =>
+    invitationEdges
+      .flat()
+      .find(
+        ({ node }) =>
+          node?.targetEntity?.metadata?.name === folderName ||
+          sameId(node?.targetEntityId),
+      )?.node;
+  page.on('response', onResponse);
+  let share: any;
+  try {
+    await navigateTo(page, `${dataPath}?invitation=true`);
+    await expect(
+      page.getByRole('dialog', { name: 'Invited Folders' }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(findShare, {
+        message: `pending share of ${folderName}`,
+        timeout: 30_000,
+      })
+      .toBeTruthy();
+    share = findShare();
+  } finally {
+    page.off('response', onResponse);
+  }
+  const invitationModal = page.getByRole('dialog', { name: 'Invited Folders' });
+  const shownName: string =
+    share.targetEntity?.metadata?.name ?? share.targetEntityId;
+  const invitationItem = invitationModal
+    .locator('div')
+    .filter({ has: page.getByText(shownName, { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: 'Accept' }) })
+    .last();
+  await expect(invitationItem).toBeVisible({ timeout: 15_000 });
 
-    // Wait for the invitation item to be removed from the modal list (success).
-    // If it stays visible (error case), we'll still proceed and verify.
-    await invitationItem
-      .waitFor({ state: 'detached', timeout: 8000 })
-      .catch(() => {});
-
-    folderInvitationAccepted = true;
-    break;
+  // `sharer` is null on managers before 26.10.0.
+  const sharerEmail = share.sharer?.basicInfo?.email;
+  if (inviterEmail && sharerEmail) {
+    expect(sharerEmail).toBe(inviterEmail);
+    await expect(invitationItem).toContainText(inviterEmail);
   }
 
-  if (!folderInvitationAccepted) {
-    throw new Error(
-      `Invitation for folder "${folderName}" not found in modal after 20 attempts.`,
-    );
-  }
+  await expectGraphQLOperation(
+    page,
+    'useVFolderInvitationsAcceptMutation',
+    () => invitationItem.getByRole('button', { name: 'Accept' }).click(),
+  );
+  await expect(
+    page.getByText('Successfully accepted invitation').first(),
+  ).toBeVisible();
+  await expect(
+    invitationModal.getByText(shownName, { exact: true }),
+  ).toBeHidden({ timeout: 15_000 });
+  await invitationModal
+    .getByRole('button', { name: 'Close', exact: true })
+    .click();
+  await expect(invitationModal).toBeHidden();
 
-  // Close the modal if still open.
-  await page
-    .locator('.ant-modal')
-    .getByRole('button', { name: /close/i })
-    .first()
-    .click()
-    .catch(() => {});
-
-  // Verify the shared folder now appears in the user's Active data page.
-  await verifyVFolder(page, folderName, 'Active');
+  await verifyVFolder(page, folderName, 'Active', dataPath);
 }
 
 /**
- * Leave a shared (invited) vfolder via SharedFolderPermissionInfoModal.
- *
- * Regression guard for FR-2978: VFolder.leave_invited used to send `null`
- * as the request body, which the manager's BodyParam[LeaveVFolderReq] rejected
- * with a 400. Driving the full UI flow here ensures the client sends a valid
- * JSON body end-to-end.
- *
- * Caller must already be logged in as the invitee and have accepted the
- * invitation (see acceptAllInvitationAndVerifySpecificFolder).
+ * Leaves an accepted share from the recipient's Shared Folder Permission
+ * modal (the Share action on a folder the caller does not manage).
  */
 export async function leaveSharedFolderAndVerify(
   page: Page,
   folderName: string,
+  dataPath: string = 'data',
 ) {
-  await navigateTo(page, 'data');
-  await page
-    .getByRole('tab', { name: /^Active/ })
-    .or(page.getByRole('button', { name: /^Active/ }))
-    .first()
-    .click();
+  await openDataPage(page, dataPath);
   await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
+  const folderRow = getVFolderRow(page, folderName);
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeVisible({ timeout: 2500 }),
+  );
+  await folderRow.getByRole('button', { name: 'Share' }).first().click();
 
-  // For folders the user does not own, the "share" action button opens the
-  // SharedFolderPermissionInfoModal instead of the invite modal (see
-  // VFolderNodes.tsx onShare). The button's aria-label is still "share".
-  const folderRow = page.getByRole('row', {
-    name: `VFolder Identicon ${folderName}`,
+  const sharedFolderModal = page
+    .getByRole('dialog', { name: 'Shared Folder Permission' })
+    .filter({ hasText: folderName });
+  await expect(sharedFolderModal).toBeVisible({ timeout: 10_000 });
+  const leaveButton = sharedFolderModal.getByRole('button', {
+    name: 'Leave the shared folder',
   });
-  await expect(folderRow).toBeVisible({ timeout: 10000 });
-  await folderRow.getByRole('button', { name: 'share' }).first().click();
-
-  // The modal renders a Tooltip-wrapped Leave button whose accessible name is
-  // the tooltip's title ('Leave the shared folder').
-  const sharedFolderModal = page.locator('.ant-modal').filter({
-    hasText: folderName,
-  });
-  await expect(sharedFolderModal.first()).toBeVisible({ timeout: 10000 });
-  await sharedFolderModal
-    .getByRole('button', { name: 'Leave the shared folder' })
-    .first()
-    .click();
-
-  // Popconfirm OK button — confirm leaving.
-  await page
-    .locator('.ant-popover')
-    .getByRole('button', { name: /^OK$/i })
-    .click();
-
-  // Success toast should appear (no 400) and the folder should disappear from
-  // the user's Active list.
+  await expect(leaveButton).toBeEnabled({ timeout: 15_000 });
+  await leaveButton.click();
+  await expectGraphQLOperation(
+    page,
+    'SharedFolderPermissionInfoModalV2LeaveMutation',
+    () =>
+      page
+        .getByRole('dialog', { name: /Do you want to leave the shared folder/ })
+        .getByRole('button', { name: 'Confirm', exact: true })
+        .click(),
+  );
   await expect(
-    page.getByText('Successfully left the shared folder'),
-  ).toBeVisible({ timeout: 15000 });
+    page.getByText('Successfully left the shared folder').first(),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(sharedFolderModal).toBeHidden();
 
-  // Re-navigate for a fresh server-side fetch: leaving does not refetch the
-  // in-place vfolder list, so the row can linger in the cached Active view.
-  // This mirrors how the other *AndVerify helpers force a clean reload before
-  // asserting a row's disappearance.
-  await navigateTo(page, 'data');
-  await page
-    .getByRole('tab', { name: /^Active/ })
-    .or(page.getByRole('button', { name: /^Active/ }))
-    .first()
-    .click();
-  await clearAllFilters(page);
-  await selectPropertyFilter(page, 'Name', folderName);
-  await expect(
-    page.locator('tbody tr').filter({ hasText: folderName }),
-  ).toHaveCount(0, { timeout: 10000 });
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeHidden({ timeout: 2500 }),
+  );
   await removeSearchButton(page, folderName);
 }
 
-export async function restoreVFolderAndVerify(page: Page, folderName: string) {
-  await navigateTo(page, 'data');
+export async function restoreVFolderAndVerify(
+  page: Page,
+  folderName: string,
+  dataPath: string = 'data',
+) {
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Trash/ })
     .or(page.getByRole('button', { name: /^Trash/ }))
     .first()
     .click();
-
-  // Clear any existing filters before searching
   await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
 
-  // Find the folder row and wait for it (poll with refetches — the Trash tab
-  // may lag the move-to-trash mutation).
   const folderRowToRestore = getVFolderRow(page, folderName);
-  await retryWithTableRefresh(page, () =>
-    expect(folderRowToRestore).toBeVisible({ timeout: 2500 }),
-  );
-
-  // Wait for the Restore button (aria-label from its action title) to be
-  // enabled — the folder must reach DELETE_PENDING status, which may require
-  // a refetch to observe.
   const restoreButton = folderRowToRestore.getByRole('button', {
     name: 'Restore',
   });
@@ -1069,14 +1493,16 @@ export async function restoreVFolderAndVerify(page: Page, folderName: string) {
   );
   await restoreButton.click();
 
-  // The Restore button is wrapped in a Popconfirm — click the OK button to confirm.
   const popconfirmOkButton = page
-    .locator('.ant-popover')
-    .getByRole('button', { name: 'Confirm' });
-  await expect(popconfirmOkButton).toBeVisible({ timeout: 5000 });
-  await popconfirmOkButton.click();
+    .getByRole('dialog', { name: 'Restore' })
+    .filter({ hasText: folderName })
+    .getByRole('button', { name: 'Confirm', exact: true });
+  // Navigating away before the answer cancels the restore in flight.
+  await expectGraphQLOperation(page, 'VFolderNodesV2RestoreMutation', () =>
+    popconfirmOkButton.click(),
+  );
 
-  await verifyVFolder(page, folderName, 'Active');
+  await verifyVFolder(page, folderName, 'Active', dataPath);
 }
 
 export async function createSession(page: Page, sessionName: string) {
@@ -1178,11 +1604,8 @@ export async function deleteSession(page: Page, sessionName: string) {
 /**
  * Convert a config object to TOML string that is compatible with the app's TOML parser.
  *
- * The app's preprocessToml processes apiEndpointText with JSON.parse, which keeps
- * the original value on failure (try/catch with no-op catch).
- *
- * Additionally, some TOML serializers emit underscore-separated numbers
- * (e.g., 4_294_967_296) which may be parsed as strings instead of numbers.
+ * Some TOML serializers emit underscore-separated numbers (e.g., 4_294_967_296)
+ * which may be parsed as strings instead of numbers.
  *
  * This function uses @iarna/toml stringify and post-processes the output to:
  * 1. Remove lines with empty string values (the app treats missing keys as empty)
@@ -1254,6 +1677,278 @@ function deduplicateTomlKeys(tomlStr: string): string {
 
 // Store the accumulated config modifications in a WeakMap keyed by page
 const configCache = new WeakMap<Page, any>();
+// Only what specs passed: the settings mock must not revive the base file's
+// values, which the app no longer reads.
+const requestedConfigCache = new WeakMap<Page, any>();
+
+// The app no longer reads System Settings keys from config.toml (#10664). A
+// spec that sets one through `modifyConfigToml` gets it through this page's
+// app-config responses instead, so no cluster-wide document is written.
+const RENAMED_SETTING_KEYS: Record<string, string> = {
+  'menu.blocklist': 'menuBlocklist',
+  'menu.inactivelist': 'menuInactivelist',
+  'pipeline.frontendEndpoint': 'fasttrackEndpoint',
+  'plugin.login': 'pluginLogin',
+  'plugin.page': 'pluginPage',
+};
+
+type SettingScope = 'public' | 'domain';
+type SettingsByScope = Record<SettingScope, Record<string, unknown>> & {
+  // Keys a spec cleared with '': dropped from the served document, so the
+  // app falls back to its code default whatever the cluster has stored.
+  cleared: Record<SettingScope, Set<string>>;
+};
+
+const CLEARED = Symbol('cleared');
+
+// `undefined` is ignored (a `[placeholder]`, a non-number); '' is CLEARED.
+function toSettingValue(type: string, raw: unknown): unknown {
+  if (raw === null || raw === undefined) return undefined;
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text === '' || text === '""') return CLEARED;
+    if (/^\[.*\]$/.test(text)) return undefined;
+  }
+  switch (type) {
+    case 'boolean':
+      return raw === true || raw === 'true';
+    case 'number': {
+      const value =
+        typeof raw === 'number' ? raw : Number(String(raw).replace(/_/g, ''));
+      return Number.isFinite(value) ? value : undefined;
+    }
+    case 'stringList':
+      return Array.isArray(raw)
+        ? raw
+        : String(raw)
+            .split(',')
+            .map((v) => v.trim())
+            .filter(Boolean);
+    default:
+      return String(raw);
+  }
+}
+
+function settingsFromToml(config: Record<string, any>): SettingsByScope {
+  const settings: SettingsByScope = {
+    public: {},
+    domain: {},
+    cleared: { public: new Set(), domain: new Set() },
+  };
+  for (const [section, fields] of Object.entries(config ?? {})) {
+    if (!isPlainObject(fields)) continue;
+    for (const [field, raw] of Object.entries(fields)) {
+      if (raw === undefined) continue;
+      const key = RENAMED_SETTING_KEYS[`${section}.${field}`] ?? field;
+      const definition = WEBUI_SETTING_DEFINITIONS.find((d) => d.key === key);
+      if (!definition) continue;
+      const scope = definition.scope as SettingScope;
+      const value = toSettingValue(definition.type, raw);
+      if (value === CLEARED) {
+        settings.cleared[scope].add(key);
+        delete settings[scope][key];
+      } else if (value !== undefined) {
+        settings.cleared[scope].delete(key);
+        settings[scope][key] = value;
+      }
+    }
+  }
+  return settings;
+}
+
+function touchesScope(settings: SettingsByScope, scope: SettingScope) {
+  return (
+    Object.keys(settings[scope]).length > 0 || settings.cleared[scope].size > 0
+  );
+}
+
+// What the spec requested wins over the cluster's stored document.
+function overrideSettings(
+  stored: unknown,
+  settings: SettingsByScope,
+  scope: SettingScope,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = {
+    ...(isPlainObject(stored) ? stored : {}),
+    ...settings[scope],
+  };
+  for (const key of settings.cleared[scope]) delete merged[key];
+  return merged;
+}
+
+/**
+ * `stored` with the settings `modifyConfigToml` serves to `page` for `scope`
+ * layered on top, as that page's route handlers do.
+ */
+export function withRequestedSettings(
+  page: Page,
+  scope: SettingScope,
+  stored: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  const requested = requestedConfigCache.get(page);
+  if (!requested) return stored;
+  const settings = settingsFromToml(requested);
+  return touchesScope(settings, scope)
+    ? overrideSettings(stored, settings, scope)
+    : stored;
+}
+
+type RouteHandler = Parameters<Page['route']>[1];
+const appConfigRoutes = new WeakMap<
+  Page,
+  { publicHandler?: RouteHandler; gqlHandler?: RouteHandler }
+>();
+const PUBLIC_APP_CONFIG_URL = '**/func/v2/app-config/public/get';
+const GQL_URL = '**/admin/gql';
+// The public slice is looked up under this domain when the file names none.
+const FALLBACK_PUBLIC_DOMAIN = 'default';
+
+async function routeAppConfigSettings(
+  page: Page,
+  requested: Record<string, any>,
+  domainName: string,
+): Promise<void> {
+  const settings = settingsFromToml(requested);
+  const previous = appConfigRoutes.get(page) ?? {};
+  if (previous.publicHandler) {
+    await page.unroute(PUBLIC_APP_CONFIG_URL, previous.publicHandler);
+  }
+  if (previous.gqlHandler) {
+    await page.unroute(GQL_URL, previous.gqlHandler);
+  }
+  const next: { publicHandler?: RouteHandler; gqlHandler?: RouteHandler } = {};
+
+  if (touchesScope(settings, 'public')) {
+    next.publicHandler = async (route) => {
+      let payload: any = { app_configs: [] };
+      try {
+        payload = await (await route.fetch()).json();
+      } catch {
+        // Unreachable or not JSON: serve the injected slice alone.
+      }
+      const configs: Array<any> = Array.isArray(payload?.app_configs)
+        ? payload.app_configs
+        : [];
+      let entry = configs.find(
+        (c) => c?.config_name === 'publicConfigByDomain',
+      );
+      if (!entry) {
+        entry = { config_name: 'publicConfigByDomain', config: {} };
+        configs.push(entry);
+      }
+      const slice = (entry.config ??= {})[domainName] ?? {};
+      entry.config[domainName] = {
+        ...slice,
+        settings: overrideSettings(slice.settings, settings, 'public'),
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ...payload, app_configs: configs }),
+      });
+    };
+    await page.route(PUBLIC_APP_CONFIG_URL, next.publicHandler);
+  }
+
+  if (touchesScope(settings, 'domain')) {
+    next.gqlHandler = async (route) => {
+      // Leave every other operation to the mocks registered before this one.
+      if (!(route.request().postData() ?? '').includes('myAppConfigs')) {
+        await route.fallback();
+        return;
+      }
+      const response = await route.fetch();
+      let json: any;
+      try {
+        json = await response.json();
+      } catch {
+        await route.fulfill({ response });
+        return;
+      }
+      const rows = json?.data?.myAppConfigs;
+      if (!Array.isArray(rows)) {
+        await route.fulfill({ response, json });
+        return;
+      }
+      let row = rows.find((r: any) => r?.configName === 'domainConfig');
+      if (!row) {
+        row = { configName: 'domainConfig', config: {} };
+        rows.push(row);
+      }
+      row.config = {
+        ...row.config,
+        settings: overrideSettings(row.config?.settings, settings, 'domain'),
+      };
+      await route.fulfill({ response, json });
+    };
+    await page.route(GQL_URL, next.gqlHandler);
+  }
+  appConfigRoutes.set(page, next);
+}
+
+/**
+ * The deployment's real `config.toml`, parsed. Fetched from a throwaway
+ * browser context (bypasses bot protection and never touches the page's own
+ * route handlers). `undefined` when the server could not be reached.
+ */
+export async function fetchConfigToml(
+  page: Page,
+): Promise<Record<string, any> | undefined> {
+  // The file is static during a run: one fetch per worker, not one per login.
+  workerConfigToml ??= fetchConfigTomlUncached(page).then((config) => {
+    if (!config) workerConfigToml = undefined;
+    return config;
+  });
+  const config = await workerConfigToml;
+  return config && structuredClone(config);
+}
+
+let workerConfigToml: Promise<Record<string, any> | undefined> | undefined;
+
+async function fetchConfigTomlUncached(
+  page: Page,
+): Promise<Record<string, any> | undefined> {
+  const browser = page.context().browser();
+  if (!browser) {
+    throw new Error('Browser instance not available');
+  }
+
+  const tempContext = await browser.newContext();
+  const tempPage = await tempContext.newPage();
+
+  const maxRetries = 3;
+  let lastError: unknown = null;
+  let config: Record<string, any> | undefined;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      await tempPage.goto(webuiEndpoint, { waitUntil: 'commit' });
+      const configToml = await tempPage.evaluate(async () => {
+        const res = await fetch('/config.toml', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      });
+      // @iarna/toml throws on duplicate keys; the app's parser keeps the last
+      // occurrence, so match that before parsing.
+      config = TOML.parse(deduplicateTomlKeys(configToml));
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxRetries) {
+        await tempPage.waitForTimeout(500);
+      }
+    }
+  }
+
+  await tempContext.close();
+
+  if (!config) {
+    console.warn(
+      `Failed to fetch config.toml from ${webuiEndpoint} after ${maxRetries} attempts: ${lastError}.`,
+    );
+  }
+  return config;
+}
 
 export async function modifyConfigToml(
   page: Page,
@@ -1264,74 +1959,45 @@ export async function modifyConfigToml(
   let config = configCache.get(page);
 
   if (!config) {
-    // First time: Use a completely separate browser context to fetch original config
-    // This prevents any cache pollution between the fetch and the main test
-    const browser = page.context().browser();
-    if (!browser) {
-      throw new Error('Browser instance not available');
-    }
-
-    const tempContext = await browser.newContext();
-    const tempPage = await tempContext.newPage();
-
-    const maxRetries = 3;
-    let lastError: unknown = null;
-
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        // Navigate temp page to fetch config
-        await tempPage.goto(webuiEndpoint, { waitUntil: 'commit' });
-
-        // Fetch config.toml from within the browser context (bypasses bot protection)
-        const configToml = await tempPage.evaluate(async () => {
-          const res = await fetch('/config.toml', { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.text();
-        });
-        // Deduplicate keys within each TOML section before parsing.
-        // @iarna/toml throws on duplicate keys; the production app (smol-toml) may not.
-        // When duplicate keys exist in config.toml, keep the last occurrence of each key.
-        const deduplicatedToml = deduplicateTomlKeys(configToml);
-        config = TOML.parse(deduplicatedToml);
-        break; // Success, exit retry loop
-      } catch (error) {
-        lastError = error;
-        if (attempt < maxRetries) {
-          // Wait briefly before retrying
-          await tempPage.waitForTimeout(500);
-        }
-      }
-    }
-
-    // Close temp context entirely
-    await tempContext.close();
-
-    if (!config) {
-      // Fallback: use an empty config object so the requested changes can still be
-      // applied and served via route interception. This makes login resilient when
-      // the server cannot be reached at the configured webuiEndpoint (e.g., when
-      // running tests via the Playwright MCP tool without the env var set).
-      console.warn(
-        `Failed to fetch config.toml from ${webuiEndpoint} after ${maxRetries} attempts: ${lastError}. ` +
-          `Using empty base config — only explicitly requested keys will be set.`,
-      );
-      config = {};
-    }
+    // Fallback to an empty base so the requested keys are still served via
+    // route interception when the server cannot be reached (e.g. the
+    // Playwright MCP tool without the env var set).
+    config = (await fetchConfigToml(page)) ?? {};
   }
 
   // Deep merge the new configuration into the existing config
   // Use custom merge that preserves explicit undefined values
   config = mergeWithUndefined(config, configColumn);
+  const requested = mergeWithUndefined(
+    requestedConfigCache.get(page) ?? {},
+    configColumn,
+  );
 
   // Cache the updated config
   configCache.set(page, config);
+  requestedConfigCache.set(page, requested);
+
+  const needsPublicSlice = touchesScope(settingsFromToml(requested), 'public');
+  const domainName: string =
+    config.general?.apiDomainName || FALLBACK_PUBLIC_DOMAIN;
+  await routeAppConfigSettings(page, requested, domainName);
+  if (needsPublicSlice && !config.general?.apiEndpoint) {
+    // The pre-login slice is only fetched once the app has an endpoint.
+    await seedStoredApiEndpoint(page);
+  }
+  const servedConfig =
+    needsPublicSlice && !config.general?.apiDomainName
+      ? mergeWithUndefined(config, {
+          general: { apiDomainName: FALLBACK_PUBLIC_DOMAIN },
+        })
+      : config;
 
   // Clear all existing route handlers for config.toml
   await page.unroute('**/config.toml**');
 
   // Set up the new route handler with the current config
   // IMPORTANT: Use a closure to capture the current config value
-  const configToServe = config;
+  const configToServe = servedConfig;
   await page.route('**/config.toml**', async (route) => {
     await route.fulfill({
       status: 200,
@@ -1349,12 +2015,11 @@ export async function modifyConfigToml(
  * @param themeConfig - The theme configuration object to merge
  *
  * @example
- * // Modify light mode primary color
+ * // Rebrand the default family's accent (light, dark)
  * await modifyThemeJson(page, request, {
- *   light: {
- *     token: {
- *       colorPrimary: '#FF0000',
- *       colorLink: '#FF0000',
+ *   theme: {
+ *     families: {
+ *       default: { seeds: { accent: ['#FF0000', '#CC0000'] } },
  *     },
  *   },
  * });
@@ -1362,8 +2027,10 @@ export async function modifyConfigToml(
  * @example
  * // Remove logo href (set to undefined explicitly)
  * await modifyThemeJson(page, request, {
- *   logo: {
- *     href: undefined,
+ *   branding: {
+ *     logo: {
+ *       href: undefined,
+ *     },
  *   },
  * });
  *
@@ -1405,41 +2072,32 @@ export async function modifyThemeJson(
         error,
       );
       theme = {
-        light: {
-          token: {
-            fontFamily: "'Ubuntu', Roboto, sans-serif",
-            colorPrimary: '#FF7A00',
-            colorLink: '#FF7A00',
-            colorText: '#141414',
-            colorInfo: '#028DF2',
-            colorError: '#FF4D4F',
-            colorSuccess: '#00BD9B',
+        schemaVersion: 2,
+        theme: {
+          fontFamily: "'Ubuntu', Roboto, Pretendard, sans-serif",
+          families: {
+            default: {
+              seeds: {
+                accent: ['#FF7A00', '#DC6B03'],
+                link: ['#FF7A00', '#DC6B03'],
+                info: ['#028DF2', '#009BDD'],
+                error: ['#FF4D4F', '#DC4446'],
+                success: ['#00BD9B', '#03A487'],
+                warning: ['#FAAD14', '#FAAD14'],
+              },
+              headerBg: ['#FF9729', '#E88A28'],
+            },
           },
-          components: {},
         },
-        dark: {
-          token: {
-            fontFamily: "'Ubuntu', Roboto, sans-serif",
-            colorPrimary: '#DC6B03',
-            colorLink: '#DC6B03',
-            colorText: '#FFF',
-            colorInfo: '#009BDD',
-            colorError: '#DC4446',
-            colorSuccess: '#03A487',
-            colorFillSecondary: '#262626',
-          },
-          components: {},
-        },
-        logo: {
-          src: '/manifest/backend.ai-webui-white.svg',
-          srcCollapsed: '/manifest/backend.ai-brand-simple-white.svg',
-          srcDark: '/manifest/backend.ai-webui-black.svg',
-          srcCollapsedDark: '/manifest/backend.ai-brand-simple-black.svg',
-          alt: 'Backend.AI Logo',
-          href: '/start',
-        },
-        sider: {},
         branding: {
+          logo: {
+            src: '/manifest/backend.ai-webui-white.svg',
+            srcCollapsed: '/manifest/backend.ai-brand-simple-white.svg',
+            srcDark: '/manifest/backend.ai-webui-black.svg',
+            srcCollapsedDark: '/manifest/backend.ai-brand-simple-black.svg',
+            alt: 'Backend.AI Logo',
+            href: '/dashboard',
+          },
           companyName: 'Lablup Inc.',
           brandName: 'Backend.AI',
         },

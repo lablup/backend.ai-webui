@@ -3,9 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
-import { convertToBinaryUnit } from '../helper';
 import { formatShellCommand } from '../helper/parseCliCommand';
-import { useBAIBreakpoint } from '../theme-shim';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
 // commands) wrapping inside their MetadataList cell instead of overflowing
 // the drawer, and provides the spinner animation for the "Applying" badge
@@ -13,18 +12,23 @@ import { useBAIBreakpoint } from '../theme-shim';
 import './DeploymentRevisionDetail.css';
 import FolderLink from './FolderLink';
 import SourceCodeView from './SourceCodeView';
-import { Badge } from '@astryxdesign/core/Badge';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Text } from '@astryxdesign/core/Text';
+import { Badge } from '@lablup/ui-common/Badge';
+import { Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
+import * as stylex from '@stylexjs/stylex';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIId,
+  BAIImageNodeSimpleTagV2,
   BAIMetadataList,
   BAIResourceNumberWithIcon,
   BAIText,
   filterOutEmpty,
   filterOutNullAndUndefined,
+  useBAIBreakpoint,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';
@@ -33,6 +37,11 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 const renderFallback = () => <Text color="secondary">-</Text>;
+
+const styles = stylex.create({
+  // Astryx Badge shrinks with an ellipsis by default; in the revision row the ID gives way instead.
+  statusBadge: { flexShrink: 0 },
+});
 
 /**
  * MetadataList item descriptor. Mirrors the antd `DescriptionsItemType`
@@ -58,19 +67,21 @@ const DeploymentRevisionDetail: React.FC<{
 }> = ({ revisionFrgmt, status = 'none', mergeRevisionInfo = false }) => {
   'use memo';
   const { t } = useTranslation();
+  const { allowCustomModelDefinitionPath } = useEffectiveLoginConfig();
   const screens = useBAIBreakpoint();
 
   const revision = useFragment(
     graphql`
       fragment DeploymentRevisionDetail_revision on ModelRevision {
         id
+        fieldId
         revisionNumber
         createdAt
         clusterConfig {
           mode
           size
         }
-        resourceSlots @since(version: "26.4.2") {
+        resourceSlots {
           slotName
           quantity
         }
@@ -93,7 +104,7 @@ const DeploymentRevisionDetail: React.FC<{
               value
             }
           }
-          runtimeVariantPresetValues @since(version: "26.4.4rc9") {
+          runtimeVariantPresetValues {
             presetId
             value
             preset {
@@ -109,7 +120,7 @@ const DeploymentRevisionDetail: React.FC<{
           vfolderId
           mountDestination
           definitionPath
-          subpath @since(version: "26.4.4")
+          subpath
           vfolder {
             id
             name
@@ -126,19 +137,20 @@ const DeploymentRevisionDetail: React.FC<{
             ...FolderLink_vfolderNode
           }
         }
-        imageV2 @since(version: "26.4.3") {
+        imageV2 {
           id
           identity {
             canonicalName
             architecture
           }
+          ...BAIImageNodeSimpleTagV2Fragment
         }
         modelDefinition {
           models {
             name
             modelPath
             service {
-              command @since(version: "26.7.0")
+              command
               startCommand
               shell
               port
@@ -174,12 +186,7 @@ const DeploymentRevisionDetail: React.FC<{
   );
   // Runtime-variant preset values the revision was built with (the same
   // parameters set in the Add Revision "Runtime Parameters" form, e.g. DType /
-  // Quantization). Gated at `26.4.4rc9` — the rc where the field landed on the
-  // manager. Gating at the final `26.4.4` would strip it on every 26.4.4rc
-  // manager (rc < final in PEP440), but leaving it ungated sends it to
-  // pre-rc9 / 26.4.3 managers that lack the field, erroring the whole query;
-  // rc9 keeps it on rc9+ and final while stripping it on older managers.
-  // `?? []` still guards a missing field defensively.
+  // Quantization).
   // The preset's display label is resolved inline via the `preset` DataLoader
   // field; mirror the Add Revision form's `displayName ?? name` resolution,
   // then fall back to the CLI/env key or the raw preset id.
@@ -209,12 +216,28 @@ const DeploymentRevisionDetail: React.FC<{
       typeof inferenceRuntimeConfig === 'object' &&
       Object.keys(inferenceRuntimeConfig).length === 0
     );
-  const imageCanonicalName = revision.imageV2?.identity?.canonicalName;
-  const imageArchitecture = revision.imageV2?.identity?.architecture;
-  const imageFullName =
-    imageCanonicalName && imageArchitecture
-      ? `${imageCanonicalName}@${imageArchitecture}`
-      : imageCanonicalName;
+  const imageV2 = revision.imageV2;
+
+  const statusBadge =
+    status === 'current' ? (
+      <Badge
+        variant="success"
+        label={t('deployment.Current')}
+        xstyle={styles.statusBadge}
+      />
+    ) : status === 'deploying' ? (
+      <Badge
+        variant="warning"
+        icon={
+          <LoaderCircle
+            className="deployment-revision-detail-spin"
+            size="1em"
+          />
+        }
+        label={t('deployment.Applying')}
+        xstyle={styles.statusBadge}
+      />
+    ) : null;
 
   // PILOT-DECISION: antd Descriptions `bordered`, per-item `span`, and the
   // `styles.label/content` word-break objects have no MetadataList
@@ -234,27 +257,13 @@ const DeploymentRevisionDetail: React.FC<{
                   <BAIText>{`#${revision.revisionNumber}`}</BAIText>
                 ) : null}
                 {revision.id ? (
-                  <BAIFlex gap={0} align="center">
+                  <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
                     {'('}
-                    <BAIId globalId={revision.id} />
+                    <BAIId uuid={revision.fieldId} />
                     {')'}
                   </BAIFlex>
                 ) : null}
-                {status === 'current' && (
-                  <Badge variant="success" label={t('deployment.Current')} />
-                )}
-                {status === 'deploying' && (
-                  <Badge
-                    variant="warning"
-                    icon={
-                      <LoaderCircle
-                        className="deployment-revision-detail-spin"
-                        size="1em"
-                      />
-                    }
-                    label={t('deployment.Applying')}
-                  />
-                )}
+                {statusBadge}
               </BAIFlex>
             ) : (
               renderFallback()
@@ -275,22 +284,8 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('modelService.RevisionID'),
       children: revision.id ? (
         <BAIFlex gap="xs" align="center">
-          <BAIId globalId={revision.id} style={{ maxWidth: '100%' }} />
-          {status === 'current' && (
-            <Badge variant="success" label={t('deployment.Current')} />
-          )}
-          {status === 'deploying' && (
-            <Badge
-              variant="warning"
-              icon={
-                <LoaderCircle
-                  className="deployment-revision-detail-spin"
-                  size="1em"
-                />
-              }
-              label={t('deployment.Applying')}
-            />
-          )}
+          <BAIId uuid={revision.fieldId} style={{ maxWidth: '100%' }} />
+          {statusBadge}
         </BAIFlex>
       ) : (
         renderFallback()
@@ -364,7 +359,7 @@ const DeploymentRevisionDetail: React.FC<{
         renderFallback()
       ),
     },
-    {
+    allowCustomModelDefinitionPath && {
       key: 'model-definition-path',
       label: t('deployment.ModelDefinitionPath'),
       children: mountConfig?.definitionPath || renderFallback(),
@@ -390,9 +385,7 @@ const DeploymentRevisionDetail: React.FC<{
                   {mount.mountDestination && (
                     <Text color="secondary">{mount.mountDestination}</Text>
                   )}
-                  {mount.mountPerm && (
-                    <Badge variant="neutral" label={mount.mountPerm} />
-                  )}
+                  {mount.mountPerm && <Token label={mount.mountPerm} />}
                 </BAIFlex>
               </BAIFlex>
             ))}
@@ -436,8 +429,8 @@ const DeploymentRevisionDetail: React.FC<{
     {
       key: 'image',
       label: t('deployment.Image'),
-      children: imageFullName ? (
-        <BAIText copyable>{imageFullName}</BAIText>
+      children: imageV2 ? (
+        <BAIImageNodeSimpleTagV2 imageFrgmt={imageV2} />
       ) : (
         renderFallback()
       ),
@@ -460,18 +453,8 @@ const DeploymentRevisionDetail: React.FC<{
         namedEnvironEntries.length > 0 ? (
           <SourceCodeView language="shell">
             {namedEnvironEntries
-              .map((entry) => {
-                // Render `KEY="VALUE"` with shell escaping so a value
-                // containing a literal `"`, `\`, `$`, backtick, or newline
-                // stays valid (and copy-pasteable) shell.
-                const value = (entry.value ?? '')
-                  .replace(/\\/g, '\\\\')
-                  .replace(/"/g, '\\"')
-                  .replace(/\$/g, '\\$')
-                  .replace(/`/g, '\\`')
-                  .replace(/\n/g, '\\n');
-                return `${entry.name}="${value}"`;
-              })
+              // The value as stored: no quotes or escapes added (#12022).
+              .map((entry) => `${entry.name}=${entry.value ?? ''}`)
               .join('\n')}
           </SourceCodeView>
         ) : (
@@ -503,7 +486,7 @@ const DeploymentRevisionDetail: React.FC<{
               children:
                 model.service.command || model.service.startCommand ? (
                   <SourceCodeView language="shell">
-                    {/* Prefer the 26.7.0 single-string `command` — shown
+                    {/* Prefer the single-string `command` — shown
                         verbatim so quotes and shell syntax are preserved.
                         Fall back to the deprecated token list, joined with
                         shell-quoting so it round-trips instead of being
@@ -608,9 +591,9 @@ const DeploymentRevisionDetail: React.FC<{
         label={{ position: 'start', width: screens.md ? 160 : 120 }}
       >
         {[...baseItems, ...modelItems].map((item) => (
-          <MetadataListItem key={item.key} label={item.label}>
+          <BAIMetadataListItem key={item.key} label={item.label}>
             {item.children}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         ))}
       </BAIMetadataList>
     </BAICard>

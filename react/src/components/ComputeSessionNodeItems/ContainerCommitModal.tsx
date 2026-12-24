@@ -6,20 +6,15 @@ import { ContainerCommitModalFragment$key } from '../../__generated__/ContainerC
 import { Form, FormInstance } from '../../form-engine';
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useSetBAINotification } from '../../hooks/useBAINotification';
-// FRONTIER (ticket 17 / ticket 34): Form + Form.Item stay on the antd
-// form engine (locked SHIM decision); the CONTROL inside the item is Astryx,
-// through the `astryxFormControls` adapter that reconciles the three deltas
-// (required non-null `value`, self-rendered `label`, value-not-event
-// `onChange`).
-import { AstryxFormTextInput } from '../astryxFormControls';
-import { Divider } from '@astryxdesign/core/Divider';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Text } from '@astryxdesign/core/Text';
+import { Divider } from '@lablup/ui-common/Divider';
+import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
+  BAITextInput,
 } from 'backend.ai-ui';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -113,7 +108,6 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
       okButtonProps={{ loading: isConfirmLoading }}
       onCancel={onRequestClose}
       {...modalProps}
-      destroyOnHidden
     >
       <BAIFlex
         direction="column"
@@ -123,12 +117,12 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
       >
         <Text>{t('session.DescCommitSession')}</Text>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('session.SessionName')}>
+          <BAIMetadataListItem label={t('session.SessionName')}>
             {session?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.SessionId')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.SessionId')}>
             {session?.row_id}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {/* FIXME: need to use legacy_session */}
         </BAIMetadataList>
         <Divider />
@@ -149,8 +143,8 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
               },
             ]}
           >
-            <AstryxFormTextInput
-              label={t('session.CommitImageName')}
+            <BAITextInput
+              aria-label={t('session.CommitImageName')}
               placeholder={t('inputLimit.4to32chars')}
             />
           </Form.Item>

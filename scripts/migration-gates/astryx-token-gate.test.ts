@@ -10,9 +10,9 @@
  *   1. `var(--color-text-tertiary)`            — name does not exist in the
  *      Astryx ramp (primary/secondary/disabled/accent + named hues); the
  *      declaration went invalid -> browser-default scrollbar in every theme.
- *   2. `var(--color-text-error)`               — also nonexistent (the
- *      semantic error token is the solid `--color-error`); a danger action
- *      rendered in the inherited colour instead of red.
+ *   2. `var(--color-text-error)`               — nonexistent until Astryx
+ *      0.7.7 added the status text roles; a danger action rendered in the
+ *      inherited colour instead of red.
  *   3. `var(--color-background-primary, #fff)` — nonexistent name with a
  *      literal fallback; the fallback won forever, painting a WHITE body in
  *      dark mode. Every earlier dark screenshot was taken against it.
@@ -40,6 +40,7 @@ const {
   parseDeclaredCss,
   parseDeclaredJs,
   parseUsages,
+  readDeclaredCss,
   runTokenGate,
 } = await import("./astryx-token-gate.mjs");
 
@@ -219,6 +220,22 @@ describe("runTokenGate — parser edges", () => {
       ),
     ]).toEqual(["--hook-x", "--hook-y"]);
   });
+
+  it("follows @import chains, as a ui-common mirror sheet needs", () => {
+    const dir = mkdtempSync(join(tmpdir(), "token-gate-import-"));
+    try {
+      writeFileSync(join(dir, "mirror.css"), "@import './core.css';\n");
+      writeFileSync(
+        join(dir, "core.css"),
+        "@import url('./mirror.css');\n:root { --core-token: 1px; }",
+      );
+      expect([...readDeclaredCss(join(dir, "mirror.css"))]).toEqual([
+        "--core-token",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 // Prove the declared-set source of truth matches the pilot findings against
@@ -233,16 +250,22 @@ describe.skipIf(!realCssPresent)(
     const declared = new Set<string>();
     beforeAll(() => {
       for (const p of realCss) {
-        for (const name of parseDeclaredCss(readFileSync(p, "utf8"))) {
+        for (const name of readDeclaredCss(p)) {
           declared.add(name as string);
         }
       }
     });
 
-    it("the spike's three broken names are genuinely absent", () => {
-      expect(declared.has("--color-text-tertiary")).toBe(false);
-      expect(declared.has("--color-text-error")).toBe(false);
+    it("the spike's broken names are genuinely absent", () => {
+      // `--color-text-tertiary` (brand custom token, FR-3605) and
+      // `--color-text-error` (Astryx 0.7.7) have since become declared.
       expect(declared.has("--color-background-primary")).toBe(false);
+    });
+
+    it("the brand theme declares the custom tokens the app reads", () => {
+      expect(declared.has("--color-text-tertiary")).toBe(true);
+      expect(declared.has("--color-info")).toBe(true);
+      expect(declared.has("--color-text-error")).toBe(true);
     });
 
     it("the spike's fixes resolve to declared names", () => {

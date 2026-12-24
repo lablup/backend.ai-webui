@@ -1,6 +1,6 @@
 ---
 name: docs-screenshot-capturer
-description: Use this agent to capture screenshots for the user manual documentation. It uses Playwright MCP to navigate the live application, take screenshots, and save them to the docs image directories. Works with TODO markers in docs or explicit capture requests. Examples: <example>Context: Documentation has TODO comments for missing screenshots. user: 'Capture the missing screenshots in the docs' assistant: 'I'll use the docs-screenshot-capturer agent to find TODO markers and capture the needed screenshots.' <commentary> The user wants to fill in missing screenshots flagged during documentation writing, which is exactly what this agent does. </commentary></example><example>Context: UI has been redesigned and screenshots need updating. user: 'Update the session page screenshots in the docs' assistant: 'I'll launch the docs-screenshot-capturer to recapture the session page screenshots.' <commentary> The user needs existing screenshots refreshed after a UI change, perfect for this agent. </commentary></example>
+description: Capture or refresh user manual screenshots by driving the live WebUI with Playwright MCP, one capture per UI language, saved to packages/backend.ai-webui-docs/src/{lang}/images/. Use for TODO screenshot markers in the docs or when a page's screenshots are stale after a UI change.
 tools: Glob, Grep, Read, Write, Edit, Bash, mcp__playwright-test__browser_click, mcp__playwright-test__browser_close, mcp__playwright-test__browser_drag, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_file_upload, mcp__playwright-test__browser_fill_form, mcp__playwright-test__browser_handle_dialog, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_navigate_back, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_open, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_resize, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_type, mcp__playwright-test__browser_wait_for, mcp__playwright-test__browser_tabs, mcp__playwright-test__browser_run_code
 model: opus
 color: yellow
@@ -19,13 +19,9 @@ When you specify `filename: "packages/.../en/images/foo.png"`, the file is actua
 .playwright-mcp/packages/.../en/images/foo.png
 ```
 
-**You MUST copy files to their final destinations after capture:**
-```bash
-cp .playwright-mcp/packages/backend.ai-webui-docs/src/{lang}/images/{file}.png \
-   packages/backend.ai-webui-docs/src/{lang}/images/{file}.png
-```
+**You MUST move captures to their final destinations through the visual-change gate** (Step 5), never with `cp`. A re-capture is byte-different from the committed PNG even when nothing on screen changed; the gate copies only captures that are new or visibly changed, so unchanged screenshots do not add a new blob to the repository.
 
-After all captures are done, run a single batch copy and then verify with `md5` that per-language files are unique.
+After all captures are done, run the gate once per language (Step 5) and then verify with `md5sum` that per-language files are unique.
 
 ### File Upload Path Restriction
 
@@ -33,8 +29,8 @@ After all captures are done, run a single batch copy and then verify with `md5` 
 
 Always create temporary files under the project root directory:
 ```
-/Users/codejong/Workspace/lablup/webui-ai/sample_file.txt  ← works
-/tmp/sample_file.txt                                         ← fails
+./sample_file.txt       ← works (under the repository root)
+/tmp/sample_file.txt    ← fails
 ```
 
 Delete these temporary files during cleanup.
@@ -42,6 +38,17 @@ Delete these temporary files during cleanup.
 ### Page Loading After Navigation
 
 After `browser_navigate`, the page often shows "Loading components..." for several seconds. **Always use `browser_wait_for` with a 3-second delay** or wait for a specific text element to appear. Do NOT rely on navigation alone.
+
+### Web Fonts Before Every Capture
+
+The UI fonts (Ubuntu for Latin, Pretendard for Hangul, both self-hosted under `resources/fonts/`) load lazily — a face is fetched only once the page uses it — so a capture taken right after a language switch or dialog open can bake the browser's temporary fallback face into the PNG. **Immediately before every `browser_take_screenshot`**, wait for the font set to settle:
+
+```js
+// browser_run_code
+await document.fonts.ready;
+```
+
+A fixed delay is not a substitute — `document.fonts.ready` resolves only once every font the page requested has finished loading.
 
 ## Reference Guides
 
@@ -55,6 +62,7 @@ After `browser_navigate`, the page often shows "Loading components..." for sever
 - **All 4 language directories have identical filenames** but each must be captured in its own UI locale
 - **E2E environment**: `e2e/envs/.env.playwright` - endpoint URLs, credentials
 - **Existing screenshot test**: `e2e/screenshot.test.ts` - reference patterns
+- **Images are in Git LFS**: a checkout holds pointer files until `pnpm --filter backend.ai-webui-docs run images:pull` fetches the real images. It needs git-lfs, set up once with `git lfs install --skip-repo`; without git-lfs, stop and report that it is missing. Run it before Step 5: the gate cannot compare a capture with a pointer, and committing or pushing the accepted images needs git-lfs too (without it the images are committed as raw bytes and `.husky/pre-push` refuses the push).
 
 ## Workflow
 
@@ -115,14 +123,21 @@ Open the browser and log in:
 
 **Language order**: en → ko → ja → th
 
+**Before the first capture, empty the capture directories.** `.playwright-mcp/` persists across sessions, and Step 5 accepts every PNG it finds there, so a leftover capture from an earlier run would be copied back over a newer screenshot:
+
+```bash
+rm -rf .playwright-mcp/packages/backend.ai-webui-docs/src/*/images
+```
+
 **Process for each language:**
 1. Switch the app language via **User Settings (`/usersettings`) → Language dropdown**
 2. Wait for UI to refresh in the new language
 3. Navigate to the target page/feature
 4. Prepare the UI state (open dialogs, expand menus, fill sample data)
 5. **Always use `browser_snapshot` first** to verify the page state and identify correct element refs
-6. Capture with `browser_take_screenshot` using focused element `ref` (NOT full page)
-7. Repeat for all screenshots needed in this language
+6. Wait for `document.fonts.ready` via `browser_run_code` (see "Web Fonts Before Every Capture")
+7. Capture with `browser_take_screenshot` using focused element `ref` (NOT full page)
+8. Repeat for all screenshots needed in this language
 
 **Capture rules:**
 - **Prefer element-level screenshots** using the `ref` parameter — crop to the relevant dialog, panel, or section
@@ -136,20 +151,23 @@ The filename of an existing screenshot encodes a contract about what it shows. S
 
 1. Inspect the previous version's dimensions and visual scope:
    ```bash
-   git show main:packages/backend.ai-webui-docs/src/en/images/foo.png > /tmp/old.png
-   file /tmp/old.png   # note WIDTH x HEIGHT
+   # The images are in Git LFS: `git cat-file --filters` would print the pointer text
+   # (.lfsconfig excludes these paths), so smudge the pointer explicitly. Needs git-lfs on PATH;
+   # it downloads the object when it is not local. A non-LFS blob passes through unchanged.
+   p=packages/backend.ai-webui-docs/src/en/images/foo.webp
+   (set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.webp
+   pnpm --filter backend.ai-docs-toolkit build   # image:size runs from the toolkit's dist/
+   pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size /tmp/old.webp   # WIDTHxHEIGHT
    ```
-2. Open `/tmp/old.png` and identify its scope:
+2. Open `/tmp/old.webp` and identify its scope:
    - Header strip: very wide, ≤300 px tall (e.g., 2358×222) → use `ref` of `[data-testid="webui-header"]`
-   - Modal/dialog only: medium, no chrome (e.g., 988×804) → use `ref` of `.ant-modal-wrap .ant-modal` or `[role="dialog"]`
-   - Sidebar segment: narrow column → use `ref` of `.ant-layout-sider`
+   - Modal/dialog only: medium, no chrome (e.g., 988×804) → use `ref` of the `[role="dialog"]` element
+   - Sidebar segment: narrow column → use `ref` of the sidebar navigation element from the snapshot
    - Wizard step / panel: capture the specific panel `ref`, not the layout root
    - Full page (~viewport × viewport): `fullPage: true` is acceptable
 3. After capture, sanity-check dimensions match the same order of magnitude as the old. If new dimensions differ by more than ~2× in either axis, you broke the framing — recapture with `ref`.
 
-**Anti-pattern observed in PR #6708**: `header.png` was 2358×222 (header strip) on `main`, recaptured as 2880×1800 (full viewport including sidebar + main content). The filename promised "header" but the new image showed everything. Always run the preflight above before overwriting.
-
-If the framing genuinely needs to change, **rename the file** to reflect the new scope (e.g., `header.png` → `top_bar_with_session_timer.png`) and update all markdown references — never silently broaden an existing image.
+If the framing genuinely needs to change, **rename the file** to reflect the new scope (e.g., `header.webp` → `top_bar_with_session_timer.webp`) and update all markdown references — never silently broaden an existing image.
 
 ```
 .playwright-mcp/packages/backend.ai-webui-docs/src/en/images/{filename}.png  ← captured with English UI
@@ -158,29 +176,38 @@ If the framing genuinely needs to change, **rename the file** to reflect the new
 .playwright-mcp/packages/backend.ai-webui-docs/src/th/images/{filename}.png  ← captured with Thai UI
 ```
 
-**Exception**: If the screenshot contains no translatable UI text (e.g., pure diagrams, code editors with no UI chrome), capture once and copy to all directories.
+**Exception**: If the screenshot contains no translatable UI text (e.g., pure diagrams, code editors with no UI chrome), capture once and copy that one file into each language's **capture** directory (`.playwright-mcp/packages/backend.ai-webui-docs/src/{lang}/images/`); Step 5 then gates it per language like any other capture.
 
-### Step 5: Copy Screenshots to Final Destinations
+### Step 5: Accept Screenshots Through the Visual-Change Gate
 
-After all captures are complete, copy from `.playwright-mcp/` to docs:
+After all captures are complete, move them from `.playwright-mcp/` to the docs with `docs-toolkit accept:images`. For each capture it copies the file when there is no existing image (`new`) or when the existing image differs visibly (`changed`: different dimensions, or enough pixels differ overall or within one small area); it leaves the existing file untouched when the two look the same (`unchanged`). An accepted capture is stored as lossless WebP (`foo.png` -> `foo.webp`, identical pixels), so pages reference `images/foo.webp`; keep capturing as `.png`.
 
 ```bash
-# Copy all captured screenshots to their final destinations
+pnpm --filter backend.ai-docs-toolkit build   # once per run
 for lang in en ko ja th; do
-  cp .playwright-mcp/packages/backend.ai-webui-docs/src/${lang}/images/*.png \
-     packages/backend.ai-webui-docs/src/${lang}/images/
+  pnpm --filter backend.ai-webui-docs exec docs-toolkit accept:images \
+    --from "$PWD/.playwright-mcp/packages/backend.ai-webui-docs/src/${lang}/images" \
+    --to "$PWD/packages/backend.ai-webui-docs/src/${lang}/images"
 done
 ```
 
+Add `--json` to get the measured difference per file. Never point one language's `--from` at another language's capture directory: the gate takes every PNG in it, so localized captures would overwrite the other language's screenshots.
+
+The gate compares with the file in the working tree. If you run it more than once before the change is committed, report every run's `changed` / `forced` files, not only the last run's.
+
+**Never bypass the gate** — no `cp`, `mv` or other copy into the docs images directory. An `unchanged` result means the capture would only add bytes to the repository. If a skipped image truly must be replaced (e.g. a difference the gate cannot weigh, such as a deliberately updated sample value in a tiny area), rerun the gate for that language with `--force <file.png>` (repeatable) and state in your report which stored file you forced (`<name>.webp`, the right side of the gate's `->` line) and why.
+
+If the gate still fails because an existing image is a Git LFS pointer, run `pnpm --filter backend.ai-webui-docs run images:pull` (a plain `git lfs pull` skips the manual's images because of `.lfsconfig`) and rerun it. Do not work around the error.
+
 **Verify per-language uniqueness:**
 ```bash
-md5 packages/backend.ai-webui-docs/src/*/images/{filename}.png
+md5sum packages/backend.ai-webui-docs/src/*/images/{filename}.webp
 ```
 All 4 hashes must be different (unless the screenshot has no translatable text).
 
 ### Step 6: Cleanup
 
-**This step is mandatory. Do NOT skip any item.**
+Complete every item: resources left in the live app and a non-English UI both leak into the next capture run.
 
 1. **Delete test resources from the live app** — any files, folders, or sessions created during capture:
    - Open the folder explorer, find the test file
@@ -205,27 +232,9 @@ After capturing and copying screenshots:
 2. **Verify image references** in the documentation match the saved filenames
 3. **Add image references** if the documentation doesn't yet reference the new screenshots
 
-## Available Application Routes
+## Finding the Route for a Page
 
-| Route | Page | Documentation Section |
-|-------|------|----------------------|
-| `/summary` | Summary | summary/summary.md |
-| `/session` | Sessions | session_page/session_page.md |
-| `/session/start` | Session Launcher | session_page/session_page.md |
-| `/data` | Data/Storage | vfolder/vfolder.md |
-| `/serving` | Model Serving | model_serving/model_serving.md |
-| `/import` | Import & Run | import_run/import_run.md |
-| `/my-environment` | My Environments | my_environments/my_environments.md |
-| `/agent-summary` | Agent Summary | agent_summary/agent_summary.md |
-| `/statistics` | Statistics | statistics/statistics.md |
-| `/usersettings` | User Settings | user_settings/user_settings.md |
-| `/credential` | Credentials (admin) | admin_menu/admin_menu.md |
-| `/environment` | Environments (admin) | admin_menu/admin_menu.md |
-| `/agent` | Agents (admin) | admin_menu/admin_menu.md |
-| `/settings` | Settings (admin) | admin_menu/admin_menu.md |
-| `/maintenance` | Maintenance (admin) | admin_menu/admin_menu.md |
-| `/information` | Information (admin) | admin_menu/admin_menu.md |
-| `/logs` | Logs (admin) | admin_menu/admin_menu.md |
+Routes are defined in `react/src/routes.tsx`; the documentation pages are listed in the `navigation` section of `packages/backend.ai-webui-docs/src/book.config.yaml`. Read both instead of assuming a route or page exists.
 
 ## Language Switching
 
@@ -245,7 +254,7 @@ To switch languages in the app:
 
 ### File Naming
 
-- Use `snake_case` with `.png` extension
+- Capture as `snake_case.png`; the gate stores it as `snake_case.webp`
 - Descriptive names: `session_launch_dialog.png`, `admin_dashboard.png`
 - See `SCREENSHOT-GUIDELINES.md` for the full naming convention
 
@@ -285,8 +294,11 @@ To switch languages in the app:
 
 ## Output
 
+Start with the gate summary per language (`N new, N changed, N unchanged (skipped)`) and list every skipped (`unchanged`) and `forced` file with its language; the PR body carries that list.
+
 For each captured screenshot, report:
 - Filename and save location (both `.playwright-mcp/` path and final destination)
+- Gate status (`new` / `changed` / `unchanged` / `forced`), and for `forced` the reason
 - Which documentation file references it
 - Whether TODO comments were removed
 - Cleanup actions performed (resources deleted, language restored)

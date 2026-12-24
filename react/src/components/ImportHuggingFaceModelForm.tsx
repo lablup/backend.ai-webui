@@ -2,42 +2,55 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ImportHuggingFaceModelFormWritableFoldersQuery } from '../__generated__/ImportHuggingFaceModelFormWritableFoldersQuery.graphql';
 import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
+import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import {
   StartSessionWithDefaultValue,
   useStartSession,
 } from '../hooks/useStartSession';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { toProjectContext } from '../types/projectContext';
-import FolderCreateModalV2 from './FolderCreateModalV2';
+import FolderCreateModal from './FolderCreateModal';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import HuggingFaceModelPreview from './HuggingFaceModelPreview';
-import { AstryxFormTextInput } from './astryxFormControls';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
-import { IconButton } from '@astryxdesign/core/IconButton';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
+import { IconButton } from '@lablup/ui-common/IconButton';
 import {
   BAIButton,
   BAIFlex,
+  BAIScopedVFolderSelect,
+  BAIScopedVFolderSelectProps,
+  BAIScopedVFolderSelectRef,
   BAISelect,
-  BAIVFolderSelect,
-  BAIVFolderSelectRef,
   generateRandomString,
-  safeDecodeUuid,
-  toGlobalId,
-  toLocalId,
+  mountableVFolderScope,
+  notDeletedVFolderFilter,
   useBAILogger,
+  useFetchKey,
   useErrorMessageResolver,
+  BAITextInput,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import {
   RotateCw,
   CloudDownload,
   FolderOpenIcon,
   PlusIcon,
 } from 'lucide-react';
-import { startTransition, Suspense, useRef, useState } from 'react';
+import {
+  startTransition,
+  Suspense,
+  useDeferredValue,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface ImportHuggingFaceModelFormValues {
   model: string;
@@ -133,6 +146,91 @@ const createHuggingFaceDownloadScript = (
   ].join('\n');
 };
 
+// Covers the folders one user can write into; the legacy connection may cap pages at 100.
+const WRITABLE_FOLDER_LIMIT = 100;
+
+/**
+ * Model folders in the current project the user can mount read-write. The list
+ * and labels come from `scopedVFoldersV2`; the read-write set from the legacy
+ * `vfolder_nodes`, because V2 only reports a folder's default mount level.
+ */
+const WritableModelFolderSelect: React.FC<
+  Omit<BAIScopedVFolderSelectProps, 'scope' | 'filter'> & { projectId?: string }
+> = ({ projectId, ref, onOpenChange, ...selectProps }) => {
+  'use memo';
+  const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
+  const [fetchKey, updateFetchKey] = useFetchKey();
+  const [isOpen, setIsOpen] = useState(false);
+  // Read the writable set once the popup opens or a value needs its label;
+  // deferred so the read suspends behind the open popup, not the fallback.
+  const shouldRead = useDeferredValue(isOpen || !_.isEmpty(selectProps.value));
+  const selectRef = useRef<BAIScopedVFolderSelectRef>(null);
+  useImperativeHandle(ref, () => ({
+    refetch: () => {
+      updateFetchKey();
+      selectRef.current?.refetch();
+    },
+  }));
+  // TODO(needs-backend): #11103 V2 cannot filter by the caller's own mount level.
+  const { vfolder_nodes } =
+    useLazyLoadQuery<ImportHuggingFaceModelFormWritableFoldersQuery>(
+      graphql`
+        query ImportHuggingFaceModelFormWritableFoldersQuery(
+          $scopeId: ScopeField
+          $filter: String
+          $first: Int!
+        ) {
+          vfolder_nodes(
+            scope_id: $scopeId
+            permission: "mount_rw"
+            filter: $filter
+            first: $first
+          ) {
+            edges {
+              node {
+                row_id
+              }
+            }
+          }
+        }
+      `,
+      {
+        scopeId: projectId ? `project:${projectId}` : undefined,
+        // `mount_rw` is checked after scoping and still returns a folder
+        // whose own row permission is read-only, so exclude that too.
+        filter: 'usage_mode == "model" & permission != "ro"',
+        first: WRITABLE_FOLDER_LIMIT,
+      },
+      {
+        fetchKey,
+        fetchPolicy: shouldRead ? 'store-and-network' : 'store-only',
+      },
+    );
+  const writableIds = _.compact(
+    _.map(vfolder_nodes?.edges, (edge) => edge?.node?.row_id),
+  );
+  return (
+    <BAIScopedVFolderSelect
+      ref={selectRef}
+      {...selectProps}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        onOpenChange?.(open);
+      }}
+      scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+      personalProjectId={personalProject?.id}
+      filter={{
+        AND: [
+          notDeletedVFolderFilter,
+          { usageMode: { equals: 'MODEL' } },
+          { entityId: { in: writableIds } },
+        ],
+      }}
+    />
+  );
+};
+
 const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
   onRequestClose,
   ...formProps
@@ -145,16 +243,16 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
   const formRef = useRef<FormInstance<ImportHuggingFaceModelFormValues> | null>(
     null,
   );
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentProject = useCurrentProjectValue();
   const { startSessionWithDefault, upsertSessionNotification } =
     useStartSession();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
 
-  const vfolderSelectRef = useRef<BAIVFolderSelectRef>(null);
+  const vfolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
   const [isFolderCreateModalOpen, setIsFolderCreateModalOpen] = useState(false);
-  // id → name for selected folders, resolved by BAIVFolderSelect (and seeded
-  // directly when a folder is created through FolderCreateModalV2). The name
+  // UUID → name for selected folders, resolved by the folder select (and seeded
+  // directly when a folder is created through FolderCreateModal). The name
   // is needed to build the download path under `/home/work/<folder>/`.
   const [folderNameMap, setFolderNameMap] = useState<Record<string, string>>(
     {},
@@ -185,7 +283,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
       const launcherValue: StartSessionWithDefaultValue = {
         sessionName: `hf-model-to-${sessionSafeFolderName}-${generateRandomString()}`,
         environments: {
-          version: baiClient._config.default_import_environment,
+          version: loginConfig.default_import_environment,
         },
         sessionType: 'batch',
         batch: {
@@ -205,7 +303,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           shmem: '0g',
           accelerator: 0,
         },
-        mount_ids: [toLocalId(values.vfolderId)],
+        vfolderMounts: [{ vfolderId: values.vfolderId, name: folderName }],
         // Pass the token as an environment variable instead of interpolating
         // it into the shell command.
         ...(token ? { envvars: [{ variable: 'HF_TOKEN', value: token }] } : {}),
@@ -258,8 +356,8 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
             },
           ]}
         >
-          <AstryxFormTextInput
-            label={t('import.HuggingFaceModelUrlOrId')}
+          <BAITextInput
+            aria-label={t('import.HuggingFaceModelUrlOrId')}
             placeholder="https://huggingface.co/openai/gpt-oss-20b"
           />
         </Form.Item>
@@ -289,8 +387,8 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           label={t('import.HuggingFaceRevision')}
           rules={[{ type: 'string', max: 200 }]}
         >
-          <AstryxFormTextInput
-            label={t('import.HuggingFaceRevision')}
+          <BAITextInput
+            aria-label={t('import.HuggingFaceRevision')}
             placeholder="main"
           />
         </Form.Item>
@@ -300,13 +398,12 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           rules={[{ type: 'string', max: 512 }]}
           extra={t('import.HuggingFaceTokenAdminVisibleWarning')}
         >
-          {/* antd `Input.Password` → `TextInput type="password"`
-              (MAPPING §3.6). PILOT-DECISION: antd's built-in reveal toggle has
-              no Astryx counterpart and is dropped; `autoComplete="off"` has no
-              adapter prop, and the field is not a login credential. */}
-          <AstryxFormTextInput
-            label={t('import.HuggingFaceToken')}
+          {/* PILOT-DECISION: antd `Input.Password`'s reveal toggle has no
+              Astryx counterpart and is dropped. */}
+          <BAITextInput
+            aria-label={t('import.HuggingFaceToken')}
             type="password"
+            autoComplete="off"
           />
         </Form.Item>
         <Form.Item
@@ -315,7 +412,9 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           extra={t('import.OnlyWritableModelFoldersAreListed')}
         >
           <BAIFlex direction="row" gap="xs">
-            <Suspense fallback={<BAISelect loading style={{ flex: 1 }} />}>
+            <Suspense
+              fallback={<BAISelect loading disabled style={{ flex: 1 }} />}
+            >
               <Form.Item
                 name="vfolderId"
                 noStyle
@@ -328,21 +427,21 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
                   },
                 ]}
               >
-                <BAIVFolderSelect
+                <WritableModelFolderSelect
                   ref={vfolderSelectRef}
                   label={t('deployment.ModelFolder')}
                   isLabelHidden
-                  excludeDeleted
-                  // The session writes into the folder, so a read-only mount
-                  // fails. `mount_rw` covers read-only *shares* and hosts, but
-                  // the resolver filters rows by scope only and strips
-                  // MOUNT_RW afterwards, so a row-level `ro` folder still comes
-                  // back — exclude it here too.
-                  filter='usage_mode == "model" & permission != "ro"'
-                  requiredPermission="mount_rw"
-                  currentProjectId={currentProject.id ?? undefined}
-                  onResolvedNamesChange={(nameMap) => {
-                    setFolderNameMap((prev) => ({ ...prev, ...nameMap }));
+                  projectId={currentProject.id ?? undefined}
+                  onResolve={({ resolved }) => {
+                    setFolderNameMap((prev) => ({
+                      ...prev,
+                      ..._.fromPairs(
+                        _.map(resolved, (folder) => [
+                          folder.entityId,
+                          folder.name,
+                        ]),
+                      ),
+                    }));
                   }}
                 />
               </Form.Item>
@@ -368,7 +467,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
                       isDisabled={!vfolderId}
                       onClick={() => {
                         if (vfolderId) {
-                          openFolderExplorer(toLocalId(vfolderId));
+                          openFolderExplorer(vfolderId);
                         }
                       }}
                     />
@@ -413,7 +512,7 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           </BAIButton>
         </Form.Item>
       </Form>
-      <FolderCreateModalV2
+      <FolderCreateModal
         open={isFolderCreateModalOpen}
         project={toProjectContext(currentProject)}
         initialValues={{ usage_mode: 'model' }}
@@ -423,25 +522,15 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
             app.message.warning(t('import.CreatedFolderIsReadOnly'));
             return;
           }
-          if (result?.id) {
-            // `createVfolderV2` returns a `VFolder` (Strawberry) global ID,
-            // but BAIVFolderSelect's value query reads from `vfolder_nodes`
-            // (`VirtualFolderNode`, Graphene). Both encode the same UUID but
-            // with different `__typename:` prefixes, so re-encode to the
-            // VirtualFolderNode global ID form before selecting it.
-            const newFolderUuid = safeDecodeUuid(result.id);
-            if (!newFolderUuid) return;
-            const newFolderGlobalId = toGlobalId(
-              'VirtualFolderNode',
-              newFolderUuid,
-            );
+          if (result?.entityId) {
+            const newFolderId = result.entityId;
             if (result.metadata?.name) {
               setFolderNameMap((prev) => ({
                 ...prev,
-                [newFolderGlobalId]: result.metadata.name,
+                [newFolderId]: result.metadata.name,
               }));
             }
-            formRef.current?.setFieldValue('vfolderId', newFolderGlobalId);
+            formRef.current?.setFieldValue('vfolderId', newFolderId);
             startTransition(() => {
               vfolderSelectRef.current?.refetch();
             });

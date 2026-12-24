@@ -10,7 +10,7 @@ navTitle: Deployments
 
 Backend.AI lets you deploy AI models as inference services through the **Deployments** feature. A deployment exposes a model behind a stable endpoint URL that end-user applications (mobile apps, web service backends, internal tools, and so on) can call to run inference.
 
-![](../images/model-serving-diagram.png)
+![](../images/model-serving-diagram.webp)
 
 A deployment extends a regular compute session with automated maintenance, replica scaling, and a permanent endpoint address that does not change as replicas come and go. You only specify the scaling parameters you want; Backend.AI creates, monitors, and terminates the underlying inference sessions automatically so you do not have to manage them by hand.
 
@@ -18,14 +18,26 @@ A deployment extends a regular compute session with automated maintenance, repli
 
 The Deployments page displays a list of all deployments in the current project. You can access it by clicking **Deployments** in the sidebar menu.
 
-![](../images/serving_list_page.png)
+![](../images/serving_list_page.webp)
+
+Besides each deployment's lifecycle and replicas, the list shows its **Endpoint URL** and whether it is **Open to Public**, so you can copy a deployment's endpoint URL directly from the list.
 
 At the top of the page, you can filter deployments by lifecycle stage:
 
-- **Running**: Shows deployments that are currently running or being created. This is the default view.
+- **Serving**: Shows deployments whose Desired Replicas is 1 or more. This is the default view.
+- **Paused**: Shows deployments that are not terminated but have Desired Replicas at 0, so they serve no requests. The **Lifecycle** column shows whether you set Desired Replicas to 0 or an auto-scaling rule scaled the deployment down. They move back to **Serving** once Desired Replicas is 1 or more.
 - **Terminated**: Shows deployments that have been terminated.
 
 Click the `Create Deployment` button to open the **Create Deployment** modal.
+
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the `Create Deployment` button is
+disabled. Hovering over it shows "Unavailable because no resource group is
+assigned to this project." Ask your administrator to assign a resource group to
+the project. Administrators can find how to do this in
+[Manage resource group](#manage-resource-group).
+:::
 
 <a id="create-deployment"></a>
 
@@ -42,13 +54,13 @@ Each deployment can hold many revisions. Only one revision is *current* (serving
 
 On the Deployments page, click the `Create Deployment` button to open the **Create Deployment** modal. The modal collects only deployment-level metadata; no revision is created at this point.
 
-![](../images/model_serving_create_modal.png)
+![](../images/model_serving_create_modal.webp)
 
 The modal contains the following fields:
 
 - **Deployment Name**: A unique name used to identify the deployment across the dashboard, API, and the endpoint URL.
 - **Resource Group**: The resource group where the deployment will run. If only one resource group is available to your project, the field is auto-selected and you can proceed without choosing one manually.
-- **Desired Replicas**: The number of replicas to keep running for this deployment. The system scales the active pool toward this target.
+- **Desired Replicas**: The number of replicas you set for this deployment. Auto-scaling rules can change the running target without changing this value, and setting it to 0 pauses the deployment.
 - **Tags**: Optional labels for organizing and filtering deployments. Press Enter or comma to add.
 - **Open to Public**: When enabled, the endpoint is reachable without an access token. When disabled, every request must carry a token. See [Access Tokens](#generating-tokens).
 
@@ -58,9 +70,9 @@ From the moment the modal opens, a warning notice sits under the **Resource Grou
 The resource group belongs to the deployment rather than to a revision, so you cannot move a deployment to a different resource group later — not by editing the deployment and not by adding a new revision. **Open to Public** is fixed in the same way: in the **Edit Deployment** modal the checkbox is read-only and the same notice is shown under it. Pick both values before you create the deployment; if you need different ones, create a new deployment.
 :::
 
-Click `Create` to create the deployment. You are then taken to the Deployment Detail Page, where the **No Current Revision** warning is shown until you add the first revision.
+Click `Create` to create the deployment. You are then taken to the Deployment Detail Page, which offers to add the first revision right away: click `Add Revision` to open the Add Revision modal, or `Later` to skip it for now. The **No Current Revision** warning is shown until you add the first revision.
 
-To change deployment-level settings (name, desired replicas, or tags) after creation, click the **Edit** button on the Service Info card, update the values in the **Edit Deployment** modal, and save your changes. The resource group and **Open to Public** setting cannot be changed here — both are fixed at creation, as described above.
+To change deployment-level settings (name, desired replicas, or tags) after creation, click the **Edit** button on the **Basic Information** card, update the values in the **Edit Deployment** modal, and save your changes. The resource group and **Open to Public** setting cannot be changed here — both are fixed at creation, as described above.
 
 <a id="add-revision"></a>
 
@@ -68,7 +80,7 @@ To change deployment-level settings (name, desired replicas, or tags) after crea
 
 A revision captures every setting needed to run the inference server — image, start command, resources, model mounts, and environment variables. From the Deployment Detail Page, click `Add Revision` to open the modal.
 
-![](../images/model_serving_add_revision_modal.png)
+![=800px](../images/model_serving_add_revision_modal.webp)
 
 Use the **Preset Mode** / **Advanced Mode** switcher in the modal title to select how to configure the revision.
 
@@ -109,11 +121,11 @@ The subsections below describe revision-level fields in detail. They apply both 
 
 Every revision mounts one model storage folder into each replica. The fields directly below the folder selector control where that folder appears inside the container.
 
-![](../images/add_revision_model_folder_mount.png)
+![=780px](../images/add_revision_model_folder_mount.webp)
 
-- **Model Folder**: The model storage folder to mount on each replica.
+- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
 - **Mount Destination For Model Folder**: The path inside the container where the model storage folder is mounted (default: `/models`).
-- **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Leave it unset to mount the folder root.
+- **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder's directory tree. Leave it unset to mount the folder root.
 
 <a id="service-configuration"></a>
 
@@ -125,7 +137,7 @@ Runtime variants that read their configuration from the model folder — the **C
    * **Shell**: The command runs through a shell (`bash -c "..."`), so shell operators work. Recommended for most cases.
    * **Exec**: The command runs directly as arguments, with no shell involved. Use this only when the command has to run without a shell — for example, on an image that has no shell binary.
 - **Shell**: The shell binary used to run the command (for example, `/bin/bash`). Shown only in **Shell** mode, where it is required. The binary must exist in the container image, or the service fails to start.
-- **Command**: The command that launches the inference server, for example `python -m http.server 8000`. In **Shell** mode this is a multi-line box; in **Exec** mode the field is relabeled **Command (argv)** and becomes a single-line input.
+- **Command**: The command that launches the inference server, for example `python -m http.server 8000`. In **Shell** mode this is a multi-line box; in **Exec** mode the field is relabeled **Command (argv)** and becomes a single-line input. To pass a JSON string as a single argument, wrap the whole JSON in single quotes and keep the double quotes inside as they are — for example, `--override-generation-config '{"temperature": 0.7}'`.
 - **Port**: The container port that the inference server listens on (2–65535).
 
 :::tip[Shell operators only work in Shell mode]
@@ -144,7 +156,7 @@ In **Exec** mode the same line is split into arguments and executed directly, so
 
 The **Enable Health Check** and **Pre-Start Actions** fields follow the Service Configuration section and are shown for every runtime variant.
 
-- **Enable Health Check**: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. When disabled (the default for new revisions), no health check is configured and unhealthy replicas are not automatically detected. Turn this on for production deployments. When **Enable Health Check** is checked, the following additional fields appear:
+- **Enable Health Check**: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. When disabled (the default for new revisions), no health check is configured and unhealthy replicas are not automatically detected. Turn this on for production deployments. When **Enable Health Check** is checked, the following additional fields appear, all of them optional — a field left blank keeps its default value:
    * **Path**: The HTTP endpoint path called during service health checks (default: `/health`).
    * **Interval**: Seconds between consecutive health checks.
    * **Max Retries**: Maximum consecutive health check failures before the replica is marked `UNHEALTHY`.
@@ -161,49 +173,29 @@ The path to the model definition file itself lives in the **Advanced Settings** 
 
 When you select the `vLLM` or `SGLang` runtime variant, a **Runtime Parameters** section appears in place of the Service Configuration section. This section lets you configure the serving framework without editing configuration files manually.
 
-Parameters are organized into tab-separated categories. The available tabs vary by runtime variant.
+The section starts out empty, and parameters you do not add keep the runtime's default values. Add the parameters you need one at a time in the **Add parameter** input: type the flag or name followed by its value and press Enter, or paste several `--flag value` arguments at once. The **Resulting arguments** and **Resulting environment variables** blocks show what the added parameters pass to the runtime.
 
-:::note
-Unchanged parameters use the runtime's default values.
-:::
+For `vLLM` and `SGLang`, a name the server does not define is added as a **Custom** argument and passed to the runtime as typed.
+
+Values are read the way a terminal reads them, so quote a value that contains spaces or JSON — for example, `--default-chat-template-kwargs '{"thinking": true}'`.
+
+- A **Custom** argument is passed in `VLLM_EXTRA_ARGS` / `SGLANG_EXTRA_ARGS` exactly as you typed it, quotes included, and the runtime splits it as a terminal would: `--lora-modules a=b c=d` passes two values.
+- For a parameter the server defines, only one pair of surrounding quotes is removed before the value is sent.
+- When a value has to be split like a terminal command line (several values, or escapes), it is added as a **Custom** argument instead of filling the defined parameter's row.
+
+For `vLLM`, each parameter row and each option in the **Add parameter** list links to the vLLM documentation for that parameter. These links are not shown when an administrator turns on **Hide links to external sites** in the **Menu** group of [System Settings](#system-settings), for example on an installation without internet access.
 
 :::note[Required parameters]
-Administrators can mark individual parameters as required. Required parameters are indicated by a red asterisk (★) next to the label. Submitting the form with an empty required parameter is blocked — the field shows an inline validation error even if the parameter is on an unvisited tab.
+Administrators can mark individual parameters as required. A required parameter is added to the section for you, and the revision cannot be created until you give it a value.
 :::
 
 **Enable Health Check**
 
 The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runtime Parameters section and work exactly as described in [Health check and pre-start actions](#health-check-and-pre-start-actions) — they are shown for `vLLM` and `SGLang` just as they are for the `Custom` variant.
 
-**vLLM Runtime Parameters**
+![](../images/service_launcher_runtime_params_vllm.webp)
 
-![](../images/service_launcher_runtime_params_vllm.png)
-
-vLLM provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
-
-- **Model**: The name or path of the model to use.
-- **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
-- **Quantization**: The model quantization method (for example, `awq`, `gptq`, `fp8`).
-- **Max Model Length**: The maximum context length (number of tokens) the model can process.
-- **Served Model Name**: The model name to expose at the API endpoint.
-- **Trust Remote Code**: Allows execution of custom model code from the model repository.
-
-**SGLang Runtime Parameters**
-
-![](../images/service_launcher_runtime_params_sglang.png)
-
-SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
-
-- **Model**: The name or path of the model to use.
-- **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
-- **Quantization**: The model quantization method (for example, `awq`, `gptq`, `fp8`).
-- **Context Length**: The maximum context length the model can process.
-- **Served Model Name**: The model name to expose at the API endpoint.
-- **Trust Remote Code**: Allows execution of custom model code from the model repository.
+![](../images/service_launcher_runtime_params_sglang.webp)
 
 In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
 
@@ -216,7 +208,7 @@ The **Environments** section is present for all runtime variants.
 
 - **Environment / Version**: The container image used for the inference server. Selecting a runtime variant filters this list to images that are compatible with that runtime.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
-- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
+- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`. Each value is passed exactly as you type it. When the whole value is wrapped in quotation marks, the field warns *"The quotation marks are part of the value."* — remove them unless the program reading the variable expects them.
 
 ##### Entering an image name manually
 
@@ -240,7 +232,7 @@ The **Cluster and Resources** section lets you specify the compute resources to 
 Expand the **Advanced Settings** collapse panel to point at the model definition file and to mount additional storage folders alongside the model storage folder.
 
 - **Model Definition File Path**: The path to the model definition file within the model storage folder (default: `model-definition.yaml`). Shown only for runtime variants that read their configuration from the model folder, such as `Custom`.
-- **Additional Mounts**: A table of storage folders to mount into the inference server container. Only general-purpose (non-model) folders in `ready` state are listed. Hidden folders (names starting with `.`) and the model storage folder itself are excluded.
+- **Additional Mounts**: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher's [Data & Storage](#session-mounts) step.
 
 <a id="custom-runtime-config-files"></a>
 
@@ -397,17 +389,17 @@ the virtual folder, select the `model` type instead of the default
 `general` type. Refer to the section on [creating a storage folder](#create-storage-folder) in the Data page for
 instructions on how to create a folder.
 
-![](../images/model_type_folder_creation.png)
+![=650px](../images/model_type_folder_creation.webp)
 
-After creating the folder, select the `MODELS` tab in the Data
-page, click on the recently created model type folder icon to open the
-folder explorer, and upload the model definition file.
+After creating the folder, set the **Usage Mode** property of the search filter
+on the Data page to **Models**, click the recently created model type folder
+icon to open the folder explorer, and upload the model definition file. The
 For more information on how to use the folder explorer,
 please refer to the [Explore Folder](#explore-folder) section.
 
-![](../images/model_type_folder_list.png)
+![](../images/model_type_folder_list.webp)
 
-![](../images/model_definition_file_upload.png)
+![](../images/model_definition_file_upload.webp)
 
 <a id="service-definition-file"></a>
 
@@ -419,19 +411,21 @@ You can place a `deployment-config.yaml` file in a model folder to pre-configure
 A `service-definition.toml` file (TOML format) in the same folder is still read as a fallback, but it is **deprecated** — use `deployment-config.yaml` for your model folders.
 :::
 
-`deployment-config.yaml` is **optional** and does not gate deployment. You can deploy a model whether or not the file is present — a missing or malformed file is simply skipped. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
+The file is read only for runtime variants that read their configuration from the model folder, such as **Custom**. Other variants, such as `vLLM` and `SGLang`, ignore it.
 
-Values are resolved through a **three-level override hierarchy**, from lowest to highest priority:
+`deployment-config.yaml` is **optional**: you can deploy a model without it. If the file is present but has a syntax error or a value of the wrong type, the revision cannot be created. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
 
-1. **Root-level defaults** — apply to every runtime variant.
-2. **Runtime-variant section** (for example `vllm`, `sglang`, `tgi`) — overrides individual fields for that variant only.
+Values are resolved in the following order, from lowest to highest priority:
+
+1. **Deployment preset** — the values of the preset, if you use one.
+2. **`deployment-config.yaml`** — overrides the preset.
 3. **Deployment-time input** (Add Revision form / API request) — overrides everything.
 
+`resource_slots`, `resource_opts`, and `environ` are merged key by key, so a key that you do not override keeps its value.
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -443,31 +437,18 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
 **Field reference**
 
-- `environment`: Container image and architecture for the inference service.
-   - `image`: Full path of the container image (e.g., `example.com/model-server:latest`).
-   - `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
+- `image`: Full path of the container image (e.g., `example.com/model-server:latest`). Takes effect only when `architecture` is also set.
+- `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
 - `resource_slots`: Compute resources allocated to each replica.
    - `cpu`: Number of CPU cores (e.g., `4`, `8`).
    - `mem`: Memory amount with a unit suffix (e.g., `"16gb"`).
    - `"cuda.shares"` / `"cuda.device"`: Fractional or whole GPU allocation. Quote keys that contain a dot.
-- `environ`: Environment variables passed to the inference service container. Root and variant values are merged.
+- `environ`: Environment variables passed to the inference service container.
 - `resource_opts`: Additional resource options such as `shmem` (shared memory size).
-
-:::note
-For a vLLM deployment, the root defaults are merged with the `vllm` section (variant fields win), and your deployment-time input then overrides both. Only the fields listed in a variant section are overridden; everything else falls back to the root level.
-:::
 
 <a id="quick-deploy"></a>
 
@@ -476,7 +457,7 @@ For a vLLM deployment, the root defaults are merged with the `vllm` section (var
 Preset-based quick deploy lets you create a deployment without a separate configuration file. You can start a quick deploy from two entry points:
 
 - Browse a pre-configured model card in the [Model Store](#model-store) and click the `Deploy` button to deploy it immediately using a preset.
-- On the **Models** tab of the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration.
+- On the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration. To list only model folders, set the **Usage Mode** filter to **Models**. The button is disabled, with a tooltip that gives the reason, if the current project has no resource group that can run deployments (SFTP-only resource groups do not count).
 
 For the full model deployment flow, see [Model Store](#model-store).
 
@@ -491,44 +472,44 @@ Click on a deployment name in the Deployments list to view detailed information 
 The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:
 
 - **Deployment is ready**: Shown when the deployment is `HEALTHY`. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
-- **Private deployment — use an access token to access the endpoint.**: Shown when **Open to Public** is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an **Add Access Token** button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See [Access Tokens](#generating-tokens).
-- **No revision is deployed — add a revision to activate this service.**: Shown when the deployment has no current revision. Click `Add Revision` to create the first revision and activate the service.
+- **Private deployment - use an access token to access the endpoint.**: Shown when **Open to Public** is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an **Add Access Token** button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See [Access Tokens](#generating-tokens).
+- **No revision is deployed - add a revision to activate this service.**: Shown when the deployment has no current revision. Click `Add Revision` to create the first revision and activate the service.
 
 - **Preparing your service**: Shown while the deployment is being created or transitioning between states. Indicates the service is not yet ready to handle requests.
 
 - **Not In Project**: Shown when the deployment belongs to a different project than the currently selected one. The Edit button is disabled while this alert is active. Click the **Switch Project** button in the alert to switch to the correct project and manage the deployment.
 
-### Service information
+### Basic information
 
-The Service Info card displays the following details:
+The **Basic Information** card shows the deployment's metadata:
 
-- **Deployment Name** and **Status**. Next to the status tag is a **Scheduling History** link button; click it to view the deployment's scheduling event history in a modal.
-- **Deployment ID** and **Session Owner**
+- **Lifecycle**: The deployment's status. Click the **Scheduling History** button next to it to view the deployment's scheduling events. See [Scheduling history](#scheduling-history).
+- **Endpoint URL**: The URL for calling the deployment.
 - **Visibility**: Shown as a Public / Private tag. **Public** means the endpoint is reachable without an access token; **Private** means callers must supply a valid access token.
-- **Number of Replicas**
-- **Service Endpoint**: The URL for accessing the deployment. For LLM deployments, a `Test in Chat` button is available.
-- **Resource Group**: The resource group the deployment runs in. Resource group is now part of the deployment metadata (set once when the deployment is created) rather than per-revision.
-- **Resources**: Allocated CPU, memory, accelerator, and **Shared Memory (SHM)**. The shared memory value is taken from the current revision and represents the size of `/dev/shm` available to the inference server — important for multi-GPU and multi-process inference workloads.
-- **Model Storage**: The mounted model storage folder and mount destination.
-- **Additional Mounts**: Any extra storage folders mounted.
-- **Environment Variables**: Displayed as a code block.
-- **Image**: The container image used for the service.
+- **Desired Replicas**: The number of replicas the deployment keeps running.
+- **Tags**
+- **Labels**: The key-value labels attached to the deployment. Click **Edit labels** in this row to change them.
+- **Deployment ID**
+- **Resource Group**: The resource group the deployment runs in. It is set once when the deployment is created and does not change per revision.
+- **Project** and **Domain**
 
-![](../images/endpoint_detail_visibility.png)
+The model folder, resources, image, and environment variables of the running revision are shown in the [Current revision tab](#revisions-tab).
+
+![](../images/endpoint_detail_visibility.webp)
 
 #### More menu (edit and delete)
 
-The Service Info card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](#create-deployment). The More menu currently contains the **Delete Deployment** action.
+The **Basic Information** card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](#create-deployment). The More menu contains **Delete Deployment**.
 
-![](../images/endpoint_detail_more_menu.png)
+![=196px](../images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
 #### Scheduling history
 
-Click the **Scheduling History** link button next to the status tag to open the **Deployment Scheduling History** modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.
+Click the **Scheduling History** button next to the lifecycle status in the **Basic Information** card to open the **Deployment Scheduling History** modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.
 
-![](../images/deployment_scheduling_history.png)
+![](../images/deployment_scheduling_history.webp)
 
 <a id="scheduling-history-substeps"></a>
 
@@ -553,14 +534,14 @@ The **Revisions** card on the deployment detail page has three tabs: **Current R
 
 The **Current Revision** tab shows the full configuration of the revision that is currently active and serving traffic.
 
-![](../images/current_revision_tab.png)
+![](../images/current_revision_tab.webp)
 
 The following fields are displayed:
 
 - **Revision Number**: The auto-assigned sequential number of this revision (for example, *#3*).
 - **Revision ID**: The UUID of this revision.
 - **Created At**
-- **Resources**: The resource allocation (CPU, memory, and accelerators) for each replica.
+- **Resource Allocation**: The resource allocation (CPU, memory, and accelerators) for each replica, together with the **Shared Memory (SHM)** size. Shared memory is the size of `/dev/shm` available to the inference server, which matters for multi-GPU and multi-process inference workloads.
 - **Model Folder**: The model folder mounted into each replica, shown as a link, together with **Mount Destination For Model Folder**. When the revision mounts a subfolder, a `Subpath: <value>` line is shown as well.
 - **Model Definition File Path**: Path to the model definition file within the model folder.
 - **Additional Mounts**: Extra storage folders mounted into each replica.
@@ -569,7 +550,7 @@ The following fields are displayed:
 - **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.
 - **Image**: The container image used to run the replica.
 - **Cluster Mode**: The clustering layout of each replica's compute session (mode / size).
-- **Environment Variables**: Key-value pairs injected into the container, displayed as a shell script block.
+- **Environment Variables**: Key-value pairs injected into the container, shown one per line as `KEY=VALUE` with each value exactly as it was saved.
 
 When the model definition file defines a model, the following fields are also shown:
 
@@ -582,13 +563,15 @@ While a different revision is being applied, the **Current Revision** tab shows 
 
 **Empty state**
 
-If no revision has been deployed yet, the tab shows: *"No revision is deployed — add a revision to activate this service."*
+If no revision has been deployed yet, the tab shows: *"No revision is deployed - add a revision to activate this service."*
 
 #### Revision history tab
 
 The **Revision History** tab lists all revisions added to the deployment, sorted from newest to oldest by default.
 
-![](../images/revision_history_tab.png)
+![](../images/revision_history_tab.webp)
+
+Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the **Invited** label in the same way.
 
 The table includes the following columns:
 
@@ -607,6 +590,11 @@ Each row has an **Apply** button and a **More** menu.
 
 - **Apply**: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.
 - **New revision based on this**: Available from the **More** menu. It opens the Add Revision modal pre-filled with that revision's settings, so you can quickly modify and redeploy it.
+- **Create preset from this**: Available from the **More** menu for superadmins. It opens the [deployment preset](#deployment-presets) form prefilled with that revision's values, so you can change what you need and save it as a new preset.
+
+To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
+
+![](../images/revision_compare_drawer.webp)
 
 - A green **Current** tag marks the revision that is currently active.
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
@@ -622,13 +610,13 @@ The **Runtime Parameters** field also appears in the revision detail drawer for 
 
 The **Audit Log** tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.
 
-![](../images/audit_log_tab.png)
+![](../images/audit_log_tab.webp)
 
 ### Replicas
 
 The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a **Running / Terminated** radio control at the top of the tab.
 
-![](../images/replica_status_filter.png)
+![](../images/replica_status_filter.webp)
 
 - **Running**: Shows replicas that are currently provisioning, running, or otherwise active.
 - **Terminated**: Shows replicas that have completed their lifecycle.
@@ -650,37 +638,39 @@ Click the session name in the **Session** column to open the session detail draw
 
 Next to the status tag in the **Lifecycle** column is a history icon button. Click it to open the **Replica Scheduling History** modal for that replica, where you can review the replica's scheduling events filtered by date range, status, and other criteria.
 
-![](../images/replica_scheduling_history.png)
+![](../images/replica_scheduling_history.webp)
 
 If a replica has encountered an error, clicking the error indicator on the row opens a JSON viewer modal that displays the raw error data. This is useful for diagnosing issues with individual replicas.
 
-![](../images/route_error_json_viewer.png)
+![=492px](../images/route_error_json_viewer.webp)
 
 ### Auto scaling rules
 
 Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.
 
-![](../images/auto_scaling_rules.png)
+![](../images/auto_scaling_rules.webp)
 
 The rule list provides:
 
 - A property filter bar to filter rules by **Created At** and **Last Triggered** datetime ranges.
 - Server-side pagination.
-- The following columns: **Metric Source**, **Condition**, **Cooldown Sec.**, **Step Size**, **Min / Max Replicas**, **Created At**, and **Last Triggered**. The **Step Size** column automatically shows `+`, `−`, or `±` based on the direction derived from the thresholds you have set.
+- The following columns: **Metric Source**, **Condition**, **Cooldown (s)**, **Step Size**, **Min / Max Replicas**, **Created At**, and **Last Triggered**. The **Step Size** column automatically shows `+`, `−`, or `±` based on the direction derived from the thresholds you have set.
 - Per-row edit and delete icons shown next to the condition summary in each row.
 
-Click the `Add Rules` button to open the **Add Auto Scaling Rule** editor. To modify an existing rule, click the edit icon on its row; the **Edit Auto Scaling Rule** editor opens with the rule's values pre-filled. The editor contains the following fields in order:
+Click the `Add Rules` button to open the **Add Auto Scaling Rule** editor.
+
+To modify an existing rule, click the edit icon on its row; the **Edit Auto Scaling Rule** editor opens with the rule's values pre-filled. The editor contains the following fields in order:
 
 - **Metric Source**: Select `Kernel` or `Prometheus`.
 - **Metric Name**: For `Kernel`, enter a metric name. Common metrics such as `cpu_util`, `mem`, `net_rx`, and `net_tx` are offered as autocomplete suggestions, and you can also type a custom name freely.
-- **Metric Name (Prometheus Preset)**: Shown only when **Metric Source** is `Prometheus`. Select a preset from the dropdown; the preset's metric name, query template, and (when defined) **Cooldown Sec.** are filled in automatically.
+- **Metric Name (Prometheus Preset)**: Shown only when **Metric Source** is `Prometheus`. Select a preset from the dropdown; the preset's metric name, query template, and (when defined) **Cooldown (s)** are filled in automatically.
 - **Condition**: A segmented control for choosing the scaling direction. It provides three options.
 
    - **Scale In**: Decreases replicas when the metric falls below a threshold. Sets `Metric < [threshold]`.
    - **Scale Out**: Increases replicas when the metric rises above a threshold. Sets `Metric > [threshold]`.
    - **Scale In & Out**: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets `Metric < Min Threshold` or `Metric > Max Threshold`.
 
-![](../images/auto_scaling_condition_selector.png)
+![=472px](../images/auto_scaling_condition_selector.webp)
 
 - **Step Size**: A positive integer specifying how many replicas to add or remove per scaling event. The `-`, `+`, or `±` sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In & Out).
 
@@ -688,20 +678,20 @@ Click the `Add Rules` button to open the **Add Auto Scaling Rule** editor. To mo
    - Only a maximum threshold is set: `[metric] > [maxThreshold]` triggers **Scale Out** (replicas increase when the metric rises above the threshold).
    - Both thresholds are set: if `[metric] < [minThreshold]`, replicas **scale in**; if `[metric] > [maxThreshold]`, replicas **scale out**.
 
-- **Cooldown Sec.**: The time, in seconds, to wait after a scaling event before the next evaluation.
+- **Cooldown (s)**: The time, in seconds, to wait after a scaling event before the next evaluation.
 - **Min Replicas** and **Max Replicas**: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below **Min Replicas** or increase it above **Max Replicas**.
 
-![](../images/auto_scaling_rules_modal_v2.png)
+![=520px](../images/auto_scaling_rules_modal_v2.webp)
 
 <a id="generating-tokens"></a>
 
 ### Generating tokens
 
-Once the deployment is `HEALTHY`, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Service Endpoint** URL is shown in the Service Info card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
+Once the deployment is `HEALTHY`, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Endpoint URL** is shown in the **Basic Information** card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
 
 Access tokens are managed in the **Access Tokens** card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: *"Manage access tokens for authenticating API requests to this deployment's endpoint."*
 
-![](../images/generate_token.png)
+![](../images/generate_token.webp)
 
 #### Creating an access token
 
@@ -712,7 +702,7 @@ Access tokens are managed in the **Access Tokens** card at the bottom of the Dep
    * **No Expiration**: Sets the expiration to a far-future date (`December 31, 2099`), so the token effectively never expires. This date — not a literal *No Expiration* label — is what appears afterward in the token dialog, the access token list, and the Chat token selector.
 3. Click `Create Access Token` to issue it.
 
-![](../images/token_generation_dialog.png)
+![=460px](../images/token_generation_dialog.webp)
 
    The `Create Access Token` button is disabled until the manager has issued a network endpoint for the deployment; while it is disabled, its tooltip reads *"The network endpoint has not been issued yet."* It is also disabled for a deployment you do not own (*"Only the deployment owner can manage access tokens."*) and for a deployment that is stopping or no longer active (*"The deployment is stopping or no longer active."*). Those last two conditions disable deleting a token as well.
 
@@ -720,13 +710,13 @@ After the token is issued, a **Token** dialog shows the token value once, togeth
 
 #### Access token list
 
-The card lists every access token issued for this deployment, newest first:
+The card lists every access token issued for this deployment, newest first by default:
 
 - **Token**: The token value, shown truncated with a copy button. A delete icon in the same cell removes the token.
 - **Created At**: When the token was issued.
 - **Expiration**: When the token expires. Tokens created with **No Expiration** show `December 31, 2099`.
 
-![](../images/generated_token_copy.png)
+![](../images/generated_token_copy.webp)
 
 Send the token in the `Authorization` request header:
 
@@ -745,15 +735,15 @@ Deleting an access token is **irreversible** and takes effect immediately. Any c
 
 ### Terminating a deployment
 
-When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the Service Info card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Destroyed** filter view.
+When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Destroyed** filter view.
 
-![](../images/terminate_model_service_dialog.png)
+![=520px](../images/terminate_model_service_dialog.webp)
 
 ## Accessing your deployment
 
 ### Making API requests
 
-To allow end users to call your deployment, share the deployment URL with them. If the **Open to Public** option is enabled, you can share the **Service Endpoint** URL from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.
+To allow end users to call your deployment, share the deployment URL with them. If the **Open to Public** option is enabled, you can share the **Endpoint URL** from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.
 
 Here is a simple command using `curl` to verify that the deployment is responding:
 
@@ -774,13 +764,13 @@ By default, end users must be on a network that can reach the deployment URL. If
 If you have created a Large Language Model (LLM) service, you can test the LLM in real-time.
 When the deployment is ready, a `Test in Chat` button appears in the **Deployment is ready** banner at the top of the Deployment Detail Page. Click it to start the test.
 
-![](../images/LLM_chat_test.png)
+![](../images/LLM_chat_test.webp)
 
 You will be redirected to the Chat page, where the model you created is automatically selected.
 Using the chat interface provided on the Chat page, you can test the LLM model.
 For more information about the chat feature, please refer to the [Chat page](#chat-page).
 
-![](../images/LLM_chat.png)
+![](../images/LLM_chat.webp)
 
 #### Choosing a token on the Chat page
 
@@ -793,7 +783,7 @@ When the Chat page is talking to a Backend.AI deployment, the token field is a s
 
 If the deployment has no valid token, the selector is empty; create one first as described in [Access Tokens](#generating-tokens).
 
-![](../images/chat_deployment_token_select.png)
+![](../images/chat_deployment_token_select.webp)
 
 If you encounter issues connecting to the API, the Chat page will display options that allow you to manually configure the model settings.
 To use the model, you will need the following information:
@@ -807,7 +797,7 @@ To use the model, you will need the following information:
   For instance, when using the service generated by Backend.AI, please refer to the
   [Generating Tokens](#generating-tokens) section for instructions on how to generate tokens.
 
-![](../images/LLM_chat_custom_model.png)
+![](../images/LLM_chat_custom_model.webp)
 
 <a id="model-store"></a>
 
@@ -815,7 +805,7 @@ To use the model, you will need the following information:
 
 The Model Store provides a card-based gallery of pre-configured models that you can browse, search, and deploy. You can access the Model Store from the sidebar menu.
 
-![](../images/model_store_page_v2.png)
+![](../images/model_store_page_v2.webp)
 
 ### Browsing and searching models
 
@@ -853,7 +843,7 @@ Click a card to open the model card drawer on the right side of the page. The dr
 
 If the model card includes a README, it is rendered as a `README.md` card at the bottom of the drawer.
 
-![](../images/model_card_detail_drawer.png)
+![=800px](../images/model_card_detail_drawer.webp)
 
 ### Deploying a model
 
@@ -867,10 +857,17 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 
    Click the **Deploy** button in the modal to start the deployment. A success toast confirms that the model has been deployed, and you are navigated to the Deployment Detail Page.
 
-![](../images/model_card_deploy_modal.png)
+![](../images/model_card_deploy_modal.webp)
 
 :::note
 If the selected model has no compatible presets for the current project, the drawer's
 **Deploy** button is disabled and deployment is blocked until a compatible preset is available.
 :::
 
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the drawer's **Deploy** button is
+disabled and shows "Unavailable because no resource group is assigned to this
+project." when you hover over it. Ask your administrator to assign a resource
+group to the project.
+:::

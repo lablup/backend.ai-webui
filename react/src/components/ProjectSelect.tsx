@@ -3,14 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
-import { theme } from '../theme-shim';
 import {
   BAIFlex,
   BAIIconWithTooltip,
   BAISelect,
   BAISelectProps,
+  useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Info, ShieldUser } from 'lucide-react';
@@ -30,6 +29,14 @@ export interface ProjectSelectProps extends BAISelectProps {
   autoSelectDefault?: boolean;
   disableDefaultFilter?: boolean;
   lockedProjectTypes?: string[];
+  /** The user's personal project, which the domain's option list never
+   * contains. */
+  personalProject?: { id: string; name: string };
+  /** Whether the personal project is a locked option. Defaults to true. */
+  lockPersonalProject?: boolean;
+  /** Label the personal project "My Project" instead of its name; only for
+   * the signed-in user's own personal project. */
+  labelPersonalProjectAsMine?: boolean;
   'aria-label'?: string;
 }
 
@@ -38,13 +45,21 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   domain,
   disableDefaultFilter,
   lockedProjectTypes,
+  personalProject,
+  lockPersonalProject = true,
+  labelPersonalProjectAsMine,
   'aria-label': ariaLabel,
   ...selectProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
 
-  const [value, setValue] = useControllableState_deprecated(selectProps);
+  // An undefined `value` leaves the select uncontrolled.
+  const [value, setValue] = useControllableValue(
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
+  );
   const { projectAdminIds } = useCurrentUserProjectRoles();
   // Shared accessible-project source (FR-3388): the same hook backs
   // `useUrlProjectValidity`, so the selector and URL validation cannot
@@ -55,6 +70,21 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   });
 
   const accessibleProjects = disableDefaultFilter ? groups : memberProjects;
+
+  const optionProjects = [
+    ...(accessibleProjects ?? []),
+    ...(personalProject &&
+    !_.some(accessibleProjects, { id: personalProject.id })
+      ? [
+          {
+            ...personalProject,
+            type: 'PERSONAL',
+            is_active: null,
+            resource_policy: null,
+          },
+        ]
+      : []),
+  ];
 
   const lockedProjectIds = !lockedProjectTypes?.length
     ? []
@@ -87,35 +117,53 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
     ({
       GENERAL: t('general.General'),
       MODEL_STORE: t('data.ModelStore'),
+      PERSONAL: t('projectSelect.Personal'),
     })[key] || key;
 
   const groupOptions = _.map(
-    _.groupBy(accessibleProjects, 'type'),
+    _.groupBy(optionProjects, 'type'),
     (value, key) => {
       return {
         label: getLabel(key),
         title: key,
         options: _.map(_.sortBy(value, 'name'), (project) => {
-          const showBadge =
-            !!project?.id && projectAdminIds.includes(project.id);
-          return {
-            label: showBadge ? (
-              <BAIFlex gap={token.marginXS} align="center">
-                <span>{project?.name}</span>
+          const isAdmin = !!project?.id && projectAdminIds.includes(project.id);
+          const isPersonal =
+            !!personalProject && project?.id === personalProject.id;
+          const isLockedPersonal = lockPersonalProject && isPersonal;
+          const displayName =
+            labelPersonalProjectAsMine && isPersonal
+              ? t('projectSelect.MyProject')
+              : project?.name;
+          const row = (
+            <BAIFlex gap="xs" align="center">
+              <span>{displayName}</span>
+              {isAdmin && (
                 <BAIIconWithTooltip
                   content={t('projectSelect.ProjectAdminBadge')}
                   focusable={false}
                   icon={<ShieldUser />}
+                  // The icon's Text uses `--color-text-secondary`; follow the name's color instead.
+                  style={
+                    {
+                      '--color-text-secondary': 'currentColor',
+                    } as React.CSSProperties
+                  }
                 />
-              </BAIFlex>
-            ) : (
-              project?.name
-            ),
+              )}
+            </BAIFlex>
+          );
+          return {
+            label: isAdmin ? row : displayName,
             value: project?.id,
             projectId: project?.id,
             projectResourcePolicy: project?.resource_policy,
             projectName: project?.name,
-            disabled: lockedProjectIds.includes(project?.id ?? ''),
+            disabled: isLockedPersonal
+              ? { reason: t('projectSelect.PersonalProjectCannotBeRemoved') }
+              : lockedProjectIds.includes(project?.id ?? '')
+                ? { reason: t('projectSelect.LockedProjectCannotBeRemoved') }
+                : false,
           };
         }),
       };
@@ -123,9 +171,7 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   );
 
   const showNoProjectError =
-    !accessibleProjects?.length &&
-    !selectProps.disabled &&
-    !selectProps.loading;
+    !optionProjects.length && !selectProps.disabled && !selectProps.loading;
 
   const noAccessibleProjectsMessage = t('projectSelect.NoAccessibleProjects');
 
@@ -137,6 +183,8 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
       }}
       placeholder={t('storageHost.quotaSettings.SelectProject')}
       popupMatchSelectWidth={false}
+      // Renders a rich option row (e.g. the Project Admin shield) on the closed trigger too.
+      optionLabelProp="children"
       {...selectProps}
       value={value}
       showSearch={{

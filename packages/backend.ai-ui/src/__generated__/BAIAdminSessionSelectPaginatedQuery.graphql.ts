@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<33d60d515a34bce9900befd7dd57e288>>
+ * @generated SignedSource<<66e3931500169c7153f21531e3acd56f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,43 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionV2NetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionV2Result = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RESERVED" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionV2Type = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 export type SessionV2Filter = {
   AND?: ReadonlyArray<SessionV2Filter> | null | undefined;
   NOT?: ReadonlyArray<SessionV2Filter> | null | undefined;
   OR?: ReadonlyArray<SessionV2Filter> | null | undefined;
+  accessKey?: StringFilter | null | undefined;
+  batchTimeout?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  creationId?: StringFilter | null | undefined;
   domainName?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   id?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  jobPriority?: IntFilter | null | undefined;
+  kernelGroupEnviron?: KernelGroupEnvironNestedFilter | null | undefined;
+  kernelGroupResourceSlots?: KernelGroupResourceSlotNestedFilter | null | undefined;
+  labels?: EntityLabelNestedFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  networkId?: StringFilter | null | undefined;
+  networkType?: SessionV2NetworkTypeFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupName?: StringFilter | null | undefined;
+  result?: SessionV2ResultFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionV2TypeFilter | null | undefined;
+  startsAt?: DateTimeFilter | null | undefined;
   status?: SessionV2StatusFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  useHostNetwork?: boolean | null | undefined;
   userUuid?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
@@ -55,6 +82,91 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
+export type EntityLabelNestedFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type SessionV2TypeFilter = {
+  equals?: SessionV2Type | null | undefined;
+  in?: ReadonlyArray<SessionV2Type> | null | undefined;
+  notEquals?: SessionV2Type | null | undefined;
+  notIn?: ReadonlyArray<SessionV2Type> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type SessionV2ResultFilter = {
+  equals?: SessionV2Result | null | undefined;
+  in?: ReadonlyArray<SessionV2Result> | null | undefined;
+  notEquals?: SessionV2Result | null | undefined;
+  notIn?: ReadonlyArray<SessionV2Result> | null | undefined;
+};
+export type SessionV2NetworkTypeFilter = {
+  equals?: SessionV2NetworkType | null | undefined;
+  in?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
+  notEquals?: SessionV2NetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
+};
+export type KernelGroupEnvironNestedFilter = {
+  every?: KernelGroupEnvironFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupEnvironFilter | null | undefined;
+  some?: KernelGroupEnvironFilter | null | undefined;
+};
+export type KernelGroupEnvironFilter = {
+  AND?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  NOT?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  OR?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  kernelGroupId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+};
+export type KernelGroupResourceSlotNestedFilter = {
+  every?: KernelGroupResourceSlotFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupResourceSlotFilter | null | undefined;
+  some?: KernelGroupResourceSlotFilter | null | undefined;
+};
+export type KernelGroupResourceSlotFilter = {
+  AND?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  NOT?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  OR?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  kernelGroupId?: UUIDFilter | null | undefined;
+  quantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: any | null | undefined;
+  greaterThan?: any | null | undefined;
+  greaterThanOrEqual?: any | null | undefined;
+  lessThan?: any | null | undefined;
+  lessThanOrEqual?: any | null | undefined;
+  notEquals?: any | null | undefined;
+};
 export type BAIAdminSessionSelectPaginatedQuery$variables = {
   filter?: SessionV2Filter | null | undefined;
   limit: number;
@@ -65,6 +177,7 @@ export type BAIAdminSessionSelectPaginatedQuery$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly entityId: string;
         readonly id: string;
         readonly metadata: {
           readonly name: string;
@@ -152,6 +265,13 @@ v3 = [
               {
                 "alias": null,
                 "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
                 "concreteType": "SessionV2MetadataInfo",
                 "kind": "LinkedField",
                 "name": "metadata",
@@ -203,16 +323,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "030a6e61afe8935dcfb7c09de981e719",
+    "cacheID": "abdfd5866d03339dcbdf3086b2346fc5",
     "id": null,
     "metadata": {},
     "name": "BAIAdminSessionSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIAdminSessionSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: SessionV2Filter\n) {\n  adminSessionsV2(offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAdminSessionSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: SessionV2Filter\n) {\n  adminSessionsV2(offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b620fe51cc5248b21337227de4c3ba6d";
+(node as any).hash = "31ef5021807ce80931a51d1eb28a78f3";
 
 export default node;

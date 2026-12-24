@@ -3,13 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ResourceAllocationFormItemsQuery } from '../../__generated__/ResourceAllocationFormItemsQuery.graphql';
-import { Form } from '../../form-engine';
+import { Form, type NamePath, type Store } from '../../form-engine';
 import {
-  addNumberWithUnits,
-  compareNumberWithUnits,
-  convertToBinaryUnit,
-} from '../../helper';
-import { useSuspendedBackendaiClient } from '../../hooks';
+  getUnifiedSlotNameFromTag,
+  isUnifiedAcceleratorSlot,
+  UNIFIED_SLOT_TAG_PREFIX,
+} from '../../helper/unifiedAcceleratorSlot';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -20,7 +19,8 @@ import {
   ResourcePreset,
   useResourceLimitAndRemaining,
 } from '../../hooks/useResourceLimitAndRemaining';
-import { theme } from '../../theme-shim';
+import { useSessionResourcePresets } from '../../hooks/useSessionResourcePresets';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { ProjectContext } from '../../types/projectContext';
 import AgentSelect from '../AgentSelect';
 import {
@@ -28,35 +28,63 @@ import {
   ImageEnvironmentFormInput,
 } from '../ImageEnvironmentSelectFormItems';
 import InputNumberWithSlider from '../InputNumberWithSlider';
-import ResourcePresetSelect from '../ResourcePresetSelect';
-import RemainingMark from './RemainingMark';
+import ResourcePresetSelect, {
+  toSessionResourcePreset,
+  getPresetUnavailableReason,
+  presetUnavailableReasonText,
+  getUnavailableSlotNames,
+} from '../ResourcePresetSelect';
 import SharedMemoryFormItems from './SharedMemoryFormItems';
+import {
+  AllocationMode,
+  applyRule,
+  getImageAcceleratorLimits,
+  getSupportedAcceleratorTypes,
+  acceleratorTypeErrorTarget,
+  NON_ACCELERATOR_SLOTS,
+  type ResourceAllocationFormValue,
+  RuleContext,
+  RuleEvent,
+} from './resourceAllocationRules';
 // FRONTIER (ticket 17): the launcher's form-visual core. The Form ENGINE and
 // `Form.Item` are self-hosted since ticket 34 (live again since ticket 35),
 // and every control and every piece of chrome below is Astryx now.
-import { Card } from '@astryxdesign/core/Card';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { SegmentedControl } from '@astryxdesign/core/SegmentedControl';
-import { VStack } from '@astryxdesign/core/Stack';
-import { spacingVars } from '@astryxdesign/core/theme/tokens.stylex';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { VStack } from '@lablup/ui-common/Stack';
+import { useTheme } from '@lablup/ui-common/theme';
+import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAICard,
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
   BAIQuestionIconWithTooltip,
   BAIProjectResourceGroupSelect,
   BAISegmentedControlItem,
   BAISelect,
-  useEventNotStable,
   useUpdatableState,
+  BAISegmentedControl,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw } from 'lucide-react';
-import React, { Suspense, useEffect, useMemo, useTransition } from 'react';
+import React, {
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useTransition,
+} from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export const AUTOMATIC_DEFAULT_SHMEM = '64m';
+export {
+  AUTOMATIC_DEFAULT_SHMEM,
+  getAutomaticShmem,
+  pickChangedResourceValues,
+  type ResourceAllocationFormValue,
+} from './resourceAllocationRules';
 export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAllocationFormValue> =
   {
     resource: {
@@ -72,63 +100,15 @@ export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAlloca
     agent: ['auto'],
   };
 
-export const isMinOversMaxValue = (min: number, max: number) => {
+const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
 };
 
-/**
- * Returns true when the given accelerator slot name represents a unified
- * memory architecture, where the accelerator memory and the host memory
- * share a single physical pool. Identified by a `.unified` suffix on the
- * slot name (e.g. `cuda.unified`).
- */
-export const isUnifiedAcceleratorSlot = (slotName?: string | null): boolean => {
-  return !!slotName && _.endsWith(slotName, '.unified');
+export {
+  getUnifiedSlotNameFromTag,
+  isUnifiedAcceleratorSlot,
+  UNIFIED_SLOT_TAG_PREFIX,
 };
-
-/**
- * Prefix of the session `tag` that marks a session as using a unified-memory
- * accelerator slot (e.g. `unified-slot:cuda.unified`). This is a temporary
- * marker until the session model exposes unified-memory usage directly.
- */
-export const UNIFIED_SLOT_TAG_PREFIX = 'unified-slot:';
-
-/**
- * Extracts the unified-memory accelerator slot name from a session `tag`
- * (e.g. `unified-slot:cuda.unified` -> `cuda.unified`). Returns `undefined`
- * when the tag carries no unified-slot marker, or when the marked slot is not
- * actually a unified-memory slot (i.e. does not end with `.unified`) — this
- * guards the downstream UI, which assumes a genuine unified slot. The tag is
- * treated as a comma/whitespace-separated list so it stays correct even if
- * other markers are appended later.
- */
-export const getUnifiedSlotNameFromTag = (
-  tag?: string | null,
-): string | undefined => {
-  if (!tag) return undefined;
-  const token = tag
-    .split(/[,\s]+/)
-    .find((part) => part.startsWith(UNIFIED_SLOT_TAG_PREFIX));
-  const slotName = token?.slice(UNIFIED_SLOT_TAG_PREFIX.length);
-  return isUnifiedAcceleratorSlot(slotName) ? slotName : undefined;
-};
-
-export interface ResourceAllocationFormValue {
-  resource: {
-    cpu: number;
-    mem: string;
-    shmem?: string;
-    accelerator?: number;
-    acceleratorType?: string;
-  };
-  resourceGroup: string;
-  num_of_sessions?: number;
-  cluster_mode: 'single-node' | 'multi-node';
-  cluster_size: number;
-  enabledAutomaticShmem: boolean;
-  allocationPreset?: string;
-  agent?: string[] | string;
-}
 
 export type MergedResourceAllocationFormValue = ResourceAllocationFormValue &
   ImageEnvironmentFormInput;
@@ -147,7 +127,6 @@ interface ResourceAllocationFormItemsProps {
   enableAgentSelect?: boolean;
   enableResourcePresets?: boolean;
   showRemainingWarning?: boolean;
-  forceImageMinValues?: boolean;
   hideClusterFormItems?: boolean;
   /**
    * Opt-in: when the form field has no value, auto-select the project's
@@ -166,10 +145,29 @@ interface ResourceAllocationFormItemsProps {
    * group is sourced from the parent deployment rather than chosen here.
    */
   hideResourceGroupFormItem?: boolean;
+  /**
+   * List the SFTP-designated resource groups in the selector. They are
+   * reserved for SSH/SFTP system sessions, so only the launcher sets this,
+   * for `sessionType === 'system'` (FR-3996).
+   */
+  includeSFTPResourceGroups?: boolean;
+  /**
+   * Caller rules on the accelerator quantity. In preset-only mode the
+   * accelerator item is hidden, so they report on the Resource Presets item
+   * instead (ADR 0016).
+   */
   extraAcceleratorRules?: Array<{
     warningOnly?: boolean;
     validator: (rule: unknown, value: number) => Promise<void>;
   }>;
+  /**
+   * Extra `dependencies` for the item that reports `extraAcceleratorRules`:
+   * the exact paths of outside fields those rules read, so they re-validate
+   * when one changes.
+   */
+  extraAcceleratorDependencies?: ReadonlyArray<NamePath>;
+  /** Keep a prefilled `allocationPreset: 'custom'` and its values in preset-only mode (a cloned revision). */
+  keepRestoredAllocation?: boolean;
 }
 
 // FR-3531: hug the content instead of stretching to the parent's width.
@@ -183,26 +181,22 @@ const clusterModeSegmentedStyles = stylex.create({
 });
 
 /**
- * Cluster-mode segmented control — the twin of the one in
- * `ClusterModeFormItems`, declared locally for the same reason: each option
- * carries a help tooltip that the shared `AstryxFormSegmented` option shape
- * does not model. The two `Form.Item` contracts are honoured inline.
+ * Cluster-mode segmented control, local because each option carries a help
+ * tooltip.
  */
 const ClusterModeSegmented: React.FC<{
   label: string;
-  isDisabled?: boolean;
   onValueChange: () => void;
   items: Array<{ value: string; label: string; tooltip: React.ReactNode }>;
   /** Injected by `Form.Item`. */
   value?: string;
   /** Injected by `Form.Item`. */
   onChange?: (value: string) => void;
-}> = ({ label, isDisabled, onValueChange, items, value, onChange }) => {
+}> = ({ label, onValueChange, items, value, onChange }) => {
   'use memo';
   return (
-    <SegmentedControl
-      label={label}
-      isDisabled={isDisabled}
+    <BAISegmentedControl
+      aria-label={label}
       value={value ?? items[0]?.value ?? ''}
       xstyle={clusterModeSegmentedStyles.control}
       onChange={(next) => {
@@ -227,7 +221,7 @@ const ClusterModeSegmented: React.FC<{
           }
         />
       ))}
-    </SegmentedControl>
+    </BAISegmentedControl>
   );
 };
 
@@ -237,19 +231,20 @@ const ResourceAllocationFormItems: React.FC<
   project,
   enableAgentSelect = false,
   enableResourcePresets,
-  forceImageMinValues = false,
   showRemainingWarning = false,
   hideClusterFormItems = false,
   autoSelectFirstResourceGroup = false,
   hideResourceGroupFormItem = false,
+  includeSFTPResourceGroups = false,
   extraAcceleratorRules,
+  extraAcceleratorDependencies,
+  keepRestoredAllocation = false,
 }) => {
   const form = Form.useFormInstance<MergedResourceAllocationFormValue>();
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
 
-  const baiClient = useSuspendedBackendaiClient();
-  const supportMultiAgents = baiClient.supports('multi-agents');
+  const loginConfig = useEffectiveLoginConfig();
 
   const [{ keypairResourcePolicy }] =
     useCurrentKeyPairResourcePolicyLazyLoadQuery();
@@ -263,7 +258,7 @@ const ResourceAllocationFormItems: React.FC<
       preserve: true,
     }) || form.getFieldValue('resourceGroup');
 
-  const { accessible_scaling_groups } =
+  const { accessible_scaling_groups, resource_presets } =
     useLazyLoadQuery<ResourceAllocationFormItemsQuery>(
       graphql`
         query ResourceAllocationFormItemsQuery($projectID: UUID!) {
@@ -273,15 +268,18 @@ const ResourceAllocationFormItems: React.FC<
             is_active
             ...useResourceLimitAndRemainingFragment
           }
+          resource_presets {
+            id
+            name
+            scaling_group_name
+          }
         }
       `,
       {
         projectID: project.id,
       },
       {
-        fetchPolicy: baiClient.supports('custom-accelerator-quantum-size')
-          ? 'store-and-network'
-          : 'store-only', // to skip network request when accessible_scaling_groups is not available
+        fetchPolicy: 'store-and-network',
       },
     );
 
@@ -296,7 +294,6 @@ const ResourceAllocationFormItems: React.FC<
   const accessibleResourceGroupNames = _.compact(
     _.map(accessible_scaling_groups, (group) => group?.name),
   );
-  const currentResourceValue = Form.useWatch(['resource']);
   const currentImage = Form.useWatch(['environments', 'image'], {
     form,
     preserve: true,
@@ -310,14 +307,24 @@ const ResourceAllocationFormItems: React.FC<
     preserve: true,
   });
 
-  const [{ currentImageMinM, remaining, resourceLimits, checkPresetInfo }] =
+  // The preset check suspends per resource group; deferring the group keeps the
+  // launcher on screen while a group's first check loads, not a page fallback.
+  const deferredResourceGroup = useDeferredValue(currentResourceGroupInForm);
+  const [{ currentImageMinM, remaining, resourceLimits }] =
     useResourceLimitAndRemaining({
       currentProjectName: project.name,
-      currentResourceGroup: currentResourceGroupInForm || undefined, // global currentResourceGroup can be null
+      currentProjectId: project.id,
+      currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
       currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
       currentImage: currentImage,
       accessibleResourceGroupNames,
     });
+  // Shares its request with `ResourcePresetSelect`, which reads the same query.
+  const sessionPresets = useSessionResourcePresets({
+    projectId: project.id,
+    resourceGroupName: deferredResourceGroup,
+    skip: !deferredResourceGroup,
+  }).map(toSessionResourcePreset);
 
   const [resourceSlots] = useResourceSlots();
 
@@ -326,386 +333,118 @@ const ResourceAllocationFormItems: React.FC<
   );
 
   // When undefined, it means that the resourceSlots are not loaded yet.
-  const acceleratorSlotsInRG = resourceSlotsInRG
-    ? _.omitBy(resourceSlotsInRG, (_value, key) => {
-        if (['cpu', 'mem', 'shmem'].includes(key)) return true;
-        return false;
-      })
+  const slotNamesInRG = resourceSlotsInRG
+    ? _.keys(resourceSlotsInRG)
     : undefined;
+  const acceleratorSlotsInRG = resourceSlotsInRG
+    ? _.omitBy(resourceSlotsInRG, (_value, key) =>
+        NON_ACCELERATOR_SLOTS.includes(key),
+      )
+    : undefined;
+  const isManualImage = !_.isEmpty(currentEnvironmentManual);
+  const currentResourceValue = Form.useWatch(['resource'], {
+    form,
+    preserve: true,
+  });
 
-  // When undefined, it means that the image is not determined yet.
-  const currentImageAcceleratorLimits = useMemo(
-    () =>
-      currentImage
-        ? _.filter(currentImage?.resource_limits, (limit) =>
-            limit ? !_.includes(['cpu', 'mem', 'shmem'], limit.key) : false,
-          )
-        : undefined,
-    [currentImage],
-  );
-
-  // Get supported accelerator types in resource group by image
-  const supportedAcceleratorTypesInRGByImage = useMemo(() => {
-    if (
-      _.isUndefined(acceleratorSlotsInRG) ||
-      (_.isNil(currentImage) && _.isEmpty(currentEnvironmentManual))
-    ) {
-      return undefined;
-    }
-    return _.keys(acceleratorSlotsInRG).filter((acceleratorTypeName) => {
-      // '*' means all types of accelerators are supported
-      return (
-        _.includes(currentImage?.supported_accelerators, '*') ||
-        (currentImage?.supported_accelerators?.length === 1 &&
-          currentImage.supported_accelerators[0] === '') || // Before BA-2358, manage can return '' instead of '*'
-        _.some(
-          currentImage?.supported_accelerators,
-          (accPrefix) =>
-            accPrefix &&
-            acceleratorTypeName.split('.')[0].startsWith(accPrefix),
-        ) ||
-        !_.isEmpty(currentEnvironmentManual) // if manual image input is not empty, allow user to input any accelerator type
-      );
-    });
-  }, [currentImage, acceleratorSlotsInRG, currentEnvironmentManual]);
-
-  useEffect(() => {
-    if (
-      !currentResourceValue &&
-      form.getFieldValue('allocationPreset') !== 'custom'
-    ) {
-      form.setFieldsValue({
-        allocationPreset: 'auto-select',
-      });
-    }
-    // Write only on an actual change: `setFieldsValue` rebuilds `resource`,
-    // so `Form.useWatch(['resource'])` returns a new reference and re-triggers
-    // this effect. Unguarded, that self-feeding loop never settles and starves
-    // React's transition lanes, freezing every `useDeferredValue` on the page.
-    if (
-      supportedAcceleratorTypesInRGByImage?.length === 0 &&
-      currentResourceValue?.accelerator !== 0
-    ) {
-      form.setFieldsValue({
-        resource: {
-          accelerator: 0,
-        },
-      });
-    }
-  }, [supportedAcceleratorTypesInRGByImage, form, currentResourceValue]);
-
-  const allocatablePresetNames = useMemo(() => {
-    return getAllocatablePresetNames(
-      checkPresetInfo?.presets,
+  // `resourceLimits` is rebuilt on every render, so key the array by its
+  // contents; a fresh identity would re-run the data effect each render.
+  const allocatablePresetIdsKey = JSON.stringify(
+    getAllocatablePresetIds(
+      sessionPresets,
       resourceLimits,
       currentImage,
-    );
-  }, [checkPresetInfo?.presets, resourceLimits, currentImage]);
+      slotNamesInRG,
+    ),
+  );
+  const allocatablePresetIds: string[] = JSON.parse(allocatablePresetIdsKey);
 
-  const runShmemAutomationRule = (M_plus_S: string) => {
-    // if M+S > 4G, S can be 1G regard to current image's minimum mem(M)
-    if (
-      // M+S > 4G
-      compareNumberWithUnits(M_plus_S, '4g') >= 0 &&
-      // M+S > M+1G
-      compareNumberWithUnits(
-        M_plus_S,
-        addNumberWithUnits(currentImageMinM, '1g') || '0b',
-      ) >= 0 &&
-      // if 1G < AUTOMATIC_DEFAULT_SHMEM, no need to apply 1G rule
-      compareNumberWithUnits('1g', AUTOMATIC_DEFAULT_SHMEM) > 0
-    ) {
-      form.setFieldValue(['resource', 'shmem'], '1g');
-    } else {
-      form.setFieldValue(['resource', 'shmem'], AUTOMATIC_DEFAULT_SHMEM);
-    }
+  const mode: AllocationMode = loginConfig.allowCustomResourceAllocation
+    ? 'free'
+    : 'preset-only';
+  // Same item choice as `acceleratorTypeErrorTarget` (ADR 0016).
+  const extraAcceleratorRulesTarget =
+    mode === 'free' || !enableResourcePresets ? 'accelerator' : 'preset';
+  const ruleContext: RuleContext = {
+    mode,
+    enableResourcePresets: !!enableResourcePresets,
+    image: currentImage,
+    manualImage: isManualImage,
+    slotsInRG: slotNamesInRG,
+    acceleratorSlotsInRG: _.keys(acceleratorSlotsInRG),
+    presets: sessionPresets,
+    allocatablePresetIds,
+    resourceLimits,
+    imageMinMem: currentImageMinM,
+    keepRestoredAllocation,
+  };
+  // When undefined, it means that the image is not determined yet.
+  const currentImageAcceleratorLimits = getImageAcceleratorLimits(currentImage);
+  const supportedAcceleratorTypesInRGByImage =
+    getSupportedAcceleratorTypes(ruleContext);
+
+  // Writes what a rule decides and says whether anything was written.
+  const runRule = (
+    event: RuleEvent,
+    values = form.getFieldsValue(true),
+  ): boolean => {
+    const patch = applyRule(values, event, ruleContext);
+    if (_.isEmpty(patch)) return false;
+    // `allocationPreset: null` clears the select; the form type only knows `string | undefined`.
+    form.setFieldsValue(patch as Store);
+    return true;
+  };
+  const validateResource = () => {
+    form
+      .validateFields(['resource'], {
+        recursive: true,
+      })
+      .catch(() => {});
   };
 
-  // Centralized helper that CLEARS the `resource.accelerator` field whenever
-  // the active accelerator slot is a unified one. Unified-memory slots
-  // auto-allocate accelerator memory from the shared host pool, so the
-  // launcher neither sends nor displays an accelerator quantity. Call this
-  // from every code path that mutates `resource.mem` or
-  // `resource.acceleratorType`.
-  const syncUnifiedAcceleratorIfNeeded = useEventNotStable(() => {
-    const activeAcceleratorType = form.getFieldValue([
-      'resource',
-      'acceleratorType',
-    ]);
-    if (!isUnifiedAcceleratorSlot(activeAcceleratorType)) {
-      return;
+  // Keyed by content: the query data is re-fetched per resource group.
+  const slotNamesInRGKey = JSON.stringify(slotNamesInRG ?? null);
+  const presetsKey = JSON.stringify(sessionPresets);
+  // Values written past the rules (a template restore) still get the
+  // invariants; the settled patch is empty, so the effect's own write stops it.
+  const resourceKey = JSON.stringify(currentResourceValue ?? null);
+  const syncWithData = useEffectEvent(() => {
+    if (runRule({ type: 'data.changed' })) validateResource();
+    // A group or image change can invalidate the preset or the accelerator type
+    // without writing anything, and `dependencies` see only form fields.
+    const names: NamePath[] = [];
+    const label = form.getFieldValue('allocationPreset');
+    // In preset-only mode the type item is hidden; with a preset item its
+    // error goes there instead (`acceleratorTypeErrorTarget`).
+    if (mode === 'free' || !enableResourcePresets) {
+      names.push(['resource', 'acceleratorType']);
     }
-    form.setFieldValue(['resource', 'accelerator'], undefined);
-  });
-
-  const ensureValidAcceleratorType = useEventNotStable(() => {
-    const currentAcceleratorType = form.getFieldValue([
-      'resource',
-      'acceleratorType',
-    ]);
-    // If the current accelerator type is not available,
-    // change accelerator type to the first supported accelerator
-    const nextAcceleratorType = acceleratorSlotsInRG?.[currentAcceleratorType]
-      ? currentAcceleratorType
-      : _.first(_.keys(acceleratorSlotsInRG));
-
-    const resolvedAcceleratorType =
-      nextAcceleratorType || currentAcceleratorType;
-    // Write only on an actual change — see the accelerator effect above for
-    // why an unconditional `setFieldsValue` here never settles.
-    if (resolvedAcceleratorType !== currentAcceleratorType) {
-      form.setFieldsValue({
-        resource: {
-          acceleratorType: resolvedAcceleratorType,
-        },
-      });
-    }
-    // The accelerator type may have changed; clear the accelerator field if
-    // the resolved type is a unified slot.
-    syncUnifiedAcceleratorIfNeeded();
-  });
-
-  const updateResourceFieldsBasedOnImage = useEventNotStable(
-    (force?: boolean) => {
-      // when image changed, set value of resources to min value only if it's larger than current value
-      const minimumResources: Partial<ResourceAllocationFormValue['resource']> =
-        {
-          cpu: resourceLimits.cpu?.min,
-          mem:
-            convertToBinaryUnit(
-              (convertToBinaryUnit(resourceLimits.shmem?.min, 'm')?.number ||
-                0) +
-                (convertToBinaryUnit(resourceLimits.mem?.min, 'm')?.number ||
-                  0) +
-                'm',
-              'g',
-            )?.number + 'g', //to prevent loosing precision
-        };
-
-      // NOTE: accelerator value setting is done inside the conditional statement
-      if (
-        currentImageAcceleratorLimits &&
-        currentImageAcceleratorLimits.length > 0
-      ) {
-        if (
-          _.find(
-            currentImageAcceleratorLimits,
-            (limit) =>
-              limit?.key ===
-              form.getFieldValue(['resource', 'acceleratorType']),
-          )
-        ) {
-          // if current selected accelerator type is supported in the selected image,
-          minimumResources.acceleratorType = form.getFieldValue([
-            'resource',
-            'acceleratorType',
-          ]);
-          minimumResources.accelerator =
-            resourceLimits.accelerators[
-              form.getFieldValue(['resource', 'acceleratorType'])
-            ]?.min;
-        } else {
-          // if current selected accelerator type is not supported in the selected image,
-          // change accelerator type to the first supported accelerator type.
-          const nextImageSelectorType: string | undefined | null = // NOTE:
-            // filter from resourceSlots since resourceSlots and supported image could be non-identical.
-            // resourceSlots returns "all resources enable to allocate(including AI accelerator)"
-            // imageAcceleratorLimit returns "all resources that is supported in the selected image"
-            _.filter(currentImageAcceleratorLimits, (acceleratorInfo: any) =>
-              _.keys(resourceSlotsInRG).includes(acceleratorInfo?.key),
-            )[0]?.key;
-
-          if (nextImageSelectorType) {
-            minimumResources.accelerator =
-              resourceLimits.accelerators[nextImageSelectorType]?.min;
-            minimumResources.acceleratorType = nextImageSelectorType;
-          }
-        }
-      } else {
-        minimumResources.accelerator = 0;
-      }
-
-      if (!forceImageMinValues && !force) {
-        // delete keys that is not less than current value
-        (['cpu', 'accelerator'] as const).forEach((key) => {
-          const minNum = minimumResources[key];
-          if (
-            _.isNumber(minNum) &&
-            minNum < form.getFieldValue(['resource', key])
-          ) {
-            delete minimumResources[key];
-          }
-        });
-        (['mem', 'shmem'] as const).forEach((key) => {
-          const minNumStr = minimumResources[key];
-          if (
-            _.isString(minNumStr) &&
-            compareNumberWithUnits(
-              minNumStr,
-              form.getFieldValue(['resource', key]),
-            ) < 0
-          ) {
-            delete minimumResources[key];
-          }
-        });
-      }
-
-      form.setFieldsValue({
-        resource: {
-          ...minimumResources,
-        },
-      });
-
-      // set to 0 when currentImage doesn't support any AI accelerator
-      if (
-        currentImage &&
-        currentImageAcceleratorLimits &&
-        currentImageAcceleratorLimits.length === 0
-      ) {
-        form.setFieldValue(['resource', 'accelerator'], 0);
-      }
-
-      if (form.getFieldValue('enabledAutomaticShmem')) {
-        runShmemAutomationRule(form.getFieldValue(['resource', 'mem']) || '0g');
-      }
-      // mem and/or acceleratorType may have changed above; keep the
-      // accelerator field consistent for unified slots.
-      syncUnifiedAcceleratorIfNeeded();
-      form
-        .validateFields(['resource'], {
-          recursive: true,
-        })
-        .catch(() => {});
-    },
-  );
-
-  const updateResourceFieldsBasedOnPreset = useEventNotStable(
-    (name: string) => {
-      const preset = _.find(
-        checkPresetInfo?.presets,
-        (preset) => preset.name === name,
-      );
-      const slots = _.pick(preset?.resource_slots, _.keys(resourceSlotsInRG));
-      const mem = convertToBinaryUnit(slots?.mem || 0, 'g', 2)?.value;
-      const acceleratorObj = _.omit(slots, ['cpu', 'mem', 'shmem']);
-
-      // Select the first matched AI accelerator type and value
-      const firstMatchedAcceleratorType = _.find(
-        _.keys(acceleratorSlotsInRG),
-        (value) => acceleratorObj[value] !== undefined,
-      );
-
-      let acceleratorSetting: {
-        acceleratorType?: string;
-        accelerator: number;
-      } = {
-        accelerator: 0,
-      };
-      if (firstMatchedAcceleratorType) {
-        acceleratorSetting = {
-          acceleratorType: firstMatchedAcceleratorType,
-          accelerator: Number(acceleratorObj[firstMatchedAcceleratorType] || 0),
-        };
-      }
-
-      // Check if preset has a specific shmem setting
-      const hasPresetShmem =
-        preset?.shared_memory && Number(preset.shared_memory) > 0;
-
-      form.setFieldsValue({
-        resource: {
-          // ...slots,
-          ...acceleratorSetting,
-          // transform to GB based on preset values
-          mem,
-          shmem: convertToBinaryUnit(preset?.shared_memory || 0, 'g', 2)?.value,
-          cpu: parseInt(slots?.cpu || '0') || 0,
-        },
-        enabledAutomaticShmem: !hasPresetShmem,
-      });
-
-      // Only run automatic shmem rule if preset doesn't have a specific shmem setting
-      if (!hasPresetShmem) {
-        runShmemAutomationRule(mem || '0g');
-      }
-      // mem and/or acceleratorType may have changed above; keep the
-      // accelerator field consistent for unified slots.
-      syncUnifiedAcceleratorIfNeeded();
-
-      form
-        .validateFields(['resource'], {
-          recursive: true,
-        })
-        .catch(() => {});
-    },
-  );
-
-  // This effect is
-  // - for auto selecting the preset right after initialling the form and resourceSlots are loaded
-  // - ensuring accelerator type is valid when related data is changed
-  useEffect(() => {
-    // `auto-select` is the initial value of the form
-    // if resourceSlots is loaded, update the form based on the resourceSlots
+    // A restored accelerator shows the caller's warning on load, not on first edit.
     if (
-      currentAllocationPreset === 'auto-select' &&
-      !_.isUndefined(resourceSlotsInRG)
+      !_.isEmpty(extraAcceleratorRules) &&
+      extraAcceleratorRulesTarget === 'accelerator' &&
+      Number(form.getFieldValue(['resource', 'accelerator'])) > 0
     ) {
-      if (
-        _.includes(
-          ['custom', 'minimum-required'],
-          form.getFieldValue('allocationPreset'),
-        )
-      ) {
-        // if the current preset is custom or minimum-required, do nothing.
-      } else {
-        if (
-          allocatablePresetNames.includes(
-            form.getFieldValue('allocationPreset'),
-          )
-        ) {
-          // if the current preset is available in the current resource group, do nothing.
-        } else if (enableResourcePresets && allocatablePresetNames[0]) {
-          const autoSelectedPreset = _.sortBy(allocatablePresetNames)[0];
-          form.setFieldsValue({
-            allocationPreset: autoSelectedPreset,
-          });
-          updateResourceFieldsBasedOnPreset(autoSelectedPreset);
-        } else {
-          // if the current preset is not available in the current resource group, set to "minimum-required".
-          if (baiClient._config.allowCustomResourceAllocation) {
-            form.setFieldValue('allocationPreset', 'minimum-required');
-          } else {
-            form.setFieldValue('allocationPreset', null);
-          }
-        }
-      }
-      ensureValidAcceleratorType();
-      form
-        .validateFields(['resource'], {
-          recursive: true,
-        })
-        .catch(() => {});
-    } else {
-      ensureValidAcceleratorType();
+      names.push(['resource', 'accelerator']);
     }
-  }, [
-    currentAllocationPreset,
-    allocatablePresetNames,
-    resourceSlotsInRG,
-    form,
-    enableResourcePresets,
-    // below are functions wrapped by useEventNotStable
-    ensureValidAcceleratorType,
-    updateResourceFieldsBasedOnPreset,
-    baiClient._config.allowCustomResourceAllocation,
-  ]);
-
-  // This effect is for auto updating the resource fields when minimum-required preset is selected
+    if (label) names.push('allocationPreset');
+    if (names.length > 0) form.validateFields(names).catch(() => {});
+  });
+  // The preset validator's data follows the deferred group; re-validate once it lands.
   useEffect(() => {
-    if (currentAllocationPreset === 'minimum-required') {
-      updateResourceFieldsBasedOnImage(true);
-    }
-  }, [currentImage, currentAllocationPreset, updateResourceFieldsBasedOnImage]);
+    syncWithData();
+  }, [
+    currentImage,
+    isManualImage,
+    deferredResourceGroup,
+    slotNamesInRGKey,
+    presetsKey,
+    allocatablePresetIdsKey,
+    currentAllocationPreset,
+    resourceKey,
+    enableResourcePresets,
+    mode,
+  ]);
 
   return (
     <>
@@ -721,7 +460,9 @@ const ResourceAllocationFormItems: React.FC<
       >
         <BAIProjectResourceGroupSelect
           projectName={project.name}
+          projectId={project.id}
           autoSelectDefault={autoSelectFirstResourceGroup}
+          includeSFTPResourceGroups={includeSFTPResourceGroups}
           showSearch
         />
       </Form.Item>
@@ -730,52 +471,102 @@ const ResourceAllocationFormItems: React.FC<
         <Form.Item
           label={t('resourcePreset.ResourcePresets')}
           name="allocationPreset"
-          style={{ marginBottom: token.marginXS }}
+          style={{ marginBottom: token('--spacing-2') }}
+          dependencies={
+            extraAcceleratorRulesTarget === 'preset'
+              ? [...(extraAcceleratorDependencies ?? [])]
+              : undefined
+          }
           rules={[
             {
               required: true,
             },
+            ({ getFieldValue }) => ({
+              // A group or image change keeps the chosen preset and reports why
+              // it no longer fits, never re-picks (#10628); the data effect re-runs this.
+              validator: async (_rule, value: string) => {
+                const preset = _.find(
+                  resource_presets,
+                  (preset) => preset?.id === value,
+                );
+                if (!preset) {
+                  // Values that are not a preset's, in preset-only mode: the
+                  // type item is hidden, so its D3 error shows here instead.
+                  const type = getFieldValue(['resource', 'acceleratorType']);
+                  if (
+                    acceleratorTypeErrorTarget(
+                      type,
+                      value,
+                      ruleContext,
+                      supportedAcceleratorTypesInRGByImage,
+                    ) === 'preset'
+                  ) {
+                    return Promise.reject(
+                      t('session.launcher.AcceleratorTypeNotSupportedByImage', {
+                        type:
+                          mergedResourceSlots?.[type]?.human_readable_name ||
+                          type,
+                      }),
+                    );
+                  }
+                  return;
+                }
+                // An id the deferred group's preset availability lacks
+                // gets only the scope check, not `not-allocatable`.
+                const checked = _.find(
+                  sessionPresets,
+                  (checked) => checked.id === value,
+                );
+                const reason = getPresetUnavailableReason(
+                  { ...preset, resource_slots: checked?.resource_slots },
+                  {
+                    resourceGroup: getFieldValue('resourceGroup'),
+                    slotsInRG: checked ? slotNamesInRG : undefined,
+                    allocatablePresetIds: checked
+                      ? allocatablePresetIds
+                      : undefined,
+                  },
+                );
+                const message = presetUnavailableReasonText(
+                  reason,
+                  t,
+                  (key) =>
+                    mergedResourceSlots?.[key]?.human_readable_name ?? key,
+                  preset.name ?? undefined,
+                );
+                if (message) return Promise.reject(message);
+              },
+            }),
+            ...(extraAcceleratorRulesTarget === 'preset'
+              ? _.map(extraAcceleratorRules, (rule) => ({
+                  warningOnly: rule.warningOnly,
+                  validator: (validatorRule: unknown) =>
+                    rule.validator(
+                      validatorRule,
+                      form.getFieldValue(['resource', 'accelerator']),
+                    ),
+                }))
+              : []),
           ]}
         >
           <ResourcePresetSelect
-            showCustom={baiClient._config.allowCustomResourceAllocation}
-            showMinimumRequired={
-              baiClient._config.allowCustomResourceAllocation
-            }
+            showCustom={loginConfig.allowCustomResourceAllocation}
+            showMinimumRequired={loginConfig.allowCustomResourceAllocation}
             onChange={(value) => {
-              switch (value) {
-                case 'custom':
-                  break;
-                case 'minimum-required':
-                  form.setFieldValue('enabledAutomaticShmem', true);
-                  // updating resource fields based on preset is handled in useEffect because it has another dependency(image).
-                  break;
-                default: {
-                  // Check if the selected preset has a specific shmem setting
-                  const selectedPreset = _.find(
-                    checkPresetInfo?.presets,
-                    (preset) => preset.name === value,
-                  );
-                  const hasPresetShmem =
-                    selectedPreset?.shared_memory &&
-                    Number(selectedPreset.shared_memory) > 0;
-
-                  // If preset has specific shmem, disable automatic shmem; otherwise enable it
-                  form.setFieldValue('enabledAutomaticShmem', !hasPresetShmem);
-                  updateResourceFieldsBasedOnPreset(value);
-                  break;
-                }
-              }
+              runRule({ type: 'user.selectPreset', id: value });
+              if (value !== 'custom') validateResource();
             }}
-            allocatablePresetNames={allocatablePresetNames}
-            resourceGroup={currentResourceGroupInForm}
+            projectId={project.id}
+            allocatablePresetIds={allocatablePresetIds}
+            // Deferred, as for `sessionPresets`: one request, and no page fallback on a group change.
+            resourceGroup={deferredResourceGroup || undefined}
+            availableSlotNames={
+              resourceSlotsInRG ? _.keys(resourceSlotsInRG) : undefined
+            }
           />
         </Form.Item>
       ) : null}
-      {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
-          call site passes no `title`/`extra`/`tabList`, so nothing needs
-          composing around it — only the bottom margin, which stays. */}
-      <Card style={{ marginBottom: token.margin }}>
+      <BAICard padding={3} style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>
             prev.allocationPreset !== cur.allocationPreset
@@ -785,11 +576,12 @@ const ResourceAllocationFormItems: React.FC<
           {() => {
             return (
               // getFieldValue('allocationPreset') === 'custom' && (
-              <>
+              // One column: BAICard gaps its children; these items keep their margin.
+              <BAIFlex direction="column" align="stretch">
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
                     name={['resource', 'cpu']}
-                    hidden={!baiClient._config.allowCustomResourceAllocation}
+                    hidden={!loginConfig.allowCustomResourceAllocation}
                     // initialValue={0}
                     label={
                       mergedResourceSlots?.cpu?.human_readable_name || 'CPU'
@@ -858,9 +650,7 @@ const ResourceAllocationFormItems: React.FC<
                           // remaining mark code should be located before max mark code to prevent overlapping when it is same value
                           ...(remaining.cpu && showRemainingWarning
                             ? {
-                                [remaining.cpu]: {
-                                  label: <RemainingMark />,
-                                },
+                                [remaining.cpu]: null,
                               }
                             : {}),
                           ...(resourceLimits.cpu?.min
@@ -871,12 +661,8 @@ const ResourceAllocationFormItems: React.FC<
                             : {}),
                           ...(resourceLimits.cpu?.max
                             ? {
-                                [resourceLimits.cpu?.max]: {
-                                  style: {
-                                    color: token.colorTextSecondary,
-                                  },
-                                  label: resourceLimits.cpu?.max,
-                                },
+                                [resourceLimits.cpu?.max]:
+                                  resourceLimits.cpu?.max,
                               }
                             : {}),
                         },
@@ -884,8 +670,12 @@ const ResourceAllocationFormItems: React.FC<
                       min={resourceLimits.cpu?.min}
                       max={resourceLimits.cpu?.max}
                       step={1}
-                      onChange={() => {
-                        form.setFieldValue('allocationPreset', 'custom');
+                      onChange={(value) => {
+                        runRule({
+                          type: 'user.setResource',
+                          field: 'cpu',
+                          value,
+                        });
                       }}
                     />
                   </Form.Item>
@@ -914,13 +704,17 @@ const ResourceAllocationFormItems: React.FC<
                       shouldUpdate={(prev, next) =>
                         prev.resource?.shmem !== next.resource?.shmem
                       }
-                      hidden={!baiClient._config.allowCustomResourceAllocation}
+                      hidden={!loginConfig.allowCustomResourceAllocation}
                     >
                       {() => {
                         return (
                           <Form.Item
                             name={['resource', 'mem']}
                             noStyle
+                            // A noStyle item has no label, so default messages would name the path ("resource,mem").
+                            messageVariables={{
+                              label: t('session.launcher.Memory'),
+                            }}
                             rules={[
                               {
                                 required: true,
@@ -1039,29 +833,16 @@ const ResourceAllocationFormItems: React.FC<
                                         remaining.mem,
                                         'g',
                                         3,
-                                      )?.numberFixed]: {
-                                        label: <RemainingMark />,
-                                      },
+                                      )?.numberFixed]: null,
                                     }
                                   : {}),
                               }}
                               onChange={(M_plus_S) => {
-                                form.setFieldValue(
-                                  'allocationPreset',
-                                  'custom',
-                                );
-                                if (
-                                  form.getFieldValue('enabledAutomaticShmem')
-                                ) {
-                                  runShmemAutomationRule(M_plus_S || '0g');
-                                }
-                                // When the active accelerator slot is a
-                                // unified-memory slot, accelerator memory is
-                                // auto-allocated from the shared host pool, so
-                                // clear any accelerator value at the source of
-                                // change to keep submit-time form state
-                                // consistent.
-                                syncUnifiedAcceleratorIfNeeded();
+                                runRule({
+                                  type: 'user.setResource',
+                                  field: 'mem',
+                                  value: M_plus_S,
+                                });
                               }}
                             />
                           </Form.Item>
@@ -1070,20 +851,16 @@ const ResourceAllocationFormItems: React.FC<
                     </Form.Item>
                     <SharedMemoryFormItems
                       min={resourceLimits.shmem?.min}
-                      onChangeResourceShmem={() => {
-                        if (baiClient._config.allowCustomResourceAllocation) {
-                          form.setFieldValue('allocationPreset', 'custom');
-                        }
+                      max={resourceLimits.shmem?.max}
+                      onChangeResourceShmem={(value) => {
+                        runRule({
+                          type: 'user.setResource',
+                          field: 'shmem',
+                          value,
+                        });
                       }}
                       onChangeAutomaticShmem={(checked) => {
-                        if (checked) {
-                          runShmemAutomationRule(
-                            form.getFieldValue(['resource', 'mem']) || '0g',
-                          );
-                        }
-                        if (baiClient._config.allowCustomResourceAllocation) {
-                          form.setFieldValue('allocationPreset', 'custom');
-                        }
+                        runRule({ type: 'user.toggleAutoShmem', on: checked });
                       }}
                     />
                   </Form.Item>
@@ -1100,7 +877,7 @@ const ResourceAllocationFormItems: React.FC<
                       prev.cluster_size !== next.cluster_size
                     );
                   }}
-                  hidden={!baiClient._config.allowCustomResourceAllocation}
+                  hidden={!loginConfig.allowCustomResourceAllocation}
                 >
                   {({ getFieldValue }) => {
                     const currentAcceleratorType = getFieldValue([
@@ -1188,6 +965,7 @@ const ResourceAllocationFormItems: React.FC<
                           ['resource', 'acceleratorType'],
                           'cluster_size',
                           ['resource', 'mem'],
+                          ...(extraAcceleratorDependencies ?? []),
                         ]}
                         // Unified-memory slots clear the accelerator field
                         // (it stays empty, not mirrored) and disable direct
@@ -1337,7 +1115,10 @@ const ResourceAllocationFormItems: React.FC<
                                     return Promise.resolve();
                                   },
                                 },
-                                ...(extraAcceleratorRules ?? []),
+                                ...(extraAcceleratorRulesTarget ===
+                                'accelerator'
+                                  ? (extraAcceleratorRules ?? [])
+                                  : []),
                               ]
                         }
                       >
@@ -1350,9 +1131,7 @@ const ResourceAllocationFormItems: React.FC<
                               ...(adjustedRemainingMarkValue &&
                               showRemainingWarning
                                 ? {
-                                    [adjustedRemainingMarkValue]: {
-                                      label: <RemainingMark />,
-                                    },
+                                    [adjustedRemainingMarkValue]: null,
                                   }
                                 : {}),
                               ...(_.isNumber(
@@ -1397,8 +1176,12 @@ const ResourceAllocationFormItems: React.FC<
                                 ]?.max
                           }
                           step={currentAcceleratorStep}
-                          onChange={() => {
-                            form.setFieldValue('allocationPreset', 'custom');
+                          onChange={(value) => {
+                            runRule({
+                              type: 'user.setResource',
+                              field: 'accelerator',
+                              value,
+                            });
                           }}
                           inputNumberProps={{
                             addonAfter:
@@ -1410,6 +1193,37 @@ const ResourceAllocationFormItems: React.FC<
                                   initialValue={_.first(
                                     _.keys(acceleratorSlotsInRG),
                                   )}
+                                  // Several supported types leave the choice to
+                                  // the user; the data effect re-runs this.
+                                  rules={[
+                                    {
+                                      validator: async (
+                                        _rule,
+                                        value: string,
+                                      ) => {
+                                        if (
+                                          acceleratorTypeErrorTarget(
+                                            value,
+                                            currentAllocationPreset,
+                                            ruleContext,
+                                            supportedAcceleratorTypesInRGByImage,
+                                          ) === 'type'
+                                        ) {
+                                          return Promise.reject(
+                                            t(
+                                              'session.launcher.AcceleratorTypeNotSupportedByImage',
+                                              {
+                                                type:
+                                                  mergedResourceSlots?.[value]
+                                                    ?.human_readable_name ||
+                                                  value,
+                                              },
+                                            ),
+                                          );
+                                        }
+                                      },
+                                    },
+                                  ]}
                                 >
                                   <BAISelect
                                     // In an InputGroup the trigger resolves to
@@ -1436,62 +1250,25 @@ const ResourceAllocationFormItems: React.FC<
                                           label:
                                             mergedResourceSlots?.[name]
                                               ?.display_unit || 'UNIT',
-                                          disabled: !_.includes(
+                                          disabled: _.includes(
                                             supportedAcceleratorTypesInRGByImage,
                                             name,
-                                          ),
+                                          )
+                                            ? false
+                                            : {
+                                                reason: t(
+                                                  'session.launcher.AcceleratorNotSupportedByImage',
+                                                ),
+                                              },
                                         };
                                       },
                                     )}
                                     onChange={(nextType: string) => {
-                                      // Changing the slot type mutates the
-                                      // active allocation; the previously
-                                      // selected preset no longer matches.
-                                      form.setFieldValue(
-                                        'allocationPreset',
-                                        'custom',
-                                      );
-                                      // Keep the accelerator field consistent
-                                      // at the moment the slot type changes,
-                                      // rather than relying on a watcher
-                                      // effect that runs after render.
-                                      if (isUnifiedAcceleratorSlot(nextType)) {
-                                        // Switching INTO a unified slot: clear
-                                        // the accelerator field since unified
-                                        // memory is auto-allocated. Write
-                                        // acceleratorType first so the shared
-                                        // helper sees the new active slot when
-                                        // it reads from the form.
-                                        form.setFieldValue(
-                                          ['resource', 'acceleratorType'],
-                                          nextType,
-                                        );
-                                        syncUnifiedAcceleratorIfNeeded();
-                                      } else if (
-                                        isUnifiedAcceleratorSlot(
-                                          currentAcceleratorType,
-                                        )
-                                      ) {
-                                        // Switching OUT of a unified slot
-                                        // into a discrete one: reset to the
-                                        // discrete slot's min so the empty
-                                        // unified-mode value does not bleed
-                                        // through as a device count.
-                                        //
-                                        // Discrete-to-discrete switches are
-                                        // intentionally NOT reset here:
-                                        // ensureValidAcceleratorType clamps
-                                        // the existing value if it falls
-                                        // outside the new slot's range, so
-                                        // the user's current allocation is
-                                        // preserved across discrete slot
-                                        // changes.
-                                        form.setFieldValue(
-                                          ['resource', 'accelerator'],
-                                          resourceLimits.accelerators[nextType]
-                                            ?.min ?? 0,
-                                        );
-                                      }
+                                      runRule({
+                                        type: 'user.setAcceleratorType',
+                                        next: nextType,
+                                        prev: currentAcceleratorType,
+                                      });
                                     }}
                                   />
                                 </Form.Item>
@@ -1502,25 +1279,17 @@ const ResourceAllocationFormItems: React.FC<
                     );
                   }}
                 </Form.Item>
-              </>
+              </BAIFlex>
             );
           }}
         </Form.Item>
-      </Card>
+      </BAICard>
       {/* TODO: Support cluster mode */}
       {enableAgentSelect && (
         <Form.Item
           label={t('session.launcher.SelectAgent')}
           required
-          tooltip={
-            <Trans
-              i18nKey={
-                supportMultiAgents
-                  ? 'session.launcher.DescSelectAgent'
-                  : 'session.launcher.DescSelectAgentBefore2516'
-              }
-            />
-          }
+          tooltip={<Trans i18nKey={'session.launcher.DescSelectAgent'} />}
         >
           <BAIFlex gap={'xs'}>
             <Suspense>
@@ -1528,25 +1297,10 @@ const ResourceAllocationFormItems: React.FC<
                 <AgentSelect
                   resourceGroup={currentResourceGroupInForm}
                   fetchKey={agentFetchKey}
-                  mode={supportMultiAgents ? 'multiple' : undefined}
+                  mode="multiple"
                   fallbackToAuto
-                  labelRender={
-                    supportMultiAgents
-                      ? ({ label, value }) => {
-                          return value === 'auto' ? label : value;
-                        }
-                      : undefined
-                  }
-                  onChange={(value) => {
-                    if (
-                      !supportMultiAgents &&
-                      !_.isEqual(_.castArray(value), ['auto'])
-                    ) {
-                      form.setFieldsValue({
-                        cluster_mode: 'single-node',
-                        cluster_size: 1,
-                      });
-                    }
+                  labelRender={({ label, value }) => {
+                    return value === 'auto' ? label : value;
                   }}
                 ></AgentSelect>
               </Form.Item>
@@ -1568,271 +1322,247 @@ const ResourceAllocationFormItems: React.FC<
         </Form.Item>
       )}
       {!hideClusterFormItems && (
-        <Form.Item
-          label={t('session.launcher.ClusterMode')}
-          required
-          dependencies={['agent']}
-        >
-          {({ getFieldValue }) => {
-            return (
-              <>
-                {/* RESPONSIVE-POLICY: `Row gutter` + two full-width
-                    `Col xs={24}` is a single column with a gap — not a grid.
-                    MAPPING §3.9 keeps only the breakpoint-free shapes, and
-                    this one is `VStack gap`. No `xs`-driven reflow is lost:
-                    both columns already spanned the full 24.
-                    The Radio.Group -> SegmentedControl move mirrors
-                    `ClusterModeFormItems` exactly. */}
-                <VStack gap={5} align="stretch">
-                  <Form.Item name={'cluster_mode'} required noStyle>
-                    <ClusterModeSegmented
-                      label={t('session.launcher.ClusterMode')}
-                      isDisabled={
-                        !supportMultiAgents &&
-                        !_.isEqual(_.castArray(getFieldValue('agent')), [
-                          'auto',
-                        ])
-                      }
-                      onValueChange={() => {
-                        form.validateFields().catch(() => {});
-                      }}
-                      items={[
+        <Form.Item label={t('session.launcher.ClusterMode')} required>
+          <VStack gap={5} align="stretch">
+            <Form.Item name={'cluster_mode'} required noStyle>
+              <ClusterModeSegmented
+                label={t('session.launcher.ClusterMode')}
+                onValueChange={() => {
+                  form.validateFields().catch(() => {});
+                }}
+                items={[
+                  {
+                    value: 'multi-node',
+                    label: t('session.launcher.MultiNode'),
+                    tooltip: (
+                      <Trans i18nKey={'session.launcher.DescMultiNode'} />
+                    ),
+                  },
+                  {
+                    value: 'single-node',
+                    label: t('session.launcher.SingleNode'),
+                    tooltip: (
+                      <Trans i18nKey={'session.launcher.DescSingleNode'} />
+                    ),
+                  },
+                ]}
+              />
+            </Form.Item>
+            <>
+              <Form.Item
+                noStyle
+                shouldUpdate={(prev, next) =>
+                  prev.cluster_mode !== next.cluster_mode ||
+                  prev.cluster_size !== next.cluster_size ||
+                  prev.resource?.cpu !== next.resource?.cpu ||
+                  prev.resource?.mem !== next.resource?.mem ||
+                  prev.resource?.accelerator !== next.resource?.accelerator ||
+                  prev.resource?.acceleratorType !==
+                    next.resource?.acceleratorType
+                }
+              >
+                {() => {
+                  const derivedClusterSizeMaxLimit =
+                    keypairResourcePolicy.max_containers_per_session;
+
+                  const clusterUnit =
+                    form.getFieldValue('cluster_mode') === 'single-node'
+                      ? t('session.launcher.Container')
+                      : t('session.launcher.Node');
+
+                  // Calculate max cluster size that can start immediately
+                  // based on current resource allocation and remaining resources
+                  const currentResource = form.getFieldValue('resource');
+                  const maxClusterCandidates: number[] = [];
+                  if (
+                    Number.isFinite(remaining.cpu) &&
+                    currentResource?.cpu > 0
+                  ) {
+                    maxClusterCandidates.push(
+                      Math.floor(remaining.cpu! / currentResource.cpu),
+                    );
+                  }
+                  if (Number.isFinite(remaining.mem) && currentResource?.mem) {
+                    const memBytes =
+                      convertToBinaryUnit(currentResource.mem, '')?.number || 0;
+                    if (memBytes > 0) {
+                      maxClusterCandidates.push(
+                        Math.floor(remaining.mem! / memBytes),
+                      );
+                    }
+                  }
+                  const accelType = currentResource?.acceleratorType;
+                  const accelValue = currentResource?.accelerator || 0;
+                  if (
+                    accelType &&
+                    accelValue > 0 &&
+                    Number.isFinite(remaining.accelerators[accelType])
+                  ) {
+                    maxClusterCandidates.push(
+                      Math.floor(
+                        remaining.accelerators[accelType]! / accelValue,
+                      ),
+                    );
+                  }
+                  const maxImmediateClusterSize =
+                    maxClusterCandidates.length > 0
+                      ? _.min(maxClusterCandidates)
+                      : undefined;
+
+                  // Use resource-aware remaining mark instead of raw remaining.cpu
+                  // Clamp to slider max so the mark doesn't render outside the range
+                  const remainingMarkValue =
+                    _.isNumber(maxImmediateClusterSize) &&
+                    maxImmediateClusterSize >= 1
+                      ? _.isNumber(derivedClusterSizeMaxLimit)
+                        ? Math.min(
+                            maxImmediateClusterSize,
+                            derivedClusterSizeMaxLimit,
+                          )
+                        : maxImmediateClusterSize
+                      : undefined;
+
+                  return (
+                    <Form.Item
+                      name={'cluster_size'}
+                      noStyle
+                      required
+                      dependencies={[
+                        ['resource', 'cpu'],
+                        ['resource', 'mem'],
+                        ['resource', 'accelerator'],
+                        ['resource', 'acceleratorType'],
+                      ]}
+                      rules={[
                         {
-                          value: 'multi-node',
-                          label: t('session.launcher.MultiNode'),
-                          tooltip: (
-                            <Trans i18nKey={'session.launcher.DescMultiNode'} />
-                          ),
+                          warningOnly: true,
+                          validator: async (_rule, value: number) => {
+                            if (
+                              form.getFieldValue('cluster_mode') ===
+                                'multi-node' &&
+                              value === 1
+                            ) {
+                              return Promise.reject(
+                                t(
+                                  'session.launcher.ClusterSizeOneMultiNodeConvertInfo',
+                                ),
+                              );
+                            }
+                            return Promise.resolve();
+                          },
                         },
                         {
-                          value: 'single-node',
-                          label: t('session.launcher.SingleNode'),
-                          tooltip: (
-                            <Trans
-                              i18nKey={'session.launcher.DescSingleNode'}
-                            />
-                          ),
+                          warningOnly: true,
+                          validator: async (_rule, value: number) => {
+                            if (showRemainingWarning && value > 1) {
+                              if (
+                                _.isNumber(maxImmediateClusterSize) &&
+                                maxImmediateClusterSize >= 1 &&
+                                value > maxImmediateClusterSize
+                              ) {
+                                return Promise.reject(
+                                  t(
+                                    'session.launcher.ClusterSizeExceedsImmediateCapacity',
+                                    {
+                                      maxClusterSize: maxImmediateClusterSize,
+                                      unit: clusterUnit,
+                                    },
+                                  ),
+                                );
+                              }
+                            }
+                            return Promise.resolve();
+                          },
                         },
                       ]}
-                    />
-                  </Form.Item>
-                  <>
-                    <Form.Item
-                      noStyle
-                      shouldUpdate={(prev, next) =>
-                        prev.cluster_mode !== next.cluster_mode ||
-                        prev.cluster_size !== next.cluster_size ||
-                        prev.resource?.cpu !== next.resource?.cpu ||
-                        prev.resource?.mem !== next.resource?.mem ||
-                        prev.resource?.accelerator !==
-                          next.resource?.accelerator ||
-                        prev.resource?.acceleratorType !==
-                          next.resource?.acceleratorType
-                      }
                     >
-                      {() => {
-                        const derivedClusterSizeMaxLimit =
-                          keypairResourcePolicy.max_containers_per_session;
-
-                        const clusterUnit =
-                          form.getFieldValue('cluster_mode') === 'single-node'
-                            ? t('session.launcher.Container')
-                            : t('session.launcher.Node');
-
-                        // Calculate max cluster size that can start immediately
-                        // based on current resource allocation and remaining resources
-                        const currentResource = form.getFieldValue('resource');
-                        const maxClusterCandidates: number[] = [];
-                        if (
-                          Number.isFinite(remaining.cpu) &&
-                          currentResource?.cpu > 0
-                        ) {
-                          maxClusterCandidates.push(
-                            Math.floor(remaining.cpu! / currentResource.cpu),
-                          );
+                      <InputNumberWithSlider
+                        inputContainerMinWidth={190}
+                        min={1}
+                        step={1}
+                        // TODO: max cluster size
+                        max={
+                          _.isNumber(derivedClusterSizeMaxLimit)
+                            ? derivedClusterSizeMaxLimit
+                            : undefined
                         }
-                        if (
-                          Number.isFinite(remaining.mem) &&
-                          currentResource?.mem
-                        ) {
-                          const memBytes =
-                            convertToBinaryUnit(currentResource.mem, '')
-                              ?.number || 0;
-                          if (memBytes > 0) {
-                            maxClusterCandidates.push(
-                              Math.floor(remaining.mem! / memBytes),
-                            );
-                          }
-                        }
-                        const accelType = currentResource?.acceleratorType;
-                        const accelValue = currentResource?.accelerator || 0;
-                        if (
-                          accelType &&
-                          accelValue > 0 &&
-                          Number.isFinite(remaining.accelerators[accelType])
-                        ) {
-                          maxClusterCandidates.push(
-                            Math.floor(
-                              remaining.accelerators[accelType]! / accelValue,
-                            ),
-                          );
-                        }
-                        const maxImmediateClusterSize =
-                          maxClusterCandidates.length > 0
-                            ? _.min(maxClusterCandidates)
-                            : undefined;
-
-                        // Use resource-aware remaining mark instead of raw remaining.cpu
-                        // Clamp to slider max so the mark doesn't render outside the range
-                        const remainingMarkValue =
-                          _.isNumber(maxImmediateClusterSize) &&
-                          maxImmediateClusterSize >= 1
-                            ? _.isNumber(derivedClusterSizeMaxLimit)
-                              ? Math.min(
-                                  maxImmediateClusterSize,
-                                  derivedClusterSizeMaxLimit,
-                                )
-                              : maxImmediateClusterSize
-                            : undefined;
-
-                        return (
-                          <Form.Item
-                            name={'cluster_size'}
-                            noStyle
-                            required
-                            dependencies={[
-                              ['resource', 'cpu'],
-                              ['resource', 'mem'],
-                              ['resource', 'accelerator'],
-                              ['resource', 'acceleratorType'],
-                            ]}
-                            rules={[
-                              {
-                                warningOnly: true,
-                                validator: async (_rule, value: number) => {
-                                  if (
-                                    form.getFieldValue('cluster_mode') ===
-                                      'multi-node' &&
-                                    value === 1
-                                  ) {
-                                    return Promise.reject(
-                                      t(
-                                        'session.launcher.ClusterSizeOneMultiNodeConvertInfo',
-                                      ),
-                                    );
-                                  }
-                                  return Promise.resolve();
-                                },
-                              },
-                              {
-                                warningOnly: true,
-                                validator: async (_rule, value: number) => {
-                                  if (showRemainingWarning && value > 1) {
-                                    if (
-                                      _.isNumber(maxImmediateClusterSize) &&
-                                      maxImmediateClusterSize >= 1 &&
-                                      value > maxImmediateClusterSize
-                                    ) {
-                                      return Promise.reject(
-                                        t(
-                                          'session.launcher.ClusterSizeExceedsImmediateCapacity',
-                                          {
-                                            maxClusterSize:
-                                              maxImmediateClusterSize,
-                                            unit: clusterUnit,
-                                          },
-                                        ),
-                                      );
-                                    }
-                                  }
-                                  return Promise.resolve();
-                                },
-                              },
-                            ]}
-                          >
-                            <InputNumberWithSlider
-                              inputContainerMinWidth={190}
-                              min={1}
-                              step={1}
-                              // TODO: max cluster size
-                              max={
-                                _.isNumber(derivedClusterSizeMaxLimit)
-                                  ? derivedClusterSizeMaxLimit
-                                  : undefined
-                              }
-                              disabled={
-                                derivedClusterSizeMaxLimit === 1 ||
-                                (!supportMultiAgents &&
-                                  !_.isEqual(
-                                    _.castArray(getFieldValue('agent')),
-                                    ['auto'],
-                                  ))
-                              }
-                              sliderProps={{
-                                marks: {
-                                  1: '1',
-                                  // remaining mark code should be located before max mark code to prevent overlapping when it is same value
-                                  ...(remainingMarkValue && showRemainingWarning
-                                    ? {
-                                        [remainingMarkValue]: {
-                                          label: <RemainingMark />,
-                                        },
-                                      }
-                                    : {}),
-                                  ...(_.isNumber(derivedClusterSizeMaxLimit)
-                                    ? {
-                                        [derivedClusterSizeMaxLimit]:
-                                          derivedClusterSizeMaxLimit,
-                                      }
-                                    : {}),
-                                },
-                                tooltip: {
-                                  formatter: (value = 0) => {
-                                    return `${value} ${clusterUnit}`;
-                                  },
-                                },
-                              }}
-                              inputNumberProps={{
-                                suffix: clusterUnit,
-                              }}
-                            />
-                          </Form.Item>
-                        );
-                      }}
+                        disabled={derivedClusterSizeMaxLimit === 1}
+                        sliderProps={{
+                          marks: {
+                            1: '1',
+                            // remaining mark code should be located before max mark code to prevent overlapping when it is same value
+                            ...(remainingMarkValue && showRemainingWarning
+                              ? {
+                                  [remainingMarkValue]: null,
+                                }
+                              : {}),
+                            ...(_.isNumber(derivedClusterSizeMaxLimit)
+                              ? {
+                                  [derivedClusterSizeMaxLimit]:
+                                    derivedClusterSizeMaxLimit,
+                                }
+                              : {}),
+                          },
+                          tooltip: {
+                            formatter: (value = 0) => {
+                              return `${value} ${clusterUnit}`;
+                            },
+                          },
+                        }}
+                        inputNumberProps={{
+                          suffix: clusterUnit,
+                        }}
+                      />
                     </Form.Item>
-                  </>
-                </VStack>
-              </>
-            );
-          }}
+                  );
+                }}
+              </Form.Item>
+            </>
+          </VStack>
         </Form.Item>
       )}
     </>
   );
 };
 
-const MemoizedResourceAllocationFormItems = React.memo(
-  ResourceAllocationFormItems,
-);
+export default ResourceAllocationFormItems;
 
-export default MemoizedResourceAllocationFormItems;
-
-export const getAllocatablePresetNames = (
+export const getAllocatablePresetIds = (
   presets: Array<ResourcePreset> | undefined,
   resourceLimits: MergedResourceLimits,
-  currentImage: Image,
+  currentImage: Image | undefined,
+  // Slots the resource group's agents provide; `undefined` skips the check.
+  slotNamesInRG?: string[],
 ) => {
-  const currentImageAcceleratorLimits = _.filter(
-    currentImage?.resource_limits,
-    (limit) =>
-      limit ? !_.includes(['cpu', 'mem', 'shmem'], limit.key) : false,
-  );
+  const currentImageAcceleratorLimits =
+    getImageAcceleratorLimits(currentImage) ?? [];
 
   const bySliderLimit = _.filter(presets, (preset) => {
+    // A slot the group lacks is not "no limit": the session could never get it.
+    if (
+      slotNamesInRG &&
+      getUnavailableSlotNames(preset.resource_slots, slotNamesInRG).length > 0
+    ) {
+      return false;
+    }
     // After allow pending session, we don't need to check allocatable field.
     // if (_.has(preset, 'allocatable')) {
     //   return !!preset.allocatable;
     // }
+
+    const shmemMax = resourceLimits.shmem?.max;
+    // Same reading as `getPresetResourceFields`: a byte count, 0 meaning automatic.
+    const presetShmem =
+      Number(preset.shared_memory) > 0
+        ? convertToBinaryUnit(preset.shared_memory || 0, 'g', 2)?.value
+        : undefined;
+    if (
+      shmemMax &&
+      presetShmem &&
+      compareNumberWithUnits(presetShmem, shmemMax) > 0
+    ) {
+      return false;
+    }
 
     // Check if all resource slots in the preset are less than or equal to resourceLimits
     // Be careful with the type of values in resourceLimits, they are string or number
@@ -1849,7 +1579,7 @@ export const getAllocatablePresetNames = (
                 resourceLimits[key]?.max,
               ) <= 0;
       } else if (key === 'shmem') {
-        // no need to check shmem
+        // checked from `shared_memory` above
         return true;
       } else if (key === 'cpu') {
         // if cpu resource limit is not defined, it is UNLIMITED
@@ -1869,14 +1599,12 @@ export const getAllocatablePresetNames = (
               _.toNumber(resourceLimits.accelerators[key]?.max);
       }
     });
-  }).map((preset) => preset.name);
+  }).map((preset) => preset.id);
 
   const byImageAcceleratorLimits = _.filter(presets, (preset) => {
     const acceleratorResourceOfPreset = _.omitBy(
       preset.resource_slots,
-      (_value, key) => {
-        if (['mem', 'cpu', 'shmem'].includes(key)) return true;
-      },
+      (_value, key) => NON_ACCELERATOR_SLOTS.includes(key),
     );
     if (currentImageAcceleratorLimits.length === 0) {
       // When current image doesn't require any accelerator,
@@ -1901,7 +1629,7 @@ export const getAllocatablePresetNames = (
         })
       );
     }
-  }).map((preset) => preset.name);
+  }).map((preset) => preset.id);
   return currentImageAcceleratorLimits.length === 0
     ? bySliderLimit
     : _.intersection(bySliderLimit, byImageAcceleratorLimits);

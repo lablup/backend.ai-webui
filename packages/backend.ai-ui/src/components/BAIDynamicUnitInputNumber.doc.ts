@@ -17,7 +17,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The size field that reads and writes a single `"<number><unit>"` string such as `"4g"`. It composes an Astryx `InputGroup` holding a `NumberInput`, an explicit stepper pair, and a `Selector` for the unit; when only one unit is allowed the selector is replaced by a static `InputGroupText` label. Stepping follows the `dynamicSteps` ladder rather than a linear increment, and carries across units at either end — stepping up from `512g` lands on `1t`, stepping below the bottom of the ladder drops to the next unit down — which is why the arrow keys are intercepted instead of using the native `NumberInput` stepping. Typing a unit letter switches the unit in place, and an out-of-range entry is clamped to `min`/`max` on blur rather than reverted. The value is controllable: pass `value` and `onChange`, or leave both off and let the component hold it.',
+      'The size field that reads and writes a single `"<number><unit>"` string such as `"4g"`. It composes an Astryx `InputGroup` holding a `NumberInput`, ui-common\'s `NumberStepper` column, and a `Selector` for the unit; when only one unit is allowed the selector is replaced by a static `InputGroupText` label. Stepping follows the `dynamicSteps` ladder rather than a linear increment, and carries across units at either end — stepping up from `512g` lands on `1t`, stepping below the bottom of the ladder drops to the next unit down — which is why the arrow keys are intercepted instead of using the native `NumberInput` stepping. Typing a unit letter switches the unit in place, and an out-of-range entry is clamped to `min`/`max` on blur rather than reverted. The value is controllable: pass `value` and `onChange`, or leave both off and let the component hold it.',
     bestPractices: [
       {
         guidance: true,
@@ -125,6 +125,12 @@ export const docs = {
         'Disables the whole group — field, stepper and unit selector — and turns off the keyboard ladder and unit-letter handling.',
     },
     {
+      name: 'hasClear',
+      type: 'boolean',
+      description:
+        'Shows a clear button in the number field (Astryx `NumberInput.hasClear`). Clearing, or emptying the text, emits `undefined`.',
+    },
+    {
       name: 'placeholder',
       type: 'string',
       description:
@@ -147,6 +153,12 @@ export const docs = {
       type: 'boolean',
       description:
         'Whether the group label is visually hidden. Defaults to hidden whenever no `label` is supplied, since the field usually sits under a form-item label.',
+    },
+    {
+      name: 'width',
+      type: 'number | string',
+      description:
+        'Width of the input group, a number of pixels or a CSS length; it overrides `style.width`.',
     },
     {
       name: 'style',

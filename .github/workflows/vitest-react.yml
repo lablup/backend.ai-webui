@@ -12,7 +12,9 @@ on:
       - react/src/**
       - react/vite-plugins/**
       - react/package.json
+      - react/eslint-suppressions.json
       - react/vitest.config.ts
+      - packages/backend.ai-ui/package.json
       - .github/workflows/vitest-react.yml
 
 permissions:
@@ -55,17 +57,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-pnpm
-      # Persists vitest's experimental fsModuleCache (enabled in
-      # react/vitest.config.ts under CI) across runs of the same PR. The
-      # `-react-` namespace is load-bearing: the backend.ai-ui workflow can run
-      # on the same sha and must not share this entry.
+      # The `-react-` namespace is load-bearing: the backend.ai-ui workflow can
+      # run on the same sha and must not share this entry.
       - uses: actions/cache@v6
-        name: Vitest fs-module cache
+        name: Vitest caches
         with:
-          path: node_modules/.experimental-vitest-cache
-          key: ${{ runner.os }}-vitest-fsmod-react-${{ hashFiles('**/pnpm-lock.yaml', 'react/vitest.config.ts') }}-${{ github.sha }}
+          path: |
+            node_modules/.experimental-vitest-cache
+            react/node_modules/.vite/vitest
+          key: ${{ runner.os }}-vitest-fsmod-react-${{ hashFiles('**/pnpm-lock.yaml', 'react/vitest.config.ts', 'packages/backend.ai-ui/package.json') }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-vitest-fsmod-react-${{ hashFiles('**/pnpm-lock.yaml', 'react/vitest.config.ts') }}-
+            ${{ runner.os }}-vitest-fsmod-react-${{ hashFiles('**/pnpm-lock.yaml', 'react/vitest.config.ts', 'packages/backend.ai-ui/package.json') }}-
       - name: Run relay-compiler
         run: pnpm run relay
       - name: Run Vitest with coverage

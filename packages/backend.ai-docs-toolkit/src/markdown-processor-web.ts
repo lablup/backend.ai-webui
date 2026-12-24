@@ -475,6 +475,8 @@ export interface WebProcessingOptions {
    * to decide whether to fail under `--strict`.
    */
   diagnosticsSink?: LinkDiagnostic[];
+  /** Receives the anchor registry the cross-page link rewrite used. */
+  onAnchorRegistry?: (registry: AnchorRegistry) => void;
 }
 
 /**
@@ -696,6 +698,7 @@ export async function processMarkdownFilesForWeb(
   // ── Build anchor registry from rendered HTML (accurate IDs) ──
   const registry = buildAnchorRegistryFromRendered(rendered);
   detectDuplicateAnchors(registry, diagnostics);
+  options?.onAnchorRegistry?.(registry);
 
   // ── Pass 2: Rewrite cross-page links using the registry ──────
   const multiPage = options?.multiPage ?? false;

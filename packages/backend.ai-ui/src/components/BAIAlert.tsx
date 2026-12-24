@@ -44,7 +44,7 @@
  See the file for the measurement and the reasoning.
 */
 import './BAIAlert.css';
-import { Banner } from '@astryxdesign/core/Banner';
+import { Banner, type BannerProps } from '@lablup/ui-common/Banner';
 import classNames from 'classnames';
 import React from 'react';
 import type { ReactNode } from 'react';
@@ -70,9 +70,22 @@ export interface BAIAlertProps {
   style?: React.CSSProperties;
   children?: ReactNode;
   'data-testid'?: string;
+  id?: string;
+  /** Defaults to `bannerLiveRole(type)`; `none` for a banner announced some other way. */
+  role?: 'alert' | 'status' | 'none';
 }
 
-const BAIAlert: React.FC<BAIAlertProps> = ({
+/**
+ * The live role Astryx `Banner` derived from `status` before 0.7: an error or
+ * warning is announced assertively, anything else politely.
+ */
+export const bannerLiveRole = (
+  status: BannerProps['status'],
+): 'alert' | 'status' =>
+  status === 'error' || status === 'warning' ? 'alert' : 'status';
+
+/** BAIAlert's props as `Banner` props; `BAIListAlert` shares the mapping. */
+export const toBannerProps = ({
   type = 'info',
   title,
   message,
@@ -85,30 +98,31 @@ const BAIAlert: React.FC<BAIAlertProps> = ({
   action,
   ghostInfoBg: _ghostInfoBg,
   className,
-  children,
+  children: _children,
+  role,
   ...restProps
-}) => {
+}: BAIAlertProps): Omit<BannerProps, 'children'> => {
   const resolvedTitle = title ?? message;
   const hasTitle = resolvedTitle !== undefined && resolvedTitle !== null;
-
-  return (
-    <Banner
-      {...restProps}
-      // The hook `BAIAlert.css` needs; every call site's own className still
-      // rides along.
-      className={classNames('bai-alert', className)}
-      status={type}
-      title={hasTitle ? resolvedTitle : description}
-      description={hasTitle ? description : undefined}
-      icon={icon}
-      isDismissable={closable}
-      onDismiss={onClose}
-      container={banner ? 'section' : 'card'}
-      endContent={action}
-    >
-      {children}
-    </Banner>
-  );
+  return {
+    ...restProps,
+    role: role === 'none' ? undefined : (role ?? bannerLiveRole(type)),
+    // The hook `BAIAlert.css` needs; every call site's own className still
+    // rides along.
+    className: classNames('bai-alert', className),
+    status: type,
+    title: hasTitle ? resolvedTitle : description,
+    description: hasTitle ? description : undefined,
+    icon,
+    isDismissable: closable,
+    onDismiss: onClose,
+    container: banner ? 'section' : 'card',
+    endContent: action,
+  };
 };
+
+const BAIAlert: React.FC<BAIAlertProps> = ({ children, ...alertProps }) => (
+  <Banner {...toBannerProps(alertProps)}>{children}</Banner>
+);
 
 export default BAIAlert;

@@ -19,7 +19,6 @@ import {
   type LoginSessionNodeInList,
   filterOutEmpty,
   filterOutNullAndUndefined,
-  toLocalId,
   useMutationWithPromise,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -56,7 +55,7 @@ export const LoginSessionQuery = graphql`
   }
 `;
 
-export interface LoginSessionProps extends Omit<
+interface LoginSessionProps extends Omit<
   BAILoginSessionTableProps,
   | 'loginSessionsFrgmt'
   | 'loading'
@@ -121,7 +120,7 @@ const LoginSession = ({
   const revokeSession = async (record: LoginSessionNodeInList) => {
     try {
       const res = await revokeSessionMutation({
-        sessionId: toLocalId(record.id),
+        sessionId: record.fieldId,
       });
       if (!res.myRevokeLoginSession?.success) {
         message.error(t('loginSession.RevokeFailed'));

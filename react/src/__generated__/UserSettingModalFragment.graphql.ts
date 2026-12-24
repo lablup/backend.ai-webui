@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4535281cf97f84428b776aa5e1bc963d>>
+ * @generated SignedSource<<a07cc5fb1457f81f25fd4f2699aa21d0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -24,6 +25,7 @@ export type UserSettingModalFragment$data = {
     readonly containerMainGid: number | null | undefined;
     readonly containerUid: number | null | undefined;
   };
+  readonly entityId: string;
   readonly id: string;
   readonly organization: {
     readonly domainName: string | null | undefined;
@@ -34,6 +36,11 @@ export type UserSettingModalFragment$data = {
   readonly projects: {
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly basicInfo: {
+          readonly name: string;
+          readonly type: ProjectTypeV2;
+        };
+        readonly entityId: string;
         readonly id: string;
       };
     }>;
@@ -62,6 +69,13 @@ var v0 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
 };
 return {
   "argumentDefinitions": [
@@ -75,6 +89,7 @@ return {
   "name": "UserSettingModalFragment",
   "selections": [
     (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -251,7 +266,13 @@ return {
     },
     {
       "alias": null,
-      "args": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 1000
+        }
+      ],
       "concreteType": "ProjectV2Connection",
       "kind": "LinkedField",
       "name": "projects",
@@ -273,7 +294,33 @@ return {
               "name": "node",
               "plural": false,
               "selections": [
-                (v0/*: any*/)
+                (v0/*: any*/),
+                (v1/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "ProjectBasicInfo",
+                  "kind": "LinkedField",
+                  "name": "basicInfo",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "name",
+                      "storageKey": null
+                    },
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "type",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
               ],
               "storageKey": null
             }
@@ -281,7 +328,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "projects(limit:1000)"
     },
     {
       "args": null,
@@ -294,6 +341,6 @@ return {
 };
 })();
 
-(node as any).hash = "fe5c9e96f7b5b915441f9784c6cb4b3e";
+(node as any).hash = "63be51d812c32e69c36b55513cc497ba";
 
 export default node;

@@ -34,11 +34,16 @@
  * frequently the first layered sheet in the bundle — so the statement lives
  * here as well as in the app.
  *
- * !! KEEP IN SYNC with `react/src/index.css`, which declares the identical
- * !! list. Two identical statements are idempotent (the second is a no-op);
- * !! two DIFFERENT ones silently give you whichever loads first.
+ * !! KEEP IN SYNC with `react/src/index.css`, `.storybook/astryx.css` and the
+ * !! repo-root `index.html`, which declare the identical list — the HTML one
+ * !! settles the app's order before any bundle CSS loads (FR-3532), this one
+ * !! covers the consumers that never see that document
+ * !! (`backend.ai-ui/styles.css`; Storybook boots from its own copy). Two
+ * !! identical statements are idempotent (the second is a no-op); two
+ * !! DIFFERENT ones silently give you whichever loads first, and
+ * !! `scripts/migration-gates/layer-order-gate.mjs` fails on drift.
  */
-@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+@layer reset, theme, base, astryx-base, astryx-theme, ui-common, components, utilities;
 
 @layer components {
   /* First-party icon baseline. `iconShim` renders `.bai-icon` wrappers and BUI
@@ -128,6 +133,14 @@
       rgba(0, 0, 0, 0.45),
       rgba(255, 255, 255, 0.45)
     );
+  }
+
+  /* ui-common Form at antd's 22px line on 14px text (the theme's
+     `--text-body-leading` is 1.5714, which lays out at 21.9996px). Its
+     explain / extra / tooltip-glyph text reads the theme's
+     `--color-text-description` itself. */
+  :root {
+    --form-item-line-height: calc(22 / 14);
   }
 
   /* `:placeholder-shown` only — NumberInput paints its invalid VALUE with the

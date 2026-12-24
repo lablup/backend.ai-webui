@@ -3,13 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useTokenCount } from '../../hooks/useTokenizer';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Text } from '@astryxdesign/core/Text';
+import { Badge } from '@lablup/ui-common/Badge';
+import { Divider } from '@lablup/ui-common/Divider';
+import { Text } from '@lablup/ui-common/Text';
 import { UIMessage } from 'ai';
 import { BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
 import { t } from 'i18next';
-import { map, last } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useEffect, useState } from 'react';
 
 interface ChatTokenCounterProps {
@@ -29,7 +29,7 @@ const ChatTokenCounter: React.FC<ChatTokenCounterProps> = ({
   'use memo';
 
   const inputTokenCount = useTokenCount(input);
-  const allChatMessageString = map(messages, (message) =>
+  const allChatMessageString = _.map(messages, (message) =>
     message?.parts
       ?.filter((part) => part.type === 'text' || part.type === 'reasoning')
       .map((part) => part.text)
@@ -37,7 +37,7 @@ const ChatTokenCounter: React.FC<ChatTokenCounterProps> = ({
   ).join('');
   const chatsTokenCount = useTokenCount(allChatMessageString);
   const totalTokenCount = inputTokenCount + chatsTokenCount;
-  const lastAssistantMessage = last(messages);
+  const lastAssistantMessage = _.last(messages);
   const lastAssistantMessageString =
     lastAssistantMessage?.role === 'assistant'
       ? lastAssistantMessage?.parts

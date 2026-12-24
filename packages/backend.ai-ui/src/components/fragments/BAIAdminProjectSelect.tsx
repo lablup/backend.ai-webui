@@ -25,7 +25,6 @@
 */
 import { BAIAdminProjectSelectPaginatedQuery } from '../../__generated__/BAIAdminProjectSelectPaginatedQuery.graphql';
 import { BAIAdminProjectSelectValueQuery } from '../../__generated__/BAIAdminProjectSelectValueQuery.graphql';
-import { toLocalId } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
@@ -70,9 +69,11 @@ export interface BAIAdminProjectSelectProps extends Omit<
     value: string | Array<string> | undefined,
     option?: BAILabeledValue | Array<BAILabeledValue>,
   ) => void;
-  filter?: {
-    type?: { equals?: 'GENERAL' | 'MODEL_STORE' };
-  };
+  /** Spread into the page query filter; the search term owns `name`. */
+  filter?: Omit<
+    NonNullable<BAIAdminProjectSelectPaginatedQuery['variables']['filter']>,
+    'name'
+  >;
   ref?: React.Ref<BAIAdminProjectSelectRef>;
 }
 
@@ -128,6 +129,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
             edges {
               node {
                 id
+                entityId
                 basicInfo {
                   name
                 }
@@ -167,6 +169,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
             edges {
               node {
                 id
+                entityId
                 basicInfo {
                   name
                 }
@@ -192,7 +195,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       {
         getTotal: (r) => r.adminProjectsV2?.count ?? undefined,
         getItem: (r) => r.adminProjectsV2?.edges?.map((edge) => edge?.node),
-        getId: (item) => (item?.id ? toLocalId(item.id) : item?.id),
+        getId: (item) => item?.entityId,
       },
     );
 
@@ -208,10 +211,10 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  // id-valued (class B): the raw UUID (`toLocalId`), never the Relay global id.
+  // id-valued (class B): the raw UUID (`entityId`), never the Relay global id.
   const keyOfNode = (
-    node: { id: string } | null | undefined,
-  ): string | undefined => (node?.id ? toLocalId(node.id) : undefined);
+    node: { entityId: string } | null | undefined,
+  ): string | undefined => node?.entityId;
 
   const options = _.compact(
     _.map(paginationData, (item) => {
@@ -246,6 +249,10 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       multiple={multiple}
       isLoading={
         isLoading ||
+        // The open-driven `network-only` refetch is a deferred update and
+        // raises no pending flag of its own (FR-3724). Only the opening
+        // half counts; closing would flash the spinner for nothing.
+        (!!controllableOpen && !deferredOpen) ||
         controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue ||
         isPendingRefetch

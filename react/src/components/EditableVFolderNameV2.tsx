@@ -24,21 +24,22 @@ import { EditableVFolderNameV2RefetchQuery } from '../__generated__/EditableVFol
 import { App } from '../app-shim';
 // Ticket 34: `Form` is the self-hosted engine; `Form.Item` IS BAIFormItem.
 import { Form } from '../form-engine';
+import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useTanMutation } from '../hooks/reactQueryAlias';
-import { useCanUpdateProjectVFolder } from '../hooks/useCanUpdateProjectVFolder';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
-import { isDeletedCategory } from '../pages/VFolderNodeListPage';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import { AstryxFormTextInput } from './astryxFormControls';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Link } from '@astryxdesign/core/Link';
-import { HStack } from '@astryxdesign/core/Stack';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { toLocalId, useErrorMessageResolver } from 'backend.ai-ui';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Link } from '@lablup/ui-common/Link';
+import { HStack } from '@lablup/ui-common/Stack';
+import { Heading, Text } from '@lablup/ui-common/Text';
+import {
+  BAITextInput,
+  useErrorMessageResolver,
+  useTanMutation,
+} from 'backend.ai-ui';
 import { PencilIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +55,7 @@ interface EditableVFolderNameV2Props {
   /**
    * Explicit project prop contract (ADR-0001, FR-3413): the project context
    * the page decided on, compared against the folder's ownership project for
-   * the rename gate. With `null` (super-admin pages) the project-permission
+   * the rename gate. With `null` (super-admin pages) the project-membership
    * branch simply doesn't match — the folder owner and super admins keep
    * their rename power. Never reads the ambient current project.
    */
@@ -83,6 +84,7 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
     graphql`
       fragment EditableVFolderNameV2Fragment on VFolder {
         id
+        entityId
         status
         metadata {
           name
@@ -102,25 +104,10 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   // Not `useEffectiveAdminRole` — it resolves its target from the ambient
   // project, which this contract must not depend on.
   const { isSuperAdmin } = useCurrentUserProjectRoles();
-  const isOwner = userInfo.uuid === vfolderNode.ownership?.userId;
-  // Set only when the owner / super-admin branches have not already answered,
-  // so the permission lookup is skipped otherwise.
-  const pageOwnedProjectId =
-    editable &&
-    !isDeletedCategory(vfolderNode.status) &&
-    !isOwner &&
-    !isSuperAdmin &&
-    project !== null &&
-    !!vfolderNode.ownership?.projectId &&
-    project.id === vfolderNode.ownership.projectId
-      ? project.id
-      : null;
-  const canUpdateProjectVFolder =
-    useCanUpdateProjectVFolder(pageOwnedProjectId);
   const baiClient = useSuspendedBackendaiClient();
   const renameMutation = useTanMutation({
     mutationFn: (input: { id: string; name: string }) => {
-      return baiClient.vfolder.rename(input.name, toLocalId(vfolderNode?.id));
+      return baiClient.vfolder.rename(input.name, vfolderNode.entityId);
     },
   });
   const relayEnv = useRelayEnvironment();
@@ -132,11 +119,17 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   const navigate = useWebUINavigate();
   const [isEditing, setIsEditing] = useState(false);
 
-  // Mirrors the manager: owner, super admin (on any project), or VFOLDER/UPDATE
-  // on the page-decided project owning the folder — never plain members (FR-3522).
+  // Rename is allowed for the folder owner, super admins (any project —
+  // their power must not flicker with header state), or members of the
+  // page-decided project when the folder belongs to that project. With
+  // `project === null` the membership branch never matches.
   const isEditingAllowed =
     editable &&
-    (isOwner || isSuperAdmin || canUpdateProjectVFolder) &&
+    (userInfo.uuid === vfolderNode.ownership?.userId ||
+      isSuperAdmin ||
+      (project !== null &&
+        !!vfolderNode.ownership?.projectId &&
+        project.id === vfolderNode.ownership.projectId)) &&
     !isDeletedCategory(vfolderNode.status);
 
   const isPendingRenameMutation =
@@ -145,7 +138,7 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   const displayedName = isPendingRenameMutation
     ? optimisticName
     : vfolderNode.metadata?.name;
-  const folderPath = generateFolderPath(toLocalId(vfolderNode?.id));
+  const folderPath = generateFolderPath(vfolderNode.entityId);
 
   const nameNode =
     variant === 'title' ? (
@@ -231,7 +224,7 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
                       }
                     `,
                     {
-                      vfolderId: toLocalId(vfolderNode.id),
+                      vfolderId: vfolderNode.entityId,
                     },
                   ).toPromise();
                 },
@@ -288,7 +281,7 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
                 margin: 0,
               }}
             >
-              <AstryxFormTextInput label={t('data.Foldername')} hasAutoFocus />
+              <BAITextInput aria-label={t('data.Foldername')} hasAutoFocus />
             </BAIFormItem>
           </span>
         </Form>

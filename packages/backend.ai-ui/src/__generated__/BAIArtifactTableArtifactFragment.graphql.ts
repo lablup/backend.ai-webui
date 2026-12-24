@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<51756aae9a8802d86f348ae39b184142>>
+ * @generated SignedSource<<dab7e7a81c630f857e30e9477bc2233a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,7 @@ import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactTableArtifactFragment$data = ReadonlyArray<{
   readonly availability: ArtifactAvailability;
   readonly description: string | null | undefined;
+  readonly entityId: string;
   readonly id: string;
   readonly latestVersion: {
     readonly edges: ReadonlyArray<{
@@ -23,7 +24,7 @@ export type BAIArtifactTableArtifactFragment$data = ReadonlyArray<{
         readonly size: any | null | undefined;
         readonly status: ArtifactStatus;
         readonly version: string;
-        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactStatusTagFragment">;
+        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactStatusBadgeFragment">;
       };
     }>;
   } | null | undefined;
@@ -38,7 +39,7 @@ export type BAIArtifactTableArtifactFragment$data = ReadonlyArray<{
     readonly url: string | null | undefined;
   };
   readonly updatedAt: string;
-  readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactTypeTagFragment">;
+  readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactTypeTokenFragment">;
   readonly " $fragmentType": "BAIArtifactTableArtifactFragment";
 }>;
 export type BAIArtifactTableArtifactFragment$key = ReadonlyArray<{
@@ -80,6 +81,13 @@ return {
   "name": "BAIArtifactTableArtifactFragment",
   "selections": [
     (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
     (v1/*: any*/),
     {
       "alias": null,
@@ -132,7 +140,7 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "BAIArtifactTypeTagFragment"
+      "name": "BAIArtifactTypeTokenFragment"
     },
     {
       "alias": "latestVersion",
@@ -203,7 +211,7 @@ return {
                 {
                   "args": null,
                   "kind": "FragmentSpread",
-                  "name": "BAIArtifactStatusTagFragment"
+                  "name": "BAIArtifactStatusBadgeFragment"
                 },
                 {
                   "args": null,
@@ -225,6 +233,6 @@ return {
 };
 })();
 
-(node as any).hash = "db5f2e64d1a54eb2ff5aeeb289f39e34";
+(node as any).hash = "99d9088d9d3951f760b1f65d41b319f9";
 
 export default node;

@@ -3,6 +3,12 @@ title: |
   Backend.AI WebUI
   User Guide
 description: Multilingual user manual by Lablup Inc.
+# One sentence per language, used as the summary line of each llms.txt.
+summary:
+  en: How to use the Backend.AI WebUI to run compute sessions, manage storage folders, and administer a Backend.AI cluster.
+  ko: Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더를 관리하고, Backend.AI 클러스터를 운영하는 방법을 설명합니다.
+  ja: Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダを管理し、Backend.AI クラスターを運用する方法を説明します。
+  th: วิธีใช้ Backend.AI WebUI เพื่อรันเซสชันการคำนวณ จัดการโฟลเดอร์จัดเก็บ และดูแลระบบคลัสเตอร์ Backend.AI
 type: document
 # FR-2765: ko first so the language switcher surfaces 한국어 at the top
 # of the dropdown. The build pipeline iterates this list to enumerate
@@ -47,7 +53,6 @@ navigation:
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
-        - path: start/start.md
         - path: dashboard/dashboard.md
     - category: Workloads
       items:
@@ -86,7 +91,6 @@ navigation:
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
-        - path: start/start.md
         - path: dashboard/dashboard.md
     - category: ワークロード
       items:
@@ -125,7 +129,6 @@ navigation:
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
-        - path: start/start.md
         - path: dashboard/dashboard.md
     - category: 워크로드
       items:
@@ -164,7 +167,6 @@ navigation:
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
-        - path: start/start.md
         - path: dashboard/dashboard.md
     - category: เวิร์กโหลด
       items:

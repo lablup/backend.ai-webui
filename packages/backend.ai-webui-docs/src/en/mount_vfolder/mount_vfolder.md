@@ -14,20 +14,13 @@ To preserve data inside a container regardless of the container's lifecycle, a s
 
 Go to 'Sessions' page and click the `Start` button.
 After filling out the 'Session Type', 'Environments & Resource allocation' steps,
-navigate to the 'Data & Storage' step to see a list of folders that users can mount.
-From this list, choose the folders to mount and add them, or select multiple folders to mount more.
+navigate to the 'Data & Storage' step and open the **Select Folder** dropdown to see the folders that users can mount.
+Choose one or more folders from this dropdown; each selected folder is added to the list of folders to mount.
 The documentation will explain how to mount two folders, `user1-ml-test` and `user2-vfolder`,
 and then create a session.
 
-![](../images/create_session_with_folders.png)
+![](../images/create_session_with_folders.webp)
 
-
-:::note
-By looking at the data and folder information within that project, users can see information such as usage mode,
-the storage host the folder belongs to, permissions, and more.
-Note that the 'Data & Storage' step only lists storage folders that are mountable by the current user.
-For example, folders that belong to other projects cannot be viewed.
-:::
 
 :::note
 Clicking a 'folder name' in the 'Data & Storage' step will open the folder explorer for that folder.
@@ -47,17 +40,22 @@ Or you can also open terminal app from the notification.
 `ls` command will mount ``user1-ml-test` folder and `user2-vfolder` under the `user1-ml-test`
 and `user2-vfolder` folders are mounted under the home directory.
 
-![](../images/execute_terminal_app.png)
+![](../images/execute_terminal_app.webp)
 
-![](../images/execute_terminal_app2.png)
+![](../images/execute_terminal_app2.webp)
 
 
 :::note
 The selected folder will be mounted with its name under `/home/work/` inside the compute session, by its default.
 For example, if folder's name is `test`, it is mounted on `/home/work/test`.
-To customize the mount path, write an absolute path in the 'Path and Alias' input fields.
-Writing `/workspace` in the input field of the `test` folder will mount to `/workspace` inside the session.
+To customize the mount path, write an absolute path in the **Container path (destination)** field on the folder's row.
+Writing `/workspace` in the field of the `test` folder will mount to `/workspace` inside the session.
 Writing a relative path will mount the folder under `/home/work/` with the path.
+:::
+
+:::note
+To mount a subfolder instead of the whole folder, fill in the **Path in folder (source)** field on the folder's row.
+Click the field to browse the folder and pick a path; leaving it empty mounts the folder root.
 :::
 
 Backend.AI gives an option to preserve files in folders when a compute session is deleted.
@@ -66,7 +64,7 @@ The example below illustrates what's happening.
 Under the `user2-vfolder`, create a `test_file`.
 Fill the contents with \"file inside user2-vfolder\".
 
-![](../images/mounted_folders_in_terminal.png)
+![=682px](../images/mounted_folders_in_terminal.webp)
 
 Running `ls` command against `user2-vfolder`, users can confirm the file was created successfully.
 Please note the contents of the file can be chekced with `cat` command.
@@ -77,7 +75,7 @@ Click the `Download` button on the file's row, which appears in the `Name` colum
 to download the file to the local machine and open it
 to confirm that the contents are \"file inside user2-vfolder\".
 
-![](../images/download_file_from_folder.png)
+![](../images/download_file_from_folder.webp)
 
 Performing file management on a mounted folder when you create a compute session,
 data can be preserved even after users ends the compute session.
@@ -85,9 +83,9 @@ data can be preserved even after users ends the compute session.
 
 <a id="using-automount-folder"></a>
 
-## Configure a compute session environment using an automount folder
+## Configure a compute session environment using an auto-mounted folder
 
-If a new program or library is required that is not pre-installed in a compute session, a Storage folder attribute and [automount folder](#automount-folder),
+If a new program or library is required that is not pre-installed in a compute session, a storage folder with [auto-mount](#automount-folder) configured,
 which is independent of the compute session lifecycle, can be used to install the package.
 Configure a consistent environment regardless of the type of compute session.
 
@@ -96,9 +94,9 @@ Configure a consistent environment regardless of the type of compute session.
 
 ### Install Python packages via pip
 
-Creating a folder named `.local` allows a user to install Python user packages in same folder.
-`pip` by default installs the packages in the `.local` folder under the user's home folder
-(Please note that automount folder is mounted under user's home folder).
+`pip` by default installs user packages in the `.local` folder under the user's home folder.
+To preserve those packages across sessions, create a storage folder, turn on **Auto-mount settings** in the creation dialog,
+and set the **Mount path** to `/home/work/.local`.
 So, to keep a Python package called `tqdm` installed at all times, regardless of the computing environment,
 a command like the following could be issued from the terminal:
 
@@ -106,8 +104,8 @@ a command like the following could be issued from the terminal:
 pip install tqdm
 ```
 
-After that, when a new compute session is created, the `.local` folder where the `tqdm` package
-is installed is automatically mounted, so users can use it without reinstalling the `tqdm` package.
+After that, every new compute session mounts that folder at `/home/work/.local`,
+so users can use the `tqdm` package without reinstalling it.
 
 :::note
 When using multiple Python versions or sessions with different Python versions, packages may have compatibility issues.
@@ -125,8 +123,9 @@ For security reasons, `sudo` and `root` accesses are blocked by default in Backe
 
 Homebrew can be configured as follows:
 
-- Create `.linuxbrew` folder in Data & Storage page.
-- Create a compute session (`.linuxbrew` folder is automatically mounted at
+- Create a storage folder on the Data page with an auto-mount whose **Mount path** is
+  `/home/linuxbrew/.linuxbrew`.
+- Create a compute session (the folder is automatically mounted at
   `/home/linuxbrew/.linuxbrew`).
 - Install Homebrew in the compute session, if not yet installed.
 
@@ -140,5 +139,5 @@ Homebrew can be configured as follows:
    $ hello
    Hello, world!
    ```
-`brew` installs packages under `/home/linuxbrew/.linuxbrew` which is automatically mounted when `.linuxbrew` folder exists.
-So, if an automount folder named ''.linuxbrew'' is created, the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.
+`brew` installs packages under `/home/linuxbrew/.linuxbrew`, which is where the auto-mounted folder appears.
+So the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.

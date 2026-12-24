@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2aa0d450b0a8a53405558be7ff8f4627>>
+ * @generated SignedSource<<9eedf5511ed28d46c59435f3e1c79424>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SFTPServerButtonV2Fragment$data = {
+  readonly entityId: string;
   readonly host: string;
   readonly id: string;
+  readonly metadata: {
+    readonly name: string;
+  };
   readonly " $fragmentType": "SFTPServerButtonV2Fragment";
 };
 export type SFTPServerButtonV2Fragment$key = {
@@ -37,7 +41,32 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "host",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "VFolderMetadataInfo",
+      "kind": "LinkedField",
+      "name": "metadata",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -45,6 +74,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "2f5e3fcd4a3628503f3a7834810de34b";
+(node as any).hash = "711e9e4a192cd5b7ec89ea2a45e7f18a";
 
 export default node;

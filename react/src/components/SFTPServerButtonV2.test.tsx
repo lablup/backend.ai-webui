@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { BAIApp } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -81,7 +82,7 @@ const { mockBaiClient, mockCreateIfNotExists, mockListHosts } = vi.hoisted(
         accessKey: 'test-access-key',
         domainName: 'default',
       },
-      supports: () => false,
+      isManagerVersionCompatibleWith: () => false,
       createIfNotExists: mockCreateIfNotExists,
       vfolder: {
         list_hosts: mockListHosts,
@@ -129,7 +130,7 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
 });
 
 // Decoy ambient project: the button must never target it. If it did, the
-// `group_name` assertion below would surface `ambient-project-name`.
+// `project_id` assertion below would surface `ambient-project-id`.
 vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useCurrentProject')>();
@@ -186,7 +187,8 @@ const VFOLDER_GLOBAL_ID = btoa('VFolder:folder-0000');
 const TestRenderer: React.FC<{
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
-}> = ({ project, noProjectTooltip }) => {
+  disabledReason?: string;
+}> = ({ project, noProjectTooltip, disabledReason }) => {
   'use memo';
   const data = useLazyLoadQuery<SFTPServerButtonV2TestQuery>(
     graphql`
@@ -205,6 +207,7 @@ const TestRenderer: React.FC<{
       vfolderNodeFrgmt={data.vfolderV2}
       project={project}
       noProjectTooltip={noProjectTooltip}
+      disabledReason={disabledReason}
     />
   );
 };
@@ -212,6 +215,7 @@ const TestRenderer: React.FC<{
 const renderButton = (
   project: ProjectContextOrNull,
   noProjectTooltip?: string,
+  disabledReason?: string,
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolver = (operation: any) =>
@@ -257,14 +261,17 @@ const renderButton = (
   render(
     <RelayEnvironmentProvider environment={environment}>
       <QueryClientProvider client={queryClient}>
-        <>
+        {/* Mounts the app-shim modal host, which the SFTP failure modal
+            renders into. */}
+        <BAIApp>
           <Suspense fallback={null}>
             <TestRenderer
               project={project}
               noProjectTooltip={noProjectTooltip}
+              disabledReason={disabledReason}
             />
           </Suspense>
-        </>
+        </BAIApp>
       </QueryClientProvider>
     </RelayEnvironmentProvider>,
   );
@@ -284,7 +291,8 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    expect(launchButton).toBeDisabled();
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
     // Disabled means no data fetch at all: no per-project vhost lookup.
     expect(mockListHosts).not.toHaveBeenCalled();
 
@@ -309,7 +317,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // Volume-host info is fetched per passed project (not the ambient
     // derived atom, which the decoy above would surface as
@@ -330,7 +340,8 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const resources = mockCreateIfNotExists.mock.calls[0][2];
     // The session is created in exactly the passed project, on the
     // per-project SFTP scaling group.
-    expect(resources.group_name).toBe('passed-project-name');
+    expect(resources.project_id).toBe('passed-project-id');
+    expect(resources).not.toHaveProperty('group_name');
     expect(resources.config.scaling_group).toBe('project-sftp-rg');
   });
 
@@ -344,7 +355,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // The dropdown trigger is the second button in the compact group.
     const menuTrigger = launchButton
@@ -364,5 +377,102 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
       new URLSearchParams(target.search).get('formValues')!,
     );
     expect(formValues.projectName).toBe('passed-project-name');
+  });
+
+  it("opens the failure modal on a rejected session and sends its recovery CTA to the passed project's session list", async () => {
+    const user = userEvent.setup();
+    mockCreateIfNotExists.mockRejectedValueOnce(
+      Object.assign(new Error('Failed to start session'), { statusCode: 500 }),
+    );
+    renderButton({
+      id: 'passed-project-id',
+      name: 'passed-project-name',
+    });
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
+    await user.click(launchButton);
+
+    expect(
+      await screen.findByText('data.explorer.SFTPSessionCreationFailed'),
+    ).toBeInTheDocument();
+    // The hint that points at lingering upload sessions as a likely cause.
+    expect(
+      screen.getByText('data.explorer.SFTPSessionFailureHint'),
+    ).toBeInTheDocument();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'session.GoToUploadSessionList',
+      }),
+    );
+
+    await waitFor(() => expect(mockWebUINavigate).toHaveBeenCalled());
+    const target = mockWebUINavigate.mock.calls[0][0];
+    // Must not fall back to bare `/session`, which resolves the AMBIENT
+    // project, nor keep the ambient projectAdmin scope.
+    expect(target.pathname).toBe('/project/passed-project-name/session');
+    expect(target.pathname).not.toContain('/admin/');
+    expect(target.search).toBe('?type=system');
+  });
+
+  it('disables the launch button and its options menu with the caller-provided reason', async () => {
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('button', { name: 'import.StartWithOptions' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the caller-provided reason before the missing SFTP group one', async () => {
+    // The mocked host lists no SFTP group in this case.
+    mockListHosts.mockResolvedValue({
+      allowed: ['local:volume1'],
+      default: 'local:volume1',
+      volume_info: {
+        'local:volume1': {
+          backend: 'vfs',
+          capabilities: [],
+          sftp_scaling_groups: [],
+        },
+      },
+    });
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('data.explorer.NoSFTPSupportingScalingGroup'),
+    ).not.toBeInTheDocument();
   });
 });

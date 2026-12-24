@@ -1,14 +1,14 @@
 import BAIBoardItemTitle from './BAIBoardItemTitle';
 import BAIButton from './BAIButton';
 import BAIFlex from './BAIFlex';
-import BAITag from './BAITag';
-import { Heading } from '@astryxdesign/core/Text';
+import { Heading } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Settings, RotateCw } from 'lucide-react';
 
 /**
  * BAIBoardItemTitle is a header component designed for board items, featuring a title, optional tooltip, and extra content area.
- * It provides a consistent sticky header layout with proper spacing and styling.
+ * Inside a BAIBoard item it renders into the item title row.
  */
 const meta: Meta<typeof BAIBoardItemTitle> = {
   title: 'Board/BAIBoardItemTitle',
@@ -19,7 +19,7 @@ const meta: Meta<typeof BAIBoardItemTitle> = {
     docs: {
       description: {
         component:
-          'BAIBoardItemTitle is a sticky header component designed for board items. It provides a consistent layout with a title, optional tooltip, and extra content area.',
+          'BAIBoardItemTitle is the title row of a board item; inside a BAIBoard item it renders into the row the board pads. It provides a consistent layout with a title, optional tooltip, and extra content area.',
       },
     },
   },
@@ -107,7 +107,7 @@ export const WithTooltipAndExtra: Story = {
     tooltip: 'Active compute sessions in your environment',
     extra: (
       <BAIFlex gap="xs" align="center">
-        <BAITag color="blue">12 Active</BAITag>
+        <Token color="blue" label="12 Active" />
         <BAIButton type="text" size="small" icon={<RotateCw size="1em" />} />
         <BAIButton type="text" size="small" icon={<Settings size="1em" />} />
       </BAIFlex>
@@ -131,7 +131,7 @@ export const CustomTitle: Story = {
         <Heading level={5} style={{ margin: 0, color: '#1890ff' }}>
           Custom Styled Title
         </Heading>
-        <BAITag color="green">NEW</BAITag>
+        <Token color="green" label="NEW" />
       </BAIFlex>
     ),
     tooltip: 'This demonstrates using a custom React node as title',

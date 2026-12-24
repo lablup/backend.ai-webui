@@ -97,6 +97,48 @@ export interface LoadedVersions {
   entries: Version[];
   /** The `isLatest === true` entry, or null when `enabled === false`. */
   latest: Version | null;
+  /** True for a standalone build (`standaloneVersions`): one version, no switcher. */
+  singleVersion?: boolean;
+}
+
+/**
+ * The label a standalone build publishes `version` under, matching the
+ * hosted site's directory for it: `next` for a prerelease (anything with a
+ * `-`), `MAJOR.MINOR` otherwise. Accepts `26.9.2`, `v26.9.2`, or the
+ * `getDocVersion` display form (`v26.10.0-rc.1 (abc1234)`).
+ */
+export function standaloneLabelFor(version: string): string {
+  const raw = version.trim().replace(/^v/, "");
+  if (raw.includes("-")) return NEXT_LABEL;
+  const match = /^([0-9]+)\.([0-9]+)(?:\.|$)/.exec(raw);
+  if (!match) {
+    throw new Error(
+      `Cannot derive a standalone version label from ${JSON.stringify(version)}; ` +
+        `pass --version-label <MAJOR.MINOR|next>.`,
+    );
+  }
+  return `${match[1]}.${match[2]}`;
+}
+
+/**
+ * The single-entry version set a standalone build renders: the workspace
+ * source under `label`, marked latest, with `singleVersion` set so pages
+ * carry no version switcher.
+ */
+export function standaloneVersions(label: string): LoadedVersions {
+  if (label !== NEXT_LABEL && !MINOR_LABEL.test(label)) {
+    throw new Error(
+      `Standalone version label must match ${MINOR_LABEL.source} or be "${NEXT_LABEL}". ` +
+        `Got: ${JSON.stringify(label)}.`,
+    );
+  }
+  const entry: Version = {
+    label,
+    source: { kind: "workspace" },
+    isLatest: true,
+    outDir: label,
+  };
+  return { enabled: true, entries: [entry], latest: entry, singleVersion: true };
 }
 
 /**

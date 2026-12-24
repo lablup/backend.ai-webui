@@ -2,7 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentResourceGroupValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useCurrentResourceGroupValue,
+} from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { BAIAlert, BAIAlertProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -18,10 +21,13 @@ interface NoResourceGroupAlertProps extends BAIAlertProps {}
 const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
   props,
 ) => {
+  'use memo';
+  const currentProject = useCurrentProjectValue();
   const currentResourceGroup = useCurrentResourceGroupValue();
   const { t } = useTranslation();
 
-  return _.isEmpty(currentResourceGroup) ? (
+  // With no project selected there is no project to lack a resource group.
+  return currentProject.id && _.isEmpty(currentResourceGroup) ? (
     <BAIAlert
       title={t('resourceGroup.NoScalingGroupAssignedToThisProject')}
       showIcon
@@ -31,6 +37,7 @@ const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
 };
 
 const NoResourceGroupAlert: React.FC<NoResourceGroupAlertProps> = (props) => {
+  'use memo';
   // FR-3414 (ADR-0001): this alert is project-scoped ("no resource group in
   // THIS PROJECT"), so it must not render on the project-agnostic pages,
   // which operate above project scope. This component is globally mounted in

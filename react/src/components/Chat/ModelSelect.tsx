@@ -21,6 +21,11 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
 
   const { t } = useTranslation();
 
+  const modelOptions = _.map(models, ({ name }) => ({
+    label: name,
+    value: name,
+  }));
+
   return (
     <BAISelect
       placeholder={t('chatui.SelectModel')}
@@ -28,16 +33,18 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
         fontWeight: 'normal',
       }}
       showSearch
-      options={_.map(models, ({ name }) => ({
-        label: name,
-        value: name,
-      }))}
-      popupMatchSelectWidth={false}
-      header={
+      // Grouped so the deployment name shows as the list's section title.
+      options={
         deploymentName
-          ? t('chatui.DeploymentModels', { name: deploymentName })
-          : undefined
+          ? [
+              {
+                label: t('chatui.DeploymentModels', { name: deploymentName }),
+                options: modelOptions,
+              },
+            ]
+          : modelOptions
       }
+      popupMatchSelectWidth={false}
       {...selectProps}
     />
   );

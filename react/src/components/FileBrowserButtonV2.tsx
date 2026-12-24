@@ -4,6 +4,7 @@
  */
 import { FileBrowserButtonV2Fragment$key } from '../__generated__/FileBrowserButtonV2Fragment.graphql';
 import { App } from '../app-shim';
+import { MOUNT_IN_SESSION_PERMISSION } from '../helper/storageHostPermission';
 import {
   useCurrentDomainValue,
   useSuspendedBackendaiClient,
@@ -18,14 +19,13 @@ import {
 } from '../hooks/useStartSession';
 import { ProjectContext, ProjectContextOrNull } from '../types/projectContext';
 import { PrimaryAppOption } from './ComputeSessionNodeItems/SessionActionButtons';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
+import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIButton,
   BAIButtonProps,
-  toLocalId,
   useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
@@ -46,6 +46,8 @@ interface FileBrowserButtonV2Props extends BAIButtonProps {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the button is disabled and shows this as its reason. */
+  disabledReason?: string;
 }
 
 const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
@@ -53,6 +55,7 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
   vfolderNodeFrgmt,
   project,
   noProjectTooltip,
+  disabledReason,
   ...buttonProps
 }) => {
   'use memo';
@@ -94,6 +97,7 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
       showTitle={showTitle}
       vfolderNodeFrgmt={vfolderNodeFrgmt}
       project={project}
+      disabledReason={disabledReason}
       {...buttonProps}
     />
   );
@@ -103,11 +107,18 @@ interface FileBrowserButtonWithProjectProps extends BAIButtonProps {
   showTitle: boolean;
   vfolderNodeFrgmt: FileBrowserButtonV2Fragment$key;
   project: ProjectContext;
+  disabledReason?: string;
 }
 
 const FileBrowserButtonWithProject: React.FC<
   FileBrowserButtonWithProjectProps
-> = ({ showTitle, vfolderNodeFrgmt, project, ...buttonProps }) => {
+> = ({
+  showTitle,
+  vfolderNodeFrgmt,
+  project,
+  disabledReason,
+  ...buttonProps
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
@@ -136,7 +147,11 @@ const FileBrowserButtonWithProject: React.FC<
     graphql`
       fragment FileBrowserButtonV2Fragment on VFolder {
         id
+        entityId
         host
+        metadata {
+          name
+        }
       }
     `,
     vfolderNodeFrgmt,
@@ -144,11 +159,13 @@ const FileBrowserButtonWithProject: React.FC<
 
   const hasAccessPermission = _.includes(
     unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
-    'mount-in-session',
+    MOUNT_IN_SESSION_PERMISSION,
   );
 
   const getTooltipTitle = () => {
-    if (!hasAccessPermission) {
+    if (disabledReason) {
+      return disabledReason;
+    } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (filebrowserImage === null) {
       return t('data.explorer.NoImagesSupportingFileBrowser');
@@ -159,7 +176,7 @@ const FileBrowserButtonWithProject: React.FC<
 
   // Helper to create launcher value for filebrowser
   const createFilebrowserLauncherValue = (): StartSessionWithDefaultValue => ({
-    sessionName: `filebrowser-${toLocalId(vfolderNode.id || '')}`,
+    sessionName: `filebrowser-${vfolderNode.entityId}`,
     sessionType: 'interactive',
     environments: {
       version: filebrowserImage || '',
@@ -167,7 +184,12 @@ const FileBrowserButtonWithProject: React.FC<
     allocationPreset: 'minimum-required',
     cluster_mode: 'single-node',
     cluster_size: 1,
-    mount_ids: [toLocalId(vfolderNode.id || '').replaceAll('-', '')],
+    vfolderMounts: [
+      {
+        vfolderId: vfolderNode.entityId,
+        name: vfolderNode.metadata.name,
+      },
+    ],
     reuseIfExists: true,
   });
 
@@ -199,7 +221,9 @@ const FileBrowserButtonWithProject: React.FC<
               }
             />
           }
-          disabled={!filebrowserImage || !hasAccessPermission}
+          disabled={
+            !filebrowserImage || !hasAccessPermission || !!disabledReason
+          }
           action={async () => {
             if (!filebrowserImage) {
               return;
@@ -208,13 +232,14 @@ const FileBrowserButtonWithProject: React.FC<
               ...createFilebrowserLauncherValue(),
               // Pin the session to exactly the passed project (FR-3412).
               projectName: project.name,
+              projectId: project.id,
             };
             await startSessionWithDefault(fileBrowserFormValue)
               .then((results) => {
                 if (results?.fulfilled && results.fulfilled.length > 0) {
                   upsertSessionNotification(results.fulfilled, [
                     {
-                      key: `filebrowser-${toLocalId(vfolderNode.id || '')}`,
+                      key: `filebrowser-${vfolderNode.entityId}`,
                       extraData: {
                         appName: 'filebrowser',
                       } as PrimaryAppOption,
@@ -250,7 +275,8 @@ const FileBrowserButtonWithProject: React.FC<
             label: t('import.StartWithOptions'),
             icon: <Ellipsis size="1em" />,
             isIconOnly: true,
-            isDisabled: !filebrowserImage || !hasAccessPermission,
+            isDisabled:
+              !filebrowserImage || !hasAccessPermission || !!disabledReason,
           }}
           hasChevron={false}
           items={[

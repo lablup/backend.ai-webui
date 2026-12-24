@@ -49,6 +49,8 @@ import { filterOutEmpty } from '../helper';
 import { useControllableValue } from '../hooks';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import {
+  baiPowerSearchComponents,
+  optionLabelToString,
   toEnumItems,
   toSearchSource,
   useRenderInputEditors,
@@ -56,13 +58,14 @@ import {
   type FilterPropertyOption,
   type FilterRenderInput,
 } from './BAIPowerSearchAdapters';
-import { PowerSearch } from '@astryxdesign/core/PowerSearch';
+import { PowerSearch } from '@lablup/ui-common/PowerSearch';
 import type {
   OperatorValue,
   PowerSearchConfig,
   PowerSearchField,
   PowerSearchFilter,
-} from '@astryxdesign/core/PowerSearch';
+} from '@lablup/ui-common/PowerSearch';
+import classNames from 'classnames';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
@@ -94,10 +97,7 @@ export type FilterProperty = {
   };
   /**
    * Replaces the built-in value editor with a controlled control (e.g.
-   * `BAIUserSelect`). Call `onAddCondition(value, label?)` to stage the value;
-   * the popover's Apply button commits it. Pass the human-readable `label`
-   * when the committed value is opaque (e.g. a UUID) so the token shows the
-   * label while the raw value still serializes unchanged.
+   * `BAIUserSelect`); see `FilterRenderInput` for the stage/Apply contract.
    */
   renderInput?: FilterRenderInput;
 };
@@ -160,6 +160,18 @@ const OPERATOR_I18N_KEYS: Record<string, string> = {
 
 function trimFilterValue(filterValue: string): string {
   return filterValue.replace(/^%|%$/g, '');
+}
+
+function optionLabelFor(
+  filterProperties: ReadonlyArray<FilterProperty>,
+  propertyKey: string,
+  value: string,
+): string | undefined {
+  const option = _.find(
+    _.find(filterProperties, { key: propertyKey })?.options,
+    (option) => _.toString(option.value) === value,
+  );
+  return option ? optionLabelToString(option.label, value) : undefined;
 }
 
 export function mergeFilterValues(
@@ -542,8 +554,11 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
     recordLabel: (property, committed, label) => {
       valueLabelMapRef.current[`${property}::${committed}`] = label;
     },
+    // A value never picked in this session falls back to its option label.
     resolveLabel: (property, committed) =>
-      valueLabelMapRef.current[`${property}::${committed}`] ?? committed,
+      valueLabelMapRef.current[`${property}::${committed}`] ??
+      optionLabelFor(filterProperties, property, committed) ??
+      committed,
   });
 
   const specs = buildFieldSpecs(filterProperties, value);
@@ -586,6 +601,7 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
   return (
     <PowerSearch
       config={config}
+      components={baiPowerSearchComponents}
       filters={filters}
       startIcon={SearchIcon}
       label={label ?? t('comp:BAIPropertyFilter.SearchLabel')}
@@ -595,7 +611,7 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
       isDisabled={isDisabled || loading}
       size={size}
       style={style}
-      className={className}
+      className={classNames('bai-power-search', className)}
       data-testid={dataTestId}
       status={
         ruleViolation ? { type: 'error', message: ruleViolation } : undefined

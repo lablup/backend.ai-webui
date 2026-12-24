@@ -3,24 +3,24 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form } from '../../form-engine';
-import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
-import { theme } from '../../theme-shim';
-import { MergedResourceAllocationFormValue } from './ResourceAllocationFormItems';
-import { Switch } from '@astryxdesign/core/Switch';
+import type { MergedResourceAllocationFormValue } from './ResourceAllocationFormItems';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIQuestionIconWithTooltip,
   BAIDynamicUnitInputNumber,
   BAIDynamicUnitInputNumberProps,
   BAIFlex,
+  BAIQuestionIconWithTooltip,
+  BAISwitch,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 /**
- * The auto/manual shared-memory toggle. A local adapter rather than the shared
- * `AstryxFormSwitch`, because the visible label flips with the state. The two
- * `Form.Item` contracts are honoured inline.
+ * The auto/manual shared-memory toggle, local because the visible label flips
+ * with the state.
  */
 const AutomaticShmemSwitch: React.FC<{
   autoLabel: string;
@@ -33,20 +33,23 @@ const AutomaticShmemSwitch: React.FC<{
 }> = ({ autoLabel, manualLabel, onToggle, checked, onChange }) => {
   'use memo';
   return (
-    <Switch
+    <BAISwitch
       size="sm"
-      label={checked ? autoLabel : manualLabel}
       value={checked ?? false}
       onChange={(next) => {
         onChange?.(next);
         onToggle?.(next);
       }}
-    />
+    >
+      {checked ? autoLabel : manualLabel}
+    </BAISwitch>
   );
 };
 
 interface SharedMemoryFormItemsProps {
   min?: string;
+  /** The shmem cap (`resourceLimits.shmem.max`); the current memory caps it further. */
+  max?: string;
   onChangeResourceShmem?: BAIDynamicUnitInputNumberProps['onChange'];
   /**
    * antd `SwitchProps['onChange']` was `(checked, event) => void`; Astryx
@@ -58,11 +61,13 @@ interface SharedMemoryFormItemsProps {
 
 const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   min,
+  max,
   onChangeResourceShmem,
   onChangeAutomaticShmem,
 }) => {
+  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
 
   return (
     <Form.Item<MergedResourceAllocationFormValue>
@@ -110,9 +115,9 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                 style={{
                   flex: 1,
                   display: 'flex',
-                  height: token.fontSize,
+                  height: token('--font-size-base'),
                   overflow: 'hidden',
-                  backgroundColor: token.colorWarningBorderHover,
+                  backgroundColor: token('--color-warning-border-hover'),
                 }}
               >
                 <div
@@ -124,7 +129,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                         (memUnitResult?.number || 1)) *
                       100
                     }%`,
-                    backgroundColor: token.colorSuccessBorderHover,
+                    backgroundColor: token('--color-success-border-hover'),
                   }}
                 />
               </div>
@@ -135,15 +140,15 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
               justify="between"
               wrap="wrap"
               style={{
-                minHeight: token.controlHeightSM,
+                minHeight: token('--size-element-sm'),
               }}
             >
               <BAIFlex gap={'xxs'}>
                 <div
                   style={{
-                    height: token.fontSize,
-                    width: token.fontSize,
-                    backgroundColor: token.colorSuccessBorderHover,
+                    height: token('--font-size-base'),
+                    width: token('--font-size-base'),
+                    backgroundColor: token('--color-success-border-hover'),
                   }}
                 ></div>
                 {t('session.launcher.ApplicationMemory', {
@@ -153,9 +158,9 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
               <BAIFlex gap={'xxs'}>
                 <div
                   style={{
-                    height: token.fontSize,
-                    width: token.fontSize,
-                    backgroundColor: token.colorWarningBorderHover,
+                    height: token('--font-size-base'),
+                    width: token('--font-size-base'),
+                    backgroundColor: token('--color-warning-border-hover'),
                   }}
                 ></div>
                 {getFieldValue('enabledAutomaticShmem') &&
@@ -227,6 +232,22 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                         }
                       },
                     },
+                    {
+                      validator: async (_rule, value: string) => {
+                        if (
+                          getFieldValue('enabledAutomaticShmem') ||
+                          !max ||
+                          _.isEmpty(value) ||
+                          compareNumberWithUnits(value, max) <= 0
+                        ) {
+                          return Promise.resolve();
+                        }
+                        throw t('general.MaxValueNotification', {
+                          name: t('resourcePreset.SharedMemory'),
+                          max: _.toUpper(max) + 'iB',
+                        });
+                      },
+                    },
                   ]}
                 >
                   <BAIDynamicUnitInputNumber
@@ -234,7 +255,11 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                     min={min}
                     size="small"
                     addonPrefix={'SHM'}
-                    max={getFieldValue(['resource', 'mem']) || '0g'}
+                    label={t('resourcePreset.SharedMemory')}
+                    isLabelHidden
+                    max={
+                      max && compareNumberWithUnits(max, mem) < 0 ? max : mem
+                    }
                     onChange={onChangeResourceShmem}
                   />
                 </Form.Item>

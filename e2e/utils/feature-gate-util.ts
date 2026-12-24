@@ -10,12 +10,14 @@
  * Instead, gate the test on the *actual* capability source the WebUI itself
  * reads, and let the UI assertion fail loudly when the backend is capable:
  *
- * - Manager-version capabilities → `skipUnlessClientFeature(page, 'agent-stats', ...)`
- *   (same source of truth as `baiClient.supports(...)` in components; the
- *   version → flag mapping lives in `packages/backend.ai-client/src/client.ts`
- *   `_updateSupportList()`)
- * - `config.toml` toggles → `skipUnlessClientConfig(page, 'enableModelFolders', ...)`
- *   (same source of truth as `baiClient._config.*` in components)
+ * - Manager-version capabilities → `skipUnlessManagerVersion(page, '26.9.0', ...)`
+ *   (same source of truth as `baiClient.isManagerVersionCompatibleWith(...)`
+ *   in components), only for features newer than the 26.4 LTS baseline.
+ *   A test that depends on an older manager version carries only its
+ *   `@requires-manager-vX.Y` tag, even at or below 26.4 (ADR 0010).
+ * - System Settings → `skipUnlessWebUISetting(page, 'enableModelFolders', ...)`
+ *   (the value the app's `loginConfigState` holds: the stored `settings`
+ *   documents over the code default)
  * - Client properties (FR-3114) → `getClientProperty(page, 'current_group')`
  *   (same source of truth as `baiClient.<property>` in components)
  * - etcd-configured vfolder types (FR-3114) →
@@ -23,12 +25,13 @@
  *   as `baiClient.vfolder.list_allowed_types()`)
  *
  * Pair these gates with a version-requirement tag on the test or describe
- * block (e.g. `@requires-manager-v25.15`, `@requires-webui-v26.4`) so gated
+ * block (e.g. `@requires-manager-v26.9`, `@requires-webui-v26.4`) so gated
  * specs can be excluded explicitly on incapable targets:
- * `npx playwright test --grep-invert "@requires-manager-v25.15"`.
+ * `npx playwright test --grep-invert "@requires-manager-v26.9"`.
  * See e2e/E2E-TEST-NAMING-GUIDELINES.md ("Feature-gate tags (FR-3112)" and
  * "Environment-constraint tags (FR-3114)").
  */
+import { readEffectiveWebUISetting } from './webui-settings-util';
 import { test, Page } from '@playwright/test';
 
 /**
@@ -77,10 +80,10 @@ function isVersionAtLeast(version: string, minVersion: string): boolean {
 
 /**
  * Declaratively skips the current test when the WebUI under test is older
- * than `minVersion`. Use for WebUI-version capabilities that have no
- * `baiClient.supports(...)` flag (pair with a `@requires-webui-vX.Y` tag).
- * On a capable build the test proceeds, so a missing UI element fails
- * loudly instead of being reported as a skip.
+ * than `minVersion`. Use for WebUI-version capabilities that are not gated
+ * by a manager version (pair with a `@requires-webui-vX.Y` tag). On a
+ * capable build the test proceeds, so a missing UI element fails loudly
+ * instead of being reported as a skip.
  */
 export async function skipUnlessWebUIVersion(
   page: Page,
@@ -95,65 +98,64 @@ export async function skipUnlessWebUIVersion(
 }
 
 /**
- * Returns whether the logged-in Backend.AI client reports support for the
- * given capability flag — the same check components perform via
- * `baiClient.supports(feature)`.
+ * Returns whether the logged-in Backend.AI client's manager satisfies the
+ * given version — the same check components perform via
+ * `baiClient.isManagerVersionCompatibleWith(version)`.
  */
-export async function clientSupports(
+export async function isManagerVersionCompatible(
   page: Page,
-  feature: string,
+  version: string,
 ): Promise<boolean> {
   await waitForBackendAIClient(page);
   return page.evaluate(
-    (f) => !!(globalThis as any).backendaiclient?.supports(f),
-    feature,
+    (v) =>
+      !!(globalThis as any).backendaiclient?.isManagerVersionCompatibleWith(v),
+    version,
   );
 }
 
 /**
- * Returns a value from the logged-in Backend.AI client's parsed `config.toml`
- * (`baiClient._config`), e.g. `enableModelFolders`.
+ * The value of a System Settings key (e.g. `enableModelFolders`) for the
+ * account signed in on `page`, from the stored `settings` documents of its
+ * domain over the code default — what the app's `loginConfigState` holds.
  */
-export async function getClientConfigValue(
+export async function getWebUISettingValue(
   page: Page,
   key: string,
 ): Promise<unknown> {
   await waitForBackendAIClient(page);
-  return page.evaluate(
-    (k) => (globalThis as any).backendaiclient?._config?.[k],
-    key,
-  );
+  return readEffectiveWebUISetting(page, key);
 }
 
 /**
  * Declarative feature gate: skips the current test (with the given auditable
- * reason) when the backend does not support the capability flag. When the
- * backend IS capable, the test proceeds — so a missing UI element becomes a
- * real failure instead of a silent skip.
+ * reason) when the backend manager is older than `version`. When the backend
+ * IS capable, the test proceeds — so a missing UI element becomes a real
+ * failure instead of a silent skip.
  *
  * The `reason` should cite the originating feature ticket and the minimum
  * backend version, e.g.
- * `"Agent Statistics widget requires the 'agent-stats' capability (manager >= 25.15.0, FR-1575)"`.
+ * `"The Presets tab requires manager >= 26.9.0a4 (FR-4065)"`.
  */
-export async function skipUnlessClientFeature(
+export async function skipUnlessManagerVersion(
   page: Page,
-  feature: string,
+  version: string,
   reason: string,
 ): Promise<void> {
-  const supported = await clientSupports(page, feature);
-  test.skip(!supported, reason);
+  const compatible = await isManagerVersionCompatible(page, version);
+  test.skip(!compatible, reason);
 }
 
 /**
- * Declarative config gate: skips the current test (with the given auditable
- * reason) when the given `config.toml` key is falsy for the logged-in client.
+ * Declarative settings gate: skips the current test (with the given auditable
+ * reason) when the given System Settings key is falsy for the signed-in account.
  */
-export async function skipUnlessClientConfig(
+export async function skipUnlessWebUISetting(
   page: Page,
   key: string,
   reason: string,
 ): Promise<void> {
-  const value = await getClientConfigValue(page, key);
+  const value = await getWebUISettingValue(page, key);
   test.skip(!value, reason);
 }
 
@@ -198,4 +200,57 @@ export async function skipUnlessAllowedVFolderType(
 ): Promise<void> {
   const allowedTypes = await listAllowedVFolderTypes(page);
   test.skip(!allowedTypes.includes(type), reason);
+}
+
+/**
+ * Returns the entity types the manager accepts labels for — the same
+ * `entityTypes` query `useLabelableEntityTypes` reads to decide whether the
+ * label UI renders. Empty only when the schema has no `entityTypes` field;
+ * any other failure (auth, HTTP, resolver) is thrown so it is not mistaken
+ * for an unsupported manager.
+ */
+export async function listLabelableEntityTypes(page: Page): Promise<string[]> {
+  await waitForBackendAIClient(page);
+  const result = await page.evaluate(async () => {
+    try {
+      const data = await (globalThis as any).backendaiclient?.query(
+        'query { entityTypes { name } }',
+        {},
+      );
+      return {
+        entityTypes: (data?.entityTypes ?? []).map(
+          (entityType: { name: string }) => entityType.name,
+        ) as string[],
+      };
+    } catch (error: any) {
+      const messages: string[] = (error?.response?.errors ?? []).map(
+        (e: { message?: string }) => e?.message ?? '',
+      );
+      return {
+        missingField:
+          messages.length > 0 &&
+          messages.every((m) =>
+            /Cannot query field ['"]entityTypes['"]/.test(m),
+          ),
+        message: String(error?.message ?? error?.description ?? error),
+      };
+    }
+  });
+  if ('entityTypes' in result) return result.entityTypes ?? [];
+  if (result.missingField) return [];
+  throw new Error(`entityTypes capability query failed: ${result.message}`);
+}
+
+/**
+ * Declarative capability gate: skips the current test (with the given
+ * auditable reason) when the manager does not accept labels on
+ * `entityType` (e.g. `'vfolder'`, `'deployment'`).
+ */
+export async function skipUnlessLabelableEntityType(
+  page: Page,
+  entityType: string,
+  reason: string,
+): Promise<void> {
+  const entityTypes = await listLabelableEntityTypes(page);
+  test.skip(!entityTypes.includes(entityType), reason);
 }

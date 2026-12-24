@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d29ca38280592fe6c71f46de7cb712ef>>
+ * @generated SignedSource<<a899a1980c53ac7381f87fb47c32b078>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
 export type UpdateUserV2Input = {
@@ -22,6 +23,7 @@ export type UpdateUserV2Input = {
   groupIds?: ReadonlyArray<string> | null | undefined;
   mainAccessKey?: string | null | undefined;
   needPasswordChange?: boolean | null | undefined;
+  oldPassword?: string | null | undefined;
   password?: string | null | undefined;
   resourcePolicy?: string | null | undefined;
   role?: UserRoleV2 | null | undefined;
@@ -61,7 +63,9 @@ export type UserSettingModalUpdateMutation$data = {
           readonly node: {
             readonly basicInfo: {
               readonly name: string;
+              readonly type: ProjectTypeV2;
             };
+            readonly entityId: string;
             readonly id: string;
           };
         }>;
@@ -331,7 +335,13 @@ v4 = [
           },
           {
             "alias": null,
-            "args": null,
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "limit",
+                "value": 1000
+              }
+            ],
             "concreteType": "ProjectV2Connection",
             "kind": "LinkedField",
             "name": "projects",
@@ -357,6 +367,13 @@ v4 = [
                       {
                         "alias": null,
                         "args": null,
+                        "kind": "ScalarField",
+                        "name": "entityId",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
                         "concreteType": "ProjectBasicInfo",
                         "kind": "LinkedField",
                         "name": "basicInfo",
@@ -367,6 +384,13 @@ v4 = [
                             "args": null,
                             "kind": "ScalarField",
                             "name": "name",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "type",
                             "storageKey": null
                           }
                         ],
@@ -379,7 +403,7 @@ v4 = [
                 "storageKey": null
               }
             ],
-            "storageKey": null
+            "storageKey": "projects(limit:1000)"
           },
           {
             "alias": null,
@@ -439,16 +463,16 @@ return {
     "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "2aa05129af0dc82be17e61984a811903",
+    "cacheID": "4350038a9b2e151c634ba9f5ece7d97c",
     "id": null,
     "metadata": {},
     "name": "UserSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation UserSettingModalUpdateMutation(\n  $userId: UUID!\n  $input: UpdateUserV2Input!\n  $isNotSupportTotp: Boolean!\n) {\n  adminUpdateUserV2(userId: $userId, input: $input) {\n    user {\n      id\n      basicInfo {\n        email\n        fullName\n        username\n        description\n        integrationName\n      }\n      organization {\n        domainName\n        role\n        resourcePolicy\n        mainAccessKey\n      }\n      security {\n        totpActivated @skipOnClient(if: $isNotSupportTotp)\n        totpActivatedAt @skipOnClient(if: $isNotSupportTotp)\n        sudoSessionEnabled\n        allowedClientIp\n      }\n      status {\n        status\n        statusInfo\n        needPasswordChange\n      }\n      container {\n        containerUid\n        containerMainGid\n        containerGids\n      }\n      projects {\n        edges {\n          node {\n            id\n            basicInfo {\n              name\n            }\n          }\n        }\n      }\n      timestamps {\n        createdAt\n        modifiedAt\n      }\n    }\n  }\n}\n"
+    "text": "mutation UserSettingModalUpdateMutation(\n  $userId: UUID!\n  $input: UpdateUserV2Input!\n  $isNotSupportTotp: Boolean!\n) {\n  adminUpdateUserV2(userId: $userId, input: $input) {\n    user {\n      id\n      basicInfo {\n        email\n        fullName\n        username\n        description\n        integrationName\n      }\n      organization {\n        domainName\n        role\n        resourcePolicy\n        mainAccessKey\n      }\n      security {\n        totpActivated @skipOnClient(if: $isNotSupportTotp)\n        totpActivatedAt @skipOnClient(if: $isNotSupportTotp)\n        sudoSessionEnabled\n        allowedClientIp\n      }\n      status {\n        status\n        statusInfo\n        needPasswordChange\n      }\n      container {\n        containerUid\n        containerMainGid\n        containerGids\n      }\n      projects(limit: 1000) {\n        edges {\n          node {\n            id\n            entityId\n            basicInfo {\n              name\n              type\n            }\n          }\n        }\n      }\n      timestamps {\n        createdAt\n        modifiedAt\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0fbee48353f4af852e5e87ff28295e0d";
+(node as any).hash = "2d9799b251bb5b02b93a1ddc4a577a6d";
 
 export default node;

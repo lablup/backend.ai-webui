@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bc197cd8380da8401463bd3bdac812b6>>
+ * @generated SignedSource<<0bbe8e7cd8bbf9c37d5ba10e0f421706>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,9 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RESERVED" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAISessionNodesV2Fragment$data = ReadonlyArray<{
+  readonly entityId: string;
+  readonly entityLabels: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
+  } | null | undefined;
   readonly id: string;
   readonly images: {
     readonly edges: ReadonlyArray<{
@@ -28,7 +32,7 @@ export type BAISessionNodesV2Fragment$data = ReadonlyArray<{
   };
   readonly metadata: {
     readonly name: string;
-    readonly " $fragmentSpreads": FragmentRefs<"BAISessionClusterModeV2Fragment" | "BAISessionTypeTagV2Fragment">;
+    readonly " $fragmentSpreads": FragmentRefs<"BAISessionClusterModeV2Fragment" | "BAISessionTypeTokenV2Fragment">;
   };
   readonly project: {
     readonly basicInfo: {
@@ -124,6 +128,13 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "ProjectV2",
       "kind": "LinkedField",
       "name": "project",
@@ -157,7 +168,7 @@ return {
         {
           "args": null,
           "kind": "FragmentSpread",
-          "name": "BAISessionTypeTagV2Fragment"
+          "name": "BAISessionTypeTokenV2Fragment"
         },
         {
           "args": null,
@@ -316,6 +327,33 @@ return {
         }
       ],
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "EntityLabelConnection",
+      "kind": "LinkedField",
+      "name": "entityLabels",
+      "plural": false,
+      "selections": [
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelTokensFragment"
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelSettingModalFragment"
+        }
+      ],
+      "storageKey": "entityLabels(limit:100)"
     }
   ],
   "type": "SessionV2",
@@ -323,6 +361,6 @@ return {
 };
 })();
 
-(node as any).hash = "8a95f29a56c4f590b7cf7269949d9396";
+(node as any).hash = "8d86056b6234aad512e78dd11caa12e6";
 
 export default node;

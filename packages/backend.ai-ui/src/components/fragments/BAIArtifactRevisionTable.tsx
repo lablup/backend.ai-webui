@@ -3,18 +3,13 @@ import {
   BAIArtifactRevisionTableArtifactRevisionFragment$key,
 } from '../../__generated__/BAIArtifactRevisionTableArtifactRevisionFragment.graphql';
 import { BAIArtifactRevisionTableLatestRevisionFragment$key } from '../../__generated__/BAIArtifactRevisionTableLatestRevisionFragment.graphql';
-import {
-  badgeVariantForTagColor,
-  convertToDecimalUnit,
-  filterOutEmpty,
-} from '../../helper';
+import { convertToDecimalUnit, filterOutEmpty } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
-import BAITag from '../BAITag';
 import BAIText from '../BAIText';
 import { BAIColumnType, BAITable, BAITableProps } from '../Table';
-import BAIArtifactStatusTag from './BAIArtifactStatusTag';
-import { Badge } from '@astryxdesign/core/Badge';
+import BAIArtifactStatusBadge from './BAIArtifactStatusBadge';
+import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
@@ -26,9 +21,25 @@ export type ArtifactRevision = NonNullable<
   NonNullable<BAIArtifactRevisionTableArtifactRevisionFragment$data>[number]
 >;
 
+// Each key snake_cases + uppercases into an `ArtifactRevisionOrderField` value, so the
+// caller can hand the emitted order string straight to `convertToOrderBy`.
+export const availableArtifactRevisionSorterKeys = [
+  'version',
+  'status',
+  'size',
+  'updatedAt',
+] as const;
+export const availableArtifactRevisionSorterValues = [
+  ...availableArtifactRevisionSorterKeys,
+  ...availableArtifactRevisionSorterKeys.map((key) => `-${key}` as const),
+] as const;
+const isEnableSorter = (key: string) => {
+  return _.includes(availableArtifactRevisionSorterKeys, key);
+};
+
 export interface BAIArtifactRevisionTableProps extends Omit<
   BAITableProps<ArtifactRevision>,
-  'dataSource' | 'columns' | 'rowKey'
+  'dataSource' | 'columns' | 'rowKey' | 'onChangeOrder'
 > {
   artifactRevisionFrgmt: BAIArtifactRevisionTableArtifactRevisionFragment$key;
   latestRevisionFrgmt:
@@ -36,12 +47,18 @@ export interface BAIArtifactRevisionTableProps extends Omit<
   customizeColumns?: (
     baseColumns: BAIColumnType<ArtifactRevision>[],
   ) => BAIColumnType<ArtifactRevision>[];
+  disableSorter?: boolean;
+  onChangeOrder?: (
+    order: (typeof availableArtifactRevisionSorterValues)[number] | null,
+  ) => void;
 }
 
 const BAIArtifactRevisionTable = ({
   artifactRevisionFrgmt,
   latestRevisionFrgmt,
   customizeColumns,
+  disableSorter,
+  onChangeOrder,
   ...tableProps
 }: BAIArtifactRevisionTableProps) => {
   const { t } = useBAIi18n();
@@ -56,7 +73,7 @@ const BAIArtifactRevisionTable = ({
           size
           status
           updatedAt
-          ...BAIArtifactStatusTagFragment
+          ...BAIArtifactStatusBadgeFragment
           ...BAIArtifactRevisionDownloadButtonFragment
           ...BAIArtifactRevisionDeleteButtonFragment
         }
@@ -79,6 +96,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Version'),
         dataIndex: 'version',
         key: 'version',
+        sorter: isEnableSorter('version'),
         render: (version: string, record: ArtifactRevision) => (
           <div>
             <BAIFlex align="center" gap={'xs'}>
@@ -86,14 +104,11 @@ const BAIArtifactRevisionTable = ({
                 {version}
               </BAIText>
               {latestRevision && latestRevision.id === record.id && (
-                // to-astryx W2-D: antd `Tag` -> Astryx `Badge`, hue via the
-                // repo-global lookup (MAPPING §3.5).
-                <Badge
-                  variant={badgeVariantForTagColor('blue')}
-                  label="Latest"
-                />
+                <Badge variant="info" label="Latest" />
               )}
-              {record.status === 'PULLED' && <BAITag>{record.status}</BAITag>}
+              {record.status === 'PULLED' && (
+                <Badge variant="neutral" label={record.status} />
+              )}
             </BAIFlex>
           </div>
         ),
@@ -102,14 +117,16 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Status'),
         dataIndex: 'status',
         key: 'status',
+        sorter: isEnableSorter('status'),
         render: (_value: string, record: ArtifactRevision) => {
-          return <BAIArtifactStatusTag artifactRevisionFrgmt={record} />;
+          return <BAIArtifactStatusBadge artifactRevisionFrgmt={record} />;
         },
       },
       {
         title: t('comp:BAIArtifactRevisionTable.Size'),
         dataIndex: 'size',
         key: 'size',
+        sorter: isEnableSorter('size'),
         render: (size: number) => {
           if (!size) return <BAIText monospace>N/A</BAIText>;
           return (
@@ -123,6 +140,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactTable.Updated'),
         dataIndex: 'updatedAt',
         key: 'updatedAt',
+        sorter: isEnableSorter('updatedAt'),
         render: (updated_at: string) =>
           updated_at ? (
             <BAIText type="secondary" title={dayjs(updated_at).toString()}>
@@ -133,6 +151,7 @@ const BAIArtifactRevisionTable = ({
           ),
       },
     ]),
+    (column) => (disableSorter ? _.omit(column, 'sorter') : column),
   );
 
   const allColumns = customizeColumns
@@ -149,6 +168,12 @@ const BAIArtifactRevisionTable = ({
       resizable
       columns={allColumns}
       dataSource={artifactRevision}
+      onChangeOrder={(order) => {
+        onChangeOrder?.(
+          (order as (typeof availableArtifactRevisionSorterValues)[number]) ||
+            null,
+        );
+      }}
       {...tableProps}
     ></BAITable>
   );

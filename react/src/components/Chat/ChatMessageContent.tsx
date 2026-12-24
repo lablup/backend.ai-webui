@@ -2,16 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { theme } from '../../theme-shim';
 import './ChatMessageContent.css';
 import CopyButton from './CopyButton';
 import { SyntaxHighlighter } from './SyntaxHighlighter';
-import { Text } from '@astryxdesign/core/Text';
+import { Link } from '@lablup/ui-common/Link';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
 // `rehype-katex` does not import the CSS file, so we need to import it manually.
 import 'katex/dist/katex.min.css';
 import { marked } from 'marked';
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo } from 'react';
 import Markdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
@@ -24,14 +25,14 @@ function parseMarkdownIntoBlocks(markdown: string): string[] {
 
 const CodeHead = memo<{ lang: string; extra?: React.ReactNode }>(
   ({ lang, extra }) => {
-    const { token } = theme.useToken();
+    const { token } = useTheme();
 
     return (
       <BAIFlex
         style={{
           margin: 0,
           minHeight: 38,
-          padding: `0 ${token.paddingSM}px`,
+          padding: `0 ${token('--spacing-3')}`,
           background: 'rgba(0, 0, 0, 0.02)',
           width: '100%',
         }}
@@ -59,125 +60,122 @@ CodeHead.displayName = 'CodeHead';
 
 const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
   ({ block, isStreaming }) => {
-    const renderPre = useCallback((props: React.HTMLProps<HTMLPreElement>) => {
+    'use memo';
+    const { token } = useTheme();
+    const renderPre = (props: React.HTMLProps<HTMLPreElement>) => {
       return <pre {...props} style={{ overflow: 'auto', marginTop: 0 }} />;
-    }, []);
+    };
 
-    const renderCode = useCallback(
-      (props: any) => {
-        const { children, className, node, ref: _ref, ...rest } = props;
-        const match = /language-(\w+)/.exec(className || '');
-        const content = String(children ?? '').replace(/\n$/, '');
-        const { token } = theme.useToken();
+    const renderCode = (props: any) => {
+      const { children, className, node, ref: _ref, ...rest } = props;
+      const match = /language-(\w+)/.exec(className || '');
+      const content = String(children ?? '').replace(/\n$/, '');
 
-        const isOneLine =
-          node.position?.start?.line === node.position?.end?.line || false;
+      const isOneLine =
+        node.position?.start?.line === node.position?.end?.line || false;
 
-        return match ? (
+      return match ? (
+        <BAIFlex
+          direction={'column'}
+          style={{
+            border: `1px solid ${token('--color-border-emphasized')}`,
+            margin: '0',
+            padding: '0',
+            borderRadius: token('--radius-element'),
+            overflow: 'hidden',
+          }}
+          align="stretch"
+        >
+          <CodeHead
+            lang={match[1]}
+            extra={
+              <CopyButton
+                copyable={{ text: content ?? '' }}
+                style={{
+                  display: isStreaming ? 'none' : 'block',
+                }}
+              />
+            }
+          />
           <BAIFlex
-            direction={'column'}
+            className="chat-markdown-code-block"
             style={{
-              border: `1px solid ${token.colorBorder}`,
-              margin: '0',
-              padding: '0',
-              borderRadius: token.borderRadiusLG,
-              overflow: 'hidden',
+              width: '100%',
+              paddingTop: 0,
+              borderRadius: `0 0 ${token('--radius-element')} ${token('--radius-element')}`,
+              overflow: 'auto',
             }}
-            align="stretch"
           >
-            <CodeHead
-              lang={match[1]}
-              extra={
-                <CopyButton
-                  copyable={{ text: content ?? '' }}
-                  style={{
-                    display: isStreaming ? 'none' : 'block',
-                  }}
-                />
-              }
-            />
-            <BAIFlex
-              className="chat-markdown-code-block"
-              style={{
-                width: '100%',
-                paddingTop: 0,
-                borderRadius: `0 0 ${token.borderRadiusLG}px ${token.borderRadiusLG}px`,
-                overflow: 'auto',
-              }}
+            <SyntaxHighlighter
+              {...rest}
+              PreTag="div"
+              language={match[1]}
+              wrapLongLines
+              wrapLines
             >
-              <SyntaxHighlighter
-                {...rest}
-                PreTag="div"
-                language={match[1]}
-                wrapLongLines
-                wrapLines
-              >
-                {content}
-              </SyntaxHighlighter>
-            </BAIFlex>
+              {content}
+            </SyntaxHighlighter>
           </BAIFlex>
-        ) : (
-          <code
-            {...rest}
-            style={{
-              whiteSpace: 'pre-wrap',
-              ...(isOneLine
-                ? {
-                    backgroundColor: token.colorBgContainerDisabled,
-                    border: `1px solid ${token.colorBorder}`,
-                    padding: '2px 6px',
-                    borderRadius: token.borderRadiusSM,
-                    fontSize: '0.875em',
-                  }
-                : {}),
-            }}
-            className={className}
-          >
-            {/* @ts-ignore */}
-            {children}
-          </code>
-        );
-      },
-      [isStreaming],
-    );
+        </BAIFlex>
+      ) : (
+        <code
+          {...rest}
+          style={{
+            whiteSpace: 'pre-wrap',
+            ...(isOneLine
+              ? {
+                  backgroundColor: token('--color-bg-container-disabled'),
+                  border: `1px solid ${token('--color-border-emphasized')}`,
+                  padding: '2px 6px',
+                  borderRadius: token('--radius-none'),
+                  fontSize: '0.875em',
+                }
+              : {}),
+          }}
+          className={className}
+        >
+          {/* @ts-ignore */}
+          {children}
+        </code>
+      );
+    };
 
-    const renderParagraph = useCallback(({ node: _node, ...props }: any) => {
+    const renderParagraph = ({ node: _node, ...props }: any) => {
       return (
         <p
           {...props}
           style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
         />
       );
-    }, []);
+    };
 
-    const renderBlockquote = useCallback((props: any) => {
+    const renderBlockquote = (props: any) => {
       return <blockquote {...props} className="chat-markdown-blockquote" />;
-    }, []);
+    };
 
-    const renderHr = useCallback((props: any) => {
+    const renderHr = (props: any) => {
       return <hr {...props} className="chat-markdown-hr" />;
-    }, []);
+    };
 
-    const renderUl = useCallback((props: any) => {
+    const renderUl = (props: any) => {
       return <ul {...props} className="chat-markdown-ul" />;
-    }, []);
+    };
 
-    const renderOl = useCallback((props: any) => {
+    const renderOl = (props: any) => {
       return <ol {...props} className="chat-markdown-ol" />;
-    }, []);
+    };
 
-    const renderLi = useCallback((props: any) => {
+    const renderLi = (props: any) => {
       return <li {...props} />;
-    }, []);
+    };
 
-    const renderTable = useCallback((props: any) => {
-      const { token } = theme.useToken();
+    const renderTable = (props: any) => {
       return (
         <div
           style={{
             overflow: 'auto',
-            border: `1px solid ${token.colorBorderSecondary}`,
-            borderRadius: token.borderRadiusSM,
+            border: `1px solid ${token('--color-border')}`,
+            borderRadius: token('--radius-none'),
           }}
         >
           <table
@@ -186,64 +184,61 @@ const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
             style={{
               width: '100%',
               borderCollapse: 'collapse',
-              fontSize: token.fontSizeSM,
-              lineHeight: token.lineHeight,
-              backgroundColor: token.colorBgContainer,
+              fontSize: token('--font-size-sm'),
+              lineHeight: 1.5714285714285714,
+              backgroundColor: token('--color-background-surface'),
             }}
           />
         </div>
       );
-    }, []);
+    };
 
-    const renderTableRow = useCallback((props: any) => {
-      const { token } = theme.useToken();
+    const renderTableRow = (props: any) => {
       return (
         <tr
           {...props}
           style={{
-            borderBottom: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-            transition: `background-color ${token.motionDurationSlow}`,
+            borderBottom: `${token('--border-width')} solid ${token('--color-border')}`,
+            transition: `background-color ${token('--duration-slow')}`,
           }}
         />
       );
-    }, []);
+    };
 
-    const renderTableHeader = useCallback((props: any) => {
-      const { token } = theme.useToken();
+    const renderTableHeader = (props: any) => {
       return (
         <th
           {...props}
           style={{
-            padding: `${token.paddingXS}px ${token.paddingSM}px`,
+            padding: `${token('--spacing-2')} ${token('--spacing-3')}`,
             textAlign: 'left',
-            fontWeight: token.fontWeightStrong,
-            fontSize: token.fontSizeSM,
-            backgroundColor: token.colorFillTertiary,
-            borderBottom: `${token.lineWidth}px solid ${token.colorBorder}`,
-            borderRight: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-            color: token.colorTextSecondary,
+            fontWeight: token('--font-weight-semibold'),
+            fontSize: token('--font-size-sm'),
+            backgroundColor: token('--color-fill-tertiary'),
+            borderBottom: `${token('--border-width')} solid ${token('--color-border-emphasized')}`,
+            borderRight: `${token('--border-width')} solid ${token('--color-border')}`,
+            color: token('--color-text-secondary'),
             textTransform: 'uppercase',
             letterSpacing: '0.5px',
           }}
         />
       );
-    }, []);
+    };
 
-    const renderTableCell = useCallback((props: any) => {
-      const { token } = theme.useToken();
+    const renderTableCell = (props: any) => {
       return (
         <td
           {...props}
           style={{
-            padding: `${token.paddingXS}px ${token.paddingSM}px`,
-            borderRight: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
-            color: token.colorText,
-            fontSize: token.fontSizeSM,
+            padding: `${token('--spacing-2')} ${token('--spacing-3')}`,
+            borderRight: `${token('--border-width')} solid ${token('--color-border')}`,
+            color: 'inherit',
+            fontSize: token('--font-size-sm'),
             verticalAlign: 'top',
           }}
         />
       );
-    }, []);
+    };
 
     return (
       <Markdown
@@ -262,6 +257,12 @@ const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
           tr: renderTableRow,
           th: renderTableHeader,
           td: renderTableCell,
+          // A model's link opens beside the app, so the conversation stays.
+          a: ({ href, children }) => (
+            <Link href={href} isExternalLink>
+              {children}
+            </Link>
+          ),
         }}
       >
         {block}
@@ -276,10 +277,8 @@ const ChatMessageContent: React.FC<{
   children?: string;
   isStreaming?: boolean;
 }> = ({ children, isStreaming }) => {
-  const blocks = useMemo(
-    () => parseMarkdownIntoBlocks(children ?? ''),
-    [children],
-  );
+  'use memo';
+  const blocks = parseMarkdownIntoBlocks(children ?? '');
 
   return blocks.map((block, index) => (
     <ChatMessageContentBlock

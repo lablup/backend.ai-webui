@@ -3,21 +3,21 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
-import useControllableState_deprecated from '../hooks/useControllableState';
-import TextHighlighter from './TextHighlighter';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIFlex,
   BAISelect,
   BAISelectProps,
   StorageUsageBadge,
+  BAITextHighlighter,
+  useSuspenseTanQuery,
+  useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type VolumeInfo = {
+type VolumeInfo = {
   id: string;
   backend: string;
   capabilities: string[];
@@ -66,19 +66,22 @@ const StorageSelect: React.FC<Props> = ({
       },
     });
 
-  const [controllableState, setControllableState] =
-    useControllableState_deprecated({
-      value,
-      onChange,
-      defaultValue,
-    });
+  // An undefined `value` (or search value) leaves that state uncontrolled.
+  const [controllableState, setControllableState] = useControllableValue(
+    value === undefined
+      ? { onChange, defaultValue }
+      : { value, onChange, defaultValue },
+  );
+  const searchValue =
+    typeof showSearch === 'boolean' ? undefined : showSearch?.searchValue;
+  const onSearch =
+    typeof showSearch === 'boolean' ? undefined : showSearch?.onSearch;
   const [controllableSearchValue, setControllableSearchValue] =
-    useControllableState_deprecated({
-      value:
-        typeof showSearch === 'boolean' ? undefined : showSearch?.searchValue,
-      onChange:
-        typeof showSearch === 'boolean' ? undefined : showSearch?.onSearch,
-    });
+    useControllableValue(
+      searchValue === undefined
+        ? { onChange: onSearch }
+        : { value: searchValue, onChange: onSearch },
+    );
   useEffect(() => {
     if (!autoSelectType || !vhostInfo) return; // Return early if vhostInfo is null
     let nextHost = vhostInfo?.default ?? vhostInfo?.allowed[0] ?? '';
@@ -120,7 +123,8 @@ const StorageSelect: React.FC<Props> = ({
               filterOption: true,
             }
       }
-      optionLabelProp={showUsageStatus ? 'label' : 'value'}
+      // BAISelect renders the rich option node on the trigger only for 'children'.
+      optionLabelProp={showUsageStatus ? 'children' : 'value'}
       options={_.map(vhostInfo?.allowed, (host) => {
         const usagePercent = vhostInfo?.volume_info?.[host]?.usage?.percentage;
         const usageLabel =
@@ -145,9 +149,9 @@ const StorageSelect: React.FC<Props> = ({
                   &nbsp;&nbsp;
                 </Tooltip>
               )}
-              <TextHighlighter keyword={controllableSearchValue}>
+              <BAITextHighlighter keyword={controllableSearchValue}>
                 {host}
-              </TextHighlighter>
+              </BAITextHighlighter>
               {/* TODO: uncomment after implementing click action */}
               {/* <Button type="link" size="small" icon={<InfoCircleOutlined />} /> */}
             </BAIFlex>

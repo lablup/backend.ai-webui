@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6c14e44113776800267f5d8f7c4185c2>>
+ * @generated SignedSource<<d5b1c53d9da5d5df6e1503dbd9a6ab3b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,7 +37,13 @@ v1 = [
     "name": "vfolderId",
     "variableName": "vfolderId"
   }
-];
+],
+v2 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "String"
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -90,7 +96,32 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "host",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "VFolderMetadataInfo",
+            "kind": "LinkedField",
+            "name": "metadata",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
@@ -99,7 +130,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "adc7a2183bb7de55b41e51dff543bbfa",
+    "cacheID": "4a4940ad255af666a4f7a2ff67975efa",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -109,23 +140,31 @@ return {
           "plural": false,
           "type": "VFolder"
         },
-        "vfolderV2.host": {
+        "vfolderV2.entityId": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "String"
+          "type": "UUID"
         },
+        "vfolderV2.host": (v2/*: any*/),
         "vfolderV2.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
-        }
+        },
+        "vfolderV2.metadata": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "VFolderMetadataInfo"
+        },
+        "vfolderV2.metadata.name": (v2/*: any*/)
       }
     },
     "name": "SFTPServerButtonV2TestQuery",
     "operationKind": "query",
-    "text": "query SFTPServerButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...SFTPServerButtonV2Fragment\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n  host\n}\n"
+    "text": "query SFTPServerButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...SFTPServerButtonV2Fragment\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n  entityId\n  host\n  metadata {\n    name\n  }\n}\n"
   }
 };
 })();

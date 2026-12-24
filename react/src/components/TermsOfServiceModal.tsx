@@ -2,12 +2,16 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import SanitizedHtml from './SanitizedHtml';
 import './documentProse.css';
-import { BAISkeleton, BAIModal, BAIModalProps } from 'backend.ai-ui';
-import DOMPurify from 'dompurify';
-import { Suspense, useMemo } from 'react';
+import {
+  BAISkeleton,
+  BAIModal,
+  BAIModalProps,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface TermsOfServiceModalProps extends BAIModalProps {
@@ -15,18 +19,18 @@ interface TermsOfServiceModalProps extends BAIModalProps {
 }
 
 const RenderTOSHtml = () => {
+  'use memo';
   const [selectedLanguage] = useBAISettingUserState('selected_language');
   const defaultLanguage =
     globalThis.navigator.language &&
     globalThis.navigator.language.split('-')[0] === 'ko'
       ? 'ko'
       : 'en';
-  const language = useMemo(() => {
-    if (!selectedLanguage) {
-      return defaultLanguage;
-    }
-    return selectedLanguage === 'ko' ? 'ko' : 'en';
-  }, [selectedLanguage, defaultLanguage]);
+  const language = !selectedLanguage
+    ? defaultLanguage
+    : selectedLanguage === 'ko'
+      ? 'ko'
+      : 'en';
 
   const { data } = useSuspenseTanQuery({
     queryKey: ['termsOfService', language],
@@ -44,12 +48,7 @@ const RenderTOSHtml = () => {
   // reset and antd's base rules were scoped to `[class^="ant-"]`. Without it a
   // 200-item numbered legal document renders unnumbered, unindented and
   // unspaced, with invisible links. QA-FINDINGS Q-22; derivation in the CSS.
-  return (
-    <div
-      className="bai-document-prose"
-      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data) }}
-    />
-  );
+  return <SanitizedHtml className="bai-document-prose" html={data} />;
 };
 
 const TermsOfServiceModal = ({
@@ -61,7 +60,6 @@ const TermsOfServiceModal = ({
     <BAIModal
       title={t('webui.menu.TermsOfService')}
       onCancel={onRequestClose}
-      destroyOnHidden
       footer={null}
       width={'80%'}
       {...props}

@@ -14,23 +14,20 @@ import { useCurrentUserRole } from '../hooks/backendai';
 import PrometheusCategorySelect from './PrometheusCategorySelect';
 import PrometheusQueryTemplatePreview from './PrometheusQueryTemplatePreview';
 import {
-  AstryxFormTagsInput,
-  AstryxFormTextArea,
-  AstryxFormTextInput,
-} from './astryxFormControls';
-import {
   BAIModal,
   BAIModalProps,
   BAISelect,
-  toLocalId,
   useBAILogger,
+  BAITagsInput,
+  BAITextArea,
+  BAITextInput,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-type PrometheusQueryPresetFormValues = {
+export type PrometheusQueryPresetFormValues = {
   name: string;
   description?: string | null;
   categoryId?: string | null;
@@ -46,17 +43,19 @@ interface PrometheusQueryPresetEditorModalProps extends Omit<
   'onOk' | 'onCancel'
 > {
   presetFrgmt?: PrometheusQueryPresetEditorModalFragment$key | null;
+  /** Prefills the form in create mode; ignored when `presetFrgmt` is set. */
+  initialValues?: Partial<PrometheusQueryPresetFormValues>;
   onRequestClose: (success?: boolean) => void;
 }
 
 /**
  * Build the form's initial values.
- * - Create mode: minimal defaults; required fields stay empty so the user is
- *   prompted to fill them.
+ * - Create mode: the caller's prefill over empty label lists.
  * - Edit mode: hydrated from the row fragment.
  */
 const getInitialValues = (
   preset: PrometheusQueryPresetEditorModalFragment$data | null,
+  prefill?: Partial<PrometheusQueryPresetFormValues>,
 ): Partial<PrometheusQueryPresetFormValues> => {
   if (preset) {
     return {
@@ -77,12 +76,13 @@ const getInitialValues = (
   return {
     filterLabels: [],
     groupLabels: [],
+    ...prefill,
   };
 };
 
 const PrometheusQueryPresetEditorModal: React.FC<
   PrometheusQueryPresetEditorModalProps
-> = ({ presetFrgmt, onRequestClose, ...baiModalProps }) => {
+> = ({ presetFrgmt, initialValues, onRequestClose, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -93,6 +93,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
     graphql`
       fragment PrometheusQueryPresetEditorModalFragment on QueryDefinition {
         id
+        entityId
         name
         description
         categoryId
@@ -141,10 +142,10 @@ const PrometheusQueryPresetEditorModal: React.FC<
   const [commitUpdateMutation, isInflightUpdate] =
     useMutation<PrometheusQueryPresetEditorModalUpdateMutation>(graphql`
       mutation PrometheusQueryPresetEditorModalUpdateMutation(
-        $id: ID!
+        $id: UUID!
         $input: ModifyQueryDefinitionInput!
       ) {
-        adminModifyPrometheusQueryPreset(id: $id, input: $input) {
+        updatePrometheusQueryPreset(id: $id, input: $input) {
           preset {
             id
             name
@@ -159,7 +160,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
               groupLabels
             }
             updatedAt
-            category @since(version: "26.4.3") {
+            category {
               id
               name
             }
@@ -219,7 +220,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
 
           commitUpdateMutation({
             variables: {
-              id: toLocalId(preset.id),
+              id: preset.entityId,
               input,
             },
             onCompleted: (_res, errors) => {
@@ -305,7 +306,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         form={form}
         layout="vertical"
         scrollToFirstError
-        initialValues={getInitialValues(preset ?? null)}
+        initialValues={getInitialValues(preset ?? null, initialValues)}
       >
         <Form.Item
           label={t('prometheusQueryPreset.Name')}
@@ -318,19 +319,15 @@ const PrometheusQueryPresetEditorModal: React.FC<
           ]}
           extra={t('prometheusQueryPreset.NameMustBeUnique')}
         >
-          <AstryxFormTextInput label={t('prometheusQueryPreset.Name')} />
+          <BAITextInput aria-label={t('prometheusQueryPreset.Name')} />
         </Form.Item>
 
         <Form.Item
           label={t('prometheusQueryPreset.Description')}
           name="description"
         >
-          {/* antd `Input.TextArea autoSize={{minRows,maxRows}}` →
-              `AstryxFormTextArea rows` (MAPPING §3.6). PILOT-DECISION:
-              auto-growing has no Astryx equivalent, so the box is fixed at the
-              former minimum height. */}
-          <AstryxFormTextArea
-            label={t('prometheusQueryPreset.Description')}
+          <BAITextArea
+            aria-label={t('prometheusQueryPreset.Description')}
             rows={2}
           />
         </Form.Item>
@@ -338,7 +335,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         <Suspense
           fallback={
             <Form.Item label={t('prometheusQueryPreset.Category')}>
-              <BAISelect loading />
+              <BAISelect loading disabled />
             </Form.Item>
           }
         >
@@ -360,7 +357,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
             },
           ]}
         >
-          <AstryxFormTextInput label={t('prometheusQueryPreset.MetricName')} />
+          <BAITextInput aria-label={t('prometheusQueryPreset.MetricName')} />
         </Form.Item>
 
         <Form.Item
@@ -376,19 +373,19 @@ const PrometheusQueryPresetEditorModal: React.FC<
             currentUserRole === 'superadmin' ? (
               <PrometheusQueryTemplatePreview
                 queryTemplate={
-                  // `Form.useWatch` returns `undefined` on the very first render
-                  // before `initialValues` are applied. In edit mode that would
-                  // hide the preview for a tick and then trigger the 800ms
-                  // debounce; falling back to the fragment value lets the
-                  // preview start fetching the existing template immediately.
-                  watchedQueryTemplate ?? preset?.queryTemplate ?? ''
+                  // `Form.useWatch` is `undefined` on the first render; the
+                  // known template lets the preview fetch without waiting a tick.
+                  watchedQueryTemplate ??
+                  preset?.queryTemplate ??
+                  initialValues?.queryTemplate ??
+                  ''
                 }
               />
             ) : undefined
           }
         >
-          <AstryxFormTextArea
-            label={t('prometheusQueryPreset.QueryTemplate')}
+          <BAITextArea
+            aria-label={t('prometheusQueryPreset.QueryTemplate')}
             rows={4}
           />
         </Form.Item>
@@ -397,8 +394,8 @@ const PrometheusQueryPresetEditorModal: React.FC<
           label={t('prometheusQueryPreset.TimeWindow')}
           name="timeWindow"
         >
-          <AstryxFormTextInput
-            label={t('prometheusQueryPreset.TimeWindow')}
+          <BAITextInput
+            aria-label={t('prometheusQueryPreset.TimeWindow')}
             placeholder="5m"
           />
         </Form.Item>
@@ -407,9 +404,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
           label={t('prometheusQueryPreset.FilterLabels')}
           name="filterLabels"
         >
-          <AstryxFormTagsInput
+          <BAITagsInput
             tokenSeparators={[',', ' ']}
-            label={t('prometheusQueryPreset.FilterLabels')}
+            aria-label={t('prometheusQueryPreset.FilterLabels')}
           />
         </Form.Item>
 
@@ -417,9 +414,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
           label={t('prometheusQueryPreset.GroupLabels')}
           name="groupLabels"
         >
-          <AstryxFormTagsInput
+          <BAITagsInput
             tokenSeparators={[',', ' ']}
-            label={t('prometheusQueryPreset.GroupLabels')}
+            aria-label={t('prometheusQueryPreset.GroupLabels')}
           />
         </Form.Item>
       </Form>

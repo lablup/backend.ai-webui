@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<41a29c6b31017fcf9cccdcef8d37a634>>
+ * @generated SignedSource<<c12b877dd4babde26c1c523df2fd0627>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -41,7 +41,7 @@ export type SessionDetailContentFragment$data = {
     readonly edges: ReadonlyArray<{
       readonly node: {
         readonly image: {
-          readonly " $fragmentSpreads": FragmentRefs<"ImageNodeSimpleTagFragment">;
+          readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagFragment">;
         } | null | undefined;
         readonly " $fragmentSpreads": FragmentRefs<"ConnectedKernelListFragment">;
       } | null | undefined;
@@ -59,7 +59,6 @@ export type SessionDetailContentFragment$data = {
   readonly scaling_group: string | null | undefined;
   readonly startup_command: string | null | undefined;
   readonly status: string | null | undefined;
-  readonly status_data: string | null | undefined;
   readonly tag: string | null | undefined;
   readonly terminated_at: string | null | undefined;
   readonly type: string | null | undefined;
@@ -73,7 +72,7 @@ export type SessionDetailContentFragment$data = {
       } | null | undefined;
     } | null | undefined>;
   } | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"AppLauncherModalFragment" | "BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTagFragment" | "ContainerCommitModalFragment" | "ContainerLogModalFragment" | "EditableSessionNameFragment" | "MountedVFolderLinksFragment" | "SessionAccessKeyFragment" | "SessionActionButtonsFragment" | "SessionIdleChecksNodeFragment" | "SessionReservationFragment" | "SessionStatusDetailModalFragment" | "SessionStatusTagFragment" | "SessionUsageMonitorFragment">;
+  readonly " $fragmentSpreads": FragmentRefs<"AppLauncherModalFragment" | "BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTokenFragment" | "ContainerCommitModalFragment" | "ContainerLogModalFragment" | "EditableSessionNameFragment" | "MountedVFolderLinksFragment" | "SessionAccessKeyFragment" | "SessionActionButtonsFragment" | "SessionIdleChecksNodeFragment" | "SessionReservationFragment" | "SessionStatusBadgeFragment" | "SessionUsageMonitorFragment">;
   readonly " $fragmentType": "SessionDetailContentFragment";
 } | null | undefined;
 export type SessionDetailContentFragment$key = {
@@ -195,13 +194,6 @@ return {
       "storageKey": null
     },
     (v3/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status_data",
-      "storageKey": null
-    },
     {
       "alias": null,
       "args": null,
@@ -357,7 +349,7 @@ return {
                     {
                       "args": null,
                       "kind": "FragmentSpread",
-                      "name": "ImageNodeSimpleTagFragment"
+                      "name": "BAIImageNodeSimpleTagFragment"
                     }
                   ],
                   "storageKey": null
@@ -399,7 +391,7 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "SessionStatusTagFragment"
+      "name": "SessionStatusBadgeFragment"
     },
     {
       "args": null,
@@ -409,7 +401,7 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "BAISessionTypeTagFragment"
+      "name": "BAISessionTypeTokenFragment"
     },
     {
       "args": null,
@@ -444,11 +436,6 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "SessionStatusDetailModalFragment"
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
       "name": "AppLauncherModalFragment"
     },
     {
@@ -477,6 +464,6 @@ return {
 };
 })();
 
-(node as any).hash = "a6ab9f7d99863931c4fa11da127bb44c";
+(node as any).hash = "b79ba853d0304ae3ae731b640b2640d3";
 
 export default node;

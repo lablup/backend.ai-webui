@@ -8,21 +8,20 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
-import { theme } from '../theme-shim';
 import { ProjectContext } from '../types/projectContext';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
-import { Banner } from '@astryxdesign/core/Banner';
-import { IconButton } from '@astryxdesign/core/IconButton';
+import { Banner } from '@lablup/ui-common/Banner';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAvailablePresetSelect,
   BAIFlex,
   BAILink,
   BAIModal,
-  type BAIModalProps,
   BAIProjectResourceGroupSelect,
-  toLocalId,
   useErrorMessageResolver,
   useProjectResourceGroups,
+  type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
 import React, {
@@ -34,8 +33,8 @@ import React, {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  graphql,
   PreloadedQuery,
+  graphql,
   useMutation,
   usePreloadedQuery,
 } from 'react-relay';
@@ -53,10 +52,14 @@ import {
 // differs to avoid clashing with the imported generated type.
 export const VFolderDeployQuery = graphql`
   query VFolderDeployModalQuery {
-    deploymentRevisionPresets(orderBy: [{ field: RANK, direction: "ASC" }]) {
+    deploymentRevisionPresets(
+      orderBy: [{ field: RANK, direction: "ASC" }]
+      limit: 100
+    ) {
       edges {
         node {
           id
+          entityId
           name
           runtimeVariantId
           ...DeploymentPresetDetailModalFragment
@@ -66,7 +69,7 @@ export const VFolderDeployQuery = graphql`
   }
 `;
 
-export interface VFolderDeployModalProps extends Omit<
+interface VFolderDeployModalProps extends Omit<
   BAIModalProps,
   'children' | 'onCancel'
 > {
@@ -113,7 +116,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
 
   // Render-as-you-fetch: the request was already started by the opener's
   // `loadQuery` in the click event, so there is no `open`-derived fetch policy
@@ -130,7 +133,9 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   // React Query cache as BAIProjectResourceGroupSelect below, so no duplicate
   // network request is made — we only need the count here to decide whether
   // to render the selection UI or auto-deploy.
-  const { resourceGroups } = useProjectResourceGroups(project.name);
+  const { resourceGroups } = useProjectResourceGroups(project.name, {
+    projectId: project.id,
+  });
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<VFolderDeployModalMutation>(graphql`
@@ -158,8 +163,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   >(undefined);
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
   const effectivePresetId =
-    userSelectedPresetId ??
-    (availablePresets[0]?.id ? toLocalId(availablePresets[0].id) : undefined);
+    userSelectedPresetId ?? availablePresets[0]?.entityId;
 
   // The resource-group selection is held in an antd Form. `Form.useWatch`
   // subscribes to changes on the `resourceGroup` field so the Deploy button's
@@ -173,7 +177,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     if (!vfolderId) return Promise.resolve();
 
     const presetId = isAutoDeployScenario
-      ? toLocalId(availablePresets[0]?.id)
+      ? availablePresets[0]?.entityId
       : effectivePresetId;
     // In `isAutoDeployScenario`, `BAIProjectResourceGroupSelect` is never
     // mounted (the component returns `null` before reaching the form), so
@@ -286,7 +290,6 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   return (
     <BAIModal
       title={t('modelService.CreateNewDeploymentWithPreset')}
-      destroyOnHidden
       width={480}
       okText={t('modelStore.Deploy')}
       okButtonProps={{
@@ -306,6 +309,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
       {noAvailablePresets && (
         // `type` -> `status`; `showIcon` dropped (Banner always shows it).
         <Banner
+          role="status"
           status="info"
           title={t('deployment.NoPresetsAvailable')}
           description={
@@ -323,7 +327,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
               }}
             />
           }
-          style={{ marginBottom: token.marginMD }}
+          style={{ marginBottom: token('--spacing-5') }}
         />
       )}
       <Form form={form} layout="vertical">
@@ -366,6 +370,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
         >
           <BAIProjectResourceGroupSelect
             projectName={project.name}
+            projectId={project.id}
             autoSelectDefault
             style={{ width: '100%' }}
             disabled={noAvailablePresets}
@@ -377,7 +382,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           open={!!presetDetailId}
           presetFrgmt={
             presetDetailId
-              ? availablePresets.find((p) => toLocalId(p.id) === presetDetailId)
+              ? availablePresets.find((p) => p.entityId === presetDetailId)
               : null
           }
           onCancel={() => setPresetDetailId(null)}

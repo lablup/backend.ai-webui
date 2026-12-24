@@ -1,0 +1,19 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Co-located styles for <BAIBoard>, imported by the component itself (P17).
+ ui-common `Board` draws the item surface, border, handles and title row; what
+ remains here is the status tint `BAIBoardItemErrorBoundary` asks for through
+ `data-bai-board-item-status`. In `@layer components`, which follows `ui-common` in the layer order
+ (styles/backend.ai-ui.css).
+*/
+@layer components {
+  .bai-board .uic-board-item:has([data-bai-board-item-status='error']) {
+    border-color: var(--color-error);
+  }
+
+  .bai-board .uic-board-item:has([data-bai-board-item-status='warning']) {
+    border-color: var(--color-warning);
+  }
+}

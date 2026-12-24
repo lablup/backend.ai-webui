@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<67a04953432bd9b61489a464abf3e172>>
+ * @generated SignedSource<<08cd307ec7d82a0d02da5d55a2e81722>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type DeploymentTokenSelectQuery$variables = {
   deploymentId: string;
+  limit: number;
 };
 export type DeploymentTokenSelectQuery$data = {
   readonly deployment: Result<{
@@ -25,6 +26,9 @@ export type DeploymentTokenSelectQuery$data = {
         };
       }>;
     } | null | undefined;
+    readonly metadata: {
+      readonly projectId: string;
+    };
   } | null | undefined, unknown>;
 };
 export type DeploymentTokenSelectQuery = {
@@ -38,6 +42,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "deploymentId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
   }
 ],
 v1 = [
@@ -50,13 +59,36 @@ v1 = [
 v2 = {
   "alias": null,
   "args": null,
-  "kind": "ScalarField",
-  "name": "id",
+  "concreteType": "ModelDeploymentMetadata",
+  "kind": "LinkedField",
+  "name": "metadata",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "projectId",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 },
 v3 = {
   "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
   "args": [
+    {
+      "kind": "Variable",
+      "name": "limit",
+      "variableName": "limit"
+    },
     {
       "kind": "Literal",
       "name": "orderBy",
@@ -89,7 +121,7 @@ v3 = {
           "name": "node",
           "plural": false,
           "selections": [
-            (v2/*: any*/),
+            (v3/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -118,7 +150,7 @@ v3 = {
       "storageKey": null
     }
   ],
-  "storageKey": "accessTokens(orderBy:[{\"direction\":\"DESC\",\"field\":\"CREATED_AT\"}])"
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -137,7 +169,8 @@ return {
           "name": "deployment",
           "plural": false,
           "selections": [
-            (v3/*: any*/)
+            (v2/*: any*/),
+            (v4/*: any*/)
           ],
           "storageKey": null
         },
@@ -161,24 +194,25 @@ return {
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v3/*: any*/),
-          (v2/*: any*/)
+          (v2/*: any*/),
+          (v4/*: any*/),
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "c83af70fa58b61c9daa4716e6a2a8049",
+    "cacheID": "726f755cceefbe691dd0d85830f7a123",
     "id": null,
     "metadata": {},
     "name": "DeploymentTokenSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentTokenSelectQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}]) {\n      edges {\n        node {\n          id\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentTokenSelectQuery(\n  $deploymentId: ID!\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    metadata {\n      projectId\n    }\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit) {\n      edges {\n        node {\n          id\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d5448e0f4b2191906c5ba30e7d998fdd";
+(node as any).hash = "d0609dcfec37dcd81645283e89bda752";
 
 export default node;

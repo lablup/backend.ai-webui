@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3089d654ffa5a269f3af6836bb88eca9>>
+ * @generated SignedSource<<2b538026ea11e092b60f7088ef18635a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,6 +19,7 @@ export type UserInfoModalFragment$data = {
     readonly fullName: string | null | undefined;
     readonly username: string | null | undefined;
   };
+  readonly entityId: string;
   readonly organization: {
     readonly domainName: string | null | undefined;
     readonly mainAccessKey: string | null | undefined;
@@ -61,6 +62,13 @@ const node: ReaderFragment = {
   "metadata": null,
   "name": "UserInfoModalFragment",
   "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -198,7 +206,13 @@ const node: ReaderFragment = {
     },
     {
       "alias": null,
-      "args": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 1000
+        }
+      ],
       "concreteType": "ProjectV2Connection",
       "kind": "LinkedField",
       "name": "projects",
@@ -252,13 +266,13 @@ const node: ReaderFragment = {
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "projects(limit:1000)"
     }
   ],
   "type": "UserV2",
   "abstractKey": null
 };
 
-(node as any).hash = "cfb112c9d88e1c237eb282c33349c340";
+(node as any).hash = "1862938c548a3fda49cac8d02734c9c9";
 
 export default node;

@@ -1,8 +1,9 @@
+import BAIDrawer from './BAIDrawer';
 import BAIFlex from './BAIFlex';
 import BAIResourceUnitGrid, {
   type BAIUnitGridGroup,
 } from './BAIResourceUnitGrid';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -166,6 +167,32 @@ export const DashedPlateVariant: Story = {
       },
     },
   },
+};
+
+// The popover is `position: fixed`; a drawer panel carries a transform, which
+// makes it the containing block for fixed descendants (FR-3652).
+// Storybook does not load lab's stylesheet, so `side="end"` has no rule here
+// and the panel sits at the START edge — where the origin is 0 and this bug
+// cannot show. To see it, add `dialog { inset-inline-start: auto }` first.
+export const InsideDrawer: Story = {
+  render: () => (
+    <BAIDrawer
+      open
+      title="Agent detail"
+      size={800}
+      side="end"
+      onClose={() => {}}
+    >
+      <BAIResourceUnitGrid
+        groups={DEMO_GROUPS}
+        legendItems={LEGEND}
+        aria-label="Resource grid inside a drawer"
+        renderGroupPopover={(g) => (
+          <Text size="sm">{`popover: ${g.label}`}</Text>
+        )}
+      />
+    </BAIDrawer>
+  ),
 };
 
 export const EmptyFallback: Story = {

@@ -1,4 +1,3 @@
-import BAIQuestionIconWithTooltip from '../BAIQuestionIconWithTooltip';
 import { BAIImportArtifactModalArtifactFragment$key } from '../../__generated__/BAIImportArtifactModalArtifactFragment.graphql';
 import {
   BAIImportArtifactModalArtifactRevisionFragment$data,
@@ -10,17 +9,17 @@ import {
   convertToDecimalUnit,
   filterOutEmpty,
   filterOutNullAndUndefined,
-  toLocalId,
 } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { theme } from '../../theme-shim';
 import BAIAlert from '../BAIAlert';
 import BAIFlex from '../BAIFlex';
 import BAIModal, { type BAIModalProps } from '../BAIModal';
+import BAIQuestionIconWithTooltip from '../BAIQuestionIconWithTooltip';
 import BAIText from '../BAIText';
 import BAIUnmountAfterClose from '../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable } from '../Table';
 import BAIArtifactDescriptions from './BAIArtifactDescriptions';
+import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -63,12 +62,13 @@ const BAIImportArtifactModal = ({
 }: BAIImportArtifactModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const selectedArtifact =
     useFragment<BAIImportArtifactModalArtifactFragment$key>(
       graphql`
         fragment BAIImportArtifactModalArtifactFragment on Artifact {
           id @required(action: THROW)
+          entityId
           name @required(action: THROW)
           ...BAIArtifactDescriptionsFragment
         }
@@ -81,6 +81,7 @@ const BAIImportArtifactModal = ({
         fragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision
         @relay(plural: true) {
           id
+          fieldId
           version
           size
           status
@@ -147,8 +148,8 @@ const BAIImportArtifactModal = ({
           importArtifacts({
             variables: {
               input: {
-                artifactRevisionIds: filteredSelectedRevisions.map((revision) =>
-                  toLocalId(revision.id),
+                artifactRevisionIds: filteredSelectedRevisions.map(
+                  (revision) => revision.fieldId,
                 ),
               },
               connectionIds: connectionIds ?? [],
@@ -183,7 +184,7 @@ const BAIImportArtifactModal = ({
                     taskId: task.taskId!,
                     version: task.artifactRevision.version,
                     artifact: {
-                      id: toLocalId(selectedArtifact?.id ?? ''),
+                      id: selectedArtifact?.entityId ?? '',
                       name: selectedArtifact?.name ?? '',
                     },
                   })),
@@ -218,8 +219,8 @@ const BAIImportArtifactModal = ({
                   title={t(
                     'comp:BAIImportArtifactModal.OnlySCANNEDVersionsCanBePulled',
                   )}
-                  iconProps={{ style: { color: token.colorInfo } }}
-                  style={{ marginRight: token.marginXS }}
+                  iconProps={{ style: { color: token('--color-info') } }}
+                  style={{ marginRight: token('--spacing-2') }}
                 />
               }
               showIcon

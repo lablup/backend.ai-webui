@@ -3,128 +3,100 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
-import {
-  useCurrentUserProjectRolesQuery,
-  PermissionNestedFilter,
-  RBACElementType,
-} from '../__generated__/useCurrentUserProjectRolesQuery.graphql';
+import { useCurrentUserProjectRolesQuery } from '../__generated__/useCurrentUserProjectRolesQuery.graphql';
+import { useAccessibleProjects } from './useAccessibleProjects';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useUrlProjectValidity } from './useUrlProjectValidity';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface CurrentUserProjectRolesResult {
+interface CurrentUserProjectRolesResult {
   /** `true` when the authenticated user is a super-admin (derived from baiClient). */
   isSuperAdmin: boolean;
-  /** Domain names the user has domain-admin rights over (derived from baiClient for now). */
-  domainAdminDomains: string[];
   /**
-   * Project UUIDs the user has project-admin rights over. Sourced from each
-   * role's `scopes` connection, narrowed to `scopeType === 'PROJECT'`.
-   * Match directly against `useCurrentProject().id` via `Array.includes`.
+   * UUIDs of the user's member projects on which they hold the `scope_admin`
+   * permission, through any scope that governs the project.
    */
   projectAdminIds: string[];
 }
 
+// `myAtomicBulkScopePermissions` refuses more than 100 targets.
+const MAX_PERMISSION_TARGETS = 100;
+
 /**
- * Hook that inspects the current user's RBAC role assignments and reports which
- * projects they have project-admin scope over.
- *
- * Uses the `myRoles` query (added in core 26.3.0). On older cores that do not
- * implement it, `@catch(to: RESULT)` makes the field resolve to `{ ok: false }`
- * and the hook returns empty admin arrays instead of throwing — so general
- * pages continue to render.
- *
- * Super-admin / domain-admin detection is sourced from the backendaiclient
- * (the legacy signals the existing codebase already relies on), since those
- * roles are outside the per-project scope this hook is concerned with.
+ * Hook that reports which projects the header's selector lists grant the
+ * `scope_admin` permission, asked through `myAtomicBulkScopePermissions`.
+ * A super-admin bypasses RBAC, so every listed project counts for them.
+ * `@catch(to: RESULT)` keeps general pages rendering when the query fails.
  */
 export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
-  const PROJECT_ADMIN_PAGE = 'PROJECT_ADMIN_PAGE' satisfies RBACElementType;
-  const permissionFilter: PermissionNestedFilter = {
-    // Cast confined to the one field the generated type can't model.
-    entityType: (baiClient.supports('rbac-filter-wrapper')
-      ? { equals: PROJECT_ADMIN_PAGE }
-      : PROJECT_ADMIN_PAGE) as PermissionNestedFilter['entityType'],
-  };
+  // The same member list the header's project selector renders.
+  const { accessibleProjects, personalProject } = useAccessibleProjects();
+  const memberProjectIds = _.uniq(
+    _.compact([
+      ..._.map(accessibleProjects, (project) => project?.id),
+      personalProject?.id,
+    ]),
+  )
+    .sort()
+    .slice(0, MAX_PERMISSION_TARGETS);
 
   const data = useLazyLoadQuery<useCurrentUserProjectRolesQuery>(
     graphql`
-      query useCurrentUserProjectRolesQuery(
-        $permissionFilter: PermissionNestedFilter
-      ) {
-        myRolesResult: myRoles(
-          first: 100
-          filter: { permission: $permissionFilter }
+      query useCurrentUserProjectRolesQuery($targets: [PermissionTarget!]!) {
+        projectAdminPermissions: myAtomicBulkScopePermissions(
+          input: { targets: $targets }
         ) @catch(to: RESULT) {
-          edges {
-            node {
-              id
-              role {
-                id
-                scopes(first: 1) {
-                  edges {
-                    node {
-                      scopeId
-                      scopeType
-                    }
-                  }
-                }
-              }
-            }
+          items {
+            scopeId
+            permissions
           }
         }
       }
     `,
-    { permissionFilter },
     {
-      // store-or-network keeps the result cached across pages for the session.
-      fetchPolicy: baiClient.supports('my-roles')
-        ? 'store-or-network'
-        : 'store-only',
+      targets: _.map(memberProjectIds, (scopeId) => ({
+        scopeType: 'project',
+        scopeId,
+        entityType: 'scope_admin',
+      })),
+    },
+    {
+      fetchPolicy:
+        memberProjectIds.length > 0 ? 'store-or-network' : 'store-only',
     },
   );
 
-  const ids = new Set<string>();
-  if (data.myRolesResult?.ok === true) {
-    for (const assignmentEdge of data.myRolesResult.value?.edges ?? []) {
-      for (const scopeEdge of assignmentEdge?.node?.role?.scopes?.edges ?? []) {
-        const scope = scopeEdge?.node;
-        if (scope?.scopeType === 'PROJECT' && scope.scopeId) {
-          ids.add(scope.scopeId);
-        }
-      }
-    }
-  }
-  // Sort for deterministic output across fetches.
-  const projectAdminIds = Array.from(ids).sort();
+  const projectAdminIds =
+    data.projectAdminPermissions?.ok === true
+      ? _.uniq(
+          _.map(
+            _.filter(
+              data.projectAdminPermissions.value?.items,
+              (item) => item.permissions.length > 0,
+            ),
+            'scopeId',
+          ),
+        ).sort()
+      : [];
 
   const isSuperAdmin: boolean = !!baiClient?.is_superadmin;
-  // Domain-admin detection via `myRoles` is out of scope for this PR (no stable
-  // signal yet agreed with backend). Fall back to the existing baiClient
-  // heuristic: non-super admins whose legacy role === 'admin'.
-  const isLegacyAdmin: boolean = !!baiClient?.is_admin && !isSuperAdmin;
-  const domainName: string | undefined =
-    typeof baiClient?.current_domain === 'string'
-      ? baiClient.current_domain
-      : baiClient?._config?.domainName;
-  const domainAdminDomains: string[] =
-    isLegacyAdmin && domainName ? [domainName] : [];
 
   return {
     isSuperAdmin,
-    domainAdminDomains,
     projectAdminIds,
   };
 };
 
-export type EffectiveAdminRole =
-  'superadmin' | 'domainAdmin' | 'currentProjectAdmin' | 'none';
+export type EffectiveAdminRole = 'superadmin' | 'currentProjectAdmin' | 'none';
 
 /**
  * Derived hook returning the user's effective admin role with priority:
- * super > domain > project > none.
+ * superadmin > project > none. The legacy `admin` role (domain admin) gets no
+ * admin tier of its own.
  *
  * Project-admin rights are evaluated against the project the URL names
  * (`/project/:projectName/*`), falling back to the ambient current-project
@@ -135,16 +107,23 @@ export type EffectiveAdminRole =
  * what converges the atom to the URL — from ever mounting.
  */
 export const useEffectiveAdminRole = (): EffectiveAdminRole => {
-  const { isSuperAdmin, domainAdminDomains, projectAdminIds } =
-    useCurrentUserProjectRoles();
+  const { isSuperAdmin } = useCurrentUserProjectRoles();
+  const isCurrentProjectAdmin = useIsCurrentProjectAdmin();
 
+  if (isSuperAdmin) return 'superadmin';
+  if (isCurrentProjectAdmin) return 'currentProjectAdmin';
+  return 'none';
+};
+
+/**
+ * Whether the user holds a project-scoped admin role in the target project
+ * (URL project, else the current-project atom), regardless of superadmin
+ * rights.
+ */
+export const useIsCurrentProjectAdmin = (): boolean => {
+  const { projectAdminIds } = useCurrentUserProjectRoles();
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
   const currentProjectId = useCurrentProjectValue()?.id;
   const targetProjectId = urlProjectName ? resolvedId : currentProjectId;
-
-  if (isSuperAdmin) return 'superadmin';
-  if (domainAdminDomains.length > 0) return 'domainAdmin';
-  if (targetProjectId && projectAdminIds.includes(targetProjectId))
-    return 'currentProjectAdmin';
-  return 'none';
+  return !!targetProjectId && projectAdminIds.includes(targetProjectId);
 };

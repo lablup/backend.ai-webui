@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<57ca6b883b0e41987ba279ca20a9adab>>
+ * @generated SignedSource<<1e068e6b0952dcee61e2a11f16d70121>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type ModelCardV2OrderField = "CREATED_AT" | "NAME" | "%future added value";
+export type ModelCardV2OrderField = "ACCESS_LEVEL" | "ARCHITECTURE" | "AUTHOR" | "CATEGORY" | "CREATED_AT" | "CREATOR_ID" | "DOMAIN_NAME" | "ENTITY_ID" | "LICENSE" | "MODEL_VERSION" | "NAME" | "PROJECT_ID" | "TASK" | "TITLE" | "UPDATED_AT" | "VFOLDER_ID" | "%future added value";
 export type ProjectModelCardV2Scope = {
   projectId: string;
 };
@@ -18,10 +18,30 @@ export type ModelCardV2Filter = {
   AND?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
   NOT?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
   OR?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
+  accessLevel?: StringFilter | null | undefined;
+  architecture?: StringFilter | null | undefined;
+  author?: StringFilter | null | undefined;
+  category?: StringFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
   domainName?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  license?: StringFilter | null | undefined;
+  minResource?: ModelCardV2ResourceRequirementNestedFilter | null | undefined;
+  modelVersion?: StringFilter | null | undefined;
   name?: StringFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
   storageHost?: StringFilter | null | undefined;
+  task?: StringFilter | null | undefined;
+  title?: StringFilter | null | undefined;
+  updatedAt?: NullableDateTimeFilter | null | undefined;
+  vfolderId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -45,11 +65,36 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
   equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type NullableDateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  isNull?: boolean | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type ModelCardV2ResourceRequirementNestedFilter = {
+  every?: ModelCardV2ResourceRequirementFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ModelCardV2ResourceRequirementFilter | null | undefined;
+  some?: ModelCardV2ResourceRequirementFilter | null | undefined;
+};
+export type ModelCardV2ResourceRequirementFilter = {
+  minQuantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: any | null | undefined;
+  greaterThan?: any | null | undefined;
+  greaterThanOrEqual?: any | null | undefined;
+  lessThan?: any | null | undefined;
+  lessThanOrEqual?: any | null | undefined;
+  notEquals?: any | null | undefined;
 };
 export type ModelCardV2OrderBy = {
   direction?: string;
@@ -67,8 +112,9 @@ export type ModelStoreListPageV2Query$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly entityId: string;
         readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"ModelStoreListPageV2_ModelCardV2Fragment">;
+        readonly " $fragmentSpreads": FragmentRefs<"ModelStoreListPageV2_ModelCardV2Fragment" | "WebMCPModelCardListToolsFragment">;
       };
     }>;
   } | null | undefined;
@@ -144,6 +190,13 @@ v7 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -184,10 +237,16 @@ return {
                 "plural": false,
                 "selections": [
                   (v7/*: any*/),
+                  (v8/*: any*/),
                   {
                     "args": null,
                     "kind": "FragmentSpread",
                     "name": "ModelStoreListPageV2_ModelCardV2Fragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "WebMCPModelCardListToolsFragment"
                   }
                 ],
                 "storageKey": null
@@ -240,6 +299,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v7/*: any*/),
+                  (v8/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -328,16 +388,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dbde5904adf578002ddc9f413150947d",
+    "cacheID": "1f0cc930e8ec02616b6162daf22d5803",
     "id": null,
     "metadata": {},
     "name": "ModelStoreListPageV2Query",
     "operationKind": "query",
-    "text": "query ModelStoreListPageV2Query(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $orderBy: [ModelCardV2OrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...ModelStoreListPageV2_ModelCardV2Fragment\n      }\n    }\n  }\n}\n\nfragment ModelStoreListPageV2_ModelCardV2Fragment on ModelCardV2 {\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  updatedAt\n  createdAt\n  availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n  }\n}\n"
+    "text": "query ModelStoreListPageV2Query(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $orderBy: [ModelCardV2OrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        ...ModelStoreListPageV2_ModelCardV2Fragment\n        ...WebMCPModelCardListToolsFragment\n      }\n    }\n  }\n}\n\nfragment ModelStoreListPageV2_ModelCardV2Fragment on ModelCardV2 {\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  updatedAt\n  createdAt\n  availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n  }\n}\n\nfragment WebMCPModelCardListToolsFragment on ModelCardV2 {\n  entityId\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  createdAt\n  updatedAt\n}\n"
   }
 };
 })();
 
-(node as any).hash = "deba47dc7280cb92b05271fb176f72c7";
+(node as any).hash = "7410ae52d643ee43d1a1f3f2e0291f3b";
 
 export default node;

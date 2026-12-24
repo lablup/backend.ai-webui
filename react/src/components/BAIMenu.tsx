@@ -35,7 +35,7 @@
    `isHeaderHidden` instead of an emptied label.
 */
 import AstryxRouterLink from './AstryxRouterLink';
-import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { SideNavItem, SideNavSection } from '@lablup/ui-common/SideNav';
 import React from 'react';
 
 /**
@@ -44,7 +44,7 @@ import React from 'react';
  * so both the general and the admin menu, which have different `group`
  * unions, satisfy it.
  */
-export interface BAIMenuItem {
+interface BAIMenuItem {
   key: string;
   labelText: string;
   icon?: React.ReactNode;
@@ -53,14 +53,14 @@ export interface BAIMenuItem {
   onClick?: () => void;
 }
 
-export interface BAIMenuGroup {
+interface BAIMenuGroup {
   type: 'group';
   name: string;
   labelText: string;
   children: Array<BAIMenuItem>;
 }
 
-export type BAIMenuEntry = BAIMenuItem | BAIMenuGroup;
+type BAIMenuEntry = BAIMenuItem | BAIMenuGroup;
 
 interface BAIMenuProps {
   items: Array<BAIMenuEntry | undefined | null | false>;

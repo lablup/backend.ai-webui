@@ -24,8 +24,8 @@
                            owns the state, incl. the `[` shortcut, and draws
                            its own hover-revealed toggle)
    breakpoint="md"      -> the caller's `useBAIBreakpoint()` effect
-                           (RESPONSIVE-POLICY R3; Astryx has no breakpoint
-                           system, MAPPING §3.9)
+                           (ADR 0020 R3; Astryx has no breakpoint
+                           system)
    trigger={null}       -> `hasButton: false`
    children             -> split into SideNav's `header` / `children` /
                            `footer` slots, which is what the hand-rolled
@@ -36,7 +36,7 @@
  - The nested `ConfigProvider algorithm={darkAlgorithm}` that gave the sider
    an independent light/dark polarity: the Astryx equivalent is a nested
    `<Theme mode>`, and the caller (`WebUISider`) owns that decision via
-   `AstryxReverseTheme`, so this shell no longer re-themes anything (P11).
+   `WebUIThemeProvider mode="invert"`, so this shell no longer re-themes anything (P11).
  - `boxShadow: '0px 0px 10px rgba(0,0,0,0.10)'` on the rail — kept, because
    it is the only thing separating the sider from the content column in the
    light theme, and it is a plain CSS value, not an antd token.
@@ -65,11 +65,11 @@
  rail's own box.
 */
 import './BAISider.css';
-import { SideNav } from '@astryxdesign/core/SideNav';
+import { SideNav } from '@lablup/ui-common/SideNav';
 import classNames from 'classnames';
 import React from 'react';
 
-export interface BAISiderProps {
+interface BAISiderProps {
   className?: string;
   /**
    * Ref to the shell (the rail's positioning/hover box), not to `SideNav`
@@ -92,14 +92,7 @@ export interface BAISiderProps {
   children?: React.ReactNode;
 }
 
-/**
- * The legacy antd `Layout.Sider` metrics, restored (see the `width` note in
- * the file header). These constants are the single source of truth for
- * callers that need the rail's footprint; the values themselves are applied
- * in the theme (expanded, `SIDE_NAV_DENSITY`) and in `BAISider.css`
- * (collapsed, `.bai-sider--collapsed`) — Astryx `SideNav` takes no width prop.
- */
-export const COLLAPSED_SIDER_WIDTH = 74;
+/** The expanded rail's footprint, for callers; the theme (`SIDE_NAV_DENSITY`) applies it. */
 export const SIDER_WIDTH = 240;
 
 const BAISider: React.FC<BAISiderProps> = ({

@@ -20,9 +20,9 @@ import { useMatches } from 'react-router-dom';
  * Routes without an `access` handle (own or inherited) are open to every
  * authenticated user.
  */
-export type RouteAccessRequirement = 'superadmin' | 'admin' | 'projectAdmin';
+type RouteAccessRequirement = 'superadmin' | 'admin' | 'projectAdmin';
 
-export type RouteAccessDecision =
+type RouteAccessDecision =
   | 'allowed'
   | 'unauthorized'
   | 'blocked'
@@ -77,12 +77,9 @@ export const useRouteAccessDecision = (): RouteAccessDecision => {
 
   if (access) {
     const allowed =
-      access === 'superadmin'
+      access === 'superadmin' || access === 'admin'
         ? effectiveAdminRole === 'superadmin'
-        : access === 'admin'
-          ? effectiveAdminRole === 'superadmin' ||
-            effectiveAdminRole === 'domainAdmin'
-          : effectiveAdminRole !== 'none';
+        : effectiveAdminRole !== 'none';
     if (!allowed) {
       return 'unauthorized';
     }

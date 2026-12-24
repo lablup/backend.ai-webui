@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5e1bf6250f4b350472d0020a7c8d5aae>>
+ * @generated SignedSource<<74ad996d4328f6d246e07fc32ba9e67a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,15 @@ import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type PresetTarget = "ARGS" | "ENV" | "%future added value";
 export type PresetValueType = "BOOL" | "FLAG" | "FLOAT" | "INT" | "STR" | "%future added value";
-export type RuntimeVariantPresetOrderField = "CREATED_AT" | "NAME" | "RANK" | "%future added value";
+export type RuntimeVariantPresetOrderField = "ADDED_VERSION" | "CREATED_AT" | "DEPRECATED_VERSION" | "NAME" | "RANK" | "%future added value";
 export type RuntimeVariantPresetFilter = {
   AND?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
   NOT?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
   OR?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
   runtimeVariantId?: UUIDFilter | null | undefined;
+  runtimeVersion?: string | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -63,6 +65,7 @@ export type useRuntimeParameterSchemaPresetsQuery$data = {
         readonly category: string | null | undefined;
         readonly description: string | null | undefined;
         readonly displayName: string | null | undefined;
+        readonly entityId: string;
         readonly id: string;
         readonly name: string;
         readonly rank: number;
@@ -175,6 +178,13 @@ v3 = {
               "args": null,
               "kind": "ScalarField",
               "name": "id",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "entityId",
               "storageKey": null
             },
             {
@@ -398,16 +408,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a60c7187a8a98fe197d4e2f0ffe9e553",
+    "cacheID": "e0f6f205436947047e5d0259273a9224",
     "id": null,
     "metadata": {},
     "name": "useRuntimeParameterSchemaPresetsQuery",
     "operationKind": "query",
-    "text": "query useRuntimeParameterSchemaPresetsQuery(\n  $filter: RuntimeVariantPresetFilter\n  $orderBy: [RuntimeVariantPresetOrderBy!]\n) {\n  runtimeVariantPresetsResult: runtimeVariantPresets(filter: $filter, orderBy: $orderBy, first: 100) {\n    edges {\n      node {\n        id\n        name\n        description\n        rank\n        category\n        displayName\n        required @since(version: \"26.4.4\")\n        targetSpec {\n          presetTarget\n          valueType\n          defaultValue\n          key\n        }\n        uiOption {\n          uiType\n          slider {\n            min\n            max\n            step\n          }\n          number {\n            min\n            max\n          }\n          choices {\n            items {\n              value\n              label\n            }\n          }\n          text {\n            placeholder\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query useRuntimeParameterSchemaPresetsQuery(\n  $filter: RuntimeVariantPresetFilter\n  $orderBy: [RuntimeVariantPresetOrderBy!]\n) {\n  runtimeVariantPresetsResult: runtimeVariantPresets(filter: $filter, orderBy: $orderBy, first: 100) {\n    edges {\n      node {\n        id\n        entityId\n        name\n        description\n        rank\n        category\n        displayName\n        required\n        targetSpec {\n          presetTarget\n          valueType\n          defaultValue\n          key\n        }\n        uiOption {\n          uiType\n          slider {\n            min\n            max\n            step\n          }\n          number {\n            min\n            max\n          }\n          choices {\n            items {\n              value\n              label\n            }\n          }\n          text {\n            placeholder\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eb11f28932562bb0bc22819e3555441d";
+(node as any).hash = "d34e09b4e2ba3bd0a65813bd8fabbf5d";
 
 export default node;

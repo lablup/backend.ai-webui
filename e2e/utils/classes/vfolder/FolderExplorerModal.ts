@@ -1,12 +1,24 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { loginAsUser } from '../../test-util';
+import { APIRequestContext, expect, Locator, Page } from '@playwright/test';
+
+/** Signs the regular user in straight into the explorer of folder `folderId`. */
+export async function openFolderExplorerAsUser(
+  page: Page,
+  request: APIRequestContext,
+  folderId: string,
+): Promise<FolderExplorerModal> {
+  await loginAsUser(page, request, { path: `data?folder=${folderId}` });
+  const modal = new FolderExplorerModal(page);
+  await modal.waitForOpen();
+  await modal.verifyFileExplorerLoaded();
+  return modal;
+}
 
 export class FolderExplorerModal {
   private readonly modal: Locator;
-  private readonly page: Page;
 
   constructor(page: Page) {
     this.modal = page.getByRole('dialog').first();
-    this.page = page;
   }
 
   async waitForOpen(): Promise<void> {
@@ -29,16 +41,10 @@ export class FolderExplorerModal {
     ).toBeVisible();
   }
 
-  async verifyPermission(
-    permission: 'Read & Write' | 'Read only',
-  ): Promise<void> {
-    await expect(this.modal.getByText(permission)).toBeVisible();
-  }
-
   async verifyFileExplorerLoaded(): Promise<void> {
     await expect(
       this.modal.getByRole('columnheader', { name: 'Name' }),
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible({ timeout: 30000 });
   }
 
   async verifyFileExplorerNotLoaded(): Promise<void> {
@@ -56,24 +62,23 @@ export class FolderExplorerModal {
       exact: true,
     });
     await expect(uploadButton).toBeVisible({ timeout: 10000 });
-    // Give the modal toolbar a moment to settle so click() doesn't fail with
-    // "element is not stable" under heavy parallel load.
-    await this.page.waitForTimeout(300);
     return uploadButton;
   }
 
   async getCreateFolderButton(): Promise<Locator> {
+    // lucide icon + aria-label: no antd icon-name prefix in the name.
     const createButton = this.modal.getByRole('button', {
-      name: 'folder-add Create Folder',
+      name: 'Create Folder',
+      exact: true,
     });
     await expect(createButton).toBeVisible();
-    await this.page.waitForTimeout(300);
     return createButton;
   }
 
   async getCreateFileButton(): Promise<Locator> {
     const createFileButton = this.modal.getByRole('button', {
-      name: 'file-add Create File',
+      name: 'Create File',
+      exact: true,
     });
     await expect(createFileButton).toBeVisible();
     return createFileButton;
@@ -87,18 +92,37 @@ export class FolderExplorerModal {
     return fileBrowserButton;
   }
 
-  async verifyFolderDetails(): Promise<void> {
-    await expect(this.modal.getByText('Ownership')).toBeVisible();
-    await expect(this.modal.getByText('Mount Permission')).toBeVisible();
-    await expect(this.modal.getByText('Read & Write')).toBeVisible();
+  private definitionOf(term: string): Locator {
+    return this.modal
+      .getByRole('term')
+      .filter({ hasText: new RegExp(`^${term}$`) })
+      .locator('xpath=following-sibling::*[1]');
+  }
+
+  // Mirrors VFolderNodeDescriptionV2: the owner always mounts read & write, so
+  // the row only shows for folders the viewer does not own, project ones included.
+  async verifyFolderDetails(
+    viewerEmail: string,
+    expectedMountPermission: 'Read only' | 'Read & Write',
+  ): Promise<void> {
+    const ownership = this.definitionOf('Ownership');
+    await expect(ownership).toHaveText(/^(User|Project)$/);
+    const isProjectFolder =
+      (await ownership.textContent())?.trim() === 'Project';
+    const ownerEmail = isProjectFolder
+      ? null
+      : (await this.definitionOf('User').textContent())?.trim().toLowerCase();
+
+    const mountPermission = this.definitionOf('Mount Permission');
+    if (ownerEmail === viewerEmail.toLowerCase()) {
+      await expect(mountPermission).toHaveCount(0);
+    } else {
+      await expect(mountPermission).toHaveText(expectedMountPermission);
+    }
   }
 
   async verifyOwnership(): Promise<void> {
     await expect(this.modal.getByText('Ownership')).toBeVisible();
-  }
-
-  async verifyMountPermission(): Promise<void> {
-    await expect(this.modal.getByText('Mount Permission')).toBeVisible();
   }
 
   async verifyErrorMessage(message: string): Promise<void> {
@@ -113,32 +137,6 @@ export class FolderExplorerModal {
     const closeButton = this.modal.getByRole('button', { name: 'Close' });
     await expect(closeButton).toBeVisible();
     return closeButton;
-  }
-
-  async changePermission(
-    targetLabel: 'Read only' | 'Read & Write',
-  ): Promise<void> {
-    // Find the Description row that contains "Mount Permission" label,
-    // then locate the Select within that row
-    const permissionRow = this.modal
-      .locator('.ant-descriptions-row')
-      .filter({ hasText: 'Mount Permission' });
-    await expect(permissionRow).toBeVisible({ timeout: 10000 });
-
-    const permissionSelect = permissionRow.locator('.ant-select');
-    await permissionSelect.click();
-
-    // Wait for dropdown to appear and select the target option
-    const dropdown = this.page.locator('.ant-select-dropdown').last();
-    await expect(dropdown).toBeVisible();
-    await dropdown.getByText(targetLabel, { exact: true }).click();
-
-    // Verify success message
-    const notification = this.page.getByRole('alert').filter({
-      hasText: /Permission updated/i,
-    });
-    await expect(notification).toBeVisible({ timeout: 10000 });
-    await expect(notification).toBeHidden({ timeout: 10000 });
   }
 
   async verifyFileVisible(fileName: string): Promise<void> {

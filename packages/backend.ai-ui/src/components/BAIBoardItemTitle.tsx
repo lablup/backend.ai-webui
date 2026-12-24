@@ -1,67 +1,54 @@
-import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
-import { theme } from '../theme-shim';
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Adapter over ui-common `BoardItemTitle` (FR-4054): keeps `extra` and the
+ CircleHelp tooltip glyph. In an untitled `BAIBoard` item, the first one renders
+ in the item's header row (ui-common `Board`); `inline` keeps it in the body.
+*/
 import BAIFlex from './BAIFlex';
-import { Heading } from '@astryxdesign/core/Text';
+import {
+  BoardItemTitle,
+  type BoardItemTitleProps,
+} from '@lablup/ui-common/components/BoardItemTitle';
+import { CircleHelp } from 'lucide-react';
 import React from 'react';
 
-export interface BAIBoardItemTitleProps {
-  title: React.ReactNode | string;
-  tooltip?: React.ReactNode;
+export interface BAIBoardItemTitleProps extends Omit<
+  BoardItemTitleProps,
+  'endContent'
+> {
   extra?: React.ReactNode;
-  style?: React.CSSProperties;
 }
 
-// Context-local: above the table's fixed columns (calculated per column count),
-// below `BAI_Z_INDEX.appHeader` (see `styles/zIndexLadder.ts`).
-const Z_INDEX_IN_BAI_BOARD_ITEM_TITLE = 50;
-
 const BAIBoardItemTitle: React.FC<BAIBoardItemTitleProps> = ({
-  title,
-  tooltip,
   extra,
-  style,
+  tooltipIcon = <CircleHelp size="1em" />,
+  ...titleProps
 }) => {
-  const { token } = theme.useToken();
-
+  'use memo';
+  const { title } = titleProps;
   return (
-    <BAIFlex
-      align="center"
-      justify="between"
-      style={{
-        paddingBlock: token.paddingMD,
-        flexShrink: 0,
-        position: 'sticky',
-        top: 0,
-        backgroundColor: token.colorBgContainer,
-        zIndex: Z_INDEX_IN_BAI_BOARD_ITEM_TITLE,
-        ...style,
-      }}
-      gap="xs"
-      wrap="wrap"
-    >
-      <BAIFlex gap={'xs'} align="center" wrap="wrap">
-        {typeof title === 'string' ? (
-          // antd Typography.Title level={5} = 16px. `level={3}` was picked when
-          // Astryx's heading ramp still started three rungs lower (h3 = 17px);
-          // once `ANTD_ALIGN_TOKENS` restored the antd scale (38/30/24/20/16),
-          // 16px moved to `level={5}` and h3 became 24px. Re-levelled by
-          // RENDERED SIZE, which is what the original choice was tracking.
-          <Heading level={5}>{title}</Heading>
-        ) : (
+    <BoardItemTitle
+      {...titleProps}
+      title={
+        typeof title === 'string' || title == null ? (
           title
-        )}
-        {tooltip ? <BAIQuestionIconWithTooltip title={tooltip} /> : null}
-      </BAIFlex>
-
-      <BAIFlex
-        gap={'xs'}
-        align="center"
-        justify="end"
-        style={{ marginLeft: 'auto' }}
-      >
-        {extra}
-      </BAIFlex>
-    </BAIFlex>
+        ) : (
+          // A node title (often a `BAIFlex` row, which never shrinks) gets a block
+          // that does, so the row wraps inside a narrow item instead of overflowing.
+          <BAIFlex
+            direction="column"
+            align="stretch"
+            style={{ flex: '0 1 auto', minWidth: 0 }}
+          >
+            {title}
+          </BAIFlex>
+        )
+      }
+      tooltipIcon={tooltipIcon}
+      endContent={extra}
+    />
   );
 };
 

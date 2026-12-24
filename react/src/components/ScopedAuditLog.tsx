@@ -1,6 +1,5 @@
 import type {
   AuditLogOrderBy,
-  AuditLogScope,
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { convertToOrderBy } from '../helper';
@@ -22,8 +21,6 @@ import {
   usePreloadedQuery,
   UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
-
-export type { AuditLogScope };
 
 export const ScopedAuditLogQuery = graphql`
   query ScopedAuditLogQuery(
@@ -50,7 +47,7 @@ export const ScopedAuditLogQuery = graphql`
   }
 `;
 
-export interface ScopedAuditLogProps extends Omit<
+interface ScopedAuditLogProps extends Omit<
   BAIAuditLogNodesProps,
   | 'auditLogFrgmt'
   | 'loading'
@@ -116,15 +113,22 @@ const ScopedAuditLog = ({
           filterProperties={[
             {
               key: 'status',
-              propertyLabel: t('auditLog.Status'),
+              propertyLabel: t('auditLog.Result'),
               type: 'enum',
               strictSelection: true,
               options: [
-                { label: 'SUCCESS', value: 'SUCCESS' },
-                { label: 'ERROR', value: 'ERROR' },
-                { label: 'RUNNING', value: 'RUNNING' },
-                { label: 'UNKNOWN', value: 'UNKNOWN' },
+                { label: t('auditLog.ResultSuccess'), value: 'SUCCESS' },
+                { label: t('auditLog.ResultFailed'), value: 'ERROR' },
+                { label: t('auditLog.ResultDenied'), value: 'DENIED' },
+                { label: t('auditLog.ResultRunning'), value: 'RUNNING' },
+                { label: t('auditLog.ResultUnknown'), value: 'UNKNOWN' },
               ],
+            },
+            {
+              key: 'actionName',
+              propertyLabel: t('auditLog.Action'),
+              type: 'string',
+              fixedOperator: 'contains',
             },
             {
               key: 'operation',

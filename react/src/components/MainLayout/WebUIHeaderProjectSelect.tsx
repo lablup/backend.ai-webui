@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { modal } from '../../app-shim';
-import { buildPath, MENU_KEY_TO_SCOPE_FEATURE } from '../../helper/pathBuilder';
+import { buildPath, featureKeyInScope } from '../../helper/pathBuilder';
 import { useCurrentDomainValue, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import {
@@ -23,13 +23,13 @@ import {
 import { useThemeMode } from '../../hooks/useThemeMode';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import { useWebUIMenuItems } from '../../hooks/useWebUIMenuItems';
-import { useBAIBreakpoint } from '../../theme-shim';
 import ProjectSelect from '../ProjectSelect';
-import { Text } from '@astryxdesign/core/Text';
-import { MediaTheme } from '@astryxdesign/core/theme';
+import { Text } from '@lablup/ui-common/Text';
+import { MediaTheme } from '@lablup/ui-common/theme';
 import {
   ANTD_REVERSED_BAND_OVERLAYS,
   useSessionStorageState,
+  useBAIBreakpoint,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useState, useTransition } from 'react';
@@ -61,7 +61,6 @@ const WebUIHeaderProjectSelect: React.FC = () => {
   const currentDomainName = useCurrentDomainValue();
   const currentProject = useCurrentProjectValue();
   const setCurrentProject = useSetCurrentProject();
-  // RESPONSIVE-POLICY R3: `Grid.useBreakpoint()` → theme-shim hook.
   const gridBreakpoint = useBAIBreakpoint();
   const webuiNavigate = useWebUINavigate();
   const matches = useMatches();
@@ -73,10 +72,11 @@ const WebUIHeaderProjectSelect: React.FC = () => {
   // Checked against the selector's own accessible-project source (FR-3388) so
   // this can never disagree with what the selector renders.
   const activeProjectName = useActiveProjectName();
-  const { accessibleProjects } = useAccessibleProjects();
-  const accessibleProjectNames = _.compact(
-    _.map(accessibleProjects, (project) => project?.name),
-  );
+  const { accessibleProjects, personalProject } = useAccessibleProjects();
+  const accessibleProjectNames = _.compact([
+    ..._.map(accessibleProjects, (project) => project?.name),
+    personalProject?.name,
+  ]);
   // A router-owned 404 outside any project context (e.g. an invalid scope
   // prefix like `/admi/...`) corresponds to no project at all — show the
   // selector placeholder there too. Scoped 404s under a valid
@@ -135,7 +135,7 @@ const WebUIHeaderProjectSelect: React.FC = () => {
       {/* Same reversed-band context as the rest of the header — see
           `WebUIHeader.tsx`. */}
       <MediaTheme mode={bandMediaMode}>
-        {gridBreakpoint.sm && (
+        {gridBreakpoint.lg && (
           <Text type="large" weight="semibold">
             {t('webui.menu.Project')}
           </Text>
@@ -146,7 +146,7 @@ const WebUIHeaderProjectSelect: React.FC = () => {
         ghost
         popupMatchSelectWidth={false}
         style={{
-          minWidth: 100,
+          minWidth: gridBreakpoint.sm ? 100 : 64,
           maxWidth: gridBreakpoint.lg ? undefined : 150,
           // Lands on the Selector TRIGGER, re-declaring the band wash the
           // theme's `field` entry neutralises for the popup panel below it
@@ -158,6 +158,9 @@ const WebUIHeaderProjectSelect: React.FC = () => {
         className="non-draggable"
         showSearch
         domain={currentDomainName}
+        personalProject={personalProject}
+        lockPersonalProject={false}
+        labelPersonalProjectAsMine
         value={
           isProjectChanging
             ? optimisticProjectId
@@ -206,10 +209,9 @@ const WebUIHeaderProjectSelect: React.FC = () => {
                 // project segment to the NEW project, so the project-scope
                 // layout does not sync the atom back to the old project.
                 const fallbackFeature =
-                  currentMenuKey &&
-                  MENU_KEY_TO_SCOPE_FEATURE[currentMenuKey]?.scope === 'project'
-                    ? MENU_KEY_TO_SCOPE_FEATURE[currentMenuKey].featureKey
-                    : 'session';
+                  (currentMenuKey &&
+                    featureKeyInScope(currentMenuKey, 'project')) ||
+                  'session';
                 let target = buildPath(
                   'project',
                   fallbackFeature,

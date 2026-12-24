@@ -2,19 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- `AstryxAdminTheme` applies through a wrapper element, so a portalled modal is
+ The admin `WebUIThemeProvider` applies through a wrapper element, so a portalled modal is
  no longer its DOM descendant. Theme CSS is `@scope`d to `[data-astryx-theme]`,
  which makes the nearest such ancestor the whole measurement (FR-3578 T7).
 */
 import { ThemeModeProvider } from '../hooks/useThemeMode';
-import AstryxAdminTheme from './AstryxAdminTheme';
-import AstryxBrandTheme from './AstryxBrandTheme';
+import WebUIThemeProvider from './WebUIThemeProvider';
 import { resolveRoleTheme } from './resolveRoleTheme';
-import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
-import { Layout, LayoutContent } from '@astryxdesign/core/Layout';
-import { MediaTheme } from '@astryxdesign/core/theme';
+import { useWebUIThemes } from './useWebUIThemes';
+import { Layout, LayoutContent } from '@lablup/ui-common/Layout';
+import { Modal, ModalHeader } from '@lablup/ui-common/Modal';
+import { MediaTheme } from '@lablup/ui-common/theme';
 import { render, screen } from '@testing-library/react';
-import { BAIDialog } from 'backend.ai-ui';
 import { describe, expect, it, vi } from 'vitest';
 
 // `useCustomThemeConfig` reaches into `useBAISetting`, which drags in
@@ -29,20 +28,27 @@ const adminName = resolveRoleTheme(undefined, 'admin').name;
 
 const modalBody = (
   <Layout
-    header={<DialogHeader title="Admin modal" />}
+    header={<ModalHeader title="Admin modal" />}
     content={<LayoutContent>body</LayoutContent>}
   />
 );
 
+const AdminRegion = ({ children }: { children: React.ReactNode }) => {
+  const { brand, admin } = useWebUIThemes();
+  return (
+    <WebUIThemeProvider theme={brand} mode="light">
+      <WebUIThemeProvider theme={admin}>
+        <span data-testid="in-region">admin region</span>
+        {children}
+      </WebUIThemeProvider>
+    </WebUIThemeProvider>
+  );
+};
+
 const renderInAdminRegion = (children: React.ReactNode) =>
   render(
     <ThemeModeProvider>
-      <AstryxBrandTheme mode="light">
-        <AstryxAdminTheme>
-          <span data-testid="in-region">admin region</span>
-          {children}
-        </AstryxAdminTheme>
-      </AstryxBrandTheme>
+      <AdminRegion>{children}</AdminRegion>
     </ThemeModeProvider>,
   );
 
@@ -64,23 +70,24 @@ describe('nested Astryx theme across a portal', () => {
     );
   });
 
-  it('kept the admin theme by DOM ancestry while the dialog was non-portalled', () => {
+  it('keeps the admin theme by DOM ancestry for a non-portalled dialog', () => {
     renderInAdminRegion(
-      <Dialog isOpen onOpenChange={vi.fn()} aria-label="Native dialog">
+      <Modal isInline isOpen onOpenChange={vi.fn()} aria-label="Inline dialog">
         {modalBody}
-      </Dialog>,
+      </Modal>,
     );
 
     expect(
-      nearestThemeOf(screen.getByRole('dialog', { name: 'Native dialog' })),
+      // An inline dialog exposes no dialog role; its title is in the same tree.
+      nearestThemeOf(screen.getByRole('heading', { name: 'Admin modal' })),
     ).toBe(adminName);
   });
 
   it('keeps a portalled modal on the admin theme it was opened from', () => {
     renderInAdminRegion(
-      <BAIDialog isOpen onOpenChange={vi.fn()}>
+      <Modal isOpen onOpenChange={vi.fn()}>
         {modalBody}
-      </BAIDialog>,
+      </Modal>,
     );
 
     expect(
@@ -91,9 +98,9 @@ describe('nested Astryx theme across a portal', () => {
   it('escapes a MediaTheme band instead of inheriting its on-dark tokens', () => {
     renderInAdminRegion(
       <MediaTheme mode="dark">
-        <BAIDialog isOpen onOpenChange={vi.fn()}>
+        <Modal isOpen onOpenChange={vi.fn()}>
           {modalBody}
-        </BAIDialog>
+        </Modal>
       </MediaTheme>,
     );
 

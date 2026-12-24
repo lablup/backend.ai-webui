@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d10d623d36f02316e8e61a844863d52d>>
+ * @generated SignedSource<<115b4226e3a4bab68f87345c3e132a29>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,6 +28,7 @@ export type DeploymentRevisionDetail_revision$data = {
     } | null | undefined;
     readonly vfolderId: string;
   }>;
+  readonly fieldId: string;
   readonly id: string;
   readonly imageV2: {
     readonly id: string;
@@ -35,6 +36,7 @@ export type DeploymentRevisionDetail_revision$data = {
       readonly architecture: string;
       readonly canonicalName: string;
     };
+    readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
   } | null | undefined;
   readonly modelDefinition: {
     readonly models: ReadonlyArray<{
@@ -179,6 +181,13 @@ return {
   "name": "DeploymentRevisionDetail_revision",
   "selections": [
     (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "fieldId",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -464,6 +473,11 @@ return {
             }
           ],
           "storageKey": null
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIImageNodeSimpleTagV2Fragment"
         }
       ],
       "storageKey": null
@@ -621,6 +635,6 @@ return {
 };
 })();
 
-(node as any).hash = "4c2f94d9a40e3d061f87b3a18542fba0";
+(node as any).hash = "a2f4a6eeca902e1d2c9198f6c749f551";
 
 export default node;

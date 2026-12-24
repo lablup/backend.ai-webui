@@ -73,7 +73,6 @@ const BAIProjectBulkEditModal = ({
           })
           .finally(() => setIsSaving(false));
       }}
-      destroyOnHidden
     >
       <BAIFlex direction="column" align="stretch" gap="md">
         <BAIListAlert
@@ -94,7 +93,7 @@ const BAIProjectBulkEditModal = ({
               <Form.Item
                 label={t('comp:BAIProjectBulkEditModal.ProjectResourcePolicy')}
               >
-                <BAISelect loading />
+                <BAISelect loading disabled />
               </Form.Item>
             }
           >

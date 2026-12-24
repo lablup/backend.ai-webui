@@ -7,12 +7,14 @@ import { SessionReclamationStatusCellFragment$key } from '../../__generated__/Se
 import { formatDurationAsDays } from '../../helper';
 import SessionReclamationStatusCell from './SessionReclamationStatusCell';
 import { getOverallReclamation } from './SessionReclamationStatusPopover';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import {
   useMemoizedJSONParse,
   BAIFlex,
-  BAIDoubleTag,
+  BAIDoubleBadge,
+  type AstryxBadgeVariant,
+  badgeVariantForTagColor,
   BAIIntervalView,
   BAIQuestionIconWithTooltip,
 } from 'backend.ai-ui';
@@ -59,31 +61,33 @@ const styles = stylex.create({
   },
 });
 
-export function getIdleChecksTagColor(
+export function getIdleChecksBadgeVariant(
   result: IdleCheckItem,
   criteria: 'remaining' | 'utilization',
-) {
+): AstryxBadgeVariant {
   // Determine color based on remaining time.
   if (criteria === 'remaining') {
     if (!result.remaining || result.remaining < 3600) {
-      return 'red';
+      return badgeVariantForTagColor('red');
     } else if (result.remaining < 3600 * 4) {
-      return 'orange';
+      return badgeVariantForTagColor('orange');
     } else {
-      return 'green';
+      return badgeVariantForTagColor('green');
     }
   }
 
   // Determine color based on utilization, matching the overall badge color
   // shown by SessionReclamationStatusCell.
   if (result.extra && (!result.remaining || result.remaining < 3600 * 4)) {
-    return getOverallReclamation(
-      result.extra.resources,
-      result.extra.thresholds_check_operator,
-    )?.color;
+    return badgeVariantForTagColor(
+      getOverallReclamation(
+        result.extra.resources,
+        result.extra.thresholds_check_operator,
+      )?.color,
+    );
   }
 
-  return undefined;
+  return 'neutral';
 }
 
 const SessionIdleCheckItem: React.FC<{
@@ -110,7 +114,7 @@ const SessionIdleCheckItem: React.FC<{
     }
   };
 
-  const tagColor = getIdleChecksTagColor(
+  const badgeVariant = getIdleChecksBadgeVariant(
     value,
     checkKey === 'utilization' ? 'utilization' : 'remaining',
   );
@@ -119,6 +123,7 @@ const SessionIdleCheckItem: React.FC<{
   // as wall-clock time advances. `idle_checks` returns the remaining seconds
   // relative to fetch time, so the deadline is only recomputed when that value
   // changes (e.g. on refetch), not on every one-second interval tick.
+  // eslint-disable-next-line bai/no-manual-memoization -- reads the current time; must be recomputed only when `remaining` changes
   const deadline = useMemo(
     () => dayjs().add(remaining, 'second').toISOString(),
     [remaining],
@@ -144,15 +149,15 @@ const SessionIdleCheckItem: React.FC<{
                 : '00:00:00'
             }
             render={(remainingTime) => (
-              <BAIDoubleTag
+              <BAIDoubleBadge
                 values={[
                   {
                     label: getRemainingTimeTypeLabel(value.remaining_time_type),
-                    color: tagColor,
+                    variant: badgeVariant,
                   },
                   {
                     label: remainingTime,
-                    color: tagColor,
+                    variant: badgeVariant,
                   },
                 ]}
               />

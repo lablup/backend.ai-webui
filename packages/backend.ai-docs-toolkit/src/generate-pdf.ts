@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { chromium } from 'playwright';
 import { processMarkdownFiles } from './markdown-processor.js';
@@ -7,7 +8,15 @@ import { renderPdf } from './pdf-renderer.js';
 import { loadTheme, resolveTheme } from './theme.js';
 import { getDocVersion } from './version.js';
 import { loadBookConfig, resolveBookTitle } from './book-config.js';
+import { assertNoLfsPointers } from './lfs-pointer.js';
 import type { ResolvedDocConfig } from './config.js';
+import {
+  MIN_PDF_DPI_STEPS,
+  MIN_PDF_JPEG_QUALITY,
+  MIN_PDF_MAX_BYTES,
+  downsampleHtmlImages,
+  toMinPdfFilename,
+} from './pdf-min-images.js';
 
 export interface GeneratePdfOptions {
   lang: string;
@@ -20,6 +29,13 @@ export interface GeneratePdfOptions {
    * Override via the `BAI_DOCS_PDF_CONCURRENCY` env var.
    */
   concurrency?: number;
+  /**
+   * Build the low-size variant (`*.min.pdf`): images are re-encoded as
+   * downsampled JPEGs, stepping the DPI down until the file fits `minMaxBytes`.
+   */
+  min?: boolean;
+  /** Size cap for the min variant. Defaults to 10 MiB. */
+  minMaxBytes?: number;
 }
 
 function parseArgs(argv: string[]): GeneratePdfOptions {
@@ -89,6 +105,8 @@ export async function generatePdf(
     }
   }
 
+  assertNoLfsPointers([config.srcDir], { cwd: config.projectRoot });
+
   const envConcurrency = Number.parseInt(
     process.env.BAI_DOCS_PDF_CONCURRENCY ?? '',
     10,
@@ -101,6 +119,8 @@ export async function generatePdf(
     optionConcurrency ?? (Number.isFinite(envConcurrency) ? envConcurrency : 2),
   );
 
+  const minMaxBytes = args.minMaxBytes ?? MIN_PDF_MAX_BYTES;
+
   const productName = config.productName;
   console.log(`${productName} PDF Generator`);
   console.log(`Title: ${title}`);
@@ -108,6 +128,11 @@ export async function generatePdf(
   console.log(`Theme: ${theme.name}`);
   console.log(`Languages: ${languages.join(', ')}`);
   console.log(`Concurrency: ${concurrency}`);
+  if (args.min) {
+    console.log(
+      `Variant: min (JPEG q${MIN_PDF_JPEG_QUALITY}, max ${formatMb(minMaxBytes)} MB)`,
+    );
+  }
   console.log('');
 
   // Launch a single Chromium instance shared across all language renders.
@@ -191,24 +216,31 @@ export async function generatePdf(
     );
 
     // Render PDF
-    const pdfFilename = formatPdfFilename(config.pdfFilenameTemplate, {
+    const baseFilename = formatPdfFilename(config.pdfFilenameTemplate, {
       title: langTitle,
       version: versionForFilename,
       lang,
     });
+    const pdfFilename = args.min ? toMinPdfFilename(baseFilename) : baseFilename;
     const outputPath = path.join(config.distDir, pdfFilename);
+    const render = (documentHtml: string) =>
+      renderPdf({
+        html: documentHtml,
+        outputPath,
+        title: langTitle,
+        version,
+        lang,
+        theme,
+        config,
+        browser: sharedBrowser,
+      });
 
-    console.log(`[${lang}] Rendering PDF...`);
-    await renderPdf({
-      html,
-      outputPath,
-      title: langTitle,
-      version,
-      lang,
-      theme,
-      config,
-      browser: sharedBrowser,
-    });
+    if (args.min) {
+      await renderMin(lang, html, outputPath, render, minMaxBytes);
+    } else {
+      console.log(`[${lang}] Rendering PDF...`);
+      await render(html);
+    }
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     const fileSize = (fs.statSync(outputPath).size / 1024 / 1024).toFixed(1);
@@ -266,5 +298,52 @@ export async function generatePdf(
     );
   } else {
     console.log('PDF generation complete!');
+  }
+}
+
+function formatMb(bytes: number): string {
+  return (bytes / 1024 / 1024).toFixed(1);
+}
+
+/**
+ * Render the min variant, stepping down through `MIN_PDF_DPI_STEPS` until the
+ * PDF fits `maxBytes`. A PDF that never fits is deleted and the language fails.
+ */
+async function renderMin(
+  lang: string,
+  html: string,
+  outputPath: string,
+  render: (html: string) => Promise<void>,
+  maxBytes: number,
+): Promise<void> {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `docs-min-pdf-${lang}-`));
+  let fits = false;
+  try {
+    for (const dpi of MIN_PDF_DPI_STEPS) {
+      const { html: minHtml, stats } = await downsampleHtmlImages(html, {
+        dpi,
+        quality: MIN_PDF_JPEG_QUALITY,
+        outDir: path.join(workDir, String(dpi)),
+      });
+      console.log(
+        `[${lang}] Rendering min PDF at ${dpi} dpi (${stats.images} images, ${formatMb(stats.sourceBytes)} MB -> ${formatMb(stats.outputBytes)} MB)...`,
+      );
+      await render(minHtml);
+      const size = fs.statSync(outputPath).size;
+      if (size <= maxBytes) {
+        fits = true;
+        return;
+      }
+      console.warn(
+        `[${lang}] Min PDF is ${formatMb(size)} MB at ${dpi} dpi, over ${formatMb(maxBytes)} MB`,
+      );
+    }
+    throw new Error(
+      `Min PDF stays over ${formatMb(maxBytes)} MB even at ${MIN_PDF_DPI_STEPS[MIN_PDF_DPI_STEPS.length - 1]} dpi`,
+    );
+  } finally {
+    // A failed later step must not leave an earlier, over-cap PDF behind.
+    if (!fits) fs.rmSync(outputPath, { force: true });
+    fs.rmSync(workDir, { recursive: true, force: true });
   }
 }

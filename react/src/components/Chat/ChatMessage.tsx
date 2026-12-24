@@ -2,18 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { theme } from '../../theme-shim';
 import {
   ChatMessageContainer,
   ChatMessagePlacement,
 } from './ChatMessageContainer';
 import ChatMessageContent from './ChatMessageContent';
 import { UIMessage } from '@ai-sdk/react';
-import { Collapsible } from '@astryxdesign/core/Collapsible';
-import { Spinner } from '@astryxdesign/core/Spinner';
-import { Text } from '@astryxdesign/core/Text';
-import { Thumbnail } from '@astryxdesign/core/Thumbnail';
-import { Token } from '@astryxdesign/core/Token';
+import { Collapsible } from '@lablup/ui-common/Collapsible';
+import { Spinner } from '@lablup/ui-common/Spinner';
+import { Text } from '@lablup/ui-common/Text';
+import { Thumbnail } from '@lablup/ui-common/Thumbnail';
+import { Token } from '@lablup/ui-common/Token';
+import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PaperclipIcon } from 'lucide-react';
@@ -44,7 +44,8 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming,
   avatar,
 }) => {
-  const { token } = theme.useToken();
+  'use memo';
+  const { token } = useTheme();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -62,11 +63,8 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   // Filter file parts from the message parts array
   const fileParts = _.filter(message.parts, (part) => part.type === 'file');
 
-  // The bubble has no vertical padding; the rendered markdown paragraphs of
-  // `content` supply it. When only reasoning is present (e.g. while the model
-  // is still thinking), there is no paragraph to provide the bottom gap, so the
-  // Collapse has to add it itself.
   const hasContent = !_.isEmpty(_.trim(content));
+  const hasReasoning = !_.isEmpty(_.trim(reasoningText));
 
   return (
     <ChatMessageContainer
@@ -98,7 +96,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
               style={{
                 maxWidth: '50vw',
                 maxHeight: '12vh',
-                borderRadius: token.borderRadius,
+                borderRadius: token('--radius-inner'),
               }}
             />
           </BAIFlex>
@@ -121,40 +119,45 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
       <BAIFlex
         align="stretch"
         direction="column"
+        gap="sm"
+        className="chat-bubble"
         style={{
-          borderRadius: token.borderRadius,
-          borderColor: token.colorBorderSecondary,
-          borderWidth: token.lineWidth,
-          padding: '1em',
-          paddingTop: 0,
-          paddingBottom: 0,
-          backgroundColor: token.colorBgElevated,
+          borderRadius: token('--radius-inner'),
+          borderColor: token('--color-border'),
+          borderWidth: token('--border-width'),
+          // The reset zeroes paragraph margins, so the bubble pads itself; an
+          // empty bubble (image-only, before the first token) keeps no height.
+          padding:
+            hasContent || hasReasoning ? 'var(--spacing-3) 1em' : '0 1em',
+          backgroundColor: token('--color-background-popover'),
           maxWidth: '100%',
-          width: _.trim(reasoningText) ? '100%' : 'auto',
+          width: hasReasoning ? '100%' : 'auto',
         }}
       >
-        {_.trim(reasoningText) && (
+        {hasReasoning && (
           <Collapsible
             defaultIsOpen={false}
-            style={{
-              marginTop: token.margin,
-              marginBottom: hasContent ? 0 : token.margin,
-              width: '100%',
-            }}
             trigger={
-              !hasContent ? (
+              !hasContent && isStreaming ? (
                 <BAIFlex gap="xs">
-                  <Text>{t('chatui.Thinking')}</Text>
                   <Spinner size="sm" />
+                  <Text color="secondary">{t('chatui.Thinking')}</Text>
                 </BAIFlex>
               ) : (
-                <Text>{t('chatui.ViewReasoning')}</Text>
+                <Text color="secondary">{t('chatui.ViewReasoning')}</Text>
               )
             }
           >
-            <ChatMessageContent isStreaming={isStreaming}>
-              {reasoningText}
-            </ChatMessageContent>
+            <BAIFlex
+              direction="column"
+              align="stretch"
+              gap="sm"
+              className="chat-reasoning"
+            >
+              <ChatMessageContent isStreaming={isStreaming}>
+                {reasoningText}
+              </ChatMessageContent>
+            </BAIFlex>
           </Collapsible>
         )}
         <ChatMessageContent isStreaming={isStreaming}>
@@ -163,7 +166,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
       </BAIFlex>
       <BAIFlex
         style={{
-          fontSize: token.fontSizeSM,
+          fontSize: token('--font-size-sm'),
           ...(enableExtraHover
             ? {
                 opacity: isHovered ? 1 : 0,

@@ -9,19 +9,29 @@
  Astryx's `NumberInput` REJECTS an out-of-range entry (`parseNumberInput`
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
+
+ It shows its Form.Item's errors and warnings right under the number input. That
+ copy is aria-hidden; the CSS hides the item's own list visually and leaves it
+ to assistive tech.
 */
-import useControllableState_deprecated from '../hooks/useControllableState';
+import { FormItemInputContext } from '../form-engine';
 import './InputNumberWithSlider.css';
-import { InputGroup } from '@astryxdesign/core/InputGroup';
-import { NumberInput } from '@astryxdesign/core/NumberInput';
-import { Slider } from '@astryxdesign/core/Slider';
-import { BAIFlex } from 'backend.ai-ui';
+import { InputGroup } from '@lablup/ui-common/InputGroup';
+import {
+  BAIFlex,
+  BAINumberInput,
+  BAISlider,
+  useControllableValue,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** antd-shaped position-keyed marks map — frozen for the call sites. */
+/**
+ * antd-shaped position-keyed marks map — frozen for the call sites. A mark's
+ * `style` reaches only a node label; string and number labels ignore it.
+ */
 type SliderMarks = Record<
   string | number,
   ReactNode | { style?: CSSProperties; label?: ReactNode }
@@ -50,7 +60,7 @@ interface SliderBag {
   };
 }
 
-interface InputNumberWithSliderProps {
+interface InputNumberWithSliderBaseProps {
   min?: number;
   max?: number;
   step?: number | null;
@@ -71,7 +81,6 @@ interface InputNumberWithSliderProps {
   disableMode?: 'normal' | 'empty';
   value?: number;
   allowNegative?: boolean;
-  onChange?: (value: number) => void;
   inputNumberProps?: InputNumberBag;
   inputContainerMinWidth?: number;
   style?: CSSProperties;
@@ -82,6 +91,16 @@ interface InputNumberWithSliderProps {
    */
   label?: string;
 }
+
+type InputNumberWithSliderProps = InputNumberWithSliderBaseProps &
+  (
+    | { allowClear?: false; onChange?: (value: number) => void }
+    | {
+        /** Emptying the number field emits `null` instead of restoring the previous value. */
+        allowClear: true;
+        onChange?: (value: number | null) => void;
+      }
+  );
 
 /** A mark label Astryx can render itself. */
 const isPlainLabel = (label: ReactNode): label is string | number =>
@@ -128,11 +147,17 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   inputContainerMinWidth,
   style,
   label,
+  allowClear,
   ...otherProps
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const [value, setValue] = useControllableState_deprecated(otherProps);
+  const { errors = [], warnings = [] } = useContext(FormItemInputContext);
+  const hasStatusMessages = errors.length > 0 || warnings.length > 0;
+  // An undefined `value` leaves the input uncontrolled.
+  const [value, setValue] = useControllableValue(
+    otherProps.value === undefined ? _.omit(otherProps, 'value') : otherProps,
+  );
 
   // `'empty'` renders the control as disabled with no value, handle, or marks.
   const isEmptyMode = disableMode === 'empty';
@@ -153,13 +178,13 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const sliderMin = min ?? 0;
   const sliderMax = max ?? 100;
 
-  // Marks above `max` are dropped (a remaining-marker can outrun a lowered
-  // limit); empty mode shows none at all.
+  // Astryx does not clamp mark positions, so marks outside the rail are
+  // dropped; empty mode shows none at all.
   const marks = isEmptyMode
     ? []
     : _.filter(
         normalizeMarks(sliderProps?.marks),
-        (mark) => !_.isNumber(max) || mark.value <= max,
+        (mark) => mark.value >= sliderMin && mark.value <= sliderMax,
       );
   // Astryx draws every tick; it renders only the labels it can (strings).
   const astryxMarks = _.map(marks, (mark) => ({
@@ -175,7 +200,7 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const formatter = sliderProps?.tooltip?.formatter;
 
   return (
-    <BAIFlex direction="row" gap={'md'} style={style}>
+    <BAIFlex direction="row" gap={'md'} align="start" style={style}>
       <BAIFlex
         style={{ flex: 2, minWidth: inputContainerMinWidth }}
         align="stretch"
@@ -186,14 +211,15 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           isLabelHidden
           isDisabled={isDisabled}
         >
-          <NumberInput
-            label={accessibleLabel}
-            isLabelHidden
+          <BAINumberInput
+            aria-label={accessibleLabel}
             max={max}
             min={min}
             step={step ?? undefined}
             hasNumberSteppers
-            isDisabled={isDisabled}
+            // Without allowClear an emptied field keeps its number, so a clear button would do nothing.
+            hasClear={!!allowClear}
+            disabled={isDisabled}
             value={displayValue ?? null}
             placeholder={inputNumberProps?.placeholder}
             // Typed `ReactNode`, but every call site passes a plain string.
@@ -203,7 +229,10 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
                 : undefined
             }
             onChange={(next) => {
-              if (_.isNil(next)) return;
+              if (_.isNil(next)) {
+                if (allowClear && !_.isNil(value)) setValue(null);
+                return;
+              }
               setValue(next);
             }}
             onBlur={(event) => {
@@ -211,6 +240,10 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
               // so the raw field text is the only surviving trace. (React 19
               // does not pool events, so reading `target.value` here is safe.)
               const rawText = (event.target as HTMLInputElement).value;
+              if (allowClear && rawText.trim() === '') {
+                if (!_.isNil(value)) setValue(null);
+                return;
+              }
               const typed = rawText.trim() === '' ? NaN : Number(rawText);
               let current = value;
               if (
@@ -244,12 +277,37 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
               }
             }}
             width="100%"
-            style={inputNumberProps?.style}
+            controlStyle={inputNumberProps?.style}
           />
           {inputNumberProps?.addonAfter}
         </InputGroup>
+        {hasStatusMessages && (
+          <div
+            className="uic-form-item__explain bai-input-slider__explain"
+            aria-hidden="true"
+          >
+            {_.map(errors, (message, i) => (
+              <div key={`e-${i}`} className="uic-form-item__explain-error">
+                {message}
+              </div>
+            ))}
+            {_.map(warnings, (message, i) => (
+              <div key={`w-${i}`} className="uic-form-item__explain-warning">
+                {message}
+              </div>
+            ))}
+          </div>
+        )}
       </BAIFlex>
-      <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        // Centres the 20px slider thumb on the input, whatever sits below either.
+        style={{
+          flex: 3,
+          paddingTop: 'calc((var(--size-element-md) - 20px) / 2)',
+        }}
+      >
         {/* The positioning context the marks overlay is measured against. The
             Astryx slider's track container fills it edge to edge, which is
             what makes `percent%` land on the same pixel as Astryx's own
@@ -259,14 +317,13 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
             isEmptyMode ? 'bai-slider bai-slider--empty' : 'bai-slider'
           }
         >
-          <Slider
-            label={accessibleLabel}
-            isLabelHidden
+          <BAISlider
+            aria-label={accessibleLabel}
             width="100%"
             max={sliderMax}
             min={sliderMin}
             step={step ?? undefined}
-            isDisabled={isDisabled}
+            disabled={isDisabled}
             value={displayValue ?? sliderMin}
             valueDisplay={
               isEmptyMode || sliderProps?.tooltip?.open === false

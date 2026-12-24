@@ -6,9 +6,8 @@ import { AgentLifeCycleControlModalFragment$key } from '../__generated__/AgentLi
 import { AgentLifeCycleControlModalRefetchQuery } from '../__generated__/AgentLifeCycleControlModalRefetchQuery.graphql';
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
-import { theme } from '../theme-shim';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAIModal,
@@ -16,6 +15,7 @@ import {
   toLocalId,
   useBAILogger,
   useErrorMessageResolver,
+  useTanMutation,
 } from 'backend.ai-ui';
 import { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +49,7 @@ const AgentLifeCycleControlModal: React.FC<AgentLifeCycleControlModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -143,7 +143,6 @@ const AgentLifeCycleControlModal: React.FC<AgentLifeCycleControlModalProps> = ({
       }
       onOk={handleOk}
       onCancel={() => onRequestClose()}
-      destroyOnHidden
       width={400}
     >
       <BAIFlex direction="column" align="stretch" gap="xs">
@@ -151,11 +150,11 @@ const AgentLifeCycleControlModal: React.FC<AgentLifeCycleControlModalProps> = ({
         <div
           role="list"
           style={{
-            backgroundColor: token.colorFillQuaternary,
-            border: `1px solid ${token.colorBorderSecondary}`,
-            borderRadius: token.borderRadiusSM,
-            padding: token.paddingXS,
-            paddingInline: token.padding,
+            backgroundColor: token('--color-fill-quaternary'),
+            border: `1px solid ${token('--color-border')}`,
+            borderRadius: token('--radius-none'),
+            padding: token('--spacing-2'),
+            paddingInline: token('--spacing-4'),
           }}
         >
           <div role="listitem">{agent?.id && toLocalId(agent.id)}</div>

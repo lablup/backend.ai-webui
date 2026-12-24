@@ -2,12 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
-import { theme } from '../../theme-shim';
 import PanelFrame from './PanelFrame';
 import type { ResourceTablePanelProps } from './ResourceTablePanel';
-import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
+import { isClusterAuditScope } from './cards/AuditLogPanel';
+import {
+  auditLogClusterQuery,
+  resolvePanelTitle,
+  resourceRegistry,
+} from './resourceRegistry';
 import type { PanelDescriptor } from './types';
+import { useAuditLogQueryScope } from './useAuditLogQueryScope';
+import { useDashboardQueryScope } from './useDashboardFilters';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAIRowWrapWithDividers,
@@ -20,7 +26,7 @@ import { useLazyLoadQuery } from 'react-relay';
 
 /**
  * Count stat panel in the same shell and stat layout as the built-in count
- * items (SessionCountDashboardItem): paddingInline XL, title row with a
+ * items: the board's title row with a
  * refresh button, left-aligned BAIStatistic rows. Same descriptor, registry and
  * query as the table panel — only the rendered selection differs.
  */
@@ -32,24 +38,22 @@ const ResourceCountPanel: React.FC<ResourceTablePanelProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const title = resolvePanelTitle(descriptor, t);
 
   return (
     <PanelFrame title={title} onEdit={onEdit} onRemove={onRemove}>
-      {(localFetchKey) => (
-        <BAIFlex direction="row" wrap="wrap" gap="lg">
-          <BAIRowWrapWithDividers style={{ paddingBlock: token.padding }}>
-            <Suspense fallback={<BAISkeleton />}>
-              <ResourceCountContent
-                key={`${descriptor.resourceType}:${JSON.stringify(descriptor.filter ?? null)}`}
-                descriptor={descriptor}
-                fetchKey={`${fetchKey ?? ''}:${localFetchKey}`}
-              />
-            </Suspense>
-          </BAIRowWrapWithDividers>
-        </BAIFlex>
-      )}
+      <BAIFlex direction="row" wrap="wrap" gap="lg">
+        <BAIRowWrapWithDividers style={{ paddingBlock: token('--spacing-4') }}>
+          <Suspense fallback={<BAISkeleton />}>
+            <ResourceCountContent
+              key={`${descriptor.resourceType}:${JSON.stringify(descriptor.filter ?? null)}`}
+              descriptor={descriptor}
+              fetchKey={fetchKey}
+            />
+          </Suspense>
+        </BAIRowWrapWithDividers>
+      </BAIFlex>
     </PanelFrame>
   );
 };
@@ -61,7 +65,8 @@ export const ResourceCountContent: React.FC<{
 }> = ({ descriptor, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const currentProject = useCurrentProjectValue();
+  const queryScope = useDashboardQueryScope();
+  const auditScope = useAuditLogQueryScope(descriptor.resourceType);
   const config = resourceRegistry[descriptor.resourceType];
 
   // Offset mode with the minimum page — only `count` is consumed.
@@ -70,14 +75,20 @@ export const ResourceCountContent: React.FC<{
     order: descriptor.order ?? config.defaultOrder,
     limit: 1,
     offset: 0,
-    projectId: currentProject.id ?? '',
+    ...queryScope,
+    auditScope,
+    resourceGroups: descriptor.resourceGroups,
   });
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const data = useLazyLoadQuery(config.query, deferredVariables, {
-    fetchPolicy: 'store-and-network',
-    fetchKey: deferredFetchKey,
-  });
+  const data = useLazyLoadQuery(
+    isClusterAuditScope(auditScope) ? auditLogClusterQuery : config.query,
+    deferredVariables,
+    {
+      fetchPolicy: 'store-and-network',
+      fetchKey: deferredFetchKey,
+    },
+  );
   const connection = config.selectConnection(data);
 
   // Sub-label = resource label, like the built-in count rows

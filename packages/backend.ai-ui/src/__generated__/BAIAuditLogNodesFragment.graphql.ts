@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ad95c6bade27aae5a1da84eea3633438>>
+ * @generated SignedSource<<47a296000537d02367fc8636ec5159df>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,24 +9,27 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type AuditLogStatus = "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIAuditLogNodesFragment$data = ReadonlyArray<{
   readonly actionId: string;
+  readonly actionName: string;
+  readonly clientIp: string | null | undefined;
   readonly createdAt: string;
   readonly description: string;
   readonly duration: string | null | undefined;
-  readonly entityId: string | null | undefined;
-  readonly entityType: string;
+  readonly entityType: string | null | undefined;
   readonly id: string;
   readonly operation: string;
   readonly requestId: string | null | undefined;
   readonly status: AuditLogStatus;
+  readonly targetEntityId: string | null | undefined;
   readonly triggeredBy: string | null | undefined;
   readonly user: {
     readonly basicInfo: {
       readonly email: string;
     };
+    readonly entityId: string;
     readonly id: string;
   } | null | undefined;
   readonly " $fragmentType": "BAIAuditLogNodesFragment";
@@ -58,6 +61,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "actionName",
       "storageKey": null
     },
     {
@@ -113,7 +123,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "entityId",
+      "name": "targetEntityId",
       "storageKey": null
     },
     {
@@ -126,12 +136,26 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "clientIp",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "UserV2",
       "kind": "LinkedField",
       "name": "user",
       "plural": false,
       "selections": [
         (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -159,6 +183,6 @@ return {
 };
 })();
 
-(node as any).hash = "f2d26f682eb8305a97c2b876d27bbdd4";
+(node as any).hash = "75251fd0efd85edf9aa0438e0f49a2b9";
 
 export default node;
