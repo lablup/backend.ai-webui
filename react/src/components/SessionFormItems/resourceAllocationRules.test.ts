@@ -229,6 +229,16 @@ describe('applyRule — user events', () => {
           makeCtx(),
         ),
       ).toEqual({ allocationPreset: 'custom' });
+      // Half-filled amounts (one field typed, or only left) are no allocation yet.
+      for (const half of [{ cpu: 0 }, { mem: '0g' }, { mem: undefined }]) {
+        expect(
+          applyRule(
+            { ...values, resource: { ...values.resource, ...half } },
+            cpuEdit,
+            makeCtx(),
+          ),
+        ).toEqual({});
+      }
       // Landing on an allocatable preset reads that preset, as from `custom`.
       expect(
         applyRule(
@@ -427,36 +437,6 @@ describe('applyRule — user events', () => {
       resource: { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 },
       enabledAutomaticShmem: true,
     });
-  });
-
-  it('a preset picked before the slots load writes its values and keeps its label once they do', () => {
-    const slotsLoading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
-    for (const mode of ['free', 'preset-only'] as const) {
-      for (const [id, expected] of [
-        ['p-gpu', onGpuPreset().resource],
-        ['p-cpu', { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 }],
-      ] as const) {
-        const values = makeValues({
-          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
-          allocationPreset: id,
-        });
-        const picked = written(
-          values,
-          applyRule(
-            values,
-            { type: 'user.selectPreset', id },
-            makeCtx({ mode, image: cpuImage, ...slotsLoading }),
-          ),
-        );
-        expect(picked.resource).toEqual(expected);
-        const settled = written(
-          picked,
-          applyRule(picked, dataChanged, makeCtx({ mode, image: cpuImage })),
-        );
-        expect(settled.allocationPreset).toBe(id);
-        expect(settled.resource).toMatchObject({ ...expected });
-      }
-    }
   });
 
   it('selecting an id the check-presets response lacks writes only the label', () => {

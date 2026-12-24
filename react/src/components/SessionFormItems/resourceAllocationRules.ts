@@ -259,21 +259,15 @@ export const acceleratorTypeErrorTarget = (
     : undefined;
 };
 
-/**
- * What selecting `preset` writes: its slots the group has, in `g`, plus the
- * shmem rule. Until the group's slots load, every slot the preset requests;
- * writing none would leave 0/0, which reads `custom` once they do.
- */
+/** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
 const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
-  const slots: Partial<ResourcePreset['resource_slots']> = ctx.slotsInRG
-    ? _.pick(preset.resource_slots, ctx.slotsInRG)
-    : _.pickBy(preset.resource_slots, (value) => Number(value) > 0);
+  const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
   const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
     NON_ACCELERATOR_SLOTS,
   );
   const acceleratorType = _.find(
-    ctx.slotsInRG ? ctx.acceleratorSlotsInRG : _.keys(acceleratorSlots),
+    ctx.acceleratorSlotsInRG,
     (name) => acceleratorSlots[name] !== undefined,
   );
   const mem = convertToBinaryUnit(slots.mem || 0, 'g', 2)?.value;
@@ -498,9 +492,9 @@ const findPresetOn = (
  * values were edited reads `custom`, and a value edit that lands on an
  * allocatable preset reads that preset. A preset the group cannot serve, or
  * one the check-presets response lacks (scoped to another group), keeps its
- * label for the preset validator. A value edit with no label (a prefilled
- * `resource`, as in Add Revision) counts as `custom`. Preset-only mode has no
- * `custom`.
+ * label for the preset validator. With no label (a prefilled `resource`, as in
+ * Add Revision), a value edit counts as `custom` once cpu and mem are both
+ * above 0. Preset-only mode has no `custom`.
  */
 const deriveAllocationPreset = (
   values: ResourceValues,
@@ -508,12 +502,17 @@ const deriveAllocationPreset = (
   { valueEdited = false } = {},
 ): string | null | undefined => {
   const current = values.allocationPreset;
-  const label =
-    !current && valueEdited && ctx.enableResourcePresets ? 'custom' : current;
+  const resource = values.resource ?? {};
+  // A number field also writes when it is only left, so one filled amount is not a choice.
+  const isHandEntered =
+    valueEdited &&
+    ctx.enableResourcePresets &&
+    Number(resource.cpu) > 0 &&
+    compareNumberWithUnits(resource.mem || '0g', '0g') > 0;
+  const label = !current && isHandEntered ? 'custom' : current;
   if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
     return current;
   }
-  const resource = values.resource ?? {};
   if (label === 'custom') {
     if (!valueEdited || !ctx.enableResourcePresets) return label;
     const landedOn = findPresetOn(resource, getAllocatablePresets(ctx), ctx);

@@ -51,7 +51,6 @@ vi.mock('../../hooks', async (importOriginal) => {
   return { ...originalModule, useSuspendedBackendaiClient: () => client };
 });
 
-let allowCustomResourceAllocation = true;
 vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('../../hooks/useWebUIConfig')>();
@@ -60,7 +59,7 @@ vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
     ...actual,
     useEffectiveLoginConfig: () => ({
       ...getDefaultLoginConfig(),
-      allowCustomResourceAllocation,
+      allowCustomResourceAllocation: true,
     }),
   };
 });
@@ -218,6 +217,10 @@ const slotsArrive = async () => {
   await act(async () => answerSlots());
   // The CPU item renders once the group's slots are known.
   await screen.findByText('CPU');
+  // The memory input remounts once after it mounts.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 };
 
 const typeInto = async (index: number, value: string) => {
@@ -227,14 +230,13 @@ const typeInto = async (index: number, value: string) => {
     fireEvent.blur(input);
   });
 };
-const typeCpu = (value: string) => typeInto(0, value);
-const typeMemory = (value: string) => typeInto(1, value);
-
-const pickPreset = async () => {
+const passThrough = async (index: number) => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'pick preset-small' }));
+    fireEvent.blur(screen.getAllByRole('spinbutton')[index]);
   });
 };
+const typeCpu = (value: string) => typeInto(0, value);
+const typeMemory = (value: string) => typeInto(1, value);
 
 const presetErrors = async (form: ReturnType<typeof Form.useForm>[0]) => {
   await act(async () => {
@@ -244,7 +246,6 @@ const presetErrors = async (form: ReturnType<typeof Form.useForm>[0]) => {
 };
 
 beforeEach(() => {
-  allowCustomResourceAllocation = true;
   slotsAnswer = new Promise((resolve) => {
     answerSlots = () =>
       resolve({
@@ -282,28 +283,24 @@ describe('Add Revision', () => {
     expect(await presetErrors(form)).toEqual([]);
   });
 
-  it('keeps a preset picked before the resource slots arrive', async () => {
+  it('leaving the fields without typing still asks for a preset', async () => {
     const form = await renderCaller(addRevision);
-    await pickPreset();
     await slotsArrive();
-    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
-    expect(form.getFieldValue('resource')).toMatchObject({
-      cpu: 2,
-      mem: '4g',
-    });
-    expect(await presetErrors(form)).toEqual([]);
+    await passThrough(0);
+    await passThrough(1);
+    expect(form.getFieldValue('allocationPreset')).toBeUndefined();
+    expect(await presetErrors(form)).toHaveLength(1);
   });
 
-  it('preset-only mode: a preset picked before the slots arrive carries its values', async () => {
-    allowCustomResourceAllocation = false;
+  it('typing only memory still asks for a preset', async () => {
     const form = await renderCaller(addRevision);
-    await pickPreset();
     await slotsArrive();
-    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
-    expect(form.getFieldValue('resource')).toMatchObject({
-      cpu: 2,
-      mem: '4g',
-    });
+    await typeMemory('5');
+    await waitFor(() =>
+      expect(parseFloat(form.getFieldValue(['resource', 'mem']))).toBe(5),
+    );
+    expect(form.getFieldValue('allocationPreset')).toBeUndefined();
+    expect(await presetErrors(form)).toHaveLength(1);
   });
 });
 
@@ -315,17 +312,6 @@ describe('session launcher', () => {
     await waitFor(() =>
       expect(form.getFieldValue('allocationPreset')).toBe('preset-small'),
     );
-    expect(form.getFieldValue('resource')).toMatchObject({
-      cpu: 2,
-      mem: '4g',
-    });
-  });
-
-  it('keeps a preset picked before the resource slots arrive', async () => {
-    const form = await renderCaller(sessionLauncher);
-    await pickPreset();
-    await slotsArrive();
-    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
     expect(form.getFieldValue('resource')).toMatchObject({
       cpu: 2,
       mem: '4g',
