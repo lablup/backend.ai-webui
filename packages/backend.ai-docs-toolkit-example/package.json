@@ -9,6 +9,7 @@
     "build:web": "pnpm run build:toolkit && docs-toolkit build:web --lang all",
     "build:web:en": "pnpm run build:toolkit && docs-toolkit build:web --lang en",
     "build:web:ko": "pnpm run build:toolkit && docs-toolkit build:web --lang ko",
+    "build:web:sections": "pnpm run build:toolkit && cd sections && docs-toolkit build:web --lang all",
     "pdf": "pnpm run build:toolkit && docs-toolkit pdf --lang all",
     "pdf:en": "pnpm run build:toolkit && docs-toolkit pdf --lang en",
     "pdf:ko": "pnpm run build:toolkit && docs-toolkit pdf --lang ko",

@@ -37,6 +37,7 @@ packages/backend.ai-docs-toolkit-example/
 │       ├── about.md
 │       └── images/
 │           └── sample.png     # same 240×120 PNG (per-language images dir)
+├── sections/                  # a second site: top-level sections and folder addresses
 └── assets/
     └── logo.svg               # docs-toolkit example logo (replace with your own)
 ```

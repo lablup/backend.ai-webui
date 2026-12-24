@@ -1,0 +1,14 @@
+# Example of a larger site: top-level sections, folder addresses, heading ids
+# as written and links to `.md` files. Build it with `pnpm run build:web:sections`.
+title: "Docs Toolkit Sections Example"
+company: "Lablup Inc."
+logoPath: "../assets/logo.svg"
+versionSource: "../package.json"
+languageLabels:
+  en: "English"
+  ko: "한국어"
+website:
+  pageUrls: folder
+markdown:
+  headingIds: source
+  fileLinks: true
