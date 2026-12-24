@@ -8,6 +8,8 @@ import NodeGpuUtilizationPanelResultQueryNode, {
 import DashboardPanelContent from './DashboardPanelContent';
 import {
   DashboardRefreshProvider,
+  forgetShownRange,
+  panelRefreshId,
   useDashboardIsRefreshing,
   useDashboardLastRefreshAt,
 } from './DashboardRefreshContext';
@@ -167,13 +169,14 @@ describe('a card opened again', () => {
   const OPENED = new Date('2026-12-24T09:00:00Z').getTime();
   const REOPENED = OPENED + 60 * 60_000;
 
-  const Usage: React.FC<{ end: string; fetchKey: string }> = ({
+  const Usage: React.FC<{ end: string; fetchKey: string; id?: string }> = ({
     end,
     fetchKey,
+    id = 'preset',
   }) => {
     const data = useRangeQuery<NodeGpuUtilizationPanelResultQuery>(
       NodeGpuUtilizationPanelResultQueryNode,
-      { id: 'preset', timeRange: { start: '', end, step: '1m' } },
+      { id, timeRange: { start: '', end, step: '1m' } },
       { fetchKey },
     );
     const result = data.prometheusQueryPresetResult;
@@ -336,5 +339,140 @@ describe('a card opened again', () => {
     expect(requestedEnds()).toEqual([
       new Date(REOPENED + 60_000).toISOString(),
     ]);
+  });
+
+  describe('beside another card', () => {
+    const other = createMockEnvironment();
+    // The latest one: a request the first visit left unanswered is still listed.
+    const latest = (id: string) =>
+      other.mock
+        .getAllOperations()
+        .filter(({ request }) => request.variables.id === id)
+        .at(-1)!;
+    const answerOf = (id: string, value: string) =>
+      act(async () => {
+        other.mock.resolve(latest(id), {
+          data: {
+            prometheusQueryPresetResult: {
+              status: 'success',
+              result: [{ metric: [], values: [{ timestamp: 0, value }] }],
+            },
+          },
+        });
+      });
+    const cardOf = (panelId: string, queryIds: Array<string>) => (
+      <ErrorBoundary
+        fallback="error"
+        onError={() => forgetShownRange(other, panelRefreshId(panelId))}
+      >
+        <DashboardPanelContent
+          panel={{ ...panel, id: panelId }}
+          isPageRefetching={false}
+        >
+          {({ vars, fetchKey }) =>
+            queryIds.map((id, index) => (
+              <Suspense key={index} fallback={`(${id})`}>
+                <Usage
+                  id={id}
+                  end={vars.timeRange.before}
+                  fetchKey={fetchKey}
+                />
+              </Suspense>
+            ))
+          }
+        </DashboardPanelContent>
+      </ErrorBoundary>
+    );
+    const boardOf = (log: Array<string>, slow: Array<string>) => (
+      <RelayEnvironmentProvider environment={other}>
+        <DashboardRefreshProvider>
+          <div data-testid="log">{cardOf('log', log)}</div>
+          <div data-testid="slow">{cardOf('slow', slow)}</div>
+        </DashboardRefreshProvider>
+      </RelayEnvironmentProvider>
+    );
+    const openBoth = async () => {
+      let view!: ReturnType<typeof render>;
+      await act(async () => {
+        view = render(boardOf(['counts', 'list'], ['usage']));
+      });
+      return view;
+    };
+
+    it('shows a query that has no last result as soon as it answers', async () => {
+      const first = await openBoth();
+      await answerOf('counts', '1');
+      await answerOf('usage', '2');
+      first.unmount();
+
+      vi.setSystemTime(REOPENED);
+      const again = await openBoth();
+      expect(again.getByTestId('slow').textContent).toBe('2');
+      await answerOf('list', '3');
+      expect(again.getByTestId('log').textContent).toContain('3');
+      expect(again.getByTestId('slow').textContent).toBe('2');
+      await answerOf('counts', '4');
+      expect(again.getByTestId('log').textContent).toBe('43');
+      await answerOf('usage', '5');
+      expect(again.getByTestId('slow').textContent).toBe('5');
+      again.unmount();
+    });
+
+    it('requests only the current range when a query changes while the last result shows', async () => {
+      vi.setSystemTime(REOPENED + 5_000);
+      const view = await openBoth();
+      expect(view.getByTestId('log').textContent).toBe('43');
+      await act(async () =>
+        view.rerender(boardOf(['counts', 'nextPage'], ['usage'])),
+      );
+      expect(latest('nextPage').request.variables.timeRange.end).toBe(
+        new Date(REOPENED + 5_000).toISOString(),
+      );
+      await answerOf('nextPage', '8');
+      expect(view.getByTestId('log').textContent).toContain('8');
+      await answerOf('counts', '4');
+      await answerOf('usage', '5');
+      view.unmount();
+    });
+
+    it('does not bring back a result once a failure has unmounted its card', async () => {
+      vi.setSystemTime(REOPENED + 10_000);
+      const first = await openBoth();
+      expect(first.getByTestId('slow').textContent).toBe('5');
+      await answerOf('counts', '6');
+      await answerOf('list', '7');
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      await act(async () => {
+        other.mock.reject(latest('usage'), new Error('502'));
+      });
+      expect(first.getByTestId('slow').textContent).toBe('error');
+      first.unmount();
+
+      vi.setSystemTime(REOPENED + 20_000);
+      const again = await openBoth();
+      expect(again.getByTestId('log').textContent).toBe('67');
+      expect(again.getByTestId('slow').textContent).toBe('(usage)');
+      await answerOf('usage', '8');
+      await answerOf('counts', '6');
+      await answerOf('list', '7');
+      again.unmount();
+    });
+
+    it('keeps a last result on screen when a store update makes it stale', async () => {
+      vi.setSystemTime(REOPENED + 30_000);
+      const view = await openBoth();
+      expect(view.getByTestId('log').textContent).toBe('67');
+      await act(async () =>
+        other.commitUpdate((store) => {
+          store.getRoot().invalidateRecord();
+          store.getRoot().setValue('changed', 'unrelated');
+        }),
+      );
+      await act(async () =>
+        view.rerender(boardOf(['counts', 'list'], ['usage'])),
+      );
+      expect(view.getByTestId('log').textContent).toBe('67');
+      view.unmount();
+    });
   });
 });

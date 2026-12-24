@@ -23,13 +23,45 @@ let fetchKeySeq = 0;
  * The requests each card last showed, and the time their ranges end at: only
  * the same time finds the card's last results in the store.
  */
-type ShownRanges = Map<string, { at: number; requests: Set<string> }>;
+type ShownRanges = Map<
+  string,
+  { id: string; at: number; requests: Set<string> }
+>;
 const shownRanges = new WeakMap<IEnvironment, ShownRanges>();
 
 const shownRangesOf = (environment: IEnvironment): ShownRanges => {
   const ranges: ShownRanges = shownRanges.get(environment) ?? new Map();
   shownRanges.set(environment, ranges);
   return ranges;
+};
+
+/** Forgets what a card last showed, for a failure that unmounts the card. */
+export const forgetShownRange = (environment: IEnvironment, id: string) => {
+  const ranges = shownRangesOf(environment);
+  ranges.forEach((shown, key) => {
+    if (shown.id === id) ranges.delete(key);
+  });
+};
+
+/** Lets a suspended query, which runs no effect, ask its card to move on. */
+const createMoveOnRequest = () => {
+  let isAsked = false;
+  let listener: (() => void) | null = null;
+  return {
+    ask: () => {
+      if (isAsked) return;
+      isAsked = true;
+      // Asked during render, where no other component's state may change.
+      queueMicrotask(() => listener?.());
+    },
+    listen: (next: () => void) => {
+      listener = next;
+      if (isAsked) next();
+      return () => {
+        listener = null;
+      };
+    },
+  };
 };
 
 const DashboardRefreshContext = createContext<RefreshScheduler | null>(null);
@@ -60,6 +92,8 @@ interface DashboardFetchState {
   wasShown: (request: string) => boolean;
   /** Remembers that the card shows this request's result. */
   markShown: (request: string) => void;
+  /** Moves the card to the current range without waiting for the other cards. */
+  moveOn: () => void;
   /** A refresh is still rendering, its queries in flight. */
   isPending: boolean;
 }
@@ -94,24 +128,25 @@ export const useDashboardFetchKey = (
       isLastRange: lastShownAt !== undefined,
     };
   });
+  const [moveOnRequest] = useState(createMoveOnRequest);
   const { refreshedAt, isLastRange } = state;
   useEffect(() => {
     if (isLastRange) {
       // Read once: React runs the updater again on every retry of the transition.
       const now = Date.now();
-      startTransition(() =>
-        setState((previous) => ({
-          ...previous,
-          refreshedAt: now,
-          isLastRange: false,
-        })),
-      );
-      return;
+      const moveToNow = () =>
+        setState((previous) =>
+          previous.isLastRange
+            ? { ...previous, refreshedAt: now, isLastRange: false }
+            : previous,
+        );
+      startTransition(moveToNow);
+      return moveOnRequest.listen(moveToNow);
     }
     // A refresh that failed or was denied must not bring back the result before it.
     const ranges = shownRangesOf(environment);
     if (ranges.get(rememberAs)?.at !== refreshedAt) ranges.delete(rememberAs);
-  }, [environment, rememberAs, refreshedAt, isLastRange]);
+  }, [environment, rememberAs, refreshedAt, isLastRange, moveOnRequest]);
   useEffect(() => {
     if (!scheduler || !isLastRange) return;
     scheduler.setLastRange(id, refreshedAt);
@@ -149,10 +184,12 @@ export const useDashboardFetchKey = (
       if (shown?.at === refreshedAt) shown.requests.add(request);
       else
         ranges.set(rememberAs, {
+          id,
           at: refreshedAt,
           requests: new Set([request]),
         });
     },
+    moveOn: moveOnRequest.ask,
   };
 };
 

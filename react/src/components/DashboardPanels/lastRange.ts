@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { createContext, use, useEffect } from 'react';
+import { createContext, use, useEffect, useState } from 'react';
 import {
   type GraphQLTaggedNode,
   useLazyLoadQuery,
@@ -20,6 +20,8 @@ interface LastRange {
   /** Whether the card showed this request's result on its last visit. */
   wasShown: (request: string) => boolean;
   markShown?: (request: string) => void;
+  /** Moves the card to the current range without waiting for the other cards. */
+  moveOn?: () => void;
 }
 
 export const LastRangeContext = createContext<LastRange | null>(null);
@@ -29,7 +31,7 @@ const UNTIL_CURRENT_RANGE = new Promise<never>(() => {});
 /**
  * `useLazyLoadQuery` for a query whose variables hold the card's time range.
  * The last range is never requested: without a shown result still in the store,
- * the query suspends until the card moves to the current range.
+ * the query suspends and moves its card to the current range right away.
  */
 export const useRangeQuery = <TQuery extends OperationType>(
   query: GraphQLTaggedNode,
@@ -49,14 +51,22 @@ export const useRangeQuery = <TQuery extends OperationType>(
   const request = operation.request.identifier;
   const readsLastRange =
     !!lastRange?.isLastRange && fetchPolicy !== 'store-only';
+  const isLastResultReadable = () =>
+    readsLastRange &&
+    lastRange.wasShown(request) &&
+    environment.check(operation).status === 'available';
+  // Decided once: a store update must not take a result off the screen.
+  const [opened] = useState(() => ({
+    request,
+    isReadable: isLastResultReadable(),
+  }));
   if (
     readsLastRange &&
-    !(
-      lastRange.wasShown(request) &&
-      environment.check(operation).status === 'available'
-    )
-  )
+    !(opened.request === request ? opened.isReadable : isLastResultReadable())
+  ) {
+    lastRange.moveOn?.();
     use(UNTIL_CURRENT_RANGE);
+  }
   const data = useLazyLoadQuery<TQuery>(query, variables, {
     fetchKey,
     fetchPolicy: readsLastRange ? 'store-or-network' : fetchPolicy,

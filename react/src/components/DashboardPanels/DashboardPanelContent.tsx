@@ -84,6 +84,7 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
     isLastRange,
     wasShown,
     markShown,
+    moveOn,
   } = useDashboardFetchKey(
     panelRefreshId(panel.id),
     JSON.stringify([panel.id, scope, panel.settings ?? null, resourceGroup]),
@@ -117,7 +118,7 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
           resourceGroup,
         ]}
       >
-        <LastRangeContext value={{ isLastRange, wasShown, markShown }}>
+        <LastRangeContext value={{ isLastRange, wasShown, markShown, moveOn }}>
           {content}
         </LastRangeContext>
       </PanelPermissionBoundary>
