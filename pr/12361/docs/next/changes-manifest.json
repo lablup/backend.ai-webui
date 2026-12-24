@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T14:42:47.991Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 4,
+        "changes": 31,
+        "added": 10,
+        "modified": 20,
+        "removed": 1,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "Mount Storage Folders",
+          "status": "modified",
+          "url": "next/en/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "2f04843de20e",
+            "9ef8f601d5df",
+            "467e694c77ab"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "SFTP to Container",
+          "status": "modified",
+          "url": "next/en/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "abfed251e86d",
+            "d292a6077c7a",
+            "fde56cf208d4"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "Share Storage Folders",
+          "status": "modified",
+          "url": "next/en/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 7,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "b9d4bb5ff86d",
+            "c7e947826224",
+            "be90dee1aecb",
+            "8d1a040ca0f0",
+            "0df17dc37da2",
+            "3649907e7819",
+            "28da5161292f",
+            "5d3992cf3e0c",
+            "3ebfcf98baca",
+            "bb762783830f"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 3,
+            "modified": 11,
+            "removed": 1,
+            "images": 0,
+            "total": 15
+          },
+          "fingerprints": [
+            "1ae585f2a86e",
+            "b8a08f30e335",
+            "bb644ea3906d",
+            "f49b1135b398",
+            "91e01ceea1f8",
+            "c2c3c69e1187",
+            "bc43d92171d0",
+            "279830cdd7ba",
+            "82a640640263",
+            "2d2c4949cb67",
+            "e73c1a673371",
+            "7497d2bbe7aa",
+            "fb2f7c6953f3",
+            "df14c1e71ed1",
+            "97efcda5ea9b"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 4,
+        "changes": 39,
+        "added": 11,
+        "modified": 26,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "ストレージフォルダのマウント",
+          "status": "modified",
+          "url": "next/ja/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "5c1fbe48a0d4",
+            "9d2de7cfd8f0",
+            "13bbb051210a",
+            "935e6b7dce56",
+            "ca496cfc91cf"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "コンピュートセッションへのSFTP接続",
+          "status": "modified",
+          "url": "next/ja/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "2d21553bad53",
+            "710a542e331c",
+            "05429f7bbcec",
+            "186fea8b555c"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "ストレージフォルダの共有",
+          "status": "modified",
+          "url": "next/ja/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 7,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 11
+          },
+          "fingerprints": [
+            "c84a18eda3da",
+            "a2bbe1617075",
+            "19f787ec18fb",
+            "00fcd294330f",
+            "c36657349ff1",
+            "e0f9ed2fda32",
+            "c3336c413e70",
+            "189192c5cdda",
+            "186b1407a886",
+            "ad08be6b697f",
+            "f97ceb838ee2"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 4,
+            "modified": 13,
+            "removed": 2,
+            "images": 0,
+            "total": 19
+          },
+          "fingerprints": [
+            "c26064b59c84",
+            "dddf29501036",
+            "4f2e24093a2e",
+            "d30416b1ce1c",
+            "37f99f28a42b",
+            "7cb938634f81",
+            "2f9204de86be",
+            "3a1a7880681d",
+            "9cbbd2be612d",
+            "0918cb19c332",
+            "3dbb374c1132",
+            "b7ee1017f2de",
+            "9f3a25fe141f",
+            "b5de520b893d",
+            "577f320b8fc9",
+            "f297c90263c9",
+            "2cf518fab34b",
+            "cd67f61c5ac9",
+            "4fbc4351da0c"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 4,
+        "changes": 33,
+        "added": 10,
+        "modified": 22,
+        "removed": 1,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "스토리지 폴더 마운트",
+          "status": "modified",
+          "url": "next/ko/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "ecbfdf2ac5ee",
+            "456d9d5e7993",
+            "ccb803e61e49"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "연산 세션에 대한 SFTP 연결",
+          "status": "modified",
+          "url": "next/ko/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "b9aec915c64f",
+            "d8973c1238fd",
+            "029721842ca0"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "스토리지 폴더 공유",
+          "status": "modified",
+          "url": "next/ko/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 7,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 11
+          },
+          "fingerprints": [
+            "50272b66f5c7",
+            "696025c8a9f8",
+            "d13ed9e40184",
+            "0c057ed2ffab",
+            "086ca028ad83",
+            "e1cb7333e8ac",
+            "74244eacf4a0",
+            "46736e247262",
+            "2df04e798eb1",
+            "fb26f073eb30",
+            "929c72a31b1d"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 3,
+            "modified": 12,
+            "removed": 1,
+            "images": 0,
+            "total": 16
+          },
+          "fingerprints": [
+            "cafd2bd61538",
+            "6198504de56e",
+            "6d504b646b60",
+            "956ede62340b",
+            "1840c94eeb79",
+            "156e3aa26d35",
+            "bc4e6d09aa42",
+            "728f9b4108b9",
+            "8882df880bac",
+            "24c4c4bc606f",
+            "36ea7ec401ea",
+            "2b540031e682",
+            "9e82e38b30ed",
+            "eb47fca08133",
+            "0743f62b40d3",
+            "05a1cc9d61bb"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 4,
+        "changes": 45,
+        "added": 11,
+        "modified": 32,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "การเมาท์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "2be750f90fd6",
+            "52cfa0169a73",
+            "1b877ae1ee60"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "fc13d580ebcb",
+            "8151e6da96bf",
+            "a27ab1d99602",
+            "419e4e0590a4"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "การแชร์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 7,
+            "modified": 7,
+            "removed": 0,
+            "images": 0,
+            "total": 14
+          },
+          "fingerprints": [
+            "23a53bac48ee",
+            "20d4dc5d6d2a",
+            "049109d9c36e",
+            "8af56ab67d9d",
+            "81783da841aa",
+            "b015c65c4586",
+            "f50cf9c093d0",
+            "d3c4e0f53d50",
+            "9155a48513f3",
+            "d799cb9663c3",
+            "d092882e2e50",
+            "fb7c20ec41dc",
+            "375763bab165",
+            "d35155174096"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 4,
+            "modified": 18,
+            "removed": 2,
+            "images": 0,
+            "total": 24
+          },
+          "fingerprints": [
+            "066852070ad2",
+            "4545bbd27c92",
+            "c2f069b1e052",
+            "4972c2b285d8",
+            "863dfd99f193",
+            "f17fe3916e27",
+            "2f0fab234ed6",
+            "963a5dfe25e6",
+            "80dc2e6cda94",
+            "f8d219ad8d32",
+            "2e0ad37035f7",
+            "9e8843073707",
+            "d5763f50072c",
+            "20ea19b696f5",
+            "77f041d6ac0b",
+            "f876f4b9bc0d",
+            "11731157a96e",
+            "8d31ab32e407",
+            "1bfc266f585d",
+            "234b2b9e4e84",
+            "7488c5e55997",
+            "bbb851c28e9f",
+            "a65612514dcd",
+            "df475369cb25"
+          ]
+        }
+      ]
+    }
+  }
+}
