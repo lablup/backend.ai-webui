@@ -594,6 +594,7 @@ const LoginView: React.FC<{
     setPluginApiEndpoint(connectedEndpoint);
   };
 
+  /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = async (
     client: ReturnType<typeof createBackendAIClient>['client'],
     bootstrap?: LoginBootstrap | null,
@@ -620,11 +621,12 @@ const LoginView: React.FC<{
       if (!(err instanceof UnsupportedManagerVersionError)) throw err;
       // No `backend-ai-connected`: the app stays closed behind this notice.
       showUnsupportedManager(err);
-      return;
+      return false;
     }
     setEndpoints(updatedEndpoints);
 
     postConnectSetup(client);
+    return true;
   };
 
   /**
@@ -1075,7 +1077,8 @@ const LoginView: React.FC<{
 
     try {
       await probeManager(client);
-      await doGQLConnect(client, undefined, attempt);
+      const isConnected = await doGQLConnect(client, undefined, attempt);
+      if (isConnected) forgetSTokenLogin();
     } catch (err: unknown) {
       if (attempt !== loginAttemptRef.current) return;
       if (!(err instanceof LoginProbeCancelledError)) {
