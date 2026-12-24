@@ -20,7 +20,7 @@ export function createModelsURL(baseURL: string) {
   const { origin, pathname: path } = new URL(baseURL.trim());
   const normalizedPath = path === '/' ? '/models' : `${path}/models`;
 
-  return new URL(normalizedPath, origin).toString();
+  return `${origin}${normalizedPath}`;
 }
 
 // FR-3212: bound a TCP-connected-but-silent endpoint so the caller can recover.

@@ -61,17 +61,26 @@ vi.mock('./ChatHeader', () => ({
       <button onClick={() => onChangeAgent({ id: 'agent' })}>
         choose agent
       </button>
-      <button onClick={() => onChangeDeployment('deployment')}>
+      <button onClick={() => onChangeDeployment('other-deployment')}>
         choose deployment
       </button>
     </>
   ),
 }));
+vi.mock('./AgentKeyRejectedBanner', () => ({
+  default: () => <p>agent key rejected</p>,
+}));
 vi.mock('./ChatMessages', () => ({ default: () => null }));
 vi.mock('./CustomModelForm', () => ({
-  CustomModelForm: ({ token, isAgentKeyRejected, onSubmit }: any) => (
+  CustomModelForm: ({
+    token,
+    hasTokenField,
+    isAgentKeyRejected,
+    onSubmit,
+  }: any) => (
     <button onClick={() => onSubmit({ basePath: 'v1', token })}>
       {isAgentKeyRejected ? 'refresh, key rejected' : 'refresh'}
+      {hasTokenField && <input aria-label="token" readOnly value={token} />}
     </button>
   ),
 }));
@@ -95,14 +104,14 @@ vi.mock('./CustomEndpointForm', () => ({
   ),
 }));
 
-const mockFetch = vi.fn(async (input: RequestInfo | URL) =>
+const answer = async (input: RequestInfo | URL) =>
   String(input).endsWith('/models')
     ? Response.json({ data: [{ id: 'model-a' }] })
     : new Response(
         'data: {"id":"1","choices":[{"index":0,"delta":{"content":"hi"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
         { headers: { 'content-type': 'text/event-stream' } },
-      ),
-);
+      );
+const mockFetch = vi.fn(answer);
 
 /** The Authorization header of every request to the origin, by path. */
 const sentKeys = (url: string) =>
@@ -202,7 +211,7 @@ const expectNoKey = (url: string) =>
 describe('ChatCard request keys', () => {
   beforeEach(() => {
     mockBinding = undefined;
-    mockFetch.mockClear();
+    mockFetch.mockReset().mockImplementation(answer);
     mockOnUpdateChat.mockClear();
     mockMessageError.mockClear();
     mockStorageError = undefined;
@@ -306,17 +315,92 @@ describe('ChatCard request keys', () => {
     expect(sentKeys(DEPLOYMENT_URL)).toEqual([['/v1/models', expected]]);
   });
 
-  it('leaves the key of an external agent out of the chat record', async () => {
-    mockBinding = { endpoint_url: AGENT_URL, endpoint_token: 'agent-key' };
+  it.each([
+    [401, true],
+    [403, true],
+    [400, false],
+  ])(
+    'points to the agent only for a rejected key when the chat request answers %i',
+    async (status, isPointed) => {
+      mockBinding = { endpoint_url: AGENT_URL };
+      await renderPanel({ agentId: 'agent', deploymentId: 'deployment' });
+      await waitFor(() => expect(sentKeys(AGENT_URL)).toHaveLength(1));
+      mockFetch.mockImplementation(async () =>
+        Response.json({ message: 'answer of the server' }, { status }),
+      );
+      await userEvent.click(screen.getByText('send'));
+
+      expect(
+        await screen.findByText(
+          isPointed ? 'agent key rejected' : 'answer of the server',
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it('points to the agent when the rejected chat request has no message', async () => {
+    mockBinding = { endpoint_url: AGENT_URL };
+    await renderPanel({ agentId: 'agent' });
+    await waitFor(() => expect(sentKeys(AGENT_URL)).toHaveLength(1));
+    mockFetch.mockImplementation(
+      async () => new Response(null, { status: 401 }),
+    );
+    await userEvent.click(screen.getByText('send'));
+
+    expect(await screen.findByText('agent key rejected')).toBeVisible();
+  });
+
+  it('points to the agent when a deployment rejects the key of its agent', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    mockFetch.mockImplementation(
+      async () => new Response(null, { status: 401 }),
+    );
+    await renderPanel({ agentId: 'agent', deploymentId: 'deployment' });
+
+    expect(
+      await screen.findByRole('button', { name: 'refresh, key rejected' }),
+    ).toBeVisible();
+  });
+
+  it('leaves a fragment in the URL of an agent out of the requests', async () => {
+    mockBinding = { endpoint_url: `${AGENT_URL}/#/docs` };
+    await renderPanel({ agentId: 'agent' });
+    await sendMessageTo(AGENT_URL);
+
+    expect(sentKeys(AGENT_URL).map(([path]) => path)).toEqual([
+      '/v1/models',
+      '/v1/chat/completions',
+    ]);
+  });
+
+  it.each([
+    ['an external agent', { endpoint_url: AGENT_URL }],
+    ['an agent bound to a deployment', { endpoint_id: 'deployment' }],
+  ])('leaves the key of %s out of the chat record', async (_name, binding) => {
+    mockBinding = { ...binding, endpoint_token: 'agent-key' };
     mockFetch.mockResolvedValueOnce(Response.json({ data: [] }));
     await renderPanel({ agentId: 'agent', deploymentId: 'deployment' });
 
     await userEvent.click(await screen.findByText('refresh'));
 
+    expect(screen.queryByLabelText('token')).not.toBeInTheDocument();
     expect(mockOnUpdateChat).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(mockOnUpdateChat.mock.calls)).not.toContain(
       'agent-key',
     );
+  });
+
+  it('shows only the custom endpoint form when a custom endpoint has no models', async () => {
+    mockBinding = { endpoint_id: 'deployment' };
+    mockFetch.mockImplementation(async () => Response.json({ data: [] }));
+    await renderPanel({
+      agentId: 'agent',
+      deploymentId: 'deployment',
+      baseURL: CUSTOM_URL,
+    });
+
+    expect(await screen.findByText('connect')).toBeVisible();
+    expect(screen.queryByText('refresh')).not.toBeInTheDocument();
   });
 
   it('shows an error and keeps no key when a custom endpoint cannot be stored', async () => {
@@ -344,6 +428,51 @@ describe('ChatCard request keys', () => {
       'agent-key',
     );
   });
+
+  it.each([
+    'https://other.example/v1',
+    '//other.example/v1',
+    'https://other.example//third.example/../v1',
+  ])(
+    'keeps requests on the origin of the deployment (base path %#)',
+    async (basePath) => {
+      await renderPanel({ deploymentId: 'deployment', basePath });
+      await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+
+      expect(
+        mockFetch.mock.calls.map(([input]) => new URL(String(input)).origin),
+      ).toEqual([DEPLOYMENT_URL]);
+    },
+  );
+
+  it.each([
+    ['an external agent', 'choose agent', { endpoint_url: AGENT_URL }, 'v1'],
+    [
+      'an agent of another deployment',
+      'choose agent',
+      { endpoint_id: 'other-deployment' },
+      'v1',
+    ],
+    ['an agent without an address', 'choose agent', undefined, 'openai/v2'],
+    [
+      'an agent of the same deployment, typed loosely',
+      'choose agent',
+      { endpoint_id: ' Deployment ' },
+      'openai/v2',
+    ],
+    ['another deployment', 'choose deployment', undefined, 'v1'],
+  ])(
+    'sets the base path when %s is chosen',
+    async (_name, button, binding, expected) => {
+      mockBinding = binding;
+      await renderPanel({ deploymentId: 'deployment', basePath: 'openai/v2' });
+
+      await userEvent.click(screen.getByText(button));
+
+      const [{ provider }] = mockOnUpdateChat.mock.calls[0];
+      expect(provider.basePath ?? 'openai/v2').toBe(expected);
+    },
+  );
 
   it('gives each custom endpoint its own key when one replaces another', async () => {
     setCustomEndpointApiKey(PANEL_ID, 'first-key');

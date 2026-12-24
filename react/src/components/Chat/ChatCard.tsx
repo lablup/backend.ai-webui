@@ -7,6 +7,7 @@ import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import { theme } from '../../theme-shim';
+import AgentKeyRejectedBanner from './AgentKeyRejectedBanner';
 import PureChatHeader from './ChatHeader';
 import PureChatInput from './ChatInput';
 import ChatMessages from './ChatMessages';
@@ -18,6 +19,7 @@ import {
   getLatestUserMessage,
   ChatMessage,
   isCustomEndpointProvider,
+  DEFAULT_BASE_PATH,
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
@@ -32,6 +34,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Card } from '@astryxdesign/core/Card';
 import {
   convertToModelMessages,
+  APICallError,
   DefaultChatTransport,
   extractReasoningMiddleware,
   streamText,
@@ -173,15 +176,23 @@ const ChatHeader = PureChatHeader;
 
 const ChatInput = React.memo(PureChatInput);
 
+// The agent editor stores the ID as typed.
+const normalizeDeploymentId = (id?: string) => id?.trim().toLowerCase();
+
 function createBaseURL(
   logger: BAILogger,
   basePath?: string,
   deploymentUrl?: string | null,
 ) {
+  if (!deploymentUrl) return undefined;
   try {
-    return deploymentUrl
-      ? new URL(basePath ?? '', deploymentUrl).toString()
-      : undefined;
+    // Only the path is taken from `basePath`, which is typed by hand.
+    const { pathname, search } = new URL(basePath ?? '', deploymentUrl);
+    const baseURL = new URL(deploymentUrl);
+    baseURL.pathname = pathname;
+    baseURL.search = search;
+    baseURL.hash = '';
+    return baseURL.toString();
   } catch {
     logger.error('Invalid base URL:', basePath, 'deploymentUrl', deploymentUrl);
   }
@@ -263,17 +274,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  // The agent editor stores the ID as typed.
   const isAgentDeployment =
     !!deploymentId &&
-    agentEndpoint?.endpoint_id?.trim().toLowerCase() === deploymentId;
+    normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
+  const isAgentKeyInUse =
+    !!agentEndpointUrl ||
+    (isAgentDeployment && !!agentEndpoint?.endpoint_token);
   // Each address has its own key: the agent's URL or deployment the agent's
   // key, a custom URL the key entered for it.
   const effectiveApiKey = agentEndpointUrl
     ? agentEndpoint.endpoint_token
     : isCustomEndpoint
       ? customApiKey
-      : (isAgentDeployment && agentEndpoint.endpoint_token) ||
+      : (isAgentDeployment && agentEndpoint?.endpoint_token) ||
         chat.provider.apiKey;
 
   const baseURL = isCustomEndpoint
@@ -292,6 +305,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
 
   const [input, setInput] = useState('');
+  const [isAgentKeyRejected, setIsAgentKeyRejected] = useState(false);
 
   const { error, messages, stop, status, sendMessage, setMessages } = useChat({
     experimental_throttle: 100,
@@ -321,6 +335,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             apiKey: effectiveApiKey || (agentEndpointUrl ? undefined : 'dummy'),
           });
 
+          setIsAgentKeyRejected(false);
           try {
             const body = JSON.parse(init?.body as string);
             const result = streamText({
@@ -365,6 +380,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 }
               },
               onError: (error) => {
+                if (
+                  isAgentKeyInUse &&
+                  APICallError.isInstance(error) &&
+                  (error.statusCode === 401 || error.statusCode === 403)
+                ) {
+                  setIsAgentKeyRejected(true);
+                }
                 return getAIErrorMessage(error);
               },
               onFinish: (event) => {
@@ -518,10 +540,16 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           agent={agent}
           onChangeAgent={(agent) => {
             const binding = getEndpointBinding(agent.id);
+            const keepsAddress = binding?.endpoint_url
+              ? binding.endpoint_url === agentEndpointUrl
+              : !agentEndpointUrl &&
+                (!binding?.endpoint_id ||
+                  normalizeDeploymentId(binding.endpoint_id) === deploymentId);
             onUpdateChat?.({
               provider: {
                 agentId: agent.id,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
+                basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
                 // Read from the binding, never stored with the chat.
                 apiKey: '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
@@ -537,6 +565,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 deploymentId,
                 baseURL: '',
+                basePath: DEFAULT_BASE_PATH,
                 // '' rather than undefined: the chat update merges, which skips undefined.
                 apiKey: '',
               },
@@ -637,37 +666,48 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             onCancel={() => setIsCustomFormOpen(false)}
           />
         )}
-        {baseURL && (deployment || agentEndpointUrl) && _.isEmpty(models) && (
-          <CustomModelForm
-            deploymentUrl={
-              agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
-            }
-            basePath={chat.provider.basePath}
-            token={agentEndpointUrl ? undefined : effectiveApiKey}
-            hasTokenField={!agentEndpointUrl}
-            isAgentKeyRejected={
-              !!agentEndpointUrl &&
-              (modelsErrorStatus === 401 || modelsErrorStatus === 403)
-            }
-            deploymentId={deploymentId}
-            loading={isPendingUpdate || isLoadingModels}
-            hasNoDesiredReplicas={hasNoDesiredReplicas}
-            onSubmit={(data) => {
-              startUpdateTransition(() => {
-                updateFetchKey();
-                onUpdateChat?.({
-                  ...chat,
-                  provider: {
-                    ...chat.provider,
-                    basePath: data.basePath,
-                    apiKey: data.token,
-                  },
+        {baseURL &&
+          !isCustomEndpoint &&
+          (deployment || agentEndpointUrl) &&
+          _.isEmpty(models) && (
+            <CustomModelForm
+              deploymentUrl={
+                agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
+              }
+              basePath={chat.provider.basePath}
+              token={isAgentKeyInUse ? undefined : effectiveApiKey}
+              hasTokenField={!isAgentKeyInUse}
+              isAgentKeyRejected={
+                isAgentKeyInUse &&
+                (modelsErrorStatus === 401 || modelsErrorStatus === 403)
+              }
+              deploymentId={deploymentId}
+              loading={isPendingUpdate || isLoadingModels}
+              hasNoDesiredReplicas={hasNoDesiredReplicas}
+              onSubmit={(data) => {
+                startUpdateTransition(() => {
+                  updateFetchKey();
+                  onUpdateChat?.({
+                    ...chat,
+                    provider: {
+                      ...chat.provider,
+                      basePath: data.basePath,
+                      apiKey: data.token,
+                    },
+                  });
                 });
-              });
+              }}
+            />
+          )}
+        {error && isAgentKeyRejected ? (
+          <AgentKeyRejectedBanner
+            status="error"
+            style={{
+              marginBlock: token.paddingContentVertical,
+              marginInline: token.paddingContentHorizontal,
             }}
           />
-        )}
-        {!_.isEmpty(error?.message) ? (
+        ) : !_.isEmpty(error?.message) ? (
           <Banner
             title={error?.message ?? ''}
             status="error"
