@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { persistPostLoginState } from '../helper/loginSessionAuth';
 import {
   readSTokenOnReload,
   recordSTokenLogin,
@@ -182,13 +183,18 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
   describe('with the sessionStorage copy of an http page', () => {
     beforeEach(async () => {
       jsdom.reconfigure({ url: 'http://webui.example/' });
-      recordSTokenLogin('token-of-launch-a');
+      persistPostLoginState(null, 'token-of-launch-a');
       await launchAndClearUrl('token-of-launch-a');
       setNavigationType('reload');
     });
     afterEach(() => localStorage.clear());
 
     it('reads it back on a reload', () => {
+      expect(readSTokenOnReload()).toBe('token-of-launch-a');
+    });
+
+    it('keeps it after a login without a token in another tab', () => {
+      persistPostLoginState(null, null);
       expect(readSTokenOnReload()).toBe('token-of-launch-a');
     });
 
@@ -200,7 +206,7 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
       ],
       [
         'after another sToken login in any tab',
-        () => recordSTokenLogin('token-of-launch-b'),
+        () => persistPostLoginState(null, 'token-of-launch-b'),
       ],
       // clearLoginStorage() removes every `backendaiwebui.login.*` key.
       ['after a logout in another tab', () => localStorage.clear()],

@@ -5,7 +5,7 @@
 ## Summary
 
 - http page에서 `/edu-applauncher`와 `/applauncher`는 login이 성공한 뒤 [sToken](0022-stoken-login-boundary-for-token-url-entry-points.ko.md#용어)을 그 tab의 `sessionStorage`에 둔다. 그래서 새로고침한 launcher가 token을 다시 읽을 수 있다.
-- http page에서 `STokenLoginBoundary`는 마지막 sToken login의 fingerprint를 `localStorage`에 기록한다. tab은 이 fingerprint가 맞을 때만 자기 사본을 쓴다. 그래서 어느 tab에서든 logout하거나 다른 sToken으로 login하면 사본은 더 쓰이지 않는다.
+- http page에서 sToken login이 성공하면 route가 token의 fingerprint를 `localStorage`에 기록한다. tab은 이 fingerprint가 맞을 때만 자기 사본을 쓴다. 그래서 어느 tab에서든 logout하거나 다른 sToken으로 login하면 사본은 더 쓰이지 않는다.
 - https page는 바뀌지 않는다. ADR 0057이 정한 대로 login cookie를 읽는다.
 
 ## Context
@@ -21,8 +21,8 @@ sequenceDiagram
   participant Route as http의 launcher route
   participant Tab as tab의 sessionStorage
   participant Shared as 모든 tab의 localStorage
-  Boundary->>Shared: fingerprint(T)
   Boundary-->>Route: onSuccess(client)
+  Route->>Shared: fingerprint(T)
   Route->>Route: clearSToken(null)이 URL에서 T를 지움
   Route->>Tab: T
   Note over Route: 사용자가 새로고침함
@@ -42,7 +42,7 @@ sequenceDiagram
 
 ### 2. 모든 tab이 마지막 sToken login의 fingerprint를 공유한다
 
-- **Writer**: `STokenLoginBoundary`는 cookie를 쓰는 곳에서 `recordSTokenLogin(sToken)`을 부른다. http page에서 이 함수는 ADR 0057 section 2가 정한 token의 fingerprint를 `localStorage`의 `backendaiwebui.login.stoken_fingerprint`에 쓴다.
+- **Writer**: `STokenLoginBoundary`를 mount하는 route는 모두 `onSuccess`에서 `persistPostLoginState(client, sToken)`(`react/src/helper/loginSessionAuth.ts`)을 부르고, 이 함수가 `recordSTokenLogin(sToken)`을 부른다. http page에서 `recordSTokenLogin`은 ADR 0057 section 2가 정한 token의 fingerprint를 `localStorage`의 `backendaiwebui.login.stoken_fingerprint`에 쓴다.
 - **Logout**: `react/src/hooks/useLogout.ts`의 `clearLoginStorage()`는 `backendaiwebui.login.*` key를 모두 지운다. 그래서 한 tab에서 logout하면 모든 tab의 fingerprint가 사라진다.
 
 ### 3. reader가 두 fingerprint를 모두 확인한다
@@ -66,5 +66,5 @@ sequenceDiagram
 ## 출처
 
 - #12227, 2026-12-24에 결정했다.
-- 코드: `react/src/hooks/useSToken.ts`, `react/src/components/STokenLoginBoundary.tsx`, `react/src/hooks/useLogout.ts`.
+- 코드: `react/src/hooks/useSToken.ts`, `react/src/helper/loginSessionAuth.ts`, `react/src/routes.tsx`, `react/src/hooks/useLogout.ts`.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md)(sToken login boundary), [ADR 0057](0057-launcher-route-token-removal-from-the-url.ko.md)(launcher route token removal).

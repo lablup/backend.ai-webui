@@ -106,10 +106,12 @@ const writeQuietly = (
     // First, so a write that fails leaves no older value.
     storage.removeItem(key);
     storage.setItem(key, value);
-  } catch {}
+  } catch {
+    return;
+  }
 };
 
-/** Called by `STokenLoginBoundary` beside its cookie, which an http page cannot store. */
+/** Called after a successful sToken login; an http page cannot store the login cookie. */
 export const recordSTokenLogin = (sToken: string) => {
   if (window.location.protocol !== 'http:') return;
   writeQuietly(() => localStorage, LAST_LOGIN_KEY, fingerprint(sToken));

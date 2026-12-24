@@ -24,7 +24,6 @@ import {
   tokenLogin,
 } from '../helper/loginSessionAuth';
 import { useResolvedApiEndpoint } from '../hooks/useResolvedApiEndpoint';
-import { recordSTokenLogin } from '../hooks/useSToken';
 import {
   initializeConfigOnce,
   loginConfigState,
@@ -333,7 +332,6 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     // `encodeURIComponent`-invariant in practice; see FR-2635.
     if (sToken) {
       document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; Secure; SameSite=Lax`;
-      recordSTokenLogin(sToken);
     }
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
