@@ -27,7 +27,7 @@ The **My Total Resource Usage** panel shows the resources you are currently usin
 To check the limit that applies to a resource, hover over the status bar below its number. When several limits apply
 (domain, project, or keypair), the most restrictive one takes effect.
 
-For more detailed information about resource panels and their metrics, please refer to the [dashboard](#dashboard) page.
+For more detailed information about resource panels and their metrics, please refer to the [dashboard](#user-dashboard) page.
 
 
 <a id="session-list"></a>

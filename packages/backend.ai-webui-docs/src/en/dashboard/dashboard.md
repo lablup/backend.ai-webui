@@ -2,6 +2,8 @@
 navTitle: Dashboard
 ---
 
+<a id="user-dashboard"></a>
+
 # Dashboard
 
 On the dashboard, you can see key metrics at a glance and start frequently
@@ -38,9 +40,7 @@ If no resource group that can run sessions or deployments is assigned to the
 current project (SFTP-only resource groups do not count), the buttons on the
 **Start Interactive Session**, **Start Batch Session**, **Start Session from
 Recent History**, **Start Deployment** and **Start From URL** cards are
-disabled. Hovering over a disabled button shows "Unavailable because no resource
-group is assigned to this project." You can still use **Create New Storage
-Folder**. Ask your administrator to assign a resource group to the project.
+disabled. You can still use **Create New Storage Folder**. Ask your administrator to assign a resource group to the project.
 Administrators can do this by editing the project on the Projects page and
 selecting the resource group in **Allowed Resource Groups**. See
 [Manage projects](#manage-projects).
@@ -79,6 +79,11 @@ the current project:
 - **Quota per storage volume**:
     Shows the quota available on each storage volume.
     When no storage host supports quota, the card shows a notice instead.
+
+- **Resource Presets**:
+    Shows whether each resource preset can start right now in the card's
+    resource group. This card is hidden by default; add it from the **Edit**
+    sidebar.
 
 - **My Deployments**:
     Lists your model deployments with the health of their replicas.
@@ -308,16 +313,10 @@ Experimental features may change or be removed in future updates.
    the address you entered already contains a revision, that revision is used.
 3. Optionally enter a **Hugging Face Token**. A token is required for gated or
    private models.
-4. Select the **Model Folder** to download into. The list shows the model
-   folders of the current project, your own model folders, and model folders
-   shared with you, limited to those you can mount with write permission — the
-   download session writes into the folder, so folders you can only mount
-   read-only are excluded. Each folder shows the project that owns it
-   (**My Project** for your personal project), and an **Invited** label if that
-   project is neither the current project nor your personal project. If you have
-   no access to that project, `-` appears instead of its name. The buttons next
-   to the selector let you open the selected folder, create a new model folder,
-   and refresh the list.
+4. Select the **Model Folder** to download into. Only model folders you can
+   mount with write permission are listed: those of the current project, your
+   own, and those shared with you. A folder that belongs to another project is
+   marked **Invited**.
 5. Click **Download Model To Folder**.
 
 The dialog closes and Backend.AI starts a batch session that performs the
