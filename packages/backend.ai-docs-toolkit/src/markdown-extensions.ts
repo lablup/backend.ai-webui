@@ -121,7 +121,7 @@ export function processCodeBlockMeta(markdown: string): string {
   const lines = markdown.split('\n');
   const kinds = fencedCodeLines(lines);
   return lines.map((line, i) => kinds[i] !== 'open' ? line : line.replace(
-    /^```(\w+)[ \t]+(.+)$/m,
+    /^```(\w+)[ \t]+([^ \t].*)$/m,
     (_match, lang, meta) => {
       const titleMatch = meta.match(/title="([^"]+)"/);
       const highlightMatch = meta.match(/\{([\d,\s-]+)\}/);
