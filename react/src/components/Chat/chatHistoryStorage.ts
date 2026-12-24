@@ -1,0 +1,165 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+// Kept apart from the chat page, so that the logout code can import it alone.
+import { getActAsTarget } from '../../helper/actAs';
+import type { ChatHistoryData } from './ChatHistory';
+import * as _ from 'lodash-es';
+
+// The history from before accounts had their own. Nothing says whose it is.
+const SHARED_KEY = 'backendaiwebui.cache.chat_history';
+const ACCOUNT_KEY_PREFIX = `${SHARED_KEY}.`;
+
+type Entries = Array<[string, ChatHistoryData]>;
+
+const parseEntries = (value: string | null): Entries => {
+  try {
+    const entries: unknown = JSON.parse(value ?? '[]');
+    return Array.isArray(entries) ? entries : [];
+  } catch {
+    return [];
+  }
+};
+
+const withoutTokens = (entries: Entries): Entries =>
+  entries.map(([id, chat]) => [
+    id,
+    {
+      ...chat,
+      chats: chat.chats.map((panel) => ({
+        ...panel,
+        provider: _.omit(panel.provider, 'apiKey'),
+      })),
+    },
+  ]);
+
+const accountKeys = () =>
+  Object.keys(localStorage).filter((key) => key.startsWith(ACCOUNT_KEY_PREFIX));
+
+const lastUsedAt = (key: string) =>
+  _.max(
+    parseEntries(localStorage.getItem(key)).map(([, chat]) => chat.updatedAt),
+  ) ?? '';
+
+/** False once removing other histories did not help: then no more are removed. */
+let canMakeRoom = true;
+let isLoggedOut = false;
+
+/**
+ * Stores a history. When the browser is full, the histories of other accounts
+ * make room, the least recently used first. Returns the error if it still fails.
+ */
+const storeEntries = (key: string, entries: Entries): unknown => {
+  const removed: Array<[string, string]> = [];
+  try {
+    const value = JSON.stringify(
+      isLoggedOut ? withoutTokens(entries) : entries,
+    );
+    const trySet = () => {
+      try {
+        localStorage.setItem(key, value);
+        return undefined;
+      } catch (error) {
+        return error;
+      }
+    };
+
+    let error = trySet();
+    if (!error || !canMakeRoom) return error;
+    const otherKeys = _.sortBy(_.without(accountKeys(), key), lastUsedAt);
+    for (const otherKey of otherKeys) {
+      removed.push([otherKey, localStorage.getItem(otherKey) ?? '[]']);
+      localStorage.removeItem(otherKey);
+      error = trySet();
+      if (!error) return undefined;
+    }
+    canMakeRoom = false;
+    removed.forEach(([otherKey, history]) =>
+      localStorage.setItem(otherKey, history),
+    );
+    return error;
+  } catch (error) {
+    // Storage is blocked.
+    return error;
+  }
+};
+
+/** The chat history of one account, in memory and in localStorage. */
+function createChatHistoryCache(owner: string) {
+  const key = ACCOUNT_KEY_PREFIX + owner;
+  let stored: string | null = null;
+  try {
+    localStorage.removeItem(SHARED_KEY);
+    stored = localStorage.getItem(key);
+  } catch {
+    // Storage is blocked; the chat goes on in memory.
+  }
+  const cache = new Map(parseEntries(stored));
+  const store = () => storeEntries(key, [...cache.entries()]);
+
+  return {
+    owner,
+    /** Returns the error when the browser did not store the chat. */
+    set: (id: string, chat: ChatHistoryData): unknown => {
+      cache.set(id, chat);
+      return store();
+    },
+    get: (id: string) => cache.get(id),
+    size: () => cache.size,
+    delete: (id: string): unknown => {
+      cache.delete(id);
+      return store();
+    },
+    getAll: () => [...cache.values()],
+  };
+}
+
+export type ChatHistoryCache = ReturnType<typeof createChatHistoryCache>;
+
+const caches = new Map<string, ChatHistoryCache>();
+
+export function getChatHistoryCache(owner: string): ChatHistoryCache {
+  const existing = caches.get(owner);
+  if (existing) return existing;
+
+  const cache = createChatHistoryCache(owner);
+  caches.set(owner, cache);
+  return cache;
+}
+
+/** The account a history belongs to: the server and the user. */
+export function getChatHistoryOwner(endpoint: string, userId: string) {
+  let server = endpoint;
+  try {
+    const { origin, pathname } = new URL(endpoint);
+    server = origin + pathname.replace(/\/+$/, '');
+  } catch {
+    // Not a full URL: used as it is.
+  }
+  const actAsTarget = getActAsTarget();
+  return [
+    server,
+    userId,
+    // Chats of an act-as tab join neither the admin's nor the user's history.
+    ...(actAsTarget ? ['act-as', actAsTarget.actorId ?? ''] : []),
+  ].join('|');
+}
+
+/** For the logout: no token of a deployment stays in the stored histories. */
+export function removeStoredChatTokens() {
+  isLoggedOut = true;
+  try {
+    localStorage.removeItem(SHARED_KEY);
+    accountKeys().forEach((key) => {
+      const entries = parseEntries(localStorage.getItem(key));
+      try {
+        localStorage.setItem(key, JSON.stringify(withoutTokens(entries)));
+      } catch {
+        localStorage.removeItem(key);
+      }
+    });
+  } catch {
+    // Storage is blocked, so there is nothing to remove.
+  }
+}

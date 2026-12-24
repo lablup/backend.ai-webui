@@ -310,6 +310,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     record.basicInfo?.fullName ||
                     record.basicInfo?.username ||
                     '',
+                  actorId: bailClient.user_uuid,
                 }),
             },
           isSuperAdmin && {
