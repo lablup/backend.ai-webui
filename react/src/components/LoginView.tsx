@@ -951,6 +951,8 @@ const LoginView: React.FC<{
         // Exact match on email, as the manager looks a login account up.
         if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
           await client.logout().catch(() => {});
+          // The login below forgets it only when the password is accepted.
+          forgetSTokenLogin();
           if (isCancelled()) return;
           client = createBackendAIClient(
             userId,

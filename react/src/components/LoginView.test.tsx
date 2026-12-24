@@ -167,4 +167,16 @@ describe('the token of the last sToken login', () => {
       expect(document.cookie).not.toContain('sToken');
     },
   );
+
+  it('is forgotten when another account ends the live session, even if its password is refused', async () => {
+    vi.mocked(probeLoginSession).mockResolvedValue({
+      myUserV2: { basicInfo: { email: 'a@example.com' } },
+    } as Awaited<ReturnType<typeof probeLoginSession>>);
+    logout.mockResolvedValue(undefined);
+    login.mockRejectedValue(new Error('refused'));
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+    await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(document.cookie).not.toContain('sToken');
+  });
 });
