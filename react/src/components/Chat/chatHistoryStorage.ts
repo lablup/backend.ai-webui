@@ -9,7 +9,6 @@ import * as _ from 'lodash-es';
 const SHARED_KEY = 'backendaiwebui.cache.chat_history';
 const ACCOUNT_KEY_PREFIX = `${SHARED_KEY}.`;
 const TOKEN_KEY_PREFIX = 'backendaiwebui.cache.chat_tokens.';
-const SIGNED_OUT_KEY = 'backendaiwebui.cache.chat_signed_out';
 
 type Entries = Array<[string, ChatHistoryData]>;
 
@@ -82,7 +81,7 @@ const storeEntries = (key: string, entries: Entries): unknown => {
       if (!error) return undefined;
       if (!isQuotaError(error)) break;
     }
-    refusedSize = value.length;
+    if (isQuotaError(error)) refusedSize = value.length;
     // Each on its own: one that is refused does not cost the next ones.
     removed.forEach(([otherKey, history]) => {
       try {
@@ -101,11 +100,16 @@ const storeEntries = (key: string, entries: Entries): unknown => {
 /** The token of a chat panel, for the deployment it was chosen for. */
 type PanelTokens = Record<string, { deploymentId: string; apiKey: string }>;
 
-let keepsTokens = true;
+/** Accounts that signed out, in this tab or in another one. */
+const signedOutOwners = new Set<string>();
+const signOuts =
+  typeof BroadcastChannel === 'undefined'
+    ? undefined
+    : new BroadcastChannel('backendaiwebui.chat_sign_out');
 
 /** Keeps the tokens for a reload of this tab. */
 const storeTokens = (owner: string, chats: ChatHistoryData[]) => {
-  if (!keepsTokens) return;
+  if (signedOutOwners.has(owner)) return;
   const tokens: PanelTokens = {};
   chats
     .flatMap((chat) => chat.chats)
@@ -154,26 +158,19 @@ const removeTokens = (isRemoved: (key: string) => boolean) => {
 
 /** At sign-out. Open chats keep their token in memory until the page reloads. */
 export function removeChatTokens(owner: string) {
-  keepsTokens = false;
+  signedOutOwners.add(owner);
   removeTokens(() => true);
-  try {
-    // Reaches the other tabs as a `storage` event.
-    localStorage.setItem(SIGNED_OUT_KEY, owner);
-    localStorage.removeItem(SIGNED_OUT_KEY);
-  } catch {
-    // The other tabs keep theirs until the next sign-in.
-  }
+  signOuts?.postMessage(owner);
 }
 
-window.addEventListener('storage', ({ key, newValue: owner }) => {
-  if (key !== SIGNED_OUT_KEY || !owner) return;
-  if (caches.has(owner)) keepsTokens = false;
-  removeTokens((tokenKey) => tokenKey === TOKEN_KEY_PREFIX + owner);
+signOuts?.addEventListener('message', ({ data }: MessageEvent<string>) => {
+  signedOutOwners.add(data);
+  removeTokens((key) => key === TOKEN_KEY_PREFIX + data);
 });
 
 /** At sign-in: removes what does not name this user. */
 export function prepareChatHistoryFor(userId: string) {
-  keepsTokens = true;
+  signedOutOwners.clear();
   removeTokens((key) => !key.endsWith(`|${userId}`));
   try {
     // The history from before accounts had their own.

@@ -57,12 +57,30 @@ const limitStorageTo = (room: number, errorName = 'QuotaExceededError') => {
   });
 };
 
+/** Delivers at once. Each `reload` is a tab of its own. */
+class TestChannel extends EventTarget {
+  static tabs = new Set<TestChannel>();
+  constructor() {
+    super();
+    TestChannel.tabs.add(this);
+  }
+  postMessage(data: string) {
+    TestChannel.tabs.forEach((tab) => {
+      if (tab !== this)
+        tab.dispatchEvent(new MessageEvent('message', { data }));
+    });
+  }
+}
+
 beforeEach(() => {
+  TestChannel.tabs.clear();
+  vi.stubGlobal('BroadcastChannel', TestChannel);
   localStorage.clear();
   sessionStorage.clear();
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('chat history storage', () => {
@@ -129,23 +147,18 @@ describe('chat history storage', () => {
   });
 
   it('forgets the tokens of the account that signs out in another tab', async () => {
-    const { getChatHistoryCache } = await reload();
-    const cache = getChatHistoryCache(OWNER);
-    cache.set('a', chatOf('a', 1));
+    const here = await reload();
+    // This tab has not opened a chat of the account yet.
+    const other = await reload();
     const tokenKey = `backendaiwebui.cache.chat_tokens.${OWNER}`;
-    const signOutElsewhere = (newValue: string) =>
-      window.dispatchEvent(
-        new StorageEvent('storage', {
-          key: 'backendaiwebui.cache.chat_signed_out',
-          newValue,
-        }),
-      );
+    here.getChatHistoryCache(OWNER).set('a', chatOf('a', 1));
 
-    signOutElsewhere(OTHER_OWNER);
+    other.removeChatTokens(OTHER_OWNER);
+    here.getChatHistoryCache(OWNER).set('a', chatOf('a', 2));
     expect(sessionStorage.getItem(tokenKey)).not.toBeNull();
 
-    signOutElsewhere(OWNER);
-    cache.set('a', chatOf('a', 2));
+    here.removeChatTokens(OWNER);
+    other.getChatHistoryCache(OWNER).set('a', chatOf('a', 3));
     expect(sessionStorage.getItem(tokenKey)).toBeNull();
   });
 
@@ -222,6 +235,28 @@ describe('chat history storage', () => {
 
     expect(error).toMatchObject({ name: 'UnknownError' });
     expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+  });
+
+  it('still makes room after an error that is not a full storage', async () => {
+    const { getChatHistoryCache } = await reload();
+    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1));
+    const cache = getChatHistoryCache(OWNER);
+    const errorNames = ['QuotaExceededError', 'UnknownError'];
+    const { setItem } = Storage.prototype;
+    const refused = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(function (this: Storage, key, value) {
+        const name = this === localStorage && errorNames.shift();
+        if (name) throw new DOMException('Failed.', name);
+        setItem.call(this, key, value);
+      });
+    cache.set('a', chatOf('a', 2));
+    refused.mockRestore();
+    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+
+    limitStorageTo(800);
+
+    expect(cache.set('a', chatOf('a', 3, 'A'.repeat(500)))).toBeUndefined();
   });
 
   it('goes on in memory when storage is blocked', async () => {
