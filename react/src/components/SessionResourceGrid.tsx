@@ -129,6 +129,133 @@ const elapsedRange = (
   return { begin, duration: dayjs.duration(end.diff(begin)) };
 };
 
+/** What a session's cells show on hover: its state, allocation and usage. */
+const SessionPopoverContent: React.FC<{
+  session: GridSession;
+  slotLabel: (slot: string) => string;
+  slotUnit: (slot: string) => string;
+}> = ({ session, slotLabel, slotUnit }) => {
+  const { t } = useTranslation();
+  const elapsed = elapsedRange(session);
+  const ioRead = parseFloat(session.liveStat.io_read?.current ?? '');
+  const ioWrite = parseFloat(session.liveStat.io_write?.current ?? '');
+  return (
+    <>
+      <BAIFlex gap={6} align="center">
+        <Badge
+          variant={badgeVariantForStatus('session', session.status)}
+          label={session.status}
+        />
+        <Text size="sm" color="secondary">
+          {`${getSessionTypeLabel(t, session.type)} · ${session.clusterMode} ×${session.clusterSize || Math.max(1, session.kernels.length)} · ${session.scalingGroup}`}
+        </Text>
+      </BAIFlex>
+      <Text size="sm" color="secondary">
+        {shortImage(session.image) || t('session.resourceGrid.UnknownImage')}
+      </Text>
+      {elapsed && (
+        <Text size="sm" color="secondary">
+          {t('session.resourceGrid.StartedElapsed', {
+            startedAt: elapsed.begin.toDate().toLocaleString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+            elapsed:
+              formatDuration(elapsed.duration, t) || `0 ${t('time.Sec')}`,
+          })}
+        </Text>
+      )}
+      <Divider />
+      {Object.entries(session.slots)
+        .flatMap(([slot, raw]) => {
+          const alloc =
+            slot === 'cpu'
+              ? parseFloat(raw) > 1
+                ? t('session.resourceGrid.NCores', { value: raw })
+                : t('session.resourceGrid.NCore', { value: raw })
+              : slot === 'mem'
+                ? formatBytes(parseFloat(raw))
+                : `${raw} ${slotUnit(slot)}`.trim();
+          const rows = [
+            {
+              key: slot,
+              label:
+                `${slotLabel(slot)} · ${alloc}` +
+                (session.notYetAllocated
+                  ? ` ${t('session.resourceGrid.Requested')}`
+                  : ''),
+              pct: sessionUtilizationPct(
+                session.status,
+                session.liveStat,
+                slot,
+              ),
+            },
+          ];
+          // Accelerators reporting a memory stat get a second row: device
+          // memory (capacity from the merged live_stat) + its own bar.
+          const memStat =
+            slot !== 'cpu' && slot !== 'mem'
+              ? session.liveStat[memKeyForSlot(slot)]
+              : undefined;
+          if (memStat) {
+            const capacity = parseFloat(memStat.capacity ?? '');
+            rows.push({
+              key: `${slot}:mem`,
+              label:
+                t('session.resourceGrid.SlotMemLabel', {
+                  label: slotLabel(slot),
+                }) +
+                (Number.isFinite(capacity)
+                  ? ` · ${formatBytes(capacity)}`
+                  : ''),
+              pct: sessionUtilizationPct(
+                session.status,
+                session.liveStat,
+                `${slot}:mem`,
+              ),
+            });
+          }
+          return rows;
+        })
+        .map((row) => (
+          <BAIFlex key={row.key} direction="column" align="stretch" gap={2}>
+            <BAIFlex justify="between" gap={12}>
+              <Text size="sm" color="secondary">
+                {row.label}
+              </Text>
+              <Text size="sm">
+                {row.pct === null ? '–' : `${row.pct.toFixed(0)}%`}
+              </Text>
+            </BAIFlex>
+            <div className="session-resource-grid-usage-track">
+              <div
+                className="session-resource-grid-usage-fill"
+                style={{
+                  width: `${Math.max(0, Math.min(100, row.pct ?? 0))}%`,
+                  background: utilizationFill(row.pct, UTILIZATION_FILLS),
+                }}
+              />
+            </div>
+          </BAIFlex>
+        ))}
+      {Number.isFinite(ioRead) || Number.isFinite(ioWrite) ? (
+        <Text size="sm" color="secondary">
+          {t('session.resourceGrid.IOReadWrite', {
+            read: Number.isFinite(ioRead) ? formatBytes(ioRead) : '–',
+            write: Number.isFinite(ioWrite) ? formatBytes(ioWrite) : '–',
+          })}
+        </Text>
+      ) : (
+        <Text size="sm" color="secondary">
+          {t('session.resourceGrid.NoLiveData')}
+        </Text>
+      )}
+    </>
+  );
+};
+
 interface SessionResourceGridProps {
   filter?: string | null;
   order?: string | null;
@@ -393,127 +520,6 @@ const SessionResourceGrid = ({
   }));
   const sessionByKey = new Map(sessions.map((s) => [s.id, s]));
 
-  const renderPopoverBody = (session: GridSession) => {
-    const elapsed = elapsedRange(session);
-    const ioRead = parseFloat(session.liveStat.io_read?.current ?? '');
-    const ioWrite = parseFloat(session.liveStat.io_write?.current ?? '');
-    return (
-      <>
-        <BAIFlex gap={6} align="center">
-          <Badge
-            variant={badgeVariantForStatus('session', session.status)}
-            label={session.status}
-          />
-          <Text size="sm" color="secondary">
-            {`${getSessionTypeLabel(t, session.type)} · ${session.clusterMode} ×${session.clusterSize || Math.max(1, session.kernels.length)} · ${session.scalingGroup}`}
-          </Text>
-        </BAIFlex>
-        <Text size="sm" color="secondary">
-          {shortImage(session.image) || t('session.resourceGrid.UnknownImage')}
-        </Text>
-        {elapsed && (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.StartedElapsed', {
-              startedAt: elapsed.begin.toDate().toLocaleString(undefined, {
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-              elapsed:
-                formatDuration(elapsed.duration, t) || `0 ${t('time.Sec')}`,
-            })}
-          </Text>
-        )}
-        <Divider />
-        {Object.entries(session.slots)
-          .flatMap(([slot, raw]) => {
-            const alloc =
-              slot === 'cpu'
-                ? parseFloat(raw) > 1
-                  ? t('session.resourceGrid.NCores', { value: raw })
-                  : t('session.resourceGrid.NCore', { value: raw })
-                : slot === 'mem'
-                  ? formatBytes(parseFloat(raw))
-                  : `${raw} ${slotUnit(slot)}`.trim();
-            const rows = [
-              {
-                key: slot,
-                label:
-                  `${slotLabel(slot)} · ${alloc}` +
-                  (session.notYetAllocated
-                    ? ` ${t('session.resourceGrid.Requested')}`
-                    : ''),
-                pct: sessionUtilizationPct(
-                  session.status,
-                  session.liveStat,
-                  slot,
-                ),
-              },
-            ];
-            // Accelerators reporting a memory stat get a second row: device
-            // memory (capacity from the merged live_stat) + its own bar.
-            const memStat =
-              slot !== 'cpu' && slot !== 'mem'
-                ? session.liveStat[memKeyForSlot(slot)]
-                : undefined;
-            if (memStat) {
-              const capacity = parseFloat(memStat.capacity ?? '');
-              rows.push({
-                key: `${slot}:mem`,
-                label:
-                  t('session.resourceGrid.SlotMemLabel', {
-                    label: slotLabel(slot),
-                  }) +
-                  (Number.isFinite(capacity)
-                    ? ` · ${formatBytes(capacity)}`
-                    : ''),
-                pct: sessionUtilizationPct(
-                  session.status,
-                  session.liveStat,
-                  `${slot}:mem`,
-                ),
-              });
-            }
-            return rows;
-          })
-          .map((row) => (
-            <BAIFlex key={row.key} direction="column" align="stretch" gap={2}>
-              <BAIFlex justify="between" gap={12}>
-                <Text size="sm" color="secondary">
-                  {row.label}
-                </Text>
-                <Text size="sm">
-                  {row.pct === null ? '–' : `${row.pct.toFixed(0)}%`}
-                </Text>
-              </BAIFlex>
-              <div className="session-resource-grid-usage-track">
-                <div
-                  className="session-resource-grid-usage-fill"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, row.pct ?? 0))}%`,
-                    background: utilizationFill(row.pct, UTILIZATION_FILLS),
-                  }}
-                />
-              </div>
-            </BAIFlex>
-          ))}
-        {Number.isFinite(ioRead) || Number.isFinite(ioWrite) ? (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.IOReadWrite', {
-              read: Number.isFinite(ioRead) ? formatBytes(ioRead) : '–',
-              write: Number.isFinite(ioWrite) ? formatBytes(ioWrite) : '–',
-            })}
-          </Text>
-        ) : (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.NoLiveData')}
-          </Text>
-        )}
-      </>
-    );
-  };
-
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       {showControls && (
@@ -681,7 +687,13 @@ const SessionResourceGrid = ({
         }
         renderGroupPopover={(group) => {
           const session = sessionByKey.get(group.key);
-          return session ? renderPopoverBody(session) : null;
+          return session ? (
+            <SessionPopoverContent
+              session={session}
+              slotLabel={slotLabel}
+              slotUnit={slotUnit}
+            />
+          ) : null;
         }}
         // Undefined when there is no handler, so the grid does not paint a
         // clickable cursor on cells that do nothing (a read-only preview).
