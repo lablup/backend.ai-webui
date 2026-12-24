@@ -122,9 +122,7 @@ describe('BAIProjectSettingModal create', () => {
       }),
     );
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
-    expect(message.success).toHaveBeenCalledExactlyOnceWith(
-      `${KEY}.ProjectCreated`,
-    );
+    expect(message.success.mock.calls).toEqual([[`${KEY}.ProjectCreated`]]);
     expect(message.warning).not.toHaveBeenCalled();
   });
 
@@ -173,10 +171,10 @@ describe('BAIProjectSettingModal create', () => {
 
       // The caller still closes and refetches: the project exists.
       await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
-      expect(message.warning).toHaveBeenCalledExactlyOnceWith(
-        `${KEY}.ProjectCreatedWithoutResourceGroups`,
-      );
-      expect(message.error).toHaveBeenCalledExactlyOnceWith('reason');
+      expect(message.warning.mock.calls).toEqual([
+        [`${KEY}.ProjectCreatedWithoutResourceGroups`],
+      ]);
+      expect(message.error.mock.calls).toEqual([['reason']]);
       expect(message.success).not.toHaveBeenCalled();
     },
   );
@@ -184,9 +182,7 @@ describe('BAIProjectSettingModal create', () => {
   it('finishes right after the create when no resource group was picked', async () => {
     const { environment, onOk } = await setup({ withResourceGroup: false });
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
-    expect(message.success).toHaveBeenCalledExactlyOnceWith(
-      `${KEY}.ProjectCreated`,
-    );
+    expect(message.success.mock.calls).toEqual([[`${KEY}.ProjectCreated`]]);
     expect(environment.mock.getAllOperations()).toHaveLength(0);
   });
 });
