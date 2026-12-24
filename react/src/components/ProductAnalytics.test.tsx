@@ -6,7 +6,11 @@ import ProductAnalytics from './ProductAnalytics';
 import { render } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-type RecordedRequest = { name: string; duration: number };
+type RecordedRequest = {
+  name: string;
+  duration: number;
+  notRestoredReasons?: { url: string };
+};
 type InitConfig = {
   session_recording: {
     maskCapturedNetworkRequestFn: (request: RecordedRequest) => RecordedRequest;
@@ -69,5 +73,19 @@ describe('ProductAnalytics session recording', () => {
     ],
   ])('keeps the rest of the path of %s', (name, expected) => {
     expect(mask(name).name).toBe(expected);
+  });
+
+  it('keeps the page address only in name', () => {
+    const url = 'https://example.com/session?a=1';
+    const entry = recording.maskCapturedNetworkRequestFn({
+      name: url,
+      duration: 12,
+      notRestoredReasons: { url },
+    });
+
+    expect(JSON.parse(JSON.stringify(entry))).toEqual({
+      name: 'https://example.com/session',
+      duration: 12,
+    });
   });
 });

@@ -136,6 +136,8 @@ const ProductAnalytics: React.FC<{ apiKey: string; apiHost: string }> = ({
         maskCapturedNetworkRequestFn: (request) => ({
           ...request,
           name: maskRecordedUrl(request.name),
+          // `name` is the only address field an entry keeps.
+          notRestoredReasons: undefined,
         }),
       },
       before_send: (event) => {
