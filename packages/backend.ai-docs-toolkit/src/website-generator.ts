@@ -84,7 +84,7 @@ export interface GenerateWebsiteOptions {
   lang: string;
   /**
    * When true (the default for production `build:web`), broken links and
-   * missing-image diagnostics cause the build to exit with a non-zero
+   * pages with the same address cause the build to exit with a non-zero
    * status. When false, diagnostics are still printed but the build
    * succeeds — used by preview / dev paths to preserve the legacy
    * warning-only behavior.
@@ -340,7 +340,7 @@ export async function generateWebsite(
   console.log(`Version: ${version}`);
   console.log(`Languages: ${languages.join(", ")}`);
   console.log(
-    `Strict: ${strict ? "on (broken links fail the build)" : "off (warnings only)"}`,
+    `Strict: ${strict ? "on (broken links and duplicate pages fail the build)" : "off (warnings only)"}`,
   );
   if (optimizeImages) {
     console.log(
@@ -874,14 +874,12 @@ export async function generateWebsite(
     if (summary) console.log(summary);
   }
 
-  // Strict-mode gate: any broken-link / ambiguous-link diagnostic fails the build.
-  const broken = allDiagnostics.filter(
-    (d) => d.type === "broken-link" || d.type === "ambiguous-link",
-  );
+  // Strict-mode gate: every diagnostic but a duplicate anchor fails the build.
+  const broken = allDiagnostics.filter((d) => d.type !== "duplicate-anchor");
   if (strict && broken.length > 0) {
     console.error("");
     console.error(
-      `Strict mode: build failed — ${broken.length} broken / ambiguous link diagnostic(s).`,
+      `Strict mode: build failed — ${broken.length} broken / ambiguous link or duplicate page diagnostic(s).`,
     );
     console.error("Re-run without --strict to allow warnings to pass.");
     process.exit(1);
