@@ -1,0 +1,27 @@
+{
+  "base": "fix/gh-11240-reply-after-leaving",
+  "head": "feat/gh-12271-chat-storage",
+  "baseSha": "7254b90313a7416c371ec2fdbb616a2169302bd3",
+  "headSha": "a1549304bd1ab68e0876818fd5cea3e5e9080797",
+  "adrs": [
+    {
+      "id": "0064",
+      "status": "added",
+      "title": "Chat history per account in IndexedDB",
+      "files": {
+        "en": {
+          "path": "adr/0064-chat-history-in-indexeddb-per-account.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0064-chat-history-in-indexeddb-per-account.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
