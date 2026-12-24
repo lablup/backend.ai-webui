@@ -20,6 +20,8 @@
   --bai-primary-active: #E65C00;
   --bai-primary-soft: #FFF4E5;
   --bai-inline-code: var(--bai-primary-active);
+  /* Text on a surface filled with the primary color. */
+  --bai-on-primary: #FFFFFF;
 
   /* Semantic */
   --bai-success: #00BD9B;
@@ -2561,7 +2563,7 @@ details > :last-child {
 
 .lang-switcher__item--current {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 /* ==========================================================================
@@ -2664,12 +2666,12 @@ details > :last-child {
 
 .home-cta--primary {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 .home-cta--primary:hover {
   background: var(--bai-primary-hover);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 .home-cta--primary:hover .home-cta__arrow {
