@@ -33,11 +33,11 @@ flowchart TD
 
 ### 2. The fetch policy of a query
 
-| Policy              | Use it for                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `store-and-network` | Lists, dashboards, limits a launch form checks, and every value a user can change in this tab                                              |
-| `store-or-network`  | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID |
-| `network-only`      | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists"                |
+| Policy              | Use it for                                                                                                                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store-and-network` | Lists, dashboards, limits a launch form checks, and every value a user can change in this tab                                                                                                                                                            |
+| `store-or-network`  | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID                                                                                                               |
+| `network-only`      | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists", and a list a form fills its fields from, because a list that changes after the first render would reset what the user typed |
 
 - **Default policy**: A query without `fetchPolicy` counts as `store-or-network`. Name the policy when the value can change in this tab.
 - **Mutations**: A value whose mutation returns the changed fields is updated in the store and may stay `store-or-network`. A list is not: a created or deleted item does not change it.
