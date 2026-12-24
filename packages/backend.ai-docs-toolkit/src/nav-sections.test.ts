@@ -296,5 +296,6 @@ it("styles a category name with a page on a site without sections", async () => 
     "utf-8",
   );
   assert.match(html, /assets\/sections\.[^"]+\.css"/);
+  assert.match(sidebar(html), />1\. The backlog page</);
   assert.equal(tabs(html), "");
 });
