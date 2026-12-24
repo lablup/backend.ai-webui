@@ -1,0 +1,27 @@
+{
+  "base": "feat/gh-12333-docs-top-level-sections",
+  "head": "feat/gh-12334-docs-section-search",
+  "baseSha": "70334d5918e01849d5a2f630304324b64c15d812",
+  "headSha": "be0a8a4f64de30268c8a2929163df735ccc7de6a",
+  "adrs": [
+    {
+      "id": "0071",
+      "status": "modified",
+      "title": "Opt-in site settings in the docs toolkit",
+      "files": {
+        "en": {
+          "path": "adr/0071-opt-in-site-settings-in-the-docs-toolkit.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0071-opt-in-site-settings-in-the-docs-toolkit.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
