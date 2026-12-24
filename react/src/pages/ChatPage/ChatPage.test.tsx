@@ -58,6 +58,7 @@ describe('EditableChatTitle', () => {
     await user.clear(input);
     await user.type(input, ' My chat {Enter}');
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith('My chat');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('My chat');
   });
 });
