@@ -90,6 +90,12 @@ const readSTokenCookie = () => {
   }
 };
 
+/** Called after a login with a password: the stored token belongs to an earlier login. */
+export const forgetSTokenLogin = () => {
+  // Same name and path as STokenLoginBoundary sets it with.
+  document.cookie = 'sToken=; path=/; max-age=0';
+};
+
 /**
  * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
  * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.

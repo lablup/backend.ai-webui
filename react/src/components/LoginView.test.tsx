@@ -1,0 +1,138 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { FormInstance } from '../form-engine';
+import { getDefaultLoginConfig } from '../helper/loginConfig';
+import {
+  connectViaGQL,
+  createBackendAIClient,
+  probeLoginSessionForLogin,
+} from '../helper/loginSessionAuth';
+import LoginView from './LoginView';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { MemoryRouter } from 'react-router-dom';
+
+// Exposed by Vitest's jsdom environment.
+declare const jsdom: { reconfigure: (settings: { url: string }) => void };
+
+const orchestration = vi.hoisted(() => ({
+  current: null as {
+    onLogin: (showError?: boolean) => Promise<void>;
+  } | null,
+}));
+
+vi.mock('../hooks/useLoginOrchestration', () => ({
+  useLoginOrchestration: (options: typeof orchestration.current) => {
+    orchestration.current = options;
+  },
+}));
+// i18next is not started here, so its language is undefined as well.
+vi.mock('../helper/resolveInitialLanguage', () => ({
+  resolveInitialLanguage: () => undefined,
+}));
+// The real module starts i18next with a backend, which suspends the view.
+vi.mock('./DefaultProviders', async () => ({
+  jotaiStore: (await import('jotai')).createStore(),
+}));
+// The panel only collects the input; its own queries are not part of this test.
+vi.mock('./LoginFormPanel', () => ({
+  default: (props: { form: FormInstance; onLogin: () => void }) => (
+    <button
+      onClick={() => {
+        props.form.setFieldsValue({
+          user_id: 'b@example.com',
+          password: 'password-of-b',
+        });
+        props.onLogin();
+      }}
+    >
+      Login
+    </button>
+  ),
+}));
+vi.mock('../hooks/useWebUIConfig', async (importActual) => ({
+  ...(await importActual<typeof import('../hooks/useWebUIConfig')>()),
+  useInitializeConfig: () => ({
+    isLoaded: true,
+    rawConfig: null,
+    loginConfig,
+    loadConfig,
+  }),
+}));
+vi.mock('../helper/loginSessionAuth', async (importActual) => ({
+  ...(await importActual<typeof import('../helper/loginSessionAuth')>()),
+  createBackendAIClient: vi.fn(),
+  probeLoginSessionForLogin: vi.fn(),
+  connectViaGQL: vi.fn(),
+}));
+
+const loadConfig = async () => {};
+const loginConfig = {
+  ...getDefaultLoginConfig(),
+  api_endpoint: 'https://manager.example',
+};
+
+describe('the token of the last sToken login', () => {
+  const login = vi.fn();
+  const onConnected = vi.fn();
+
+  beforeEach(() => {
+    jsdom.reconfigure({ url: 'https://webui.example/' });
+    vi.stubGlobal('backendaioptions', {
+      get: (_key: string, fallback?: unknown) => fallback,
+      set: vi.fn(),
+    });
+    vi.mocked(createBackendAIClient).mockReturnValue({
+      client: { login, _config: { endpoint: 'https://manager.example' } },
+    } as unknown as ReturnType<typeof createBackendAIClient>);
+    vi.mocked(connectViaGQL).mockResolvedValue([]);
+    login.mockReset().mockResolvedValue(true);
+    onConnected.mockReset();
+    document.addEventListener('backend-ai-connected', onConnected);
+    // As STokenLoginBoundary sets it.
+    document.cookie = 'sToken=token-of-launch-a; path=/; Secure; SameSite=Lax';
+    render(
+      <MemoryRouter>
+        <NuqsTestingAdapter>
+          <LoginView waitForMainLayout={false} />
+        </NuqsTestingAdapter>
+      </MemoryRouter>,
+    );
+  });
+  afterEach(() => {
+    document.removeEventListener('backend-ai-connected', onConnected);
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  const signInWithPassword = async () => {
+    vi.mocked(probeLoginSessionForLogin).mockResolvedValue(null);
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+    await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+  };
+
+  it('is forgotten after a login with a password', async () => {
+    await signInWithPassword();
+    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+    expect(document.cookie).not.toContain('sToken');
+  });
+
+  it('is kept when the password is refused', async () => {
+    login.mockRejectedValue(new Error('refused'));
+    await signInWithPassword();
+    expect(document.cookie).toContain('sToken=token-of-launch-a');
+  });
+
+  it('is kept when a page opens with a live session', async () => {
+    vi.mocked(probeLoginSessionForLogin).mockResolvedValue(
+      {} as Awaited<ReturnType<typeof probeLoginSessionForLogin>>,
+    );
+    await act(async () => orchestration.current?.onLogin(false));
+    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+    expect(login).not.toHaveBeenCalled();
+    expect(document.cookie).toContain('sToken=token-of-launch-a');
+  });
+});

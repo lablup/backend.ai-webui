@@ -62,6 +62,7 @@ import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSTokenLogin } from '../hooks/useSToken';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -1019,6 +1020,8 @@ const LoginView: React.FC<{
     // with structured info from _wrapWithPromise.
     try {
       await client.login(otp, forceLoginApprovedRef.current);
+      // Not in postConnectSetup, which also runs when a live session is reopened.
+      forgetSTokenLogin();
       await doGQLConnect(client, undefined, attempt);
       return;
     } catch (err: unknown) {
