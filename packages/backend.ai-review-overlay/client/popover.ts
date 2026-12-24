@@ -466,5 +466,3 @@ export function createPopover(
     },
   };
 }
-
-export type WalkthroughPopover = ReturnType<typeof createPopover>;

@@ -1,7 +1,6 @@
 import { pathToFileURL } from 'url';
 import type { ResolvedPdfFontFace } from './config.js';
 import type { PdfTheme } from './theme.js';
-import { defaultTheme } from './theme.js';
 
 const CJK_LANGS = new Set(['ko', 'ja', 'zh', 'zh-CN', 'zh-TW']);
 
@@ -668,6 +667,3 @@ details > *:not(summary) {
 }
 `;
 }
-
-/** Pre-built styles using the default theme (backward compatibility). */
-export const pdfStyles = generatePdfStyles(defaultTheme);
