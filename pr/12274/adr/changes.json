@@ -2,7 +2,7 @@
   "base": "fix/gh-11240-reply-after-leaving",
   "head": "feat/gh-12271-chat-storage",
   "baseSha": "7254b90313a7416c371ec2fdbb616a2169302bd3",
-  "headSha": "c91e43a680ba0325b4b63f8781855a5a6539b622",
+  "headSha": "5e83b69c5734ee140e3e9caecbffa6f23abef65a",
   "adrs": [
     {
       "id": "0064",
