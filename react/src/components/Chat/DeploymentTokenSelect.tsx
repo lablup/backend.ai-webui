@@ -142,22 +142,6 @@ const DeploymentTokenSelectWithQuery: React.FC<
     value: item.token,
     label: `…${item.token.slice(-6)}`,
   }));
-  const renderTokenOption = (option: BAISelectOption) => {
-    const item = validTokens.find((v) => v.token === option.value);
-    if (!item) return option.label;
-    return (
-      <BAIFlex gap="xs" align="center" style={{ overflow: 'hidden' }}>
-        <Code style={{ flexShrink: 0 }}>…{item.token.slice(-6)}</Code>
-        <Text
-          color="secondary"
-          maxLines={1}
-          style={{ flex: 1, minWidth: 0, fontSize: 'var(--font-size-sm)' }}
-        >
-          {item.expires ? `~ ${item.expires.format('ll')}` : noExpirationLabel}
-        </Text>
-      </BAIFlex>
-    );
-  };
 
   // Default once to the newest valid token; a cleared selection is not refilled.
   const latestValidToken = _.maxBy(validTokens, 'createdAt')?.token;
@@ -178,7 +162,28 @@ const DeploymentTokenSelectWithQuery: React.FC<
         placeholder={t('chatui.SelectToken')}
         style={style}
         options={selectOptions}
-        optionRender={({ data }) => renderTokenOption(data)}
+        optionRender={({ data }) => {
+          const item = validTokens.find((v) => v.token === data.value);
+          if (!item) return data.label;
+          return (
+            <BAIFlex gap="xs" align="center" style={{ overflow: 'hidden' }}>
+              <Code style={{ flexShrink: 0 }}>…{item.token.slice(-6)}</Code>
+              <Text
+                color="secondary"
+                maxLines={1}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: 'var(--font-size-sm)',
+                }}
+              >
+                {item.expires
+                  ? `~ ${item.expires.format('ll')}`
+                  : noExpirationLabel}
+              </Text>
+            </BAIFlex>
+          );
+        }}
         value={controllableValue || undefined}
         onChange={(v) => setControllableValue(v)}
         disabled={props.disabled}
