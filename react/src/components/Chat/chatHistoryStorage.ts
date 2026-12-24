@@ -44,8 +44,11 @@ const lastUsedAt = (key: string) =>
     parseEntries(localStorage.getItem(key)).map(([, chat]) => chat.updatedAt),
   ) ?? '';
 
+/** The second name is Firefox's. */
 const isQuotaError = (error: unknown) =>
-  _.get(error, 'name') === 'QuotaExceededError';
+  ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'].includes(
+    _.get(error, 'name', ''),
+  );
 
 /** The size that did not fit even without the other histories. */
 let refusedSize = Infinity;

@@ -37,7 +37,7 @@ const historyOf = async (owner: string) =>
     .map(({ id }) => id);
 
 /** Refuses to hold more than `room` characters. */
-const limitStorageTo = (room: number) => {
+const limitStorageTo = (room: number, errorName = 'QuotaExceededError') => {
   const { setItem } = Storage.prototype;
   return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
     this: Storage,
@@ -48,7 +48,7 @@ const limitStorageTo = (room: number) => {
       .filter((other) => other !== key)
       .reduce((sum, other) => sum + (this.getItem(other)?.length ?? 0), 0);
     if (used + value.length > room) {
-      throw new DOMException('Full.', 'QuotaExceededError');
+      throw new DOMException('Full.', errorName);
     }
     setItem.call(this, key, value);
   });
@@ -114,22 +114,25 @@ describe('chat history storage', () => {
     expect(await historyOf(OWNER)).toEqual([]);
   });
 
-  it('makes room with the least recently used account', async () => {
-    const { getChatHistoryCache } = await reload();
-    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 3));
-    getChatHistoryCache(THIRD_OWNER).set('c', chatOf('c', 2));
-    limitStorageTo(800);
+  it.each(['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'])(
+    'makes room with the least recently used account (%s)',
+    async (errorName) => {
+      const { getChatHistoryCache } = await reload();
+      getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 3));
+      getChatHistoryCache(THIRD_OWNER).set('c', chatOf('c', 2));
+      limitStorageTo(800, errorName);
 
-    const error = getChatHistoryCache(OWNER).set(
-      'a',
-      chatOf('a', 4, 'A'.repeat(300)),
-    );
+      const error = getChatHistoryCache(OWNER).set(
+        'a',
+        chatOf('a', 4, 'A'.repeat(300)),
+      );
 
-    expect(error).toBeUndefined();
-    expect(await historyOf(OWNER)).toEqual(['a']);
-    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
-    expect(await historyOf(THIRD_OWNER)).toEqual([]);
-  });
+      expect(error).toBeUndefined();
+      expect(await historyOf(OWNER)).toEqual(['a']);
+      expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+      expect(await historyOf(THIRD_OWNER)).toEqual([]);
+    },
+  );
 
   it('keeps the other accounts when removing them does not help', async () => {
     const { getChatHistoryCache } = await reload();
