@@ -273,6 +273,10 @@ function reportPersistResult(
   lastReportedStatus = result.status;
 }
 
+// A reply can be saved through a page that was left while it streamed. The page
+// open now shows its own copy of the chat, so it has to hear about that save.
+const backgroundSaveListeners = new Set<(chat: ChatHistoryData) => void>();
+
 export function useHistory(id: string, provider: ChatProviderData) {
   'use memo';
   const { logger } = useBAILogger();
@@ -320,6 +324,8 @@ export function useHistory(id: string, provider: ChatProviderData) {
     if (select) {
       activeChatIdRef.current = mergedData.id;
       setChat({ ...mergedData });
+    } else {
+      backgroundSaveListeners.forEach((onSaved) => onSaved(mergedData));
     }
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
   };
@@ -457,6 +463,17 @@ export function useHistory(id: string, provider: ChatProviderData) {
       messages: [],
     }));
   };
+
+  useEffect(() => {
+    const onSaved = (savedChat: ChatHistoryData) => {
+      if (activeChatIdRef.current === savedChat.id) setChat(savedChat);
+      setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    };
+    backgroundSaveListeners.add(onSaved);
+    return () => {
+      backgroundSaveListeners.delete(onSaved);
+    };
+  }, []);
 
   useEffect(() => {
     // Create a new chat history if it doesn't exist
