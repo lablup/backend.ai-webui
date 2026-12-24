@@ -44,7 +44,7 @@ the user selector, set **Permission** and **Mount Permission**, then click
 **Invite**. **Permission** is what the share lets the user do with the folder,
 and **Mount Permission** is how the folder is mounted into the user's sessions.
 
-- **Permission**: Select one of the following. The default is **Read only**.
+- **Permission**: Select one of the following. It starts as **Read only** or **Read & write**, following the folder's **Default mount permission**.
    * **Full access**: Create, read, update, delete, and permanently delete.
    * **Read & write**: Create, read, update, and delete.
    * **Read only**: Read only.
