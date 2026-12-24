@@ -31,7 +31,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'It suspends while the labels load: wrap each use in `<Suspense fallback={<BAISkeleton variant="input" size="small" />}>`, one boundary per row in a table. A failed query reaches the nearest error boundary.',
+          'It suspends while the labels load: wrap each use in `<Suspense fallback={<BAISkeleton variant="input" size="small" />}>`, one boundary per row in a table. A failed query shows `-` in its place.',
       },
       {
         guidance: false,

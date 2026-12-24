@@ -5,6 +5,7 @@ import BAIEntityLabelCell, {
 } from './BAIEntityLabelCell';
 import BAIEntityLabelSettingModal from './BAIEntityLabelSettingModal';
 import { useState, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export interface BAIEntityLabelTargetCellProps extends Pick<
@@ -20,11 +21,7 @@ export interface BAIEntityLabelTargetCellProps extends Pick<
   readOnly?: boolean;
 }
 
-/**
- * A Labels row for a detail surface whose entity type carries no `entityLabels`
- * field: loads the labels by entity target and refreshes them after an edit.
- */
-const BAIEntityLabelTargetCell = ({
+const BAIEntityLabelTargetCellContent = ({
   entityType,
   entityId,
   name,
@@ -76,5 +73,16 @@ const BAIEntityLabelTargetCell = ({
     </>
   );
 };
+
+/**
+ * A Labels row for a detail surface whose entity type carries no `entityLabels`
+ * field: loads the labels by entity target and refreshes them after an edit.
+ * It suspends; a failed query shows `-` in its place.
+ */
+const BAIEntityLabelTargetCell = (props: BAIEntityLabelTargetCellProps) => (
+  <ErrorBoundary fallback={<>-</>}>
+    <BAIEntityLabelTargetCellContent {...props} />
+  </ErrorBoundary>
+);
 
 export default BAIEntityLabelTargetCell;
