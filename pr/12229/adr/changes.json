@@ -1,0 +1,27 @@
+{
+  "base": "fix/gh-10390-custom-allocation-label",
+  "head": "fix/gh-12228-preset-before-slots",
+  "baseSha": "6bddd5adf8c984b9361befc55941483ef259f9a7",
+  "headSha": "4cf3ee15ed62c5b3042f07c98da0392473c72541",
+  "adrs": [
+    {
+      "id": "0016",
+      "status": "modified",
+      "title": "Rule module for the resource allocation form",
+      "files": {
+        "en": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
