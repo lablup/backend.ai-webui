@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="관리자 기능" />
   <meta name="twitter:description" content="슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-24T14:22:00.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-24T16:09:12.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -774,7 +774,7 @@ CSV의 모든 셀에 같은 값을 반복해서 입력할 필요가 없습니다
 <p data-bai-block="287">스토리지 폴더나 모델 카드에서 모델을 배포하면 선택한 프리셋의 값 그대로 배포가 생성됩니다. 배포에 리비전을 추가할 때는 <strong>프리셋 모드</strong> 에서 프리셋이 그대로 적용되고, <strong>고급 모드</strong> 에서는 프리셋의 값이 폼에 채워져 검토하고 수정할 수 있습니다.</p>
 <p data-bai-block="288">각 프리셋은 다음 항목을 저장합니다.</p>
 <ul>
-<li data-bai-block="289"><strong>기본 정보</strong>: 이름, 설명, 런타임, 런타임 파라미터(Custom 이외의 런타임에서 표시), 이미지.</li>
+<li data-bai-block="289"><strong>기본 정보</strong>: 이름, 설명, 런타임, 런타임 파라미터(서버가 정의하지 않은 커스텀 인자 포함, Custom 이외의 런타임에서 표시), 이미지.</li>
 <li data-bai-block="290"><strong>자원</strong>: 자원 슬롯(CPU, 메모리, GPU), 공유 메모리(SHM), 자원 옵션.</li>
 <li data-bai-block="291"><strong>클러스터</strong>: 클러스터 모드(Single Node 또는 Multi Node)와 클러스터 크기.</li>
 <li data-bai-block="292"><strong>모델 및 실행</strong>: 시작 명령, 부트스트랩 스크립트, 환경 변수.</li>
@@ -879,7 +879,7 @@ CSV의 모든 셀에 같은 값을 반복해서 입력할 필요가 없습니다
 <li data-bai-block="347"><p><strong>배포</strong> 버튼을 클릭하면 선택한 프리셋의 값으로 배포가 생성됩니다.</p>
 </li>
 </ol>
-<p data-bai-block="348">고급 구성이 필요한 경우에는 <strong>배포(Deployment)</strong> 페이지로 이동하여 배포를 직접 생성합니다(고급 모드). 배포 페이지의 리비전 추가 모달에서는 <strong>프리셋 모드(Preset Mode)</strong> 와 <strong>고급 모드(Advanced Mode)</strong> 를 선택할 수 있으며, 고급 모드를 선택하면 프리셋 값이 미리 채워진 배포 런처가 열려 확정 전에 모든 필드를 검토하고 조정할 수 있습니다.</p>
+<p data-bai-block="348">고급 구성이 필요한 경우에는 <strong>배포(Deployment)</strong> 페이지로 이동하여 배포를 직접 생성합니다(고급 모드). 배포 페이지의 리비전 추가 모달에서는 <strong>프리셋 모드(Preset Mode)</strong> 와 <strong>고급 모드(Advanced Mode)</strong> 를 선택할 수 있으며, 고급 모드를 선택하면 프리셋 값이 미리 채워진 배포 런처가 열려 확정 전에 값을 검토하고 조정할 수 있습니다. 자원 그룹, 복제본 수, 리비전 기록 한도, <strong>공개 여부</strong>는 리비전이 아니라 배포에 속하므로 이 모달에 없습니다.</p>
 <p><a id="manage-resource-policy"></a></p>
 <h2 data-bai-block="349" id="admin_menu-자원-정책-관리">자원 정책 관리<a class="hash-link" href="#admin_menu-자원-정책-관리" aria-label="Direct link to 자원 정책 관리">#</a></h2>
 <p><a id="keypair-resource-policy"></a></p>
