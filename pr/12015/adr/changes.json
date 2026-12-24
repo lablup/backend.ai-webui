@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11947-ban-inner-render-functions",
-  "baseSha": "0572838717f729d85a31d95c672d563be8431e6f",
-  "headSha": "8f00d0fafd8be1e1e9fed1b48d2922f8ad2a0329",
+  "baseSha": "609d5ca216a607f9fd53f6c458318aa19f7e612d",
+  "headSha": "4785fc4a2009e75e765cd06932208b12dff1a7ba",
   "adrs": [
     {
       "id": "0062",
