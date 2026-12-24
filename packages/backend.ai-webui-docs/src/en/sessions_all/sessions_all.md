@@ -348,8 +348,10 @@ Each item can be renamed or pinned for easier access.
 
 :::note
 The session list on the 'Sessions' page always shows only the sessions you
-have created, regardless of your role. To view the sessions of other users in
-a project, use the **Sessions** page under **Project Settings**.
+have created, regardless of your role. Project admins can view the sessions of
+other users in the project on the **Sessions** page under **Project Settings**.
+Administrators can view the sessions of other users on the **Sessions** page of
+the admin console (**Switch to Admin Console** in the user menu).
 :::
 
 :::note
