@@ -28,7 +28,15 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
+import {
+  convertCallouts,
+  convertDiagrams,
+  imageFolder,
+  publishedImagePath,
+  sharedFolders,
+} from "./site-syntax.js";
 import { mapOutsideCode } from "./code-fences.js";
+import { mapProse } from "./markdown-publish.js";
 import {
   createHeadingIds,
   FRAME_IDS,
@@ -99,10 +107,13 @@ function rewriteImagePathsForWeb(
   mdFilePath: string,
   lang: string,
   srcDir: string,
+  shared: readonly string[] = [],
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
-  return mapOutsideCode(markdown, (prose) => prose.replace(
+  // Without shared folders, paths in inline code are rewritten as before.
+  const mapText = shared.length > 0 ? mapProse : mapOutsideCode;
+  return mapText(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       // Skip already-absolute URLs
@@ -114,13 +125,12 @@ function rewriteImagePathsForWeb(
       // Resolve relative to the md file's directory
       const resolved = path.resolve(mdDir, imgPath);
 
-      // Ensure the resolved path is within the language directory
-      if (!resolved.startsWith(langDir + path.sep)) return match;
-
-      // Make path relative to lang dir and convert to a URL path
-      const relToLang = path.relative(langDir, resolved);
-      const webPath = "/" + relToLang.split(path.sep).join("/");
-      return `![${alt}](${webPath})`;
+      // Only files of the language directory and of shared folders are published
+      const published = publishedImagePath(
+        path.relative(langDir, resolved).split(path.sep).join("/"),
+        shared,
+      );
+      return published === null ? match : `![${alt}](/${published})`;
     },
   ));
 }
@@ -831,6 +841,9 @@ export async function processMarkdownFilesForWeb(
   const shikiTheme = config?.code?.lightTheme ?? DEFAULT_CODE_LIGHT_THEME;
 
   const pageUrls = resolvePageUrls(config);
+  const diagrams =
+    config?.markdown?.diagrams &&
+    imageFolder("markdown.diagrams", config.markdown.diagrams);
   const headingIds = config?.markdown?.headingIds ?? "prefixed";
   if (headingIds !== "prefixed" && headingIds !== "source") {
     throw new Error(
@@ -865,8 +878,28 @@ export async function processMarkdownFilesForWeb(
 
     // Pre-processing pipeline (reused from PDF processor)
     markdown = deduplicateH1(markdown);
+    if (config?.markdown?.callouts) {
+      markdown = convertCallouts(markdown, lang, admonitionTitles);
+    }
+    // The preview serves no shared images, so there the block stays as written.
+    if (diagrams && multiPage) {
+      markdown = convertDiagrams(markdown, {
+        folder: diagrams,
+        srcDir,
+        lang,
+        report: (problem) =>
+          diagnostics.push({ type: "broken-link", anchorId: "", href: problem, sourceFile: nav.path, message: problem }),
+      });
+    }
     markdown = substituteTemplateVars(markdown, version);
-    markdown = rewriteImagePathsForWeb(markdown, mdPath, lang, srcDir);
+    markdown = rewriteImagePathsForWeb(
+      markdown,
+      mdPath,
+      lang,
+      srcDir,
+      // The preview serves no shared images.
+      multiPage ? sharedFolders(config) : [],
+    );
     markdown = normalizeRstTables(markdown);
     markdown = convertIndentedNotes(markdown);
 

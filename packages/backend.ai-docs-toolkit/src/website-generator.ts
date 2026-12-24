@@ -24,7 +24,11 @@ import {
   buildLangRedirectStubPage,
   applyImageAttributes,
 } from "./website-builder.js";
-import { buildSearchIndex } from "./search-index-builder.js";
+import {
+  buildSearchIndex,
+  buildSectionSearchIndex,
+} from "./search-index-builder.js";
+import { imageFolder, sharedFolders } from "./site-syntax.js";
 import {
   langRoot,
   markdownRoot,
@@ -41,6 +45,7 @@ import type {
   PageVersionContext,
   WebsiteMetadata,
 } from "./website-builder.js";
+import { sectionTitleBySlug } from "./nav-sections.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -582,6 +587,12 @@ export async function generateWebsite(
   const pageRegistry = new VersionPageRegistry();
   const pageUrls = resolvePageUrls(config);
   const versionsBuilt: Version[] = [];
+  const searchUnit = config.website?.searchUnit ?? "page";
+  if (searchUnit !== "page" && searchUnit !== "section") {
+    throw new Error(
+      `website.searchUnit must be "page" or "section", got ${JSON.stringify(searchUnit)}`,
+    );
+  }
 
   // Per-page asset manifest is identical for every page in every layout.
   // `versionBanner` is only present in versioned mode (asset is only
@@ -940,6 +951,7 @@ export async function generateWebsite(
       languages: peerLangsForRedirect,
       fallback: redirectLanguages.includes("en") ? "en" : redirectLanguages[0],
       latestVersion: loadedVersions.latest?.label,
+      pageUrls,
       seo: redirectSeoFor(""),
       ...(standalone ? { anyMountPoint: true } : {}),
     });
@@ -1040,6 +1052,7 @@ export async function generateWebsite(
           : redirectLanguages[0],
         latestVersion: loadedVersions.latest.label,
         basePath: "latest",
+        pageUrls,
         seo: redirectSeoFor("latest/"),
       }),
       "utf-8",
@@ -1281,6 +1294,9 @@ async function buildLanguage(args: {
     lang,
     labelPrefix,
   );
+  for (const folder of sharedFolders(config)) {
+    chapterImageDirs.push(...sharedImageDirs(config.srcDir, lang, folder));
+  }
   for (const { srcDir: chapterImagesDir, urlPrefix } of chapterImageDirs) {
     const chapterDims = collectImageDimensions(chapterImagesDir, urlPrefix);
     for (const [k, v] of chapterDims) imageDims.set(k, v);
@@ -1416,12 +1432,12 @@ async function buildLanguage(args: {
   // by the time we get here `navDir` is guaranteed to stay inside
   // `<srcDir>/<lang>/...`.
   for (const {
-    navDir,
+    outDir: chapterImagesOut,
     srcDir: srcChapterImagesDir,
     urlPrefix,
   } of chapterImageDirs) {
     if (!fs.existsSync(srcChapterImagesDir)) continue;
-    const destChapterImagesDir = path.join(langDir, navDir, "images");
+    const destChapterImagesDir = path.join(langDir, chapterImagesOut);
     totalImagesCopied += await copyImagesDir(
       srcChapterImagesDir,
       destChapterImagesDir,
@@ -1542,6 +1558,11 @@ async function buildLanguage(args: {
                 ? anchorPageResolver(anchorRegistry, chapters[i].slug)
                 : () => undefined,
             rootPrefix: markdownRoot(chapters[i].slug),
+            callouts: config.markdown?.callouts,
+            sharedFolders: sharedFolders(config),
+            diagramFolder:
+              config.markdown?.diagrams &&
+              imageFolder("markdown.diagrams", config.markdown.diagrams),
             resolveFileLink:
               config.markdown?.fileLinks && anchorRegistry
                 ? (href) =>
@@ -1715,7 +1736,11 @@ async function buildLanguage(args: {
 
   // Build search index — partitioned per (version × lang) so search
   // results never leak across versions.
-  const searchIndex = buildSearchIndex(chapters, lang, pageUrls);
+  const bySection = config.website?.searchUnit === "section";
+  const sectionBySlug = sectionTitleBySlug(navGroups, pageUrls);
+  const searchIndex = bySection
+    ? buildSectionSearchIndex(chapters, lang, pageUrls, sectionBySlug)
+    : buildSearchIndex(chapters, lang, pageUrls, sectionBySlug);
   const searchIndexJson = JSON.stringify(searchIndex);
   fs.writeFileSync(
     path.join(langDir, "search-index.json"),
@@ -1724,7 +1749,9 @@ async function buildLanguage(args: {
   );
   const indexSizeKb = (Buffer.byteLength(searchIndexJson) / 1024).toFixed(0);
   console.log(
-    `${labelPrefix} Search index: ${Object.keys(searchIndex.index).length} terms (${indexSizeKb} KB)`,
+    "sections" in searchIndex
+      ? `${labelPrefix} Search index: ${searchIndex.sections.length} sections (${indexSizeKb} KB)`
+      : `${labelPrefix} Search index: ${Object.keys(searchIndex.index).length} terms (${indexSizeKb} KB)`,
   );
 
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
@@ -1814,8 +1841,8 @@ function buildPageVersionContext(args: {
  * disagree about which chapters have nested images.
  */
 interface ChapterImageDir {
-  /** Chapter directory relative to `<srcDir>/<lang>` (e.g. `rbac_management`). */
-  navDir: string;
+  /** Folder below the language's output (e.g. `rbac_management/images`). */
+  outDir: string;
   /** Absolute path to that chapter's `images/` folder. */
   srcDir: string;
   /**
@@ -1882,13 +1909,44 @@ function collectChapterImageDirs(
     }
 
     result.push({
-      navDir,
+      outDir: path.join(navDir, "images"),
       srcDir: path.join(resolvedSrc, "images"),
       urlPrefix: `./${navDir.split(path.sep).join("/")}/images/`,
     });
   }
 
   return result;
+}
+
+/** A shared image folder with its subfolders, then the language's own files over it. */
+function sharedImageDirs(
+  srcDir: string,
+  lang: string,
+  folder: string,
+): ChapterImageDir[] {
+  const roots = [
+    path.join(srcDir, folder),
+    path.join(srcDir, lang, folder),
+  ].filter((root) => fs.existsSync(root));
+  if (roots.length === 0) {
+    console.warn(`No shared image folder ${folder} for ${lang}`);
+  }
+  return roots.flatMap((root) => {
+    const subfolders = fs
+      .readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) =>
+        path.relative(root, path.join(entry.parentPath, entry.name)),
+      );
+    return ["", ...subfolders].map((sub) => {
+      const outDir = path.join(folder, sub);
+      return {
+        outDir,
+        srcDir: path.join(root, sub),
+        urlPrefix: `./${outDir.split(path.sep).join("/")}/`,
+      };
+    });
+  });
 }
 
 /**

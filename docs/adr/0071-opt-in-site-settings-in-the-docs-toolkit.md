@@ -31,7 +31,7 @@ flowchart LR
   out["dist/web/lang/<br/>pages, .md files, sitemap, search index"]
 
   cfg -- "pageUrls" --> addr
-  cfg -- "headingIds, fileLinks" --> md
+  cfg -- "headingIds, fileLinks, callouts, diagrams" --> md
   nav -- "navigation path" --> addr
   addr -- "href from page to page" --> md
   addr -- "href from page to page" --> builder
@@ -71,12 +71,25 @@ flowchart LR
 - **Ids of the page frame**: `FRAME_IDS` in `src/heading-ids.ts` lists the ids that the page frame looks up itself, such as `search-results`. A derived id never takes one, and an id written in the source that equals one stops the build. An element with an id that a script added to the frame looks up goes on that list.
 - **File links**: with `fileLinks: true`, `[x](../api/admin.md#keys)` becomes a link to the page of that file. A file that is not a page in that language, or an anchor that the page does not have, is a `broken-link` diagnostic, which fails a strict build.
 
+### 4. Section search scans plain text in the browser
+
+- **Index**: with `website.searchUnit: section`, `<lang>/search-index.json` holds `pages` and `sections`, one entry per heading with its whole text. It holds no list of terms.
+- **Search**: `search.js` loads the file when the search box gets focus and scans every section for each query. Sections that contain every word of the query come first.
+- **Default**: with `searchUnit: page` the file and the search stay as they were.
+
+### 5. Syntax of other generators is converted before parsing
+
+- **Where**: `src/site-syntax.ts` rewrites `!!!` callouts (`markdown.callouts`) and diagram blocks (`markdown.diagrams`) before the other Markdown steps, and only outside fenced code.
+- **Callouts**: they give the same HTML as `:::type[Title]`, so they need no stylesheet of their own. One inline style keeps a written title from being upper-cased.
+- **Diagrams**: a diagram is an `<img>`, never inline SVG, because the styles and ids inside an SVG would apply to the whole page.
+
 ## Rejected alternatives
 
 - **Folder addresses for every site**: one layout is simpler to maintain. It is rejected because every published address of the WebUI manual, in all versions, would change.
 - **Hosting redirects from old addresses**: the toolkit would need no change. It is rejected because a redirect rule cannot see the `#id` part, and a site in an air-gapped network has no such hosting.
 - **`<base href>` on each page**: links could then stay as they are. It is rejected because `<base>` also changes `#id` links on the page itself, which would leave the page.
 - **A separate toolkit for other products**: it could take their conventions as defaults. It is rejected because each fix to search, navigation, and accessibility would have to be made twice.
+- **An inverted index per section**: it needs no scan. It is rejected because its term lists made the Korean index of a 67-page manual about twice as large after compression as the plain text.
 
 ## Consequences
 
@@ -87,7 +100,7 @@ flowchart LR
 
 ## Sources
 
-- #12332, decided on 2026-12-24.
+- #12332 and #12334, decided on 2026-12-24.
 - [Python-Markdown `toc` extension](https://python-markdown.github.io/extensions/toc/), whose rule for repeated ids decision 3 follows.
 
 Related: [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.md)

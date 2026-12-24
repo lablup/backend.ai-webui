@@ -174,6 +174,37 @@ Folder addresses need a web server that serves `index.html` for a folder, as
 `docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
 the PDF ignores all three settings.
 
+### Callouts, diagrams, shared images and section search
+
+More settings of the same kind: off by default, website only.
+
+```yaml
+website:
+  # Images that languages and pages share. ../shared/images/a.png on a page of `en`
+  # is read from src/shared/images, unless src/en/shared/images has a file of that name.
+  sharedImageDirs: [shared/images]
+  # One search entry per heading with all of its text; a result opens at the heading.
+  # The index loads when the search opens, not with the page.
+  searchUnit: section # default: page (the first 1,000 characters of each page)
+markdown:
+  # !!! info "Title" with a body indented by 4, also inside a list item.
+  callouts: true
+  # The folder of the files that diagram blocks name. It is published like the ones above.
+  diagrams: shared/images
+```
+
+A type of callout that the toolkit does not have is shown as a note under its own name.
+A diagram block is replaced by the image, with the `alt` text as its caption and the
+`<desc>` of an SVG as its description for screen readers. The image has a white
+background in both themes. Lines between the two markers are dropped. A missing file or
+closing marker is reported as a broken link and fails a strict build. `preview:html`
+leaves the blocks as they are.
+
+```markdown
+<!-- diagram: diagrams/topology.svg alt="How the parts connect" -->
+<!-- /diagram -->
+```
+
 ## CLI Commands
 
 | Command | Description |
