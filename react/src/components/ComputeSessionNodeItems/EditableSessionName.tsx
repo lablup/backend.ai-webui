@@ -129,6 +129,7 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
               (`packages/backend.ai-ui/src/styles/actionAccent.css`). */}
           <CopyToClipboard
             text={displayedName ?? ''}
+            options={{ format: 'text/plain' }}
             onCopy={(_text, isCopied) => {
               if (!isCopied) return;
               setCopied(true);

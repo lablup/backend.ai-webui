@@ -166,14 +166,21 @@ describe('ContainerLogModal', () => {
   });
 
   describe('session ID copy over plain HTTP', () => {
-    const copied: string[] = [];
+    const copied: [type: string, text: string][] = [];
     const execCommand = vi.fn();
 
     beforeEach(() => {
       copied.length = 0;
       getLogs.mockResolvedValue({ result: { logs: '' } });
       execCommand.mockImplementation(() => {
-        copied.push(document.getSelection()?.toString() ?? '');
+        // The browser fires `copy` on the selection; record what is written to it.
+        const event = Object.assign(new Event('copy'), {
+          clipboardData: {
+            clearData: () => {},
+            setData: (type: string, text: string) => copied.push([type, text]),
+          },
+        });
+        document.getSelection()?.anchorNode?.dispatchEvent(event);
         return true;
       });
       // Plain HTTP: the browser offers no `navigator.clipboard`.
@@ -198,7 +205,9 @@ describe('ContainerLogModal', () => {
 
       await userEvent.click(button);
 
-      expect(copied).toEqual(['11111111-2222-3333-4444-555555555555']);
+      expect(copied).toEqual([
+        ['text/plain', '11111111-2222-3333-4444-555555555555'],
+      ]);
       expect(button.querySelector('.lucide-check')).toBeInTheDocument();
     });
 

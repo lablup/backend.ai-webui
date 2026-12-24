@@ -558,13 +558,20 @@ describe('STokenLoginBoundary source', () => {
 });
 
 describe('Copy error details over plain HTTP', () => {
-  const copied: string[] = [];
+  const copied: [type: string, text: string][] = [];
   const execCommand = vi.fn();
 
   beforeEach(() => {
     copied.length = 0;
     execCommand.mockImplementation(() => {
-      copied.push(document.getSelection()?.toString() ?? '');
+      // The browser fires `copy` on the selection; record what is written to it.
+      const event = Object.assign(new Event('copy'), {
+        clipboardData: {
+          clearData: () => {},
+          setData: (type: string, text: string) => copied.push([type, text]),
+        },
+      });
+      document.getSelection()?.anchorNode?.dispatchEvent(event);
       return true;
     });
     // Plain HTTP: the browser offers no `navigator.clipboard`.
@@ -593,9 +600,12 @@ describe('Copy error details over plain HTTP', () => {
   test('copies the details and says so', async () => {
     await clickCopy();
 
-    expect(copied.map((text) => JSON.parse(text))).toEqual([
-      { kind: 'missing-token', cause: null },
-    ]);
+    expect(copied).toHaveLength(1);
+    expect(copied[0][0]).toBe('text/plain');
+    expect(JSON.parse(copied[0][1])).toEqual({
+      kind: 'missing-token',
+      cause: null,
+    });
     expect(messageMock.success).toHaveBeenCalledWith(
       'sTokenLoginBoundary.ErrorDetailsCopied',
     );

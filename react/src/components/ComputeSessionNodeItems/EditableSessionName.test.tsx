@@ -41,13 +41,20 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 }));
 
 describe('EditableSessionName copy over plain HTTP', () => {
-  const copied: string[] = [];
+  const copied: [type: string, text: string][] = [];
   const execCommand = vi.fn();
 
   beforeEach(() => {
     copied.length = 0;
     execCommand.mockImplementation(() => {
-      copied.push(document.getSelection()?.toString() ?? '');
+      // The browser fires `copy` on the selection; record what is written to it.
+      const event = Object.assign(new Event('copy'), {
+        clipboardData: {
+          clearData: () => {},
+          setData: (type: string, text: string) => copied.push([type, text]),
+        },
+      });
+      document.getSelection()?.anchorNode?.dispatchEvent(event);
       return true;
     });
     // Plain HTTP: the browser offers no `navigator.clipboard`.
@@ -73,7 +80,7 @@ describe('EditableSessionName copy over plain HTTP', () => {
 
     await userEvent.click(button);
 
-    expect(copied).toEqual(['my-session']);
+    expect(copied).toEqual([['text/plain', 'my-session']]);
     expect(button.querySelector('.lucide-check')).toBeInTheDocument();
   });
 

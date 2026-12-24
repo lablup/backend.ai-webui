@@ -724,7 +724,11 @@ const DefaultErrorCard: React.FC<{
             />
           ) : error.kind === 'concurrent-session' ? (
             <BAIFlex direction="row" gap="sm" justify="end">
-              <CopyToClipboard text={errorDetails} onCopy={handleCopied}>
+              <CopyToClipboard
+                text={errorDetails}
+                options={{ format: 'text/plain' }}
+                onCopy={handleCopied}
+              >
                 <Button
                   isDisabled={isInlineRetrying}
                   label={t('sTokenLoginBoundary.CopyErrorDetails')}
@@ -740,7 +744,11 @@ const DefaultErrorCard: React.FC<{
             </BAIFlex>
           ) : error.kind === 'unsupported-manager' ? null : (
             <BAIFlex direction="row" gap="sm" justify="end">
-              <CopyToClipboard text={errorDetails} onCopy={handleCopied}>
+              <CopyToClipboard
+                text={errorDetails}
+                options={{ format: 'text/plain' }}
+                onCopy={handleCopied}
+              >
                 <Button label={t('sTokenLoginBoundary.CopyErrorDetails')} />
               </CopyToClipboard>
               <Button

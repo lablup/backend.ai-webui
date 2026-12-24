@@ -153,6 +153,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
               </Text>
               <CopyToClipboard
                 text={session.row_id}
+                options={{ format: 'text/plain' }}
                 onCopy={(_text, isCopied) => {
                   if (!isCopied) return;
                   setCopiedSessionId(true);
