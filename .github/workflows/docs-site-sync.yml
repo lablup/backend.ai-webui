@@ -19,14 +19,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: docs-site-sync
-  cancel-in-progress: false
-
 jobs:
   docs-site-sync:
     # package.yml also runs by hand, as a dry run that attaches nothing.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'release' }}
+    # On the job, so that a skipped run never replaces a pending one.
+    concurrency:
+      group: docs-site-sync
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -52,7 +52,8 @@ jobs:
             echo "::error::The AMPLIFY_DOCS_WEBHOOK_URL secret is not set."
             exit 1
           fi
-          curl -fsS -o /dev/null --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors \
+          # No retry: a request that timed out may have started a build.
+          curl -fsS -o /dev/null --max-time 30 \
             -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'
 
       - name: Wait until the site is current

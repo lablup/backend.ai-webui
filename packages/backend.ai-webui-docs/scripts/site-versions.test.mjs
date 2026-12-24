@@ -8,7 +8,9 @@ import {
   assetExists,
   describeSite,
   findDrift,
+  findPdfs,
   groupStableTags,
+  readDrift,
   resolveVersions,
 } from "./site-versions.mjs";
 
@@ -201,12 +203,64 @@ test("reports every difference between the site and the repository", () => {
   ]);
 });
 
+test("next is never latest, even when it is committed so", async () => {
+  const listed = [{ ...next, latest: true }, minor("26.9"), minor("26.4")];
+  assert.deepEqual(await latestOf(listed, TAGS, ARCHIVES.filter((a) => a !== "26.10")), ["26.9"]);
+});
+
+test("a release needs PDFs only in the languages of its archive", async () => {
+  const exists = async (url) => /_(en|ko)\.pdf$/.test(url);
+  assert.equal(await findPdfs("v26.9.0", ["en", "ko"], exists), "all");
+  assert.equal(await findPdfs("v26.9.0", ["en", "ko", "zh"], exists), "some");
+  assert.equal(await findPdfs("v26.9.0", ["zh"], exists), "none");
+});
+
+const state = (docs) => ({ trees: { docs }, versions: [] });
+/** Answers each call with the next item, then with the last one again. */
+const answers = (...items) => async () => {
+  const item = items.length > 1 ? items.shift() : items[0];
+  if (item instanceof Error) throw item;
+  return item;
+};
+
+test("a failed reading is read again, and fails the check only at the end", async () => {
+  const outage = new Error("HTTP 503");
+  const read = (readPublished, waitMs) =>
+    readDrift({ readExpected: answers(state("a")), readPublished, waitMs, pollMs: 1 });
+  assert.deepEqual(await read(answers(outage, outage, state("a"))), []);
+  assert.equal((await read(answers(outage, state("old")))).length, 1);
+  assert.deepEqual(await read(answers(state("old"), outage, state("a")), 5_000), []);
+  await assert.rejects(read(answers(outage)), /HTTP 503/);
+  await assert.rejects(read(answers(outage), 20), /HTTP 503/);
+});
+
+test("a push during the wait does not fail a site that caught up", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("a"), state("b")),
+    readPublished: answers(state("old"), state("a")),
+    waitMs: 5_000,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, []);
+});
+
+test("reports the drift when the wait ends", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("a")),
+    readPublished: answers(state("old")),
+    waitMs: 20,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, ["docs on main: site has old, expected a"]);
+});
+
 test("the committed config has the fields the script reads", () => {
   const url = new URL("../docs-toolkit.config.yaml", import.meta.url);
   const config = parse(readFileSync(url, "utf8"));
-  assert.deepEqual(Object.keys(config.languageLabels), ["en", "ko", "ja", "th"]);
   assert.match(config.og.baseUrl, /^https:/);
-  assert.equal(config.versions.filter((v) => v.latest).length, 1);
+  const latest = config.versions.filter((v) => v.latest).map((v) => v.label);
+  assert.equal(latest.length, 1);
+  assert.notEqual(latest[0], "next");
   for (const { label, source, pdfTag } of config.versions) {
     if (label !== "next") assert.equal(source.ref, `docs-archive/${label}`);
     assert.equal(pdfTag, undefined, "pdfTag is resolved at build time");

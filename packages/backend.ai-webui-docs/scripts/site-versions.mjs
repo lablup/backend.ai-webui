@@ -27,6 +27,7 @@ const PUBLISHED_FILE = "site-versions.json";
 // The same URL as `buildPdfReleaseUrl` in the toolkit's website-builder.ts.
 const PDF_RELEASE_BASE_URL =
   "https://github.com/lablup/backend.ai-webui/releases/download";
+const RAW_BASE_URL = "https://raw.githubusercontent.com/lablup/backend.ai-webui";
 
 const byNumber = (a, b) => {
   const x = a.split(".").map(Number);
@@ -97,7 +98,7 @@ export async function resolveVersions(listed, { tags, archives, findPdfs }) {
   if (!latest) throw new Error("no minor has a published release and an archive branch");
 
   return [
-    ...listed.filter((v) => v.label === "next"),
+    ...listed.filter((v) => v.label === "next").map(({ latest: _, ...next }) => next),
     ...minors.map(({ label, pdfTag }) => ({
       label,
       source: byLabel.get(label)?.source ?? {
@@ -157,7 +158,7 @@ function remoteRefs(pattern) {
   return out.split("\n").filter(Boolean).map((line) => line.split("\t"));
 }
 
-function readRemote(languages) {
+function readRemote() {
   const tags = remoteRefs("refs/tags/v*").map(([, ref]) =>
     ref.replace("refs/tags/", ""),
   );
@@ -169,18 +170,53 @@ function readRemote(languages) {
   if (tags.length === 0 || archives.size === 0) {
     throw new Error("origin returned no release tags or no docs-archive branches");
   }
-  const findPdfs = async (tag) => {
-    const found = await Promise.all(
-      languages.map((lang) =>
-        assetExists(
-          `${PDF_RELEASE_BASE_URL}/${tag}/Backend.AI_WebUI_User_Guide_${tag}_${lang}.pdf`,
-        ),
-      ),
-    );
-    if (found.every(Boolean)) return "all";
-    return found.some(Boolean) ? "some" : "none";
+  const languages = new Map();
+  return {
+    tags,
+    archives,
+    findPdfs: async (tag) => {
+      const sha = archives.get(/^v(\d+\.\d+)/.exec(tag)[1]);
+      if (!languages.has(sha)) languages.set(sha, readLanguages(sha));
+      return findPdfs(tag, await languages.get(sha));
+    },
   };
-  return { tags, archives, findPdfs };
+}
+
+/** Asks three times, and throws unless the answer has an `accepted` status. */
+async function request(url, accepted, { fetch = globalThis.fetch, retryMs = 5_000, ...init } = {}) {
+  let reason;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1) await sleep(retryMs);
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15_000), ...init });
+      if (accepted.includes(response.status)) return response;
+      reason = `HTTP ${response.status}`;
+    } catch (error) {
+      reason = error.message;
+    }
+  }
+  throw new Error(`could not read ${url}: ${reason}`);
+}
+
+/** The languages an archive was written in; `main` may have gained others. */
+async function readLanguages(sha) {
+  const response = await request(`${RAW_BASE_URL}/${sha}/src/book.config.yaml`, [200]);
+  const { languages } = parseDocument(await response.text()).toJS();
+  if (!Array.isArray(languages) || languages.length === 0) {
+    throw new Error(`the archive at ${sha} lists no languages`);
+  }
+  return languages;
+}
+
+/** Whether a release has its PDFs in "all", "some" or "none" of `languages`. */
+export async function findPdfs(tag, languages, exists = assetExists) {
+  const found = await Promise.all(
+    languages.map((lang) =>
+      exists(`${PDF_RELEASE_BASE_URL}/${tag}/Backend.AI_WebUI_User_Guide_${tag}_${lang}.pdf`),
+    ),
+  );
+  if (found.every(Boolean)) return "all";
+  return found.some(Boolean) ? "some" : "none";
 }
 
 const knownAssets = new Set();
@@ -188,28 +224,15 @@ const knownAssets = new Set();
  * GitHub redirects to an asset that exists and answers 404 for one that does
  * not. Any other answer throws, so an outage never selects an older release.
  */
-export async function assetExists(url, { fetch = globalThis.fetch, retryMs = 5_000 } = {}) {
+export async function assetExists(url, options) {
   if (knownAssets.has(url)) return true;
-  let reason;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    if (attempt > 1) await sleep(retryMs);
-    try {
-      const { status } = await fetch(url, {
-        method: "HEAD",
-        redirect: "manual",
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (status === 404) return false;
-      if (status === 200 || status === 302) {
-        knownAssets.add(url);
-        return true;
-      }
-      reason = `HTTP ${status}`;
-    } catch (error) {
-      reason = error.message;
-    }
-  }
-  throw new Error(`could not check ${url}: ${reason}`);
+  const { status } = await request(url, [200, 302, 404], {
+    method: "HEAD",
+    redirect: "manual",
+    ...options,
+  });
+  if (status !== 404) knownAssets.add(url);
+  return status !== 404;
 }
 
 const treesAt = (commit) => ({
@@ -219,11 +242,10 @@ const treesAt = (commit) => ({
 
 async function resolveConfig(text) {
   const doc = parseDocument(text);
-  const config = doc.toJS();
-  const remote = readRemote(Object.keys(config.languageLabels));
-  const versions = await resolveVersions(config.versions, remote);
+  const remote = readRemote();
+  const versions = await resolveVersions(doc.toJS().versions, remote);
   doc.set("versions", doc.createNode(versions));
-  return { doc, config, versions, archives: remote.archives };
+  return { doc, versions, archives: remote.archives };
 }
 
 async function resolveCommand() {
@@ -253,33 +275,50 @@ function recordCommand() {
   console.log(`Wrote ${out}`);
 }
 
-async function fetchPublished(baseUrl) {
-  const response = await fetch(`${baseUrl}/${PUBLISHED_FILE}`, {
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`${baseUrl} answered HTTP ${response.status}`);
-  return response.json().catch(() => null);
+async function readPublished() {
+  const { og } = parseDocument(readFileSync(join(DOCS_ROOT, CONFIG_FILE), "utf8")).toJS();
+  const response = await request(`${og.baseUrl}/${PUBLISHED_FILE}`, [200, 404]);
+  return response.status === 404 ? null : response.json().catch(() => null);
 }
 
-async function currentDrift() {
+async function readExpected() {
   // `main` can move while `check` waits, so read it again each time. No
   // `--depth`: run locally, that would cut the history of the whole clone.
   git("fetch", "--quiet", "origin", "main");
   const text = git("show", `FETCH_HEAD:${DOCS_PATH}/${CONFIG_FILE}`);
-  const { config, versions, archives } = await resolveConfig(text);
-  const expected = describeSite(versions, archives, treesAt("FETCH_HEAD"));
-  return findDrift(expected, await fetchPublished(config.og.baseUrl));
+  const { versions, archives } = await resolveConfig(text);
+  return describeSite(versions, archives, treesAt("FETCH_HEAD"));
+}
+
+/**
+ * The drift of the site; empty when it matches any state the repository had
+ * since the first reading, because a later push starts a build of its own.
+ * Reads until `waitMs` is over, or without it until one reading succeeds, at
+ * most three times. Throws when the last reading failed.
+ */
+export async function readDrift({ readExpected, readPublished, waitMs = 0, pollMs = 60_000 }) {
+  const deadline = Date.now() + waitMs;
+  const seen = [];
+  for (let attempt = 1; ; attempt++) {
+    const isLast = waitMs > 0 ? Date.now() >= deadline : attempt >= 3;
+    try {
+      seen.push(await readExpected());
+      const published = await readPublished();
+      const drifts = seen.map((expected) => findDrift(expected, published));
+      if (drifts.some((drift) => drift.length === 0)) return [];
+      if (isLast || waitMs === 0) return drifts.at(-1);
+    } catch (error) {
+      if (isLast) throw error;
+      console.log(`Reading again: ${error.message}`);
+    }
+    await sleep(pollMs);
+  }
 }
 
 /** Without `--wait-minutes`, reports drift as an output; with it, fails on drift. */
 async function checkCommand(waitMinutes) {
-  const deadline = Date.now() + waitMinutes * 60_000;
-  let drift = await currentDrift();
-  while (drift.length > 0 && Date.now() < deadline) {
-    await sleep(60_000);
-    drift = await currentDrift();
-  }
+  const waitMs = waitMinutes * 60_000;
+  const drift = await readDrift({ readExpected, readPublished, waitMs });
   console.log(drift.length ? drift.join("\n") : "The docs site is current.");
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `stale=${drift.length > 0}\n`);
