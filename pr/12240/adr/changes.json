@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12236-unconfirmed-logout",
   "baseSha": "ef0903d8c9635abd3b030093d70d98995f84e994",
-  "headSha": "3a5be230dc7d891f2b3819cfaf222e9b8aae4968",
+  "headSha": "1c1cb59cffcc5372cbcf23c7f48305a09fe6fecc",
   "adrs": [
     {
       "id": "0022",
