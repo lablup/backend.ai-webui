@@ -101,7 +101,7 @@ interface AutoScalingRuleListNodesProps extends Omit<
   presetMap: Map<string, string>;
   isEndpointDestroying: boolean;
   isOwnedByCurrentUser: boolean;
-  onEditRule: (id: string) => void;
+  onEditRule: (id: string) => Promise<void>;
   onDeleteRule: (id: string, metricName: string) => void;
 }
 
@@ -188,7 +188,7 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
                     title: t('button.Edit'),
                     icon: <SquarePenIcon />,
                     disabled: isEndpointDestroying || !isOwnedByCurrentUser,
-                    onClick: () => onEditRule(row.id),
+                    action: () => onEditRule(row.id),
                   },
                   {
                     key: 'delete',
