@@ -224,6 +224,13 @@ Data in those folders can also be reused by mounting it when creating another co
 Users can specify the storage folders to mount in the compute session with the
 folder selector.
 
+The folder list shows the project that owns each folder. An **Invited** label
+marks a folder shared from a project other than the current project and your
+personal project. If you have no access to that project, `-` appears instead
+of its name.
+
+![=700px](../images/launch_session_folder_selector.webp)
+
 Each selected folder is listed as a row with two path fields:
 
 - **Path in folder (source)**: The subfolder inside the storage folder to mount.
