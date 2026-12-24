@@ -28,8 +28,15 @@ function indentOf(line: string): number {
   return columns;
 }
 
-const dedent = (line: string, columns: number): string =>
-  " ".repeat(Math.max(0, indentOf(line) - columns)) + line.trimStart();
+/** Drop `columns` columns of indentation; what follows stays as written. */
+function dedent(line: string, columns: number): string {
+  let at = 0;
+  let i = 0;
+  for (; at < columns && /[ \t]/.test(line[i] ?? ""); i++) {
+    at += line[i] === "\t" ? 4 - (at % 4) : 1;
+  }
+  return " ".repeat(Math.max(0, at - columns)) + line.slice(i);
+}
 
 /** Whether an indented line at `index` belongs to a list and is not code. */
 function isInList(lines: readonly string[], index: number): boolean {
@@ -59,10 +66,11 @@ export function convertCallouts(
     const open = inCode[i] ? null : CALLOUT_RE.exec(lines[i].trimEnd());
     const title = open && /"(.*)"\s*$/.exec(open[3]);
     const indent = indentOf(lines[i]);
+    const inList = open !== null && indent > 0 && isInList(lines, i);
     if (
       !open ||
       !/^[\w \t-]*$/.test(title ? open[3].slice(0, title.index) : open[3]) ||
-      (indent > 3 && !isInList(lines, i))
+      (indent > 3 && !inList)
     ) {
       result.push(lines[i]);
       continue;
@@ -86,7 +94,8 @@ export function convertCallouts(
       // The stylesheet upper-cases headings; a title someone wrote stays as written.
       title?.[1] ? ' style="text-transform:none"' : "",
     );
-    const pad = " ".repeat(indent);
+    // Outside a list, `convertIndentedNotes` would quote lines indented by 3.
+    const pad = inList ? " ".repeat(indent) : "";
     result.push(
       ...block
         .join("\n")
@@ -97,7 +106,8 @@ export function convertCallouts(
   return result.join("\n");
 }
 
-const DIAGRAM_OPEN_RE = /^([ \t]*)<!--\s*diagram:\s*([^\s>]+)([^>]*)-->\s*$/;
+const DIAGRAM_OPEN_RE = /^([ \t]*)<!--\s*diagram:\s*(\S+?)(\s.*?)?-->\s*$/;
+const DIAGRAM_MARK_RE = /^\s*<!--\s*diagram:/;
 const DIAGRAM_CLOSE_RE = /^\s*<!--\s*\/diagram\s*-->\s*$/;
 const IMAGE_FILE_RE = /\.(?:svg|png|jpe?g|gif|webp)$/i;
 
@@ -107,12 +117,18 @@ export interface DiagramOptions {
   /** Source folder and language, to read the files. */
   srcDir: string;
   lang: string;
+  /** Told about a block that shows no image. */
+  report?: (problem: string) => void;
 }
 
-/** Replace the lines of each diagram block by what `render` returns. */
+/**
+ * Replace the lines of each diagram block by what `render` returns. A block
+ * that cannot be read stays as written and is reported.
+ */
 function replaceDiagrams(
   markdown: string,
   render: (file: string, alt: string) => string,
+  report: (problem: string) => void = () => {},
 ): string {
   const lines = markdown.split("\n");
   const inCode = fencedCodeLines(lines);
@@ -120,10 +136,20 @@ function replaceDiagrams(
   for (let i = 0; i < lines.length; i++) {
     const open = inCode[i] ? null : DIAGRAM_OPEN_RE.exec(lines[i]);
     const file = open?.[2] ?? "";
-    const close = open
-      ? lines.findIndex((line, j) => j > i && DIAGRAM_CLOSE_RE.test(line))
+    const end = open
+      ? lines.findIndex(
+          (line, j) =>
+            j > i &&
+            !inCode[j] &&
+            (DIAGRAM_CLOSE_RE.test(line) || DIAGRAM_MARK_RE.test(line)),
+        )
       : -1;
+    const close = end !== -1 && DIAGRAM_CLOSE_RE.test(lines[end]) ? end : -1;
     if (!open || close === -1) {
+      if (open) report(`diagram: ${file} (no closing marker)`);
+      else if (!inCode[i] && DIAGRAM_MARK_RE.test(lines[i])) {
+        report(`${lines[i].trim()} (not a diagram marker)`);
+      }
       result.push(lines[i]);
       continue;
     }
@@ -131,10 +157,10 @@ function replaceDiagrams(
       !IMAGE_FILE_RE.test(file) ||
       /(?:^\/|\\|(?:^|\/)\.\.(?:\/|$))/.test(file)
     ) {
-      console.warn(`Diagram skipped, not an image in the folder: ${file}`);
+      report(`diagram: ${file} (not an image in the folder)`);
       result.push(...lines.slice(i, close + 1));
     } else {
-      const alt = /\balt=(["'])(.*?)\1/.exec(open[3])?.[2];
+      const alt = /\balt=(["'])(.*?)\1/.exec(open[3] ?? "")?.[2];
       const name = path.posix.basename(file, path.posix.extname(file));
       result.push(
         open[1] + render(file, alt || name.replace(/[-_]+/g, " ")),
@@ -163,14 +189,14 @@ export function sharedImageFile(
  */
 export function convertDiagrams(
   markdown: string,
-  { folder, srcDir, lang }: DiagramOptions,
+  { folder, srcDir, lang, report = () => {} }: DiagramOptions,
 ): string {
   let described = 0;
-  return replaceDiagrams(markdown, (file, alt) => {
+  const render = (file: string, alt: string): string => {
     const source = sharedImageFile(srcDir, lang, path.join(folder, file));
     let description = "";
     if (!fs.existsSync(source)) {
-      console.warn(`Diagram not found: ${folder}/${file} (${lang})`);
+      report(`diagram: ${folder}/${file} (no such file)`);
     } else if (/\.svg$/i.test(file)) {
       const desc = /<desc\b[^>]*>([\s\S]*?)<\/desc>/i.exec(
         fs.readFileSync(source, "utf-8"),
@@ -183,12 +209,13 @@ export function convertDiagrams(
     const id = description ? `diagram-description-${++described}` : "";
     return (
       `<figure class="diagram" style="margin:1.5em 0;text-align:center">` +
-      `<img src="/${folder}/${escapeHtml(file)}" alt="${text}"${id && ` aria-describedby="${id}"`} style="background:#fff;border-radius:8px;max-width:100%">` +
-      `<figcaption style="margin-top:.5em;font-size:.875em;opacity:.8">${text}</figcaption>` +
+      `<img src="/${folder}/${escapeHtml(file)}" alt="${text}"${id && ` aria-describedby="${id}"`} style="background:#fff;border-radius:8px;max-width:100%;height:auto">` +
+      `<figcaption style="color:var(--bai-text-2)">${text}</figcaption>` +
       (id && `<div id="${id}" hidden>${escapeHtml(description)}</div>`) +
       `</figure>`
     );
-  });
+  };
+  return replaceDiagrams(markdown, render, report);
 }
 
 /** Diagrams as plain images, for the published `.md` copy. */

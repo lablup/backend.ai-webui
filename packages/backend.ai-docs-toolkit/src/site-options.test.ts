@@ -7,7 +7,11 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { loadToolkitConfig, resolveConfig } from "./config.js";
-import { convertCallouts, imageFolder } from "./site-syntax.js";
+import {
+  convertDiagrams,
+  convertCallouts,
+  imageFolder,
+} from "./site-syntax.js";
 import { generateWebsite } from "./website-generator.js";
 
 const roots: string[] = [];
@@ -155,7 +159,67 @@ describe("callouts, diagrams and shared images", () => {
   });
 });
 
+describe("diagrams and shared images", () => {
+  const block = (file: string, alt = "A") =>
+    `<!-- diagram: ${file} alt="${alt}" -->\n<!-- /diagram -->\n`;
+  const DIAGRAMS = "markdown:\n  diagrams: shared/images\n";
+  const problems = (markdown: string): [string, string[]] => {
+    const found: string[] = [];
+    const html = convertDiagrams(markdown, {
+      folder: "shared/images",
+      srcDir: "/none",
+      lang: "en",
+      report: (problem) => found.push(problem),
+    });
+    return [html, found];
+  };
+
+  it("publishes the diagram folder, with a language's own file over it", async () => {
+    const web = await build(DIAGRAMS, {
+      "a.md": `# A\n\n${block("one.svg", "A -> B")}\n${block("two.svg")}`,
+      "shared/images/one.svg": SVG,
+      "shared/images/two.svg": SVG,
+      "en/shared/images/two.svg": SVG.replace("hub", "own"),
+    });
+    const read = (rel: string) => fs.readFileSync(path.join(web, rel), "utf-8");
+    assert.equal(read("en/shared/images/one.svg"), SVG);
+    assert.match(read("en/shared/images/two.svg"), /own/);
+    const html = read("en/a.html");
+    assert.match(html, /alt="A -&gt; B"/);
+    assert.match(html, /Routers &amp; own\./);
+    assert.match(html, /max-width:100%;height:auto/);
+  });
+
+  it("fails a strict build on a diagram without a file", async () => {
+    mock.method(process, "exit", (code: number) => {
+      throw new Error(`exit ${code}`);
+    });
+    await assert.rejects(
+      build(DIAGRAMS, {
+        "a.md": `# A\n\n${block("none.svg")}`,
+        "shared/images/one.svg": SVG,
+      }),
+      /exit 1/,
+    );
+  });
+
+  it("reports a block that is not closed and keeps the text after it", () => {
+    const [html, found] = problems(
+      `<!-- diagram: a.svg -->\n\n## Kept\n\n${block("b.svg")}`,
+    );
+    assert.match(html, /## Kept/);
+    assert.match(html, /shared\/images\/b\.svg/);
+    assert.equal(found[0], "diagram: a.svg (no closing marker)");
+  });
+});
+
 describe("convertCallouts", () => {
+  it("keeps tabs in code and takes no indentation outside a list", () => {
+    const text = "!!! note\n    ```make\n    all:\n    \techo\n    ```";
+    assert.match(convertCallouts(text), /\nall:\n\techo\n/);
+    assert.match(convertCallouts("para\n\n   !!! note\n       x"), /\n<div/);
+  });
+
   it("shows an unknown type as a note under its own name", () => {
     assert.match(
       convertCallouts("!!! example\n    Text."),
@@ -287,7 +351,8 @@ describe("search by section", () => {
       "website:\n  pageUrls: folder\n  searchUnit: section\nmarkdown:\n  headingIds: source\n",
       {
         "guide/fleet.md": `# Fleet\n\nIntro.\n\n${"Filler text. ".repeat(200)}\n\n## Pools {#pools}\n\nThe zebra setting, \`a < b\` & <b>more</b>.\n\n### 라우팅 헤드\n\n요청을 처리합니다.\n`,
-        "guide/other.md": "# Other\n\nA zebrafish and pools.\n",
+        "guide/other.md":
+          '# Other\n\nA zebrafish and pools. การDocker\n\n```yaml title="config.yaml"\na: 1\n```\n\nwrite `&nbsp;` or `&amp;` here &mdash; done\n',
       },
     );
   });
@@ -319,6 +384,31 @@ describe("search by section", () => {
   it("finds a word with a particle, and nothing for a word that is not there", async () => {
     assert.equal((await search(web, "헤드를"))[0].title, "라우팅 헤드");
     assert.deepEqual(await search(web, "요청없는말xyz"), []);
+  });
+
+  it("ignores punctuation around a word and finds nothing for near misses", async () => {
+    for (const query of ["zebra?", '"zebra"', "(zebra)", "docker"]) {
+      assert.notDeepEqual(await search(web, query), [], query);
+    }
+    for (const query of ["xyz를", "요청말"]) {
+      assert.deepEqual(await search(web, query), [], query);
+    }
+  });
+
+  it("searches by section from every page, the home page included", () => {
+    for (const page of ["en/index.html", "en/guide/fleet/index.html"]) {
+      const html = fs.readFileSync(path.join(web, page), "utf-8");
+      assert.match(html, /<body[^>]* data-search-unit="section"/, page);
+    }
+  });
+
+  it("keeps labels apart and shows entities as characters", () => {
+    const index = JSON.parse(
+      fs.readFileSync(path.join(web, "en/search-index.json"), "utf-8"),
+    );
+    const text = index.sections.map((s: string[]) => s[3]).join("\n");
+    assert.match(text, /yaml config\.yaml/);
+    assert.match(text, /write &nbsp; or &amp; here \u2014 done/);
   });
 
   it("keeps the text of code and entities readable", () => {

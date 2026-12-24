@@ -872,8 +872,15 @@ export async function processMarkdownFilesForWeb(
     if (config?.markdown?.callouts) {
       markdown = convertCallouts(markdown, lang, admonitionTitles);
     }
-    if (diagrams) {
-      markdown = convertDiagrams(markdown, { folder: diagrams, srcDir, lang });
+    // The preview serves no shared images, so there the block stays as written.
+    if (diagrams && multiPage) {
+      markdown = convertDiagrams(markdown, {
+        folder: diagrams,
+        srcDir,
+        lang,
+        report: (problem) =>
+          diagnostics.push({ type: "broken-link", anchorId: "", href: problem, sourceFile: nav.path, message: problem }),
+      });
     }
     markdown = substituteTemplateVars(markdown, version);
     markdown = rewriteImagePathsForWeb(markdown, mdPath, lang, srcDir);

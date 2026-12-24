@@ -28,7 +28,7 @@ import {
   buildSearchIndex,
   buildSectionSearchIndex,
 } from "./search-index-builder.js";
-import { imageFolder, sharedImageFile } from "./site-syntax.js";
+import { imageFolder } from "./site-syntax.js";
 import {
   langRoot,
   markdownRoot,
@@ -1294,14 +1294,18 @@ async function buildLanguage(args: {
     lang,
     labelPrefix,
   );
-  for (const value of config.website?.sharedImageDirs ?? []) {
-    chapterImageDirs.push(
-      ...sharedImageDirs(
-        config.srcDir,
-        lang,
-        imageFolder("website.sharedImageDirs", value),
-      ),
+  const sharedFolders = new Set(
+    (config.website?.sharedImageDirs ?? []).map((value) =>
+      imageFolder("website.sharedImageDirs", value),
+    ),
+  );
+  if (config.markdown?.diagrams) {
+    sharedFolders.add(
+      imageFolder("markdown.diagrams", config.markdown.diagrams),
     );
+  }
+  for (const folder of sharedFolders) {
+    chapterImageDirs.push(...sharedImageDirs(config.srcDir, lang, folder));
   }
   for (const { srcDir: chapterImagesDir, urlPrefix } of chapterImageDirs) {
     const chapterDims = collectImageDimensions(chapterImagesDir, urlPrefix);
@@ -1922,30 +1926,34 @@ function collectChapterImageDirs(
   return result;
 }
 
-/** A shared image folder and its subfolders (`website.sharedImageDirs`). */
+/** A shared image folder with its subfolders, then the language's own files over it. */
 function sharedImageDirs(
   srcDir: string,
   lang: string,
   folder: string,
 ): ChapterImageDir[] {
-  const root = sharedImageFile(srcDir, lang, folder);
-  if (!fs.existsSync(root)) {
-    console.warn(`website.sharedImageDirs: no folder ${folder} for ${lang}`);
-    return [];
+  const roots = [
+    path.join(srcDir, folder),
+    path.join(srcDir, lang, folder),
+  ].filter((root) => fs.existsSync(root));
+  if (roots.length === 0) {
+    console.warn(`No shared image folder ${folder} for ${lang}`);
   }
-  const subfolders = fs
-    .readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) =>
-      path.relative(root, path.join(entry.parentPath, entry.name)),
-    );
-  return ["", ...subfolders].map((sub) => {
-    const outDir = path.join(folder, sub);
-    return {
-      outDir,
-      srcDir: path.join(root, sub),
-      urlPrefix: `./${outDir.split(path.sep).join("/")}/`,
-    };
+  return roots.flatMap((root) => {
+    const subfolders = fs
+      .readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) =>
+        path.relative(root, path.join(entry.parentPath, entry.name)),
+      );
+    return ["", ...subfolders].map((sub) => {
+      const outDir = path.join(folder, sub);
+      return {
+        outDir,
+        srcDir: path.join(root, sub),
+        urlPrefix: `./${outDir.split(path.sep).join("/")}/`,
+      };
+    });
   });
 }
 

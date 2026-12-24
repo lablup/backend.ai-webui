@@ -148,8 +148,8 @@ export interface WebsiteConfig {
   pageUrls?: "filename" | "folder";
   /**
    * Image folders that languages and pages share, such as `shared/images`. The
-   * site gets `src/<lang>/<folder>`, or `src/<folder>` when that is missing,
-   * with its subfolders, as `<lang>/<folder>`.
+   * site gets `src/<folder>` with its subfolders as `<lang>/<folder>`, and a
+   * file in `src/<lang>/<folder>` takes the place of the shared one.
    */
   sharedImageDirs?: string[];
   /**
@@ -173,7 +173,8 @@ export interface MarkdownConfig {
   callouts?: boolean;
   /**
    * Folder of the files named by `<!-- diagram: a.svg alt="…" -->` blocks, for
-   * example `shared/images`. Unset (default) leaves the blocks as they are.
+   * example `shared/images`; it is published like `sharedImageDirs`. Unset
+   * (default) leaves the blocks as they are.
    */
   diagrams?: string;
 }

@@ -140,7 +140,8 @@
         i === 0 ||
         !/[\p{L}\p{N}]/u.test(word[0]) ||
         !/[\p{L}\p{N}]/u.test(text[i - 1]) ||
-        CJK.test(text[i - 1])
+        CJK.test(text[i - 1]) ||
+        THAI.test(text[i - 1])
       )
         n++;
       i = text.indexOf(word, i + word.length);
@@ -148,11 +149,29 @@
     return n;
   }
 
+  /* A word as typed, without the punctuation around it, and without a Korean
+   * particle at its end ("헤드를" also finds "헤드"). */
+  function wordForms(word) {
+    var bare = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || word;
+    var stem = bare.replace(
+      /([\p{L}\p{N}]{2})(?:에서|에게|으로|까지|부터|처럼|보다|은|는|이|가|을|를|의|에|로|와|과|도|만)$/u,
+      '$1',
+    );
+    return [word, bare, stem].filter(function (form, i, all) {
+      return all.indexOf(form) === i;
+    });
+  }
+
   /* Scan the sections: those with every word of the query come first. */
   function searchSections(q, toks) {
     if (!idx) return [];
-    var words = q.toLowerCase().split(/\s+/);
-    var parts = words.map(tokenize);
+    var words = q.toLowerCase().split(/\s+/).map(wordForms);
+    var forms = [].concat.apply([], words);
+    var parts = words.map(function (w) {
+      return tokenize(w[w.length - 1]).filter(function (tok) {
+        return tok.length > 1;
+      });
+    });
     var found = [];
     idx.sections.forEach(function (s) {
       var page = idx.pages[s[0]];
@@ -166,13 +185,13 @@
         });
       }
       words.forEach(function (w, i) {
-        if (has(w)) whole++;
-        // Half of its parts is enough for a word with a particle ("헤드를").
-        else if (parts[i].length > 1 && !near)
-          near = parts[i].filter(has).length * 2 >= parts[i].length;
+        if (w.some(has)) whole++;
+        // Written with other spaces: most of its parts are there.
+        else if (!near)
+          near = parts[i].filter(has).length * 2 > parts[i].length;
       });
       if (!whole && !near) return;
-      words.concat(toks).forEach(function (w) {
+      forms.concat(toks).forEach(function (w) {
         score +=
           8 * countWord(fields[0], w, 1) +
           3 * countWord(fields[1], w, 1) +
@@ -189,7 +208,7 @@
           .join(' › '),
         url: page[1] + (s[1] ? '#' + encodeURIComponent(s[1]) : ''),
         body: s[3],
-        marks: words.filter(function (w) {
+        marks: forms.filter(function (w) {
           return countWord(fields[2], w, 1);
         }),
       });

@@ -80,7 +80,7 @@ flowchart LR
 ### 5. Syntax of other generators is converted before parsing
 
 - **Where**: `src/site-syntax.ts` rewrites `!!!` callouts (`markdown.callouts`) and diagram blocks (`markdown.diagrams`) before the other Markdown steps, and only outside fenced code.
-- **Callouts**: they give the same HTML as `:::type[Title]`, so they need no styles of their own.
+- **Callouts**: they give the same HTML as `:::type[Title]`, so they need no stylesheet of their own. One inline style keeps a written title from being upper-cased.
 - **Diagrams**: a diagram is an `<img>`, never inline SVG, because the styles and ids inside an SVG would apply to the whole page.
 
 ## Rejected alternatives
@@ -89,7 +89,6 @@ flowchart LR
 - **Hosting redirects from old addresses**: the toolkit would need no change. It is rejected because a redirect rule cannot see the `#id` part, and a site in an air-gapped network has no such hosting.
 - **`<base href>` on each page**: links could then stay as they are. It is rejected because `<base>` also changes `#id` links on the page itself, which would leave the page.
 - **A separate toolkit for other products**: it could take their conventions as defaults. It is rejected because each fix to search, navigation, and accessibility would have to be made twice.
-
 - **An inverted index per section**: it needs no scan. It is rejected because its term lists made the Korean index of a 67-page manual about twice as large after compression as the plain text, and the scan takes a few milliseconds.
 
 ## Consequences

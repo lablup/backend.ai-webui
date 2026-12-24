@@ -197,11 +197,17 @@ export interface SectionSearchIndex {
 
 const HEADING_RE = /<h([1-6])\b[^>]*?\sid="([^"]*)"[^>]*>[\s\S]*?<\/h\1>/g;
 
-// Tags become spaces, so words of neighbouring cells and lines stay apart.
+// Tags become spaces, so words of neighbouring cells, lines and labels stay apart.
+const NAMED_ENTITIES: Record<string, string> = { mdash: '\u2014', ndash: '\u2013', hellip: '\u2026' };
 const plainText = (html: string): string =>
-  decodeHtmlEntities(html.replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|span|strong|sub|sup)\b[^>]*>/g, '').replace(/<[^>]*>/g, ' '))
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
+  decodeHtmlEntities(
+    html
+      .replace(/<svg\b[\s\S]*?<\/svg>/g, '')
+      .replace(/<span class="code-block-/g, ' $&')
+      .replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|span|strong|sub|sup)\b[^>]*>/g, '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&(?!(?:amp|lt|gt|quot|apos);)([a-z][a-z0-9]*);/gi, (_, name) => NAMED_ENTITIES[name] ?? ' '),
+  )
     .replace(/\s+/g, ' ')
     .trim();
 

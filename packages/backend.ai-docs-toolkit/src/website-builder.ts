@@ -2460,6 +2460,9 @@ export function buildHomePage(context: HomePageContext): string {
     `data-copy-label="${escapeHtml(labels.copy ?? "Copy")}"`,
     `data-copied-label="${escapeHtml(labels.copied ?? "Copied!")}"`,
     `data-copy-failed-label="${escapeHtml(labels.copyFailed ?? "Copy failed")}"`,
+    ...(config.website?.searchUnit === "section"
+      ? ['data-search-unit="section"']
+      : []),
   ].join(" ");
 
   return `<!DOCTYPE html>

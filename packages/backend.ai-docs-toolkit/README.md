@@ -181,7 +181,7 @@ More settings of the same kind: off by default, website only.
 ```yaml
 website:
   # Images that languages and pages share. ../shared/images/a.png on a page of `en`
-  # is read from src/en/shared/images, or from src/shared/images when that is missing.
+  # is read from src/shared/images, unless src/en/shared/images has a file of that name.
   sharedImageDirs: [shared/images]
   # One search entry per heading with all of its text; a result opens at the heading.
   # The index loads when the search opens, not with the page.
@@ -189,14 +189,16 @@ website:
 markdown:
   # !!! info "Title" with a body indented by 4, also inside a list item.
   callouts: true
-  # The folder of the files that diagram blocks name.
+  # The folder of the files that diagram blocks name. It is published like the ones above.
   diagrams: shared/images
 ```
 
 A type of callout that the toolkit does not have is shown as a note under its own name.
 A diagram block is replaced by the image, with the `alt` text as its caption and the
 `<desc>` of an SVG as its description for screen readers. The image has a white
-background in both themes. Lines between the two markers are dropped.
+background in both themes. Lines between the two markers are dropped. A missing file or
+closing marker is reported as a broken link and fails a strict build. `preview:html`
+leaves the blocks as they are.
 
 ```markdown
 <!-- diagram: diagrams/topology.svg alt="How the parts connect" -->
