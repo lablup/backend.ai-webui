@@ -3514,6 +3514,7 @@
     "XRDPconnection": "RDP 连接",
     "appLauncher": {
       "App": "应用程序",
+      "AppMayNotRespondDuringCommit": "此会话的镜像提交正在进行中，应用可能没有响应。请在提交完成后重试。如果仍然失败，请检查您的网络连接。",
       "AppMustBeRun": "仅在应用程序已运行时启动",
       "AppMustBeRunDialog": "此应用程序只有在已通过终端运行时才能访问和使用。如果没有，您将被定向到应用未运行时出现的错误页面。",
       "ConfirmAndRun": "我检查过，我会开始",

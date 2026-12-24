@@ -3514,6 +3514,7 @@
     "XRDPconnection": "RDP-Verbindung",
     "appLauncher": {
       "App": "App",
+      "AppMayNotRespondDuringCommit": "Für diese Sitzung läuft ein Image-Commit, daher antwortet die App möglicherweise nicht. Versuchen Sie es nach Abschluss des Commits erneut. Wenn es weiterhin fehlschlägt, prüfen Sie Ihre Netzwerkverbindung.",
       "AppMustBeRun": "Nur starten, wenn die App bereits läuft",
       "AppMustBeRunDialog": "Diese App kann nur aufgerufen und verwendet werden, wenn sie bereits über das Terminal läuft. Wenn nicht, werden Sie zu einer Fehlerseite geleitet, die auftritt, wenn die App nicht ausgeführt wird.",
       "ConfirmAndRun": "Ich habe nachgesehen und ich fange an",

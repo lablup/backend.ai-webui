@@ -3512,6 +3512,7 @@
     "XRDPconnection": "RDP-yhteys",
     "appLauncher": {
       "App": "Sovellus",
+      "AppMayNotRespondDuringCommit": "Tämän istunnon kuvan commit on käynnissä, joten sovellus ei ehkä vastaa. Yritä uudelleen, kun commit on valmis. Jos se epäonnistuu edelleen, tarkista verkkoyhteytesi.",
       "AppMustBeRun": "Käynnistä vain, kun sovellus on jo käynnissä",
       "AppMustBeRunDialog": "Tätä sovellusta voi käyttää vain, jos se on jo käynnissä päätelaitteen kautta. Jos näin ei ole, sinut ohjataan virhesivulle, joka ilmestyy, kun sovellus ei ole käynnissä.",
       "ConfirmAndRun": "Tarkistin ja aloitan",

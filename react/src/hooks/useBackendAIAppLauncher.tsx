@@ -96,6 +96,22 @@ export const useBackendAIAppLauncher = (
       : undefined;
   };
 
+  /**
+   * Message for a failure that a running image commit can explain, or
+   * `undefined` when no commit is known to run or the failure has another cause.
+   */
+  const getDuringCommitMessage = (failure: unknown): string | undefined => {
+    if (session?.commit_status !== COMMIT_STATUS_ONGOING) return undefined;
+    if (isServerUnresponsiveFailure(failure)) {
+      return t('session.appLauncher.LaunchFailedDuringCommit');
+    }
+    // The browser reports a gateway's 504 page without CORS headers as a
+    // network failure, so the two cannot be told apart here.
+    return isProxyNetworkFailure(failure)
+      ? t('session.appLauncher.AppMayNotRespondDuringCommit')
+      : undefined;
+  };
+
   const getWSProxyVersion = async (): Promise<'v1' | 'v2'> => {
     logger.info('[wsproxy] getWSProxyVersion() called', {
       scaling_group: session?.scaling_group,
@@ -605,15 +621,19 @@ export const useBackendAIAppLauncher = (
           // (FR-3359)
           let redirectURI: string | undefined;
           try {
-            const result = await fetch(redirectCheckUrl.href);
-            const body = await result.json();
-            redirectURI = body?.redirectURI;
+            const result = await sendRequest({
+              method: 'GET',
+              uri: redirectCheckUrl.href,
+            });
+            if (isSendRequestErrorResponse(result)) throw result;
+            redirectURI = result?.redirectURI;
           } catch (error) {
             logger.error('Failed to fetch TCP connection info:', error);
             throw new AppLaunchError(
-              t('session.launcher.ProxyNotReady'),
+              getUnresponsiveServerMessage(error) ??
+                t('session.launcher.ProxyNotReady'),
               'connecting',
-              error instanceof Error ? error : undefined,
+              error,
             );
           }
           if (!redirectURI) {
@@ -682,8 +702,11 @@ export const useBackendAIAppLauncher = (
       redirectUrl
     ) {
       try {
-        const redirectResponse = await fetch(redirectUrl);
-        const redirectBody = await redirectResponse.json();
+        const redirectBody = await sendRequest({
+          method: 'GET',
+          uri: redirectUrl,
+        });
+        if (isSendRequestErrorResponse(redirectBody)) throw redirectBody;
         const finalUrl = redirectBody?.redirect;
 
         if (finalUrl) {
@@ -707,9 +730,10 @@ export const useBackendAIAppLauncher = (
       } catch (error) {
         logger.error('Failed to parse generic TCP app URL:', error);
         throw new AppLaunchError(
-          t('session.launcher.ProxyNotReady'),
+          getUnresponsiveServerMessage(error) ??
+            t('session.launcher.ProxyNotReady'),
           'connecting',
-          error instanceof Error ? error : undefined,
+          error,
         );
       }
       // The TCP connection dialog is useless without a resolved gateway —
@@ -849,13 +873,10 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              // Only the commit lock's symptoms are replaced; any other
-              // failure keeps its own text.
               description:
-                session?.commit_status === COMMIT_STATUS_ONGOING &&
-                isServerUnresponsiveFailure(error?.originalError)
-                  ? t('session.appLauncher.LaunchFailedDuringCommit')
-                  : getErrorMessage(error),
+                getDuringCommitMessage(
+                  error instanceof AppLaunchError ? error.originalError : error,
+                ) ?? getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
               duration: 0, // Persistent error notification
             };
@@ -1234,6 +1255,8 @@ export function resolveStartServiceErrorMessage(
  * statusCode/error_code/traceback) over the AppLaunchError wrapper stack.
  * `requestParameters` is omitted: it echoes the raw start-service request
  * body — login_session_token and possibly secret-bearing app envs/args.
+ * A {@link sendRequest} error response keeps its `body` only when it is JSON:
+ * a gateway's error page can quote the request URL and its proxy token.
  */
 export function buildAppLaunchFailureExtraDescription(
   error: unknown,
@@ -1246,7 +1269,11 @@ export function buildAppLaunchFailureExtraDescription(
     return original.stack;
   }
   if (original && typeof original === 'object') {
-    return JSON.stringify(_.omit(original, 'requestParameters'), null, 2);
+    const omitted =
+      'body' in original && !_.isPlainObject(original.body)
+        ? ['requestParameters', 'body']
+        : ['requestParameters'];
+    return JSON.stringify(_.omit(original, omitted), null, 2);
   }
   if (original) {
     return JSON.stringify(original, null, 2);
@@ -1318,6 +1345,11 @@ export function isServerUnresponsiveFailure(failure: unknown): boolean {
   );
 }
 
+/** Whether {@link sendRequest} failed without the browser seeing a response. */
+function isProxyNetworkFailure(failure: unknown): boolean {
+  return failure instanceof Error && failure.name === PROXY_NETWORK_ERROR_NAME;
+}
+
 /**
  * Extract a human-readable message from a {@link sendRequest} error response.
  *
@@ -1325,6 +1357,8 @@ export function isServerUnresponsiveFailure(failure: unknown): boolean {
  * (`{ type, title, error_code, msg? }`), e.g. HTTP 503 `WorkerNotAvailable`
  * with `title: "Worker not available."`. Prefer `msg` / `title` / `message`
  * from the parsed body, then fall back to `statusText`, then the default.
+ * A text body is a gateway's page, which can quote the request URL and its
+ * proxy token, so it is never the message.
  */
 export function getAppProxyErrorMessage(
   response: { status: number; statusText?: string; body?: unknown },
@@ -1342,10 +1376,6 @@ export function getAppProxyErrorMessage(
       return candidate;
     }
   }
-  // A gateway's HTML error page is not a message.
-  if (typeof body === 'string' && body.length > 0 && !/^\s*</.test(body)) {
-    return body;
-  }
   if (response.statusText && response.statusText.length > 0) {
     return response.statusText;
   }
@@ -1359,6 +1389,7 @@ export function getAppProxyErrorMessage(
 // request so a dead target fails visibly instead.
 const PROXY_REQUEST_TIMEOUT_MS = 30000;
 const PROXY_REQUEST_TIMEOUT_ERROR_NAME = 'ProxyRequestTimeoutError';
+const PROXY_NETWORK_ERROR_NAME = 'ProxyNetworkError';
 
 /**
  * Send a request and return the response body.
@@ -1418,12 +1449,17 @@ export async function sendRequest(request: SendRequestConfig) {
       timeoutError.name = PROXY_REQUEST_TIMEOUT_ERROR_NAME;
       throw timeoutError;
     }
-    // fetch's TypeError can quote the request URL, which carries the proxy
-    // token and permit_key, so its message is not repeated (#11960).
+    if (e instanceof TypeError) {
+      // fetch's TypeError can quote the request URL, which carries the proxy
+      // token and permit_key, so its message is not repeated (#11960).
+      const networkError = new Error('Request failed: network error.', {
+        cause: e,
+      });
+      networkError.name = PROXY_NETWORK_ERROR_NAME;
+      throw networkError;
+    }
     throw new Error(
-      e instanceof TypeError
-        ? 'Request failed: network error.'
-        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
       { cause: e },
     );
   }

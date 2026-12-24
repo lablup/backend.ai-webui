@@ -3514,6 +3514,7 @@
     "XRDPconnection": "Kết nối RDP",
     "appLauncher": {
       "App": "Ứng dụng",
+      "AppMayNotRespondDuringCommit": "Đang commit image cho phiên này nên ứng dụng có thể không phản hồi. Hãy thử lại sau khi commit hoàn tất. Nếu vẫn thất bại, hãy kiểm tra kết nối mạng của bạn.",
       "AppMustBeRun": "Chỉ bắt đầu khi ứng dụng đã chạy",
       "AppMustBeRunDialog": "Ứng dụng này chỉ có thể được truy cập và sử dụng nếu nó đã chạy qua thiết bị đầu cuối. Nếu không, bạn sẽ được dẫn đến trang lỗi xảy ra khi ứng dụng không chạy.",
       "ConfirmAndRun": "Tôi đã kiểm tra và tôi sẽ bắt đầu",

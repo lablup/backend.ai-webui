@@ -3515,6 +3515,7 @@
     "XRDPconnection": "Koneksi RDP",
     "appLauncher": {
       "App": "Aplikasi",
+      "AppMayNotRespondDuringCommit": "Commit image untuk sesi ini sedang berlangsung, sehingga aplikasi mungkin tidak merespons. Coba lagi setelah commit selesai. Jika masih gagal, periksa koneksi jaringan Anda.",
       "AppMustBeRun": "Mulai hanya saat aplikasi sudah berjalan",
       "AppMustBeRunDialog": "Aplikasi ini hanya dapat diakses dan digunakan jika sudah berjalan melalui terminal. Jika tidak, Anda akan diarahkan ke halaman galat yang terjadi saat aplikasi tidak berjalan.",
       "ConfirmAndRun": "Saya sudah memeriksa dan saya akan mulai",

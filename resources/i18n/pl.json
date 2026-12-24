@@ -3515,6 +3515,7 @@
     "XRDPconnection": "Połączenie RDP",
     "appLauncher": {
       "App": "Aplikacja",
+      "AppMayNotRespondDuringCommit": "Trwa commit obrazu dla tej sesji, więc aplikacja może nie odpowiadać. Spróbuj ponownie po zakończeniu commitu. Jeśli nadal się nie uda, sprawdź połączenie sieciowe.",
       "AppMustBeRun": "Zacznij tylko wtedy, gdy aplikacja jest już uruchomiona",
       "AppMustBeRunDialog": "Ta aplikacja jest dostępna i używana tylko wtedy, gdy jest już uruchomiona przez terminal. Jeśli nie, zostaniesz przekierowany na stronę błędu, która pojawia się, gdy aplikacja nie jest uruchomiona.",
       "ConfirmAndRun": "Sprawdziłem i zacznę",

@@ -3515,6 +3515,7 @@
     "XRDPconnection": "Connexion RDP",
     "appLauncher": {
       "App": "Application",
+      "AppMayNotRespondDuringCommit": "Un commit d'image est en cours pour cette session, l'application peut donc ne pas répondre. Réessayez une fois le commit terminé. Si l'échec persiste, vérifiez votre connexion réseau.",
       "AppMustBeRun": "Démarrer uniquement lorsque l'application est déjà en cours d'exécution",
       "AppMustBeRunDialog": "Cette application n'est accessible et utilisée que si elle est déjà en cours d'exécution via le terminal. Sinon, vous serez dirigé vers une page d'erreur qui se produit lorsque l'application n'est pas en cours d'exécution.",
       "ConfirmAndRun": "j'ai vérifié et je vais commencer",

@@ -502,6 +502,45 @@ describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or 
     },
   );
 
+  it.each([
+    ['HTML 504', 504, 'text/html', '<html><a href="URL">GET URL</a></html>'],
+    ['plain-text 404', 404, 'text/plain', 'Cannot GET URL'],
+  ])(
+    'sendRequest path: a %s page quoting the request URL does not expose it',
+    async (_name, status, contentType, page) => {
+      const uri =
+        'http://mock-appproxy/v2/proxy/secret-token/session-id/add?permit_key=secret-key';
+      stubFetchWithText({
+        status,
+        statusText: 'Gateway page',
+        headers: { 'Content-Type': contentType },
+        body: page.replaceAll('URL', uri),
+      });
+      const result = await sendRequest({ uri, method: 'GET' });
+      if (!isSendRequestErrorResponse(result)) {
+        throw new Error('expected an error response');
+      }
+
+      const message = getAppProxyErrorMessage(result, FALLBACK);
+      expect(message).toBe('Gateway page');
+      const details = buildAppLaunchFailureExtraDescription(
+        new AppLaunchError(message, 'connecting', result),
+      );
+      expect(details).toContain(String(status));
+      expect(details).not.toContain('secret');
+    },
+  );
+
+  it('keeps a JSON error body in the copyable details', () => {
+    const details = buildAppLaunchFailureExtraDescription(
+      new AppLaunchError('Worker not available.', 'connecting', {
+        status: 503,
+        body: { title: 'Worker not available.', error_code: 'some_code' },
+      }),
+    );
+    expect(details).toContain('some_code');
+  });
+
   it('treats a plain-text gateway 5xx (e.g. Envoy) as no reply', () => {
     const envoy = {
       status: 504,

@@ -3512,6 +3512,7 @@
     "XRDPconnection": "Sambungan RDP",
     "appLauncher": {
       "App": "Aplikasi",
+      "AppMayNotRespondDuringCommit": "Commit imej untuk sesi ini sedang berjalan, jadi aplikasi mungkin tidak bertindak balas. Cuba lagi selepas commit selesai. Jika masih gagal, semak sambungan rangkaian anda.",
       "AppMustBeRun": "Mulakan hanya apabila aplikasi sudah berjalan",
       "AppMustBeRunDialog": "Aplikasi ini hanya dapat diakses dan digunakan jika sudah berjalan melalui terminal. Sekiranya tidak, anda akan diarahkan ke halaman ralat yang berlaku semasa aplikasi tidak berjalan.",
       "ConfirmAndRun": "Saya periksa dan saya akan mulakan",
