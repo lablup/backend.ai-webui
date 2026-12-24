@@ -33,11 +33,11 @@ flowchart TD
 
 ### 2. query의 fetch policy
 
-| Policy              | 쓰는 곳                                                                                              |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `store-and-network` | list, dashboard, launch form이 검사하는 한도, 사용자가 이 tab에서 바꿀 수 있는 모든 값               |
-| `store-or-network`  | 이 tab에서 바뀌지 않는 값에만. 예: permission 이름, entity type, ID로 찾는 선택된 항목의 이름        |
-| `network-only`      | confirm modal이 보여 주는 값, 그리고 옛 답이 사용자에게 틀린 내용을 알리는 확인. 예: "preset이 없음" |
+| Policy              | 쓰는 곳                                                                                                                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store-and-network` | list, dashboard, launch form이 검사하는 한도, 사용자가 이 tab에서 바꿀 수 있는 모든 값                                                                                                                                     |
+| `store-or-network`  | 이 tab에서 바뀌지 않는 값에만. 예: permission 이름, entity type, ID로 찾는 선택된 항목의 이름                                                                                                                              |
+| `network-only`      | confirm modal이 보여 주는 값, 그리고 옛 답이 사용자에게 틀린 내용을 알리는 확인. 예: "preset이 없음". form이 field를 채우는 데 쓰는 list도 포함한다. 첫 render 뒤에 list가 바뀌면 사용자가 입력한 값이 초기화되기 때문이다 |
 
 - **Default policy**: `fetchPolicy`가 없는 query는 `store-or-network`로 본다. 값이 이 tab에서 바뀔 수 있으면 policy를 적는다.
 - **Mutations**: mutation이 바뀐 field를 돌려주는 값은 store에서 갱신되므로 `store-or-network`로 두어도 된다. list는 그렇지 않다. 만들거나 지운 항목이 list를 바꾸지 않기 때문이다.
