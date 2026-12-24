@@ -98,7 +98,12 @@ const FileUploadManager: React.FC = () => {
   const [maxConcurrentUploads] = useBAISettingUserState(
     'max_concurrent_uploads',
   );
-  const queue = new PQueue({ concurrency: maxConcurrentUploads || 2 });
+  const queueRef = useRef<PQueue | null>(null);
+  // Before the enqueue effect, so the queue exists when it runs.
+  useEffect(() => {
+    queueRef.current ??= new PQueue();
+    queueRef.current.concurrency = maxConcurrentUploads || 2;
+  }, [maxConcurrentUploads]);
 
   const pendingDeltaBytesRef = useRef<Record<string, number>>({});
   // Tracks cycleKeys that have already been notified with their terminal
@@ -109,7 +114,8 @@ const FileUploadManager: React.FC = () => {
   const notifiedCyclesRef = useRef<Set<string>>(new Set());
 
   const enqueueUploadRequests = useEffectEvent(() => {
-    if (uploadRequests.length === 0 || !baiClient) return;
+    const queue = queueRef.current;
+    if (uploadRequests.length === 0 || !baiClient || !queue) return;
 
     // Created inside the effect so its ref reads happen outside render.
     const throttledUploadRequests = _.throttle(
