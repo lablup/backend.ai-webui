@@ -223,7 +223,7 @@ const isPendingStateHook = (init) => {
   return name === "useState" || name === "useTransition";
 };
 
-// Reports a loading prop only when the pending state of the button's own handler can replace it (ADR 0067).
+// Reports a loading prop only when the pending state of the button's own handler can replace it (ADR 0068).
 const noManualButtonLoading = {
   meta: {
     type: "suggestion",
