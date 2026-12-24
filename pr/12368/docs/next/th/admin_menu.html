@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-24T15:04:47.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-24T15:48:05.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1226faa)">v26.11.0-alpha.0 (1226faa)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed523ea)">v26.11.0-alpha.0 (ed523ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -846,7 +846,7 @@ Backend.AI ได้ใน 15 นาที ตัวอย่างเช่น 
 <li data-bai-block="313">สร้าง แก้ไข หรือลบพรีเซ็ต</li>
 </ul>
 <p data-bai-block="314">คอลัมน์เริ่มต้นที่แสดง ได้แก่ <strong>ชื่อ (Name)</strong> (พร้อมปุ่มแก้ไขและลบในแถว), <strong>รันไทม์ (Runtime)</strong>, <strong>อันดับ (Rank)</strong> (ลำดับการแสดงผลในกลุ่มพรีเซ็ตของ runtime เดียวกัน ค่าที่น้อยกว่าจะแสดงก่อน และเรียงลำดับคอลัมน์นี้ได้), <strong>อิมเมจ (Image)</strong> (แสดงในรูปแบบ <code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> และคัดลอกได้), <strong>จำนวนแบบจำลอง (Replica Count)</strong>, <strong>สร้างเมื่อ (Created At)</strong>, <strong>แก้ไขเมื่อ (Modified At)</strong> และ <strong>ป้ายกำกับ (Labels)</strong> (แสดงเฉพาะเมื่อเซิร์ฟเวอร์รองรับป้ายกำกับบนพรีเซ็ตการดีพลอย)</p>
-<p data-bai-block="315">คอลัมน์เพิ่มเติมจะถูกซ่อนไว้โดยค่าเริ่มต้น และสามารถแสดงได้ด้วยปุ่มตั้งค่าคอลัมน์รูปเฟือง (⚙) ที่ด้านขวาของหัวตาราง ได้แก่ <strong>คำอธิบาย (Description)</strong>, <strong>คำสั่งเตรียมสภาพแวดล้อม (Startup Command)</strong>, <strong>คลัสเตอร์ (Cluster)</strong>, <strong>กลยุทธ์การปรับใช้ (Strategy)</strong>, <strong>เปิดให้สาธารณะ (Open to Public)</strong> (แสดงเป็นแท็ก Public/Private) และ <strong>ขีดจำกัดประวัติการแก้ไข (Revision History Limit)</strong> การเลือกคอลัมน์ของคุณจะถูกบันทึกไว้ในเบราว์เซอร์และคงอยู่ข้ามเซสชัน</p>
+<p data-bai-block="315">คอลัมน์เพิ่มเติมจะถูกซ่อนไว้โดยค่าเริ่มต้น และสามารถแสดงได้ด้วยปุ่มตั้งค่าคอลัมน์รูปเฟือง (⚙) ที่ด้านขวาของหัวตาราง ได้แก่ <strong>คำอธิบาย (Description)</strong>, <strong>คำสั่งเตรียมสภาพแวดล้อม (Startup Command)</strong>, <strong>คลัสเตอร์ (Cluster)</strong>, <strong>กลยุทธ์การปรับใช้ (Strategy)</strong>, <strong>เปิดให้สาธารณะ (Open to Public)</strong> (แสดงเป็นแท็ก สาธารณะ/ส่วนตัว) และ <strong>ขีดจำกัดประวัติการแก้ไข (Revision History Limit)</strong> การเลือกคอลัมน์ของคุณจะถูกบันทึกไว้ในเบราว์เซอร์และคงอยู่ข้ามเซสชัน</p>
 <h4 data-bai-block="316" id="admin_menu-สรางพรเซตการดพลอย">สร้างพรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_menu-สรางพรเซตการดพลอย" aria-label="Direct link to สร้างพรีเซ็ตการดีพลอย">#</a></h4>
 <ol>
 <li data-bai-block="317"><p>คลิกปุ่ม <strong>สร้างค่าตั้งล่วงหน้า (Create Preset)</strong> ที่มุมขวาบนของรายการพรีเซ็ต ระบบจะเปิดฟอร์มพรีเซ็ตที่ <code>/admin/deployments/deployment-presets/new</code></p>
