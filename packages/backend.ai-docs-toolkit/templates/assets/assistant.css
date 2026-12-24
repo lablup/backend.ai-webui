@@ -278,6 +278,19 @@
     background: transparent;
   }
 }
+/* One more button in the header has to fit a 360px screen. */
+@media (max-width: 480px) {
+  .bai-topbar {
+    gap: 2px;
+    padding-inline: 12px;
+  }
+  .bai-topbar__actions {
+    gap: 2px;
+  }
+  .assistant-open {
+    padding: 0 7px;
+  }
+}
 @media (max-width: 640px) {
   .assistant {
     top: 0;

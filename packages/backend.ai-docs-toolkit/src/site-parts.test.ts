@@ -1,0 +1,403 @@
+/** Welcome page, third level, footer and question panel, checked on the files a build writes. */
+import { after, before, describe, it, mock } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { loadToolkitConfig, resolveConfig } from "./config.js";
+import { ASSISTANT_ENDPOINT_ENV, resolveAssistant } from "./assistant.js";
+import { generateWebsite } from "./website-generator.js";
+
+const PAGES = ["start.md", "folders.md", "share.md", "admin/roles.md"];
+const FLAT = `
+    - category: Guide
+      items:
+        - path: start.md
+        - path: folders.md
+        - path: share.md
+        - path: admin/roles.md
+`;
+const NESTED = FLAT.replace(
+  "        - path: share.md\n        - path: admin/roles.md\n",
+  "          items:\n            - path: share.md\n            - path: admin/roles.md\n",
+);
+const WELCOME = `
+title: What do <you> need?
+description: Plain & simple.
+eyebrow: Fixture manual
+tasks:
+  - { title: Start here, note: Menu, link: start.md#first }
+sections:
+  - type: steps
+    half: true
+    title: In order
+    items:
+      - { title: One, link: start.md }
+      - { title: Two }
+  - type: links
+    half: true
+    title: Elsewhere
+    items:
+      - { title: Other site, icon: globe, link: "https://example.com/docs" }
+      - { title: Folders, link: folders.md }
+  - type: cards
+    title: Features
+    items:
+      - { title: Folders, icon: folder, description: Files, action: Read, link: folders.md }
+  - type: goals
+    title: Goals
+    items:
+      - { title: I want to share, note: Share, link: share.md }
+`;
+const FOOTER = `
+  footer:
+    groups:
+      - title: { en: Manual, ko: 매뉴얼 }
+        links:
+          - { label: { default: Folders, ko: 폴더 }, link: folders.md }
+          - { label: Gone, link: gone.md }
+      - title: Company
+        links:
+          - { label: "A <b>", link: "https://example.com/?a=1&b=2" }
+`;
+
+const roots: string[] = [];
+const warnings: string[] = [];
+
+interface Fixture {
+  navigation?: string;
+  website?: string;
+  files?: Record<string, string>;
+  strict?: boolean;
+  standalone?: boolean;
+}
+
+async function build(f: Fixture = {}): Promise<string> {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-parts-"));
+  roots.push(root);
+  const write = (rel: string, content: string) => {
+    const file = path.join(root, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  write("package.json", '{"name":"fixture","version":"1.2.3"}');
+  write(
+    "docs-toolkit.config.yaml",
+    `title: Fixture\ncompany: Fixture Inc.\nversionSource: ./package.json\nwebsite:\n  repoUrl: https://example.com/repo\n${f.website ?? ""}`,
+  );
+  const navigation = f.navigation ?? FLAT;
+  write(
+    "src/book.config.yaml",
+    `title: Fixture\nlanguages: [en, ko]\nnavigation:\n  en:${navigation}  ko:${navigation}`,
+  );
+  for (const lang of ["en", "ko"]) {
+    for (const page of PAGES) {
+      const name = page.replace(/\.md$/, "").split("/").at(-1);
+      write(
+        `src/${lang}/${page}`,
+        `# The ${name} page\n\n<a id="first"></a>\n\nText.\n`,
+      );
+    }
+  }
+  for (const [rel, content] of Object.entries(f.files ?? {})) {
+    write(rel, content);
+  }
+  await generateWebsite(resolveConfig(loadToolkitConfig(root)), {
+    lang: "all",
+    strict: f.strict ?? true,
+    ...(f.standalone && { standalone: { label: "1.2" } }),
+  });
+  return path.join(root, "dist", f.standalone ? "web-standalone" : "web");
+}
+
+const read = (out: string, rel: string) =>
+  fs.readFileSync(path.join(out, rel), "utf-8");
+const allFiles = (out: string) =>
+  (fs.readdirSync(out, { recursive: true }) as string[])
+    .filter((rel) => fs.statSync(path.join(out, rel)).isFile())
+    .sort();
+const between = (html: string, open: string, close: string): string => {
+  const start = html.indexOf(open);
+  return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
+};
+const sidebar = (html: string) =>
+  between(html, '<aside class="doc-sidebar', "</aside>");
+
+before(() => {
+  delete process.env[ASSISTANT_ENDPOINT_ENV];
+  mock.method(console, "log", () => {});
+  mock.method(console, "warn", (...args: unknown[]) => {
+    warnings.push(args.join(" "));
+  });
+});
+after(() => {
+  mock.restoreAll();
+  for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
+});
+
+describe("a site that uses none of the parts", () => {
+  it("writes no file and no markup of them", async () => {
+    const out = await build();
+    const files = allFiles(out);
+    assert.ok(
+      !files.some((f) => /welcome|nav-tree|site-footer|assistant/.test(f)),
+    );
+    for (const f of files.filter((name) => name.endsWith(".html"))) {
+      assert.doesNotMatch(
+        read(out, f),
+        /welcome-|doc-tree|site-footer|assistant/,
+        f,
+      );
+    }
+    assert.match(read(out, "en/start.html"), /<footer class="docfoot">/);
+  });
+});
+
+describe("third sidebar level", () => {
+  let out: string;
+  before(async () => {
+    out = await build({ navigation: NESTED });
+  });
+
+  it("folds the third level only, and opens it around the current page", () => {
+    const start = sidebar(read(out, "en/start.html"));
+    assert.doesNotMatch(start, /<details/);
+    assert.match(
+      start,
+      /<button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under The folders page">/,
+    );
+    assert.match(start, /id="doc-tree-branch-0" hidden>/);
+    for (const page of ["folders", "share"]) {
+      const html = sidebar(read(out, `en/${page}.html`));
+      assert.match(html, /aria-expanded="true"/, page);
+      assert.match(html, /id="doc-tree-branch-0">/, page);
+      assert.equal(html.match(/aria-current="page"/g)?.length, 1, page);
+    }
+  });
+
+  it("keeps the parent a link, apart from the button that unfolds it", () => {
+    const html = sidebar(read(out, "en/start.html"));
+    assert.match(
+      html,
+      /<a class="doc-tree__link" href="\.\/folders\.html">The folders page<\/a><button/,
+    );
+  });
+
+  it("names the parent page in the breadcrumb and labels the button in Korean", () => {
+    const html = read(out, "ko/share.html");
+    const crumbs = between(html, 'class="breadcrumb', "</nav>");
+    assert.match(crumbs, /href="\.\/folders\.html"/);
+    assert.match(sidebar(html), /aria-label="The folders page의 하위 페이지"/);
+  });
+
+  it("changes nothing else: same pages, previous and next, sitemap, search and Markdown", async () => {
+    const flat = await build();
+    const rest = (dir: string) =>
+      allFiles(dir).filter((f) => !/nav-tree|manifest|\.html$/.test(f));
+    assert.deepEqual(rest(out), rest(flat));
+    for (const f of rest(flat).filter((name) => /\.(md|txt|json)$/.test(name))) {
+      assert.equal(read(out, f), read(flat, f), f);
+    }
+    for (const page of ["share", "roles"]) {
+      const pager = (dir: string) =>
+        between(
+          read(dir, `en/${page}.html`),
+          '<nav class="pagination-nav',
+          "</nav>",
+        );
+      assert.equal(pager(out), pager(flat), page);
+    }
+  });
+
+  it("drops what goes below the third level, with a warning", async () => {
+    warnings.length = 0;
+    const deep = await build({
+      navigation: `
+    - path: start.md
+      items:
+        - path: folders.md
+          items:
+            - path: share.md
+`,
+    });
+    assert.ok(fs.existsSync(path.join(deep, "en/folders.html")));
+    assert.ok(!fs.existsSync(path.join(deep, "en/share.html")));
+    assert.ok(warnings.some((w) => w.includes("one level below a page only")));
+  });
+});
+
+describe("welcome page", () => {
+  const website = "  welcomePage: welcome.yaml\n";
+
+  it("replaces the home page of the languages that have the file", async () => {
+    const out = await build({
+      website,
+      files: { "src/en/welcome.yaml": WELCOME },
+    });
+    const html = read(out, "en/index.html");
+    assert.match(html, /<div class="doc-page doc-page--welcome">/);
+    assert.match(html, /<h1[^>]*>What do &lt;you&gt; need\?<\/h1>/);
+    assert.match(html, /href="\.\/start\.html#first"/);
+    assert.match(
+      html,
+      /href="https:\/\/example\.com\/docs" target="_blank" rel="noopener noreferrer"/,
+    );
+    assert.match(html, /<ol class="welcome-list welcome-list--steps">/);
+    assert.equal(html.match(/welcome-band--halves/g)?.length, 1);
+    assert.equal(html.match(/<h1/g)?.length, 1);
+    assert.match(html, /assets\/welcome\.[\w-]+\.css/);
+    // The narrow-screen drawer still lists the pages.
+    assert.match(sidebar(html), /folders\.html/);
+
+    const ko = read(out, "ko/index.html");
+    assert.match(ko, /doc-page--home/);
+    assert.doesNotMatch(ko, /welcome\./);
+    assert.doesNotMatch(read(out, "en/start.html"), /welcome\./);
+  });
+
+  it("reports a link to a missing page or anchor and leaves the item out", async () => {
+    const files = {
+      "src/en/welcome.yaml": WELCOME.replace("start.md#first", "start.md#gone"),
+    };
+    // A strict build ends the process, so this one only reports.
+    warnings.length = 0;
+    const out = await build({ website, files, strict: false });
+    assert.ok(
+      warnings.some((w) => w.includes("start.md#gone") && w.includes("tasks[0]")),
+    );
+    assert.doesNotMatch(read(out, "en/index.html"), /welcome-task/);
+  });
+
+  for (const [name, content, message] of [
+    ["an unknown key", WELCOME.replace("eyebrow", "eyebrw"), /eyebrw/],
+    ["an unknown section", WELCOME.replace("cards", "crads"), /crads/],
+    ["an unknown icon", WELCOME.replace("globe", "planet"), /planet/],
+    [
+      "a script address",
+      WELCOME.replace("https://example.com/docs", "javascript:alert(1)"),
+      /must be an https/,
+    ],
+  ] as const) {
+    it(`stops the build at ${name}`, async () => {
+      await assert.rejects(
+        build({ website, files: { "src/en/welcome.yaml": content } }),
+        message,
+      );
+    });
+  }
+
+  it("does not accept a path outside the language folder", async () => {
+    await assert.rejects(
+      build({ website: "  welcomePage: ../welcome.yaml\n" }),
+      /website\.welcomePage/,
+    );
+  });
+});
+
+describe("footer", () => {
+  it("shows the groups in the page's language on every page, in place of the old footer", async () => {
+    const out = await build({ website: FOOTER });
+    for (const page of ["index", "start"]) {
+      const ko = between(
+        read(out, `ko/${page}.html`),
+        '<footer class="site-footer">',
+        "</footer>",
+      );
+      assert.match(ko, />매뉴얼</, page);
+      assert.match(ko, /href="\.\/folders\.html">폴더</, page);
+      assert.match(ko, /새 탭에서 열림/, page);
+      assert.match(ko, /Fixture Inc\./, page);
+      assert.doesNotMatch(ko, /Gone/, page);
+      assert.doesNotMatch(read(out, `ko/${page}.html`), /docfoot/, page);
+    }
+    const en = read(out, "en/start.html");
+    assert.match(en, /href="https:\/\/example\.com\/\?a=1&amp;b=2"/);
+    assert.match(en, />A &lt;b&gt;</);
+  });
+
+  it("keeps only its own pages in an offline copy, without the question panel", async () => {
+    const out = await build({
+      website: `${FOOTER}  assistant:\n    endpoint: /api/ask\n`,
+      standalone: true,
+    });
+    const page = allFiles(out).find((f) => f.endsWith("en/start.html"));
+    const html = read(out, page!);
+    const footer = between(html, '<footer class="site-footer">', "</footer>");
+    assert.match(footer, /folders\.html/);
+    assert.doesNotMatch(footer, /example\.com/);
+    assert.ok(!allFiles(out).some((f) => f.includes("assistant")));
+    assert.doesNotMatch(html, /assistant/);
+  });
+
+  it("stops the build at an address that is not http(s) or a page", async () => {
+    await assert.rejects(
+      build({ website: FOOTER.replace("folders.md", "javascript:alert(1)") }),
+      /website\.footer\.groups\[0\]\.links\[0\]/,
+    );
+  });
+});
+
+describe("question panel", () => {
+  const withEndpoint = (endpoint: string) =>
+    `  assistant:\n    endpoint: ${endpoint}\n`;
+
+  it("is on every page of a deployment that sets the address", async () => {
+    process.env[ASSISTANT_ENDPOINT_ENV] = "https://ask.example.com/v1";
+    try {
+      const out = await build();
+      for (const page of ["index", "start"]) {
+        const html = read(out, `en/${page}.html`);
+        assert.match(html, /data-endpoint="https:\/\/ask\.example\.com\/v1"/);
+        assert.match(html, /data-assistant-open aria-expanded="false"[^>]* hidden/);
+        assert.match(html, /assets\/assistant\.[\w-]+\.js/);
+      }
+    } finally {
+      delete process.env[ASSISTANT_ENDPOINT_ENV];
+    }
+  });
+
+  it("can be switched off by the deployment", async () => {
+    const website = { website: { assistant: { endpoint: "https://a.example" } } };
+    assert.equal(
+      resolveAssistant(website, { [ASSISTANT_ENDPOINT_ENV]: "" }),
+      undefined,
+    );
+    assert.equal(
+      resolveAssistant(website, { [ASSISTANT_ENDPOINT_ENV]: "/api/ask" })
+        ?.endpoint,
+      "/api/ask",
+    );
+  });
+
+  it("stops at a setting that looks like a secret, without repeating it", async () => {
+    const secret = "sk-abcdefghijklmnop1234";
+    for (const website of [
+      `${withEndpoint("https://a.example")}    apiKey: ${secret}\n`,
+      `${withEndpoint("https://a.example")}    headers: { x: ${secret} }\n`,
+      `${withEndpoint("https://a.example")}    note: ${secret}\n`,
+      withEndpoint(`https://user:${secret}@a.example/`),
+      withEndpoint(`https://a.example/?k=${secret}`),
+      withEndpoint(`https://a.example/${secret}`),
+    ]) {
+      await assert.rejects(build({ website }), (error: Error) => {
+        assert.match(error.message, /server behind the endpoint/);
+        assert.ok(!error.message.includes(secret), error.message);
+        return true;
+      });
+    }
+  });
+
+  it("accepts only https, this computer, or a path on the same server", () => {
+    const of = (endpoint: string) =>
+      resolveAssistant({ website: { assistant: { endpoint } } }, {});
+    assert.equal(of("http://127.0.0.1:8150/ask")?.timeoutSeconds, 60);
+    for (const bad of [
+      "http://a.example/ask",
+      "//a.example/ask",
+      "ask",
+      "javascript:alert(1)",
+    ]) {
+      assert.throws(() => of(bad), /website\.assistant\.endpoint/, bad);
+    }
+  });
+});

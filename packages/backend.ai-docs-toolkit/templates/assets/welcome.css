@@ -7,9 +7,16 @@
 .doc-page--welcome > .doc-sidebar {
   display: none;
 }
-.welcome {
+body {
   --welcome-max: 1248px;
   --welcome-side: clamp(20px, 4vw, 48px);
+}
+/* The footer lines up with the page above it. */
+.doc-page--welcome + .site-footer .site-footer__inner {
+  max-width: var(--welcome-max);
+  padding-inline: var(--welcome-side);
+}
+.welcome {
   color: var(--bai-text);
 }
 .welcome > .docs-notice {
@@ -156,7 +163,7 @@
 }
 .welcome-list--cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 .welcome-card {

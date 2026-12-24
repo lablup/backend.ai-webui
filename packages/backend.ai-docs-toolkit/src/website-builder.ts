@@ -6,7 +6,7 @@
  *
  *   <body>
  *     <div class="doc-page">                    ← CSS grid: sidebar | main | rail
- *       <aside class="doc-sidebar${isTree ? " doc-sidebar--tree" : ""}">             ← collapsible category groups
+ *       <aside class="doc-sidebar">             ← collapsible category groups
  *       <main class="doc-main">
  *         <header class="page-header-bar">      ← language switcher (F1) + future
  *         <nav class="breadcrumb">              ← Home › Category › Title (F3)
