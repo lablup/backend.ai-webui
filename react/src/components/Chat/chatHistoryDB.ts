@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-// The stored copy of the chat history: IndexedDB, one record per chat (ADR 0062).
+// The stored copy of the chat history: IndexedDB, one record per chat (ADR 0064).
 import type { ChatHistoryData } from './ChatHistory';
 import type { ChatData, ChatMessage } from './ChatModel';
 import {

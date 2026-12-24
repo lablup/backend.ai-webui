@@ -1,4 +1,4 @@
-# 0062 — Chat history per account in IndexedDB
+# 0064 — Chat history per account in IndexedDB
 
 ## Summary
 

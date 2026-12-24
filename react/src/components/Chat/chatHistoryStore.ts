@@ -71,7 +71,7 @@ const withTokensOf = (
 
 /**
  * The chat history of one account. Memory is what the pages read and change;
- * every change is then stored, one chat at a time (ADR 0062).
+ * every change is then stored, one chat at a time (ADR 0064).
  */
 export function createChatHistoryStore(
   owner: string,
