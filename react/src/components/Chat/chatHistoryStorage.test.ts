@@ -120,12 +120,33 @@ describe('chat history storage', () => {
     const cache = getChatHistoryCache(OWNER);
     cache.set('a', chatOf('a', 1));
 
-    removeChatTokens();
+    removeChatTokens(OWNER);
     // An answer that is still arriving.
     cache.set('a', chatOf('a', 2));
 
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('token');
     expect(await historyOf(OWNER)).toEqual(['a']);
+  });
+
+  it('forgets the tokens of the account that signs out in another tab', async () => {
+    const { getChatHistoryCache } = await reload();
+    const cache = getChatHistoryCache(OWNER);
+    cache.set('a', chatOf('a', 1));
+    const tokenKey = `backendaiwebui.cache.chat_tokens.${OWNER}`;
+    const signOutElsewhere = (newValue: string) =>
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'backendaiwebui.cache.chat_signed_out',
+          newValue,
+        }),
+      );
+
+    signOutElsewhere(OTHER_OWNER);
+    expect(sessionStorage.getItem(tokenKey)).not.toBeNull();
+
+    signOutElsewhere(OWNER);
+    cache.set('a', chatOf('a', 2));
+    expect(sessionStorage.getItem(tokenKey)).toBeNull();
   });
 
   it('removes at sign-in the history without an account and the tokens of others', async () => {
@@ -148,6 +169,9 @@ describe('chat history storage', () => {
   it('starts empty when the stored history cannot be read', async () => {
     localStorage.setItem(keyOf(OWNER), '{broken');
 
+    expect(await historyOf(OWNER)).toEqual([]);
+
+    localStorage.setItem(keyOf(OWNER), '[1,null,["a",{}]]');
     expect(await historyOf(OWNER)).toEqual([]);
   });
 
@@ -178,6 +202,22 @@ describe('chat history storage', () => {
 
     expect(error).toMatchObject({ name: 'QuotaExceededError' });
     expect(cache.get('a')).toBeDefined();
+    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+  });
+
+  it('leaves the other accounts alone when the error is not a full storage', async () => {
+    const { getChatHistoryCache } = await reload();
+    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1));
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('Failed.', 'UnknownError');
+      });
+
+    const error = getChatHistoryCache(OWNER).set('a', chatOf('a', 2));
+    setItem.mockRestore();
+
+    expect(error).toMatchObject({ name: 'UnknownError' });
     expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
   });
 
