@@ -1,0 +1,42 @@
+{
+  "base": "fix/gh-12222-launcher-stoken-reload",
+  "head": "fix/gh-12227-http-launcher-stoken",
+  "baseSha": "09c36bf04b4401c5745ee01b3d1d35b646077eb9",
+  "headSha": "b1515f94a4e98200f0ab230f39aff1465e6d38df",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0057",
+      "status": "modified",
+      "title": "Launcher route token removal from the URL",
+      "files": {
+        "en": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
