@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "feat/gh-12258-route-preload",
+  "baseSha": "540069929c27d438fc3e80bb2bf7426048c511d2",
+  "headSha": "f04ec34c5a0e4fd081ce5f981458c1429dd75115",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0062",
+      "status": "added",
+      "title": "Route code preloading",
+      "files": {
+        "en": {
+          "path": "adr/0062-route-code-preloading.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0062-route-code-preloading.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
