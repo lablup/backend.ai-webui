@@ -116,6 +116,14 @@ Pre-existing.
    matching `__generated__` file, or generated files changed with no input that explains them.
    This list is kept in sync with `.claude/rules/review-ignored-paths.md`; change both together.
 
+7. **The details of an unfixed security weakness.** This repository is public. For a security
+   weakness that already exists on the default branch or a release branch and is not fixed there,
+   do not post the condition, the effect or how to reproduce it: not in a comment, not in the
+   summary, not in a follow-up issue. Post one line instead: "A maintainer should look at this
+   change before merging; details are shared privately." This wins over item 5 and the evidence
+   rule. A weakness the PR itself introduces has not shipped anywhere yet: report it in full, as
+   any other finding.
+
 ## Tags and summary format
 
 Each finding starts with one tag: **Important** (would ship wrong behaviour, leak data or
