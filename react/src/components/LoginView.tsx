@@ -1240,6 +1240,12 @@ const LoginView: React.FC<{
                 variant="primary"
                 onClick={() => {
                   setUnsupportedManager(null);
+                  // Nothing entered for the old server goes to the next one.
+                  setOtpRequired(false);
+                  setNeedsOtpRegistration(false);
+                  setNeedToResetPassword(false);
+                  expiredCredentialsRef.current = null;
+                  form.setFieldValue('otp', '');
                   open();
                 }}
                 label={t('login.ChangeEndpoint')}
