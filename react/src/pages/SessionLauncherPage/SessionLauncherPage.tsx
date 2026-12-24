@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
-import DatePickerISO from '../../components/DatePickerISO';
+import DatePickerISO, {
+  type DatePickerISOProps,
+} from '../../components/DatePickerISO';
 import EnvVarFormList, {
   sanitizeSensitiveEnv,
   EnvVarFormListValue,
@@ -351,6 +353,11 @@ const SessionLauncherPageContent: React.FC<{
   const screens = useBAIBreakpoint();
 
   const [form] = Form.useForm<SessionLauncherFormValue>();
+  // The typed date the schedule field rejected, so the form does not hold it.
+  const scheduleEntryErrorRef =
+    useRef<
+      Parameters<NonNullable<DatePickerISOProps['onEntryErrorChange']>>[0]
+    >(null);
 
   useEffect(() => {
     formHandleRef.current = { prefillId, form };
@@ -694,7 +701,10 @@ const SessionLauncherPageContent: React.FC<{
                                 'batch',
                                 'scheduleDate',
                               ]);
-                              if (scheduleDate) {
+                              if (
+                                scheduleDate &&
+                                !scheduleEntryErrorRef.current
+                              ) {
                                 if (dayjs(scheduleDate).isBefore(dayjs())) {
                                   if (
                                     form.getFieldError([
@@ -785,11 +795,25 @@ const SessionLauncherPageContent: React.FC<{
                                                     _rule,
                                                     value,
                                                   ) => {
+                                                    const entryError =
+                                                      scheduleEntryErrorRef.current;
                                                     if (
-                                                      value &&
-                                                      dayjs(value).isBefore(
-                                                        dayjs(),
-                                                      )
+                                                      entryError &&
+                                                      entryError.kind !==
+                                                        'unavailable'
+                                                    ) {
+                                                      return Promise.reject(
+                                                        t(
+                                                          'credential.ErrorInvalidValue',
+                                                        ),
+                                                      );
+                                                    }
+                                                    if (
+                                                      entryError ||
+                                                      (value &&
+                                                        dayjs(value).isBefore(
+                                                          dayjs(),
+                                                        ))
                                                     ) {
                                                       return Promise.reject(
                                                         t(
@@ -803,6 +827,8 @@ const SessionLauncherPageContent: React.FC<{
                                               ]}
                                             >
                                               <DatePickerISO
+                                                // Remount on toggle: the field keeps rejected text when disabled.
+                                                key={String(disabled)}
                                                 disabled={disabled}
                                                 showTime
                                                 localFormat
@@ -810,6 +836,15 @@ const SessionLauncherPageContent: React.FC<{
                                                   return value.isBefore(
                                                     dayjs().startOf('day'),
                                                   );
+                                                }}
+                                                onEntryErrorChange={(error) => {
+                                                  scheduleEntryErrorRef.current =
+                                                    error;
+                                                  form
+                                                    .validateFields([
+                                                      ['batch', 'scheduleDate'],
+                                                    ])
+                                                    .catch(() => {});
                                                 }}
                                               />
                                             </Form.Item>
