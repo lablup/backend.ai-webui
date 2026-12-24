@@ -51,7 +51,6 @@ export const useBackendAIAppLauncher = (
         scaling_group
         project_id
         service_ports
-        commit_status
       }
     `,
     sessionFrgmt,
@@ -91,24 +90,13 @@ export const useBackendAIAppLauncher = (
     if (status !== undefined) {
       return t('session.appLauncher.ServerDidNotRespond', { status });
     }
-    return isServerUnresponsiveFailure(failure)
-      ? t('session.appLauncher.ServerDidNotRespondInTime')
-      : undefined;
-  };
-
-  /**
-   * Message for a failure that a running image commit can explain, or
-   * `undefined` when no commit is known to run or the failure has another cause.
-   */
-  const getDuringCommitMessage = (failure: unknown): string | undefined => {
-    if (session?.commit_status !== COMMIT_STATUS_ONGOING) return undefined;
     if (isServerUnresponsiveFailure(failure)) {
-      return t('session.appLauncher.LaunchFailedDuringCommit');
+      return t('session.appLauncher.ServerDidNotRespondInTime');
     }
     // The browser reports a gateway's 504 page without CORS headers as a
-    // network failure, so the two cannot be told apart here.
+    // network failure, so this text mentions the commit too.
     return isProxyNetworkFailure(failure)
-      ? t('session.appLauncher.AppMayNotRespondDuringCommit')
+      ? t('session.appLauncher.CouldNotConnectToApp')
       : undefined;
   };
 
@@ -583,7 +571,7 @@ export const useBackendAIAppLauncher = (
       '',
       !TCP_APPS.includes(app) || globalThis.isElectron, // Enable direct TCP for non-TCP apps, or when running in Electron
     ).catch((err: unknown) => {
-      // A timed-out request rejects with sendRequest's own error.
+      // An unanswered request rejects with sendRequest's own error.
       const message = getUnresponsiveServerMessage(err);
       throw message === undefined
         ? err
@@ -873,10 +861,7 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              description:
-                getDuringCommitMessage(
-                  error instanceof AppLaunchError ? error.originalError : error,
-                ) ?? getErrorMessage(error),
+              description: getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
               duration: 0, // Persistent error notification
             };
@@ -1300,9 +1285,6 @@ export function isSendRequestErrorResponse(
     (response as { status: number }).status >= 400
   );
 }
-
-/** `commit_status` of a session whose image commit is running. */
-const COMMIT_STATUS_ONGOING = 'ongoing';
 
 /**
  * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a

@@ -1,6 +1,6 @@
 /**
  * #11931: what the launch-failure notification says when no server answered,
- * during an image commit and outside one, at each step of the launch.
+ * at each step of the launch.
  */
 import { gatewayErrors } from './__fixtures__/appLaunchBackendErrors';
 import { useBackendAIAppLauncher } from './useBackendAIAppLauncher';
@@ -16,7 +16,6 @@ const { session, startService, upsertNotification } = vi.hoisted(() => ({
       { name: 'ttyd', protocol: 'http' },
       { name: 'sshd', protocol: 'tcp' },
     ]),
-    commit_status: 'ready',
   },
   startService: vi.fn(),
   upsertNotification: vi.fn(),
@@ -95,9 +94,8 @@ const added = () => json({ url: 'http://mock-appproxy/v2/proxy/auth' });
 const redirect = () =>
   json({ redirect_url: 'http://mock-worker/setup', reuse: false });
 
-const DURING_COMMIT = 'session.appLauncher.LaunchFailedDuringCommit';
 const NO_ANSWER = 'session.appLauncher.ServerDidNotRespond 504';
-const MAY_NOT_RESPOND = 'session.appLauncher.AppMayNotRespondDuringCommit';
+const COULD_NOT_CONNECT = 'session.appLauncher.CouldNotConnectToApp';
 const TIMED_OUT = 'session.appLauncher.ServerDidNotRespondInTime';
 
 describe('launch failure without a server answer', () => {
@@ -112,7 +110,6 @@ describe('launch failure without a server answer', () => {
     });
   });
   afterEach(() => {
-    session.commit_status = 'ready';
     vi.unstubAllGlobals();
   });
 
@@ -147,22 +144,10 @@ describe('launch failure without a server answer', () => {
     ],
   ];
 
-  it.each(cases)(
-    '%s names the commit while one runs',
-    async (_name, arrange) => {
-      arrange();
-      session.commit_status = 'ongoing';
-      expect(await launchFailureDescription()).toBe(DURING_COMMIT);
-    },
-  );
-
-  it.each(cases)(
-    '%s still mentions a commit when none is known',
-    async (_name, arrange, expected) => {
-      arrange();
-      expect(await launchFailureDescription()).toBe(expected);
-    },
-  );
+  it.each(cases)('%s', async (_name, arrange, expected) => {
+    arrange();
+    expect(await launchFailureDescription()).toBe(expected);
+  });
 
   // What the browser reports for a gateway page without CORS headers.
   const networkError = () => {
@@ -170,32 +155,17 @@ describe('launch failure without a server answer', () => {
       'Failed to fetch http://mock-appproxy/v2/proxy/proxy-token/session-id/add?permit_key=secret-key',
     );
   };
-  it.each<[string, string, Array<() => Response>, string]>([
-    ['/add', 'ttyd', [networkError], 'Request failed: network error.'],
-    ['/auth', 'ttyd', [added, networkError], 'Request failed: network error.'],
-    [
-      'worker redirect',
-      'ttyd',
-      [added, redirect, networkError],
-      'Request failed: network error.',
-    ],
-    [
-      'sshd connection info',
-      'sshd',
-      [added, redirect, networkError],
-      'session.launcher.ProxyNotReady',
-    ],
+  it.each<[string, string, Array<() => Response>]>([
+    ['/add', 'ttyd', [networkError]],
+    ['/auth', 'ttyd', [added, networkError]],
+    ['worker redirect', 'ttyd', [added, redirect, networkError]],
+    ['sshd connection info', 'sshd', [added, redirect, networkError]],
   ])(
-    '%s: a network error mentions the commit only while one runs',
-    async (_name, app, answers, withoutCommit) => {
-      stubProxy(...answers);
-      expect(await launchFailureDescription(app)).toBe(withoutCommit);
-
-      upsertNotification.mockReset();
-      session.commit_status = 'ongoing';
+    '%s: network error, without the request URL in the details',
+    async (_name, app, answers) => {
       stubProxy(...answers);
       const { description, extraDescription } = await launchFailure(app);
-      expect(description).toBe(MAY_NOT_RESPOND);
+      expect(description).toBe(COULD_NOT_CONNECT);
       expect(extraDescription).toContain('Request failed: network error.');
       expect(extraDescription).not.toContain('proxy-token');
       expect(extraDescription).not.toContain('secret-key');
@@ -209,11 +179,6 @@ describe('launch failure without a server answer', () => {
   ])('sshd connection info: %s', async (_name, answer, expected) => {
     stubProxy(added, redirect, answer);
     expect(await launchFailureDescription('sshd')).toBe(expected);
-
-    upsertNotification.mockReset();
-    session.commit_status = 'ongoing';
-    stubProxy(added, redirect, answer);
-    expect(await launchFailureDescription('sshd')).toBe(DURING_COMMIT);
   });
 
   it('sshd: a JSON error from the worker still reads as proxy not ready', async () => {
@@ -238,8 +203,7 @@ describe('launch failure without a server answer', () => {
     });
   });
 
-  it('keeps the message of a failure the commit did not cause', async () => {
-    session.commit_status = 'ongoing';
+  it('keeps the message of a failure a server did answer', async () => {
     stubProxy(added, () => json({ title: 'Worker not available.' }, 503));
     expect(await launchFailureDescription()).toBe('Worker not available.');
   });
