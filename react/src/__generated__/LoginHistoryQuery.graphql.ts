@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<071a8e61632da75f29d4e2d5f4e626e6>>
+ * @generated SignedSource<<6b9faa7fccfd6ab7b907c404f843687d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,6 +19,7 @@ export type LoginHistoryFilter = {
   OR?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   domainName?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
   result?: LoginHistoryResultFilter | null | undefined;
 };
 export type StringFilter = {
@@ -54,6 +55,12 @@ export type DateTimeFilter = {
   before?: string | null | undefined;
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type LoginHistoryOrderBy = {
   direction?: OrderDirection;
@@ -246,6 +253,13 @@ return {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
+                    "name": "clientIp",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
                     "name": "failReason",
                     "storageKey": null
                   },
@@ -268,12 +282,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d3adafeb86e63588f4380d9b4c4e9374",
+    "cacheID": "d8d789527937a92c4fde89746be4ab00",
     "id": null,
     "metadata": {},
     "name": "LoginHistoryQuery",
     "operationKind": "query",
-    "text": "query LoginHistoryQuery(\n  $filter: LoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistoryV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  failReason\n  createdAt\n}\n"
+    "text": "query LoginHistoryQuery(\n  $filter: LoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistoryV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp\n  failReason\n  createdAt\n}\n"
   }
 };
 })();

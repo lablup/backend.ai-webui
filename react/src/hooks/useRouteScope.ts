@@ -18,7 +18,7 @@
 import { useWebUINavigate } from '.';
 import {
   buildPath,
-  MENU_KEY_TO_SCOPE_FEATURE,
+  featureKeyInScope,
   RouteScope,
   FeatureKey,
 } from '../helper/pathBuilder';
@@ -37,7 +37,7 @@ interface ScopeRouteHandle {
   menuKey?: string;
 }
 
-export interface RouteScopeInfo {
+interface RouteScopeInfo {
   scope: RouteScope;
   featureKey: FeatureKey;
   projectName?: string;
@@ -94,6 +94,29 @@ export const getRouteScopeAndKey = (pathname: string): RouteScopeInfo => {
   };
 };
 
+// The `RootRedirect` routes in `routes.tsx`.
+const ROOT_REDIRECT_PATHS: ReadonlySet<string> = new Set([
+  '/',
+  '/build/electron-app/app/index.html',
+  '/app/index.html',
+]);
+
+/**
+ * Whether `pathname` is a user (general) page that renders in place, so it can
+ * be the target of leaving an admin view. Rejects root redirects, which send a
+ * superadmin to the admin pages, and paths without a feature key or project
+ * name, such as the legacy `/project` that redirects to `/admin/project`.
+ */
+export const isUserViewPath = (pathname: string): boolean => {
+  const { scope, featureKey, projectName } = getRouteScopeAndKey(pathname);
+  return (
+    scope === 'project' &&
+    !!featureKey &&
+    projectName !== '' &&
+    !ROOT_REDIRECT_PATHS.has(pathname.replace(/\/+$/, '') || '/')
+  );
+};
+
 const decodeSafe = (value: string): string => {
   try {
     return decodeURIComponent(value);
@@ -114,8 +137,8 @@ const decodeSafe = (value: string): string => {
  *
  *   rewriteProjectNameInPath('/project/old/session', 'new')
  *     -> '/project/new/session'
- *   rewriteProjectNameInPath('/project/old/admin/data?x=1', 'new')
- *     -> '/project/new/admin/data?x=1'
+ *   rewriteProjectNameInPath('/project/old/admin/users?x=1', 'new')
+ *     -> '/project/new/admin/users?x=1'
  *
  * Non-project paths (e.g. `/admin/session`, `/usersettings`) are returned
  * unchanged. When `projectName` is falsy the original path is returned (we
@@ -142,7 +165,6 @@ export const rewriteProjectNameInPath = (
  * correctly even when parent layout routes also carry handles.
  */
 const useDeepestScopeHandle = (): ScopeRouteHandle | undefined => {
-  'use memo';
   const matches = useMatches();
   for (let i = matches.length - 1; i >= 0; i--) {
     const handle = matches[i]?.handle as ScopeRouteHandle | undefined;
@@ -158,7 +180,6 @@ const useDeepestScopeHandle = (): ScopeRouteHandle | undefined => {
  * to parsing the pathname. Defaults to `project`.
  */
 export const useRouteScope = (): RouteScope => {
-  'use memo';
   const handle = useDeepestScopeHandle();
   const location = useLocation();
   if (handle?.scope) {
@@ -173,7 +194,6 @@ export const useRouteScope = (): RouteScope => {
  * key. May be `undefined` when nothing matches.
  */
 export const useCurrentMenuKey = (): string | undefined => {
-  'use memo';
   const handle = useDeepestScopeHandle();
   const location = useLocation();
   if (handle?.menuKey) {
@@ -183,18 +203,9 @@ export const useCurrentMenuKey = (): string | undefined => {
   return featureKey || undefined;
 };
 
-/**
- * The active project NAME for the current route. Prefers the `:projectName`
- * param from the URL (via `useMatches`); falls back to the current project atom
- * value. This is the key shim that lets project-dependent hooks/components keep
- * reading the atom while still being URL-accurate on project routes (the layout
- * effect converges the atom to the URL).
- */
-export const useActiveProjectName = (): string | undefined => {
-  'use memo';
+/** The `:projectName` URL param of the current route, or `undefined` off project-scoped URLs. */
+const useUrlProjectName = (): string | undefined => {
   const matches = useMatches();
-  const currentProject = useCurrentProjectValue();
-
   // Find the deepest match that carries a `projectName` param. Router params
   // are already percent-decoded — decoding again would corrupt project names
   // that contain a literal escape sequence (e.g. `a%20b`).
@@ -206,8 +217,20 @@ export const useActiveProjectName = (): string | undefined => {
       return name;
     }
   }
+  return undefined;
+};
 
-  return currentProject.name ?? undefined;
+/**
+ * The active project NAME for the current route. Prefers the `:projectName`
+ * param from the URL (via `useMatches`); falls back to the current project atom
+ * value. This is the key shim that lets project-dependent hooks/components keep
+ * reading the atom while still being URL-accurate on project routes (the layout
+ * effect converges the atom to the URL).
+ */
+export const useActiveProjectName = (): string | undefined => {
+  const urlProjectName = useUrlProjectName();
+  const currentProject = useCurrentProjectValue();
+  return urlProjectName ?? currentProject.name ?? undefined;
 };
 
 interface ProjectPathOptions {
@@ -236,7 +259,6 @@ export const useProjectPath = (): ((
   key: FeatureKey,
   opts?: ProjectPathOptions,
 ) => string) => {
-  'use memo';
   const scope = useRouteScope();
   const activeProjectName = useActiveProjectName();
 
@@ -249,7 +271,7 @@ export const useProjectPath = (): ((
   };
 };
 
-export interface SwitchProjectInput {
+interface SwitchProjectInput {
   projectId: string;
   projectName: string;
 }
@@ -272,7 +294,6 @@ export interface SwitchProjectInput {
  * `no-restricted-imports` rule in `react/eslint.config.js`.
  */
 export const useSwitchProject = (): ((info: SwitchProjectInput) => void) => {
-  'use memo';
   const routeScope = useRouteScope();
   const currentMenuKey = useCurrentMenuKey();
   const location = useLocation();
@@ -294,13 +315,9 @@ export const useSwitchProject = (): ((info: SwitchProjectInput) => void) => {
       }
       // Defensive fallback: reconstruct from the current feature key when the
       // path is not under `/project/:projectName` for some reason.
-      const scopeFeature = currentMenuKey
-        ? MENU_KEY_TO_SCOPE_FEATURE[currentMenuKey]
-        : undefined;
       const featureKey =
-        scopeFeature && scopeFeature.scope === routeScope
-          ? scopeFeature.featureKey
-          : 'session';
+        (currentMenuKey && featureKeyInScope(currentMenuKey, routeScope)) ||
+        'session';
       webuiNavigate(
         buildPath(routeScope, featureKey, projectName) + location.search,
       );

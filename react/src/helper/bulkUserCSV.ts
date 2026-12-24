@@ -26,18 +26,16 @@ export type CanonicalUserColumn =
   | 'full_name'
   | 'role'
   | 'status'
-  | 'domain_name'
   | 'description'
   | 'need_password_change'
   | 'resource_policy'
   | 'project';
 
-export const CSV_COLUMNS: CanonicalUserColumn[] = [
+const CSV_COLUMNS: CanonicalUserColumn[] = [
   'email',
   'username',
   'password',
   'full_name',
-  'domain_name',
   'resource_policy',
   'description',
   'role',
@@ -48,14 +46,14 @@ export const CSV_COLUMNS: CanonicalUserColumn[] = [
 
 export const TEMPLATE_CSV = [
   CSV_COLUMNS.join(','),
-  // email,username,password,full_name,domain_name,resource_policy,description,role,status,need_password_change,project
-  'alice@example.com,alice,Password!23,Alice Kim,,default,,user,active,false,',
+  // email,username,password,full_name,resource_policy,description,role,status,need_password_change,project
+  'alice@example.com,alice,Password!23,Alice Kim,default,,user,active,false,',
 ].join('\n');
 
 // Static header aliases. Keys are already lower-cased; lookups must lower-case
 // the raw header first. Covers the common manual-authoring spellings plus the
 // export-report field keys that differ from our canonical names.
-export const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
+const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
   email: 'email',
   username: 'username',
   'user name': 'username',
@@ -67,8 +65,6 @@ export const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
   status: 'status',
   // Export CSV uses 'status_info' as the column key
   status_info: 'status',
-  domain_name: 'domain_name',
-  domain: 'domain_name',
   description: 'description',
   need_password_change: 'need_password_change',
   needpasswordchange: 'need_password_change',
@@ -81,7 +77,7 @@ export const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
 // Maps export-report field keys to import canonical names when they differ.
 // Used to build dynamic aliases from the server's localized field names so an
 // exported CSV round-trips back into the importer regardless of UI locale.
-export const EXPORT_KEY_TO_IMPORT: Record<string, CanonicalUserColumn> = {
+const EXPORT_KEY_TO_IMPORT: Record<string, CanonicalUserColumn> = {
   status_info: 'status',
   project_name: 'project',
 };
@@ -99,14 +95,13 @@ export interface RawUserRow {
   full_name: string;
   role: string;
   status: string;
-  domain_name: string;
   description: string;
   need_password_change: string;
   resource_policy: string;
   project: string;
 }
 
-export interface UserCSVColumnMapping {
+interface UserCSVColumnMapping {
   /** canonical column name → the raw header text it was found under */
   headerMap: Partial<Record<CanonicalUserColumn, string>>;
   /** the set of canonical columns actually present in the file header */
@@ -169,8 +164,7 @@ export const mapUserCSVColumns = (
   const presentColumns = new Set<CanonicalUserColumn>();
   _.forEach(headerKeys, (rawKey) => {
     const canonical = aliases[rawKey.trim().toLowerCase()] as
-      | CanonicalUserColumn
-      | undefined;
+      CanonicalUserColumn | undefined;
     // Only honour aliases that resolve to a column we actually import.
     if (canonical && CSV_COLUMNS.includes(canonical) && !headerMap[canonical]) {
       headerMap[canonical] = rawKey;
@@ -211,7 +205,6 @@ export const extractRawUserRows = (
     full_name: valueOf(rec, 'full_name'),
     role: valueOf(rec, 'role'),
     status: valueOf(rec, 'status'),
-    domain_name: valueOf(rec, 'domain_name'),
     description: valueOf(rec, 'description'),
     need_password_change: valueOf(rec, 'need_password_change'),
     resource_policy: valueOf(rec, 'resource_policy'),

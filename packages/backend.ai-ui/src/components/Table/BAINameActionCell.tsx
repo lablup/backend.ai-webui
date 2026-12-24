@@ -1,19 +1,22 @@
 import { App } from '../../app-shim';
+import { cssLengthToPx } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { useEventNotStable } from '../../hooks/useEventNotStable';
-import { theme } from '../../theme-shim';
 import BAIButton from '../BAIButton';
 import BAILink from '../BAILink';
 import BAIText from '../BAIText';
 import './BAINameActionCell.css';
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@lablup/ui-common/Button';
 import {
   DropdownMenu,
+  type DropdownMenuItemData,
   type DropdownMenuOption,
-} from '@astryxdesign/core/DropdownMenu';
-import { Popover } from '@astryxdesign/core/Popover';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
+} from '@lablup/ui-common/DropdownMenu';
+import { Popover } from '@lablup/ui-common/Popover';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Text } from '@lablup/ui-common/Text';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { useTheme } from '@lablup/ui-common/theme';
 import classNames from 'classnames';
 import { EllipsisVertical } from 'lucide-react';
 import React, { useEffect, useRef, useState, useTransition } from 'react';
@@ -124,6 +127,14 @@ export interface BAINameActionCellProps {
   showActions?: 'hover' | 'always';
   /** Minimum number of action buttons to keep visible before overflow. Default: 0 */
   minVisibleActions?: number;
+  /**
+   * Width (px) the title keeps before an action may claim space; actions that
+   * no longer fit fold into the more menu. Applies in both modes: hover mode
+   * reserves the actions' width at rest too (#10371). The default suits an
+   * identifier a few characters of which already identify the row; raise it
+   * where the title is long and the cell narrow (FR-3926).
+   */
+  minTitleWidth?: number;
   /** Disable the overflow More (…) button. Individual menu items remain visible. */
   moreMenuDisabled?: boolean;
   /** Show a copy-to-clipboard icon on hover next to the title text */
@@ -136,6 +147,7 @@ export interface BAINameActionCellProps {
 const ACTION_BUTTON_WIDTH = 24;
 const MORE_BUTTON_WIDTH = 24;
 const ACTIONS_GAP = 2;
+const DEFAULT_MIN_TITLE_WIDTH = 40;
 
 /**
  * The anchored confirmation an antd `Popconfirm` used to provide.
@@ -156,7 +168,6 @@ const ConfirmPopoverButton: React.FC<{
   confirm: BAIPopconfirmConfig;
   className?: string;
 }> = ({ action, confirm, className }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -207,6 +218,7 @@ const ConfirmPopoverButton: React.FC<{
       }
     >
       <BAIButton
+        data-testid={`bai-name-action-${action.key}`}
         type="text"
         size="small"
         icon={action.icon}
@@ -227,14 +239,14 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
   actions,
   showActions = 'hover',
   minVisibleActions = 0,
+  minTitleWidth = DEFAULT_MIN_TITLE_WIDTH,
   moreMenuDisabled,
   copyable,
   style,
   className,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { modal } = App.useApp();
   const [, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -265,17 +277,24 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
         '.bai-name-action-cell-title-icon',
       );
       const titleIconWidth = titleIcon ? titleIcon.clientWidth : 0;
-      const minTitleReserve = titleIconWidth + token.marginXXS + 40;
+      const minTitleReserve =
+        titleIconWidth + cssLengthToPx(token('--spacing-1')) + minTitleWidth;
       // Account for the more button which is always shown when menuOnlyActions exist
       const moreButtonReserve =
         menuOnlyActions.length > 0 ? MORE_BUTTON_WIDTH + ACTIONS_GAP : 0;
       const availableWidth =
-        (showActions === 'hover'
-          ? containerWidth
-          : containerWidth - minTitleReserve) - moreButtonReserve;
+        containerWidth - minTitleReserve - moreButtonReserve;
+      // Folding one icon action alone only swaps it for an equally wide More button;
+      // an icon-less action renders as a wider text button, so it may still fold.
+      const settle = (count: number) =>
+        menuOnlyActions.length === 0 &&
+        autoActionCount - count === 1 &&
+        autoActions[count]?.icon
+          ? autoActionCount
+          : count;
 
       if (availableWidth <= 0) {
-        setVisibleCount(Math.max(0, minVisibleActions));
+        setVisibleCount(settle(Math.max(0, minVisibleActions)));
         return;
       }
 
@@ -304,7 +323,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
         }
       }
 
-      setVisibleCount(Math.max(count, minVisibleActions));
+      setVisibleCount(settle(Math.max(count, minVisibleActions)));
     },
   );
 
@@ -326,48 +345,48 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
       ro.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, [autoActionCount, calculateVisibleActions]);
+  }, [
+    autoActionCount,
+    menuOnlyActions.length,
+    minTitleWidth,
+    calculateVisibleActions,
+  ]);
 
   const hasOverflow = visibleCount < autoActionCount;
   const visibleActions = autoActions.slice(0, visibleCount);
 
   // More menu: overflowed auto actions + menu-only actions
   const hasMoreMenu = hasOverflow || menuOnlyActions.length > 0;
-  // PILOT-DECISION (to-astryx W2-D): `DropdownMenuItemData` has no `danger`
-  // flag AND its `label` is typed `string`, not `ReactNode` — its rows are
-  // uniform (P5). A destructive overflow row therefore relies on its icon and
-  // label alone, exactly as it already does inside the `modal.confirm` it
-  // escalates to. The visible (non-overflowed) button keeps its danger tint
-  // through `bai-nac-action-button-danger`.
-  //
-  // Re-examined for QA-FINDINGS Q-15 ("더보기 버튼을 눌렀을 때 버튼 색상이 모두
-  // default 색상으로 처리됨", measured #141414/#FFFFFF where antd set
-  // `danger: action.type === 'danger'` and drew #FF4D4F/#BE3D3F). The colour IS
-  // reachable — but only through `DropdownMenu`'s COMPOUND mode, whose
-  // `DropdownMenuItem` takes `label: ReactNode` plus `style`. That means
-  // rewriting this menu's whole render path (data `items` -> children),
-  // carrying the divider, disabled and keyboard behaviour across with it, for a
-  // change the reporter themselves marked optional. Left as-is and reported
-  // rather than taken on inside a QA row.
-  const toMenuItem = (action: BAINameActionCellAction) => ({
-    // FR-3423: a disabled action must still explain itself once it overflows
-    // into this menu — otherwise a narrow viewport turns "disabled with a
-    // reason" into "disabled for no visible reason".
-    //
-    // PILOT-DECISION (to-astryx): the antd original wrapped the label in a
-    // `Tooltip` (a disabled antd menu item swallows hover, so the tooltip had
-    // to sit on the label). Astryx's DATA mode types
-    // `DropdownMenuItemData.label` as `string`, and `DropdownMenuItem`'s
-    // `description` slot is reachable only through the compound render path —
-    // which `items` disables outright (`DropdownMenu.js`: `children` is
-    // ignored whenever `items` is passed). Rewriting this menu to the
-    // compound path would have to carry the divider / disabled / keyboard
-    // behaviour across with it. The reason is folded into the label text
-    // instead: still visible, still read out, no tooltip needed.
-    label: disabledReason(action.disabled)
-      ? `${action.title} — ${disabledReason(action.disabled)}`
-      : action.title,
-    icon: action.icon,
+  // An overflowed action keeps the colour its inline button has (FR-3721).
+  // The default row's tint is inline because the menu renders in a Layer
+  // outside the container that publishes `--bai-nac-*`.
+  const toMenuItem = (
+    action: BAINameActionCellAction,
+  ): DropdownMenuItemData => ({
+    // A disabled action still explains itself in the menu, as a hover tooltip
+    // on the label (a disabled row does not block pointer events).
+    label: disabledReason(action.disabled) ? (
+      <Tooltip content={disabledReason(action.disabled)} placement="end">
+        <span>{action.title}</span>
+      </Tooltip>
+    ) : (
+      action.title
+    ),
+    variant: action.type === 'danger' ? 'destructive' : 'default',
+    // Both rows use the same wrapper so the icon box is identical; only the
+    // default one needs a colour, a danger row inherits `--color-error`.
+    icon: action.icon ? (
+      <span
+        className="bai-nac-menu-icon"
+        style={
+          action.type === 'danger'
+            ? undefined
+            : { color: token('--color-info') }
+        }
+      >
+        {action.icon}
+      </span>
+    ) : undefined,
     isDisabled: !!action.disabled,
     onClick: () => {
       if (action.onClick || action.action) {
@@ -495,7 +514,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
           // (#89001A/#FFC6C1) — which are 4 ramp steps darker than what antd
           // drew and match no antd token. The visible consequence was that the
           // SAME semantic action had two colours: the bulk-selection buttons
-          // kept their inline `token.colorInfo` and stayed #028DF2, while the
+          // kept their inline `token('--color-info')` and stayed #028DF2, while the
           // per-row buttons went through the remap and came out #00458C.
           //
           // The shim's measured antd values close that. `--color-error` happens
@@ -504,10 +523,10 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
           // warning only), so both pairs travel the same way for symmetry.
           style={
             {
-              '--bai-nac-info': token.colorInfo,
-              '--bai-nac-info-bg': token.colorInfoBg,
-              '--bai-nac-error': token.colorError,
-              '--bai-nac-error-bg': token.colorErrorBg,
+              '--bai-nac-info': token('--color-info'),
+              '--bai-nac-info-bg': token('--color-info-bg'),
+              '--bai-nac-error': token('--color-error'),
+              '--bai-nac-error-bg': token('--color-error-bg'),
             } as React.CSSProperties
           }
         >
@@ -535,6 +554,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
             return (
               <BAIButton
                 key={action.key}
+                data-testid={`bai-name-action-${action.key}`}
                 type="text"
                 size="small"
                 icon={action.icon}

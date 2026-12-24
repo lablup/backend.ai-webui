@@ -2,22 +2,20 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../app-shim';
+import { Form, type FormInstance } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanQuery } from '../hooks/reactQueryAlias';
-import { theme } from '../theme-shim';
-import SSHKeypairGenerationModal from './SSHKeypairGenerationModal';
-import SSHKeypairManualFormModal from './SSHKeypairManualFormModal';
-import { Button } from '@astryxdesign/core/Button';
-import { Text } from '@astryxdesign/core/Text';
+import BAIFormItem from './BAIFormItem';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAIText,
-  useToggle,
-  useUpdatableState,
+  BAITextArea,
+  useErrorMessageResolver,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
-import React, { useTransition } from 'react';
+import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface SSHKeypairManagementModalProps extends BAIModalProps {
@@ -29,94 +27,71 @@ const SSHKeypairManagementModal: React.FC<SSHKeypairManagementModalProps> = ({
   ...modalProps
 }) => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
-  const [isPendingRefreshModal, startRefreshModalTransition] = useTransition();
-  const [fetchKey, updateFetchKey] = useUpdatableState('initial-fetch');
-  const [
-    isOpenSSHKeypairGenerationModal,
-    { toggle: toggleSSHKeypairGenerationModal },
-  ] = useToggle(false);
-  const [
-    isOpenSSHKeypairManualFormModal,
-    { toggle: toggleSSHKeypairManualFormModal },
-  ] = useToggle(false);
-
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const baiClient = useSuspendedBackendaiClient();
-  const { data } = useTanQuery<{
+  const formRef = useRef<FormInstance>(null);
+  const queryClient = useQueryClient();
+
+  const { data, isFetching } = useTanQuery<{
     ssh_public_key: string;
   }>({
-    queryKey: ['fetchSSHKeypair', fetchKey],
-    queryFn: () => {
-      return baiClient.fetchSSHKeypair();
+    queryKey: ['fetchSSHKeypair'],
+    queryFn: () => baiClient.fetchSSHKeypair(),
+    enabled: !!modalProps.open,
+  });
+
+  // Hook-level callbacks, not `mutate(…, { onSuccess })`: per-call callbacks
+  // never fire once the modal has unmounted.
+  const mutationToPostSSHKeypair = useTanMutation({
+    mutationFn: (values: { pubkey: string }) =>
+      baiClient.postSSHKeypair(values),
+    onSuccess: () => {
+      message.success(t('userSettings.SSHKeypairEnterManuallyFinished'));
+      queryClient.invalidateQueries({ queryKey: ['fetchSSHKeypair'] });
+      onRequestClose(true);
+    },
+    onError: (error) => {
+      message.error(getErrorMessage(error));
     },
   });
 
   return (
-    <>
-      <BAIModal
-        title={t('userSettings.SSHKeypairGeneration')}
-        onCancel={() => onRequestClose()}
-        footer={[
-          <Button
-            key="back"
-            variant="secondary"
-            label={t('button.Close')}
-            onClick={() => onRequestClose()}
-          />,
-          <Button
-            key="generate"
-            variant="primary"
-            label={t('button.Generate')}
-            onClick={toggleSSHKeypairGenerationModal}
-          />,
-          <Button
-            key="enterManually"
-            variant="primary"
-            label={t('button.EnterManually')}
-            onClick={toggleSSHKeypairManualFormModal}
-          />,
-        ]}
-        {...modalProps}
+    <BAIModal
+      title={t('userSettings.SSHKeypairManagement')}
+      okText={t('button.Save')}
+      onOk={() => {
+        formRef.current
+          ?.validateFields()
+          .then((values) => {
+            mutationToPostSSHKeypair.mutate(values);
+          })
+          .catch(() => {});
+      }}
+      onCancel={() => onRequestClose()}
+      confirmLoading={mutationToPostSSHKeypair.isPending}
+      loading={isFetching}
+      {...modalProps}
+    >
+      <Form
+        ref={formRef}
+        preserve={false}
+        layout="vertical"
+        initialValues={{ pubkey: data?.ssh_public_key ?? '' }}
       >
-        <Text weight="semibold">{t('userSettings.CurrentSSHPublicKey')}</Text>
-        {data?.ssh_public_key ? (
-          <BAIFlex direction="row" align="start" justify="between">
-            <pre style={{ width: 430, height: 270 }}>
-              {data?.ssh_public_key}
-            </pre>
-            <BAIFlex style={{ marginTop: token.margin }}>
-              <BAIText copyable={{ text: data.ssh_public_key }} />
-            </BAIFlex>
-          </BAIFlex>
-        ) : (
-          <pre style={{ height: 270 }}>
-            {t('userSettings.NoExistingSSHKeypair')}
-          </pre>
-        )}
-      </BAIModal>
-      <SSHKeypairGenerationModal
-        open={isOpenSSHKeypairGenerationModal}
-        isRefreshModalPending={isPendingRefreshModal}
-        onRequestClose={() => {
-          toggleSSHKeypairGenerationModal();
-          startRefreshModalTransition(() => {
-            updateFetchKey();
-          });
-        }}
-      />
-      <SSHKeypairManualFormModal
-        open={isOpenSSHKeypairManualFormModal}
-        onCancel={toggleSSHKeypairManualFormModal}
-        onRequestClose={() => {
-          toggleSSHKeypairManualFormModal();
-        }}
-        onRequestRefresh={() => {
-          startRefreshModalTransition(() => {
-            updateFetchKey();
-          });
-        }}
-      />
-    </>
+        <BAIFormItem
+          name="pubkey"
+          label={t('userSettings.PublicKey')}
+          rules={[{ required: true, message: t('settings.InputRequired') }]}
+        >
+          <BAITextArea
+            aria-label={t('userSettings.PublicKey')}
+            placeholder={t('userSettings.NoExistingSSHKeypair')}
+            rows={6}
+          />
+        </BAIFormItem>
+      </Form>
+    </BAIModal>
   );
 };
 

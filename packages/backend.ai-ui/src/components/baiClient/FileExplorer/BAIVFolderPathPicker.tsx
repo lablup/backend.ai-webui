@@ -3,14 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { BAIDirectoryPickerModalQuery } from '../../../__generated__/BAIDirectoryPickerModalQuery.graphql';
-import { toGlobalId } from '../../../helper';
 import { useControllableValue } from '../../../hooks';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import BAIDirectoryPickerModal, {
   BAIDirectoryPickerQuery,
 } from './BAIDirectoryPickerModal';
-import { ComplexSelector } from '@astryxdesign/core/ComplexSelector';
+import {
+  ComplexSelector,
+  type ComplexSelectorSize,
+} from '@lablup/ui-common/ComplexSelector';
+import type { SizeValue } from '@lablup/ui-common/utils';
 import {
   useEffectEvent,
   useLayoutEffect,
@@ -33,8 +36,17 @@ export interface BAIVFolderPathPickerProps {
    */
   value?: string;
   defaultValue?: string;
+  /** Emits `undefined` when the value is cleared (nothing picked). */
   onChange?: (selectedSubPath?: string) => void;
+  /** Shows a clear button while a non-root path is picked. */
+  allowClear?: boolean;
+  /** Overrides the "click to select" copy shown while nothing is picked. */
+  placeholder?: string;
   disabled?: boolean;
+  /** Control height, in the Astryx size vocabulary. */
+  size?: ComplexSelectorSize;
+  /** Field width, forwarded to ComplexSelector. */
+  width?: SizeValue;
   style?: React.CSSProperties;
   /**
    * Accessible name of the trigger; visually hidden (the surrounding
@@ -42,6 +54,8 @@ export interface BAIVFolderPathPickerProps {
    * "Select a path" copy.
    */
   label?: string;
+  /** Shows each directory's size in the explorer; the host passes its setting. */
+  isDirectorySizeVisible?: boolean;
 }
 
 /**
@@ -53,8 +67,6 @@ const PopoverToModalRedirect: React.FC<{
   close: () => void;
   openPicker: () => void;
 }> = ({ isOpen, close, openPicker }) => {
-  'use memo';
-
   const redirect = useEffectEvent(() => {
     close();
     openPicker();
@@ -78,9 +90,17 @@ const PopoverToModalRedirect: React.FC<{
  * typing); files are visible but not selectable there.
  */
 const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
-  'use memo';
-
-  const { vfolderUuid, disabled, style, label } = props;
+  const {
+    vfolderUuid,
+    disabled,
+    size,
+    width = '100%',
+    style,
+    label,
+    allowClear,
+    placeholder,
+    isDirectorySizeVisible = false,
+  } = props;
   const { t } = useBAIi18n();
   const [selectedSubPath, setSelectedSubPath] = useControllableValue<
     string | undefined
@@ -101,7 +121,7 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
     // `loading` (isPickerPending) instead of a blank Suspense gap.
     startPickerTransition(() => {
       loadPickerQuery(
-        { vfolderGlobalId: toGlobalId('VirtualFolderNode', vfolderUuid) },
+        { vfolderId: vfolderUuid },
         { fetchPolicy: 'store-and-network' },
       );
       setIsPickerOpen(true);
@@ -111,8 +131,8 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
   return (
     <>
       <ComplexSelector<string | undefined>
-        // Display-only trigger. Astryx `Selector` owns its popup with no open
-        // hook (BAISelect keeps `open`/`onOpenChange` inert), so the trigger
+        // Display-only trigger. Astryx `Selector` owns its popup and can't be
+        // held closed (BAISelect keeps `open` inert), so the trigger
         // is a ComplexSelector: preventDefault() makes composeEventHandlers
         // skip its own popover-open handler, and the modal opens instead.
         onClick={(e) => {
@@ -123,19 +143,22 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
         isLabelHidden
         value={selectedSubPath}
         isLoading={isPickerPending}
-        // Leading '/' distinguishes "vfolder root picked" ('' → '/') from
-        // "nothing picked yet" (undefined → placeholder).
-        triggerLabel={
-          selectedSubPath === undefined ? undefined : `/${selectedSubPath}`
-        }
+        // A subpath is relative, so it shows without a leading '/'; the root
+        // ('') mounts the same as nothing picked and shows empty too.
+        triggerLabel={selectedSubPath || undefined}
         placeholder={
-          vfolderUuid
-            ? t('comp:VFolderPathPicker.ClickToSelectPath')
-            : t('comp:VFolderPathPicker.SelectFolderFirst')
+          !vfolderUuid
+            ? t('comp:VFolderPathPicker.SelectFolderFirst')
+            : (placeholder ?? t('comp:VFolderPathPicker.ClickToSelectPath'))
         }
         isDisabled={disabled}
-        width={style?.width}
-        style={style}
+        // `hasClear` / `onClear`: ui-common's ComplexSelector fork
+        // (upstream: https://github.com/facebook/astryx/pull/6362)
+        hasClear={allowClear}
+        onClear={() => setSelectedSubPath(undefined)}
+        size={size}
+        width={width}
+        controlStyle={style}
       >
         {(_value, _onChange, close, { isOpen }) => (
           <PopoverToModalRedirect
@@ -156,6 +179,7 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
             open={isPickerOpen}
             vfolderUuid={vfolderUuid ?? ''}
             queryRef={pickerQueryRef}
+            isDirectorySizeVisible={isDirectorySizeVisible}
             defaultPath={selectedSubPath ?? ''}
             onRequestClose={(newSubPath) => {
               // `undefined` means the modal was cancelled — keep the value.

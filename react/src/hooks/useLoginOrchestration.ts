@@ -25,10 +25,19 @@
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { autoLogoutState, configLoadedState } from './useWebUIConfig';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
+import {
+  autoLogoutState,
+  configLoadedState,
+  fetchAppConfigOnce,
+  type RawTomlConfig,
+} from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Detect whether the current page load is a browser reload.
@@ -89,15 +98,29 @@ interface UseLoginOrchestrationOptions {
 
   /**
    * Called to check if a session login exists on the server.
-   * Equivalent to the old loginPanel.check_login().
+   * Equivalent to the old loginPanel.check_login(). Resolves to
+   * `'unreachable'` when the manager could not be reached to tell, and to
+   * `'unsupported'` when the caller already showed the notice of ADR 0052.
    */
-  onCheckLogin: () => Promise<boolean>;
+  onCheckLogin: () => Promise<boolean | 'unreachable' | 'unsupported'>;
+
+  /**
+   * Called when `onCheckLogin` could not reach the manager; `retry` runs the
+   * check again.
+   */
+  onServerUnreachable: (retry: () => Promise<void>) => void;
 
   /**
    * Called to log out the current session on the server.
    * Equivalent to the old loginPanel._logoutSession().
    */
   onLogoutSession: () => Promise<void>;
+
+  /**
+   * Called once config.toml is parsed, before the public config arrives, when
+   * the orchestration will go on to check the login.
+   */
+  onConfigFileLoaded?: (config: RawTomlConfig) => void;
 
   /**
    * The current API endpoint URL.
@@ -121,19 +144,59 @@ export function useLoginOrchestration({
   onOpen,
   onBlock,
   onCheckLogin,
+  onServerUnreachable,
   onLogoutSession,
+  onConfigFileLoaded,
   apiEndpoint,
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
+  const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
   // Guard against running the effect more than once
   const hasRunRef = useRef(false);
+  const hasStartedEarlyRef = useRef(false);
+
+  const startEarly = useEffectEvent((config: RawTomlConfig | null) => {
+    if (!config || hasStartedEarlyRef.current || hasRunRef.current) return;
+    hasStartedEarlyRef.current = true;
+    if (
+      sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1' ||
+      isAppLauncherPage() ||
+      isClientConnected()
+    ) {
+      return;
+    }
+    onConfigFileLoaded?.(config);
+  });
+
+  useEffect(() => {
+    let isActive = true;
+    fetchAppConfigOnce().then(
+      ({ config }) => {
+        if (isActive) startEarly(config);
+      },
+      () => {},
+    );
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   // useEffectEvent captures the latest callback values without making
   // them dependencies of the useEffect below.
   const doOrchestrate = useEffectEvent(async () => {
+    // Set by useLogout (or the dev splash Backspace) before a reload: skip the
+    // silent re-login and show the login panel directly. Consumed before any
+    // early return so it cannot leak into a later load of this tab.
+    const wasIntentionalLogout =
+      sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
+    sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
+    const serverLogoutFailed =
+      sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG) === '1';
+    sessionStorage.removeItem(SERVER_LOGOUT_FAILED_FLAG);
+
     // Edu-applauncher and applauncher pages are handled by React Router
     // routes that perform their own login flow.
     if (isAppLauncherPage()) return;
@@ -141,14 +204,19 @@ export function useLoginOrchestration({
     // If the client is already connected, nothing to do.
     if (isClientConnected()) return;
 
-    // Check for intentional logout flag set by useLogout before the reload.
-    // When present, skip silent re-login and show the login panel directly
-    // so that the "Connecting to Cluster" modal never appears after logout.
-    const wasIntentionalLogout =
-      sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
     if (wasIntentionalLogout) {
-      sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
       onOpen();
+      if (serverLogoutFailed) {
+        document.dispatchEvent(
+          new CustomEvent('add-bai-notification', {
+            detail: {
+              open: true,
+              type: 'warning',
+              message: t('webui.ServerLogoutFailed'),
+            },
+          }),
+        );
+      }
       return;
     }
 
@@ -175,24 +243,32 @@ export function useLoginOrchestration({
 
       if (autoLogout === true && tabcount.tabsCounter === 1 && !reloaded) {
         // Auto-logout scenario: single tab, fresh navigation, auto_logout enabled
-        const isLoggedIn = await onCheckLogin();
-        const currentTime = Date.now() / 1000;
-        const lastCloseTime = backendaiOptions.get(
-          'last_window_close_time',
-          currentTime,
-        );
+        const checkAndDecide = async (): Promise<void> => {
+          const isLoggedIn = await onCheckLogin();
+          if (isLoggedIn === 'unreachable') {
+            onServerUnreachable(checkAndDecide);
+            return;
+          }
+          if (isLoggedIn === 'unsupported') return;
+          const currentTime = Date.now() / 1000;
+          const lastCloseTime = backendaiOptions.get(
+            'last_window_close_time',
+            currentTime,
+          );
 
-        if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
-          // Stale session: logged in but window was closed more than 3s ago
-          await onLogoutSession();
-          onOpen();
-        } else if (isLoggedIn) {
-          // Recently closed window - try to re-login silently
-          onLogin(false);
-        } else {
-          // Not logged in, show login panel
-          onOpen();
-        }
+          if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
+            // Stale session: logged in but window was closed more than 3s ago
+            await onLogoutSession();
+            onOpen();
+          } else if (isLoggedIn) {
+            // Recently closed window - try to re-login silently
+            onLogin(false);
+          } else {
+            // Not logged in, show login panel
+            onOpen();
+          }
+        };
+        await checkAndDecide();
       } else {
         // Normal flow: attempt silent login
         onLogin(false);

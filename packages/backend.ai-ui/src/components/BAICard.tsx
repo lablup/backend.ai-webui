@@ -25,8 +25,10 @@
 
    `title`               -> `Heading level={5}` (string) / verbatim (JSX)
    `extra`               -> right-aligned in the title row
-   `size="small"`        -> `padding={3}` (12px, antd's small card padding);
-                            otherwise `padding={6}` (24px, antd's default)
+   `size="small"`        -> `padding={3}` (12px, antd's small card padding),
+                            a 12px stack gap, a 14px title and an sm extra
+                            button (`bai-card--compact`); otherwise `padding={6}`
+                            (24px, antd's default)
    `type="inner"`        -> `variant="muted"` (antd's inner card is the tinted,
                             nested one)
    `bordered={false}` /
@@ -98,14 +100,15 @@ import { nodeToAccessibleLabel } from '../helper/astryxLabel';
 import BAIButton from './BAIButton';
 import './BAICard.css';
 import BAITabList from './BAITabList';
-import { Card } from '@astryxdesign/core/Card';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Skeleton } from '@astryxdesign/core/Skeleton';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Tab } from '@astryxdesign/core/TabList';
-import { Heading } from '@astryxdesign/core/Text';
-import { CircleX, TriangleAlert } from 'lucide-react';
-import React from 'react';
+import { Card } from '@lablup/ui-common/Card';
+import { Divider } from '@lablup/ui-common/Divider';
+import { Skeleton } from '@lablup/ui-common/Skeleton';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Tab } from '@lablup/ui-common/TabList';
+import { Heading, Text } from '@lablup/ui-common/Text';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { CircleHelp, CircleX, TriangleAlert } from 'lucide-react';
+import React, { createRef } from 'react';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 
 /** antd `Card`'s `tabList` item, restated locally. */
@@ -115,7 +118,7 @@ export interface BAICardTabItem {
   /** antd's pre-v5 name for `label`; still passed by a few call sites. */
   tab?: ReactNode;
   /**
-   * Trailing slot inside the tab (a count badge, a help tooltip icon).
+   * Trailing slot inside the tab (a count badge); help text goes in `tooltip`.
    *
    * Astryx `Tab` is `label` (a required STRING that doubles as the accessible
    * name) plus `endContent`. A JSX `label` therefore has to be SPLIT, and only
@@ -125,9 +128,14 @@ export interface BAICardTabItem {
    */
   endContent?: ReactNode;
   /**
-   * Accepted and ignored: Astryx `Tab` has no disabled state. No call site in
-   * the repo passes it, so nothing regresses — it stays in the type only so an
-   * antd-shaped `tabList` literal keeps type-checking.
+   * Help text anchored on the tab itself (hover or focus the tab), shown with a
+   * decorative help glyph. Never put a tooltip trigger in `endContent`: it
+   * renders inside the tab's `<button>`.
+   */
+  tooltip?: ReactNode;
+  /**
+   * Rendered as `aria-disabled`: the tab stays visible, Astryx `Tab` ignores
+   * its clicks, and `onTabChange` is never called with its key.
    */
   disabled?: boolean;
 }
@@ -222,6 +230,7 @@ const BAICard: React.FC<BAICardProps> = ({
     (extraButtonTitle ? (
       <BAIButton
         type="link"
+        size={size === 'small' ? 'small' : undefined}
         className={
           status === 'error'
             ? 'bai-card-extra--error'
@@ -250,6 +259,17 @@ const BAICard: React.FC<BAICardProps> = ({
   // or a cover comes first the strip is a mid-card rule instead, and the
   // top-edge weld must not apply.
   const tabsAreFirstRow = !hasTitleRow && !cover;
+  const tooltipTabKeys = tabs
+    .filter((tab) => tab.tooltip)
+    .map((tab) => tab.key)
+    .join('\n');
+  // Keyed on the joined keys so the compiler keeps the anchors stable across renders.
+  const tooltipAnchorRefs = new Map(
+    (tooltipTabKeys ? tooltipTabKeys.split('\n') : []).map((key) => [
+      key,
+      createRef<HTMLButtonElement>(),
+    ]),
+  );
 
   return (
     <Card
@@ -270,7 +290,12 @@ const BAICard: React.FC<BAICardProps> = ({
       padding={padding ?? (size === 'small' ? 3 : 6)}
       width={width}
     >
-      <VStack gap={4} align="stretch">
+      {/* A tabbed card keeps 16px under its tab rail at every size (BAICard.css). */}
+      <VStack
+        className="bai-card__stack"
+        gap={size === 'small' && !tabs.length ? 3 : 4}
+        align="stretch"
+      >
         {cover}
         {hasTitleRow ? (
           // `bai-card__head` / `bai-card__extra` are ANCHORS, not styling
@@ -296,7 +321,14 @@ const BAICard: React.FC<BAICardProps> = ({
               // is `fontSizeLG` (16px), and on the restored antd ramp 16px is
               // heading-5. (It was `level={3}` while Astryx's own ramp put 17px
               // there.)
-              <Heading level={5}>{title}</Heading>
+              <Heading
+                level={5}
+                className={
+                  size === 'small' ? 'bai-card__title--compact' : undefined
+                }
+              >
+                {title}
+              </Heading>
             ) : (
               title
             )}
@@ -320,7 +352,10 @@ const BAICard: React.FC<BAICardProps> = ({
                 : 'bai-card__tabs'
             }
             value={activeTab}
-            onChange={(key) => onTabChange?.(key)}
+            onChange={(key) => {
+              if (!tabs.find((tab) => tab.key === key)?.disabled)
+                onTabChange?.(key);
+            }}
             tabBarExtraContent={tabBarExtraContent}
           >
             {tabs.map((tab) => {
@@ -328,28 +363,43 @@ const BAICard: React.FC<BAICardProps> = ({
               return (
                 <Tab
                   key={tab.key}
+                  ref={tooltipAnchorRefs.get(tab.key)}
                   value={tab.key}
                   // `Tab.label` is a required STRING that doubles as the
                   // accessible name (P2), so a JSX tab label is flattened
-                  // for the name.
-                  //
-                  // DEFECT FIXED (phase 3, wave 3): the trailing slot used to
-                  // fall back to the WHOLE `rawLabel` node whenever the label
-                  // was JSX. Since `label` already renders the flattened text,
-                  // the text came out TWICE — measured on `SchedulerPage`,
-                  // whose tab read "Fair Share Setting Fair Share Setting ⓘ".
-                  // Only the call site knows where a rich label splits, so it
-                  // now passes `endContent` explicitly and keeps `label` a
-                  // string; there is no guess to get wrong.
+                  // for the name; extras come only from `endContent`.
                   label={nodeToAccessibleLabel(rawLabel)}
-                  endContent={tab.endContent}
+                  endContent={
+                    tab.tooltip ? (
+                      <>
+                        {tab.endContent}
+                        <Text color="placeholder">
+                          <CircleHelp size="1em" aria-hidden />
+                        </Text>
+                      </>
+                    ) : (
+                      tab.endContent
+                    )
+                  }
+                  aria-disabled={tab.disabled ? true : undefined}
                 />
               );
             })}
           </BAITabList>
         ) : showDivider ? (
-          <Divider />
+          <Divider className="bai-card__divider" />
         ) : null}
+        {/* Outside the TabList, so the tab button itself gets aria-describedby. */}
+        {tabs.map((tab) => {
+          const anchorRef = tooltipAnchorRefs.get(tab.key);
+          return tab.tooltip && anchorRef ? (
+            <Tooltip
+              key={tab.key}
+              anchorRef={anchorRef}
+              content={tab.tooltip}
+            />
+          ) : null;
+        })}
         {loading ? (
           <VStack gap={2} align="stretch">
             <Skeleton height={16} width="60%" />

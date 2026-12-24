@@ -2,9 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useTanQuery } from './reactQueryAlias';
 import { useBAISettingUserState } from './useBAISetting';
-import { useUpdatableState } from 'backend.ai-ui';
+import { useUpdatableState, useTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect } from 'react';
 
@@ -12,7 +11,7 @@ import { useEffect } from 'react';
  * AgentProfile schema, aligned with lablup/agent-catalog.
  * https://github.com/lablup/agent-catalog/blob/main/schemas/agent-profile.schema.json
  */
-export type AgentCategory =
+type AgentCategory =
   | 'code_assistant'
   | 'research_analyst'
   | 'document_creator'
@@ -21,10 +20,7 @@ export type AgentCategory =
   | 'utility';
 
 export type ToolPermission =
-  | 'always_allow'
-  | 'ask_once'
-  | 'ask_always'
-  | 'never_allow';
+  'always_allow' | 'ask_once' | 'ask_always' | 'never_allow';
 
 export interface ToolConfig {
   enabledTools?: string[];
@@ -48,7 +44,7 @@ export interface AgentSettingsOverrides {
   allowedPaths?: string[] | null;
 }
 
-export interface ProfileTranslation {
+interface ProfileTranslation {
   name?: string;
   description?: string;
   systemPrompt?: string;
@@ -83,7 +79,7 @@ export interface AgentProfile {
  */
 export type AIAgent = AgentProfile & { isCustom?: boolean };
 
-export interface AIAgentsBundle {
+interface AIAgentsBundle {
   version: number;
   updatedAt: string;
   profiles: AgentProfile[];
@@ -176,8 +172,6 @@ const migrateLegacy = (
 };
 
 export const useAIAgent = () => {
-  'use memo';
-
   const [key, checkUpdate] = useUpdatableState('first');
 
   const [extraAgents, setExtraAgents] =

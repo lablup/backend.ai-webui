@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f54303809f24743231756ff3635d6e4b>>
+ * @generated SignedSource<<e8ba8c521a076e8ea4e6134bd4e2e6bf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIAdminResourceGroupSelect_resourceGroupsFragment$data = {
-  readonly resourceGroups: {
+  readonly adminResourceGroups: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -31,7 +31,7 @@ import BAIAdminResourceGroupSelectPaginationQuery_graphql from './BAIAdminResour
 
 const node: ReaderFragment = (function(){
 var v0 = [
-  "resourceGroups"
+  "adminResourceGroups"
 ];
 return {
   "argumentDefinitions": [
@@ -77,7 +77,7 @@ return {
   "name": "BAIAdminResourceGroupSelect_resourceGroupsFragment",
   "selections": [
     {
-      "alias": "resourceGroups",
+      "alias": "adminResourceGroups",
       "args": [
         {
           "kind": "Variable",
@@ -87,7 +87,7 @@ return {
       ],
       "concreteType": "ResourceGroupConnection",
       "kind": "LinkedField",
-      "name": "__BAIAdminResourceGroupSelect_resourceGroups_connection",
+      "name": "__BAIAdminResourceGroupSelect_adminResourceGroups_connection",
       "plural": false,
       "selections": [
         {
@@ -181,6 +181,6 @@ return {
 };
 })();
 
-(node as any).hash = "97c2e022b1e40671b4d0311dbd4912ec";
+(node as any).hash = "08c79340b082e35831eb5b188649ce85";
 
 export default node;

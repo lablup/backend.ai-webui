@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 */
 import { BAIDomainSelectV2Query } from '../../__generated__/BAIDomainSelectV2Query.graphql';
-import { toLocalId } from '../../helper';
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAISelect, { type BAISelectProps } from '../BAISelect';
@@ -18,6 +17,10 @@ export interface BAIDomainSelectV2Props extends Omit<
   activeOnly?: boolean;
 }
 
+// `adminDomainsV2` returns 10 rows when no bound is given; domains are a
+// tenant-level catalog, so one bounded page lists them all.
+const DOMAIN_FETCH_LIMIT = 100;
+
 /**
  * Sibling of `BAIDomainSelect` on `adminDomainsV2`: shows the domain name but
  * its value is the domain uuid (BA-7234, managers >= 26.9.0). Superadmin only.
@@ -26,17 +29,17 @@ const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
   activeOnly = true,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [value, setValue] = useControllableValue(selectProps);
 
   const { adminDomainsV2 } = useLazyLoadQuery<BAIDomainSelectV2Query>(
     graphql`
-      query BAIDomainSelectV2Query($isActive: Boolean) {
-        adminDomainsV2(filter: { isActive: $isActive }) {
+      query BAIDomainSelectV2Query($isActive: Boolean, $limit: Int!) {
+        adminDomainsV2(filter: { isActive: $isActive }, limit: $limit) {
           edges {
             node {
               id
+              entityId
               basicInfo {
                 name
               }
@@ -45,7 +48,7 @@ const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
         }
       }
     `,
-    { isActive: activeOnly ? true : null },
+    { isActive: activeOnly ? true : null, limit: DOMAIN_FETCH_LIMIT },
     {
       fetchPolicy: 'store-and-network',
     },
@@ -63,7 +66,7 @@ const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
           edge?.node
             ? {
                 label: edge.node.basicInfo?.name,
-                value: toLocalId(edge.node.id),
+                value: edge.node.entityId,
               }
             : null,
         ),

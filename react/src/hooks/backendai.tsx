@@ -3,55 +3,29 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
-import { maskString } from '../helper';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-  useTanQuery,
-} from './reactQueryAlias';
+import { maskUserIdentity } from '../helper';
+import { roleFromV2, type UserRole } from '../helper/userRole';
+import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
-  ImageMetaData,
   ResourceSlotDetail,
+  type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
+  useSuspenseTanQuery,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
 
-export const baseResourceSlotNames = ['cpu', 'mem'] as const;
-export type BaseResourceSlotName = (typeof baseResourceSlotNames)[number];
-export const knownAcceleratorResourceSlotNames = [
-  'cuda.device',
-  'cuda.shares',
-  'rocm.device',
-  'tpu.device',
-  'ipu.device',
-  'atom.device',
-  'atom-plus.device',
-  'atom-max.device',
-  'gaudi2.device',
-  'warboy.device',
-  'rngd.device',
-  'hyperaccel-lpu.device',
-  'tt-n300.device',
-] as const;
-export type KnownAcceleratorResourceSlotName =
-  (typeof knownAcceleratorResourceSlotNames)[number];
-
-export type ResourceSlotName =
-  BaseResourceSlotName | KnownAcceleratorResourceSlotName;
-export interface QuotaScope {
-  id: string;
-  quota_scope_id: string;
-  storage_host_name: string;
-  details: {
-    hard_limit_bytes: number | null;
-    usage_bytes: number | null;
-    usage_count: number | null;
-  };
-}
+export {
+  baseResourceSlotNames,
+  knownAcceleratorResourceSlotNames,
+} from 'backend.ai-ui';
+export type { ResourceSlotName } from 'backend.ai-ui';
 
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
@@ -86,19 +60,7 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
-  return useTanQuery<ImageMetaData>({
-    // Share the cache entry with the legacy `useBackendAIImageMetaData`
-    // (react/src/hooks/index.tsx) so `image_metadata.json` is fetched only
-    // once while both hooks coexist. Keep queryKey/retry in sync with it.
-    queryKey: ['backendai-metadata-for-suspense'],
-    queryFn: () => {
-      return fetch('resources/image_metadata.json').then((response) =>
-        response.json(),
-      );
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 60 * 24,
-  });
+  return useTanQuery(imageMetadataQueryOptions());
 };
 
 /**
@@ -110,7 +72,6 @@ export const useImageMetaData = () => {
  * read the merged results from context (populated by BAIResourceSlotsProvider).
  */
 export const useResourceSlotsDetails = (resourceGroupName?: string) => {
-  'use memo';
   const [key, checkUpdate] = useUpdatableState('first');
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const { data: deviceMetaData } = useDeviceMetaData();
@@ -152,6 +113,7 @@ export type mutationOptions<T> = {
 
 export const useCurrentUserInfo = () => {
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [userInfo, _setUserInfo] = useState<UserInfo>({
     full_name: baiClient.full_name,
@@ -160,22 +122,11 @@ export const useCurrentUserInfo = () => {
   });
 
   const getUsername = () => {
-    let name: string =
+    const name: string =
       _.trim(userInfo.full_name).length > 0
         ? userInfo.full_name
         : userInfo.email;
-    // mask username only when the configuration is enabled
-    if (baiClient._config.maskUserInfo) {
-      const maskStartIdx = 2;
-      const emailPattern =
-        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-      const isEmail: boolean = emailPattern.test(name);
-      const maskLength = isEmail
-        ? name.split('@')[0].length - maskStartIdx
-        : name.length - maskStartIdx;
-      name = maskString(name, '*', maskStartIdx, maskLength);
-    }
-    return name;
+    return loginConfig.maskUserInfo ? maskUserIdentity(name) : name;
   };
 
   useEffect(() => {
@@ -269,28 +220,9 @@ export const useCurrentUserInfo = () => {
   ] as const;
 };
 
-type UserRole = 'superadmin' | 'admin' | 'user' | 'monitor';
-
 export const useCurrentUserRole = () => {
-  const [userInfo] = useCurrentUserInfo();
-  const baiClient = useSuspendedBackendaiClient();
-
-  const { decodedUserRole } = useViewer();
-
-  const { data: roleData } = useTanQuery<{
-    user: {
-      role: UserRole;
-    };
-  }>({
-    queryKey: ['getUserRole', userInfo.email],
-    queryFn: () => {
-      return baiClient.user.get(userInfo.email, ['role']);
-    },
-    staleTime: Infinity,
-    enabled: decodedUserRole === null,
-  });
-
-  return (decodedUserRole ?? roleData?.user.role) as UserRole;
+  const { userRole } = useViewer();
+  return (userRole ? roleFromV2[userRole] : null) as UserRole;
 };
 
 export const useTOTPSupported = () => {
@@ -314,7 +246,6 @@ export const useTOTPSupported = () => {
  * shell has usually already filled.
  */
 export const useSuspendedTOTPSupported = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const { data: isTOTPSupported } = useSuspenseTanQuery<boolean>({
     queryKey: ['isManagerSupportingTOTP'],
@@ -327,26 +258,11 @@ export const useSuspendedTOTPSupported = () => {
   return isTOTPSupported;
 };
 
-export interface InvitationItem {
-  id: string;
-  vfolder_id: string;
-  vfolder_name: string;
-  invitee_user_email: string;
-  inviter_user_email: string;
-  mount_permission: string;
-  created_at: string;
-  modified_at: string | null;
-  status: string;
-  perm: string;
-}
-
 /**
  * Hook to manage recent project group setting
  * Replaces the functionality of _writeRecentProjectGroup from backend-ai-common-utils
  */
 export const useRecentProjectGroup = () => {
-  'use memo';
-
   const baiClient = useSuspendedBackendaiClient();
 
   // Generate the endpointId from the current client configuration

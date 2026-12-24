@@ -1,6 +1,6 @@
 ---
 name: docs-lint
-description: Run periodic health diagnosis of the Backend.AI WebUI user manual. Invoke when docs-lead requests a fresh report, when the user asks for a docs health check / lint pass, or as part of a triage flow. Detects terminology drift (reads terminology.json `avoid[]`), translation parity gaps (en vs ko/ja/th heading structure), stale screenshot candidates (MD5 collision + i18n key drift), broken cross-refs / image links, and PR coverage gaps (gh pr list against packages/backend.ai-webui-docs/). Writes packages/backend.ai-webui-docs/.agent-output/docs-lint-report.md with a 10-run rolling history — diagnosis only, never modifies docs. Examples - <example>Context, User wants a periodic docs health check. user, 'Run a docs health check' assistant, 'I'll use the docs-lint agent to diagnose terminology, parity, screenshots, and coverage issues.' <commentary>The user wants diagnosis, which is exactly this agent's job.</commentary></example> <example>Context, docs-lead skill is triaging. assistant, 'Let me invoke docs-lint to get a fresh health report before showing you the priority queue.' <commentary>docs-lead delegates the heavy diagnosis pass to this agent.</commentary></example>
+description: Diagnose the health of the Backend.AI WebUI user manual (packages/backend.ai-webui-docs/) without modifying it. Use when docs-lead needs a fresh report or the user asks for a docs health check / lint pass. Checks terminology drift against terminology.json, en vs ko/ja/th heading parity, stale screenshot candidates, broken cross-refs and image links, and merged user-facing PRs without docs changes; writes .agent-output/docs-lint-report.md with a 10-run rolling history.
 tools: Glob, Grep, Read, Bash
 model: opus
 color: purple
@@ -149,7 +149,7 @@ Apply a whitelist read from `packages/backend.ai-webui-docs/.docs-lint-ignore-md
 
 **3b. i18n key drift heuristic**:
 
-For each `![](images/<file>.png)` reference in `src/en/**/*.md`:
+For each `![](images/<file>.webp)` reference in `src/en/**/*.md`:
 
 1. Capture the surrounding ±20 lines as `context`.
 2. Extract short noun-phrase candidates from `context` — uppercase tokens, button-like words, words followed by "button" or "dialog" or "menu". This is a coarse heuristic.
@@ -164,14 +164,14 @@ For each `![](images/<file>.png)` reference in `src/en/**/*.md`:
    ```
    Compare to the image's last commit time:
    ```bash
-   git log -1 --format=%cI -- packages/backend.ai-webui-docs/src/en/images/<file>.png
+   git log -1 --format=%cI -- packages/backend.ai-webui-docs/src/en/images/<file>.webp
    ```
 5. If the i18n entry is **newer** than the image, flag as a stale candidate. Report which phrase matched, which line, and the two timestamps so the reviewer can sanity-check the heuristic.
 
 Both signals: report as **candidates** (not confirmed). Format:
 
 ```
-- session_launch_dialog.png — signal: MD5-collision (4-way identical) + i18n-drift (key `session.LaunchSession` modified 2026-04-22, image last touched 2025-11-08)
+- session_launch_dialog.webp — signal: MD5-collision (4-way identical) + i18n-drift (key `session.LaunchSession` modified 2026-04-22, image last touched 2025-11-08)
 ```
 
 ### 4. Broken cross-ref / image link
@@ -200,11 +200,9 @@ gh pr list --state merged --base main \
 mkdir -p "$state_dir" && date -u '+%Y-%m-%d' > "$since_file"
 ```
 
-`--limit 50` was insufficient for this repo's velocity (it covered ~2 weeks); a since-date scoped scan with `--limit 200` is safer and stays incremental on repeated runs.
-
 Parse JSON. A PR is a "user-facing-without-docs" gap when **all** of:
 
-1. Title matches `^(feat|fix|style)\(FR-\d+\)`.
+1. Title matches `^(feat|fix|style)\((FR-\d+|#\d+)\)` — a Jira key, or `#N` for a GitHub-native issue.
 2. No file path in `files[].path` starts with `packages/backend.ai-webui-docs/`.
 3. At least one file path is **not** in the non-user-facing exclude set:
    - `^e2e/`

@@ -22,7 +22,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          "Derive `enableWrite`, `enableDelete` and `enableDownload` from the vfolder's `permissions`, since all of them default to `false` and the explorer is read-only until they are set.",
+          "Derive the `enable*` flags from the vfolder's `UPDATE` permission and the storage host permission for each operation (`create-vfolder`, `modify-vfolder`, `delete-vfolder`, `upload-file`, `download-file`), since all of them default to `false` and the explorer is read-only until they are set.",
       },
       {
         guidance: true,
@@ -94,7 +94,7 @@ export const docs = {
       name: 'onUpload',
       type: '(files: Array<RcFile>, currentPath: string) => void',
       description:
-        'Receives files chosen through the upload control or dropped onto the container, together with the path they belong in. The explorer performs no transfer of its own — the caller runs the upload.',
+        'Receives files chosen through the upload control or dropped onto the container, together with the path they belong in. Entries whose name is already taken are confirmed first, and only the ones the user chose to overwrite are included. The explorer performs no transfer of its own — the caller runs the upload.',
     },
     {
       name: 'tableProps',
@@ -132,8 +132,22 @@ export const docs = {
       name: 'enableWrite',
       type: 'boolean',
       description:
-        'Allows mutating the folder — inline rename on the name cell and the folder-creation controls. When it is off, names render read-only.',
+        'Fallback for `enableCreate` and `enableRename` when either is not passed.',
       default: 'false',
+    },
+    {
+      name: 'enableCreate',
+      type: 'boolean',
+      description:
+        'Enables "Create Folder" and, together with `enableUpload`, "Create File" (which writes through the upload API).',
+      default: 'enableWrite',
+    },
+    {
+      name: 'enableRename',
+      type: 'boolean',
+      description:
+        'Enables inline rename on the name cell. When it is off, names render read-only.',
+      default: 'enableWrite',
     },
     {
       name: 'enableUpload',
@@ -179,6 +193,13 @@ export const docs = {
       description:
         'Called with the entry and the directory it lives in when the row edit action is used. Only reachable while `enableEdit` is on and the mode is not `directoryPicker`.',
     },
+    {
+      name: 'isDirectorySizeVisible',
+      type: 'boolean',
+      default: 'false',
+      description:
+        "Shows each directory's size in the size column. Off by default because the size is computed on the storage side and is costly on large folders; the host passes its `isDirectorySizeVisible` setting.",
+    },
   ],
   examples: [
     {
@@ -190,9 +211,11 @@ export const docs = {
   fetchKey={fetchKey}
   fileDropContainerRef={bodyRef}
   deletingFilePaths={deletingFilePaths}
-  enableWrite={hasWritePermission}
-  enableUpload={hasWritePermission}
-  enableDelete={hasDeletePermission}
+  enableCreate={canCreate}
+  enableRename={canModify}
+  enableUpload={canUpload}
+  enableEdit={canModify && canUpload}
+  enableDelete={canDelete}
   enableDownload
   onUpload={(files, currentPath) => {
     uploadFiles(files, vfolderID, currentPath);
@@ -207,8 +230,9 @@ export const docs = {
   targetVFolderName={vfolder_node?.name ?? undefined}
   defaultPath={defaultPath ?? '.'}
   onChangeCurrentPath={setCurrentPath}
-  enableWrite={hasWriteContentPermission}
-  enableDelete={hasDeleteContentPermission}
+  enableCreate={hasHostPermission('CREATE_VFOLDER')}
+  enableRename={hasHostPermission('MODIFY_VFOLDER')}
+  enableDelete={hasHostPermission('DELETE_VFOLDER')}
 />`,
     },
   ],

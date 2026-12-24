@@ -11,29 +11,46 @@ Backend.AI supports dedicated storage to preserve user's files. Since the files
 and directories of a compute session are deleted upon session termination, it is
 recommended to save them in a storage folder. List of storage folders can be
 found by selecting the Data page on the sidebar. You can see the information
-such as the folder name and ID, the storage host name where the folder is located
-(Location), and folder access rights (Permission).
+such as the folder name and ID and the storage host name where the folder is
+located (Location).
 
 
-![](../images/data_page.png)
+![](../images/data_page.webp)
 
-There are two types of storage folders: `User` and `Project`. You can
-distinguish between them in the 'Type' column.
+All storage folders belong to a project. Each user has a personal project that
+only they use, and folders for personal use are project folders in that
+personal project.
 
-## Invitation badge and entry point
+The personal project appears as **My Project** in the project selector in the
+top bar. On the Data page, a switch sets which folders are listed. It has the
+following options:
 
-When another user invites you to share one of their storage folders, a small
-invitation badge appears on the Data page entry in the sidebar and next to the
-folder status summary. The badge displays the number of pending invitations
-that still need a response.
+- **All** (default): Folders of the current project and of your personal project, including folders shared with either of them.
+- **Current Project**: Only folders of the project selected in the top bar and folders shared with that project.
+- **My Project**: Only folders of your personal project and folders others shared with you.
 
-![](../images/vfolder_invitation_badge.png)
+The switch is not shown when your personal project is selected in the top bar or
+when you have no personal project. In that case, only the folders of the current
+project and the folders shared with it are listed.
 
-Click the badge to open the invitation list, where you can accept or decline
-each pending invitation. Accepted folders immediately appear in your folder
-list with the `Invited` type. The `/data` page itself is also a valid entry
-point for reviewing invitations — open the Data page and the same invitation
-list is reachable from the folder status summary.
+The **Project** column shows the project each folder belongs to. An **Invited**
+label next to the name marks a folder shared from another project.
+
+## Pending invitations
+
+When another user invites you to share one of their storage folders, a
+**Pending invitations** link appears at the top right of the folder list on
+the Data page. The link displays the number of pending invitations
+that still need a response. The invitations shown follow the project
+selected with the project selector in the top bar: your personal project shows
+the invitations addressed to you, and any other project shows the ones
+addressed to that project.
+
+![](../images/vfolder_invitation_badge.webp)
+
+Click the link to open the **Invited Folders** modal, where you can accept or
+decline each pending invitation. Accepted folders immediately appear in your
+folder list.
 
 <a id="create-storage-folder"></a>
 <a id="create_storage_folder"></a>
@@ -44,22 +61,28 @@ list is reachable from the folder status summary.
 To create a new folder, click `Create Folder` on the Data page. Fill in the fields in
 the creation dialog as follows:
 
-![](../images/vfolder_create_modal.png)
+![=650px](../images/vfolder_create_modal.webp)
 
 The meaning of each field in the creation dialog is as follows.
 
+- **Target Project**: Select the project to create the folder in: **Current Project** (shown with the project name) or **My Project**. Other members of the project can see a folder created in the current project, while a folder in **My Project** is visible only to you and the people you share it with.
+- **Folder name**: The name of the folder (up to 64 characters). It cannot start with a dot (`.`).
 - **Usage Mode**: Set the purpose of the folder.
 
    * General: Defines a folder for storing various data in a general-purpose manner.
    * Models: Defines a folder specialized for model serving and management. If this mode is selected, it is also possible to toggle the folder's copy availability.
-   * Auto Mount: Folders automatically mounted when a session is created. If selected, the folder name must start with a dot ('.').
 
-- **Folder name**: The name of the folder (up to 64 characters).
 - **Location**: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.
-- **Type**: Determines the type of folder to be created. It can be set as User or Project. The User folder is a folder that users can create and use alone and the Project folder is a folder created by admin and shared by users in the project.
-- **Project**: Shown only when you select Project type. The folder belongs to the project currently selected in the top bar — there is no separate project selector, and a confirmation message indicates which project will own the folder. This field has no effect when creating a User folder.
-- **Permission**: The mount permission applied when the folder is mounted into a compute session. **Read & Write** allows writing to the folder inside sessions; **Read only** prevents it. This applies to both User and Project folders; for a Project folder it governs access for all project members.
 - **Cloneable**: Shown only when you select usage mode to "Model". Select whether the vfolder you are creating should be cloneable.
+- **Auto-mount settings**: Turn this on to mount the folder into every session created in the project — or, for a folder created in **My Project**, into every session you create in any project. Set the **Mount path** where the folder is mounted in the session container (for example `/home/work/datasets`), the **Subpath** inside the folder to mount, and the **Mount permission**.
+
+A new folder's **Default mount permission** is **Read only**. To change it, click **Edit** in the **Folder Info** section of the folder's Share Folder modal (see [Adjust permission for shared folders](#adjust-permission-for-shared-folders)).
+
+:::note
+To create a folder for yourself only, select **My Project** as the **Target Project**. If the field is not shown, the folder is created in the project selected in the top bar.
+
+If you do not have permission to create folders in the current project, a warning appears and **Create** is disabled. If the **Target Project** field is shown, select **My Project** to create the folder there instead.
+:::
 
 The folders created here can be [mounted](#session-mounts) when creating a compute session. Folders are mounted
 under the user's default working directory, `/home/work/`, and the file stored in the mounted
@@ -73,7 +96,7 @@ directory will not be deleted when the compute session is terminated.
 
 Click the folder name to open the folder explorer and view the contents of the folder.
 
-![](../images/click_folder_name.png)
+![](../images/click_folder_name.webp)
 
 The folder explorer uses a two-panel layout:
 
@@ -84,9 +107,9 @@ The folder explorer uses a two-panel layout:
 
 On wide (xl) screens a draggable divider separates the two panels so you can resize them to suit your workflow. On narrow screens the panels stack vertically.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
-![](../images/split_panel_folder_explorer.png)
+![](../images/split_panel_folder_explorer.webp)
 
 ### File operations
 
@@ -110,7 +133,7 @@ on from the **Location** column in the folder list or from the folder detail
 drawer.
 :::
 
-![](../images/vfolder_upload_disabled.png)
+![](../images/vfolder_upload_disabled.webp)
 
 The maximum length of a file or directory name inside a folder depends on the host file system, but it usually cannot exceed 255 characters.
 
@@ -125,11 +148,11 @@ in the directory.
 
 You can edit text files directly in the folder explorer. Click the folder name to open the file explorer, then open the **More actions** (⋮) menu on the text file's row in the **Name** column and select **Edit File**.
 
-![](../images/folder_explorer_edit_button.png)
+![](../images/folder_explorer_edit_button.webp)
 
 The text file editor opens in a modal with a code editor interface. The editor automatically detects the file type based on the file extension and applies appropriate syntax highlighting (e.g., Python, JavaScript, Markdown). The modal title displays the file name and size.
 
-![](../images/text_file_editor_modal.png)
+![](../images/text_file_editor_modal.webp)
 
 The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to discard changes.
 
@@ -141,18 +164,21 @@ Saving from the editor uploads the modified file, so the **Edit File** action re
 
 The **Audit Log** tab in the right panel shows a chronological list of all operations performed on this storage folder (create, update, delete events, and more).
 
-![](../images/vfolder_audit_log_tab.png)
+![](../images/vfolder_audit_log_tab.webp)
+<!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 The audit log shows the following columns, in order:
 
 - **Time**: When the operation occurred.
+- **Action**: The name of the action that wrote the record.
 - **Operation**: The type of action (for example, create, update, or delete).
-- **Status**: The result of the operation (for example, SUCCESS or ERROR).
-- **Description**: Additional details about the operation.
+- **Result**: The outcome of the operation: **Success**, **Failed** (shown in red), **Denied**, **Running**, or **Unknown**.
+- **Description**: The error or denial details, shown only when the result is **Failed** or **Denied**; other rows show `-`.
 - **Duration**: How long the operation took.
 - **Triggered By**: The user who performed the operation, shown in "email (id)" format.
+- **Client IP**: The IP address the operation was requested from, shown exactly as the server reports it. It may be partially masked by the administrator's client IP masking policy, or `-` when it was not recorded.
 
-You can filter the log by **Time**, **Operation**, **Status**, and **Triggered By**.
+You can filter the log by **Time**, **Action**, **Operation**, **Result**, and **Triggered By**.
 
 ## Rename folder
 
@@ -161,7 +187,7 @@ If you have permission to rename the storage folder, open the folder's detail
 drawer and click the edit button next to the folder name. Renaming is performed
 inside the detail drawer.
 
-![](../images/rename_vfolder.png)
+![](../images/rename_vfolder.webp)
 
 
 ## Delete folder
@@ -170,7 +196,7 @@ inside the detail drawer.
 If you have permission to delete the storage folder, you can send the folder to the `Trash`
 tab by clicking the `trash bin` button. When you move a folder to the Trash tab, it is marked as delete-pending.
 
-![](../images/move_to_trash.png)
+![](../images/move_to_trash.webp)
 
 ### Delete several folders at once
 
@@ -179,7 +205,7 @@ Select the checkboxes of the folders you want to remove. A selection summary
 the trash bin button to open the **Move to trash bin** confirmation for the
 whole selection.
 
-![](../images/vfolder_bulk_move_to_trash.png)
+![=520px](../images/vfolder_bulk_move_to_trash.webp)
 
 If the selection contains folders you are not allowed to delete, the modal lists
 them in an alert titled *"The following folder(s) without delete permission will
@@ -187,16 +213,20 @@ be excluded."* Check the list before proceeding with the deletion: only the
 remaining folders move to the Trash tab, and the confirmation message below the
 alert counts just the folders that are actually moved.
 
+If some of the selected folders still cannot be deleted, the folders that can be
+deleted are moved to the Trash tab as usual, and a failure dialog lists each
+folder that failed with the reason in the **Error Message** column.
+
 ### Restore or permanently delete
 
 In this status, you can restore the folder by clicking the restore button on the folder's row in the **Name** column. If you want to permanently delete the folder,
-please click the `trash bin` button on the same row. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
+please click the `trash bin` button on the same row. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."* The `trash bin` button on a row is also unavailable when you do not have delete permission on that folder — for example, a shared or project folder you are not allowed to delete — and reports *"No delete permission"* instead.
 
-![](../images/vfolder_trash_list.png)
+![](../images/vfolder_trash_list.webp)
 
 A confirmation modal will appear asking you to type the folder name. Once you enter the folder name correctly, the **Delete forever** button becomes active. Click it to permanently delete the folder.
 
-![](../images/vfolder_delete_dialog.png)
+![=520px](../images/vfolder_delete_dialog.webp)
 
 :::warning[Cascading model card deletion]
 If the folder you are deleting is associated with a **model card**, the
@@ -208,7 +238,7 @@ not just the folder's files. Review the listed model cards before confirming;
 this action cannot be undone.
 :::
 
-![](../images/vfolder_cascading_delete_warning.png)
+![](../images/vfolder_cascading_delete_warning.webp)
 
 ## Using FileBrowser
 
@@ -235,25 +265,26 @@ You can access FileBrowser in two ways.
 Go to the Data page and open the file explorer dialog of target
 storage folder. Click the folder name to open the file explorer.
 
-![](../images/click_folder_name.png)
+![](../images/click_folder_name.webp)
 
 Click `Execute filebrowser` button in the upper-right corner of the explorer.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
 You can see the FileBrowser is opened in a new window. You can also see that the
 storage folder you opened the explorer dialog becomes the root directory. From the
 FileBrowser window, you can freely upload, modify, and delete any directories
 and files.
 
-![](../images/filebrowser_with_new_window.png)
+![](../images/filebrowser_with_new_window.webp)
+<!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
 When user clicks `Execute filebrowser` button, Backend.AI automatically creates a
 dedicated compute session for the app. So, in the Sessions page, you should see
 FileBrowser compute session. It is user's responsibility to delete this compute
 session.
 
-![](../images/filebrowser_in_session_page.png)
+![](../images/filebrowser_in_session_page.webp)
 
 
 :::note
@@ -261,7 +292,7 @@ If you accidentally close the FileBrowser window and want to reopen it, just
 go to Sessions page and click the FileBrowser application button of the
 FileBrowser compute session.
 
-![](../images/app_dialog_with_filebrowser.png)
+![=450px](../images/app_dialog_with_filebrowser.webp)
 
 When you click `Execute filebrowser` button again in the storage folder
 explorer, a new compute session will be created and a total of two
@@ -301,7 +332,7 @@ If you try to upload a file to a read-only folder, FileBrowser will raise a
 server error.
 :::
 
-![](../images/filebrowser_upload.png)
+![](../images/filebrowser_upload.webp)
 
 Let's upload a directory with the following structure.
 
@@ -315,7 +346,7 @@ foo
 After selecting `foo` directory, you can see the directory just uploaded
 successfully.
 
-![](../images/filebrowser_upload_finished.png)
+![=796px](../images/filebrowser_upload_finished.webp)
 
 You can also upload local files and directories by drag and drop.
 
@@ -326,21 +357,21 @@ You can move files or directories by following steps below.
 
 1. Select directories or files from FileBrowser.
 
-![](../images/select_folders.png)
+![=694px](../images/select_folders.webp)
 
 2. Click the `arrow` button in the upper right corner of FileBrowser
 
-![](../images/click_arrow_icon.png)
+![](../images/click_arrow_icon.webp)
 
 3. Select the destination
 
-![](../images/select_the_destination.png)
+![=266px](../images/select_the_destination.webp)
 
 4. Click `Move` button
 
 You will see that moving operation is successfully finished.
 
-![](../images/moving_operation_in_filebrowser_finished.png)
+![=708px](../images/moving_operation_in_filebrowser_finished.webp)
 
 
 :::note
@@ -369,15 +400,15 @@ Click the folder button or the folder name to open the file explorer.
 
 Click `Run SFTP server` button in the upper-right corner of the explorer.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
 You can see the SSH / SFTP connection dialog. And a new SFTP session will be created
 automatically. (This session will not affect resource occupancy.)
 
-![](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
 
-For the connection, click `Download SSH Key` button to download the SSH private key
-(`id_container`). Also, remember the host and port number. Then, you can copy your
+For the connection, remember the host and port number, and use the private key of
+the SSH keypair you registered in User Settings. Then, you can copy your
 files to the session using the Connection Example code written in the dialog, or
 referring to the following guide: [SFTP Connection Guide](#ssh-sftp-container).
 To preserve the files, you need to transfer the files to the storage folder. Also,
@@ -385,44 +416,48 @@ the session will be terminated when there is no transfer for some time.
 
 
 :::note
-If you upload your SSH keypair, the `id_container` will be set with your
-own SSH private key. So, you don't need to download it every time you
-want to connect via SSH to your container. Please refer to
-[managing user's SSH keypair](#user-ssh-keypair-management).
+The connection uses the SSH public key registered in your user settings. Please
+refer to [managing user's SSH keypair](#user-ssh-keypair-management).
 :::
 
 ## Pipeline folders
 
-This tab shows the list of folders that are automatically created when executing a
-pipeline in FastTrack. When a pipeline is created, a new folder is created and mounted
-under `/pipeline` for each instance of work (computing session).
+Pipeline folders are created automatically when you run a pipeline in FastTrack.
+When a pipeline is created, a new folder is created and mounted under `/pipeline`
+for each instance of work (computing session). To list these folders, set the
+**Usage Mode** filter on the Data page to **Pipeline**.
 
 <a id="automount-folder"></a>
 
-## Automount folders
+## Auto-mounted folders
 
 
-Data page has an Automount Folders tab. Click this tab to see a
-list of folders whose names prefixed with a dot (`.`). When you create a folder,
-if you specify a name that starts with a dot (`.`), it is added to the Automount
-Folders tab, not the Folders tab. Automount Folders are special folders that are
-automatically mounted in your home directory even if you do not mount them
-manually when creating a compute session. By using this feature, creating and
-using Storage folders such as `.local`, `.linuxbrew`, `.pyenv`, etc.,
-you can configure a certain user packages or environments that do not change
-with different kinds of compute session.
+A folder with an auto-mount configured is mounted into compute sessions on its
+own, without being selected when the session is created. Use it to configure
+user packages or environments — a `pip` prefix, Homebrew, `pyenv` — that stay
+the same across different kinds of compute session.
 
-For more detailed information on the usage of Automount folders, refer to
-[examples of using automount folders](#using-automount-folder).
+An auto-mount is set either on a project, so the folder is mounted in every
+session created in that project, or on a user, so it is mounted in every session
+that user creates. The folder list's **Auto-mount** column shows whether a folder
+has one; to add, change or remove it, open the folder and use the **Auto-mount**
+section of the **Metadata** panel.
 
-![](../images/vfolder_automount_folders.png)
+For more detailed information on the usage of auto-mounted folders, refer to
+[examples of using auto-mounted folders](#using-automount-folder).
+
+![=697px](../images/vfolder_automount_metadata_section.webp)
 
 <a id="models"></a>
 
 ## Models
 
 
-The Models tab facilitates straightforward model serving.
-You can store the necessary data, including input data for [model serving](#model-serving) and training data, in the model folder.
+Model folders hold the data needed for [model serving](#model-serving), including input data and training data.
+To list them, set the **Usage Mode** filter on the Data page to **Models**. This value is available when model folders are enabled.
 
-![](../images/models.png)
+![](../images/models.webp)
+
+Click the `Deploy as Service` button of a model folder to deploy it with a deployment preset, without a separate configuration file. For details, see [Quick deployment](#quick-deploy).
+
+If the current project has no resource group that sessions or deployments can use, the button is disabled. Resource groups used only for SFTP do not count.

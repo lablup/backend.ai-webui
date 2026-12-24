@@ -35,13 +35,13 @@ const ProjectScopeErrorState: React.FC<ProjectScopeErrorStateProps> = ({
   featureKey,
   extra,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (variant === 'no-projects') {
     return (
       <RouteErrorContent
-        title={t('projectSelect.NoAccessibleProjects')}
+        kind="forbidden"
+        label={t('projectSelect.NoAccessibleProjects')}
         description={t('projectSelect.AskAdminForProjectAccess')}
       />
     );
@@ -55,10 +55,11 @@ const ProjectScopeErrorState: React.FC<ProjectScopeErrorStateProps> = ({
 
   return (
     <RouteErrorContent
-      segments={segments}
-      title={t('projectSelect.ProjectNotFoundOrNoAccess', {
+      kind="not_found"
+      label={t('projectSelect.ProjectNotFoundOrNoAccess', {
         project: projectName,
       })}
+      segments={segments}
       description={
         <>
           <ArrowUpLeftIcon

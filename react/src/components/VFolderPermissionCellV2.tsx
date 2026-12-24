@@ -3,10 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { VFolderPermissionCellV2Fragment$key } from '../__generated__/VFolderPermissionCellV2Fragment.graphql';
-import { HStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
+import { HStack } from '@lablup/ui-common/Stack';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { BAIText } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -18,7 +19,6 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
   vfolderFrgmt,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const vfolderData = useFragment(
@@ -32,41 +32,44 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
     vfolderFrgmt ?? null,
   );
 
-  const { permissionInfo } = useMemo(() => {
-    const permissionMap: { [key: string]: { label: string; icon: string } } = {
-      ro: {
-        label: t('data.ReadOnly'),
-        icon: 'R',
-      },
-      rw: {
-        label: t('data.ReadWrite'),
-        icon: 'RW',
-      },
-    };
-    // V2 enum: READ_ONLY, READ_WRITE, RW_DELETE.
-    // READ_ONLY  -> RO badge
-    // READ_WRITE -> RW badge
-    // RW_DELETE  -> RW badge (delete capability is surfaced via row actions)
-    const perm =
-      vfolderData?.accessControl?.permission === 'READ_ONLY' ? 'ro' : 'rw';
-    return {
-      permissionInfo: permissionMap[perm],
-    };
-  }, [vfolderData, t]);
+  const permissionMap: { [key: string]: { label: string; icon: string } } = {
+    ro: {
+      label: t('data.ReadOnly'),
+      icon: 'R',
+    },
+    rw: {
+      label: t('data.ReadWrite'),
+      icon: 'RW',
+    },
+  };
+  // RW_DELETE folds into RW; NONE (no mount permission) renders `-`.
+  const permission = vfolderData?.accessControl?.permission;
+  const perm =
+    permission === 'READ_ONLY'
+      ? 'ro'
+      : permission === 'READ_WRITE' || permission === 'RW_DELETE'
+        ? 'rw'
+        : undefined;
+  const permissionInfo = perm ? permissionMap[perm] : undefined;
 
-  // Ticket 16 — FRONTIER conversion (same pattern as the V1 cell): the
-  // external props are unchanged, only the internals move. antd
-  // `Typography.Text code` becomes Astryx `Text type="code"`, and
-  // `BAIFlex gap="xs"` becomes `HStack gap={2}` (BUI `xs` = 8px = step 2 by
-  // VALUE, per P9).
+  if (!permissionInfo) {
+    return (
+      <HStack gap={2} {...props}>
+        <Tooltip content={t('data.folders.NoMountPermission')}>
+          <BAIText>-</BAIText>
+        </Tooltip>
+      </HStack>
+    );
+  }
+
   return (
     <HStack gap={2} {...props}>
-      <Text>{permissionInfo?.label}</Text>
+      <BAIText>{permissionInfo?.label}</BAIText>
       <HStack>
         {_.map(permissionInfo?.icon, (tag) => (
-          <Text key={tag} type="code">
+          <BAIText key={tag} code>
             {_.toUpper(tag)}
-          </Text>
+          </BAIText>
         ))}
       </HStack>
     </HStack>

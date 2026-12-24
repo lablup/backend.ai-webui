@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<230bbce74d2e1191ab3ba94a09384365>>
+ * @generated SignedSource<<ea19289dad1a9d5f3b93c5e2971ea36d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,10 @@ import { ReaderFragment } from 'relay-runtime';
 export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentBasicInfoCard_deployment$data = {
+  readonly entityId: string;
+  readonly entityLabels: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
+  } | null | undefined;
   readonly id: string;
   readonly metadata: {
     readonly domainName: string;
@@ -24,7 +28,7 @@ export type DeploymentBasicInfoCard_deployment$data = {
     } | null | undefined;
     readonly resourceGroupName: string;
     readonly status: DeploymentStatus;
-    readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentTagChips_metadata">;
+    readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentTagTokens_metadata">;
   };
   readonly networkAccess: {
     readonly endpointUrl: string | null | undefined;
@@ -60,6 +64,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "id",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
       "storageKey": null
     },
     {
@@ -130,7 +141,7 @@ return {
         {
           "args": null,
           "kind": "FragmentSpread",
-          "name": "BAIDeploymentTagChips_metadata"
+          "name": "BAIDeploymentTagTokens_metadata"
         }
       ],
       "storageKey": null
@@ -177,6 +188,33 @@ return {
         }
       ],
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "EntityLabelConnection",
+      "kind": "LinkedField",
+      "name": "entityLabels",
+      "plural": false,
+      "selections": [
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelTokensFragment"
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelSettingModalFragment"
+        }
+      ],
+      "storageKey": "entityLabels(limit:100)"
     }
   ],
   "type": "ModelDeployment",
@@ -184,6 +222,6 @@ return {
 };
 })();
 
-(node as any).hash = "25c43526c832d75ea335a66d0e86f3af";
+(node as any).hash = "96ad52ed42bac05bdfc2f17986e99dcc";
 
 export default node;

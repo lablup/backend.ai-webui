@@ -3,8 +3,8 @@ import { useBAIi18n } from './useBAIi18n';
 import {
   DropdownMenu,
   type DropdownMenuOption,
-} from '@astryxdesign/core/DropdownMenu';
-import { HStack } from '@astryxdesign/core/Stack';
+} from '@lablup/ui-common/DropdownMenu';
+import { HStack } from '@lablup/ui-common/Stack';
 import * as _ from 'lodash-es';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import * as React from 'react';
@@ -101,7 +101,6 @@ export const useSchedulingHistoryExpandable = <
     isExpandable?: (record: T) => boolean;
   },
 ): UseSchedulingHistoryExpandableResult => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const mode = options?.mode ?? DEFAULT_SCHEDULING_HISTORY_EXPAND_MODE;

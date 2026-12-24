@@ -4,11 +4,13 @@
  * docs-toolkit CLI
  *
  * Usage:
- *   docs-toolkit pdf [--lang all|en|ko|...] [--theme default]
+ *   docs-toolkit pdf [--lang all|en|ko|...] [--theme default] [--min]
  *   docs-toolkit preview [--mode sample|catalog|document] [--lang en] [--port 3456]
  *   docs-toolkit preview:html [--mode document|catalog] [--lang en] [--port 3457]
  *   docs-toolkit init
  *   docs-toolkit agents [--force]
+ *   docs-toolkit accept:images --from <dir> --to <dir> [--dry-run] [--json]
+ *   docs-toolkit image:size <file>...
  */
 
 import fs from "fs";
@@ -23,8 +25,11 @@ const COMMANDS = [
   "preview:html",
   "build:web",
   "serve:web",
+  "diff:web",
   "init",
   "agents",
+  "accept:images",
+  "image:size",
   "help",
 ] as const;
 type Command = (typeof COMMANDS)[number];
@@ -42,8 +47,11 @@ Commands:
   preview:html   HTML preview server (live-reload, no PDF)
   build:web      Generate static multi-page website
   serve:web      Website dev server (live-reload)
+  diff:web       Mark a head website build against a base build (PR preview)
   init           Initialize a new documentation project
   agents         Generate Claude AI agent files from templates
+  accept:images  Store re-captured screenshots only where they visibly changed
+  image:size     Print the pixel size of PNG / WebP files
   help           Show this help message
 
 Options:
@@ -52,6 +60,9 @@ Options:
     --theme <name>            Theme name (default: default)
     --chapters <list>         Comma-separated chapter names to include (default: all)
     --note <text>             Note displayed on the cover page (e.g. "Draft — internal review")
+    --min                     Build the low-size variant (*.min.pdf): images become
+                              downsampled JPEGs, stepping 120→110→96→80 dpi until it fits
+    --min-max-mb <n>          Size cap for --min in MiB (default: 10); fails above it
 
   preview:
     --mode <sample|catalog|document>  Preview mode (default: sample)
@@ -72,13 +83,50 @@ Options:
                               <picture> wrappers in HTML (off by default;
                               requires \`sharp\` to be installed)
     --optimize-images-avif    Also generate .avif variants (slower, smaller)
+    --standalone              Build only the workspace source as one offline
+                              version: <out>-standalone/<label>/<lang>/, no
+                              version switcher, sitemap, robots.txt, canonical
+                              or og:url to og.baseUrl, GitHub links or remote
+                              fonts
+    --version-label <label>   Label for --standalone (MAJOR.MINOR or next;
+                              default: derived from the version, prerelease
+                              -> next)
 
   serve:web:
     --lang <en|ko|...>        Language (default: en)
     --port <number>            Port number (default: 3458)
 
+  diff:web:
+    --base <dir>              Base build root (dist/web layout, required)
+    --head <dir>              Head build root — written into (required)
+    --lang <all|en,ko>        Languages to diff (default: all)
+    --label <text>            PR label carried into the manifest
+    --src <dir>               Markdown source of the head build for file:line
+                              references (default: the configured srcDir)
+    --json                    Print the manifest to stdout
+
   agents:
     --force                    Overwrite existing agent files
+
+  accept:images:
+    --from <dir>              Directory holding the new captures (required)
+    --to <dir>                Docs images directory to update (required)
+    --force <file>            Copy this capture even if it looks unchanged
+                              (repeatable or comma-separated file names)
+    --format <webp|png>       How an accepted capture is stored (default: webp,
+                              lossless: foo.png -> foo.webp, same pixels)
+    --tolerance <0-254>       Per-channel difference ignored as noise (default: 16);
+                              broad faint changes are judged by --faint-* below
+    --threshold <fraction>    Differing-pixel fraction that counts as changed
+                              (default: 0.0001)
+    --tile-size <px>          Tile edge for the localized-change rule (default: 32)
+    --tile-min-pixels <n>     Differing pixels in one tile that count as changed
+                              (default: 16)
+    --faint-tolerance <0-254> Per-channel difference for the faint rule (default: 4)
+    --faint-threshold <frac>  Fraction of faintly differing pixels that counts as
+                              changed, e.g. a theme colour shift (default: 0.01)
+    --dry-run                 Report only; copy nothing
+    --json                    Print the report as JSON
 
 Examples:
   docs-toolkit pdf --lang all
@@ -89,11 +137,15 @@ Examples:
   docs-toolkit preview:html --lang en
   docs-toolkit build:web --lang all
   docs-toolkit build:web --lang en
+  docs-toolkit build:web --lang all --standalone
   docs-toolkit serve:web --lang en
   docs-toolkit serve:web --lang ko --port 3459
+  docs-toolkit diff:web --base dist/base --head dist/web --lang en,ko
   docs-toolkit init
   docs-toolkit agents
   docs-toolkit agents --force
+  docs-toolkit accept:images --from captures/en/images --to src/en/images --dry-run
+  docs-toolkit image:size src/en/images/header.webp
 `);
 }
 
@@ -103,6 +155,38 @@ function getCommand(argv: string[]): Command | null {
   if (COMMANDS.includes(cmd as Command)) return cmd as Command;
   if (cmd === "--help" || cmd === "-h") return "help";
   return null;
+}
+
+function getFlagValues(argv: string[], flag: string): string[] {
+  const values: string[] = [];
+  argv.forEach((arg, i) => {
+    if (arg !== flag) return;
+    const value = argv[i + 1];
+    if (!value || value.startsWith("--")) {
+      console.error(`Error: ${flag} requires a value.`);
+      process.exit(1);
+    }
+    values.push(
+      ...value
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean),
+    );
+  });
+  return values;
+}
+
+function getNumberFlag(argv: string[], flag: string): number | undefined {
+  const raw = getFlagValue(argv, flag);
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) {
+    console.error(
+      `Error: ${flag} must be a non-negative number, got "${raw}".`,
+    );
+    process.exit(1);
+  }
+  return value;
 }
 
 function hasFlag(argv: string[], flag: string): boolean {
@@ -362,6 +446,69 @@ async function runAgents(
   }
 }
 
+// ── Accept Images Command ───────────────────────────────────────
+
+async function runAcceptImages(argv: string[]): Promise<void> {
+  const { acceptImages, formatGateLine, formatGateSummary, ImageGateError } =
+    await import("./image-gate.js");
+  const from = getFlagValue(argv, "--from");
+  const to = getFlagValue(argv, "--to");
+  if (!from || !to) {
+    console.error("Error: accept:images requires --from <dir> and --to <dir>.");
+    process.exit(1);
+  }
+  const json = hasFlag(argv, "--json");
+  try {
+    const report = await acceptImages({
+      from,
+      to,
+      dryRun: hasFlag(argv, "--dry-run"),
+      force: getFlagValues(argv, "--force"),
+      format: getFlagValue(argv, "--format") as "webp" | "png" | undefined,
+      tolerance: getNumberFlag(argv, "--tolerance"),
+      threshold: getNumberFlag(argv, "--threshold"),
+      tileSize: getNumberFlag(argv, "--tile-size"),
+      tileMinPixels: getNumberFlag(argv, "--tile-min-pixels"),
+      faintTolerance: getNumberFlag(argv, "--faint-tolerance"),
+      faintThreshold: getNumberFlag(argv, "--faint-threshold"),
+    });
+    if (json) {
+      console.log(JSON.stringify(report, null, 2));
+      return;
+    }
+    console.log(`  ${report.from} -> ${report.to}`);
+    for (const r of report.files) console.log(formatGateLine(r));
+    console.log(`  ${formatGateSummary(report)}`);
+  } catch (err) {
+    if (err instanceof ImageGateError) {
+      console.error(`Error: ${err.message}`);
+      process.exit(1);
+    }
+    throw err;
+  }
+}
+
+// ── Image Size Command ──────────────────────────────────────────
+
+async function runImageSize(argv: string[]): Promise<void> {
+  const { readImageDimensions } = await import("./image-meta.js");
+  const files = argv.slice(1).filter((a) => !a.startsWith("--"));
+  if (files.length === 0) {
+    console.error("Error: image:size requires at least one file.");
+    process.exit(1);
+  }
+  let failed = false;
+  for (const file of files) {
+    const dims = readImageDimensions(file);
+    if (dims) console.log(`${dims.width}x${dims.height}  ${file}`);
+    else {
+      console.error(`Error: cannot read a PNG or WebP size from ${file}`);
+      failed = true;
+    }
+  }
+  if (failed) process.exit(1);
+}
+
 // ── Main ────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
@@ -376,6 +523,17 @@ async function main(): Promise<void> {
   // Init doesn't need an existing config
   if (command === "init") {
     await runInit();
+    return;
+  }
+
+  // accept:images compares two directories and needs no config either
+  if (command === "accept:images") {
+    await runAcceptImages(argv);
+    return;
+  }
+
+  if (command === "image:size") {
+    await runImageSize(argv);
     return;
   }
 
@@ -400,11 +558,14 @@ async function main(): Promise<void> {
         ? chaptersRaw.split(",").map((c) => c.trim())
         : undefined;
       const noteArg = getFlagValue(argv, "--note");
+      const maxMb = getNumberFlag(argv, "--min-max-mb");
       await generatePdf(config, {
         lang: langArg,
         theme: themeArg,
         chapters: chaptersArg,
         note: noteArg,
+        min: hasFlag(argv, "--min"),
+        minMaxBytes: maxMb === undefined ? undefined : maxMb * 1024 * 1024,
       });
       break;
     }
@@ -434,11 +595,28 @@ async function main(): Promise<void> {
       // preview wall-clock unchanged. CI / release builds opt in.
       const optimizeImages = hasFlag(argv, "--optimize-images");
       const optimizeImagesAvif = hasFlag(argv, "--optimize-images-avif");
+      const versionLabel = getFlagValue(argv, "--version-label");
+      let standalone: { label: string } | undefined;
+      if (hasFlag(argv, "--standalone")) {
+        const { standaloneLabelFor } = await import("./versions.js");
+        const { getDocVersion } = await import("./version.js");
+        standalone = {
+          label:
+            versionLabel ??
+            standaloneLabelFor(
+              getDocVersion(config.versionSource, config.version).display,
+            ),
+        };
+      } else if (versionLabel) {
+        console.error("Error: --version-label requires --standalone.");
+        process.exit(1);
+      }
       await generateWebsite(config, {
         lang: langIdx >= 0 ? argv[langIdx + 1] : "all",
         strict,
         optimizeImages,
         optimizeImagesAvif,
+        standalone,
       });
       break;
     }
@@ -447,6 +625,39 @@ async function main(): Promise<void> {
       const { startWebsitePreviewServer } =
         await import("./preview-server-website.js");
       await startWebsitePreviewServer(config);
+      break;
+    }
+
+    case "diff:web": {
+      const { generateWebDiff } = await import("./web-diff.js");
+      const base = getFlagValue(argv, "--base");
+      const head = getFlagValue(argv, "--head");
+      const json = hasFlag(argv, "--json");
+      for (const [flag, value] of [
+        ["--base", base],
+        ["--head", head],
+      ] as const) {
+        if (!value) {
+          console.error(
+            `Error: diff:web requires ${flag} <dir> (a dist/web build root).`,
+          );
+          process.exit(1);
+        }
+        const dir = path.resolve(config.projectRoot, value);
+        if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+          console.error(`Error: ${flag} is not a directory: ${dir}`);
+          process.exit(1);
+        }
+      }
+      const manifest = await generateWebDiff(config, {
+        base: base as string,
+        head: head as string,
+        lang: getFlagValue(argv, "--lang") ?? "all",
+        label: getFlagValue(argv, "--label"),
+        src: getFlagValue(argv, "--src"),
+        quiet: json,
+      });
+      if (json) console.log(JSON.stringify(manifest, null, 2));
       break;
     }
 
@@ -459,6 +670,10 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
+  if (err instanceof Error && err.name === "LfsPointerError") {
+    console.error(`docs-toolkit error: ${err.message}`);
+    process.exit(1);
+  }
   console.error("docs-toolkit error:", err);
   process.exit(1);
 });

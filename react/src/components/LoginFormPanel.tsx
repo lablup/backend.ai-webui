@@ -18,52 +18,66 @@ import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { baiSignedRequestWithPromise } from '../helper';
 import type { LoginConfigState } from '../helper/loginConfig';
+import { resolveDetailLogoSrc } from '../helper/logoSource';
+import {
+  getTotpActivationErrorMessageKey,
+  isTotpRegistrationTokenError,
+} from '../helper/totpErrorType';
 import { useAnonymousBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import { useCustomThemeConfig } from '../hooks/useCustomThemeConfig';
 import { useThemeMode } from '../hooks/useThemeMode';
-import { theme } from '../theme-shim';
 import BAIFormItem from './BAIFormItem';
-import SignupModal from './SignupModal';
-import {
-  TOTPActivateForm,
-  type TOTPActivateFormData,
-} from './TOTPActivateModal';
-import { AstryxFormTextInput } from './astryxFormControls';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
-import {
-  DropdownMenu,
-  type DropdownMenuOption,
-} from '@astryxdesign/core/DropdownMenu';
-import { Heading } from '@astryxdesign/core/Heading';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Link } from '@astryxdesign/core/Link';
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl';
-import { Text } from '@astryxdesign/core/Text';
+import EndpointHistoryField, {
+  type EndpointHistoryEntry,
+} from './EndpointHistoryField';
+import SanitizedHtml from './SanitizedHtml';
+import type { TOTPActivateFormData } from './TOTPActivateModal';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Button } from '@lablup/ui-common/Button';
+import { Heading } from '@lablup/ui-common/Heading';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Link } from '@lablup/ui-common/Link';
+import { Spinner } from '@lablup/ui-common/Spinner';
+import { Text } from '@lablup/ui-common/Text';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAI_Z_INDEX,
   BAIModal,
+  type BAIModalProps,
   BAIFlex,
   useBAILogger,
   BAIUnmountAfterClose,
+  BAIPasswordInput,
+  BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
-import DOMPurify from 'dompurify';
 import {
   X,
-  Cloud,
   ChevronDown,
   Info,
   ChevronRight,
   TriangleAlert,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+// Shown only with `change_signin_support`; the control's motion code is large.
+const LoginModeSegmentedControl = React.lazy(
+  () => import('./LoginModeSegmentedControl'),
+);
+
+// Signup pulls Typeahead/Tokenizer form controls; load it when it opens.
+const SignupModal = React.lazy(() => import('./SignupModal'));
+
+// The QR renderer (qrcode.react) loads only when TOTP setup is shown.
+const TOTPActivateForm = React.lazy(() =>
+  import('./TOTPActivateModal').then((m) => ({ default: m.TOTPActivateForm })),
+);
+
 type ConnectionMode = 'SESSION' | 'API';
+
+export type { EndpointHistoryEntry } from './EndpointHistoryField';
 
 interface LoginFormPanelProps {
   isOpen: boolean;
@@ -71,6 +85,11 @@ interface LoginFormPanelProps {
   loginError: { message: string; description?: string } | null;
   onClearLoginError?: () => void;
   connectionMode: ConnectionMode;
+  /**
+   * Why the Session/API switch cannot be operated, or `false` when it can.
+   * The reason travels with the flag so the two can never disagree.
+   */
+  signinModeDisabled: boolean | { reason: string };
   loginConfig: LoginConfigState;
   apiEndpoint: string;
   otpRequired: boolean;
@@ -83,9 +102,13 @@ interface LoginFormPanelProps {
   showEndpointInput: boolean;
   isEndpointDisabled: boolean;
   form: FormInstance;
-  endpointMenuItems: DropdownMenuOption[];
+  endpointHistory: EndpointHistoryEntry[];
+  onSelectEndpoint: (ep: string) => void;
+  onDeleteEndpoint: (ep: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onLogin: () => void;
+  /** The single automatic login right after a forced password change. */
+  onReloginAfterPasswordChange: () => void;
   onConnectionModeChange: (mode: ConnectionMode) => void;
   onShowSignupDialog: (token?: string) => void;
   onSAMLLogin: () => void;
@@ -95,6 +118,13 @@ interface LoginFormPanelProps {
   onSetNeedsOtpRegistration: (v: boolean) => void;
   onSetNeedToResetPassword: (v: boolean) => void;
   onSetShowSignupModal: (v: boolean) => void;
+  /** Shown in place of the form while the endpoint step is open. */
+  endpointStep?: ReactNode;
+  /** Endpoint step: the server is fixed for this form and changed through this. */
+  onChangeEndpoint?: () => void;
+  /** Endpoint step: the confirmed webserver, shown beside "Change endpoint". */
+  serverEndpoint?: string;
+  endpointNotice?: string | null;
 }
 
 const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
@@ -103,6 +133,7 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   loginError,
   onClearLoginError,
   connectionMode,
+  signinModeDisabled,
   loginConfig,
   apiEndpoint,
   otpRequired,
@@ -115,9 +146,12 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   showEndpointInput,
   isEndpointDisabled,
   form,
-  endpointMenuItems,
+  endpointHistory,
+  onSelectEndpoint,
+  onDeleteEndpoint,
   onKeyDown,
   onLogin,
+  onReloginAfterPasswordChange,
   onConnectionModeChange,
   onShowSignupDialog,
   onSAMLLogin,
@@ -127,14 +161,17 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   onSetNeedsOtpRegistration,
   onSetNeedToResetPassword,
   onSetShowSignupModal,
+  endpointStep,
+  onChangeEndpoint,
+  serverEndpoint,
+  endpointNotice,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
-  const { themeConfig } = useCustomThemeConfig();
+  const { rawThemeConfig } = useCustomThemeConfig();
 
+  const isStepApiEndpoint = !!onChangeEndpoint && connectionMode === 'API';
   const [isEndpointExpanded, setIsEndpointExpanded] = useState(
     () => showEndpointInput && !isEndpointDisabled && apiEndpoint === '',
   );
@@ -207,18 +244,17 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
           >
             <img
               src={
-                isDarkMode
-                  ? themeConfig?.logo?.loginLogoSrcDark ||
-                    themeConfig?.logo?.src ||
-                    'manifest/backend.ai-text-bgdark.svg'
-                  : themeConfig?.logo?.loginLogoSrc ||
-                    themeConfig?.logo?.srcDark ||
-                    'manifest/backend.ai-text.svg'
+                resolveDetailLogoSrc(
+                  rawThemeConfig?.branding?.logo,
+                  'login',
+                  isDarkMode ? 'dark' : 'light',
+                ).src
               }
-              alt={themeConfig?.logo?.alt || 'backend.ai'}
+              alt={rawThemeConfig?.branding?.logo?.alt || 'backend.ai'}
               style={{
-                width: themeConfig?.logo?.loginLogoSize?.width,
-                height: themeConfig?.logo?.loginLogoSize?.height || 35,
+                width: rawThemeConfig?.branding?.logo?.loginLogoSize?.width,
+                height:
+                  rawThemeConfig?.branding?.logo?.loginLogoSize?.height || 35,
               }}
             />
           </div>
@@ -244,38 +280,38 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
           // refactor should decouple form state from modal lifecycle.
           ...(needToResetPassword ? { wrapper: { display: 'none' } } : {}),
         }}
-        destroyOnHidden
       >
-        {/* Mode switching: Segmented control */}
-        {loginConfig.change_signin_support && (
-          <div style={{ marginBottom: token.marginMD }}>
-            <SegmentedControl
-              value={connectionMode}
-              onChange={(value) =>
-                onConnectionModeChange(value as ConnectionMode)
-              }
-              layout="fill"
-              label={t('login.Login', { postProcess: [] })}
-            >
-              <SegmentedControlItem
-                value="SESSION"
-                label={t('login.SessionMode')}
+        {endpointStep}
+        {!endpointStep && loginConfig.change_signin_support && (
+          <div style={{ marginBottom: token('--spacing-5') }}>
+            <Suspense fallback={null}>
+              <LoginModeSegmentedControl
+                connectionMode={connectionMode}
+                onConnectionModeChange={onConnectionModeChange}
+                signinModeDisabled={signinModeDisabled}
               />
-              <SegmentedControlItem value="API" label={t('login.APIMode')} />
-            </SegmentedControl>
+            </Suspense>
           </div>
         )}
 
-        <Form
-          form={form}
-          layout="vertical"
-          onKeyDown={onKeyDown}
-          initialValues={{ api_endpoint: apiEndpoint }}
-        >
-          {/* SESSION login fields */}
-          {connectionMode === 'SESSION' && (
-            <>
-              {/* PILOT-DECISION: antd `Input prefix={<icon/>}` (MAPPING
+        {!endpointStep && (
+          <Form
+            form={form}
+            layout="vertical"
+            onKeyDown={onKeyDown}
+            initialValues={{ api_endpoint: apiEndpoint }}
+          >
+            {endpointNotice && (
+              <Banner
+                status="info"
+                title={endpointNotice}
+                style={{ marginBottom: token('--spacing-3') }}
+              />
+            )}
+            {/* SESSION login fields */}
+            {connectionMode === 'SESSION' && (
+              <>
+                {/* PILOT-DECISION: antd `Input prefix={<icon/>}` (MAPPING
                   §3.6) -> `TextInput startIcon`; the leading glyphs stay
                   dropped — the placeholder already carries the field meaning,
                   and the `label` (hidden, supplied for a11y) carries the
@@ -286,134 +322,195 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                   native `<input>`, so the adapter only had to declare them.
                   `autoComplete` in particular is what lets a password manager
                   recognise this as a login form. */}
-              <BAIFormItem
-                name="user_id"
-                style={{ marginBottom: token.marginSM }}
-              >
-                <AstryxFormTextInput
-                  label={t('login.E-mailOrUsername', { postProcess: [] })}
-                  placeholder={t('login.E-mailOrUsername', { postProcess: [] })}
-                  maxLength={64}
-                  autoComplete="username"
-                  // Focus the first field when the login form opens. When OTP is
-                  // later required, the OTP input mounts with its own autoFocus
-                  // and takes over.
-                  hasAutoFocus={!otpRequired}
-                  disabled={isLoading}
-                />
-              </BAIFormItem>
-              <BAIFormItem
-                name="password"
-                style={{ marginBottom: token.marginSM }}
-              >
-                <AstryxFormTextInput
-                  type="password"
-                  label={t('login.Password', { postProcess: [] })}
-                  placeholder={t('login.Password', { postProcess: [] })}
-                  autoComplete="current-password"
-                  disabled={isLoading}
-                />
-              </BAIFormItem>
-              {otpRequired && (
                 <BAIFormItem
-                  name="otp"
-                  style={{ marginBottom: token.marginSM }}
+                  name="user_id"
+                  style={{ marginBottom: token('--spacing-3') }}
                 >
-                  <AstryxFormTextInput
-                    label={t('totp.OTP', { postProcess: [] })}
-                    placeholder={t('totp.OTP', { postProcess: [] })}
+                  <BAITextInput
+                    aria-label={t('login.E-mailOrUsername', {
+                      postProcess: [],
+                    })}
+                    placeholder={t('login.E-mailOrUsername', {
+                      postProcess: [],
+                    })}
+                    maxLength={64}
+                    autoComplete="username"
+                    // Focus the first field when the login form opens. When OTP is
+                    // later required, the OTP input mounts with its own autoFocus
+                    // and takes over.
+                    hasAutoFocus={!otpRequired}
                     disabled={isLoading}
-                    hasAutoFocus
                   />
                 </BAIFormItem>
-              )}
-            </>
-          )}
+                <BAIFormItem
+                  name="password"
+                  style={{ marginBottom: token('--spacing-3') }}
+                >
+                  <BAIPasswordInput
+                    aria-label={t('login.Password', { postProcess: [] })}
+                    placeholder={t('login.Password', { postProcess: [] })}
+                    autoComplete="current-password"
+                    disabled={isLoading}
+                  />
+                </BAIFormItem>
+                {otpRequired && (
+                  <BAIFormItem
+                    name="otp"
+                    style={{ marginBottom: token('--spacing-3') }}
+                  >
+                    <BAITextInput
+                      aria-label={t('totp.OTP', { postProcess: [] })}
+                      placeholder={t('totp.OTP', { postProcess: [] })}
+                      disabled={isLoading}
+                      hasAutoFocus
+                    />
+                  </BAIFormItem>
+                )}
+              </>
+            )}
 
-          {/* API login fields */}
-          {connectionMode === 'API' && (
-            <>
-              <BAIFormItem
-                name="api_key"
-                style={{ marginBottom: token.marginSM }}
-              >
-                <AstryxFormTextInput
-                  label={t('login.APIKey', { postProcess: [] })}
-                  placeholder={t('login.APIKey', { postProcess: [] })}
-                  maxLength={20}
-                  hasAutoFocus
-                  disabled={isLoading}
-                />
-              </BAIFormItem>
-              <BAIFormItem
-                name="secret_key"
-                style={{ marginBottom: token.marginSM }}
-              >
-                <AstryxFormTextInput
-                  type="password"
-                  label={t('login.SecretKey', { postProcess: [] })}
-                  placeholder={t('login.SecretKey', { postProcess: [] })}
-                  maxLength={40}
-                  disabled={isLoading}
-                />
-              </BAIFormItem>
-            </>
-          )}
+            {/* API login fields */}
+            {connectionMode === 'API' && (
+              <>
+                <BAIFormItem
+                  name="api_key"
+                  style={{ marginBottom: token('--spacing-3') }}
+                >
+                  <BAITextInput
+                    aria-label={t('login.APIKey', { postProcess: [] })}
+                    placeholder={t('login.APIKey', { postProcess: [] })}
+                    maxLength={20}
+                    hasAutoFocus
+                    disabled={isLoading}
+                  />
+                </BAIFormItem>
+                <BAIFormItem
+                  name="secret_key"
+                  style={{ marginBottom: token('--spacing-3') }}
+                >
+                  <BAITextInput
+                    type="password"
+                    aria-label={t('login.SecretKey', { postProcess: [] })}
+                    placeholder={t('login.SecretKey', { postProcess: [] })}
+                    maxLength={40}
+                    disabled={isLoading}
+                  />
+                </BAIFormItem>
+              </>
+            )}
 
-          {/* Login error alert */}
-          {loginError && (
-            <Banner
-              status="error"
-              title={loginError.message}
-              description={loginError.description}
-              style={{ marginBottom: token.marginSM }}
-              isDismissable
-              onDismiss={onClearLoginError}
-            />
-          )}
+            {/* Login error alert */}
+            {loginError && (
+              <Banner
+                role="alert"
+                status="error"
+                title={loginError.message}
+                description={loginError.description}
+                style={{ marginBottom: token('--spacing-3') }}
+                isDismissable
+                onDismiss={onClearLoginError}
+              />
+            )}
 
-          {/* Login button */}
-          <BAIFormItem style={{ marginBottom: token.marginSM }}>
-            <Button
-              variant="primary"
-              width="100%"
-              onClick={onLogin}
-              isLoading={isLoading}
-              label={t('login.Login')}
-            />
-          </BAIFormItem>
-
-          {/* SSO buttons */}
-          {loginConfig.singleSignOnVendors.includes('saml') && (
-            <BAIFormItem style={{ marginBottom: token.marginSM }}>
+            {/* Login button */}
+            <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
               <Button
+                variant="primary"
                 width="100%"
-                onClick={onSAMLLogin}
-                label={t('login.singleSignOn.LoginWithSAML')}
+                onClick={onLogin}
+                isLoading={isLoading}
+                label={t('login.Login')}
               />
             </BAIFormItem>
-          )}
-          {loginConfig.singleSignOnVendors.includes('openid') && (
-            <BAIFormItem style={{ marginBottom: token.marginSM }}>
-              <Button
-                width="100%"
-                onClick={onOpenIDLogin}
-                label={t('login.singleSignOn.LoginWithRealm', {
-                  realmName: loginConfig.ssoRealmName || 'OpenID',
-                })}
-              />
-            </BAIFormItem>
-          )}
+            {/* SSO buttons */}
+            {loginConfig.singleSignOnVendors.includes('saml') && (
+              <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
+                <Button
+                  width="100%"
+                  onClick={onSAMLLogin}
+                  label={t('login.singleSignOn.LoginWithSAML')}
+                />
+              </BAIFormItem>
+            )}
+            {loginConfig.singleSignOnVendors.includes('openid') && (
+              <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
+                <Button
+                  width="100%"
+                  onClick={onOpenIDLogin}
+                  label={t('login.singleSignOn.LoginWithRealm', {
+                    realmName: loginConfig.ssoRealmName || 'OpenID',
+                  })}
+                />
+              </BAIFormItem>
+            )}
 
-          {/* Collapsible endpoint section */}
-          {showEndpointInput && (
-            <div style={{ marginTop: token.marginSM }}>
-              {/* `Typography.Link onClick` with no href -> Astryx `Link`
+            {onChangeEndpoint && (
+              <BAIFlex
+                data-testid="login-endpoint-row"
+                gap="xs"
+                align="center"
+                justify="between"
+                style={{ marginTop: token('--spacing-3') }}
+              >
+                {/* A long endpoint ends in an ellipsis; the full address shows
+                    in a start-aligned tooltip that wraps inside the panel. */}
+                <BAIFlex style={{ flex: 1, minWidth: 0 }}>
+                  <Tooltip
+                    alignment="start"
+                    content={
+                      <BAIFlex
+                        style={{
+                          maxWidth: 'min(320px, 80vw)',
+                          overflowWrap: 'anywhere',
+                        }}
+                      >
+                        {serverEndpoint ?? apiEndpoint}
+                      </BAIFlex>
+                    }
+                  >
+                    <Text
+                      color="secondary"
+                      maxLines={1}
+                      hasTruncateTooltip={false}
+                    >
+                      {serverEndpoint ?? apiEndpoint}
+                    </Text>
+                  </Tooltip>
+                </BAIFlex>
+                <BAIFlex
+                  style={{
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    wordBreak: 'keep-all',
+                  }}
+                >
+                  <Link
+                    isStandalone
+                    href="#"
+                    data-testid="login-change-endpoint"
+                    isDisabled={isLoading}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onChangeEndpoint();
+                    }}
+                  >
+                    {t('login.ChangeEndpoint')}
+                  </Link>
+                </BAIFlex>
+              </BAIFlex>
+            )}
+
+            {/* Collapsible endpoint section; the endpoint step's API mode always shows
+                it open, for the manager the sign-in goes to. */}
+            {(!onChangeEndpoint || connectionMode === 'API') &&
+              showEndpointInput && (
+                <div style={{ marginTop: token('--spacing-3') }}>
+                  {/* `Typography.Link onClick` with no href -> Astryx `Link`
                   is anchor-first (MAPPING §3.16), so the router-less toggle
                   uses `href="#"` + `preventDefault` (the pilot's fallback).
                   The hand-set 13px/10px sizes are dropped (closed type
                   scale). */}
-              {/* `isStandalone` is not cosmetic: an Astryx `Link` with no
+                  {/* `isStandalone` is not cosmetic: an Astryx `Link` with no
                   `isStandalone` INHERITS its font size, and the dialog's base
                   is the app's 16px/24px, whereas antd pinned `.ant-modal` to
                   14px/22px. Without it this disclosure row rendered 2px larger
@@ -421,143 +518,138 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                   is Astryx's own "this link is not inside a paragraph" flag and
                   resolves to `--text-body-size` / `--text-body-leading`, i.e.
                   exactly 14px / 1.5714 — the legacy values. */}
-              <Link
-                isStandalone
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setIsEndpointExpanded((prev) => !prev);
-                }}
-                style={{ userSelect: 'none' }}
-              >
-                {/* Astryx `Link` lays its children out in a block flow, so the
+                  {!isStepApiEndpoint && (
+                    <Link
+                      isStandalone
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsEndpointExpanded((prev) => !prev);
+                      }}
+                      style={{ userSelect: 'none' }}
+                    >
+                      {/* Astryx `Link` lays its children out in a block flow, so the
                     disclosure chevron and the label are kept on one line by an
                     explicit inline-flex row rather than by the anchor itself. */}
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  {isEndpointExpanded ? (
-                    <ChevronDown size="1em" />
-                  ) : (
-                    <ChevronRight size="1em" />
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        {isEndpointExpanded ? (
+                          <ChevronDown size="1em" />
+                        ) : (
+                          <ChevronRight size="1em" />
+                        )}
+                        {t('login.AdvancedSettings')}
+                      </span>
+                    </Link>
                   )}
-                  {t('login.AdvancedSettings')}
-                </span>
-              </Link>
-              {isEndpointExpanded && (
-                <BAIFlex
-                  gap="xs"
-                  align="center"
-                  style={{ marginTop: token.marginXS }}
-                >
-                  {/* antd `Dropdown` wrapped an arbitrary trigger element;
-                      Astryx `DropdownMenu` renders its own trigger from
-                      `button` props and binds `onClick` per ITEM, so the
-                      endpoint-select handler is attached where the items are
-                      built (LoginView). The `overlayStyle` z-index and the
-                      hand-painted info-blue icon tint have no destination
-                      (P5). */}
-                  <DropdownMenu
-                    hasChevron={false}
-                    menuWidth={340}
-                    button={{
-                      variant: 'ghost',
-                      isIconOnly: true,
-                      icon: <Cloud size="1em" />,
-                      label: t('login.EndpointHistory'),
-                    }}
-                    items={endpointMenuItems}
-                  />
-                  <BAIFormItem
-                    name="api_endpoint"
-                    style={{ flex: 1, marginBottom: 0 }}
-                    rules={[
-                      {
-                        pattern: /^https?:\/\/(.*)/,
-                        message: t('login.EndpointStartWith'),
-                      },
-                    ]}
-                  >
-                    <AstryxFormTextInput
-                      label={t('login.Endpoint', { postProcess: [] })}
-                      placeholder={t('login.Endpoint', { postProcess: [] })}
-                      disabled={isEndpointDisabled || isLoading}
-                      onChange={(value) => onSetApiEndpoint(value)}
-                    />
-                  </BAIFormItem>
-                  <IconButton
-                    icon={<Info size="1em" />}
-                    variant="ghost"
-                    label={t('login.EndpointInfo')}
-                    onClick={() =>
-                      setHelpPanel({
-                        title: t('login.EndpointInfo'),
-                        content: t('login.DescEndpoint'),
-                      })
-                    }
-                  />
-                </BAIFlex>
+                  {(isEndpointExpanded || isStepApiEndpoint) && (
+                    <BAIFlex
+                      gap="xs"
+                      align="start"
+                      style={{ marginTop: token('--spacing-2') }}
+                    >
+                      <EndpointHistoryField
+                        history={endpointHistory}
+                        onSelect={onSelectEndpoint}
+                        onDelete={onDeleteEndpoint}
+                      >
+                        <BAIFormItem
+                          name="api_endpoint"
+                          style={{ marginBottom: 0 }}
+                          rules={[
+                            {
+                              pattern: /^https?:\/\/(.*)/,
+                              message: t('login.EndpointStartWith'),
+                            },
+                          ]}
+                        >
+                          <BAITextInput
+                            aria-label={t('login.Endpoint', {
+                              postProcess: [],
+                            })}
+                            placeholder={t('login.Endpoint', {
+                              postProcess: [],
+                            })}
+                            disabled={isEndpointDisabled || isLoading}
+                            onChange={(value) => onSetApiEndpoint(value)}
+                          />
+                        </BAIFormItem>
+                      </EndpointHistoryField>
+                      <IconButton
+                        icon={<Info size="1em" />}
+                        variant="ghost"
+                        label={t('login.EndpointInfo')}
+                        onClick={() =>
+                          setHelpPanel({
+                            title: t('login.EndpointInfo'),
+                            content: t('login.DescEndpoint'),
+                          })
+                        }
+                      />
+                    </BAIFlex>
+                  )}
+                </div>
               )}
-            </div>
-          )}
 
-          {/* Signup and change password links */}
-          {hasBottomLinks && (
-            <BAIFlex
-              gap="xs"
-              justify="center"
-              align="center"
-              wrap="wrap"
-              style={{
-                marginTop: token.marginLG,
-                fontSize: 13,
-              }}
-            >
-              {loginConfig.signup_support && (
-                <Link
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onShowSignupDialog();
-                  }}
-                >
-                  {t('login.SignUp')}
-                </Link>
-              )}
-              {/* `type="inherit"` is the Astryx spelling of legacy's
-                  `style={{ fontSize: 'inherit' }}` on these `Typography.Text`s:
-                  the row pins 13px and every child followed it. A plain `Text`
-                  imposes its own `--text-body-size` (14px) instead, which is
-                  1px off legacy right next to `Link`s that DO inherit. */}
-              {loginConfig.signup_support &&
-                loginConfig.allowAnonymousChangePassword && (
-                  <Text type="inherit" color="secondary">
-                    |
-                  </Text>
-                )}
-              {loginConfig.allowAnonymousChangePassword && (
-                <>
-                  <Text type="inherit" color="secondary">
-                    {t('login.ForgotPassword')}
-                  </Text>
+            {/* Signup and change password links */}
+            {hasBottomLinks && (
+              <BAIFlex
+                gap="xs"
+                justify="center"
+                align="center"
+                wrap="wrap"
+                style={{
+                  marginTop: token('--spacing-6'),
+                  fontSize: 13,
+                }}
+              >
+                {loginConfig.signup_support && (
                   <Link
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      setShowChangePasswordEmailModal(true);
+                      onShowSignupDialog();
                     }}
                   >
-                    {t('login.ChangePassword')}
+                    {t('login.SignUp')}
                   </Link>
-                </>
-              )}
-            </BAIFlex>
-          )}
-        </Form>
+                )}
+                {/* `type="inherit"` is the Astryx spelling of legacy's
+                  `style={{ fontSize: 'inherit' }}` on these `Typography.Text`s:
+                  the row pins 13px and every child followed it. A plain `Text`
+                  imposes its own `--text-body-size` (14px) instead, which is
+                  1px off legacy right next to `Link`s that DO inherit. */}
+                {loginConfig.signup_support &&
+                  loginConfig.allowAnonymousChangePassword && (
+                    <Text type="inherit" color="secondary">
+                      |
+                    </Text>
+                  )}
+                {loginConfig.allowAnonymousChangePassword && (
+                  <>
+                    <Text type="inherit" color="secondary">
+                      {t('login.ForgotPassword')}
+                    </Text>
+                    <Link
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setShowChangePasswordEmailModal(true);
+                      }}
+                    >
+                      {t('login.ChangePassword')}
+                    </Link>
+                  </>
+                )}
+              </BAIFlex>
+            )}
+          </Form>
+        )}
       </BAIModal>
 
       {/* Help side panel - positioned to the right of the login modal */}
@@ -570,10 +662,10 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
             transform: 'translateY(-50%)',
             width: helpPanelWidth,
             maxHeight: '60vh',
-            background: token.colorBgContainer,
-            borderRadius: token.borderRadiusLG,
-            boxShadow: token.boxShadowSecondary,
-            padding: token.paddingLG,
+            background: token('--color-background-surface'),
+            borderRadius: token('--radius-element'),
+            boxShadow: token('--shadow-med'),
+            padding: token('--spacing-6'),
             overflow: 'auto',
             zIndex: BAI_Z_INDEX.loginSideHelp,
           }}
@@ -581,7 +673,7 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
           <BAIFlex
             justify="between"
             align="center"
-            style={{ marginBottom: token.marginSM }}
+            style={{ marginBottom: token('--spacing-3') }}
           >
             <Text weight="semibold">{effectiveHelpPanel.title}</Text>
             <IconButton
@@ -592,11 +684,9 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
               onClick={() => setHelpPanel(null)}
             />
           </BAIFlex>
-          <div
+          <SanitizedHtml
             style={{ fontSize: 13, lineHeight: 1.6 }}
-            dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(effectiveHelpPanel.content),
-            }}
+            html={effectiveHelpPanel.content}
           />
         </div>
       )}
@@ -611,11 +701,8 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
         onOk={(newPassword) => {
           onSetNeedToResetPassword(false);
           form.setFieldValue('password', newPassword);
-          // Defer onLogin to the next microtask so that Ant Design's
-          // setFieldValue has settled before the login handler reads the
-          // form. Without this, React 19 batching could cause onLogin()
-          // to read the stale (expired) password.
-          setTimeout(() => onLogin(), 0);
+          // Deferred so the login handler reads the new password, not the expired one.
+          setTimeout(() => onReloginAfterPasswordChange(), 0);
         }}
       />
 
@@ -631,15 +718,19 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
       />
 
       {/* Signup Modal */}
-      <SignupModal
-        open={showSignupModal}
-        endpoint={apiEndpoint}
-        allowSignupWithoutConfirmation={
-          loginConfig.allowSignupWithoutConfirmation
-        }
-        preloadedToken={signupPreloadedToken}
-        onRequestClose={() => onSetShowSignupModal(false)}
-      />
+      {showSignupModal && (
+        <Suspense fallback={null}>
+          <SignupModal
+            open={showSignupModal}
+            endpoint={apiEndpoint}
+            allowSignupWithoutConfirmation={
+              loginConfig.allowSignupWithoutConfirmation
+            }
+            preloadedToken={signupPreloadedToken}
+            onRequestClose={() => onSetShowSignupModal(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Change Password Email Modal */}
       <BAIUnmountAfterClose>
@@ -666,9 +757,8 @@ const ResetPasswordRequiredInline: React.FC<{
   onCancel: () => void;
   onOk: (newPassword: string) => void;
 }> = ({ open, username, currentPassword, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { logger } = useBAILogger();
   const [form] = Form.useForm<{ newPassword: string; confirm: string }>();
   const anonymousBaiClient = useAnonymousBackendaiClient({
@@ -735,7 +825,6 @@ const ResetPasswordRequiredInline: React.FC<{
       mask={{ closable: false }}
       footer={null}
       width={450}
-      destroyOnHidden
     >
       <BAIFlex
         direction="column"
@@ -744,12 +833,15 @@ const ResetPasswordRequiredInline: React.FC<{
         gap="md"
         style={{
           alignSelf: 'stretch',
-          paddingTop: token.paddingMD,
-          paddingBottom: token.paddingMD,
+          paddingTop: token('--spacing-5'),
+          paddingBottom: token('--spacing-5'),
         }}
       >
         <Heading level={3} style={{ margin: 0 }}>
-          <TriangleAlert style={{ color: token.colorWarning }} size="1em" />{' '}
+          <TriangleAlert
+            style={{ color: token('--color-warning') }}
+            size="1em"
+          />{' '}
           {t('webui.menu.PleaseChangeYourPassword')}
         </Heading>
         {t('webui.menu.YouMushChangeYourPassword')}
@@ -778,9 +870,9 @@ const ResetPasswordRequiredInline: React.FC<{
             ]}
             hasFeedback
           >
-            <AstryxFormTextInput
+            <BAITextInput
               type="password"
-              label={t('webui.menu.NewPassword')}
+              aria-label={t('webui.menu.NewPassword')}
             />
           </BAIFormItem>
           <BAIFormItem
@@ -805,9 +897,9 @@ const ResetPasswordRequiredInline: React.FC<{
             {/* antd `Input.Password onPressEnter` -> dropped: the Astryx
                 adapter exposes no Enter hook, and the visible Update button
                 below is the submit affordance. */}
-            <AstryxFormTextInput
+            <BAITextInput
               type="password"
-              label={t('webui.menu.NewPasswordAgain')}
+              aria-label={t('webui.menu.NewPasswordAgain')}
             />
           </BAIFormItem>
         </Form>
@@ -832,7 +924,6 @@ const TOTPActivateInline: React.FC<{
   onCancel: () => void;
   onOk: () => void;
 }> = ({ open, totpRegistrationToken, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<TOTPActivateFormData>>(null);
@@ -844,10 +935,11 @@ const TOTPActivateInline: React.FC<{
     data: initializedTotp,
     isSuccess,
     isError,
+    error: initError,
     mutate,
   } = useTanMutation<
     { totp_key: string; totp_uri: string },
-    null,
+    unknown,
     { registration_token: string }
   >({
     mutationFn: ({ registration_token }) => {
@@ -863,7 +955,7 @@ const TOTPActivateInline: React.FC<{
 
   const activateMutation = useTanMutation<
     NonNullable<unknown>,
-    null,
+    unknown,
     { registration_token: string; otp: number }
   >({
     mutationFn: (values: TOTPActivateFormData) => {
@@ -885,8 +977,13 @@ const TOTPActivateInline: React.FC<{
               message.success(t('totp.TotpSetupCompleted'));
               onOk();
             },
-            onError: () => {
-              message.error(t('totp.InvalidTotpCode'));
+            onError: (error) => {
+              message.error(t(getTotpActivationErrorMessageKey(error)));
+              // A dead registration token cannot be retried here: send the
+              // user back to the login form to get a fresh one.
+              if (isTotpRegistrationTokenError(error)) {
+                onCancel();
+              }
             },
           },
         );
@@ -896,6 +993,10 @@ const TOTPActivateInline: React.FC<{
       });
   };
 
+  const isInitPending = !isSuccess && !isError;
+  const isInitFailed =
+    isError || !initializedTotp?.totp_uri || !initializedTotp?.totp_key;
+
   return (
     <BAIModal
       title={t('webui.menu.SetupTotp')}
@@ -903,18 +1004,34 @@ const TOTPActivateInline: React.FC<{
       confirmLoading={activateMutation.isPending}
       open={open}
       onCancel={onCancel}
-      destroyOnHidden
-      onOk={handleOk}
-      loading={!isSuccess}
+      // Nothing to submit once initialization failed, so OK returns to the
+      // login form — the only place a fresh setup link comes from.
+      onOk={!isInitPending && isInitFailed ? onCancel : handleOk}
+      loading={isInitPending}
     >
-      {isError || !initializedTotp?.totp_uri || !initializedTotp?.totp_key ? (
-        <BAIFlex>{t('totp.TotpSetupNotAvailable')}</BAIFlex>
+      {isInitFailed ? (
+        <BAIFlex>
+          {t(
+            getTotpActivationErrorMessageKey(
+              initError,
+              'totp.TotpSetupNotAvailable',
+            ),
+          )}
+        </BAIFlex>
       ) : (
-        <TOTPActivateForm
-          ref={formRef}
-          totp_uri={initializedTotp.totp_uri}
-          totp_key={initializedTotp.totp_key}
-        />
+        <Suspense
+          fallback={
+            <BAIFlex justify="center">
+              <Spinner />
+            </BAIFlex>
+          }
+        >
+          <TOTPActivateForm
+            ref={formRef}
+            totp_uri={initializedTotp.totp_uri}
+            totp_key={initializedTotp.totp_key}
+          />
+        </Suspense>
       )}
     </BAIModal>
   );
@@ -923,12 +1040,13 @@ const TOTPActivateInline: React.FC<{
 /**
  * Modal for sending a password change email (forgot password flow).
  */
-const ChangePasswordEmailModal: React.FC<{
-  open: boolean;
-  apiEndpoint: string;
-  onClose: () => void;
-}> = ({ open, apiEndpoint, onClose }) => {
-  'use memo';
+const ChangePasswordEmailModal: React.FC<
+  Pick<BAIModalProps, 'afterOpenChange' | 'afterClose'> & {
+    open: boolean;
+    apiEndpoint: string;
+    onClose: () => void;
+  }
+> = ({ open, apiEndpoint, onClose, afterOpenChange, afterClose }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -974,10 +1092,11 @@ const ChangePasswordEmailModal: React.FC<{
       title={t('login.SendChangePasswordEmail')}
       open={open}
       onCancel={onClose}
+      afterOpenChange={afterOpenChange}
+      afterClose={afterClose}
       onOk={handleSend}
       confirmLoading={mutation.isPending}
       okText={t('login.EmailSendButton')}
-      destroyOnHidden
     >
       <Text as="p" display="block">
         {t('login.DescChangePasswordEmail')}
@@ -994,9 +1113,9 @@ const ChangePasswordEmailModal: React.FC<{
             },
           ]}
         >
-          <AstryxFormTextInput
+          <BAITextInput
             type="email"
-            label={t('signUp.E-mail')}
+            aria-label={t('signUp.E-mail')}
             hasAutoFocus
           />
         </BAIFormItem>

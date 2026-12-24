@@ -2,18 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useTanQuery } from '../hooks/reactQueryAlias';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Link } from '@astryxdesign/core/Link';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Link } from '@lablup/ui-common/Link';
+import { Token } from '@lablup/ui-common/Token';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
-  badgeVariantForTagColor,
   BAICard,
   BAIFlex,
   BAIText,
   convertToBinaryUnit,
   useDebouncedDeferredValue,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';
@@ -87,7 +86,6 @@ interface HuggingFaceModelPreviewProps {
 const HuggingFaceModelPreview: React.FC<HuggingFaceModelPreviewProps> = ({
   modelId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const debouncedModelId = useDebouncedDeferredValue(modelId ?? '', {
     wait: DEBOUNCE_MS,
@@ -154,20 +152,8 @@ const HuggingFaceModelPreview: React.FC<HuggingFaceModelPreviewProps> = ({
       <BAIFlex direction="column" align="stretch" gap="xs">
         {(data.pipeline_tag || data.library_name) && (
           <BAIFlex gap="xxs" wrap="wrap">
-            {/* antd `Tag` with no `color` → Astryx `Badge` through the
-                repo-global lookup (ticket 13); never a hand-picked hue. */}
-            {data.pipeline_tag && (
-              <Badge
-                label={data.pipeline_tag}
-                variant={badgeVariantForTagColor(undefined)}
-              />
-            )}
-            {data.library_name && (
-              <Badge
-                label={data.library_name}
-                variant={badgeVariantForTagColor(undefined)}
-              />
-            )}
+            {data.pipeline_tag && <Token label={data.pipeline_tag} />}
+            {data.library_name && <Token label={data.library_name} />}
           </BAIFlex>
         )}
         <BAIFlex gap="md" wrap="wrap">
@@ -198,11 +184,13 @@ const HuggingFaceModelPreview: React.FC<HuggingFaceModelPreviewProps> = ({
             dropped (Banner always shows its status icon). */}
         {data.disabled ? (
           <Banner
+            role="alert"
             status="error"
             title={t('import.HuggingFaceModelIsDisabled')}
           />
         ) : data.gated ? (
           <Banner
+            role="alert"
             status="warning"
             title={t('import.HuggingFaceModelIsGated')}
           />

@@ -6,7 +6,7 @@ import { useSuspendedBackendaiClient } from '.';
 import { isPlaceholder } from '../diagnostics/rules/configRules';
 import { checkEndpointReachability } from '../diagnostics/rules/endpointRules';
 import type { DiagnosticResult } from '../types/diagnostics';
-import { useTanQuery } from './reactQueryAlias';
+import { useTanQuery } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -17,8 +17,6 @@ export function useEndpointDiagnostics(fetchKey?: string): {
   results: DiagnosticResult[];
   isLoading: boolean;
 } {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const apiEndpoint: string = baiClient?._config?.endpoint ?? '';

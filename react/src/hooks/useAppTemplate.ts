@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '.';
-import { useSuspenseTanQuery } from './reactQueryAlias';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export type TemplateItem = {
@@ -14,11 +14,11 @@ export type TemplateItem = {
   title: string;
 };
 
-export type AppTemplate = {
+type AppTemplate = {
   [key: string]: TemplateItem[];
 };
 
-export type AppTemplateConfig = {
+type AppTemplateConfig = {
   appTemplate: AppTemplate;
   /**
    * When true, the app launcher (app control modal) is hidden for batch-type
@@ -61,12 +61,10 @@ export const useSuspendedAppTemplateConfig = (): AppTemplateConfig => {
 export const useSuspendedFilteredAppTemplate = (
   servicePorts?: ServicePort[] | null,
 ) => {
-  'use memo';
   const { appTemplate } = useSuspendedAppTemplateConfig();
 
-  const baiClient = useSuspendedBackendaiClient();
-  const allowTCPApps =
-    globalThis.isElectron || baiClient._config.allowNonAuthTCP;
+  const loginConfig = useEffectiveLoginConfig();
+  const allowTCPApps = globalThis.isElectron || loginConfig.allowNonAuthTCP;
 
   const preOpenAppList = _.filter(
     servicePorts,

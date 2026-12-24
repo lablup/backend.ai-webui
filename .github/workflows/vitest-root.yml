@@ -7,6 +7,31 @@ on:
       - scripts/**
       - src/**
       - vitest.config.ts
+      # The help-anchor table is read by scripts/check-help-anchors.test.ts,
+      # the only test that resolves its entries against the manual (FR-3773).
+      - react/src/helper/helpAnchors.json
+      # Same suite imports these two toolkit sources to pin the checker's slug
+      # ports against the canonical rules; without them a slug-rule change
+      # would merge while the copy in check-help-anchors.mjs went stale.
+      - packages/backend.ai-docs-toolkit/src/markdown-processor.ts
+      - packages/backend.ai-docs-toolkit/src/markdown-extensions.ts
+      # Exercised by scripts/portless-servers-patch.test.ts.
+      - react/patches/portless@*.patch
+      # Exercised by scripts/upload-release.test.ts.
+      - upload-release.js
+      # Exercised by scripts/eslint-shared-restricted-syntax.test.ts.
+      - packages/eslint-config-bai/**
+      - react/eslint.config.js
+      - packages/backend.ai-ui/eslint.config.js
+      # scripts/eslint-import-surface-parser.test.ts reads every file the
+      # unused-export rule parses (ADR 0058) and the installed import-x.
+      - react/scripts/**
+      - react/src/**
+      - e2e/**
+      - e2e-agent/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - package.json
       - .github/workflows/vitest-root.yml
 
 permissions:

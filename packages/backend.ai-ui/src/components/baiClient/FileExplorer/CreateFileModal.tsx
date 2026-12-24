@@ -2,7 +2,7 @@ import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIModal, { type BAIModalProps } from '../../BAIModal';
-import { AstryxFormTextInput } from '../../astryxFormControls';
+import BAITextInput from '../../BAITextInput';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { FolderInfoContext } from './BAIFileExplorer';
 import { useMutation } from '@tanstack/react-query';
@@ -17,7 +17,6 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message, modal } = App.useApp();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);
@@ -113,18 +112,10 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
   return (
     <BAIModal
       title={t('comp:FileExplorer.CreateANewFile')}
-      onCancel={() => {
-        if (!isCreating) {
-          onRequestClose(false);
-        }
-      }}
+      onCancel={() => onRequestClose(false)}
       okText={t('general.button.Create')}
       onOk={createFile}
-      okButtonProps={{ loading: isCreating }}
-      cancelButtonProps={{ disabled: isCreating }}
-      closable={!isCreating}
-      maskClosable={!isCreating}
-      keyboard={!isCreating}
+      confirmLoading={isCreating}
       {...modalProps}
       width={400}
     >
@@ -153,8 +144,8 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
             },
           ]}
         >
-          <AstryxFormTextInput
-            label={t('comp:FileExplorer.FileName')}
+          <BAITextInput
+            aria-label={t('comp:FileExplorer.FileName')}
             placeholder={t('comp:FileExplorer.FileNamePlaceholder')}
             disabled={isCreating}
           />

@@ -3,7 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionSlotCellFragment$key } from '../../__generated__/SessionSlotCellFragment.graphql';
-import { convertToBinaryUnit } from '../../helper';
+import { isTransitionalSessionStatus } from '../../helper/sessionStatus';
+import { getUnifiedSlotNameFromTag } from '../../helper/unifiedAcceleratorSlot';
 import {
   UTILIZATION_ERROR_PERCENT,
   UTILIZATION_WARNING_PERCENT,
@@ -13,14 +14,18 @@ import {
   useResourceSlotsDetails,
 } from '../../hooks/backendai';
 import { useSessionLiveStat } from '../../hooks/useSessionNodeLiveStat';
-import { getUnifiedSlotNameFromTag } from '../SessionFormItems/ResourceAllocationFormItems';
 import { displayMemoryUsage } from '../SessionUsageMonitor';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Text } from '@astryxdesign/core/Text';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { Divider } from '@lablup/ui-common/Divider';
+import { Text } from '@lablup/ui-common/Text';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
-import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
+import {
+  BAIBadge,
+  BAIBadgeProps,
+  BAIFlex,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -31,6 +36,23 @@ const styles = stylex.create({
   },
 });
 
+/**
+ * `occupied_slots` only counts kernel allocations the manager has not freed
+ * yet, so it shrinks toward one node's worth while a session transitions.
+ */
+const selectDisplaySlots = (
+  status: string | null | undefined,
+  occupiedSlots: string | null | undefined,
+  requestedSlots: string | null | undefined,
+): { [key in ResourceSlotName]?: string } => {
+  const parsedOccupied = JSON.parse(occupiedSlots || '{}');
+  const parsedRequested = JSON.parse(requestedSlots || '{}');
+  const [preferred, fallback] = isTransitionalSessionStatus(status)
+    ? [parsedRequested, parsedOccupied]
+    : [parsedOccupied, parsedRequested];
+  return Object.keys(preferred).length > 0 ? preferred : fallback;
+};
+
 interface OccupiedSlotViewProps {
   sessionFrgmt: SessionSlotCellFragment$key;
   type: 'cpu' | 'mem' | 'accelerator';
@@ -39,7 +61,6 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   type,
   sessionFrgmt,
 }) => {
-  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const session = useFragment(
     graphql`
@@ -57,13 +78,11 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
 
   const { liveStat } = useSessionLiveStat(session);
 
-  const parsedOccupiedSlots = JSON.parse(session.occupied_slots || '{}');
-  const occupiedSlots: {
-    [key in ResourceSlotName]?: string;
-  } =
-    Object.keys(parsedOccupiedSlots).length > 0
-      ? parsedOccupiedSlots
-      : JSON.parse(session.requested_slots || '{}');
+  const occupiedSlots = selectDisplaySlots(
+    session.status,
+    session.occupied_slots,
+    session.requested_slots,
+  );
 
   if (type === 'cpu') {
     const CPUOccupiedSlot = parseFloat(occupiedSlots.cpu ?? '1');
@@ -76,11 +95,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
       <UsageBadge
         percent={Math.min(CPUUtilPercent / CPUOccupiedSlot, 100)}
         text={CPUOccupiedSlot}
-        tooltip={
-          liveStat.cpu_util
-            ? `${CPUUtilPercent.toFixed(1)}% / ${CPUOccupiedSlot * 100}%`
-            : undefined
-        }
+        tooltip={`${
+          liveStat.cpu_util ? `${CPUUtilPercent.toFixed(1)}%` : '-'
+        } / ${CPUOccupiedSlot * 100}%`}
       />
     ) : (
       '-'
@@ -181,7 +198,12 @@ const UsageBadge: React.FC<UsageBadgeProps> = ({
 }) => {
   const { color, processing } = percentToSemantic(percent);
   return (
-    <Tooltip content={tooltip} placement="start">
+    // Astryx Tooltip opens an empty bubble when its content is empty.
+    <Tooltip
+      content={tooltip}
+      placement="start"
+      isEnabled={tooltip != null && tooltip !== ''}
+    >
       <div>
         <BAIBadge {...badgeProps} color={color} processing={processing} />
       </div>

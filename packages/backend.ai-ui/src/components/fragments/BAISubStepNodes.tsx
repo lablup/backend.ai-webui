@@ -29,7 +29,7 @@ import {
   resultSemanticColorMap,
 } from '../BAISchedulingResultBadge';
 import './BAISubStepNodes.css';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import classNames from 'classnames';
 import dayjs from 'dayjs';
 import * as React from 'react';
@@ -57,9 +57,9 @@ export const formatElapsed = (
   const totalSeconds = Math.round(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   if (minutes < 60) {
-    return `${minutes}m ${String(totalSeconds % 60).padStart(2, '0')}s`;
+    return `${minutes} min ${String(totalSeconds % 60).padStart(2, '0')} s`;
   }
-  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
 };
 
 /** `deploying-rolling-back` and `deploying_rolling_back` are the same name. */
@@ -146,7 +146,6 @@ const BAISubStepNodes = ({
   className,
   ...divProps
 }: BAISubStepNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const subSteps = useFragment<BAISubStepNodesFragment$key>(
@@ -284,7 +283,7 @@ const BAISubStepNodes = ({
                     )}
                   </td>
                   <td>
-                    <Text type="supporting">
+                    <Text type="supporting" maxLines={1}>
                       {isResultMarker
                         ? t('comp:BAISubStepNodes.ResultMarker')
                         : toSingleLine(record.message)}

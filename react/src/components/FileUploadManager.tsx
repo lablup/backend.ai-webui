@@ -2,15 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { getDefaultLoginConfig } from '../helper/loginConfig';
+import { resolveUploadChunkSize } from '../helper/uploadChunkSize';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import {
+  loginConfigState,
+  useEffectiveLoginConfig,
+} from '../hooks/useWebUIConfig';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import { VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
-import { BAILink, toLocalId, useConnectedBAIClient } from 'backend.ai-ui';
+import { VStack } from '@lablup/ui-common/Stack';
+import { Text } from '@lablup/ui-common/Text';
+import { BAILink, useConnectedBAIClient } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { atom, useAtom, useSetAtom } from 'jotai';
+import { atom, useAtom, useSetAtom, useStore } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import * as _ from 'lodash-es';
 import PQueue from 'p-queue';
@@ -83,8 +89,6 @@ const useUploadStatusAtomStatus = (
 };
 
 const FileUploadManager: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { upsertNotification, closeNotification } = useSetBAINotification();
@@ -388,24 +392,26 @@ const FileUploadManager: React.FC = () => {
 
 export default FileUploadManager;
 
-export const useFileUploadManager = (id?: string, folderName?: string) => {
-  'use memo';
+const DEFAULT_CHUNK_SIZE_MIB = getDefaultLoginConfig().fileUploadChunkSize;
 
+export const useFileUploadManager = (id?: string, folderName?: string) => {
   const baiClient = useConnectedBAIClient();
+  const loginConfig = useEffectiveLoginConfig();
+  const store = useStore();
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
 
   const setUploadRequests = useSetAtom(uploadRequestAtom);
 
   const [uploadStatus, setUploadStatus] = useUploadStatusAtomStatus(
-    id ? toLocalId(id).replace(/-/g, '') : '', // since jotai atom doesn't use '-' in key, we need to replace it
+    id ? id.replace(/-/g, '') : '', // since jotai atom doesn't use '-' in key, we need to replace it
   );
 
   const validateUploadRequest = (
     requestedFiles: Array<RcFile>,
     vfolderId: string,
   ) => {
-    const maxPossibleFileSize = baiClient._config.maxFileUploadSize;
+    const maxPossibleFileSize = loginConfig.maxFileUploadSize;
     const maxRequestFileSize = _.map(
       requestedFiles,
       (file) => file.size,
@@ -468,7 +474,12 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
                   endpoint: uploadUrl,
                   uploadUrl: uploadUrl,
                   retryDelays: [0, 3000, 5000, 10000, 20000],
-                  chunkSize: getOptimalChunkSize(file.size),
+                  // Read when the queued upload starts, not when it was requested.
+                  chunkSize: resolveUploadChunkSize(
+                    store.get(loginConfigState)?.fileUploadChunkSize ??
+                      DEFAULT_CHUNK_SIZE_MIB,
+                    file.size,
+                  ),
                   storeFingerprintForResuming: false, // Disable localStorage storage
                   metadata: {
                     filename: file.name,
@@ -529,18 +540,4 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
     setUploadStatus,
     uploadFiles,
   };
-};
-
-const getOptimalChunkSize = (fileSize: number): number => {
-  const MB = 1024 * 1024;
-
-  if (fileSize >= 5 * 1024 * MB) {
-    return 200 * MB;
-  } else if (fileSize >= 1 * 1024 * MB) {
-    return 100 * MB;
-  } else if (fileSize >= 100 * MB) {
-    return 50 * MB;
-  } else {
-    return 15 * MB;
-  }
 };

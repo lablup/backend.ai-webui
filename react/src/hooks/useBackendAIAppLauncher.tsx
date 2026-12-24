@@ -4,6 +4,7 @@
  */
 import { useSuspendedBackendaiClient, useWebUINavigate } from '.';
 import { useBackendAIAppLauncherFragment$key } from '../__generated__/useBackendAIAppLauncherFragment.graphql';
+import { isActAsDebugMode } from '../helper/actAs';
 import { requestLocalProxyToken } from '../helper/localProxyToken';
 import { useSetBAINotification } from './useBAINotification';
 import { useProjectPath } from './useRouteScope';
@@ -13,6 +14,15 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 export const TCP_APPS = ['sshd', 'vscode-desktop', 'xrdp', 'vnc'];
+
+/**
+ * Trims the allowed-client-IP entries and drops blank ones, so a trailing
+ * token separator cannot produce an empty item in `allowed_client_ips`.
+ */
+export const normalizeAllowedClientIps = (
+  allowedClientIps?: Array<string> | null,
+): Array<string> => _.filter(_.map(allowedClientIps ?? [], _.trim), Boolean);
+
 export const useBackendAIAppLauncher = (
   sessionFrgmt?: useBackendAIAppLauncherFragment$key | null,
   debugOptions?: {
@@ -21,14 +31,13 @@ export const useBackendAIAppLauncher = (
     subdomain?: string;
   },
 ) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const baiClient = useSuspendedBackendaiClient();
+  const isDebugMode = isActAsDebugMode();
   const { logger } = useBAILogger();
 
   const session = useFragment(
@@ -73,13 +82,11 @@ export const useBackendAIAppLauncher = (
       scaling_group: session?.scaling_group,
       project_id: session?.project_id,
       isElectron: globalThis.isElectron,
-      // @ts-ignore
-      debug: globalThis?.backendaiwebui?.debug,
+      debug: isDebugMode,
       forceUseV1Proxy: debugOptions?.forceUseV1Proxy,
       forceUseV2Proxy: debugOptions?.forceUseV2Proxy,
     });
-    // @ts-ignore
-    if (globalThis?.backendaiwebui?.debug === true) {
+    if (isDebugMode) {
       if (debugOptions?.forceUseV1Proxy) {
         logger.info('[wsproxy] forced v1 via debugOptions');
         return 'v1';
@@ -388,11 +395,9 @@ export const useBackendAIAppLauncher = (
     }
     if (openToPublic) {
       searchParams.set('open_to_public', 'true');
-      if (allowedClientIps?.length > 0) {
-        searchParams.set(
-          'allowed_client_ips',
-          _.map(allowedClientIps, _.trim).join(','),
-        );
+      const normalizedClientIps = normalizeAllowedClientIps(allowedClientIps);
+      if (normalizedClientIps.length > 0) {
+        searchParams.set('allowed_client_ips', normalizedClientIps.join(','));
       }
     }
     if (_.keys(envs).length > 0) {
@@ -1272,7 +1277,7 @@ const PROXY_REQUEST_TIMEOUT_MS = 30000;
  * @param request - Request configuration object
  * @returns Parsed response body or error object with status
  */
-export interface SendRequestConfig extends RequestInit {
+interface SendRequestConfig extends RequestInit {
   uri: string;
   method?: string;
 }
@@ -1314,13 +1319,20 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
+      // request.uri carries the proxy token and permit_key, so it is not
+      // repeated (#11956).
       throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS / 1000} seconds.`,
+        { cause: e },
       );
     }
-    // Network errors or other exceptions
+    // fetch's TypeError can quote the request URL, which carries the proxy
+    // token and permit_key, so its message is not repeated (#11960).
     throw new Error(
-      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      e instanceof TypeError
+        ? 'Request failed: network error.'
+        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      { cause: e },
     );
   }
 }

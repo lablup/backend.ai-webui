@@ -7,18 +7,18 @@ import {
   NotificationState,
   useSetBAINotification,
 } from '../hooks/useBAINotification';
-import { theme } from '../theme-shim';
+import './BAINodeNotificationItem.css';
 import BAINotificationBackgroundProgress from './BAINotificationBackgroundProgress';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import { Card } from '@astryxdesign/core/Card';
-import { Link } from '@astryxdesign/core/Link';
-import { Text } from '@astryxdesign/core/Text';
+import { Link } from '@lablup/ui-common/Link';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIFlex,
   BAILink,
   BAINotificationItem,
   BAIText,
-  toLocalId,
   useToggle,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -32,19 +32,14 @@ interface BAIVirtualFolderNodeNotificationItemV2Props {
   showDate?: boolean;
 }
 
-// V2 counterpart of `BAIVirtualFolderNodeNotificationItem`. Operates on the
-// Strawberry V2 `VFolder` type (`VFolder implements Node`, FR-2573) so V2
-// list/mutation flows can pass `node: vfolder` to `upsertNotification` and
-// get the same rich folder-link + extra-description rendering as the legacy
-// V1 path. The V1 component stays in place until all callers migrate.
+// Folder notification for the v2 `VFolder` node that folder flows pass to
+// `upsertNotification` as `node`.
 const BAIVirtualFolderNodeNotificationItemV2: React.FC<
   BAIVirtualFolderNodeNotificationItemV2Props
 > = ({ notification, vfolderFrgmt, showDate }) => {
-  'use memo';
-
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { closeNotification } = useSetBAINotification();
   const [showExtraDescription, { toggle: toggleShowExtraDescription }] =
     useToggle(false);
@@ -53,6 +48,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
     graphql`
       fragment BAIVirtualFolderNodeNotificationItemV2Fragment on VFolder {
         id
+        entityId
         metadata {
           name
         }
@@ -63,11 +59,12 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
 
   if (!node) return null;
 
-  const localId = toLocalId(node.id);
+  const localId = node.entityId;
   const folderName = node.metadata?.name;
 
   return (
     <BAINotificationItem
+      className="bai-node-notification-item"
       title={
         <BAIText ellipsis>
           {t('general.Folder')}:&nbsp;
@@ -116,13 +113,13 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
           </BAIFlex>
 
           {notification.extraDescription && showExtraDescription ? (
-            <Card
+            <BAICard
               padding={4}
               style={{
                 maxHeight: '300px',
                 overflow: 'auto',
                 overflowX: 'hidden',
-                marginTop: token.marginSM,
+                marginTop: token('--spacing-3'),
               }}
             >
               {_.isString(notification.extraDescription) ? (
@@ -132,7 +129,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
               ) : (
                 notification.extraDescription
               )}
-            </Card>
+            </BAICard>
           ) : null}
 
           {notification.backgroundTask && (

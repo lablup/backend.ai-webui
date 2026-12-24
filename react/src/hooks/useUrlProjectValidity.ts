@@ -6,7 +6,7 @@ import { useAccessibleProjects } from './useAccessibleProjects';
 import * as _ from 'lodash-es';
 import { useMatches } from 'react-router-dom';
 
-export interface UrlProjectValidity {
+interface UrlProjectValidity {
   /**
    * The `:projectName` URL param of the deepest matched route, already
    * percent-decoded by react-router. `undefined` when the current URL is not
@@ -43,8 +43,12 @@ export interface UrlProjectValidity {
  * route (e.g. MainLayout), where `useParams` cannot see child params.
  */
 export const useUrlProjectValidity = (): UrlProjectValidity => {
-  'use memo';
-  const { accessibleProjects } = useAccessibleProjects();
+  const { accessibleProjects: memberProjects, personalProject } =
+    useAccessibleProjects();
+  const accessibleProjects =
+    personalProject && !_.some(memberProjects, { id: personalProject.id })
+      ? [...(memberProjects ?? []), personalProject]
+      : memberProjects;
   const matches = useMatches();
 
   let urlProjectName: string | undefined;

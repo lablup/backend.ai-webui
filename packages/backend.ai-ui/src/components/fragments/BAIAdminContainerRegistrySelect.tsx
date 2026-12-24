@@ -86,7 +86,6 @@ const BAIAdminContainerRegistrySelect: React.FC<
   ref,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined
@@ -285,6 +284,10 @@ const BAIAdminContainerRegistrySelect: React.FC<
       multiple={multiple}
       isLoading={
         isLoading ||
+        // The open-driven `network-only` refetch is a deferred update and
+        // raises no pending flag of its own (FR-3724). Only the opening
+        // half counts; closing would flash the spinner for nothing.
+        (!!controllableOpen && !deferredOpen) ||
         controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue ||
         isPendingRefetch

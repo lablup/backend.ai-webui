@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
-import { useSuspenseTanQuery } from './reactQueryAlias';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 
 interface VHostVolumeInfo {
   backend: string;
@@ -14,7 +14,7 @@ interface VHostVolumeInfo {
   sftp_scaling_groups?: string[];
 }
 
-export interface VHostInfo {
+interface VHostInfo {
   allowed: string[];
   default: string;
   volume_info: {
@@ -28,7 +28,6 @@ export interface VHostInfo {
  * current-project derived atom. Suspends while loading.
  */
 export const useVHostInfo = (projectId: string) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<VHostInfo>({

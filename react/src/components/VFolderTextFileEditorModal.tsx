@@ -10,33 +10,35 @@
  the same unsaved-changes confirmation instead of being disabled outright.
 */
 import { App } from '../app-shim';
-import { loadMonacoEditor } from '../helper/monacoEditor';
-import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
+import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useThemeMode } from '../hooks/useThemeMode';
+import { useSchemaCheck } from '../hooks/useSchemaCheck';
+import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import type { RcFile } from './FileUploadManager';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import type { Monaco, OnMount } from '@monaco-editor/react';
+import { ValidationIssueList } from './ValidationIssueAlert';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Button } from '@lablup/ui-common/Button';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ValidateFunction } from 'ajv';
 import {
+  BAIAlert,
+  BAIFlex,
   BAISkeleton,
   BAIModal,
+  BAIText,
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  useTanQuery,
+  useTanMutation,
+  BAICodeEditor,
+  detectCodeLanguage,
 } from 'backend.ai-ui';
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const MonacoEditor = React.lazy(() =>
-  loadMonacoEditor().then((module) => ({
-    default: module.Editor,
-  })),
-);
 
 /**
  * The file shape `FileUploadManager.uploadFiles` accepts.
@@ -70,35 +72,39 @@ interface VFolderTextFileEditorModalProps extends Omit<
   ) => Promise<void>;
 }
 
-const detectLanguageAndMimeType = (monaco: Monaco, fileName: string) => {
-  const languages = monaco.languages.getLanguages();
-
-  for (const lang of languages) {
-    if (lang.extensions?.some((ext: string) => fileName.endsWith(ext))) {
-      const mimeType = lang.mimetypes?.[0] ?? 'text/plain';
-      return { detectedLanguage: lang.id, detectedMimeType: mimeType };
-    }
-  }
-
-  return { detectedLanguage: 'plaintext', detectedMimeType: 'text/plain' };
-};
-
 type SchemaMapping = {
-  schemaUrl: string;
+  loadValidator: () => Promise<{ default: ValidateFunction }>;
   type: 'yaml' | 'toml';
 };
 
+const FORM_NAME = 'vfolderTextFile';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
+interface TextFileFormValues {
+  /** Unset until the first edit: the editor then shows the loaded file. */
+  text?: string;
+}
+
 const definitionSchemaMap: Record<string, SchemaMapping> = {
   'model-definition.yaml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'model-definition.yml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
+    type: 'yaml',
+  },
+  'deployment-config.yaml': {
+    loadValidator: () =>
+      import('../../../resources/deployment-config.schema.json?validator'),
     type: 'yaml',
   },
   'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/service-definition.schema.json?validator'),
     type: 'toml',
   },
 };
@@ -111,30 +117,21 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   uploadFiles,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
-  const { isDarkMode } = useThemeMode();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
 
   const queryClient = useQueryClient();
-  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const detectedMimeTypeRef = useRef<string>('text/plain');
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const disposablesRef = useRef<{ dispose(): void }[]>([]);
-  const [isDirty, setIsDirty] = useState(false);
+  const formRef = useRef<FormInstance<TextFileFormValues>>(null);
+  const { afterTypingPause, validateNow, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-      disposablesRef.current.forEach((d) => d.dispose());
-      disposablesRef.current = [];
-    };
-  }, []);
+  const schemaCheck = useSchemaCheck();
+  const schemaMapping = fileInfo
+    ? definitionSchemaMap[fileInfo.name]
+    : undefined;
 
   const filePath =
     currentPath === '.'
@@ -174,12 +171,12 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     mutationFn: async () => {
       if (!fileInfo) return;
 
-      const contentToSave = editorRef.current?.getValue() ?? fileContent ?? '';
-      const blob = new Blob([contentToSave], {
-        type: detectedMimeTypeRef.current,
-      });
+      const contentToSave =
+        formRef.current?.getFieldValue('text') ?? fileContent ?? '';
+      const { mimeType } = detectCodeLanguage(fileInfo.name);
+      const blob = new Blob([contentToSave], { type: mimeType });
       const file = new File([blob], fileInfo.name, {
-        type: detectedMimeTypeRef.current,
+        type: mimeType,
       }) as UploadableFile;
 
       // Workaround: tus-js-client skips PATCH requests for 0-byte files,
@@ -240,8 +237,37 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     },
   });
 
+  // A definition file with schema issues is saved only after a confirmation.
+  const save = async () => {
+    try {
+      await validateNow();
+    } catch {
+      return; // the text changed while it was checked
+    }
+    // The list the warning-only rule rejected with, as shown above the editor.
+    const issueLists = formRef.current?.getFieldWarning('text') ?? [];
+    if (issueLists.length > 0) {
+      const isConfirmed = await modal.confirm({
+        title: t('general.ValidationIssues'),
+        content: (
+          <BAIFlex direction="column" align="stretch" gap="sm">
+            {issueLists}
+            <BAIText>{t('dialog.ask.DoYouWantToProceed')}</BAIText>
+          </BAIFlex>
+        ),
+        okText: t('button.Save'),
+        closable: true,
+      });
+      if (!isConfirmed) return;
+    }
+    if (schemaCheck.wasSkipped()) {
+      message.warning(t('general.SchemaValidationSkipped'));
+    }
+    saveMutation.mutate();
+  };
+
   const handleRequestClose = () => {
-    if (!isDirty) {
+    if (formRef.current?.getFieldValue('text') === undefined) {
       onRequestClose();
       return;
     }
@@ -282,7 +308,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
             variant="primary"
             onClick={() => {
               closeUnsavedConfirm();
-              saveMutation.mutate();
+              void save();
             }}
           />
         </HStack>
@@ -316,18 +342,24 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       okText={t('button.Save')}
       cancelText={t('button.Cancel')}
       confirmLoading={saveMutation.isPending}
-      okButtonProps={{ disabled: !!loadError }}
-      onOk={() => saveMutation.mutate()}
+      // While loading, the editor's rule is not mounted and Save would skip it.
+      okButtonProps={{ disabled: !!loadError || isFetching }}
+      onOk={save}
       isOpen={modalProps.open}
       onOpenChange={(next) => {
         if (!next) handleRequestClose();
       }}
       {...modalProps}
     >
-      <VStack gap={5} align="stretch" style={{ height: 'calc(100vh - 220px)' }}>
-        <Suspense fallback={skeletonWithPadding}>
+      <Form ref={formRef} name={FORM_NAME} component={false}>
+        <VStack
+          gap={5}
+          align="stretch"
+          style={{ height: 'calc(100vh - 220px)' }}
+        >
           {loadError ? (
             <Banner
+              role="alert"
               status="error"
               title={t('data.explorer.FailedToLoadFile')}
               description={t('data.explorer.FailedToLoadFileDescription')}
@@ -335,97 +367,66 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
           ) : isFetching ? (
             skeletonWithPadding
           ) : (
-            <MonacoEditor
-              defaultValue={fileContent ?? ''}
-              defaultPath={fileInfo?.name}
-              onChange={() => {
-                setIsDirty(true);
-              }}
-              beforeMount={(monaco) => {
-                if (fileInfo?.name) {
-                  const { detectedMimeType } = detectLanguageAndMimeType(
-                    monaco,
-                    fileInfo.name,
-                  );
-                  detectedMimeTypeRef.current = detectedMimeType;
-                }
-              }}
-              onMount={(editor, monaco) => {
-                editorRef.current = editor;
-                if (fileInfo?.name) {
-                  const { detectedLanguage } = detectLanguageAndMimeType(
-                    monaco,
-                    fileInfo.name,
-                  );
-                  const model = editor.getModel();
-                  if (model) {
-                    monaco.editor.setModelLanguage(model, detectedLanguage);
-                  }
-
-                  const mapping = definitionSchemaMap[fileInfo.name];
-                  if (mapping) {
-                    const abortController = new AbortController();
-                    abortControllerRef.current = abortController;
-                    fetch(mapping.schemaUrl, {
-                      signal: abortController.signal,
-                    })
-                      .then((res) => (res.ok ? res.json() : undefined))
-                      .then(async (schema) => {
-                        if (!schema || abortController.signal.aborted || !model)
-                          return;
-
-                        if (mapping.type === 'yaml') {
-                          const { createYamlValidator } =
-                            await import('../helper/monacoYamlValidator');
-                          disposablesRef.current.push(
-                            createYamlValidator(monaco, model, schema),
+            <>
+              {/* A bare shouldUpdate re-reads the warning on every store change,
+              a finished validation included. */}
+              <BAIFormItem noStyle shouldUpdate>
+                {(form) => {
+                  const [issueList] = form.getFieldWarning('text');
+                  return issueList ? (
+                    <BAIAlert
+                      id={ISSUES_ID}
+                      role="none"
+                      type="warning"
+                      showIcon
+                      title={t('general.ValidationIssues')}
+                      description={issueList}
+                      style={{ flexShrink: 0 }}
+                    />
+                  ) : null;
+                }}
+              </BAIFormItem>
+              <BAIFormItem
+                noStyle
+                name="text"
+                getValueProps={(text?: string) => ({
+                  value: text ?? fileContent ?? '',
+                })}
+                rules={
+                  schemaMapping && [
+                    {
+                      warningOnly: true,
+                      validator: afterTypingPause(async (text) => {
+                        const issues = await schemaCheck.check(
+                          text ?? fileContent ?? '',
+                          schemaMapping.type,
+                          schemaMapping.loadValidator,
+                        );
+                        if (issues.length > 0) {
+                          return Promise.reject(
+                            <ValidationIssueList issues={issues} />,
                           );
-
-                          const { createYamlCompletionProvider } =
-                            await import('../helper/monacoYamlCompletion');
-                          disposablesRef.current.push(
-                            createYamlCompletionProvider(monaco, model, schema),
-                          );
-                        } else if (mapping.type === 'toml') {
-                          const { registerTomlLanguage } =
-                            await import('../helper/monacoTomlLanguage');
-                          registerTomlLanguage(monaco);
-                          monaco.editor.setModelLanguage(model, 'toml');
-
-                          const { createTomlValidator } =
-                            await import('../helper/monacoTomlValidator');
-                          const disposable = createTomlValidator(
-                            monaco,
-                            model,
-                            schema,
-                          );
-                          disposablesRef.current.push(disposable);
                         }
-                      })
-                      .catch((e) => {
-                        if (
-                          e instanceof DOMException &&
-                          e.name === 'AbortError'
-                        )
-                          return;
-                        // Log unexpected errors (schema fetch, import, or init failure)
-                        // eslint-disable-next-line no-console
-                        console.warn('Schema validation setup failed:', e);
-                      });
-                  }
+                      }),
+                    },
+                  ]
                 }
-              }}
-              theme={isDarkMode ? 'vs-dark' : 'light'}
-              loading={skeletonWithPadding}
-              width={'100%'}
-              height={'100%'}
-              options={{
-                fixedOverflowWidgets: true,
-              }}
-            />
+              >
+                <BAICodeEditor
+                  // A warning adds no aria-describedby of the item's own.
+                  aria-describedby={ISSUES_ID}
+                  label={fileInfo?.name ?? t('data.explorer.EditFile')}
+                  language={detectCodeLanguage(fileInfo?.name ?? '').language}
+                  editable
+                  isLocked={isChecking}
+                  height="100%"
+                  style={{ flex: 1, minHeight: 0 }}
+                />
+              </BAIFormItem>
+            </>
           )}
-        </Suspense>
-      </VStack>
+        </VStack>
+      </Form>
       {unsavedConfirmDialog}
     </BAIModal>
   );

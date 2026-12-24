@@ -5,39 +5,35 @@
 import { AppLauncherModalFragment$key } from '../../__generated__/AppLauncherModalFragment.graphql';
 import { App } from '../../app-shim';
 import { Form, FormInstance } from '../../form-engine';
-import { useSuspendedBackendaiClient } from '../../hooks';
+import { isValidIPOrCidr } from '../../helper';
+import { isActAsDebugMode } from '../../helper/actAs';
 import {
   ServicePort,
   TemplateItem,
   useSuspendedFilteredAppTemplate,
 } from '../../hooks/useAppTemplate';
 import {
+  normalizeAllowedClientIps,
   TCP_APPS,
   useBackendAIAppLauncher,
 } from '../../hooks/useBackendAIAppLauncher';
-import {
-  AstryxFormNumberInput,
-  AstryxFormTagsInput,
-} from '../astryxFormControls';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import AppLaunchConfirmationModal from './AppLaunchConfirmationModal';
-import SFTPConnectionInfoModal from './SFTPConnectionInfoModal';
 import TCPConnectionInfoModal from './TCPConnectionInfoModal';
 import TensorboardPathModal from './TensorboardPathModal';
 import VNCConnectionInfoModal from './VNCConnectionInfoModal';
 import VSCodeDesktopConnectionModal from './VSCodeDesktopConnectionModal';
 import XRDPConnectionInfoModal from './XRDPConnectionInfoModal';
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
-import { Grid } from '@astryxdesign/core/Grid';
-import { Heading } from '@astryxdesign/core/Heading';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import { Grid } from '@lablup/ui-common/Grid';
+import { Heading } from '@lablup/ui-common/Heading';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
-// FRONTIER (ticket 17): the Form ENGINE is self-hosted since ticket 34 (live
-// again since ticket 35). The CONTROLS inside the items are Astryx now — the
-// `astryxFormControls` adapters where a `Form.Item` injects `value`/`onChange`,
-// raw Astryx components where it does not.
 import {
+  BAICheckboxInput,
+  BAINumberInput,
+  BAITagsInput,
+  BAITextInput,
   BAIFlex,
   BAIModal,
   type BAIModalProps,
@@ -46,9 +42,14 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
+
+// Carries SourceCodeView (shiki); load it when the SFTP modal first opens.
+const SFTPConnectionInfoModal = React.lazy(
+  () => import('./SFTPConnectionInfoModal'),
+);
 
 // PILOT-DECISION: antd `ModalProps` -> BUI `BAIModalProps` (§6 — a type-only
 // antd import is still an antd import). The render was already `BAIModal`, so
@@ -75,10 +76,10 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
   sessionFrgmt,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
+  const isDebugMode = isActAsDebugMode();
   const formRef = useRef<FormInstance>(null);
   const [openToPublic, setOpenToPublic] = useState<boolean>(false);
   const [tryPreferredPort, setTryPreferredPort] = useState<boolean>(false);
@@ -88,6 +89,12 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
   const [subDomainValue, setSubDomainValue] = useState<string>('');
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
+
+  // The client-IP rule only applies while the field is enabled, so toggling
+  // it must raise or clear the error instead of leaving a stale one behind.
+  useEffect(() => {
+    formRef.current?.validateFields(['clientIps']).catch(() => undefined);
+  }, [openToPublic]);
 
   const session = useFragment(
     graphql`
@@ -123,9 +130,14 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
     if (!app?.name) return;
 
     try {
-      const values = await formRef.current?.validateFields().catch(() => {
+      let values;
+      try {
+        values = await formRef.current?.validateFields();
+      } catch {
+        // Invalid input (e.g. a malformed client IP) must block the launch,
+        // not silently drop the restriction the user asked for.
         return;
-      });
+      }
       const allowedClientIps = openToPublic ? values?.clientIps : undefined;
       const preferredPort = tryPreferredPort
         ? values?.preferredPort
@@ -304,7 +316,6 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
         width={450}
         onCancel={onRequestClose}
         footer={null}
-        destroyOnHidden
         {...modalProps}
       >
         <BAIFlex direction="column" gap={'md'} align="stretch">
@@ -429,38 +440,60 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
           ) : null}
           <Form ref={formRef} layout="vertical" requiredMark={false}>
             {/* @ts-ignore */}
-            {!globalThis.isElectron && baiClient._config.openPortToPublic ? (
+            {!globalThis.isElectron && loginConfig.openPortToPublic ? (
               <Form.Item
                 name={'clientIps'}
                 tooltip={<Trans i18nKey="session.OpenToPublicDesc" />}
                 label={
                   <BAIFlex gap={'xs'}>
-                    <CheckboxInput
-                      label={t('session.OpenToPublic')}
+                    <BAICheckboxInput
                       value={openToPublic}
                       onChange={(checked) => setOpenToPublic(checked)}
-                    />
+                    >
+                      {t('session.OpenToPublic')}
+                    </BAICheckboxInput>
                   </BAIFlex>
                 }
+                rules={[
+                  {
+                    validator: async (_rule, value) => {
+                      // Inert while the field is disabled, so a stale chip
+                      // cannot block a launch that sends no IP restriction.
+                      if (!openToPublic) return;
+                      const invalidIps = _.reject(
+                        normalizeAllowedClientIps(
+                          value as Array<string> | undefined,
+                        ),
+                        isValidIPOrCidr,
+                      );
+                      if (invalidIps.length > 0) {
+                        throw new Error(
+                          `${t('credential.InvalidIP')}: ${invalidIps.join(', ')}`,
+                        );
+                      }
+                    },
+                  },
+                ]}
               >
-                <AstryxFormTagsInput
+                <BAITagsInput
                   tokenSeparators={[',', ' ']}
-                  label={t('session.OpenToPublic')}
+                  aria-label={t('session.OpenToPublic')}
                   disabled={!openToPublic}
                   placeholder={t('session.AllowedMultipleClientsIps')}
                 />
               </Form.Item>
             ) : null}
-            {baiClient._config.allowPreferredPort ? (
+            {loginConfig.allowPreferredPort ? (
               <Form.Item
                 name={'preferredPort'}
                 label={
                   <BAIFlex gap={'xs'}>
-                    <CheckboxInput
-                      label={t('session.TryPreferredPort')}
+                    <BAICheckboxInput
                       value={tryPreferredPort}
                       onChange={(checked) => setTryPreferredPort(checked)}
-                    />
+                    >
+                      {t('session.TryPreferredPort')}
+                    </BAICheckboxInput>
                   </BAIFlex>
                 }
                 rules={[
@@ -474,55 +507,56 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                   },
                 ]}
               >
-                <AstryxFormNumberInput
-                  label={t('session.TryPreferredPort')}
+                <BAINumberInput
+                  width="100%"
+                  aria-label={t('session.TryPreferredPort')}
                   placeholder="10250"
                   disabled={!tryPreferredPort}
                 />
               </Form.Item>
             ) : null}
-            {/* TODO: add debug value into baiClient._config */}
-            {/* @ts-ignore */}
-            {globalThis?.backendaiwebui?.debug ? (
+            {isDebugMode ? (
               <>
                 <Form.Item
                   label={
                     <BAIFlex gap={'xs'}>
-                      <CheckboxInput
-                        label={t('session.UseSubdomain')}
+                      <BAICheckboxInput
                         value={useSubDomain}
                         onChange={(checked) => setUseSubDomain(checked)}
-                      />
+                      >
+                        {t('session.UseSubdomain')}
+                      </BAICheckboxInput>
                     </BAIFlex>
                   }
                 >
                   {/* Not a bound field (the `Form.Item` has no `name`), so
                       the raw Astryx control is used rather than an adapter.
                       `onChange` takes the VALUE, not the event (P3). */}
-                  <TextInput
-                    label={t('session.UseSubdomain')}
-                    isLabelHidden
-                    isDisabled={!useSubDomain}
+                  <BAITextInput
+                    aria-label={t('session.UseSubdomain')}
+                    disabled={!useSubDomain}
                     value={subDomainValue}
                     onChange={(next) => setSubDomainValue(next)}
                     width="100%"
                   />
                 </Form.Item>
                 <Form.Item>
-                  <CheckboxInput
-                    label={t('session.ForceUseV1Proxy')}
+                  <BAICheckboxInput
                     value={forceUseV1Proxy}
-                    isDisabled={forceUseV2Proxy}
+                    disabled={forceUseV2Proxy}
                     onChange={(checked) => setForceUseV1Proxy(checked)}
-                  />
+                  >
+                    {t('session.ForceUseV1Proxy')}
+                  </BAICheckboxInput>
                 </Form.Item>
                 <Form.Item>
-                  <CheckboxInput
-                    label={t('session.ForceUseV2Proxy')}
+                  <BAICheckboxInput
                     value={forceUseV2Proxy}
-                    isDisabled={forceUseV1Proxy}
+                    disabled={forceUseV1Proxy}
                     onChange={(checked) => setForceUseV2Proxy(checked)}
-                  />
+                  >
+                    {t('session.ForceUseV2Proxy')}
+                  </BAICheckboxInput>
                 </Form.Item>
               </>
             ) : null}
@@ -531,17 +565,23 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
       </BAIModal>
       {session ? (
         <>
-          <BAIUnmountAfterClose>
-            <SFTPConnectionInfoModal
-              sessionFrgmt={session}
-              open={sftpModalState.open}
-              host={sftpModalState.host}
-              port={sftpModalState.port}
-              onCancel={() => {
-                setSftpModalState({ open: false, host: '127.0.0.1', port: 0 });
-              }}
-            />
-          </BAIUnmountAfterClose>
+          <Suspense fallback={null}>
+            <BAIUnmountAfterClose>
+              <SFTPConnectionInfoModal
+                sessionFrgmt={session}
+                open={sftpModalState.open}
+                host={sftpModalState.host}
+                port={sftpModalState.port}
+                onCancel={() => {
+                  setSftpModalState({
+                    open: false,
+                    host: '127.0.0.1',
+                    port: 0,
+                  });
+                }}
+              />
+            </BAIUnmountAfterClose>
+          </Suspense>
           <BAIUnmountAfterClose>
             <VNCConnectionInfoModal
               open={vncModalState.open}

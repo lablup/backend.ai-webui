@@ -3,13 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
-import { theme } from '../theme-shim';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { BAIBoardItemTitle, BAIFlex } from 'backend.ai-ui';
+import { EmptyState } from '@lablup/ui-common/EmptyState';
+import { useTheme } from '@lablup/ui-common/theme';
+import {
+  BAIBoardItemTitle,
+  BAIFlex,
+  useIsInBAIBoardItem,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,9 +25,9 @@ import { useTranslation } from 'react-i18next';
 // dashboard slot is always shown (unlike the row-level modal trigger that
 // hides itself entirely when no quota host exists).
 const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
+  const isInBoard = useIsInBAIBoardItem();
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<{
@@ -46,8 +50,13 @@ const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
       direction="column"
       align="stretch"
       style={{
-        paddingInline: token.paddingXL,
-        paddingBottom: token.padding,
+        // On a board the board pads the item.
+        ...(isInBoard
+          ? {}
+          : {
+              paddingInline: token('--spacing-8'),
+              paddingBottom: token('--spacing-4'),
+            }),
       }}
     >
       <BAIBoardItemTitle title={t('data.QuotaPerStorageVolume')} />

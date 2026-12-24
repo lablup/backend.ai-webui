@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c3c65e653e35f168ed3ced3cc5cffb7b>>
+ * @generated SignedSource<<0e360cdddc5ed95f3f55eaa4851b4c09>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,8 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type AutoScalingRuleOrderField = "CREATED_AT" | "%future added value";
+export type AutoScalingMetricSource = "INFERENCE_FRAMEWORK" | "KERNEL" | "PROMETHEUS" | "%future added value";
+export type AutoScalingRuleOrderField = "CREATED_AT" | "FIELD_ID" | "LAST_TRIGGERED_AT" | "MAX_REPLICAS" | "MAX_THRESHOLD" | "METRIC_NAME" | "METRIC_SOURCE" | "MIN_REPLICAS" | "MIN_THRESHOLD" | "PROMETHEUS_QUERY_PRESET_ID" | "STEP_SIZE" | "TIME_WINDOW" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type AutoScalingRuleOrderBy = {
   direction?: OrderDirection;
@@ -21,7 +22,17 @@ export type AutoScalingRuleFilter = {
   NOT?: ReadonlyArray<AutoScalingRuleFilter> | null | undefined;
   OR?: ReadonlyArray<AutoScalingRuleFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
   lastTriggeredAt?: NullableDateTimeFilter | null | undefined;
+  maxReplicas?: IntFilter | null | undefined;
+  maxThreshold?: DecimalFilter | null | undefined;
+  metricName?: StringFilter | null | undefined;
+  metricSource?: AutoScalingMetricSourceFilter | null | undefined;
+  minReplicas?: IntFilter | null | undefined;
+  minThreshold?: DecimalFilter | null | undefined;
+  prometheusQueryPresetId?: UUIDFilter | null | undefined;
+  stepSize?: IntFilter | null | undefined;
+  timeWindow?: IntFilter | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -36,6 +47,56 @@ export type NullableDateTimeFilter = {
   isNull?: boolean | null | undefined;
   notEquals?: string | null | undefined;
 };
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type AutoScalingMetricSourceFilter = {
+  equals?: AutoScalingMetricSource | null | undefined;
+  in?: ReadonlyArray<AutoScalingMetricSource> | null | undefined;
+  notEquals?: AutoScalingMetricSource | null | undefined;
+  notIn?: ReadonlyArray<AutoScalingMetricSource> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: any | null | undefined;
+  greaterThan?: any | null | undefined;
+  greaterThanOrEqual?: any | null | undefined;
+  lessThan?: any | null | undefined;
+  lessThanOrEqual?: any | null | undefined;
+  notEquals?: any | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
 export type DeploymentAutoScalingCardListQuery$variables = {
   deploymentId: string;
   filter?: AutoScalingRuleFilter | null | undefined;
@@ -49,6 +110,7 @@ export type DeploymentAutoScalingCardListQuery$data = {
       readonly count: number;
       readonly edges: ReadonlyArray<{
         readonly node: {
+          readonly fieldId: string;
           readonly id: string;
           readonly metricName: string;
           readonly " $fragmentSpreads": FragmentRefs<"AutoScalingRuleEditorModalFragment" | "AutoScalingRuleListNodesFragment">;
@@ -135,6 +197,13 @@ v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "fieldId",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "metricName",
   "storageKey": null
 };
@@ -186,6 +255,7 @@ return {
                     "selections": [
                       (v8/*: any*/),
                       (v9/*: any*/),
+                      (v10/*: any*/),
                       {
                         "args": null,
                         "kind": "FragmentSpread",
@@ -259,6 +329,7 @@ return {
                     "selections": [
                       (v8/*: any*/),
                       (v9/*: any*/),
+                      (v10/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -345,16 +416,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "41c9b35cb41550bd8f8cde32c8b21c1a",
+    "cacheID": "b80b085c82807c03234e71c5d226f805",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardListQuery",
     "operationKind": "query",
-    "text": "query DeploymentAutoScalingCardListQuery(\n  $deploymentId: ID!\n  $offset: Int\n  $limit: Int\n  $orderBy: [AutoScalingRuleOrderBy!]\n  $filter: AutoScalingRuleFilter\n) {\n  deployment(id: $deploymentId) {\n    autoScalingRules(offset: $offset, limit: $limit, orderBy: $orderBy, filter: $filter) {\n      count\n      edges {\n        node {\n          id\n          metricName\n          ...AutoScalingRuleListNodesFragment\n          ...AutoScalingRuleEditorModalFragment\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment AutoScalingRuleEditorModalFragment on AutoScalingRule {\n  id\n  metricSource\n  metricName\n  minThreshold\n  maxThreshold\n  stepSize\n  timeWindow\n  minReplicas\n  maxReplicas\n  prometheusQueryPresetId\n}\n\nfragment AutoScalingRuleListNodesFragment on AutoScalingRule {\n  id\n  metricSource\n  metricName\n  minThreshold\n  maxThreshold\n  stepSize\n  timeWindow\n  minReplicas\n  maxReplicas\n  prometheusQueryPresetId\n  createdAt\n  lastTriggeredAt\n  ...AutoScalingRuleEditorModalFragment\n}\n"
+    "text": "query DeploymentAutoScalingCardListQuery(\n  $deploymentId: ID!\n  $offset: Int\n  $limit: Int\n  $orderBy: [AutoScalingRuleOrderBy!]\n  $filter: AutoScalingRuleFilter\n) {\n  deployment(id: $deploymentId) {\n    autoScalingRules(offset: $offset, limit: $limit, orderBy: $orderBy, filter: $filter) {\n      count\n      edges {\n        node {\n          id\n          fieldId\n          metricName\n          ...AutoScalingRuleListNodesFragment\n          ...AutoScalingRuleEditorModalFragment\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment AutoScalingRuleEditorModalFragment on AutoScalingRule {\n  id\n  fieldId\n  metricSource\n  metricName\n  minThreshold\n  maxThreshold\n  stepSize\n  timeWindow\n  minReplicas\n  maxReplicas\n  prometheusQueryPresetId\n}\n\nfragment AutoScalingRuleListNodesFragment on AutoScalingRule {\n  id\n  metricSource\n  metricName\n  minThreshold\n  maxThreshold\n  stepSize\n  timeWindow\n  minReplicas\n  maxReplicas\n  prometheusQueryPresetId\n  createdAt\n  lastTriggeredAt\n  ...AutoScalingRuleEditorModalFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "56b6637e50dbda972f85edac73bc04b5";
+(node as any).hash = "5d3e89237ed9f0068ab20ae939f762de";
 
 export default node;

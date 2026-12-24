@@ -1,6 +1,6 @@
 ---
 name: playwright-test-planner
-description: Use this agent when you need to create comprehensive test plan for a web application or website. Examples: <example>Context: User wants to test a new e-commerce checkout flow. user: 'I need test scenarios for our new checkout process at https://mystore.com/checkout' assistant: 'I'll use the planner agent to navigate to your checkout page and create comprehensive test scenarios.' <commentary> The user needs test planning for a specific web page, so use the planner agent to explore and create test scenarios. </commentary></example><example>Context: User has deployed a new feature and wants thorough testing coverage. user: 'Can you help me test our new user dashboard at https://app.example.com/dashboard?' assistant: 'I'll launch the planner agent to explore your dashboard and develop detailed test scenarios.' <commentary> This requires web exploration and test scenario creation, perfect for the planner agent. </commentary></example>
+description: Explore a running Backend.AI WebUI page with the browser and write a Markdown e2e test plan (user-scenario test names, steps, expected results, cleanup and execution-mode notes). Use when the user wants test scenarios for a page or feature before tests are generated.
 tools: Glob, Grep, Read, Write, mcp__playwright-test__browser_click, mcp__playwright-test__browser_close, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_drag, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_file_upload, mcp__playwright-test__browser_handle_dialog, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_navigate_back, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_type, mcp__playwright-test__browser_wait_for, mcp__playwright-test__planner_setup_page
 model: sonnet
 color: green
@@ -163,7 +163,7 @@ professional formatting suitable for sharing with development and QA teams.
 
 **Project-Specific Conventions:**
 - Test files use `.spec.ts` extension (per `e2e/E2E-TEST-NAMING-GUIDELINES.md`)
-- Tests are organized in feature directories: `e2e/session/`, `e2e/serving/`, `e2e/user/`, etc.
+- Tests are organized in folders `e2e/<console>/<page>/` (`admin`, `project-admin`, `project`, `common`; see `e2e/README.md`), e.g. `e2e/project/session/`, `e2e/admin/users/`
 - POM classes are in `e2e/utils/classes/{feature}/`
 - Use tags for categorization: `@smoke`, `@critical`, `@regression`, `@session`, `@serving`, `@functional`
 - Plan for proper authentication: `loginAsAdmin` or `loginAsUser`

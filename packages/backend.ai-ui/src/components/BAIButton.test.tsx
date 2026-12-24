@@ -26,7 +26,8 @@ describe('BAIButton', () => {
         </BAIButton>,
       );
       const button = screen.getByRole('button');
-      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toHaveAttribute('aria-busy');
       expect(button).toHaveAccessibleName('Danger Button');
     });
 

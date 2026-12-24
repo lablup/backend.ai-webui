@@ -2,135 +2,224 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { atom, useSetAtom } from 'jotai';
-import { useEffect } from 'react';
+import { useSuspendedBackendaiClient } from '.';
+import { useBaiSignedRequestWithPromise } from '../helper';
+import {
+  INITIAL_FETCH_KEY,
+  useIntervalValue,
+  useSuspenseTanQuery,
+  useTanQuery,
+  useUpdatableState,
+} from 'backend.ai-ui';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useEffect, useState, useTransition } from 'react';
 
-/**
- * Every tab of a browser profile shares one cookie-backed webserver login
- * session, so the expiry must be one shared value instead of a per-tab
- * countdown. The `BackendAIWebUI.login.` prefix makes `clearLoginStorage()`
- * in `useLogout` drop it on logout.
- */
-export const LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY =
-  'BackendAIWebUI.login.sessionExpiresAt';
+/** The `BackendAIWebUI.login.` prefix makes `useLogout` drop it on logout. */
+export const LOGIN_SESSION_EXPIRY_STORAGE_KEY =
+  'BackendAIWebUI.login.sessionExpiry';
 
-/** Webserver session the stored expiry belongs to (`/server/login-check`'s `session_id`). */
-export const LOGIN_SESSION_EXPIRES_AT_SESSION_ID_STORAGE_KEY =
-  'BackendAIWebUI.login.sessionExpiresAtSessionId';
+/** The webserver drops a session only after its last second has passed. */
+const EXPIRY_GRACE_MS = 1_000;
+const EXPIRED_RECHECK_MS = 5_000;
 
-/** Expiry of the shared login session in epoch milliseconds, or null when unknown. */
-export const loginSessionExpiresAtState = atom<number | null>(null);
+interface LoginSessionExpiry {
+  /** Which login session it belongs to, see `getLoginSessionFingerprint`. */
+  session: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
+}
+
+const loginSessionExpiryState = atom<LoginSessionExpiry | null>(null);
 
 export const isLoginSessionExpiredState = atom(false);
 
-/**
- * Record an expiry learned from this tab's own extend call or from a sibling
- * tab. It may only move later: the client never shortens the session, so a
- * stale value can never sign anyone out before the server does.
- */
-export const learnLoginSessionExpiresAtState = atom(
+/** Within one session it only moves later: a slow response never shortens it. */
+const learnLoginSessionExpiryState = atom(
   null,
-  (get, set, expiresAt: number | null) => {
-    if (expiresAt === null) {
-      set(loginSessionExpiresAtState, null);
+  (get, set, expiry: LoginSessionExpiry) => {
+    const current = get(loginSessionExpiryState);
+    if (
+      current?.session === expiry.session &&
+      expiry.expiresAt <= current.expiresAt
+    ) {
       return;
     }
-    const current = get(loginSessionExpiresAtState);
-    if (current !== null && expiresAt <= current) return;
-    set(loginSessionExpiresAtState, expiresAt);
+    set(loginSessionExpiryState, expiry);
     set(isLoginSessionExpiredState, false);
   },
 );
 
-export const parseLoginSessionExpiresAt = (
-  value?: string | null,
-): number | null => {
-  if (!value) return null;
-  const time = new Date(value).getTime();
-  return Number.isNaN(time) ? null : time;
+/** The session id signs requests, so only this one-way value is stored (djb2). */
+export const getLoginSessionFingerprint = (sessionId?: string | null) => {
+  if (!sessionId) return '';
+  let hash = 5381;
+  for (let i = 0; i < sessionId.length; i++) {
+    hash = ((hash << 5) + hash + sessionId.charCodeAt(i)) >>> 0;
+  }
+  return hash.toString(36);
 };
 
-export const readLoginSessionExpiresAt = (): number | null => {
+const parseSharedExpiry = (raw: string | null): LoginSessionExpiry | null => {
+  if (!raw) return null;
   try {
-    return parseLoginSessionExpiresAt(
-      localStorage.getItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY),
+    const value = JSON.parse(raw) as Partial<LoginSessionExpiry> | null;
+    return typeof value?.session === 'string' &&
+      typeof value.expiresAt === 'number'
+      ? { session: value.session, expiresAt: value.expiresAt }
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/** What a tab of the same login session shared, or null. */
+const readSharedExpiry = (session: string): LoginSessionExpiry | null => {
+  if (!session) return null;
+  try {
+    const shared = parseSharedExpiry(
+      localStorage.getItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY),
+    );
+    return shared?.session === session ? shared : null;
+  } catch {
+    // Storage is blocked: this tab counts on its own.
+    return null;
+  }
+};
+
+const shareExpiry = (expiry: LoginSessionExpiry) => {
+  if (!expiry.session) return;
+  const shared = readSharedExpiry(expiry.session);
+  if (shared && shared.expiresAt >= expiry.expiresAt) return;
+  try {
+    localStorage.setItem(
+      LOGIN_SESSION_EXPIRY_STORAGE_KEY,
+      JSON.stringify(expiry),
     );
   } catch {
-    // Storage can be unavailable (private mode, blocked cookies).
-    return null;
-  }
-};
-
-/**
- * The stored expiry, but only when it was recorded for `sessionId`. A value left
- * behind by a replaced session (re-login without logout) must not be reused.
- */
-export const readReusableLoginSessionExpiresAt = (
-  sessionId?: string | null,
-): number | null => {
-  if (!sessionId) return null;
-  try {
-    if (
-      localStorage.getItem(LOGIN_SESSION_EXPIRES_AT_SESSION_ID_STORAGE_KEY) !==
-      sessionId
-    ) {
-      return null;
+    // Storage is full: a new tab must not start from the older expiry.
+    try {
+      localStorage.removeItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY);
+    } catch {
+      // Storage is blocked.
     }
-  } catch {
-    return null;
-  }
-  return readLoginSessionExpiresAt();
-};
-
-/**
- * Publish an expiry to the sibling tabs. Writing an earlier value is skipped so
- * a slow response cannot roll the shared expiry back.
- */
-export const publishLoginSessionExpiresAt = (
-  expires: string,
-  sessionId?: string | null,
-): void => {
-  const incoming = parseLoginSessionExpiresAt(expires);
-  if (incoming === null) return;
-  const stored = readLoginSessionExpiresAt();
-  if (stored !== null && incoming <= stored) return;
-  try {
-    localStorage.setItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, expires);
-    if (sessionId) {
-      localStorage.setItem(
-        LOGIN_SESSION_EXPIRES_AT_SESSION_ID_STORAGE_KEY,
-        sessionId,
-      );
-    } else {
-      localStorage.removeItem(LOGIN_SESSION_EXPIRES_AT_SESSION_ID_STORAGE_KEY);
-    }
-  } catch {
-    // Storage can be unavailable; the tab still counts down from its own value.
   }
 };
 
 /**
- * Mirror the stored expiry into `loginSessionExpiresAtState` and keep it in
- * sync with the other tabs. `storage` never fires in the tab that wrote the
- * value, so the writer updates the atom itself.
+ * The expiry of this tab's login session, shared by every tab of that session.
+ * A tab ends its session only when the server says it is over; the local clock
+ * decides when to ask, and decides alone when the server does not answer.
  */
-export const useSyncLoginSessionExpiresAt = (): void => {
-  'use memo';
-  const learnExpiresAt = useSetAtom(learnLoginSessionExpiresAtState);
+export const useLoginSessionExpiration = () => {
+  const baiClient = useSuspendedBackendaiClient();
+  const request = useBaiSignedRequestWithPromise();
+  const session = getLoginSessionFingerprint(baiClient._config._session_id);
 
+  const expiry = useAtomValue(loginSessionExpiryState);
+  const learnExpiry = useSetAtom(learnLoginSessionExpiryState);
+  const isExpired = useAtomValue(isLoginSessionExpiredState);
+  const setIsExpired = useSetAtom(isLoginSessionExpiredState);
+  const expiresAt = expiry?.session === session ? expiry.expiresAt : null;
+
+  const [isExtending, startTransition] = useTransition();
+  const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
+
+  useSuspenseTanQuery({
+    queryKey: ['TimeContainerExpires', session, fetchKey],
+    queryFn: async () => {
+      // The endpoint always extends and nothing else reports the expiry, so a
+      // new tab reads what its sibling shared instead of extending again.
+      const shared =
+        fetchKey === INITIAL_FETCH_KEY ? readSharedExpiry(session) : null;
+      if (shared && shared.expiresAt > Date.now()) {
+        learnExpiry(shared);
+        return true;
+      }
+      try {
+        const { expires } = await request<{ expires?: string }>({
+          method: 'POST',
+          url: `/server/extend-login-session`,
+        });
+        const extended = { session, expiresAt: Date.parse(expires ?? '') };
+        if (Number.isNaN(extended.expiresAt)) return false;
+        learnExpiry(extended);
+        shareExpiry(extended);
+        return true;
+      } catch (error) {
+        const { statusCode } = error as { statusCode?: number };
+        // A webserver without the endpoint: its GET catch-all answers 405.
+        if (statusCode === 404 || statusCode === 405) return false;
+        throw error;
+      }
+    },
+    staleTime: 1000,
+  });
+
+  const [sessionChangeCount, setSessionChangeCount] = useState(0);
   useEffect(() => {
-    learnExpiresAt(readLoginSessionExpiresAt());
+    // A renewal between the query above and this listener fires no event here.
+    const shared = readSharedExpiry(session);
+    if (shared) learnExpiry(shared);
+
     const handleStorage = (event: StorageEvent) => {
-      // A null key means localStorage.clear(), which drops our key too.
+      // A null key is `localStorage.clear()`.
       if (
         event.key !== null &&
-        event.key !== LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY
+        event.key !== LOGIN_SESSION_EXPIRY_STORAGE_KEY
       ) {
         return;
       }
-      learnExpiresAt(parseLoginSessionExpiresAt(event.newValue));
+      const incoming = parseSharedExpiry(event.newValue);
+      if (session && incoming?.session === session) {
+        learnExpiry(incoming);
+      } else {
+        // Another tab logged out or signed in: this session may be over.
+        setSessionChangeCount((count) => count + 1);
+      }
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, [learnExpiresAt]);
+  }, [session, learnExpiry]);
+
+  const isCountdownOver = useIntervalValue(
+    () => expiresAt !== null && expiresAt + EXPIRY_GRACE_MS <= Date.now(),
+    1000,
+    String(expiresAt),
+  );
+
+  useTanQuery({
+    queryKey: [
+      'LoginSessionCheck',
+      session,
+      expiresAt,
+      isCountdownOver,
+      sessionChangeCount,
+    ],
+    queryFn: async ({ signal }) => {
+      const shared = readSharedExpiry(session);
+      if (isCountdownOver && shared && shared.expiresAt > Date.now()) {
+        learnExpiry(shared);
+        return true;
+      }
+      const isAlive = await request<{ authenticated?: boolean }>({
+        method: 'POST',
+        url: `/server/login-check`,
+      }).then(
+        (result) => result.authenticated !== false,
+        () => !isCountdownOver,
+      );
+      if (!isAlive && !signal.aborted) setIsExpired(true);
+      return isAlive;
+    },
+    enabled: isCountdownOver || sessionChangeCount > 0,
+    refetchInterval: isCountdownOver ? EXPIRED_RECHECK_MS : false,
+  });
+
+  return {
+    /** Epoch milliseconds, or null when the server cannot extend a session. */
+    expiresAt,
+    isExpired,
+    isExtending,
+    extend: () => startTransition(() => updateFetchKey()),
+  };
 };

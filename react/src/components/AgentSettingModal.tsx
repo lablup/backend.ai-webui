@@ -10,54 +10,52 @@ import { AgentSettingModalMutation } from '../__generated__/AgentSettingModalMut
 import { AgentSettingModalQuery } from '../__generated__/AgentSettingModalQuery.graphql';
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
-import { useSuspendedBackendaiClient } from '../hooks';
 import BAIFormItem from './BAIFormItem';
-import { AstryxFormSwitch } from './astryxFormControls';
 import {
   BAIAdminResourceGroupSelect,
   BAIModal,
   BAIModalProps,
   toLocalId,
+  BAISwitch,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
 
+export const AgentSettingQuery = graphql`
+  query AgentSettingModalQuery {
+    ...BAIAdminResourceGroupSelect_resourceGroupsFragment
+  }
+`;
+
 interface AgentSettingModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<AgentSettingModalQuery>;
   agentNodeFrgmt?: AgentSettingModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
 }
 
 const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
+  queryRef,
   agentNodeFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const baiClient = useSuspendedBackendaiClient();
 
   const formRef = useRef<FormInstance<AgentSettingModalFragment$data> | null>(
     null,
   );
 
-  const queryRef = useLazyLoadQuery<AgentSettingModalQuery>(
-    graphql`
-      query AgentSettingModalQuery {
-        ...BAIAdminResourceGroupSelect_resourceGroupsFragment
-      }
-    `,
-    {},
-    {
-      fetchPolicy: baiClient?.supports('admin-resource-group-select')
-        ? 'network-only'
-        : 'store-only',
-    },
+  const resourceGroupsQuery = usePreloadedQuery<AgentSettingModalQuery>(
+    AgentSettingQuery,
+    queryRef,
   );
 
   const agent = useFragment(
@@ -87,9 +85,10 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
   return (
     <BAIModal
       {...modalProps}
+      // The component stays mounted to keep its resource group query; only the form resets.
+      unmountOnClose
       title={t('agent.AgentSetting')}
       onCancel={() => onRequestClose()}
-      destroyOnHidden
       width={400}
       confirmLoading={isInFlightCommitModifyAgentSetting}
       onOk={() => {
@@ -101,18 +100,14 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                 id: toLocalId(agent?.id ?? ''),
                 props: {
                   schedulable: values.schedulable,
-                  ...(baiClient?.supports('admin-resource-group-select') && {
-                    scaling_group: values.scaling_group,
-                  }),
+                  scaling_group: values.scaling_group,
                 },
               },
               updater: (store) => {
                 const agentRecord = store.get(agent?.id || '');
                 if (agentRecord) {
                   agentRecord.setValue(values.schedulable, 'schedulable');
-                  if (baiClient?.supports('admin-resource-group-select')) {
-                    agentRecord.setValue(values.scaling_group, 'scaling_group');
-                  }
+                  agentRecord.setValue(values.scaling_group, 'scaling_group');
                 }
               },
               onCompleted(res, errors) {
@@ -138,26 +133,24 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
         preserve={false}
         initialValues={{ ...agent }}
       >
-        {baiClient?.supports('admin-resource-group-select') && (
-          <BAIFormItem
-            name="scaling_group"
+        <BAIFormItem
+          name="scaling_group"
+          label={t('agent.ResourceGroup')}
+          required={true}
+        >
+          <BAIAdminResourceGroupSelect
             label={t('agent.ResourceGroup')}
-            required={true}
-          >
-            <BAIAdminResourceGroupSelect
-              label={t('agent.ResourceGroup')}
-              isLabelHidden
-              queryRef={queryRef}
-            />
-          </BAIFormItem>
-        )}
+            isLabelHidden
+            queryRef={resourceGroupsQuery}
+          />
+        </BAIFormItem>
         <BAIFormItem
           name="schedulable"
           label={t('agent.Schedulable')}
           valuePropName="checked"
           required={true}
         >
-          <AstryxFormSwitch label={t('agent.Schedulable')} />
+          <BAISwitch aria-label={t('agent.Schedulable')} />
         </BAIFormItem>
       </Form>
     </BAIModal>

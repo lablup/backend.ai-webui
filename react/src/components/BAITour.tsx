@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Tour, type TourProps, useTour } from '@astryxdesign/lab';
+import { Tour, type TourProps, useTour } from '@lablup/ui-common/lab';
 import React, { useEffect, useEffectEvent } from 'react';
 
-export interface BAITourProps extends TourProps {
+interface BAITourProps extends TourProps {
   /**
    * Ordered scroll targets, one per RENDERED `TourStep` (skip steps that are
    * not rendered). When a step activates and its target sits outside the
@@ -20,7 +20,6 @@ export interface BAITourProps extends TourProps {
 const ActiveTargetScroller: React.FC<{
   targets: Array<HTMLElement | null | undefined>;
 }> = ({ targets }) => {
-  'use memo';
   const tour = useTour();
   const activeStepIndex = tour?.activeStepIndex ?? -1;
 
@@ -52,7 +51,6 @@ const BAITour: React.FC<BAITourProps> = ({
   children,
   ...tourProps
 }) => {
-  'use memo';
   return (
     <Tour {...tourProps}>
       {scrollTargets ? <ActiveTargetScroller targets={scrollTargets} /> : null}

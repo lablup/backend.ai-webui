@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Banner } from '@astryxdesign/core/Banner';
-import { Link } from '@astryxdesign/core/Link';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Link } from '@lablup/ui-common/Link';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -23,7 +23,6 @@ const VNCConnectionInfoModal: React.FC<VNCConnectionInfoModalProps> = ({
   port,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const vncDisplayUrl = `vnc://${host}:${port}`;
   const vncHref = `vnc://${host}:${port}`;
@@ -31,16 +30,20 @@ const VNCConnectionInfoModal: React.FC<VNCConnectionInfoModalProps> = ({
   return (
     <BAIModal title={t('session.VNCconnection')} footer={null} {...modalProps}>
       <BAIFlex direction="column" align="stretch" gap="md">
-        <Banner status="info" title={t('session.UseYourFavoriteVNCApp')} />
+        <Banner
+          role="status"
+          status="info"
+          title={t('session.UseYourFavoriteVNCApp')}
+        />
         <BAIMetadataList
           columns="single"
           title={t('session.ConnectionInformation')}
         >
-          <MetadataListItem label="VNC URL">
+          <BAIMetadataListItem label="VNC URL">
             <Link href={vncHref} target="_blank">
               {vncDisplayUrl}
             </Link>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAIFlex>
     </BAIModal>

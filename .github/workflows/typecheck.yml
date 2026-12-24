@@ -1,6 +1,7 @@
 # Per-package `tsc --noEmit`, the backend.ai-client package checks (lint/test/
-# build, formerly backend-ai-client-ci.yml), and the Relay drift check
-# (formerly relay-drift.yml) — one job, lanes run as parallel shell processes.
+# build, formerly backend-ai-client-ci.yml), the Relay drift check (formerly
+# relay-drift.yml) and the search-index drift check (ADR 0003) — one job, lanes
+# run as parallel shell processes.
 # The per-package naming the old 5-job matrix provided now comes from the
 # `::group::` / `::error title=` annotations each lane emits.
 #
@@ -18,6 +19,7 @@ on:
       - "packages/backend.ai-client/**"
       - "packages/backend.ai-agent-cli/**"
       - "packages/backend.ai-docs-toolkit/**"
+      - "packages/backend.ai-review-overlay/**"
       - "src/**"
       - "tsconfig.json"
       - "pnpm-lock.yaml"
@@ -27,6 +29,7 @@ on:
       - "relay.config.js"
       - "relay-base.config.js"
       - "package.json"
+      - "resources/i18n/en.json"
       - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
@@ -36,6 +39,7 @@ on:
       - "packages/backend.ai-client/**"
       - "packages/backend.ai-agent-cli/**"
       - "packages/backend.ai-docs-toolkit/**"
+      - "packages/backend.ai-review-overlay/**"
       - "src/**"
       - "tsconfig.json"
       - "pnpm-lock.yaml"
@@ -45,6 +49,7 @@ on:
       - "relay.config.js"
       - "relay-base.config.js"
       - "package.json"
+      - "resources/i18n/en.json"
 
 permissions:
   contents: read
@@ -69,25 +74,33 @@ jobs:
       # tags actually produce, not a stale `__generated__`.
       - name: Run relay-compiler
         run: pnpm run relay
+      # A key the build cannot find in en.json fails here (ADR 0003).
+      - name: Build the search index
+        run: pnpm run search-index
       # Lanes:
       #   root       — root tsconfig.json covers src/** (client library +
       #                wsproxy); its `noEmit` is unset, hence the explicit flag.
-      #   react      — also pulls in ../packages/backend.ai-{ui,client}/src via
-      #                `paths`, so this lane catches a BUI change breaking the
-      #                app. Excludes BUI's tests/stories (the backend.ai-ui
-      #                lane covers those).
+      #   react      — also type-checks the backend.ai-ui source files the app
+      #                imports (`@backend.ai/source` export condition) and
+      #                ../packages/backend.ai-client/src (`paths`), so this
+      #                lane catches a BUI change breaking the app.
       #   backend.ai-ui / backend.ai-client / backend.ai-agent-cli /
-      #   backend.ai-docs-toolkit — each package's own tsconfig.
+      #   backend.ai-docs-toolkit / backend.ai-review-overlay — each package's
+      #                own tsconfig.
+      #   review-overlay-host — the overlay client under the Chrome
+      #                extension's flags (ADR 0008).
       #   client-*   — the backend.ai-client package checks that used to live
       #                in backend-ai-client-ci.yml. The agent-cli's matching
       #                lint/build/test trio lives in vitest-agent-cli.yml,
-      #                whose filter also covers the checkout data it reads.
+      #                whose filter also covers the checkout data it reads;
+      #                the review overlay's lint/test pair lives in
+      #                vitest-review-overlay.yml.
       # All tsc lanes are --noEmit and the client build writes only dist/, so
       # nothing here can dirty the __generated__ scope the drift check reads.
       - name: Typecheck and package checks (parallel)
         run: |
           set +e
-          names=(root react backend.ai-ui backend.ai-client backend.ai-agent-cli backend.ai-docs-toolkit client-lint client-test client-build)
+          names=(root react backend.ai-ui backend.ai-client backend.ai-agent-cli backend.ai-docs-toolkit backend.ai-review-overlay review-overlay-host client-lint client-test client-build)
           cmds=(
             "pnpm exec tsc --noEmit -p tsconfig.json"
             "pnpm --prefix ./react exec tsc --noEmit"
@@ -95,6 +108,8 @@ jobs:
             "pnpm --filter backend.ai-client exec tsc --noEmit"
             "pnpm --filter backend.ai-agent-cli exec tsc --noEmit"
             "pnpm --filter backend.ai-docs-toolkit exec tsc --noEmit"
+            "pnpm --filter backend.ai-review-overlay exec tsc --noEmit"
+            "pnpm --filter backend.ai-review-overlay exec tsc --noEmit -p tsconfig.host.json"
             "pnpm --filter backend.ai-client run lint"
             "pnpm --filter backend.ai-client run test"
             "pnpm --filter backend.ai-client run build"
@@ -115,22 +130,20 @@ jobs:
           exit $fail
       # Guarded !cancelled() so a tsc failure does not hide drift and drift
       # does not preempt the type errors. Mirrors `check_relay_drift` in
-      # scripts/verify.sh. Uses `git status --porcelain` (not `git diff`) so
-      # newly-added generated files — e.g. when a PR adds a new fragment — are
-      # detected too; plain diff only sees tracked files.
+      # scripts/verify.sh.
       - name: Check for drift in __generated__
         if: ${{ !cancelled() }}
-        run: |
-          dirty=$(git status --porcelain -- \
-            'react/src/__generated__' \
-            'packages/backend.ai-ui/src/__generated__')
-          if [ -n "$dirty" ]; then
-            echo "$dirty"
-            echo ""
-            echo "::error title=Relay drift::Relay generated artifacts are out of sync. Run \`pnpm relay\` locally and commit the changes under __generated__."
-            git diff -- \
-              'react/src/__generated__' \
-              'packages/backend.ai-ui/src/__generated__' || true
-            exit 1
-          fi
-          echo "Relay generated artifacts are up to date."
+        run: bash scripts/check-generated-drift.sh Relay "pnpm relay" react/src/__generated__ packages/backend.ai-ui/src/__generated__
+      # Mirrors check_search_index_drift in scripts/verify.sh.
+      - name: Check for drift in the search index
+        if: ${{ !cancelled() }}
+        run: bash scripts/check-generated-drift.sh "Search index" "pnpm run search-index" react/src/generated/searchIndex.json
+      # Mirrors the "Single Astryx core" lane in scripts/verify.sh (ADR 0009).
+      - name: Check for a second @astryxdesign/core
+        if: ${{ !cancelled() }}
+        run: node scripts/migration-gates/single-astryx-core-gate.mjs
+      # A pin to a lablup/ui-common PR preview (or a local build) verifies an
+      # unmerged change; it fails here until repinned to a canary or release.
+      - name: Check the ui-common pin is released
+        if: ${{ !cancelled() }}
+        run: node scripts/ui-common-pin.mjs --check

@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Banner } from '@astryxdesign/core/Banner';
-import { Link } from '@astryxdesign/core/Link';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Link } from '@lablup/ui-common/Link';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -23,24 +23,26 @@ const XRDPConnectionInfoModal: React.FC<XRDPConnectionInfoModalProps> = ({
   port,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const rdpUrl = `rdp://${host}:${port}`;
 
   return (
     <BAIModal title={t('session.XRDPconnection')} footer={null} {...modalProps}>
       <BAIFlex direction="column" align="stretch" gap="md">
-        <Banner status="info" title={t('session.UseYourFavoriteMSTSCApp')} />
+        <Banner
+          role="status"
+          status="info"
+          title={t('session.UseYourFavoriteMSTSCApp')}
+        />
         <BAIMetadataList
           columns="single"
           title={t('session.ConnectionInformation')}
         >
-          <MetadataListItem label="RDP URL">
+          <BAIMetadataListItem label="RDP URL">
             <Link href={rdpUrl} target="_blank">
               {rdpUrl}
             </Link>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAIFlex>
     </BAIModal>

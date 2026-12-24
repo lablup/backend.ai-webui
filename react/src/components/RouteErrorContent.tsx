@@ -2,12 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  routeErrorScreenAtom,
+  type RouteErrorKind,
+} from '../helper/routeErrorScreen';
 import { useThemeMode } from '../hooks/useThemeMode';
-import { theme } from '../theme-shim';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
-import React from 'react';
+import { useSetAtom } from 'jotai';
+import React, { useLayoutEffect } from 'react';
 
 /**
  * Shared minimal composition for route-level error states (invalid project,
@@ -29,23 +34,36 @@ export interface RouteErrorSegment {
 }
 
 interface RouteErrorContentProps {
+  /** What kind of dead end this is; the tab title and `bai_navigate` read it. */
+  kind: RouteErrorKind;
+  /** The heading as plain text; also the tab title. */
+  label: string;
   /** Path segments for the pill; omit to hide the pill entirely. */
   segments?: RouteErrorSegment[];
-  title: React.ReactNode;
+  /** Rich heading, when it needs markup `label` cannot carry. Defaults to `label`. */
+  title?: React.ReactNode;
   description?: React.ReactNode;
   /** Action area under the copy (e.g. a primary navigation button). */
   extra?: React.ReactNode;
 }
 
 const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
+  kind,
+  label,
   segments,
   title,
   description,
   extra,
 }) => {
-  'use memo';
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
+  const setRouteErrorScreen = useSetAtom(routeErrorScreenAtom);
+
+  // A layout effect, so the screen also clears when a suspending route hides it.
+  useLayoutEffect(() => {
+    setRouteErrorScreen({ kind, label });
+    return () => setRouteErrorScreen(null);
+  }, [kind, label, setRouteErrorScreen]);
 
   // Splash-derived warm palette: the broken-segment ink needs ~4.5:1 on the
   // pill background, so light mode uses a darker orange than the raw accent.
@@ -53,7 +71,9 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
   const brokenInk = isDarkMode ? '#F2A045' : '#B25400';
 
   const separator = (
-    <span style={{ color: token.colorTextQuaternary, opacity: 0.6 }}>/</span>
+    <span style={{ color: token('--color-text-quaternary'), opacity: 0.6 }}>
+      /
+    </span>
   );
 
   return (
@@ -70,7 +90,7 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
       <BAIFlex
         direction="column"
         align="center"
-        style={{ maxWidth: 640, padding: token.paddingLG }}
+        style={{ maxWidth: 640, padding: token('--spacing-6') }}
       >
         {segments?.length ? (
           <BAIFlex
@@ -80,13 +100,13 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
             justify="center"
             aria-hidden="true"
             style={{
-              marginBottom: token.marginLG,
+              marginBottom: token('--spacing-6'),
               padding: '9px 18px',
               borderRadius: 999,
-              backgroundColor: token.colorBgContainer,
-              border: `1px solid ${token.colorBorderSecondary}`,
-              fontFamily: token.fontFamilyCode,
-              fontSize: token.fontSize,
+              backgroundColor: token('--color-background-surface'),
+              border: `1px solid ${token('--color-border')}`,
+              fontFamily: token('--font-family-code'),
+              fontSize: token('--font-size-base'),
             }}
           >
             {separator}
@@ -113,7 +133,7 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
                     {segment.text}
                   </span>
                 ) : (
-                  <span style={{ color: token.colorTextQuaternary }}>
+                  <span style={{ color: token('--color-text-quaternary') }}>
                     {segment.text}
                   </span>
                 )}
@@ -123,7 +143,7 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
         ) : null}
 
         {/* antd `Typography.Title level={4}` overridden to
-            `fontSize: token.fontSizeHeading3`, i.e. the headline RENDERED at
+            `fontSize: token('--font-size-2xl')`, i.e. the headline RENDERED at
             24px. The letter-spacing / line-height hand-tuning is still dropped
             (Astryx's heading scale is theme-owned), but the SIZE is restored:
             on the antd type ramp (`ANTD_ALIGN_TOKENS`) 24px is heading-3.
@@ -134,7 +154,7 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
           justify="center"
           style={{ margin: 0, maxWidth: 560 }}
         >
-          {title}
+          {title ?? label}
         </Heading>
 
         {description ? (
@@ -142,14 +162,14 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
             color="secondary"
             justify="center"
             display="block"
-            style={{ marginTop: token.marginSM }}
+            style={{ marginTop: token('--spacing-3') }}
           >
             {description}
           </Text>
         ) : null}
 
         {extra ? (
-          <div style={{ marginTop: token.marginXL }}>{extra}</div>
+          <div style={{ marginTop: token('--spacing-8') }}>{extra}</div>
         ) : null}
       </BAIFlex>
     </BAIFlex>

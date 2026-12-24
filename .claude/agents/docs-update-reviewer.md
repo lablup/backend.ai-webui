@@ -1,6 +1,6 @@
 ---
 name: docs-update-reviewer
-description: Use this agent to review and improve written user manual documentation. It checks for accuracy, consistency, style compliance, translation quality, and completeness across all languages. Examples: <example>Context: Documentation has been written and needs quality review. user: 'Review the docs that were just written' assistant: 'I'll use the docs-update-reviewer agent to review and improve the documentation.' <commentary> The user wants quality review of newly written docs, which is exactly what this reviewer agent does. </commentary></example><example>Context: User wants to verify documentation quality before merging. user: 'Check the documentation changes for any issues before I submit the PR' assistant: 'I'll launch the docs-update-reviewer to check accuracy, consistency, and translation quality.' <commentary> Pre-merge documentation review is the core purpose of this agent. </commentary></example>
+description: Review written or changed user manual pages for accuracy against the code and i18n labels, style-guide and terminology compliance, cross-language parity, and translation quality, then apply the fixes. Use after docs-update-writer or before merging a docs PR.
 tools: Glob, Grep, Read, Write, Edit, Bash
 model: opus
 color: red
@@ -91,9 +91,10 @@ Check for consistency across the documentation:
 - [ ] H1 for page title, H2 for major sections, H3 for subsections
 - [ ] Bullet lists (`-`) for features/options
 - [ ] Numbered lists (`1.`) for step-by-step procedures
-- [ ] Indented blocks (3 spaces) for notes/warnings
-- [ ] Image format: `![](images/filename.png)`
-- [ ] Cross-reference format: `[text <ref>](#section <ref>)`
+- [ ] Admonitions (`:::note`, `:::warning`, ...) for new notes/warnings (3-space indented notes are legacy)
+- [ ] Image format: `![](images/filename.webp)`
+- [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.webp)`
+- [ ] Cross-reference format: `[Display Text](#anchor-id)`
 - [ ] Professional, instructional tone throughout
 - [ ] Second person ("You can...", "Click the...")
 - [ ] Active voice preferred
@@ -163,14 +164,32 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
 ### Step 7: Image and Reference Review
 
 #### Images
-- [ ] All `![](images/filename.png)` references point to existing files
-- [ ] Image filenames use `snake_case.png` convention
+- [ ] All `![](images/filename.webp)` references point to existing files
+- [ ] Image filenames use `snake_case.webp` convention
 - [ ] Images are placed after introductory text, not before
 - [ ] TODO comments are added for screenshots that need to be captured
 - [ ] No broken image references
+- [ ] Every modified screenshot visibly changed (match the forced list by file stem: the capturer forces `foo.png`, the diff holds `foo.webp`). `docs-screenshot-capturer` copies captures through the `docs-toolkit accept:images` gate, so a modified screenshot that looks the same as `main`'s should not be in the diff. Re-check with the gate in dry-run. Revert an `unchanged` file (`git checkout "$base" -- <file>`) unless your prompt lists it as forced by the capturer (docs-lead always passes that list, `none` included); only when your prompt has no such list at all, report it as a warning instead of reverting:
+  ```bash
+  rm -rf /tmp/gate-check
+  pnpm --filter backend.ai-docs-toolkit build   # dist/ is gitignored
+  base=$(git merge-base origin/main HEAD)
+  git diff --name-only --diff-filter=M "$base" -- 'packages/backend.ai-webui-docs/src/*/images/*.webp' |
+  while read -r f; do
+    lang=$(basename "$(dirname "$(dirname "$f")")")
+    mkdir -p "/tmp/gate-check/$lang/new" "/tmp/gate-check/$lang/old"
+    cp "$f" "/tmp/gate-check/$lang/new/"
+    # Git LFS: `git cat-file --filters` would print the pointer (.lfsconfig excludes these paths)
+    (set -o pipefail; git cat-file blob "$base:$f" | git -c lfs.fetchexclude= lfs smudge -- "$f") > "/tmp/gate-check/$lang/old/$(basename "$f")"
+  done
+  for d in /tmp/gate-check/*/; do
+    [ -d "${d}new" ] || continue   # no modified screenshot: the glob did not match
+    pnpm --filter backend.ai-webui-docs exec docs-toolkit accept:images --from "${d}new" --to "${d}old" --dry-run
+  done
+  ```
 
 #### Cross-References
-- [ ] Internal links use correct format: `[text <ref>](#section <ref>)`
+- [ ] Internal links use correct format: `[Display Text](#anchor-id)`
 - [ ] Referenced sections exist
 - [ ] No circular references
 - [ ] Related documentation is properly linked

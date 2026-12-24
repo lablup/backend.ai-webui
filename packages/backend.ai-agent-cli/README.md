@@ -406,9 +406,9 @@ exists, and a verdict.
 ### Version alignment
 
 The SDL is a snapshot; the manager you are talking to is not necessarily at the
-same version. `whoami`, `schema show` — and `query` / `explain` once they land —
-compare the manager against the `Added in` / `Deprecated since` markers and warn
-once, on **stderr**:
+same version. `whoami`, `schema show`, `query` and `explain` compare the manager
+against the `Added in` / `Deprecated since` markers and warn once, on
+**stderr**:
 
 ```
 warning: schema is not aligned with manager 26.8.0rc1: 97 not in the manager yet
@@ -419,11 +419,21 @@ warning: schema is not aligned with manager 26.8.0rc1: 97 not in the manager yet
 `--strict` refuses instead: exit **1**, code `version_mismatch`, same hint. The
 verdict is also part of the data, so `--json` carries it.
 
+Each command narrows the comparison to what it touched: `schema show` and
+`explain` to the entry they resolved (plus the enum value an `=VALUE` names),
+`query` to every `Type.field`, `Enum.VALUE`, variable type and input-object
+field its document names — including the fields inside a `--var` value, since a
+filter input usually carries no marker of its own while its fields do. `query`
+runs the gate **before** the request, so `--strict` refuses a document the
+manager cannot answer instead of sending it.
+
 The manager version is read from `GET <endpoint>/func/`, which answers
 `{ version, manager }` — the same call the WebUI client makes
 (`packages/backend.ai-client/src/client.ts`, `get_manager_version` →
-`getServerVersion` → `newPublicRequest('GET', '/')`, rewritten to `/func/` in
-SESSION mode). `/server/version` is the fallback. The answer is cached per
+`getServerVersion` → `GET /`, rewritten to `/func/` in SESSION mode).
+`/server/version` is the fallback. A manager with lablup/backend.ai#16736
+answers only a signed-in session, so `init` and `doctor` without one report
+that the version needs `login`. The answer is cached per
 process, so a run asks once. Introspection is attempted **opportunistically**
 (`{ __schema { queryType { name } } }`, once) purely to confirm the GraphQL
 endpoint answers; a manager with introspection disabled reports nothing and the
@@ -755,7 +765,7 @@ carries `requires: "superadmin"`.
 
 This matters because permission to run a query is not permission to open the
 page: an ordinary account may legitimately list its own keypairs while the only
-keypair *page* is admin-only. The one-line stderr notice carries it too:
+keypair _page_ is admin-only. The one-line stderr notice carries it too:
 
 ```
 links: 1 — resource_preset (admin) https://webui.example.com/admin/environment?tab=preset
@@ -772,10 +782,10 @@ is the same one the admin-wide field returns (`myKeypairs` and
 at the field. `SELF_SCOPED_LIST_BY_ROOT_FIELD` in `src/query/links.ts` overrides
 the type table for those:
 
-| Root field          | Link                                                        |
-| ------------------- | ----------------------------------------------------------- |
-| `customized_images` | `/my-environment` — the page that runs this very field       |
-| `myKeypairs`        | **none** — see below                                          |
+| Root field          | Link                                                   |
+| ------------------- | ------------------------------------------------------ |
+| `customized_images` | `/my-environment` — the page that runs this very field |
+| `myKeypairs`        | **none** — see below                                   |
 
 `myKeypairs` gets no link at all. `/my-environment` is not a keypair page: it
 renders `CustomizedImageList` only (images). The single keypair list in the app
@@ -877,12 +887,14 @@ fields:
 
 `docs` is `<page-slug>#<english-heading-anchor>`; the resolver checks that the
 heading exists and builds the deployed URL through the same builder `search`
-uses. `variant` is the Astryx `Badge` variant the WebUI paints the value with
-(`packages/backend.ai-ui/src/helper/astryxTagVariant.ts`), which is also where
-the value vocabularies were read off.
+uses. `variant` is the Astryx `Badge` variant the WebUI paints the value with,
+or — for settled values drawn as a Token — the Badge variant
+`tokenColorForStatus` derives the Token colour from
+(`packages/backend.ai-ui/src/helper/astryxTagVariant.ts`, which is also where
+the value vocabularies were read off).
 
 Only types worth a human's sentence are curated — the ones whose values the UI
-renders as badges and whose meaning the SDL does not carry. Everything else
+renders as badges or tokens and whose meaning the SDL does not carry. Everything else
 answers from `auto`/`heuristic` and prints `MISSING` for the rest; a new schema
 field is never a hard failure.
 
@@ -971,7 +983,10 @@ writes into the installed skill as `references/agent-block.md`.
 `--write` replaces everything between
 `<!-- BAI-AGENT:start -->` and `<!-- BAI-AGENT:end -->`; prose outside the
 markers survives, and a second run is a no-op (`outcome: unchanged`). With no
-markers in the file it inserts after the ASTRYX block and its notes.
+markers in the file it inserts after the UI-COMMON block and its notes (the
+`<!-- ASTRYX:END -->` block in an older checkout), or appends when there is neither.
+The result's `anchor` names which: `markers`, `after-ui-common`, `after-astryx`
+or `append`.
 
 In this checkout `CLAUDE.md` is a symlink to `AGENTS.md`, so `--write` edits the
 file behind it and git reports `AGENTS.md` as the changed path.
@@ -989,8 +1004,10 @@ a repository-level `.claude/skills` entry, so a checkout gets it the same way
 any other machine does (`pnpm run bai-agent init --skill --no-login`). It
 carries what the block deliberately does not: the preflight and login procedure, when to answer
 directly versus point the user at the WebUI, the neighbouring skills'
-boundaries, and `references/query-cookbook.md` — ready-to-run documents that
-`src/init/skill.test.ts` re-validates against the SDL.
+boundaries, `references/query-cookbook.md` — ready-to-run documents that
+`src/init/skill.test.ts` re-validates against the SDL — and
+`references/webui-browser.md`, the guide to operating the WebUI itself through
+agent-browser and the WebMCP tools it registers (ADR 0025).
 
 ## Output contract
 

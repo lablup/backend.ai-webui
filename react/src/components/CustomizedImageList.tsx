@@ -10,19 +10,12 @@ import {
 import { CustomizedImageListUntagMutation } from '../__generated__/CustomizedImageListUntagMutation.graphql';
 import { App } from '../app-shim';
 import TableColumnsSettingModal from '../components/TableColumnsSettingModal';
-import { getImageFullName, localeCompare } from '../helper';
-import {
-  useBackendAIImageMetaData,
-  useSuspendedBackendaiClient,
-} from '../hooks';
+import { getImageFullName } from '../helper';
+import { useBackendAIImageMetaData } from '../hooks';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
-import { theme } from '../theme-shim';
-import AliasedImageDoubleTags from './AliasedImageDoubleTags';
-import { ImageTags } from './ImageTags';
-import TextHighlighter from './TextHighlighter';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import AliasedImageTagTokens from './AliasedImageTagTokens';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
 import {
   BAIDeleteConfirmModal,
   BAIFlex,
@@ -32,12 +25,17 @@ import {
   filterOutNullAndUndefined,
   type BAIColumnType,
   type BAIColumnsType,
-  useToggle,
   useUpdatableState,
+  BAITextHighlighter,
+  BAITextInput,
+  toLocalId,
+  useErrorMessageResolver,
+  useBAITableSettingModal,
+  localeCompare,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
-import React, { useMemo, useState, useTransition } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
@@ -47,14 +45,10 @@ export type CommittedImage = NonNullable<
 
 const CustomizedImageList: React.FC = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const { message } = App.useApp();
-  const baiClient = useSuspendedBackendaiClient();
-  const supportExtendedImageInfo =
-    baiClient?.supports('extended-image-info') ?? false;
+  const { getErrorMessage } = useErrorMessageResolver();
 
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [customizedImageListFetchKey, updateCustomizedImageListFetchKey] =
     useUpdatableState('initial-fetch');
@@ -66,15 +60,15 @@ const CustomizedImageList: React.FC = () => {
   const [imageToDelete, setImageToDelete] = useState<CommittedImage | null>(
     null,
   );
-  const [, { getBaseVersion, getBaseImages, getBaseImage, tagAlias, getTags }] =
-    useBackendAIImageMetaData();
+  const [, { tagAlias }] = useBackendAIImageMetaData();
 
+  // TODO(needs-backend): #10300 ImageV2 has no registry, tag, version or base image name, so
+  // `myImagesV2(filter: { customized: true })` cannot fill these columns yet.
   const { customized_images } = useLazyLoadQuery<CustomizedImageListQuery>(
     graphql`
       query CustomizedImageListQuery {
         customized_images {
           id
-          name @deprecatedSince(version: "24.12.0")
           humanized_name
           tag
           registry
@@ -85,14 +79,14 @@ const CustomizedImageList: React.FC = () => {
             value
           }
           supported_accelerators
-          namespace @since(version: "24.12.0")
-          base_image_name @since(version: "24.12.0")
-          tags @since(version: "24.12.0") {
+          namespace
+          base_image_name
+          tags {
             key
             value
           }
-          version @since(version: "24.12.0")
-          ...AliasedImageDoubleTagsFragment
+          version
+          ...AliasedImageTagTokensFragment
         }
       }
     `,
@@ -108,10 +102,11 @@ const CustomizedImageList: React.FC = () => {
 
   const [commitForget, isInFlightForget] =
     useMutation<CustomizedImageListForgetMutation>(graphql`
-      mutation CustomizedImageListForgetMutation($id: String!) {
-        forget_image_by_id(image_id: $id) {
-          ok
-          msg
+      mutation CustomizedImageListForgetMutation($id: UUID!) {
+        deleteImage(id: $id) {
+          item {
+            id
+          }
         }
       }
     `);
@@ -129,83 +124,49 @@ const CustomizedImageList: React.FC = () => {
   // BA-1905: purge_image_by_id not yet available
 
   // Sort images by humanized_name to prevent the image list from jumping around when the images are updated
-  const defaultSortedImages = useMemo(
-    () => _.sortBy(customized_images, (image) => image?.humanized_name),
-    [customized_images],
+  const defaultSortedImages = _.sortBy(
+    customized_images,
+    (image) => image?.humanized_name,
   );
 
-  const imageFilterValues = useMemo(() => {
-    return defaultSortedImages?.map((image) => {
-      return {
-        namespace: supportExtendedImageInfo ? image?.namespace : image?.name,
-        fullName: getImageFullName(image) || '',
-        digest: image?.digest || '',
-        // ------------ need only before 24.12.0 ------------
-        baseversion: getBaseVersion(getImageFullName(image) || ''),
-        baseimage:
-          image?.tag && image?.name ? getBaseImages(image.tag, image.name) : [],
-        tag:
-          getTags(
-            image?.tag || '',
-            image?.labels as Array<{ key: string; value: string }>,
-          ) || [],
-        isCustomized: image?.tag
-          ? image.tag.indexOf('customized') !== -1
-          : false,
-        // -------------------------------------------------
-        // ------------ need only after 24.12.0 ------------
-        baseImageName: supportExtendedImageInfo ? image?.base_image_name : '',
-        tags: supportExtendedImageInfo ? image?.tags : [],
-        version: supportExtendedImageInfo ? image?.version : '',
-        // -------------------------------------------------
-      };
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultSortedImages]);
+  const imageFilterValues = defaultSortedImages?.map((image) => {
+    return {
+      namespace: image?.namespace,
+      fullName: getImageFullName(image) || '',
+      digest: image?.digest || '',
+      baseImageName: image?.base_image_name,
+      tags: image?.tags,
+      version: image?.version,
+    };
+  });
 
-  const filteredImageData = useMemo(() => {
-    if (_.isEmpty(imageSearch)) return defaultSortedImages;
-    const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
-    return _.filter(defaultSortedImages, (image, idx) => {
-      return _.some(image, (value, key) => {
-        if (key === 'id') return false;
-        if (['digest', 'architecture', 'registry'].includes(key))
-          return regExp.test(_.toString(value));
-        const curFilterValues = imageFilterValues[idx] || {};
-        const baseVersionMatch = regExp.test(curFilterValues.baseversion);
-        const baseImagesMatch = _.some(curFilterValues.baseimage, (value) =>
-          regExp.test(value),
-        );
-        const tagMatch = _.some(
-          curFilterValues.tag,
-          (tag) => regExp.test(tag.key) || regExp.test(tag.value),
-        );
-        const customizedMatch = curFilterValues.isCustomized
-          ? regExp.test('customized')
-          : false;
-        const namespaceMatch = regExp.test(curFilterValues.namespace || '');
-        const fullNameMatch = regExp.test(curFilterValues.fullName);
-        const tagsMatch = _.some(
-          curFilterValues.tags,
-          (tag: { key: string; value: string }) =>
-            regExp.test(tag.key) || regExp.test(tag.value),
-        );
-        const versionMatch = regExp.test(curFilterValues.version || '');
-        const digestMatch = regExp.test(curFilterValues.digest);
-        return (
-          baseVersionMatch ||
-          baseImagesMatch ||
-          tagMatch ||
-          namespaceMatch ||
-          customizedMatch ||
-          fullNameMatch ||
-          tagsMatch ||
-          versionMatch ||
-          digestMatch
-        );
+  const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
+  const filteredImageData = _.isEmpty(imageSearch)
+    ? defaultSortedImages
+    : _.filter(defaultSortedImages, (image, idx) => {
+        return _.some(image, (value, key) => {
+          if (key === 'id') return false;
+          if (['digest', 'architecture', 'registry'].includes(key))
+            return regExp.test(_.toString(value));
+          const curFilterValues = imageFilterValues[idx] || {};
+          const namespaceMatch = regExp.test(curFilterValues.namespace || '');
+          const fullNameMatch = regExp.test(curFilterValues.fullName);
+          const tagsMatch = _.some(
+            curFilterValues.tags,
+            (tag: { key: string; value: string }) =>
+              regExp.test(tag.key) || regExp.test(tag.value),
+          );
+          const versionMatch = regExp.test(curFilterValues.version || '');
+          const digestMatch = regExp.test(curFilterValues.digest);
+          return (
+            namespaceMatch ||
+            fullNameMatch ||
+            tagsMatch ||
+            versionMatch ||
+            digestMatch
+          );
+        });
       });
-    });
-  }, [imageSearch, imageFilterValues, defaultSortedImages]);
 
   const columns: BAIColumnsType<CommittedImage> = filterOutEmpty([
     {
@@ -216,17 +177,16 @@ const CustomizedImageList: React.FC = () => {
       render: (_value, row) => (
         <BAIText
           monospace
-          copyable={{
-            text: getImageFullName(row) || '',
-          }}
+          ellipsis={{ tooltip: true }}
+          copyable={{ text: getImageFullName(row) || '' }}
         >
-          <TextHighlighter keyword={imageSearch}>
+          <BAITextHighlighter keyword={imageSearch}>
             {getImageFullName(row) || ''}
-          </TextHighlighter>
+          </BAITextHighlighter>
         </BAIText>
       ),
       sorter: (a, b) => localeCompare(getImageFullName(a), getImageFullName(b)),
-      width: token.screenXS,
+      width: 480,
     },
     {
       title: t('general.Control'),
@@ -256,7 +216,7 @@ const CustomizedImageList: React.FC = () => {
       key: 'registry',
       sorter: (a, b) => localeCompare(a?.registry, b?.registry),
       render: (text) => (
-        <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
+        <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
     },
     {
@@ -265,103 +225,50 @@ const CustomizedImageList: React.FC = () => {
       key: 'architecture',
       sorter: (a, b) => localeCompare(a?.architecture, b?.architecture),
       render: (text) => (
-        <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
+        <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
     },
-    supportExtendedImageInfo && {
+    {
       title: t('environment.Namespace'),
       key: 'namespace',
       dataIndex: 'namespace',
       sorter: (a, b) => localeCompare(a?.namespace, b?.namespace),
       render: (text) => (
-        <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
+        <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
     },
-    supportExtendedImageInfo && {
+    {
       title: t('environment.BaseImageName'),
       key: 'base_image_name',
       dataIndex: 'base_image_name',
       sorter: (a, b) => localeCompare(a?.base_image_name, b?.base_image_name),
       render: (text) => (
-        <TextHighlighter keyword={imageSearch}>
+        <BAITextHighlighter keyword={imageSearch}>
           {tagAlias(text)}
-        </TextHighlighter>
+        </BAITextHighlighter>
       ),
     },
-    supportExtendedImageInfo && {
+    {
       title: t('environment.Version'),
       key: 'version',
       dataIndex: 'version',
       sorter: (a, b) => localeCompare(a?.version, b?.version),
       render: (text) => (
-        <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
+        <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
     },
-    supportExtendedImageInfo && {
+    {
       title: t('environment.Tags'),
       key: 'tags',
       dataIndex: 'tags',
       render: (_text: Array<{ key: string; value: string }>, row) => (
-        <AliasedImageDoubleTags
+        <AliasedImageTagTokens
           imageFrgmt={row}
           highlightKeyword={imageSearch}
-          label={''}
         />
       ),
     },
 
-    !supportExtendedImageInfo && {
-      title: t('environment.Namespace'),
-      key: 'name',
-      dataIndex: 'name',
-      sorter: (a, b) => localeCompare(getImageFullName(a), getImageFullName(b)),
-      render: (text) => (
-        <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
-      ),
-    },
-    !supportExtendedImageInfo && {
-      title: t('environment.Version'),
-      key: 'baseversion',
-      dataIndex: 'baseversion',
-      sorter: (a, b) =>
-        localeCompare(
-          getBaseVersion(getImageFullName(a) || ''),
-          getBaseVersion(getImageFullName(b) || ''),
-        ),
-      render: (_text, row) => (
-        <TextHighlighter keyword={imageSearch}>
-          {getBaseVersion(getImageFullName(row) || '')}
-        </TextHighlighter>
-      ),
-    },
-    !supportExtendedImageInfo && {
-      title: t('environment.Base'),
-      key: 'baseimage',
-      dataIndex: 'baseimage',
-      sorter: (a, b) =>
-        localeCompare(
-          getBaseImage(getImageFullName(a) || ''),
-          getBaseImage(getImageFullName(b) || ''),
-        ),
-      render: (_text, row) => (
-        <TextHighlighter keyword={imageSearch}>
-          {tagAlias(getBaseImage(getImageFullName(row) || ''))}
-        </TextHighlighter>
-      ),
-    },
-    !supportExtendedImageInfo && {
-      title: t('environment.Tags'),
-      key: 'tag',
-      dataIndex: 'tag',
-      sorter: (a, b) => localeCompare(a?.tag, b?.tag),
-      render: (text, row) => (
-        <ImageTags
-          tag={text}
-          labels={row?.labels as Array<{ key: string; value: string }>}
-          highlightKeyword={imageSearch}
-        />
-      ),
-    },
     {
       title: t('environment.Digest'),
       dataIndex: 'digest',
@@ -372,7 +279,9 @@ const CustomizedImageList: React.FC = () => {
         // maxLines; width lives on the BAIFlex wrapper (Text has no style).
         <BAIFlex style={{ maxWidth: 200 }} align="stretch">
           <Text maxLines={1}>
-            <TextHighlighter keyword={imageSearch}>{text}</TextHighlighter>
+            <BAITextHighlighter keyword={imageSearch}>
+              {text}
+            </BAITextHighlighter>
           </Text>
         </BAIFlex>
       ),
@@ -391,9 +300,8 @@ const CustomizedImageList: React.FC = () => {
               hasClear; label is required and visually hidden (P2/P8). The
               filter input is uncontrolled in the original, so the local
               search state stays the source of truth here too. */}
-          <TextInput
-            label={t('environment.SearchImages')}
-            isLabelHidden
+          <BAITextInput
+            aria-label={t('environment.SearchImages')}
             value={imageSearchInput}
             hasClear
             startIcon={Search}
@@ -433,16 +341,14 @@ const CustomizedImageList: React.FC = () => {
                 variant="ghost"
                 icon={<Settings size="1em" />}
                 label={t('table.SettingTable')}
-                onClick={() => {
-                  toggleColumnSettingModal();
-                }}
+                {...columnSetting.triggerProps}
               />
             ),
           }}
         />
       </BAIFlex>
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -451,7 +357,7 @@ const CustomizedImageList: React.FC = () => {
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}
@@ -474,9 +380,6 @@ const CustomizedImageList: React.FC = () => {
         }
         confirmText={t('credential.PermanentlyDelete')}
         requireConfirmInput
-        inputLabel={t('credential.TypePermanentlyDelete', {
-          text: t('credential.PermanentlyDelete'),
-        })}
         inputProps={{
           placeholder: t('credential.PermanentlyDelete'),
         }}
@@ -502,15 +405,8 @@ const CustomizedImageList: React.FC = () => {
                   return;
                 }
                 commitForget({
-                  variables: { id: imageToDelete.id },
-                  onCompleted: (res, errors) => {
-                    if (
-                      !_.isNil(res.forget_image_by_id) &&
-                      !res.forget_image_by_id.ok
-                    ) {
-                      message.error(res.forget_image_by_id.msg);
-                      return;
-                    }
+                  variables: { id: toLocalId(imageToDelete.id) },
+                  onCompleted: (_res, errors) => {
                     if (errors && errors?.length > 0) {
                       const errorMsgList = _.map(
                         errors,
@@ -530,9 +426,12 @@ const CustomizedImageList: React.FC = () => {
                     );
                     setImageToDelete(null);
                   },
-                  onError: () => {
+                  onError: (error) => {
                     message.error(
-                      t('environment.FailedToDeleteCustomizedImage'),
+                      getErrorMessage(
+                        error,
+                        t('environment.FailedToDeleteCustomizedImage'),
+                      ),
                     );
                   },
                 });

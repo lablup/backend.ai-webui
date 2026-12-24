@@ -2,14 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AstryxReverseTheme } from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
 import BAISider from '../BAISider';
 import SiderToggleButton from '../SiderToggleButton';
 import WebUISiderFooter from './WebUISiderFooter';
 import WebUISiderLogo from './WebUISiderLogo';
 import WebUISiderNavigation from './WebUISiderNavigation';
-import { useTheme } from '@astryxdesign/core/theme';
+import { useTheme } from '@lablup/ui-common/theme';
 import { useHover } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 
@@ -25,7 +25,6 @@ interface WebUISiderProps {
  * `onBreakpoint` auto-collapse is gone with it.
  */
 const WebUISider: React.FC<WebUISiderProps> = (props) => {
-  'use memo';
   const siderRef = useRef<HTMLElement>(null);
   const isSiderHover = useHover(siderRef);
 
@@ -62,34 +61,33 @@ const WebUISider: React.FC<WebUISiderProps> = (props) => {
 };
 
 /**
- * Whether the operator's `sider.theme` override asks for the polarity
+ * Whether the operator's `theme.siderMode` override asks for the polarity
  * opposite the app's resolved mode. Shared by the rail and the mobile nav
  * drawer so both navigation surfaces follow the operator's choice.
  */
 export const useSiderThemeReversed = (): boolean => {
-  'use memo';
-  const { themeConfig } = useCustomThemeConfig();
+  const { rawThemeConfig } = useCustomThemeConfig();
   const { mode } = useTheme();
   const isParentDark = mode === 'dark';
 
   return (
-    (isParentDark && themeConfig?.sider?.theme === 'light') ||
-    (!isParentDark && themeConfig?.sider?.theme === 'dark')
+    (isParentDark && rawThemeConfig?.theme?.siderMode === 'light') ||
+    (!isParentDark && rawThemeConfig?.theme?.siderMode === 'dark')
   );
 };
 
 /**
- * Applies the operator's `sider.theme` override — a nested `<Theme>` with the
- * inverted resolved mode (`AstryxReverseTheme`).
+ * Applies the operator's `theme.siderMode` override — a nested `<Theme>` with the
+ * inverted resolved mode (`WebUIThemeProvider mode="invert"`).
  */
 const WebUISiderWithCustomTheme: React.FC<WebUISiderProps> = (props) => {
-  'use memo';
   const shouldReverse = useSiderThemeReversed();
+  const { brand } = useWebUIThemes();
 
   return shouldReverse ? (
-    <AstryxReverseTheme>
+    <WebUIThemeProvider theme={brand} mode="invert">
       <WebUISider {...props} />
-    </AstryxReverseTheme>
+    </WebUIThemeProvider>
   ) : (
     <WebUISider {...props} />
   );

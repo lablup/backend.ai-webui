@@ -1,8 +1,4 @@
-import {
-  BAIDomainSelect,
-  BAIProjectResourcePolicySelect,
-  BAIResourceGroupSelect,
-} from '.';
+import { BAIProjectResourcePolicySelect, BAIResourceGroupSelect } from '.';
 import {
   BAIAllowedHostNamesSelect,
   BAIDynamicUnitInputNumber,
@@ -20,26 +16,35 @@ import { useErrorMessageResolver } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAICheckbox from '../BAICheckbox';
 import BAIModal, { BAIModalProps } from '../BAIModal';
-import {
-  AstryxFormNumberInput,
-  AstryxFormTextArea,
-  AstryxFormTextInput,
-} from '../astryxFormControls';
+import BAINumberInput from '../BAINumberInput';
+import BAITextArea from '../BAITextArea';
+import BAITextInput from '../BAITextInput';
 import { useBAIResourceSlots } from '../provider';
-import { HStack } from '@astryxdesign/core/Stack';
+import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
+import { HStack } from '@lablup/ui-common/Stack';
 import * as _ from 'lodash-es';
-import { useDeferredValue, useRef } from 'react';
+import { useRef } from 'react';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const BAIProjectSettingQuery = graphql`
+  query BAIProjectSettingModalQuery {
+    vfolder_host_permissions {
+      vfolder_host_permission_list
+    }
+  }
+`;
 
 export interface BAIProjectSettingModalProps extends Omit<
   BAIModalProps,
   'title' | 'loading'
 > {
+  queryRef: PreloadedQuery<BAIProjectSettingModalQuery>;
   projectFragment: BAIProjectSettingModalFragment$key | null;
 }
 
@@ -48,7 +53,6 @@ interface FormValues {
   type?: string;
   description?: string;
   is_active?: boolean;
-  domain_name: string;
   total_resource_slots?: string;
   allowed_vfolder_hosts?: string;
   integration_id?: string;
@@ -64,16 +68,16 @@ export type BAIProjectSettingModalFragmentKey =
   BAIProjectSettingModalFragment$key;
 
 const BAIProjectSettingModal = ({
+  queryRef,
   projectFragment,
   ...modalProps
 }: BAIProjectSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
-  const deferredOpen = useDeferredValue(modalProps.open);
   const { resourceSlots, deviceMetaData } = useBAIResourceSlots();
   const form = useRef<FormInstance<FormValues>>(null);
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
+  const baiClient = useConnectedBAIClient();
 
   const project = useFragment<BAIProjectSettingModalFragment$key>(
     graphql`
@@ -83,7 +87,6 @@ const BAIProjectSettingModal = ({
         name
         description
         is_active
-        domain_name
         total_resource_slots
         allowed_vfolder_hosts
         integration_id
@@ -97,18 +100,9 @@ const BAIProjectSettingModal = ({
   );
 
   const { vfolder_host_permissions } =
-    useLazyLoadQuery<BAIProjectSettingModalQuery>(
-      graphql`
-        query BAIProjectSettingModalQuery {
-          vfolder_host_permissions {
-            vfolder_host_permission_list
-          }
-        }
-      `,
-      {},
-      {
-        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-      },
+    usePreloadedQuery<BAIProjectSettingModalQuery>(
+      BAIProjectSettingQuery,
+      queryRef,
     );
 
   const [commitCreateProject, isInFlightCreateProject] =
@@ -208,11 +202,9 @@ const BAIProjectSettingModal = ({
             return value;
           },
         );
-        // Remove undefined values
-        totalResourceSlots = _.pickBy(
-          totalResourceSlots,
-          _.negate(_.isUndefined),
-        );
+        // A cleared slot is dropped: the manager replaces the whole JSON, so
+        // an absent key removes that limit.
+        totalResourceSlots = _.omitBy(totalResourceSlots, _.isNil);
 
         if (!projectFragment) {
           commitCreateProject({
@@ -221,6 +213,7 @@ const BAIProjectSettingModal = ({
               props: _.omit(
                 {
                   ...values,
+                  domain_name: baiClient._config.domainName,
                   total_resource_slots: JSON.stringify(totalResourceSlots),
                   allowed_vfolder_hosts: JSON.stringify(allowedVfolderHosts),
                   container_registry: JSON.stringify(containerRegistry),
@@ -254,48 +247,47 @@ const BAIProjectSettingModal = ({
                 );
                 return;
               }
-              if (!_.isEmpty(values?.scaling_groups)) {
-                commitAssociateProjects({
-                  variables: {
-                    scaling_groups: values?.scaling_groups || [],
-                    user_group: response?.create_group?.group?.id || '',
-                  },
-                  onCompleted: (response, errors) => {
-                    if (errors && errors.length > 0) {
-                      errors.forEach((error) =>
-                        message.error(
-                          getErrorMessage(
-                            error,
-                            t(
-                              'comp:BAIProjectSettingModal.FailedToCreateProject',
-                            ),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    if (
-                      !response?.associate_scaling_groups_with_user_group?.ok
-                    ) {
-                      message.error(
-                        response?.associate_scaling_groups_with_user_group
-                          ?.msg ||
-                          t(
-                            'comp:BAIProjectSettingModal.FailedToCreateProject',
-                          ),
-                      );
-                      return;
-                    }
-                  },
-                  onError: () => {
-                    message.error(
-                      t('comp:BAIProjectSettingModal.FailedToCreateProject'),
-                    );
-                  },
-                });
+              const finishCreated = () => {
+                message.success(
+                  t('comp:BAIProjectSettingModal.ProjectCreated'),
+                );
+                modalProps.onOk?.(e);
+              };
+              if (_.isEmpty(values?.scaling_groups)) {
+                finishCreated();
+                return;
               }
-              message.success(t('comp:BAIProjectSettingModal.ProjectCreated'));
-              modalProps.onOk?.(e);
+              // The project exists by now, so the caller still closes and refetches.
+              const finishWithoutResourceGroups = (reasons: string[]) => {
+                message.warning(
+                  t(
+                    'comp:BAIProjectSettingModal.ProjectCreatedWithoutResourceGroups',
+                  ),
+                );
+                reasons.forEach((reason) => message.error(reason));
+                modalProps.onOk?.(e);
+              };
+              commitAssociateProjects({
+                variables: {
+                  scaling_groups: values?.scaling_groups || [],
+                  user_group: response?.create_group?.group?.id || '',
+                },
+                onCompleted: (response, errors) => {
+                  const result =
+                    response?.associate_scaling_groups_with_user_group;
+                  if (errors && errors.length > 0) {
+                    finishWithoutResourceGroups(
+                      errors.map((error) => getErrorMessage(error)),
+                    );
+                  } else if (!result?.ok) {
+                    finishWithoutResourceGroups(_.compact([result?.msg]));
+                  } else {
+                    finishCreated();
+                  }
+                },
+                onError: (error) =>
+                  finishWithoutResourceGroups([getErrorMessage(error)]),
+              });
             },
             onError: () => {
               message.error(
@@ -381,16 +373,14 @@ const BAIProjectSettingModal = ({
           ? t('comp:BAIProjectSettingModal.CreateProject')
           : t('comp:BAIProjectSettingModal.UpdateProject')
       }
-      loading={deferredOpen !== modalProps.open}
       {...modalProps}
       onOk={(e) => handleSubmit(e)}
-      okButtonProps={{
-        ...modalProps.okButtonProps,
-        loading:
-          isInFlightCreateProject ||
-          isInFlightModifyProject ||
-          isInFlightAssociateProjects,
-      }}
+      // Also blocks closing, so `onOk` never fires on a modal already dismissed.
+      confirmLoading={
+        isInFlightCreateProject ||
+        isInFlightModifyProject ||
+        isInFlightAssociateProjects
+      }
     >
       <Form
         ref={form}
@@ -418,7 +408,6 @@ const BAIProjectSettingModal = ({
             JSON.parse(project?.container_registry || '{}'),
             'project',
           ),
-          domain_name: project?.domain_name,
           name: project?.name,
           description: project?.description,
           resource_policy: project?.resource_policy,
@@ -429,7 +418,6 @@ const BAIProjectSettingModal = ({
         <Form.Item
           label={t('comp:BAIProjectSettingModal.Name')}
           name="name"
-          dependencies={['domain_name']}
           rules={[
             { required: true },
             {
@@ -441,25 +429,16 @@ const BAIProjectSettingModal = ({
             },
           ]}
         >
-          <AstryxFormTextInput
-            label={t('comp:BAIProjectSettingModal.ProjectName')}
-          />
+          <BAITextInput aria-label={t('comp:BAIProjectSettingModal.Name')} />
         </Form.Item>
         <Form.Item
           label={t('comp:BAIProjectSettingModal.Description')}
           name="description"
         >
-          <AstryxFormTextArea
-            label={t('comp:BAIProjectSettingModal.Description')}
+          <BAITextArea
+            aria-label={t('comp:BAIProjectSettingModal.Description')}
             rows={1}
           />
-        </Form.Item>
-        <Form.Item
-          label={t('comp:BAIProjectSettingModal.Domain')}
-          name="domain_name"
-          rules={[{ required: true }]}
-        >
-          <BAIDomainSelect />
         </Form.Item>
         <Form.Item
           label={t('comp:BAIProjectSettingModal.ProjectResourcePolicy')}
@@ -517,12 +496,15 @@ const BAIProjectSettingModal = ({
                   <BAIDynamicUnitInputNumber
                     defaultUnit="g"
                     max="300p"
+                    hasClear
                     style={{ width: '100%' }}
                   />
                 ) : (
-                  <AstryxFormNumberInput
-                    label={resourceSlotKey}
+                  <BAINumberInput
+                    width="100%"
+                    aria-label={resourceSlotKey}
                     min={0}
+                    hasClear
                     units={
                       resourceSlots?.[resourceSlotKey as ResourceSlotName]
                         ?.display_unit ?? undefined
@@ -562,7 +544,7 @@ const BAIProjectSettingModal = ({
           {/* QA-FINDINGS Q-29: the two inputs need an explicit row.
               Under antd these were `Input`s — `display: inline-block` — so two
               of them at `calc(50% - 8px)` shared a line by pure inline flow,
-              and the gap was a `marginRight` on the first. `AstryxFormTextInput`
+              and the gap was a `marginRight` on the first. `TextInput`
               renders Astryx's `.astryx-field` wrapper, which is a BLOCK
               (`display: flex`), so the same two widths simply stacked: measured
               at y916 and y948, 32px apart, each still correctly 228px wide.
@@ -580,8 +562,8 @@ const BAIProjectSettingModal = ({
                 },
               ]}
             >
-              <AstryxFormTextInput
-                label={t('comp:BAIProjectSettingModal.Registry')}
+              <BAITextInput
+                aria-label={t('comp:BAIProjectSettingModal.Registry')}
                 placeholder={t('comp:BAIProjectSettingModal.Registry')}
                 width="100%"
               />
@@ -596,8 +578,8 @@ const BAIProjectSettingModal = ({
                 },
               ]}
             >
-              <AstryxFormTextInput
-                label={t('comp:BAIProjectSettingModal.Project')}
+              <BAITextInput
+                aria-label={t('comp:BAIProjectSettingModal.Project')}
                 placeholder={t('comp:BAIProjectSettingModal.Project')}
                 width="100%"
               />

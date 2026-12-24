@@ -3,28 +3,25 @@ import {
   BAIRouteNodesFragment$key,
 } from '../../__generated__/BAIRouteNodesFragment.graphql';
 import {
-  SemanticColor,
+  badgeVariantForStatus,
   filterOutEmpty,
   filterOutNullAndUndefined,
-  safeDecodeUuid,
   toLocalId,
-  useSemanticColorMap,
 } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { theme } from '../../theme-shim';
 import BAIButton from '../BAIButton';
 import BAIFlex from '../BAIFlex';
 import BAILink from '../BAILink';
-import BAITag from '../BAITag';
 import BAIText from '../BAIText';
 import {
-  BAIColumnsType,
   BAIColumnType,
+  BAIColumnsType,
   BAITable,
   BAITableProps,
 } from '../Table';
-import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { Badge } from '@lablup/ui-common/Badge';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { CircleAlert, History } from 'lucide-react';
@@ -45,25 +42,6 @@ export const availableRouteSorterValues = [
 
 const isEnableSorter = (key: string) => {
   return _.includes(availableRouteSorterKeys, key);
-};
-
-const routeStatusSemanticMap: Record<string, SemanticColor> = {
-  PROVISIONING: 'info',
-  RUNNING: 'success',
-  TERMINATING: 'warning',
-  TERMINATED: 'default',
-  FAILED_TO_START: 'error',
-  // Pre-26.4.0: health states were part of RouteStatus
-  HEALTHY: 'success',
-  UNHEALTHY: 'warning',
-  DEGRADED: 'warning',
-};
-
-const routeHealthStatusSemanticMap: Record<string, SemanticColor> = {
-  HEALTHY: 'success',
-  UNHEALTHY: 'warning',
-  DEGRADED: 'warning',
-  NOT_CHECKED: 'default',
 };
 
 export interface BAIRouteNodesProps extends Omit<
@@ -93,19 +71,16 @@ const BAIRouteNodes = ({
   onClickSchedulingHistory,
   ...tableProps
 }: BAIRouteNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
-  const { token } = theme.useToken();
-  const semanticColorMap = useSemanticColorMap();
-  const baiClient = useConnectedBAIClient();
-  const isSupportRouteHealthStatus = baiClient.supports('route-health-status');
+  const { token } = useTheme();
 
   const routes = useFragment<BAIRouteNodesFragment$key>(
     graphql`
       fragment BAIRouteNodesFragment on Route @relay(plural: true) {
         id
+        fieldId
         status
-        healthStatus @since(version: "26.4.0")
+        healthStatus
         trafficRatio
         createdAt
         errorData
@@ -125,13 +100,13 @@ const BAIRouteNodes = ({
         fixed: 'left',
         render: (_value, record) => (
           <BAIText ellipsis>
-            {toLocalId(record.id)}
+            {record.fieldId}
             {!_.isEmpty(record.errorData) && (
               <BAIButton
                 size="small"
                 type="text"
                 icon={<CircleAlert size="1em" />}
-                style={{ color: token.colorError }}
+                style={{ color: token('--color-error') }}
                 onClick={() => {
                   onClickErrorData?.(record.errorData);
                 }}
@@ -170,14 +145,10 @@ const BAIRouteNodes = ({
         render: (status, record) => (
           <BAIFlex align="center" gap="xs">
             {status && status !== '%future added value' ? (
-              <BAITag
-                color={
-                  semanticColorMap[routeStatusSemanticMap[status] ?? 'default']
-                }
-                style={{ marginRight: 0 }}
-              >
-                {status}
-              </BAITag>
+              <Badge
+                variant={badgeVariantForStatus('route', status)}
+                label={status}
+              />
             ) : null}
             {onClickSchedulingHistory && (
               <Tooltip content={t('comp:BAIRouteNodes.SchedulingHistory')}>
@@ -185,37 +156,25 @@ const BAIRouteNodes = ({
                   type="text"
                   icon={<History size="1em" />}
                   size="small"
-                  onClick={() =>
-                    onClickSchedulingHistory(
-                      safeDecodeUuid(record.id) ?? record.id,
-                    )
-                  }
+                  onClick={() => onClickSchedulingHistory(record.fieldId)}
                 />
               </Tooltip>
             )}
           </BAIFlex>
         ),
       },
-      isSupportRouteHealthStatus
-        ? {
-            title: t('comp:BAIRouteNodes.HealthStatus'),
-            dataIndex: 'healthStatus',
-            key: 'healthStatus',
-            render: (healthStatus) =>
-              healthStatus && healthStatus !== '%future added value' ? (
-                <BAITag
-                  color={
-                    semanticColorMap[
-                      routeHealthStatusSemanticMap[healthStatus] ?? 'default'
-                    ]
-                  }
-                  style={{ marginRight: 0 }}
-                >
-                  {healthStatus}
-                </BAITag>
-              ) : null,
-          }
-        : undefined,
+      {
+        title: t('comp:BAIRouteNodes.HealthStatus'),
+        dataIndex: 'healthStatus',
+        key: 'healthStatus',
+        render: (healthStatus) =>
+          healthStatus && healthStatus !== '%future added value' ? (
+            <Badge
+              variant={badgeVariantForStatus('route', healthStatus)}
+              label={healthStatus}
+            />
+          ) : null,
+      },
       // TODO(needs-backend): Unhide when backend interaction for traffic status is supported (FR-2591)
       // {
       //   title: t('comp:BAIRouteNodes.TrafficStatus'),
@@ -223,16 +182,10 @@ const BAIRouteNodes = ({
       //   key: 'trafficStatus',
       //   render: (trafficStatus) =>
       //     trafficStatus && trafficStatus !== '%future added value' ? (
-      //       <BAITag
-      //         color={
-      //           semanticColorMap[
-      //             trafficStatusSemanticMap[trafficStatus] ?? 'default'
-      //           ]
-      //         }
-      //         style={{ marginRight: 0 }}
-      //       >
-      //         {trafficStatus}
-      //       </BAITag>
+      //       <Badge
+      //         variant={trafficStatus === 'ACTIVE' ? 'success' : 'neutral'}
+      //         label={trafficStatus}
+      //       />
       //     ) : null,
       // },
       // TODO(needs-backend): Uncomment when the backend supports traffic ratio for routes

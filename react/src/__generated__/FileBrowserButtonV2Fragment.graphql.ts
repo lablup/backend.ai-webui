@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c1a273a9c8a26da5c241f5bba57f58ac>>
+ * @generated SignedSource<<635c01d9f4b81b3dde94b8618346f707>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type FileBrowserButtonV2Fragment$data = {
+  readonly entityId: string;
   readonly host: string;
   readonly id: string;
+  readonly metadata: {
+    readonly name: string;
+  };
   readonly " $fragmentType": "FileBrowserButtonV2Fragment";
 };
 export type FileBrowserButtonV2Fragment$key = {
@@ -37,7 +41,32 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "host",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "VFolderMetadataInfo",
+      "kind": "LinkedField",
+      "name": "metadata",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -45,6 +74,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "65ca6846b0f929a9264f2b0f6b2edd9b";
+(node as any).hash = "56f325f1cdf5816d3810e60a69d45b53";
 
 export default node;

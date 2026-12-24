@@ -13,17 +13,13 @@
  * (`Client._wrapWithPromise`) with only `fetch` stubbed, because the client's
  * error transformation — rejecting with a plain object instead of an `Error` —
  * is the root cause of FR-3478. Re-implementing that transformation in the
- * test would let the two drift apart. The real client is imported by relative
- * path on purpose: the bare `backend.ai-client` specifier is aliased to a stub
- * in vitest.config.ts.
+ * test would let the two drift apart.
  *
  * On the frontend side the tests call the same exported helpers the hook
  * uses in production (`resolveStartServiceErrorMessage`,
  * `buildAppLaunchFailureExtraDescription`) rather than re-composing their
  * logic here, so a regression in those paths fails these tests.
  */
-import { Client } from '../../../packages/backend.ai-client/src/client';
-import { ClientConfig } from '../../../packages/backend.ai-client/src/client-config';
 import {
   coordinatorErrors,
   managerErrors,
@@ -41,6 +37,7 @@ import {
   sendRequest,
 } from './useBackendAIAppLauncher';
 import { renderHook } from '@testing-library/react';
+import { Client, ClientConfig } from 'backend.ai-client';
 import { useErrorMessageResolver } from 'backend.ai-ui';
 
 const LEGACY_PROXY_TEXT = 'Proxy configurator is not responding.';
@@ -342,6 +339,75 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
         uri: 'http://mock-appproxy/v2/proxy/token/session-id/add',
         method: 'GET',
       }),
-    ).rejects.toThrow('Request failed: Failed to fetch');
+    ).rejects.toThrow('Request failed: network error.');
+  });
+
+  it('sendRequest path: a fetch error quoting the request URL does not expose it', async () => {
+    const uri =
+      'http://mock-appproxy/v2/proxy/secret-token/session-id/add?app=jupyter&permit_key=secret-key';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError(
+          `Failed to execute 'fetch' on 'Window': Failed to parse URL from ${uri}`,
+        );
+      }),
+    );
+
+    const rejection = await sendRequest({ uri, method: 'GET' }).catch(
+      (e: unknown) => e,
+    );
+    expect(rejection).toBeInstanceOf(Error);
+    const error = rejection as Error;
+    expect(error.message).toBe('Request failed: network error.');
+    expect(error.stack ?? '').not.toContain('secret-token');
+    expect(error.stack ?? '').not.toContain('secret-key');
+  });
+
+  it('sendRequest path: a malformed JSON body keeps its parse error in the message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('<html>', {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    );
+
+    const rejection = await sendRequest({
+      uri: 'http://mock-appproxy/v2/proxy/token/session-id/add',
+      method: 'GET',
+    }).catch((e: unknown) => e);
+    expect(rejection).toBeInstanceOf(Error);
+    const { message, cause } = rejection as Error;
+    expect(cause).toBeInstanceOf(SyntaxError);
+    expect(message).toBe(`Request failed: ${(cause as SyntaxError).message}`);
+  });
+
+  it('sendRequest path: a timed-out request does not expose the request URL', async () => {
+    const uri =
+      'http://mock-appproxy/v2/proxy/secret-token/session-id/add?app=jupyter&permit_key=secret-key';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('signal timed out', 'TimeoutError');
+      }),
+    );
+
+    const rejection = await sendRequest({ uri, method: 'GET' }).catch(
+      (e: unknown) => e,
+    );
+    expect(rejection).toBeInstanceOf(Error);
+    const error = rejection as Error;
+    expect(error.message).toBe('Request timed out after 30 seconds.');
+    // What the failure notification renders as its copyable details.
+    const details = buildAppLaunchFailureExtraDescription(
+      new AppLaunchError(error.message, 'requesting', error),
+    );
+    expect(details).toContain('Request timed out after 30 seconds.');
+    expect(details).not.toContain('secret-token');
+    expect(details).not.toContain('secret-key');
   });
 });

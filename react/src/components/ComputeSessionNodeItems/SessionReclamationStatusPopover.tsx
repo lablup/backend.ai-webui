@@ -3,20 +3,23 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionReclamationStatusPopoverFragment$key } from '../../__generated__/SessionReclamationStatusPopoverFragment.graphql';
-import { toFixedFloorWithoutTrailingZeros } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import type { IdleChecks } from './SessionIdleChecks';
-import { Divider } from '@astryxdesign/core/Divider';
-import { HoverCard } from '@astryxdesign/core/HoverCard';
-import { StatusDot } from '@astryxdesign/core/StatusDot';
-import { Text } from '@astryxdesign/core/Text';
-import { useMemoizedJSONParse, BAIFlex } from 'backend.ai-ui';
+import { Divider } from '@lablup/ui-common/Divider';
+import { HoverCard } from '@lablup/ui-common/HoverCard';
+import { StatusDot } from '@lablup/ui-common/StatusDot';
+import { Text } from '@lablup/ui-common/Text';
+import {
+  useMemoizedJSONParse,
+  BAIFlex,
+  toFixedFloorWithoutTrailingZeros,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type UtilizationCheckerResult = {
+type UtilizationCheckerResult = {
   color: 'red' | 'orange' | 'green';
   /**
    * The utilization percentage the color pivots on: red is bounded above by
@@ -26,7 +29,7 @@ export type UtilizationCheckerResult = {
   boundary: number;
 };
 
-export function getUtilizationCheckerColor(
+function getUtilizationCheckerColor(
   resource: number[],
 ): UtilizationCheckerResult {
   const [utilization, threshold] = resource;
@@ -125,7 +128,6 @@ interface SessionReclamationStatusPopoverProps {
 const SessionReclamationStatusPopover: React.FC<
   SessionReclamationStatusPopoverProps
 > = ({ sessionFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const colorMap = useReclamationColorMap();

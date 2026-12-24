@@ -5,9 +5,12 @@ export class FolderCreationModal {
   private readonly modal: Locator;
   private readonly page: Page;
   constructor(page: Page) {
+    // The general-project confirm (#10501) shares this title, so match the
+    // creation modal by its Create button.
     this.modal = page
       .getByRole('dialog')
-      .filter({ hasText: 'Create a new storage folder' });
+      .filter({ hasText: 'Create a new storage folder' })
+      .filter({ has: page.getByTestId('create-folder-button') });
 
     this.page = page;
   }
@@ -35,23 +38,32 @@ export class FolderCreationModal {
     return getFormItemControlByLabel(this.page, 'Location');
   }
 
+  /** Opens the Astryx `Selector` popup; its search input stays mounted but
+   * hidden until this click opens it. */
+  async openLocationSelector(): Promise<void> {
+    await (await this.getLocationSelector()).click();
+  }
+
   async getLocationSelectorInput(): Promise<Locator> {
-    const locationSelectorInput = (await this.getLocationSelector()).locator(
-      'input',
+    const locationSelectorInput = (await this.getLocationSelector()).getByRole(
+      'combobox',
+      { name: 'Search options' },
     );
     await expect(locationSelectorInput).toBeVisible();
     return locationSelectorInput;
   }
 
   async fillLocationSelector(text: string): Promise<void> {
+    await this.openLocationSelector();
     const locationSelectorInput = await this.getLocationSelectorInput();
     await locationSelectorInput.fill(text);
     await expect(locationSelectorInput).toHaveValue(text);
   }
 
   async getLocationOptionContainer(): Promise<Locator> {
-    await (await this.getLocationSelector()).click();
-    const locationOptionContainer = this.page.locator('.ant-select-dropdown');
+    // Assumes the popup is already open (via `openLocationSelector` /
+    // `fillLocationSelector`) — no `.ant-select-dropdown` wrapper exists.
+    const locationOptionContainer = this.page.getByRole('listbox');
     await expect(locationOptionContainer).toBeVisible();
     return locationOptionContainer;
   }
@@ -70,15 +82,16 @@ export class FolderCreationModal {
   async selectLocationOptionByText(text: string): Promise<void> {
     const locationOption = await this.getLocationOptionByText(text);
     await locationOption.click();
-    await expect(locationOption).toHaveAttribute('aria-selected', 'true');
+    // Single-select closes the popup on commit, detaching the option row —
+    // verify the trigger now shows the chosen value instead.
+    const locationSelector = await this.getLocationSelector();
+    await expect(locationSelector).toContainText(text);
   }
 
   async getFormItemByLabel(label: string): Promise<Locator> {
-    // Every form item renders the BAI visual shell, whose root carries
-    // `data-bai-form-item`
-    // (`packages/backend.ai-ui/src/form-engine/FormItemVisual.tsx`).
+    // Every form item's root is `.uic-form-item` (`@lablup/ui-common/Form`).
     const RadioContainer = this.modal.locator(
-      `[data-bai-form-item]:has-text("${label}")`,
+      `.uic-form-item:has-text("${label}")`,
     );
     // The modal shell becomes visible before its form body finishes
     // mounting, and on a busy shared cluster that hydration was directly
@@ -93,12 +106,14 @@ export class FolderCreationModal {
     return await this.getFormItemByLabel('Usage Mode');
   }
 
-  async getTypeFormItem(): Promise<Locator> {
-    return await this.getFormItemByLabel('Type');
-  }
-
-  async getPermissionFormItem(): Promise<Locator> {
-    return await this.getFormItemByLabel('Permission');
+  /**
+   * FR-3441: folder ownership is derived from the page context, so the modal
+   * renders no Type (User/Project) row at all.
+   */
+  async expectTypeFormItemHidden(): Promise<void> {
+    await expect(
+      this.modal.locator('.uic-form-item:has-text("Type")'),
+    ).toHaveCount(0);
   }
 
   async getProjectFormItem(): Promise<Locator> {
@@ -127,39 +142,6 @@ export class FolderCreationModal {
   async getModelUsageModeRadio(): Promise<Locator> {
     const usageModeFormItem = await this.getUsageModeFormItem();
     return usageModeFormItem.getByLabel('Models', {
-      exact: true,
-    });
-  }
-
-  async getAutoMountUsageModeRadio(): Promise<Locator> {
-    const usageModeFormItem = await this.getUsageModeFormItem();
-    return usageModeFormItem.getByLabel('Auto Mount', { exact: true });
-  }
-
-  async getUserTypeRadio(): Promise<Locator> {
-    const typeFormItem = await this.getTypeFormItem();
-    return typeFormItem.getByLabel('User', {
-      exact: true,
-    });
-  }
-
-  async getProjectTypeRadio(): Promise<Locator> {
-    const typeFormItem = await this.getTypeFormItem();
-    return typeFormItem.getByLabel('Project', {
-      exact: true,
-    });
-  }
-
-  async getReadWritePermissionRadio(): Promise<Locator> {
-    const permissionFormItem = await this.getPermissionFormItem();
-    return permissionFormItem.getByLabel('Read & Write', {
-      exact: true,
-    });
-  }
-
-  async getReadOnlyPermissionRadio(): Promise<Locator> {
-    const permissionFormItem = await this.getPermissionFormItem();
-    return permissionFormItem.getByLabel('Read only', {
       exact: true,
     });
   }
@@ -200,6 +182,36 @@ export class FolderCreationModal {
     return createButton;
   }
 
+  /**
+   * Clicks Create and, when the general-project visibility confirm (#10501)
+   * opens, confirms it with "Don't ask again" left unchecked.
+   */
+  async submit(): Promise<void> {
+    await (await this.getCreateButton()).click();
+    const confirmModal = this.page.getByTestId('shared-folder-confirm-modal');
+    await expect
+      .poll(
+        async () =>
+          (await confirmModal.isVisible()) || !(await this.modal.isVisible()),
+        {
+          timeout: 30000,
+          message:
+            'the shared-folder confirm opened or the create dialog closed',
+        },
+      )
+      .toBe(true);
+    if (await confirmModal.isVisible()) {
+      await confirmModal
+        .getByRole('button', { name: 'Create', exact: true })
+        .click();
+      await expect(confirmModal).toBeHidden();
+    }
+  }
+
+  async waitForClosed(): Promise<void> {
+    await expect(this.modal).toBeHidden({ timeout: 30000 });
+  }
+
   async getCancelButton(): Promise<Locator> {
     const cancelButton = this.modal.getByRole('button', {
       name: 'Cancel',
@@ -207,14 +219,5 @@ export class FolderCreationModal {
     });
     await expect(cancelButton).toBeVisible();
     return cancelButton;
-  }
-
-  async getResetButton(): Promise<Locator> {
-    const resetButton = this.modal.getByRole('button', {
-      name: 'Reset',
-      exact: true,
-    });
-    await expect(resetButton).toBeVisible();
-    return resetButton;
   }
 }

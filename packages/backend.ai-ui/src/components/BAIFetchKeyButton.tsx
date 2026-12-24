@@ -4,20 +4,21 @@ import { useBAIi18n } from '../hooks/useBAIi18n';
 import { useInterval, useIntervalValue } from '../hooks/useIntervalValue';
 import BAIButton, { type BAIButtonProps } from './BAIButton';
 import BAICountdownBorder from './BAICountdownBorder';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import {
   DropdownMenu,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-} from '@astryxdesign/core/DropdownMenu';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+} from '@lablup/ui-common/DropdownMenu';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import * as _ from 'lodash-es';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import { RotateCw, ChevronDown, ChevronUp } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 dayjs.extend(duration);
+dayjs.extend(relativeTime);
 
 /** antd `SizeType` -> Astryx's button size scale. */
 const ASTRYX_SIZE = {
@@ -60,7 +61,8 @@ export interface BAIFetchKeyButtonProps extends Omit<
    */
   autoUpdateDelay?: number | null;
   size?: BAIButtonProps['size'];
-  onChange: (fetchKey: string) => void;
+  /** `isAuto` tells an interval refresh from a click on the button. */
+  onChange: (fetchKey: string, info: { isAuto: boolean }) => void;
   hidden?: boolean;
   pauseWhenHidden?: boolean;
   /**
@@ -115,8 +117,6 @@ const BAIFetchKeyButton: React.FC<BAIFetchKeyButtonProps> = ({
   showCountdownBorder = true,
   ...buttonProps
 }) => {
-  'use memo';
-
   // Providing `onChangeAutoUpdateDelay` opts the button into the
   // interval-selection dropdown; without it the component renders exactly as
   // before (a single refresh button), keeping all existing consumers unchanged.
@@ -211,13 +211,13 @@ const BAIFetchKeyButton: React.FC<BAIFetchKeyButtonProps> = ({
   // animation never drifts out of sync with the real reload — each refresh,
   // whichever triggered it, resets both clocks together.
   const [cycleKey, setCycleKey] = useState(0);
-  const triggerRefresh = () => {
-    onChange(new Date().toISOString());
+  const triggerRefresh = (isAuto: boolean) => {
+    onChange(new Date().toISOString(), { isAuto });
     setCycleKey((key) => key + 1);
   };
 
   useInterval(
-    triggerRefresh,
+    () => triggerRefresh(true),
     // only start auto-updating after the previous loading is false(done).
     loading ? null : selectedDelay,
     pauseWhenHidden,
@@ -303,7 +303,7 @@ const BAIFetchKeyButton: React.FC<BAIFetchKeyButtonProps> = ({
       loading={displayLoading}
       size={size}
       icon={<RotateCw size="1em" />}
-      onClick={triggerRefresh}
+      onClick={() => triggerRefresh(false)}
       {...buttonProps}
     />
   );

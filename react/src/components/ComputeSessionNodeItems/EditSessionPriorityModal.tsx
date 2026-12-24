@@ -6,15 +6,15 @@ import { EditSessionPriorityModalFragment$key } from '../../__generated__/EditSe
 import { EditSessionPriorityModalMutation } from '../../__generated__/EditSessionPriorityModalMutation.graphql';
 import { App } from '../../app-shim';
 import { Form, FormInstance } from '../../form-engine';
-import { AstryxFormNumberInput } from '../astryxFormControls';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import {
   BAIBulkEditFormItem,
   BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAITagList,
+  BAITokenList,
   filterOutNullAndUndefined,
+  BAINumberInput,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
@@ -40,8 +40,6 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
@@ -52,7 +50,7 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
       @relay(plural: true) {
         id @required(action: NONE)
         name
-        priority @since(version: "24.09.0")
+        priority
       }
     `,
     sessionFrgmts,
@@ -68,7 +66,7 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
         modify_compute_session(input: $input) {
           item {
             id
-            priority @since(version: "24.09.0")
+            priority
           }
         }
       }
@@ -158,7 +156,7 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
               requiredMark's "(Optional)" label on non-required items. */}
           <Form.Item label={t('session.SessionName')} required>
             {isBulkEdit ? (
-              <BAITagList
+              <BAITokenList
                 items={_.map(
                   filteredSessions,
                   (session) => session.name || session.id,
@@ -170,8 +168,9 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
           </Form.Item>
           {isBulkEdit ? (
             <BAIBulkEditFormItem label={t('session.Priority')} name="priority">
-              <AstryxFormNumberInput
-                label={t('session.Priority')}
+              <BAINumberInput
+                width="100%"
+                aria-label={t('session.Priority')}
                 min={SESSION_PRIORITY_MIN}
                 max={SESSION_PRIORITY_MAX}
                 step={1}
@@ -189,8 +188,9 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
                 },
               ]}
             >
-              <AstryxFormNumberInput
-                label={t('session.Priority')}
+              <BAINumberInput
+                width="100%"
+                aria-label={t('session.Priority')}
                 min={SESSION_PRIORITY_MIN}
                 max={SESSION_PRIORITY_MAX}
                 step={1}

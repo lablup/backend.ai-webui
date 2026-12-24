@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<77da9c8ae9206fef9b28e61c809fd1e7>>
+ * @generated SignedSource<<1bc520c03451867f85825eee1ce1b03a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RBACElementType = "AGENT" | "APP_CONFIG" | "APP_CONFIG_ALLOW_LIST" | "APP_CONFIG_DEFINITION" | "APP_CONFIG_FRAGMENT" | "ARTIFACT" | "ARTIFACT_REGISTRY" | "ARTIFACT_REVISION" | "AUDIT_LOG" | "CONTAINER_REGISTRY" | "DEPLOYMENT_POLICY" | "DEPLOYMENT_REVISION" | "DEPLOYMENT_TOKEN" | "DOMAIN" | "DOMAIN_ADMIN_PAGE" | "EVENT_LOG" | "IMAGE" | "IMAGE_ALIAS" | "KERNEL" | "KERNEL_HISTORY" | "KEYPAIR" | "KEYPAIR_RESOURCE_POLICY" | "MODEL_CARD" | "MODEL_DEPLOYMENT" | "NETWORK" | "NOTIFICATION_CHANNEL" | "NOTIFICATION_RULE" | "PROJECT" | "PROJECT_ADMIN_PAGE" | "PROJECT_RESOURCE_POLICY" | "RESOURCE_GROUP" | "RESOURCE_PRESET" | "ROLE" | "ROLE_ASSIGNMENT" | "ROUTING" | "SESSION" | "SESSION_APP_SERVICE" | "SESSION_TEMPLATE" | "STORAGE_HOST" | "USER" | "USER_EMAIL" | "USER_RESOURCE_POLICY" | "VFOLDER" | "VFOLDER_DATA" | "%future added value";
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
 export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
 export type CreateRoleInput = {
   autoAssign?: boolean;
   description?: string | null | undefined;
   name: string;
+  scope?: ScopeInput | null | undefined;
   scopes?: ReadonlyArray<ScopeInput> | null | undefined;
-  source?: RoleSource;
+  source?: RoleSource | null | undefined;
 };
 export type ScopeInput = {
   scopeId: string;
-  scopeType: RBACElementType;
+  scopeType: string;
 };
 export type RoleFormModalCreateMutation$variables = {
   input: CreateRoleInput;
@@ -144,16 +144,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f6ee1aff1347d6722ece22d9cb82bc6f",
+    "cacheID": "84f42f3304d32d5014f199055fef1bf8",
     "id": null,
     "metadata": {},
     "name": "RoleFormModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation RoleFormModalCreateMutation(\n  $input: CreateRoleInput!\n) {\n  adminCreateRole(input: $input) {\n    id\n    name\n    description\n    source\n    status\n    autoAssign @since(version: \"26.4.4\")\n    createdAt\n    updatedAt\n  }\n}\n"
+    "text": "mutation RoleFormModalCreateMutation(\n  $input: CreateRoleInput!\n) {\n  adminCreateRole(input: $input) {\n    id\n    name\n    description\n    source\n    status\n    autoAssign\n    createdAt\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e12846e47fa1c002557ccc6b3d1bc458";
+(node as any).hash = "bc5c0da936725137a3a6ac2990723ae8";
 
 export default node;

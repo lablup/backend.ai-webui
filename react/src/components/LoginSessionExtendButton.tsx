@@ -2,117 +2,83 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useBaiSignedRequestWithPromise } from '../helper';
-import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
-import {
-  isLoginSessionExpiredState,
-  learnLoginSessionExpiresAtState,
-  loginSessionExpiresAtState,
-  parseLoginSessionExpiresAt,
-  publishLoginSessionExpiresAt,
-  readReusableLoginSessionExpiresAt,
-  useSyncLoginSessionExpiresAt,
-} from '../hooks/useLoginSessionExpiration';
-import { useBAIBreakpoint } from '../theme-shim';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
-import {
-  useUpdatableState,
-  BAIFlex,
-  BAIIntervalView,
-  INITIAL_FETCH_KEY,
-} from 'backend.ai-ui';
+import { useLoginSessionExpiration } from '../hooks/useLoginSessionExpiration';
+import { Button } from '@lablup/ui-common/Button';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { BAIFlex, BAIIntervalView, useBAIBreakpoint } from 'backend.ai-ui';
 import { default as dayjs } from 'dayjs';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Clock, Repeat2Icon } from 'lucide-react';
-import React, { useEffect, useTransition } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-interface LoginSessionExtendButtonProps {}
+interface LoginSessionExtendButtonProps {
+  'data-testid'?: string;
+  /** Narrow header: the remaining time becomes the extend button's label. */
+  isCompact?: boolean;
+}
 
-const LoginSessionExtendButton: React.FC<
-  LoginSessionExtendButtonProps
-> = () => {
+const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
+  isCompact,
+  ...props
+}) => {
   const { t } = useTranslation();
-  const baiRequestWithPromise = useBaiSignedRequestWithPromise();
-  const baiClient = useSuspendedBackendaiClient();
-  const loginSessionId: string | undefined = baiClient?._config?._session_id;
-  const [isPending, startTransition] = useTransition();
-  const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
+  const { expiresAt, isExpired, isExtending, extend } =
+    useLoginSessionExpiration();
 
-  // RESPONSIVE-POLICY R3: antd `Grid.useBreakpoint()` → the theme-shim's
-  // `useBAIBreakpoint()` (MAPPING §3.9 — `useMediaQuery` is not equivalent).
+  // ADR 0020 R3: `useBAIBreakpoint()`, not Astryx `useMediaQuery` (which
+  // reports `false` on first render).
   const gridBreakpoint = useBAIBreakpoint();
 
-  const [isLoginSessionExpired, setIsLoginSessionExpired] = useAtom(
-    isLoginSessionExpiredState,
-  );
-  const sharedExpiresAt = useAtomValue(loginSessionExpiresAtState);
-  const learnExpiresAt = useSetAtom(learnLoginSessionExpiresAtState);
-  useSyncLoginSessionExpiresAt();
-
-  const { data } = useSuspenseTanQuery<{
-    expires: string;
-  }>({
-    queryKey: ['TimeContainerExpires', fetchKey],
-    queryFn: async () => {
-      // All tabs share one webserver session and `/server/extend-login-session`
-      // is the only way to read its expiry (it always extends, and
-      // `/server/login-check` reports none), so a tab that opens while a
-      // sibling holds a live expiry reuses it rather than extending again.
-      if (fetchKey === INITIAL_FETCH_KEY) {
-        const sharedExpires = readReusableLoginSessionExpiresAt(loginSessionId);
-        if (sharedExpires !== null && sharedExpires > Date.now()) {
-          return { expires: new Date(sharedExpires).toISOString() };
-        }
-      }
-      return baiRequestWithPromise({
-        method: 'POST',
-        url: `/server/extend-login-session`,
-      });
-    },
-    staleTime: 1000,
-  });
-
-  useEffect(() => {
-    if (!data?.expires) return;
-    learnExpiresAt(parseLoginSessionExpiresAt(data.expires));
-    publishLoginSessionExpiresAt(data.expires, loginSessionId);
-  }, [data?.expires, learnExpiresAt, loginSessionId]);
-
-  const queryExpiresAt = parseLoginSessionExpiresAt(data?.expires);
-  const expiresAt =
-    sharedExpiresAt !== null && queryExpiresAt !== null
-      ? Math.max(sharedExpiresAt, queryExpiresAt)
-      : (sharedExpiresAt ?? queryExpiresAt);
-
-  if (isLoginSessionExpired) {
+  if (isExpired) {
     const error = new Error('Login session expired');
     error.name = 'AuthorizationError';
     throw error;
+  }
+  // The server cannot extend a session, so there is nothing to show.
+  if (expiresAt === null) return null;
+
+  const getRemainingText = () => {
+    const diff = dayjs(expiresAt).diff(dayjs(), 'seconds');
+    const duration = dayjs.duration(Math.max(0, diff), 'seconds');
+    const days = Math.floor(duration.asDays());
+    return gridBreakpoint.xl
+      ? `${days ? `${days} d ` : ''}${duration.format('HH:mm:ss')}`
+      : days
+        ? `${days} d`
+        : duration.format('HH:mm:ss');
+  };
+
+  if (isCompact) {
+    return (
+      <BAIIntervalView
+        callback={getRemainingText}
+        triggerKey={String(expiresAt)}
+        delay={100}
+        render={(text) => (
+          <Button
+            data-testid={props['data-testid']}
+            variant="primary"
+            size="sm"
+            icon={<Repeat2Icon size="1em" />}
+            label={t('general.ExtendLoginSession')}
+            tooltip={t('general.ExtendLoginSession')}
+            isLoading={isExtending}
+            onClick={extend}
+          >
+            {text}
+          </Button>
+        )}
+      />
+    );
   }
 
   return (
     <BAIFlex direction="row" gap="xs">
       <BAIIntervalView
+        callback={getRemainingText}
         triggerKey={String(expiresAt)}
-        callback={() => {
-          const diff =
-            expiresAt === null ? 0 : dayjs(expiresAt).diff(dayjs(), 'seconds');
-          const duration = dayjs.duration(Math.max(0, diff), 'seconds');
-          const days = Math.floor(duration.asDays());
-          // An unknown expiry never expires the tab: only the server may.
-          setIsLoginSessionExpired(
-            expiresAt !== null && duration.asMilliseconds() <= 0,
-          );
-          return gridBreakpoint.lg
-            ? `${days ? days + 'd ' : ''}${duration.format('HH:mm:ss')}`
-            : days
-              ? days + 'd'
-              : duration.format('HH:mm:ss');
-        }}
-        delay={isLoginSessionExpired ? null : 100}
+        delay={100}
         render={(text) => {
           return (
             <Tooltip content={t('general.RemainingLoginSessionTime')}>
@@ -136,10 +102,9 @@ const LoginSessionExtendButton: React.FC<
         variant="primary"
         tooltip={t('general.ExtendLoginSession')}
         label={t('general.ExtendLoginSession')}
-        isLoading={isPending}
-        onClick={() => startTransition(() => updateFetchKey())}
+        isLoading={isExtending}
+        onClick={extend}
         icon={<Repeat2Icon size="1em" />}
-        isDisabled={isLoginSessionExpired}
       />
     </BAIFlex>
   );

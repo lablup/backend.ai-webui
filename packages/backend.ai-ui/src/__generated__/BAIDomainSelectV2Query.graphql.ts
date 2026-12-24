@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<74f1288ffaef2660eec29b8e014035e9>>
+ * @generated SignedSource<<ecefbe87d92d9ad550ff790f27c9e14b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type BAIDomainSelectV2Query$variables = {
   isActive?: boolean | null | undefined;
+  limit: number;
 };
 export type BAIDomainSelectV2Query$data = {
   readonly adminDomainsV2: {
@@ -19,6 +20,7 @@ export type BAIDomainSelectV2Query$data = {
         readonly basicInfo: {
           readonly name: string;
         };
+        readonly entityId: string;
         readonly id: string;
       };
     }>;
@@ -35,6 +37,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "isActive"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
   }
 ],
 v1 = [
@@ -51,6 +58,11 @@ v1 = [
         ],
         "kind": "ObjectValue",
         "name": "filter"
+      },
+      {
+        "kind": "Variable",
+        "name": "limit",
+        "variableName": "limit"
       }
     ],
     "concreteType": "DomainV2Connection",
@@ -79,6 +91,13 @@ v1 = [
                 "args": null,
                 "kind": "ScalarField",
                 "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
                 "storageKey": null
               },
               {
@@ -127,16 +146,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c4e5c8625a449e2f1e0f14d42ea01c95",
+    "cacheID": "c68c381179513f26b6fb6663698e6e56",
     "id": null,
     "metadata": {},
     "name": "BAIDomainSelectV2Query",
     "operationKind": "query",
-    "text": "query BAIDomainSelectV2Query(\n  $isActive: Boolean\n) {\n  adminDomainsV2(filter: {isActive: $isActive}) {\n    edges {\n      node {\n        id\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIDomainSelectV2Query(\n  $isActive: Boolean\n  $limit: Int!\n) {\n  adminDomainsV2(filter: {isActive: $isActive}, limit: $limit) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "41a40f7df72ed61abf78b3b4e5550fc0";
+(node as any).hash = "0f8db6689d173a976ef91e4487eca03c";
 
 export default node;

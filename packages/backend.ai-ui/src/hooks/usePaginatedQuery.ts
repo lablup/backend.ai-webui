@@ -28,28 +28,31 @@ export function useLazyPaginatedQuery<
   const [limit] = useState(initialPaginationVariables.limit);
   const [offset, setOffset] = useState(0);
 
-  const previousOtherVariablesRef = useRef(otherVariables);
+  const fetchKey = options?.fetchKey;
+  const previousQueryKeyRef = useRef({ otherVariables, fetchKey });
 
-  const isNewOtherVariables = !_.isEqual(
+  const isNewQuery = !_.isEqual(
     // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
-    previousOtherVariablesRef.current,
-    otherVariables,
+    previousQueryKeyRef.current,
+    { otherVariables, fetchKey },
   );
+  const currentOffset = isNewQuery ? 0 : offset;
 
   // Fetch the initial data using useLazyLoadQuery
   const result = useLazyLoadQuery<T>(
     query,
     {
-      limit: isNewOtherVariables ? initialPaginationVariables.limit : limit,
-      offset: isNewOtherVariables ? 0 : offset,
+      limit: isNewQuery ? initialPaginationVariables.limit : limit,
+      offset: currentOffset,
       ...otherVariables,
     },
     options,
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- reads and resets a ref; must run only when `result` changes
   const data = useMemo(() => {
     const items = getItem(result);
-    if (isNewOtherVariables) {
+    if (isNewQuery) {
       // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
       previousResult.current = [];
     }
@@ -59,26 +62,25 @@ export function useLazyPaginatedQuery<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
-  const hasNext = offset + limit < (getTotal(result) as number);
+  const hasNext = currentOffset + limit < (getTotal(result) as number);
 
   const loadNext = useEventNotStable(() => {
     if (isLoadingNext || !hasNext) return;
     previousResult.current = data || [];
     startLoadingNextTransition(() => {
-      const nextOffset = offset + limit;
+      const nextOffset = currentOffset + limit;
       setOffset(nextOffset);
     });
   });
 
   useEffect(() => {
-    // Reset the offset and limit when otherVariables change after success rendering
-    if (isNewOtherVariables) {
-      previousOtherVariablesRef.current = otherVariables;
+    // Reset the offset when otherVariables or fetchKey change after success rendering
+    if (isNewQuery) {
+      previousQueryKeyRef.current = { otherVariables, fetchKey };
       // eslint-disable-next-line react-hooks/set-state-in-effect -- offset reset on variable change kept per review
       setOffset(0);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isNewOtherVariables]);
+  }, [isNewQuery, otherVariables, fetchKey]);
 
   return {
     paginationData: data,

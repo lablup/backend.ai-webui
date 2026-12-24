@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ca0fe5a130171f9b98480845fa9ecca4>>
+ * @generated SignedSource<<03bf09f9dd6cbd1b58eca4e2df56214c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,7 +19,25 @@ export type AgentStatsRefetchQuery = {
   variables: AgentStatsRefetchQuery$variables;
 };
 
-const node: ConcreteRequest = {
+const node: ConcreteRequest = (function(){
+var v0 = {
+  "equals": "ALIVE"
+},
+v1 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1
+},
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "count",
+    "storageKey": null
+  }
+];
+return {
   "fragment": {
     "argumentDefinitions": [],
     "kind": "Fragment",
@@ -83,19 +101,59 @@ const node: ConcreteRequest = {
           }
         ],
         "storageKey": null
+      },
+      {
+        "alias": "aliveAgents",
+        "args": [
+          {
+            "kind": "Literal",
+            "name": "filter",
+            "value": {
+              "status": (v0/*: any*/)
+            }
+          },
+          (v1/*: any*/)
+        ],
+        "concreteType": "AgentV2Connection",
+        "kind": "LinkedField",
+        "name": "agentsV2",
+        "plural": false,
+        "selections": (v2/*: any*/),
+        "storageKey": "agentsV2(filter:{\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
+      },
+      {
+        "alias": "schedulableAgents",
+        "args": [
+          {
+            "kind": "Literal",
+            "name": "filter",
+            "value": {
+              "schedulable": true,
+              "status": (v0/*: any*/)
+            }
+          },
+          (v1/*: any*/)
+        ],
+        "concreteType": "AgentV2Connection",
+        "kind": "LinkedField",
+        "name": "agentsV2",
+        "plural": false,
+        "selections": (v2/*: any*/),
+        "storageKey": "agentsV2(filter:{\"schedulable\":true,\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
       }
     ]
   },
   "params": {
-    "cacheID": "b2605aadfb3d6bd4a21f3f7887043e31",
+    "cacheID": "d855dbce20f7b0c70d997e3d7c80d024",
     "id": null,
     "metadata": {},
     "name": "AgentStatsRefetchQuery",
     "operationKind": "query",
-    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentStats @since(version: \"25.15.0\") {\n    totalResource {\n      free\n      used\n      capacity\n    }\n  }\n}\n"
+    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentStats {\n    totalResource {\n      free\n      used\n      capacity\n    }\n  }\n  aliveAgents: agentsV2(filter: {status: {equals: ALIVE}}, limit: 1) {\n    count\n  }\n  schedulableAgents: agentsV2(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    count\n  }\n}\n"
   }
 };
+})();
 
-(node as any).hash = "458be767c066ba74fbebc3d9d84638ca";
+(node as any).hash = "e217cb656048f87c06a9d79f978a321b";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<73b8f97d0c5a1f7c792c4fef6ab2ce0c>>
+ * @generated SignedSource<<8d9efa3a949bf5b081f30b9131711c86>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,18 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type AgentStatusEnum = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type SessionV2OrderField = "CREATED_AT" | "ID" | "NAME" | "STATUS" | "TERMINATED_AT" | "%future added value";
-export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionV2NetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionV2OrderField = "ACCESS_KEY" | "BATCH_TIMEOUT" | "CLUSTER_SIZE" | "CREATED_AT" | "CREATION_ID" | "DOMAIN_NAME" | "ID" | "IS_PREEMPTIBLE" | "JOB_PRIORITY" | "NAME" | "NETWORK_ID" | "NETWORK_TYPE" | "PRIORITY" | "PROJECT_ID" | "REPLICA_ID" | "REQUESTED_STARTS_AT" | "RESOURCE_GROUP_NAME" | "RESULT" | "SESSION_GROUP_ID" | "SESSION_TYPE" | "STARTS_AT" | "STATUS" | "TAG" | "TERMINATED_AT" | "TIER" | "USER_ID" | "USE_HOST_NETWORK" | "%future added value";
+export type SessionV2Result = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RESERVED" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionV2Type = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 export type AgentFilter = {
   AND?: ReadonlyArray<AgentFilter> | null | undefined;
   NOT?: ReadonlyArray<AgentFilter> | null | undefined;
   OR?: ReadonlyArray<AgentFilter> | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   id?: StringFilter | null | undefined;
+  labels?: EntityLabelNestedFilter | null | undefined;
   scalingGroup?: StringFilter | null | undefined;
   schedulable?: boolean | null | undefined;
   status?: AgentStatusFilter | null | undefined;
@@ -45,32 +50,141 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type AgentStatusFilter = {
-  equals?: AgentStatusEnum | null | undefined;
-  in?: ReadonlyArray<AgentStatusEnum> | null | undefined;
-};
-export type SessionV2Filter = {
-  AND?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  OR?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-  projectId?: UUIDFilter | null | undefined;
-  status?: SessionV2StatusFilter | null | undefined;
-  userUuid?: UUIDFilter | null | undefined;
-};
 export type UUIDFilter = {
   equals?: string | null | undefined;
   in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
+export type AgentStatusFilter = {
+  equals?: AgentStatusEnum | null | undefined;
+  in?: ReadonlyArray<AgentStatusEnum> | null | undefined;
+};
+export type EntityLabelNestedFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type SessionV2Filter = {
+  AND?: ReadonlyArray<SessionV2Filter> | null | undefined;
+  NOT?: ReadonlyArray<SessionV2Filter> | null | undefined;
+  OR?: ReadonlyArray<SessionV2Filter> | null | undefined;
+  accessKey?: StringFilter | null | undefined;
+  batchTimeout?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  creationId?: StringFilter | null | undefined;
+  domainName?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  id?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  jobPriority?: IntFilter | null | undefined;
+  kernelGroupEnviron?: KernelGroupEnvironNestedFilter | null | undefined;
+  kernelGroupResourceSlots?: KernelGroupResourceSlotNestedFilter | null | undefined;
+  labels?: EntityLabelNestedFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: StringFilter | null | undefined;
+  networkType?: SessionV2NetworkTypeFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupName?: StringFilter | null | undefined;
+  result?: SessionV2ResultFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionV2TypeFilter | null | undefined;
+  startsAt?: DateTimeFilter | null | undefined;
+  status?: SessionV2StatusFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  useHostNetwork?: boolean | null | undefined;
+  userUuid?: UUIDFilter | null | undefined;
+};
 export type SessionV2StatusFilter = {
   equals?: SessionV2Status | null | undefined;
   in?: ReadonlyArray<SessionV2Status> | null | undefined;
   notEquals?: SessionV2Status | null | undefined;
   notIn?: ReadonlyArray<SessionV2Status> | null | undefined;
+};
+export type SessionV2TypeFilter = {
+  equals?: SessionV2Type | null | undefined;
+  in?: ReadonlyArray<SessionV2Type> | null | undefined;
+  notEquals?: SessionV2Type | null | undefined;
+  notIn?: ReadonlyArray<SessionV2Type> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type SessionV2ResultFilter = {
+  equals?: SessionV2Result | null | undefined;
+  in?: ReadonlyArray<SessionV2Result> | null | undefined;
+  notEquals?: SessionV2Result | null | undefined;
+  notIn?: ReadonlyArray<SessionV2Result> | null | undefined;
+};
+export type SessionV2NetworkTypeFilter = {
+  equals?: SessionV2NetworkType | null | undefined;
+  in?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
+  notEquals?: SessionV2NetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
+};
+export type KernelGroupEnvironNestedFilter = {
+  every?: KernelGroupEnvironFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupEnvironFilter | null | undefined;
+  some?: KernelGroupEnvironFilter | null | undefined;
+};
+export type KernelGroupEnvironFilter = {
+  AND?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  NOT?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  OR?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  kernelGroupId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+};
+export type KernelGroupResourceSlotNestedFilter = {
+  every?: KernelGroupResourceSlotFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupResourceSlotFilter | null | undefined;
+  some?: KernelGroupResourceSlotFilter | null | undefined;
+};
+export type KernelGroupResourceSlotFilter = {
+  AND?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  NOT?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  OR?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  kernelGroupId?: UUIDFilter | null | undefined;
+  quantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: any | null | undefined;
+  greaterThan?: any | null | undefined;
+  greaterThanOrEqual?: any | null | undefined;
+  lessThan?: any | null | undefined;
+  lessThanOrEqual?: any | null | undefined;
+  notEquals?: any | null | undefined;
 };
 export type SessionV2OrderBy = {
   direction?: OrderDirection;
@@ -214,21 +328,23 @@ v10 = [
     "storageKey": null
   }
 ],
-v11 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "key",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "value",
-    "storageKey": null
-  }
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "key",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "value",
+  "storageKey": null
+},
+v13 = [
+  (v11/*: any*/),
+  (v12/*: any*/)
 ];
 return {
   "fragment": {
@@ -384,6 +500,13 @@ return {
                             "plural": false,
                             "selections": [
                               (v6/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "entityId",
+                                "storageKey": null
+                              },
                               {
                                 "alias": null,
                                 "args": null,
@@ -566,13 +689,6 @@ return {
                                                 "alias": null,
                                                 "args": null,
                                                 "kind": "ScalarField",
-                                                "name": "namespace",
-                                                "storageKey": null
-                                              },
-                                              {
-                                                "alias": null,
-                                                "args": null,
-                                                "kind": "ScalarField",
                                                 "name": "architecture",
                                                 "storageKey": null
                                               }
@@ -594,7 +710,7 @@ return {
                                                 "kind": "LinkedField",
                                                 "name": "tags",
                                                 "plural": true,
-                                                "selections": (v11/*: any*/),
+                                                "selections": (v13/*: any*/),
                                                 "storageKey": null
                                               },
                                               {
@@ -604,7 +720,7 @@ return {
                                                 "kind": "LinkedField",
                                                 "name": "labels",
                                                 "plural": true,
-                                                "selections": (v11/*: any*/),
+                                                "selections": (v13/*: any*/),
                                                 "storageKey": null
                                               }
                                             ],
@@ -648,6 +764,55 @@ return {
                                   }
                                 ],
                                 "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": [
+                                  {
+                                    "kind": "Literal",
+                                    "name": "limit",
+                                    "value": 100
+                                  }
+                                ],
+                                "concreteType": "EntityLabelConnection",
+                                "kind": "LinkedField",
+                                "name": "entityLabels",
+                                "plural": false,
+                                "selections": [
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "concreteType": "EntityLabelEdge",
+                                    "kind": "LinkedField",
+                                    "name": "edges",
+                                    "plural": true,
+                                    "selections": [
+                                      {
+                                        "alias": null,
+                                        "args": null,
+                                        "concreteType": "EntityLabel",
+                                        "kind": "LinkedField",
+                                        "name": "node",
+                                        "plural": false,
+                                        "selections": [
+                                          (v11/*: any*/),
+                                          (v12/*: any*/),
+                                          (v6/*: any*/),
+                                          {
+                                            "alias": null,
+                                            "args": null,
+                                            "kind": "ScalarField",
+                                            "name": "fieldId",
+                                            "storageKey": null
+                                          }
+                                        ],
+                                        "storageKey": null
+                                      }
+                                    ],
+                                    "storageKey": null
+                                  }
+                                ],
+                                "storageKey": "entityLabels(limit:100)"
                               }
                             ],
                             "storageKey": null
@@ -670,12 +835,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1830cdd518a935e8e5bb1fd1ae0df969",
+    "cacheID": "fd6e852a03446d5868fa3bdb3bbddd31",
     "id": null,
     "metadata": {},
     "name": "AgentSessionsQuery",
     "operationKind": "query",
-    "text": "query AgentSessionsQuery(\n  $agentFilter: AgentFilter\n  $sessionFilter: SessionV2Filter\n  $orderBy: [SessionV2OrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agentsV2(filter: $agentFilter, limit: 1) {\n    edges {\n      node {\n        id\n        sessions(filter: $sessionFilter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n          count\n          edges {\n            node {\n              id\n              ...BAISessionNodesV2Fragment\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    namespace\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment BAISessionClusterModeV2Fragment on SessionV2MetadataInfo {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on SessionV2 {\n  id\n  project {\n    id\n    basicInfo {\n      name\n    }\n  }\n  metadata {\n    name\n    ...BAISessionTypeTagV2Fragment\n    ...BAISessionClusterModeV2Fragment\n  }\n  lifecycle {\n    status\n    createdAt\n    terminatedAt\n  }\n  resource {\n    resourceGroupName\n    allocation {\n      requested {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n      used {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n    }\n  }\n  images {\n    edges {\n      node {\n        id\n        ...BAIImageNodeSimpleTagV2Fragment\n      }\n    }\n  }\n  user {\n    id\n    basicInfo {\n      email\n    }\n  }\n}\n\nfragment BAISessionTypeTagV2Fragment on SessionV2MetadataInfo {\n  sessionType\n}\n"
+    "text": "query AgentSessionsQuery(\n  $agentFilter: AgentFilter\n  $sessionFilter: SessionV2Filter\n  $orderBy: [SessionV2OrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agentsV2(filter: $agentFilter, limit: 1) {\n    edges {\n      node {\n        id\n        sessions(filter: $sessionFilter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n          count\n          edges {\n            node {\n              id\n              ...BAISessionNodesV2Fragment\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {\n  edges {\n    node {\n      fieldId\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelConnection {\n  edges {\n    node {\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment BAISessionClusterModeV2Fragment on SessionV2MetadataInfo {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on SessionV2 {\n  id\n  entityId\n  project {\n    id\n    basicInfo {\n      name\n    }\n  }\n  metadata {\n    name\n    ...BAISessionTypeTokenV2Fragment\n    ...BAISessionClusterModeV2Fragment\n  }\n  lifecycle {\n    status\n    createdAt\n    terminatedAt\n  }\n  resource {\n    resourceGroupName\n    allocation {\n      requested {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n      used {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n    }\n  }\n  images {\n    edges {\n      node {\n        id\n        ...BAIImageNodeSimpleTagV2Fragment\n      }\n    }\n  }\n  user {\n    id\n    basicInfo {\n      email\n    }\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAISessionTypeTokenV2Fragment on SessionV2MetadataInfo {\n  sessionType\n}\n"
   }
 };
 })();

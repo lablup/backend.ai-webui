@@ -8,8 +8,8 @@
  (see `BAITabCountBadge.css` for why no `Badge.variant` can express that).
 */
 import './BAITabCountBadge.css';
-import { Badge } from '@astryxdesign/core/Badge';
-import type { BadgeProps } from '@astryxdesign/core/Badge';
+import { Badge } from '@lablup/ui-common/Badge';
+import type { BadgeProps } from '@lablup/ui-common/Badge';
 import React from 'react';
 
 export interface BAITabCountBadgeProps extends Omit<
@@ -31,8 +31,6 @@ const BAITabCountBadge: React.FC<BAITabCountBadgeProps> = ({
   className,
   ...badgeProps
 }) => {
-  'use memo';
-
   if (count === undefined || count === null || (count === 0 && !showZero)) {
     return null;
   }

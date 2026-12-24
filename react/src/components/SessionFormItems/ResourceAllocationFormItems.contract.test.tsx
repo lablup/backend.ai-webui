@@ -10,6 +10,7 @@ import ResourceAllocationFormItems, {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
+import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -46,7 +47,7 @@ vi.mock('react-i18next', async () => {
 });
 
 // The preset check is the REST side of the contract: the hook must call it
-// with the PASSED project's name as `group`.
+// with the PASSED project's id as `project_id`.
 const mockResourcePresetCheck = vi.fn().mockResolvedValue(null);
 
 vi.mock('../../hooks', async (importOriginal) => {
@@ -54,12 +55,6 @@ vi.mock('../../hooks', async (importOriginal) => {
   return {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
-      // `custom-accelerator-quantum-size` support makes the resource-group
-      // query use `store-and-network`, so the operation is observable on the
-      // mock environment.
-      supports: (feature: string) =>
-        feature === 'custom-accelerator-quantum-size',
-      _config: { allowCustomResourceAllocation: true },
       resourcePreset: { check: mockResourcePresetCheck },
     }),
   };
@@ -115,7 +110,8 @@ vi.mock('../../hooks/backendai', async (importOriginal) => {
 });
 
 // The resource-group select fetches its own per-project data internally;
-// stub it to a probe that surfaces the `projectName` it was scoped to.
+// stub it to a probe that surfaces the `projectName` it was scoped to, and
+// stub the group-list hook the preset select filters by.
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
@@ -139,15 +135,27 @@ const renderFormItems = ({
   autoResolve = true,
 }: { autoResolve?: boolean } = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
+  const resolvedOperations: Array<{
+    name: string;
+    variables: Record<string, unknown>;
+  }> = [];
   if (autoResolve) {
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        ScalingGroup: () => ({
-          name: 'mock-rg',
-          is_active: true,
-          accelerator_quantum_size: null,
-          resource_allocation_limit_for_sessions: null,
-        }),
+    // One resolver per query: the resource-group query, then the preset check.
+    _.times(2, () =>
+      environment.mock.queueOperationResolver((operation) => {
+        resolvedOperations.push({
+          name: operation.request.node.params.name,
+          variables: operation.request.variables,
+        });
+        return MockPayloadGenerator.generate(operation, {
+          ScalingGroup: () => ({
+            name: 'mock-rg',
+            is_active: true,
+            accelerator_quantum_size: null,
+            resource_allocation_limit_for_sessions: null,
+          }),
+          CheckPresetAvailabilityPayloadV2: () => ({ presets: [] }),
+        });
       }),
     );
   }
@@ -170,7 +178,7 @@ const renderFormItems = ({
       </QueryClientProvider>
     </RelayEnvironmentProvider>,
   );
-  return { environment };
+  return { environment, resolvedOperations };
 };
 
 describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
@@ -194,12 +202,21 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
   });
 
   it('scopes the resource-group select and the preset check to the passed project', async () => {
-    renderFormItems();
+    const { resolvedOperations } = renderFormItems();
 
     // The resource-group select is keyed to the passed project's name.
     const select = await screen.findByTestId('mock-resource-group-select');
     expect(select).toHaveTextContent('passed-project-name');
     expect(select).not.toHaveTextContent('ambient-project-name');
+    // So is the preset availability the preset select lists.
+    expect(resolvedOperations).toContainEqual({
+      name: 'useSessionResourcePresetsQuery',
+      variables: {
+        projectId: 'passed-project-id',
+        resourceGroupName: 'mock-rg',
+        skip: false,
+      },
+    });
 
     // The resource-limit preset check runs against the passed project, and
     // its scaling_group guard is satisfied by the passed project's resource
@@ -207,14 +224,13 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
     await waitFor(() => {
       expect(mockResourcePresetCheck).toHaveBeenCalled();
     });
-    expect(mockResourcePresetCheck).toHaveBeenCalledWith(
-      expect.objectContaining({
-        group: 'passed-project-name',
-        scaling_group: 'mock-rg',
-      }),
-    );
+    // By id alone: the manager refuses a request that also carries `group`.
+    expect(mockResourcePresetCheck).toHaveBeenCalledWith({
+      project_id: 'passed-project-id',
+      scaling_group: 'mock-rg',
+    });
     expect(mockResourcePresetCheck).not.toHaveBeenCalledWith(
-      expect.objectContaining({ group: 'ambient-project-name' }),
+      expect.objectContaining({ project_id: 'ambient-project-id' }),
     );
   });
 });

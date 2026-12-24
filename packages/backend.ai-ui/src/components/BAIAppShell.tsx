@@ -3,11 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import './BAIAppShell.css';
-import { AppShell, useAppShellMobile } from '@astryxdesign/core/AppShell';
-import { MobileNav } from '@astryxdesign/core/MobileNav';
-import { SideNavRenderContext } from '@astryxdesign/core/SideNav';
-import { VStack } from '@astryxdesign/core/Stack';
-import { useTheme } from '@astryxdesign/core/theme';
+import { AppShell, useAppShellMobile } from '@lablup/ui-common/AppShell';
+import { MobileNav } from '@lablup/ui-common/MobileNav';
+import { SideNavRenderContext } from '@lablup/ui-common/SideNav';
+import { VStack } from '@lablup/ui-common/Stack';
+import { useTheme } from '@lablup/ui-common/theme';
 import classNames from 'classnames';
 import React, {
   type ComponentProps,
@@ -80,7 +80,6 @@ const BAIAppShell: React.FC<BAIAppShellProps> = ({
   contentPadding = 0,
   children,
 }) => {
-  'use memo';
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   // Same rule as a header band's right-side buttons: the brand band is a
   // REVERSED surface, so its content is on-dark in light mode and on-light in
@@ -171,7 +170,6 @@ const BAIAppShell: React.FC<BAIAppShellProps> = ({
 const MobileNavStateSync: React.FC<{ onLeaveMobile: () => void }> = ({
   onLeaveMobile,
 }) => {
-  'use memo';
   const { isMobile } = useAppShellMobile();
   const onLeave = useEffectEvent(onLeaveMobile);
   useEffect(() => {

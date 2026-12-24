@@ -6,22 +6,16 @@ import {
   PROJECT_AGNOSTIC_MENU_KEYS,
   PROJECT_AGNOSTIC_PATHNAME_REGEX,
 } from '../helper/projectAgnosticRoutes';
-import { useCurrentMenuKey } from './useRouteScope';
+import { useCurrentMenuKey, useRouteScope } from './useRouteScope';
 import { useLocation } from 'react-router-dom';
 
-export {
-  PROJECT_AGNOSTIC_MENU_KEYS,
-  PROJECT_AGNOSTIC_ROUTE_PATHS,
-  PROJECT_AGNOSTIC_PATHNAME_REGEX,
-} from '../helper/projectAgnosticRoutes';
-export type { ProjectAgnosticMenuKey } from '../helper/projectAgnosticRoutes';
+export { PROJECT_AGNOSTIC_MENU_KEYS } from '../helper/projectAgnosticRoutes';
 
 /**
  * Whether the current route is one of the project-agnostic pages
- * (`PROJECT_AGNOSTIC_MENU_KEYS` -- the whole `/admin/*` surface that operates
- * ABOVE project scope, minus the few pages that still genuinely depend on the
- * ambient project). On these routes the header project selector is not
- * mounted, and ambient-project-derived UI (mismatch alerts, session-launch
+ * (`PROJECT_AGNOSTIC_MENU_KEYS` on an `/admin` route -- the whole `/admin/*`
+ * surface, which operates ABOVE project scope). On these routes the header
+ * project selector is not mounted, and ambient-project-derived UI (mismatch alerts, session-launch
  * buttons, permission scoping) must not key off it.
  *
  * Named "project-agnostic" rather than "super-admin-scoped" (FR-3414):
@@ -41,10 +35,12 @@ export type { ProjectAgnosticMenuKey } from '../helper/projectAgnosticRoutes';
  * must NOT -- they receive the decision via their required `project` prop.
  */
 export const useIsProjectAgnosticPage = (): boolean => {
-  'use memo';
   const menuKey = useCurrentMenuKey();
+  const scope = useRouteScope();
   const { pathname } = useLocation();
+  // `admin-dashboard` and `admin-chat` also have a project-admin route, which stays project-scoped.
   if (
+    scope === 'admin' &&
     (PROJECT_AGNOSTIC_MENU_KEYS as readonly string[]).includes(menuKey ?? '')
   ) {
     return true;

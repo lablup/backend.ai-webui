@@ -2,16 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { getOS, preserveDotStartCase } from '../helper';
-import { useSuspenseTanQuery } from './reactQueryAlias';
-import { MenuKeys } from './useWebUIMenuItems';
-import { useEventListener } from 'backend.ai-ui';
+import { getOS } from '../helper';
+import { imageMetadataQueryOptions } from './imageMetadataQuery';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
+import {
+  useEventListener,
+  useEventNotStable,
+  preserveDotStartCase,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { SingleParserBuilder } from 'nuqs';
-import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v6';
+import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
 import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 // eslint-disable-next-line no-restricted-imports
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 /**
  * Thin wrapper around `useNavigate` from react-router-dom.
@@ -36,15 +41,13 @@ export const useWebUILocation = () => useLocation();
 
 /**
  * Per-tab query-string snapshot/restore for page-like tab hosts
- * (pattern A-ii in .specs/FR-3267-tab-url-state). Reads the tab from router
- * location, not nuqs —
+ * (ADR 0021). Reads the tab from router location, not nuqs —
  * nuqs applies external URL changes in a transition that can hang on the
  * incoming tab's Suspense.
  */
 export const useTabQuerySnapshot = <T extends string>(
   tabParser: ReturnType<SingleParserBuilder<T>['withDefault']>,
 ) => {
-  'use memo';
   const location = useWebUILocation();
   const navigate = useWebUINavigate();
 
@@ -95,7 +98,6 @@ export const useKeyedSnapshot = <K extends string, V>(
   sourceKey: K,
   value: V,
 ): [K, (nextKey: K) => void, (key: K) => V | undefined] => {
-  'use memo';
   const [currentKey, setCurrentKey] = useState(sourceKey);
   const [prevSourceKey, setPrevSourceKey] = useState(sourceKey);
   const snapshotMapRef = useRef<Partial<Record<K, V>>>({
@@ -143,7 +145,6 @@ const normalizeSearch = (search: string | URLSearchParams) => {
  * still describes the page the user just left.
  */
 export const useBrowserPopstateEffect = (onSettled: () => void) => {
-  'use memo';
   const handleSettled = useEffectEvent(onSettled);
   // nuqs' view of the URL; a fresh object per popstate re-runs the effect below.
   const nuqsSearchParams = useOptimisticSearchParams();
@@ -170,20 +171,37 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
   );
 };
 
-export const useBackendAIConnectedState = () => {
-  const [time, setTime] = useState<string>();
-
+export const useEventWhileMounted = <Args extends unknown[]>(
+  handler: (...args: Args) => void,
+) => {
+  const isMountedRef = useRef(false);
   useEffect(() => {
-    const listener = () => {
-      setTime(new Date().toISOString());
-    };
-    document.addEventListener('backend-ai-connected', listener);
+    isMountedRef.current = true;
     return () => {
-      document.removeEventListener('backend-ai-connected', listener);
+      isMountedRef.current = false;
     };
   }, []);
+  return useEventNotStable((...args: Args) => {
+    if (isMountedRef.current) handler(...args);
+  });
+};
 
-  return time;
+export const useLoadOnNavigation = (load: (search: string) => void) => {
+  const handleLoad = useEffectEvent(load);
+  const { key, search } = useWebUILocation();
+  const navigationType = useNavigationType();
+  const handledKeyRef = useRef(key);
+
+  const loadOnMount = useEffectEvent(() => load(search));
+  useEffect(() => {
+    loadOnMount();
+  }, []);
+
+  useEffect(() => {
+    if (key === handledKeyRef.current) return;
+    handledKeyRef.current = key;
+    if (navigationType !== 'REPLACE') handleLoad(search);
+  }, [key, navigationType, search]);
 };
 
 export const useCurrentDomainValue = () => {
@@ -191,11 +209,19 @@ export const useCurrentDomainValue = () => {
   return baiClient._config.domainName;
 };
 
+// `id` is the domain uuid `AppConfigScopeRef.scopeId` expects; both are stored
+// at login from `myUserV2` (see `connectViaGQL`).
+export const useCurrentDomain = (): { name: string; id: string } => {
+  const baiClient = useSuspendedBackendaiClient();
+  return { name: baiClient._config.domainName, id: baiClient._config.domainId };
+};
+
 export const useAnonymousBackendaiClient = ({
   api_endpoint,
 }: {
   api_endpoint: string;
 }) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- the client holds login state, so its identity must not change for one endpoint
   const client = useMemo(() => {
     //@ts-ignore
     const clientConfig = new globalThis.BackendAIClientConfig(
@@ -332,6 +358,20 @@ export type BackendAIClient = {
   [key: string]: any;
   _config: BackendAIConfig;
   isManagerVersionCompatibleWith: (version: string) => boolean;
+  newSignedRequest: (
+    method: string,
+    queryString: string,
+    body?: any,
+    serviceName?: string | null,
+    secure?: boolean,
+  ) => any;
+  _wrapWithPromise: (
+    request: any,
+    rawFile?: boolean,
+    signal?: AbortSignal | null,
+    timeout?: number,
+    retry?: number,
+  ) => Promise<any>;
   utils: {
     elapsedTime: (
       start: string | Date | number,
@@ -361,9 +401,10 @@ export type BackendAIClient = {
     [key: string]: any;
   };
   setting: {
+    list: (prefix?: string) => Promise<any>;
     get: (key: string) => Promise<any>;
     set: (key: string, value: any) => Promise<any>;
-    delete: (key: string, prefix: boolean) => Promise<any>;
+    delete: (key: string, prefix?: boolean) => Promise<any>;
   };
   get_resource_slots: () => Promise<any>;
   start_watcher_agent: (agentId: string) => Promise<any>;
@@ -410,19 +451,6 @@ export const useSuspendedBackendaiClient = () => {
   return client as BackendAIClient;
 };
 
-interface ImageMetadata {
-  name: string;
-  description: string;
-  group: string;
-  tags: string[];
-  icon: string;
-  label: {
-    category: string;
-    tag: string;
-    color: string;
-  }[];
-}
-
 export const imageParser = {
   getBaseVersion: (imageName: string) => {
     return (
@@ -435,64 +463,9 @@ export const imageParser = {
     const lastItemAfterSplitBySlash = _.last(_.split(beforeLastColon, '/'));
     return lastItemAfterSplitBySlash || '';
   },
-  getTags: (tag: string, labels: Array<{ key: string; value: string }>) => {
-    // Remove the 'customized_' prefix and its following string from the tag
-    const cleanedTag = _.replace(tag, /customized_[a-zA-Z\d.]+/, '');
-    // Split the remaining tag into segments based on alphanumeric and '.' characters, ignoring the first segment
-    const tags = _.tail(_.split(cleanedTag, /[^a-zA-Z\d.]+/));
-    const result: Array<{ key: string; value: string }> = [];
-
-    // Process not 'customized_' tags
-    _.forEach(tags, (currentTag) => {
-      // Separate the alphabetic prefix from the numeric and '.' suffix for each tag
-      const match = /^([a-zA-Z]+)(.*)$/.exec(currentTag);
-      if (match) {
-        const [, key, value] = match;
-        // Ensure the value is an empty string if it's undefined
-        result.push({ key, value: value || '' });
-      }
-    });
-
-    // Handle the 'customized_' tag separately by finding the custom image name in labels
-    const customizedNameLabel = _.get(
-      _.find(labels, { key: 'ai.backend.customized-image.name' }),
-      'value',
-      '',
-    );
-    // If a custom image name exists, add it to the result with the key 'Customized'
-    if (customizedNameLabel) {
-      result.push({ key: 'Customized', value: customizedNameLabel });
-    }
-
-    // Remove duplicates and entries with an empty 'key'
-    return _.uniqWith(
-      _.filter(result, ({ key }) => !_.isEmpty(key)),
-      _.isEqual,
-    );
-  },
 };
 export const useBackendAIImageMetaData = () => {
-  const { data: metadata } = useSuspenseTanQuery<{
-    imageInfo: {
-      [key: string]: ImageMetadata | undefined;
-    };
-    tagAlias: {
-      [key: string]: string;
-    };
-    tagReplace: {
-      [key: string]: string;
-    };
-    groupSortKeyMap?: { [key: string]: string };
-  }>({
-    queryKey: ['backendai-metadata-for-suspense'],
-    queryFn: () => {
-      return fetch('resources/image_metadata.json').then((response) =>
-        response.json(),
-      );
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 60 * 24, // 24 hours
-  });
+  const { data: metadata } = useSuspenseTanQuery(imageMetadataQueryOptions());
 
   const getImageMeta = (imageName: string) => {
     // registry/name:tag@architecture
@@ -541,6 +514,13 @@ export const useBackendAIImageMetaData = () => {
             : 'default.png')
         );
       },
+      /** Whether the metadata declares a vendor icon, i.e. `getImageIcon` does
+       * not resolve to the generic `default.png` fallback. */
+      hasImageIcon: (imageName?: string | null) => {
+        if (!imageName) return false;
+        const { key } = getImageMeta(imageName);
+        return metadata?.imageInfo[key]?.icon !== undefined;
+      },
       getNamespace: (imageName: string) => {
         const names = imageName.split('/');
         return names.length < 2 ? names[0] : names[1] || '';
@@ -553,7 +533,7 @@ export const useBackendAIImageMetaData = () => {
       },
       getLang: (shortImageName: string) => {
         const names = shortImageName.split('/');
-        let lang = '';
+        let lang: string;
         if (!_.isUndefined(names[1])) {
           lang = names.slice(1).join('');
         } else {
@@ -583,29 +563,6 @@ export const useBackendAIImageMetaData = () => {
           key: 'ai.backend.customized-image.name',
         })?.value;
         return customizedNameLabel;
-      },
-      getBaseImages: (tag: string, name: string) => {
-        const tags = tag.split('-');
-        let baseImage;
-        let lang = '';
-        if (!_.isUndefined(tags[1])) {
-          baseImage = tags[1];
-        }
-        const baseImageArr = [];
-        if (!_.isUndefined(baseImage)) {
-          baseImageArr.push(metadata?.tagAlias[baseImage] || baseImage);
-        }
-        const names = name.split('/');
-        if (names[1] !== undefined) {
-          lang = names.slice(1).join('');
-        } else {
-          lang = names[0];
-        }
-        const langs = lang.split('-');
-        if (!_.isUndefined(langs[1])) {
-          baseImageArr.push(metadata?.tagAlias[langs[0]] || langs[0]);
-        }
-        return baseImageArr;
       },
       getImageMeta,
       getConstraints: (
@@ -647,8 +604,8 @@ export const useBackendAIImageMetaData = () => {
 };
 
 export const useAppDownloadMap = () => {
-  const baiClient = useSuspendedBackendaiClient();
-  const appDownloadUrl = baiClient?._config?.appDownloadUrl || '';
+  const loginConfig = useEffectiveLoginConfig();
+  const appDownloadUrl = loginConfig.appDownloadUrl || '';
 
   const appDownloadMap = {
     Linux: { os: 'linux', architecture: ['arm64', 'x64'], extension: 'zip' },
@@ -680,9 +637,8 @@ export const useAppDownloadMap = () => {
 };
 
 export const useCliDownloadMap = () => {
-  'use memo';
-  const baiClient = useSuspendedBackendaiClient();
-  const cliDownloadUrl = baiClient?._config?.cliDownloadUrl || '';
+  const loginConfig = useEffectiveLoginConfig();
+  const cliDownloadUrl = loginConfig.cliDownloadUrl || '';
 
   // The Backend.AI CLI is distributed as SCIE (Self-Contained Installable
   // Executables) — a single binary bundling the Python interpreter + CLI +
@@ -735,56 +691,6 @@ type BackendAIConfig = {
   connectionMode: string;
   _session_id: string;
   domainName: string;
-  default_session_environment: string;
-  default_import_environment: string;
-  allow_project_resource_monitor: boolean;
-  allow_manual_image_name_for_session: boolean;
-  openPortToPublic: boolean;
-  allowPreferredPort: boolean;
-  maxCPUCoresPerContainer: number;
-  maxMemoryPerContainer: number;
-  maxCUDADevicesPerContainer: number;
-  maxCUDASharesPerContainer: number;
-  maxROCMDevicesPerContainer: number;
-  maxTPUDevicesPerContainer: number;
-  maxIPUDevicesPerContainer: number;
-  maxATOMDevicesPerContainer: number;
-  maxATOMPlusDevicesPerContainer: number;
-  maxGaudi2DevicesPerContainer: number;
-  maxWarboyDevicesPerContainer: number;
-  maxRNGDDevicesPerContainer: number;
-  maxShmPerContainer: number;
-  maxFileUploadSize: number;
-  allow_image_list: string[];
-  maskUserInfo: boolean;
-  singleSignOnVendors: string[];
-  ssoRealmName: string;
-  enableImportFromHuggingFace: boolean;
-  enableContainerCommit: boolean;
-  enableModelFolders: boolean;
-  appDownloadUrl: string;
-  cliDownloadUrl: string;
-  systemSSHImage: string;
-  defaultFileBrowserImage: string;
-  fasttrackEndpoint: string;
-  hideAgents: boolean;
-  force2FA: boolean;
-  directoryBasedUsage: boolean;
-  maxCountForPreopenPorts: number;
-  pluginPages: string;
-  blockList: MenuKeys[];
-  inactiveList: MenuKeys[];
-  allowSignout: boolean;
-  allowNonAuthTCP: boolean;
-  enableExtendLoginSession: boolean;
-  showNonInstalledImages: boolean;
-  enableInteractiveLoginAccountSwitch: boolean;
-  isDirectorySizeVisible: boolean;
-  enableReservoir: boolean;
-  debug: boolean;
+  domainId: string;
   proxyURL: string;
-  allowCustomResourceAllocation: boolean;
-  allowAppDownloadPanel: boolean;
-  allowThemeMode: boolean;
-  allowCLIDownloadPanel: boolean;
 };

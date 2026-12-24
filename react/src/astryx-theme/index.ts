@@ -5,15 +5,9 @@
  Backend.AI brand theme package for Astryx (to-astryx ticket 02).
 
  - `backendAiTheme` — pure builders, seeds, dark-tuple table, name rule.
- - `resolveRoleTheme` — prebuilt-vs-runtime resolution against theme.json.
- - `AstryxBrandTheme` / `AstryxAdminTheme` / `AstryxSecondaryTheme` /
-   `AstryxReverseTheme` — the provider adapters (mode-explicit; nested
-   Themes do not inherit mode).
+ - `useWebUIThemes` / `WebUIThemeProvider` — the role themes and the
+   provider that renders one (mode follows the nearest ancestor Theme).
  */
 export * from './backendAiTheme';
-export { resolveRoleTheme } from './resolveRoleTheme';
-export { builtBackendAiBrandTheme } from './built';
-export { default as AstryxBrandTheme } from './AstryxBrandTheme';
-export { default as AstryxAdminTheme } from './AstryxAdminTheme';
-export { default as AstryxReverseTheme } from './AstryxReverseTheme';
-export { default as AstryxSecondaryTheme } from './AstryxSecondaryTheme';
+export { useWebUIThemes } from './useWebUIThemes';
+export { default as WebUIThemeProvider } from './WebUIThemeProvider';

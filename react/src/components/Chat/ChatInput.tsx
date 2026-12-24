@@ -2,14 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { theme } from '../../theme-shim';
 import ChatSender, { type ChatSenderProps } from './ChatSender';
+import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
-import { isEmpty, isEqual, isUndefined } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -42,12 +41,12 @@ const ChatInput: React.FC<ChatInputProps> = ({
   disabled,
   dropContainerRef,
 }) => {
-  const { token } = theme.useToken();
+  const { token } = useTheme();
 
   const ChatInputStyle: CSSProperties = {
-    borderTop: `1px solid ${token.colorBorderSecondary}`,
-    paddingBlock: token.paddingContentVertical,
-    paddingInline: token.paddingContentHorizontal,
+    borderTop: `1px solid ${token('--color-border')}`,
+    paddingBlock: token('--spacing-3'),
+    paddingInline: token('--spacing-4'),
     // The composer is the one row that must never be compressed — it is the
     // page's primary control. Every other row in the chat column (the message
     // list) is scrollable, so it absorbs the shrink instead. `maxHeight` caps
@@ -86,13 +85,13 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [sync, setInput]);
 
   useEffect(() => {
-    if (sync && !isUndefined(synchronizedMessage)) {
+    if (sync && !_.isUndefined(synchronizedMessage)) {
       setInput(synchronizedMessage);
     }
   }, [synchronizedMessage, setInput, sync]);
 
   const setFilesFromInputAttachment = (inputAttachment: File[] | undefined) => {
-    if (!isUndefined(inputAttachment) && !isEqual(files, inputAttachment)) {
+    if (!_.isUndefined(inputAttachment) && !_.isEqual(files, inputAttachment)) {
       setFiles(inputAttachment);
       setIsOpenAttachments(true);
     }
@@ -106,29 +105,26 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [synchronizedAttachment]);
 
   useEffect(() => {
-    if (!isUndefined(submitKey) && (input || !isEmpty(files))) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
+    if (!_.isUndefined(submitKey) && (input || !_.isEmpty(files))) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitKey]);
 
-  const handleInputChange = useCallback(
-    (value: string) => {
-      setInput(value);
-      if (sync) {
-        setSynchronizedMessage(value);
-      }
-    },
-    [sync, setInput, setSynchronizedMessage],
-  );
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (sync) {
+      setSynchronizedMessage(value);
+    }
+  };
 
-  const handleInputCancel = useCallback(() => {
+  const handleInputCancel = () => {
     stop();
-  }, [stop]);
+  };
 
-  const handleInputSubmit = useCallback(() => {
-    if (input || !isEmpty(files)) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
+  const handleInputSubmit = () => {
+    if (input || !_.isEmpty(files)) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
 
       setTimeout(() => {
         setInput('');
@@ -145,35 +141,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
         });
       }
     }
-  }, [
-    input,
-    files,
-    onSendMessage,
-    setSynchronizedMessage,
-    setSynchronizedAttachment,
-    sync,
-    setInput,
-    setChatSubmitKeyInfo,
-    submitId,
-  ]);
+  };
 
-  const handleFilesChange = useCallback(
-    (nextFiles: File[]) => {
-      setFiles(nextFiles);
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
 
-      if (sync) {
-        setSynchronizedAttachment(nextFiles);
-      }
-    },
-    [sync, setFiles, setSynchronizedAttachment],
-  );
+    if (sync) {
+      setSynchronizedAttachment(nextFiles);
+    }
+  };
 
-  const handleAttachmentOpenChange = useCallback(
-    (open: boolean) => {
-      setIsOpenAttachments(open);
-    },
-    [setIsOpenAttachments],
-  );
+  const handleAttachmentOpenChange = (open: boolean) => {
+    setIsOpenAttachments(open);
+  };
 
   return (
     <>

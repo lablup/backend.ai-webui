@@ -9,6 +9,8 @@ Licensed under LGPL-3.0-or-later
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** The project by id; never together with `group_name`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
@@ -35,6 +37,16 @@ export interface SessionResources {
     mount_ids?: string[];
     mount_map?: {
       [key: string]: string;
+    };
+    mount_id_map?: {
+      [key: string]: string;
+    };
+    /**
+     * Per-mount overrides keyed by vfolder id. `subpath` names the folder
+     * inside the vfolder to mount as the source; absent or `.` = its root.
+     */
+    mount_options?: {
+      [key: string]: { permission?: string; subpath?: string };
     };
     environ?: {
       [key: string]: string;
@@ -117,9 +129,8 @@ export interface LoginEnvelope {
 }
 
 /**
- * Feature-flag map populated by `Client._updateSupportList`. Values are
- * booleans for capability presence; the actual key set is server-version
- * dependent.
+ * Feature-flag map read by `Client.supports`. Nothing populates it: manager
+ * version gates live at the call site (`isManagerVersionCompatibleWith`, ADR 0010).
  */
 export type FeatureSet = Record<string, boolean>;
 

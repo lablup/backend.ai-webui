@@ -3,9 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
-import { useWebUIMenuItems } from '../../hooks/useWebUIMenuItems';
+import { useRouteScope } from '../../hooks/useRouteScope';
+import {
+  getPathFromMenuKey,
+  useWebUIMenuItems,
+} from '../../hooks/useWebUIMenuItems';
 import WebUILink from '../WebUILink';
-import { useTheme } from '@astryxdesign/core/theme';
+import { useTheme } from '@lablup/ui-common/theme';
 import React from 'react';
 
 interface WebUISiderLogoProps {
@@ -21,44 +25,50 @@ interface WebUISiderLogoProps {
  * (FR-3482 MAPPING §5).
  */
 const WebUISiderLogo: React.FC<WebUISiderLogoProps> = ({ collapsed }) => {
-  'use memo';
-  const { themeConfig } = useCustomThemeConfig();
+  const { rawThemeConfig } = useCustomThemeConfig();
   const { mode } = useTheme();
-  const { defaultMenuPath } = useWebUIMenuItems();
+  const { defaultMenuPath, firstAvailableAdminMenuItem } = useWebUIMenuItems();
+  const isSystemAdminScope = useRouteScope() === 'admin';
   const isDark = mode === 'dark';
+  // In the system admin console the logo stays inside it.
+  const logoPath =
+    isSystemAdminScope && firstAvailableAdminMenuItem
+      ? getPathFromMenuKey(firstAvailableAdminMenuItem.key)
+      : defaultMenuPath;
 
   return (
-    <WebUILink to={defaultMenuPath} style={{ display: 'block' }}>
+    <WebUILink to={logoPath} style={{ display: 'block' }}>
       {collapsed ? (
         <img
           className="logo-collapsed"
-          alt={themeConfig?.logo?.alt || 'Backend.AI Logo'}
+          alt={rawThemeConfig?.branding?.logo?.alt || 'Backend.AI Logo'}
           src={
             isDark
-              ? themeConfig?.logo?.srcCollapsedDark ||
+              ? rawThemeConfig?.branding?.logo?.srcCollapsedDark ||
                 '/manifest/backend.ai-brand-simple-black.svg'
-              : themeConfig?.logo?.srcCollapsed ||
+              : rawThemeConfig?.branding?.logo?.srcCollapsed ||
                 '/manifest/backend.ai-brand-simple-white.svg'
           }
           style={{
-            width: themeConfig?.logo?.sizeCollapsed?.width ?? 24,
-            height: themeConfig?.logo?.sizeCollapsed?.height ?? 24,
+            width: rawThemeConfig?.branding?.logo?.sizeCollapsed?.width ?? 24,
+            height: rawThemeConfig?.branding?.logo?.sizeCollapsed?.height ?? 24,
             display: 'block',
           }}
         />
       ) : (
         <img
           className="logo-wide"
-          alt={themeConfig?.logo?.alt || 'Backend.AI Logo'}
+          alt={rawThemeConfig?.branding?.logo?.alt || 'Backend.AI Logo'}
           src={
             isDark
-              ? themeConfig?.logo?.srcDark ||
+              ? rawThemeConfig?.branding?.logo?.srcDark ||
                 '/manifest/backend.ai-webui-white.svg'
-              : themeConfig?.logo?.src || '/manifest/backend.ai-webui-white.svg'
+              : rawThemeConfig?.branding?.logo?.src ||
+                '/manifest/backend.ai-webui-white.svg'
           }
           style={{
-            width: themeConfig?.logo?.size?.width || 159,
-            height: themeConfig?.logo?.size?.height || 24,
+            width: rawThemeConfig?.branding?.logo?.size?.width || 159,
+            height: rawThemeConfig?.branding?.logo?.size?.height || 24,
             display: 'block',
           }}
         />

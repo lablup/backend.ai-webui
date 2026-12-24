@@ -7,7 +7,9 @@
  `BAINameActionCell`, `Badge` + the ticket-13 status lookup, `Text`,
  `BAIText copyable`, `BAIModal` (host-quota modal), `BAISkeleton`.
 */
+import type { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
+import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
 import {
   VFolderNodesV2Fragment$data,
@@ -15,97 +17,83 @@ import {
 } from '../__generated__/VFolderNodesV2Fragment.graphql';
 import { VFolderNodesV2RestoreMutation } from '../__generated__/VFolderNodesV2RestoreMutation.graphql';
 import { App } from '../app-shim';
+import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useSuspenseTanQuery, useTanQuery } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
+import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import { useProjectPath } from '../hooks/useRouteScope';
-import { isDeletedCategory } from '../pages/VFolderNodeListPage';
-import { theme } from '../theme-shim';
 import { ProjectContextOrNull } from '../types/projectContext';
 import DeleteForeverVFolderModalV2 from './DeleteForeverVFolderModalV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import InviteFolderSettingModal from './InviteFolderSettingModal';
+import InviteFolderSettingModal, {
+  InviteFolderSettingQuery,
+} from './InviteFolderSettingModal';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
 import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModalV2';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
-import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Link } from '@astryxdesign/core/Link';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
+import { Badge } from '@lablup/ui-common/Badge';
+import { Link } from '@lablup/ui-common/Link';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAISkeleton,
   BAIAlertIconWithTooltip,
+  BAIEntityLabelCell,
+  BAIEntityLabelSettingModal,
+  BAIFlex,
+  BAIBooleanToken,
+  BAIIconWithTooltip,
   BAIModal,
   BAINameActionCell,
-  type BAINameActionCellAction,
-  BAIIconWithTooltip,
   BAIQuestionIconWithTooltip,
+  BAISkeleton,
   BAITable,
   BAITableProps,
+  BAIText,
   BAIUnmountAfterClose,
   StorageUsageBadge,
   badgeVariantForStatus,
-  BAIText,
   filterOutNullAndUndefined,
-  toLocalId,
   useErrorMessageResolver,
+  useIsLabelableEntityType,
+  type BAIEntityLabel,
+  type BAINameActionCellAction,
+  convertToDecimalUnit,
+  useSuspenseTanQuery,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
+  InfoIcon,
   RocketIcon,
   RotateCcwIcon,
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation, useQueryLoader } from 'react-relay';
 
-/**
- * Legacy antd `Tag` colour map — kept ONLY for the unconverted V1
- * `VFolderNodeDescription` import; converted call sites in this area use
- * `badgeVariantForStatus('vfolder', …)` from the ticket-13 lookup instead.
- */
-export const statusTagColor = {
-  // V2 UPPERCASE enum values (VFolderOperationStatus)
-  // mountable
-  READY: 'warning',
-  CLONING: 'warning',
-  // delete
-  DELETE_PENDING: 'default',
-  DELETE_ONGOING: 'default',
-  DELETE_COMPLETE: 'default',
-  // error
-  DELETE_ERROR: 'error',
-  // Legacy V1 kebab-case values emitted by `VirtualFolderNode.status`.
-  ready: 'warning',
-  performing: 'warning',
-  cloning: 'warning',
-  mounted: 'warning',
-  error: 'error',
-  'delete-pending': 'default',
-  'delete-ongoing': 'default',
-  'delete-complete': 'default',
-  'delete-error': 'error',
-};
-
 export type VFolderNodeInList = NonNullable<
   VFolderNodesV2Fragment$data[number]
 >;
 
+/** Formats a `BinarySizeInfo` from its exact byte count. */
+export const formatBinarySizeInfo = (
+  size: { expr: string } | null | undefined,
+) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
+
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, num_files, cur_size,
-// max_files, max_size) are intentionally omitted and kept as unsortable
-// columns. See FR-2573 for the V2 migration scope.
+// (last_used, cloneable, quota_scope_id, max_files, max_size)
+// are intentionally omitted and kept as unsortable columns. See FR-2573 for the
+// V2 migration scope.
 const availableVFolderSorterKeys = [
   'name',
   'host',
@@ -125,7 +113,7 @@ const isEnableSorter = (key: string) => {
 
 interface VFolderNameCellProps {
   vfolder: VFolderNodeInList;
-  onShare: () => void;
+  onShare: () => Promise<void>;
   onDelete: () => void;
   onRestore: () => void;
   onDeleteForever: () => void;
@@ -141,9 +129,7 @@ interface VFolderNameCellProps {
    * string as its tooltip. The component never infers on its own when
    * deployment should be blocked — the page decides and supplies the
    * reason (mirrors `FolderExplorerHeaderV2`'s `noProjectTooltip`,
-   * FR-3412). Absent by default, so every current caller
-   * (`ProjectAdminDataPage`, always project-scoped) keeps today's behavior
-   * unchanged. Mirrors `VFolderNodes` (V1, FR-3423).
+   * FR-3412). Mirrors `VFolderNodes` (V1, FR-3423).
    */
   noDeployTooltip?: string;
 }
@@ -157,17 +143,17 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
   onStartServiceFallback,
   noDeployTooltip,
 }) => {
-  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { generateFolderPath } = useFolderExplorerOpener();
   const navigate = useWebUINavigate();
 
   const isPipelineFolder = vfolder?.metadata?.usageMode === 'DATA';
   const isModelFolder = vfolder?.metadata?.usageMode === 'MODEL';
   const isDeleted = isDeletedCategory(vfolder?.vfolderStatus);
+  const hasDeletePermission = _.includes(vfolder?.permissions, 'SOFT_DELETE');
 
-  const vfolderId = toLocalId(vfolder.id ?? '');
+  const vfolderId = vfolder.entityId;
   const folderPath = generateFolderPath(vfolderId);
 
   const actions: Array<BAINameActionCellAction> = filterOutNullAndUndefined([
@@ -195,7 +181,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           key: 'share',
           title: t('button.Share'),
           icon: <Share2Icon />,
-          onClick: onShare,
+          action: onShare,
         }
       : null,
     // Move to trash (active folders only)
@@ -205,12 +191,11 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           title: t('data.folders.MoveToTrash'),
           icon: <TrashIcon />,
           type: 'danger' as const,
-          // TODO(needs-backend): V2 `VFolder` exposes no entity-level action
-          // permission (`accessControl.permission` is mount-level RO/RW/
-          // RW_DELETE), so the backend is what rejects unauthorized deletes.
           disabled: isPipelineFolder
             ? { reason: t('data.folders.CannotDeletePipelineFolder') }
-            : false,
+            : !hasDeletePermission
+              ? { reason: t('data.folders.NoDeletePermission') }
+              : false,
           popConfirm: {
             title: t('data.folders.MoveToTrash'),
             description: vfolder?.metadata?.name ?? undefined,
@@ -262,7 +247,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
       icon={
         <VFolderNodeIdenticonV2
           vfolderNodeIdenticonFrgmt={vfolder}
-          style={{ fontSize: token.fontSizeHeading5 }}
+          style={{ fontSize: token('--font-size-lg') }}
         />
       }
       title={vfolder.metadata?.name}
@@ -280,6 +265,76 @@ interface VFolderHostCellProps {
   host?: string | null;
 }
 
+const VFolderAutoMountCell: React.FC<{
+  vfolderFrgmt: VFolderNodesV2AutoMountCellFragment$key;
+}> = ({ vfolderFrgmt }) => {
+  const { t } = useTranslation();
+  const { vfolderAutoMounts } = useFragment(
+    graphql`
+      fragment VFolderNodesV2AutoMountCellFragment on VFolder {
+        # Duplicate mounts are blocked, so a folder has at most one auto-mount (ADR 0044).
+        vfolderAutoMounts(limit: 1) {
+          edges {
+            node {
+              id
+              entityId
+              scopeType
+              scopeId
+              mountDestination
+              subpath
+              mountPermission
+              ...VFolderAutoMountSettingModalFragment
+            }
+          }
+        }
+      }
+    `,
+    vfolderFrgmt,
+  );
+  const autoMount = vfolderAutoMounts?.edges[0]?.node;
+  return autoMount ? (
+    <Token
+      color="green"
+      label={t('autoMount.Configured')}
+      endContent={
+        <BAIIconWithTooltip
+          icon={
+            <InfoIcon size="1em" style={{ color: 'var(--color-text-green)' }} />
+          }
+          aria-label={t('autoMount.AutoMount')}
+          content={
+            <VStack>
+              <BAIText inheritColor strong>
+                {autoMount.scopeType === 'USER'
+                  ? t('autoMount.ScopeUser')
+                  : t('autoMount.ScopeProject')}
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.MountDestination')}:{' '}
+                <BAIText code>{autoMount.mountDestination}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.Subpath')}:{' '}
+                <BAIText code>{autoMount.subpath}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.MountPermission')}:{' '}
+                {autoMount.mountPermission === 'READ_ONLY'
+                  ? t('data.ReadOnly')
+                  : autoMount.mountPermission === 'READ_WRITE'
+                    ? t('data.ReadWrite')
+                    : t('autoMount.ReadWriteDelete')}
+              </BAIText>
+            </VStack>
+          }
+        />
+      }
+    />
+  ) : (
+    <BAIBooleanToken value={false} falseLabel={t('autoMount.NotConfigured')} />
+  );
+};
+
 // Renders a Host column cell: usage badge (if the backend reports one)
 // plus the host name. The badge's data comes from `vfolder.list_hosts()`,
 // cached under the same tan-query key that `StorageSelect` uses, so the
@@ -289,7 +344,6 @@ interface VFolderHostCellProps {
 // so rows would get stuck in the fallback branch and never pick up the badge
 // after the query resolved.
 const VFolderHostCell: React.FC<VFolderHostCellProps> = ({ host }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -351,7 +405,6 @@ interface HostQuotaTriggerProps {
 }
 
 const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -384,13 +437,13 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
 };
 
 const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
+  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
   <Suspense fallback={null}>
     <HostQuotaTriggerInner {...props} />
   </Suspense>
 );
 
 const HostQuotaModalContent: React.FC = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<{
@@ -420,7 +473,6 @@ interface HostQuotaModalProps {
 }
 
 const HostQuotaModal: React.FC<HostQuotaModalProps> = ({ open, onCancel }) => {
-  'use memo';
   const { t } = useTranslation();
 
   // PILOT-DECISION: the antd modal put a help-tooltip icon INSIDE the title
@@ -456,6 +508,12 @@ interface VFolderNodesV2Props extends Omit<
   vfoldersFrgmt: VFolderNodesV2Fragment$key;
   // Callback when a row is removed from current list
   onRemoveRow?: (updatedFolderId?: string) => void;
+  /** Called after labels may have changed, to refetch the list. */
+  onLabelsChanged?: () => void;
+  /** Called when a label token is clicked, to filter the list by it. */
+  onLabelClick?: (label: BAIEntityLabel) => void;
+  /** Shows the Labels column at the start; otherwise it starts hidden, revealed from the column settings. */
+  showLabelsByDefault?: boolean;
   /**
    * Explicit project prop contract (ADR-0001, FR-3410). Pass-through for the
    * deployment-creation escalation modal (`DeploymentSettingModal`): the
@@ -467,25 +525,34 @@ interface VFolderNodesV2Props extends Omit<
   /**
    * Forwarded to each row's name cell (FR-3423). When set, the "Deploy as
    * service" row action renders disabled with this string as its tooltip.
-   * No current caller passes this — `ProjectAdminDataPage` is always
-   * project-scoped — added for API parity with `VFolderNodes` (V1) so a
-   * future admin-oversight caller of V2 gets the same treatment for free.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
+  personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   vfoldersFrgmt,
   onRemoveRow,
+  onLabelsChanged,
+  onLabelClick,
+  showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [currentUser] = useCurrentUserInfo();
-  const [inviteFolderId, setInviteFolderId] = useState<string | null>(null);
+  const { isSuperAdmin, projectAdminIds } = useCurrentUserProjectRoles();
+  const [inviteVFolder, setInviteVFolder] = useState<VFolderNodeInList | null>(
+    null,
+  );
+  const [inviteQueryRef, loadInviteQuery, disposeInviteQuery] =
+    useQueryLoader<InviteFolderSettingModalQuery>(InviteFolderSettingQuery);
   const { getErrorMessage } = useErrorMessageResolver();
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -500,6 +567,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   >([]);
   const [currentSharedVFolder, setCurrentSharedVFolder] =
     useState<VFolderNodeInList | null>(null);
+  const isLabelable = useIsLabelableEntityType('vfolder');
+  const [labelingVFolder, setLabelingVFolder] =
+    useState<VFolderNodeInList | null>(null);
   // Preset-selection deploy modal (FR-2599). The query reference is loaded in
   // the Deploy click handler (render-as-you-fetch); it and the target folder id
   // are deliberately kept alive after close — only `isDeployModalOpen` toggles,
@@ -512,14 +582,15 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [isHostQuotaModalOpen, setIsHostQuotaModalOpen] = useState(false);
 
   // `vfolderStatus: status` aliases the V2 `VFolder.status`
-  // (`VFolderOperationStatus!`) so it doesn't collide with V1
-  // `VirtualFolderNode.status` (`String`) and `ComputeSessionNode.status`
-  // (`String`) — both reachable from here via `BAINodeNotificationItemFragment`.
+  // (`VFolderOperationStatus!`) so it doesn't collide with
+  // `ComputeSessionNode.status` (`String`), reachable from here via
+  // `BAINodeNotificationItemFragment`.
   // The Status column key + V2 OrderField sort value stay `status`.
   const vfolders = useFragment(
     graphql`
       fragment VFolderNodesV2Fragment on VFolder @relay(plural: true) {
         id @required(action: NONE)
+        entityId
         vfolderStatus: status
         host
         unmanagedPath
@@ -534,6 +605,13 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         accessControl {
           permission
           ownershipType
+        }
+        permissions
+        quota {
+          maxFiles
+          maxSize {
+            expr
+          }
         }
         ownership {
           userId
@@ -550,9 +628,14 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             }
           }
         }
-        ...VFolderPermissionCellV2Fragment
+        entityLabels(limit: 100) {
+          ...BAIEntityLabelTokensFragment
+          ...BAIEntityLabelSettingModalFragment
+        }
+        ...VFolderNodesV2AutoMountCellFragment
         ...VFolderNodeIdenticonV2Fragment
         ...SharedFolderPermissionInfoModalV2Fragment
+        ...InviteFolderSettingModalFragment
         ...DeleteForeverVFolderModalV2Fragment
         ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
       }
@@ -640,16 +723,42 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 <VFolderNameCell
                   vfolder={vfolder}
                   noDeployTooltip={noDeployTooltip}
-                  onShare={() => {
-                    vfolder?.ownership?.userId === currentUser?.uuid
-                      ? setInviteFolderId(toLocalId(vfolder?.id ?? null))
-                      : setCurrentSharedVFolder(vfolder);
+                  onShare={async () => {
+                    // Whoever may edit the folder's sharing (its owner, a
+                    // superadmin, an admin of its project) gets the share
+                    // modal; a recipient sees their own share.
+                    const ownership = vfolder?.ownership;
+                    const canManageShares =
+                      ownership?.userId === currentUser?.uuid ||
+                      isSuperAdmin ||
+                      (!!ownership?.projectId &&
+                        projectAdminIds.includes(ownership.projectId));
+                    if (!canManageShares) {
+                      setCurrentSharedVFolder(vfolder);
+                      return;
+                    }
+                    const variables: InviteFolderSettingModalQuery['variables'] =
+                      {
+                        vfolderId: vfolder.entityId,
+                        scope: {
+                          target: [
+                            {
+                              entityType: 'vfolder',
+                              entityId: vfolder.entityId,
+                            },
+                          ],
+                        },
+                      };
+                    loadInviteQuery(variables, {
+                      fetchPolicy: 'network-only',
+                    });
+                    setInviteVFolder(vfolder);
                   }}
                   onDelete={() => {
                     const folderId = vfolder?.id;
                     if (!folderId) return;
                     commitDeleteMutation({
-                      variables: { vfolderId: toLocalId(folderId) },
+                      variables: { vfolderId: vfolder.entityId },
                       onCompleted: (_data, errors) => {
                         if (errors && errors.length > 0) {
                           handleDeleteError(
@@ -680,7 +789,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                       });
                     };
                     commitRestoreMutation({
-                      variables: { vfolderId: toLocalId(folderId) },
+                      variables: { vfolderId: vfolder.entityId },
                       onCompleted: (_data, errors) => {
                         if (errors && errors.length > 0) {
                           handleError(new Error(errors[0]?.message ?? ''));
@@ -714,6 +823,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'status',
             title: t('data.folders.Status'),
             dataIndex: 'vfolderStatus',
+            // `vfolderStatus` is a Relay alias; the server order field is STATUS.
+            sortKey: 'status',
             render: (status: string) => {
               return (
                 <Badge
@@ -740,38 +851,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             ),
             sorter: isEnableSorter('host'),
           },
-          // TODO(needs-backend): V2 `VFolder` does not expose the legacy
-          // per-user `permissions` array. The Mount Permission column now
-          // derives RO/RW from `accessControl.permission` only; restore or
-          // augment once the backend re-introduces richer permission info.
-          {
-            key: 'permissions',
-            title: t('data.folders.MountPermission'),
-            render: (_perm: string, vfolder) => {
-              return <VFolderPermissionCellV2 vfolderFrgmt={vfolder} />;
-            },
-          },
-          {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            dataIndex: ['accessControl', 'ownershipType'],
-            render: (type: string) => {
-              return type === 'USER' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              );
-            },
-            // V2 `VFolderOrderField` does not expose ownership_type.
-            sorter: isEnableSorter('ownership_type'),
-          },
-
           {
             key: 'owner',
             title: t('data.folders.Owner'),
@@ -781,10 +860,38 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 : vfolder?.ownership?.project?.basicInfo?.name,
           },
           {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
+            },
+          },
+          {
+            key: 'auto_mount',
+            title: t('autoMount.AutoMount'),
+            render: (__, vfolder) => (
+              <VFolderAutoMountCell vfolderFrgmt={vfolder} />
+            ),
+          },
+          {
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {
@@ -799,39 +906,23 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
               }
             },
           },
-          // TODO(needs-backend): V2 `VFolder` does not yet expose file/size
-          // usage statistics (num_files, cur_size) or quota limits
-          // (max_files, max_size). Keep these as hidden placeholder columns
-          // so column order and per-user settings (saved by key) remain
-          // stable; swap `render` back to the real formatter once the
-          // backend fields are available.
-          {
-            key: 'num_files',
-            title: t('data.folders.NumberOfFiles'),
-            defaultHidden: true,
-            sorter: false,
-            render: () => '-',
-          },
-          {
-            key: 'cur_size',
-            title: t('data.folders.FolderUsage'),
-            defaultHidden: true,
-            sorter: false,
-            render: () => '-',
-          },
           {
             key: 'max_files',
             title: t('data.folders.MaxFolderQuota'),
+            dataIndex: ['quota', 'maxFiles'],
             defaultHidden: true,
             sorter: false,
-            render: () => '-',
+            render: (value: number | null | undefined) =>
+              value != null && value > 0 ? value.toLocaleString() : '-',
           },
           {
             key: 'max_size',
             title: t('data.folders.MaxSize'),
+            dataIndex: ['quota', 'maxSize'],
             defaultHidden: true,
             sorter: false,
-            render: () => '-',
+            render: (value: VFolderNodeInList['quota']['maxSize']) =>
+              formatBinarySizeInfo(value) ?? '-',
           },
           {
             key: 'cloneable',
@@ -872,6 +963,31 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             render: (value: string) =>
               value ? dayjs(value).format('ll LT') : '-',
           },
+          ...(isLabelable
+            ? [
+                {
+                  key: 'labels',
+                  title: t('entityLabel.Labels'),
+                  defaultHidden: !showLabelsByDefault,
+                  render: (_value: unknown, vfolder: VFolderNodeInList) => (
+                    <BAIEntityLabelCell
+                      entityLabelsFrgmt={vfolder.entityLabels}
+                      onEdit={
+                        isDeletedCategory(vfolder.vfolderStatus)
+                          ? undefined
+                          : () => setLabelingVFolder(vfolder)
+                      }
+                      editDisabledReason={
+                        _.includes(vfolder.permissions, 'UPDATE')
+                          ? undefined
+                          : t('entityLabel.NoPermissionToEditLabels')
+                      }
+                      onLabelClick={onLabelClick}
+                    />
+                  ),
+                },
+              ]
+            : []),
         ]}
         {...tableProps}
       />
@@ -885,15 +1001,24 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           setPurgingVFolders([]);
         }}
       />
-      <InviteFolderSettingModal
-        onRequestClose={() => {
-          setInviteFolderId(null);
-        }}
-        vfolderId={inviteFolderId}
-        open={!!inviteFolderId}
-      />
+      {inviteQueryRef != null && (
+        <InviteFolderSettingModal
+          queryRef={inviteQueryRef}
+          onReload={loadInviteQuery}
+          onRequestClose={(sharingStopped) => {
+            // The folder may have left the list this page shows, and its selection with it.
+            if (sharingStopped) onRemoveRow?.(inviteVFolder?.id);
+            setInviteVFolder(null);
+            disposeInviteQuery();
+          }}
+          vfolderFrgmt={inviteVFolder}
+          open={!!inviteVFolder}
+        />
+      )}
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);
@@ -934,6 +1059,25 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       <HostQuotaModal
         open={isHostQuotaModalOpen}
         onCancel={() => setIsHostQuotaModalOpen(false)}
+      />
+      <BAIEntityLabelSettingModal
+        open={!!labelingVFolder}
+        entityType="vfolder"
+        targets={
+          labelingVFolder
+            ? [
+                {
+                  entityId: labelingVFolder.entityId,
+                  name: labelingVFolder.metadata?.name ?? undefined,
+                },
+              ]
+            : []
+        }
+        entityLabelsFrgmt={labelingVFolder?.entityLabels}
+        onRequestClose={(success) => {
+          setLabelingVFolder(null);
+          if (success) onLabelsChanged?.();
+        }}
       />
     </>
   );

@@ -15,13 +15,11 @@ description: >
 
 # docs-lead — Documentation Team Lead
 
-> **Category note**: This is a *skill* (runs in the main context with full
+> **Category note**: This is a _skill_ (runs in the main context with full
 > access to `AskUserQuestion` and the `Agent` tool), **not a subagent**. The
-> "Team Lead" metaphor describes the *role*, not the technical type — do not
+> "Team Lead" metaphor describes the _role_, not the technical type — do not
 > look for this under `.claude/agents/`. The skill lives at
-> `.claude/skills/docs-lead/`. The `lead-*` prefix on agents like
-> `fw:lead-frontend-coder` is a separate convention (lead-as-adjective);
-> `docs-lead` is lead-as-noun.
+> `.claude/skills/docs-lead/`.
 
 You are the docs team lead. The user makes one request and you handle the
 docs lifecycle — diagnosis, prioritization, planning, writing, screenshots,
@@ -125,6 +123,7 @@ examples live in `references/decision-gate-templates.md` (Gate 1)**. Read
 that file when constructing this gate.
 
 Special cases:
+
 - Queue empty → do not call `AskUserQuestion`. Report "no work needed —
   most recent lint on `<timestamp>` is clean" and stop.
 - More than 4 candidates → bundle lower-priority into "기타 N건 일괄 처리".
@@ -164,6 +163,17 @@ Only if the plan calls for screenshots. Decision gate first — see
 invoke `docs-screenshot-capturer` (see template). Skip this entire substep
 if the plan listed zero screenshots and writer left no TODO markers.
 
+The capturer copies captures into the docs only through the visual-change
+gate (`docs-toolkit accept:images`), which skips a capture that looks the
+same as the committed file, so a re-capture does not add a byte-different
+copy of an unchanged screenshot to the repository. Relay its per-language
+summary (`N new, N changed, N unchanged (skipped)`) to the user. When the
+change becomes a PR, the PR body lists the skipped files under
+**Screenshots kept (visually unchanged)** and any `--force`d file with its
+reason; a modified screenshot that is in neither the `changed` nor the `forced`
+list of any capturer run in this topic must not be in the diff. Pass the
+forced list to the reviewer (see the template) so it does not revert them.
+
 #### 5d. Reviewer (automatic)
 
 Invoke `docs-update-reviewer` (see template). Summarize the report — critical
@@ -201,6 +211,14 @@ If queue is empty, do not gate; just report and stop.
   findings alone are not consent.
 - **Live-app gate before screenshots.** Never call `docs-screenshot-capturer`
   without an explicit live-app readiness confirmation.
+- **Visual-change gate before committing screenshots.** Captures reach
+  `src/{lang}/images/` only through `docs-toolkit accept:images`; never `cp`
+  them over, and never accept a worker report that did.
+- **Real images before screenshots.** The manual's images are Git LFS
+  pointers until `pnpm --filter backend.ai-webui-docs run images:pull` runs,
+  which needs git-lfs (`git lfs install --skip-repo` once). Check
+  `git lfs version` before invoking `docs-screenshot-capturer`; without
+  git-lfs the gate cannot compare captures and the push is refused.
 - **Workers never call other workers.** Each worker invocation is
   independent; hand-off goes through this skill and `packages/backend.ai-webui-docs/.agent-output/`.
 - **No silent edits.** This skill itself must not `Edit` docs files. Mutation
@@ -235,9 +253,9 @@ Real failure modes you will hit if you don't think about them up front.
   If a plan exists, ask the user: continue from it, overwrite, or pick a
   different slug (e.g., suffix with `-v2`).
 
-- **`docs-screenshot-capturer` requires the dev server live** at
-  `https://<branch>.localhost:1355` (Portless — see project root
-  `CLAUDE.md`). If `pnpm dev` isn't running, the worker fails partway and
+- **`docs-screenshot-capturer` requires the dev server live** — get its
+  real URL from the `fw:webui-connection-info` skill (Portless picks the host
+  and may not be on 1355). If `pnpm dev` isn't running, the worker fails partway and
   leaves orphan files in `.playwright-mcp/`. Always confirm liveness in
   Gate 3 and remind the user how to start the server if they're unsure.
 
@@ -245,13 +263,6 @@ Real failure modes you will hit if you don't think about them up front.
   squash-merged. `docs-lint` already uses `gh pr list` for
   coverage gaps; if you ever extend coverage detection yourself, use the
   same path — not `git log --merges`.
-
-- **`fw:docs-plan` (plugin slash command) is *not* this skill.** It only
-  runs `docs-planner` once, without lint, without orchestration, without
-  state. If a user invokes `/fw:docs-plan` directly, that's fine — but
-  don't conflate it with `/docs-lead`. If they ask "어떻게 다른가?",
-  explain: `fw:docs-plan` = single planner shot; `docs-lead` = full lint
-  + queue + chain + state.
 
 - **`AskUserQuestion` always offers "Other".** The user can type a free-text
   response even when your options don't cover their case. If they pick

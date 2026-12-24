@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<20d9b263090b0a48d012223231ba15f3>>
+ * @generated SignedSource<<1ff22dbc35dfd83acfcdf6f57c13ac9a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type KeypairOrderField = "ACCESS_KEY" | "CREATED_AT" | "IS_ACTIVE" | "LAST_USED" | "RESOURCE_POLICY" | "%future added value";
+export type KeypairOrderField = "ACCESS_KEY" | "CREATED_AT" | "IS_ACTIVE" | "IS_DEFAULT" | "LAST_USED" | "RESOURCE_POLICY" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type KeypairFilter = {
   AND?: ReadonlyArray<KeypairFilter> | null | undefined;
@@ -17,8 +17,10 @@ export type KeypairFilter = {
   OR?: ReadonlyArray<KeypairFilter> | null | undefined;
   accessKey?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
   isActive?: boolean | null | undefined;
   isAdmin?: boolean | null | undefined;
+  isDefault?: boolean | null | undefined;
   lastUsed?: DateTimeFilter | null | undefined;
   resourcePolicy?: StringFilter | null | undefined;
   userId?: UUIDFilter | null | undefined;
@@ -68,6 +70,14 @@ export type MyKeypairManagementModalQuery$variables = {
   orderBy?: ReadonlyArray<KeypairOrderBy> | null | undefined;
 };
 export type MyKeypairManagementModalQuery$data = {
+  readonly defaultKeypair: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly accessKey: string;
+        readonly id: string;
+      };
+    }>;
+  } | null | undefined;
   readonly myKeypairs: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
@@ -77,6 +87,7 @@ export type MyKeypairManagementModalQuery$data = {
         readonly id: string;
         readonly isActive: boolean | null | undefined;
         readonly isAdmin: boolean | null | undefined;
+        readonly isDefault: boolean;
         readonly lastUsed: string | null | undefined;
         readonly modifiedAt: string | null | undefined;
         readonly numQueries: number;
@@ -85,9 +96,6 @@ export type MyKeypairManagementModalQuery$data = {
         readonly sshPublicKey: string | null | undefined;
       };
     }>;
-  } | null | undefined;
-  readonly user: {
-    readonly main_access_key: string | null | undefined;
   } | null | undefined;
 };
 export type MyKeypairManagementModalQuery = {
@@ -125,143 +133,194 @@ v4 = {
 },
 v5 = {
   "alias": null,
-  "args": [
-    {
-      "kind": "Variable",
-      "name": "filter",
-      "variableName": "filter"
-    },
-    {
-      "kind": "Variable",
-      "name": "limit",
-      "variableName": "limit"
-    },
-    {
-      "kind": "Variable",
-      "name": "offset",
-      "variableName": "offset"
-    },
-    {
-      "kind": "Variable",
-      "name": "orderBy",
-      "variableName": "orderBy"
-    }
-  ],
-  "concreteType": "KeyPairConnection",
-  "kind": "LinkedField",
-  "name": "myKeypairs",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "KeyPairV2Edge",
-      "kind": "LinkedField",
-      "name": "edges",
-      "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "KeyPairV2",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v4/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "accessKey",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "isActive",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "isAdmin",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "createdAt",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "modifiedAt",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "lastUsed",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "rateLimit",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "numQueries",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "resourcePolicy",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "sshPublicKey",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "count",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v6 = {
-  "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "main_access_key",
+  "name": "accessKey",
   "storageKey": null
-};
+},
+v6 = [
+  {
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "filter",
+        "variableName": "filter"
+      },
+      {
+        "kind": "Variable",
+        "name": "limit",
+        "variableName": "limit"
+      },
+      {
+        "kind": "Variable",
+        "name": "offset",
+        "variableName": "offset"
+      },
+      {
+        "kind": "Variable",
+        "name": "orderBy",
+        "variableName": "orderBy"
+      }
+    ],
+    "concreteType": "KeyPairConnection",
+    "kind": "LinkedField",
+    "name": "myKeypairs",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "KeyPairV2Edge",
+        "kind": "LinkedField",
+        "name": "edges",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "KeyPairV2",
+            "kind": "LinkedField",
+            "name": "node",
+            "plural": false,
+            "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "isActive",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "isAdmin",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "isDefault",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "modifiedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "lastUsed",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "rateLimit",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "numQueries",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourcePolicy",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sshPublicKey",
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "count",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  },
+  {
+    "alias": "defaultKeypair",
+    "args": [
+      {
+        "kind": "Literal",
+        "name": "filter",
+        "value": {
+          "isDefault": true
+        }
+      },
+      {
+        "kind": "Literal",
+        "name": "limit",
+        "value": 1
+      }
+    ],
+    "concreteType": "KeyPairConnection",
+    "kind": "LinkedField",
+    "name": "myKeypairs",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "KeyPairV2Edge",
+        "kind": "LinkedField",
+        "name": "edges",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "KeyPairV2",
+            "kind": "LinkedField",
+            "name": "node",
+            "plural": false,
+            "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": "myKeypairs(filter:{\"isDefault\":true},limit:1)"
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -273,21 +332,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "MyKeypairManagementModalQuery",
-    "selections": [
-      (v5/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "User",
-        "kind": "LinkedField",
-        "name": "user",
-        "plural": false,
-        "selections": [
-          (v6/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
+    "selections": (v6/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -301,34 +346,19 @@ return {
     ],
     "kind": "Operation",
     "name": "MyKeypairManagementModalQuery",
-    "selections": [
-      (v5/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "User",
-        "kind": "LinkedField",
-        "name": "user",
-        "plural": false,
-        "selections": [
-          (v6/*: any*/),
-          (v4/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "bbebbb8246e19369777929f10c8553f7",
+    "cacheID": "3b8ac70dce40f710e79eed291ea02845",
     "id": null,
     "metadata": {},
     "name": "MyKeypairManagementModalQuery",
     "operationKind": "query",
-    "text": "query MyKeypairManagementModalQuery(\n  $filter: KeypairFilter\n  $orderBy: [KeypairOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myKeypairs(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    edges {\n      node {\n        id\n        accessKey\n        isActive\n        isAdmin\n        createdAt\n        modifiedAt\n        lastUsed\n        rateLimit\n        numQueries\n        resourcePolicy\n        sshPublicKey\n      }\n    }\n    count\n  }\n  user {\n    main_access_key\n    id\n  }\n}\n"
+    "text": "query MyKeypairManagementModalQuery(\n  $filter: KeypairFilter\n  $orderBy: [KeypairOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myKeypairs(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    edges {\n      node {\n        id\n        accessKey\n        isActive\n        isAdmin\n        isDefault\n        createdAt\n        modifiedAt\n        lastUsed\n        rateLimit\n        numQueries\n        resourcePolicy\n        sshPublicKey\n      }\n    }\n    count\n  }\n  defaultKeypair: myKeypairs(filter: {isDefault: true}, limit: 1) {\n    edges {\n      node {\n        id\n        accessKey\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1107e47776213c5730d4d4bb3407152a";
+(node as any).hash = "4999f689675bbbd46e00c384065a592d";
 
 export default node;

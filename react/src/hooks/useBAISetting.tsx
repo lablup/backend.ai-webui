@@ -2,46 +2,67 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { BAIBoardItem } from '../components/BAIBoard';
-import type { PersistedPanel } from '../components/DashboardPanels/types';
+import type { ChatParameters } from '../components/Chat/ChatModel';
 import { jotaiStore } from '../components/DefaultProviders';
+import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
-import { CustomThemeConfig } from '../helper/customThemeConfig';
+import { BAIAppearanceConfig } from '../helper/customThemeConfig';
+import {
+  isAccountUserSetting,
+  queueUserSettingWrite,
+  rawToSetting,
+  sessionOpenedToursState,
+  settingToRaw,
+  TOUR_FLAG_PREFIX,
+  USER_SETTING_STORAGE_PREFIX,
+  USER_SETTINGS_CONFIG_KEY,
+} from '../helper/userSettingsAppConfig';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
-import { BAITableColumnOverrideRecord } from 'backend.ai-ui';
-import { atom, useAtom } from 'jotai';
+import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
+import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
+import { atom, useAtom, useAtomValue } from 'jotai';
 import { atomFamily } from 'jotai-family';
+import * as _ from 'lodash-es';
 import { SetStateAction } from 'react';
 
 export interface UserSettings {
   has_opened_tour_neo_session_validation?: boolean;
-  has_opened_tour_neo_deployment_validation?: boolean;
   has_opened_tour_deployment_preset_validation?: boolean;
+  has_opened_tour_back_to_user_view?: boolean;
+  has_opened_tour_back_to_admin_settings?: boolean;
   desktop_notification?: boolean;
+  session_monitor_sort?: 'deadline' | 'newest' | 'name';
+  session_monitor_rows?: number;
+  /** Queryfilter on the watched sessions; unset means the role's default. */
+  session_monitor_condition?: string;
+  /** What the header chip shows besides the count; default none. */
+  session_monitor_chip_items?: Array<
+    'starting' | 'error' | 'resources' | 'idle'
+  >;
   compact_sidebar?: boolean;
   preserve_login?: boolean;
   automatic_update_check?: boolean;
-  custom_ssh_port?: string;
-  beta_feature?: boolean;
   last_window_close_time?: number;
   endpoints?: Array<string>;
-  auto_logout?: boolean;
   selected_language?: string;
   recentSessionHistory?: Array<SessionHistory>;
   pinnedSessionHistory?: Array<SessionHistory>;
-  start_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
-  start_page_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
+  recentSearchHits?: Array<RecentSearchHit>;
   experimental_ai_agents?: boolean;
-  experimental_custom_dashboard_panels?: boolean;
   experimental_import_from_huggingface?: boolean;
   experimental_session_resource_grid?: boolean;
+  /** Header session monitor (chip, polling, idle alerts); default off. */
+  experimental_session_monitor?: boolean;
+  /** WebUI Assistant chat drawer, opened from the header; default off. */
+  experimental_webui_assistant?: boolean;
+  /** The model the WebUI Assistant answers with; unset means the endpoint's first. */
+  webui_assistant_model_id?: string;
+  /** Sampling parameters for the WebUI Assistant, sent only while the switch is on. */
+  webui_assistant_parameters?: ChatParameters;
+  webui_assistant_using_parameters?: boolean;
   extra_ai_agents?: Array<AgentProfile>;
   agent_endpoints?: AgentEndpointBindings;
   session_metrics_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
-  dashboard_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
-  admin_dashboard_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
-  /** Decoupled-dashboard custom panels (serialized descriptors + layout). */
-  custom_dashboard_panels?: Array<PersistedPanel>;
   resource_panel_type?:
     | 'MyResource'
     | 'MyResourceWithinResourceGroup'
@@ -55,14 +76,14 @@ export interface UserSettings {
   [key: `fetchKeyAutoUpdateDelay.${string}`]: number | null;
 
   max_concurrent_uploads?: number;
-  custom_theme_config?: CustomThemeConfig;
-  custom_primary_color?: { light?: string; dark?: string };
+  custom_theme_config?: BAIAppearanceConfig;
   deploymentRevisionCreationMode?: 'preset' | 'custom';
   // Session resource grid: per-session group-color overrides, keyed by
   // session id, valued by palette index (FR-3570).
   sessionResourceGridHueOverrides?: Record<string, number>;
   schedulingHistoryExpandMode?: 'expand-all' | 'collapse-all' | 'errors-only';
   chat_intro_alert_dismissed?: boolean;
+  show_accelerator_dedicated_images_first?: boolean;
 }
 
 export type SessionHistory = {
@@ -73,8 +94,6 @@ export type SessionHistory = {
 };
 
 interface GeneralSettings {
-  last_login?: number;
-  login_attempt?: number;
   language?: string;
 }
 
@@ -85,21 +104,14 @@ export const useBAISettingUserState = <K extends keyof UserSettings>(
 };
 
 /**
- * Whether a user setting has ever been explicitly written to `localStorage`.
- * Needed because `useBAISettingUserState` collapses "never set" and
- * "explicitly set to `null`" into the same `null` return value — callers that
- * need a fallback-only-when-unset default (e.g. a per-consumer auto-refresh
- * interval where the user can legitimately choose "off") can't tell the two
- * apart from the hook's value alone.
+ * Whether a user setting holds a value, an explicit `null` included.
+ * `useBAISettingUserState` returns `null` for both "never set" and "set to
+ * `null`", so a caller whose default applies only while unset (an auto-refresh
+ * the user may turn off) reads this instead.
  */
-export const hasStoredUserSetting = <K extends keyof UserSettings>(
+export const useHasStoredUserSetting = <K extends keyof UserSettings>(
   name: K,
-): boolean => {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.localStorage.getItem('backendaiwebui.settings.user.' + name) !== null
-  );
-};
+): boolean => useAtomValue(HasStoredSettingAtomFamily(name));
 
 export const useBAISettingGeneralState = <K extends keyof GeneralSettings>(
   name: K,
@@ -107,46 +119,79 @@ export const useBAISettingGeneralState = <K extends keyof GeneralSettings>(
   return useAtom(SettingAtomFamily('general.' + name));
 };
 
-const isJson = (str: any) => {
-  try {
-    JSON.parse(str);
-  } catch {
-    return false;
-  }
-  return true;
-};
-
-const rawToSetting = (value: string | null) => {
-  if (value !== null && value !== '' && value !== '""') {
-    if (value === 'false') {
-      return false;
-    } else if (value === 'true') {
-      return true;
-    } else if (isJson(value)) {
-      return JSON.parse(value);
-    } else {
-      return value;
-    }
-  } else {
-    return null;
-  }
-};
-
-const settingToRaw = (settingValue: any) => {
-  if (typeof settingValue === 'boolean') {
-    return settingValue ? 'true' : 'false';
-  } else if (typeof settingValue === 'object') {
-    return JSON.stringify(settingValue);
-  } else {
-    return settingValue;
-  }
-};
-
 const settingAtom = atom<{
   [key: string]: any;
 }>({});
-const SettingAtomFamily = atomFamily((param: string) => {
-  return atom(
+
+// Account settings (ADR 0035): `userConfig.settings` in `myAppConfigState`.
+const accountUserSettingsAtom = atom((get): Record<string, unknown> => {
+  const settings =
+    get(myAppConfigState).configs.userConfig?.[USER_SETTINGS_CONFIG_KEY];
+  return _.isPlainObject(settings) ? settings : {};
+});
+
+// Split at the first dot only: a setting name may itself contain dots.
+const splitParam = (param: string) => {
+  const separator = param.indexOf('.');
+  return {
+    namespace: param.slice(0, separator),
+    name: param.slice(separator + 1),
+  };
+};
+
+const isAccountParam = (param: string) => {
+  const { namespace, name } = splitParam(param);
+  return namespace === 'user' && isAccountUserSetting(name);
+};
+
+const accountSettingAtom = (name: string) =>
+  atom(
+    (get) => {
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        // Without the account document a dismissal cannot be stored, so a tour
+        // reads as already opened and never shows.
+        if (
+          get(myAppConfigState).status !== 'loaded' ||
+          get(sessionOpenedToursState).has(name)
+        )
+          return true;
+      }
+      return get(accountUserSettingsAtom)[name] ?? null;
+    },
+    (get, set, newValueOrUpdater: any) => {
+      const current = get(accountUserSettingsAtom);
+      const newValue =
+        typeof newValueOrUpdater === 'function'
+          ? newValueOrUpdater(current[name] ?? null)
+          : newValueOrUpdater;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        const opened = new Set(get(sessionOpenedToursState));
+        if (newValue === true) opened.add(name);
+        else opened.delete(name);
+        set(sessionOpenedToursState, opened);
+      }
+      // An unchanged value (an absent key set to `undefined` included) writes nothing.
+      if (
+        _.isEqual(current[name], newValue) &&
+        name in current === (newValue !== undefined)
+      )
+        return;
+      try {
+        applyMyUserConfig(
+          jotaiStore,
+          [USER_SETTINGS_CONFIG_KEY, name],
+          newValue,
+        );
+      } catch {
+        // Before sign-in or after a failed read there is no document to change.
+        return;
+      }
+      queueUserSettingWrite(name, newValue);
+    },
+  );
+
+const localSettingAtom = (param: string) =>
+  atom(
     (get) => {
       const key = 'backendaiwebui.settings.' + param;
       get(settingAtom); // only for the reactivity
@@ -160,8 +205,13 @@ const SettingAtomFamily = atomFamily((param: string) => {
           ? newValueOrUpdater(currentValue)
           : newValueOrUpdater;
 
-      localStorage.setItem(key, settingToRaw(newValue));
-      const [namespace, name] = param.split('.', 2);
+      const { namespace, name } = splitParam(param);
+      // `undefined` removes the key; writing it would store the string "undefined".
+      if (newValue === undefined) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, settingToRaw(newValue));
+      }
 
       // only for the reactivity
       const prev = get(settingAtom);
@@ -169,10 +219,29 @@ const SettingAtomFamily = atomFamily((param: string) => {
         ...prev,
         [key]: newValue,
       });
-      backendaiOptions?.set?.(name, newValue, namespace, true);
+      if (newValue === undefined) {
+        backendaiOptions?.delete?.(name, namespace, true);
+      } else {
+        backendaiOptions?.set?.(name, newValue, namespace, true);
+      }
     },
   );
-});
+
+const SettingAtomFamily = atomFamily((param: string) =>
+  isAccountParam(param)
+    ? accountSettingAtom(splitParam(param).name)
+    : localSettingAtom(param),
+);
+
+const HasStoredSettingAtomFamily = atomFamily((name: string) =>
+  atom((get) => {
+    if (isAccountUserSetting(name)) {
+      return name in get(accountUserSettingsAtom);
+    }
+    get(settingAtom); // only for the reactivity
+    return localStorage.getItem(USER_SETTING_STORAGE_PREFIX + name) !== null;
+  }),
+);
 
 document?.addEventListener('backendaiwebui.settings:set', (e: any) => {
   const { detail } = e;
@@ -188,6 +257,10 @@ document?.addEventListener('backendaiwebui.settings:delete', (e: any) => {
   const { detail } = e;
   if (detail.namespace && detail.name) {
     const key = detail.namespace + '.' + detail.name;
+    if (isAccountParam(key)) {
+      jotaiStore.set(SettingAtomFamily(key), undefined);
+      return;
+    }
     // localStorage removal is now handled directly in BackendAISettingsStore.delete().
     // Trigger jotai reactivity so React components re-render.
     const prev = jotaiStore.get(settingAtom);

@@ -2,18 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
-import { theme } from '../../theme-shim';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import AboutBackendAIModal from '../AboutBackendAIModal';
 import PrivacyPolicyModal from '../PrivacyPolicyModal';
 import SignoutModal from '../SignoutModal';
 import TermsOfServiceModal from '../TermsOfServiceModal';
-import { Divider } from '@astryxdesign/core/Divider';
-import { Link } from '@astryxdesign/core/Link';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
-import { colorVars } from '@astryxdesign/core/theme/tokens.stylex';
+import { Divider } from '@lablup/ui-common/Divider';
+import { Link } from '@lablup/ui-common/Link';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
+import { colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useToggle } from 'backend.ai-ui';
 import React from 'react';
@@ -36,11 +36,10 @@ const styles = stylex.create({
  * (FR-3612); at most one instance is mounted at a time.
  */
 const WebUISiderFooter: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
-  const { themeConfig } = useCustomThemeConfig();
-  const baiClient = useSuspendedBackendaiClient();
+  const { token } = useTheme();
+  const { rawThemeConfig } = useCustomThemeConfig();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [isOpenSignoutModal, { toggle: toggleSignoutModal }] = useToggle(false);
   const [isOpenTOSModal, { toggle: toggleTOSModal }] = useToggle(false);
@@ -77,7 +76,7 @@ const WebUISiderFooter: React.FC = () => {
       gap={2}
       align="center"
       className="terms-of-use"
-      style={{ textAlign: 'center', paddingBlockEnd: token.paddingSM }}
+      style={{ textAlign: 'center', paddingBlockEnd: token('--spacing-3') }}
     >
       <Divider />
       <HStack gap={1} justify="center" wrap="wrap">
@@ -122,7 +121,7 @@ const WebUISiderFooter: React.FC = () => {
         >
           {t('webui.menu.AboutBackendAI')}
         </Link>
-        {!!baiClient?._config?.allowSignout && (
+        {!!loginConfig.allow_signout && (
           <>
             <Text type="supporting">·</Text>
             <Link
@@ -143,7 +142,7 @@ const WebUISiderFooter: React.FC = () => {
       </HStack>
       <Text type="supporting" size="xsm" as="div">
         <address className="sidebar-footer">
-          {themeConfig?.branding?.companyName || 'Lablup Inc.'}
+          {rawThemeConfig?.branding?.companyName || 'Lablup Inc.'}
           &nbsp;
           {/* @ts-ignore */}
           {`${globalThis.packageVersion}.${globalThis.buildNumber}`}

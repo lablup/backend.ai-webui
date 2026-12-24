@@ -59,6 +59,9 @@ docs-toolkit build:web --lang en --optimize-images
 # Serve the static website (live-reload)
 docs-toolkit serve:web --lang en
 
+# Mark a head build against a base build (PR preview)
+docs-toolkit diff:web --base dist/base --head dist/web --lang en,ko
+
 # Generate Claude AI agent files
 docs-toolkit agents
 docs-toolkit agents --force   # overwrite existing
@@ -109,6 +112,7 @@ agents:
       label: English
   terminologyFile: "TERMINOLOGY.md"
   styleGuideFile: "STYLE-GUIDE.md"
+  imagesPullCommand: "pnpm run images:pull" # images in Git LFS: the screenshot agent runs this first
 ```
 
 ## CLI Commands
@@ -120,8 +124,11 @@ agents:
 | `docs-toolkit preview:html` | HTML preview server with live-reload (no PDF) |
 | `docs-toolkit build:web` | Generate a static multi-page website |
 | `docs-toolkit serve:web` | Static website dev server with live-reload |
+| `docs-toolkit diff:web` | Diff two website builds and mark the changed blocks |
 | `docs-toolkit init` | Scaffold a new documentation project |
 | `docs-toolkit agents` | Generate Claude AI agent files from templates |
+| `docs-toolkit accept:images` | Store re-captured PNG screenshots in an images directory, as lossless WebP, only where they visibly changed (`--from`, `--to`, `--force <file>`, `--format <webp\|png>`, `--dry-run`, `--json`; needs `sharp`) |
+| `docs-toolkit image:size` | Print the pixel size of PNG / WebP files (`<width>x<height>  <file>`) |
 | `docs-toolkit help` | Show the CLI help message |
 
 ### Common Options
@@ -129,7 +136,8 @@ agents:
 ```bash
 # PDF generation
 docs-toolkit pdf --lang <all|en|ko|...> --theme <name> \
-  --chapters <comma,separated,names> --note <cover-page note>
+  --chapters <comma,separated,names> --note <cover-page note> \
+  --min --min-max-mb <n>
 
 # PDF preview
 docs-toolkit preview --mode <sample|catalog|document> --lang <lang> --port <port>
@@ -144,6 +152,10 @@ docs-toolkit build:web --lang <all|en|ko|...> \
 # Static website dev server
 docs-toolkit serve:web --lang <lang> --port <port>
 
+# PR preview marks
+docs-toolkit diff:web --base <dir> --head <dir> \
+  --lang <all|en,ko> --label <text> --src <dir> --json
+
 # Agent generation
 docs-toolkit agents --force   # overwrite existing files
 ```
@@ -152,9 +164,12 @@ Notes:
 
 - `pdf --chapters` limits the build to the listed chapter names (default: all chapters).
 - `pdf --note` prints a short note on the cover page (e.g. `"Draft — internal review"`).
+- `pdf --min` builds the low-size variant `<name>.min.pdf` for email attachments. Each raster image is re-encoded as a JPEG (quality 70) just wide enough for the width it is drawn at, starting at 120 dpi and stepping down to 110, 96 and 80 dpi until the file fits `--min-max-mb` (default 10 MiB). A language that does not fit even at 80 dpi fails and leaves no file. Layout, outline and tagged structure match the full PDF. Requires the optional `sharp` peer dependency.
 - `build:web --strict` (default) fails the build on broken links; `--no-strict` downgrades them to warnings.
+- `accept:images` stores a capture `foo.png` as `foo.webp` (lossless: identical pixels, about a third of the bytes), so pages reference `images/foo.webp`. `--format png` copies the capture unchanged. It refuses to write `foo.webp` next to an existing `foo.png`, and with `--format png` to write `foo.png` next to an existing `foo.webp`.
 - `build:web --optimize-images` generates `.webp` variants for PNGs over 50 KB and wraps them in `<picture>`; `--optimize-images-avif` adds `.avif` variants. Both require the optional `sharp` peer dependency.
 - Default ports: `preview` → `3456`, `preview:html` → `3457`, `serve:web` → `3458`.
+- `diff:web` compares two `dist/web` roots at markdown-block level and writes into the head build: a `<slug>.changes.json` sidecar per page, a `changes-manifest.json` per channel, `base-images/` copies of the replaced images, and the `pr-preview` overlay that marks the changed blocks in the browser. The overlay's popover takes a comment per change (kept in the browser's `localStorage`, scoped to the deployment); the change navigator copies every comment of the preview — reference block plus quoted note, in reading order — as one PR comment. Every built page carries the navigator, the language index included, and its panel lists every pin of the language being read: a row opens that pin on its own page, so what changed is reachable from wherever the reviewer landed. `--json` prints the manifest to stdout (the summary then goes to stderr).
 
 ## Agent Template System
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c9b65995217257a1bbd788a4ec2ccca7>>
+ * @generated SignedSource<<e7806cf965106e96df5d4230b47bf0cf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,7 +18,7 @@ export type ProjectAdminSettingModalAssignMutation$variables = {
   input: BulkAssignRoleInput;
 };
 export type ProjectAdminSettingModalAssignMutation$data = {
-  readonly adminBulkAssignRole: {
+  readonly partialBulkAssignRoles: {
     readonly assigned: ReadonlyArray<{
       readonly id: string;
       readonly userId: string;
@@ -27,7 +27,7 @@ export type ProjectAdminSettingModalAssignMutation$data = {
       readonly message: string;
       readonly userId: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type ProjectAdminSettingModalAssignMutation = {
   response: ProjectAdminSettingModalAssignMutation$data;
@@ -61,7 +61,7 @@ v2 = [
     ],
     "concreteType": "BulkAssignRolePayload",
     "kind": "LinkedField",
-    "name": "adminBulkAssignRole",
+    "name": "partialBulkAssignRoles",
     "plural": false,
     "selections": [
       {
@@ -124,16 +124,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "0895e15aba2f739b5d856c52241c913b",
+    "cacheID": "63305f4039b613b045622b9cd46a9f28",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSettingModalAssignMutation",
     "operationKind": "mutation",
-    "text": "mutation ProjectAdminSettingModalAssignMutation(\n  $input: BulkAssignRoleInput!\n) {\n  adminBulkAssignRole(input: $input) {\n    assigned {\n      id\n      userId\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation ProjectAdminSettingModalAssignMutation(\n  $input: BulkAssignRoleInput!\n) {\n  partialBulkAssignRoles(input: $input) {\n    assigned {\n      id\n      userId\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "474fb5cb856004aac05b39c65c16f2c2";
+(node as any).hash = "797835a3d0cf313943ba6733d75300c8";
 
 export default node;

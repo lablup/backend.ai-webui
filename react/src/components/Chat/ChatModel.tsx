@@ -8,6 +8,9 @@ import type { UIMessage } from 'ai';
 
 export interface ChatProviderData {
   basePath?: string;
+  // A custom OpenAI-compatible endpoint. Set together with an empty
+  // `deploymentId`; its API key is kept out of this (persisted) record — see
+  // `customEndpointKeyStore.ts`.
   baseURL?: string;
   deploymentId?: string;
   agentId?: string;
@@ -52,12 +55,22 @@ export function getAIErrorMessage(error: unknown): string {
       }
 
       const errorBody = JSON.parse(error.responseBody || '{}');
-
-      return errorBody.message;
+      // OpenAI-style servers (vLLM, llama.cpp) wrap it: `{ error: { message } }`.
+      const message = errorBody.message ?? errorBody.error?.message;
+      return typeof message === 'string' && message ? message : error.message;
     } else if (error instanceof Error) {
       return error.message;
     } else if (typeof error === 'string') {
       return error;
+    } else if (error && typeof error === 'object') {
+      // A stream error part can carry the server's raw `{ message }` or `{ error: { message } }`.
+      const body = error as {
+        message?: unknown;
+        error?: { message?: unknown };
+      };
+      const message = body.message ?? body.error?.message;
+      if (typeof message === 'string' && message) return message;
+      return 'Unknown error:' + JSON.stringify(error);
     }
     return 'Unknown error:' + error;
   } catch {
@@ -73,6 +86,33 @@ export const DEFAULT_CHAT_PARAMETERS = {
   frequencyPenalty: 1,
   presencePenalty: 1,
 };
+
+export function isCustomEndpointProvider(provider: ChatProviderData) {
+  return !!provider.baseURL;
+}
+
+export function normalizeCustomEndpointURL(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return undefined;
+    }
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    return undefined;
+  }
+}
+
+export function getCustomEndpointHost(baseURL?: string) {
+  if (!baseURL) return undefined;
+  try {
+    return new URL(baseURL).host;
+  } catch {
+    return baseURL;
+  }
+}
 
 export function getLatestUserMessage(messages: Array<ChatMessage>) {
   const userMessages = messages.filter((message) => message.role === 'user');

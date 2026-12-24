@@ -3,19 +3,19 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Text } from '@astryxdesign/core/Text';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Button } from '@lablup/ui-common/Button';
+import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAISkeleton,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
   BAIText,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +31,6 @@ interface VSCodeDesktopConnectionModalProps extends BAIModalProps {
 const VSCodeDesktopConnectionModal: React.FC<
   VSCodeDesktopConnectionModalProps
 > = ({ sessionId, host = '127.0.0.1', port, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -84,16 +83,19 @@ const VSCodeDesktopConnectionModal: React.FC<
               columns="single"
               label={{ position: 'start', width: 210 }}
             >
-              <MetadataListItem label={t('session.VSCodeRemotePasswordTitle')}>
+              <BAIMetadataListItem
+                label={t('session.VSCodeRemotePasswordTitle')}
+              >
                 <BAIText code copyable>
                   {password ?? ''}
                 </BAIText>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           ) : status === 'pending' ? (
             <BAISkeleton variant="input" />
           ) : (
             <Banner
+              role="alert"
               status="warning"
               title={t('session.VSCodeRemotePasswordFetchError')}
               description={t(

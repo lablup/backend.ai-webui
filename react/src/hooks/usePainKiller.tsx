@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { isActAsDebugMode } from '../helper/actAs';
 import { useTranslation } from 'react-i18next';
 
 const errorMessageTable: {
@@ -64,6 +65,7 @@ const regexTable: {
 
 export const usePainKiller = () => {
   const { t } = useTranslation();
+  const isDebugMode = isActAsDebugMode();
   const relieve = (msg: string) => {
     if (typeof msg === 'undefined') {
       if (
@@ -77,8 +79,7 @@ export const usePainKiller = () => {
         return 'Problem occurred.';
       }
     }
-    // @ts-ignore
-    if (globalThis.backendaiwebui.debug === true) {
+    if (isDebugMode) {
       return msg;
     }
     if ({}.hasOwnProperty.call(errorMessageTable, msg)) {

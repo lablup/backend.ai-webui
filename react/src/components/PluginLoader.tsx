@@ -13,8 +13,9 @@
  * 5. Updates Jotai plugin state atoms for navigation menu integration
  * 6. Manages plugin active/inactive state based on the current route
  */
+import { pluginPathName, resolvePluginScriptUrl } from '../helper/pluginPath';
 import { useCurrentMenuKey } from '../hooks/useRouteScope';
-import { configLoadedState, rawConfigState } from '../hooks/useWebUIConfig';
+import { configLoadedState, loginConfigState } from '../hooks/useWebUIConfig';
 import {
   type PluginPage,
   type WebUIPluginType,
@@ -24,7 +25,7 @@ import {
 } from '../hooks/useWebUIPluginState';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 interface PluginPageElement extends HTMLElement {
   active: boolean;
@@ -42,17 +43,14 @@ interface PluginPageElement extends HTMLElement {
 const pluginLoadingStartedState = atom<boolean>(false);
 
 function PluginLoader() {
-  'use memo';
-
-  // Derive plugin config directly from rawConfigState.
-  // This way PluginLoader automatically picks up plugin.page values
-  // regardless of whether they come from the initial local config
-  // or from the endpoint config merged by loadConfigFromWebServer.
-  const rawConfig = useAtomValue(rawConfigState);
+  // The effective login config carries `plugin.page` from the file, the
+  // endpoint config merged by loadConfigFromWebServer, and the public
+  // app-config override (`pluginPage`), whichever applies.
+  const loginConfig = useAtomValue(loginConfigState);
   const configLoaded = useAtomValue(configLoadedState);
-  const pluginConfigString =
-    rawConfig?.plugin && 'page' in rawConfig.plugin
-      ? (rawConfig.plugin.page as string) || undefined
+  const pluginNames =
+    loginConfig && loginConfig.pluginPages.length > 0
+      ? loginConfig.pluginPages
       : undefined;
 
   const apiEndpoint = useAtomValue(pluginApiEndpointState);
@@ -66,119 +64,103 @@ function PluginLoader() {
   const loadingGuardRef = useRef(false);
   const currentMenuKey = useCurrentMenuKey();
 
-  const loadPlugins = useCallback(
-    async (configString: string) => {
-      const pluginNames = configString
-        .split(',')
-        .map((name) => name.trim())
-        .filter((name) => name.length > 0);
-
-      if (pluginNames.length === 0) {
-        setPluginLoaded(true);
-        document.dispatchEvent(
-          new CustomEvent('backend-ai-plugin-loaded', { detail: true }),
-        );
-        return;
-      }
-
-      const plugins: WebUIPluginType = {
-        page: [],
-        menuitem: [],
-        'menuitem-user': [],
-        'menuitem-admin': [],
-        'menuitem-superadmin': [],
-      };
-
-      const pluginLoaderQueue: Promise<void>[] = pluginNames.map(
-        async (page) => {
-          // Sanitize the plugin name to prevent path traversal attacks.
-          // Only allow alphanumeric characters, hyphens, and underscores.
-          const sanitizedPage = page.replace(/[^a-zA-Z0-9_-]/g, '');
-          if (!sanitizedPage || sanitizedPage !== page) {
-            logger.warn(
-              `Invalid plugin name "${page}": must contain only alphanumeric characters, hyphens, and underscores`,
-            );
-            return;
-          }
-
-          const pluginUrl =
-            (globalThis as Record<string, unknown>).isElectron && apiEndpoint
-              ? `${apiEndpoint}/dist/plugins/${sanitizedPage}.js`
-              : `/dist/plugins/${sanitizedPage}.js`;
-
-          try {
-            // `@vite-ignore` = Vite's equivalent of webpack's `webpackIgnore`.
-            // pluginUrl is a runtime-computed path outside the module graph,
-            // so we opt out of static analysis entirely.
-            await import(/* @vite-ignore */ pluginUrl);
-
-            const pageItem = document.createElement(page) as PluginPageElement;
-            pageItem.classList.add('page');
-            pageItem.setAttribute('name', page);
-
-            // Append to the container div so the web component connects to the DOM.
-            // Fall back to getElementById in case containerRef.current is transiently
-            // null during the async import (can happen in React 19 concurrent mode).
-            const container =
-              containerRef.current ??
-              document.getElementById('plugin-container');
-            if (container) {
-              container.appendChild(pageItem);
-            }
-
-            // Store reference for activation management
-            pluginElementsRef.current.set(page, pageItem);
-
-            plugins.menuitem.push(page);
-
-            switch (pageItem.permission) {
-              case 'superadmin':
-                plugins['menuitem-superadmin'].push(page);
-                break;
-              case 'admin':
-                plugins['menuitem-admin'].push(page);
-                break;
-              default:
-                plugins['menuitem-user'].push(page);
-            }
-
-            const pluginPageData: PluginPage = {
-              name: page,
-              url: page,
-              menuitem: pageItem.menuitem ?? '',
-              icon: pageItem.icon,
-              group: pageItem.group,
-            };
-            plugins.page.push(pluginPageData);
-          } catch (error) {
-            logger.warn(`Failed to load plugin "${page}":`, error);
-          }
-        },
-      );
-
-      await Promise.all(pluginLoaderQueue);
-
-      // Set backward compat global
-      (globalThis as Record<string, unknown>).backendaiPages = plugins.page;
-
-      // Update Jotai state
-      setWebUIPlugins(plugins);
+  const loadPlugins = useEffectEvent(async (pluginNames: string[]) => {
+    if (pluginNames.length === 0) {
       setPluginLoaded(true);
-
-      // Dispatch backward compat event
       document.dispatchEvent(
         new CustomEvent('backend-ai-plugin-loaded', { detail: true }),
       );
-    },
-    [apiEndpoint, logger, setWebUIPlugins, setPluginLoaded],
-  );
+      return;
+    }
+
+    const plugins: WebUIPluginType = {
+      page: [],
+      menuitem: [],
+      'menuitem-user': [],
+      'menuitem-admin': [],
+      'menuitem-superadmin': [],
+    };
+
+    const pluginLoaderQueue: Promise<void>[] = pluginNames.map(async (path) => {
+      const pluginUrl = resolvePluginScriptUrl(path, apiEndpoint);
+      if (!pluginUrl) {
+        logger.warn(
+          `Invalid plugin path "${path}": use /-separated segments of letters, digits, "-" and "_"`,
+        );
+        return;
+      }
+      // The file name is the custom element and the page route.
+      const page = pluginPathName(path);
+
+      try {
+        // `@vite-ignore` = Vite's equivalent of webpack's `webpackIgnore`.
+        // pluginUrl is a runtime-computed path outside the module graph,
+        // so we opt out of static analysis entirely.
+        await import(/* @vite-ignore */ pluginUrl);
+
+        const pageItem = document.createElement(page) as PluginPageElement;
+        pageItem.classList.add('page');
+        pageItem.setAttribute('name', page);
+
+        // Append to the container div so the web component connects to the DOM.
+        // Fall back to getElementById in case containerRef.current is transiently
+        // null during the async import (can happen in React 19 concurrent mode).
+        const container =
+          containerRef.current ?? document.getElementById('plugin-container');
+        if (container) {
+          container.appendChild(pageItem);
+        }
+
+        // Store reference for activation management
+        pluginElementsRef.current.set(page, pageItem);
+
+        plugins.menuitem.push(page);
+
+        switch (pageItem.permission) {
+          case 'superadmin':
+            plugins['menuitem-superadmin'].push(page);
+            break;
+          case 'admin':
+            plugins['menuitem-admin'].push(page);
+            break;
+          default:
+            plugins['menuitem-user'].push(page);
+        }
+
+        const pluginPageData: PluginPage = {
+          name: page,
+          url: page,
+          menuitem: pageItem.menuitem ?? '',
+          icon: pageItem.icon,
+          group: pageItem.group,
+        };
+        plugins.page.push(pluginPageData);
+      } catch (error) {
+        logger.warn(`Failed to load plugin "${path}":`, error);
+      }
+    });
+
+    await Promise.all(pluginLoaderQueue);
+
+    // Set backward compat global
+    (globalThis as Record<string, unknown>).backendaiPages = plugins.page;
+
+    // Update Jotai state
+    setWebUIPlugins(plugins);
+    setPluginLoaded(true);
+
+    // Dispatch backward compat event
+    document.dispatchEvent(
+      new CustomEvent('backend-ai-plugin-loaded', { detail: true }),
+    );
+  });
 
   // Mark plugins as loaded when config is loaded but no plugins are configured.
   // This replaces the logic that was previously in useInitializeConfig.
   useEffect(() => {
     if (
       configLoaded &&
-      !pluginConfigString &&
+      !pluginNames &&
       !loadingStarted &&
       !loadingGuardRef.current
     ) {
@@ -187,9 +169,9 @@ function PluginLoader() {
         new CustomEvent('backend-ai-plugin-loaded', { detail: true }),
       );
     }
-  }, [configLoaded, pluginConfigString, loadingStarted, setPluginLoaded]);
+  }, [configLoaded, pluginNames, loadingStarted, setPluginLoaded]);
 
-  // Load plugins when config string becomes available.
+  // Load plugins when the plugin list becomes available.
   // In Electron, apiEndpoint must also be set before starting, because the plugin URL
   // is `${apiEndpoint}/dist/plugins/${page}.js`. If we start early with apiEndpoint=null,
   // the guard (loadingGuardRef + loadingStarted) is set and blocks any later retry
@@ -197,7 +179,7 @@ function PluginLoader() {
   useEffect(() => {
     const isElectronEnv = (globalThis as Record<string, unknown>).isElectron;
     const canLoad =
-      pluginConfigString &&
+      pluginNames &&
       !loadingStarted &&
       !loadingGuardRef.current &&
       (!isElectronEnv || !!apiEndpoint);
@@ -205,17 +187,16 @@ function PluginLoader() {
     if (canLoad) {
       loadingGuardRef.current = true;
       setLoadingStarted(true);
-      loadPlugins(pluginConfigString).catch((error) => {
+      loadPlugins(pluginNames).catch((error) => {
         logger.error('Unexpected error during plugin loading:', error);
         setPluginLoaded(true);
       });
     }
   }, [
-    pluginConfigString,
+    pluginNames,
     apiEndpoint,
     loadingStarted,
     setLoadingStarted,
-    loadPlugins,
     logger,
     setPluginLoaded,
   ]);

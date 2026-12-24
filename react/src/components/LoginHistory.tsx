@@ -49,7 +49,7 @@ export const LoginHistoryQuery = graphql`
   }
 `;
 
-export interface LoginHistoryProps extends Omit<
+interface LoginHistoryProps extends Omit<
   BAILoginHistoryTableProps,
   | 'loginHistoryFrgmt'
   | 'loading'
@@ -82,7 +82,6 @@ const LoginHistory = ({
   onReload,
   ...tableProps
 }: LoginHistoryProps) => {
-  'use memo';
   const { t } = useTranslation();
 
   const filter = queryRef.variables.filter ?? undefined;
@@ -121,12 +120,6 @@ const LoginHistory = ({
               fixedOperator: 'equals',
               strictSelection: true,
               options: loginResultFilterOptions,
-            },
-            {
-              key: 'domainName',
-              propertyLabel: t('loginHistory.Domain'),
-              type: 'string',
-              fixedOperator: 'contains',
             },
             {
               key: 'createdAt',

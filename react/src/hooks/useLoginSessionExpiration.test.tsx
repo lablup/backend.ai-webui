@@ -2,171 +2,357 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import LoginSessionExtendButton from '../components/LoginSessionExtendButton';
 import {
-  LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY,
-  isLoginSessionExpiredState,
-  learnLoginSessionExpiresAtState,
-  loginSessionExpiresAtState,
-  parseLoginSessionExpiresAt,
-  publishLoginSessionExpiresAt,
-  readLoginSessionExpiresAt,
-  readReusableLoginSessionExpiresAt,
-  useSyncLoginSessionExpiresAt,
+  LOGIN_SESSION_EXPIRY_STORAGE_KEY,
+  getLoginSessionFingerprint,
 } from './useLoginSessionExpiration';
-import { act, renderHook } from '@testing-library/react';
+import { useLogout } from './useLogout';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@testing-library/react';
+import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
 import { Provider, createStore } from 'jotai';
+import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { MemoryRouter } from 'react-router-dom';
 
-const iso = (offsetMs: number) => new Date(Date.now() + offsetMs).toISOString();
+dayjs.extend(duration);
 
-const fireStorage = (key: string | null, newValue: string | null) => {
-  window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+const EXTENSION_SEC = 600;
+const EXTEND = '/server/extend-login-session';
+const CHECK = '/server/login-check';
+
+/** A stand-in webserver: the live sessions, by id, with their expiry. */
+const server = {
+  sessions: new Map<string, number>(),
+  /** How far the server clock is ahead of the browser clock. */
+  clockOffsetMs: 0,
+  hasExtendEndpoint: true,
+  isReachable: true,
+  requests: [] as Array<{ tab: string; url: string }>,
+  now: () => Date.now() + server.clockOffsetMs,
+  isAlive: (id: string) => (server.sessions.get(id) ?? 0) > server.now(),
+  signIn: (id: string) =>
+    server.sessions.set(id, server.now() + EXTENSION_SEC * 1000),
+  async handle(tab: string, sessionId: string, url: string) {
+    server.requests.push({ tab, url });
+    if (!server.isReachable) throw { isError: true };
+    if (url === CHECK) return { authenticated: server.isAlive(sessionId) };
+    if (!server.hasExtendEndpoint) throw { isError: true, statusCode: 405 };
+    if (!server.isAlive(sessionId)) throw { isError: true, statusCode: 401 };
+    server.signIn(sessionId);
+    return {
+      expires: new Date(server.sessions.get(sessionId) as number).toISOString(),
+    };
+  },
 };
 
-beforeEach(() => {
-  localStorage.clear();
-});
+const requestsOf = (tab: string, url: string) =>
+  server.requests.filter((r) => r.tab === tab && r.url === url).length;
 
-describe('parseLoginSessionExpiresAt', () => {
-  it('parses an ISO timestamp into epoch milliseconds', () => {
-    expect(parseLoginSessionExpiresAt('2026-01-02T03:04:05.000Z')).toBe(
-      Date.parse('2026-01-02T03:04:05.000Z'),
+const advance = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+/** One browser tab: its own memory, and the storage every tab shares. */
+const openTab = async (tab: string, sessionId: string) => {
+  const client = {
+    _config: { _session_id: sessionId },
+    newSignedRequest: (_method: string, url: string) => url,
+    _wrapWithPromise: (url: string) => server.handle(tab, sessionId, url),
+  };
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  // Where `useSuspendedBackendaiClient` reads the signed-in client.
+  queryClient.setQueryData(['backendai-client-for-suspense'], client);
+  await act(async () => {
+    render(
+      <div data-testid={tab}>
+        <QueryClientProvider client={queryClient}>
+          <Provider store={createStore()}>
+            <ErrorBoundary
+              fallbackRender={({ error }) => <p>{(error as Error).name}</p>}
+            >
+              <Suspense fallback="loading">
+                <LoginSessionExtendButton isCompact />
+              </Suspense>
+            </ErrorBoundary>
+          </Provider>
+        </QueryClientProvider>
+      </div>,
     );
   });
+  await advance(200);
+};
 
-  it('returns null for empty or unparsable values', () => {
-    expect(parseLoginSessionExpiresAt(null)).toBeNull();
-    expect(parseLoginSessionExpiresAt('')).toBeNull();
-    expect(parseLoginSessionExpiresAt('not a date')).toBeNull();
-  });
-});
+const inTab = (tab: string) => within(screen.getByTestId(tab));
+const remaining = (tab: string) =>
+  inTab(tab).getByRole('button').textContent ?? '';
+const extendIn = async (tab: string) => {
+  act(() => inTab(tab).getByRole('button').click());
+  await advance(300);
+};
+const expectExpired = (tab: string) =>
+  expect(inTab(tab).getByText('AuthorizationError')).toBeInTheDocument();
 
-describe('publishLoginSessionExpiresAt', () => {
-  it('publishes an expiry other tabs can read back', () => {
-    const expires = iso(60_000);
-    publishLoginSessionExpiresAt(expires);
-    expect(localStorage.getItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY)).toBe(
-      expires,
-    );
-    expect(readLoginSessionExpiresAt()).toBe(Date.parse(expires));
-  });
+const stored = () =>
+  JSON.parse(localStorage.getItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY) ?? 'null');
 
-  it('never rolls the shared expiry back to an earlier value', () => {
-    const later = iso(600_000);
-    publishLoginSessionExpiresAt(later);
-    publishLoginSessionExpiresAt(iso(60_000));
-    expect(localStorage.getItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY)).toBe(
-      later,
-    );
-  });
-});
+describe('useLoginSessionExpiration', () => {
+  const { setItem, removeItem, getItem } = Storage.prototype;
+  const notify = (key: string, newValue: string | null) =>
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
 
-describe('readReusableLoginSessionExpiresAt', () => {
-  it('reuses the stored expiry only for the session that recorded it', () => {
-    const expires = iso(60_000);
-    publishLoginSessionExpiresAt(expires, 'session-a');
-
-    expect(readReusableLoginSessionExpiresAt('session-a')).toBe(
-      Date.parse(expires),
-    );
-    // A re-login without logout replaces the session but not the stored key.
-    expect(readReusableLoginSessionExpiresAt('session-b')).toBeNull();
-  });
-
-  it('never reuses when the session id is unknown on either side', () => {
-    publishLoginSessionExpiresAt(iso(60_000));
-    expect(readReusableLoginSessionExpiresAt('session-a')).toBeNull();
-
-    publishLoginSessionExpiresAt(iso(600_000), 'session-a');
-    expect(readReusableLoginSessionExpiresAt(undefined)).toBeNull();
-  });
-});
-
-describe('learnLoginSessionExpiresAtState', () => {
-  it('keeps the later expiry and clears the expired flag', () => {
-    const store = createStore();
-    store.set(isLoginSessionExpiredState, true);
-
-    store.set(learnLoginSessionExpiresAtState, 2_000);
-    expect(store.get(loginSessionExpiresAtState)).toBe(2_000);
-    expect(store.get(isLoginSessionExpiredState)).toBe(false);
-
-    // An earlier value from a slower tab must not shorten the session.
-    store.set(learnLoginSessionExpiresAtState, 1_000);
-    expect(store.get(loginSessionExpiresAtState)).toBe(2_000);
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime('2026-12-24T09:00:00.000Z');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.clear();
+    server.sessions.clear();
+    server.requests = [];
+    server.clockOffsetMs = 0;
+    server.hasExtendEndpoint = true;
+    server.isReachable = true;
+    // jsdom fires no `storage` event inside the window that wrote the value.
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value,
+    ) {
+      setItem.call(this, key, value);
+      notify(key, value);
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (
+      this: Storage,
+      key,
+    ) {
+      const isStored = getItem.call(this, key) !== null;
+      removeItem.call(this, key);
+      if (isStored) notify(key, null);
+    });
   });
 
-  it('clears the shared expiry when the value is dropped', () => {
-    const store = createStore();
-    store.set(learnLoginSessionExpiresAtState, 2_000);
-    store.set(learnLoginSessionExpiresAtState, null);
-    expect(store.get(loginSessionExpiresAtState)).toBeNull();
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
-});
 
-describe('useSyncLoginSessionExpiresAt', () => {
-  const renderWithStore = (store: ReturnType<typeof createStore>) =>
-    renderHook(() => useSyncLoginSessionExpiresAt(), {
-      wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
+  describe('tabs of one login session', () => {
+    beforeEach(() => server.signIn('session-a'));
+
+    it('shows the sibling the time an extension in the other tab gave', async () => {
+      await openTab('one', 'session-a');
+      await openTab('two', 'session-a');
+      await advance(300_000);
+      expect(remaining('two')).toMatch(/^00:0[45]:/);
+
+      await extendIn('one');
+
+      expect(remaining('two')).toMatch(/^00:(09:5|10:0)/);
+      expect(remaining('two')).toBe(remaining('one'));
+      expect(requestsOf('two', EXTEND)).toBe(0);
     });
 
-  it('adopts the expiry a sibling tab already stored', () => {
-    const expires = iso(60_000);
-    localStorage.setItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, expires);
-    const store = createStore();
+    it('starts a new tab from the shared expiry without extending the session', async () => {
+      await openTab('one', 'session-a');
+      await advance(300_000);
+      await openTab('two', 'session-a');
 
-    renderWithStore(store);
-
-    expect(store.get(loginSessionExpiresAtState)).toBe(Date.parse(expires));
-  });
-
-  it("adopts a sibling tab's renewal and un-expires this tab", () => {
-    const store = createStore();
-    store.set(learnLoginSessionExpiresAtState, Date.now());
-    store.set(isLoginSessionExpiredState, true);
-    renderWithStore(store);
-
-    const renewed = iso(600_000);
-    act(() => {
-      fireStorage(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, renewed);
+      expect(remaining('two')).toBe(remaining('one'));
+      expect(requestsOf('two', EXTEND)).toBe(0);
     });
 
-    expect(store.get(loginSessionExpiresAtState)).toBe(Date.parse(renewed));
-    expect(store.get(isLoginSessionExpiredState)).toBe(false);
-  });
+    it('ends both tabs once the server has ended the session', async () => {
+      await openTab('one', 'session-a');
+      await openTab('two', 'session-a');
+      await advance(EXTENSION_SEC * 1000 + 3_000);
 
-  it('ignores storage events for unrelated keys', () => {
-    const store = createStore();
-    renderWithStore(store);
-
-    act(() => {
-      fireStorage('some.other.key', iso(600_000));
+      expectExpired('one');
+      expectExpired('two');
     });
 
-    expect(store.get(loginSessionExpiresAtState)).toBeNull();
-  });
+    it('ends the sibling when the session is logged out in another tab', async () => {
+      await openTab('one', 'session-a');
+      server.sessions.delete('session-a');
+      act(() => localStorage.removeItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY));
+      await advance(200);
 
-  it('clears the shared expiry when a sibling tab logs out', () => {
-    localStorage.setItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, iso(60_000));
-    const store = createStore();
-    renderWithStore(store);
-
-    act(() => {
-      localStorage.removeItem(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY);
-      fireStorage(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, null);
+      expectExpired('one');
     });
 
-    expect(store.get(loginSessionExpiresAtState)).toBeNull();
-  });
+    it('keeps counting when storage is cleared but the session is alive', async () => {
+      await openTab('one', 'session-a');
+      localStorage.clear();
+      act(() => {
+        window.dispatchEvent(new StorageEvent('storage', { key: null }));
+      });
+      await advance(200);
 
-  it('stops listening once unmounted', () => {
-    const store = createStore();
-    const { unmount } = renderWithStore(store);
-    unmount();
-
-    act(() => {
-      fireStorage(LOGIN_SESSION_EXPIRES_AT_STORAGE_KEY, iso(600_000));
+      expect(requestsOf('one', CHECK)).toBe(1);
+      expect(remaining('one')).toMatch(/^00:09:5/);
     });
 
-    expect(store.get(loginSessionExpiresAtState)).toBeNull();
+    it('stores a fingerprint instead of the session id', async () => {
+      await openTab('one', 'session-a');
+
+      expect(stored()).toEqual({
+        session: getLoginSessionFingerprint('session-a'),
+        expiresAt: server.sessions.get('session-a'),
+      });
+      expect(JSON.stringify(stored())).not.toContain('session-a');
+    });
+
+    it('is dropped from storage by a logout', async () => {
+      await openTab('one', 'session-a');
+      expect(stored()).not.toBeNull();
+      vi.stubGlobal('backendaiclient', {
+        _config: { connectionMode: 'SESSION', endpoint: 'https://server' },
+        logout: async () => server.sessions.delete('session-a'),
+      });
+      const { result } = renderHook(() => useLogout(), {
+        wrapper: MemoryRouter,
+      });
+      await act(async () => {
+        const loggedOut = result.current.logout(true);
+        await vi.advanceTimersByTimeAsync(10_000);
+        await loggedOut;
+      });
+
+      expect(stored()).toBeNull();
+      expectExpired('one');
+      vi.unstubAllGlobals();
+    });
+  });
+
+  describe('tabs of different login sessions', () => {
+    it("never takes over another session's expiry", async () => {
+      server.signIn('session-a');
+      server.signIn('session-b');
+      await openTab('one', 'session-a');
+      await advance(300_000);
+      await openTab('two', 'session-b');
+      const before = remaining('one');
+
+      await extendIn('two');
+
+      expect(requestsOf('two', EXTEND)).toBe(2);
+      expect(before).toMatch(/^00:0[45]:/);
+      expect(remaining('one')).toMatch(/^00:04:/);
+      expect(remaining('two')).toMatch(/^00:(09:5|10:0)/);
+    });
+
+    it('stops counting the old expiry after a new sign-in replaced the session', async () => {
+      server.signIn('session-a');
+      await openTab('one', 'session-a');
+      server.sessions.delete('session-a');
+      server.signIn('session-b');
+      await openTab('two', 'session-b');
+
+      expectExpired('one');
+      expect(remaining('two')).toMatch(/^00:(09:5|10:0)/);
+    });
+  });
+
+  describe('localStorage that does not work', () => {
+    beforeEach(() => server.signIn('session-a'));
+
+    it('counts on its own when storage is blocked, and asks before it ends', async () => {
+      const blocked = () => {
+        throw new DOMException('blocked', 'SecurityError');
+      };
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+      vi.mocked(Storage.prototype.setItem).mockImplementation(blocked);
+      vi.mocked(Storage.prototype.removeItem).mockImplementation(blocked);
+      await openTab('one', 'session-a');
+      await advance(300_000);
+      await openTab('two', 'session-a');
+      await advance(EXTENSION_SEC * 1000 - 295_000);
+
+      // Tab two extended the session at 5 minutes; tab one could not know.
+      expect(remaining('one')).toBe('00:00:00');
+      expect(requestsOf('one', CHECK)).toBeGreaterThan(0);
+
+      await advance(300_000);
+      expectExpired('one');
+      expectExpired('two');
+    });
+
+    it('drops the older shared expiry when storage is full', async () => {
+      await openTab('one', 'session-a');
+      await advance(300_000);
+      vi.mocked(Storage.prototype.setItem).mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+      await extendIn('one');
+
+      expect(stored()).toBeNull();
+      expect(remaining('one')).toMatch(/^00:(09:5|10:0)/);
+      await openTab('two', 'session-a');
+      expect(requestsOf('two', EXTEND)).toBe(1);
+    });
+
+    it('ignores a shared value it cannot read', async () => {
+      localStorage.setItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY, '{"session":1');
+      await openTab('one', 'session-a');
+
+      expect(requestsOf('one', EXTEND)).toBe(1);
+      expect(remaining('one')).toMatch(/^00:(09:5|10:0)/);
+    });
+  });
+
+  describe('server answers', () => {
+    beforeEach(() => server.signIn('session-a'));
+
+    it('renders nothing on a server without the extend endpoint', async () => {
+      server.hasExtendEndpoint = false;
+      await openTab('one', 'session-a');
+
+      expect(screen.getByTestId('one')).toBeEmptyDOMElement();
+    });
+
+    it('ends the session by the local clock when the server does not answer', async () => {
+      await openTab('one', 'session-a');
+      server.isReachable = false;
+      await advance(EXTENSION_SEC * 1000 + 3_000);
+
+      expectExpired('one');
+    });
+
+    it('keeps the tab open while a browser clock ahead of the server runs out early', async () => {
+      server.clockOffsetMs = -EXTENSION_SEC * 1000 - 60_000;
+      server.signIn('session-a');
+      await openTab('one', 'session-a');
+      await advance(3_000);
+      expect(remaining('one')).toBe('00:00:00');
+
+      await advance(EXTENSION_SEC * 1000 + 5_000);
+      expectExpired('one');
+    });
+
+    it('shows the same time in every tab when the browser clock is behind', async () => {
+      server.clockOffsetMs = 120_000;
+      server.signIn('session-a');
+      await openTab('one', 'session-a');
+      await openTab('two', 'session-a');
+
+      expect(remaining('two')).toBe(remaining('one'));
+      expect(remaining('two')).toMatch(/^00:1[12]:/);
+    });
   });
 });

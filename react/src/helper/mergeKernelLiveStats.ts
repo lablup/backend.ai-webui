@@ -30,10 +30,7 @@ export interface SessionLiveStats {
   [key: string]: ResourceStatItem | undefined;
 }
 
-export type LiveStatErrorHandler = (
-  message: string,
-  ...detail: unknown[]
-) => void;
+type LiveStatErrorHandler = (message: string, ...detail: unknown[]) => void;
 
 export const parseLiveStat = (
   raw: string | null | undefined,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8d81e3f058a262bef9ada9c646e6fa3c>>
+ * @generated SignedSource<<ad768f8a5de090fade8f9686c1cf2c00>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,10 +16,30 @@ export type ModelCardV2Filter = {
   AND?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
   NOT?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
   OR?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
+  accessLevel?: StringFilter | null | undefined;
+  architecture?: StringFilter | null | undefined;
+  author?: StringFilter | null | undefined;
+  category?: StringFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
   domainName?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  license?: StringFilter | null | undefined;
+  minResource?: ModelCardV2ResourceRequirementNestedFilter | null | undefined;
+  modelVersion?: StringFilter | null | undefined;
   name?: StringFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
   storageHost?: StringFilter | null | undefined;
+  task?: StringFilter | null | undefined;
+  title?: StringFilter | null | undefined;
+  updatedAt?: NullableDateTimeFilter | null | undefined;
+  vfolderId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -43,11 +63,36 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
   equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type NullableDateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  isNull?: boolean | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type ModelCardV2ResourceRequirementNestedFilter = {
+  every?: ModelCardV2ResourceRequirementFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ModelCardV2ResourceRequirementFilter | null | undefined;
+  some?: ModelCardV2ResourceRequirementFilter | null | undefined;
+};
+export type ModelCardV2ResourceRequirementFilter = {
+  minQuantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: any | null | undefined;
+  greaterThan?: any | null | undefined;
+  greaterThanOrEqual?: any | null | undefined;
+  lessThan?: any | null | undefined;
+  lessThanOrEqual?: any | null | undefined;
+  notEquals?: any | null | undefined;
 };
 export type ModelCardSelectQuery$variables = {
   filter?: ModelCardV2Filter | null | undefined;
@@ -63,6 +108,7 @@ export type ModelCardSelectQuery$data = {
         readonly availablePresets: {
           readonly count: number;
         } | null | undefined;
+        readonly entityId: string;
         readonly id: string;
         readonly metadata: {
           readonly title: string | null | undefined;
@@ -174,6 +220,13 @@ v5 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "name",
                 "storageKey": null
               },
@@ -263,16 +316,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "0936960d48e141acf4d47c6b46e1db49",
+    "cacheID": "802c9dc845276b5887091d34225408bd",
     "id": null,
     "metadata": {},
     "name": "ModelCardSelectQuery",
     "operationKind": "query",
-    "text": "query ModelCardSelectQuery(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: [{field: CREATED_AT, direction: \"DESC\"}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        name\n        vfolderId\n        metadata {\n          title\n        }\n        availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n          count\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ModelCardSelectQuery(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: [{field: CREATED_AT, direction: \"DESC\"}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        vfolderId\n        metadata {\n          title\n        }\n        availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n          count\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a9c11d2888d65e5a6fcb22aed92f3330";
+(node as any).hash = "1ea154428b1816494216e61dbc85be84";
 
 export default node;

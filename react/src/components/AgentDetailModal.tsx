@@ -3,21 +3,20 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentDetailModalFragment$key } from '../__generated__/AgentDetailModalFragment.graphql';
-import {
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../helper';
 import { useResourceSlotsDetails } from '../hooks/backendai';
-import { theme } from '../theme-shim';
-import { Grid } from '@astryxdesign/core/Grid';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
+import { Grid } from '@lablup/ui-common/Grid';
+import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAIModal,
   BAIModalProps,
   BAIProgressWithLabel,
   convertToBinaryUnit,
+  convertToDecimalUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -43,9 +42,8 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const agent = useFragment(
     graphql`
@@ -59,6 +57,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
     agentNodeFrgmt,
   );
   const parsedLiveStat = JSON.parse(agent?.live_stat || '{}');
+  const { showAgentNetworkStats } = useEffectiveLoginConfig();
   const parsedAvailableSlots = JSON.parse(agent?.available_slots || '{}');
 
   return (
@@ -67,13 +66,12 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
       centered
       title={t('agent.DetailedInformation')}
       onCancel={onRequestClose}
-      destroyOnHidden
       footer={null}
     >
       <BAIFlex direction="column" align="stretch" gap={'md'}>
         {/* antd Row gutter={[24,24]} + Col xs={24} sm={12} (uniform 2-up from
             576px) → Grid columns={{minWidth:280, max:2}} gap={6}
-            (RESPONSIVE-POLICY R1; 24px gutter = step 6). */}
+            (ADR 0020 R1; 24px gutter = step 6). */}
         <Grid columns={{ minWidth: 280, max: 2 }} gap={6}>
           {parsedLiveStat?.devices?.cpu_util ? (
             <BAIFlex direction="column" gap="xxs" align="stretch">
@@ -117,7 +115,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                 />
               </BAIFlex>
             ) : null}
-            {parsedLiveStat?.node ? (
+            {parsedLiveStat?.node && showAgentNetworkStats ? (
               <BAIFlex direction="column" gap="xxs" align="start">
                 <Heading level={5}>{t('session.launcher.Network')}</Heading>
                 <BAIFlex gap="xl">
@@ -153,7 +151,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
         <Grid
           columns={{ minWidth: 280, max: 2 }}
           gap={6}
-          style={{ marginBottom: token.marginSM }}
+          style={{ marginBottom: token('--spacing-3') }}
         >
           {_.map(_.keys(parsedLiveStat?.devices), (key) => {
             if (['cpu_util', 'mem', 'disk', 'net_rx', 'net_tx'].includes(key)) {
