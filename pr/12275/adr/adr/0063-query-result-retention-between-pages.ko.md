@@ -40,7 +40,7 @@ flowchart TD
 | `store-or-network`          | 이 tab에서 바뀌지 않는 값에만. 예: permission 이름, entity type, ID로 찾는 선택된 항목의 이름                                                                                                                              |
 | `network-only`              | confirm modal이 보여 주는 값, 그리고 옛 답이 사용자에게 틀린 내용을 알리는 확인. 예: "preset이 없음". form이 field를 채우는 데 쓰는 list도 포함한다. 첫 render 뒤에 list가 바뀌면 사용자가 입력한 값이 초기화되기 때문이다 |
 
-- **Failed refresh**: `store-and-network` query의 갱신이 실패하면 Relay는 다음 render에서 error를 던지므로, component와 그것을 둘러싼 form이 error로 바뀐다. `backend.ai-ui`의 `useRefreshedLazyLoadQuery`도 보관한 결과를 보여 주고 새로 요청하지만, 갱신이 실패하면 보관한 결과를 화면에 그대로 둔다.
+- **Failed refresh**: `store-and-network` query의 갱신이 실패하면 Relay는 error를 기록만 하고 component를 다시 render하지 않는다. 행 선택처럼 다른 이유로 component가 render될 때까지 보관한 결과가 오류 표시 없이 화면에 남는다. 그 render가 error를 던져 component와 그것을 둘러싼 form이 error로 바뀐다. `backend.ai-ui`의 `useRefreshedLazyLoadQuery`도 보관한 결과를 보여 주고 새로 요청하지만, 갱신이 실패하면 보관한 결과를 화면에 그대로 둔다.
 - **Default policy**: `fetchPolicy`가 없는 query는 `store-or-network`로 본다. 값이 이 tab에서 바뀔 수 있으면 policy를 적는다.
 - **Component that reads an atom**: jotai atom을 직접 또는 `useBAISettingUserState` 같은 hook으로 읽으면서 `useLazyLoadQuery`를 스스로 부르는 component는 5분 안에 다시 열면 정책과 관계없이 요청을 보내지 않는다. 이 결함은 이 결정보다 먼저 있었고, 설명과 해당 page 목록은 #12328에 있다. `useRefreshedLazyLoadQuery`는 이런 component에서도 요청을 보내고, atom을 읽지 않는 자식 component의 query도 그렇다.
 - **Mutations**: mutation이 바뀐 field를 돌려주는 값은 store에서 갱신되므로 `store-or-network`로 두어도 된다. list는 그렇지 않다. 만들거나 지운 항목이 list를 바꾸지 않기 때문이다. 여러 행이 저마다 작은 query를 보낼 때, 예를 들어 Scheduler 페이지의 project별 resource group 경고는, `store-or-network`로 두고 값을 바꾸는 mutation의 updater에서 `invalidateRecord()`를 호출해 바뀐 record만 다시 요청한다.
@@ -65,7 +65,7 @@ flowchart TD
 
 - 다시 연 launch form은 새 한도가 도착할 때까지 마지막 한도를 보여 준다.
 - `store-or-network`에서 `useRefreshedLazyLoadQuery`로 바꾼 query는 component가 다시 mount될 때마다 요청을 하나 더 보낸다.
-- 이미 `store-and-network`를 쓰던 query는 그대로 두므로, 갱신이 실패하면 여전히 error로 바뀐다.
+- 이미 `store-and-network`를 쓰던 query는 그대로 둔다. 갱신이 실패하면 다음 render까지 보관한 결과를 오류 표시 없이 보이고, 그 render에서 error로 바뀐다. 결과가 보관되지 않은 page는 바로 error를 보이므로, 결과를 더 많이 보관하면 이런 page가 늘어난다.
 - page가 memory를 더 쓴다. 20개와 200개의 비교는 #12261에 있다.
 - 바뀌는 값을 기본 policy로 읽는 새 query는 tab을 새로 읽을 때까지 옛 값을 보여 준다. 이를 알려 주는 lint rule은 없으며 review에서 확인한다.
 
