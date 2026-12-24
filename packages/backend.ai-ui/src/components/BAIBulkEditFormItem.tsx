@@ -23,7 +23,6 @@ const BAIBulkEditFormItem: React.FC<BAIBulkEditFormItemProps> = ({
   showClear,
   ...bulkEditFormItemProps
 }) => {
-  'use memo';
   return <BulkEditFormItem {...bulkEditFormItemProps} hasClear={showClear} />;
 };
 

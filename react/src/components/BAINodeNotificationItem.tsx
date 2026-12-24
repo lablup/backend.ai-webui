@@ -40,7 +40,6 @@ const BAINodeNotificationItem: React.FC<{
   nodeFrgmt: BAINodeNotificationItemFragment$key | null;
   showDate?: boolean;
 }> = ({ notification, nodeFrgmt, showDate }) => {
-  'use memo';
   const { t } = useTranslation();
   const [node] = useRefetchableFragment(nodeFragmentOperation, nodeFrgmt);
 

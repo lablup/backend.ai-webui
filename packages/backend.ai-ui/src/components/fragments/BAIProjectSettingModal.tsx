@@ -23,18 +23,28 @@ import { useBAIResourceSlots } from '../provider';
 import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { HStack } from '@lablup/ui-common/Stack';
 import * as _ from 'lodash-es';
-import { useDeferredValue, useRef } from 'react';
+import { useRef } from 'react';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const BAIProjectSettingQuery = graphql`
+  query BAIProjectSettingModalQuery {
+    vfolder_host_permissions {
+      vfolder_host_permission_list
+    }
+  }
+`;
 
 export interface BAIProjectSettingModalProps extends Omit<
   BAIModalProps,
   'title' | 'loading'
 > {
+  queryRef: PreloadedQuery<BAIProjectSettingModalQuery>;
   projectFragment: BAIProjectSettingModalFragment$key | null;
 }
 
@@ -58,12 +68,11 @@ export type BAIProjectSettingModalFragmentKey =
   BAIProjectSettingModalFragment$key;
 
 const BAIProjectSettingModal = ({
+  queryRef,
   projectFragment,
   ...modalProps
 }: BAIProjectSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
-  const deferredOpen = useDeferredValue(modalProps.open);
   const { resourceSlots, deviceMetaData } = useBAIResourceSlots();
   const form = useRef<FormInstance<FormValues>>(null);
   const { message } = App.useApp();
@@ -91,18 +100,9 @@ const BAIProjectSettingModal = ({
   );
 
   const { vfolder_host_permissions } =
-    useLazyLoadQuery<BAIProjectSettingModalQuery>(
-      graphql`
-        query BAIProjectSettingModalQuery {
-          vfolder_host_permissions {
-            vfolder_host_permission_list
-          }
-        }
-      `,
-      {},
-      {
-        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-      },
+    usePreloadedQuery<BAIProjectSettingModalQuery>(
+      BAIProjectSettingQuery,
+      queryRef,
     );
 
   const [commitCreateProject, isInFlightCreateProject] =
@@ -374,7 +374,6 @@ const BAIProjectSettingModal = ({
           ? t('comp:BAIProjectSettingModal.CreateProject')
           : t('comp:BAIProjectSettingModal.UpdateProject')
       }
-      loading={deferredOpen !== modalProps.open}
       {...modalProps}
       onOk={(e) => handleSubmit(e)}
       okButtonProps={{

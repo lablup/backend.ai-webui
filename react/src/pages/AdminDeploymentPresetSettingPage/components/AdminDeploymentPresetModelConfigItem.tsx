@@ -25,7 +25,6 @@ const TagsField: React.FC<{
   label: string;
   placeholder?: string;
 }> = ({ value, onChange, label, placeholder }) => {
-  'use memo';
   return (
     <BAITagsInput
       aria-label={label}
@@ -51,7 +50,6 @@ const modelField = (...path: Array<string | number>) => [
 ];
 
 const ModelConfigItem: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
 
   // Rendered only when the model-definition switch is ON. Name/path are

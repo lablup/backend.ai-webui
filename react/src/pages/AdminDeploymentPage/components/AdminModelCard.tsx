@@ -146,8 +146,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   onReload,
   tableSettings,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

@@ -42,7 +42,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   hasNoDesiredReplicas,
   onSubmit,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token: themeToken } = useTheme();
   const formRef = useRef<FormInstance>(null);

@@ -80,8 +80,6 @@ const AdminDeploymentPreset = ({
   onReload,
   tableSettings,
 }: AdminDeploymentPresetProps) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

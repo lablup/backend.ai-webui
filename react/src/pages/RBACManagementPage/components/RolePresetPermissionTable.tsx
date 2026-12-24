@@ -37,7 +37,6 @@ interface RolePresetPermissionTableProps {
 const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   rolePresetFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
 

@@ -9,7 +9,6 @@ import React, { Suspense, useState } from 'react';
 const TOTPActivateModal = React.lazy(() => import('./TOTPActivateModal'));
 
 const TOTPActivateModalLazy: React.FC<TOTPActivateModalProps> = (props) => {
-  'use memo';
   const [hasOpened, setHasOpened] = useState(!!props.open);
   if (props.open && !hasOpened) {
     setHasOpened(true);

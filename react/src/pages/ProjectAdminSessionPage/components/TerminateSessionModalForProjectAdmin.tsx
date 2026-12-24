@@ -61,7 +61,6 @@ interface TerminateSessionModalForProjectAdminProps extends Omit<
 const TerminateSessionModalForProjectAdmin: React.FC<
   TerminateSessionModalForProjectAdminProps
 > = ({ sessionsFrgmt, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

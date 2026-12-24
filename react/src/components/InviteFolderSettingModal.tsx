@@ -51,11 +51,9 @@ import {
   BAITable,
   BAIText,
   ENTITY_SHARE_PERMISSION_PRESETS,
-  INITIAL_FETCH_KEY,
   normalizeEntitySharePermissionBits,
   useEntitySharePermissionLabels,
   useErrorMessageResolver,
-  useFetchKey,
   useMutationWithPromise,
   BAISelect,
   localeCompare,
@@ -73,12 +71,67 @@ import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
+  usePreloadedQuery,
+  UseQueryLoaderLoadQueryOptions,
   useRelayEnvironment,
 } from 'react-relay';
 
 const VFOLDER_ENTITY_TYPE = 'vfolder';
+
+export const InviteFolderSettingQuery = graphql`
+  query InviteFolderSettingModalQuery(
+    $vfolderId: UUID!
+    $scope: EntityShareScope!
+  ) {
+    entityShares(
+      scope: $scope
+      filter: { status: { in: [PENDING, ACCEPTED] } }
+      limit: 100
+    ) {
+      edges {
+        node {
+          id
+          entityId
+          recipientEntityType
+          recipientEntityId
+          recipientEmail
+          status
+          permissions
+          # The person or project the offer goes to, when the caller may
+          # read it; an address resolves to the user holding it.
+          recipientEntity @catch(to: NULL) {
+            __typename
+            ... on UserV2 {
+              entityId
+              basicInfo {
+                email
+              }
+            }
+            ... on ProjectV2 {
+              basicInfo {
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+    vfolderMountPolicies(vfolderId: $vfolderId) {
+      items {
+        id
+        userId
+        permission
+      }
+    }
+  }
+`;
+
+type ReloadInviteFolderSettingQuery = (
+  variables: InviteFolderSettingModalQuery['variables'],
+  options?: UseQueryLoaderLoadQueryOptions,
+) => void;
 
 type MountLevel = FolderMountLevel;
 
@@ -221,7 +274,6 @@ const resolveErrorMessage = (error: unknown, fallback: string) => {
 };
 
 const useMountLevelLabels = () => {
-  'use memo';
   const { t } = useTranslation();
   const options = [
     { label: t('data.ReadOnly'), value: 'ro' },
@@ -302,7 +354,6 @@ const ExistingShareNoticeModal: React.FC<{
   onOk: () => void;
   onCancel: () => void;
 }> = ({ open, email, rows, onOk, onCancel }) => {
-  'use memo';
   const { t } = useTranslation();
   const { labelOf: mountLevelLabel } = useMountLevelLabels();
   const { summary } = useEntitySharePermissionLabels();
@@ -380,7 +431,6 @@ const styles = stylex.create({
 });
 
 const RecipientCell: React.FC<{ name: string }> = ({ name }) => {
-  'use memo';
   return (
     <HStack gap={2} align="center" xstyle={styles.recipientCell}>
       <StackItem size="fill">
@@ -412,17 +462,20 @@ interface InviteFolderSettingModalProps extends Omit<
   'isOpen' | 'onOpenChange'
 > {
   open?: boolean;
+  queryRef: PreloadedQuery<InviteFolderSettingModalQuery>;
+  onReload: ReloadInviteFolderSettingQuery;
   vfolderFrgmt: InviteFolderSettingModalFragment$key | null;
   /** `sharingStopped`: a recipient was removed while open, so folder lists may have changed. */
   onRequestClose: (sharingStopped?: boolean) => void;
 }
 
 const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
+  queryRef,
+  onReload,
   vfolderFrgmt,
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [sharingStopped, setSharingStopped] = useState(false);
   const vfolder = useFragment(
@@ -461,6 +514,8 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
     >
       {baiModalProps.open && vfolder ? (
         <InviteFolderSettingModalBody
+          queryRef={queryRef}
+          onReload={onReload}
           vfolderId={vfolder.entityId}
           folderName={vfolder.metadata?.name ?? ''}
           defaultMountLevel={
@@ -481,6 +536,8 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
 };
 
 const InviteFolderSettingModalBody: React.FC<{
+  queryRef: PreloadedQuery<InviteFolderSettingModalQuery>;
+  onReload: ReloadInviteFolderSettingQuery;
   vfolderId: string;
   folderName: string;
   defaultMountLevel: MountLevel;
@@ -489,6 +546,8 @@ const InviteFolderSettingModalBody: React.FC<{
   ownerProjectId: string | null;
   onSharingStopped: () => void;
 }> = ({
+  queryRef,
+  onReload,
   vfolderId,
   folderName,
   defaultMountLevel,
@@ -497,7 +556,6 @@ const InviteFolderSettingModalBody: React.FC<{
   ownerProjectId,
   onSharingStopped,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -528,8 +586,6 @@ const InviteFolderSettingModalBody: React.FC<{
   // The recipient tooltip anchors on the select's trigger, not on the whole
   // field, so it sits right above the input like the other tooltips.
   const recipientTriggerRef = useRef<HTMLElement | null>(null);
-
-  const [fetchKey, updateFetchKey] = useFetchKey();
 
   const [recipientKind, setRecipientKind] = useState<RecipientKind>('user');
   const [recipient, setRecipient] = useState<RecipientData | null>(null);
@@ -662,13 +718,13 @@ const InviteFolderSettingModalBody: React.FC<{
             }),
           );
           setRecipient(null);
-          updateFetchKey();
+          onReload(queryRef.variables, { fetchPolicy: 'network-only' });
           return;
         }
       }
       message.success(t('data.invitation.Invited'));
       setRecipient(null);
-      updateFetchKey();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(getErrorMessage(error));
     }
@@ -893,16 +949,14 @@ const InviteFolderSettingModalBody: React.FC<{
             title={t('data.folders.SharedUsersAndInvitationsDesc')}
           />
         </HStack>
-        <Suspense fallback={<BAISkeleton />}>
-          <SharedUserTable
-            vfolderId={vfolderId}
-            defaultMountLevel={defaultMountLevel}
-            projectNameById={projectNameById}
-            fetchKey={fetchKey}
-            updateFetchKey={updateFetchKey}
-            onSharingStopped={onSharingStopped}
-          />
-        </Suspense>
+        <SharedUserTable
+          vfolderId={vfolderId}
+          defaultMountLevel={defaultMountLevel}
+          projectNameById={projectNameById}
+          queryRef={queryRef}
+          onReload={onReload}
+          onSharingStopped={onSharingStopped}
+        />
       </VStack>
     </VStack>
   );
@@ -924,7 +978,6 @@ const FolderInfoSection: React.FC<{
   ownerProjectId,
   onEdit,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
   const { isSuperAdmin, projectAdminIds } = useCurrentUserProjectRoles();
@@ -977,89 +1030,30 @@ const SharedUserTable: React.FC<{
   defaultMountLevel: MountLevel;
   /** Names of the caller's projects, for a project recipient the share cannot name. */
   projectNameById: Record<string, string>;
-  fetchKey: string;
-  updateFetchKey: () => void;
+  queryRef: PreloadedQuery<InviteFolderSettingModalQuery>;
+  onReload: ReloadInviteFolderSettingQuery;
   onSharingStopped: () => void;
 }> = ({
   vfolderId,
   defaultMountLevel,
   projectNameById,
-  fetchKey,
-  updateFetchKey,
+  queryRef,
+  onReload,
   onSharingStopped,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const { options: mountLevelOptions, labelOf: mountLevelLabel } =
     useMountLevelLabels();
 
-  const deferredFetchKey = useDeferredValue(fetchKey);
-  const isRefetching = deferredFetchKey !== fetchKey;
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isRefetching = deferredQueryRef !== queryRef;
 
   const { entityShares, vfolderMountPolicies } =
-    useLazyLoadQuery<InviteFolderSettingModalQuery>(
-      graphql`
-        query InviteFolderSettingModalQuery(
-          $vfolderId: UUID!
-          $scope: EntityShareScope!
-        ) {
-          entityShares(
-            scope: $scope
-            filter: { status: { in: [PENDING, ACCEPTED] } }
-            limit: 100
-          ) {
-            edges {
-              node {
-                id
-                entityId
-                recipientEntityType
-                recipientEntityId
-                recipientEmail
-                status
-                permissions
-                # The person or project the offer goes to, when the caller may
-                # read it; an address resolves to the user holding it.
-                recipientEntity @catch(to: NULL) {
-                  __typename
-                  ... on UserV2 {
-                    entityId
-                    basicInfo {
-                      email
-                    }
-                  }
-                  ... on ProjectV2 {
-                    basicInfo {
-                      name
-                    }
-                  }
-                }
-              }
-            }
-          }
-          vfolderMountPolicies(vfolderId: $vfolderId) {
-            items {
-              id
-              userId
-              permission
-            }
-          }
-        }
-      `,
-      {
-        vfolderId,
-        scope: {
-          target: [{ entityType: VFOLDER_ENTITY_TYPE, entityId: vfolderId }],
-        },
-      },
-      {
-        fetchKey: deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
+    usePreloadedQuery<InviteFolderSettingModalQuery>(
+      InviteFolderSettingQuery,
+      deferredQueryRef,
     );
 
   const policyByUserId = _.keyBy(vfolderMountPolicies?.items, 'userId');
@@ -1143,7 +1137,7 @@ const SharedUserTable: React.FC<{
         },
       });
       message.success(t('data.permission.PermissionModified'));
-      updateFetchKey();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(getErrorMessage(error));
     }
@@ -1157,7 +1151,7 @@ const SharedUserTable: React.FC<{
         input: { userId: row.userId, permission: toMountPermission(level) },
       });
       message.success(t('data.permission.PermissionModified'));
-      updateFetchKey();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }
@@ -1171,7 +1165,7 @@ const SharedUserTable: React.FC<{
         await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
       }
       message.success(t('data.invitation.SharingStopped'));
-      updateFetchKey();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }
@@ -1186,7 +1180,7 @@ const SharedUserTable: React.FC<{
         await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
       }
       message.success(t('data.invitation.InvitationCanceled'));
-      updateFetchKey();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }

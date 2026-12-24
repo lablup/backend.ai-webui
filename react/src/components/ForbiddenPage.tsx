@@ -25,7 +25,6 @@ const MAX_SEGMENTS = 4;
  * first available page.
  */
 const ForbiddenPage = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const location = useLocation();

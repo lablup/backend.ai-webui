@@ -14,7 +14,6 @@ import { useMergedAllowedStorageHostPermission } from './useMergedAllowedStorage
 export const useMountableStorageHosts = (
   projectId: string | null,
 ): Array<string> => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const currentDomain = useCurrentDomainValue();
 

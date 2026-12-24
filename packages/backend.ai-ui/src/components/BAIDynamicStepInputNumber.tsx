@@ -63,7 +63,6 @@ const BAIDynamicStepInputNumber: React.FC<BAIDynamicStepInputNumberProps> = ({
   decreaseLabel,
   defaultValue,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   return (
     <StepNumberInput

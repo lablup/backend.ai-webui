@@ -118,7 +118,6 @@ const BAIComplexSelect: React.FC<BAIComplexSelectProps> = ({
   width = '100%',
   ...pagedSelectorProps
 }) => {
-  'use memo';
   const selected = toArray(value);
   const shared = {
     ...pagedSelectorProps,

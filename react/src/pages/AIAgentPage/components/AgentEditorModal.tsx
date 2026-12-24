@@ -62,7 +62,6 @@ const AgentTagsInput: React.FC<{
   value?: string[];
   onChange?: (value: string[]) => void;
 }> = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAITextInput
@@ -93,8 +92,6 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<AgentFormValues>();
@@ -492,7 +489,6 @@ const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
   value,
   placeholder,
 }) => {
-  'use memo';
   const hasValue = value !== undefined && value !== null && value !== '';
   return (
     <BAIFormItem label={label}>
@@ -510,8 +506,6 @@ interface ToolPermissionsTableProps {
 const ToolPermissionsTable: React.FC<ToolPermissionsTableProps> = ({
   permissions,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const entries = Object.entries(permissions);
 

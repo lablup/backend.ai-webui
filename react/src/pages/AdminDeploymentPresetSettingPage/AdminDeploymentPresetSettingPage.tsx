@@ -156,7 +156,6 @@ const buildModelDefinitionInput = (
 };
 
 const AdminDeploymentPresetSettingPage: React.FC = () => {
-  'use memo';
   const { presetId } = useParams<{ presetId?: string }>();
   const [form] = Form.useForm<AdminDeploymentPresetFormValue>();
   const mode: 'create' | 'edit' = presetId ? 'edit' : 'create';

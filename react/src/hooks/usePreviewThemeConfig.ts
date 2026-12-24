@@ -15,8 +15,6 @@ import { useTranslation } from 'react-i18next';
  * stored and the page shows the applied document.
  */
 export const usePreviewThemeConfig = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const appliedThemeConfig = useRawCustomThemeConfig();

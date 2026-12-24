@@ -21,7 +21,6 @@ const variantFor = (percent: number) =>
 const SessionMonitorUtilizationBars: React.FC<{
   sessionFrgmt: SessionMonitorUtilizationBarsFragment$key;
 }> = ({ sessionFrgmt }) => {
-  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const session = useFragment(
     graphql`

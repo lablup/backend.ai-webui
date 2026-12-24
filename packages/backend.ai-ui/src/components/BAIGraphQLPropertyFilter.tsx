@@ -802,8 +802,6 @@ const BAIGraphQLPropertyFilter = <
   loading,
   'data-testid': dataTestId,
 }: BAIGraphQLPropertyFilterProps<TFilter>) => {
-  'use memo';
-
   const { t } = useBAIi18n();
 
   const [value, setValue] = useControllableValue<TFilter | undefined>({

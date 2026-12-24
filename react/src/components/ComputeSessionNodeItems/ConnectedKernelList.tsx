@@ -45,7 +45,6 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
   kernelsFrgmt,
   sessionFrgmtForLogModal,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [kernelIdForLogModal, setKernelIdForLogModal] = useState<string>();
 

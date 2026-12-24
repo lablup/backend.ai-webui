@@ -58,7 +58,6 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (project === null) {
@@ -119,7 +118,6 @@ const FileBrowserButtonWithProject: React.FC<
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();

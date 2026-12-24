@@ -48,7 +48,6 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<CustomEndpointFormValues>();

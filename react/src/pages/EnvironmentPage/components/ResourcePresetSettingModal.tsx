@@ -42,7 +42,6 @@ import { graphql, useFragment, useMutation } from 'react-relay';
  * Suspense boundary.
  */
 const ResourceGroupSelect: React.FC<BAIResourceGroupSelectProps> = (props) => {
-  'use memo';
   return (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<BAISelect {...props} loading disabled />}>
@@ -61,7 +60,6 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);

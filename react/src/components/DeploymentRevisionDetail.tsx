@@ -65,7 +65,6 @@ const DeploymentRevisionDetail: React.FC<{
    */
   mergeRevisionInfo?: boolean;
 }> = ({ revisionFrgmt, status = 'none', mergeRevisionInfo = false }) => {
-  'use memo';
   const { t } = useTranslation();
   const { allowCustomModelDefinitionPath } = useEffectiveLoginConfig();
   const screens = useBAIBreakpoint();
