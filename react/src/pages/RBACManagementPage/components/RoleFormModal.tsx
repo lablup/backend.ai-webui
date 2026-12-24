@@ -100,7 +100,6 @@ type ScopeIdBranchProps = Omit<ScopeIdSelectProps, 'scopeType'> & {
 };
 
 const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
-  'use memo';
   const queryRef = useLazyLoadQuery<RoleFormModalResourceGroupQuery>(
     graphql`
       query RoleFormModalResourceGroupQuery {
@@ -121,7 +120,6 @@ const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const scopeType = rawScopeType?.toUpperCase();
   const { id: domainId } = useCurrentDomain();
@@ -270,7 +268,6 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
   rbacPermissionMatrix,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -555,7 +552,6 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
 
 // The query stays mounted with the caller so opening never waits; the form unmounts after each close.
 const RoleFormModal: React.FC<RoleFormModalProps> = (props) => {
-  'use memo';
   const { rbacPermissionMatrix } =
     useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
       graphql`

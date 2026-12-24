@@ -72,15 +72,11 @@ const ChatParametersSliders = lazy(() =>
 
 /** The WebUI Assistant drawer, opened from the header's button; renders nothing until the user turns it on. */
 const WebUIAssistant: React.FC = () => {
-  'use memo';
-
   const [enabled] = useBAISettingUserState('experimental_webui_assistant');
   return enabled ? <WebUIAssistantDrawer /> : null;
 };
 
 const WebUIAssistantDrawer: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const [lang] = useCurrentLanguage();

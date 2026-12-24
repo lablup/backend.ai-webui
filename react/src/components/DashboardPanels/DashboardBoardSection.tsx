@@ -43,7 +43,6 @@ const DashboardBoardSection: React.FC<DashboardBoardSectionProps> = ({
   boards,
   catalog,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { config, activeBoard, update } = boards;

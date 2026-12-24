@@ -17,7 +17,6 @@ export const useWebUISettingLabels = (): {
   items: Record<string, WebUISettingLabel>;
   groups: Record<WebUISettingGroup, string>;
 } => {
-  'use memo';
   const { t } = useTranslation();
   return {
     items: {

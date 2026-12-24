@@ -45,8 +45,6 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   fileBrowserDisabledReason,
   sftpDisabledReason,
 }) => {
-  'use memo';
-
   const { lg } = useBAIBreakpoint();
 
   const vfolderNode = useFragment(

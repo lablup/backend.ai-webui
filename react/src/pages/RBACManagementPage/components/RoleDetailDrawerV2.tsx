@@ -39,7 +39,6 @@ const RoleDetailDrawerV2: React.FC<RoleDetailDrawerV2Props> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();

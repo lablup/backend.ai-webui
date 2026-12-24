@@ -49,7 +49,6 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
   onCancel,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

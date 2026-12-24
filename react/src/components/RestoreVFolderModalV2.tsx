@@ -33,7 +33,6 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();

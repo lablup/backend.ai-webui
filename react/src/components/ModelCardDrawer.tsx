@@ -50,8 +50,6 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   onClose,
   deployDisabledReason,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const [imageMetaData] = useBackendAIImageMetaData();
   const { generateFolderPath } = useFolderExplorerOpener();

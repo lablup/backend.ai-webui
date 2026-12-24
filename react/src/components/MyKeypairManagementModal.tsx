@@ -104,8 +104,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();

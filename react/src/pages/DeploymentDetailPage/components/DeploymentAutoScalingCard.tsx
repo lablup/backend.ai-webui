@@ -63,7 +63,6 @@ interface DeploymentAutoScalingCardProps {
 const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
   deploymentFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
 
@@ -139,7 +138,6 @@ const DeploymentAutoScalingCardContent: React.FC<
   isEndpointDestroying,
   isOwnedByCurrentUser,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [isPendingRefetch, startRefetchTransition] = useTransition();

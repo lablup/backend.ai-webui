@@ -52,7 +52,6 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
   onSubmit,
   ref,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<WebUIAssistantEndpointFormValues>();

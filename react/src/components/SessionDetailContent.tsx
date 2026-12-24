@@ -113,7 +113,6 @@ const SessionDetailContent: React.FC<{
    */
   project: ProjectContextOrNull;
 }> = ({ id, fetchKey, sessionFrgmt, project }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const { mergedResourceSlots } = useResourceSlotsDetails();

@@ -279,7 +279,6 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
     variantId: string,
   ) => void;
 }> = ({ variantId, onLoaded }) => {
-  'use memo';
   const uuid = convertToUUID(variantId);
   const data = useLazyLoadQuery<DeploymentAddRevisionModalVariantDefaultQuery>(
     graphql`
@@ -333,7 +332,6 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
 const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  'use memo';
   // PILOT-DECISION: antd `Divider titlePlacement="left"` with a hand-styled
   // secondary/small Text label → Astryx `Divider label`. Astryx renders divider
   // labels centered with small secondary styling built in; there is no
@@ -352,7 +350,6 @@ const PresetDetailLoader: React.FC<{
   presetId: string;
   onCancel: () => void;
 }> = ({ presetId, onCancel }) => {
-  'use memo';
   const data = useLazyLoadQuery<DeploymentAddRevisionModalPresetDetailQuery>(
     graphql`
       query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
@@ -383,7 +380,6 @@ const ModelCardDetailLoader: React.FC<{
   modelCardId: string;
   onClose: () => void;
 }> = ({ modelCardId, onClose }) => {
-  'use memo';
   useLazyLoadQuery<DeploymentAddRevisionModalCardDetailQuery>(
     graphql`
       query DeploymentAddRevisionModalCardDetailQuery($id: UUID!) {
@@ -417,7 +413,6 @@ const modelFolderFilter: VFolderFilter = {
 };
 
 const SelectLoadingFallback: React.FC<{ label: string }> = ({ label }) => {
-  'use memo';
   return <BAIComplexSelect label={label} isLabelHidden isLoading isDisabled />;
 };
 
@@ -430,7 +425,6 @@ const ExtraVFolderMountsFormItem: React.FC<{
   project: ProjectContextOrNull;
   modelFolderId?: string;
 }> = ({ project, modelFolderId }) => {
-  'use memo';
   const { t } = useTranslation();
   const { generateFolderPath } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
@@ -480,7 +474,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   open,
   ...restModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
@@ -1102,8 +1095,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Build the form values that mirror a revision (either the deployment's
   // current revision via the "Load current revision" button, or the source
   // revision passed in via `sourceRevisionFrgmt`) and push them into the
-  // Custom antd Form. The React Compiler handles memoization under the
-  // `'use memo'` directive so a plain function suffices.
+  // Custom antd Form. The React Compiler memoizes it, so a
+  // plain function suffices.
   const applyRevisionToCustomForm = (rev: RevisionPrefillData) => {
     const slots = rev.resourceSlots ?? [];
     const cpuSlot = slots.find((s) => s.slotName === 'cpu');

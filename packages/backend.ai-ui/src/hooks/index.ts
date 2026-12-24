@@ -28,7 +28,6 @@ export function useMemoizedJSONParse<T = any>(
   jsonString: string | undefined | null,
   options?: UseMemoizedJsonParseOptions<T>,
 ): T {
-  'use memo';
   const { fallbackValue } = options || {};
 
   if (typeof jsonString !== 'string') return fallbackValue as T;
@@ -48,7 +47,6 @@ export const useFetchKey = () => {
 };
 
 export const useAllowedHostNames = () => {
-  'use memo';
   const baiClient = useConnectedBAIClient();
   const { data } = useSuspenseTanQuery({
     queryKey: ['useAllowedHOstNames'],

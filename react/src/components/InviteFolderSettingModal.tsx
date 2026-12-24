@@ -221,7 +221,6 @@ const resolveErrorMessage = (error: unknown, fallback: string) => {
 };
 
 const useMountLevelLabels = () => {
-  'use memo';
   const { t } = useTranslation();
   const options = [
     { label: t('data.ReadOnly'), value: 'ro' },
@@ -302,7 +301,6 @@ const ExistingShareNoticeModal: React.FC<{
   onOk: () => void;
   onCancel: () => void;
 }> = ({ open, email, rows, onOk, onCancel }) => {
-  'use memo';
   const { t } = useTranslation();
   const { labelOf: mountLevelLabel } = useMountLevelLabels();
   const { summary } = useEntitySharePermissionLabels();
@@ -380,7 +378,6 @@ const styles = stylex.create({
 });
 
 const RecipientCell: React.FC<{ name: string }> = ({ name }) => {
-  'use memo';
   return (
     <HStack gap={2} align="center" xstyle={styles.recipientCell}>
       <StackItem size="fill">
@@ -422,7 +419,6 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [sharingStopped, setSharingStopped] = useState(false);
   const vfolder = useFragment(
@@ -497,7 +493,6 @@ const InviteFolderSettingModalBody: React.FC<{
   ownerProjectId,
   onSharingStopped,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -924,7 +919,6 @@ const FolderInfoSection: React.FC<{
   ownerProjectId,
   onEdit,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
   const { isSuperAdmin, projectAdminIds } = useCurrentUserProjectRoles();
@@ -988,7 +982,6 @@ const SharedUserTable: React.FC<{
   updateFetchKey,
   onSharingStopped,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

@@ -35,8 +35,6 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 const UserSettingsGeneralPane = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

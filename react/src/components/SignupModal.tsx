@@ -48,8 +48,6 @@ const SignupModal: React.FC<SignupModalProps> = ({
   preloadedToken,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<SignupFormValues>();

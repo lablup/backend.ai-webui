@@ -16,7 +16,6 @@ import { useTranslation } from 'react-i18next';
 
 /** Formats a raw slot amount (cores, bytes, devices) with the slot's display unit. */
 export const useFormatSlotAmount = () => {
-  'use memo';
   const { mergedResourceSlots } = useBAIResourceSlots();
   return (resourceType: string, value: number | string) => {
     const slot = mergedResourceSlots[resourceType];
@@ -34,7 +33,6 @@ export const useFormatSlotAmount = () => {
 const ResourceUsageBars: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({
   rows,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const formatAmount = useFormatSlotAmount();

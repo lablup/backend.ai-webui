@@ -120,7 +120,6 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
   onDeleteRule,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const autoScalingRules = filterOutNullAndUndefined(

@@ -26,7 +26,6 @@ const AgentActionButtons: React.FC<AgentActionButtonsProps> = ({
   size,
   agentNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

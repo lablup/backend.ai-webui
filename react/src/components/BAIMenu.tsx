@@ -91,7 +91,6 @@ const BAIMenu: React.FC<BAIMenuProps> = ({
   selectedKeys = [],
   hideGroupName = false,
 }) => {
-  'use memo';
   return (
     <>
       {items.map((entry) => {

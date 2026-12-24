@@ -56,8 +56,6 @@ interface AppConfigFixtureDiagnosticsSectionProps {
 const AppConfigFixtureDiagnosticsSection: React.FC<
   AppConfigFixtureDiagnosticsSectionProps
 > = ({ hidePassed = false, fetchKey, onHasIssues, onResultsChange }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -356,7 +354,6 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
 const AppConfigFixturePurgeImpact: React.FC<{
   plan: AppConfigFixtureRepairPlan;
 }> = ({ plan }) => {
-  'use memo';
   const { t } = useTranslation();
   const { adminAppConfigFragments } =
     useLazyLoadQuery<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>(

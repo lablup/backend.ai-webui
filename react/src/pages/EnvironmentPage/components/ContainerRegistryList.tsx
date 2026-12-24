@@ -85,7 +85,6 @@ type EditorModalProps = Omit<
 const EditingRegistryModal: React.FC<
   EditorModalProps & { entityId: string }
 > = ({ entityId, ...modalProps }) => {
-  'use memo';
   const { container_registry_node } =
     useLazyLoadQuery<ContainerRegistryListEditingRegistryQuery>(
       graphql`
@@ -169,7 +168,6 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
   onReload,
   style,
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const baiClient = useSuspendedBackendaiClient();
   const painKiller = usePainKiller();

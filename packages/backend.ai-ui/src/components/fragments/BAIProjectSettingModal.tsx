@@ -61,7 +61,6 @@ const BAIProjectSettingModal = ({
   projectFragment,
   ...modalProps
 }: BAIProjectSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const deferredOpen = useDeferredValue(modalProps.open);
   const { resourceSlots, deviceMetaData } = useBAIResourceSlots();

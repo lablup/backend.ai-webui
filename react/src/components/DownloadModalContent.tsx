@@ -32,7 +32,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 const DesktopAppDownloadTab: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { selectedOS, setSelectedOS, OS, architectures, getDownloadLink } =
     useAppDownloadMap();
@@ -82,7 +81,6 @@ const DesktopAppDownloadTab: React.FC = () => {
 };
 
 const CLIDownloadTab: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const {
@@ -226,7 +224,6 @@ const CLIDownloadTab: React.FC = () => {
 };
 
 const DownloadModalContent: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
 

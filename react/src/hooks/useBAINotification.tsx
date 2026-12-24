@@ -196,7 +196,6 @@ function _upsertDesktopNotification(
  * is injected from here, which is why those two stay antd-free.
  */
 export const BAINotificationStackHost: React.FC = () => {
-  'use memo';
   const _notifications = useAtomValue(notificationListState);
   const { closeNotification } = useSetBAINotification();
   const webuiNavigate = useWebUINavigate();
@@ -260,7 +259,6 @@ export const BAINotificationStackHost: React.FC = () => {
  * `Notification` API. Rendering is `BAINotificationStackHost`'s job.
  */
 export const useBAINotificationEffect = () => {
-  'use memo';
   const _notifications = useAtomValue(notificationListState);
 
   const [desktopNotification] = useBAISettingUserState('desktop_notification');
@@ -467,8 +465,6 @@ export const useBAINotificationEffect = () => {
  * @returns An object containing functions for manipulating notifications.
  */
 export const useSetBAINotification = () => {
-  'use memo';
-
   const setNotifications = useSetAtom(notificationListState);
 
   const closeAllNotifications = () => {
