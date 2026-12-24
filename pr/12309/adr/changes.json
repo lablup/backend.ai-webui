@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11454-app-config-migrations",
   "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
-  "headSha": "f0d0b421f40b7ffdb6dda2a85cca44f6b27f77fc",
+  "headSha": "d2725f3c13c9d69a7d1b37eba99d993f24037c68",
   "adrs": [
     {
       "id": "0033",
