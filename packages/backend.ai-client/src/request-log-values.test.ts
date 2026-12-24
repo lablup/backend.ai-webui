@@ -93,6 +93,7 @@ describe('values stored for a request body', () => {
     { environ: null, script: null, arguments: '--flag 1', tags: ['a', '1'] },
     { args: { b: 'v' } },
     { extra: '12', note: 'a {b} [c]' },
+    { note: '{"a":1}' },
   ])('keeps %j as it is', (params) => {
     expect(stored(params)).toEqual(params);
   });
@@ -124,7 +125,7 @@ describe('values stored for a request body', () => {
       expect(params).toMatch(/&step=4$/);
     });
 
-    it.each(['?form={%22a%22:', '?form=%7B%ZZ', '?form=%257B%2522a%2522%257D'])(
+    it.each(['?form={%22a%22:', '?form=%7B%ZZ', '?form=a%20b%ZZ'])(
       'stores a placeholder for the value of %s, which cannot be read',
       (params) => {
         expect(stored({ params })).toEqual({ params: `?form=${MASK}` });
@@ -133,7 +134,6 @@ describe('values stored for a request body', () => {
 
     it.each([
       address({ name: 'a b&c', size: 1 }),
-      '?form={%22name%22:%22a+b%22,%22size%22:1.50}',
       '?a=1&b=a%20b#c',
       '?',
       'a?b={c}',
@@ -141,11 +141,30 @@ describe('values stored for a request body', () => {
       expect(stored({ params })).toEqual({ params });
     });
 
+    it('judges a parameter by its name, as a field', () => {
+      expect(stored({ params: '?environ={"A":"v"}&a_script=v&b=1' })).toEqual({
+        params: `?environ=${MASK}&a_script=${MASK}&b=1`,
+      });
+    });
+
+    it.each(['?a='.repeat(5000), '?a=?token=v%26b=\ud800'])(
+      'never throws (case %#)',
+      (params) => {
+        expect(stored({ params }).params).toContain(MASK);
+      },
+    );
+
     it('gives the same result when applied again', () => {
       const once = redactRequestParameters(
         JSON.stringify({ params: form('v') }),
       );
       expect(redactRequestParameters(once)).toBe(once);
+    });
+  });
+
+  it('stores what was read from JSON kept as text', () => {
+    expect(stored({ extra: '{"envs":{"A":"v"},"envs":null}' })).toEqual({
+      extra: '{"envs":null}',
     });
   });
 
