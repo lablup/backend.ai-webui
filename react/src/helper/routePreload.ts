@@ -140,9 +140,9 @@ export const preloadRoutesWhenIdle = (paths: string[]): (() => void) => {
   let cancelIdle = () => {};
   const next = () => {
     const handle = queue.shift();
-    if (!handle || isStopped || isConnectionLimited()) return;
+    if (!handle || isStopped) return;
     cancelIdle = whenIdle(async () => {
-      if (await runPreload(handle)) next();
+      if (!isConnectionLimited() && (await runPreload(handle))) next();
     });
   };
   const timer = setTimeout(next, IDLE_PRELOAD_DELAY_MS);

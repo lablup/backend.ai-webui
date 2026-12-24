@@ -187,13 +187,13 @@ describe('preloadRoutesWhenIdle', () => {
     expect(loaded).toEqual([]);
   });
 
-  it('stops before the next page when the connection becomes slow', async () => {
+  it('loads nothing when the connection becomes slow while waiting for idle time', async () => {
     const connection = { effectiveType: '4g' };
     vi.stubGlobal('navigator', { connection });
     preloadRoutesWhenIdle(menu);
     await vi.advanceTimersByTimeAsync(3000);
     connection.effectiveType = '2g';
     await vi.runAllTimersAsync();
-    expect(loaded.length).toBeLessThan(2);
+    expect(loaded).toEqual([]);
   });
 });
