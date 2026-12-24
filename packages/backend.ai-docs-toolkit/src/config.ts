@@ -157,6 +157,38 @@ export interface WebsiteConfig {
    * `section`: one per heading, with all of its text; a result opens there.
    */
   searchUnit?: "page" | "section";
+  /**
+   * File name of the welcome page in each language folder, e.g. `welcome.yaml`.
+   * It replaces the generated home page of a language that has the file, in
+   * every version that has it. Off when unset. See `welcome-page.ts`.
+   */
+  welcomePage?: string;
+  /** Groups of links at the end of every page. Off when unset. See `site-footer.ts`. */
+  footer?: FooterConfig;
+  /**
+   * Panel that sends a reader's question to an API. Off without an endpoint,
+   * here or in the environment variable `DOCS_ASSISTANT_ENDPOINT`. Everything
+   * here ends up in public files, so it takes no key. See `assistant.ts`.
+   */
+  assistant?: AssistantConfig;
+}
+
+/** One text for every language, or a map with an optional `default` key. */
+export type LocalizedText = string | Record<string, string>;
+
+export interface FooterConfig {
+  groups: Array<{
+    title: LocalizedText;
+    /** `link` is a navigation path (`quickstart.md`) or an `https://` address. */
+    links: Array<{ label: LocalizedText; link: string }>;
+  }>;
+}
+
+export interface AssistantConfig {
+  /** `https://` address, or a path on the site's own server such as `/api/ask`. */
+  endpoint?: string;
+  /** Seconds without a sign of the answer before the panel gives up. Default: 60. */
+  timeoutSeconds?: number;
 }
 
 /** How the website build reads Markdown. PDF builds ignore it. */
@@ -528,6 +560,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "First time here? Start with the Quickstart chapter to set up your first session.",
     homeViewOnGitHub: "View source on GitHub",
     homePagesSuffix: "pages",
+    subpagesOf: "Pages under {title}",
+    opensInNewTab: "opens in a new tab",
   },
   ko: {
     previous: "이전",
@@ -570,6 +604,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "처음 방문하셨다면 빠른 시작 챕터에서 첫 세션을 만들어 보세요.",
     homeViewOnGitHub: "GitHub에서 소스 보기",
     homePagesSuffix: "개 페이지",
+    subpagesOf: "{title}의 하위 페이지",
+    opensInNewTab: "새 탭에서 열림",
   },
   ja: {
     previous: "前へ",
@@ -613,6 +649,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "はじめてご利用の方は、クイックスタートから読み始めてください。",
     homeViewOnGitHub: "ソースを GitHub で表示",
     homePagesSuffix: "ページ",
+    subpagesOf: "「{title}」の下位ページ",
+    opensInNewTab: "新しいタブで開く",
   },
   th: {
     previous: "ก่อนหน้า",
@@ -656,6 +694,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "หากเข้ามาครั้งแรก ขอแนะนำให้เริ่มจากบท เริ่มต้นอย่างรวดเร็ว เพื่อสร้างเซสชันแรกของคุณ",
     homeViewOnGitHub: "ดูซอร์สโค้ดบน GitHub",
     homePagesSuffix: "หน้า",
+    subpagesOf: "หน้าย่อยของ {title}",
+    opensInNewTab: "เปิดในแท็บใหม่",
   },
 };
 

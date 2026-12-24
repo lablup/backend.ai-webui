@@ -1,0 +1,301 @@
+/* Question panel. Linked only by sites deployed with an assistant endpoint. */
+.assistant,
+.assistant-open {
+  --assistant-w: 392px;
+}
+.assistant-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--bai-border);
+  border-radius: var(--bai-radius);
+  background: var(--bai-bg);
+  color: var(--bai-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.assistant-open[hidden],
+.assistant[hidden] {
+  display: none;
+}
+.assistant-open:hover,
+.assistant-open[aria-expanded="true"] {
+  border-color: var(--bai-primary);
+}
+.assistant-open svg,
+.assistant__head > svg {
+  flex: none;
+  color: var(--bai-primary-active);
+}
+[data-theme="dark"] .assistant-open svg,
+[data-theme="dark"] .assistant__head > svg {
+  color: var(--bai-primary);
+}
+.assistant {
+  position: fixed;
+  top: calc(var(--bai-topbar-h) + var(--bai-banner-h, 0px));
+  right: 0;
+  bottom: 0;
+  z-index: 48;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--assistant-w), 100vw);
+  border-left: 1px solid var(--bai-border);
+  background: var(--bai-bg);
+  color: var(--bai-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.assistant :focus-visible,
+.assistant-open:focus-visible {
+  outline: 2px solid var(--bai-primary-active);
+  outline-offset: 1px;
+}
+.assistant__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 12px 18px;
+  border-bottom: 1px solid var(--bai-border-soft);
+}
+.assistant .assistant__title {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.assistant__clear {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bai-text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.assistant__clear:hover {
+  background: var(--bai-bg-subtle);
+  color: var(--bai-text);
+}
+.assistant__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+}
+.assistant__log:focus {
+  outline: none;
+}
+.assistant__intro {
+  margin: 0;
+  color: var(--bai-text-2);
+}
+.assistant__turn + .assistant__turn {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--bai-border-soft);
+}
+.assistant .assistant__label {
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--bai-text-2);
+}
+.assistant__question {
+  margin: 0 0 16px;
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant__answer {
+  overflow-wrap: anywhere;
+}
+.assistant__answer > * {
+  margin: 0 0 10px;
+}
+.assistant__answer ul,
+.assistant__answer ol {
+  padding-left: 22px;
+}
+.assistant__answer pre {
+  overflow-x: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bai-bg-subtle);
+  color: var(--bai-text);
+  font-size: 12.5px;
+}
+.assistant__answer a,
+.assistant__sources a {
+  color: var(--bai-text);
+  text-decoration: underline;
+  text-decoration-color: var(--bai-primary);
+  text-underline-offset: 3px;
+}
+.assistant__wait,
+.assistant__note {
+  margin: 0 0 10px;
+  color: var(--bai-text-2);
+}
+.assistant__wait::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--bai-primary);
+  animation: assistant-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes assistant-wait {
+  to {
+    opacity: 0.25;
+  }
+}
+.assistant__note {
+  padding-left: 10px;
+  border-left: 3px solid var(--bai-border);
+}
+.assistant__note--error {
+  border-color: var(--bai-danger);
+  color: var(--bai-text);
+}
+.assistant__sources {
+  margin: 14px 0 0;
+}
+.assistant__sources ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.assistant__form {
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--bai-border);
+}
+.assistant__field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.assistant__field textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 180px;
+  padding: 9px 11px;
+  border: 1px solid var(--bai-text-3);
+  border-radius: var(--bai-radius);
+  background: var(--bai-bg);
+  color: var(--bai-text);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.assistant__field textarea::placeholder {
+  color: var(--bai-text-2);
+}
+.assistant__send,
+.assistant__retry {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--bai-text);
+  border-radius: var(--bai-radius);
+  background: var(--bai-text);
+  color: var(--bai-bg);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.assistant__retry {
+  height: 32px;
+  background: transparent;
+  color: var(--bai-text);
+}
+.assistant__notes {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bai-text-2);
+}
+.assistant__notes p {
+  margin: 0 0 4px;
+}
+.assistant .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Wide enough to keep the text beside the panel: the page gives up its right edge. */
+@media (min-width: 1181px) {
+  body[data-assistant-open] .doc-page,
+  body[data-assistant-open] .site-footer {
+    margin-right: 392px;
+  }
+  body[data-assistant-open] .doc-page {
+    grid-template-columns: var(--bai-sider-w) minmax(0, 1fr);
+  }
+  body[data-assistant-open] .doc-toc {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .assistant {
+    z-index: 90;
+    box-shadow: var(--bai-shadow-lg);
+  }
+  .assistant-open__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .assistant-open {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 880px) {
+  .assistant-open {
+    height: 32px;
+    border-color: transparent;
+    background: transparent;
+  }
+}
+@media (max-width: 640px) {
+  .assistant {
+    top: 0;
+    width: 100%;
+    border-left: 0;
+  }
+  /* A smaller font makes iOS zoom into the field. */
+  .assistant__field textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant__wait::before {
+    animation: none;
+  }
+}
+@media print {
+  .assistant {
+    display: none;
+  }
+}

@@ -58,7 +58,15 @@ export interface NavItem {
    */
   title?: string;
   path: string;
+  /**
+   * Path of the page this one belongs under. Set by the loader, which lists
+   * such pages right after their parent, so a page list needs no recursion.
+   */
+  parentPath?: string;
 }
+
+/** A page entry as written; `items` are the pages under it. */
+type RawNavItem = NavItem & { items?: NavItem[] };
 
 /** A category group (F3 grouped form). */
 export interface NavGroup {
@@ -107,15 +115,22 @@ export interface NavGroup {
  * language can independently choose its form (e.g., `en` grouped, `th`
  * flat) so a translator who hasn't categorized yet doesn't block the rest
  * of the site.
+ *
+ * In every form a page may hold pages of its own, one level deep. The sidebar
+ * of that language then folds only this third level:
+ *
+ *   - path: vfolder/vfolder.md
+ *     items:
+ *       - path: share_vfolder/share_vfolder.md
  */
-export type RawNavigation = NavItem[] | RawNavGroup[] | RawNavSection[];
+export type RawNavigation = RawNavItem[] | RawNavGroup[] | RawNavSection[];
 
 /** Grouped form before validation/normalization. */
 interface RawNavGroup {
   category: string;
   /** Optional page of the category itself, e.g. `runbooks/index.md`. */
   path?: string;
-  items: NavItem[];
+  items: RawNavItem[];
 }
 
 /**
@@ -133,7 +148,7 @@ interface RawNavGroup {
  */
 interface RawNavSection {
   section: string;
-  items: Array<NavItem | RawNavGroup>;
+  items: Array<RawNavItem | RawNavGroup>;
 }
 
 /**
@@ -314,13 +329,35 @@ function isGroupedEntry(entry: unknown): entry is RawNavGroup {
 }
 
 /** `title` is optional since FR-3277; only `path` is structurally required. */
-function isNavItem(it: unknown): it is NavItem {
+function isNavItem(it: unknown): it is RawNavItem {
   if (typeof it !== "object" || it === null) return false;
   const { path: itemPath, title } = it as NavItem;
   return (
     typeof itemPath === "string" &&
     (title === undefined || typeof title === "string")
   );
+}
+
+/** A page entry and the pages under it, in reading order. */
+function withSubpages(where: string, entry: RawNavItem): NavItem[] {
+  if (!Array.isArray(entry.items)) return [entry];
+  const { items, ...page } = entry;
+  const subpages = items.flatMap((it: unknown): NavItem[] => {
+    if (!isNavItem(it) || it.path === page.path) {
+      console.warn(
+        `[book.config.yaml] ${where}/${page.path}: dropping item missing path (or non-string title): ${JSON.stringify(it)}`,
+      );
+      return [];
+    }
+    const { items: deeper, ...subpage } = it;
+    if (deeper !== undefined) {
+      console.warn(
+        `[book.config.yaml] ${where}/${page.path}: dropping the items of "${it.path}", pages go one level below a page only`,
+      );
+    }
+    return [{ ...subpage, parentPath: page.path }];
+  });
+  return [page, ...subpages];
 }
 
 /** One `{ category, path?, items }` entry; null (with a warning) when unusable. */
@@ -333,12 +370,12 @@ function normalizeGroup(where: string, entry: RawNavGroup): NavGroup | null {
     );
     return null;
   }
-  const validItems = items.filter((it): it is NavItem => {
-    if (isNavItem(it)) return true;
+  const validItems = items.flatMap((it: unknown): NavItem[] => {
+    if (isNavItem(it)) return withSubpages(`${where}/${category}`, it);
     console.warn(
       `[book.config.yaml] ${where}/${category}: dropping item missing path (or non-string title): ${JSON.stringify(it)}`,
     );
-    return false;
+    return [];
   });
   const indexPath = typeof entry.path === "string" ? entry.path : undefined;
   if (indexPath && !validItems.some((it) => it.path === indexPath)) {
@@ -404,12 +441,13 @@ function normalizeSections(lang: string, raw: readonly unknown[]): NavGroup[] {
         }
         loose = null;
       } else if (isNavItem(it)) {
-        if (!isFree(it)) continue;
+        const pages = withSubpages(where, it).filter(isFree);
+        if (pages.length === 0) continue;
         if (!loose) {
           loose = { category: "", items: [], section };
           groups.push(loose);
         }
-        loose.items.push(it);
+        loose.items.push(...pages);
       } else {
         console.warn(
           `[book.config.yaml] ${where}: dropping item missing path (or non-string title): ${JSON.stringify(it)}`,
@@ -480,7 +518,7 @@ function normalizePerLangNavigation(
       );
       continue;
     }
-    flat.push(entry);
+    flat.push(...withSubpages(`navigation.${lang}`, entry));
   }
   const groups: NavGroup[] =
     flat.length > 0 ? [{ category: "", items: flat }] : [];

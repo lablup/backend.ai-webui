@@ -45,7 +45,10 @@ import type {
   PageVersionContext,
   WebsiteMetadata,
 } from "./website-builder.js";
-import { sectionTitleBySlug } from "./nav-sections.js";
+import { hasSubpages, sectionTitleBySlug } from "./nav-sections.js";
+import { withResolvedAssistant } from "./assistant.js";
+import { isExternalLink, pageLookup } from "./site-links.js";
+import { loadWelcomePage } from "./welcome-page.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -68,7 +71,7 @@ import {
   type NavGroup,
   type NormalizedBookConfig,
 } from "./book-config.js";
-import type { ResolvedDocConfig } from "./config.js";
+import type { FooterConfig, ResolvedDocConfig } from "./config.js";
 import { writeHashedAsset, type AssetManifest } from "./asset-hasher.js";
 import { readImageDimensions } from "./image-meta.js";
 import { assertNoLfsPointers } from "./lfs-pointer.js";
@@ -127,6 +130,19 @@ export interface GenerateWebsiteOptions {
   standalone?: { label: string };
 }
 
+/** The footer with only the links that stay inside the site. */
+function withoutExternalLinks(
+  footer: FooterConfig | undefined,
+): FooterConfig | undefined {
+  if (!Array.isArray(footer?.groups)) return footer;
+  return {
+    groups: footer.groups.map((group) => ({
+      ...group,
+      links: (group.links ?? []).filter((entry) => !isExternalLink(entry.link)),
+    })),
+  };
+}
+
 /**
  * The config a standalone build renders with: everything that links to
  * another version, the public site or GitHub is dropped.
@@ -146,6 +162,8 @@ export function toStandaloneConfig(
       editBaseUrl: undefined,
       repoUrl: undefined,
       releaseNotesUrl: undefined,
+      assistant: undefined,
+      footer: withoutExternalLinks(config.website?.footer),
     },
   };
 }
@@ -297,7 +315,9 @@ export async function generateWebsite(
   options?: Partial<GenerateWebsiteOptions>,
 ): Promise<GenerateWebsiteResult> {
   const standalone = options?.standalone;
-  if (standalone) config = toStandaloneConfig(config);
+  config = standalone
+    ? toStandaloneConfig(config)
+    : withResolvedAssistant(config);
   // Single-line `title` is used for `<title>`, sidebar headers, and console
   // output. `book.config.yaml`'s `title: |` block scalar is collapsed at
   // load time so embedded newlines never reach the rendered HTML.
@@ -804,6 +824,7 @@ export async function generateWebsite(
           optimizeImagesAvif,
           optimizeStats,
           optimizerCacheDir,
+          standalone: standalone !== undefined,
         });
       }
 
@@ -842,6 +863,7 @@ export async function generateWebsite(
         optimizeImagesAvif,
         optimizeStats,
         optimizerCacheDir,
+        standalone: standalone !== undefined,
       });
     }
   }
@@ -1110,17 +1132,16 @@ interface SeoBaseContext {
   ogImageRelUrl: string | undefined;
 }
 
-/** Written by the first language that has sections, so other sites get no file. */
-function writeSectionsCss(assetsDir: string, manifest: AssetManifest): string {
-  const template = new URL("../templates/assets/sections.css", import.meta.url);
+/** Written by the first page that uses it, so other sites get no file. */
+function optionalAsset(
+  assetsDir: string,
+  manifest: AssetManifest,
+  name: string,
+): string {
+  const template = new URL(`../templates/assets/${name}`, import.meta.url);
   return (
-    manifest["sections.css"] ??
-    writeHashedAsset(
-      assetsDir,
-      "sections.css",
-      fs.readFileSync(template),
-      manifest,
-    )
+    manifest[name] ??
+    writeHashedAsset(assetsDir, name, fs.readFileSync(template), manifest)
   );
 }
 
@@ -1146,6 +1167,7 @@ async function buildLanguage(args: {
   optimizeImagesAvif: boolean;
   optimizeStats: OptimizeImageStats;
   optimizerCacheDir: string;
+  standalone: boolean;
 }): Promise<void> {
   const {
     lang,
@@ -1229,14 +1251,25 @@ async function buildLanguage(args: {
   // resolution is O(1). Empty-string category (anonymous group) means
   // the breadcrumb omits the middle segment for that page.
   const navGroups: NavGroup[] = bookConfig.navigationGroups[lang] ?? [];
-  const pageAssets: PageAssets = navGroups.some(
-    (group) => group.section !== undefined || group.indexPath,
-  )
-    ? {
-        ...args.pageAssets,
-        sections: writeSectionsCss(args.assetsDir, args.assetManifest),
-      }
-    : args.pageAssets;
+  const asset = (name: string): string =>
+    optionalAsset(args.assetsDir, args.assetManifest, name);
+  const isTree = hasSubpages(navGroups);
+  const hasAssistant = config.website?.assistant?.endpoint !== undefined;
+  const pageAssets: PageAssets = {
+    ...args.pageAssets,
+    ...(navGroups.some(
+      (group) => group.section !== undefined || group.indexPath,
+    ) && { sections: asset("sections.css") }),
+    extraStyles: [
+      ...(isTree ? [asset("nav-tree.css")] : []),
+      ...(config.website?.footer ? [asset("site-footer.css")] : []),
+      ...(hasAssistant ? [asset("assistant.css")] : []),
+    ],
+    extraScripts: [
+      ...(isTree ? [asset("nav-tree.js")] : []),
+      ...(hasAssistant ? [asset("assistant.js")] : []),
+    ],
+  };
   const categoryByPath = new Map<string, string>();
   for (const group of navGroups) {
     for (const item of group.items) {
@@ -1645,6 +1678,15 @@ async function buildLanguage(args: {
   // with no chapters yet) so partial translations still produce a
   // visible page rather than crashing the build.
   let indexHtml: string | undefined;
+  if (
+    homeChapter &&
+    config.website?.welcomePage &&
+    fs.existsSync(path.join(config.srcDir, lang, config.website.welcomePage))
+  ) {
+    throw new Error(
+      `Language "${lang}" has two home pages: a root index.md and ${config.website.welcomePage}. Remove one of them.`,
+    );
+  }
   if (homeChapter) {
     // Written above, as one of the pages.
   } else if (chapters.length === 0) {
@@ -1693,12 +1735,43 @@ async function buildLanguage(args: {
       canonicalPath: homeCanonicalPath,
       ogImageRelUrl: seoBase.ogImageRelUrl,
     };
+    const welcome = config.website?.welcomePage
+      ? loadWelcomePage(
+          path.join(config.srcDir, lang),
+          config.website.welcomePage,
+          {
+            hasPage: pageLookup(chapters),
+            pageUrls,
+            offline: args.standalone,
+            onMissingPage: (link, where) => {
+              const message = `${where}: no page or anchor "${link}" in this language`;
+              console.warn(`${labelPrefix} ${message}`);
+              allDiagnostics.push({
+                type: "broken-link",
+                anchorId: "",
+                href: link,
+                sourceFile: config.website!.welcomePage!,
+                message,
+              });
+            },
+          },
+        )
+      : undefined;
     indexHtml = buildHomePage({
       metadata,
       config,
       navGroups,
       allChapters: chapters,
-      assets: pageAssets,
+      welcome,
+      assets: welcome
+        ? {
+            ...pageAssets,
+            extraStyles: [
+              asset("welcome.css"),
+              ...(pageAssets.extraStyles ?? []),
+            ],
+          }
+        : pageAssets,
       peers: homePeers,
       versionContext: homeVersionContext,
       seo: homeSeo,
