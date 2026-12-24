@@ -83,6 +83,8 @@ export function convertCallouts(
       convertCallouts(body.join("\n"), lang, titles),
       lang,
       titles,
+      // The stylesheet upper-cases headings; a title someone wrote stays as written.
+      title?.[1] ? ' style="text-transform:none"' : "",
     );
     const pad = " ".repeat(indent);
     result.push(

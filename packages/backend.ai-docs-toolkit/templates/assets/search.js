@@ -152,27 +152,32 @@
   function searchSections(q, toks) {
     if (!idx) return [];
     var words = q.toLowerCase().split(/\s+/);
+    var parts = words.map(tokenize);
     var found = [];
     idx.sections.forEach(function (s) {
       var page = idx.pages[s[0]];
       var fields = s.lower;
       var whole = 0;
       var score = 0;
-      words.forEach(function (w) {
-        if (
-          fields.some(function (f) {
-            return countWord(f, w, 1);
-          })
-        )
-          whole++;
+      var near = false;
+      function has(w) {
+        return fields.some(function (f) {
+          return countWord(f, w, 1);
+        });
+      }
+      words.forEach(function (w, i) {
+        if (has(w)) whole++;
+        // Half of its parts is enough for a word with a particle ("헤드를").
+        else if (parts[i].length > 1 && !near)
+          near = parts[i].filter(has).length * 2 >= parts[i].length;
       });
+      if (!whole && !near) return;
       words.concat(toks).forEach(function (w) {
         score +=
           8 * countWord(fields[0], w, 1) +
           3 * countWord(fields[1], w, 1) +
           countWord(fields[2], w, 5);
       });
-      if (!score) return;
       found.push({
         whole: whole,
         score: score,

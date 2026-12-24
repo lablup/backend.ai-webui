@@ -57,11 +57,12 @@ export function admonitionLines(
   content: string,
   lang?: string,
   customAdmonitionTitles?: Record<string, Record<string, string>>,
+  headingAttrs = '',
 ): string[] {
   const title = customTitle || getAdmonitionTitle(type, lang, customAdmonitionTitles);
   return [
     `<div class="admonition admonition-${type}">`,
-    `<div class="admonition-heading"><span class="admonition-icon">${ADMONITION_ICONS[type]}</span>${escapeHtml(title)}</div>`,
+    `<div class="admonition-heading"${headingAttrs}><span class="admonition-icon">${ADMONITION_ICONS[type]}</span>${escapeHtml(title)}</div>`,
     `<div class="admonition-content">`,
     '',
     content,

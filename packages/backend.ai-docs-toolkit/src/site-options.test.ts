@@ -150,7 +150,7 @@ describe("callouts, diagrams and shared images", () => {
     const plain = await build("", files, false);
     const text = fs.readFileSync(path.join(plain, "en/fleet.html"), "utf-8");
     assert.ok(text.includes("!!! info"));
-    assert.ok(!text.includes("<figure class=\"diagram\""));
+    assert.ok(!text.includes('<figure class="diagram"'));
     assert.ok(!fs.existsSync(path.join(plain, "en/shared")));
   });
 });
@@ -161,6 +161,12 @@ describe("convertCallouts", () => {
       convertCallouts("!!! example\n    Text."),
       /admonition-note">\n.*<\/span>example<\/div>/,
     );
+  });
+
+  it("shows a written title without upper-casing it", () => {
+    const heading = 'class="admonition-heading" style="text-transform:none"';
+    assert.ok(convertCallouts('!!! info "iPhone"\n    x').includes(heading));
+    assert.ok(!convertCallouts("!!! info\n    x").includes("style="));
   });
 
   it("reads a callout inside a callout", () => {
@@ -308,6 +314,11 @@ describe("search by section", () => {
   it("starts words at their first letter and finds nothing for others", async () => {
     assert.deepEqual(await search(web, "ebrafish"), []);
     assert.equal((await search(web, "zebraf"))[0].title, "Other");
+  });
+
+  it("finds a word with a particle, and nothing for a word that is not there", async () => {
+    assert.equal((await search(web, "헤드를"))[0].title, "라우팅 헤드");
+    assert.deepEqual(await search(web, "요청없는말xyz"), []);
   });
 
   it("keeps the text of code and entities readable", () => {
