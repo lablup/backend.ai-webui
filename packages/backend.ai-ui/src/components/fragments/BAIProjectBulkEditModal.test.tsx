@@ -1,0 +1,155 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { BAIProjectBulkEditModalTestQuery } from '../../__generated__/BAIProjectBulkEditModalTestQuery.graphql';
+import BAIProjectBulkEditModal from './BAIProjectBulkEditModal';
+import '@testing-library/jest-dom';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import {
+  graphql,
+  RelayEnvironmentProvider,
+  useLazyLoadQuery,
+} from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+const { message } = vi.hoisted(() => ({ message: { error: vi.fn() } }));
+
+vi.mock('../../hooks/useBAIi18n', () => ({
+  useBAIi18n: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('../../app-shim', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app-shim')>()),
+  App: { useApp: () => ({ message }) },
+}));
+
+// The select runs its own query; only the picked policy matters.
+vi.mock('./BAIProjectResourcePolicySelect', () => ({
+  default: ({
+    value,
+    onChange,
+  }: {
+    value?: string;
+    onChange?: (value: string) => void;
+  }) => (
+    <button type="button" onClick={() => onChange?.('gpu-policy')}>
+      policy: {value}
+    </button>
+  ),
+}));
+
+const Harness = ({
+  onOk,
+  onCancel,
+}: {
+  onOk: () => void;
+  onCancel: () => void;
+}) => {
+  const { group_nodes } = useLazyLoadQuery<BAIProjectBulkEditModalTestQuery>(
+    graphql`
+      query BAIProjectBulkEditModalTestQuery @relay_test_operation {
+        group_nodes(first: 2) {
+          edges {
+            node {
+              ...BAIProjectBulkEditModalFragment
+            }
+          }
+        }
+      }
+    `,
+    {},
+  );
+  return (
+    <BAIProjectBulkEditModal
+      open
+      selectedProjectFragments={(group_nodes?.edges ?? []).flatMap((edge) =>
+        edge?.node ? [edge.node] : [],
+      )}
+      onOk={onOk}
+      onCancel={onCancel}
+    />
+  );
+};
+
+const submit = async () => {
+  const environment = createMockEnvironment();
+  const user = userEvent.setup();
+  const onOk = vi.fn();
+  const onCancel = vi.fn();
+  environment.mock.queueOperationResolver((operation) =>
+    MockPayloadGenerator.generate(operation, {
+      GroupConnection: () => ({
+        edges: ['a', 'b'].map((id) => ({
+          node: { id, row_id: id, name: `project-${id}` },
+        })),
+      }),
+    }),
+  );
+  render(
+    <RelayEnvironmentProvider environment={environment}>
+      <Suspense fallback={null}>
+        <Harness onOk={onOk} onCancel={onCancel} />
+      </Suspense>
+    </RelayEnvironmentProvider>,
+  );
+  await user.click(await screen.findByRole('button', { name: /^policy/ }));
+  await user.click(screen.getByRole('button', { name: 'general.button.Save' }));
+  await waitFor(() =>
+    expect(environment.mock.getAllOperations()).toHaveLength(2),
+  );
+  const [first, second] = environment.mock.getAllOperations();
+  const answer = (
+    operation: typeof first,
+    modify_group: { ok: boolean; msg: string },
+  ) =>
+    act(async () =>
+      environment.mock.resolve(operation, { data: { modify_group } }),
+    );
+  return { environment, user, onOk, onCancel, first, second, answer };
+};
+
+describe('BAIProjectBulkEditModal save', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('calls onOk once every project is saved, and cannot be cancelled before', async () => {
+    const { user, onOk, onCancel, first, second, answer } = await submit();
+    await answer(first, { ok: true, msg: '' });
+    await user.click(
+      screen.getByRole('button', { name: 'general.button.Cancel' }),
+    );
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onOk).not.toHaveBeenCalled();
+
+    await answer(second, { ok: true, msg: '' });
+    await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
+    expect(message.error).not.toHaveBeenCalled();
+  });
+
+  it.each(['is refused', 'fails'])(
+    'keeps the input and shows the reason when one project %s',
+    async (kind) => {
+      const { environment, onOk, first, second, answer } = await submit();
+      if (kind === 'fails') {
+        await act(async () =>
+          environment.mock.reject(first, new Error('policy not allowed')),
+        );
+      } else {
+        await answer(first, { ok: false, msg: 'policy not allowed' });
+      }
+      await answer(second, { ok: true, msg: '' });
+
+      await waitFor(() =>
+        expect(message.error.mock.calls).toEqual([['policy not allowed']]),
+      );
+      expect(onOk).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole('button', { name: 'policy: gpu-policy' }),
+      ).toBeInTheDocument();
+    },
+  );
+});

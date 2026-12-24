@@ -1,7 +1,8 @@
 import { BAIProjectBulkEditModalFragment$key } from '../../__generated__/BAIProjectBulkEditModalFragment.graphql';
 import { BAIProjectBulkEditModalProjectMutation } from '../../__generated__/BAIProjectBulkEditModalProjectMutation.graphql';
+import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useMutationWithPromise } from '../../hooks';
+import { useErrorMessageResolver, useMutationWithPromise } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
 import BAIListAlert from '../BAIListAlert';
@@ -21,6 +22,8 @@ const BAIProjectBulkEditModal = ({
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);
   const mutateProjectWithPromise =
@@ -31,6 +34,7 @@ const BAIProjectBulkEditModal = ({
       ) {
         modify_group(gid: $gid, props: $props) {
           ok
+          msg
         }
       }
     `);
@@ -56,20 +60,33 @@ const BAIProjectBulkEditModal = ({
         setIsSaving(true);
         form
           .validateFields()
-          .then((values) => {
-            const promises = _.map(
-              _.compact(_.map(selectedProjects, (project) => project.row_id)),
-              (id) => {
-                return mutateProjectWithPromise({
-                  gid: id,
-                  props: {
-                    resource_policy: values.resource_policy,
-                  },
-                });
-              },
+          .then(async (values) => {
+            const results = await Promise.allSettled(
+              _.map(
+                _.compact(_.map(selectedProjects, (project) => project.row_id)),
+                async (id) => {
+                  const { modify_group } = await mutateProjectWithPromise({
+                    gid: id,
+                    props: {
+                      resource_policy: values.resource_policy,
+                    },
+                  });
+                  if (!modify_group?.ok) {
+                    throw new Error(modify_group?.msg ?? '');
+                  }
+                },
+              ),
             );
-
-            return Promise.all(promises).then(() => tableProps.onOk?.(e));
+            const failures = results.filter(
+              (result) => result.status === 'rejected',
+            );
+            if (failures.length > 0) {
+              _.uniq(
+                failures.map(({ reason }) => getErrorMessage(reason)),
+              ).forEach((reason) => message.error(reason));
+              return;
+            }
+            tableProps.onOk?.(e);
           })
           .finally(() => setIsSaving(false));
       }}

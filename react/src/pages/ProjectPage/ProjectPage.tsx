@@ -44,7 +44,6 @@ import {
   type ProjectInList,
   useBAILogger,
   useErrorMessageResolver,
-  useToggle,
   useUpdatableState,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -91,7 +90,7 @@ const ProjectPage = () => {
   const [openSettingModal, setOpenSettingModal] = useState(false);
   const [settingQueryRef, loadSettingQuery, disposeSettingQuery] =
     useQueryLoader<BAIProjectSettingModalQuery>(BAIProjectSettingQuery);
-  const [openBulkEditModal, { toggle: toggleBulkEditModal }] = useToggle(false);
+  const [openBulkEditModal, setOpenBulkEditModal] = useState(false);
   const [selectedProjectList, setSelectedProjectList] = useState<ProjectNode[]>(
     [],
   );
@@ -493,7 +492,7 @@ const ProjectPage = () => {
                   icon={
                     <SquarePenIcon style={{ color: token('--color-info') }} />
                   }
-                  onClick={toggleBulkEditModal}
+                  onClick={() => setOpenBulkEditModal(true)}
                 />
               </>
             )}
@@ -682,11 +681,11 @@ const ProjectPage = () => {
             selectedProjectFragments={selectedProjectList}
             onOk={() => {
               updateFetchKey();
-              toggleBulkEditModal();
+              setOpenBulkEditModal(false);
               setSelectedProjectList([]);
             }}
             onCancel={() => {
-              toggleBulkEditModal();
+              setOpenBulkEditModal(false);
             }}
           />
         </BAIUnmountAfterClose>
