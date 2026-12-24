@@ -439,6 +439,79 @@ describe('applyRule — user events', () => {
     });
   });
 
+  it('a preset picked before the slots load writes its values and keeps its label once they do', () => {
+    const slotsLoading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
+    for (const mode of ['free', 'preset-only'] as const) {
+      for (const [id, expected] of [
+        ['p-gpu', onGpuPreset().resource],
+        ['p-cpu', { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 }],
+      ] as const) {
+        const values = makeValues({
+          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+          allocationPreset: id,
+        });
+        const picked = written(
+          values,
+          applyRule(
+            values,
+            { type: 'user.selectPreset', id },
+            makeCtx({ mode, image: cpuImage, ...slotsLoading }),
+          ),
+        );
+        expect(picked.resource).toEqual(expected);
+        const settled = written(
+          picked,
+          applyRule(picked, dataChanged, makeCtx({ mode, image: cpuImage })),
+        );
+        expect(settled.allocationPreset).toBe(id);
+        expect(settled.resource).toMatchObject({ ...expected });
+      }
+    }
+  });
+
+  it('a preset with a zero accelerator slot picked before the slots load keeps its label', () => {
+    const zeroGpu: ResourcePreset = {
+      id: 'p-zero-gpu',
+      name: 'e-zero-gpu',
+      resource_slots: { cpu: '2', mem: String(4 * GiB), 'cuda.device': '0' },
+      shared_memory: null,
+      allocatable: true,
+    };
+    const base = { image: cpuImage, presets: [...presets, zeroGpu] };
+    const values = makeValues({
+      resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+      allocationPreset: 'p-zero-gpu',
+    });
+    const picked = written(
+      values,
+      applyRule(
+        values,
+        { type: 'user.selectPreset', id: 'p-zero-gpu' },
+        makeCtx({ ...base, slotsInRG: undefined, acceleratorSlotsInRG: [] }),
+      ),
+    );
+    // The group has the slot, but not first; or it lacks the slot.
+    for (const acceleratorSlotsInRG of [
+      ['cuda.shares', 'cuda.device'],
+      ['cuda.shares'],
+    ]) {
+      const settled = written(
+        picked,
+        applyRule(
+          picked,
+          dataChanged,
+          makeCtx({
+            ...base,
+            slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
+            acceleratorSlotsInRG,
+          }),
+        ),
+      );
+      expect(settled.allocationPreset).toBe('p-zero-gpu');
+      expect(settled.resource).toMatchObject({ cpu: 2, accelerator: 0 });
+    }
+  });
+
   it('selecting an id the check-presets response lacks writes only the label', () => {
     const values = makeValues({ allocationPreset: 'p-unknown' });
     expect(
