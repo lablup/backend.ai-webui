@@ -127,7 +127,7 @@ Visual Studio Code는 접속하려는 호스트 유형을 자동으로 감지합
 
 ![](../images/vscode_remote_ssh_connect.webp)
 
-`.ssh/config`에 있는 호스트 목록이 표시됩니다. 접속할 호스트를 선택합니다. 여기서는 `vscode`를 선택합니다.
+`.ssh/config`에 있는 호스트 목록이 표시됩니다. 접속할 호스트를 선택합니다. 여기서는 `bai-vscode`를 선택합니다.
 
 ![](../images/vscode_remote_ssh_select_host.webp)
 

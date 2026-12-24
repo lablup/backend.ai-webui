@@ -213,7 +213,7 @@ to. Let's choose `Remote-SSH: Connect to Host...`.
 ![](../images/vscode_remote_ssh_connect.webp)
 
 You will see the list of hosts in `.ssh/config`. Please select the host to
-connect, in this case, `vscode`.
+connect, in this case, `bai-vscode`.
 
 ![](../images/vscode_remote_ssh_select_host.webp)
 

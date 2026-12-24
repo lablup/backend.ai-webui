@@ -198,7 +198,7 @@ Visual Studio Code สามารถตรวจจับประเภทข�
 ![](../images/vscode_remote_ssh_connect.webp)
 
 คุณจะเห็นรายการโฮสต์ใน `.ssh/config` โปรดเลือกโฮสต์ที่จะ
-เชื่อมต่อ ในกรณีนี้ คือ `vscode`
+เชื่อมต่อ ในกรณีนี้ คือ `bai-vscode`
 
 ![](../images/vscode_remote_ssh_select_host.webp)
 

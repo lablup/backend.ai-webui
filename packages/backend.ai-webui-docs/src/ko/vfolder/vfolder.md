@@ -258,9 +258,6 @@ FileBrowser 창을 실수로 종료하여 다시 열고자 한다면, 세션 페
 FileBrowser 연산 세션의 애플리케이션 버튼을 클릭하면 됩니다.
 
 ![=450px](../images/app_dialog_with_filebrowser.webp)
-
-같은 스토리지 폴더의 탐색기에서 `파일브라우저 실행` 버튼을 다시 클릭하면 새 세션을 생성하지 않고
-해당 폴더의 기존 FileBrowser 세션을 다시 사용합니다.
 :::
 
 ### FileBrowser 이미지로 연산 세션 생성하기

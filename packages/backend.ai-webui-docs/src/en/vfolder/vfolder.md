@@ -303,10 +303,6 @@ go to Sessions page and click the FileBrowser application button of the
 FileBrowser compute session.
 
 ![=450px](../images/app_dialog_with_filebrowser.webp)
-
-When you click `Execute filebrowser` button again in the explorer of the same
-storage folder, the existing FileBrowser session of that folder is reused
-instead of creating another one.
 :::
 
 ### Create a compute session with FileBrowser image
