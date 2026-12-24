@@ -620,7 +620,7 @@ async function precomputeShikiBlocks(
                 // unwrap so we can put our own .cmd-line wrapper on it without
                 // emitting nested .line elements.
                 const inner = unwrapShikiSingleLine(tokenized.innerHtml);
-                return `<span class="line cmd-line" data-prompt="${ln.prompt}">${inner}</span>`;
+                return `<span class="line cmd-line" data-prompt="${ln.prompt ?? " "}">${inner}</span>`;
               }
               return `<span class="line output-line">${escapeHtml(ln.text)}</span>`;
             }),

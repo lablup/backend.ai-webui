@@ -30,7 +30,7 @@ function renderShellSessionForPdf(code: string): string {
   return lines
     .map((ln) => {
       if (ln.type === 'cmd') {
-        return `<span class="line cmd-line" data-prompt="${ln.prompt}">${escapeHtmlExt(ln.text)}</span>`;
+        return `<span class="line cmd-line" data-prompt="${ln.prompt ?? ' '}">${escapeHtmlExt(ln.text)}</span>`;
       }
       return `<span class="line output-line">${escapeHtmlExt(ln.text)}</span>`;
     })
@@ -279,14 +279,39 @@ function rewriteImagePaths(
   );
 }
 
+const FENCE_RE = /^[\s>]*(`{3,}|~{3,})(.*)$/;
+
+/** For each line, whether it belongs to a fenced code block (fence lines included). */
+function fencedCodeLines(lines: readonly string[]): boolean[] {
+  let open: string | null = null;
+  return lines.map((line) => {
+    const [, fence, rest] = FENCE_RE.exec(line) ?? [];
+    if (open === null) {
+      // The info string of a backtick fence cannot hold a backtick (CommonMark).
+      if (!fence || (fence[0] === '`' && rest.includes('`'))) return false;
+      open = fence;
+    } else if (fence?.startsWith(open) && rest.trim() === '') {
+      open = null;
+    }
+    return true;
+  });
+}
+
 export function normalizeRstTables(markdown: string): string {
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   let inRstTable = false;
   let headerInserted = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (inCode[i]) {
+      inRstTable = false;
+      headerInserted = false;
+      result.push(line);
+      continue;
+    }
     if (/^\+[-=+]+\+$/.test(line.trim())) {
       if (!inRstTable) {
         inRstTable = true;
@@ -331,14 +356,27 @@ export function substituteTemplateVars(
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
 
-  return (
+  return removeEscapedSpaces(
     markdown
       .replace(/\|\s*year\s*\|/g, year)
       .replace(/\|\s*version\s*\|/g, version)
       .replace(/\|\s*version_date\s*\|/g, `${year}.${month}.${day}`)
-      .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`)
-      .replace(/\\\s/g, ' ')
+      .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`),
   );
+}
+
+/** Turn the RST escape `\ ` into a space, except in code, where it is the text. */
+function removeEscapedSpaces(markdown: string): string {
+  const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
+  const result: string[] = [];
+  for (let i = 0; i < lines.length; ) {
+    const start = i;
+    while (i < lines.length && inCode[i] === inCode[start]) i++;
+    const block = lines.slice(start, i).join('\n');
+    result.push(inCode[start] ? block : block.replace(/\\\s/g, ' '));
+  }
+  return result.join('\n');
 }
 
 export function convertIndentedNotes(markdown: string): string {
@@ -399,10 +437,11 @@ function processCrossReferences(
 export function deduplicateH1(markdown: string): string {
   let foundFirst = false;
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
 
-  for (const line of lines) {
-    if (/^# /.test(line)) {
+  for (const [i, line] of lines.entries()) {
+    if (!inCode[i] && /^# /.test(line)) {
       if (!foundFirst) {
         foundFirst = true;
         result.push(line);

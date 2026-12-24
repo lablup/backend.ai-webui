@@ -183,8 +183,9 @@ export function parseImageSizeHint(alt: string): {
  * One row inside a `shellsession` (a.k.a. `console`) fenced block.
  * `cmd` rows had a `$` or `#` prompt at column 0 (followed by a space or
  * tab) — the prompt has been stripped from `text`, leaving the bare
- * command. `output` rows are everything else (program output, blank
- * separator lines, etc.).
+ * command. A row after a `cmd` row that ends with `\` continues the command
+ * and is a `cmd` row without a prompt. `output` rows are everything else
+ * (program output, blank separator lines, etc.).
  *
  * The renderer emits `cmd` rows as `<span class="line cmd-line"
  * data-prompt="$">…</span>` so the prompt is restored visually via a CSS
@@ -193,7 +194,7 @@ export function parseImageSizeHint(alt: string): {
  */
 export interface ShellSessionLine {
   type: 'cmd' | 'output';
-  /** `$` or `#` — only set when type === 'cmd'. */
+  /** `$` or `#` — unset for output and for a continued command. */
   prompt?: '$' | '#';
   /** Line text with the prompt+space stripped (for cmd) or as-authored (for output). */
   text: string;
@@ -216,8 +217,12 @@ export function parseShellSessionLines(code: string): ShellSessionLine[] {
   const trimmed = code.replace(/\n$/, '');
   if (trimmed === '') return [];
   const promptRe = /^([$#])[ \t]+(.*)$/;
+  let continues = false;
   return trimmed.split('\n').map((line) => {
     const m = line.match(promptRe);
+    const isContinuation = continues;
+    continues = (isContinuation || m !== null) && line.endsWith('\\');
+    if (isContinuation) return { type: 'cmd', text: line };
     if (m) return { type: 'cmd', prompt: m[1] as '$' | '#', text: m[2] };
     return { type: 'output', text: line };
   });
