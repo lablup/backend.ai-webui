@@ -609,16 +609,17 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                     normalizeDeploymentId(binding.endpoint_id) ===
                       deploymentId);
               // An agent without an address of its own keeps the custom endpoint.
-              const leavesCustomEndpoint =
-                isCustomEndpoint && !!binding?.endpoint_id;
-              if (leavesCustomEndpoint) {
+              const hasOwnAddress = !!(
+                binding?.endpoint_url || binding?.endpoint_id
+              );
+              if (hasOwnAddress) {
                 setIsCustomFormOpen(false);
                 setCustomEndpointApiKey(chat.id, undefined);
               }
               onUpdateChat?.({
                 provider: {
                   agentId: agent.id,
-                  baseURL: leavesCustomEndpoint ? '' : undefined,
+                  baseURL: hasOwnAddress ? '' : undefined,
                   deploymentId: binding?.endpoint_url
                     ? ''
                     : binding?.endpoint_id,
