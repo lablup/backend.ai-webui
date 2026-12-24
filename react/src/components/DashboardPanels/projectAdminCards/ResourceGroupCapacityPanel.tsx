@@ -9,9 +9,28 @@ import { toLimitUsageRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { Text } from '@lablup/ui-common/Text';
+import { BAIRefreshFailureNotice, useIsRefreshFailed } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+const resourceGroupCapacityPanelQuery = graphql`
+  query ResourceGroupCapacityPanelQuery($resourceGroupName: String!) {
+    resourceGroupResourceAllocationV2(resourceGroupName: $resourceGroupName)
+      @catch(to: RESULT) {
+      resourceGroup {
+        capacity {
+          resourceType
+          quantity
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
 
 const ResourceGroupCapacity: React.FC<{
   resourceGroupName: string;
@@ -19,27 +38,18 @@ const ResourceGroupCapacity: React.FC<{
 }> = ({ resourceGroupName, fetchKey }) => {
   const variables = useDeferredValue({ resourceGroupName });
   const data = useLazyLoadQuery<ResourceGroupCapacityPanelQuery>(
-    graphql`
-      query ResourceGroupCapacityPanelQuery($resourceGroupName: String!) {
-        resourceGroupResourceAllocationV2(
-          resourceGroupName: $resourceGroupName
-        ) @catch(to: RESULT) {
-          resourceGroup {
-            capacity {
-              resourceType
-              quantity
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourceGroupCapacityPanelQuery,
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceGroupCapacityPanelQuery>(
+      resourceGroupCapacityPanelQuery,
+      variables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   const usage = readPrimary(
     data.resourceGroupResourceAllocationV2,
   )?.resourceGroup;

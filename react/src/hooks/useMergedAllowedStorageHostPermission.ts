@@ -6,13 +6,49 @@ import { useSuspendedBackendaiClient } from '.';
 import { useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery } from '../__generated__/useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery.graphql';
 import { useMergedAllowedStorageHostPermission_KeypairQuery } from '../__generated__/useMergedAllowedStorageHostPermission_KeypairQuery.graphql';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { useRefreshedLazyLoadQuery } from 'backend.ai-ui';
+import { useIsRefreshFailed, useRefreshedLazyLoadQuery } from 'backend.ai-ui';
 import { graphql } from 'react-relay';
 
 // Placeholder UUID sent for the (validated, non-null) `$projectId` variable
 // when the project-scope lookup is skipped. The `group` field is `@skip`ped in
 // that case, so the value never reaches a resolver.
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+
+const keypairQuery = graphql`
+  query useMergedAllowedStorageHostPermission_KeypairQuery(
+    $accessKey: String!
+  ) {
+    myKeypairs(filter: { accessKey: { equals: $accessKey } }, limit: 1)
+      @required(action: THROW) {
+      edges {
+        node {
+          id
+          resourcePolicy
+        }
+      }
+    }
+  }
+`;
+
+const allowedHostsQuery = graphql`
+  query useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery(
+    $domainName: String
+    $projectId: UUID!
+    $resourcePolicyName: String
+    $skipProjectScope: Boolean!
+  ) {
+    domain(name: $domainName) {
+      allowed_vfolder_hosts
+    }
+    group(id: $projectId, domain_name: $domainName)
+      @skip(if: $skipProjectScope) {
+      allowed_vfolder_hosts
+    }
+    keypair_resource_policy(name: $resourcePolicyName) {
+      allowed_vfolder_hosts
+    }
+  }
+`;
 
 export const useMergedAllowedStorageHostPermission = (
   domain: string,
@@ -28,21 +64,7 @@ export const useMergedAllowedStorageHostPermission = (
   const baiClient = useSuspendedBackendaiClient();
   const { myKeypairs } =
     useRefreshedLazyLoadQuery<useMergedAllowedStorageHostPermission_KeypairQuery>(
-      graphql`
-        query useMergedAllowedStorageHostPermission_KeypairQuery(
-          $accessKey: String!
-        ) {
-          myKeypairs(filter: { accessKey: { equals: $accessKey } }, limit: 1)
-            @required(action: THROW) {
-            edges {
-              node {
-                id
-                resourcePolicy
-              }
-            }
-          }
-        }
-      `,
+      keypairQuery,
       {
         accessKey: userAccessKey,
       },
@@ -51,34 +73,28 @@ export const useMergedAllowedStorageHostPermission = (
   if (!keypair) {
     throw new Error(`No keypair holds the access key ${userAccessKey}.`);
   }
+  const allowedHostsVariables = {
+    domainName: domain,
+    projectId: projectId ?? NIL_UUID,
+    resourcePolicyName: keypair.resourcePolicy,
+    skipProjectScope: projectId === null,
+  };
   const mergedAllowedVFolderHosts =
     useRefreshedLazyLoadQuery<useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery>(
-      graphql`
-        query useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery(
-          $domainName: String
-          $projectId: UUID!
-          $resourcePolicyName: String
-          $skipProjectScope: Boolean!
-        ) {
-          domain(name: $domainName) {
-            allowed_vfolder_hosts
-          }
-          group(id: $projectId, domain_name: $domainName)
-            @skip(if: $skipProjectScope) {
-            allowed_vfolder_hosts
-          }
-          keypair_resource_policy(name: $resourcePolicyName) {
-            allowed_vfolder_hosts
-          }
-        }
-      `,
-      {
-        domainName: domain,
-        projectId: projectId ?? NIL_UUID,
-        resourcePolicyName: keypair.resourcePolicy,
-        skipProjectScope: projectId === null,
-      },
+      allowedHostsQuery,
+      allowedHostsVariables,
     );
+  const isKeypairRefreshFailed =
+    useIsRefreshFailed<useMergedAllowedStorageHostPermission_KeypairQuery>(
+      keypairQuery,
+      { accessKey: userAccessKey },
+    );
+  const isAllowedHostsRefreshFailed =
+    useIsRefreshFailed<useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery>(
+      allowedHostsQuery,
+      allowedHostsVariables,
+    );
+  const isRefreshFailed = isKeypairRefreshFailed || isAllowedHostsRefreshFailed;
 
   const allowedPermissionForDomainsByVolume = JSON.parse(
     mergedAllowedVFolderHosts?.domain?.allowed_vfolder_hosts || '{}',
@@ -125,5 +141,7 @@ export const useMergedAllowedStorageHostPermission = (
     StorageHostPermissionByResourcePolicy:
       allowedPermissionForResourcePolicyByVolume,
     unitedAllowedPermissionByVolume,
+    /** The permissions are old: do not let an action rely on them. */
+    isRefreshFailed,
   };
 };

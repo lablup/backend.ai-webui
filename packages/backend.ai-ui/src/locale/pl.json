@@ -1317,6 +1317,11 @@
     "WARNING": "OSTRZEŻENIE",
     "YouAreAboutToCancelThisVersion": "Masz zamiar anulować tę wersję"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Nie udało się odświeżyć tej treści.",
+    "ShowingPreviousContent": "Nie udało się odświeżyć części treści. Wyświetlana jest poprzednia treść.",
+    "TryAgain": "Spróbuj ponownie"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Wybierz grupę zasobów"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "Rozpoczęto pobieranie {{count}} elementów.",
     "ChangeFileExtension": "Zmień rozszerzenie pliku",
     "ChangeFileExtensionDesc": "Zmiana rozszerzenia pliku może spowodować, że plik staje się bezużyteczny lub nieprawidłowo otwierać. \nChcesz kontynuować?",
+    "CouldNotCheckPermission": "Nie udało się sprawdzić uprawnień. Spróbuj ponownie później.",
     "CreateANewFile": "Utwórz nowy plik",
     "CreateANewFolder": "Utwórz nowy folder",
     "CreateFile": "Utwórz plik",

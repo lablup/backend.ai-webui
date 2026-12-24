@@ -5,6 +5,7 @@
 - Relay store는 mount된 component가 쓰지 않는 query의 결과를 나이 제한 없이 최근 200개까지 보관한다.
 - 다시 연 page는 query가 `store-and-network`를 쓰면 마지막 결과를 바로 render하고 새 결과를 요청한다.
 - `store-or-network`는 이 tab에서 바뀌지 않는 값에만 쓴다. store에 결과가 있는 동안 요청을 보내지 않기 때문이다.
+- 보이는 결과의 갱신이 실패하면 결과는 그대로 두고, 다시 시도 버튼이 있는 안내가 이전 결과라고 알린다.
 - page를 새로 읽지 않고 두 번째 client가 로그인하면 `react/src/RelayEnvironment.ts`가 Relay environment를 교체하므로, 새 계정은 빈 store로 시작한다.
 
 ## Context
@@ -40,7 +41,10 @@ flowchart TD
 | `store-or-network`          | 이 tab에서 바뀌지 않는 값에만. 예: permission 이름, entity type, ID로 찾는 선택된 항목의 이름                                                                                                                              |
 | `network-only`              | confirm modal이 보여 주는 값, 그리고 옛 답이 사용자에게 틀린 내용을 알리는 확인. 예: "preset이 없음". form이 field를 채우는 데 쓰는 list도 포함한다. 첫 render 뒤에 list가 바뀌면 사용자가 입력한 값이 초기화되기 때문이다 |
 
-- **Failed refresh**: `store-and-network` query의 갱신이 실패하면 Relay는 error를 기록만 하고 component를 다시 render하지 않는다. 행 선택처럼 다른 이유로 component가 render될 때까지 보관한 결과가 오류 표시 없이 화면에 남는다. 그 render가 error를 던져 component와 그것을 둘러싼 form이 error로 바뀐다. `backend.ai-ui`의 `useRefreshedLazyLoadQuery`도 보관한 결과를 보여 주고 새로 요청하지만, 갱신이 실패하면 보관한 결과를 화면에 그대로 둔다.
+- **Failed refresh**: 보관한 결과를 보이는 동안 보낸 요청이 실패하면 결과는 그대로 쓸 수 있고, page 맨 위의 안내 하나가 이전 내용이라고 알린다. 안내의 다시 시도 버튼은 실패한 query만 요청하고, 저절로 다시 시도하지 않는다. 같은 query와 variable의 다음 요청이 성공하거나 결과를 보이던 component가 unmount되면 안내가 사라진다. `store-and-network`, 이 policy를 쓴 `loadQuery`, `useRefreshedLazyLoadQuery`에 적용된다. 확인하지 못한 권한을 알리려고 직접 그리는 경우를 빼면 modal과 drawer에는 따로 안내가 없다.
+- **Where the failure is caught**: Relay는 실패한 `store-and-network` 요청의 error를 저장했다가 다음 render에서 던진다. 앱의 Relay environment class인 `backend.ai-ui`의 `BackgroundRefreshEnvironment`는 이런 요청을 error 대신 보관한 결과로 끝낸다. policy와 결과의 유무는 Relay의 `queryresource.fetch` log event에서 읽는다. 첫 load, `network-only` query, 명령형 `fetchQuery`(hook의 요청을 함께 쓰는 경우 포함), mutation은 전과 같이 error를 받는다.
+- **Denied refresh**: 로그인 만료(401), 403, `user_auth_forbidden`과 `permission_access_forbidden` code는 갱신 실패로 보지 않는다. `store-and-network` query는 이런 error를 바로 던지므로 error boundary가 옛 내용을 대신한다. `useRefreshedLazyLoadQuery`의 결과는 form이 읽으므로 그대로 두고 갱신 실패로 센다. 다시 시도 버튼의 요청이 거부되면 그 버튼을 감싼 error boundary가 받고, 숨긴 값은 계속 숨긴다. 이때도 `useRefreshedLazyLoadQuery`의 결과는 남으므로 form의 입력이 유지된다.
+- **Values that must not be shown old**: `useIsRefreshFailed(query, variables)`가 true인 동안 남은 양과 화면에 보이는 한도 자리에는 `<BAIRefreshFailureNotice isContentHidden />`을 보인다. 권한이 필요한 동작은 권한을 확인하지 못했다는 이유와 함께 비활성으로 두고, 권한이 없는 것처럼 보이게 하지 않는다(ADR 0049). launch form의 입력 범위와 허용된 folder host는 그대로 둔다. manager가 검사하고, 목록이 비면 사용자가 고른 folder가 빠지기 때문이다. 보관한 목록의 행별 동작도 manager가 검사하고 목록을 계속 쓸 수 있어야 하므로 그대로 둔다.
 - **Default policy**: `fetchPolicy`가 없는 query는 `store-or-network`로 본다. 값이 이 tab에서 바뀔 수 있으면 policy를 적는다.
 - **Component that reads an atom**: jotai atom을 직접 또는 `useBAISettingUserState` 같은 hook으로 읽으면서 `useLazyLoadQuery`를 스스로 부르는 component는 5분 안에 다시 열면 정책과 관계없이 요청을 보내지 않는다. 이 결함은 이 결정보다 먼저 있었고, 설명과 해당 page 목록은 #12328에 있다. `useRefreshedLazyLoadQuery`는 이런 component에서도 요청을 보내고, atom을 읽지 않는 자식 component의 query도 그렇다.
 - **Mutations**: mutation이 바뀐 field를 돌려주는 값은 store에서 갱신되므로 `store-or-network`로 두어도 된다. list는 그렇지 않다. 만들거나 지운 항목이 list를 바꾸지 않기 때문이다. 여러 행이 저마다 작은 query를 보낼 때, 예를 들어 Scheduler 페이지의 project별 resource group 경고는, `store-or-network`로 두고 값을 바꾸는 mutation의 updater에서 `invalidateRecord()`를 호출해 바뀐 record만 다시 요청한다.
@@ -60,18 +64,22 @@ flowchart TD
 - **An age limit of five or 30 minutes**: `queryCacheExpirationTime`이 결과의 나이를 제한한다. 기각한다. 제한보다 오래 읽은 page가 skeleton을 다시 보여 주고, 1분 전에 만든 값은 여전히 보이지 않으며, Relay는 보관 중인 다른 query가 가진 record의 나이를 확인하지 않기 때문이다.
 - **A retained query per page**: router가 방문한 page마다 주 query를 붙잡아 둔다. 기각한다. store option은 모든 page에 적용되는데 이 방법은 page마다 코드가 필요하기 때문이다.
 - **Clearing the records of the existing store**: environment object가 그대로 유지된다. 기각한다. React Relay는 store 밖에서도 environment별로 결과를 보관하고, 그 결과가 계속 읽히기 때문이다.
+- **A hook that wraps `useLazyLoadQuery`**: query마다 자기 실패를 알린다. 기각한다. 100개가 넘는 파일을 바꿔야 하고, 이 hook을 쓰지 않는 query는 여전히 나중에 error로 바뀌기 때문이다.
 
 ## Consequences
 
 - 다시 연 launch form은 새 한도가 도착할 때까지 마지막 한도를 보여 준다.
 - `store-or-network`에서 `useRefreshedLazyLoadQuery`로 바꾼 query는 component가 다시 mount될 때마다 요청을 하나 더 보낸다.
-- 이미 `store-and-network`를 쓰던 query는 그대로 둔다. 갱신이 실패하면 다음 render까지 보관한 결과를 오류 표시 없이 보이고, 그 render에서 error로 바뀐다. 결과가 보관되지 않은 page는 바로 error를 보이므로, 결과를 더 많이 보관하면 이런 page가 늘어난다.
+- 이미 `store-and-network`를 쓰던 query는 그대로 둔다. 갱신이 실패하면 보관한 결과를 안내와 함께 보인다. 결과가 보관되지 않은 page는 error를 보인다.
+- 안내 하나가 page 전체를 대신하므로, 갱신에 실패한 카드나 table의 이름은 알리지 않는다. 열린 modal이나 drawer 안의 실패는 그 뒤의 page에 보인다.
+- 안내는 `queryresource.fetch` log event에 의존하고, Relay를 올릴 때 이 event가 바뀔 수 있다. 그때는 `backend.ai-ui`의 `backgroundRefresh.test.tsx`가 실패한다.
 - page가 memory를 더 쓴다. 20개와 200개의 비교는 #12261에 있다.
 - 바뀌는 값을 기본 policy로 읽는 새 query는 tab을 새로 읽을 때까지 옛 값을 보여 준다. 이를 알려 주는 lint rule은 없으며 review에서 확인한다.
 
 ## 출처
 
 - #12261 — 이 결정의 근거가 된 측정이 있는 issue.
+- #12398 — 갱신 실패와 그 안내.
 - 2026-12-24에 결정함. 개수와 나이 제한이 없는 것은 이 변경에서 고른 기본값이다.
 
 관련: [ADR 0021](0021-per-tab-url-state-for-multi-tab-pages.ko.md) (tab query), [ADR 0053](0053-preloaded-queries-for-click-opened-modals.ko.md) (modal query)

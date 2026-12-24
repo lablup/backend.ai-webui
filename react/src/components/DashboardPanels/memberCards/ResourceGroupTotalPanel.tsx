@@ -20,11 +20,23 @@ import {
   BAISegmentedControlItem,
   BAISkeleton,
   useIsInBAIBoardItem,
+  BAIRefreshFailureNotice,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import { CircleHelp } from 'lucide-react';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+const resourceGroupTotalPanelQuery = graphql`
+  query ResourceGroupTotalPanelQuery(
+    $resourceGroup: String
+    $isSuperAdmin: Boolean!
+  ) {
+    ...TotalResourceWithinResourceGroupFragment
+      @arguments(resourceGroup: $resourceGroup, isSuperAdmin: $isSuperAdmin)
+  }
+`;
 
 const ResourceGroupTotal: React.FC<{
   resourceGroup: string;
@@ -39,18 +51,18 @@ const ResourceGroupTotal: React.FC<{
   };
   const deferredVariables = useDeferredValue(variables);
   const queryRef = useLazyLoadQuery<ResourceGroupTotalPanelQuery>(
-    graphql`
-      query ResourceGroupTotalPanelQuery(
-        $resourceGroup: String
-        $isSuperAdmin: Boolean!
-      ) {
-        ...TotalResourceWithinResourceGroupFragment
-          @arguments(resourceGroup: $resourceGroup, isSuperAdmin: $isSuperAdmin)
-      }
-    `,
+    resourceGroupTotalPanelQuery,
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceGroupTotalPanelQuery>(
+      resourceGroupTotalPanelQuery,
+      deferredVariables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   return (
     <TotalResourceWithinResourceGroup
       queryRef={queryRef}

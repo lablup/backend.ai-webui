@@ -1317,6 +1317,11 @@
     "WARNING": "경고",
     "YouAreAboutToCancelThisVersion": "다음의 버전을 취소하려고 합니다"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "이 내용을 새로 고치지 못했습니다.",
+    "ShowingPreviousContent": "일부 내용을 새로 고치지 못했습니다. 이전 내용이 표시됩니다.",
+    "TryAgain": "다시 시도"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "자원 그룹을 선택해주세요"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}}개 항목의 다운로드가 시작되었습니다.",
     "ChangeFileExtension": "파일 확장자 변경",
     "ChangeFileExtensionDesc": "파일 확장자를 변경하면 파일이 사용 불가능해지거나 올바르게 열리지 않을 수 있습니다. 계속하시겠습니까?",
+    "CouldNotCheckPermission": "권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "CreateANewFile": "새 파일 생성",
     "CreateANewFolder": "새 폴더 생성",
     "CreateFile": "파일 생성",

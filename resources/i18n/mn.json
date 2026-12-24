@@ -1013,6 +1013,7 @@
     "User": "Хэрэглэгч",
     "explorer": {
       "Actions": "Үйлдэл",
+      "CouldNotCheckPermission": "Таны зөвшөөрлийг шалгаж чадсангүй. Дараа дахин оролдоно уу.",
       "EditFile": "Файл засах",
       "EditFileUnsavedChangesDescription": "Хадгалахгүй бол таны өөрчлөлтүүд алдагдах болно.",
       "EditFileUnsavedChangesTitle": "{{fileName}} файлд хийсэн өөрчлөлтүүдийг хадгалах уу?",

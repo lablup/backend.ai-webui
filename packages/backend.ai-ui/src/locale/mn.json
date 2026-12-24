@@ -1317,6 +1317,11 @@
     "WARNING": "Анхааруулга",
     "YouAreAboutToCancelThisVersion": "Та энэ хувилбарыг цуцлах гэж байна"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Энэ агуулгыг шинэчилж чадсангүй.",
+    "ShowingPreviousContent": "Зарим агуулгыг шинэчилж чадсангүй. Өмнөх агуулгыг харуулж байна.",
+    "TryAgain": "Дахин оролдох"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Ресурсын бүлэг сонгох"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}} зүйлийн таталт эхэллээ.",
     "ChangeFileExtension": "Файлын өргөтгөлийг өөрчлөх",
     "ChangeFileExtensionDesc": "Файлын өргөтгөлийг өөрчлөх нь файлыг ашиглах боломжгүй эсвэл буруу нээхэд хүргэж болзошгүй юм. \nТа үргэлжлүүлэхийг хүсч байна уу?",
+    "CouldNotCheckPermission": "Таны зөвшөөрлийг шалгаж чадсангүй. Дараа дахин оролдоно уу.",
     "CreateANewFile": "Шинэ файл үүсгэх",
     "CreateANewFolder": "Шинэ хавтас үүсгэх",
     "CreateFile": "Файл үүсгэх",

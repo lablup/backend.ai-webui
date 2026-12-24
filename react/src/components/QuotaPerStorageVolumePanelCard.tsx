@@ -18,6 +18,8 @@ import {
   BAISkeleton,
   convertToDecimalUnit,
   useRefreshedLazyLoadQuery,
+  BAIRefreshFailureNotice,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -55,6 +57,34 @@ interface QuotaScopeContentProps {
 // selected volume. Wrapped in a Suspense boundary by the parent so switching
 // to an uncached host shows a loading indicator while in flight, while cache
 // hits commit synchronously without any spinner flash.
+const quotaPerStorageVolumePanelCardQuery = graphql`
+  query QuotaPerStorageVolumePanelCardQuery(
+    $project_quota_scope_id: String!
+    $user_quota_scope_id: String!
+    $storage_host_name: String!
+    $skipQuotaScope: Boolean!
+  ) {
+    project_quota_scope: quota_scope(
+      quota_scope_id: $project_quota_scope_id
+      storage_host_name: $storage_host_name
+    ) @skip(if: $skipQuotaScope) {
+      details {
+        usage_bytes
+        hard_limit_bytes
+      }
+    }
+    user_quota_scope: quota_scope(
+      quota_scope_id: $user_quota_scope_id
+      storage_host_name: $storage_host_name
+    ) @skip(if: $skipQuotaScope) {
+      details {
+        usage_bytes
+        hard_limit_bytes
+      }
+    }
+  }
+`;
+
 const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
   selectedVolumeInfo,
 }) => {
@@ -77,48 +107,31 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
       {},
     );
   const userId = myUserV2?.entityId;
+  const quotaVariables = {
+    project_quota_scope_id: addQuotaScopeTypePrefix(
+      'project',
+      currentProject?.id || '',
+    ),
+    user_quota_scope_id: addQuotaScopeTypePrefix('user', userId || ''),
+    storage_host_name: selectedVolumeInfo?.id || '',
+    skipQuotaScope:
+      currentProject?.id === undefined ||
+      userId === undefined ||
+      !selectedVolumeInfo?.id,
+  };
   const { project_quota_scope, user_quota_scope } =
     useRefreshedLazyLoadQuery<QuotaPerStorageVolumePanelCardQuery>(
-      graphql`
-        query QuotaPerStorageVolumePanelCardQuery(
-          $project_quota_scope_id: String!
-          $user_quota_scope_id: String!
-          $storage_host_name: String!
-          $skipQuotaScope: Boolean!
-        ) {
-          project_quota_scope: quota_scope(
-            quota_scope_id: $project_quota_scope_id
-            storage_host_name: $storage_host_name
-          ) @skip(if: $skipQuotaScope) {
-            details {
-              usage_bytes
-              hard_limit_bytes
-            }
-          }
-          user_quota_scope: quota_scope(
-            quota_scope_id: $user_quota_scope_id
-            storage_host_name: $storage_host_name
-          ) @skip(if: $skipQuotaScope) {
-            details {
-              usage_bytes
-              hard_limit_bytes
-            }
-          }
-        }
-      `,
-      {
-        project_quota_scope_id: addQuotaScopeTypePrefix(
-          'project',
-          currentProject?.id || '',
-        ),
-        user_quota_scope_id: addQuotaScopeTypePrefix('user', userId || ''),
-        storage_host_name: selectedVolumeInfo?.id || '',
-        skipQuotaScope:
-          currentProject?.id === undefined ||
-          userId === undefined ||
-          !selectedVolumeInfo?.id,
-      },
+      quotaPerStorageVolumePanelCardQuery,
+      quotaVariables,
     );
+  if (
+    useIsRefreshFailed<QuotaPerStorageVolumePanelCardQuery>(
+      quotaPerStorageVolumePanelCardQuery,
+      quotaVariables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
 
   if (!selectedVolumeInfo?.capabilities?.includes('quota')) {
     return (

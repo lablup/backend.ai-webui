@@ -1013,6 +1013,7 @@
     "User": "用户",
     "explorer": {
       "Actions": "行动",
+      "CouldNotCheckPermission": "无法确认您的权限。请稍后重试。",
       "EditFile": "编辑文件",
       "EditFileUnsavedChangesDescription": "如果您不保存，您的更改将会丢失。",
       "EditFileUnsavedChangesTitle": "您要保存对 {{fileName}} 所做的更改吗？",

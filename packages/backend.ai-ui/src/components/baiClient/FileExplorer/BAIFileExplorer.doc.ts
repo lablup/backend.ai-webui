@@ -164,6 +164,12 @@ export const docs = {
       default: 'false',
     },
     {
+      name: 'disabledReason',
+      type: 'string',
+      description:
+        'Tooltip of the actions that are off, when the reason is not a missing permission. The per-row edit action is then shown disabled instead of left out.',
+    },
+    {
       name: 'onChangeFetchKey',
       type: '(fetchKey: string) => void',
       description:

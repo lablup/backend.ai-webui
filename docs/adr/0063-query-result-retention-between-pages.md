@@ -5,6 +5,7 @@
 - The Relay store keeps the results of the last 200 queries that no mounted component uses, without an age limit.
 - A page opened again renders its last result at once when its query uses `store-and-network`, and requests a new one.
 - `store-or-network` is only for values that do not change in this tab, because it sends no request while the store has the result.
+- When the refresh of a shown result fails, the result stays, and a notice with a retry button says that it is the previous one.
 - When a second client signs in without a page reload, `react/src/RelayEnvironment.ts` replaces the Relay environment, so the new account starts with an empty store.
 
 ## Context
@@ -40,7 +41,10 @@ flowchart TD
 | `store-or-network`          | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID                                                                                                               |
 | `network-only`              | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists", and a list a form fills its fields from, because a list that changes after the first render would reset what the user typed |
 
-- **Failed refresh**: When the refresh of a `store-and-network` query fails, Relay records the error but does not render the component again. The kept result stays on the screen without an error sign until the component renders for another reason, such as a selected row. That render throws the error, and an error replaces the component and the form around it. `useRefreshedLazyLoadQuery` in `backend.ai-ui` also shows the kept result and requests a new one, but a failed refresh leaves the kept result on the screen.
+- **Failed refresh**: When the request behind a kept result fails, the result stays usable and one notice at the top of the page says that it is the previous content. Its retry button requests only the failed queries, and nothing is retried by itself. The notice goes when a later request for the same query and variables succeeds, or when the component that shows the result unmounts. This covers `store-and-network`, `loadQuery` with that policy, and `useRefreshedLazyLoadQuery`. A modal or a drawer has no notice of its own unless it renders one for a permission it could not check.
+- **Where the failure is caught**: Relay stores the error of a failed `store-and-network` request and throws it in the next render. `BackgroundRefreshEnvironment` in `backend.ai-ui`, the class of the app's Relay environment, ends such a request with the kept result instead. It reads the policy and the availability from Relay's `queryresource.fetch` log event. A first load, a `network-only` query, an imperative `fetchQuery`, also one that shares the request of a hook, and a mutation get their errors as before.
+- **Denied refresh**: An expired login (401), a 403 and the codes `user_auth_forbidden` and `permission_access_forbidden` are not failed refreshes. A `store-and-network` query throws them at once, so the error boundary replaces the old content. `useRefreshedLazyLoadQuery` keeps its result, because a form reads it, and counts them as a failed refresh. A denied answer to the retry button goes to the error boundary around that button, and a hidden value stays hidden. A result of `useRefreshedLazyLoadQuery` stays then too, so a form keeps its input.
+- **Values that must not be shown old**: While `useIsRefreshFailed(query, variables)` is true, a remaining amount and a displayed limit are replaced by `<BAIRefreshFailureNotice isContentHidden />`, and an action that needs the permission is disabled with the reason that the permission could not be checked, never as if it were missing (ADR 0049). The bounds and the allowed folder hosts of a launch form stay, because the manager checks them and an empty list would drop what the user selected. The row actions of a kept list stay for the same reason: the manager checks them, and the list stays usable.
 - **Default policy**: A query without `fetchPolicy` counts as `store-or-network`. Name the policy when the value can change in this tab.
 - **Component that reads an atom**: A component that reads a jotai atom, directly or through a hook such as `useBAISettingUserState`, and calls `useLazyLoadQuery` itself sends no request when it is opened again within five minutes, whatever the policy is. #12328 describes this defect, which is older than this decision, and lists the pages. `useRefreshedLazyLoadQuery` sends its request there too, and so does a query in a child component that reads no atom.
 - **Mutations**: A value whose mutation returns the changed fields is updated in the store and may stay `store-or-network`. A list is not: a created or deleted item does not change it. When many rows each send the same small query, for example the resource group warning of each project on the Scheduler page, keep them `store-or-network` and call `invalidateRecord()` in the updater of the mutation that changes the value, so only the changed record is requested again.
@@ -60,18 +64,22 @@ flowchart TD
 - **An age limit of five or 30 minutes**: `queryCacheExpirationTime` would bound the age of a result. Rejected, because a page read for longer than the limit would show its skeleton again, a value created a minute ago would still be missing, and Relay does not check the age of records that another kept query holds.
 - **A retained query per page**: The router would keep the main query of each visited page. Rejected, because every page would need code for it, while the store option covers all of them.
 - **Clearing the records of the existing store**: The environment would stay the same object. Rejected, because React Relay keeps results per environment outside the store, and those would still be read.
+- **A hook that wraps `useLazyLoadQuery`**: Each query would report its own failure. Rejected, because more than 100 files would change, and a query that does not use the hook would still turn into an error later.
 
 ## Consequences
 
 - A launch form opened again shows its last limits until the new ones arrive.
 - Queries that moved from `store-or-network` to `useRefreshedLazyLoadQuery` send one more request each time their component mounts again.
-- The queries that already used `store-and-network` keep it. After a failed refresh they show the kept result without an error sign until the next render, which replaces it with an error. A page whose result was not kept shows the error at once, so keeping more results makes this happen on more pages.
+- The queries that already used `store-and-network` keep it. After a failed refresh they show the kept result with the notice. A page whose result was not kept shows the error.
+- One notice speaks for the whole page, so it does not name the card or table whose refresh failed. A failure in an open modal or drawer shows on the page behind it.
+- The notice depends on the `queryresource.fetch` log event, which Relay may change in an upgrade. `backgroundRefresh.test.tsx` in `backend.ai-ui` fails then.
 - The page uses more memory. #12261 holds the comparison between 20 and 200 results.
 - A new query that reads a changing value with the default policy shows an old value until the tab is reloaded. No lint rule reports it; review checks it.
 
 ## Sources
 
 - #12261 — the issue, with the measurement that led to this decision.
+- #12398 — the failed refresh and its notice.
 - Decided 2026-12-24. The number and the missing age limit are defaults chosen for that change.
 
 Related: [ADR 0021](0021-per-tab-url-state-for-multi-tab-pages.md) (tab queries), [ADR 0053](0053-preloaded-queries-for-click-opened-modals.md) (modal queries)

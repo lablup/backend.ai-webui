@@ -1317,6 +1317,11 @@
     "WARNING": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
     "YouAreAboutToCancelThisVersion": "Πρόκειται να ακυρώσετε αυτήν την έκδοση"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Δεν ήταν δυνατή η ανανέωση αυτού του περιεχομένου.",
+    "ShowingPreviousContent": "Δεν ήταν δυνατή η ανανέωση μέρους του περιεχομένου. Εμφανίζεται το προηγούμενο περιεχόμενο.",
+    "TryAgain": "Δοκιμάστε ξανά"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Επιλέξτε ομάδα πόρων"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "Ξεκίνησε η λήψη {{count}} στοιχείων.",
     "ChangeFileExtension": "Αλλαγή επέκτασης αρχείου",
     "ChangeFileExtensionDesc": "Η αλλαγή της επέκτασης του αρχείου μπορεί να προκαλέσει λανθασμένα το αρχείο. \nΘέλετε να προχωρήσετε;",
+    "CouldNotCheckPermission": "Δεν ήταν δυνατός ο έλεγχος των δικαιωμάτων σας. Δοκιμάστε ξανά αργότερα.",
     "CreateANewFile": "Δημιουργία νέου αρχείου",
     "CreateANewFolder": "Δημιουργήστε ένα νέο φάκελο",
     "CreateFile": "Δημιουργία αρχείου",

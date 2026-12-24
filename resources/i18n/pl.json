@@ -1013,6 +1013,7 @@
     "User": "Użytkownik",
     "explorer": {
       "Actions": "działania",
+      "CouldNotCheckPermission": "Nie udało się sprawdzić uprawnień. Spróbuj ponownie później.",
       "EditFile": "Edytuj plik",
       "EditFileUnsavedChangesDescription": "Twoje zmiany zostaną utracone, jeśli ich nie zapiszesz.",
       "EditFileUnsavedChangesTitle": "Czy chcesz zapisać zmiany wprowadzone w {{fileName}}?",

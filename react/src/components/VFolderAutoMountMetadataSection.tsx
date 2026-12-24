@@ -20,6 +20,7 @@ import {
   BAIText,
   useErrorMessageResolver,
   useMutationWithPromise,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
@@ -250,6 +251,27 @@ const VFolderAutoMountMetadataSection: React.FC<
   );
 };
 
+const permissionQuery = graphql`
+  query VFolderAutoMountMetadataSectionPermissionQuery(
+    $scopeType: String!
+    $scopeId: UUID!
+  ) {
+    myScopePermissions(
+      input: {
+        target: {
+          scopeType: $scopeType
+          scopeId: $scopeId
+          entityType: "vfolder_auto_mount"
+        }
+      }
+    ) {
+      item {
+        permissions
+      }
+    }
+  }
+`;
+
 /** The section's actions, each disabled with a reason without its permission. */
 const PermissionCheckedHeader: React.FC<{
   scope: AutoMountScope;
@@ -257,37 +279,25 @@ const PermissionCheckedHeader: React.FC<{
   buildActions: BuildActions;
 }> = ({ scope, title, buildActions }) => {
   const { t } = useTranslation();
+  const variables = {
+    scopeType: scope.scopeType === 'PROJECT' ? 'project' : 'user',
+    scopeId: scope.scopeId,
+  };
   const { myScopePermissions } =
     useLazyLoadQuery<VFolderAutoMountMetadataSectionPermissionQuery>(
-      graphql`
-        query VFolderAutoMountMetadataSectionPermissionQuery(
-          $scopeType: String!
-          $scopeId: UUID!
-        ) {
-          myScopePermissions(
-            input: {
-              target: {
-                scopeType: $scopeType
-                scopeId: $scopeId
-                entityType: "vfolder_auto_mount"
-              }
-            }
-          ) {
-            item {
-              permissions
-            }
-          }
-        }
-      `,
-      {
-        scopeType: scope.scopeType === 'PROJECT' ? 'project' : 'user',
-        scopeId: scope.scopeId,
-      },
+      permissionQuery,
+      variables,
       { fetchPolicy: 'store-and-network' },
     );
+  const isRefreshFailed =
+    useIsRefreshFailed<VFolderAutoMountMetadataSectionPermissionQuery>(
+      permissionQuery,
+      variables,
+    );
   const permissions = myScopePermissions?.item.permissions ?? [];
-  const reason =
-    scope.scopeType === 'PROJECT'
+  const reason = isRefreshFailed
+    ? t('data.explorer.CouldNotCheckPermission')
+    : scope.scopeType === 'PROJECT'
       ? t('autoMount.NoPermissionToSetProjectAutoMount')
       : t('autoMount.NoPermissionToSetAutoMount');
 
@@ -296,7 +306,9 @@ const PermissionCheckedHeader: React.FC<{
       title={title}
       showActions="always"
       actions={buildActions((permission) =>
-        _.includes(permissions, permission) ? undefined : { reason },
+        !isRefreshFailed && _.includes(permissions, permission)
+          ? undefined
+          : { reason },
       )}
     />
   );

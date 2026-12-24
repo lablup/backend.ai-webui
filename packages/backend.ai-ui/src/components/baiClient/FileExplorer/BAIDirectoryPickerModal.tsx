@@ -4,6 +4,7 @@
  */
 import { BAIDirectoryPickerModalQuery } from '../../../__generated__/BAIDirectoryPickerModalQuery.graphql';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import { useIsRefreshFailed } from '../../../relay/useFailedRefresh';
 import BAIFlex from '../../BAIFlex';
 import BAIModal, { BAIModalProps } from '../../BAIModal';
 import BAIText from '../../BAIText';
@@ -93,7 +94,13 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
       BAIDirectoryPickerQuery,
       queryRef,
     );
-  const canUpdateContent = _.includes(vfolderV2?.permissions, 'UPDATE');
+  // An old permission must not keep an action enabled.
+  const isRefreshFailed = useIsRefreshFailed<BAIDirectoryPickerModalQuery>(
+    BAIDirectoryPickerQuery,
+    queryRef.variables,
+  );
+  const canUpdateContent =
+    !isRefreshFailed && _.includes(vfolderV2?.permissions, 'UPDATE');
   const hostPermissions = _.find(myStorageHostPermissions?.items, {
     host: vfolderV2?.host,
   })?.permissions;
@@ -138,6 +145,11 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
         enableCreate={hasHostPermission('CREATE_VFOLDER')}
         enableRename={hasHostPermission('MODIFY_VFOLDER')}
         enableDelete={hasHostPermission('DELETE_VFOLDER')}
+        disabledReason={
+          isRefreshFailed
+            ? t('comp:FileExplorer.CouldNotCheckPermission')
+            : undefined
+        }
       />
     </BAIModal>
   );
