@@ -18,6 +18,7 @@
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import {
+  clearUnconfirmedLogout,
   isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from '../helper/unconfirmedLogout';
@@ -393,6 +394,21 @@ describe('performLogoutCleanup (via useLogout)', () => {
     sessionStorage.clear();
 
     expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+  });
+
+  it('leaves no record when another tab signs in before the request fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockImplementation(async () => {
+      clearUnconfirmedLogout(ENDPOINT);
+      throw new Error('manager unreachable');
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 
   it('keeps the unconfirmed logout of another server', async () => {
