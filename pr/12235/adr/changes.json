@@ -1,0 +1,27 @@
+{
+  "base": "26.10",
+  "head": "chore/cherry-pick-12225-26.10",
+  "baseSha": "3ff8bce108447eb43d0964114a4e5b150008e07e",
+  "headSha": "6207a2e567c2d91a094cb9942e0bd187cb3a7f57",
+  "adrs": [
+    {
+      "id": "0057",
+      "status": "modified",
+      "title": "Launcher route token removal from the URL",
+      "files": {
+        "en": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
