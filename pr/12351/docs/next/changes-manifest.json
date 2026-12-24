@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T14:23:31.359Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 3,
+        "changes": 17,
+        "added": 8,
+        "modified": 7,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "header",
+          "title": "Top Bar",
+          "status": "modified",
+          "url": "next/en/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/header/header.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "9a2bcc4879ac",
+            "f3da4ab28723",
+            "18fd2131b9fe",
+            "641ed21ea225"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 4,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "7892dd909062",
+            "6faaf628efc9",
+            "2e641fbba6f2",
+            "e37d1819e1bc",
+            "ebbb1c34c965",
+            "02f089ed94d3",
+            "e574f18f19e0",
+            "d863fc42b051"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "User Settings",
+          "status": "modified",
+          "url": "next/en/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/user_settings/user_settings.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "5978a6093ef5",
+            "83068444a323",
+            "c2c3b8cfdbd6",
+            "54e34a778407",
+            "9dd7c14b75d4"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 3,
+        "changes": 20,
+        "added": 8,
+        "modified": 10,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "header",
+          "title": "トップバー",
+          "status": "modified",
+          "url": "next/ja/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/header/header.md",
+          "counts": {
+            "added": 2,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "db0a91bae1a7",
+            "26ac3e5a5335",
+            "b5b997fe77ff",
+            "d358bf14831c",
+            "1b3be4c89e51"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 4,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "133e9abe43ad",
+            "5aec98323e56",
+            "102053b5c909",
+            "50ed96c4bc58",
+            "00ef107e4294",
+            "0b8214245dd1",
+            "6c5d00aa6800",
+            "a74e4cf9aafd",
+            "44986ed927ee"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ユーザー設定",
+          "status": "modified",
+          "url": "next/ja/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
+          "counts": {
+            "added": 2,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "dbd4e90e8da2",
+            "a012b8461217",
+            "505bdbcb524f",
+            "4dcf9fa4798a",
+            "99540d0020b3",
+            "426e7d906f18"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 3,
+        "changes": 22,
+        "added": 8,
+        "modified": 12,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "header",
+          "title": "상단 바",
+          "status": "modified",
+          "url": "next/ko/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/header/header.md",
+          "counts": {
+            "added": 2,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "eb400dc9a46b",
+            "b28b06ef4299",
+            "f28d688a8d6c",
+            "20409daccf7d",
+            "fadc9353a057",
+            "ad8894d70341",
+            "674a15af9ffd",
+            "cc65a9d899e8"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 4,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "d1104c84fb58",
+            "144306a1a24d",
+            "72b8da94e0bf",
+            "776ac071b597",
+            "6a848e0e35f0",
+            "054e7f8c9526",
+            "66f9b9e21932",
+            "162889a7e3a4",
+            "15185269473b"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "사용자 설정",
+          "status": "modified",
+          "url": "next/ko/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "f9d972c2fbbd",
+            "9ce15f1a023d",
+            "6e11b82c8a87",
+            "f2e6cf5ec724",
+            "14d75d52bcca"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 3,
+        "changes": 22,
+        "added": 8,
+        "modified": 12,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "header",
+          "title": "แถบด้านบน",
+          "status": "modified",
+          "url": "next/th/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/header/header.md",
+          "counts": {
+            "added": 2,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "da4910adb5b8",
+            "c4ecfe912d84",
+            "5a9c434a609b",
+            "a1e7f70f0397",
+            "10e4ed8ca63b"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 4,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "6cf0e72090f2",
+            "61e99e927153",
+            "6bb136405a3a",
+            "6ee550ccdc6c",
+            "328933fb1a22",
+            "3ea020180fc6",
+            "8a8a6971673b",
+            "e3d5ccac0791",
+            "be9b64ed2183",
+            "2f79999f249e"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ตั้งค่าผู้ใช้",
+          "status": "modified",
+          "url": "next/th/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/user_settings/user_settings.md",
+          "counts": {
+            "added": 2,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "cab423e2bcd6",
+            "c79b5620853b",
+            "58c046e40713",
+            "6f8486f3a44e",
+            "6ca4ea39b5cd",
+            "4374f7b9a330",
+            "f86ece91bce4"
+          ]
+        }
+      ]
+    }
+  }
+}
