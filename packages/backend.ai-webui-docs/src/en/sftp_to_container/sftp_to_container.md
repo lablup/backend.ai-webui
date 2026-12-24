@@ -13,8 +13,9 @@ Backend.AI supports SSH/SFTP connection to the created compute sessions
 
 ## For Linux / Mac
 
-First, create a compute session, then click the app icon (first button) in
-Control, followed by SSH / SFTP icon. Then, a daemon that allows SSH/SFTP access
+First, create a compute session. Click the session name to open the session
+details, click the **See App Dialog** button, and then click the SSH / SFTP icon.
+Then, a daemon that allows SSH/SFTP access
 from inside the container will be initiated, and the WebUI app interacts with
 the daemon through a local proxy service.
 
@@ -71,10 +72,10 @@ each FTP client manual for details.
 
 :::note
 The SSH/SFTP connection port number is randomly assigned each time when a session
-is created. If you want to use a specific SSH/SFTP port number, you can input
-the port number in the "Preferred SSH Port" field in the user settings menu.
-To avoid possible collisions with other services within the compute session,
-it is recommended to specify a port number between 10000-65000. However, if
+is created. If you want to use a specific SSH/SFTP port number, check
+**Try preferred port** in the app dialog and enter a port number between 1025
+and 65534 before you click the SSH / SFTP icon. If the option is not shown, ask
+your administrator to enable it. However, if
 SSH/SFTP connections are made by two or more compute sessions at the same
 time, the second SSH/SFTP connection cannot use the designated port (since
 the first SSH/SFTP connection has already taken it), so a random port number
