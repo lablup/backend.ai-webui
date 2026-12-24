@@ -133,8 +133,7 @@ connection.
 ### Users cannot launch apps like Jupyter Notebook
 
 There may be a problem connecting to the App Proxy service.
-Try to stop and restart the service by referencing the guide on
-start/stop/restart App Proxy service.
+Try stopping and restarting the App Proxy service on the server.
 
 When users report a failure to open SSH/SFTP rather than a web-based app, ask
 them for the exact message shown in the notification: each message points at a
@@ -148,7 +147,7 @@ problem of Docker daemon, there may be a case where the resource occupied by
 Backend.AI does not match with the resource actually used by the container. In this
 case, follow the steps below.
 
-- Login as admin account.
+- Log in with a superadmin account.
 - Visit the **Maintenance** page.
 - Click the **Recalculate Usage** button to manually correct the resource occupancy.
 

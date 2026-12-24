@@ -59,7 +59,7 @@ To create a new custom role:
    - **Description** (optional): Enter a description of the role's purpose
    - **Auto Assign** (optional): When enabled, the role is automatically granted to users when they are added to a scope the role is registered in. Disabled by default.
    - **Scope Type** (required): Select the scope type the role applies to (for example, Domain, Project, or User)
-   - **Target** (required): Choose the specific entity within that scope type. A role is bound to exactly one scope.
+   - **Target** (required): Choose the specific entity within that scope type. A role is bound to exactly one scope. This field is not shown when **Scope Type** is Domain; the role is then bound to your current domain.
 3. Click **OK** to create the role
 
 ![](../images/rbac_create_role_modal.webp)
@@ -105,6 +105,21 @@ To edit a custom role's name, description, or auto-assignment setting:
 
 :::note
 The Edit button is only available for Custom roles. System roles cannot have their name or description modified. The scope cannot be modified after role creation in either case.
+:::
+
+<a id="deactivate-activate-purge-role"></a>
+
+## Deactivate, activate, and purge a role
+
+To stop using a role without deleting it, click **Deactivate** on the role's row in the **Active** list and confirm. The role moves to the **Inactive** list.
+
+Each role in the **Inactive** list has the following actions:
+
+- **Activate**: Returns the role to the **Active** list.
+- **Purge Role**: Permanently deletes the role. To confirm, type the role name in the confirmation modal.
+
+:::danger
+Purging a role cannot be undone.
 :::
 
 <a id="view-role-scopes"></a>
@@ -166,9 +181,8 @@ The **Role Assignments** tab in the role detail drawer shows which users are ass
 
 1. Open the role detail drawer and select the **Role Assignments** tab
 2. Click the **Add User** button
-3. In the modal, search for users by email or name
-4. Select one or more users using the checkboxes
-5. Click **Add** to assign the selected users to the role
+3. In the **Users** field of the modal, search for and select one or more users
+4. Click **Add** to assign the selected users to the role
 
 ![](../images/rbac_add_user_modal.webp)
 
@@ -185,7 +199,7 @@ The system-generated project-admin role (whose **Source** is **System**) cannot 
 
 ![=800px](../images/rbac_system_role_assignments_readonly.webp)
 
-To manage who administers a project, use **Set Project Admin** on the Project page instead. See [Set Project Admin](#set-project-admin) in the Project Admin Features chapter and [Grant Project Admin authority](#grant-project-admin) below.
+To manage who administers a project, use **Set Project Admin** on the **Projects** page instead. See [Set Project Admin](#project-admin-set-project-admin) in the Project Admin Features chapter and [Grant Project Admin authority](#grant-project-admin) below.
 
 <a id="revoke-users-from-a-role"></a>
 
@@ -222,7 +236,7 @@ Creating a project also creates a dedicated project-admin role bound to that pro
 
 ![](../images/rbac_project_admin_role_in_list.webp)
 
-Grant and revoke project admin through the **Set Project Admin** one-click flow on the **Project** admin page, described in [Set Project Admin](#set-project-admin) in the Project Admin Features chapter. The project-admin role is a system role, so its Role Assignments tab here is **read-only** and provided for inspection — you can still open the role to review who currently holds project admin. The **Set Project Admin** modal also links back to this role's detail drawer through its RBAC shortcut.
+Grant and revoke project admin through the **Set Project Admin** one-click flow on the **Projects** page, described in [Set Project Admin](#project-admin-set-project-admin) in the Project Admin Features chapter. The project-admin role is a system role, so its Role Assignments tab here is **read-only** and provided for inspection — you can still open the role to review who currently holds project admin. The **Set Project Admin** modal also links back to this role's detail drawer through its RBAC shortcut.
 
 ![=800px](../images/rbac_project_admin_role_detail.webp)
 

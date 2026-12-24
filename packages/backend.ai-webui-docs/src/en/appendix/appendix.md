@@ -157,9 +157,8 @@ TensorFlow and PyTorch through Backend.AI without unnecessary effort to install 
 
 ## Convert a compute session to a new private Docker image
 
-If you want to convert a running compute session (container) to a new Docker image
-that you can use later to create a new compute session, you need to prepare your
-compute session environment and ask administrators to convert it.
+You can convert a running compute session (container) to a new Docker image
+that you can use later to create a new compute session.
 
 - First, prepare your compute session by installing the packages that you need
   and adjust the configurations as you like.
@@ -179,13 +178,18 @@ the system directory. The contents in your home directory, usually
 `/home/work`, are not saved in converting a compute session to a new
 Docker image.
 :::
-- When your compute session is prepared, please ask an administrator to convert
-  it to a new Docker image. You need to inform them the session name or ID and
-  your email address in the platform.
-- The administrator will convert your compute session to a new Docker image and
-  send you the full image name and tag.
-- You can manually enter the image name in the session launch dialog. The image
-  is private and not be revealed to other users
+- When your compute session is prepared, commit it as described in
+  [Save session commit](#save-session-commit). The new image is listed on the
+  [My Environments](#my-environments) page.
+- The commit action is shown only when an administrator has turned on
+  **Enable container commit** in [System Settings](#system-settings). If it is
+  not shown, ask an administrator to convert the session and send you the full
+  image name and tag.
+- To create a compute session from the image, select it from the environments
+  in the session launcher, or enter its name in the **Image Name (Manual)**
+  field. This field is shown only when an administrator has turned on
+  **Custom image** in System Settings. The image is private and is not revealed
+  to other users.
 
   ![=700px](../images/session-creation-by-specifying-image-name.webp)
 
