@@ -748,13 +748,13 @@ const LoginView: React.FC<{
           const response = await client.query('query { user { email } }', {});
           sessionEmail = response?.user?.email;
         } catch (err: unknown) {
-          // As in connectViaGQL: end only a session the manager refused.
+          // Only a session the manager refused is replaced; any other failure
+          // says nothing about whose session it is.
           const status = (err as { statusCode?: unknown } | null)?.statusCode;
-          if (status === 401 || status === 403) {
-            await client.logout().catch(() => {});
+          if (status !== 401 && status !== 403) {
+            handleGQLError(err, showError);
+            return;
           }
-          handleGQLError(err, showError);
-          return;
         }
         // Exact match on email, as the manager looks a login account up.
         if (sessionEmail !== userId) {
