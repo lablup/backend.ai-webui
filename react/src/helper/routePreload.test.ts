@@ -85,16 +85,10 @@ describe('preloadOnLinkIntent', () => {
   const link = (href: string) => {
     document.body.innerHTML = `<a href="${href}"><span>open</span></a>`;
     const anchor = document.querySelector('a')!;
-    const routerClick = vi.fn((event: Event) => event.preventDefault());
-    anchor.addEventListener('click', routerClick);
-    return { anchor, text: document.querySelector('span')!, routerClick };
+    return { anchor, text: document.querySelector('span')! };
   };
   const over = (target: Element) =>
     target.dispatchEvent(new Event('pointerover', { bubbles: true }));
-  const click = (target: Element) =>
-    target.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true }),
-    );
   let stop = () => {};
   beforeEach(() => {
     stop = preloadOnLinkIntent();
@@ -121,32 +115,10 @@ describe('preloadOnLinkIntent', () => {
     expect(loaded).toEqual([]);
   });
 
-  it('lets the router open a page whose code loaded', async () => {
-    const { anchor, routerClick } = link('/project/default/data');
-    over(anchor);
-    await vi.runAllTimersAsync();
-    click(anchor);
-    expect(routerClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('opens a page whose code failed to load as a new document', async () => {
-    const { anchor, routerClick } = link('/project/default/broken');
-    over(anchor);
-    await vi.runAllTimersAsync();
-    click(anchor);
-    expect(routerClick).not.toHaveBeenCalled();
-  });
-
-  it('keeps the app and starts no download while offline', async () => {
-    const { anchor, routerClick } = link('/project/default/broken');
-    over(anchor);
-    await vi.runAllTimersAsync();
+  it('starts no download while offline', () => {
     vi.stubGlobal('navigator', { onLine: false });
     over(link('/project/default/data').anchor);
-    expect(loaded).toEqual(['broken']);
-    document.body.replaceChildren(anchor);
-    click(anchor);
-    expect(routerClick).toHaveBeenCalledTimes(1);
+    expect(loaded).toEqual([]);
   });
 });
 

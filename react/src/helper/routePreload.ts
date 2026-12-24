@@ -29,17 +29,11 @@ const preloadHandlesOf = (to: To) =>
     .map(({ route }) => route.handle as PreloadRouteHandle | undefined)
     .filter((handle): handle is PreloadRouteHandle => !!handle?.preload);
 
-// The browser keeps a failed module fetch (ADR 0048), so these pages open only
-// in a new document.
-const failedHandles = new Set<PreloadRouteHandle>();
-
 const runPreload = async (handle: PreloadRouteHandle): Promise<boolean> => {
   try {
     await handle.preload?.();
-    failedHandles.delete(handle);
     return true;
   } catch {
-    failedHandles.add(handle);
     return false;
   }
 };
@@ -56,47 +50,32 @@ export const preloadRoute = (to: To): boolean => {
 
 const isOffline = () => navigator.onLine === false;
 
-const inAppLinkOf = (event: Event): HTMLAnchorElement | null => {
-  const link =
-    event.target instanceof Element
-      ? event.target.closest<HTMLAnchorElement>('a[href]')
-      : null;
-  return link?.origin === globalThis.location.origin ? link : null;
-};
-
 /**
  * Preloads the target of any in-app link the pointer enters or the focus
- * reaches, and opens a page whose preload failed as a new document. Listens on
- * the document, so every link component is covered.
+ * reaches. Listens on the document, so every link component is covered.
  */
 export const preloadOnLinkIntent = (): (() => void) => {
   let lastLink: HTMLAnchorElement | null = null;
   const handleIntent = (event: Event) => {
-    const link = inAppLinkOf(event);
-    if (link && link !== lastLink && !isOffline()) preloadRoute(link.pathname);
-    lastLink = link;
-  };
-  const handleClick = (event: Event) => {
-    const link = inAppLinkOf(event);
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('a[href]')
+        : null;
     if (
       link &&
-      // Without a network the new document would replace the app with nothing.
-      !isOffline() &&
-      preloadHandlesOf(link.pathname).some((handle) =>
-        failedHandles.has(handle),
-      )
+      link !== lastLink &&
+      link.origin === globalThis.location.origin &&
+      !isOffline()
     ) {
-      // Keeps the router from handling it, so the browser follows the link.
-      event.stopPropagation();
+      preloadRoute(link.pathname);
     }
+    lastLink = link;
   };
   document.addEventListener('pointerover', handleIntent);
   document.addEventListener('focusin', handleIntent);
-  document.addEventListener('click', handleClick, { capture: true });
   return () => {
     document.removeEventListener('pointerover', handleIntent);
     document.removeEventListener('focusin', handleIntent);
-    document.removeEventListener('click', handleClick, { capture: true });
   };
 };
 
@@ -129,7 +108,7 @@ const isConnectionLimited = () => {
 
 /**
  * Downloads the code of `paths` one page at a time while the browser is idle.
- * Stops at the first failure: each failed page would need a new document.
+ * Stops at the first failure: the browser keeps it until a reload (ADR 0048).
  * Returns a function that stops before the next page.
  */
 export const preloadRoutesWhenIdle = (paths: string[]): (() => void) => {
