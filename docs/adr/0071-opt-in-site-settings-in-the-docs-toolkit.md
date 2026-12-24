@@ -89,7 +89,7 @@ flowchart LR
 - **Hosting redirects from old addresses**: the toolkit would need no change. It is rejected because a redirect rule cannot see the `#id` part, and a site in an air-gapped network has no such hosting.
 - **`<base href>` on each page**: links could then stay as they are. It is rejected because `<base>` also changes `#id` links on the page itself, which would leave the page.
 - **A separate toolkit for other products**: it could take their conventions as defaults. It is rejected because each fix to search, navigation, and accessibility would have to be made twice.
-- **An inverted index per section**: it needs no scan. It is rejected because its term lists made the Korean index of a 67-page manual about twice as large after compression as the plain text, and the scan takes a few milliseconds.
+- **An inverted index per section**: it needs no scan. It is rejected because its term lists made the Korean index of a 67-page manual about twice as large after compression as the plain text.
 
 ## Consequences
 

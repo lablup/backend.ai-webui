@@ -40,23 +40,30 @@ function dedent(line: string, columns: number): string {
 
 /**
  * The column where the list item around an indented line starts its text, 0
- * outside a list, or null when the line is indented code.
+ * outside a list, or null when the line is indented code. With `callouts`, the
+ * body of a `!!!` callout that is not converted yet counts like a list item.
  */
-function contentColumn(lines: readonly string[], index: number): number | null {
+function contentColumn(
+  lines: readonly string[],
+  index: number,
+  callouts = false,
+): number | null {
   const indent = indentOf(lines[index]);
   let outer = indent;
   for (let i = index - 1; i >= 0 && outer > 0; i--) {
     if (!lines[i].trim() || indentOf(lines[i]) >= outer) continue;
     outer = indentOf(lines[i]);
     const item = LIST_ITEM_RE.exec(lines[i]);
-    if (!item) continue;
-    // Text more than 4 columns after the marker is code inside the item.
-    const marker = outer + item[1].length;
-    const text =
-      marker + indentOf(lines[i].slice(item[0].length - item[2].length));
-    const column = text - marker > 4 ? marker + 1 : text;
+    let column = outer + 4;
+    if (item) {
+      // Text more than 4 columns after the marker is code inside the item.
+      const marker = outer + item[1].length;
+      const text =
+        marker + indentOf(lines[i].slice(item[0].length - item[2].length));
+      column = text - marker > 4 ? marker + 1 : text;
+    } else if (!callouts || !CALLOUT_RE.test(lines[i])) continue;
     if (column > indent) continue;
-    if (contentColumn(lines, i) === null) return null;
+    if (contentColumn(lines, i, callouts) === null) return null;
     return indent - column > 3 ? null : column;
   }
   return indent > 3 ? null : 0;
@@ -142,6 +149,7 @@ function replaceDiagrams(
   markdown: string,
   render: (file: string, alt: string) => string,
   report: (problem: string) => void = () => {},
+  callouts = false,
 ): string {
   const lines = markdown.split("\n");
   const inCode = fencedCodeLines(lines);
@@ -149,7 +157,7 @@ function replaceDiagrams(
   for (let i = 0; i < lines.length; i++) {
     const column =
       !inCode[i] && DIAGRAM_MARK_RE.test(lines[i])
-        ? contentColumn(lines, i)
+        ? contentColumn(lines, i, callouts)
         : null;
     const open = column === null ? null : DIAGRAM_OPEN_RE.exec(lines[i]);
     const file = open?.[2] ?? "";
@@ -237,10 +245,16 @@ export function convertDiagrams(
 }
 
 /** Diagrams as plain images, for the published `.md` copy. */
-export function diagramsToImages(markdown: string, baseUrl: string): string {
+export function diagramsToImages(
+  markdown: string,
+  baseUrl: string,
+  callouts = false,
+): string {
   return replaceDiagrams(
     markdown,
     (file, alt) => `![${alt.replace(/[[\]]/g, "\\$&")}](${baseUrl}/${file})`,
+    undefined,
+    callouts,
   );
 }
 

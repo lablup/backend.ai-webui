@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { loadToolkitConfig, resolveConfig } from "./config.js";
 import {
   convertDiagrams,
+  diagramsToImages,
   convertCallouts,
   imageFolder,
 } from "./site-syntax.js";
@@ -209,6 +210,14 @@ describe("diagrams and shared images", () => {
       assert.deepEqual(problems(text), [text, []]);
     }
     assert.match(problems(`para\n\n   ${block("a.svg")}`)[0], /\n<figure/);
+  });
+
+  it("shows a diagram in a callout as an image in the published Markdown", () => {
+    const text = `!!! note\n\n    - a\n\n      ${block("a.svg").replace("\n", "\n      ")}\n    ${block("b.svg")}`;
+    const markdown = diagramsToImages(text, "/x", true);
+    assert.match(markdown, /\n {6}!\[A\]\(\/x\/a\.svg\)/);
+    assert.match(markdown, /\n {4}!\[A\]\(\/x\/b\.svg\)/);
+    assert.equal(diagramsToImages(text, "/x"), text);
   });
 
   it("reports a block that is not closed and keeps the text after it", () => {

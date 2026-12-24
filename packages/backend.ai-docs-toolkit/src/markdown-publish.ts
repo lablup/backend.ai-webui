@@ -26,6 +26,8 @@ export interface PublishMarkdownOptions {
   resolveFileLink?: (
     href: string,
   ) => { slug: string | undefined; hash: string } | null;
+  /** `markdown.callouts`: a block in the body of a `!!!` callout is not code. */
+  callouts?: boolean;
   /** `markdown.diagrams`: show diagram blocks as images of this folder. */
   diagramFolder?: string;
   /** Clock for `|year|` / `|date|` / `|version_date|`; tests pin it. */
@@ -166,7 +168,11 @@ export function rewriteMarkdownForPublish(
   );
 
   if (opts.diagramFolder) {
-    body = diagramsToImages(body, `${rootPrefix}${opts.diagramFolder}`);
+    body = diagramsToImages(
+      body,
+      `${rootPrefix}${opts.diagramFolder}`,
+      opts.callouts,
+    );
   }
 
   return { markdown: frontmatter + body, crossPageLinks };

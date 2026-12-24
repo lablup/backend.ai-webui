@@ -1568,6 +1568,7 @@ async function buildLanguage(args: {
                 ? anchorPageResolver(anchorRegistry, chapters[i].slug)
                 : () => undefined,
             rootPrefix: markdownRoot(chapters[i].slug),
+            callouts: config.markdown?.callouts,
             diagramFolder:
               config.markdown?.diagrams &&
               imageFolder("markdown.diagrams", config.markdown.diagrams),
