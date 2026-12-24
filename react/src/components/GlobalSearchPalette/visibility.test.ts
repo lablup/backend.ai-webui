@@ -180,6 +180,20 @@ describe('isHitVisible', () => {
     ).toBe(false);
   });
 
+  it('keeps the setting of the other System Settings tab when `settings` is blocked', () => {
+    expect(
+      isHitVisible(
+        hitById(
+          'setting:/admin/system-settings#maintenance.SystemAnnouncement',
+        ),
+        makeCtx({
+          isSuperAdmin: true,
+          blockedMenuKeys: new Set(['settings']),
+        }),
+      ),
+    ).toBe(true);
+  });
+
   it('lets actions bring their own gate', () => {
     expect(isHitVisible(makeAction(), makeCtx())).toBe(true);
     expect(

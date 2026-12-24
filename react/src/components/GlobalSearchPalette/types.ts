@@ -88,8 +88,8 @@ export interface SearchContext {
   config: SearchConfigFlags;
   /** Menu keys `useWebUIMenuItems()` emitted. */
   visibleMenuKeys: ReadonlySet<string>;
-  /** Disabled by the `inactiveList` setting — hidden from search. Holds the
-   * list's own keys too: `settings` disables a tab, not a menu entry. */
+  /** Disabled by the `inactiveList` setting — hidden from search. Includes
+   * `settings`, which disables a tab rather than a menu entry. */
   disabledMenuKeys: ReadonlySet<string>;
   /** The `blockList` setting: removed from the menu outright, so a whitelisted
    * page has to be checked against it separately. */

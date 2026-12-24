@@ -157,6 +157,17 @@ describe('buildHits', () => {
       param: 'tab',
       key: 'configurations',
     });
+    const announcement = _.find(hits, {
+      labelKey: 'maintenance.SystemAnnouncement',
+    });
+    expect(announcement?.target?.search).toEqual({
+      tab: 'settings',
+      setting: 'maintenance.SystemAnnouncement',
+    });
+    expect(announcement?.breadcrumbKeys).toEqual([
+      'webui.menu.SystemSettings',
+      'maintenance.Announcement',
+    ]);
   });
 
   it('carries the group on auxiliaryData so Astryx can auto-group', () => {

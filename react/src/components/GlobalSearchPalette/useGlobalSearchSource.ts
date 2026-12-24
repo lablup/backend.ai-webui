@@ -94,7 +94,8 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
         _.filter([...generalMenu, ...adminMenu], 'disabled'),
         (item) => item.key as string,
       ),
-      ...(inactiveList ?? []),
+      // `settings` has no menu entry to be disabled, only a tab.
+      ...(_.includes(inactiveList, 'settings') ? ['settings'] : []),
     ]),
     blockedMenuKeys: new Set(blockList ?? []),
     t: translate,

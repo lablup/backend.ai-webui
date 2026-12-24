@@ -157,11 +157,10 @@ const makeSettingHit = (
     kind: 'settingItem',
     label: t(setting.key),
     labelKey: setting.key,
-    breadcrumbKeys: _.compact([
-      entry.labelKey,
-      tab?.labelKey,
-      setting.groupKey,
-    ]),
+    // A default tab named after its page is one crumb, not two.
+    breadcrumbKeys: _.uniq(
+      _.compact([entry.labelKey, tab?.labelKey, setting.groupKey]),
+    ),
     target: {
       path,
       search: {
