@@ -466,7 +466,7 @@ Click on a deployment name in the Deployments list to view detailed information 
 
 The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:
 
-- **Deployment is ready**: Shown when the deployment's status is **Ready**, it has a current revision, and at least one replica is running. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
+- **Deployment is ready**: Shown when the deployment's status is **Ready**, it has a revision, and at least one replica is running. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
 - **Private deployment - use an access token to access the endpoint.**: Shown when **Open to Public** is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an **Add Access Token** button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See [Access Tokens](#generating-tokens).
 - **No revision is deployed - add a revision to activate this service.**: Shown when the deployment has no current revision. Click `Add Revision` to create the first revision and activate the service.
 - **The desired replica count is 0, so the deployment is unavailable. Set it to 1 or more to start serving requests.**: Shown when **Desired Replicas** is 0. Click **Edit** on the **Basic Information** card and set **Desired Replicas** to 1 or more.
