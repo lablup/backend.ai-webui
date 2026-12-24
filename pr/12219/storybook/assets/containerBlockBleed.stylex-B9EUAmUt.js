@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";var t;function n(){return(n=e((()=>{t={publish:{"--_container-bleed-block-start":`x19rxvyz xlimi1b x1o1bq0k`,"--_container-bleed-block-end":`x1t5kaiv x1506i8g x3z1glp`,$$css:!0}}})))()}export{n,t};
