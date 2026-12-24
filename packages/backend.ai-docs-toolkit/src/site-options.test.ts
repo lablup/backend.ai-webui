@@ -196,7 +196,8 @@ describe("diagrams and shared images", () => {
       const web = await build(
         `website:\n  pageUrls: ${mode}\n  sharedImageDirs: [shared/images]\n`,
         {
-          "top.md": "# Top\n\n![A](../shared/images/one.svg)\n",
+          "top.md":
+            "# Top\n\n![A](../shared/images/one.svg)\n\nWrite `![x](../shared/images/x.svg)`.\n",
           "guide/deep.md":
             "# Deep\n\n![A](../../shared/images/one.svg)\n\n![B](../shared/images/one.svg)\n",
           "shared/images/one.svg": SVG,
@@ -208,6 +209,8 @@ describe("diagrams and shared images", () => {
       assert.equal(pages.length, 4);
       for (const page of pages) {
         const text = fs.readFileSync(path.join(web, "en", page), "utf-8");
+        if (/top/.test(page))
+          assert.ok(text.includes("](../shared/images/x.svg)"));
         const found = [...text.matchAll(/(?:src="|\]\()([^")]*one\.svg)/g)];
         assert.equal(found.length, /deep/.test(page) ? 2 : 1, page);
         for (const [, src] of found) {

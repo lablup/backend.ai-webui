@@ -56,8 +56,10 @@ const TEMPLATE_VAR_RE =
 const splitLines = (text: string): string[] => text.split(/(?<=\n)/);
 
 /** Apply `rewrite` to everything outside fenced blocks and inline code spans. */
-const mapProse = (text: string, rewrite: (prose: string) => string): string =>
-  mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
+export const mapProse = (
+  text: string,
+  rewrite: (prose: string) => string,
+): string => mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
 
 /** Code spans never cross a blank line, so match them paragraph by paragraph. */
 function mapParagraphs(

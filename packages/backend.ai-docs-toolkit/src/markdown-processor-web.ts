@@ -36,6 +36,7 @@ import {
   sharedFolders,
 } from "./site-syntax.js";
 import { mapOutsideCode } from "./code-fences.js";
+import { mapProse } from "./markdown-publish.js";
 import {
   createHeadingIds,
   FRAME_IDS,
@@ -110,7 +111,9 @@ function rewriteImagePathsForWeb(
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
-  return mapOutsideCode(markdown, (prose) => prose.replace(
+  // Without shared folders, paths in inline code are rewritten as before.
+  const mapText = shared.length > 0 ? mapProse : mapOutsideCode;
+  return mapText(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       // Skip already-absolute URLs
