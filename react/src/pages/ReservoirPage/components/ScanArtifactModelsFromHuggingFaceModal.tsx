@@ -34,7 +34,6 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
   onRequestClose,
   ...modalProps
 }: ScanArtifactModelsFromHuggingFaceModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { logger } = useBAILogger();

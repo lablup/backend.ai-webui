@@ -93,7 +93,6 @@ type DeploymentTabQueryParams = {
 };
 
 const AdminDeploymentPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
 
   // A single `{ tab, filter, order }` URL state is shared by every tab, plus a

@@ -15,7 +15,6 @@ import { graphql, useFragment } from 'react-relay';
 export const useSessionLiveStat = (
   kernelFrgmt: useSessionNodeLiveStatSessionFragment$key,
 ) => {
-  'use memo';
   const { logger } = useBAILogger();
 
   const session = useFragment(

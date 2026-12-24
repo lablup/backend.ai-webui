@@ -35,7 +35,6 @@ export const useDashboardFilters = (
   boards: DashboardBoardsState,
   project: ProjectContextOrNull,
 ): DashboardFilters => {
-  'use memo';
   const currentDomain = useCurrentDomain();
   const urlProjectId = project?.id ?? null;
   const storedRefresh = activeBoardOf(boards.config).vars.refresh;
@@ -73,7 +72,6 @@ export const useDashboardProject = (): ProjectContextOrNull =>
 
 /** The scope arguments of a custom panel's query: the viewer's own rows on the member page, else the page's project, else the current domain. */
 export const useDashboardQueryScope = () => {
-  'use memo';
   const filters = use(DashboardFilterContext);
   const project = filters?.project ?? null;
   const currentDomain = useCurrentDomain();

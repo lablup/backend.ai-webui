@@ -205,7 +205,6 @@ const DonutChart: React.FC<DonutChartProps> = ({
   onRowClick,
   isPie = false,
 }) => {
-  'use memo';
   const innerRadius = isPie ? 0 : DONUT_INNER_RADIUS;
   const rootRef = useRef<HTMLElement>(null);
   const legendRef = useRef<HTMLElement>(null);

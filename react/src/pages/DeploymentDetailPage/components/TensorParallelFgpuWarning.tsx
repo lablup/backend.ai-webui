@@ -36,7 +36,6 @@ interface TensorParallelFgpuWarningProps {
 const TensorParallelFgpuWarningMessage: React.FC<
   TensorParallelFgpuWarningProps
 > = ({ tpParam, tpValue, fgpuQuantity }) => {
-  'use memo';
   const { t } = useTranslation();
   const kind =
     tpParam && tpValue != null && fgpuQuantity != null && fgpuQuantity > 0
@@ -69,7 +68,6 @@ interface PresetTensorParallelFgpuWarningProps {
 const PresetTensorParallelFgpuWarning: React.FC<
   PresetTensorParallelFgpuWarningProps
 > = ({ presetId }) => {
-  'use memo';
   if (!presetId) return null;
   // An optional warning message must not blank the page when its queries fail.
   return (
@@ -87,7 +85,6 @@ const PresetTensorParallelFgpuWarning: React.FC<
 const PresetTensorParallelFgpuWarningLoader: React.FC<{ presetId: string }> = ({
   presetId,
 }) => {
-  'use memo';
   const data = useLazyLoadQuery<TensorParallelFgpuWarningPresetQuery>(
     graphql`
       query TensorParallelFgpuWarningPresetQuery($id: UUID!) {

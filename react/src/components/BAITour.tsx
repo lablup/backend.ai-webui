@@ -20,7 +20,6 @@ interface BAITourProps extends TourProps {
 const ActiveTargetScroller: React.FC<{
   targets: Array<HTMLElement | null | undefined>;
 }> = ({ targets }) => {
-  'use memo';
   const tour = useTour();
   const activeStepIndex = tour?.activeStepIndex ?? -1;
 
@@ -52,7 +51,6 @@ const BAITour: React.FC<BAITourProps> = ({
   children,
   ...tourProps
 }) => {
-  'use memo';
   return (
     <Tour {...tourProps}>
       {scrollTargets ? <ActiveTargetScroller targets={scrollTargets} /> : null}

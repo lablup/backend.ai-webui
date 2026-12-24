@@ -64,6 +64,15 @@ describe('deploymentStatusCategoryOf', () => {
 });
 
 describe('DeploymentStatusCategoryControl', () => {
+  it('names the group of tabs', () => {
+    render(
+      <DeploymentStatusCategoryControl value="serving" onChange={() => {}} />,
+    );
+    expect(
+      screen.getByRole('radiogroup', { name: 'general.Status' }),
+    ).toBeInTheDocument();
+  });
+
   it('names each tab by its label and describes it with the help text', () => {
     render(
       <DeploymentStatusCategoryControl value="serving" onChange={() => {}} />,

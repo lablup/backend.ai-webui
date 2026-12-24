@@ -42,7 +42,7 @@ interface TerminateSessionModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
-  sessionFrgmts?: TerminateSessionModalFragment$key;
+  sessionsFrgmt?: TerminateSessionModalFragment$key;
   onRequestClose: (success: boolean) => void;
 }
 
@@ -231,11 +231,10 @@ const terminateApp = async (
 };
 
 const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
-  sessionFrgmts,
+  sessionsFrgmt,
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const openTerminateModal = false;
   const { t } = useTranslation();
   const sessions = useFragment(
@@ -258,7 +257,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
         }
       }
     `,
-    sessionFrgmts,
+    sessionsFrgmt,
   );
 
   const [isForce, setIsForce] = useState(false);

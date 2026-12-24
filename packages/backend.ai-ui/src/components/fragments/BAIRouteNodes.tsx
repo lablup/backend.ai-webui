@@ -71,7 +71,6 @@ const BAIRouteNodes = ({
   onClickSchedulingHistory,
   ...tableProps
 }: BAIRouteNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
 

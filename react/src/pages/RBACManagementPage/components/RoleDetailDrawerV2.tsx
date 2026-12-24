@@ -4,8 +4,9 @@
  */
 import { RoleDetailDrawerV2Fragment$key } from '../../../__generated__/RoleDetailDrawerV2Fragment.graphql';
 import { RoleDetailDrawerV2RefetchQuery } from '../../../__generated__/RoleDetailDrawerV2RefetchQuery.graphql';
+import type { RoleFormModalPermissionMatrixQuery } from '../../../__generated__/RoleFormModalPermissionMatrixQuery.graphql';
 import RoleDetailDrawerContentV2 from './RoleDetailDrawerContentV2';
-import RoleFormModal from './RoleFormModal';
+import RoleFormModal, { RoleFormPermissionMatrixQuery } from './RoleFormModal';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
   BAIDrawer,
@@ -18,7 +19,7 @@ import {
 import { SquarePenIcon } from 'lucide-react';
 import React, { Suspense, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useRefetchableFragment } from 'react-relay';
+import { graphql, useQueryLoader, useRefetchableFragment } from 'react-relay';
 
 interface RoleDetailDrawerV2Props extends Omit<
   BAIDrawerProps,
@@ -39,11 +40,14 @@ const RoleDetailDrawerV2: React.FC<RoleDetailDrawerV2Props> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [roleFormQueryRef, loadRoleFormQuery, disposeRoleFormQuery] =
+    useQueryLoader<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+    );
 
   // The page nulls `roleFrgmt` in the same commit that closes the drawer, so
   // the last live ref keeps the body painted through the exit animation.
@@ -86,7 +90,10 @@ const RoleDetailDrawerV2: React.FC<RoleDetailDrawerV2Props> = ({
               icon={<SquarePenIcon aria-hidden />}
               label={t('rbac.EditRole')}
               tooltip={t('rbac.EditRole')}
-              onClick={() => setIsEditModalOpen(true)}
+              clickAction={async () => {
+                loadRoleFormQuery({}, { fetchPolicy: 'network-only' });
+                setIsEditModalOpen(true);
+              }}
             />
           )}
           <BAIFetchKeyButton
@@ -107,13 +114,17 @@ const RoleDetailDrawerV2: React.FC<RoleDetailDrawerV2Props> = ({
         {role && (
           <BAIFlex direction="column" gap="sm" align="stretch">
             <RoleDetailDrawerContentV2 roleNodeFrgmt={role} />
-            <RoleFormModal
-              open={isEditModalOpen}
-              roleNodeFrgmt={role}
-              onRequestClose={() => {
-                setIsEditModalOpen(false);
-              }}
-            />
+            {roleFormQueryRef != null && (
+              <RoleFormModal
+                queryRef={roleFormQueryRef}
+                open={isEditModalOpen}
+                roleNodeFrgmt={role}
+                onRequestClose={() => {
+                  setIsEditModalOpen(false);
+                  disposeRoleFormQuery();
+                }}
+              />
+            )}
           </BAIFlex>
         )}
       </Suspense>

@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 /** Tells the user an AI agent filled the launcher (`bai_prepare_session`). */
 const SessionLauncherAgentPrefillNotice: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { search } = useWebUILocation();
   const prefillId = new URLSearchParams(search).get(AGENT_PREFILL_PARAM);

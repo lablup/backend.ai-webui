@@ -92,7 +92,6 @@ const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
 });
 
 const AdminUsersPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const isTOTPSupported = useSuspendedTOTPSupported();
   const { name: currentDomain, id: currentDomainId } = useCurrentDomain();

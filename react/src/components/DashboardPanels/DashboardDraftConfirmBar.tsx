@@ -25,7 +25,6 @@ const DashboardDraftConfirmBar: React.FC<DashboardDraftConfirmBarProps> = ({
   onApply,
   onDiscard,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIFlex

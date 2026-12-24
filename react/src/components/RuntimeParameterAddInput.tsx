@@ -155,7 +155,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
   onFocus,
   id,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { hideExternalLinks } = useEffectiveLoginConfig();
   const listboxId = useId();

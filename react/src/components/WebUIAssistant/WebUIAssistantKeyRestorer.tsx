@@ -23,8 +23,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const WebUIAssistantKeyRestorer: React.FC<{
   connection: WebUIAssistantConnection;
 }> = ({ connection }) => {
-  'use memo';
-
   const { deploymentId } = connection;
   return deploymentId ? (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
@@ -37,8 +35,6 @@ const WebUIAssistantKeyRestorer: React.FC<{
 const DeploymentTokenRestorer: React.FC<{ deploymentId: string }> = ({
   deploymentId,
 }) => {
-  'use memo';
-
   const { deployment } = useLazyLoadQuery<WebUIAssistantKeyRestorerQuery>(
     graphql`
       query WebUIAssistantKeyRestorerQuery($id: ID!, $limit: Int!) {

@@ -32,7 +32,6 @@ vi.mock('../hooks', async (importOriginal) => ({
 }));
 
 const TestRenderer: React.FC = () => {
-  'use memo';
   const { vfolderV2 } =
     useLazyLoadQuery<VFolderAutoMountMetadataSectionTestQuery>(
       graphql`

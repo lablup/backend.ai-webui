@@ -15,7 +15,6 @@ const SessionMonitorThinBar: React.FC<{
   variant?: SessionMonitorThinBarVariant;
   label: string;
 }> = ({ percent, variant = 'accent', label }) => {
-  'use memo';
   const clamped = Math.max(0, Math.min(100, percent));
   const width = clamped < 1 ? 0 : clamped;
   return (

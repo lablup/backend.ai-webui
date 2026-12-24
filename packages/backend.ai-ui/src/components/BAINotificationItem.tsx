@@ -18,7 +18,6 @@ const BAINotificationItem: React.FC<BAINotificationItemProps> = ({
   className,
   ...itemProps
 }) => {
-  'use memo';
   return (
     <NotificationItem
       {...itemProps}

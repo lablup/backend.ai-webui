@@ -57,7 +57,6 @@ import { useTranslation } from 'react-i18next';
 // rest live in `cards/` (shared by pages), `memberCards/` and `superadminCards/`.
 
 const QuotaPerStorageVolumePanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   useDashboardRefreshQuery(['vhostInfo']);
   return (

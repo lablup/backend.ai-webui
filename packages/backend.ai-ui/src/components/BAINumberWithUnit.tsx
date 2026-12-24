@@ -27,7 +27,6 @@ const BAINumberWithUnit = ({
   postfix,
   comparedValue,
 }: BAINumberWithUnitProps) => {
-  'use memo';
   const convertedByTargetUnit =
     unitType === 'binary'
       ? convertToBinaryUnit(numberUnit, targetUnit, 2, true)

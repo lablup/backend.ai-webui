@@ -109,8 +109,6 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   afterClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

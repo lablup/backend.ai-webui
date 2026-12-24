@@ -118,7 +118,6 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();

@@ -60,7 +60,6 @@ const SchedulingFailures: React.FC<{
   /** Lists only these results, without the donut: the modal a donut row opens. */
   listedResults?: ReadonlyArray<SchedulingFailureResult>;
 }> = ({ range, timeRange, fetchKey, listedResults }) => {
-  'use memo';
   const { t } = useTranslation();
   const [listed, setListed] = useState<SchedulingFailureResult | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
@@ -289,7 +288,6 @@ const SchedulingFailuresPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.SchedulingFailures'),

@@ -29,7 +29,6 @@ const SourceCodeView: React.FC<SourceCodeViewProps> = ({
   language,
   style,
 }) => {
-  'use memo';
   const lang = language.toLowerCase();
   return (
     <CodeBlock

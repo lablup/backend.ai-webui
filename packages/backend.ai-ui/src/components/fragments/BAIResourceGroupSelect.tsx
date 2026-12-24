@@ -21,7 +21,6 @@ export type BAIResourceGroupFilter = Pick<
 export const useResourceGroupNames = (
   filter?: BAIResourceGroupFilter | null,
 ) => {
-  'use memo';
   const { adminResourceGroups } = useLazyLoadQuery<BAIResourceGroupSelectQuery>(
     graphql`
       query BAIResourceGroupSelectQuery($filter: ResourceGroupFilter) {
@@ -57,7 +56,6 @@ const BAIResourceGroupSelect = ({
   filter,
   ...selectProps
 }: BAIResourceGroupSelectProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const resourceGroupNames = useResourceGroupNames(filter);
 

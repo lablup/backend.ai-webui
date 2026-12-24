@@ -252,7 +252,6 @@ const ImportImageModalContent: React.FC<{
   submitRef,
   onFooterStateChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -890,7 +889,6 @@ const ImportImageModal: React.FC<ImportImageModalProps> = ({
   onAdded,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // Owned here, not in the content: a dismissal mid-run unmounts the content
   // through `BAIUnmountAfterClose` while its request loop is still going.

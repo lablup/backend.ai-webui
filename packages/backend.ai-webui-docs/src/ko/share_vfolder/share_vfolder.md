@@ -45,10 +45,9 @@ navTitle: 스토리지 폴더 공유
 
 ![=520px](../images/invitation_accept.webp)
 
-데이터 페이지로 이동하여 `tests` 폴더가 목록에 표시되는지 확인합니다. 목록에 보이지 않으면 브라우저 페이지를 새로고침해 보세요. 초대를 승낙했으므로, 이제 사용자 B의 계정에서 사용자 A의 `tests` 폴더 내용을 확인할 수 있습니다. 사용자 B가 직접 생성한 폴더와 달리, 공유된 폴더는 소유자 열에 사용자 A의 이메일 주소가 표시됩니다.
+데이터 페이지로 이동하여 `tests` 폴더가 목록에 표시되는지 확인합니다. 데이터 페이지 목록은 **전체**, **현재 프로젝트**, **내 프로젝트**로 구분됩니다. 프로젝트로 공유된 폴더는 **현재 프로젝트**에서, 개인 사용자에게 공유된 폴더는 **내 프로젝트**에서 확인할 수 있습니다. 사용자 B가 초대를 수락했으므로, 데이터 페이지에서 공유받은 `tests` 폴더를 확인할 수 있습니다.
 
 ![](../images/test_vfolder_listed_in_B.webp)
-<!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
 
 목록에서 `tests` 폴더 이름을 클릭하여 폴더 내부로 이동해 봅니다. 사용자 A의 계정에서 확인했던 `hello.txt`와 `myfolder`를 다시 확인할 수 있습니다. 사용자 A가 `읽기 전용`으로 공유했기 때문에 폴더 탐색기에서 쓰기 관련 작업은 비활성화됩니다. **업로드**, **폴더 생성**, **삭제** 버튼과 각 항목 옆의 **Rename** 버튼은 사용할 수 없으며, 사용자 B는 폴더 내용을 조회하고 다운로드만 할 수 있습니다.
 

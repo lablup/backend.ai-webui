@@ -24,7 +24,6 @@ interface FormValues {
 const BAIHuggingFaceRegistrySettingModal: React.FC<
   BAIHuggingFaceRegistrySettingModalProps
 > = ({ huggingFaceRegistryFrgmt = null, onOk, ...modalProps }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<FormValues>>(null);

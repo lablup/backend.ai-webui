@@ -131,7 +131,6 @@ const PERMISSION_LETTERS: Record<
 const VFolderPermissionTokens: React.FC<{ permission: string }> = ({
   permission,
 }) => {
-  'use memo';
   return (
     <span className="bai-scoped-vfolder-select__permission">
       {(PERMISSION_LETTERS[permission] ?? []).map(({ label, color }) => (
@@ -147,7 +146,6 @@ const VFolderOptionMeta: React.FC<{
   projectLabel?: string;
   isInvited?: boolean;
 }> = ({ folder, projectLabel, isInvited }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const createdAt = dayjs(folder.metadata.createdAt);
   return (
@@ -192,7 +190,6 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   ref,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined

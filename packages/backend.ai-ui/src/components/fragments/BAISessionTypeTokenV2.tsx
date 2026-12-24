@@ -19,7 +19,6 @@ export interface BAISessionTypeTokenV2Props {
 const BAISessionTypeTokenV2: React.FC<BAISessionTypeTokenV2Props> = ({
   metadataFrgmt,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const metadata = useFragment(
     graphql`

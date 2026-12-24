@@ -75,7 +75,6 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [editingResourcePreset, setEditingResourcePreset] =

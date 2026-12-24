@@ -69,7 +69,6 @@ const ImportArtifactRevisionToFolderModal = ({
   onOk,
   ...modalProps
 }: ImportArtifactRevisionToFolderModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

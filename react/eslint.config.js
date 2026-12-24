@@ -6,6 +6,7 @@ import {
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
+  suspenseWithPreloadedModalRestriction,
 } from 'eslint-config-bai';
 // Separate from the import above so the two lists of shared rules change independently.
 import {
@@ -307,7 +308,9 @@ export default [
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
+        suspenseWithPreloadedModalRestriction,
       ],
+      'bai/no-nested-component': 'error',
     },
   },
 

@@ -27,7 +27,6 @@ const EmailVerificationPage: React.FC = () => {
 };
 
 const EmailVerificationPageContent: React.FC = () => {
-  'use memo';
   const apiEndpoint = useApiEndpoint();
 
   return <EmailVerificationViewLazy apiEndpoint={apiEndpoint} active={true} />;

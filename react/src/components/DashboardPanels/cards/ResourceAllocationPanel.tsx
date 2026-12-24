@@ -21,7 +21,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /** The slots the scope's resource groups offer plus those in use, drawn like the resource group totals. */
 const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
-  'use memo';
   const slots = shownSlotsOf(
     useDashboardResourceGroups()?.offeredSlots,
     rows.map((row) => ({ resourceType: row.resourceType, quantity: row.used })),
@@ -37,7 +36,6 @@ const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ projectId });
   const data = useLazyLoadQuery<ResourceAllocationPanelProjectQuery>(
     graphql`
@@ -73,7 +71,6 @@ const DomainAllocation: React.FC<{ domainName: string; fetchKey: string }> = ({
   domainName,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ domainName });
   const data = useLazyLoadQuery<ResourceAllocationPanelDomainQuery>(
     graphql`
@@ -110,7 +107,6 @@ const Allocation: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return null;
@@ -130,7 +126,6 @@ const ResourceAllocationPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

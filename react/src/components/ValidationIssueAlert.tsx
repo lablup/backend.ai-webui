@@ -40,7 +40,6 @@ interface ValidationIssueListProps {
 export const ValidationIssueList: React.FC<ValidationIssueListProps> = ({
   issues,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIFlex
@@ -75,7 +74,6 @@ const ValidationIssueAlert: React.FC<ValidationIssueAlertProps> = ({
   title,
   ...alertProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   if (issues.length === 0) return null;
   return (

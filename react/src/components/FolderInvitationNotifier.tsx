@@ -17,7 +17,6 @@ const NOTIFICATION_KEY = 'invitedFolders';
 const FolderInvitationNotifier: React.FC<{ project: ProjectContextOrNull }> = ({
   project,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { upsertNotification, clearNotification } = useSetBAINotification();
   const [invitations] = useVFolderInvitations(project);

@@ -92,7 +92,6 @@ const styles = stylex.create({
  * ([#FF7A00 → #be5e06] etc.) can be inspected without leaving the page.
  */
 const BrandThemeProbe: React.FC = () => {
-  'use memo';
   const [probeMode, setProbeMode] = useState<'light' | 'dark' | undefined>(
     undefined,
   );
@@ -146,7 +145,6 @@ const BrandThemeProbe: React.FC = () => {
 };
 
 const AstryxStylexProbePage: React.FC = () => {
-  'use memo';
   return (
     <BAICard
       title="Astryx / StyleX authoring probe"

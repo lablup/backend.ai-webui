@@ -182,8 +182,6 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
 };
 
 const AIAgentPage: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { agents, builtInAgents, deleteAgent, getEndpointBinding } =
     useAIAgent();

@@ -132,7 +132,6 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
   onRefresh,
   onSave,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 

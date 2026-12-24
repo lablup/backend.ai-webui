@@ -5,6 +5,7 @@
 import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { SessionDetailContentFragment$key } from '../__generated__/SessionDetailContentFragment.graphql';
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
+import type { SessionSchedulingHistoryModalQuery } from '../__generated__/SessionSchedulingHistoryModalQuery.graphql';
 import { getUnifiedSlotNameFromTag } from '../helper/unifiedAcceleratorSlot';
 import { useCurrentDomain } from '../hooks';
 import {
@@ -29,7 +30,9 @@ import { UNSAFELazySessionImageTag } from './ImageTags';
 import MountedVFolderLinks from './MountedVFolderLinks';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
-import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
+import SessionSchedulingHistoryModal, {
+  SessionSchedulingHistoryQuery,
+} from './SessionSchedulingHistoryModal';
 import SessionUsageMonitor from './SessionUsageMonitor';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -113,7 +116,6 @@ const SessionDetailContent: React.FC<{
    */
   project: ProjectContextOrNull;
 }> = ({ id, fetchKey, sessionFrgmt, project }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const { mergedResourceSlots } = useResourceSlotsDetails();
@@ -136,8 +138,15 @@ const SessionDetailContent: React.FC<{
     useToggle(false);
   const [
     openSessionSchedulingHistoryModal,
-    { toggle: toggleOpenSessionSchedulingHistoryModal },
-  ] = useToggle(false);
+    setOpenSessionSchedulingHistoryModal,
+  ] = useState(false);
+  const [
+    schedulingHistoryQueryRef,
+    loadSchedulingHistoryQuery,
+    disposeSchedulingHistoryQuery,
+  ] = useQueryLoader<SessionSchedulingHistoryModalQuery>(
+    SessionSchedulingHistoryQuery,
+  );
   const [auditLogQueryRef, loadAuditLogQuery] =
     useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
 
@@ -423,7 +432,19 @@ const SessionDetailContent: React.FC<{
                   icon={<History size="1em" />}
                   label={t('session.SessionSchedulingHistory')}
                   tooltip={t('session.SessionSchedulingHistory')}
-                  onClick={() => toggleOpenSessionSchedulingHistoryModal()}
+                  clickAction={async () => {
+                    const variables: SessionSchedulingHistoryModalQuery['variables'] =
+                      {
+                        scope: { sessionId: id },
+                        orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
+                        limit: 10,
+                        offset: 0,
+                      };
+                    loadSchedulingHistoryQuery(variables, {
+                      fetchPolicy: 'network-only',
+                    });
+                    setOpenSessionSchedulingHistoryModal(true);
+                  }}
                 />
               </BAIFlex>
             </BAIMetadataListItem>
@@ -641,7 +662,7 @@ const SessionDetailContent: React.FC<{
               kernelsFrgmt={filterOutNullAndUndefined(
                 session.kernel_nodes?.edges.map((e) => e?.node),
               )}
-              sessionFrgmtForLogModal={session}
+              logModalSessionFrgmt={session}
             />
           </Suspense>
         )}
@@ -679,11 +700,17 @@ const SessionDetailContent: React.FC<{
           />
         </Suspense>
       )}
-      <SessionSchedulingHistoryModal
-        sessionId={id}
-        open={openSessionSchedulingHistoryModal}
-        onCancel={toggleOpenSessionSchedulingHistoryModal}
-      />
+      {schedulingHistoryQueryRef != null && (
+        <SessionSchedulingHistoryModal
+          queryRef={schedulingHistoryQueryRef}
+          onReload={loadSchedulingHistoryQuery}
+          open={openSessionSchedulingHistoryModal}
+          onCancel={() => {
+            setOpenSessionSchedulingHistoryModal(false);
+            disposeSchedulingHistoryQuery();
+          }}
+        />
+      )}
     </BAIFlex>
   ) : (
     <Banner

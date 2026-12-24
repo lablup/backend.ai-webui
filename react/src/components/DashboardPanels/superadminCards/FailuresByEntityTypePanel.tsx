@@ -44,7 +44,6 @@ export const FailedEntries: React.FC<{
   filter: AuditLogFilter;
   fetchKey: string;
 }> = ({ scope, filter, fetchKey }) => {
-  'use memo';
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -82,7 +81,6 @@ const EntityTypeFailures: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ scope, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = useDeferredValue({
     scope,
@@ -279,7 +277,6 @@ const FailuresByEntityTypePanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.FailuresByEntityType'),

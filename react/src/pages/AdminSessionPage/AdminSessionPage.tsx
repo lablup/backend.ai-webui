@@ -75,8 +75,6 @@ const defaultSnapshot: TabSnapshot = {
 };
 
 const AdminSessionPage: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const {
     tab: urlTab,

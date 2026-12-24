@@ -77,7 +77,6 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
   ref,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined

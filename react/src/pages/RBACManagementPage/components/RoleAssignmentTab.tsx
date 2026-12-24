@@ -62,7 +62,6 @@ interface RoleAssignmentTabProps {
 const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
   roleNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

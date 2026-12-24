@@ -52,7 +52,6 @@ interface FolderInvitationResponseModalProps extends Omit<
 const FolderInvitationResponseModal: React.FC<
   FolderInvitationResponseModalProps
 > = ({ project, onCancel, ...baiModalProps }) => {
-  'use memo';
   const { message } = App.useApp();
   const { t } = useTranslation();
   const [

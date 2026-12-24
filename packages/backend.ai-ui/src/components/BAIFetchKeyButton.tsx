@@ -117,8 +117,6 @@ const BAIFetchKeyButton: React.FC<BAIFetchKeyButtonProps> = ({
   showCountdownBorder = true,
   ...buttonProps
 }) => {
-  'use memo';
-
   // Providing `onChangeAutoUpdateDelay` opts the button into the
   // interval-selection dropdown; without it the component renders exactly as
   // before (a single refresh button), keeping all existing consumers unchanged.

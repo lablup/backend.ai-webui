@@ -81,7 +81,6 @@ const BAIKernelProgressBreakdown: React.FC<BAIKernelProgressBreakdownProps> = ({
   className,
   ...rest
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const denominator = barDenominator(total, segments);
 

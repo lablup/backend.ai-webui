@@ -78,7 +78,6 @@ const ScopedAuditLog = ({
   onReload,
   ...tableProps
 }: ScopedAuditLogProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
 

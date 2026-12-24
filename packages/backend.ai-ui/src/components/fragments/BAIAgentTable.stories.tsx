@@ -42,7 +42,7 @@ const meta: Meta<typeof BAIAgentTable> = {
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| \`agentsFragment\` | \`BAIAgentTableFragment$key\` | - | GraphQL fragment reference (required) |
+| \`agentsFrgmt\` | \`BAIAgentTableFragment$key\` | - | GraphQL fragment reference (required) |
 | \`onClickAgentName\` | \`(agent: AgentNodeInList) => void\` | - | Callback when agent name is clicked |
 | \`onChangeOrder\` | \`(order: string \\| undefined) => void\` | - | Callback for sorting with typed order values |
 | \`customizeColumns\` | \`(baseColumns: BAIColumnType[]) => BAIColumnType[]\` | - | Function to customize table columns |
@@ -87,7 +87,7 @@ For other props (loading, pagination, etc.), refer to [BAITable](?path=/docs/tab
     },
   },
   argTypes: {
-    agentsFragment: {
+    agentsFrgmt: {
       control: false,
       description: 'GraphQL fragment reference for agent data',
       table: {
@@ -180,7 +180,7 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 
   return (
     <BAIAgentTable
-      agentsFragment={agents}
+      agentsFrgmt={agents}
       onClickAgentName={onClickAgentName}
       onChangeOrder={onChangeOrder}
       customizeColumns={customizeColumns}

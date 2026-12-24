@@ -91,7 +91,6 @@ const BAIDrawer: React.FC<BAIDrawerProps> = ({
   headerClassName,
   children,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   // lab delays `dialog.close()` until the slide-out is over, so the native

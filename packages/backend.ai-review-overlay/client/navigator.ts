@@ -303,5 +303,3 @@ export function createNavigator(
     contains: (node: Node) => pill.contains(node) || panel.contains(node),
   };
 }
-
-export type WalkthroughNavigator = ReturnType<typeof createNavigator>;

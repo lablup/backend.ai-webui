@@ -58,7 +58,6 @@ const BAIDeploymentSchedulingHistoryNodes = ({
   onChangeOrder,
   ...tableProps
 }: BAIDeploymentSchedulingHistoryNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const histories =
