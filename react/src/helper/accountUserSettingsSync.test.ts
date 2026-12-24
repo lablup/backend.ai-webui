@@ -9,6 +9,7 @@ import {
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
 import { startAccountUserSettingsSync } from './accountUserSettingsSync';
+import { APP_CONFIG_MIGRATIONS } from './appConfigMigrations';
 import {
   queueUserSettingWrite,
   sessionOpenedToursState,
@@ -55,6 +56,7 @@ describe('startAccountUserSettingsSync', () => {
   afterEach(() => {
     stop();
     vi.useRealTimers();
+    delete APP_CONFIG_MIGRATIONS.userConfig;
   });
 
   it('reads the account settings from the sign-in document and leaves localStorage alone', () => {
@@ -78,6 +80,35 @@ describe('startAccountUserSettingsSync', () => {
     expect(localStorage.getItem(P + 'compact_sidebar')).toBeNull();
     // A device-local setting stays.
     expect(localStorage.getItem(P + 'desktop_notification')).toBe('true');
+  });
+
+  it('converts the local values, which are version 1, before it stores them', () => {
+    APP_CONFIG_MIGRATIONS.userConfig = {
+      settings: [({ compact_sidebar }: any) => ({ sidebar: compact_sidebar })],
+    };
+    localStorage.setItem(P + 'compact_sidebar', 'true');
+    signIn({});
+    start(vi.fn().mockResolvedValue(undefined));
+    expect(accountSettings()).toEqual({ schemaVersion: 2, sidebar: true });
+  });
+
+  it('keeps local values it cannot convert and stores nothing', async () => {
+    APP_CONFIG_MIGRATIONS.userConfig = {
+      settings: [
+        () => {
+          throw new Error('unreadable');
+        },
+      ],
+    };
+    localStorage.setItem(P + 'compact_sidebar', 'true');
+    signIn({});
+    const send = vi.fn().mockResolvedValue(undefined);
+    const onError = start(send);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(send).not.toHaveBeenCalled();
+    expect(accountSettings()).toBeUndefined();
+    expect(localStorage.getItem(P + 'compact_sidebar')).toBe('true');
+    expect(onError).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the local copies when the copy fails, for the next sign-in', async () => {

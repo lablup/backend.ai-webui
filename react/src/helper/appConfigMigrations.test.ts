@@ -4,9 +4,11 @@
  */
 import {
   APP_CONFIG_MIGRATIONS,
+  SCHEMA_VERSION_KEY,
   readAppConfigDocument,
   updateAppConfigDocument,
 } from './appConfigMigrations';
+import { withForeignWebUISettings } from './webuiSettings';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // Test-only shapes: v1 `{ size }`, v2 `{ width }`, v3 `{ box: { width } }`.
@@ -154,6 +156,17 @@ describe('app config migrations', () => {
       expect(next).toEqual({
         dashboard: { schemaVersion: 3, box: { width: 1 } },
       });
+    });
+
+    it('hides the version from an updater, so one that keeps nothing removes the sub-key', () => {
+      expect(
+        updateAppConfigDocument(
+          'publicConfigByDomain',
+          { default: { settings: { [SCHEMA_VERSION_KEY]: 2 } } },
+          ['default', 'settings'],
+          (current) => withForeignWebUISettings(current, undefined),
+        ),
+      ).toEqual({ default: {} });
     });
 
     it('refuses a sub-key a newer WebUI saved, but not its neighbours', () => {

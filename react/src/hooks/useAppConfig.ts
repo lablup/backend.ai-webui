@@ -13,6 +13,7 @@ import {
 import { useAppConfigUpsertMutation } from '../__generated__/useAppConfigUpsertMutation.graphql';
 import {
   isNewerSubKey,
+  newerSubKeyError,
   readAppConfigDocument,
   SCHEMA_VERSION_KEY,
   updateAppConfigDocument,
@@ -242,6 +243,28 @@ const withPaths = (
 };
 
 /**
+ * Where to replay the changes from `confirmed` to `current` on the `server`
+ * document: a sub-key the server holds in another shape is replaced whole, and
+ * one a newer WebUI saved keeps the server's value.
+ */
+const replayPaths = (
+  confirmed: AppConfigDocument,
+  current: AppConfigDocument,
+  server: AppConfigDocument,
+): Array<Array<string>> =>
+  _.uniqWith(
+    changedPaths(confirmed, current)
+      .filter(([name]) => !isNewerSubKey('userConfig', name, server[name]))
+      .map((path) =>
+        _.get(server, [path[0], SCHEMA_VERSION_KEY]) ===
+        _.get(current, [path[0], SCHEMA_VERSION_KEY])
+          ? path
+          : path.slice(0, 1),
+      ),
+    _.isEqual,
+  );
+
+/**
  * Stores a `myAppConfigs` answer (the sign-in query's or `loadMyAppConfig`'s).
  * A `userConfig` change not sent yet is applied again on the answer. A failed
  * read keeps an earlier answer as the base; with none, writes are refused.
@@ -262,10 +285,7 @@ export const setMyAppConfigs = (
       configs.userConfig = withPaths(
         server,
         current,
-        // A sub-key a newer WebUI saved meanwhile keeps its value.
-        changedPaths(confirmed, current).filter(
-          ([name]) => !isNewerSubKey('userConfig', name, server[name]),
-        ),
+        replayPaths(confirmed, current, server),
       );
     }
     confirmedUserConfigs.set(store, server);
@@ -375,17 +395,25 @@ export const applyMyUserConfig = (
   });
 };
 
-/** Unqueued: callers run it inside `serializeWrite(MY_QUEUE_KEY, …)`. */
+/**
+ * Unqueued: callers run it inside `serializeWrite(MY_QUEUE_KEY, …)`. Rejects
+ * when a reload dropped the change to `subKey` because a newer WebUI saved it.
+ */
 const sendMyUserConfigNow = async (
   store: JotaiStore,
   environment: IEnvironment,
+  subKey?: AppConfigSubKey,
 ) => {
   const sent = store.get(myAppConfigState).configs.userConfig ?? {};
   const confirmed = confirmedUserConfigs.get(store) ?? {};
-  if (_.isEqual(sent, confirmed)) return;
+  const [name] = _.toPath(subKey);
+  const isDropped =
+    name !== undefined && isNewerSubKey('userConfig', name, sent[name]);
   try {
-    await commitMyUserConfig(environment, sent);
-    confirmedUserConfigs.set(store, sent);
+    if (!_.isEqual(sent, confirmed)) {
+      await commitMyUserConfig(environment, sent);
+      confirmedUserConfigs.set(store, sent);
+    }
   } catch (error) {
     // Roll back only what this write carried, and only where nothing changed it since.
     const latest = store.get(myAppConfigState);
@@ -402,14 +430,18 @@ const sendMyUserConfigNow = async (
     });
     throw error;
   }
+  if (isDropped) throw newerSubKeyError('userConfig', [name]);
 };
 
-/** Sends the atom's `userConfig` as the USER document, after the writes queued before it. */
+/** Sends the atom's `userConfig` as the USER document, after the writes queued before it; `subKey` is the one the caller changed. */
 export const sendMyUserConfig = (
   store: JotaiStore,
   environment: IEnvironment = RelayEnvironment,
+  subKey?: AppConfigSubKey,
 ): Promise<void> =>
-  serializeWrite(MY_QUEUE_KEY, () => sendMyUserConfigNow(store, environment));
+  serializeWrite(MY_QUEUE_KEY, () =>
+    sendMyUserConfigNow(store, environment, subKey),
+  );
 
 export type MyAppConfigSetter<T> = (
   update: T | undefined | ((current: T | undefined) => T | undefined),
@@ -456,7 +488,7 @@ export function useMyAppConfig(
     } catch (error) {
       return Promise.reject(error);
     }
-    return sendMyUserConfig(store, environment);
+    return sendMyUserConfig(store, environment, subKey);
   };
 
   // One queued task: the write, then the reload that brings the DOMAIN default back.
@@ -467,7 +499,7 @@ export function useMyAppConfig(
       return Promise.reject(error);
     }
     return serializeWrite(MY_QUEUE_KEY, async () => {
-      await sendMyUserConfigNow(store, environment);
+      await sendMyUserConfigNow(store, environment, subKey);
       await loadMyAppConfig(store, environment);
     });
   };

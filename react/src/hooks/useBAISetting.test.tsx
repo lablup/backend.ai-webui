@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { jotaiStore } from '../components/DefaultProviders';
+import { APP_CONFIG_MIGRATIONS } from '../helper/appConfigMigrations';
 import { sessionOpenedToursState } from '../helper/userSettingsAppConfig';
 import {
   clearMyAppConfigs,
@@ -12,7 +13,7 @@ import {
 import { useBAISettingUserState } from './useBAISetting';
 import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <Provider store={jotaiStore}>{children}</Provider>
@@ -29,6 +30,37 @@ describe('account tour flags', () => {
     clearMyAppConfigs(jotaiStore);
     jotaiStore.set(sessionOpenedToursState, new Set<string>());
   });
+  afterEach(() => {
+    delete APP_CONFIG_MIGRATIONS.userConfig;
+  });
+
+  it.each([
+    ['cannot be converted', { broken: true }],
+    ['a newer WebUI saved', { schemaVersion: 3, tours: [] }],
+  ])(
+    'reads as opened and writes nothing over settings that %s',
+    (_name, settings) => {
+      APP_CONFIG_MIGRATIONS.userConfig = {
+        settings: [
+          () => {
+            throw new Error('unreadable');
+          },
+        ],
+      };
+      setMyAppConfigs(jotaiStore, [
+        { configName: 'userConfig', config: { settings } },
+      ]);
+      const { result } = renderHook(
+        () => useBAISettingUserState('has_opened_tour_back_to_user_view'),
+        { wrapper },
+      );
+      expect(result.current[0]).toBe(true);
+      act(() => result.current[1](true));
+      expect(
+        jotaiStore.get(myAppConfigState).configs.userConfig?.settings,
+      ).toEqual(settings);
+    },
+  );
 
   it('reads as opened when the sign-in read failed, so the tour never shows', () => {
     setMyAppConfigs(jotaiStore, null);

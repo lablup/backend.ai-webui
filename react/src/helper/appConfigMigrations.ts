@@ -80,6 +80,14 @@ export const isNewerSubKey = (
   stored: unknown,
 ): boolean => readSubKey(configName, name, stored).status === 'newer';
 
+export const newerSubKeyError = (
+  configName: AppConfigName,
+  path: ReadonlyArray<string>,
+) =>
+  new Error(
+    `${configName}.${path.join('.')} was saved by a newer WebUI version, so it is not written`,
+  );
+
 export interface AppConfigReadIssue {
   /** `failed`: left out of the document. `newer`: passed on as stored. */
   status: 'failed' | 'newer';
@@ -142,14 +150,21 @@ export const updateAppConfigDocument = (
   const stored = _.get(next, versionedPath);
   const { status, value } = readSubKey(configName, name, stored);
   if (status === 'newer') {
-    throw new Error(
-      `${configName}.${versionedPath.join('.')} was saved by a newer WebUI version, so it is not written`,
-    );
+    throw newerSubKeyError(configName, versionedPath);
   }
   if (value === undefined) _.unset(next, versionedPath);
   else _.set(next, versionedPath, value);
 
-  const nextValue = update(_.get(next, path));
+  const current: unknown = _.get(next, path);
+  const isWholeSubKey = path.length === versionedPath.length;
+  // Without the version, an updater that finds nothing else left removes the sub-key.
+  const nextValue = update(
+    isWholeSubKey &&
+      _.isPlainObject(current) &&
+      `${configName}.${name}` !== SELF_VERSIONED_SUB_KEY
+      ? _.omit(current as AppConfigDocument, SCHEMA_VERSION_KEY)
+      : current,
+  );
   if (nextValue === undefined) _.unset(next, path);
   else _.set(next, path, nextValue);
 

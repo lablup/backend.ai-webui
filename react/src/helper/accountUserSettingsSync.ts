@@ -9,6 +9,7 @@ import {
   sendMyUserConfig,
 } from '../hooks/useAppConfig';
 import { getActAsTarget } from './actAs';
+import { readAppConfigDocument } from './appConfigMigrations';
 import {
   flushUserSettingsSync,
   sessionOpenedToursState,
@@ -34,7 +35,7 @@ let stopRunning: (() => void) | null = null;
  */
 export const startAccountUserSettingsSync = ({
   store = jotaiStore,
-  send = () => sendMyUserConfig(store),
+  send = () => sendMyUserConfig(store, undefined, USER_SETTINGS_CONFIG_KEY),
   onError,
 }: {
   store?: JotaiStore;
@@ -72,8 +73,19 @@ export const startAccountUserSettingsSync = ({
     hasServerSettings || isActingAs
       ? {}
       : readLocalAccountUserSettings(localStorage);
-  if (!_.isEmpty(local)) {
-    applyMyUserConfig(store, [USER_SETTINGS_CONFIG_KEY], local);
+  // The local values are version 1; storing them stamps the current version.
+  const converted = readAppConfigDocument(
+    'userConfig',
+    _.isEmpty(local) ? {} : { [USER_SETTINGS_CONFIG_KEY]: local },
+  );
+  if (converted.issues.length > 0) {
+    onError('Failed to convert local user settings', converted.issues[0].error);
+  } else if (!_.isEmpty(local)) {
+    applyMyUserConfig(
+      store,
+      [USER_SETTINGS_CONFIG_KEY],
+      converted.doc[USER_SETTINGS_CONFIG_KEY],
+    );
     // The local copies stay until the write succeeds, so a failure retries at the next sign-in.
     send()
       .then(() => removeLocalAccountUserSettings(localStorage))

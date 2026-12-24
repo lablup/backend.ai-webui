@@ -730,6 +730,51 @@ describe('app config migrations', () => {
     });
   });
 
+  it('replays an unsent change whole on a sub-key the server holds in another shape', async () => {
+    const ctx = await setupWithMigration();
+    const { hooks, store } = ctx;
+    mountBoard(ctx, { board: { schemaVersion: 2, width: 4 } });
+    hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+    act(() =>
+      hooks.setMyAppConfigs(store, [
+        { configName: 'userConfig', config: { board: { size: 4 } } },
+      ]),
+    );
+    expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
+      board: { schemaVersion: 2, width: 5 },
+    });
+  });
+
+  it.each([
+    ['set', 1],
+    ['reset', 2],
+  ] as const)(
+    'rejects a queued %s that a reload dropped for a newer sub-key',
+    async (_name, index) => {
+      const ctx = await setupWithMigration();
+      const { hooks, environment, store } = ctx;
+      const result = mountBoard(ctx, { board: { size: 4 } });
+      const newer = { schemaVersion: 3, area: 16 };
+      await act(async () => {
+        const write = result.current[index]({ width: 5 });
+        hooks.applyMyUserConfig(store, 'x', 1);
+        const other = hooks.sendMyUserConfig(store, environment, 'x');
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: newer } },
+        ]);
+        const rejected = expect(write).rejects.toThrow('newer');
+        const sent = await answerUpsert(
+          environment,
+          'useAppConfigMyUpsertMutation',
+        );
+        // The other sub-key's change is still stored, and its write succeeds.
+        expect(sent.items[0].config).toEqual({ board: newer, x: 1 });
+        await rejected;
+        await other;
+      });
+    },
+  );
+
   it('reads a sub-key it cannot convert as absent and keeps it stored', async () => {
     const ctx = await setupWithMigration();
     const result = mountBoard(ctx, { board: { broken: true } });

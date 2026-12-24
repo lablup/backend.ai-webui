@@ -135,6 +135,14 @@ const accountUserSettingsAtom = atom((get): Record<string, unknown> => {
   return _.isPlainObject(settings) ? settings : {};
 });
 
+/** The stored settings could not be converted, or a newer WebUI saved them (ADR 0067). */
+const hasAccountSettingsIssueAtom = atom((get) =>
+  get(readableAppConfigState).issues.some(
+    ({ configName, path }) =>
+      configName === 'userConfig' && path[0] === USER_SETTINGS_CONFIG_KEY,
+  ),
+);
+
 // Split at the first dot only: a setting name may itself contain dots.
 const splitParam = (param: string) => {
   const separator = param.indexOf('.');
@@ -153,10 +161,11 @@ const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
       if (name.startsWith(TOUR_FLAG_PREFIX)) {
-        // Without the account document a dismissal cannot be stored, so a tour
-        // reads as already opened and never shows.
+        // Without readable account settings a dismissal cannot be stored, so a
+        // tour reads as already opened and never shows.
         if (
           get(myAppConfigState).status !== 'loaded' ||
+          get(hasAccountSettingsIssueAtom) ||
           get(sessionOpenedToursState).has(name)
         )
           return true;
@@ -174,6 +183,8 @@ const accountSettingAtom = (name: string) =>
         if (newValue === true) opened.add(name);
         else opened.delete(name);
         set(sessionOpenedToursState, opened);
+        // Closing a tour is no save of the settings, so it must not replace them.
+        if (get(hasAccountSettingsIssueAtom)) return;
       }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (

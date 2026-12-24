@@ -69,15 +69,16 @@ flowchart LR
 
 - **Read points**: `readAppConfigDocument` runs in `readableAppConfigState`, which `useMyAppConfig` and the account settings read, in `useScopedAppConfig`, in `fetchPublicDomainConfigOnce` for the login page, and in `readDomainWebUISettings` at sign-in. Code that reads an app config document any other way calls it too.
 - **Stored copy**: `myAppConfigState` and the Relay store keep the documents as stored, and a write builds on them.
-- **Rollback and replay**: A sub-key whose version changed is rolled back or replayed whole (`changedPaths`), so the keys of two shapes never mix. A reload drops an unsent change to a sub-key that a newer WebUI saved meanwhile.
-- **Write**: `updateAppConfigDocument` converts the sub-key the change lies in, applies the change and stamps the version. The other sub-keys go back as stored.
+- **Rollback and replay**: A sub-key whose version changed, or which the server holds in another version, is rolled back or replayed whole (`changedPaths`, `replayPaths`), so the keys of two shapes never mix. A reload drops an unsent change to a sub-key that a newer WebUI saved meanwhile, and the queued save of that sub-key rejects.
+- **Write**: `updateAppConfigDocument` converts the sub-key the change lies in, applies the change and stamps the version. An updater of the whole sub-key gets the value without `schemaVersion`, so one that keeps nothing removes the sub-key. The other sub-keys go back as stored.
 - **No write without a save**: Reading never sends a mutation, so a user who may not write a scope sends nothing, and an act-as tab does not convert the target's document by opening a page.
 
 ### 4. Sub-key that cannot be converted
 
 - **Cause**: A migration threw or returned no object, or `schemaVersion` is not a positive integer.
 - **Result**: The reader gets `undefined` and shows the default it shows for an account that saved nothing. The next save of that sub-key starts from empty and replaces the stored value.
-- **Automatic writes**: `useSessionHistoryStore` copies this browser's old session history up on its own. A migration for such a sub-key makes that writer check `readableAppConfigState.issues` first, so only a user's save replaces the stored value.
+- **Automatic writes**: `useSessionHistoryStore` copies this browser's old session history up on its own. A migration for such a sub-key makes that writer check `readableAppConfigState.issues` first, so only a user's save replaces the stored value. `startAccountUserSettingsSync` copies this browser's old settings, which are version 1, only when the account has none: it converts them first, and stores nothing and keeps the local copies when that fails.
+- **Tours**: Closing a tour is not a save of `settings`. While `settings` cannot be converted, or a newer WebUI saved them, every tour reads as opened and closing one writes nothing.
 - **Notice**: `AppConfigReadIssueNotifier` shows one warning per page load that names the sub-keys, and logs the error. Every user is told about `userConfig`. Only a superadmin is told about the other two documents, because only a superadmin has the pages that save them.
 
 ### 5. Sub-key a newer WebUI saved
