@@ -399,19 +399,21 @@ models:
 同じフォルダーにある `service-definition.toml`（TOML 形式）もフォールバックとして読み取られますが、**非推奨** です。モデルフォルダーには `deployment-config.yaml` を使用してください。
 :::
 
-`deployment-config.yaml` は **オプション** であり、デプロイメントに必須ではありません。ファイルの有無にかかわらず、モデルをデプロイできます。不足しているまたは不正な形式のファイルは単にスキップされます。オプションの `model-definition.yaml`（モデルと推論サーバーを説明）と共に、管理者がモデルと共に適切なデフォルト値を配布できます。
+このファイルは、**Custom** のようにモデルフォルダーから設定を読み込むランタイムバリアントでのみ読み取られます。`vLLM` や `SGLang` などの他のバリアントでは無視されます。
 
-値は **3 段階のオーバーライド階層** を通じて解決され、最も低い優先度から最も高い優先度の順です。
+`deployment-config.yaml` は **オプション** であり、ファイルがなくてもモデルをデプロイできます。ファイルがあっても、構文エラーや誤った型の値が含まれている場合は、リビジョンを作成できません。オプションの `model-definition.yaml`（モデルと推論サーバーを説明）と共に、管理者がモデルと共に適切なデフォルト値を配布できます。
 
-1. **ルートレベルのデフォルト** — すべてのランタイムバリアントに適用されます。
-2. **ランタイムバリアントセクション**（例: `vllm`、`sglang`、`tgi`）— そのバリアントのみの個別フィールドをオーバーライドします。
+値は、優先度の低いものから高いものへ、次の順序で決定されます。
+
+1. **デプロイメントプリセット** — プリセットを使用する場合、そのプリセットの値です。
+2. **`deployment-config.yaml`** — プリセットの値をオーバーライドします。
 3. **デプロイメント時の入力**（リビジョン追加フォーム / API リクエスト）— すべてをオーバーライドします。
 
+`resource_slots`、`resource_opts`、`environ` はキー単位でマージされるため、オーバーライドしていないキーは元の値を保持します。
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -423,33 +425,20 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
-[フォルダーエクスプローラー](#explore-folder)で `deployment-config.yaml` または `service-definition.toml` を編集すると、テキストファイルエディターが内容をチェックします。最上位フィールドとして使用できるのは `image`、`architecture`、`resource_slots`、`resource_opts`、`environ`（文字列の値のみ）だけで、`image` と `architecture` は、一方を設定する場合はもう一方も設定する必要があります。それ以外のフィールド、誤った型の値、または構文エラーがあると、*「検証上の問題があります」* という警告が表示されます。その場合、**保存** をクリックすると確認を求められますが、そのままファイルを保存することもできます。上記の例も `environment` と `vllm` フィールドを使用しているため、この警告が表示されます。
+[フォルダーエクスプローラー](#explore-folder)で `deployment-config.yaml` または `service-definition.toml` を編集すると、テキストファイルエディターが内容をチェックします。最上位フィールドとして使用できるのは `image`、`architecture`、`resource_slots`、`resource_opts`、`environ`（文字列の値のみ）だけで、`image` と `architecture` は、一方を設定する場合はもう一方も設定する必要があります。それ以外のフィールド、誤った型の値、または構文エラーがあると、*「検証上の問題があります」* という警告が表示されます。その場合、**保存** をクリックすると確認を求められますが、そのままファイルを保存することもできます。この一覧にないフィールドは、`vllm` のようにランタイムバリアント名を付けたセクションも含めて、デプロイメントに適用されません。
 
 **フィールドリファレンス**
 
-- `environment`: 推論サービス用のコンテナーイメージとアーキテクチャーです。
-   - `image`: コンテナーイメージの完全なパスです（例: `example.com/model-server:latest`）。
-   - `architecture`: イメージの CPU アーキテクチャーです（例: `x86_64`、`aarch64`）。
+- `image`: コンテナーイメージの完全なパスです（例: `example.com/model-server:latest`）。`architecture` も設定した場合にのみ適用されます。
+- `architecture`: イメージの CPU アーキテクチャーです（例: `x86_64`、`aarch64`）。
 - `resource_slots`: 各レプリカに割り当てられるコンピュートリソースです。
    - `cpu`: CPU コア数です（例: `4`、`8`）。
    - `mem`: 単位サフィックス付きのメモリー量です（例: `"16gb"`）。
    - `"cuda.shares"` / `"cuda.device"`: 分数または整数の GPU 割り当てです。ドットを含むキーはクォートしてください。
-- `environ`: 推論サービスコンテナーに渡される環境変数です。ルート値とバリアント値はマージされます。
+- `environ`: 推論サービスコンテナーに渡される環境変数です。
 - `resource_opts`: `shmem`（共有メモリーサイズ）などの追加リソースオプションです。
-
-:::note
-vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` セクションとマージされ（バリアントフィールドが優先）、デプロイメント時の入力はその両方をオーバーライドします。バリアントセクションにリストされたフィールドのみがオーバーライドされ、それ以外はすべてルートレベルにフォールバックします。
-:::
 
 <a id="quick-deploy"></a>
 

@@ -412,19 +412,21 @@ You can place a `deployment-config.yaml` file in a model folder to pre-configure
 A `service-definition.toml` file (TOML format) in the same folder is still read as a fallback, but it is **deprecated** — use `deployment-config.yaml` for your model folders.
 :::
 
-`deployment-config.yaml` is **optional** and does not gate deployment. You can deploy a model whether or not the file is present — a missing or malformed file is simply skipped. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
+The file is read only for runtime variants that read their configuration from the model folder, such as **Custom**. Other variants, such as `vLLM` and `SGLang`, ignore it.
 
-Values are resolved through a **three-level override hierarchy**, from lowest to highest priority:
+`deployment-config.yaml` is **optional**: you can deploy a model without it. If the file is present but has a syntax error or a value of the wrong type, the revision cannot be created. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
 
-1. **Root-level defaults** — apply to every runtime variant.
-2. **Runtime-variant section** (for example `vllm`, `sglang`, `tgi`) — overrides individual fields for that variant only.
+Values are resolved in the following order, from lowest to highest priority:
+
+1. **Deployment preset** — the values of the preset, if you use one.
+2. **`deployment-config.yaml`** — overrides the preset.
 3. **Deployment-time input** (Add Revision form / API request) — overrides everything.
 
+`resource_slots`, `resource_opts`, and `environ` are merged key by key, so a key that you do not override keeps its value.
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -436,33 +438,20 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
-When you edit `deployment-config.yaml` or `service-definition.toml` in the [folder explorer](#explore-folder), the text file editor checks the content. It expects only the top-level fields `image`, `architecture`, `resource_slots`, `resource_opts`, and `environ` (string values only), with `image` and `architecture` set together. Any other field, a value of the wrong type, or a syntax error shows the warning *"There are validation issues"*. **Save** then asks for confirmation, and you can still save the file. The example above also shows this warning, because it uses the `environment` and `vllm` fields.
+When you edit `deployment-config.yaml` or `service-definition.toml` in the [folder explorer](#explore-folder), the text file editor checks the content. It expects only the top-level fields `image`, `architecture`, `resource_slots`, `resource_opts`, and `environ` (string values only), with `image` and `architecture` set together. Any other field, a value of the wrong type, or a syntax error shows the warning *"There are validation issues"*. **Save** then asks for confirmation, and you can still save the file. The deployment ignores fields that are not in this list, including sections named after a runtime variant such as `vllm`.
 
 **Field reference**
 
-- `environment`: Container image and architecture for the inference service.
-   - `image`: Full path of the container image (e.g., `example.com/model-server:latest`).
-   - `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
+- `image`: Full path of the container image (e.g., `example.com/model-server:latest`). Takes effect only when `architecture` is also set.
+- `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
 - `resource_slots`: Compute resources allocated to each replica.
    - `cpu`: Number of CPU cores (e.g., `4`, `8`).
    - `mem`: Memory amount with a unit suffix (e.g., `"16gb"`).
    - `"cuda.shares"` / `"cuda.device"`: Fractional or whole GPU allocation. Quote keys that contain a dot.
-- `environ`: Environment variables passed to the inference service container. Root and variant values are merged.
+- `environ`: Environment variables passed to the inference service container.
 - `resource_opts`: Additional resource options such as `shmem` (shared memory size).
-
-:::note
-For a vLLM deployment, the root defaults are merged with the `vllm` section (variant fields win), and your deployment-time input then overrides both. Only the fields listed in a variant section are overridden; everything else falls back to the root level.
-:::
 
 <a id="quick-deploy"></a>
 
