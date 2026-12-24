@@ -671,7 +671,7 @@ A Deployment Preset captures the defaults of a model deployment so that:
 - **End users** can pick a preset when deploying a model from the Data page (via the *Create New Deployment with Preset* flow) and skip filling in advanced fields manually.
 - **Operators** can ensure that production deployments use consistent resource allocations, runtimes, and visibility defaults across the organization.
 
-When a deployment is created from a preset, the preset's values pre-populate the deployment fields. Users can still review and adjust those fields before confirming the deployment.
+When you deploy a model from a storage folder or a model card, the deployment is created with the selected preset's values as they are. When you add a revision to a deployment, **Preset Mode** also applies the preset as it is, while **Advanced Mode** fills the form with the preset's values so that you can review and adjust them.
 
 Each preset stores the following deployment defaults:
 
