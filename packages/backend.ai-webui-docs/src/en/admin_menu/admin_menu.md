@@ -913,8 +913,8 @@ applied rather than what it limits:
 You can use the table's property filter, sorting, and pagination controls to find the policies you need.
 
 On all three tabs of the Resource Policies page, you can export the list to a CSV file. The file contains
-every policy that matches the current filter, in the current sort order. If the list is too long, a notice
-tells you how many rows will be exported.
+the policies that match the current filter, in the current sort order, up to the first 1,000 rows. If more
+policies match, a notice tells you how many rows will be exported.
 
 To change a resource policy, click the **Edit** (pencil) action in the Name column of the policy. In the
 **Edit Keypair Resource Policy** dialog, every option is editable except for the policy name, which serves
