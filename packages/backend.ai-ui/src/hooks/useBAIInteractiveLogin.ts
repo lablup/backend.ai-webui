@@ -77,7 +77,8 @@ const isIpHost = (hostname: string) =>
 /**
  * The registrable domain of `hostname`, read from the browser's own cookie
  * rules: a cookie scoped to a public suffix (`com`, `co.kr`, `github.io`) is
- * refused, so the shortest suffix that accepts one is the registrable domain.
+ * refused, so the last parent of the host before a refusal is the registrable
+ * domain.
  * `null` when none does (IP hosts, single labels such as `localhost`, cookies
  * blocked) or when `hostname` is a public suffix itself.
  */
@@ -109,13 +110,15 @@ export const resolveRegistrableDomain = (
     write('', `domain=${candidate}; max-age=0; `);
     return isDomainCookie;
   };
-  // The host first: a public suffix can sit under an ordinary domain.
-  if (!acceptsDomainCookie(host)) return null;
-  for (let i = labels.length - 2; i > 0; i--) {
+  // From the host outward, up to the first refusal: a public suffix can sit
+  // under an ordinary domain that accepts a cookie again.
+  let domain: string | null = null;
+  for (let i = 0; i < labels.length - 1; i++) {
     const candidate = labels.slice(i).join('.');
-    if (acceptsDomainCookie(candidate)) return candidate;
+    if (!acceptsDomainCookie(candidate)) break;
+    domain = candidate;
   }
-  return host;
+  return domain;
 };
 
 /** The site of the current document, for `resolveCallbackUrl`'s `allowedSite`. */

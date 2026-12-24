@@ -244,6 +244,12 @@ describe('resolveRegistrableDomain', () => {
         fakeJar(['me.dyndns.example']),
       ),
     ).toBe('me.dyndns.example');
+    expect(
+      resolveRegistrableDomain(
+        'me.zone.cloud.example',
+        fakeJar(['cloud.example', 'me.zone.cloud.example']),
+      ),
+    ).toBe('me.zone.cloud.example');
   });
 
   it('is not fooled by a probe cookie another host left behind', () => {
