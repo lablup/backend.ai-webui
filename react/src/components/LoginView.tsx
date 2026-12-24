@@ -896,6 +896,7 @@ const LoginView: React.FC<{
       showError = true,
       endpointOverride?: string,
       isReloginAfterPasswordChange = false,
+      continuesSession = !showError,
     ) => {
       const ep = (endpointOverride ?? apiEndpoint).trim();
       if (ep === '') {
@@ -960,29 +961,43 @@ const LoginView: React.FC<{
         return;
       }
 
-      let bootstrap = await sessionProbe;
+      const liveSession = await sessionProbe;
       if (isCancelled()) return;
-      if (bootstrap instanceof LoginBootstrapIncompleteError) {
-        showSessionLoadError(bootstrap);
+      let bootstrap: LoginBootstrap | null = null;
+      if (!(liveSession instanceof LoginBootstrapIncompleteError)) {
+        bootstrap = liveSession;
+      } else if (continuesSession) {
+        showSessionLoadError(liveSession);
         return;
       }
-      // A session a failed logout left on the server may belong to another
-      // account; sign in as the account typed in instead of reusing it (#10667).
-      // An act-as tab shares the super admin's cookie; never log it out.
-      if (bootstrap && showError && userId && !getActAsTarget()) {
-        // Exact match on email, as the manager looks a login account up.
-        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
-          await client.logout().catch(() => {});
-          if (isCancelled()) return;
-          client = createBackendAIClient(
-            userId,
-            password,
-            ep,
-            'SESSION',
-          ).client;
-          clientRef.current = client;
-          bootstrap = null;
+      // End the current session first, so every sign-in from the panel is a new
+      // one (#10667).
+      if (!continuesSession && liveSession) {
+        // An act-as tab shares the super admin's cookie; never log it out.
+        if (getActAsTarget()) {
+          open();
+          setIsLoading(false);
+          // A page load does not continue an unconfirmed logout's session.
+          notification(
+            t(
+              isLogoutUnconfirmed(ep)
+                ? 'webui.ServerLogoutFailed'
+                : 'login.ReloadToContinue',
+            ),
+          );
+          return;
         }
+        try {
+          await client.logout();
+          clearUnconfirmedLogout(ep);
+        } catch (err) {
+          // The sign-in below then reports the failure.
+          logger.error('[LoginView] logout before sign-in failed', err);
+        }
+        if (isCancelled()) return;
+        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+        clientRef.current = client;
+        bootstrap = null;
       }
       if (bootstrap) {
         if (waitForMainLayout) preloadAfterSignIn();
@@ -1579,7 +1594,7 @@ const LoginView: React.FC<{
               onClick={() => {
                 setSessionLoadError(null);
                 setIsLoading(true);
-                connectUsingSession(true);
+                connectUsingSession(true, undefined, false, true);
               }}
               label={t('button.Retry')}
             />
