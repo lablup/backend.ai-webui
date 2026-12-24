@@ -79,6 +79,8 @@ const MyResource: React.FC<MyResourceProps> = ({
         }),
       ).status === 'available',
   );
+  // The key of an earlier opening could find its request in Relay's query cache.
+  const [openedAt] = useState(() => Date.now());
   // Opened again: requests new numbers while the last ones show as refreshing.
   useEffect(() => {
     if (isLastResult) startTransition(() => setIsLastResult(false));
@@ -155,7 +157,7 @@ const MyResource: React.FC<MyResourceProps> = ({
               <LastRangeContext value={isLastResult}>
                 <MyTotalResourceStatistics
                   projectId={currentProject.id}
-                  fetchKey={`${fetchKey}${internalFetchKey}`}
+                  fetchKey={`${fetchKey}${internalFetchKey}${openedAt}`}
                 />
               </LastRangeContext>
             ) : (
@@ -186,19 +188,18 @@ const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
  */
 export const MyTotalResourceStatistics: React.FC<{
   projectId: string;
+  /** Must differ on every opening, or a failed request brings back the last numbers. */
   fetchKey: string;
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
   const isLastResult = use(LastRangeContext);
-  // The key of an earlier opening could find its request in Relay's query cache.
-  const [reopenedAt] = useState(() => (isLastResult ? Date.now() : ''));
   const queryRef = useLazyLoadQuery<MyResourceQuery>(
     myResourceQuery,
     { projectId },
     {
       fetchPolicy: isLastResult ? 'store-or-network' : 'network-only',
-      fetchKey: `${fetchKey}${reopenedAt}`,
+      fetchKey,
     },
   );
 
