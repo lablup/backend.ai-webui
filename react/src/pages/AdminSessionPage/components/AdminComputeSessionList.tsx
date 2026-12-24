@@ -745,7 +745,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
       </BAIFlex>
       <TerminateSessionModal
         open={isOpenTerminateModal}
-        sessionFrgmts={selectedSessionList}
+        sessionsFrgmt={selectedSessionList}
         onRequestClose={(success) => {
           setOpenTerminateModal(false);
           if (success) {

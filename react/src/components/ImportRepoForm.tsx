@@ -294,7 +294,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
     upsertNotification({
       key: `folder-create-success-${vfolderLocalId}`,
       icon: 'folder',
-      node: vfolder.notificationFrgmt,
+      nodeFrgmt: vfolder.notificationFrgmt,
       description: t('data.folders.FolderCreated'),
       open: true,
       duration: 0,

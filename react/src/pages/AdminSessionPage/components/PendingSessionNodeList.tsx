@@ -257,7 +257,7 @@ const PendingSessionNodeList: React.FC = () => {
       />
       <BAIUnmountAfterClose>
         <EditSessionPriorityModal
-          sessionFrgmts={selectedSessionList}
+          sessionsFrgmt={selectedSessionList}
           open={openBulkEditPriorityModal}
           onRequestClose={(success) => {
             setOpenBulkEditPriorityModal(false);

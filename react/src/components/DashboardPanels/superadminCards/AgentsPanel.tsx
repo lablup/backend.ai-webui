@@ -108,7 +108,7 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
       />
       <BAIAgentTable
         size="small"
-        agentsFragment={nodes}
+        agentsFrgmt={nodes}
         loading={deferredVariables !== variables}
         customizeColumns={(columns) => [
           ...columns

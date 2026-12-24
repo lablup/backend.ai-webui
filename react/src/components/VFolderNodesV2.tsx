@@ -683,7 +683,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     upsertNotification({
       open: true,
       key: `vfolder-error-${vfolder?.id}`,
-      node: vfolder?.notificationFrgmt ?? null,
+      nodeFrgmt: vfolder?.notificationFrgmt ?? null,
       description: getErrorMessage(error).replace(/\(ids[\s\S]*$/, ''),
       extraDescription: !_.isEmpty(occupiedSession) ? (
         <VStack align="stretch">
@@ -790,7 +790,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                     const handleError = (error: Error) => {
                       upsertNotification({
                         key: `vfolder-error-${folderId}`,
-                        node: vfolder?.notificationFrgmt ?? null,
+                        nodeFrgmt: vfolder?.notificationFrgmt ?? null,
                         description: getErrorMessage(error),
                         open: true,
                       });
@@ -999,7 +999,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         {...tableProps}
       />
       <DeleteForeverVFolderModalV2
-        vfolderFrgmts={purgingVFolders}
+        vfolderNodesFrgmt={purgingVFolders}
         open={purgingVFolders.length > 0}
         onRequestClose={(success) => {
           if (success) {

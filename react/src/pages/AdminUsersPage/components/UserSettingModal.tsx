@@ -1306,7 +1306,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         <BAIUnmountAfterClose>
           <GeneratedKeypairListModal
             open={!!createdKeypairs}
-            keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
+            keypairsFrgmt={filterOutNullAndUndefined(createdKeypairs)}
             onRequestClose={() => {
               const hadFailures = !_.isEmpty(failedUsers);
               setCreatedKeypairs(null);
