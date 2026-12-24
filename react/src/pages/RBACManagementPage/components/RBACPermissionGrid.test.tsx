@@ -152,6 +152,14 @@ describe('RBACPermissionGrid save', () => {
       shown: 'Not allowed',
     },
     {
+      name: 'the reason that arrives together with a Python stack',
+      reason: relayError([
+        { message: 'The preset is locked.' },
+        { message: 'Traceback (most recent call last):' },
+      ]),
+      shown: 'The preset is locked.',
+    },
+    {
       name: 'a general message when the reason is empty',
       reason: relayError([{ message: '' }]),
       shown: 'general.ErrorOccurred',
