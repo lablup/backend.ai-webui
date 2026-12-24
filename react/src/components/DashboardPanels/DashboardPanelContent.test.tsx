@@ -6,14 +6,19 @@ import NodeGpuUtilizationPanelResultQueryNode, {
   type NodeGpuUtilizationPanelResultQuery,
 } from '../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import DashboardPanelContent from './DashboardPanelContent';
-import { DashboardRefreshProvider } from './DashboardRefreshContext';
+import {
+  DashboardRefreshProvider,
+  useDashboardIsRefreshing,
+  useDashboardLastRefreshAt,
+} from './DashboardRefreshContext';
 import { DashboardResourceGroupsContext } from './DashboardResourceGroups';
 import { useRangeFetchPolicy } from './lastRange';
 import { DeniedPanelsContext, PermissionDeniedError } from './panelPermission';
 import { effectivePanelSettings } from './panelSettingOverrides';
 import type { PanelDefinition, PersistedPanelV2 } from './types';
 import { act, render, screen } from '@testing-library/react';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider, useLazyLoadQuery } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -179,18 +184,32 @@ describe('a card opened again', () => {
     );
   };
 
+  /** What the dashboard's refresh button shows. */
+  const button = { isRefreshing: false, lastRefreshAt: 0 };
+  const RefreshButton: React.FC = () => {
+    const isRefreshing = useDashboardIsRefreshing();
+    const lastRefreshAt = useDashboardLastRefreshAt() ?? 0;
+    useEffect(() => {
+      Object.assign(button, { isRefreshing, lastRefreshAt });
+    }, [isRefreshing, lastRefreshAt]);
+    return null;
+  };
+
   const environment = createMockEnvironment();
   const card = (settings?: PersistedPanelV2['settings']) => (
     <RelayEnvironmentProvider environment={environment}>
       <DashboardRefreshProvider>
+        <RefreshButton />
         <DashboardPanelContent
           panel={{ ...panel, settings }}
           isPageRefetching={false}
         >
           {({ vars, fetchKey }) => (
-            <Suspense fallback="loading">
-              <Usage end={vars.timeRange.before} fetchKey={fetchKey} />
-            </Suspense>
+            <ErrorBoundary fallback="error">
+              <Suspense fallback="loading">
+                <Usage end={vars.timeRange.before} fetchKey={fetchKey} />
+              </Suspense>
+            </ErrorBoundary>
           )}
         </DashboardPanelContent>
       </DashboardRefreshProvider>
@@ -232,13 +251,29 @@ describe('a card opened again', () => {
     const again = open();
     await act(async () => {});
     expect(again.container.textContent).toBe('10');
+    expect(button).toEqual({ isRefreshing: true, lastRefreshAt: OPENED });
     // React renders the pending card again whenever anything near it changes.
     vi.setSystemTime(REOPENED + 5_000);
     await act(async () => again.rerender(card()));
     expect(requestedEnds()).toEqual([new Date(REOPENED).toISOString()]);
     await answer('20');
     expect(again.container.textContent).toBe('20');
+    expect(button).toEqual({ isRefreshing: false, lastRefreshAt: REOPENED });
     again.unmount();
+  });
+
+  it('does not keep its last result when the request for the current range fails', async () => {
+    vi.setSystemTime(REOPENED + 30_000);
+    const view = open();
+    await act(async () => {});
+    expect(view.container.textContent).toBe('20');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      environment.mock.rejectMostRecentOperation(new Error('502'));
+    });
+    expect(view.container.textContent).toBe('error');
+    expect(button.isRefreshing).toBe(false);
+    view.unmount();
   });
 
   it('starts with the current range when its settings changed', async () => {

@@ -5,6 +5,7 @@
 import { MyResourceQuery } from '../__generated__/MyResourceQuery.graphql';
 import { MyResourceV2StatisticsFragment$key } from '../__generated__/MyResourceV2StatisticsFragment.graphql';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import { LastRangeContext } from './DashboardPanels/lastRange';
 import ResourceUsageStatistics from './DashboardPanels/memberCards/ResourceUsageStatistics';
 import {
   offeredSlotsOf,
@@ -24,14 +25,26 @@ import {
   BAISkeleton,
   useFetchKey,
   useIsInBAIBoardItem,
-  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
-import { ReactNode, Suspense, useState, useTransition } from 'react';
+import {
+  ReactNode,
+  Suspense,
+  use,
+  useEffect,
+  useState,
+  useTransition,
+} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
+import { createOperationDescriptor, getRequest } from 'relay-runtime';
 
 interface MyResourceProps extends BAIFlexProps {
   fetchKey?: string;
@@ -55,6 +68,21 @@ const MyResource: React.FC<MyResourceProps> = ({
 
   const [internalFetchKey, updateInternalFetchKey] = useFetchKey();
   const [isPending, startTransition] = useTransition();
+
+  const environment = useRelayEnvironment();
+  const [isLastResult, setIsLastResult] = useState(
+    () =>
+      !!currentProject.id &&
+      environment.check(
+        createOperationDescriptor(getRequest(myResourceQuery), {
+          projectId: currentProject.id,
+        }),
+      ).status === 'available',
+  );
+  // Opened again: requests new numbers while the last ones show as refreshing.
+  useEffect(() => {
+    if (isLastResult) startTransition(() => setIsLastResult(false));
+  }, [isLastResult]);
 
   return (
     <BAIFlex
@@ -124,10 +152,12 @@ const MyResource: React.FC<MyResourceProps> = ({
         >
           <Suspense fallback={<BAISkeleton />}>
             {currentProject.id ? (
-              <MyTotalResourceStatistics
-                projectId={currentProject.id}
-                fetchKey={`${fetchKey}${internalFetchKey}`}
-              />
+              <LastRangeContext value={isLastResult}>
+                <MyTotalResourceStatistics
+                  projectId={currentProject.id}
+                  fetchKey={`${fetchKey}${internalFetchKey}`}
+                />
+              </LastRangeContext>
             ) : (
               <ResourceStatistics
                 resourceData={NO_RESOURCE_DATA}
@@ -142,6 +172,12 @@ const MyResource: React.FC<MyResourceProps> = ({
   );
 };
 
+const myResourceQuery = graphql`
+  query MyResourceQuery($projectId: UUID!) {
+    ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
+  }
+`;
+
 const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
 
 /**
@@ -154,20 +190,15 @@ export const MyTotalResourceStatistics: React.FC<{
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
-  const [mountFetchKey] = useState(fetchKey);
-  const query = graphql`
-    query MyResourceQuery($projectId: UUID!) {
-      ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
-    }
-  `;
-  // Requests new numbers on opening; the read below waits for a later refresh.
-  useRefreshedLazyLoadQuery<MyResourceQuery>(query, { projectId });
+  const isLastResult = use(LastRangeContext);
+  // The key of an earlier opening could find its request in Relay's query cache.
+  const [reopenedAt] = useState(() => (isLastResult ? Date.now() : ''));
   const queryRef = useLazyLoadQuery<MyResourceQuery>(
-    query,
+    myResourceQuery,
     { projectId },
     {
-      fetchPolicy: fetchKey === mountFetchKey ? 'store-only' : 'network-only',
-      fetchKey,
+      fetchPolicy: isLastResult ? 'store-or-network' : 'network-only',
+      fetchKey: `${fetchKey}${reopenedAt}`,
     },
   );
 

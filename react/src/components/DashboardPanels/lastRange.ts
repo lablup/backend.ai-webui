@@ -4,7 +4,7 @@
  */
 import { createContext, use } from 'react';
 
-/** The card shows the range of its last visit until the current one loads. */
+/** The card shows the result of its last visit until the current one loads. */
 export const LastRangeContext = createContext(false);
 
 /**

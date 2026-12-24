@@ -98,6 +98,11 @@ export const useDashboardFetchKey = (
     shownRefreshTimes.set(environment, times.set(rememberAs, refreshedAt));
   }, [environment, rememberAs, refreshedAt, isLastRange]);
   useEffect(() => {
+    if (!scheduler || !isLastRange) return;
+    scheduler.setLastRange(id, refreshedAt);
+    return () => scheduler.setLastRange(id, null);
+  }, [scheduler, id, refreshedAt, isLastRange]);
+  useEffect(() => {
     if (!scheduler) return;
     scheduler.setPending(id, isPending);
     return () => scheduler.setPending(id, false);
@@ -183,12 +188,12 @@ export const useBoardItemVisibility = (
 
 const noopSubscribe = () => () => {};
 
-/** When the dashboard last refreshed, automatically or by hand. */
+/** When the dashboard last refreshed, or the time of an earlier result it still shows. */
 export const useDashboardLastRefreshAt = (): number | null => {
   const scheduler = useDashboardRefreshScheduler();
   return useSyncExternalStore(
     scheduler ? (listener) => scheduler.subscribe(listener) : noopSubscribe,
-    () => scheduler?.getLastTickAt() ?? null,
+    () => scheduler?.getLastRefreshAt() ?? null,
   );
 };
 
