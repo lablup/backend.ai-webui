@@ -565,6 +565,11 @@ const FolderExplorerBody: React.FC<{
       enableCreate={hasCreateContentPermission}
       enableRename={hasModifyContentPermission}
       enableUpload={hasUploadContentPermission}
+      disabledReason={
+        isFolderRefreshFailed || isHostPermissionRefreshFailed
+          ? t('data.explorer.CouldNotCheckPermission')
+          : undefined
+      }
       // The editor saves through the upload API.
       enableEdit={hasModifyContentPermission && hasUploadContentPermission}
       // NOTE: the legacy `tableProps.scroll` ({x:'max-content'} at `xl`,

@@ -46,6 +46,8 @@ interface ExplorerActionControlsProps {
   // Gates the upload entry points. "Create File" also needs it: it writes
   // through the upload API.
   enableUpload?: boolean;
+  /** Shown on the actions that are off instead of the default text. */
+  disabledReason?: string;
   // 'directoryPicker' keeps only the directory-relevant actions (create
   // folder); file creation and upload entry points are hidden entirely
   // instead of rendered disabled.
@@ -67,6 +69,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   enableDelete = false,
   enableCreate = false,
   enableUpload = false,
+  disabledReason,
   mode = 'explorer',
   onFolderCreated,
   extra,
@@ -163,7 +166,9 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               onClearSelection={onClearSelection}
             />
             <Tooltip
-              content={t('general.button.Delete')}
+              content={
+                (!enableDelete && disabledReason) || t('general.button.Delete')
+              }
               placement="above"
               alignment="start"
             >
@@ -186,7 +191,10 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               />
             </Tooltip>
             <Tooltip
-              content={t('comp:FileExplorer.DownloadSelected')}
+              content={
+                (!enableDownload && disabledReason) ||
+                t('comp:FileExplorer.DownloadSelected')
+              }
               placement="above"
               alignment="start"
             >
@@ -218,7 +226,13 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             </Tooltip>
           </>
         )}
-        <Tooltip content={t('comp:FileExplorer.CreateFolder')} isEnabled={!lg}>
+        <Tooltip
+          content={
+            (!enableCreate && disabledReason) ||
+            t('comp:FileExplorer.CreateFolder')
+          }
+          isEnabled={!lg || (!enableCreate && !!disabledReason)}
+        >
           <BAIButton
             disabled={!enableCreate}
             aria-label={t('comp:FileExplorer.CreateFolder')}
@@ -231,7 +245,15 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
           </BAIButton>
         </Tooltip>
         {mode !== 'directoryPicker' && (
-          <Tooltip content={t('comp:FileExplorer.CreateFile')} isEnabled={!lg}>
+          <Tooltip
+            content={
+              (!(enableCreate && enableUpload) && disabledReason) ||
+              t('comp:FileExplorer.CreateFile')
+            }
+            isEnabled={
+              !lg || (!(enableCreate && enableUpload) && !!disabledReason)
+            }
+          >
             <BAIButton
               disabled={!enableCreate || !enableUpload}
               aria-label={t('comp:FileExplorer.CreateFile')}
@@ -303,7 +325,8 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
                 isIconOnly: !lg,
                 isDisabled: !enableUpload,
                 tooltip: !enableUpload
-                  ? t('comp:FileExplorer.NoUploadPermissionForHost')
+                  ? (disabledReason ??
+                    t('comp:FileExplorer.NoUploadPermissionForHost'))
                   : t('general.button.Upload'),
               }}
               hasChevron={false}

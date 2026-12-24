@@ -15,12 +15,15 @@ import React, { useState } from 'react';
 export interface BAIRefreshFailureNoticeProps {
   /** Shown in place of content that must not be shown old. */
   isContentHidden?: boolean;
+  /** Replaces the default text, for example with what could not be checked. */
+  title?: string;
   style?: React.CSSProperties;
 }
 
 /** Says that a refresh failed and offers to request it again. Renders nothing otherwise. */
 const BAIRefreshFailureNotice: React.FC<BAIRefreshFailureNoticeProps> = ({
   isContentHidden = false,
+  title,
   style,
 }) => {
   const { t } = useBAIi18n();
@@ -38,9 +41,10 @@ const BAIRefreshFailureNotice: React.FC<BAIRefreshFailureNoticeProps> = ({
         status="warning"
         data-testid="refresh-failure-notice"
         title={
-          isContentHidden
+          title ??
+          (isContentHidden
             ? t('comp:BAIRefreshFailureNotice.CouldNotRefresh')
-            : t('comp:BAIRefreshFailureNotice.ShowingPreviousContent')
+            : t('comp:BAIRefreshFailureNotice.ShowingPreviousContent'))
         }
         endContent={
           <Button

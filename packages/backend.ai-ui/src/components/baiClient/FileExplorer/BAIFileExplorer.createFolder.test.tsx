@@ -67,3 +67,24 @@ describe('BAIFileExplorer directoryPicker: creating a folder', () => {
     expect(onChangeCurrentPath).toHaveBeenCalledWith('.');
   }, 15000);
 });
+
+describe('BAIFileExplorer disabledReason', () => {
+  it('replaces the missing-permission text of the actions that are off', async () => {
+    mockClient = createMockVFolderFileClient(createTrees());
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BAIFileExplorer
+          targetVFolderId={VFOLDER_ID}
+          targetVFolderName="my-workspace"
+          disabledReason="could not check"
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('models');
+    await userEvent
+      .setup()
+      .hover(screen.getByRole('button', { name: 'Upload' }));
+    expect((await screen.findAllByText('could not check')).length).toBeTruthy();
+    expect(screen.queryByText(/upload permission/)).toBeNull();
+  });
+});

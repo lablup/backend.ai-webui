@@ -578,7 +578,7 @@ describe('FolderCreateModal after a failed permission refresh', () => {
     return { environment, allowAll, failRefresh };
   };
 
-  it('still holds Create for the shared folder confirm', async () => {
+  it('turns Create off and says that the permission is not known', async () => {
     clientState.isSuperadmin = false;
     clientState.skipSharedConfirm = false;
     try {
@@ -589,8 +589,14 @@ describe('FolderCreateModal after a failed permission refresh', () => {
       );
       await allowAll();
       await failRefresh();
+      expect(screen.getByTestId('refresh-failure-notice')).toHaveTextContent(
+        'data.explorer.CouldNotCheckPermission',
+      );
       await fillFolderNameAndSubmit(user, 'contract-folder');
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(screen.getByTestId('create-folder-button')).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
       expect(folderOperations(environment)).toHaveLength(0);
     } finally {
       clientState.isSuperadmin = true;
@@ -598,7 +604,7 @@ describe('FolderCreateModal after a failed permission refresh', () => {
     }
   });
 
-  it('keeps the auto-mount the user turned on', async () => {
+  it('still sends the auto-mount the user turned on', async () => {
     const user = userEvent.setup();
     const { environment, allowAll, failRefresh } = renderWithRefreshState();
     await waitFor(() =>
@@ -613,8 +619,22 @@ describe('FolderCreateModal after a failed permission refresh', () => {
     );
     await user.click(autoMountSwitch);
     await failRefresh();
-    expect(
+    await user.type(
       screen.getByRole('textbox', { name: 'autoMount.MountDestination' }),
-    ).toBeVisible();
+      '/home/work/data',
+    );
+    await fillFolderNameAndSubmit(user, 'auto-mount-folder');
+    const operationOf = (name: string) =>
+      environment.mock
+        .getAllOperations()
+        .find((operation) => operation.request.node.params.name === name);
+    await waitFor(() =>
+      expect(operationOf('FolderCreateModalProjectMutation')).toBeDefined(),
+    );
+    const create = operationOf('FolderCreateModalProjectMutation')!;
+    environment.mock.resolve(create, MockPayloadGenerator.generate(create));
+    await waitFor(() =>
+      expect(operationOf('FolderCreateModalAutoMountMutation')).toBeDefined(),
+    );
   });
 });

@@ -57,9 +57,15 @@ const isAborted = (error: unknown) =>
 // QueryResource ignores the payload and shows the store, which still holds the kept result.
 const KEPT_RESULT = { data: {} } as GraphQLResponse;
 
+interface FailedRefresh {
+  operation: OperationDescriptor;
+  /** A form reads the result, so a denied retry does not replace it with an error. */
+  isKeptWhenDenied: boolean;
+}
+
 export class BackgroundRefreshEnvironment extends Environment {
   readonly #running = new Map<string, RunningRequest>();
-  readonly #failed = new Map<string, OperationDescriptor>();
+  readonly #failed = new Map<string, FailedRefresh>();
   readonly #subscriptions = new Map<string, Set<() => void>>();
   readonly #hookSelectors = new WeakSet<object>();
   readonly #listeners = new Set<() => void>();
@@ -197,8 +203,14 @@ export class BackgroundRefreshEnvironment extends Environment {
     };
   }
 
-  reportFailedRefresh(operation: OperationDescriptor) {
-    this.#failed.set(operation.request.identifier, operation);
+  reportFailedRefresh(
+    operation: OperationDescriptor,
+    { isKeptWhenDenied = false } = {},
+  ) {
+    this.#failed.set(operation.request.identifier, {
+      operation,
+      isKeptWhenDenied,
+    });
     this.#notify();
   }
 
@@ -226,28 +238,29 @@ export class BackgroundRefreshEnvironment extends Environment {
   readonly hasFailedRefresh = () => this.#shownFailures().length > 0;
 
   #shownFailures() {
-    return [...this.#failed.values()].filter(({ request }) =>
-      this.#subscriptions.has(request.identifier),
+    return [...this.#failed.values()].filter(({ operation }) =>
+      this.#subscriptions.has(operation.request.identifier),
     );
   }
 
   /**
-   * Requests the failed results once more; a success clears each. Resolves with
-   * the error of a denied one, whose old content must not stay.
+   * Requests the failed results once more; only a success clears one, so a hidden
+   * value stays hidden. Resolves with the error of a denied one.
    */
   async retryFailedRefreshes(): Promise<Error | undefined> {
     const denials = await Promise.all(
-      this.#shownFailures().map(async ({ request }) => {
-        try {
-          await fetchQuery(this, request.node, request.variables, {
-            networkCacheConfig: request.cacheConfig,
-          }).toPromise();
-        } catch (error) {
-          if (!isAccessDenied(error)) return;
-          this.#clear(request.identifier);
-          return error as Error;
-        }
-      }),
+      this.#shownFailures().map(
+        async ({ operation: { request }, isKeptWhenDenied }) => {
+          try {
+            await fetchQuery(this, request.node, request.variables, {
+              networkCacheConfig: request.cacheConfig,
+            }).toPromise();
+          } catch (error) {
+            if (isKeptWhenDenied || !isAccessDenied(error)) return;
+            return error as Error;
+          }
+        },
+      ),
     );
     return denials.find((denial) => denial);
   }

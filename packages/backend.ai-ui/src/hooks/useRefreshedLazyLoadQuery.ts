@@ -53,7 +53,9 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
   );
   const reportRefreshFailed = useEffectEvent((error: unknown) => {
     logger.warn('The kept result stays: its refresh failed', error);
-    refreshEnvironment?.reportFailedRefresh(getOperation());
+    refreshEnvironment?.reportFailedRefresh(getOperation(), {
+      isKeptWhenDenied: true,
+    });
   });
   const variablesKey = JSON.stringify(variables);
   // StrictMode runs the effect twice; the second run finds the mount's request here.

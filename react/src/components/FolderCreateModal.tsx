@@ -46,6 +46,7 @@ import {
   BAISwitch,
   BAITextInput,
   useIsRefreshFailed,
+  BAIRefreshFailureNotice,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -217,15 +218,13 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
-  // Its refresh failed: the shared-folder confirmation is still asked for.
-  const isCreatePermissionUnknown =
+  const isCreateCheckFailed =
     shouldCheckCreatePermission &&
     createPermission?.projectId === effectiveProject?.id &&
     createPermission?.canCreate === undefined;
   // With a target choice, the choice's form item explains visibility instead of the banner.
   const showsSharedBanner =
     canCreateInSharedProject !== undefined && !hasProjectOptions;
-  const hasNotices = showsSharedBanner || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -270,6 +269,13 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     autoMountPermission && autoMountPermission.key === autoMountTargetKey
       ? autoMountPermission.canCreate
       : undefined;
+  const isAutoMountCheckFailed =
+    !!autoMountPermission &&
+    autoMountPermission.key === autoMountTargetKey &&
+    autoMountPermission.canCreate === undefined;
+  const isPermissionCheckFailed = isCreateCheckFailed || isAutoMountCheckFailed;
+  const hasNotices =
+    showsSharedBanner || !!alertMessage || isPermissionCheckFailed;
   // When folderType narrows the form, these preset values override any
   // user-passed initialValues for the affected fields.
   const folderTypePreset: Partial<FolderCreateFormItemsType> | undefined =
@@ -349,7 +355,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     const folderName = values.name;
 
     const wantsAutoMountSetting =
-      canSetAutoMount === true && !!values.auto_mount_enabled;
+      // After a failed check the manager decides; a refusal is reported.
+      (canSetAutoMount === true || isAutoMountCheckFailed) &&
+      !!values.auto_mount_enabled;
     let vfolderResults: FolderCreationResponse | undefined;
     try {
       // Every folder starts read-only for shared users (#10647); the default
@@ -453,15 +461,12 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         unmountOnClose
         okText={t('data.Create')}
         okButtonProps={{
-          disabled: canCreateInSharedProject === false,
+          disabled: canCreateInSharedProject === false || isCreateCheckFailed,
           'data-testid': 'create-folder-button',
         }}
         confirmLoading={isCreating}
         onOk={async () => {
-          if (
-            (canCreateInSharedProject || isCreatePermissionUnknown) &&
-            !skipSharedFolderConfirm
-          ) {
+          if (canCreateInSharedProject && !skipSharedFolderConfirm) {
             // Ask only once the form is valid; inline errors show otherwise.
             const isValid = await formRef.current
               ?.validateFields()
@@ -518,6 +523,11 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         <VStack align="stretch" gap={5}>
           {hasNotices ? (
             <VStack align="stretch" gap={5}>
+              {isPermissionCheckFailed ? (
+                <BAIRefreshFailureNotice
+                  title={t('data.explorer.CouldNotCheckPermission')}
+                />
+              ) : null}
               {showsSharedBanner ? (
                 <Banner
                   role="status"
@@ -785,15 +795,19 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   <BAISwitch
                     aria-label={t('autoMount.AutoMountSettings')}
                     isLoading={
-                      !!autoMountTarget && canSetAutoMount === undefined
+                      !!autoMountTarget &&
+                      canSetAutoMount === undefined &&
+                      !isAutoMountCheckFailed
                     }
                     disabled={canSetAutoMount !== true}
                     disabledMessage={
-                      canSetAutoMount === false
-                        ? isPersonalTarget
-                          ? t('autoMount.NoPermissionToSetAutoMount')
-                          : t('autoMount.NoPermissionToSetProjectAutoMount')
-                        : undefined
+                      isAutoMountCheckFailed
+                        ? t('data.explorer.CouldNotCheckPermission')
+                        : canSetAutoMount === false
+                          ? isPersonalTarget
+                            ? t('autoMount.NoPermissionToSetAutoMount')
+                            : t('autoMount.NoPermissionToSetProjectAutoMount')
+                          : undefined
                     }
                   />
                 </Form.Item>

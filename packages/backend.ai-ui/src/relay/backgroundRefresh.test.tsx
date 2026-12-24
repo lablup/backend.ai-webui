@@ -361,6 +361,16 @@ describe('content that must not be shown old', () => {
     expect(notices()).toHaveLength(0);
   });
 
+  it('stays hidden when the retry in the card is denied', async () => {
+    const { environment, user, fail } = setup({ kept: 'old' });
+    render(page(environment, <Card />));
+    await fail();
+    await user.click(screen.getAllByRole('button', { name: 'Try again' })[1]);
+    await fail(Object.assign(new Error('denied'), { statusCode: 403 }));
+    expect(screen.queryByText('card: old')).toBeNull();
+    expect(screen.getByText('error')).toBeVisible();
+  });
+
   it('is hidden also where another component shows the same query', async () => {
     const { environment, fail } = setup({ kept: 'old' });
     render(
@@ -389,7 +399,7 @@ describe('content that must not be shown old', () => {
   });
 
   it('is hidden when useRefreshedLazyLoadQuery is denied', async () => {
-    const { environment, answer, fail } = setup();
+    const { environment, user, answer, fail } = setup();
     const Refreshed = () => {
       const data = useRefreshedLazyLoadQuery<PolicyQueryType>(PolicyQuery, {});
       return useIsRefreshFailed<PolicyQueryType>(PolicyQuery, {})
@@ -403,6 +413,12 @@ describe('content that must not be shown old', () => {
     expect(screen.getByText('old')).toBeVisible();
     await fail(Object.assign(new Error('denied'), { statusCode: 403 }));
     expect(screen.getByText('unknown')).toBeVisible();
+
+    // The form around the value must not be replaced by an error.
+    await user.click(retryButton());
+    await fail(Object.assign(new Error('denied'), { statusCode: 403 }));
+    expect(screen.getByText('unknown')).toBeVisible();
+    expect(notices()).toHaveLength(1);
   });
 });
 

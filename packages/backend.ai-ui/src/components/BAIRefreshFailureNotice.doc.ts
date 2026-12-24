@@ -34,6 +34,12 @@ export const docs = {
         'Set where the notice stands in place of hidden content, so the text does not mention previous content.',
     },
     {
+      name: 'title',
+      type: 'string',
+      description:
+        'Replaces the default text, for example with what could not be checked.',
+    },
+    {
       name: 'style',
       type: 'React.CSSProperties',
       description: 'Style of the wrapper around the banner.',
