@@ -18,9 +18,12 @@
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
+import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
-  SERVER_LOGOUT_FAILED_FLAG,
   useLogout,
   useLogoutEventListeners,
 } from './useLogout';
@@ -54,10 +57,12 @@ vi.mock('react-i18next', async (importOriginal) => {
 // ---------------------------------------------------------------------------
 // Helper: set up a fake backendaiclient on globalThis
 // ---------------------------------------------------------------------------
+const ENDPOINT = 'https://api.example.com';
+
 function makeFakeClient(connectionMode: 'SESSION' | 'API' = 'SESSION') {
   const logoutFn = vi.fn().mockResolvedValue(undefined);
   (globalThis as any).backendaiclient = {
-    _config: { connectionMode },
+    _config: { connectionMode, endpoint: ENDPOINT },
     logout: logoutFn,
   };
   return { logoutFn };
@@ -300,15 +305,16 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
   });
 
-  it('does NOT set SERVER_LOGOUT_FAILED_FLAG when the server logout succeeds', async () => {
+  it('leaves no unconfirmed logout when the server logout succeeds', async () => {
     makeFakeClient();
+    markLogoutUnconfirmed(ENDPOINT);
 
     const { result } = renderHook(() => useLogout(), { wrapper });
     await act(async () => {
       await result.current.logout();
     });
 
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 
   it('finishes the logout locally when the server logout fails', async () => {
@@ -328,7 +334,68 @@ describe('performLogoutCleanup (via useLogout)', () => {
     ).toBeNull();
     expect((globalThis as any).backendaiclient).toBeNull();
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBe('1');
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+  });
+
+  it('still asks the server to log out when localStorage is full', async () => {
+    const { logoutFn } = makeFakeClient();
+    const original = Storage.prototype.setItem;
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(function (this: Storage, key, value) {
+        if (this === localStorage) {
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        original.call(this, key, value);
+      });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+    setItem.mockRestore();
+
+    expect(logoutFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the unconfirmed logout of another server', async () => {
+    makeFakeClient();
+    markLogoutUnconfirmed('https://other.example.com/');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed('https://other.example.com')).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('leaves no record for an API-mode client', async () => {
+    makeFakeClient('API');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('counts the logout as unconfirmed while the request is still running', async () => {
+    const { logoutFn } = makeFakeClient();
+    let unconfirmedDuringRequest = false;
+    logoutFn.mockImplementation(async () => {
+      unconfirmedDuringRequest = isLogoutUnconfirmed(ENDPOINT);
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(unconfirmedDuringRequest).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 });
 
