@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11945-use-memo-lint-rule",
-  "baseSha": "f6ab3106f73522edf3daca7c9d2c6fae12ffeefc",
-  "headSha": "ac416e169431b3ada97011a8d209c786fa8cf9ac",
+  "baseSha": "4449d14c40893def64bc5c30f2ed3af6dbf1dc37",
+  "headSha": "4a8150a4a75984c9b00a21502a14279f28f80991",
   "adrs": [
     {
       "id": "0031",
