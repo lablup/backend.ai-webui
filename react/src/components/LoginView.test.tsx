@@ -174,5 +174,17 @@ describe.each(['https', 'http'] as const)(
         expect(stored[protocol]()).toBe(false);
       },
     );
+
+    it('is forgotten when another account ends the live session, even if its password is refused', async () => {
+      vi.mocked(probeLoginSessionForLogin).mockResolvedValue({
+        myUserV2: { basicInfo: { email: 'a@example.com' } },
+      } as Awaited<ReturnType<typeof probeLoginSessionForLogin>>);
+      logout.mockResolvedValue(undefined);
+      login.mockRejectedValue(new Error('refused'));
+      await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+      await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+      expect(logout).toHaveBeenCalledTimes(1);
+      expect(stored[protocol]()).toBe(false);
+    });
   },
 );
