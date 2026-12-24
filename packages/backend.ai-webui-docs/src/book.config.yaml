@@ -28,6 +28,9 @@ languages:
 #     items:
 #       - { title: <chapter title>, path: <markdown path> }
 #
+# A page may hold `items` of its own, one level deep. The sidebar folds only
+# that third level, and a page in it keeps its address.
+#
 # The legacy flat form (a list of `{title, path}` directly under each
 # language) is still accepted by `loadBookConfig`. Pages within a group
 # render in the listed order; group ordering is preserved when flattened
@@ -57,17 +60,19 @@ navigation:
     - category: Workloads
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
     - category: Storage & Data
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
     - category: Administration
       items:
         - path: user_settings/user_settings.md
@@ -95,17 +100,19 @@ navigation:
     - category: ワークロード
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
     - category: ストレージとデータ
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
     - category: 管理
       items:
         - path: user_settings/user_settings.md
@@ -133,17 +140,19 @@ navigation:
     - category: 워크로드
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
     - category: 스토리지 및 데이터
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
     - category: 관리
       items:
         - path: user_settings/user_settings.md
@@ -171,17 +180,19 @@ navigation:
     - category: เวิร์กโหลด
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
     - category: พื้นที่จัดเก็บและข้อมูล
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
     - category: การดูแลระบบ
       items:
         - path: user_settings/user_settings.md

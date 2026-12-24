@@ -1,5 +1,5 @@
 ---
-navTitle: 내 환경
+navTitle: 나의 실행 환경
 ---
 
 <a id="my-environments"></a>
