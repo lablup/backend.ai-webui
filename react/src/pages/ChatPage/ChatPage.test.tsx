@@ -5,6 +5,7 @@
 import '../../../__test__/matchMedia.mock.js';
 import type { ChatHistoryData } from '../../components/Chat/ChatHistory';
 import {
+  createChatHistoryStore,
   getChatHistoryOwner,
   getChatHistoryStore,
 } from '../../components/Chat/chatHistoryStore';
@@ -156,14 +157,15 @@ describe('ChatPage', () => {
     expect(await screen.findByText('Title of first')).toBeVisible();
 
     let finishLoading = () => {};
-    vi.spyOn(store, 'isReady').mockImplementation((id) => id !== 'second');
-    vi.spyOn(store, 'load').mockReturnValue(
-      new Promise((resolve) => {
-        finishLoading = () => {
-          store.set(storedChat('second'));
-          resolve();
-        };
-      }),
+    const secondLoad = new Promise<void>((resolve) => {
+      finishLoading = () => {
+        store.set(storedChat('second'));
+        resolve();
+      };
+    });
+    const load = store.load;
+    vi.spyOn(store, 'load').mockImplementation((id) =>
+      id === 'second' ? secondLoad : load(id),
     );
     await act(() => router.navigate('/chat/second'));
 
@@ -172,6 +174,21 @@ describe('ChatPage', () => {
 
     await act(async () => finishLoading());
     expect(await screen.findByText('Title of second')).toBeVisible();
+  });
+
+  it('reads a stored chat that is not in memory yet', async () => {
+    mockClient.user_uuid = 'returning';
+    // Written by another store, as before a reload.
+    await createChatHistoryStore(accountStore('returning').owner).set(
+      storedChat('earlier'),
+    );
+    const consoleError = vi.spyOn(console, 'error');
+    const router = await renderPage('/chat');
+    await act(() => router.navigate('/chat/earlier'));
+
+    expect(await screen.findByText('Title of earlier')).toBeVisible();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('opens a new chat for one that is not stored', async () => {

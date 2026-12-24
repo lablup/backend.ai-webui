@@ -296,14 +296,69 @@ describe('a browser that refuses to store', () => {
     });
   };
 
-  it('makes room with the oldest chats, then leaves out what still does not fit', async () => {
+  it('makes room with attachments of the oldest chats and stores the new one', async () => {
+    const store = await reload();
+    const look = (id: string, day: number, size = 5_000) =>
+      chatOf(id, day, [question('m1', 'look', [image(size)])]);
+    await store.set(look('old', 1, 6_000));
+    await store.set(look('mid', 2));
+    const { put } = IDBObjectStore.prototype;
+    let isFull = true;
+    vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementationOnce(
+      function (this: IDBObjectStore, key) {
+        isFull = false;
+        return this.delete(key);
+      },
+    );
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      value,
+      ...key
+    ) {
+      if (isFull) throw quotaError();
+      return put.call(this, value, ...key);
+    });
+
+    expect(await store.set(look('new', 3))).toEqual({
+      status: 'attachments-removed',
+    });
+
+    const stored = await Promise.all(
+      ['new', 'mid', 'old'].map(async (id) =>
+        urlsOf((await reload(id)).get(id)),
+      ),
+    );
+    expect(stored).toEqual([[image(5_000)], [image(5_000)], ['']]);
+  });
+
+  it('keeps the older chats when removing them does not help', async () => {
+    const store = await reload();
+    await store.set(chatOf('old', 1));
+    await store.set(chatOf('mid', 2, [question('m1', 'A', [image(50)])]));
+    limitAttachmentsTo(100);
+
+    for (const day of [3, 4, 5]) {
+      const message = question('m1', 'look', [image(5_000)]);
+      await store.set(chatOf(`new${day}`, day, [message]));
+    }
+
+    expect(listedIds(await reload())).toEqual([
+      'new5',
+      'new4',
+      'new3',
+      'mid',
+      'old',
+    ]);
+  });
+
+  it('leaves out an attachment that does not fit', async () => {
     const store = await reload();
     await store.set(chatOf('old', 1, [question('m1', 'look', [image(50)])]));
     limitAttachmentsTo(100);
 
     expect(
       await store.set(chatOf('new', 2, [question('m1', 'look', [image(500)])])),
-    ).toMatchObject({ status: expect.stringMatching(/-removed$/) });
+    ).toEqual({ status: 'attachments-removed' });
 
     const reloaded = await reload('new');
     expect(reloaded.get('new')?.chats[0].messages[0].parts[0]).toEqual({
@@ -322,7 +377,7 @@ describe('a browser that refuses to store', () => {
 
     expect(await store.set(chat)).toMatchObject({ status: 'failed' });
 
-    expect(store.isReady('a')).toBe(true);
+    expect(store.get('a')).toBeDefined();
     expect(store.get('a')).toEqual(chat);
     expect(listedIds(store)).toEqual(['a']);
     expect(store.getLoadError()).toBeDefined();

@@ -73,8 +73,8 @@ interface Eviction {
 }
 
 interface SaveOutcome extends Eviction {
-  /** The chat itself is stored, but there was no room for its attachments. */
-  isTextOnly: boolean;
+  /** What the browser had room for; `text` leaves the attachments out. */
+  stored: 'all' | 'text' | 'nothing';
 }
 
 let connection: Promise<IDBPDatabase<ChatHistorySchema>> | undefined;
@@ -273,10 +273,41 @@ const writeChat = (
   });
 };
 
+/** False when the browser has no room for the chat. */
+const tryWriteChat = async (...args: Parameters<typeof writeChat>) => {
+  try {
+    await writeChat(...args);
+    return true;
+  } catch (error) {
+    if (isQuotaError(error)) return false;
+    throw error;
+  }
+};
+
+/** The characters a save adds; attachments that are stored already do not count. */
+const newSizeOf = async (
+  tx: Transaction<'readwrite'>,
+  owner: string,
+  chat: ChatHistoryData,
+  { isTextOnly }: { isTextOnly: boolean },
+) => {
+  const { record, attachments } = splitChat(chat);
+  const textSize = JSON.stringify(record).length;
+  if (isTextOnly) return textSize;
+  const storedKeys = await tx
+    .objectStore('attachments')
+    .getAllKeys(chatRange(owner, chat.id));
+  storedKeys.forEach(([, , attachmentId]) => attachments.delete(attachmentId));
+  return textSize + _.sumBy([...attachments.values()], 'length');
+};
+
 const sizeOf = (summaries: StoredSummary[]) =>
   _.sumBy(summaries, (item) => item.textSize + item.attachmentSize);
 
-/** Attachments of the oldest chats go first, then the oldest chats. */
+/**
+ * Attachments of the oldest chats go first, then the oldest chats. No chat is
+ * removed when all of them together would not make enough room.
+ */
 const evict = async (
   tx: Transaction<'readwrite'>,
   candidates: StoredSummary[],
@@ -295,6 +326,7 @@ const evict = async (
     remaining -= summary.attachmentSize;
     evicted.attachmentsOf.push({ owner, id });
   }
+  if (remaining > _.sumBy(oldestFirst, 'textSize')) return evicted;
   for (const { owner, id, textSize } of oldestFirst) {
     if (remaining <= 0) break;
     await removeChat(tx, { owner, id });
@@ -311,7 +343,8 @@ const mergeEvictions = (evictions: Eviction[]): Eviction => ({
 
 /**
  * Stores a chat and keeps the history inside its limits. Chats in `keptIds`,
- * the ones open on a page, are never removed. Throws when the browser refuses.
+ * the ones open on a page, are never removed. With `canMakeRoom`, a refused
+ * write removes older chats once, for the room it needs, and tries again.
  */
 export async function saveChat(
   owner: string,
@@ -319,29 +352,36 @@ export async function saveChat(
   {
     keptIds,
     limits,
-  }: { keptIds: ReadonlySet<string>; limits: ChatHistoryLimits },
+    canMakeRoom,
+  }: {
+    keptIds: ReadonlySet<string>;
+    limits: ChatHistoryLimits;
+    canMakeRoom: boolean;
+  },
 ): Promise<SaveOutcome> {
   const isRemovable = (summary: StoredSummary) =>
     summary.owner !== owner ||
     (summary.id !== chat.id && !keptIds.has(summary.id));
   const evictions: Eviction[] = [];
-  let isTextOnly = false;
+  let stored: SaveOutcome['stored'] = 'nothing';
 
-  for (;;) {
-    try {
-      await writeChat(owner, chat, { isTextOnly });
+  for (const isTextOnly of [false, true]) {
+    const result = isTextOnly ? 'text' : 'all';
+    if (await tryWriteChat(owner, chat, { isTextOnly })) {
+      stored = result;
       break;
-    } catch (error) {
-      if (!isQuotaError(error)) throw error;
-      const needed = JSON.stringify(chat).length;
-      const eviction = await transact('readwrite', async (tx) => {
+    }
+    if (!canMakeRoom) continue;
+    evictions.push(
+      await transact('readwrite', async (tx) => {
+        const needed = await newSizeOf(tx, owner, chat, { isTextOnly });
         const all = await tx.objectStore('summaries').getAll();
         return evict(tx, all.filter(isRemovable), needed);
-      });
-      evictions.push(eviction);
-      if (eviction.attachmentsOf.length || eviction.chats.length) continue;
-      if (isTextOnly) throw error;
-      isTextOnly = true;
+      }),
+    );
+    if (await tryWriteChat(owner, chat, { isTextOnly })) {
+      stored = result;
+      break;
     }
   }
 
@@ -357,5 +397,5 @@ export async function saveChat(
       return evict(tx, all.filter(isRemovable), sizeOf(all) - limits.total);
     }),
   );
-  return { ...mergeEvictions(evictions), isTextOnly };
+  return { ...mergeEvictions(evictions), stored };
 }

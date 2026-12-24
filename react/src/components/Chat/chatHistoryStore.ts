@@ -49,6 +49,10 @@ const toSummary = ({ id, label, updatedAt }: ChatSummary): ChatSummary => ({
   updatedAt,
 });
 
+// React's `use` reads these fields and does not suspend for a finished load.
+const markFulfilled = (promise: Promise<void>): Promise<void> =>
+  Object.assign(promise, { status: 'fulfilled', value: undefined });
+
 /** Tokens are not stored, so a chat read again takes them from its old copy. */
 const withTokensOf = (
   chat: ChatHistoryData,
@@ -82,6 +86,8 @@ export function createChatHistoryStore(
   let listLoad: Promise<void> | undefined;
   let isListLoaded = false;
   let loadError: unknown;
+  /** False once removing older chats did not help: then no more are removed. */
+  let canMakeRoom = true;
 
   const channel =
     typeof BroadcastChannel === 'undefined'
@@ -115,17 +121,24 @@ export function createChatHistoryStore(
         [...pages].flatMap((page) => page.getActiveChatId() ?? []),
       ),
       limits,
+      canMakeRoom,
     });
-    announce({ owner, id: chat.id, summary: toSummary(chat) });
+    if (removed.stored !== 'all') canMakeRoom = false;
+    if (removed.stored !== 'nothing') {
+      announce({ owner, id: chat.id, summary: toSummary(chat) });
+    }
     removed.chats.forEach(announce);
 
     const ownChats = removed.chats.filter((item) => item.owner === owner);
     if (ownChats.length) {
       ownChats.forEach(({ id }) => forget(id));
       notifyPages();
-      return { status: 'chats-removed' };
     }
-    return removed.isTextOnly ||
+    if (removed.stored === 'nothing') {
+      return { status: 'failed', error: new Error('No room in the browser') };
+    }
+    if (ownChats.length) return { status: 'chats-removed' };
+    return removed.stored === 'text' ||
       removed.attachmentsOf.some((item) => item.owner === owner)
       ? { status: 'attachments-removed' }
       : { status: 'ok' };
@@ -145,19 +158,26 @@ export function createChatHistoryStore(
     localStorage.removeItem(key);
   };
 
-  const loadList = () =>
-    (listLoad ??= (async () => {
-      try {
-        for (const summary of await loadSummaries(owner)) {
-          summaries.set(summary.id, summary);
-        }
-        await importAccountStorage();
-      } catch (error) {
-        // The chat goes on without a stored history.
-        loadError = error;
+  const readList = async () => {
+    try {
+      for (const summary of await loadSummaries(owner)) {
+        summaries.set(summary.id, summary);
       }
-      isListLoaded = true;
-    })());
+      await importAccountStorage();
+    } catch (error) {
+      // The chat goes on without a stored history.
+      loadError = error;
+    }
+    isListLoaded = true;
+  };
+  const loadList = () => {
+    if (!listLoad) {
+      const load = readList();
+      listLoad = load;
+      load.then(() => markFulfilled(load));
+    }
+    return listLoad;
+  };
 
   const onRemoteChange = async ({
     owner: changedOwner,
@@ -194,22 +214,28 @@ export function createChatHistoryStore(
 
   return {
     owner,
-    isReady: (id?: string) => isListLoaded && (!id || chats.has(id)),
-    /** Never rejects; a chat that cannot be read is then missing from `get`. */
+    /**
+     * The same promise for each call, as `use` needs. Never rejects; a chat that
+     * cannot be read is then missing from `get`.
+     */
     load: (id?: string): Promise<void> => {
       if (!id) return loadList();
-      const pending = loads.get(id);
-      if (pending) return pending;
-      const load = loadList()
-        .then(async () => {
-          if (chats.has(id)) return;
-          const chat = await loadChat(owner, id);
-          if (chat && !chats.has(id)) chats.set(id, chat);
-        })
-        .catch((error) => {
-          loadError = error;
-        });
+      const existing = loads.get(id);
+      if (existing) return existing;
+      const load =
+        isListLoaded && chats.has(id)
+          ? markFulfilled(Promise.resolve())
+          : loadList()
+              .then(async () => {
+                if (chats.has(id)) return;
+                const chat = await loadChat(owner, id);
+                if (chat && !chats.has(id)) chats.set(id, chat);
+              })
+              .catch((error) => {
+                loadError = error;
+              });
       loads.set(id, load);
+      load.then(() => markFulfilled(load));
       return load;
     },
     getLoadError: () => loadError,

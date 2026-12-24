@@ -70,12 +70,13 @@ flowchart LR
 
 ### 4. Limits
 
-| limit           | value                  | what is removed                                                |
-| --------------- | ---------------------- | -------------------------------------------------------------- |
-| one owner       | 200,000,000 characters | attachments of the owner's oldest chats, then the oldest chats |
-| all owners      | 500,000,000 characters | the same, over all owners                                      |
-| browser is full | the browser decides    | the same, then the attachments of the chat that is being saved |
+| limit           | value                  | what is removed                                                                                  |
+| --------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
+| one owner       | 200,000,000 characters | attachments of the owner's oldest chats, then the oldest chats                                   |
+| all owners      | 500,000,000 characters | the same, over all owners                                                                        |
+| browser is full | the browser decides    | the same once, for the room the save needs, then the attachments of the chat that is being saved |
 
+- **Useless removal**: When removing older chats does not make a refused write succeed, the store stops removing them until the page is loaded again. No chat is removed when all removable chats together would not make enough room.
 - **Kept chats**: The chat that is being saved and the chats that are open on a page of the tab are not removed.
 - **Notice**: The user is told once per page load that attachments are not stored, and once that the oldest chats were removed.
 

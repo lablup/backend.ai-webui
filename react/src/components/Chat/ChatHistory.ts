@@ -74,7 +74,7 @@ export function useChatHistoryStore(id?: string) {
   const store = getChatHistoryStore(
     getChatHistoryOwner(client._config.endpoint, client.user_uuid),
   );
-  if (!store.isReady(id)) use(store.load(id));
+  use(store.load(id));
   return store;
 }
 
