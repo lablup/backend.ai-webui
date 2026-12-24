@@ -1,4 +1,4 @@
-# 0061 — Launcher token storage on http pages
+# 0065 — Launcher token storage on http pages
 
 > Replaces, for http pages only, where [ADR 0057](0057-launcher-route-token-removal-from-the-url.md) section 3 reads the token and its rejection of `sessionStorage`. The rest of ADR 0057 stays in force.
 

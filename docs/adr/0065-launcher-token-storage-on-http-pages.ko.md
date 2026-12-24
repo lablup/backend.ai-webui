@@ -1,4 +1,4 @@
-# 0061 — Launcher token storage on http pages
+# 0065 — Launcher token storage on http pages
 
 > http page에 한해 [ADR 0057](0057-launcher-route-token-removal-from-the-url.ko.md) section 3이 token을 읽는 곳과 `sessionStorage` 기각을 대체한다. ADR 0057의 나머지는 그대로 유효하다.
 

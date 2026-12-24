@@ -67,7 +67,7 @@ export const useSToken = (): [
 };
 
 const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
-// On http pages only (ADR 0061): this tab's copy of the token, and the
+// On http pages only (ADR 0065): this tab's copy of the token, and the
 // fingerprint of the browser's last sToken login, which a logout clears.
 const TOKEN_COPY_KEY = 'backendaiwebui.launcher_stoken';
 const LAST_LOGIN_KEY = 'backendaiwebui.login.stoken_fingerprint';
