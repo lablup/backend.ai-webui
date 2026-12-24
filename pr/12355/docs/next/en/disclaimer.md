@@ -31,6 +31,6 @@ The copyright for Backend.AI™ is owned by Lablup Inc.
 
 ©2015-2026 Lablup Inc. All rights reserved.
 
-Document Version: v26.11.0-alpha.0 (f7b924b).2026.12.24
+Document Version: v26.11.0-alpha.0 (e3165d6).2026.12.24
 
 Last Updated (Year/Month/Day): 2026/12/24
