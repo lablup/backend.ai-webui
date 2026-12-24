@@ -305,6 +305,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               onClick: () =>
                 setActAsTarget({
                   userId,
+                  actorId: bailClient.user_uuid,
                   email,
                   name:
                     record.basicInfo?.fullName ||

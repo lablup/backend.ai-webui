@@ -3,16 +3,47 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../../__test__/matchMedia.mock.js';
-import { EditableChatTitle } from './ChatPage';
+import type { ChatHistoryData } from '../../components/Chat/ChatHistory';
+import {
+  getChatHistoryOwner,
+  getChatHistoryStore,
+} from '../../components/Chat/chatHistoryStore';
+import ChatPage, { EditableChatTitle } from './ChatPage';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import 'fake-indexeddb/auto';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
+import { Suspense } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('../../components/Chat/ChatCard', () => ({ default: () => null }));
+vi.mock('../../hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks')>()),
+  useCurrentDomain: () => ({ id: undefined, name: 'default' }),
+  useSuspendedBackendaiClient: () => mockClient,
+}));
+vi.mock('../../hooks/useBAISetting', () => ({
+  useBAISettingUserState: () => [true, vi.fn()],
+}));
+vi.mock('../../hooks/useRouteScope', () => ({
+  useProjectPath: () => (path: string) => `/${path}`,
+  useRouteScope: () => 'project',
+}));
+vi.mock('../../hooks/useUrlProjectValidity', () => ({
+  useUrlProjectValidity: () => ({}),
+}));
+
+const mockClient = {
+  _config: { endpoint: 'https://server.example' },
+  user_uuid: 'user',
+};
 
 const startEditing = async (label: string) => {
   const user = userEvent.setup();
@@ -70,5 +101,84 @@ describe('EditableChatTitle', () => {
     await user.type(input, 'Chat{Enter}');
 
     expect(onChange).toHaveBeenCalledWith('Chat');
+  });
+});
+
+describe('ChatPage', () => {
+  const storedChat = (id: string) =>
+    ({
+      id,
+      label: `Title of ${id}`,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      chats: [],
+    }) as ChatHistoryData;
+
+  const accountStore = (userId: string) =>
+    getChatHistoryStore(
+      getChatHistoryOwner(mockClient._config.endpoint, userId),
+    );
+
+  const renderPage = async (path: string) => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation),
+    );
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/chat/:id?',
+          Component: () => (
+            <NuqsAdapter>
+              <Suspense fallback="loading">
+                <ChatPage />
+              </Suspense>
+            </NuqsAdapter>
+          ),
+        },
+      ],
+      { initialEntries: [path] },
+    );
+    await act(async () => {
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <RouterProvider router={router} useTransitions={false} />
+        </RelayEnvironmentProvider>,
+      );
+    });
+    return router;
+  };
+
+  it('keeps the open chat on screen while the chosen one is read', async () => {
+    mockClient.user_uuid = 'switching';
+    const store = accountStore('switching');
+    await store.set(storedChat('first'));
+    const router = await renderPage('/chat/first');
+    expect(await screen.findByText('Title of first')).toBeVisible();
+
+    let finishLoading = () => {};
+    vi.spyOn(store, 'isReady').mockImplementation((id) => id !== 'second');
+    vi.spyOn(store, 'load').mockReturnValue(
+      new Promise((resolve) => {
+        finishLoading = () => {
+          store.set(storedChat('second'));
+          resolve();
+        };
+      }),
+    );
+    await act(() => router.navigate('/chat/second'));
+
+    expect(screen.getByText('Title of first')).toBeVisible();
+    expect(screen.queryByText('loading')).not.toBeInTheDocument();
+
+    await act(async () => finishLoading());
+    expect(await screen.findByText('Title of second')).toBeVisible();
+  });
+
+  it('opens a new chat for one that is not stored', async () => {
+    mockClient.user_uuid = 'missing';
+    const router = await renderPage('/chat/unknown');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chat'));
+    expect(await screen.findByText('Chat')).toBeVisible();
   });
 });

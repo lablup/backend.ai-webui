@@ -19,6 +19,8 @@ export interface ActAsTarget {
   name: string;
   /** Debug mode for this act-as tab only; never written to any app config. */
   debug?: boolean;
+  /** The super admin's own user id. */
+  actorId?: string;
 }
 
 // index.html's theme-family bootstrap repeats these three names and the target check.

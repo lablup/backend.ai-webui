@@ -6,15 +6,16 @@ import { ChatPageQuery } from '../../__generated__/ChatPageQuery.graphql';
 import ChatCard from '../../components/Chat/ChatCard';
 import {
   generateChatId,
-  getChatById,
+  useChatHistoryStore,
   useHistory,
-  type ChatHistoryData,
 } from '../../components/Chat/ChatHistory';
 import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
 import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
+import type { ChatSummary } from '../../components/Chat/chatHistoryDB';
+import type { ChatHistoryStore } from '../../components/Chat/chatHistoryStore';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -46,7 +47,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
@@ -114,7 +115,7 @@ export function useChatProviderData(
 
 interface ChatHistoryPanelProps {
   selectedHistoryId?: string;
-  history: ChatHistoryData[];
+  history: ChatSummary[];
   onClickClose: () => void;
   onClickRemove: (id: string) => void;
   onClickHistory: (id: string) => void;
@@ -332,7 +333,14 @@ export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   );
 };
 
-const PureChatPage = ({ id }: { id: string }) => {
+interface PureChatPageProps {
+  store: ChatHistoryStore;
+  id: string;
+  /** Another chat was chosen and is still being read. */
+  isLoadingNext: boolean;
+}
+
+const PureChatPage = ({ store, id, isLoadingNext }: PureChatPageProps) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -368,7 +376,7 @@ const PureChatPage = ({ id }: { id: string }) => {
     clearChatMessage,
     removeHistory,
     renameChat,
-  } = useHistory(id, provider);
+  } = useHistory(store, id, provider);
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const historyToggleRef = useRef<HTMLButtonElement>(null);
@@ -384,6 +392,8 @@ const PureChatPage = ({ id }: { id: string }) => {
         direction="column"
         align="stretch"
         gap="sm"
+        className={isLoadingNext ? 'chat-page--loading' : undefined}
+        aria-busy={isLoadingNext}
         style={{ height: '100%', overflow: 'hidden', minHeight: 0 }}
       >
         {!chatIntroAlertDismissed && (
@@ -419,7 +429,7 @@ const PureChatPage = ({ id }: { id: string }) => {
             <HStack justify="between" align="center" gap={2}>
               <EditableChatTitle
                 label={chat.label}
-                editable={!!getChatById(chat.id)}
+                editable={history.some((item) => item.id === chat.id)}
                 onChange={renameChat}
               />
               <BAIFlex>
@@ -549,13 +559,24 @@ function isClonable(chatLength: number) {
 const ChatPage: React.FC = () => {
   'use memo';
   const { id } = useParams();
+  // Keeps the open chat on screen while the next one is read.
+  const shownId = useDeferredValue(id);
+  const store = useChatHistoryStore(shownId);
   const buildProjectPath = useProjectPath();
+  const isLoadingNext = shownId !== id;
 
-  if (id && !getChatById(id)) {
+  if (shownId && !isLoadingNext && !store.get(shownId)) {
     return <WebUINavigate to={buildProjectPath('chat')} replace />;
   }
 
-  return <PureChatPage id={id || generateChatId()} />;
+  return (
+    <PureChatPage
+      key={store.owner}
+      store={store}
+      id={shownId || generateChatId()}
+      isLoadingNext={isLoadingNext}
+    />
+  );
 };
 
 export default ChatPage;

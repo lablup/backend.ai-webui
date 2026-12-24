@@ -1,0 +1,291 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import { getActAsTarget } from '../../helper/actAs';
+import type { ChatHistoryData } from './ChatHistory';
+import {
+  DEFAULT_CHAT_HISTORY_LIMITS,
+  deleteChat,
+  loadChat,
+  loadSummaries,
+  saveChat,
+  type ChatHistoryLimits,
+  type ChatSummary,
+  type RemovedChat,
+} from './chatHistoryDB';
+import * as _ from 'lodash-es';
+
+// The history from before accounts had their own. Nothing says whose it is.
+const SHARED_STORAGE_KEY = 'backendaiwebui.cache.chat_history';
+/** Release branches keep an account's history here: `<prefix><owner>`. */
+const ACCOUNT_STORAGE_KEY_PREFIX = `${SHARED_STORAGE_KEY}.`;
+
+const CHANNEL_NAME = 'backendaiwebui.chat_history';
+
+export type SaveStatus =
+  'ok' | 'attachments-removed' | 'chats-removed' | 'failed';
+
+export interface SaveResult {
+  status: SaveStatus;
+  error?: unknown;
+}
+
+/** A chat page that is on screen. */
+interface OpenPage {
+  getActiveChatId: () => string | undefined;
+  /** `savedChat` is a chat that something other than this page has changed. */
+  onChange: (savedChat?: ChatHistoryData) => void;
+}
+
+interface RemoteChange extends RemovedChat {
+  /** Absent when the chat was removed. */
+  summary?: ChatSummary;
+}
+
+const toSummary = ({ id, label, updatedAt }: ChatSummary): ChatSummary => ({
+  id,
+  label,
+  updatedAt,
+});
+
+/** Tokens are not stored, so a chat read again takes them from its old copy. */
+const withTokensOf = (
+  chat: ChatHistoryData,
+  previous: ChatHistoryData,
+): ChatHistoryData => ({
+  ...chat,
+  chats: chat.chats.map((panel) => {
+    const provider = previous.chats.find(({ id }) => id === panel.id)?.provider;
+    return provider?.apiKey &&
+      provider.deploymentId === panel.provider.deploymentId &&
+      provider.baseURL === panel.provider.baseURL
+      ? { ...panel, provider: { ...panel.provider, apiKey: provider.apiKey } }
+      : panel;
+  }),
+});
+
+/**
+ * The chat history of one account. Memory is what the pages read and change;
+ * every change is then stored, one chat at a time (ADR 0062).
+ */
+export function createChatHistoryStore(
+  owner: string,
+  limits: ChatHistoryLimits = DEFAULT_CHAT_HISTORY_LIMITS,
+) {
+  const summaries = new Map<string, ChatSummary>();
+  const chats = new Map<string, ChatHistoryData>();
+  const pages = new Set<OpenPage>();
+  const loads = new Map<string, Promise<void>>();
+  const unsavedIds = new Set<string>();
+  const notifiedStatuses = new Set<SaveStatus>();
+  let listLoad: Promise<void> | undefined;
+  let isListLoaded = false;
+  let loadError: unknown;
+
+  const channel =
+    typeof BroadcastChannel === 'undefined'
+      ? undefined
+      : new BroadcastChannel(CHANNEL_NAME);
+  const announce = (change: RemoteChange) => channel?.postMessage(change);
+
+  const isOpen = (id: string) =>
+    [...pages].some((page) => page.getActiveChatId() === id);
+  const notifyPages = (savedChat?: ChatHistoryData) =>
+    pages.forEach((page) => page.onChange(savedChat));
+
+  // One write at a time, so a retried write never lands on a newer one.
+  let queue: Promise<unknown> = Promise.resolve();
+  const enqueue = <T>(job: () => Promise<T>): Promise<T> => {
+    const result = queue.then(job);
+    queue = result.catch(() => {});
+    return result;
+  };
+
+  /** Forgets a chat that is no longer stored, unless a page still shows it. */
+  const forget = (id: string) => {
+    summaries.delete(id);
+    loads.delete(id);
+    if (!isOpen(id)) chats.delete(id);
+  };
+
+  const save = async (chat: ChatHistoryData): Promise<SaveResult> => {
+    const removed = await saveChat(owner, chat, {
+      keptIds: new Set(
+        [...pages].flatMap((page) => page.getActiveChatId() ?? []),
+      ),
+      limits,
+    });
+    announce({ owner, id: chat.id, summary: toSummary(chat) });
+    removed.chats.forEach(announce);
+
+    const ownChats = removed.chats.filter((item) => item.owner === owner);
+    if (ownChats.length) {
+      ownChats.forEach(({ id }) => forget(id));
+      notifyPages();
+      return { status: 'chats-removed' };
+    }
+    return removed.isTextOnly ||
+      removed.attachmentsOf.some((item) => item.owner === owner)
+      ? { status: 'attachments-removed' }
+      : { status: 'ok' };
+  };
+
+  const importAccountStorage = async () => {
+    const key = ACCOUNT_STORAGE_KEY_PREFIX + owner;
+    const entries: Array<[string, ChatHistoryData]> = JSON.parse(
+      localStorage.getItem(key) ?? '[]',
+    );
+    for (const [id, chat] of entries) {
+      const stored = summaries.get(id);
+      if (stored && stored.updatedAt >= chat.updatedAt) continue;
+      summaries.set(id, toSummary(chat));
+      await save(chat);
+    }
+    localStorage.removeItem(key);
+  };
+
+  const loadList = () =>
+    (listLoad ??= (async () => {
+      try {
+        for (const summary of await loadSummaries(owner)) {
+          summaries.set(summary.id, summary);
+        }
+        await importAccountStorage();
+      } catch (error) {
+        // The chat goes on without a stored history.
+        loadError = error;
+      }
+      isListLoaded = true;
+    })());
+
+  const onRemoteChange = async ({
+    owner: changedOwner,
+    id,
+    summary,
+  }: RemoteChange) => {
+    if (changedOwner !== owner) return;
+    if (!summary) {
+      forget(id);
+      notifyPages();
+      return;
+    }
+    loads.delete(id);
+    summaries.set(id, summary);
+    if (!chats.has(id)) {
+      notifyPages();
+      return;
+    }
+    await enqueue(async () => {
+      const previous = chats.get(id);
+      const stored = await loadChat(owner, id);
+      // A change made here meanwhile is stored next and wins.
+      if (!stored || unsavedIds.has(id) || chats.get(id) !== previous) return;
+      const chat = previous ? withTokensOf(stored, previous) : stored;
+      chats.set(id, chat);
+      notifyPages(chat);
+    });
+  };
+  channel?.addEventListener('message', (event: MessageEvent<RemoteChange>) => {
+    onRemoteChange(event.data).catch((error) => {
+      loadError = error;
+    });
+  });
+
+  return {
+    owner,
+    isReady: (id?: string) => isListLoaded && (!id || chats.has(id)),
+    /** Never rejects; a chat that cannot be read is then missing from `get`. */
+    load: (id?: string): Promise<void> => {
+      if (!id) return loadList();
+      const pending = loads.get(id);
+      if (pending) return pending;
+      const load = loadList()
+        .then(async () => {
+          if (chats.has(id)) return;
+          const chat = await loadChat(owner, id);
+          if (chat && !chats.has(id)) chats.set(id, chat);
+        })
+        .catch((error) => {
+          loadError = error;
+        });
+      loads.set(id, load);
+      return load;
+    },
+    getLoadError: () => loadError,
+    get: (id: string) => chats.get(id),
+    /** Newest first. */
+    getSummaries: () => _.orderBy([...summaries.values()], 'updatedAt', 'desc'),
+    set: (chat: ChatHistoryData): Promise<SaveResult> => {
+      const { id } = chat;
+      chats.set(id, chat);
+      summaries.set(id, toSummary(chat));
+      unsavedIds.add(id);
+      return enqueue(async (): Promise<SaveResult> => {
+        const latest = chats.get(id);
+        // Stored by an earlier turn of the queue, or removed since.
+        if (!unsavedIds.delete(id) || !latest) return { status: 'ok' };
+        return save(latest);
+      }).catch((error) => ({ status: 'failed', error }));
+    },
+    delete: (id: string): Promise<SaveResult> => {
+      chats.delete(id);
+      summaries.delete(id);
+      loads.delete(id);
+      return enqueue(async (): Promise<SaveResult> => {
+        await deleteChat(owner, id);
+        announce({ owner, id });
+        return { status: 'ok' };
+      }).catch((error) => ({ status: 'failed', error }));
+    },
+    /** True once per status: the user hears of a problem once, not per message. */
+    shouldNotify: (status: SaveStatus) => {
+      if (notifiedStatuses.has(status)) return false;
+      notifiedStatuses.add(status);
+      return true;
+    },
+    openPage: (page: OpenPage) => {
+      pages.add(page);
+      return () => {
+        pages.delete(page);
+      };
+    },
+    notifyPages,
+  };
+}
+
+export type ChatHistoryStore = ReturnType<typeof createChatHistoryStore>;
+
+const stores = new Map<string, ChatHistoryStore>();
+
+/** The account a history belongs to: the server and the user. */
+export function getChatHistoryOwner(endpoint: string, userId: string) {
+  let server = endpoint;
+  try {
+    const { origin, pathname } = new URL(endpoint);
+    server = origin + pathname.replace(/\/+$/, '');
+  } catch {
+    // Not a full URL: used as it is.
+  }
+  const actAsTarget = getActAsTarget();
+  return [
+    server,
+    userId,
+    // Chats of an act-as tab join neither the admin's nor the user's history.
+    ...(actAsTarget ? ['act-as', actAsTarget.actorId ?? ''] : []),
+  ].join('|');
+}
+
+export function getChatHistoryStore(owner: string) {
+  const existing = stores.get(owner);
+  if (existing) return existing;
+
+  try {
+    localStorage.removeItem(SHARED_STORAGE_KEY);
+  } catch {
+    // Storage is blocked, so there is nothing to remove.
+  }
+  const store = createChatHistoryStore(owner);
+  stores.set(owner, store);
+  return store;
+}

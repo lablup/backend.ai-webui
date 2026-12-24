@@ -1,0 +1,390 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { ChatHistoryData } from './ChatHistory';
+import type { ChatMessage } from './ChatModel';
+import {
+  createChatHistoryStore,
+  getChatHistoryOwner,
+  getChatHistoryStore,
+} from './chatHistoryStore';
+import { waitFor } from '@testing-library/react';
+import 'fake-indexeddb/auto';
+import { deleteDB } from 'idb';
+
+const DB_NAME = 'backendaiwebui.chat_history';
+const OWNER = 'https://server.example|user-a';
+const OTHER_OWNER = 'https://server.example|user-b';
+const SHARED_KEY = 'backendaiwebui.cache.chat_history';
+
+const image = (size: number, letter = 'A') =>
+  `data:image/png;base64,${letter.repeat(size)}`;
+
+const question = (id: string, text: string, urls: string[] = []) =>
+  ({
+    id,
+    role: 'user',
+    parts: [
+      { type: 'text', text },
+      ...urls.map((url) => ({
+        type: 'file',
+        mediaType: 'image/png',
+        filename: 'shot.png',
+        url,
+      })),
+    ],
+  }) as ChatMessage;
+
+/** `day` orders the chats: a higher one was used later. */
+const chatOf = (
+  id: string,
+  day: number,
+  messages: ChatMessage[] = [question('m1', `hello from ${id}`)],
+  provider = {},
+) =>
+  ({
+    id,
+    label: `Chat ${id}`,
+    updatedAt: new Date(Date.UTC(2026, 0, day)).toISOString(),
+    chats: [
+      {
+        id: `/chat/${id}`,
+        provider: { basePath: 'v1', ...provider },
+        messages,
+      },
+    ],
+  }) as unknown as ChatHistoryData;
+
+const urlsOf = (chat?: ChatHistoryData) =>
+  chat?.chats[0].messages.flatMap(({ parts }) =>
+    parts.flatMap((part) => (part.type === 'file' ? part.url : [])),
+  );
+
+/** What a reload shows: a new store reads everything from the database. */
+const reload = async (id?: string, owner = OWNER) => {
+  const store = createChatHistoryStore(owner);
+  await store.load(id);
+  return store;
+};
+const listedIds = (store: ReturnType<typeof createChatHistoryStore>) =>
+  store.getSummaries().map(({ id }) => id);
+
+const openPageOn = (
+  store: ReturnType<typeof createChatHistoryStore>,
+  chatId: string,
+) => {
+  const onChange = vi.fn();
+  store.openPage({ getActiveChatId: () => chatId, onChange });
+  return onChange;
+};
+
+const quotaError = () =>
+  new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+
+beforeEach(async () => {
+  localStorage.clear();
+  await deleteDB(DB_NAME);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('storing a chat', () => {
+  it('brings chats and their attachments back after a reload, newest first', async () => {
+    const store = await reload();
+    const urls = [image(3_000_000), image(3_000_000, 'B')];
+    const chat = chatOf('new', 2, [question('m1', 'look', urls)]);
+    await store.set(chatOf('old', 1));
+    expect(await store.set(chat)).toEqual({ status: 'ok' });
+
+    const reloaded = await reload('new');
+
+    expect(listedIds(reloaded)).toEqual(['new', 'old']);
+    expect(reloaded.get('new')).toEqual(chat);
+  });
+
+  it('writes an attachment once, however many messages follow it', async () => {
+    const store = await reload();
+    const first = question('m1', 'look', [image(100)]);
+    await store.set(chatOf('a', 1, [first]));
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+
+    await store.set(chatOf('a', 2, [first, question('m2', 'and now?')]));
+
+    expect(JSON.stringify(put.mock.calls)).not.toContain('data:image');
+    expect(urlsOf((await reload('a')).get('a'))).toEqual([image(100)]);
+  });
+
+  it('drops the attachments of messages that were cleared', async () => {
+    const store = await reload();
+    await store.set(chatOf('a', 1, [question('m1', 'look', [image(100)])]));
+    await store.set(chatOf('a', 2, []));
+    await store.set(chatOf('a', 3, [question('m1', 'again', [image(90)])]));
+
+    expect(urlsOf((await reload('a')).get('a'))).toEqual([image(90)]);
+  });
+
+  it('stores no deployment token and keeps it for the open chat', async () => {
+    const store = await reload();
+    await store.set(
+      chatOf('a', 1, [], { deploymentId: 'deployment', apiKey: 'token' }),
+    );
+
+    expect(store.get('a')?.chats[0].provider.apiKey).toBe('token');
+    const provider = (await reload('a')).get('a')?.chats[0].provider;
+    expect(provider).toEqual({ basePath: 'v1', deploymentId: 'deployment' });
+  });
+
+  it('stores the latest of several quick changes', async () => {
+    const store = await reload();
+
+    await Promise.all([
+      store.set(chatOf('a', 1, [question('m1', 'first')])),
+      store.set(chatOf('a', 2, [question('m1', 'second')])),
+    ]);
+
+    expect((await reload('a')).get('a')).toEqual(store.get('a'));
+  });
+
+  it('keeps a removed chat removed, also when a save was still waiting', async () => {
+    const store = await reload();
+    await Promise.all([store.set(chatOf('a', 1)), store.delete('a')]);
+
+    const reloaded = await reload('a');
+    expect(listedIds(reloaded)).toEqual([]);
+    expect(reloaded.get('a')).toBeUndefined();
+  });
+});
+
+describe('accounts', () => {
+  it('gives each account its own history', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    await (await reload(undefined, OTHER_OWNER)).set(chatOf('b', 1));
+
+    expect(listedIds(await reload('b'))).toEqual(['a']);
+    expect((await reload('b')).get('b')).toBeUndefined();
+    expect(listedIds(await reload(undefined, OTHER_OWNER))).toEqual(['b']);
+  });
+
+  it('names an account by server and user', () => {
+    const owner = getChatHistoryOwner('https://server.example/', 'user-a');
+    expect(owner).toBe(OWNER);
+    expect(getChatHistoryOwner('https://server.example', 'user-a')).toBe(owner);
+    expect(getChatHistoryOwner('https://server.example:8090', 'user-a'))
+      .not //
+      .toBe(owner);
+  });
+
+  it('keeps the chats of an act-as tab apart, for each admin', () => {
+    const actAs = (actorId: string) => {
+      sessionStorage.setItem(
+        'backendaiwebui.actAs',
+        JSON.stringify({ userId: 'user-a', email: '', name: '', actorId }),
+      );
+      return getChatHistoryOwner('https://server.example', 'user-a');
+    };
+    const owners = [OWNER, actAs('admin-1'), actAs('admin-2')];
+    sessionStorage.clear();
+
+    expect(new Set(owners).size).toBe(3);
+  });
+
+  it('removes the entry from before accounts had their own history', () => {
+    localStorage.setItem(SHARED_KEY, '[]');
+    getChatHistoryStore('https://server.example|first-use');
+
+    expect(localStorage.getItem(SHARED_KEY)).toBeNull();
+  });
+
+  it('moves the localStorage history of the account over once', async () => {
+    const key = `${SHARED_KEY}.${OWNER}`;
+    const stored = await reload();
+    await stored.set(chatOf('newer', 5, [question('m1', 'kept')]));
+    localStorage.setItem(
+      key,
+      JSON.stringify([
+        ['a', chatOf('a', 1, [question('m1', 'look', [image(100)])])],
+        ['newer', chatOf('newer', 2)],
+      ]),
+    );
+
+    await reload();
+
+    expect(localStorage.getItem(key)).toBeNull();
+    const reloaded = await reload('a');
+    expect(listedIds(reloaded)).toEqual(['newer', 'a']);
+    expect(urlsOf(reloaded.get('a'))).toEqual([image(100)]);
+    expect((await reload('newer')).get('newer')).toEqual(stored.get('newer'));
+  });
+});
+
+describe('limits', () => {
+  const limits = { account: 5_000, total: 9_000 };
+  const withImage = (id: string, day: number, size: number) =>
+    chatOf(id, day, [question('m1', 'look', [image(size)])]);
+
+  it('removes attachments of the oldest chats before any chat', async () => {
+    const store = createChatHistoryStore(OWNER, limits);
+    await store.load();
+    await store.set(withImage('old', 1, 2_000));
+    await store.set(withImage('mid', 2, 2_000));
+
+    expect(await store.set(withImage('new', 3, 2_000))).toEqual({
+      status: 'attachments-removed',
+    });
+
+    expect(listedIds(await reload())).toEqual(['new', 'mid', 'old']);
+    expect(urlsOf((await reload('old')).get('old'))).toEqual(['']);
+    expect(urlsOf((await reload('mid')).get('mid'))).toEqual([image(2_000)]);
+  });
+
+  it('removes the oldest chats next, but not one that is open', async () => {
+    const store = createChatHistoryStore(OWNER, limits);
+    await store.load();
+    const text = (id: string, day: number) =>
+      chatOf(id, day, [question('m1', 'A'.repeat(2_000))]);
+    const onChange = openPageOn(store, 'open');
+    await store.set(text('open', 1));
+    await store.set(text('old', 2));
+
+    expect(await store.set(text('new', 3))).toEqual({
+      status: 'chats-removed',
+    });
+
+    expect(listedIds(store)).toEqual(['new', 'open']);
+    expect(onChange).toHaveBeenCalled();
+    expect(listedIds(await reload())).toEqual(['new', 'open']);
+  });
+
+  it('takes from other accounts only for the limit of all accounts', async () => {
+    const other = createChatHistoryStore(OTHER_OWNER, limits);
+    await other.load();
+    await other.set(withImage('b1', 1, 2_000));
+    await other.set(withImage('b2', 3, 2_000));
+    const store = createChatHistoryStore(OWNER, limits);
+    await store.load();
+    await store.set(withImage('a1', 2, 2_000));
+
+    expect(await store.set(withImage('a2', 4, 2_000))).toEqual({
+      status: 'ok',
+    });
+
+    const urls = await Promise.all([
+      reload('b1', OTHER_OWNER).then((reloaded) => urlsOf(reloaded.get('b1'))),
+      reload('b2', OTHER_OWNER).then((reloaded) => urlsOf(reloaded.get('b2'))),
+      reload('a1').then((reloaded) => urlsOf(reloaded.get('a1'))),
+    ]);
+    expect(urls).toEqual([[''], [image(2_000)], [image(2_000)]]);
+  });
+});
+
+describe('a browser that refuses to store', () => {
+  /** Refuses an attachment that is longer than `room`. */
+  const limitAttachmentsTo = (room: number) => {
+    const { put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      value,
+      ...key
+    ) {
+      if (this.name === 'attachments' && value.length > room) {
+        throw quotaError();
+      }
+      return put.call(this, value, ...key);
+    });
+  };
+
+  it('makes room with the oldest chats, then leaves out what still does not fit', async () => {
+    const store = await reload();
+    await store.set(chatOf('old', 1, [question('m1', 'look', [image(50)])]));
+    limitAttachmentsTo(100);
+
+    expect(
+      await store.set(chatOf('new', 2, [question('m1', 'look', [image(500)])])),
+    ).toMatchObject({ status: expect.stringMatching(/-removed$/) });
+
+    const reloaded = await reload('new');
+    expect(reloaded.get('new')?.chats[0].messages[0].parts[0]).toEqual({
+      type: 'text',
+      text: 'look',
+    });
+    expect(urlsOf(reloaded.get('new'))).toEqual(['']);
+    // The open chat still has it.
+    expect(urlsOf(store.get('new'))).toEqual([image(500)]);
+  });
+
+  it('goes on in memory when nothing can be stored', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    const store = await reload();
+    const chat = chatOf('a', 1);
+
+    expect(await store.set(chat)).toMatchObject({ status: 'failed' });
+
+    expect(store.isReady('a')).toBe(true);
+    expect(store.get('a')).toEqual(chat);
+    expect(listedIds(store)).toEqual(['a']);
+    expect(store.getLoadError()).toBeDefined();
+  });
+
+  it('stores again once the browser allows it', async () => {
+    vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => {
+      throw new DOMException('Access is denied.', 'SecurityError');
+    });
+    const store = await reload();
+    expect(store.getLoadError()).toBeDefined();
+
+    expect(await store.set(chatOf('a', 1))).toEqual({ status: 'ok' });
+    expect(listedIds(await reload())).toEqual(['a']);
+  });
+
+  it('tells the user about a problem once', async () => {
+    const store = await reload();
+    expect(store.shouldNotify('failed')).toBe(true);
+    expect(store.shouldNotify('failed')).toBe(false);
+    expect(store.shouldNotify('chats-removed')).toBe(true);
+  });
+});
+
+describe('two tabs', () => {
+  it('keep each other’s changes to different chats', async () => {
+    const [tabA, tabB] = [await reload(), await reload()];
+    const onChange = openPageOn(tabB, 'b');
+
+    await Promise.all([tabA.set(chatOf('a', 1)), tabB.set(chatOf('b', 2))]);
+
+    await waitFor(() => expect(listedIds(tabB)).toEqual(['b', 'a']));
+    expect(onChange).toHaveBeenCalled();
+    expect(listedIds(await reload())).toEqual(['b', 'a']);
+  });
+
+  it('show the same chat as the other tab left it', async () => {
+    const first = question('m1', 'first');
+    const [tabA, tabB] = [await reload(), await reload()];
+    await tabA.set(chatOf('a', 1, [first]));
+    await waitFor(() => expect(listedIds(tabB)).toEqual(['a']));
+    await tabB.load('a');
+    const onChange = openPageOn(tabB, 'a');
+
+    await tabA.set(chatOf('a', 2, [first, question('m2', 'second')]));
+
+    await waitFor(() => expect(tabB.get('a')).toEqual(tabA.get('a')));
+    expect(onChange).toHaveBeenLastCalledWith(tabA.get('a'));
+  });
+
+  it('forget a chat the other tab removed, unless it is open here', async () => {
+    const tabA = await reload();
+    await tabA.set(chatOf('a', 1));
+    await tabA.set(chatOf('b', 2));
+    const tabB = await reload('a');
+    await tabB.load('b');
+    openPageOn(tabB, 'b');
+
+    await Promise.all([tabA.delete('a'), tabA.delete('b')]);
+
+    await waitFor(() => expect(listedIds(tabB)).toEqual([]));
+    expect(tabB.get('a')).toBeUndefined();
+    expect(tabB.get('b')).toBeDefined();
+  });
+});

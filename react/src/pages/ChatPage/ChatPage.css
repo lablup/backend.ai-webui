@@ -7,6 +7,12 @@
  `position: relative` and clips it (`overflow: hidden` + Astryx Card's own
  `overflow: clip` and radius).
 */
+/* Only a chat that takes long to read dims the one still on screen. */
+.chat-page--loading {
+  opacity: 0.5;
+  transition: opacity var(--duration-medium) 300ms var(--ease-standard);
+}
+
 .chat-history-panel {
   --chat-history-panel-width: 300px;
 
