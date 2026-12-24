@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-12261-query-retention",
+  "baseSha": "6d5cb0faf3d02be15b1885ca7b78ee3970d459cf",
+  "headSha": "18b72c34952aa956aae5510dba92e94af25c94bb",
+  "adrs": [
+    {
+      "id": "0063",
+      "status": "added",
+      "title": "Query result retention between pages",
+      "files": {
+        "en": {
+          "path": "adr/0063-query-result-retention-between-pages.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0063-query-result-retention-between-pages.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
