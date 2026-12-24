@@ -186,6 +186,31 @@ describe('storing a chat', () => {
     expect(listedIds(store)).toEqual(['a']);
   });
 
+  it('keeps a newer change when the list is read again', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    const getAll = vi
+      .spyOn(IDBObjectStore.prototype, 'getAll')
+      .mockImplementation(() => {
+        throw new Error('The connection was closed.');
+      });
+    const store = await reload();
+    getAll.mockRestore();
+    const onChange = openPageOn(store, 'other');
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(() => {
+        throw quotaError();
+      });
+    await store.set({ ...chatOf('a', 2), label: 'Renamed' });
+    put.mockRestore();
+    onChange.mockClear();
+
+    store.retryFailedLoads();
+
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(store.getSummaries()[0].label).toBe('Renamed');
+  });
+
   it('does not wait for a chat that was just removed', async () => {
     const store = await reload();
     store.set(chatOf('a', 1));
@@ -232,6 +257,30 @@ describe('accounts', () => {
     put.mockRestore();
     expect((await reload('a')).get('a')).toEqual(chatOf('a', 1));
     expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it('removes a chat that is still in localStorage for good, and keeps no token there', async () => {
+    const key = `${SHARED_KEY}.${OWNER}`;
+    const provider = { deploymentId: 'd', apiKey: 'token' };
+    localStorage.setItem(
+      key,
+      JSON.stringify(
+        ['a', 'b'].map((id) => [id, chatOf(id, 1, undefined, provider)]),
+      ),
+    );
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(() => {
+        throw quotaError();
+      });
+    const store = await reload();
+    expect(localStorage.getItem(key)).toContain('Chat a');
+    expect(localStorage.getItem(key)).not.toContain('token');
+
+    await store.delete('a');
+    put.mockRestore();
+
+    expect(listedIds(await reload())).toEqual(['b']);
   });
 
   it('names an account by server and user', () => {
@@ -423,6 +472,38 @@ describe('a browser that refuses to store', () => {
       ),
     );
     expect(stored).toEqual([[image(5_000)], [image(5_000)], ['']]);
+  });
+
+  it('makes room for a long chat, of which most text is stored already', async () => {
+    const store = await reload();
+    await store.set(chatOf('old', 1, [question('m1', 'A', [image(5_000)])]));
+    const long = question('m1', 'B'.repeat(20_000));
+    await store.set(chatOf('long', 2, [long]));
+    const { put, delete: remove } = IDBObjectStore.prototype;
+    let isFull = true;
+    vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args
+    ) {
+      isFull = false;
+      return remove.apply(this, args);
+    });
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args
+    ) {
+      if (isFull) throw quotaError();
+      return put.apply(this, args);
+    });
+
+    const saved = await store.set(
+      chatOf('long', 3, [long, question('m2', 'and now?')]),
+    );
+
+    expect(saved.status).not.toBe('failed');
+    expect((await reload('long')).get('long')?.chats[0].messages).toHaveLength(
+      2,
+    );
   });
 
   it('keeps the older chats when removing them does not help', async () => {
@@ -620,6 +701,30 @@ describe('two tabs', () => {
 
     expect(here.get('a')).toEqual(unsaved);
     expect(onChange).not.toHaveBeenCalledWith(expect.anything());
+  });
+
+  it('keep a change that could not be stored when the other tab removes the chat', async () => {
+    const owner = `${OWNER} unsaved and removed`;
+    const here = await reload(undefined, owner);
+    await here.set(chatOf('a', 1));
+    const onChange = openPageOn(here, 'other');
+    const there = await reload('a', owner);
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(() => {
+        throw quotaError();
+      });
+    await here.set(chatOf('a', 2, [question('m2', 'only here')]));
+    put.mockRestore();
+
+    await there.delete('a');
+    await there.set(chatOf('b', 3));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+
+    expect(here.get('a')).toEqual(
+      chatOf('a', 2, [question('m2', 'only here')]),
+    );
+    expect(listedIds(here)).toEqual(['b', 'a']);
   });
 
   it('forget a chat the other tab removed, unless it is open here', async () => {

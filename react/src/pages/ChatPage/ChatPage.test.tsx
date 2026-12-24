@@ -138,6 +138,30 @@ describe('ChatPage', () => {
         ModelDeployment: () => ({ id, entityId: id }),
       });
 
+  /** Holds the default deployment of an earlier visit, `deployment-a`. */
+  const environmentOfEarlierVisit = () => {
+    const environment = createMockEnvironment();
+    const lastQuery = createOperationDescriptor(ChatPageQuery, {
+      filter: {
+        replicas: {
+          some: {
+            status: { equals: 'RUNNING' },
+            trafficStatus: { equals: 'ACTIVE' },
+          },
+        },
+      },
+    });
+    environment.retain(lastQuery);
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() - 60_000);
+    environment.commitPayload(lastQuery, {
+      myDeployments: {
+        edges: [{ node: { id: 'deployment-a', entityId: 'deployment-a' } }],
+      },
+    });
+    now.mockRestore();
+    return environment;
+  };
+
   const renderPageIn = async (
     environment: ReturnType<typeof createMockEnvironment>,
     path: string,
@@ -225,25 +249,7 @@ describe('ChatPage', () => {
         { id: 'panel', messages: [], provider: { deploymentId: 'chosen' } },
       ] as unknown as ChatData[],
     });
-    const environment = createMockEnvironment();
-    // The result of an earlier visit.
-    const lastQuery = createOperationDescriptor(ChatPageQuery, {
-      filter: {
-        replicas: {
-          some: {
-            status: { equals: 'RUNNING' },
-            trafficStatus: { equals: 'ACTIVE' },
-          },
-        },
-      },
-    });
-    environment.retain(lastQuery);
-    environment.commitPayload(lastQuery, {
-      myDeployments: {
-        edges: [{ node: { id: 'deployment-a', entityId: 'deployment-a' } }],
-      },
-    });
-
+    const environment = environmentOfEarlierVisit();
     const router = await renderPageIn(environment, '/chat');
     expect(await screen.findByText('deployment-a')).toBeVisible();
     const input = screen.getByRole('textbox');
@@ -260,6 +266,20 @@ describe('ChatPage', () => {
 
     await act(() => router.navigate('/chat/kept'));
     expect(await screen.findByText('chosen')).toBeVisible();
+  });
+
+  it('keeps the chat on screen when the default deployment cannot be requested again', async () => {
+    mockClient.user_uuid = 'refresh-failed';
+    await accountStore('refresh-failed').set(storedChat('kept'));
+    const environment = environmentOfEarlierVisit();
+    const router = await renderPageIn(environment, '/chat');
+
+    await act(async () =>
+      environment.mock.rejectMostRecentOperation(new Error('No connection')),
+    );
+    await act(() => router.navigate('/chat/kept'));
+
+    expect(await screen.findByText('Title of kept')).toBeVisible();
   });
 
   it('opens a new chat for one that is not stored', async () => {

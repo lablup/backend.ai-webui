@@ -16,6 +16,7 @@ import {
 import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import type { ChatSummary } from '../../components/Chat/chatHistoryDB';
 import type { ChatHistoryStore } from '../../components/Chat/chatHistoryStore';
+import { useRefreshedLazyLoadQuery } from '../../components/Chat/useRefreshedLazyLoadQuery';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -49,13 +50,13 @@ import {
 import { parseAsString, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
   'use memo';
 
-  const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
+  const { myDeployments } = useRefreshedLazyLoadQuery<ChatPageQuery>(
     graphql`
       query ChatPageQuery($filter: DeploymentFilter) {
         myDeployments(filter: $filter, limit: 1, offset: 0) {
@@ -81,7 +82,6 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
         },
       },
     },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return myDeployments?.edges[0]?.node?.entityId;

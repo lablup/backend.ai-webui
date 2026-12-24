@@ -23,7 +23,14 @@ import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { startTransition, use, useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  use,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
@@ -305,9 +312,8 @@ export function useHistory(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  useEffect(() => {
-    // The default deployment can change after it is requested again. Only a new
-    // chat that is not stored yet takes it.
+  // Only a new chat that is not stored yet takes a changed default deployment.
+  const applyDefaultProvider = useEffectEvent(() => {
     startTransition(() =>
       setChat((shownChat) => {
         if (
@@ -323,7 +329,9 @@ export function useHistory(
         };
       }),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    applyDefaultProvider();
   }, [provider.deploymentId]);
 
   return {

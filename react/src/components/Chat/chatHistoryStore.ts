@@ -62,22 +62,18 @@ const hasSameAddress = (a?: ChatPanel, b?: ChatPanel) =>
   );
 
 /**
- * Keys and tokens are not stored. A chat read again keeps the ones of this tab
- * for each panel that still has the same address.
+ * Tokens are not stored. A chat read again keeps the ones of this tab for each
+ * panel that still has the same address.
  */
-const withKeysOf = (
+const withTokensOf = (
   chat: ChatHistoryData,
   previous: ChatHistoryData,
 ): ChatHistoryData => ({
   ...chat,
   chats: chat.chats.map((panel) => {
     const old = previous.chats.find(({ id }) => id === panel.id);
-    if (!hasSameAddress(old, panel)) {
-      setCustomEndpointApiKey(panel.id, undefined);
-      return panel;
-    }
     const apiKey = old?.provider.apiKey;
-    return apiKey
+    return apiKey && hasSameAddress(old, panel)
       ? { ...panel, provider: { ...panel.provider, apiKey } }
       : panel;
   }),
@@ -181,31 +177,44 @@ export function createChatHistoryStore(
     return result;
   };
 
-  const importAccountStorage = async () => {
-    const key = ACCOUNT_STORAGE_KEY_PREFIX + owner;
-    const entries: Array<[string, ChatHistoryData]> = JSON.parse(
-      localStorage.getItem(key) ?? '[]',
+  const accountStorageKey = ACCOUNT_STORAGE_KEY_PREFIX + owner;
+  const readAccountStorage = (): Array<[string, ChatHistoryData]> =>
+    JSON.parse(localStorage.getItem(accountStorageKey) ?? '[]');
+  const writeAccountStorage = (
+    entries: ReturnType<typeof readAccountStorage>,
+  ) => {
+    if (!entries.length) {
+      localStorage.removeItem(accountStorageKey);
+      return;
+    }
+    localStorage.setItem(
+      accountStorageKey,
+      JSON.stringify(entries, (key, value) =>
+        key === 'apiKey' ? undefined : value,
+      ),
     );
-    const failed: typeof entries = [];
-    for (const [id, chat] of entries) {
-      const stored = summaries.get(id);
-      if (stored && stored.updatedAt >= chat.updatedAt) continue;
+  };
+
+  const importAccountStorage = async () => {
+    const failed: ReturnType<typeof readAccountStorage> = [];
+    for (const [id, chat] of readAccountStorage()) {
+      const known = summaries.get(id);
+      if (known && known.updatedAt >= chat.updatedAt) continue;
       summaries.set(id, toSummary(chat));
       chats.set(id, chat);
       const { status } = await saveOwn(chat);
       if (status === 'failed') failed.push([id, chat]);
     }
-    if (failed.length) {
-      localStorage.setItem(key, JSON.stringify(failed));
-    } else {
-      localStorage.removeItem(key);
-    }
+    writeAccountStorage(failed);
   };
 
   const readList = async () => {
     try {
       for (const summary of await loadSummaries(owner)) {
-        summaries.set(summary.id, summary);
+        const known = summaries.get(summary.id);
+        if (!known || known.updatedAt < summary.updatedAt) {
+          summaries.set(summary.id, summary);
+        }
       }
       await importAccountStorage();
     } catch (error) {
@@ -231,6 +240,8 @@ export function createChatHistoryStore(
   }: RemoteChange) => {
     if (changedOwner !== owner) return;
     if (!summary) {
+      // A change of this tab that is not stored yet wins.
+      if (unsavedIds.has(id)) return;
       forget(id);
       notifyPages();
       return;
@@ -246,7 +257,13 @@ export function createChatHistoryStore(
       const stored = await loadChat(owner, id);
       // A change made here meanwhile is stored next and wins.
       if (!stored || unsavedIds.has(id) || chats.get(id) !== previous) return;
-      const chat = previous ? withKeysOf(stored, previous) : stored;
+      stored.chats.forEach((panel) => {
+        const old = previous?.chats.find((item) => item.id === panel.id);
+        if (!hasSameAddress(old, panel)) {
+          setCustomEndpointApiKey(panel.id, undefined);
+        }
+      });
+      const chat = previous ? withTokensOf(stored, previous) : stored;
       chats.set(id, chat);
       notifyPages(chat);
     });
@@ -290,7 +307,7 @@ export function createChatHistoryStore(
       failedIds.clear();
       if (!isListFailed) return;
       isListFailed = false;
-      readList().then(() => notifyPages());
+      enqueue(readList).then(() => notifyPages());
     },
     getLoadError: () => loadError,
     get: (id: string) => chats.get(id),
@@ -316,7 +333,13 @@ export function createChatHistoryStore(
       loads.set(id, markFulfilled(Promise.resolve()));
       return enqueue(async (): Promise<SaveResult> => {
         await deleteChat(owner, id);
+        // The list can have been read again before this turn of the queue.
+        summaries.delete(id);
         announce({ owner, id });
+        const waiting = readAccountStorage();
+        if (waiting.some(([waitingId]) => waitingId === id)) {
+          writeAccountStorage(waiting.filter(([other]) => other !== id));
+        }
         return { status: 'ok' };
       }).catch((error) => ({ status: 'failed', error }));
     },

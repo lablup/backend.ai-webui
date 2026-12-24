@@ -308,17 +308,18 @@ const sizeOf = (summaries: StoredSummary[]) =>
 
 /**
  * Attachments of the oldest chats go first, then the oldest chats. Nothing is
- * removed when all of them together would not make enough room.
+ * removed when all of them together are smaller than `least`.
  */
 const evict = async (
   tx: Transaction<'readwrite'>,
   candidates: StoredSummary[],
   excess: number,
+  least = excess,
 ): Promise<Eviction> => {
   const oldestFirst = _.sortBy(candidates, 'updatedAt');
   const evicted: Eviction = { attachmentsOf: [], chats: [] };
   let remaining = excess;
-  if (excess > sizeOf(candidates)) return evicted;
+  if (least > sizeOf(candidates)) return evicted;
 
   for (const summary of oldestFirst) {
     if (remaining <= 0) break;
@@ -389,7 +390,16 @@ export async function saveChat(
       await makeRoom(async (tx) => {
         const needed = await newSizeOf(tx, owner, chat, { isTextOnly });
         const all = await tx.objectStore('summaries').getAll();
-        return evict(tx, all.filter(isRemovable), needed);
+        // The text that is stored already is replaced, so less can be enough.
+        const replaced = all.find(
+          (summary) => summary.owner === owner && summary.id === chat.id,
+        );
+        return evict(
+          tx,
+          all.filter(isRemovable),
+          needed,
+          needed - (replaced?.textSize ?? 0),
+        );
       }),
     );
     if (await tryWriteChat(owner, chat, { isTextOnly })) {
