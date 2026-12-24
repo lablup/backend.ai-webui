@@ -37,7 +37,8 @@ flowchart TD
 ### 2. page가 store에서 render해도 되는 것
 
 - **Lists and dashboards**: 첫 load에 `store-and-network`를 쓰고 갱신 중임을 보여 준다.
-- **Values a user acts on**: launch form이 검사하는 한도, confirm modal이 보여 주는 값, token과 secret은 `network-only`를 쓴다. `ResourceAllocationFormItems`와 `useCurrentKeyPairResourcePolicyLazyLoadQuery`가 한도를 이렇게 읽는다.
+- **Limits a launch form checks**: `store-or-network`가 아니라 `store-and-network`를 쓴다. form은 바로 열리고 새 한도가 도착하면 그 값을 쓰며, manager가 한도를 직접 강제한다. `network-only`를 쓰면 session launcher가 열리는 데 0.14초가 아니라 약 1.5초가 걸렸다.
+- **Values a user acts on without a later check**: confirm modal이 보여 주는 값, token과 secret은 `network-only`를 쓴다.
 
 ### 3. 로그인한 client마다 store 하나
 
@@ -53,7 +54,7 @@ flowchart TD
 ## Consequences
 
 - 5분이 지난 뒤 다시 연 page는 skeleton을 다시 보여 준다.
-- 다시 연 launch form은 마지막 한도 대신 요청 하나 동안 skeleton을 보여 준다.
+- 다시 연 launch form은 새 한도가 도착할 때까지 최대 5분 된 마지막 한도를 보여 준다.
 - page가 memory를 더 쓴다. 20개와 200개의 비교는 #12261에 있다.
 - 5분이 지난 뒤 mount되는 `store-or-network` hook은 요청 하나를 기다리며 suspend한다. 전에는 오래된 결과를 다시 썼다.
 

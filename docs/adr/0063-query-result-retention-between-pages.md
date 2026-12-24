@@ -37,7 +37,8 @@ flowchart TD
 ### 2. What a page may render from the store
 
 - **Lists and dashboards**: They use `store-and-network` for the first load and show that a refresh is running.
-- **Values a user acts on**: Limits a launch form checks, values a confirm modal shows, tokens and secrets use `network-only`. `ResourceAllocationFormItems` and `useCurrentKeyPairResourcePolicyLazyLoadQuery` read their limits this way.
+- **Limits a launch form checks**: They use `store-and-network`, never `store-or-network`: the form opens at once and takes the new limits when they arrive, and the manager enforces the limits itself. `network-only` made the session launcher open in about 1.5 s instead of 0.14 s.
+- **Values a user acts on without a later check**: Values a confirm modal shows, tokens and secrets use `network-only`.
 
 ### 3. One store per signed-in client
 
@@ -53,7 +54,7 @@ flowchart TD
 ## Consequences
 
 - A page reopened after more than five minutes shows its skeleton again.
-- A launch form opened again shows its skeleton for one request instead of its last limits.
+- A launch form opened again shows its last limits, up to five minutes old, until the new ones arrive.
 - The page uses more memory. #12261 holds the comparison between 20 and 200 results.
 - A `store-or-network` hook that mounts after five minutes suspends for one request, where it reused the old result before.
 
