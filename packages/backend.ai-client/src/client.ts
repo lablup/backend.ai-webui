@@ -118,9 +118,7 @@ function redactText(text: string, key: string): string {
   if (text.startsWith('?')) return redactRequestUrl(text);
   if (!/^\s*[{[]/.test(text)) return text;
   try {
-    const parsed = JSON.parse(text);
-    const redacted = JSON.stringify(redactSensitiveValues(parsed));
-    return redacted === JSON.stringify(parsed) ? text : redacted;
+    return JSON.stringify(redactSensitiveValues(JSON.parse(text)));
   } catch {
     // A GraphQL document may start with a brace and is not JSON.
     return key === 'query' ? text : REDACTED_PLACEHOLDER;
@@ -191,19 +189,35 @@ export function redactRequestParameters(params: unknown): unknown {
   return redactSensitiveValues(params);
 }
 
-const decodeQueryPart = (part: string) => {
+/** Applies the rules for a body field to one `key=value` of a URL query. */
+function redactQueryPair(pair: string): string {
+  const keyEnd = pair.indexOf('=');
+  if (keyEnd < 1) return pair;
+  const rawKey = pair.slice(0, keyEnd);
+  const decode = (part: string) => decodeURIComponent(part.replace(/\+/g, ' '));
+  let key = rawKey;
   try {
-    return decodeURIComponent(part.replace(/\+/g, ' '));
+    key = decode(rawKey);
   } catch {
-    return part;
+    // Malformed escape: judge the key as written.
   }
-};
+  try {
+    const value = decode(pair.slice(keyEnd + 1));
+    const redacted = redactField({}, key, value) as string;
+    return redacted === value
+      ? pair
+      : `${rawKey}=${encodeURIComponent(redacted)}`;
+  } catch {
+    // The value cannot be decoded or is nested too deep.
+    return `${rawKey}=${REDACTED_PLACEHOLDER}`;
+  }
+}
 
 /**
- * Masks the values of sensitive query parameters in a request URL before it is
- * written to the persisted debug log, and applies the body rules to a value
- * that is JSON. Works on the text, not on `URL`, so a relative or malformed URL
- * never throws and every other character is kept.
+ * Applies the rules for body fields to the query of a request URL before it is
+ * written to the persisted debug log. Works on the text, not on `URL`, so a
+ * relative or malformed URL never throws and every other character is kept.
+ * A nested URL is looked into only when it starts with `?`.
  */
 export function redactRequestUrl(url: string): string {
   if (typeof url !== 'string') return url;
@@ -212,22 +226,7 @@ export function redactRequestUrl(url: string): string {
   const query = url
     .slice(queryStart + 1)
     .split(/([&#])/)
-    .map((pair) => {
-      const keyEnd = pair.indexOf('=');
-      if (keyEnd < 1) return pair;
-      const rawKey = pair.slice(0, keyEnd);
-      const key = decodeQueryPart(rawKey);
-      if (isSensitiveLogKey(key)) return `${rawKey}=${REDACTED_PLACEHOLDER}`;
-      const value = decodeQueryPart(pair.slice(keyEnd + 1));
-      // A bracket that is still encoded: the value could not be decoded.
-      if (/^%(25)*[57]B/i.test(value)) {
-        return `${rawKey}=${REDACTED_PLACEHOLDER}`;
-      }
-      const redacted = redactText(value, key);
-      return redacted === value
-        ? pair
-        : `${rawKey}=${encodeURIComponent(redacted)}`;
-    })
+    .map(redactQueryPair)
     .join('');
   return `${url.slice(0, queryStart)}?${query}`;
 }
