@@ -49,7 +49,9 @@ const DEFAULT_PYTHON_IMAGE =
 let deploymentDetailPath: string | null = null;
 
 /**
- * The defaultSessionEnvironment System Setting of the signed-in account.
+ * The defaultSessionEnvironment System Setting of the signed-in account, else
+ * an image installed on the cluster (the selects list only installed images
+ * when there is one), else the Python fallback.
  * Must be called after login (backendaiclient is initialized).
  */
 async function resolveDefaultImage(page: Page): Promise<string> {
@@ -57,7 +59,8 @@ async function resolveDefaultImage(page: Page): Promise<string> {
     page,
     'defaultSessionEnvironment',
   );
-  return (typeof image === 'string' && image) || DEFAULT_PYTHON_IMAGE;
+  if (typeof image === 'string' && image) return image;
+  return (await findInstalledSessionImage()) ?? DEFAULT_PYTHON_IMAGE;
 }
 
 const SERVICE_READY_TIMEOUT = 300_000;
