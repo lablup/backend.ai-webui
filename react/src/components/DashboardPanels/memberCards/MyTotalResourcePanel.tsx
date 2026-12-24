@@ -10,7 +10,7 @@ import MemoryInUseNote, {
   memoryMetricOf,
   useReportedMemoryMetrics,
 } from './MemoryInUseNote';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -58,11 +58,12 @@ const MyTotalResourcePanel: React.FC<PanelComponentProps> = ({
 }) => {
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
+  const [openedAt] = useState(() => Date.now());
   return (
     <MemberCard
       title={t('webui.menu.MyResources')}
       tooltip={<Trans i18nKey="webui.menu.MyResourcesDescription" />}
-      fetchKey={fetchKey}
+      fetchKey={`${fetchKey}${openedAt}`}
       resetKeys={[projectId]}
     >
       {(key) =>
