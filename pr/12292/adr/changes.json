@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12258-route-preload",
-  "baseSha": "540069929c27d438fc3e80bb2bf7426048c511d2",
-  "headSha": "9a3277a52f63149d097ab03937ea4ad52c8d7242",
+  "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
+  "headSha": "ca3806d3e8f3a1ba5374ae8e8a5aa428d7184290",
   "adrs": [
     {
       "id": "0048",
@@ -20,16 +20,16 @@
       }
     },
     {
-      "id": "0062",
+      "id": "0069",
       "status": "added",
       "title": "Route code preloading",
       "files": {
         "en": {
-          "path": "adr/0062-route-code-preloading.md",
+          "path": "adr/0069-route-code-preloading.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0062-route-code-preloading.ko.md",
+          "path": "adr/0069-route-code-preloading.ko.md",
           "status": "added"
         }
       }

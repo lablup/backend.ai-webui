@@ -1,4 +1,4 @@
-# 0062 — Route code preloading
+# 0069 — Route code preloading
 
 > 이 ADR은 [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md) 2절의 **Preload set** 항목을 바꾼다. 로그인 뒤 shell은 URL이 가리키는 page를 load하고, URL이 `preload`가 있는 page를 가리키지 않을 때만 `DashboardPage`를 load한다.
 
