@@ -31,18 +31,23 @@ function clearLoginStorage() {
 }
 
 /**
- * Logs out the backendaiclient in SESSION mode and nullifies the global
- * reference either way. Resolves false when the server-side logout failed; the
- * next page load then shows the login panel (`isLogoutUnconfirmed`).
+ * Flushes the settings, logs out the backendaiclient in SESSION mode and
+ * nullifies the global reference either way. Resolves false when the
+ * server-side logout failed; the next page load then shows the login panel
+ * (`isLogoutUnconfirmed`).
  */
 async function logoutBackendAIClient(): Promise<boolean> {
   const client = globalThis.backendaiclient;
   if (typeof client === 'undefined' || client === null) return true;
   try {
-    if (client._config.connectionMode === 'SESSION') {
-      markLogoutUnconfirmed();
+    const { connectionMode, endpoint } = client._config;
+    // Before the flush: Electron may quit while it is still waiting.
+    if (connectionMode === 'SESSION') markLogoutUnconfirmed(endpoint);
+    // Send the debounced account settings while the client can still write.
+    await flushUserSettingsSyncWithin();
+    if (connectionMode === 'SESSION') {
       await client.logout();
-      clearUnconfirmedLogout();
+      clearUnconfirmedLogout(endpoint);
     }
     return true;
   } catch {
@@ -99,8 +104,6 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
-    // Send the debounced account settings while the client can still write.
-    await flushUserSettingsSyncWithin();
     await logoutBackendAIClient();
     clearLoginStorage();
 
@@ -135,7 +138,6 @@ async function performAppCloseCleanup(
     );
 
     clearLoginStorage();
-    await flushUserSettingsSyncWithin();
     const serverLoggedOut = await logoutBackendAIClient();
     if (!serverLoggedOut) {
       document.dispatchEvent(

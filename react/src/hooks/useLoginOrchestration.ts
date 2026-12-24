@@ -20,12 +20,10 @@
  * - The page was NOT reloaded (fresh navigation)
  * - More than 3 seconds have passed since the last window close
  * If all conditions are met, it logs out the stale session and shows the
- * login panel. Otherwise, it attempts a silent re-login, unless the last logout
- * was not confirmed by the server: then it shows the login panel.
+ * login panel. Otherwise, it attempts a silent re-login.
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
-import { isLogoutUnconfirmed } from '../helper/unconfirmedLogout';
 import TabCount from '../lib/TabCounter';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
 import {
@@ -36,7 +34,6 @@ import {
 } from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 
 /**
  * Detect whether the current page load is a browser reload.
@@ -150,7 +147,6 @@ export function useLoginOrchestration({
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
   'use memo';
-  const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
@@ -163,7 +159,6 @@ export function useLoginOrchestration({
     hasStartedEarlyRef.current = true;
     if (
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1' ||
-      isLogoutUnconfirmed() ||
       isAppLauncherPage() ||
       isClientConnected()
     ) {
@@ -201,24 +196,6 @@ export function useLoginOrchestration({
 
     // If the client is already connected, nothing to do.
     if (isClientConnected()) return;
-
-    const warnLogoutUnconfirmed = () =>
-      document.dispatchEvent(
-        new CustomEvent('add-bai-notification', {
-          detail: {
-            open: true,
-            type: 'warning',
-            message: t('webui.ServerLogoutFailed'),
-          },
-        }),
-      );
-
-    // Stays set until a sign-in or a confirmed logout, unlike the flag above.
-    if (isLogoutUnconfirmed()) {
-      onOpen();
-      warnLogoutUnconfirmed();
-      return;
-    }
 
     if (wasIntentionalLogout) {
       onOpen();
@@ -263,11 +240,7 @@ export function useLoginOrchestration({
 
           if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
             // Stale session: logged in but window was closed more than 3s ago
-            try {
-              await onLogoutSession();
-            } catch {
-              warnLogoutUnconfirmed();
-            }
+            await onLogoutSession().catch(() => {});
             onOpen();
           } else if (isLoggedIn) {
             // Recently closed window - try to re-login silently

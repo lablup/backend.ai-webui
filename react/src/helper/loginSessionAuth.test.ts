@@ -186,7 +186,7 @@ describe('connectViaGQL', () => {
   ])(
     'tokenLogin %s an unconfirmed logout when the server answers %j',
     async (_, result, unconfirmed) => {
-      markLogoutUnconfirmed();
+      markLogoutUnconfirmed('https://api.example.com');
       if (!unconfirmed) {
         queueResponses([meWith({ default: [[PROJECT_A, 'alpha']] })]);
       }
@@ -196,7 +196,7 @@ describe('connectViaGQL', () => {
       };
       await tokenLogin(client, 'token', cfg, []).catch(() => {});
 
-      expect(isLogoutUnconfirmed()).toBe(unconfirmed);
+      expect(isLogoutUnconfirmed('https://api.example.com')).toBe(unconfirmed);
       localStorage.clear();
     },
   );

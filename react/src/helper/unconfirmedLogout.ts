@@ -3,26 +3,35 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-// localStorage, so every tab and a restarted app see it. Not under
-// `backendaiwebui.login.`, which the logout itself clears.
-const STORAGE_KEY = 'backendaiwebui.unconfirmed_logout';
+// One key per server, in localStorage, so every tab and a restarted app see it.
+// Not under `backendaiwebui.login.`, which the logout itself clears.
+const keyOf = (endpoint: string) =>
+  `backendaiwebui.unconfirmed_logout.${endpoint.trim().replace(/\/+$/, '')}`;
 
 /**
- * Whether a logout was requested that the server has not confirmed. Its session
- * may still be active, so a page load must not sign in with it by itself.
+ * Whether a session logout was requested that `endpoint` has not confirmed. Its
+ * session may still be active, so the app must not sign in with it by itself.
  */
-export const isLogoutUnconfirmed = () =>
-  localStorage.getItem(STORAGE_KEY) === '1';
-
-/** Call before the logout request, so an app that quits meanwhile keeps it. */
-export const markLogoutUnconfirmed = () => {
+export const isLogoutUnconfirmed = (endpoint: string) => {
   try {
-    localStorage.setItem(STORAGE_KEY, '1');
+    return localStorage.getItem(keyOf(endpoint)) === '1';
   } catch {
-    // A full storage must not stop the logout request itself.
+    return false;
   }
 };
 
-/** Call once the server confirmed the logout, or after a new sign-in. */
-export const clearUnconfirmedLogout = () =>
-  localStorage.removeItem(STORAGE_KEY);
+// A full or blocked storage must stop neither the logout nor the sign-in.
+
+/** Call before the logout request, so an app that quits meanwhile keeps it. */
+export const markLogoutUnconfirmed = (endpoint: string) => {
+  try {
+    localStorage.setItem(keyOf(endpoint), '1');
+  } catch {}
+};
+
+/** Call once the server confirmed the logout or a new session sign-in. */
+export const clearUnconfirmedLogout = (endpoint: string) => {
+  try {
+    localStorage.removeItem(keyOf(endpoint));
+  } catch {}
+};

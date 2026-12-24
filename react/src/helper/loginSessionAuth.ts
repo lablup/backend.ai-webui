@@ -569,7 +569,7 @@ export async function tokenLogin(
       result,
     );
   }
-  clearUnconfirmedLogout();
+  clearUnconfirmedLogout(client._config.endpoint);
   return connectViaGQL(
     client,
     cfg,

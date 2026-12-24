@@ -24,10 +24,6 @@
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
-import {
-  isLogoutUnconfirmed,
-  markLogoutUnconfirmed,
-} from '../helper/unconfirmedLogout';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
@@ -249,7 +245,6 @@ describe('useLoginOrchestration - config.toml parsed before the public config', 
       'after an intentional logout',
       () => sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1'),
     ],
-    ['after a logout the server did not confirm', markLogoutUnconfirmed],
     ['when the client is already connected', () => makeConnectedClient()],
     ['on the applauncher route', () => setWindowPathname('/applauncher')],
   ])('does not hand it over %s', async (_, arrange) => {
@@ -333,32 +328,6 @@ describe('useLoginOrchestration - intentional logout flag', () => {
 
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBeNull();
   });
-
-  it.each([
-    ['in the tab that logged out', true],
-    ['in a new tab', false],
-  ])(
-    'shows the login panel with a warning on every load %s until the server confirms the logout',
-    async (_, isSameTab) => {
-      markLogoutUnconfirmed();
-      if (isSameTab) sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
-      const onNotification = vi.fn();
-      document.addEventListener('add-bai-notification', onNotification);
-
-      const first = await renderOrchestrationHook(true, false);
-      const second = await renderOrchestrationHook(true, false);
-
-      document.removeEventListener('add-bai-notification', onNotification);
-      for (const { options } of [first, second]) {
-        expect(options.onOpen).toHaveBeenCalledTimes(1);
-        expect(options.onLogin).not.toHaveBeenCalled();
-        expect(options.onCheckLogin).not.toHaveBeenCalled();
-      }
-      expect(onNotification).toHaveBeenCalledTimes(2);
-      expect(onNotification.mock.calls[0][0].detail.type).toBe('warning');
-      expect(isLogoutUnconfirmed()).toBe(true);
-    },
-  );
 
   it('proceeds with normal login flow when INTENTIONAL_LOGOUT_FLAG is absent', async () => {
     // No flag set
@@ -485,20 +454,16 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(options.onLogin).not.toHaveBeenCalled();
   });
 
-  it('shows the login panel with a warning when the stale session cannot be logged out', async () => {
+  it('shows the login panel when the stale session cannot be logged out', async () => {
     backendaiOptions.set('last_window_close_time', Date.now() / 1000 - 10);
-    const onNotification = vi.fn();
-    document.addEventListener('add-bai-notification', onNotification);
 
     const { options } = await renderOrchestrationHook(true, true, {
       onCheckLogin: vi.fn().mockResolvedValue(true),
       onLogoutSession: vi.fn().mockRejectedValue(new Error('unreachable')),
     });
 
-    document.removeEventListener('add-bai-notification', onNotification);
     expect(options.onOpen).toHaveBeenCalledTimes(1);
     expect(options.onBlock).not.toHaveBeenCalled();
-    expect(onNotification).toHaveBeenCalledTimes(1);
   });
 
   it('silently re-logs in when window was closed recently (< 3s ago)', async () => {

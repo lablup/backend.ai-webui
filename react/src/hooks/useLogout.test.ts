@@ -21,6 +21,7 @@ import {
   isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from '../helper/unconfirmedLogout';
+import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
@@ -57,10 +58,21 @@ vi.mock('react-i18next', async (importOriginal) => {
 // ---------------------------------------------------------------------------
 // Helper: set up a fake backendaiclient on globalThis
 // ---------------------------------------------------------------------------
+vi.mock('../helper/userSettingsAppConfig', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../helper/userSettingsAppConfig')>();
+  return {
+    ...actual,
+    flushUserSettingsSyncWithin: vi.fn(actual.flushUserSettingsSyncWithin),
+  };
+});
+
+const ENDPOINT = 'https://api.example.com';
+
 function makeFakeClient(connectionMode: 'SESSION' | 'API' = 'SESSION') {
   const logoutFn = vi.fn().mockResolvedValue(undefined);
   (globalThis as any).backendaiclient = {
-    _config: { connectionMode },
+    _config: { connectionMode, endpoint: ENDPOINT },
     logout: logoutFn,
   };
   return { logoutFn };
@@ -305,14 +317,14 @@ describe('performLogoutCleanup (via useLogout)', () => {
 
   it('leaves no unconfirmed logout when the server logout succeeds', async () => {
     makeFakeClient();
-    markLogoutUnconfirmed();
+    markLogoutUnconfirmed(ENDPOINT);
 
     const { result } = renderHook(() => useLogout(), { wrapper });
     await act(async () => {
       await result.current.logout();
     });
 
-    expect(isLogoutUnconfirmed()).toBe(false);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 
   it('finishes the logout locally when the server logout fails', async () => {
@@ -332,7 +344,7 @@ describe('performLogoutCleanup (via useLogout)', () => {
     ).toBeNull();
     expect((globalThis as any).backendaiclient).toBeNull();
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
-    expect(isLogoutUnconfirmed()).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
   });
 
   it('still asks the server to log out when localStorage is full', async () => {
@@ -356,11 +368,35 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(logoutFn).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the unconfirmed logout of another server', async () => {
+    makeFakeClient();
+    markLogoutUnconfirmed('https://other.example.com/');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed('https://other.example.com')).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('leaves no record for an API-mode client', async () => {
+    makeFakeClient('API');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
   it('counts the logout as unconfirmed while the request is still running', async () => {
     const { logoutFn } = makeFakeClient();
     let unconfirmedDuringRequest = false;
     logoutFn.mockImplementation(async () => {
-      unconfirmedDuringRequest = isLogoutUnconfirmed();
+      unconfirmedDuringRequest = isLogoutUnconfirmed(ENDPOINT);
     });
 
     const { result } = renderHook(() => useLogout(), { wrapper });
@@ -369,7 +405,7 @@ describe('performLogoutCleanup (via useLogout)', () => {
     });
 
     expect(unconfirmedDuringRequest).toBe(true);
-    expect(isLogoutUnconfirmed()).toBe(false);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 });
 
@@ -386,6 +422,23 @@ describe('performAppCloseCleanup (via closeAppWindow)', () => {
   afterEach(() => {
     clearFakeClient();
     backendaiOptions.set('preserve_login', false);
+  });
+
+  it('counts the logout as unconfirmed before the settings are flushed', async () => {
+    makeFakeClient();
+    backendaiOptions.set('preserve_login', false);
+    let unconfirmedDuringFlush = false;
+    vi.mocked(flushUserSettingsSyncWithin).mockImplementationOnce(async () => {
+      unconfirmedDuringFlush = isLogoutUnconfirmed(ENDPOINT);
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.closeAppWindow();
+    });
+
+    expect(unconfirmedDuringFlush).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 
   it('cleans up storage and calls logout when preserve_login is false', async () => {

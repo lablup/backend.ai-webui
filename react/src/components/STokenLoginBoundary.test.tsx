@@ -31,6 +31,10 @@ import {
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import * as endpointModule from '../hooks/useResolvedApiEndpoint';
 import { initializeConfigOnce } from '../hooks/useWebUIConfig';
 import {
@@ -187,6 +191,7 @@ const connectedEventHandler = () => {
 
 beforeEach(() => {
   connectedEventCount = 0;
+  localStorage.clear();
   document.addEventListener('backend-ai-connected', connectedEventHandler);
   setEndpoint('https://api.example.com');
   mockedCreateBackendAIClient.mockImplementation(() => ({
@@ -385,6 +390,48 @@ describe('STokenLoginBoundary', () => {
     expect(mockedConnectViaGQL.mock.calls[0][3]).toBe(bootstrap);
     expect(connectedEventCount).toBe(1);
     expect(onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  test('ends a session whose logout was not confirmed before the login check', async () => {
+    markLogoutUnconfirmed('https://api.example.com');
+    const logout = vi.fn().mockResolvedValue(undefined);
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: { ...buildFakeClient(), logout },
+      clientConfig: {},
+    }));
+    renderBoundary({});
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(logout.mock.invocationCallOrder[0]).toBeLessThan(
+      mockedProbeLoginSession.mock.invocationCallOrder[0],
+    );
+    expect(mockedTokenLogin).toHaveBeenCalledTimes(1);
+    expect(isLogoutUnconfirmed('https://api.example.com')).toBe(false);
+  });
+
+  test('offers a retry while that logout still fails', async () => {
+    markLogoutUnconfirmed('https://api.example.com');
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: {
+        ...buildFakeClient(),
+        logout: vi.fn().mockRejectedValue(new Error('unreachable')),
+      },
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'server-unreachable' }),
+      );
+    });
+    expect(mockedProbeLoginSession).not.toHaveBeenCalled();
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(isLogoutUnconfirmed('https://api.example.com')).toBe(true);
   });
 
   test('offers a retry instead of token_login when the live session has no user', async () => {
