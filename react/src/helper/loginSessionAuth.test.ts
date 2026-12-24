@@ -7,7 +7,15 @@ import {
   refreshConfigAfterLogin,
 } from '../hooks/useWebUIConfig';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
-import { checkLoginSession, connectViaGQL } from './loginSessionAuth';
+import {
+  checkLoginSession,
+  connectViaGQL,
+  tokenLogin,
+} from './loginSessionAuth';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from './unconfirmedLogout';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../hooks/useWebUIConfig', async () => {
@@ -273,6 +281,27 @@ describe('connectViaGQL — post-login config re-fetch (#10912)', () => {
     await expect(connectViaGQL(client, cfg, [])).rejects.toBe(refusal);
     expect(refreshConfigAfterLogin).not.toHaveBeenCalled();
   });
+});
+
+describe('tokenLogin — unconfirmed logout', () => {
+  it.each([
+    ['clears', { authenticated: true }, false],
+    ['keeps', { fail_reason: 'expired' }, true],
+  ])(
+    '%s an unconfirmed logout when the server answers %j',
+    async (_, result, unconfirmed) => {
+      markLogoutUnconfirmed('https://api.test');
+      const client = {
+        _config: { endpoint: 'https://api.test' },
+        token_login: vi.fn().mockResolvedValue(result),
+        get_manager_version: vi.fn().mockRejectedValue(new Error('stop here')),
+      };
+      await tokenLogin(client, 'token', cfg, []).catch(() => {});
+
+      expect(isLogoutUnconfirmed('https://api.test')).toBe(unconfirmed);
+      localStorage.clear();
+    },
+  );
 });
 
 describe('checkLoginSession', () => {

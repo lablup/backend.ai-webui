@@ -16,6 +16,7 @@ import {
   webServerConfigUrl,
 } from '../hooks/useWebUIConfig';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
+import { clearUnconfirmedLogout } from './unconfirmedLogout';
 import i18n from 'i18next';
 
 /**
@@ -300,6 +301,7 @@ export async function tokenLogin(
       result,
     );
   }
+  clearUnconfirmedLogout(client._config.endpoint);
   return connectViaGQL(client, cfg, endpoints);
 }
 
