@@ -5,7 +5,7 @@
 ## Summary
 
 - 메뉴에 있는 page는 자기 코드를 내려받는 방법을 `react/src/routes.tsx`의 route `handle`에 있는 `preload` 필드로 선언한다. page component와 `preload`는 `lazyWithPreload` 호출 하나에서 나온다.
-- `WebUILink`는 pointer가 link에 들어오거나 link가 focus를 받을 때 다운로드를 시작한다. `BAIMenu`는 browser가 한가할 때 보이는 메뉴의 page를 하나씩 내려받는다.
+- `preloadOnLinkIntent`는 pointer가 앱 안의 link에 들어오거나 link가 focus를 받을 때 다운로드를 시작한다. `BAIMenu`는 browser가 한가할 때 보이는 메뉴의 page를 하나씩 내려받는다.
 - preload는 코드만 내려받는다. 매니저에 요청을 보내지 않는다.
 
 ## Context
@@ -19,7 +19,7 @@
 ```mermaid
 flowchart LR
   menu["BAIMenu<br/>mount 뒤의 effect"] -- "메뉴 path, 한가할 때" --> helper["routePreload.ts"]
-  link["WebUILink<br/>pointer enter, focus"] -- "link 대상" --> helper
+  link["preloadOnLinkIntent<br/>pointer가 link에 진입, focus"] -- "link 대상" --> helper
   signin["preloadAfterSignIn"] -- "현재 URL" --> helper
   routes["routes.tsx"] -- "route table, App이 한 번 설정" --> helper
   helper -- "handle.preload()" --> chunk["page chunk"]
@@ -36,16 +36,17 @@ flowchart LR
 
 ### 2. preload를 시작하는 것
 
-| Trigger                                              | 호출하는 곳                              | 대상 page                                   |
-| ---------------------------------------------------- | ---------------------------------------- | ------------------------------------------- |
-| pointer가 link에 들어오거나 link가 focus를 받는다    | `WebUILink`                              | link의 대상                                 |
-| 메뉴가 mount되고 3초 이상 지난 뒤 browser가 한가하다 | `preloadRoutesWhenIdle`을 쓰는 `BAIMenu` | 화면에 있는 메뉴의 page, 하나씩             |
-| 로그인이 매니저 버전 검사를 통과한다                 | `preloadAfterSignIn`                     | URL이 가리키는 page, 없으면 `DashboardPage` |
+| Trigger                                                   | 호출하는 곳                                   | 대상 page                                   |
+| --------------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| pointer가 앱 안의 link에 들어오거나 link가 focus를 받는다 | `MainLayout`이 실행하는 `preloadOnLinkIntent` | link의 대상                                 |
+| 메뉴가 mount되고 3초 이상 지난 뒤 browser가 한가하다      | `preloadRoutesWhenIdle`을 쓰는 `BAIMenu`      | 화면에 있는 메뉴의 page, 하나씩             |
+| 로그인이 매니저 버전 검사를 통과한다                      | `preloadAfterSignIn`                          | URL이 가리키는 page, 없으면 `DashboardPage` |
 
 - **Menu on screen**: 메뉴에는 사용자의 role이 열 수 있는 page만 있으므로, idle preload는 사용자가 갈 수 없는 page를 내려받지 않는다.
 - **Slow connection**: `navigator.connection`이 `saveData`나 `4g`가 아닌 `effectiveType`을 알리면 idle preload는 다음 page로 넘어가지 않고 멈춘다. 이 API가 없는 browser는 빠른 것으로 본다.
 - **Large pages**: `handle`에 `skipIdlePreload: true`가 있는 route는 idle preload에서 빠진다. chat page에 이 값이 있다.
-- **Failure**: `preloadRoute`는 실패한 다운로드를 무시한다. page를 열면 chunk를 다시 import하고, page의 error boundary가 오류를 알린다.
+- **Every link component**: `preloadOnLinkIntent`는 document에서 event를 듣는다. 그래서 `WebUILink`, `BAILink`와 route를 가리키는 다른 모든 `<a href>`에 적용되고, 새 link component에는 이를 위한 코드가 필요 없다.
+- **Failure**: browser는 실패한 module fetch를 page가 살아 있는 동안 기억한다([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)). 그래서 browser가 offline이면 preload를 시작하지 않고, idle preload는 첫 실패에서 멈춘다. browser가 online일 때 preload가 실패한 page로 가는 link를 클릭하면 새 document로 열어 chunk를 다시 받는다. 검색 palette처럼 코드로 여는 page는 reload 버튼이 있는 error boundary를 보인다.
 
 ### 3. 코드만 받는다
 

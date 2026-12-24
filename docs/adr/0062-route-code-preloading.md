@@ -5,7 +5,7 @@
 ## Summary
 
 - A page in the menu declares how to download its code in the `preload` field of its route's `handle` in `react/src/routes.tsx`. The page component and its `preload` come from one `lazyWithPreload` call.
-- `WebUILink` starts the download when the pointer enters the link or the link takes focus. `BAIMenu` downloads the pages of the visible menu one at a time while the browser is idle.
+- `preloadOnLinkIntent` starts the download when the pointer enters an in-app link or the link takes focus. `BAIMenu` downloads the pages of the visible menu one at a time while the browser is idle.
 - A preload downloads code only. It never sends a request to the manager.
 
 ## Context
@@ -19,7 +19,7 @@
 ```mermaid
 flowchart LR
   menu["BAIMenu<br/>effect after mount"] -- "menu paths, when idle" --> helper["routePreload.ts"]
-  link["WebUILink<br/>pointer enter, focus"] -- "link target" --> helper
+  link["preloadOnLinkIntent<br/>pointer enters a link, focus"] -- "link target" --> helper
   signin["preloadAfterSignIn"] -- "current URL" --> helper
   routes["routes.tsx"] -- "route table, set once by App" --> helper
   helper -- "handle.preload()" --> chunk["page chunk"]
@@ -36,16 +36,17 @@ flowchart LR
 
 ### 2. What starts a preload
 
-| Trigger                                                | Caller                                    | Pages                                           |
-| ------------------------------------------------------ | ----------------------------------------- | ----------------------------------------------- |
-| Pointer enters a link, or the link takes focus         | `WebUILink`                               | the link's target                               |
-| The browser is idle, 3 s or more after the menu mounts | `BAIMenu` through `preloadRoutesWhenIdle` | the pages of the menu on screen, one at a time  |
-| A sign-in passes the manager version check             | `preloadAfterSignIn`                      | the page the URL asks for, else `DashboardPage` |
+| Trigger                                                | Caller                                         | Pages                                           |
+| ------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------- |
+| Pointer enters an in-app link, or it takes focus       | `preloadOnLinkIntent`, which `MainLayout` runs | the link's target                               |
+| The browser is idle, 3 s or more after the menu mounts | `BAIMenu` through `preloadRoutesWhenIdle`      | the pages of the menu on screen, one at a time  |
+| A sign-in passes the manager version check             | `preloadAfterSignIn`                           | the page the URL asks for, else `DashboardPage` |
 
 - **Menu on screen**: The menu lists only pages the user's role can open, so the idle preload never downloads a page the user cannot reach.
 - **Slow connection**: The idle preload stops before the next page when `navigator.connection` reports `saveData` or an `effectiveType` other than `4g`. A browser without that API counts as fast.
 - **Large pages**: A route with `skipIdlePreload: true` in its `handle` is left out of the idle preload. The chat page has it.
-- **Failure**: `preloadRoute` ignores a failed download. Opening the page imports the chunk again, and the page's error boundary reports the error.
+- **Every link component**: `preloadOnLinkIntent` listens on the document, so `WebUILink`, `BAILink` and any other `<a href>` to a route are covered, and a new link component needs no code for it.
+- **Failure**: The browser keeps a failed module fetch for the page's lifetime ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. Once the browser is online, a click on a link to a page whose preload failed opens it as a new document, which loads the chunk again. A page opened from code, for example from the search palette, shows its error boundary with the reload button.
 
 ### 3. Code only
 

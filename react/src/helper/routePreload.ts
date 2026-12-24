@@ -27,17 +27,77 @@ export const setPreloadableRoutes = (routes: RouteObject[]) => {
 const preloadHandlesOf = (to: To) =>
   (matchRoutes(routeTable, resolvePath(to)) ?? [])
     .map(({ route }) => route.handle as PreloadRouteHandle | undefined)
-    .filter((handle) => handle?.preload);
+    .filter((handle): handle is PreloadRouteHandle => !!handle?.preload);
+
+// The browser keeps a failed module fetch (ADR 0048), so these pages open only
+// in a new document.
+const failedHandles = new Set<PreloadRouteHandle>();
+
+const runPreload = async (handle: PreloadRouteHandle): Promise<boolean> => {
+  try {
+    await handle.preload?.();
+    failedHandles.delete(handle);
+    return true;
+  } catch {
+    failedHandles.add(handle);
+    return false;
+  }
+};
 
 /**
- * Starts downloading the code of the page at `to`. A failure is ignored here:
- * opening the page imports it again and reports the error. Returns whether the
- * route declares a preload.
+ * Starts downloading the code of the page at `to`. Returns whether the route
+ * declares a preload.
  */
 export const preloadRoute = (to: To): boolean => {
   const handles = preloadHandlesOf(to);
-  handles.forEach((handle) => handle?.preload?.().catch(() => {}));
+  handles.forEach(runPreload);
   return handles.length > 0;
+};
+
+const isOffline = () => navigator.onLine === false;
+
+const inAppLinkOf = (event: Event): HTMLAnchorElement | null => {
+  const link =
+    event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>('a[href]')
+      : null;
+  return link?.origin === globalThis.location.origin ? link : null;
+};
+
+/**
+ * Preloads the target of any in-app link the pointer enters or the focus
+ * reaches, and opens a page whose preload failed as a new document. Listens on
+ * the document, so every link component is covered.
+ */
+export const preloadOnLinkIntent = (): (() => void) => {
+  let lastLink: HTMLAnchorElement | null = null;
+  const handleIntent = (event: Event) => {
+    const link = inAppLinkOf(event);
+    if (link && link !== lastLink && !isOffline()) preloadRoute(link.pathname);
+    lastLink = link;
+  };
+  const handleClick = (event: Event) => {
+    const link = inAppLinkOf(event);
+    if (
+      link &&
+      // Without a network the new document would replace the app with nothing.
+      !isOffline() &&
+      preloadHandlesOf(link.pathname).some((handle) =>
+        failedHandles.has(handle),
+      )
+    ) {
+      // Keeps the router from handling it, so the browser follows the link.
+      event.stopPropagation();
+    }
+  };
+  document.addEventListener('pointerover', handleIntent);
+  document.addEventListener('focusin', handleIntent);
+  document.addEventListener('click', handleClick, { capture: true });
+  return () => {
+    document.removeEventListener('pointerover', handleIntent);
+    document.removeEventListener('focusin', handleIntent);
+    document.removeEventListener('click', handleClick, { capture: true });
+  };
 };
 
 // An idle callback does not wait for the network, so the first page's own
@@ -55,8 +115,9 @@ const whenIdle = (callback: () => void) => {
 
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
-// Only Chromium reports the connection; other browsers count as fast.
+// Only Chromium reports the connection's speed; other browsers count as fast.
 const isConnectionLimited = () => {
+  if (isOffline()) return true;
   const { connection } = navigator as Navigator & {
     connection?: NetworkInformation;
   };
@@ -68,22 +129,20 @@ const isConnectionLimited = () => {
 
 /**
  * Downloads the code of `paths` one page at a time while the browser is idle.
+ * Stops at the first failure: each failed page would need a new document.
  * Returns a function that stops before the next page.
  */
 export const preloadRoutesWhenIdle = (paths: string[]): (() => void) => {
   const queue = paths
     .flatMap(preloadHandlesOf)
-    .filter((handle) => !handle?.skipIdlePreload);
+    .filter((handle) => !handle.skipIdlePreload);
   let isStopped = false;
   let cancelIdle = () => {};
   const next = () => {
     const handle = queue.shift();
     if (!handle || isStopped || isConnectionLimited()) return;
-    cancelIdle = whenIdle(() => {
-      handle
-        .preload?.()
-        .catch(() => {})
-        .then(next);
+    cancelIdle = whenIdle(async () => {
+      if (await runPreload(handle)) next();
     });
   };
   const timer = setTimeout(next, IDLE_PRELOAD_DELAY_MS);
