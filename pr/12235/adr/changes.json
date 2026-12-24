@@ -2,8 +2,23 @@
   "base": "26.10",
   "head": "chore/cherry-pick-12225-26.10",
   "baseSha": "1cc8244207628218b77d31d29e27758d07ce6f5d",
-  "headSha": "be6e483c2693cc5007d53e641659cb3325adc9bd",
+  "headSha": "1e9da3f543357d4ef8ce048be05718772fee33bf",
   "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0057",
       "status": "modified",
