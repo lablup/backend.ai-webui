@@ -470,20 +470,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
       : []),
   ];
 
-  const renderOption = (option: SelectorOptionData): ReactNode => {
-    const original = rawOptions.find(
-      (candidate) => toOptionKey(candidate.value) === option.value,
-    );
-    if (optionRender && original) {
-      return optionRender({
-        data: original,
-        label: original.label,
-        value: original.value,
-      });
-    }
-    return nodeLabels.get(option.value) ?? option.label ?? option.value;
-  };
-
   const emitChange = (nextKey: string | null) => {
     const original = rawOptions.find(
       (candidate) => toOptionKey(candidate.value) === nextKey,
@@ -596,7 +582,21 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
     controlStyle: style,
     // Astryx's own row is the one that draws an option's `icon` and `description`.
     renderOption:
-      optionRender || nodeLabels.size > 0 ? renderOption : undefined,
+      optionRender || nodeLabels.size > 0
+        ? (option: SelectorOptionData): ReactNode => {
+            const original = rawOptions.find(
+              (candidate) => toOptionKey(candidate.value) === option.value,
+            );
+            if (optionRender && original) {
+              return optionRender({
+                data: original,
+                label: original.label,
+                value: original.value,
+              });
+            }
+            return nodeLabels.get(option.value) ?? option.label ?? option.value;
+          }
+        : undefined,
   };
 
   if (mode === 'multiple' || mode === 'tags') {
