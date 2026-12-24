@@ -379,6 +379,7 @@ export async function generateWebsite(
     primaryColorHover: config.branding.primaryColorHover,
     primaryColorActive: config.branding.primaryColorActive,
     primaryColorSoft: config.branding.primaryColorSoft,
+    dark: config.branding.dark,
   });
   // Offline readers get the font stack's local fallbacks instead.
   const cssContent = standalone
