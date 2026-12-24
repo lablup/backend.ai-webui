@@ -46,7 +46,7 @@ flowchart LR
 - **Slow connection**: The idle preload stops before the next page when `navigator.connection` reports `saveData` or an `effectiveType` other than `4g`. A browser without that API counts as fast.
 - **Large pages**: A route with `skipIdlePreload: true` in its `handle` is left out of the idle preload. The chat page has it.
 - **Every link component**: `preloadOnLinkIntent` listens on the document, so `WebUILink`, `BAILink` and any other `<a href>` to a route are covered, and a new link component needs no code for it.
-- **Failure**: The browser keeps a failed module fetch for the page's lifetime ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. Once the browser is online, a click on a link to a page whose preload failed opens it as a new document, which loads the chunk again. A page opened from code, for example from the search palette, shows its error boundary with the reload button.
+- **Failure**: The browser keeps a failed module fetch for the page's lifetime ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. A page whose preload failed shows its error boundary with the reload button when it is opened, as a page whose download fails after the click does.
 
 ### 3. Code only
 
@@ -58,6 +58,7 @@ flowchart LR
 - **A `<link rel="modulepreload">` per page**: The browser would download the chunk without running it. Rejected, because the page would still suspend on its first render and wait out the reveal delay.
 - **One chunk for all pages**: No page would wait for its code. Rejected, because the first load would grow by every page the user never opens.
 - **The service worker's precache alone**: It holds the chunks after the first visit. Rejected, because a component behind `React.lazy` suspends even when its chunk comes from a cache, and because HTTP deployments have no service worker.
+- **A new document for a page whose preload failed**: A click on its link would leave the router and load the chunk again. Rejected, because it stops links that act as buttons on that page, ends uploads that are still running, lets the auto-logout check end the session, and opens a file that does not exist in the desktop app.
 
 ## Consequences
 

@@ -46,7 +46,7 @@ flowchart LR
 - **Slow connection**: `navigator.connection`이 `saveData`나 `4g`가 아닌 `effectiveType`을 알리면 idle preload는 다음 page로 넘어가지 않고 멈춘다. 이 API가 없는 browser는 빠른 것으로 본다.
 - **Large pages**: `handle`에 `skipIdlePreload: true`가 있는 route는 idle preload에서 빠진다. chat page에 이 값이 있다.
 - **Every link component**: `preloadOnLinkIntent`는 document에서 event를 듣는다. 그래서 `WebUILink`, `BAILink`와 route를 가리키는 다른 모든 `<a href>`에 적용되고, 새 link component에는 이를 위한 코드가 필요 없다.
-- **Failure**: browser는 실패한 module fetch를 page가 살아 있는 동안 기억한다([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)). 그래서 browser가 offline이면 preload를 시작하지 않고, idle preload는 첫 실패에서 멈춘다. browser가 online일 때 preload가 실패한 page로 가는 link를 클릭하면 새 document로 열어 chunk를 다시 받는다. 검색 palette처럼 코드로 여는 page는 reload 버튼이 있는 error boundary를 보인다.
+- **Failure**: browser는 실패한 module fetch를 page가 살아 있는 동안 기억한다([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)). 그래서 browser가 offline이면 preload를 시작하지 않고, idle preload는 첫 실패에서 멈춘다. preload가 실패한 page를 열면, 클릭 뒤 다운로드가 실패한 page와 같이 reload 버튼이 있는 error boundary를 보인다.
 
 ### 3. 코드만 받는다
 
@@ -58,6 +58,7 @@ flowchart LR
 - **A `<link rel="modulepreload">` per page**: browser가 chunk를 실행하지 않고 내려받는다. 기각한다. page가 첫 render에서 여전히 suspend되어 reveal delay를 기다리기 때문이다.
 - **One chunk for all pages**: 어떤 page도 코드를 기다리지 않는다. 기각한다. 사용자가 열지 않는 page만큼 첫 load가 커지기 때문이다.
 - **The service worker's precache alone**: 첫 방문 뒤에 chunk를 갖고 있다. 기각한다. `React.lazy` 뒤의 component는 chunk가 cache에서 와도 suspend되고, HTTP 배포에는 service worker가 없기 때문이다.
+- **A new document for a page whose preload failed**: 그런 page로 가는 link를 클릭하면 router를 거치지 않고 chunk를 다시 받는다. 채택하지 않았다. 그 page에서 버튼처럼 쓰는 link가 동작하지 않고, 진행 중인 upload가 끊기고, auto logout 검사가 session을 끝낼 수 있고, desktop app에서는 없는 파일을 열기 때문이다.
 
 ## Consequences
 
