@@ -1015,10 +1015,10 @@ const LoginView: React.FC<{
       }
     }
     if (bootstrap) {
-      if (showError) clearUnconfirmedLogout(ep);
       await probe.managerVersion;
       try {
         await doGQLConnect(client, bootstrap, attempt);
+        if (showError) clearUnconfirmedLogout(ep);
       } catch (err: unknown) {
         if (!isCancelled()) handleGQLError(err, showError);
       }
