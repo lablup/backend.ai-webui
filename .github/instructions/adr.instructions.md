@@ -44,5 +44,6 @@ full rules. The points below are the ones most often missed.
 ## Index
 
 - One ADR gets one row in `docs/ARCHITECTURE.md`, added in the same PR: one
-  line that says what the decision is. The table stays unaligned under its
+  line that says what the decision is, plus a short pointer to each ADR that
+  replaces or narrows part of it. The table stays unaligned under its
   `prettier-ignore` comment.
