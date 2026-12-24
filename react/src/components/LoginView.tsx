@@ -951,6 +951,8 @@ const LoginView: React.FC<{
         // Exact match on email, as the manager looks a login account up.
         if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
           await client.logout().catch(() => {});
+          // The login below forgets it only when the password is accepted.
+          forgetSTokenLogin();
           if (isCancelled()) return;
           client = createBackendAIClient(
             userId,
@@ -1233,6 +1235,8 @@ const LoginView: React.FC<{
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = useCallback(async (): Promise<void> => {
     probedSessionRef.current = null;
+    // Whatever the server answers, as the menu's logout does.
+    forgetSTokenLogin();
     if (clientRef.current) {
       await clientRef.current.logout();
     }

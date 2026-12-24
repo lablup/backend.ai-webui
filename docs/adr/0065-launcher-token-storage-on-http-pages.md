@@ -43,8 +43,8 @@ sequenceDiagram
 ### 2. All tabs share the fingerprint of the last sToken login
 
 - **Writer**: Every route that mounts `STokenLoginBoundary` calls `persistPostLoginState(client, sToken)` (`react/src/helper/loginSessionAuth.ts`) in its `onSuccess`, and that function calls `recordSTokenLogin(sToken)`. On an http page `recordSTokenLogin` writes the token's fingerprint, the one ADR 0057 section 2 defines, to `localStorage` under `backendaiwebui.login.stoken_fingerprint`.
-- **Logout**: `clearLoginStorage()` in `react/src/hooks/useLogout.ts` removes every `backendaiwebui.login.*` key, so a logout in one tab removes the fingerprint for all tabs.
-- **Login with a password**: `forgetSTokenLogin()`, which `LoginView` calls after `client.login()` succeeds (ADR 0057 section 3), removes the fingerprint as well.
+- **Logout**: `clearLoginStorage()` in `react/src/hooks/useLogout.ts` removes every `backendaiwebui.login.*` key, so a logout in one tab removes the fingerprint for all tabs. The login screen's own logout calls `forgetSTokenLogin()` (ADR 0057 section 3).
+- **Login with a password**: `forgetSTokenLogin()`, which `LoginView` calls after `client.login()` succeeds (ADR 0057 section 3), removes the fingerprint and the copy of its own tab as well.
 
 ### 3. The reader checks both fingerprints
 
@@ -60,7 +60,7 @@ sequenceDiagram
 ## Consequences
 
 - **Reload on http**: A reload or Back/Forward of a launcher on an http page keeps the token, as on https.
-- **Lifetime**: The copy lasts as long as the tab's `sessionStorage`, or until the user logs out in that tab. After a logout in another tab, or a login with a password, the copy stays in `sessionStorage`, but the reader ignores it.
+- **Lifetime**: The copy lasts as long as the tab's `sessionStorage`, or until the user logs out or logs in with a password in that tab. After either in another tab the copy stays in `sessionStorage`, but the reader ignores it.
 - **App tab**: The launcher opens the app with `noopener`, so the app's tab gets no copy.
 - **Fingerprint in `localStorage`**: The fingerprint is a 32-bit hash. It stays after the browser closes and until the next logout, login with a password or sToken login.
 

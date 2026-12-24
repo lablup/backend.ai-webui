@@ -1,6 +1,6 @@
 # 0022 — sToken login boundary for token URL entry points
 
-> Launcher-route URL handling (section 1 rows, section 4) replaced by [ADR 0057](0057-launcher-route-token-removal-from-the-url.md)
+> Launcher-route URL handling (section 1 rows, section 4) and how long the cookie lasts (section 5) replaced by [ADR 0057](0057-launcher-route-token-removal-from-the-url.md)
 
 ## Summary
 
