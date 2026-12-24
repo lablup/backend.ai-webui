@@ -81,7 +81,7 @@ const storeEntries = (key: string, entries: Entries): unknown => {
       if (!error) return undefined;
       if (!isQuotaError(error)) break;
     }
-    refusedSize = value.length;
+    if (isQuotaError(error)) refusedSize = value.length;
     // Each on its own: one that is refused does not cost the next ones.
     removed.forEach(([otherKey, history]) => {
       try {

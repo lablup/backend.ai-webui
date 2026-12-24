@@ -163,6 +163,28 @@ describe('chat history storage', () => {
     expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
   });
 
+  it('still makes room after an error that is not a full storage', async () => {
+    const { getChatHistoryCache } = await reload();
+    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1));
+    const cache = getChatHistoryCache(OWNER);
+    const errorNames = ['QuotaExceededError', 'UnknownError'];
+    const { setItem } = Storage.prototype;
+    const refused = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(function (this: Storage, key, value) {
+        const name = this === localStorage && errorNames.shift();
+        if (name) throw new DOMException('Failed.', name);
+        setItem.call(this, key, value);
+      });
+    cache.set('a', chatOf('a', 2));
+    refused.mockRestore();
+    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+
+    limitStorageTo(800);
+
+    expect(cache.set('a', chatOf('a', 3, 'A'.repeat(500)))).toBeUndefined();
+  });
+
   it('goes on in memory when storage is blocked', async () => {
     const { getChatHistoryCache } = await reload();
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
