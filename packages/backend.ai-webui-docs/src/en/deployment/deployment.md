@@ -28,6 +28,10 @@ At the top of the page, you can filter deployments by lifecycle stage:
 
 Click the `Create Deployment` button to open the **Create Deployment** modal.
 
+:::note
+If the current project has no resource group that can run deployments (SFTP-only resource groups do not count), the `Create Deployment` button is disabled. Ask your administrator to assign a resource group to the project. Superadmins can do this by editing the project on the Projects page and selecting the resource group in **Allowed Resource Groups**. See [Manage projects](#manage-projects).
+:::
+
 <a id="create-deployment"></a>
 
 ## Creating a deployment
@@ -404,9 +408,9 @@ instructions on how to create a folder.
 
 ![=650px](../images/model_type_folder_creation.webp)
 
-After creating the folder, select the `MODELS` tab in the Data
-page, click on the recently created model type folder icon to open the
-folder explorer, and upload the model definition file.
+After creating the folder, set the **Usage Mode** property of the search
+filter on the Data page to **Models**, click the recently created model type
+folder icon to open the folder explorer, and upload the model definition file.
 For more information on how to use the folder explorer,
 please refer to the [Explore Folder](#explore-folder) section.
 
@@ -481,7 +485,7 @@ For a vLLM deployment, the root defaults are merged with the `vllm` section (var
 Preset-based quick deploy lets you create a deployment without a separate configuration file. You can start a quick deploy from two entry points:
 
 - Browse a pre-configured model card in the [Model Store](#model-store) and click the `Deploy` button to deploy it immediately using a preset.
-- On the **Models** tab of the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration.
+- On the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration. To list only model folders, set the **Usage Mode** filter to **Models**. The button is disabled if the current project has no resource group that can run deployments (SFTP-only resource groups do not count).
 
 For the full model deployment flow, see [Model Store](#model-store).
 
@@ -874,4 +878,8 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 :::note
 If the selected model has no compatible presets for the current project, the modal's
 `Deploy` button is disabled and deployment is blocked until a compatible preset is available.
+:::
+
+:::note
+If the current project has no resource group that can run deployments (SFTP-only resource groups do not count), the drawer's `Deploy` button is disabled. Ask your administrator to assign a resource group to the project.
 :::
