@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-24T14:24:43.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-24T15:02:09.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e41aad7)">v26.11.0-alpha.0 (e41aad7)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (994d4e8)">v26.11.0-alpha.0 (994d4e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -688,7 +688,7 @@
 <ul>
 <li data-bai-block="248"><strong>Revision 番号</strong>: 自動割り当てされた連番です（例: <em>#3</em>）。</li>
 <li data-bai-block="249"><strong>Revision ID</strong>: この Revision の UUID です。</li>
-<li data-bai-block="250"><strong>作成日時</strong></li>
+<li data-bai-block="250"><strong>作成日</strong></li>
 <li data-bai-block="251"><strong>リソース配分</strong>: 各レプリカのリソース配分（CPU、メモリ、アクセラレータ）と <strong>共有メモリ (SHM)</strong> のサイズです。共有メモリは推論サーバが利用できる <code>/dev/shm</code> のサイズで、マルチ GPU やマルチプロセス推論のワークロードで重要です。</li>
 <li data-bai-block="252"><strong>モデルフォルダー</strong>: 各レプリカにマウントされたモデルフォルダーで、リンクと <strong>モデルフォルダーのマウント先</strong> とともに表示されます。サブフォルダーをマウントしている Revision では、<code>サブパス: &lt;値&gt;</code> の行も表示されます。</li>
 <li data-bai-block="253"><strong>モデル定義ファイルパス</strong>: モデルフォルダー内のモデル定義ファイルのパスです。</li>
@@ -713,11 +713,11 @@
 <p data-bai-block="269"><strong>Revision 履歴</strong> タブは、デプロイメントに追加されたすべての Revision を新しい順に表示します。</p>
 <p><figure data-bai-block="270" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 11.17</figcaption></figure>
 </p>
-<p data-bai-block="271">テーブルの上部には、プロパティフィルターバーと更新ボタンがあります。<strong>Revision 番号</strong>、<strong>作成日時</strong>、<strong>クラスターモード</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong> で一覧を絞り込めます。<strong>イメージ</strong> と <strong>モデルフォルダー</strong> の値は識別子を入力するのではなくドロップダウンから選択し、適用されたフィルタータグには選択した名前が表示されます。<strong>モデルフォルダー</strong> のドロップダウンは、Revision 追加モーダルのフォルダー選択と同じ範囲から、削除済みを除くモデル用途のフォルダーのみを表示し、所有プロジェクトと <strong>招待済み</strong> ラベルも同じように表示します。</p>
+<p data-bai-block="271">テーブルの上部には、プロパティフィルターバーと更新ボタンがあります。<strong>Revision 番号</strong>、<strong>作成日</strong>、<strong>クラスターモード</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong> で一覧を絞り込めます。<strong>イメージ</strong> と <strong>モデルフォルダー</strong> の値は識別子を入力するのではなくドロップダウンから選択し、適用されたフィルタータグには選択した名前が表示されます。<strong>モデルフォルダー</strong> のドロップダウンは、Revision 追加モーダルのフォルダー選択と同じ範囲から、削除済みを除くモデル用途のフォルダーのみを表示し、所有プロジェクトと <strong>招待済み</strong> ラベルも同じように表示します。</p>
 <p data-bai-block="272">テーブルには次のカラムが含まれます。</p>
 <ul>
 <li data-bai-block="273"><strong>リビジョン (ID)</strong>: Revision 番号とその UUID です。Revision 番号は増加する整数で、数値が小さいほど古い Revision です。Revision 番号をクリックすると Revision 詳細ドロワーが開きます。</li>
-<li data-bai-block="274"><strong>作成日時</strong></li>
+<li data-bai-block="274"><strong>作成日</strong></li>
 <li data-bai-block="275"><strong>ランタイム</strong>: この Revision で使用されるサービングランタイムです（例: <code>vLLM</code>、<code>SGLang</code>、<code>Custom</code>）。</li>
 <li data-bai-block="276"><strong>クラスターモード</strong>: 「モード / サイズ」形式のクラスタリングレイアウトです。カラムヘッダーをホバーすると説明が表示されます。</li>
 </ul>

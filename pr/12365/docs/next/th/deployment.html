@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-24T14:24:43.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-24T15:02:09.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e41aad7)">v26.11.0-alpha.0 (e41aad7)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (994d4e8)">v26.11.0-alpha.0 (994d4e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -395,7 +395,7 @@
 <h4 data-bai-block="114" id="deployment-คลสเตอรและทรพยากร">คลัสเตอร์และทรัพยากร<a class="hash-link" href="#deployment-คลสเตอรและทรพยากร" aria-label="Direct link to คลัสเตอร์และทรัพยากร">#</a></h4>
 <p data-bai-block="115">ส่วน <strong>คลัสเตอร์และทรัพยากร</strong> ช่วยให้คุณระบุทรัพยากรการประมวลผลที่จะจัดสรรให้แต่ละเรพลิกา</p>
 <ul>
-<li data-bai-block="116"><strong>ค่าตั้งต้นทรัพยากร</strong>: ชุดการจัดสรร CPU, หน่วยความจำ และ accelerator ที่กำหนดไว้ล่วงหน้า รายการ preset ที่มีจะถูกกรองตาม resource group ของการปรับใช้ คุณยังสามารถกำหนดค่าทรัพยากร (CPU, หน่วยความจำ, GPU) ด้วยตนเองโดยไม่ต้องเลือก preset</li>
+<li data-bai-block="116"><strong>ค่าที่กำหนดไว้ล่วงหน้าของทรัพยากร</strong>: ชุดการจัดสรร CPU, หน่วยความจำ และ accelerator ที่กำหนดไว้ล่วงหน้า รายการ preset ที่มีจะถูกกรองตาม resource group ของการปรับใช้ คุณยังสามารถกำหนดค่าทรัพยากร (CPU, หน่วยความจำ, GPU) ด้วยตนเองโดยไม่ต้องเลือก preset</li>
 </ul>
 <h4 data-bai-block="117" id="deployment-การตงคาขนสง">การตั้งค่าขั้นสูง<a class="hash-link" href="#deployment-การตงคาขนสง" aria-label="Direct link to การตั้งค่าขั้นสูง">#</a></h4>
 <p data-bai-block="118">ขยายแผง <strong>การตั้งค่าขั้นสูง</strong> เพื่อระบุไฟล์กำหนดโมเดล และเมาต์โฟลเดอร์จัดเก็บเพิ่มเติมควบคู่กับโฟลเดอร์จัดเก็บโมเดล</p>
@@ -675,7 +675,7 @@
 <ul>
 <li data-bai-block="248"><strong>หมายเลข Revision</strong>: หมายเลขลำดับที่กำหนดโดยอัตโนมัติ (เช่น <em>#3</em>)</li>
 <li data-bai-block="249"><strong>ID Revision</strong>: UUID ของ Revision นี้</li>
-<li data-bai-block="250"><strong>สร้างเมื่อ</strong></li>
+<li data-bai-block="250"><strong>วันที่สร้าง</strong></li>
 <li data-bai-block="251"><strong>การจัดสรรทรัพยากร</strong>: การจัดสรรทรัพยากร (CPU, หน่วยความจำ, และตัวเร่งความเร็ว) สำหรับแต่ละเรพลิกา พร้อมขนาด <strong>หน่วยความจำที่ใช้ร่วมกัน (SHM)</strong> ซึ่งเป็นขนาดของ <code>/dev/shm</code> ที่ inference server สามารถใช้ได้ และมีความสำคัญสำหรับ workload การอนุมานแบบ multi-GPU และ multi-process</li>
 <li data-bai-block="252"><strong>โฟลเดอร์โมเดล</strong>: โฟลเดอร์โมเดลที่ติดตั้งในแต่ละเรพลิกา แสดงเป็นลิงก์พร้อม <strong>ปลายทางการเมาท์สำหรับโฟลเดอร์โมเดล</strong> หาก Revision เมาต์โฟลเดอร์ย่อย จะแสดงบรรทัด <code>พาธย่อย: &lt;ค่า&gt;</code> เพิ่มด้วย</li>
 <li data-bai-block="253"><strong>เส้นทางไฟล์นิยามโมเดล</strong>: เส้นทางของไฟล์นิยามโมเดลภายในโฟลเดอร์โมเดล</li>
@@ -704,7 +704,7 @@
 <p data-bai-block="272">ตารางประกอบด้วยคอลัมน์ต่อไปนี้:</p>
 <ul>
 <li data-bai-block="273"><strong>Revision (ID)</strong>: หมายเลข Revision และ UUID ของมัน หมายเลข Revision เป็นจำนวนเต็มที่เพิ่มขึ้น ตัวเลขที่น้อยกว่าคือ Revision ที่เก่ากว่า คลิกหมายเลข Revision เพื่อเปิด drawer รายละเอียด Revision</li>
-<li data-bai-block="274"><strong>สร้างเมื่อ</strong></li>
+<li data-bai-block="274"><strong>วันที่สร้าง</strong></li>
 <li data-bai-block="275"><strong>Runtime</strong>: รันไทม์การให้บริการที่ใช้สำหรับ Revision นี้ (เช่น <code>vLLM</code>, <code>SGLang</code>, หรือ <code>Custom</code>)</li>
 <li data-bai-block="276"><strong>โหมดคลัสเตอร์</strong>: รูปแบบการจัดกลุ่มในรูปแบบ &quot;โหมด / ขนาด&quot; วางเมาส์เหนือส่วนหัวคอลัมน์เพื่อดูคำอธิบาย</li>
 </ul>
