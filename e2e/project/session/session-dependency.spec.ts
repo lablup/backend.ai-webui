@@ -3,6 +3,10 @@
 // Sessions are created via globalThis.backendaiclient API, not through the launcher UI,
 // because the session launcher page intentionally has no dependency UI.
 import { createAccountApiContext } from '../../utils/admin-api';
+import {
+  computeSessionBlocker,
+  findInstalledSessionImage,
+} from '../../utils/api/session';
 import { SessionAPIHelper } from '../../utils/classes/session/SessionAPIHelper';
 import { loginAsUser, navigateTo, userInfo } from '../../utils/test-util';
 import {
@@ -16,6 +20,10 @@ import { test, expect, type Page } from '@playwright/test';
 // two minutes on the nightly target, so the RUNNING waits get a wider bound.
 const RUNNING_TIMEOUT = 300000;
 const TERMINATE_TIMEOUT = 120000;
+
+// Two tests change the same account setting of the shared user, so the file
+// runs in one worker (the config is fullyParallel).
+test.describe.configure({ mode: 'default' });
 
 // The session list columns are an account setting of the shared user (ADR 0035).
 const COLUMNS_SETTING = 'table_column_overrides.ComputeSessionListPage';
@@ -94,6 +102,8 @@ test.describe(
 
     test.beforeEach(async ({ page, request }) => {
       createdSessionNames = [];
+      const blocker = await computeSessionBlocker();
+      test.skip(!!blocker, `Needs a session that reaches RUNNING: ${blocker}`);
       await loginAsUser(page, request);
     });
 
@@ -124,6 +134,8 @@ test.describe(
       const batchName = `e2e-dep-batch-${timestamp}`;
       const interactiveName = `e2e-dep-interactive-${timestamp}`;
 
+      const image = await findInstalledSessionImage();
+
       // ── Step 1: Create a batch session (dependency target) ──────────
       // Batch session auto-terminates when startupCommand finishes,
       // which unblocks the dependent interactive session. It runs longer than
@@ -132,6 +144,7 @@ test.describe(
         sessionName: batchName,
         sessionType: 'batch',
         startupCommand: 'sleep 30',
+        image,
       });
       createdSessionNames.push(batchName);
       console.log(`Batch session created: ${batchResult.sessionId}`);
@@ -141,6 +154,7 @@ test.describe(
         sessionName: interactiveName,
         sessionType: 'interactive',
         dependencies: [batchResult.sessionId],
+        image,
       });
       createdSessionNames.push(interactiveName);
       console.log(
@@ -261,6 +275,8 @@ test.describe(
     test.beforeEach(async ({ page, request }) => {
       // Covers the RUNNING wait below plus the test itself.
       test.setTimeout(RUNNING_TIMEOUT + 180000);
+      const blocker = await computeSessionBlocker();
+      test.skip(!!blocker, `Needs a session that reaches RUNNING: ${blocker}`);
       await loginAsUser(page, request);
       helper = new SessionAPIHelper(page);
 
@@ -274,6 +290,7 @@ test.describe(
       await helper.create({
         sessionName,
         sessionType: 'interactive',
+        image: await findInstalledSessionImage(),
       });
       await helper.waitForStatus(sessionName, ['RUNNING'], RUNNING_TIMEOUT);
     });
