@@ -24,11 +24,11 @@ import {
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
 import FormItemWithUnlimited from './FormItemWithUnlimited';
-import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Icon } from '@lablup/ui-common/Icon';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
+  BAICard,
   BAIAllowedHostNamesSelect,
   BAIDynamicUnitInputNumber,
   BAIFlex,
@@ -80,7 +80,6 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   onCancel,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
@@ -395,7 +394,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
           />
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.ResourcePolicy')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
               {_.map(_.keys(resourceSlots), (resourceSlotKey) => (
                 <FormItemWithUnlimited
@@ -452,10 +451,10 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                 </FormItemWithUnlimited>
               ))}
             </Grid>
-          </Card>
+          </BAICard>
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.Sessions')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
               <FormItemWithUnlimited
                 label={t('resourcePolicy.ClusterSize')}
@@ -530,17 +529,17 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                 />
               </FormItemWithUnlimited>
             </Grid>
-          </Card>
+          </BAICard>
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.Folders')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <BAIFormItem
               label={t('resourcePolicy.AllowedHosts')}
               name="allowed_vfolder_hosts"
             >
               <BAIAllowedHostNamesSelect mode="multiple" />
             </BAIFormItem>
-          </Card>
+          </BAICard>
         </BAIFormItem>
       </Form>
     </BAIModal>

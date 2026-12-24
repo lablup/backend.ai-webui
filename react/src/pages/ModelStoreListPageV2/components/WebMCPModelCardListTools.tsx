@@ -20,7 +20,7 @@ import { useLocation } from 'react-router-dom';
 
 const MODEL_CARD_PARAM = 'modelCard';
 
-export interface WebMCPModelCardListToolsProps {
+interface WebMCPModelCardListToolsProps {
   modelCardsFrgmt: WebMCPModelCardListToolsFragment$key;
   page: number;
   pageSize: number;
@@ -39,7 +39,6 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
   pending,
   viewParams,
 }) => {
-  'use memo';
   const { pathname, search } = useLocation();
 
   const modelCards = useFragment(
@@ -100,7 +99,6 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
 const WebMCPModelCardListTools: React.FC<WebMCPModelCardListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <ModelCardListToolsRegistrar {...props} /> : null;
 };

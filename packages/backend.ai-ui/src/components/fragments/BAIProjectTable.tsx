@@ -63,7 +63,6 @@ const BAIProjectTable = ({
   onChangeOrder,
   ...tableProps
 }: BAIProjectTableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const projects = useFragment<BAIProjectTableFragment$key>(

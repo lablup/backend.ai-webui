@@ -29,9 +29,10 @@ import {
   BAISelectionLabel,
   BAITable,
   BAIText,
-  PRIMARY_TOKEN_COLOR,
+  BAIUnmountAfterClose,
   filterOutEmpty,
   filterOutNullAndUndefined,
+  PRIMARY_TOKEN_COLOR,
   useBAILogger,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -117,7 +118,6 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();
@@ -744,22 +744,24 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           setKeypairInfoModalFrgmt(null);
         }}
       />
-      <KeypairSettingModal
-        keypairSettingModalFrgmt={keypairSettingModalFrgmt}
-        loading={isPendingSettingModalOpen}
-        open={
-          !!keypairSettingModalFrgmt ||
-          isPendingSettingModalOpen ||
-          openUserKeypairSettingModal
-        }
-        onRequestClose={(success) => {
-          setKeypairSettingModalFrgmt(null);
-          setOpenUserKeypairSettingModal(false);
-          if (success) {
-            onReload(variables, { fetchPolicy: 'network-only' });
+      <BAIUnmountAfterClose>
+        <KeypairSettingModal
+          keypairSettingModalFrgmt={keypairSettingModalFrgmt}
+          loading={isPendingSettingModalOpen}
+          open={
+            !!keypairSettingModalFrgmt ||
+            isPendingSettingModalOpen ||
+            openUserKeypairSettingModal
           }
-        }}
-      />
+          onRequestClose={(success) => {
+            setKeypairSettingModalFrgmt(null);
+            setOpenUserKeypairSettingModal(false);
+            if (success) {
+              onReload(variables, { fetchPolicy: 'network-only' });
+            }
+          }}
+        />
+      </BAIUnmountAfterClose>
       <BAIDeleteConfirmModal
         open={!!deletingKeypair}
         title={t('credential.DeleteCredential')}

@@ -33,7 +33,7 @@ type BuildActions = (
   disabledUnless: (permission: string) => BAINameActionCellAction['disabled'],
 ) => Array<BAINameActionCellAction>;
 
-export interface VFolderAutoMountMetadataSectionProps {
+interface VFolderAutoMountMetadataSectionProps {
   vfolderFrgmt: VFolderAutoMountMetadataSectionFragment$key;
 }
 
@@ -41,7 +41,6 @@ export interface VFolderAutoMountMetadataSectionProps {
 const VFolderAutoMountMetadataSection: React.FC<
   VFolderAutoMountMetadataSectionProps
 > = ({ vfolderFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -257,7 +256,6 @@ const PermissionCheckedHeader: React.FC<{
   title: React.ReactNode;
   buildActions: BuildActions;
 }> = ({ scope, title, buildActions }) => {
-  'use memo';
   const { t } = useTranslation();
   const { myScopePermissions } =
     useLazyLoadQuery<VFolderAutoMountMetadataSectionPermissionQuery>(

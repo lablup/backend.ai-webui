@@ -11,7 +11,7 @@ import {
 } from './webUIAssistantPrompt';
 import { filterOutNullAndUndefined, toGlobalId } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { maxBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense, useEffect } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -23,8 +23,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const WebUIAssistantKeyRestorer: React.FC<{
   connection: WebUIAssistantConnection;
 }> = ({ connection }) => {
-  'use memo';
-
   const { deploymentId } = connection;
   return deploymentId ? (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
@@ -37,8 +35,6 @@ const WebUIAssistantKeyRestorer: React.FC<{
 const DeploymentTokenRestorer: React.FC<{ deploymentId: string }> = ({
   deploymentId,
 }) => {
-  'use memo';
-
   const { deployment } = useLazyLoadQuery<WebUIAssistantKeyRestorerQuery>(
     graphql`
       query WebUIAssistantKeyRestorerQuery($id: ID!, $limit: Int!) {
@@ -76,7 +72,7 @@ const DeploymentTokenRestorer: React.FC<{ deploymentId: string }> = ({
           (!item.expiresAt || dayjs(item.expiresAt).isAfter(now)),
       )
     : [];
-  const latestToken = maxBy(tokens, 'createdAt')?.token ?? undefined;
+  const latestToken = _.maxBy(tokens, 'createdAt')?.token ?? undefined;
 
   useEffect(() => {
     setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, latestToken);

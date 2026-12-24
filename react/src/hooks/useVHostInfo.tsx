@@ -14,7 +14,7 @@ interface VHostVolumeInfo {
   sftp_scaling_groups?: string[];
 }
 
-export interface VHostInfo {
+interface VHostInfo {
   allowed: string[];
   default: string;
   volume_info: {
@@ -28,7 +28,6 @@ export interface VHostInfo {
  * current-project derived atom. Suspends while loading.
  */
 export const useVHostInfo = (projectId: string) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<VHostInfo>({

@@ -19,7 +19,7 @@ type ImageNode = NonNullable<
   NonNullable<WebMCPImageListToolQuery['response']['scopedImagesV2']>['edges']
 >[number]['node'];
 
-export interface ListedImage {
+interface ListedImage {
   /** `registry/namespace:tag@architecture`, as `bai_prepare_session` takes it. */
   image: string;
   name: string;
@@ -35,10 +35,10 @@ export interface ListedImage {
   lastUsedAt: string | null;
 }
 
-export const DEFAULT_IMAGE_LIMIT = 20;
-export const MAX_IMAGE_LIMIT = 50;
+const DEFAULT_IMAGE_LIMIT = 20;
+const MAX_IMAGE_LIMIT = 50;
 /** One page of the server's answer; the version sort and the private filter run on it. */
-export const FETCH_LIMIT = 100;
+const FETCH_LIMIT = 100;
 
 const ARCHITECTURE_ALIASES: ReadonlyArray<ReadonlyArray<string>> = [
   ['x86_64', 'amd64'],
@@ -46,7 +46,7 @@ const ARCHITECTURE_ALIASES: ReadonlyArray<ReadonlyArray<string>> = [
 ];
 
 /** The spellings a registry may store for this architecture. */
-export const architectureSpellings = (architecture: string) => {
+const architectureSpellings = (architecture: string) => {
   const lower = architecture.toLowerCase();
   return ARCHITECTURE_ALIASES.find((names) => names.includes(lower)) ?? [lower];
 };
@@ -98,7 +98,7 @@ export const appsOf = (servicePorts: string | undefined) =>
     ),
   );
 
-export const toListedImage = (node: ImageNode): ListedImage => {
+const toListedImage = (node: ImageNode): ListedImage => {
   const { canonicalName, namespace, architecture } = node.identity;
   return {
     image: `${canonicalName}@${architecture}`,
@@ -127,7 +127,7 @@ const CUSTOMIZED_NAME_LABEL = 'ai.backend.customized-image.name';
  * A session-committed image is the user's own or the project's; the project
  * scope also reaches other members' ones, which the launcher never offers.
  */
-export const isOwnOrSharedImage = (
+const isOwnOrSharedImage = (
   node: ImageNode,
   { userId, projectId }: { userId: string; projectId: string },
 ) => {
@@ -193,7 +193,7 @@ export const imageScopeOf = ({
   public: true,
 });
 
-export interface ImageListContext {
+interface ImageListContext {
   userId: string;
   projectId: string | null | undefined;
 }
@@ -258,7 +258,6 @@ export const createListImagesTool = (
 });
 
 const WebMCPImageListToolRegistrar: React.FC = () => {
-  'use memo';
   const relayEnvironment = useRelayEnvironment();
   // Sanctioned global reader (ADR 0001): the images the current project reaches.
   const currentProject = useCurrentProjectValue();

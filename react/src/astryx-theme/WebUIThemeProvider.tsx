@@ -11,7 +11,7 @@ import React, { use } from 'react';
 
 export type WebUIThemeMode = 'light' | 'dark' | 'system' | 'invert';
 
-export interface WebUIThemeProviderProps extends Omit<
+interface WebUIThemeProviderProps extends Omit<
   React.ComponentProps<typeof AstryxTheme>,
   'mode'
 > {
@@ -22,7 +22,6 @@ const WebUIThemeProvider: React.FC<WebUIThemeProviderProps> = ({
   mode,
   ...themeProps
 }) => {
-  'use memo';
   const hasParentTheme = use(ThemeContext) != null;
   const { mode: parentMode } = useTheme();
   const resolvedMode =

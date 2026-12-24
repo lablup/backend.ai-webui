@@ -31,8 +31,6 @@ export const useBackendAIAppLauncher = (
     subdomain?: string;
   },
 ) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -1279,7 +1277,7 @@ const PROXY_REQUEST_TIMEOUT_MS = 30000;
  * @param request - Request configuration object
  * @returns Parsed response body or error object with status
  */
-export interface SendRequestConfig extends RequestInit {
+interface SendRequestConfig extends RequestInit {
   uri: string;
   method?: string;
 }
@@ -1321,8 +1319,10 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
+      // request.uri carries the proxy token and permit_key, so it is not
+      // repeated (#11956).
       throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS / 1000} seconds.`,
         { cause: e },
       );
     }

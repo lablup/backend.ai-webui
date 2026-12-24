@@ -72,7 +72,6 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
   ref,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined

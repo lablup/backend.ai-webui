@@ -6,10 +6,9 @@ import ChatSender, { type ChatSenderProps } from './ChatSender';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
-import { isEmpty, isEqual, isUndefined } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -86,13 +85,13 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [sync, setInput]);
 
   useEffect(() => {
-    if (sync && !isUndefined(synchronizedMessage)) {
+    if (sync && !_.isUndefined(synchronizedMessage)) {
       setInput(synchronizedMessage);
     }
   }, [synchronizedMessage, setInput, sync]);
 
   const setFilesFromInputAttachment = (inputAttachment: File[] | undefined) => {
-    if (!isUndefined(inputAttachment) && !isEqual(files, inputAttachment)) {
+    if (!_.isUndefined(inputAttachment) && !_.isEqual(files, inputAttachment)) {
       setFiles(inputAttachment);
       setIsOpenAttachments(true);
     }
@@ -106,29 +105,26 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [synchronizedAttachment]);
 
   useEffect(() => {
-    if (!isUndefined(submitKey) && (input || !isEmpty(files))) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
+    if (!_.isUndefined(submitKey) && (input || !_.isEmpty(files))) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitKey]);
 
-  const handleInputChange = useCallback(
-    (value: string) => {
-      setInput(value);
-      if (sync) {
-        setSynchronizedMessage(value);
-      }
-    },
-    [sync, setInput, setSynchronizedMessage],
-  );
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (sync) {
+      setSynchronizedMessage(value);
+    }
+  };
 
-  const handleInputCancel = useCallback(() => {
+  const handleInputCancel = () => {
     stop();
-  }, [stop]);
+  };
 
-  const handleInputSubmit = useCallback(() => {
-    if (input || !isEmpty(files)) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
+  const handleInputSubmit = () => {
+    if (input || !_.isEmpty(files)) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
 
       setTimeout(() => {
         setInput('');
@@ -145,35 +141,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
         });
       }
     }
-  }, [
-    input,
-    files,
-    onSendMessage,
-    setSynchronizedMessage,
-    setSynchronizedAttachment,
-    sync,
-    setInput,
-    setChatSubmitKeyInfo,
-    submitId,
-  ]);
+  };
 
-  const handleFilesChange = useCallback(
-    (nextFiles: File[]) => {
-      setFiles(nextFiles);
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
 
-      if (sync) {
-        setSynchronizedAttachment(nextFiles);
-      }
-    },
-    [sync, setFiles, setSynchronizedAttachment],
-  );
+    if (sync) {
+      setSynchronizedAttachment(nextFiles);
+    }
+  };
 
-  const handleAttachmentOpenChange = useCallback(
-    (open: boolean) => {
-      setIsOpenAttachments(open);
-    },
-    [setIsOpenAttachments],
-  );
+  const handleAttachmentOpenChange = (open: boolean) => {
+    setIsOpenAttachments(open);
+  };
 
   return (
     <>

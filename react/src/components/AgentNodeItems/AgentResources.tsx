@@ -11,7 +11,6 @@ import SimpleProgressWithLabel from '../SimpleProgressWithLabel';
 import { HStack } from '@lablup/ui-common';
 import { Grid } from '@lablup/ui-common/Grid';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAICard,
   BAIFlex,
@@ -36,8 +35,6 @@ interface AgentResourcesProps {
 }
 
 const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const { showAgentNetworkStats } = useEffectiveLoginConfig();
@@ -71,7 +68,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
       {/* Dropped from the antd original: `labelStyle` word-break. */}
       <BAICard>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('agent.ResourceAllocation')}>
+          <BAIMetadataListItem label={t('agent.ResourceAllocation')}>
             {/* antd Row gutter={[16,16]} + Col xs={24} sm={12} (uniform 2-up
                 from 576px) → Grid columns={{minWidth:280, max:2}}
                 (ADR 0020 R1, container-driven). The gutter is 2, not
@@ -176,9 +173,9 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                 },
               )}
             </Grid>
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {!_.isEmpty(agent?.gpu_alloc_map) && (
-            <MetadataListItem label={t('agent.AcceleratorAllocations')}>
+            <BAIMetadataListItem label={t('agent.AcceleratorAllocations')}>
               <Grid
                 columns={{ minWidth: 280, max: 2 }}
                 columnGap={4}
@@ -200,7 +197,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                   ),
                 )}
               </Grid>
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
           {/* The antd Tooltip+icon-Button keeps its position AFTER the label
               text: BAIMetadataListItem widens Astryx's string-typed `label` to

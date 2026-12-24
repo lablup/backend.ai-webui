@@ -1,5 +1,3 @@
-'use memo';
-
 import { Form } from '../form-engine';
 import BAIDynamicList from './BAIDynamicList';
 import BAIFlex from './BAIFlex';

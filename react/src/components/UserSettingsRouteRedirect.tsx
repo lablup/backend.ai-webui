@@ -24,7 +24,6 @@ import { useLocation } from 'react-router-dom';
  * stays here and paints the dialog over the empty shell.
  */
 const UserSettingsRouteRedirect: React.FC = () => {
-  'use memo';
   const location = useLocation();
   const params = new URLSearchParams(location.search);
 

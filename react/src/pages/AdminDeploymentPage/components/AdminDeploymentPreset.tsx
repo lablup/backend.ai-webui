@@ -65,7 +65,7 @@ export const AdminDeploymentPresetQuery = graphql`
   }
 `;
 
-export interface AdminDeploymentPresetProps {
+interface AdminDeploymentPresetProps {
   queryRef: PreloadedQuery<AdminDeploymentPresetQueryType>;
   onReload: (
     variables: AdminDeploymentPresetQueryType['variables'],
@@ -79,8 +79,6 @@ const AdminDeploymentPreset = ({
   onReload,
   tableSettings,
 }: AdminDeploymentPresetProps) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

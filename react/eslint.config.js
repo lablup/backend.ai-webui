@@ -1,10 +1,18 @@
 import * as importSurfaceParser from './scripts/eslint-import-surface-parser.mjs';
 import {
+  baiPlugin,
   base,
   iconGlyphRestrictions,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
+  suspenseWithPreloadedModalRestriction,
+} from 'eslint-config-bai';
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
 } from 'eslint-config-bai';
 import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
@@ -52,6 +60,8 @@ const baseRestrictedImportPatterns = [
     message:
       'Page-local modules are private to their page folder; move the module to react/src (or BUI / ui-common) once shared code needs it (ADR 0024).',
   },
+  ...lodashImportBans,
+  ...buiWrapperImportBans,
 ];
 const restrictedImportPatterns = [
   ...baseRestrictedImportPatterns,
@@ -195,6 +205,15 @@ export default [
 
   {
     plugins: {
+      bai: baiPlugin,
+    },
+    rules: {
+      'bai/no-manual-memoization': 'error',
+    },
+  },
+
+  {
+    plugins: {
       relay: relayPlugin,
     },
     rules: {
@@ -289,6 +308,7 @@ export default [
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
+        suspenseWithPreloadedModalRestriction,
       ],
     },
   },
@@ -441,6 +461,11 @@ export default [
         ...globals.jest,
       },
     },
+  },
+
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.{js,jsx,mjs,cjs}'],
+    ...lodashNamespaceImport,
   },
 
   {

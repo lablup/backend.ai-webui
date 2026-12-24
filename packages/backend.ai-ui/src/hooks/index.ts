@@ -1,7 +1,6 @@
 import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useDateISOState } from './useUpdatableState';
-import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import {
@@ -30,16 +29,15 @@ export function useMemoizedJSONParse<T = any>(
   jsonString: string | undefined | null,
   options?: UseMemoizedJsonParseOptions<T>,
 ): T {
-  'use memo';
   const { fallbackValue } = options || {};
 
+  // eslint-disable-next-line bai/no-manual-memoization -- infer mode skips a hook that calls no hook; callers need one object per string
   return useMemo(() => {
-    if (typeof jsonString !== 'string') return fallbackValue;
-
+    if (typeof jsonString !== 'string') return fallbackValue as T;
     try {
       return JSON.parse(jsonString);
     } catch {
-      return fallbackValue;
+      return fallbackValue as T;
     }
   }, [jsonString, fallbackValue]);
 }
@@ -52,7 +50,6 @@ export const useFetchKey = () => {
 };
 
 export const useAllowedHostNames = () => {
-  'use memo';
   const baiClient = useConnectedBAIClient();
   const { data } = useSuspenseTanQuery({
     queryKey: ['useAllowedHOstNames'],

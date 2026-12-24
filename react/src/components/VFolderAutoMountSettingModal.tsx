@@ -33,7 +33,7 @@ interface FormValues {
   mountPermission: MountPermission;
 }
 
-export interface VFolderAutoMountSettingModalProps extends Omit<
+interface VFolderAutoMountSettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel' | 'title' | 'children'
 > {
@@ -59,7 +59,6 @@ const VFolderAutoMountSettingModal: React.FC<
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

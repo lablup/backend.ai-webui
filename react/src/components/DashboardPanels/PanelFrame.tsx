@@ -18,7 +18,7 @@ import {
 import { CircleHelp } from 'lucide-react';
 import React, { use } from 'react';
 
-export interface PanelFrameProps {
+interface PanelFrameProps {
   title: string;
   /** A small glyph before the title. */
   icon?: React.ReactNode;
@@ -45,7 +45,6 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
   onRemove,
   children,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
   const hasHeaderSettings = !!use(PanelHeaderSettingsContext);

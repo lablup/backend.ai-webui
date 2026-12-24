@@ -48,7 +48,7 @@ type CheckboxSettingItemProps = BaseSettingItemProps & {
 };
 
 /** Re-exported so callers can build option lists without importing Astryx directly. */
-export type SettingSelectOption = SelectorOptionData;
+type SettingSelectOption = SelectorOptionData;
 
 type SelectSettingItemProps = BaseSettingItemProps & {
   type: 'select';
@@ -96,8 +96,6 @@ const SettingItem: React.FC<SettingItemProps> = ({
   showResetButton = true,
   isArrivalTarget = false,
 }) => {
-  'use memo';
-
   const rootRef = useRef<HTMLDivElement>(null);
   const [isRowHovered, setIsRowHovered] = useState(false);
 

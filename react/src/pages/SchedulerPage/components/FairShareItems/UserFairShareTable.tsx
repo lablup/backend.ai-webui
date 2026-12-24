@@ -68,8 +68,6 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
   onOpenWeightSetting,
   ...tableProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

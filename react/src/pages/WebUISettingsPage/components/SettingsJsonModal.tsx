@@ -33,7 +33,7 @@ interface SettingsJsonFormValues {
   text: string;
 }
 
-export interface SettingsJsonModalProps {
+interface SettingsJsonModalProps {
   open: boolean;
   /** The value the page shows now for a setting (saved, else the default). */
   currentValueOf: (definition: WebUISettingDefinition) => unknown;
@@ -49,7 +49,6 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
   onLoad,
   onCancel,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
@@ -230,7 +229,6 @@ const SettingsJsonModal: React.FC<SettingsJsonModalProps> = ({
   open,
   ...props
 }) => {
-  'use memo';
   // Mounted per opening, so the editor starts from the page's values each time.
   return open ? <SettingsJsonEditor {...props} /> : null;
 };

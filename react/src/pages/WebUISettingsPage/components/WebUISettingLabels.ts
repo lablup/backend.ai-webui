@@ -5,7 +5,7 @@
 import type { WebUISettingGroup } from '../../../helper/webuiSettings';
 import { useTranslation } from 'react-i18next';
 
-export interface WebUISettingLabel {
+interface WebUISettingLabel {
   title: string;
   description: string;
   /** Shown under the description while a checkbox is on. */
@@ -17,7 +17,6 @@ export const useWebUISettingLabels = (): {
   items: Record<string, WebUISettingLabel>;
   groups: Record<WebUISettingGroup, string>;
 } => {
-  'use memo';
   const { t } = useTranslation();
   return {
     items: {

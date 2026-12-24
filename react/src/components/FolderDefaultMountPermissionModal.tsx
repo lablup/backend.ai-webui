@@ -23,7 +23,7 @@ import { graphql } from 'react-relay';
 
 export type FolderMountLevel = 'ro' | 'rw';
 
-export interface FolderDefaultMountPermissionModalProps extends Omit<
+interface FolderDefaultMountPermissionModalProps extends Omit<
   BAIModalProps,
   'isOpen' | 'onOpenChange' | 'onOk' | 'onCancel' | 'title' | 'children'
 > {
@@ -46,7 +46,6 @@ const FolderDefaultMountPermissionModal: React.FC<
   afterClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

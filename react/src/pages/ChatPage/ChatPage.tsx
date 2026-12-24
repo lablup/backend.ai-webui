@@ -23,14 +23,19 @@ import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Card } from '@lablup/ui-common/Card';
 import { Divider } from '@lablup/ui-common/Divider';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton, BAITable, BAITextInput } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAISkeleton,
+  BAITable,
+  BAITextInput,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
@@ -47,8 +52,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
-  'use memo';
-
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
       query ChatPageQuery($filter: DeploymentFilter) {
@@ -124,8 +127,6 @@ const ChatHistoryPanel = ({
   onClickRemove,
   onClickHistory,
 }: ChatHistoryPanelProps) => {
-  'use memo';
-
   const { token } = useTheme();
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -258,7 +259,6 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   editable,
   onChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(label);
@@ -315,8 +315,6 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
 };
 
 const PureChatPage = ({ id }: { id: string }) => {
-  'use memo';
-
   const { t } = useTranslation();
   // The project comes from the URL only (ADR 0001); `/admin/chat` has none.
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
@@ -349,7 +347,7 @@ const PureChatPage = ({ id }: { id: string }) => {
     saveChatMessage,
     clearChatMessage,
     removeHistory,
-    updateHistory,
+    renameChat,
   } = useHistory(id, provider);
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -382,9 +380,8 @@ const PureChatPage = ({ id }: { id: string }) => {
             §5.1) — the header/body split is hand-composed (BAICardAstryx's
             generic recipe assumes a padded body, which collides with this
             page's full-bleed chat body). */}
-        <Card
+        <BAICard
           padding={6}
-          variant="default"
           style={{
             overflow: 'hidden',
             minHeight: 0,
@@ -403,9 +400,7 @@ const PureChatPage = ({ id }: { id: string }) => {
               <EditableChatTitle
                 label={chat.label}
                 editable={!!getChatById(chat.id)}
-                onChange={(value) => {
-                  updateHistory({ ...chat, label: value });
-                }}
+                onChange={renameChat}
               />
               <BAIFlex>
                 <Tooltip content={t('chatui.NewChat')}>
@@ -471,7 +466,7 @@ const PureChatPage = ({ id }: { id: string }) => {
                           removeChatData(chatData.id);
                         }}
                         onAddChat={() => {
-                          addChatData(chatData);
+                          addChatData(chatData.id);
                         }}
                         onSaveMessage={(message) => {
                           saveChatMessage(chatData.id, message);
@@ -517,7 +512,7 @@ const PureChatPage = ({ id }: { id: string }) => {
               }}
             />
           )}
-        </Card>
+        </BAICard>
       </BAIFlex>
     )
   );
@@ -532,7 +527,6 @@ function isClonable(chatLength: number) {
 }
 
 const ChatPage: React.FC = () => {
-  'use memo';
   const { id } = useParams();
   const buildProjectPath = useProjectPath();
 

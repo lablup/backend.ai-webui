@@ -35,7 +35,7 @@ export type DeploymentPresetNodeInList = NonNullable<
 
 const availablePresetSorterKeys = ['name', 'rank', 'createdAt'] as const;
 
-export const availablePresetSorterValues = [
+const availablePresetSorterValues = [
   ...availablePresetSorterKeys,
   ...availablePresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;
@@ -72,7 +72,6 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('deployment_preset');
 

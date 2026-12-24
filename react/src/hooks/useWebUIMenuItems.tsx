@@ -42,7 +42,7 @@ import { ExternalLinkIcon, LinkIcon, Plug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-export type MenuGroupName =
+type MenuGroupName =
   | 'none'
   | 'playground'
   | 'storage'
@@ -51,7 +51,7 @@ export type MenuGroupName =
   | 'metrics'
   | 'mlops';
 
-export type AdminMenuGroupName =
+type AdminMenuGroupName =
   | 'none'
   | 'admin-playground'
   | 'admin-operations'
@@ -145,7 +145,7 @@ const PROJECT_ADMIN_PAGE_KEYS = [
   'project-admin-session',
 ] as const;
 
-export const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
+const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
   PROJECT_ADMIN_PAGE_KEYS,
 );
 
@@ -200,7 +200,7 @@ export const getPathFromMenuKey = (
  * contracts, §1), so the link is built by the renderer (`BAIMenu`) from
  * `labelText` + `to` instead of being baked into the data.
  */
-export interface WebUIMenuItemBase {
+interface WebUIMenuItemBase {
   key: MenuKeys;
   /** Accessible/visible label — a plain string, never JSX (P2). */
   labelText: string;
@@ -213,16 +213,16 @@ export interface WebUIMenuItemBase {
 
 type MenuItem = WebUIMenuItemBase & { group?: string };
 
-export interface WebUIGeneralMenuItemType extends WebUIMenuItemBase {
+interface WebUIGeneralMenuItemType extends WebUIMenuItemBase {
   group: MenuGroupName;
 }
 
-export interface WebUIAdminMenuItemType extends WebUIMenuItemBase {
+interface WebUIAdminMenuItemType extends WebUIMenuItemBase {
   group: AdminMenuGroupName;
 }
 
 /** A titled group of menu items (antd's `{type:'group'}` shape, de-antd'd). */
-export interface WebUIMenuGroupType<T> {
+interface WebUIMenuGroupType<T> {
   type: 'group';
   name: string;
   /** Plain string — `SideNavSection.title` is a required string. */
@@ -230,13 +230,11 @@ export interface WebUIMenuGroupType<T> {
   children: Array<T>;
 }
 
-export interface UseWebUIMenuItemsProps {
+interface UseWebUIMenuItemsProps {
   hideGroupName?: boolean;
 }
 
 export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
-  'use memo';
-
   // `hideGroupName` is now consumed by the RENDERER (`BAIMenu` passes it
   // to `SideNavSection.isHeaderHidden`); the grouped data always carries
   // its title string. Kept on the props type for call-site compatibility.

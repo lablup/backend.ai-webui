@@ -28,7 +28,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface DashboardBoardSectionProps {
+interface DashboardBoardSectionProps {
   page: Extract<PanelPage, 'projectAdmin' | 'admin'>;
   boards: DashboardBoardsState;
   catalog: ReadonlyArray<PanelDefinition>;
@@ -43,7 +43,6 @@ const DashboardBoardSection: React.FC<DashboardBoardSectionProps> = ({
   boards,
   catalog,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { config, activeBoard, update } = boards;

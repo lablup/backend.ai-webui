@@ -17,7 +17,6 @@ import {
   hasAppConfigFixturePurge,
   hasAppConfigFixtureRepair,
   planAppConfigFixtureRepair,
-  type AppConfigFixtureRepairPlan,
   type AppConfigScopeType,
 } from '../../../diagnostics/rules/appConfigRules';
 import { DiagnosticResult } from '../../../types/diagnostics';
@@ -33,15 +32,25 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Wrench } from 'lucide-react';
-import {
-  Suspense,
-  useEffect,
-  useEffectEvent,
-  useState,
-  useTransition,
-} from 'react';
+import { useEffect, useEffectEvent, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  PreloadedQuery,
+  useLazyLoadQuery,
+  usePreloadedQuery,
+  useQueryLoader,
+} from 'react-relay';
+
+const PurgeImpactQuery = graphql`
+  query AppConfigFixtureDiagnosticsSectionPurgeImpactQuery(
+    $filter: AppConfigFragmentFilter!
+  ) {
+    adminAppConfigFragments(filter: $filter, limit: 1, offset: 0) {
+      count
+    }
+  }
+`;
 
 // The literal the purge confirm asks for; the modal shows it in its input label.
 const PURGE_CONFIRM_TEXT = 'purge';
@@ -56,8 +65,6 @@ interface AppConfigFixtureDiagnosticsSectionProps {
 const AppConfigFixtureDiagnosticsSection: React.FC<
   AppConfigFixtureDiagnosticsSectionProps
 > = ({ hidePassed = false, fetchKey, onHasIssues, onResultsChange }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -65,6 +72,10 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
   const [isRefetching, startRefetchTransition] = useTransition();
   const [isPurgeModalOpen, setIsPurgeModalOpen] = useState(false);
   const [isRepairing, setIsRepairing] = useState(false);
+  const [purgeImpactQueryRef, loadPurgeImpactQuery, disposePurgeImpactQuery] =
+    useQueryLoader<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>(
+      PurgeImpactQuery,
+    );
 
   const { adminAppConfigDefinitions, adminAppConfigAllowLists } =
     useLazyLoadQuery<AppConfigFixtureDiagnosticsSectionQuery>(
@@ -277,6 +288,7 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
     } finally {
       // Close even on failure: the refetched plan may no longer purge anything.
       setIsPurgeModalOpen(false);
+      disposePurgeImpactQuery();
       setIsRepairing(false);
       refetch();
     }
@@ -294,7 +306,29 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
               danger
               icon={<Wrench size="1em" />}
               loading={isRefetching || isRepairing}
-              onClick={() => setIsPurgeModalOpen(true)}
+              action={async () => {
+                const variables: AppConfigFixtureDiagnosticsSectionPurgeImpactQuery['variables'] =
+                  {
+                    filter: {
+                      OR: [
+                        ...plan.purgeDefinitions.map((d) => ({
+                          configName: { equals: d.configName },
+                        })),
+                        ...plan.purgeAllowList.map((e) => ({
+                          configName: { equals: e.configName },
+                          scopeType: {
+                            equals:
+                              e.scopeType.toUpperCase() as AppConfigScopeType,
+                          },
+                        })),
+                      ],
+                    },
+                  };
+                loadPurgeImpactQuery(variables, {
+                  fetchPolicy: 'network-only',
+                });
+                setIsPurgeModalOpen(true);
+              }}
             >
               {t('diagnostics.AppConfigFixtureRepair')}
             </BAIButton>
@@ -318,10 +352,8 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
             <BAIText>
               {t('diagnostics.AppConfigFixturePurgeConfirmDesc')}
             </BAIText>
-            {isPurgeModalOpen && (
-              <Suspense fallback={null}>
-                <AppConfigFixturePurgeImpact plan={plan} />
-              </Suspense>
+            {isPurgeModalOpen && purgeImpactQueryRef != null && (
+              <AppConfigFixturePurgeImpact queryRef={purgeImpactQueryRef} />
             )}
           </BAIFlex>
         }
@@ -345,7 +377,10 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
         }}
         onCancel={() => {
           // The purge cannot be cancelled once it started; keep the dialog until it settles.
-          if (!isRepairing) setIsPurgeModalOpen(false);
+          if (!isRepairing) {
+            setIsPurgeModalOpen(false);
+            disposePurgeImpactQuery();
+          }
         }}
       />
     </BAIFlex>
@@ -354,37 +389,13 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
 
 /** How many stored settings (fragments) the purge deletes with the entries it removes. */
 const AppConfigFixturePurgeImpact: React.FC<{
-  plan: AppConfigFixtureRepairPlan;
-}> = ({ plan }) => {
-  'use memo';
+  queryRef: PreloadedQuery<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>;
+}> = ({ queryRef }) => {
   const { t } = useTranslation();
   const { adminAppConfigFragments } =
-    useLazyLoadQuery<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>(
-      graphql`
-        query AppConfigFixtureDiagnosticsSectionPurgeImpactQuery(
-          $filter: AppConfigFragmentFilter!
-        ) {
-          adminAppConfigFragments(filter: $filter, limit: 1, offset: 0) {
-            count
-          }
-        }
-      `,
-      {
-        filter: {
-          OR: [
-            ...plan.purgeDefinitions.map((d) => ({
-              configName: { equals: d.configName },
-            })),
-            ...plan.purgeAllowList.map((e) => ({
-              configName: { equals: e.configName },
-              scopeType: {
-                equals: e.scopeType.toUpperCase() as AppConfigScopeType,
-              },
-            })),
-          ],
-        },
-      },
-      { fetchPolicy: 'network-only' },
+    usePreloadedQuery<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>(
+      PurgeImpactQuery,
+      queryRef,
     );
   if (!adminAppConfigFragments) return null;
   return (

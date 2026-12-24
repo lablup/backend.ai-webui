@@ -93,7 +93,7 @@ type UserResourcePolicyExportRow = Pick<
   (typeof availableUserResourcePolicyExportFields)[number]
 >;
 
-export interface UserResourcePolicyV2Props extends Omit<
+interface UserResourcePolicyV2Props extends Omit<
   BAIUserResourcePolicyV2TableProps,
   | 'userResourcePoliciesFrgmt'
   | 'loading'
@@ -116,7 +116,6 @@ const UserResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: UserResourcePolicyV2Props) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [fetchKey, updateFetchKey] = useFetchKey();

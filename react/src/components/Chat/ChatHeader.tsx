@@ -34,7 +34,7 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import useResizeObserver from '@react-hook/resize-observer';
 import { BAIFlex, filterOutEmpty } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   ArrowRightLeftIcon,
   EllipsisVertical,
@@ -128,7 +128,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   onChangeParameter,
   onClearMessage,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const webuiNavigate = useWebUINavigate();
@@ -289,7 +288,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           ) : (
             <MyDeploymentSelect {...deploymentSelectProps} />
           ))}
-        {!isEmpty(models) && (
+        {!_.isEmpty(models) && (
           <ModelSelect
             models={models}
             deploymentName={

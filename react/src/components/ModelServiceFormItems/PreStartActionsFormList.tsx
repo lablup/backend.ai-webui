@@ -8,7 +8,7 @@ import { BAIDynamicList, BAITextInput } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface PreStartActionsFormListProps {
+interface PreStartActionsFormListProps {
   namePrefix: Array<string | number>;
 }
 
@@ -19,7 +19,6 @@ export interface PreStartActionsFormListProps {
 const PreStartActionsFormList: React.FC<PreStartActionsFormListProps> = ({
   namePrefix,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

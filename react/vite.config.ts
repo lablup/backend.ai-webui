@@ -914,7 +914,6 @@ export default defineConfig(({ command, mode }) => {
         'nuqs',
         'nuqs/adapters/react-router/v7',
         'dayjs',
-        'lodash',
       ],
       exclude: [
         'backend.ai-ui',
@@ -1104,7 +1103,7 @@ export default defineConfig(({ command, mode }) => {
         { srcDir: buiSrc, artifactDirectory: buiArtifactDir },
         { srcDir: reactSrc, artifactDirectory: reactArtifactDir },
       ]),
-      react({ compiler: { compilationMode: 'annotation' } }),
+      react({ compiler: true }),
 
       svgr({
         include: '**/*.svg?react',

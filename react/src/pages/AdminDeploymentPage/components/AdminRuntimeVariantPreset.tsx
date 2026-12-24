@@ -72,7 +72,7 @@ type RuntimeVariantPresetHostNode = NonNullable<
   AdminRuntimeVariantPresetQueryType['response']['runtimeVariantPresets']
 >['edges'][number]['node'];
 
-export interface AdminRuntimeVariantPresetProps {
+interface AdminRuntimeVariantPresetProps {
   /** Preloaded query reference produced by the opener via `useQueryLoader`. */
   queryRef: PreloadedQuery<AdminRuntimeVariantPresetQueryType>;
   /**
@@ -101,7 +101,6 @@ const AdminRuntimeVariantPreset = ({
   onReload,
   tableSettings,
 }: AdminRuntimeVariantPresetProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

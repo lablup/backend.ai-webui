@@ -34,7 +34,7 @@ interface TerminateFailure {
 // The antd `ModalProps` type import is replaced by BUI's own `BAIModalProps`
 // — the modal this component actually renders. A type-only antd import still
 // keeps the module in the antd import graph (P15/MAPPING §6).
-export interface TerminateSessionModalForProjectAdminProps extends Omit<
+interface TerminateSessionModalForProjectAdminProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
@@ -60,7 +60,6 @@ export interface TerminateSessionModalForProjectAdminProps extends Omit<
 const TerminateSessionModalForProjectAdmin: React.FC<
   TerminateSessionModalForProjectAdminProps
 > = ({ sessionsFrgmt, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

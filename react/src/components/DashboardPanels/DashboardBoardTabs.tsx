@@ -9,13 +9,12 @@ import { BAITabList } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface DashboardBoardTabsProps {
+interface DashboardBoardTabsProps {
   boards: DashboardBoardsState;
 }
 
 /** Switches an admin dashboard's boards; the edit sider manages them. */
 const DashboardBoardTabs: React.FC<DashboardBoardTabsProps> = ({ boards }) => {
-  'use memo';
   const { t } = useTranslation();
   const { config, activeBoard, update } = boards;
 

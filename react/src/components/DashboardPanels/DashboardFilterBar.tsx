@@ -17,7 +17,7 @@ import type { DashboardFilters } from './useDashboardFilters';
 import { BAIFetchKeyButton, BAIFlex } from 'backend.ai-ui';
 import React from 'react';
 
-export interface DashboardFilterBarProps {
+interface DashboardFilterBarProps {
   filters: DashboardFilters;
   isRefetching: boolean;
   /** The board tabs, on the pages that keep several boards. */
@@ -34,7 +34,6 @@ const DashboardFilterBar: React.FC<DashboardFilterBarProps> = ({
   isRefetching,
   children,
 }) => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   const lastRefreshAt = useDashboardLastRefreshAt();
   // While a card is still loading the button spins and holds the next tick back.

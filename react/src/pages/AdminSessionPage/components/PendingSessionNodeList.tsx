@@ -32,7 +32,7 @@ import {
 import * as _ from 'lodash-es';
 import { SettingsIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -42,7 +42,6 @@ type PendingSessionNode = NonNullableNodeOnEdges<
 >;
 
 const PendingSessionNodeList: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [fetchKey, updateFetchKey] = useFetchKey();
@@ -87,14 +86,11 @@ const PendingSessionNodeList: React.FC = () => {
     pageSize: 10,
   });
 
-  const queryVariables: PendingSessionNodeListQuery$variables = useMemo(
-    () => ({
-      resource_group_id: deferredCurrentResourceGroup ?? '',
-      first: baiPaginationOption.first,
-      offset: baiPaginationOption.offset,
-    }),
-    [deferredCurrentResourceGroup, baiPaginationOption],
-  );
+  const queryVariables: PendingSessionNodeListQuery$variables = {
+    resource_group_id: deferredCurrentResourceGroup ?? '',
+    first: baiPaginationOption.first,
+    offset: baiPaginationOption.offset,
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const { session_pending_queue } =

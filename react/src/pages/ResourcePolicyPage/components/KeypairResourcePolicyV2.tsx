@@ -120,7 +120,7 @@ const formatResourceSlots = (
           `${entry.resourceType}: ${entry.unlimited ? '∞' : (entry.quantity ?? '-')}`,
       ).join(', ');
 
-export interface KeypairResourcePolicyV2Props extends Omit<
+interface KeypairResourcePolicyV2Props extends Omit<
   BAIKeypairResourcePolicyV2TableProps,
   | 'keypairResourcePoliciesFrgmt'
   | 'loading'
@@ -143,7 +143,6 @@ const KeypairResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: KeypairResourcePolicyV2Props) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

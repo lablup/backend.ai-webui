@@ -42,7 +42,7 @@ import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type SessionNodeInList = NonNullable<SessionNodesFragment$data[number]>;
+type SessionNodeInList = NonNullable<SessionNodesFragment$data[number]>;
 
 const availableSessionSorterKeys = [
   'name',
@@ -89,7 +89,6 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   onChangeOrder,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const userRole = useCurrentUserRole();
   const loginConfig = useEffectiveLoginConfig();

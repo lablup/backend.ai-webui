@@ -25,7 +25,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { maxBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { useEffect, useEffectEvent } from 'react';
 import type { CSSProperties } from 'react';
@@ -72,7 +72,6 @@ const DeploymentTokenSelectWithQuery: React.FC<
     deploymentId: string;
   }
 > = ({ deploymentId, currentProjectId, style, loading, ...props }) => {
-  'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);
@@ -161,7 +160,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
   };
 
   // Default once to the newest valid token; a cleared selection is not refilled.
-  const latestValidToken = maxBy(validTokens, 'createdAt')?.token;
+  const latestValidToken = _.maxBy(validTokens, 'createdAt')?.token;
   const applyDefaultToken = useEffectEvent(() => {
     if (!controllableValue && latestValidToken) {
       setControllableValue(latestValidToken);
@@ -209,7 +208,6 @@ const DeploymentTokenSelect: React.FC<DeploymentTokenSelectProps> = ({
   deploymentId,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);

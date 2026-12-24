@@ -14,7 +14,7 @@ import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { useEffect, useCallback, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -37,7 +37,7 @@ export function generateChatId(): string {
   });
 }
 
-export function createLocalStorageCache<T>(cacheName: string) {
+function createLocalStorageCache<T>(cacheName: string) {
   const cache = new Map<string, T>(
     JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
   );
@@ -105,7 +105,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
     [],
   );
 
-  const removeHistory = useCallback((id: string) => {
+  const removeHistory = (id: string) => {
     chatHistoryCache.delete(id);
     if (activeChatIdRef.current === id) {
       activeChatIdRef.current = undefined;
@@ -113,123 +113,112 @@ export function useHistory(id: string, provider: ChatProviderData) {
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
 
     return chatHistoryCache.size();
-  }, []);
+  };
 
-  const updateHistory = useCallback(
-    (data: ChatHistoryData, { select = true }: { select?: boolean } = {}) => {
-      const mergedData: ChatHistoryData = _.merge({}, data, {
-        updatedAt: new Date().toISOString(),
-      });
+  const updateHistory = (
+    data: ChatHistoryData,
+    { select = true }: { select?: boolean } = {},
+  ) => {
+    const mergedData: ChatHistoryData = _.merge({}, data, {
+      updatedAt: new Date().toISOString(),
+    });
 
-      chatHistoryCache.set(data.id, mergedData);
-      if (select) {
-        activeChatIdRef.current = mergedData.id;
-        setChat({ ...mergedData });
+    chatHistoryCache.set(data.id, mergedData);
+    if (select) {
+      activeChatIdRef.current = mergedData.id;
+      setChat({ ...mergedData });
+    }
+    setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+  };
+
+  // Builds the next state from the stored record: this render's `chat` can miss
+  // messages saved since. Only a chat that is not stored yet starts from `chat`.
+  const updateLatestChat = (
+    getNextChat: (latestChat: ChatHistoryData) => ChatHistoryData | undefined,
+  ) => {
+    if (!chat) {
+      logger.error('Chat history is not initialized.');
+      return;
+    }
+
+    const storedChat = getChatById(chat.id);
+    const isActiveChat = activeChatIdRef.current === chat.id;
+    // Removed from the history, or left before it was ever stored.
+    if (!storedChat && !isActiveChat) return;
+
+    const nextChat = getNextChat(storedChat ?? chat);
+    if (!nextChat) return;
+
+    updateHistory(nextChat, { select: isActiveChat });
+    if (isActiveChat && !storedChat) {
+      webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
+    }
+  };
+
+  const updateLatestChatData = (
+    id: string,
+    getNextChatData: (latestChatData: ChatData) => ChatData,
+  ) => {
+    updateLatestChat((latestChat) => {
+      if (!latestChat.chats.some((item) => item.id === id)) {
+        logger.error(`Chat with id ${id} not found in cache.`);
+        return undefined;
       }
-      setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
-    },
-    [],
-  );
 
-  const addChatData = useCallback(
-    ({ provider, id }: ChatData) => {
-      if (!chat) {
-        logger.error('Chat history is not initialized.');
-        return;
+      return {
+        ...latestChat,
+        chats: latestChat.chats.map((item) =>
+          item.id === id ? getNextChatData(item) : item,
+        ),
+      };
+    });
+  };
+
+  const renameChat = (label: string) => {
+    updateLatestChat((latestChat) => ({ ...latestChat, label }));
+  };
+
+  const addChatData = (id: string) => {
+    updateLatestChat((latestChat) => {
+      const index = latestChat.chats.findIndex((item) => item.id === id);
+      if (index === -1) {
+        logger.error(`Chat with id ${id} not found in cache.`);
+        return undefined;
       }
 
+      const { provider } = latestChat.chats[index];
       const chatData = createChatData({ provider });
       copyCustomEndpointApiKey(id, chatData.id);
 
-      // find origin chat position to insert next to the origin chat
-      const index = chat.chats.findIndex((chat) => chat.id === id);
+      // insert next to the origin chat
+      const chats = [...latestChat.chats];
+      chats.splice(index + 1, 0, chatData);
+      return { ...latestChat, chats };
+    });
+  };
 
+  const removeChatData = (id: string) => {
+    updateLatestChat((latestChat) => ({
+      ...latestChat,
+      chats: latestChat.chats.filter((item) => item.id !== id),
+    }));
+  };
+
+  const updateChatData = (id: string, data: DeepPartial<ChatData>) => {
+    updateLatestChatData(id, (latestChatData) =>
+      _.merge({}, latestChatData, data),
+    );
+  };
+
+  const saveChatMessage = (id: string, message: ChatMessage) => {
+    updateLatestChat((latestChat) => {
+      const index = latestChat.chats.findIndex((item) => item.id === id);
       if (index === -1) {
         logger.error(`Chat with id ${id} not found in cache.`);
-        return;
+        return undefined;
       }
 
-      chat.chats.splice(index + 1, 0, chatData);
-
-      if (!getChatById(id)) {
-        updateHistory({ ...chat });
-        webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
-        return;
-      }
-
-      updateHistory({ ...chat });
-    },
-    [chat, webuiNavigate, buildProjectPath, updateHistory, logger],
-  );
-
-  const removeChatData = useCallback(
-    (id: string) => {
-      if (!chat) {
-        logger.error('Chat history is not initialized.');
-        return;
-      }
-
-      const index = chat.chats.findIndex((item) => item.id === id);
-      if (index === -1) {
-        return;
-      }
-
-      // eslint-disable-next-line react-hooks/immutability -- intentional in-place mutation of cached chat data
-      chat.chats = chat.chats.filter((chat) => chat.id !== id);
-
-      updateHistory({ ...chat });
-    },
-    [chat, updateHistory, logger],
-  );
-
-  const updateChatData = useCallback(
-    (id: string, data: DeepPartial<ChatData>) => {
-      if (!chat) {
-        logger.error('Chat history is not initialized.');
-        return;
-      }
-
-      const index = chat.chats.findIndex((item) => item.id === id);
-      if (index === -1) {
-        logger.error(`Chat with id ${id} not found in cache.`);
-        return;
-      }
-
-      // eslint-disable-next-line react-hooks/immutability -- intentional in-place mutation of cached chat data
-      chat.chats[index] = _.merge({}, chat.chats[index], data);
-
-      const currentChat = getChatById(chat.id);
-      if (currentChat) {
-        // If the chat is already in the cache, update it
-        currentChat.chats[index] = chat.chats[index];
-        updateHistory(currentChat);
-      } else {
-        updateHistory({ ...chat });
-        webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
-      }
-    },
-    [chat, updateHistory, webuiNavigate, buildProjectPath, logger],
-  );
-
-  const saveChatMessage = useCallback(
-    (id: string, message: ChatMessage) => {
-      if (!chat) {
-        logger.error('Chat history is not initialized.');
-        return;
-      }
-
-      const cachedChat = getChatById(chat.id);
-      const isActiveChat = activeChatIdRef.current === chat.id;
-      if (!cachedChat && !isActiveChat) return;
-      const baseChat = cachedChat ?? chat;
-
-      const index = baseChat.chats.findIndex((item) => item.id === id);
-      if (index === -1) {
-        logger.error(`Chat with id ${id} not found in cache.`);
-        return;
-      }
-
-      const chatData = baseChat.chats[index];
+      const chatData = latestChat.chats[index];
       const lastMessage = chatData.messages.at(-1);
 
       const messages =
@@ -240,14 +229,11 @@ export function useHistory(id: string, provider: ChatProviderData) {
             ]
           : [...chatData.messages, message];
 
-      const chats = [...baseChat.chats];
-      chats[index] = { ...chatData, messages };
-
-      let label = baseChat.label;
+      let label = latestChat.label;
       if (
         index === 0 &&
         message.role === 'assistant' &&
-        baseChat.label === DEFAULT_CHAT_LABEL
+        latestChat.label === DEFAULT_CHAT_LABEL
       ) {
         const textContent = messages
           .filter((item) => item.role === 'user')
@@ -265,40 +251,18 @@ export function useHistory(id: string, provider: ChatProviderData) {
         }
       }
 
-      updateHistory({ ...baseChat, chats, label }, { select: isActiveChat });
-      if (isActiveChat && !cachedChat) {
-        webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
-      }
-    },
-    [chat, updateHistory, webuiNavigate, buildProjectPath, logger],
-  );
+      const chats = [...latestChat.chats];
+      chats[index] = { ...chatData, messages };
+      return { ...latestChat, chats, label };
+    });
+  };
 
-  const clearChatMessage = useCallback(
-    (id: string) => {
-      if (!chat) {
-        logger.error('Chat history is not initialized.');
-        return;
-      }
-
-      const index = chat.chats.findIndex((item) => item.id === id);
-      if (index === -1) {
-        logger.error(`Chat with id ${id} not found in cache.`);
-        return;
-      }
-
-      const chatData = chat.chats.find((item) => item.id === id);
-      if (!chatData) {
-        logger.error(`Chat with id ${id} not found in chat history.`);
-        return;
-      }
-
-      // eslint-disable-next-line react-hooks/immutability -- intentional in-place mutation of cached chat data
-      chat.chats[index].messages = [];
-
-      updateHistory({ ...chat });
-    },
-    [chat, updateHistory, logger],
-  );
+  const clearChatMessage = (id: string) => {
+    updateLatestChatData(id, (latestChatData) => ({
+      ...latestChatData,
+      messages: [],
+    }));
+  };
 
   useEffect(() => {
     // Create a new chat history if it doesn't exist
@@ -321,7 +285,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
     clearChatMessage,
     history,
     removeHistory,
-    updateHistory,
+    renameChat,
   };
 }
 
@@ -329,7 +293,7 @@ export function getChatById(id: string) {
   return chatHistoryCache.get(id);
 }
 
-export function createChatData({ provider }: { provider: ChatProviderData }) {
+function createChatData({ provider }: { provider: ChatProviderData }) {
   return {
     id: generateChatDataId('/chat'),
     sync: true,
@@ -340,7 +304,7 @@ export function createChatData({ provider }: { provider: ChatProviderData }) {
   };
 }
 
-export function createChat({
+function createChat({
   chats,
   provider,
 }: {

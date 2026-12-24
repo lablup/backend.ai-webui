@@ -9,7 +9,7 @@ import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault, loadable } from 'jotai/utils';
 import * as _ from 'lodash-es';
-import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 interface ScalingGroupItem {
   name: string;
@@ -150,7 +150,7 @@ export const useCurrentResourceGroupValue = () => {
   return nextResourceGroupName;
 };
 
-export const useSetCurrentResourceGroup = () => {
+const useSetCurrentResourceGroup = () => {
   return useSetAtom(previousSelectedResourceGroupNameAtom);
 };
 
@@ -162,6 +162,7 @@ export const useCurrentResourceGroupState = () => {
 };
 
 const emptyResourceGroupsResult = {
+  allResourceGroups: undefined,
   nonSftpResourceGroups: undefined,
   vhostInfo: undefined,
   sftpResourceGroups: undefined,
@@ -205,6 +206,7 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
     : undefined;
 
   return {
+    allResourceGroups: resourceGroups?.scaling_groups,
     nonSftpResourceGroups:
       resourceGroups && vhostInfo && sftpResourceGroups
         ? _.filter(
@@ -226,9 +228,9 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
 );
 
 // `isMissing`: the loaded list has no resource group a session or deployment can
-// use. Both flags stay false after a failed request.
+// use. `isMissingIncludingSFTP`: it has no SFTP one either (a regular user's list
+// leaves private groups out). All flags stay false after a failed request.
 export const useResourceGroupStatusForCurrentProject = () => {
-  'use memo';
   useSuspendedBackendaiClient();
   const currentProject = useCurrentProjectValue();
   const resourceGroups = useAtomValue(
@@ -241,6 +243,11 @@ export const useResourceGroupStatusForCurrentProject = () => {
       resourceGroups.state === 'hasData' &&
       Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
       resourceGroups.data.nonSftpResourceGroups.length === 0,
+    isMissingIncludingSFTP:
+      !!currentProject.id &&
+      resourceGroups.state === 'hasData' &&
+      Array.isArray(resourceGroups.data.allResourceGroups) &&
+      resourceGroups.data.allResourceGroups.length === 0,
   };
 };
 
@@ -253,26 +260,23 @@ export const useSetCurrentProject = () => {
   // client singleton (an imperative API, not React state); the mutation is
   // intentional and only runs from an event handler.
   // eslint-disable-next-line react-hooks/immutability
-  return useCallback(
-    ({
-      projectName,
-      projectId,
-    }: {
-      projectName: string;
-      projectId: string;
-    }) => {
-      set({
-        name: projectName,
-        id: projectId,
-      });
+  return ({
+    projectName,
+    projectId,
+  }: {
+    projectName: string;
+    projectId: string;
+  }) => {
+    set({
+      name: projectName,
+      id: projectId,
+    });
 
-      // To sync with baiClient
-      // eslint-disable-next-line react-hooks/immutability
-      baiClient.current_group = projectName;
+    // To sync with baiClient
+    // eslint-disable-next-line react-hooks/immutability
+    baiClient.current_group = projectName;
 
-      // Write recent project group using the new hook
-      writeRecentProjectGroup(projectName);
-    },
-    [set, baiClient, writeRecentProjectGroup],
-  );
+    // Write recent project group using the new hook
+    writeRecentProjectGroup(projectName);
+  };
 };

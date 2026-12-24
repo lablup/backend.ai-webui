@@ -29,18 +29,19 @@ const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
 
 /** `VFolderNodesV2` columns that render a reported field, with their defaults. */
-export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
   { key: 'owner', fields: ['owner'] },
-  { key: 'usage_mode', fields: ['usageMode'], defaultHidden: true },
+  { key: 'project', fields: ['project'] },
+  { key: 'usage_mode', fields: ['usageMode'] },
   { key: 'cloneable', fields: ['cloneable'], defaultHidden: true },
   { key: 'last_used', fields: ['lastUsed'], defaultHidden: true },
   { key: 'created_at', fields: ['createdAt'], defaultHidden: true },
 ];
 
-export interface WebMCPVFolderListToolsProps {
+interface WebMCPVFolderListToolsProps {
   vfoldersFrgmt: WebMCPVFolderListToolsFragment$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;
@@ -48,7 +49,7 @@ export interface WebMCPVFolderListToolsProps {
   total?: number | null;
   /** The rows are still those of the previous view. */
   pending?: boolean;
-  /** The list's URL params (`statusCategory`, `mode`, `filter`, `order`). */
+  /** The list's URL params (`statusCategory`, `scope`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
 }
 
@@ -61,7 +62,6 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
   pending,
   viewParams,
 }) => {
-  'use memo';
   const { pathname, search } = useLocation();
 
   const vfolders = useFragment(
@@ -108,6 +108,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
         (vfolder.accessControl?.ownershipType === 'USER'
           ? vfolder.ownership?.user?.basicInfo?.email
           : vfolder.ownership?.project?.basicInfo?.name) ?? null,
+      project: vfolder.ownership?.project?.basicInfo?.name ?? null,
       usageMode: vfolder.metadata?.usageMode ?? null,
       cloneable: vfolder.metadata?.cloneable ?? null,
       lastUsed: vfolder.metadata?.lastUsed ?? null,
@@ -131,7 +132,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     noun: 'vfolder',
     plural: 'folders',
     rowFields:
-      'Row fields: id (folder UUID), name, status, host, owner, usageMode, cloneable, lastUsed, createdAt.',
+      'Row fields: id (folder UUID), name, status, host, owner, project (name of the owning project), usageMode, cloneable, lastUsed, createdAt.',
     currentMeaning:
       'the folder open in the file explorer, with folderPath being the directory shown inside it',
     readRows: () => list,
@@ -162,7 +163,6 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
 const WebMCPVFolderListTools: React.FC<WebMCPVFolderListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <VFolderListToolsRegistrar {...props} /> : null;
 };

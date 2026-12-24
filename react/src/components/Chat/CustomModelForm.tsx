@@ -15,7 +15,7 @@ import { RotateCw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type CustomModelFormValues = {
+type CustomModelFormValues = {
   baseURL?: string;
   basePath?: string;
   token?: string;
@@ -42,7 +42,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   hasNoDesiredReplicas,
   onSubmit,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token: themeToken } = useTheme();
   const formRef = useRef<FormInstance>(null);

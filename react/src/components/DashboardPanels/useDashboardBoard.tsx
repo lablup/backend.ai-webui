@@ -81,7 +81,7 @@ import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 /** Where a board is kept. The next storage backend replaces `useBoardStore`, nothing else. */
-export type BoardStore = (
+type BoardStore = (
   page: PanelPage,
   catalog: ReadonlyArray<PanelDefinition>,
 ) => {
@@ -95,8 +95,7 @@ export type BoardStore = (
 };
 
 /** Keeps the page's active board in `userConfig.dashboard` (manager app config). */
-export const useAppConfigBoardStore: BoardStore = (page, catalog) => {
-  'use memo';
+const useAppConfigBoardStore: BoardStore = (page, catalog) => {
   const boards = useDashboardBoards(page, catalog);
   return {
     board: boards.activeBoard,
@@ -117,7 +116,7 @@ export const useAppConfigBoardStore: BoardStore = (page, catalog) => {
 
 const useBoardStore: BoardStore = useAppConfigBoardStore;
 
-export interface UseDashboardBoardOptions {
+interface UseDashboardBoardOptions {
   page: PanelPage;
   /** The page query is refetching. */
   isRefetching: boolean;
@@ -189,7 +188,6 @@ export const useDashboardBoard = ({
   deniedPanelIds,
   draftActions,
 }: UseDashboardBoardOptions): UseDashboardBoardResult => {
-  'use memo';
   const { t } = useTranslation();
   const role = useCurrentUserRole();
   const isProjectAdmin = useIsCurrentProjectAdmin();

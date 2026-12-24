@@ -23,7 +23,7 @@ export type DeploymentHealthNode = React.ComponentProps<
   readonly healthyReplicas?: { readonly count: number } | null;
 };
 
-export interface DeploymentHealthTableProps {
+interface DeploymentHealthTableProps {
   nodes: ReadonlyArray<DeploymentHealthNode>;
   total: number;
   loading: boolean;
@@ -43,7 +43,7 @@ export interface DeploymentHealthTableProps {
 const DEFAULT_COLUMN_KEYS = ['name', 'status', 'replicaSummary', 'health'];
 
 /** Columns that read the fields `BAIModelDeploymentNodesFragment` fetches only `withDetails`. */
-export const DETAIL_COLUMN_KEYS = [
+const DETAIL_COLUMN_KEYS = [
   'currentRevisionNumber',
   'model',
   'projectId',
@@ -71,7 +71,6 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   columnOverrides,
   onColumnOverridesChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const buildProjectPath = useProjectPath();
   const healthById = new Map(

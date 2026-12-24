@@ -74,22 +74,6 @@ interface BulkDeleteFailure {
   message: string;
 }
 
-const availableModelCardSorterKeys = [
-  'name',
-  'created_at',
-  // Opened by 26.9.0 (backend #14811).
-  'title',
-  'category',
-  'task',
-  'access_level',
-  'project_id',
-] as const;
-
-export const availableModelCardSorterValues = [
-  ...availableModelCardSorterKeys,
-  ...availableModelCardSorterKeys.map((key) => `-${key}` as const),
-] as const;
-
 export const AdminModelCardQuery = graphql`
   query AdminModelCardQuery(
     $filter: ModelCardV2Filter
@@ -144,7 +128,7 @@ export const AdminModelCardQuery = graphql`
   }
 `;
 
-export interface AdminModelCardProps {
+interface AdminModelCardProps {
   queryRef: PreloadedQuery<AdminModelCardQueryType>;
   /** The user's conditions, without the page's domain scoping. */
   filter?: ModelCardV2Filter;
@@ -161,8 +145,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   onReload,
   tableSettings,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { token } = useTheme();

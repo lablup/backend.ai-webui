@@ -33,7 +33,6 @@ export const AuditLogNodesPanelContent: React.FC<{
   fetchKey?: string;
   onChangeOrder?: (nextOrder?: string) => void;
 }> = ({ descriptor, fetchKey, onChangeOrder }) => {
-  'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
   const auditScope = useAuditLogQueryScope('auditLog');
@@ -112,5 +111,3 @@ export const AuditLogNodesPanelContent: React.FC<{
     />
   );
 };
-
-export default AuditLogNodesPanelContent;

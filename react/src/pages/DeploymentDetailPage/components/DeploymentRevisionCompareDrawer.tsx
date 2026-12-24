@@ -139,7 +139,7 @@ const styles = stylex.create({
   value: { wordBreak: 'break-all', whiteSpace: 'pre-wrap' },
 });
 
-export interface DeploymentRevisionCompareDrawerProps extends Omit<
+interface DeploymentRevisionCompareDrawerProps extends Omit<
   BAIDrawerProps,
   'title' | 'children' | 'extra'
 > {
@@ -170,7 +170,6 @@ const DeploymentRevisionCompareDrawer: React.FC<
   onShowsUnchangedChange,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const [revealsSecrets, setRevealsSecrets] = useState(false);

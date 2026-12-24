@@ -98,7 +98,6 @@ const AgentSelect: React.FC<Props> = ({
   labelRender: _labelRender,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [value, setValue] = useControllableValue<
     string | Array<string> | undefined

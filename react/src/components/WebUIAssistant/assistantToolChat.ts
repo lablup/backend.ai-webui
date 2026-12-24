@@ -32,7 +32,7 @@ import * as _ from 'lodash-es';
  * (`bai_list_visible_<noun>`) are left out; `bai_list_images` is offered
  * because `bai_prepare_session` needs an exact image name.
  */
-export const ASSISTANT_PAGE_TOOLS = [
+const ASSISTANT_PAGE_TOOLS = [
   'bai_whoami',
   'bai_get_current_page',
   'bai_navigate',
@@ -47,7 +47,7 @@ const PREPARE_SESSION_TOOL = 'bai_prepare_session';
 const SESSION_LAUNCHER_PATH = '/session/start';
 
 /** Model calls per answer: a navigation, a read and a few changes. */
-export const MAX_TOOL_STEPS = 8;
+const MAX_TOOL_STEPS = 8;
 
 const MAX_MANUAL_RESULTS = 3;
 const MAX_MANUAL_CHARS = 1500;
@@ -77,7 +77,7 @@ export const searchManualResult = (
       };
 
 /** The manual search offered as `search_manual`; absent when the docs site's index did not load. */
-export interface ManualSearchTool {
+interface ManualSearchTool {
   search: (query: string, abortSignal?: AbortSignal) => unknown;
   /** The manual's language; the query must be in it, because the index is. */
   lang: string;
@@ -194,7 +194,7 @@ export const toolSetOf = (
     : {}),
 });
 
-export interface StreamToolChatOptions {
+interface StreamToolChatOptions {
   baseURL: string;
   apiKey?: string;
   modelId: string;

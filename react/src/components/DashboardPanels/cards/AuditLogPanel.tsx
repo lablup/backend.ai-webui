@@ -80,7 +80,7 @@ interface QueryProps<TVariables, TData> {
 }
 
 /** Whose audit log a scope reads: the viewer's own actions, or a project and the entities in it. */
-export const auditLogScope = (
+const auditLogScope = (
   scope: Exclude<CardScope, { kind: 'domain' }>,
   userId: string,
 ): AuditLogScope =>
@@ -98,7 +98,7 @@ export const isClusterAuditScope = (scope: AuditLogScope | null | undefined) =>
   !!scope && _.isEmpty(scope.entity) && _.isEmpty(scope.triggeredUser);
 
 /** The superadmin page's audit log scope; null `domain` (any other page) reads nothing. */
-export const useDomainAuditScope = (
+const useDomainAuditScope = (
   domain: Pick<
     Extract<CardScope, { kind: 'domain' }>,
     'domainId' | 'domainName'
@@ -110,7 +110,6 @@ export const DomainAuditScope: React.FC<{
   fetchKey: string;
   children: (scope: AuditLogScope) => React.ReactNode;
 }> = ({ scope, children }) => {
-  'use memo';
   const auditScope = useDomainAuditScope(scope);
   return auditScope ? children(auditScope) : null;
 };
@@ -118,7 +117,6 @@ export const DomainAuditScope: React.FC<{
 const ScopedAuditLogHistory: React.FC<
   QueryProps<HistoryVariables, CountData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<AuditLogPanelScopedHistoryQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -397,7 +395,6 @@ const ScopedAuditLogHistory: React.FC<
 const ScopedAuditLog: React.FC<
   QueryProps<LiveVariables, LiveData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<AuditLogPanelScopedQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -507,7 +504,6 @@ type ListData = AuditLogPanelScopedListQuery$data;
 export const ScopedAuditLogList: React.FC<
   QueryProps<ListVariables, ListData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<AuditLogPanelScopedListQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -606,7 +602,6 @@ export const AuditLogRows: React.FC<{
   fitCardWidth,
   showSizeChanger = true,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const logs = readPrimary(data.logs);
   const order = auditColumnOrder(hideTriggeredBy);
@@ -721,7 +716,6 @@ const AuditLogTable: React.FC<{
   fetchKey,
   manualFetchKey,
 }) => {
-  'use memo';
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -828,7 +822,6 @@ const AuditLogPanel: React.FC<PanelComponentProps> = ({
   manualFetchKey,
   onChangeFilter,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const failuresOnly = isFailuresOnlyFilter(panel.filter);

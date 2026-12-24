@@ -125,14 +125,14 @@ const AUTHOR_ICON_MAPPINGS: Array<{
  * Find the matching author icon loader for an organization/author name.
  * Returns undefined if no match is found.
  */
-export function findAuthorIconLoader(author: string) {
+function findAuthorIconLoader(author: string) {
   const authorLower = author.toLowerCase();
   return AUTHOR_ICON_MAPPINGS.find((mapping) =>
     mapping.keywords.some((keyword) => authorLower.includes(keyword)),
   )?.loader;
 }
 
-export interface AuthorIconProps {
+interface AuthorIconProps {
   author: string;
   size?: number | string;
   style?: React.CSSProperties;
@@ -161,7 +161,6 @@ const ResolvedIcon: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ icon: Icon, size, style, className }) => {
-  'use memo';
   return (
     <Icon
       className={className}
@@ -177,7 +176,6 @@ const SuspendingIcon: React.FC<AuthorIconProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   const resolvedIcon = use(getIconPromise(author));
 
   if (!resolvedIcon) return null;
@@ -202,7 +200,6 @@ const AuthorIcon: React.FC<AuthorIconProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   if (!findAuthorIconLoader(author)) return null;
 
   return (

@@ -20,6 +20,7 @@ import {
   useWebUINavigate,
 } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
@@ -108,7 +109,7 @@ const availableRevisionSorterValues = [
   ...availableRevisionSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
-export interface DeploymentRevisionHistoryTabProps {
+interface DeploymentRevisionHistoryTabProps {
   deploymentFrgmt: DeploymentRevisionHistoryTab_deployment$key;
   deploymentId: string;
   fetchKey?: string;
@@ -135,7 +136,6 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { deployment } =
     useLazyLoadQuery<DeploymentRevisionHistoryTabComparePairQuery>(
       graphql`
@@ -202,9 +202,9 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
 const DeploymentRevisionHistoryTab: React.FC<
   DeploymentRevisionHistoryTabProps
 > = ({ deploymentFrgmt, deploymentId, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -821,6 +821,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           // `modelVfolderId` is a `UUIDFilter`; the select's value is the folder UUID.
           label={t('deployment.ModelFolder')}
           isLabelHidden
+          personalProjectId={personalProject?.id}
           // Same scope as the revision creation picker.
           scope={mountableVFolderScope(
             baiClient.user_uuid,

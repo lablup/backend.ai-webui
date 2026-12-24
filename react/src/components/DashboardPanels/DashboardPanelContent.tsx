@@ -20,7 +20,7 @@ import type { DashboardScope, DashboardVars, PersistedPanelV2 } from './types';
 import { useDashboardFilterContext } from './useDashboardFilters';
 import React, { useDeferredValue } from 'react';
 
-export interface DashboardPanelState {
+interface DashboardPanelState {
   scope: DashboardScope;
   vars: DashboardVars;
   fetchKey: string;
@@ -29,7 +29,7 @@ export interface DashboardPanelState {
   onRefresh: () => void;
 }
 
-export interface DashboardPanelContentProps {
+interface DashboardPanelContentProps {
   panel: PersistedPanelV2;
   /** The page query is refetching (the cards that still read it). */
   isPageRefetching: boolean;
@@ -48,7 +48,6 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
   deniedFrame,
   children,
 }) => {
-  'use memo';
   const filters = useDashboardFilterContext();
   const scheduler = useDashboardRefreshScheduler();
   const { fetchKey, manualFetchKey, refreshedAt, isPending } =

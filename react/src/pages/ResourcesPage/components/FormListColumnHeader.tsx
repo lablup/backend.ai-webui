@@ -8,7 +8,7 @@ import { BAIFlex } from 'backend.ai-ui';
 import { CircleMinus } from 'lucide-react';
 import React from 'react';
 
-export interface FormListColumn {
+interface FormListColumn {
   key: string;
   label: string;
   // The same flex track the matching cell of every row below takes.
@@ -21,7 +21,6 @@ const FormListColumnHeader: React.FC<{
   columns: ReadonlyArray<FormListColumn>;
   removeLabel: string;
 }> = ({ columns, removeLabel }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="center" gap="xs">
       {columns.map((column) => (

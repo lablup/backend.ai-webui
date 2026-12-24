@@ -24,7 +24,7 @@ type MultipleProps = {
   value: ReadonlyArray<string>;
   onChange: (value: Array<string>) => void;
 };
-export type PluginPathInputProps = (SingleProps | MultipleProps) & {
+type PluginPathInputProps = (SingleProps | MultipleProps) & {
   /** Accessible name of the path box (hidden). */
   label: string;
   'data-testid'?: string;
@@ -36,7 +36,6 @@ export type PluginPathInputProps = (SingleProps | MultipleProps) & {
  * An invalid entry shows the error state and is not committed.
  */
 const PluginPathInput: React.FC<PluginPathInputProps> = (props) => {
-  'use memo';
   const text = props.multiple ? props.value.join(', ') : props.value;
   // The value an entry was rejected against; a new value (a reset) clears it.
   const [rejectedFor, setRejectedFor] = useState<string | null>(null);

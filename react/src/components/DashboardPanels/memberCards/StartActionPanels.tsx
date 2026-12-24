@@ -8,6 +8,7 @@ import {
 } from '../../../helper/sessionLauncherHistory';
 import { useWebUINavigate } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
+import { useResourceGroupStatusForCurrentProject } from '../../../hooks/useCurrentProject';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import type { SessionLauncherFormValue } from '../../../pages/SessionLauncherPage/SessionLauncherPage';
 import DeploymentSettingModal from '../../DeploymentSettingModal';
@@ -37,6 +38,8 @@ interface StartActionCardProps {
   icon: React.ReactNode;
   buttonLabel: string;
   onClick: () => void;
+  isDisabled?: boolean;
+  disabledReason?: string;
 }
 
 /** One of the Start page's actions as a small dashboard card: header, a short description, a button. */
@@ -46,8 +49,9 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
   icon,
   buttonLabel,
   onClick,
+  isDisabled,
+  disabledReason,
 }) => {
-  'use memo';
   return (
     <PanelFrame title={title} icon={icon}>
       <BAIFlex direction="column" align="start" gap="sm">
@@ -55,7 +59,13 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
         <Text type="supporting" maxLines={2} style={{ minHeight: '2lh' }}>
           {description}
         </Text>
-        <Button variant="primary" label={buttonLabel} onClick={onClick} />
+        <Button
+          variant="primary"
+          label={buttonLabel}
+          onClick={onClick}
+          isDisabled={isDisabled}
+          tooltip={isDisabled ? disabledReason : undefined}
+        />
       </BAIFlex>
     </PanelFrame>
   );
@@ -63,11 +73,11 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
 
 /** Opens the launcher's recent history; a pick lands on the launcher's review step with that session's settings. */
 export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <>
       <StartActionCard
@@ -75,6 +85,14 @@ export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
         description={t('start.RecentHistoryDesc')}
         buttonLabel={t('start.button.ViewRecentHistory')}
         icon={<History size="1em" />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
         onClick={() => setIsModalOpen(true)}
       />
       <BAIUnmountAfterClose>
@@ -98,32 +116,48 @@ export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartSessionPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <StartActionCard
       title={t('start.StartSession')}
       description={t('start.StartSessionDesc')}
       buttonLabel={t('start.button.StartSession')}
       icon={<BAIInteractiveSessionIcon />}
+      isDisabled={
+        resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+      }
+      disabledReason={
+        resourceGroupStatus.isMissing
+          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          : undefined
+      }
       onClick={() => webuiNavigate(buildProjectPath('session/start'))}
     />
   );
 };
 
 export const StartBatchSessionPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <StartActionCard
       title={t('start.StartBatchSession')}
       description={t('start.StartBatchSessionDesc')}
       buttonLabel={t('start.button.StartSession')}
       icon={<BAIBatchSessionIcon />}
+      isDisabled={
+        resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+      }
+      disabledReason={
+        resourceGroupStatus.isMissing
+          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          : undefined
+      }
       onClick={() => {
         const launcherValue: DeepPartial<SessionLauncherFormValue> = {
           sessionType: 'batch',
@@ -141,7 +175,6 @@ export const StartBatchSessionPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -175,12 +208,12 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const project = useDashboardProject();
   const [isOpen, setIsOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <>
       <StartActionCard
@@ -188,6 +221,14 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
         description={t('start.StartDeploymentDesc')}
         buttonLabel={t('start.button.StartDeployment')}
         icon={<Grid2x2Plus size="1em" />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
         onClick={() =>
           project
             ? setIsOpen(true)
@@ -209,9 +250,9 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartFromURLPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <>
       <StartActionCard
@@ -219,6 +260,14 @@ export const StartFromURLPanel: React.FC<PanelComponentProps> = () => {
         description={t('start.StartFromURLDesc')}
         buttonLabel={t('start.button.StartNow')}
         icon={<BAIURLStartIcon />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
         onClick={() => setIsOpen(true)}
       />
       <BAIUnmountAfterClose>

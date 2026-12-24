@@ -16,10 +16,10 @@ import type { ProjectContextOrNull } from '../types/projectContext';
 import { Button } from '@lablup/ui-common/Button';
 import { Divider } from '@lablup/ui-common/Divider';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAIMetadataListItem,
   BAIMetadataList,
   BAIModal,
   type BAIModalProps,
@@ -52,7 +52,6 @@ interface FolderInvitationResponseModalProps extends Omit<
 const FolderInvitationResponseModal: React.FC<
   FolderInvitationResponseModalProps
 > = ({ project, onCancel, ...baiModalProps }) => {
-  'use memo';
   const { message } = App.useApp();
   const { t } = useTranslation();
   const [
@@ -77,20 +76,20 @@ const FolderInvitationResponseModal: React.FC<
           label={{ position: 'start', width: LABEL_WIDTH }}
           xstyle={styles.details}
         >
-          <MetadataListItem label={t('data.Foldername')}>
+          <BAIMetadataListItem label={t('data.Foldername')}>
             {folderName}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {item.recipientProjectName && (
-            <MetadataListItem label={t('general.Project')}>
+            <BAIMetadataListItem label={t('general.Project')}>
               {item.recipientProjectName}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
-          <MetadataListItem label={t('data.From')}>
+          <BAIMetadataListItem label={t('data.From')}>
             {item.sharerEmail || t('data.invitation.UnknownUser')}
-          </MetadataListItem>
-          <MetadataListItem label={t('data.folders.FolderSharePermission')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('data.folders.FolderSharePermission')}>
             {sharePermissionSummary(item.permissions)}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <HStack gap={2} justify="end">
           <Button

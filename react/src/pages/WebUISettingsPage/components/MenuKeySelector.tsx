@@ -18,7 +18,7 @@ import {
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
-export interface MenuKeySelectorProps extends Omit<
+interface MenuKeySelectorProps extends Omit<
   BAIMultiSelectorProps,
   'options' | 'value' | 'onChange'
 > {
@@ -38,7 +38,6 @@ const MenuKeySelector: React.FC<MenuKeySelectorProps> = ({
   onChange,
   ...multiSelectorProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The lists cannot affect System Settings (`useWebUIMenuItems`).
   const catalog = useWebUIMenuCatalog().filter(

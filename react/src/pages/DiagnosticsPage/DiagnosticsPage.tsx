@@ -25,15 +25,13 @@ import {
 } from 'backend.ai-ui';
 import { Download, EllipsisVertical, RotateCw } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { Suspense, useCallback, useRef, useState, useTransition } from 'react';
+import { Suspense, useRef, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 type SectionKey = 'csp' | 'storage' | 'endpoint' | 'config' | 'appConfig';
 
 const DiagnosticsPage = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [curTabKey] = useQueryState(
     'tab',
@@ -79,28 +77,25 @@ const DiagnosticsPage = () => {
     });
   };
 
-  const createHasIssuesCallback = useCallback(
-    (key: SectionKey) => (hasIssues: boolean) => {
-      setSectionsWithIssues((prev) => {
-        if (prev[key] === hasIssues) return prev;
-        return { ...prev, [key]: hasIssues };
-      });
-    },
-    [],
-  );
+  const createHasIssuesCallback = (key: SectionKey) => (hasIssues: boolean) => {
+    setSectionsWithIssues((prev) => {
+      if (prev[key] === hasIssues) return prev;
+      return { ...prev, [key]: hasIssues };
+    });
+  };
 
-  const onCspResultsChange = useCallback((results: DiagnosticResult[]) => {
+  const onCspResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.csp = results;
-  }, []);
-  const onStorageResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onStorageResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.storage = results;
-  }, []);
-  const onEndpointResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onEndpointResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.endpoint = results;
-  }, []);
-  const onConfigResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onConfigResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.config = results;
-  }, []);
+  };
   const onAppConfigResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.appConfig = results;
   };

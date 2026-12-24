@@ -69,7 +69,7 @@ export const VFolderDeployQuery = graphql`
   }
 `;
 
-export interface VFolderDeployModalProps extends Omit<
+interface VFolderDeployModalProps extends Omit<
   BAIModalProps,
   'children' | 'onCancel'
 > {
@@ -109,8 +109,6 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   afterClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

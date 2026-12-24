@@ -30,7 +30,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-export interface ImportArtifactRevisionToFolderModalProps extends Omit<
+interface ImportArtifactRevisionToFolderModalProps extends Omit<
   BAIModalProps,
   'onOk'
 > {
@@ -69,7 +69,6 @@ const ImportArtifactRevisionToFolderModal = ({
   onOk,
   ...modalProps
 }: ImportArtifactRevisionToFolderModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

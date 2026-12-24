@@ -34,7 +34,7 @@ const HEALTH_CHECK_DEFAULTS: HealthCheckFieldValues = {
   initialDelay: 60,
 };
 
-export interface ModelServiceHealthCheckFormItemsProps {
+interface ModelServiceHealthCheckFormItemsProps {
   namePrefix: Array<string | number>;
   /** Per-field placeholders; a field left out shows the manager's default for it. */
   placeholders?: Partial<HealthCheckFieldValues>;
@@ -43,7 +43,6 @@ export interface ModelServiceHealthCheckFormItemsProps {
 const ModelServiceHealthCheckFormItems: React.FC<
   ModelServiceHealthCheckFormItemsProps
 > = ({ namePrefix, placeholders }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const placeholder = <K extends keyof HealthCheckFieldValues>(field: K) =>

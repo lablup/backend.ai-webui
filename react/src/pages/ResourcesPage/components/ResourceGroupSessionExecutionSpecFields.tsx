@@ -191,9 +191,7 @@ export const toKernelExecutionSpecInput = (
 };
 
 // The manager also requires `imageId` once any other spec value is set.
-export const specHasValueBesidesImage = (
-  value?: SessionExecutionSpecFormValue,
-) => {
+const specHasValueBesidesImage = (value?: SessionExecutionSpecFormValue) => {
   const input = toKernelExecutionSpecInput({ ...value, imageId: null });
   return !_.isNil(input);
 };
@@ -202,7 +200,6 @@ const ImageSelectField: React.FC<{
   value?: string | null;
   onChange?: (value: string | Array<string> | undefined) => void;
 }> = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
@@ -246,7 +243,6 @@ const FixedNameRow: React.FC<{
   label: string;
   children: React.ReactNode;
 }> = ({ name, label, children }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="start" gap="xs">
       <BAIFormItem style={{ marginBottom: 0, ...NAME_COLUMN_STYLE }}>
@@ -265,7 +261,6 @@ export const SessionExecutionSpecFormFields: React.FC<{
   resourceGroupName: string;
   defaultIsOpen?: boolean;
 }> = ({ name, clusterModeName, resourceGroupName, defaultIsOpen }) => {
-  'use memo';
   const { t } = useTranslation();
   const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroupName);
   const form = Form.useFormInstance();

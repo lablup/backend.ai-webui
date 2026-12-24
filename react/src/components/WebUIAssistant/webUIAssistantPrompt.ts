@@ -28,7 +28,7 @@ export const WEBUI_ASSISTANT_EXCERPT_COUNT = 5;
 // ~1,800 chars ≈ 450–900 tokens per excerpt keeps five excerpts inside an 8k window.
 const MAX_EXCERPT_CHARS = 1800;
 
-export interface AssistantPageContext {
+interface AssistantPageContext {
   /** WebUI route path, e.g. `/project/default/session`. */
   path: string;
   /** Manual page the help button opens for this route; absent when help is hidden. */

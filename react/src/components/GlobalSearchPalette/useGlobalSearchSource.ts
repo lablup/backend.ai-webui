@@ -35,7 +35,7 @@ export const toSearchConfigFlags = (config: {
   isHelpHidden: config.manualUrl?.trim() === '',
 });
 
-export interface GlobalSearchSource extends SearchSource<SearchHit> {
+interface GlobalSearchSource extends SearchSource<SearchHit> {
   /** Astryx signals selection by id only; ids may carry `recent:` / `#found=`. */
   getHit: (id: string) => SearchHit | undefined;
   /** The row glyph: an action's own, or the live menu's for the hit's page. */
@@ -49,8 +49,6 @@ export interface GlobalSearchSource extends SearchSource<SearchHit> {
  * bootstrap rows come from `searchArtifacts`, whose cache outlives this hook.
  */
 export const useGlobalSearchSource = (): GlobalSearchSource => {
-  'use memo';
-
   const { i18n } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();

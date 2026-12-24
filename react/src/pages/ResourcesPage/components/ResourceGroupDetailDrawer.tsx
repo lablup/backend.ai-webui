@@ -17,13 +17,14 @@ import type { ScalingGroupOpts } from './ResourceGroupList';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
+  BAITabList,
   BAICard,
   BAIDrawer,
   type BAIDrawerProps,
@@ -90,7 +91,6 @@ const ResourceGroupDetailDrawerSettingModalContent: React.FC<
     queryRef: PreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>;
   }
 > = ({ queryRef, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { scaling_group } =
     usePreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>(
       SettingModalQuery,
@@ -121,7 +121,6 @@ const ResourceGroupDetailDrawerSettingModalContent: React.FC<
 const ResourceGroupDetailDrawerSettingModal: React.FC<
   ResourceGroupDetailDrawerSettingModalProps
 > = ({ queryRef, ...modalProps }) => {
-  'use memo';
   return queryRef ? (
     <ResourceGroupDetailDrawerSettingModalContent
       queryRef={queryRef}
@@ -148,7 +147,6 @@ const ResourceGroupDetailDrawerContent: React.FC<{
   onEditLabels,
   onLabelClick,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { md } = useBAIBreakpoint();
@@ -207,7 +205,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
         </BAIFlex>
         <BAICard>
           <BAIMetadataList columns={md ? 2 : 1}>
-            <MetadataListItem label={t('resourceGroup.Active')}>
+            <BAIMetadataListItem label={t('resourceGroup.Active')}>
               <Token
                 color={tokenColorForStatus(
                   'resourceGroup',
@@ -219,14 +217,14 @@ const ResourceGroupDetailDrawerContent: React.FC<{
                     : t('general.Inactive')
                 }
               />
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.Public')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.Public')}>
               {renderBoolean(resourceGroup.status.isPublic)}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.Scheduler')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.Scheduler')}>
               {_.toUpper(resourceGroup.scheduler.type)}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.AllowedSessionTypes')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.AllowedSessionTypes')}>
               {_.isEmpty(schedulerOpts.allowed_session_types) ? (
                 '-'
               ) : (
@@ -236,47 +234,47 @@ const ResourceGroupDetailDrawerContent: React.FC<{
                   ))}
                 </BAIFlex>
               )}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.PendingTimeout')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.PendingTimeout')}>
               {schedulerOpts.pending_timeout
                 ? `${schedulerOpts.pending_timeout} ${t('resourceGroup.TimeoutSeconds')}`
                 : t('general.Disabled')}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.RetriesToSkipDesc')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.RetriesToSkipDesc')}>
               {schedulerOpts.config?.num_retries_to_skip
                 ? `${schedulerOpts.config.num_retries_to_skip} ${t('resourceGroup.RetriesToSkip')}`
                 : '-'}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.AppProxyAddress')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('resourceGroup.AppProxyAddress')}>
               {resourceGroup.network.wsproxyAddr || '-'}
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {sftpProxyMap ? (
-              <MetadataListItem label={t('storageProxy.SFTPStorageProxies')}>
+              <BAIMetadataListItem label={t('storageProxy.SFTPStorageProxies')}>
                 <SFTPStorageProxyTokens
                   sftpProxyMap={sftpProxyMap}
                   groupName={resourceGroup.name}
                 />
-              </MetadataListItem>
+              </BAIMetadataListItem>
             ) : null}
-            <MetadataListItem label={t('general.CreatedAt')}>
+            <BAIMetadataListItem label={t('general.CreatedAt')}>
               {resourceGroup.metadata.createdAt
                 ? dayjs(resourceGroup.metadata.createdAt).format('lll')
                 : '-'}
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {isLabelable && (
-              <MetadataListItem label={t('entityLabel.Labels')}>
+              <BAIMetadataListItem label={t('entityLabel.Labels')}>
                 <BAIEntityLabelCell
                   entityLabelsFrgmt={resourceGroup.entityLabels}
                   onEdit={onEditLabels}
                   onLabelClick={onLabelClick}
                 />
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
           </BAIMetadataList>
         </BAICard>
       </BAIFlex>
       <BAIFlex direction="column" gap="sm" align="stretch">
-        <TabList
+        <BAITabList
           hasDivider
           value={activeTab}
           onChange={(key) => setActiveTab(key as TabKey)}
@@ -301,7 +299,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
               </Text>
             }
           />
-        </TabList>
+        </BAITabList>
         {/* Outside the TabList, so the tab button itself gets aria-describedby. */}
         <Tooltip
           anchorRef={sessionOptionsTabRef}
@@ -355,7 +353,6 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
   onLabelClick,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const resourceGroup = useFragment(
     graphql`

@@ -1,6 +1,5 @@
 import type {
   AuditLogOrderBy,
-  AuditLogScope,
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { convertToOrderBy } from '../helper';
@@ -22,8 +21,6 @@ import {
   usePreloadedQuery,
   UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
-
-export type { AuditLogScope };
 
 export const ScopedAuditLogQuery = graphql`
   query ScopedAuditLogQuery(
@@ -50,7 +47,7 @@ export const ScopedAuditLogQuery = graphql`
   }
 `;
 
-export interface ScopedAuditLogProps extends Omit<
+interface ScopedAuditLogProps extends Omit<
   BAIAuditLogNodesProps,
   | 'auditLogFrgmt'
   | 'loading'
@@ -81,7 +78,6 @@ const ScopedAuditLog = ({
   onReload,
   ...tableProps
 }: ScopedAuditLogProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
 

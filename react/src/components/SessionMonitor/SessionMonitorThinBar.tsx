@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-export type SessionMonitorThinBarVariant =
-  'accent' | 'success' | 'warning' | 'error';
+type SessionMonitorThinBarVariant = 'accent' | 'success' | 'warning' | 'error';
 
 /**
  * A 6px track with a proportional fill and no minimum width, so 0% reads as
@@ -16,7 +15,6 @@ const SessionMonitorThinBar: React.FC<{
   variant?: SessionMonitorThinBarVariant;
   label: string;
 }> = ({ percent, variant = 'accent', label }) => {
-  'use memo';
   const clamped = Math.max(0, Math.min(100, percent));
   const width = clamped < 1 ? 0 : clamped;
   return (

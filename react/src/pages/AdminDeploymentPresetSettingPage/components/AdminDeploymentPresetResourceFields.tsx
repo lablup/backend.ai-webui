@@ -30,7 +30,7 @@ import { useTranslation } from 'react-i18next';
 // still guides fractional entry).
 // ---------------------------------------------------------------------------
 
-export interface InputNumberWithUnitProps extends Omit<
+interface InputNumberWithUnitProps extends Omit<
   BAINumberInputProps,
   'units' | 'isIntegerOnly'
 > {
@@ -39,12 +39,11 @@ export interface InputNumberWithUnitProps extends Omit<
   precision?: number;
 }
 
-export const InputNumberWithUnit: React.FC<InputNumberWithUnitProps> = ({
+const InputNumberWithUnit: React.FC<InputNumberWithUnitProps> = ({
   unit,
   precision,
   ...props
 }) => {
-  'use memo';
   return (
     <BAINumberInput
       width="100%"
@@ -66,7 +65,6 @@ export const ResourceSlotRow: React.FC<{
   resourceSlotTypes: ReadonlyArray<ResourceSlotTypeInfo>;
   onRemove: () => void;
 }> = ({ listItemName, restField, resourceSlotTypes, onRemove }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const selectedSlotName = Form.useWatch([
@@ -143,7 +141,6 @@ export const FixedResourceSlotField: React.FC<{
   resourceSlotTypes: ReadonlyArray<ResourceSlotTypeInfo>;
   required?: boolean;
 }> = ({ slotName, resourceSlotTypes, required = true }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const slotType = resourceSlotTypes.find((s) => s.slotName === slotName);

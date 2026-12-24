@@ -45,8 +45,8 @@ export const CLIENT_IP_MASKING_MODES: ReadonlyArray<ClientIPMaskingMode> = [
 ];
 
 // Upper bounds and built-in widths the manager applies to a TRUNCATE policy.
-export const MAX_IPV4_PREFIX = 32;
-export const MAX_IPV6_PREFIX = 128;
+const MAX_IPV4_PREFIX = 32;
+const MAX_IPV6_PREFIX = 128;
 export const DEFAULT_IPV4_PREFIX = 24;
 export const DEFAULT_IPV6_PREFIX = 48;
 
@@ -75,7 +75,6 @@ const labelWithTooltip = (label: string, tooltip: React.ReactNode) => (
 
 // Mounted inside the Form, so the watch is fresh on every open of the modal.
 const MaskingModeFormItems: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const form = Form.useFormInstance<ClientIpMaskingPolicyFormValues>();
   const watchedMode = Form.useWatch('mode', form);
@@ -181,7 +180,6 @@ const ClientIpMaskingPolicySettingModal: React.FC<
   onViewExistingPolicy,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

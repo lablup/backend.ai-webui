@@ -34,6 +34,7 @@ import { useWebUILocation, useWebUINavigate } from '../../hooks';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
+  useResourceGroupStatusForCurrentProject,
 } from '../../hooks/useCurrentProject';
 import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
 import { useStartSession } from '../../hooks/useStartSession';
@@ -229,7 +230,6 @@ const StepCard: React.FC<{
   hidden?: boolean;
   children?: React.ReactNode;
 }> = ({ title, hidden, children }) => {
-  'use memo';
   return (
     <BAICard title={title} style={{ display: hidden ? 'none' : undefined }}>
       {children}
@@ -261,6 +261,10 @@ const SessionLauncherPageContent: React.FC<{
   // not resolvable (general pages always have one once login completes).
   const currentProject = useCurrentProjectValue();
   const currentProjectContext = toProjectContext(currentProject);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isLaunchBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   if (!currentProjectContext) {
     throw new Error('Project ID is required for ResourceAllocationFormItems');
   }
@@ -381,6 +385,7 @@ const SessionLauncherPageContent: React.FC<{
     };
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the compiler skips this component; the form would get a new initialValues object on every render
   const mergedInitialValues: SessionLauncherFormValue = useMemo(() => {
     return _.merge(
       {},
@@ -1333,11 +1338,13 @@ const SessionLauncherPageContent: React.FC<{
                     {currentStep === steps.length - 1 ? (
                       <Tooltip
                         content={
-                          hasError
-                            ? t('session.launcher.PleaseCompleteForm')
-                            : undefined
+                          isResourceGroupMissing
+                            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                            : hasError
+                              ? t('session.launcher.PleaseCompleteForm')
+                              : undefined
                         }
-                        isEnabled={hasError}
+                        isEnabled={hasError || isResourceGroupMissing}
                       >
                         {/* antd `Space.Compact` + Dropdown split button ->
                             Astryx ButtonGroup + DropdownMenu (MAPPING.md
@@ -1346,7 +1353,7 @@ const SessionLauncherPageContent: React.FC<{
                           <Button
                             variant="primary"
                             icon={<CirclePlay size="1em" />}
-                            isDisabled={hasError}
+                            isDisabled={hasError || isLaunchBlocked}
                             label={t('session.launcher.Launch')}
                             clickAction={() => performLaunch(1)}
                           />
@@ -1356,7 +1363,7 @@ const SessionLauncherPageContent: React.FC<{
                               variant: 'primary',
                               icon: <Ellipsis size="1em" />,
                               isIconOnly: true,
-                              isDisabled: hasError,
+                              isDisabled: hasError || isLaunchBlocked,
                               label: t(
                                 'session.launcher.LaunchMultipleSessions',
                               ),
@@ -1516,7 +1523,6 @@ export { ResourceNumbersOfSession };
  * fresh form, exactly as loading its URL would.
  */
 const SessionLauncherPage: React.FC = () => {
-  'use memo';
   const { pathname, search } = useWebUILocation();
   const webuiNavigate = useWebUINavigate();
   const isWebMCPActive = useBAIWebMCPActive();

@@ -26,8 +26,7 @@ const FINISHED_STATUSES: ReadonlyArray<SessionV2Status> = [
 ];
 
 export const sessionStatusCategoryValues = ['running', 'finished'] as const;
-export type SessionStatusCategory =
-  (typeof sessionStatusCategoryValues)[number];
+type SessionStatusCategory = (typeof sessionStatusCategoryValues)[number];
 
 /** The running / finished `SessionV2Status` buckets. */
 export const SESSION_V2_STATUS_BUCKETS: Record<

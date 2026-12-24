@@ -3,19 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient, useCurrentDomain } from '.';
-import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksUsingRelay_ImageCanonicalNameQuery.graphql';
 import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
 import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
-import { useCallback } from 'react';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
 
 interface FetchOptions {
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
 }
-export const useKeyPairLazyLoadQuery = (
+const useKeyPairLazyLoadQuery = (
   accessKey: string,
   options: FetchOptions = {
     fetchPolicy: 'store-and-network',
@@ -42,9 +40,9 @@ export const useKeyPairLazyLoadQuery = (
     },
   );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [keypair, { refresh }] as const;
 };
@@ -77,9 +75,9 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
       },
     );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [
     {
@@ -101,34 +99,6 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
 };
 
 /**
- * Resolve an image id (raw UUID stored on `execution.imageId`) to its
- * canonical name via the user-scoped `imageV2` query. Returns `null` when no
- * `imageId` is passed; otherwise returns the canonical name or falls back to
- * the `imageId` itself when the image cannot be resolved.
- */
-export const useImageCanonicalName = (
-  imageId: string | null | undefined,
-  options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | null => {
-  'use memo';
-  const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
-    graphql`
-      query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
-        imageV2(id: $id) {
-          identity {
-            canonicalName
-          }
-        }
-      }
-    `,
-    { id: imageId ?? '' },
-    imageId ? options : { ...options, fetchPolicy: 'store-only' },
-  );
-  if (!imageId) return null;
-  return data.imageV2?.identity.canonicalName ?? imageId;
-};
-
-/**
  * Resolves an image id to its full reference `<canonicalName>@<architecture>`
  * through `scopedImagesV2` over the current domain and public registries
  * (ADR 0012), for admin pages. Returns `null` when no `imageId` is passed;
@@ -138,7 +108,6 @@ export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(

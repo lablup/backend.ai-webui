@@ -44,7 +44,6 @@ const BAIPopconfirm: React.FC<BAIPopconfirmProps> = ({
   onConfirm,
   ...confirmPopoverProps
 }) => {
-  'use memo';
   return (
     <ConfirmPopover
       {...confirmPopoverProps}

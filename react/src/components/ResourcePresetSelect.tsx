@@ -33,7 +33,7 @@ import { Info, SquarePen } from 'lucide-react';
 import React, { useEffect, useTransition, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface SessionResourcePreset extends CheckedResourcePreset {
+interface SessionResourcePreset extends CheckedResourcePreset {
   /** `null` for a global preset. */
   resource_group_name: string | null;
 }
@@ -62,7 +62,7 @@ export const toSessionResourcePreset = (
  * directly, because the only consumer
  * (`SessionFormItems/ResourceAllocationFormItems`) reads nothing but the value.
  */
-export interface PresetOptionType extends SelectorOptionData {
+interface PresetOptionType extends SelectorOptionData {
   preset?: SessionResourcePreset;
 }
 
@@ -84,7 +84,7 @@ export const getUnavailableSlotNames = (
     ),
   );
 
-export type PresetUnavailableReason =
+type PresetUnavailableReason =
   | { kind: 'scoped'; resourceGroup: string }
   | { kind: 'missing-slots'; slots: string[] }
   | { kind: 'not-allocatable' };
@@ -153,7 +153,7 @@ export const presetUnavailableReasonText = (
   }
 };
 
-export interface ResourcePresetSelectProps {
+interface ResourcePresetSelectProps {
   /** Injected by `Form.Item`. */
   value?: string;
   onChange?: (value: string, options: PresetOptionType) => void;
@@ -312,7 +312,6 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
               return (
                 <BAIResourceNumberWithIcon
                   key={key}
-                  // @ts-ignore
                   type={key}
                   value={slot}
                   hideTooltip

@@ -13,14 +13,12 @@ import WebUINavigate from './WebUINavigate';
 import React from 'react';
 
 export const DefaultMenuRedirect: React.FC = () => {
-  'use memo';
   const { defaultMenuPath } = useWebUIMenuItems();
   return <WebUINavigate to={defaultMenuPath} replace />;
 };
 
 /** The app root: a superadmin lands on the system admin pages. */
 export const RootRedirect: React.FC = () => {
-  'use memo';
   const { defaultMenuPath, firstAvailableAdminMenuItem } = useWebUIMenuItems();
   const isSuperAdmin = useEffectiveAdminRole() === 'superadmin';
   return (
@@ -41,7 +39,6 @@ export const RootRedirect: React.FC = () => {
 export const ScopeIndexRedirect: React.FC<{
   scope: 'admin' | 'projectAdmin';
 }> = ({ scope }) => {
-  'use memo';
   const {
     firstAvailableAdminMenuItem,
     firstAvailableProjectAdminMenuKey,
@@ -88,7 +85,6 @@ export const ScopeIndexRedirect: React.FC<{
 export const AdminSharedPageRedirect: React.FC<{
   featureKey: 'dashboard' | 'chat';
 }> = ({ featureKey }) => {
-  'use memo';
   return useEffectiveAdminRole() === 'superadmin' ? (
     <AdminRedirect featureKey={featureKey} />
   ) : (

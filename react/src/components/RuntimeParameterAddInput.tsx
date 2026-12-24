@@ -88,8 +88,7 @@ const styles = stylex.create({
   },
 });
 
-export type RuntimeParamBatchTag =
-  'new' | 'update' | 'noChange' | 'unsupported';
+type RuntimeParamBatchTag = 'new' | 'update' | 'noChange' | 'unsupported';
 
 export interface RuntimeParamBatchPreviewEntry {
   name: string;
@@ -156,7 +155,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
   onFocus,
   id,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { hideExternalLinks } = useEffectiveLoginConfig();
   const listboxId = useId();

@@ -17,7 +17,7 @@ import * as _ from 'lodash-es';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type VolumeInfo = {
+type VolumeInfo = {
   id: string;
   backend: string;
   capabilities: string[];

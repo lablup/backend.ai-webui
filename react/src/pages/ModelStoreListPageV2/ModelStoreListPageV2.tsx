@@ -15,7 +15,6 @@ import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
 import WebMCPModelCardListTools from './components/WebMCPModelCardListTools';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Card } from '@lablup/ui-common/Card';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Pagination } from '@lablup/ui-common/Pagination';
@@ -23,6 +22,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIFetchKeyButton,
   BAIFlex,
   BAIGraphQLPropertyFilter,
@@ -100,8 +100,6 @@ const ModelCardV2Card: React.FC<{
   searchKeyword?: string;
   onClick?: () => void;
 }> = ({ modelCardV2Frgmt, searchKeyword, onClick }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -131,7 +129,7 @@ const ModelCardV2Card: React.FC<{
     // no direct Astryx prop equivalent (no `isHoverable`) — `cursor: pointer`
     // preserves the "this is clickable" affordance; the elevation change on
     // hover is dropped (simplicity policy).
-    <Card
+    <BAICard
       onClick={onClick}
       padding={3}
       style={{
@@ -186,7 +184,7 @@ const ModelCardV2Card: React.FC<{
           )}
         </BAIFlex>
       </BAIFlex>
-    </Card>
+    </BAICard>
   );
 };
 
@@ -224,8 +222,6 @@ const ModelCardV2Grid: React.FC<{
   pending,
   viewParams,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   // The store lists public cards only, whoever is looking; private ones live
@@ -331,8 +327,6 @@ const ModelCardV2Grid: React.FC<{
 };
 
 const ModelStoreListPageV2: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const modelStoreProject = useModelStoreProject();
 

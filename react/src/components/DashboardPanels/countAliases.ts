@@ -19,7 +19,7 @@ import type { Result } from 'relay-runtime';
 type BucketIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** `<prefix>0..7` hold the bucket filters, `<prefix>0..7On` whether each alias runs. */
-export type BucketAliasVariables<TPrefix extends string, TFilter> = {
+type BucketAliasVariables<TPrefix extends string, TFilter> = {
   [K in `${TPrefix}${BucketIndex}`]: TFilter | null;
 } & { [K in `${TPrefix}${BucketIndex}On`]: boolean };
 
@@ -159,14 +159,14 @@ type PreviousVariables<TFilter> = {
 };
 
 /** Counts that cannot change any more: the settled buckets, and a fixed range's previous range. */
-export type HistoryVariables<TFilter> = BucketAliasVariables<'s', TFilter> &
+type HistoryVariables<TFilter> = BucketAliasVariables<'s', TFilter> &
   BucketAliasVariables<'f', TFilter> &
   PreviousVariables<TFilter>;
 
 type LiveSlot = 0 | 1;
 
 /** Counts that still move: up to two live buckets, and a relative range's previous range. */
-export type LiveVariables<TFilter> = {
+type LiveVariables<TFilter> = {
   [K in `live${'S' | 'F'}${LiveSlot}`]: TFilter | null;
 } & { [K in `live${LiveSlot}On`]: boolean } & PreviousVariables<TFilter>;
 

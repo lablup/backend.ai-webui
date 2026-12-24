@@ -12,9 +12,7 @@ import { resolveInitialLanguage } from './resolveInitialLanguage';
  * seeds `general.language` with `'en'` in memory, and treating that seed as a
  * choice would disable browser-language detection (FR-2981).
  */
-export const getStoredLanguageCandidates = (): Array<
-  string | null | undefined
-> => [
+const getStoredLanguageCandidates = (): Array<string | null | undefined> => [
   backendaiOptions?.get('selected_language'),
   typeof localStorage !== 'undefined' &&
   localStorage.getItem('backendaiwebui.settings.general.language') !== null

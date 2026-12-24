@@ -26,7 +26,7 @@ import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 /** The columns `DeploymentListPage` lets `BAIModelDeploymentNodes` render. */
-export const DEPLOYMENT_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+const DEPLOYMENT_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'endpointUrl', fields: ['endpointUrl'] },
@@ -49,7 +49,7 @@ const DEPLOYMENT_ROW_FIELDS =
 const detailPath = (listPathname: string, id: string): string =>
   `${listPathname.replace(/\/$/, '')}/${encodeURIComponent(id)}`;
 
-export interface WebMCPDeploymentListToolsProps {
+interface WebMCPDeploymentListToolsProps {
   deploymentsFrgmt: WebMCPDeploymentTools_deployments$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;
@@ -75,7 +75,6 @@ const DeploymentListToolsRegistrar: React.FC<
   viewParams,
   editingDeploymentId,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   const deployments = useFragment(
@@ -171,7 +170,6 @@ const DeploymentListToolsRegistrar: React.FC<
 const WebMCPDeploymentListTools: React.FC<WebMCPDeploymentListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <DeploymentListToolsRegistrar {...props} /> : null;
 };
@@ -179,7 +177,7 @@ const WebMCPDeploymentListTools: React.FC<WebMCPDeploymentListToolsProps> = (
 export default WebMCPDeploymentListTools;
 
 /** The scalars `DeploymentDetailPage` renders for the deployment it shows. */
-export interface ViewedDeployment {
+interface ViewedDeployment {
   id: string;
   name: string | null;
   status: string | null;
@@ -194,7 +192,6 @@ export interface ViewedDeployment {
 const DeploymentDetailToolsRegistrar: React.FC<{
   deployment: ViewedDeployment;
 }> = ({ deployment }) => {
-  'use memo';
   const { pathname } = useLocation();
   useWebMCPTool(
     createCurrentItemTool({
@@ -211,7 +208,6 @@ const DeploymentDetailToolsRegistrar: React.FC<{
 export const WebMCPDeploymentDetailTools: React.FC<{
   deployment: ViewedDeployment;
 }> = (props) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <DeploymentDetailToolsRegistrar {...props} /> : null;
 };

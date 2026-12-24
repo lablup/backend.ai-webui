@@ -7,7 +7,7 @@ import * as _ from 'lodash-es';
 /** Timer jitter tolerated when checking whether a card is due. */
 
 /** The auto refresh choices, slowest last; `off` stops automatic refresh. */
-export const REFRESH_OPTIONS = [
+const REFRESH_OPTIONS = [
   'off',
   '5s',
   '10s',
@@ -43,12 +43,12 @@ export const REFRESH_DELAY_OPTIONS: ReadonlyArray<number> = _.compact(
   REFRESH_OPTIONS.map(refreshToMs),
 );
 
-export interface RefreshSubscriber {
+interface RefreshSubscriber {
   /** Called with the refresh time; must start the refetch, not await it. */
   refresh: (at: number, manual: boolean) => void;
 }
 
-export interface RefreshSchedulerOptions {
+interface RefreshSchedulerOptions {
   now?: () => number;
 }
 

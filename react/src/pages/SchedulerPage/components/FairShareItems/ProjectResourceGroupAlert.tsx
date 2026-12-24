@@ -19,8 +19,6 @@ const ProjectResourceGroupAlert: React.FC<ProjectResourceGroupAlertProps> = ({
   isModalOpen,
   ...bannerProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const { projectId, domainName, resourceGroupName } = useFragment(

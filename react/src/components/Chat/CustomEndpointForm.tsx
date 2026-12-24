@@ -14,7 +14,7 @@ import { LinkIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type CustomEndpointFormValues = {
+type CustomEndpointFormValues = {
   baseURL: string;
   apiKey?: string;
 };
@@ -48,7 +48,6 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<CustomEndpointFormValues>();

@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Por favor, ingrese tanto el registro como el proyecto.",
     "Project": "Proyecto",
     "ProjectCreated": "El proyecto ha sido creado.",
+    "ProjectCreatedWithoutResourceGroups": "El proyecto se ha creado, pero sus grupos de recursos no se han guardado.",
     "ProjectResourcePolicy": "Política de recursos",
     "ProjectUpdated": "El proyecto se ha actualizado.",
     "Registry": "Registro",
@@ -1468,6 +1469,8 @@
     "InviteByEmail": "Invitar por correo electrónico"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invitado",
+    "MyProject": "Mi proyecto",
     "NoMountPermission": "No tiene permiso para montar esta carpeta.",
     "SelectFolder": "Seleccionar carpeta"
   },

@@ -13,7 +13,7 @@ import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { useImperativeHandle, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type WebUIAssistantEndpointFormValues = {
+type WebUIAssistantEndpointFormValues = {
   baseURL: string;
   apiKey?: string;
 };
@@ -52,7 +52,6 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
   onSubmit,
   ref,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<WebUIAssistantEndpointFormValues>();

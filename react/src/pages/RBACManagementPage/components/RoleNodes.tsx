@@ -28,7 +28,7 @@ import {
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -67,7 +67,6 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
   const [hiddenColumnKeys, setHiddenColumnKeys] =

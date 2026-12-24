@@ -8,12 +8,19 @@ Project-specific deltas only. Generic React 19 / TypeScript practice is assumed 
 repeated here. For anything deeper, read the source: existing sibling components are the
 canonical reference, and each BAI wrapper's file header documents its deliberate quirks.
 
-## React Compiler — `'use memo'`
+## React Compiler — infer mode
 
-- The React Compiler (Oxc, through `@vitejs/plugin-react`) runs in **annotation mode**: it
-  memoizes only function bodies that start with `'use memo'`. Add it as the first statement
-  of every component body and every custom hook body, quoted and never conditional. Never
-  remove an existing one, and do not "fix" the `Unknown directive: 'use memo'` report.
+- The React Compiler (Oxc, through `@vitejs/plugin-react`) runs with its default options,
+  **infer mode** (ADR 0061): it compiles every top-level function named like a component
+  (PascalCase) or a hook (`use…`) that renders JSX or calls a hook. No directive is needed.
+- Do not add `'use memo'`. Write a new component or hook as a named top-level function, which
+  the compiler picks up; an anonymous inline component or a hook defined inside a factory is
+  not picked up, and does not get the directive either.
+- Start a body with `'use no memo'` only when compiling it changes what it does: it reads
+  form values or errors through a form instance (`getFieldValue`, `getFieldError`, …) or the
+  current time during render, or it is a component defined inside another function (a test
+  body) whose effect or callback touches a variable of that function. Put the one-line reason
+  above the directive (comments are fine before it; it must be the first statement).
 - No `useMemo` / `useCallback` in new code: `.claude/rules/react-compiler-memoization.md`.
 - An effect callback that must read the latest props or state uses `useEffectEvent`, never
   an `exhaustive-deps` disable: `.claude/rules/use-effect-event.md`. `ahooks` is not a
@@ -267,7 +274,7 @@ interfaces, enum members.
 - Import order is enforced by `@trivago/prettier-plugin-sort-imports` with **no groups
   configured** — one block sorted by module specifier (ASCII). Do not insert blank lines or
   group comments between imports; `pnpm format-fix` strips them.
-- Use `lodash-es`, never `lodash`.
+- Use `lodash-es` as `import * as _ from 'lodash-es'` (`_.sumBy`), never `lodash` (ADR 0059).
 - Hook call order inside a body: i18n / theme / app → context hooks → router & URL state →
   Relay → `useState` → derived values → effects → handlers. Every hook above any early return.
 - Derive, don't mirror: no `useState` + `useEffect` for a value computable from props/state.

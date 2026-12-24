@@ -7,9 +7,9 @@ import { Form, FormInstance } from '../../form-engine';
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useSetBAINotification } from '../../hooks/useBAINotification';
 import { Divider } from '@lablup/ui-common/Divider';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -117,12 +117,12 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
       >
         <Text>{t('session.DescCommitSession')}</Text>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('session.SessionName')}>
+          <BAIMetadataListItem label={t('session.SessionName')}>
             {session?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.SessionId')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.SessionId')}>
             {session?.row_id}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {/* FIXME: need to use legacy_session */}
         </BAIMetadataList>
         <Divider />

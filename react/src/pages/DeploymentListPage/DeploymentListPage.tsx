@@ -73,7 +73,6 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   isCreating,
   onCloseCreate,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -518,7 +517,6 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
 };
 
 const DeploymentListPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   // The create trigger is CARD-SCOPED, so it lives in `extra` like every other
   // list page's primary action (`use-bai-card.md` §5); only the modal's open

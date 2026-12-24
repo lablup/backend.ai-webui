@@ -169,8 +169,7 @@ export interface DashboardVars {
 }
 
 /** The per-card settings a catalog entry can take, edited in edit mode. */
-export const PANEL_SETTING_KINDS = ['resourceGroup', 'range'] as const;
-export type PanelSettingKind = (typeof PANEL_SETTING_KINDS)[number];
+export type PanelSettingKind = 'resourceGroup' | 'range';
 
 /** A card's own settings; an absent field means the card's default. */
 export interface PanelSettings {
@@ -240,9 +239,6 @@ export interface DashboardPageConfig {
 
 /** `userConfig.dashboard`. */
 export type DashboardConfig = Partial<Record<PanelPage, DashboardPageConfig>>;
-
-/** `dashboardTemplates` in `domainConfig` / `publicConfigByDomain[domain]`. */
-export type DashboardTemplates = Partial<Record<PanelPage, DashboardModel>>;
 
 /** The parts of the WebUI config the catalog reads. */
 export interface PanelCatalogConfig {

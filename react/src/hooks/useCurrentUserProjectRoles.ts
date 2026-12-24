@@ -10,7 +10,7 @@ import { useUrlProjectValidity } from './useUrlProjectValidity';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface CurrentUserProjectRolesResult {
+interface CurrentUserProjectRolesResult {
   /** `true` when the authenticated user is a super-admin (derived from baiClient). */
   isSuperAdmin: boolean;
   /**
@@ -30,7 +30,6 @@ const MAX_PERMISSION_TARGETS = 100;
  * `@catch(to: RESULT)` keeps general pages rendering when the query fails.
  */
 export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   // The same member list the header's project selector renders.
