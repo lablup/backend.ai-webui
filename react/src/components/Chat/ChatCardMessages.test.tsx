@@ -96,13 +96,16 @@ const Panel = () => {
       <button onClick={() => save(textMessage('a1', 'assistant', 'answer 1'))}>
         store late answer
       </button>
+      <button onClick={() => setChat((prev) => ({ ...prev, messages: [] }))}>
+        clear in another tab
+      </button>
       <ChatCard project={null} chat={chat} onSaveMessage={save} />
     </>
   );
 };
 
 const shownMessages = () =>
-  screen.getAllByRole('listitem').map(({ textContent }) => textContent);
+  screen.queryAllByRole('listitem').map(({ textContent }) => textContent);
 
 /** The card draws at most every 100 ms, so this waits for the last change. */
 const settledMessages = async () => {
@@ -179,6 +182,23 @@ describe('ChatCard messages', () => {
       'question 2',
       'answer 1',
     ]);
+  });
+
+  it('shows no messages when another tab cleared the chat', async () => {
+    await renderPanel();
+    expect(await settledMessages()).toEqual(['question 1']);
+
+    await userEvent.click(screen.getByText('clear in another tab'));
+
+    expect(await settledMessages()).toEqual([]);
+  });
+
+  it('keeps the answer being streamed when another tab cleared the chat', async () => {
+    await askAndReceive('answer');
+
+    await userEvent.click(screen.getByText('clear in another tab'));
+
+    expect(await settledMessages()).toEqual(['answer']);
   });
 
   it('keeps a stopped answer when a late answer is stored', async () => {

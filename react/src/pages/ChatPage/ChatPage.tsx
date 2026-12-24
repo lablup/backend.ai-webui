@@ -451,6 +451,7 @@ const PureChatPage = ({ store, id, isLoadingNext }: PureChatPageProps) => {
                     icon={<HistoryIcon />}
                     label={t('chatui.History')}
                     onClick={() => {
+                      if (!openHistory) store.retryFailedLoads();
                       setOpenHistory(!openHistory);
                     }}
                   />

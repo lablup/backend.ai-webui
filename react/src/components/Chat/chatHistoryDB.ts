@@ -239,20 +239,22 @@ export const deleteChat = (owner: string, chatId: string) =>
     await removeChat(tx, { owner, id: chatId });
   });
 
+/** With `isTextOnly`, no attachment is added; the stored ones stay. */
 const writeChat = (
   owner: string,
   chat: ChatHistoryData,
   { isTextOnly }: { isTextOnly: boolean },
 ) => {
   const { record, attachments } = splitChat(chat);
-  if (isTextOnly) attachments.clear();
 
   return transact('readwrite', async (tx) => {
     const store = tx.objectStore('attachments');
     const storedIds = (await store.getAllKeys(chatRange(owner, chat.id))).map(
       ([, , attachmentId]) => attachmentId,
     );
-    const addedIds = _.difference([...attachments.keys()], storedIds);
+    const newIds = _.difference([...attachments.keys()], storedIds);
+    if (isTextOnly) newIds.forEach((id) => attachments.delete(id));
+    const addedIds = isTextOnly ? [] : newIds;
     const unusedIds = _.difference(storedIds, [...attachments.keys()]);
 
     await Promise.all([
@@ -305,7 +307,7 @@ const sizeOf = (summaries: StoredSummary[]) =>
   _.sumBy(summaries, (item) => item.textSize + item.attachmentSize);
 
 /**
- * Attachments of the oldest chats go first, then the oldest chats. No chat is
+ * Attachments of the oldest chats go first, then the oldest chats. Nothing is
  * removed when all of them together would not make enough room.
  */
 const evict = async (
@@ -316,6 +318,7 @@ const evict = async (
   const oldestFirst = _.sortBy(candidates, 'updatedAt');
   const evicted: Eviction = { attachmentsOf: [], chats: [] };
   let remaining = excess;
+  if (excess > sizeOf(candidates)) return evicted;
 
   for (const summary of oldestFirst) {
     if (remaining <= 0) break;
@@ -326,7 +329,6 @@ const evict = async (
     remaining -= summary.attachmentSize;
     evicted.attachmentsOf.push({ owner, id });
   }
-  if (remaining > _.sumBy(oldestFirst, 'textSize')) return evicted;
   for (const { owner, id, textSize } of oldestFirst) {
     if (remaining <= 0) break;
     await removeChat(tx, { owner, id });
@@ -336,32 +338,43 @@ const evict = async (
   return evicted;
 };
 
+/** On a full disk even a removal can be refused; then nothing was removed. */
+const makeRoom = async (
+  work: (tx: Transaction<'readwrite'>) => Promise<Eviction>,
+): Promise<Eviction> => {
+  try {
+    return await transact('readwrite', work);
+  } catch (error) {
+    if (isQuotaError(error)) return { attachmentsOf: [], chats: [] };
+    throw error;
+  }
+};
+
 const mergeEvictions = (evictions: Eviction[]): Eviction => ({
   attachmentsOf: evictions.flatMap((eviction) => eviction.attachmentsOf),
   chats: evictions.flatMap((eviction) => eviction.chats),
 });
 
 /**
- * Stores a chat and keeps the history inside its limits. Chats in `keptIds`,
- * the ones open on a page, are never removed. With `canMakeRoom`, a refused
- * write removes older chats once, for the room it needs, and tries again.
+ * Stores a chat and keeps the history inside its limits. Chats of the account
+ * that `isKept` names are never removed. With `canMakeRoom`, a refused write
+ * removes older chats once, for the room it needs, and tries again.
  */
 export async function saveChat(
   owner: string,
   chat: ChatHistoryData,
   {
-    keptIds,
+    isKept,
     limits,
     canMakeRoom,
   }: {
-    keptIds: ReadonlySet<string>;
+    isKept: (id: string) => boolean;
     limits: ChatHistoryLimits;
     canMakeRoom: boolean;
   },
 ): Promise<SaveOutcome> {
   const isRemovable = (summary: StoredSummary) =>
-    summary.owner !== owner ||
-    (summary.id !== chat.id && !keptIds.has(summary.id));
+    summary.owner !== owner || (summary.id !== chat.id && !isKept(summary.id));
   const evictions: Eviction[] = [];
   let stored: SaveOutcome['stored'] = 'nothing';
 
@@ -373,7 +386,7 @@ export async function saveChat(
     }
     if (!canMakeRoom) continue;
     evictions.push(
-      await transact('readwrite', async (tx) => {
+      await makeRoom(async (tx) => {
         const needed = await newSizeOf(tx, owner, chat, { isTextOnly });
         const all = await tx.objectStore('summaries').getAll();
         return evict(tx, all.filter(isRemovable), needed);
@@ -386,13 +399,13 @@ export async function saveChat(
   }
 
   evictions.push(
-    await transact('readwrite', async (tx) => {
+    await makeRoom(async (tx) => {
       const own = (await tx.objectStore('summaries').getAll()).filter(
         (summary) => summary.owner === owner,
       );
       return evict(tx, own.filter(isRemovable), sizeOf(own) - limits.account);
     }),
-    await transact('readwrite', async (tx) => {
+    await makeRoom(async (tx) => {
       const all = await tx.objectStore('summaries').getAll();
       return evict(tx, all.filter(isRemovable), sizeOf(all) - limits.total);
     }),

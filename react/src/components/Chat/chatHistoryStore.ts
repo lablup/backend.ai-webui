@@ -99,6 +99,8 @@ export function createChatHistoryStore(
   const notifiedStatuses = new Set<SaveStatus>();
   let listLoad: Promise<void> | undefined;
   let isListLoaded = false;
+  let isListFailed = false;
+  const failedIds = new Set<string>();
   let loadError: unknown;
   /** False once removing older chats did not help: then no more are removed. */
   let canMakeRoom = true;
@@ -138,9 +140,7 @@ export function createChatHistoryStore(
 
   const save = async (chat: ChatHistoryData): Promise<SaveResult> => {
     const removed = await saveChat(owner, chat, {
-      keptIds: new Set(
-        [...pages].flatMap((page) => page.getActiveChatId() ?? []),
-      ),
+      isKept: (id) => isOpen(id) || unsavedIds.has(id),
       limits,
       canMakeRoom,
     });
@@ -150,7 +150,10 @@ export function createChatHistoryStore(
     }
     removed.chats.forEach(announce);
 
-    const ownChats = removed.chats.filter((item) => item.owner === owner);
+    // A chat that changed during this save is stored again right after it.
+    const ownChats = removed.chats.filter(
+      (item) => item.owner === owner && !unsavedIds.has(item.id),
+    );
     if (ownChats.length) {
       ownChats.forEach(({ id }) => forget(id));
       notifyPages();
@@ -165,18 +168,38 @@ export function createChatHistoryStore(
       : { status: 'ok' };
   };
 
+  /** Saves a chat of this tab. One that is not stored stays unsaved. */
+  const saveOwn = async (chat: ChatHistoryData): Promise<SaveResult> => {
+    unsavedIds.delete(chat.id);
+    const result = await save(chat).catch((error): SaveResult => ({
+      status: 'failed',
+      error,
+    }));
+    if (result.status === 'failed' && chats.has(chat.id)) {
+      unsavedIds.add(chat.id);
+    }
+    return result;
+  };
+
   const importAccountStorage = async () => {
     const key = ACCOUNT_STORAGE_KEY_PREFIX + owner;
     const entries: Array<[string, ChatHistoryData]> = JSON.parse(
       localStorage.getItem(key) ?? '[]',
     );
+    const failed: typeof entries = [];
     for (const [id, chat] of entries) {
       const stored = summaries.get(id);
       if (stored && stored.updatedAt >= chat.updatedAt) continue;
       summaries.set(id, toSummary(chat));
-      await save(chat);
+      chats.set(id, chat);
+      const { status } = await saveOwn(chat);
+      if (status === 'failed') failed.push([id, chat]);
     }
-    localStorage.removeItem(key);
+    if (failed.length) {
+      localStorage.setItem(key, JSON.stringify(failed));
+    } else {
+      localStorage.removeItem(key);
+    }
   };
 
   const readList = async () => {
@@ -188,6 +211,7 @@ export function createChatHistoryStore(
     } catch (error) {
       // The chat goes on without a stored history.
       loadError = error;
+      isListFailed = true;
     }
     isListLoaded = true;
   };
@@ -254,10 +278,19 @@ export function createChatHistoryStore(
               })
               .catch((error) => {
                 loadError = error;
+                failedIds.add(id);
               });
       loads.set(id, load);
       load.then(() => markFulfilled(load));
       return load;
+    },
+    /** The next `load` of a chat that could not be read tries again. */
+    retryFailedLoads: () => {
+      failedIds.forEach((id) => loads.delete(id));
+      failedIds.clear();
+      if (!isListFailed) return;
+      isListFailed = false;
+      readList().then(() => notifyPages());
     },
     getLoadError: () => loadError,
     get: (id: string) => chats.get(id),
@@ -271,14 +304,16 @@ export function createChatHistoryStore(
       return enqueue(async (): Promise<SaveResult> => {
         const latest = chats.get(id);
         // Stored by an earlier turn of the queue, or removed since.
-        if (!unsavedIds.delete(id) || !latest) return { status: 'ok' };
-        return save(latest);
-      }).catch((error) => ({ status: 'failed', error }));
+        if (!unsavedIds.has(id) || !latest) return { status: 'ok' };
+        return saveOwn(latest);
+      });
     },
     delete: (id: string): Promise<SaveResult> => {
       dropFromMemory(id);
       summaries.delete(id);
-      loads.delete(id);
+      unsavedIds.delete(id);
+      // The page can still ask for it once, and must neither wait nor find it.
+      loads.set(id, markFulfilled(Promise.resolve()));
       return enqueue(async (): Promise<SaveResult> => {
         await deleteChat(owner, id);
         announce({ owner, id });

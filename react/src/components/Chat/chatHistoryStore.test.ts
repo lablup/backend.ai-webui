@@ -153,6 +153,49 @@ describe('storing a chat', () => {
     expect((await reload('a')).get('a')).toEqual(store.get('a'));
   });
 
+  it('reads a chat again after a failed read', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    const store = await reload();
+    vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementationOnce(() => {
+      throw new Error('The connection was closed.');
+    });
+    await store.load('a');
+    expect(store.get('a')).toBeUndefined();
+
+    store.retryFailedLoads();
+    await store.load('a');
+
+    expect(store.get('a')).toEqual(chatOf('a', 1));
+  });
+
+  it('reads the list again after a failed read', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    const getAll = vi
+      .spyOn(IDBObjectStore.prototype, 'getAll')
+      .mockImplementation(() => {
+        throw new Error('The connection was closed.');
+      });
+    const store = await reload();
+    const onChange = openPageOn(store, 'other');
+    expect(listedIds(store)).toEqual([]);
+
+    getAll.mockRestore();
+    store.retryFailedLoads();
+
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(listedIds(store)).toEqual(['a']);
+  });
+
+  it('does not wait for a chat that was just removed', async () => {
+    const store = await reload();
+    store.set(chatOf('a', 1));
+    const deleting = store.delete('a');
+
+    expect(store.load('a')).toMatchObject({ status: 'fulfilled' });
+    await deleting;
+    expect(store.get('a')).toBeUndefined();
+  });
+
   it('keeps a removed chat removed, also when a save was still waiting', async () => {
     const store = await reload();
     await Promise.all([store.set(chatOf('a', 1)), store.delete('a')]);
@@ -171,6 +214,24 @@ describe('accounts', () => {
     expect(listedIds(await reload('b'))).toEqual(['a']);
     expect((await reload('b')).get('b')).toBeUndefined();
     expect(listedIds(await reload(undefined, OTHER_OWNER))).toEqual(['b']);
+  });
+
+  it('keeps the localStorage history that the browser has no room for', async () => {
+    const key = `${SHARED_KEY}.${OWNER}`;
+    localStorage.setItem(key, JSON.stringify([['a', chatOf('a', 1)]]));
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(() => {
+        throw quotaError();
+      });
+
+    const store = await reload('a');
+    expect(store.get('a')).toEqual(chatOf('a', 1));
+    expect(localStorage.getItem(key)).not.toBeNull();
+
+    put.mockRestore();
+    expect((await reload('a')).get('a')).toEqual(chatOf('a', 1));
+    expect(localStorage.getItem(key)).toBeNull();
   });
 
   it('names an account by server and user', () => {
@@ -261,6 +322,34 @@ describe('limits', () => {
     expect(listedIds(store)).toEqual(['new', 'open']);
     expect(onChange).toHaveBeenCalled();
     expect(listedIds(await reload())).toEqual(['new', 'open']);
+  });
+
+  it('removes nothing when that would not be enough', async () => {
+    const store = createChatHistoryStore(OWNER, limits);
+    await store.load();
+    openPageOn(store, 'open');
+    await store.set(withImage('old', 1, 1_000));
+
+    await store.set(withImage('open', 2, 7_000));
+
+    expect(urlsOf((await reload('old')).get('old'))).toEqual([image(1_000)]);
+  });
+
+  it('keeps a chat that changes while another one is stored', async () => {
+    const store = createChatHistoryStore(OWNER, limits);
+    await store.load();
+    const text = (id: string, day: number, size: number) =>
+      chatOf(id, day, [question('m1', 'A'.repeat(size))]);
+    await store.set(text('left', 1, 1_500));
+    await store.set(text('old', 2, 1_500));
+
+    const saving = store.set(text('open', 3, 1_500));
+    const reply = store.set(text('left', 4, 1_600));
+    await Promise.all([saving, reply]);
+
+    const reloaded = await reload('left');
+    expect(listedIds(reloaded)).toEqual(['left', 'open']);
+    expect(reloaded.get('left')).toEqual(text('left', 4, 1_600));
   });
 
   it('takes from other accounts only for the limit of all accounts', async () => {
@@ -375,6 +464,42 @@ describe('a browser that refuses to store', () => {
     expect(urlsOf(store.get('new'))).toEqual([image(500)]);
   });
 
+  it('keeps the stored attachments of the chat when a new one does not fit', async () => {
+    const store = await reload();
+    const first = question('m1', 'look', [image(50)]);
+    await store.set(chatOf('a', 1, [first]));
+    limitAttachmentsTo(100);
+
+    await store.set(
+      chatOf('a', 2, [first, question('m2', 'and this', [image(5_000)])]),
+    );
+
+    expect(urlsOf((await reload('a')).get('a'))).toEqual([image(50), '']);
+  });
+
+  it('stores the text when the browser refuses to make room as well', async () => {
+    const store = await reload();
+    await store.set(chatOf('old', 1, [question('m1', 'look', [image(6_000)])]));
+    const { put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      value,
+      ...key
+    ) {
+      if (this.name === 'attachments' || value.id === 'old') throw quotaError();
+      return put.call(this, value, ...key);
+    });
+
+    expect(
+      await store.set(
+        chatOf('new', 2, [question('m1', 'look', [image(5_000)])]),
+      ),
+    ).toEqual({ status: 'attachments-removed' });
+
+    expect(urlsOf((await reload('new')).get('new'))).toEqual(['']);
+    expect(urlsOf((await reload('old')).get('old'))).toEqual([image(6_000)]);
+  });
+
   it('goes on in memory when nothing can be stored', async () => {
     vi.stubGlobal('indexedDB', undefined);
     const store = await reload();
@@ -471,6 +596,31 @@ describe('two tabs', () => {
       expect(getCustomEndpointApiKey('/chat/a')).toBe(customKey);
     },
   );
+
+  it('keep a change that could not be stored when the other tab saves the chat', async () => {
+    const owner = `${OWNER} unsaved`;
+    const here = await reload(undefined, owner);
+    await here.set(chatOf('a', 1));
+    const onChange = openPageOn(here, 'a');
+    const there = await reload('a', owner);
+    const unsaved = chatOf('a', 2, [question('m2', 'only here')]);
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(() => {
+        throw quotaError();
+      });
+    expect(await here.set(unsaved)).toMatchObject({ status: 'failed' });
+    put.mockRestore();
+
+    await there.set(chatOf('a', 3, [question('m3', 'only there')]));
+    await waitFor(() =>
+      expect(here.getSummaries()[0].updatedAt).toBe(chatOf('a', 3).updatedAt),
+    );
+    await here.set(chatOf('b', 4));
+
+    expect(here.get('a')).toEqual(unsaved);
+    expect(onChange).not.toHaveBeenCalledWith(expect.anything());
+  });
 
   it('forget a chat the other tab removed, unless it is open here', async () => {
     const tabA = await reload();

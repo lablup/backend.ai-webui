@@ -554,8 +554,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     hasUnstoredAnswerRef.current = false;
   }, [useChatId]);
 
+  const hadMessagesRef = useRef(false);
   useEffect(() => {
-    if (chat.messages.length > 0) {
+    // Another tab can have cleared the chat. A new chat starts empty as well,
+    // and its first question is shown before it is stored.
+    const isCleared = hadMessagesRef.current && chat.messages.length === 0;
+    hadMessagesRef.current = chat.messages.length > 0;
+    if (chat.messages.length > 0 || isCleared) {
       const hasUnstoredAnswer = hasUnstoredAnswerRef.current;
       setMessages((shownMessages) => {
         const lastShown = shownMessages.at(-1);
