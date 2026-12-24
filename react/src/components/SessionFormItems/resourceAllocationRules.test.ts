@@ -469,25 +469,29 @@ describe('applyRule — user events', () => {
     }
   });
 
-  it('a preset picked before the slots load keeps its label, and in free mode ends up as if picked after', () => {
-    const group = (...acceleratorSlotsInRG: string[]) => ({
-      slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
-      acceleratorSlotsInRG,
-    });
-    for (const [accelerators, slots] of [
-      [{ 'cuda.device': '0' }, group('cuda.shares', 'cuda.device')],
-      [{ 'cuda.device': '0' }, group('cuda.shares')],
+  it('a preset picked before the slots load keeps its label and its accelerator amount', () => {
+    const cases: Array<[Record<string, string>, string[], number | undefined]> =
       [
-        { 'cuda.device': '0', 'cuda.shares': '0' },
-        group('cuda.shares', 'cuda.device'),
-      ],
-      [
-        { 'cuda.device': '2', 'cuda.shares': '1' },
-        group('cuda.shares', 'cuda.device'),
-      ],
-      [{ 'cuda.unified': '0' }, group()],
-      [{ 'cuda.unified': '1' }, group('cuda.shares', 'cuda.unified')],
-    ] as const) {
+        [{ 'cuda.device': '0' }, ['cuda.shares', 'cuda.device'], 0],
+        [{ 'cuda.device': '0' }, ['cuda.shares'], 0],
+        [
+          { 'cuda.device': '0', 'cuda.shares': '0' },
+          ['cuda.shares', 'cuda.device'],
+          0,
+        ],
+        [
+          { 'cuda.shares': '0', 'cuda.device': '2' },
+          ['cuda.shares', 'cuda.device'],
+          2,
+        ],
+        [
+          { 'cuda.device': '2', 'cuda.shares': '1' },
+          ['cuda.shares', 'cuda.device'],
+          2,
+        ],
+        [{ 'cuda.unified': '1' }, ['cuda.shares', 'cuda.unified'], undefined],
+      ];
+    for (const [accelerators, acceleratorSlotsInRG, amount] of cases) {
       for (const mode of ['free', 'preset-only'] as const) {
         const preset = {
           id: 'p-picked',
@@ -497,39 +501,99 @@ describe('applyRule — user events', () => {
           allocatable: true,
         } as ResourcePreset;
         const ctx = { mode, image: cpuImage, presets: [preset] };
-        const loading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
+        // The type of the preset picked before must not stay behind.
         const values = makeValues({
-          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+          resource: {
+            cpu: 1,
+            mem: '1g',
+            shmem: '64m',
+            acceleratorType: 'cuda.unified',
+          },
           allocationPreset: 'p-picked',
         });
-        const pickThenSettle = (pickedWith: Partial<RuleContext>) => {
-          const picked = written(
+        const picked = written(
+          values,
+          applyRule(
             values,
-            applyRule(
-              values,
-              { type: 'user.selectPreset', id: 'p-picked' },
-              makeCtx({ ...ctx, ...pickedWith }),
-            ),
-          );
-          return written(
+            { type: 'user.selectPreset', id: 'p-picked' },
+            makeCtx({ ...ctx, slotsInRG: undefined, acceleratorSlotsInRG: [] }),
+          ),
+        );
+        const settled = written(
+          picked,
+          applyRule(
             picked,
-            applyRule(picked, dataChanged, makeCtx({ ...ctx, ...slots })),
-          );
-        };
-        const early = pickThenSettle(loading);
-        if (mode === 'free') {
-          expect(early).toEqual(pickThenSettle(slots));
-        }
-        expect(early.resource).toMatchObject({ cpu: 2, mem: '4g' });
-        // Never a type the group lacks: the session would be tagged with it.
-        if (early.resource?.acceleratorType) {
-          expect(slots.acceleratorSlotsInRG).toContain(
-            early.resource.acceleratorType,
-          );
-        }
-        expect(early.allocationPreset).toBe('p-picked');
+            dataChanged,
+            makeCtx({
+              ...ctx,
+              slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
+              acceleratorSlotsInRG,
+            }),
+          ),
+        );
+        expect(settled.allocationPreset).toBe('p-picked');
+        expect(settled.resource).toMatchObject({ cpu: 2, mem: '4g' });
+        expect(settled.resource?.accelerator).toBe(amount);
+        expect(settled.resource?.acceleratorType === 'cuda.unified').toBe(
+          'cuda.unified' in accelerators,
+        );
       }
     }
+  });
+
+  it('a preset label turns custom on an accelerator that no pick of it writes', () => {
+    const labelOn = (
+      accelerators: Record<string, string>,
+      acceleratorType: string,
+      accelerator?: number,
+    ) => {
+      const preset = {
+        id: 'p-picked',
+        name: 'e-picked',
+        resource_slots: { cpu: '2', mem: String(4 * GiB), ...accelerators },
+        shared_memory: null,
+        allocatable: true,
+      } as ResourcePreset;
+      const values = makeValues({
+        resource: {
+          cpu: 2,
+          mem: '4g',
+          shmem: '1g',
+          acceleratorType,
+          accelerator,
+        },
+        allocationPreset: 'p-picked',
+      });
+      return written(
+        values,
+        applyRule(
+          values,
+          { type: 'user.toggleAutoShmem', on: false },
+          makeCtx({
+            image: cpuImage,
+            presets: [preset],
+            slotsInRG: [
+              'cpu',
+              'mem',
+              'cuda.shares',
+              'cuda.device',
+              'cuda.unified',
+            ],
+            acceleratorSlotsInRG: [
+              'cuda.shares',
+              'cuda.device',
+              'cuda.unified',
+            ],
+          }),
+        ),
+      ).allocationPreset;
+    };
+    const two = { 'cuda.device': '2', 'cuda.shares': '1' };
+    expect(labelOn(two, 'cuda.shares', 1)).toBe('p-picked');
+    expect(labelOn(two, 'cuda.device', 2)).toBe('p-picked');
+    expect(labelOn(two, 'cuda.device', 1)).toBe('custom');
+    expect(labelOn(two, 'cuda.shares', 0)).toBe('custom');
+    expect(labelOn({ 'cuda.device': '0' }, 'cuda.unified')).toBe('custom');
   });
 
   it('a value edited after an early pick still turns the preset into custom', () => {

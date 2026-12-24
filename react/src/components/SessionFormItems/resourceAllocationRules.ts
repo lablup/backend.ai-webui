@@ -277,7 +277,12 @@ const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
         ctx.acceleratorSlotsInRG,
         (name) => acceleratorSlots[name] !== undefined,
       )
-    : _.findKey(acceleratorSlots, (value) => Number(value) > 0);
+    : (_.findKey(acceleratorSlots, (value) => Number(value) > 0) ??
+      // A unified type tags the session even with no amount.
+      _.find(
+        _.keys(acceleratorSlots),
+        (name) => !isUnifiedAcceleratorSlot(name),
+      ));
   const mem = convertToBinaryUnit(slots.mem || 0, 'g', 2)?.value;
   const hasPresetShmem =
     !!preset.shared_memory && Number(preset.shared_memory) > 0;
@@ -401,27 +406,6 @@ const relabelRestoredAllocation = (draft: Draft, ctx: RuleContext) => {
     findPresetOn(draft.resource, getAllocatablePresets(ctx), ctx)?.id ?? null;
 };
 
-/**
- * A preset picked before the slots loaded has a guessed accelerator, since the
- * group's slot order was unknown. Give it the one a pick writes now. Free
- * mode only: preset-only never rewrites a preset's values (ADR 0016 §5).
- */
-const completeEarlyPick = (draft: Draft, ctx: RuleContext) => {
-  const preset = _.find(ctx.presets, { id: draft.allocationPreset ?? '' });
-  if (!preset || matchesPreset(draft.resource, preset, ctx) !== false) return;
-  const early = getPresetResourceFields(preset, {
-    ...ctx,
-    slotsInRG: undefined,
-  }).resource;
-  if (!matchesFields(draft.resource, _.omit(early, 'shmem'))) return;
-  const { accelerator, acceleratorType } = getPresetResourceFields(
-    preset,
-    ctx,
-  ).resource;
-  draft.resource.accelerator = accelerator;
-  draft.resource.acceleratorType = acceleratorType;
-};
-
 const applyDataChanged = (
   draft: Draft,
   values: ResourceValues,
@@ -437,7 +421,6 @@ const applyDataChanged = (
   }
   if (ctx.mode !== 'free') relabelRestoredAllocation(draft, ctx);
   if (!hasFreeValues(draft, ctx)) return;
-  completeEarlyPick(draft, ctx);
   syncAcceleratorType(draft, supportedTypes, ctx);
   if (ctx.mode === 'free' && draft.allocationPreset === 'minimum-required') {
     applyMinimumRequired(draft, ctx);
@@ -558,7 +541,13 @@ const deriveAllocationPreset = (
   }
   const preset = _.find(ctx.presets, (preset) => preset.id === label);
   if (!preset) return label;
-  return matchesPreset(resource, preset, ctx) === false ? 'custom' : label;
+  if (matchesPreset(resource, preset, ctx) !== false) return label;
+  // A pick made while the slots loaded may hold another of the preset's slots.
+  const earlyPick = getPresetResourceFields(preset, {
+    ...ctx,
+    slotsInRG: undefined,
+  }).resource;
+  return matchesFields(resource, _.omit(earlyPick, 'shmem')) ? label : 'custom';
 };
 
 const diff = (values: ResourceValues, draft: Draft): RulePatch => {
