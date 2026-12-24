@@ -79,7 +79,7 @@ const isIpHost = (hostname: string) =>
  * rules: a cookie scoped to a public suffix (`com`, `co.kr`, `github.io`) is
  * refused, so the shortest suffix that accepts one is the registrable domain.
  * `null` when none does (IP hosts, single labels such as `localhost`, cookies
- * blocked).
+ * blocked) or when `hostname` is a public suffix itself.
  */
 export const resolveRegistrableDomain = (
   hostname: string,
@@ -91,16 +91,25 @@ export const resolveRegistrableDomain = (
   // A fresh value per probe, so a probe cookie left by another host does not
   // read as this write being accepted.
   const value = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  const write = (probeValue: string, attributes: string) => {
+    cookieJar.cookie = `${SITE_PROBE_COOKIE}=${probeValue}; ${attributes}path=/; SameSite=Lax`;
+  };
+  const has = (probeValue: string) =>
+    cookieJar.cookie
+      .split(';')
+      .some((entry) => entry.trim() === `${SITE_PROBE_COOKIE}=${probeValue}`);
   for (let i = labels.length - 2; i >= 0; i--) {
     const candidate = labels.slice(i).join('.');
-    cookieJar.cookie = `${SITE_PROBE_COOKIE}=${value}; domain=${candidate}; path=/; SameSite=Lax`;
-    const accepted = cookieJar.cookie
-      .split(';')
-      .some((entry) => entry.trim() === `${SITE_PROBE_COOKIE}=${value}`);
-    if (accepted) {
-      cookieJar.cookie = `${SITE_PROBE_COOKIE}=; domain=${candidate}; path=/; max-age=0`;
-      return candidate;
-    }
+    const scope = `domain=${candidate}; `;
+    write(value, scope);
+    if (!has(value)) continue;
+    // A host that is itself a public suffix gets a host-only cookie instead of
+    // a refusal (RFC 6265, 5.3 step 5), and a second host-only write replaces it.
+    write(`${value}h`, '');
+    const isDomainCookie = has(value);
+    write('', 'max-age=0; ');
+    write('', `${scope}max-age=0; `);
+    return isDomainCookie ? candidate : null;
   }
   return null;
 };
