@@ -39,7 +39,6 @@ interface UserFolderPermissionPanelV2Props {
 const UserFolderPermissionPanelV2: React.FC<
   UserFolderPermissionPanelV2Props
 > = ({ storageVolumeFrgmt }) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

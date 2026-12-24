@@ -36,7 +36,6 @@ type PluginPathInputProps = (SingleProps | MultipleProps) & {
  * An invalid entry shows the error state and is not committed.
  */
 const PluginPathInput: React.FC<PluginPathInputProps> = (props) => {
-  'use memo';
   const text = props.multiple ? props.value.join(', ') : props.value;
   // The value an entry was rejected against; a new value (a reset) clears it.
   const [rejectedFor, setRejectedFor] = useState<string | null>(null);

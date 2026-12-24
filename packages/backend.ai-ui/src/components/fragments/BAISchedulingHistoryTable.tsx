@@ -33,7 +33,6 @@ const BAISchedulingHistoryTable = ({
   onExpandModeChange,
   ...rest
 }: BAISchedulingHistoryTableProps) => {
-  'use memo';
   const histories = useFragment(
     graphql`
       fragment BAISchedulingHistoryTableFragment on SessionSchedulingHistory

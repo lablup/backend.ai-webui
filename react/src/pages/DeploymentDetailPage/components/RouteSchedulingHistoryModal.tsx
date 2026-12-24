@@ -76,7 +76,6 @@ const RouteSchedulingHistoryModal = ({
   onCancel,
   ...modalProps
 }: RouteSchedulingHistoryModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [filter, setFilter] = useState<RouteHistoryFilter>();

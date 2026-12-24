@@ -36,9 +36,9 @@ the scope is tagged Pre-existing and goes to a follow-up issue.
 Report these. Each points at the rule that defines it; cite the rule in the finding.
 
 - **A component renders wrong or not at all.** A fragment spread missing from the parent query,
-  a field read that the fragment does not select, a component or hook body without `'use memo'`
-  as its first statement, or a Suspense boundary that hides a card header or flashes the fallback
-  on a background refetch. (`.github/instructions/react.instructions.md` — Relay, React Compiler;
+  a field read that the fragment does not select, a compiled component (no `'use no memo'`) that
+  reads form values or the clock during render, or a Suspense boundary that hides a card header or
+  flashes the fallback on a background refetch. (`.github/instructions/react.instructions.md` — Relay, React Compiler;
   `.claude/rules/use-bai-card.md` — Suspense pairing.)
 - **A component wraps its own suspension.** A component returns `<Suspense>` around its own output,
   or its file adds a twin, helper or render function that does it for it, or a return is reshaped

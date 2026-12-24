@@ -96,8 +96,6 @@ const VFOLDER_STATUS_OPTIONS = [
 ] as const;
 
 const AdminVFolderNodeListPage: React.FC = (props) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { admin } = useWebUIThemes();
   const isLabelable = useIsLabelableEntityType('vfolder');
@@ -579,7 +577,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           </VStack>
         </BAICard>
         <DeleteVFolderModalV2
-          vfolderFrgmts={selectedFolderList}
+          vfolderNodesFrgmt={selectedFolderList}
           open={isOpenDeleteModal}
           onRequestClose={(success, failedIds) => {
             if (success) {
@@ -595,7 +593,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           }}
         />
         <RestoreVFolderModalV2
-          vfolderFrgmts={selectedFolderList}
+          vfolderNodesFrgmt={selectedFolderList}
           open={isOpenRestoreModal}
           onRequestClose={(success) => {
             if (success) {
@@ -606,7 +604,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           }}
         />
         <DeleteForeverVFolderModalV2
-          vfolderFrgmts={selectedFolderList}
+          vfolderNodesFrgmt={selectedFolderList}
           open={isOpenDeleteForeverModal}
           onRequestClose={(success) => {
             if (success) {

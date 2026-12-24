@@ -48,7 +48,6 @@ const BAICheckbox: React.FC<BAICheckboxProps> = ({
   onChange,
   ...restProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const inlineLabel = label ?? nodeToAccessibleLabel(children);

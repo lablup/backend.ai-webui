@@ -59,7 +59,6 @@ const BAITabList: React.FC<BAITabListProps> = ({
   children,
   ...tabListProps
 }) => {
-  'use memo';
   const isCard = type === 'card';
   return (
     <TabList

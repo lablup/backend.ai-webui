@@ -61,7 +61,6 @@ const GpuUtilizationEmpty: React.FC<{
   title: string;
   actions?: React.ReactNode;
 }> = ({ title, actions }) => {
-  'use memo';
   return (
     <EmptyState
       isCompact
@@ -90,7 +89,6 @@ const GpuUtilizationChart: React.FC<{
   label: string;
   fetchKey: string;
 }> = ({ presetId, source, allowedGroupLabels, timeRange, label, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
   // The axis, the parsing and the refresh key follow the same deferred inputs the query runs on.
@@ -227,7 +225,6 @@ const NodeGpuUtilization: React.FC<{
   /** Called with the source of the preset charted, or null when there is none. */
   onSourceChange: (source: GpuUtilSource | null) => void;
 }> = ({ timeRange, label, fetchKey, onSourceChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isCreatingPreset, setIsCreatingPreset] = useState(false);
   // A created preset is a new list member the store cannot know about, so the list refetches.
@@ -318,7 +315,6 @@ const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const title = t('dashboard.card.NodeGpuUtilization');
   const [chartedSource, setChartedSource] = useState<GpuUtilSource | null>(

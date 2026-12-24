@@ -5,6 +5,8 @@
 import { startTransition, useEffect, useState } from 'react';
 
 export const encodeAsync = async (str: string) => {
+  if (!str) return 0;
+
   const { encode } = await import('gpt-tokenizer');
 
   return encode(str).length;
@@ -16,7 +18,6 @@ export const encodeAsync = async (str: string) => {
 export const tokenCounter = { encodeAsync };
 
 export const useTokenCount = (input: string = '') => {
-  'use memo';
   const [value, setNum] = useState(0);
 
   useEffect(() => {

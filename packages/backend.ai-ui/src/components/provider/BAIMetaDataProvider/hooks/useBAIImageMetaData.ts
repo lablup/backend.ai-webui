@@ -17,7 +17,6 @@ import { use } from 'react';
  * they fall back to sensible defaults (`default.png` icon, identity aliasing).
  */
 const useBAIImageMetaData = () => {
-  'use memo';
   const metadata = use(BAIImageMetaDataContext);
   const resolveIconPath = useBAIIconPath();
 

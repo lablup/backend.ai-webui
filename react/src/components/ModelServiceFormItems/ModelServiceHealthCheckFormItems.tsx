@@ -43,7 +43,6 @@ interface ModelServiceHealthCheckFormItemsProps {
 const ModelServiceHealthCheckFormItems: React.FC<
   ModelServiceHealthCheckFormItemsProps
 > = ({ namePrefix, placeholders }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const placeholder = <K extends keyof HealthCheckFieldValues>(field: K) =>

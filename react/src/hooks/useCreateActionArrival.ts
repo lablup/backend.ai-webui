@@ -18,8 +18,6 @@ export const useCreateActionArrival = (
   // While false the arrival waits; it fires once this turns true.
   isReady: boolean = true,
 ): void => {
-  'use memo';
-
   // Read from the router, not nuqs: nuqs applies the palette's navigation in a
   // transition, which React holds back while any async action is pending.
   const location = useWebUILocation();

@@ -155,7 +155,6 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
@@ -674,10 +673,12 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
           setDeletingResourceGroup(undefined);
         }}
       />
-      <ResourceGroupSettingModal
-        open={openCreateModal}
-        onRequestClose={closeCreateSettingModal}
-      />
+      <BAIUnmountAfterClose>
+        <ResourceGroupSettingModal
+          open={openCreateModal}
+          onRequestClose={closeCreateSettingModal}
+        />
+      </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <ResourceGroupDetailDrawer
           open={isDrawerOpen}

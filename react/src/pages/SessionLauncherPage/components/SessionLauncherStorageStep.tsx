@@ -25,7 +25,6 @@ const SessionLauncherStorageStep: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
   project: ProjectContext;
 }> = ({ form, project }) => {
-  'use memo';
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const mountConfigInputRef = useRef<BAIVFolderMountConfigInputRef>(null);
 

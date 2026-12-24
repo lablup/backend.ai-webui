@@ -24,6 +24,15 @@ Click the `Start Session` button to start a new compute session.
 
 ![](../images/launch_session_type.webp)
 
+:::note
+If no resource group that can run sessions is assigned to the current project
+(SFTP-only resource groups do not count), the start button on the 'Create a Session' card and the `Start Session` button above the session list
+are disabled. Hovering over either button shows "Unavailable because no resource
+group is assigned to this project." Ask your administrator to assign a resource
+group to the project. Administrators can find how to do this in
+[Manage resource group](#manage-resource-group).
+:::
+
 <a id="session-type"></a>
 
 ### Session Type
@@ -214,6 +223,13 @@ Data in those folders can also be reused by mounting it when creating another co
 
 Users can specify the storage folders to mount in the compute session with the
 folder selector.
+
+The folder list shows the project that owns each folder. An **Invited** label
+marks a folder shared from a project other than the current project and your
+personal project. If you have no access to that project, `-` appears instead
+of its name.
+
+![=700px](../images/launch_session_folder_selector.webp)
 
 Each selected folder is listed as a row with two path fields:
 

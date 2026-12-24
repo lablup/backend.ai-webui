@@ -47,6 +47,8 @@ interface SFTPServerButtonV2Props extends BAIButtonProps {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the button is disabled and shows this as its reason. */
+  disabledReason?: string;
 }
 
 const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
@@ -54,9 +56,9 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
   vfolderNodeFrgmt,
   project,
   noProjectTooltip,
+  disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (project === null) {
@@ -93,6 +95,7 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
       showTitle={showTitle}
       vfolderNodeFrgmt={vfolderNodeFrgmt}
       project={project}
+      disabledReason={disabledReason}
       {...buttonProps}
     />
   );
@@ -102,13 +105,18 @@ interface SFTPServerButtonWithProjectProps extends BAIButtonProps {
   showTitle: boolean;
   vfolderNodeFrgmt: SFTPServerButtonV2Fragment$key;
   project: ProjectContext;
+  disabledReason?: string;
 }
 
 const SFTPServerButtonWithProject: React.FC<
   SFTPServerButtonWithProjectProps
-> = ({ showTitle, vfolderNodeFrgmt, project, ...buttonProps }) => {
-  'use memo';
-
+> = ({
+  showTitle,
+  vfolderNodeFrgmt,
+  project,
+  disabledReason,
+  ...buttonProps
+}) => {
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
@@ -162,7 +170,9 @@ const SFTPServerButtonWithProject: React.FC<
   );
 
   const getTooltipTitle = () => {
-    if (!hasAccessPermission) {
+    if (disabledReason) {
+      return disabledReason;
+    } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (_.isEmpty(sftpScalingGroupsByProject)) {
       return t('data.explorer.NoSFTPSupportingScalingGroup');
@@ -217,7 +227,8 @@ const SFTPServerButtonWithProject: React.FC<
           disabled={
             _.isEmpty(sftpScalingGroupsByProject) ||
             !systemSSHImage ||
-            !hasAccessPermission
+            !hasAccessPermission ||
+            !!disabledReason
           }
           // MAPPING §5: antd `Image preview={false}` is not a Thumbnail or a
           // Lightbox — with the preview off it is a plain 18px inline glyph,
@@ -293,7 +304,8 @@ const SFTPServerButtonWithProject: React.FC<
             isDisabled:
               _.isEmpty(sftpScalingGroupsByProject) ||
               !systemSSHImage ||
-              !hasAccessPermission,
+              !hasAccessPermission ||
+              !!disabledReason,
           }}
           hasChevron={false}
           alignment="end"

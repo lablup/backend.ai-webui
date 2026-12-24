@@ -24,16 +24,15 @@ interface RestoreVFolderModalV2Props extends Omit<
 > {
   /** App-level contract, kept: consumers outside this area use it. */
   open?: boolean;
-  vfolderFrgmts?: RestoreVFolderModalV2Fragment$key;
+  vfolderNodesFrgmt?: RestoreVFolderModalV2Fragment$key;
   onRequestClose?: (success: boolean) => void;
 }
 
 const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
-  vfolderFrgmts,
+  vfolderNodesFrgmt,
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -50,7 +49,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
         }
       }
     `,
-    vfolderFrgmts,
+    vfolderNodesFrgmt,
   );
 
   // TODO: replace this fan-out with a single bulk mutation once the manager

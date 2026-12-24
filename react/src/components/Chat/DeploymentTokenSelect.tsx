@@ -72,7 +72,6 @@ const DeploymentTokenSelectWithQuery: React.FC<
     deploymentId: string;
   }
 > = ({ deploymentId, currentProjectId, style, loading, ...props }) => {
-  'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);
@@ -209,7 +208,6 @@ const DeploymentTokenSelect: React.FC<DeploymentTokenSelectProps> = ({
   deploymentId,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);

@@ -94,7 +94,6 @@ const PanelRangeSelect: React.FC<PanelRangeSelectProps> = ({
   noPeriodLabel,
   ...inputProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // One clock for `max`, the presets and the value, so a preset still matches its span after the minute turns.
   const now = useIntervalValue(

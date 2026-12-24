@@ -55,7 +55,6 @@ const BAIRuntimeVariantPresetTable = ({
   onChangeOrder,
   ...tableProps
 }: BAIRuntimeVariantPresetTableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const presets = useFragment<BAIRuntimeVariantPresetTableFragment$key>(

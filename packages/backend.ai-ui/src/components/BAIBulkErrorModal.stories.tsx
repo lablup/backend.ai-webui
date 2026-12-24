@@ -1,5 +1,3 @@
-'use memo';
-
 import BAIBulkErrorModal from './BAIBulkErrorModal';
 import BAIButton from './BAIButton';
 import type { Meta, StoryObj } from '@storybook/react-vite';

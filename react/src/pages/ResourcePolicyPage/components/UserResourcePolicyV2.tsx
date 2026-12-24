@@ -116,7 +116,6 @@ const UserResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: UserResourcePolicyV2Props) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [fetchKey, updateFetchKey] = useFetchKey();

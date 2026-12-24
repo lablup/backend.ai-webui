@@ -29,7 +29,6 @@ const AgentDetailDrawer: React.FC<AgentDetailDrawerProps> = ({
   agentNodeFrgmt,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const [isPendingRefetch, startRefetchTransition] = useTransition();

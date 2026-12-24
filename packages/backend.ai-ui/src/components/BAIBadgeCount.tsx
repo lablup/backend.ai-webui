@@ -29,7 +29,6 @@ const BAIBadgeCount: React.FC<BAIBadgeCountProps> = ({
   title,
   ...countBadgeProps
 }) => {
-  'use memo';
   return (
     <CountBadge
       {...countBadgeProps}

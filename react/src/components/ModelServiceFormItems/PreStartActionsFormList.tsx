@@ -19,7 +19,6 @@ interface PreStartActionsFormListProps {
 const PreStartActionsFormList: React.FC<PreStartActionsFormListProps> = ({
   namePrefix,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

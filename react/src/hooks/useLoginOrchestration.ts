@@ -150,7 +150,6 @@ export function useLoginOrchestration({
   apiEndpoint,
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
-  'use memo';
   const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);

@@ -52,7 +52,6 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
   isDisabled,
   disabledReason,
 }) => {
-  'use memo';
   return (
     <PanelFrame title={title} icon={icon}>
       <BAIFlex direction="column" align="start" gap="sm">
@@ -74,7 +73,6 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
 
 /** Opens the launcher's recent history; a pick lands on the launcher's review step with that session's settings. */
 export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -118,7 +116,6 @@ export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartSessionPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -143,7 +140,6 @@ export const StartSessionPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartBatchSessionPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -179,7 +175,6 @@ export const StartBatchSessionPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -213,7 +208,6 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -256,7 +250,6 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
 };
 
 export const StartFromURLPanel: React.FC<PanelComponentProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const resourceGroupStatus = useResourceGroupStatusForCurrentProject();

@@ -26,11 +26,14 @@ import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import { toProjectContext } from '../types/projectContext';
+import { type ProjectContext, toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
 import { useFileUploadManager } from './FileUploadManager';
@@ -130,7 +133,6 @@ interface FolderExplorerProps extends Omit<
 const OwnershipProjectBanner: React.FC<{
   vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
 }> = ({ vfolderNodeFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   // Read in a fragment of its own: a share recipient can read the folder but
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
@@ -194,7 +196,6 @@ const toVFolderUuid = (vfolderID: string) =>
 // field error that nulled the node (FR-3997) apart from a folder the caller
 // cannot see, which comes back as a plain `null`.
 const useFolderExplorerQuery = (vfolderID: string) => {
-  'use memo';
   const { vfolderNode } = useLazyLoadQuery<FolderExplorerModalV2Query>(
     graphql`
       query FolderExplorerModalV2Query($vfolderId: UUID!) {
@@ -232,7 +233,6 @@ const useFolderExplorerQuery = (vfolderID: string) => {
 // context; elsewhere it narrows the ambient current project (interim state
 // until a page-owned opener exists).
 const usePageProject = () => {
-  'use memo';
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
   return {
@@ -243,29 +243,64 @@ const usePageProject = () => {
   };
 };
 
+// Separate component so a project-agnostic page never queries the ambient
+// project's resource groups.
+const ProjectFolderExplorerHeader: React.FC<{
+  vfolderNodeFrgmt: ComponentProps<
+    typeof FolderExplorerHeaderV2
+  >['vfolderNodeFrgmt'];
+  project: ProjectContext;
+}> = ({ vfolderNodeFrgmt, project }) => {
+  const { t } = useTranslation();
+  const { isMissing, isMissingIncludingSFTP } =
+    useResourceGroupStatusForCurrentProject();
+
+  return (
+    <FolderExplorerHeaderV2
+      vfolderNodeFrgmt={vfolderNodeFrgmt}
+      project={project}
+      fileBrowserDisabledReason={
+        isMissing
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+      // SFTP sessions run in SFTP resource groups, so those count here.
+      sftpDisabledReason={
+        isMissingIncludingSFTP
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+    />
+  );
+};
+
 const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   vfolderID,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
 
-  return vfolderNode ? (
+  if (!vfolderNode) return <span />;
+
+  return pageProject ? (
+    <ProjectFolderExplorerHeader
+      vfolderNodeFrgmt={vfolderNode}
+      project={pageProject}
+    />
+  ) : (
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
       // FileBrowser/SFTP buttons render disabled with the tooltip
       // below, and rename gating falls back to owner/super-admin.
-      project={pageProject}
+      project={null}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
           : undefined
       }
     />
-  ) : (
-    <span />
   );
 };
 
@@ -274,8 +309,6 @@ const FolderExplorerBody: React.FC<{
   /** The modal body element, used as the file drag-and-drop container. */
   bodyRef: React.RefObject<HTMLDivElement | null>;
 }> = ({ vfolderID, bodyRef }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { xl } = useBAIBreakpoint();
 
@@ -745,7 +778,6 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const bodyRef = useRef<HTMLDivElement | null>(null);
 

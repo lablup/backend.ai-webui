@@ -150,7 +150,6 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   allowClear,
   ...otherProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { errors = [], warnings = [] } = useContext(FormItemInputContext);
   const hasStatusMessages = errors.length > 0 || warnings.length > 0;

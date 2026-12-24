@@ -53,7 +53,6 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   defaultKernelId,
   ...modalProps
 }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const [copiedSessionId, setCopiedSessionId] = useState(false);
 

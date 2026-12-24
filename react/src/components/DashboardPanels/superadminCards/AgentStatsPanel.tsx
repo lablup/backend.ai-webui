@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const AgentStatsContent: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
-  'use memo';
   const data = useLazyLoadQuery<AgentStatsPanelQuery>(
     graphql`
       query AgentStatsPanelQuery {
@@ -27,7 +26,6 @@ const AgentStatsContent: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
 
 /** The cluster's total resources and agent counts, fetched only while the card is on the board. */
 const AgentStatsPanel: React.FC<PanelComponentProps> = ({ fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIBoardItemErrorBoundary

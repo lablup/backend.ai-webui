@@ -22,7 +22,6 @@ export const findSessionNameProblem = (
 export const useValidateSessionName = (
   currentName?: string | null,
 ): Exclude<FormItemProps['rules'], undefined> => {
-  'use memo';
   const { t } = useTranslation();
   return [
     {

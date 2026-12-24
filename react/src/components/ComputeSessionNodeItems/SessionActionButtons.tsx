@@ -108,7 +108,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   primaryAppOption,
   onAction,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
@@ -402,11 +401,13 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           </BAIUnmountAfterClose>
         )}
         {isVisible('containerCommit') && (
-          <ContainerCommitModal
-            sessionFrgmt={session}
-            open={openContainerCommitModal}
-            onRequestClose={() => setOpenContainerCommitModal(false)}
-          />
+          <BAIUnmountAfterClose>
+            <ContainerCommitModal
+              sessionFrgmt={session}
+              open={openContainerCommitModal}
+              onRequestClose={() => setOpenContainerCommitModal(false)}
+            />
+          </BAIUnmountAfterClose>
         )}
         {isVisible('sftp') && (
           <BAIUnmountAfterClose>
@@ -421,7 +422,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
         )}
         {isVisible('terminate') && (
           <TerminateSessionModal
-            sessionFrgmts={[session]}
+            sessionsFrgmt={[session]}
             open={openTerminateModal}
             onRequestClose={() => {
               setOpenTerminateModal(false);

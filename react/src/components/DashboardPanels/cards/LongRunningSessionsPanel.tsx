@@ -38,7 +38,6 @@ const LongRunningSessionTable: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ scope, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const openSessionDetail = useOpenSessionDetail();
   // Running longer than the card's range: created before the range began.
@@ -111,7 +110,6 @@ const LongRunningSessionsPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

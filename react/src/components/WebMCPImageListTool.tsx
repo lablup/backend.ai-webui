@@ -258,7 +258,6 @@ export const createListImagesTool = (
 });
 
 const WebMCPImageListToolRegistrar: React.FC = () => {
-  'use memo';
   const relayEnvironment = useRelayEnvironment();
   // Sanctioned global reader (ADR 0001): the images the current project reaches.
   const currentProject = useCurrentProjectValue();

@@ -34,7 +34,6 @@ const InteractiveLoginPage = () => {
 };
 
 const Children = () => {
-  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const [userInfo] = useCurrentUserInfo();
   const { pathname, search } = useLocation();

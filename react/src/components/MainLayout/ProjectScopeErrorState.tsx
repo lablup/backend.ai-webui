@@ -35,7 +35,6 @@ const ProjectScopeErrorState: React.FC<ProjectScopeErrorStateProps> = ({
   featureKey,
   extra,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (variant === 'no-projects') {

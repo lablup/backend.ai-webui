@@ -21,7 +21,6 @@ const tabParser = parseAsStringLiteral([
 
 /** Reads both saved documents: the public (pre-login) slice and the domain one. */
 const SavedWebUISettingList: React.FC = () => {
-  'use memo';
   const { id: domainId, name: domainName } = useCurrentDomain();
   const domainScope = { type: 'domain', id: domainId } as const;
   // One read per scope, one after the other (ADR 0033).
@@ -65,7 +64,6 @@ const SavedWebUISettingList: React.FC = () => {
 };
 
 const WebUISettingsPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);

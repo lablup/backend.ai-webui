@@ -60,7 +60,6 @@ const MineSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ projectId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListMineQuery>(
     graphql`
       query SessionListMineQuery(
@@ -105,7 +104,6 @@ const ProjectSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ projectId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListProjectQuery>(
     graphql`
       query SessionListProjectQuery(
@@ -147,7 +145,6 @@ const DomainSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ domainId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListDomainQuery>(
     graphql`
       query SessionListDomainQuery(
@@ -185,7 +182,6 @@ const DomainSessions: React.FC<
 
 /** One page of sessions in the card's scope, for the session list cards. */
 const SessionList: React.FC<SessionListProps> = ({ scope, ...props }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return <MineSessions projectId={scope.projectId} {...props} />;

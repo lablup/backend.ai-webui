@@ -27,8 +27,6 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
   tooltipTitle,
   description,
 }) => {
-  'use memo';
-
   const { token } = useTheme();
 
   const formattedPercent = toFixedFloorWithoutTrailingZeros(percent || 0, 1);

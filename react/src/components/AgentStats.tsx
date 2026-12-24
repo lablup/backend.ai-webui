@@ -63,7 +63,6 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
   extra,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
@@ -240,7 +239,6 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
 
 /** Cluster-wide agent totals; superadmins only (`agentStats`, `agentsV2`). */
 const AgentStats: React.FC<AgentStatsProps> = ({ queryRef, ...props }) => {
-  'use memo';
   const [data] = useRefetchableFragment(
     graphql`
       fragment AgentStatsFragment on Query

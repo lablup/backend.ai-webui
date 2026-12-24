@@ -14,7 +14,6 @@ interface ProjectAdminScopeAlertProps extends BAIAlertProps {}
 const ProjectAdminScopeAlert: React.FC<ProjectAdminScopeAlertProps> = (
   props,
 ) => {
-  'use memo';
   const { t } = useTranslation();
   // Project-admin pages live under `/project/:name/admin/*`; the route handle
   // marks them with `scope: 'projectAdmin'`. Reading the scope from the matched

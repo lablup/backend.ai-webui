@@ -14,7 +14,7 @@ const generatedDir = resolve(buiSrc, '__generated__');
  *
  * Mirrors `react/vitest.config.ts`: the same transform pipeline the real Vite
  * build uses (relay template-tag → require('./__generated__/...'), React
- * Compiler in annotation mode) is applied to tests, so a single source file
+ * Compiler) is applied to tests, so a single source file
  * produces the same compiled output under both `vite build` and `vitest`.
  *
  * BUI's main `vite.config.ts` handles the library build (dts, rollup entries,
@@ -32,11 +32,7 @@ export default defineConfig({
     ],
   },
 
-  plugins: [
-    react({ compiler: { compilationMode: 'annotation' } }),
-    relay({ module: 'esmodule' }),
-    svgr(),
-  ],
+  plugins: [react({ compiler: true }), relay({ module: 'esmodule' }), svgr()],
 
   test: {
     globals: true,

@@ -66,7 +66,6 @@ export const readReviewEnv = (): ReviewEnv | undefined => {
  * and `env` so a copied set says where it was reviewed.
  */
 const DevReviewRouteLabel: React.FC = () => {
-  'use memo';
   const matches = useMatches();
   const navigate = useWebUINavigate();
   const { i18n } = useTranslation();

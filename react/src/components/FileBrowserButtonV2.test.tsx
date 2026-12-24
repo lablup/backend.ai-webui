@@ -130,9 +130,14 @@ vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   };
 });
 
+const { mockFileBrowserImage } = vi.hoisted(() => ({
+  mockFileBrowserImage: vi.fn<() => string | null>(
+    () => 'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+  ),
+}));
+
 vi.mock('../hooks/useDefaultImagesWithFallback', () => ({
-  useDefaultFileBrowserImageWithFallback: () =>
-    'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+  useDefaultFileBrowserImageWithFallback: mockFileBrowserImage,
   useDefaultSystemSSHImageWithFallback: () => ({
     systemSSHImage: 'cr.backend.ai/stable/ssh:latest@x86_64',
   }),
@@ -145,8 +150,8 @@ const VFOLDER_GLOBAL_ID = btoa('VFolder:folder-0000');
 const TestRenderer: React.FC<{
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
-}> = ({ project, noProjectTooltip }) => {
-  'use memo';
+  disabledReason?: string;
+}> = ({ project, noProjectTooltip, disabledReason }) => {
   const data = useLazyLoadQuery<FileBrowserButtonV2TestQuery>(
     graphql`
       query FileBrowserButtonV2TestQuery($vfolderId: UUID!)
@@ -164,6 +169,7 @@ const TestRenderer: React.FC<{
       vfolderNodeFrgmt={data.vfolderV2}
       project={project}
       noProjectTooltip={noProjectTooltip}
+      disabledReason={disabledReason}
     />
   );
 };
@@ -171,6 +177,7 @@ const TestRenderer: React.FC<{
 const renderButton = (
   project: ProjectContextOrNull,
   noProjectTooltip?: string,
+  disabledReason?: string,
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolver = (operation: any) =>
@@ -221,6 +228,7 @@ const renderButton = (
             <TestRenderer
               project={project}
               noProjectTooltip={noProjectTooltip}
+              disabledReason={disabledReason}
             />
           </Suspense>
         </>
@@ -234,6 +242,10 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
   beforeEach(() => {
     mockCreateIfNotExists.mockClear();
     mockListHosts.mockClear();
+    mockFileBrowserImage.mockReset();
+    mockFileBrowserImage.mockReturnValue(
+      'cr.backend.ai/stable/filebrowser:21.02@x86_64',
+    );
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {
@@ -286,5 +298,50 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     // The session is created in exactly the passed project.
     expect(resources.project_id).toBe('passed-project-id');
     expect(resources).not.toHaveProperty('group_name');
+  });
+
+  it('disables the launch button and its options menu with the caller-provided reason', async () => {
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /ExecuteFileBrowser/,
+    });
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('button', { name: 'import.StartWithOptions' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the caller-provided reason before the missing-image one', async () => {
+    mockFileBrowserImage.mockReturnValue(null);
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /ExecuteFileBrowser/,
+    });
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('data.explorer.NoImagesSupportingFileBrowser'),
+    ).not.toBeInTheDocument();
   });
 });

@@ -19,7 +19,6 @@ const LoginModeSegmentedControl: React.FC<LoginModeSegmentedControlProps> = ({
   onConnectionModeChange,
   signinModeDisabled,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // `disabledMessage` is the whole control's, not a segment's: Astryx has no
   // per-item reason, and a disabled control swallows the hover an external

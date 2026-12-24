@@ -6,6 +6,7 @@
  `UserSettingsPage` unchanged — same setting groups, same `data-testid`s, same
  child modals — so the move from page to modal stays a UI change only.
 */
+import type { MyKeypairManagementModalQuery } from '../__generated__/MyKeypairManagementModalQuery.graphql';
 import { App } from '../app-shim';
 import { useMyAppConfig } from '../hooks/useAppConfig';
 import {
@@ -18,7 +19,9 @@ import {
 } from '../hooks/useCustomThemeConfig';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import MyKeypairManagementModal from './MyKeypairManagementModal';
+import MyKeypairManagementModal, {
+  MyKeypairManagementQuery,
+} from './MyKeypairManagementModal';
 import SSHKeypairManagementModal from './SSHKeypairManagementModal';
 import SettingList, { SettingGroup } from './SettingList';
 import ShellScriptEditModal, { ShellScriptType } from './ShellScriptEditModal';
@@ -33,10 +36,9 @@ import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useQueryLoader } from 'react-relay';
 
 const UserSettingsGeneralPane = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -86,8 +88,10 @@ const UserSettingsGeneralPane = () => {
   const [, setLanguage] = useBAISettingGeneralState('language');
   const [autoAutomaticUpdateCheck, setAutoAutomaticUpdateCheck] =
     useBAISettingUserState('automatic_update_check');
-  const [isOpenSSHKeypairInfoModal, { toggle: toggleSSHKeypairInfoModal }] =
-    useToggle(false);
+  const [isOpenSSHKeypairInfoModal, setIsOpenSSHKeypairInfoModal] =
+    useState(false);
+  const [myKeypairQueryRef, loadMyKeypairQuery, disposeMyKeypairQuery] =
+    useQueryLoader<MyKeypairManagementModalQuery>(MyKeypairManagementQuery);
   const [
     isOpenSSHKeypairManagementModal,
     { toggle: toggleSSHKeypairManagementModal },
@@ -323,7 +327,18 @@ const UserSettingsGeneralPane = () => {
             <Button
               icon={<Settings size="1em" />}
               label={t('button.Config')}
-              onClick={() => toggleSSHKeypairInfoModal()}
+              clickAction={async () => {
+                const variables: MyKeypairManagementModalQuery['variables'] = {
+                  filter: { isActive: true },
+                  orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+                  limit: 10,
+                  offset: 0,
+                };
+                loadMyKeypairQuery(variables, {
+                  fetchPolicy: 'network-only',
+                });
+                setIsOpenSSHKeypairInfoModal(true);
+              }}
             />
           ),
           showResetButton: false,
@@ -472,10 +487,17 @@ const UserSettingsGeneralPane = () => {
         showSearchBar
         hideGroupNav
       />
-      <MyKeypairManagementModal
-        open={isOpenSSHKeypairInfoModal}
-        onRequestClose={toggleSSHKeypairInfoModal}
-      />
+      {myKeypairQueryRef != null && (
+        <MyKeypairManagementModal
+          open={isOpenSSHKeypairInfoModal}
+          queryRef={myKeypairQueryRef}
+          onReload={loadMyKeypairQuery}
+          onRequestClose={() => {
+            setIsOpenSSHKeypairInfoModal(false);
+            disposeMyKeypairQuery();
+          }}
+        />
+      )}
       <SSHKeypairManagementModal
         open={isOpenSSHKeypairManagementModal}
         onRequestClose={toggleSSHKeypairManagementModal}

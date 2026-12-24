@@ -166,8 +166,6 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   serverEndpoint,
   endpointNotice,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
@@ -759,7 +757,6 @@ const ResetPasswordRequiredInline: React.FC<{
   onCancel: () => void;
   onOk: (newPassword: string) => void;
 }> = ({ open, username, currentPassword, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { logger } = useBAILogger();
@@ -927,7 +924,6 @@ const TOTPActivateInline: React.FC<{
   onCancel: () => void;
   onOk: () => void;
 }> = ({ open, totpRegistrationToken, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<TOTPActivateFormData>>(null);
@@ -1051,7 +1047,6 @@ const ChangePasswordEmailModal: React.FC<
     onClose: () => void;
   }
 > = ({ open, apiEndpoint, onClose, afterOpenChange, afterClose }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

@@ -94,7 +94,6 @@ const ProductAnalytics: React.FC<{ apiKey: string; apiHost: string }> = ({
   apiKey,
   apiHost,
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
 
   const start = useEffectEvent(() => {

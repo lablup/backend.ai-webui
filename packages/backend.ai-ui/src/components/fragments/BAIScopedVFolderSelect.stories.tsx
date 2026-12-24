@@ -112,7 +112,6 @@ const Sandbox: React.FC<SandboxProps> = ({
   folders = storyFolders,
   ...args
 }) => {
-  'use memo';
   const [value, setValue] = useState<string | Array<string> | null>(
     initialValue,
   );

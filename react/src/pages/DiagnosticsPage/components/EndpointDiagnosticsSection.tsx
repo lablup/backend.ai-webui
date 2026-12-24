@@ -20,8 +20,6 @@ const EndpointDiagnosticsSection: React.FC<EndpointDiagnosticsSectionProps> = ({
   onHasIssues,
   onResultsChange,
 }) => {
-  'use memo';
-
   const { results, isLoading } = useEndpointDiagnostics(fetchKey);
   const hasIssues = results.some((r) => r.severity !== 'passed');
 

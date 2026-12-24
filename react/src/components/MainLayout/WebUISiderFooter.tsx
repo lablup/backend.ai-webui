@@ -36,7 +36,6 @@ const styles = stylex.create({
  * (FR-3612); at most one instance is mounted at a time.
  */
 const WebUISiderFooter: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { rawThemeConfig } = useCustomThemeConfig();

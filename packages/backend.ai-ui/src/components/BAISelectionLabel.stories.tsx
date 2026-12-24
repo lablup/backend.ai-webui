@@ -1,5 +1,3 @@
-'use memo';
-
 import BAISelectionLabel from './BAISelectionLabel';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';

@@ -86,7 +86,6 @@ interface HuggingFaceModelPreviewProps {
 const HuggingFaceModelPreview: React.FC<HuggingFaceModelPreviewProps> = ({
   modelId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const debouncedModelId = useDebouncedDeferredValue(modelId ?? '', {
     wait: DEBOUNCE_MS,

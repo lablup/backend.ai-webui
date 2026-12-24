@@ -35,8 +35,6 @@ const AppLaunchConfirmationModal: React.FC<AppLaunchConfirmationModalProps> = ({
   allowedClientIps,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const session = useFragment(

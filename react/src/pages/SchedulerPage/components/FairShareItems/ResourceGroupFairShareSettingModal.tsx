@@ -36,8 +36,6 @@ interface ResourceGroupFairShareTableProps extends BAIModalProps {
 const ResourceGroupFairShareSettingModal: React.FC<
   ResourceGroupFairShareTableProps
 > = ({ resourceGroupNodeFrgmt, onRequestClose, ...modalProps }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();

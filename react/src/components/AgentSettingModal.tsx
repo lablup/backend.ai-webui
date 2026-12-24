@@ -22,17 +22,26 @@ import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
 
+export const AgentSettingQuery = graphql`
+  query AgentSettingModalQuery {
+    ...BAIAdminResourceGroupSelect_resourceGroupsFragment
+  }
+`;
+
 interface AgentSettingModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<AgentSettingModalQuery>;
   agentNodeFrgmt?: AgentSettingModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
 }
 
 const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
+  queryRef,
   agentNodeFrgmt = null,
   onRequestClose,
   ...modalProps
@@ -44,16 +53,9 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
     null,
   );
 
-  const queryRef = useLazyLoadQuery<AgentSettingModalQuery>(
-    graphql`
-      query AgentSettingModalQuery {
-        ...BAIAdminResourceGroupSelect_resourceGroupsFragment
-      }
-    `,
-    {},
-    {
-      fetchPolicy: 'network-only',
-    },
+  const resourceGroupsQuery = usePreloadedQuery<AgentSettingModalQuery>(
+    AgentSettingQuery,
+    queryRef,
   );
 
   const agent = useFragment(
@@ -83,6 +85,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
   return (
     <BAIModal
       {...modalProps}
+      // The component stays mounted to keep its resource group query; only the form resets.
+      unmountOnClose
       title={t('agent.AgentSetting')}
       onCancel={() => onRequestClose()}
       width={400}
@@ -137,7 +141,7 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
           <BAIAdminResourceGroupSelect
             label={t('agent.ResourceGroup')}
             isLabelHidden
-            queryRef={queryRef}
+            queryRef={resourceGroupsQuery}
           />
         </BAIFormItem>
         <BAIFormItem

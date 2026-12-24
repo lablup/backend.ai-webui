@@ -35,7 +35,7 @@ type Kernel = NonNullable<ConnectedKernelListFragment$data[number]>;
 
 interface ConnectedKernelListProps {
   kernelsFrgmt: ConnectedKernelListFragment$key;
-  sessionFrgmtForLogModal: ContainerLogModalFragment$key;
+  logModalSessionFrgmt: ContainerLogModalFragment$key;
   // fetchKey?: string;
   // get the project id of the session for <= v24.12.0.
   // projectId?: string | null;
@@ -43,9 +43,8 @@ interface ConnectedKernelListProps {
 
 const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
   kernelsFrgmt,
-  sessionFrgmtForLogModal,
+  logModalSessionFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [kernelIdForLogModal, setKernelIdForLogModal] = useState<string>();
 
@@ -173,7 +172,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
       <BAIUnmountAfterClose>
         <ContainerLogModal
           open={!!kernelIdForLogModal}
-          sessionFrgmt={sessionFrgmtForLogModal || null}
+          sessionFrgmt={logModalSessionFrgmt || null}
           defaultKernelId={kernelIdForLogModal}
           onCancel={() => {
             setKernelIdForLogModal(undefined);

@@ -17,8 +17,6 @@ interface WebServerConfigDiagnosticsSectionProps {
 const WebServerConfigDiagnosticsSection: React.FC<
   WebServerConfigDiagnosticsSectionProps
 > = ({ hidePassed = false, fetchKey, onHasIssues, onResultsChange }) => {
-  'use memo';
-
   const results = useWebServerConfigDiagnostics(fetchKey);
   const hasIssues = results.some((r) => r.severity !== 'passed');
 

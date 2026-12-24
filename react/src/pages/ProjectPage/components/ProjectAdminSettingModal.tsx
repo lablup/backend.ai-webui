@@ -253,7 +253,6 @@ const ProjectAdminSettingModal = ({
   onCancel,
   ...modalProps
 }: ProjectAdminSettingModalProps) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

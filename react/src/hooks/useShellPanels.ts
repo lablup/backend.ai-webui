@@ -20,7 +20,6 @@ export const webUIAssistantDrawerOpenState = atom(false);
 export const webUIAssistantToggleRequestState = atom(0);
 
 export const useNotificationDrawerState = () => {
-  'use memo';
   return useAtom(notificationDrawerOpenState);
 };
 
@@ -31,8 +30,6 @@ export const useSiderCollapsedState = (): [
   boolean,
   (value: SetStateAction<boolean>) => void,
 ] => {
-  'use memo';
-
   const [compactSidebarActive] = useBAISettingUserState('compact_sidebar');
   const [override, setOverride] = useAtom(siderCollapsedOverrideState);
 

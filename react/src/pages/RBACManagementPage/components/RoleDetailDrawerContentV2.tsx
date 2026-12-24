@@ -43,7 +43,6 @@ interface RoleDetailDrawerContentV2Props {
 const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
   roleNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const [activeTab, setActiveTab] = useState('permissions');

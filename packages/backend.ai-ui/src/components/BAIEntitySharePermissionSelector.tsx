@@ -89,7 +89,6 @@ const BIT_KEYS: Readonly<Record<BAIEntitySharePermissionBit, string>> = {
  * (a table cell, a summary line) with the same words the menu uses.
  */
 export const useEntitySharePermissionLabels = () => {
-  'use memo';
   const { t } = useBAIi18n();
   const bitLabel = (bit: BAIEntitySharePermissionBit) => t(BIT_KEYS[bit]);
   return {
@@ -143,7 +142,6 @@ const DEFAULT_BITS = ENTITY_SHARE_PERMISSION_PRESETS[2].bits;
 const BAIEntitySharePermissionSelector: React.FC<
   BAIEntitySharePermissionSelectorProps
 > = (props) => {
-  'use memo';
   const {
     value: _value,
     defaultValue: _defaultValue,
