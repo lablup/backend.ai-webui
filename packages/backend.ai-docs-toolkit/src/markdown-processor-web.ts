@@ -37,6 +37,7 @@ import {
 } from "./heading-ids.js";
 import {
   idPrefix,
+  pageSectionId,
   pageFile,
   pageHref,
   pageSlug,
@@ -252,7 +253,7 @@ function buildAnchorRegistryFromRendered(
           continue;
         }
         seen.add(id);
-        if (FRAME_IDS.has(id)) {
+        if (FRAME_IDS.has(id) || id === pageSectionId(chapter.slug)) {
           throw new Error(
             `${filePath}: the id "${id}" is used by the page itself, choose another one.`,
           );
@@ -358,6 +359,7 @@ function rewriteCrossPageLinks(
   sourceFile: string,
   multiPage: boolean,
   pageUrls: PageUrls,
+  sourceIds: boolean,
 ): string {
   const reportedAnchors = new Set<string>();
   return html.replace(/href="#([^"]+)"/g, (fullMatch, rawAnchorId: string) => {
@@ -378,7 +380,10 @@ function rewriteCrossPageLinks(
       }
     }
 
-    const entries = registry.anchors.get(anchorId);
+    // With ids as written, `#id` means this page, as in the source.
+    const entries = registry.anchors
+      .get(anchorId)
+      ?.filter((e) => !sourceIds || e.chapterSlug === currentChapterSlug);
     if (!entries || entries.length === 0) {
       if (!reportedAnchors.has(anchorId)) {
         reportedAnchors.add(anchorId);
@@ -901,6 +906,7 @@ export async function processMarkdownFilesForWeb(
         explicitIds,
         sourceHeadingId: sourceIds
           ? createHeadingIds([
+              pageSectionId(chapterSlug),
               ...htmlIds,
               ...explicitIds.filter((id) => id !== undefined),
             ])
@@ -976,6 +982,7 @@ export async function processMarkdownFilesForWeb(
       filePath,
       multiPage,
       pageUrls,
+      sourceIds,
     );
     if (idsBySlug) {
       chapter.htmlContent = rewriteFileLinks(
