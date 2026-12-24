@@ -680,7 +680,12 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(error.message.includes("Usage:") ? 2 : 1);
-});
+main().then(
+  // Exit once the output is flushed: an aborted fetch leaves a half-open
+  // connect that keeps the event loop alive for ~6 s more.
+  () => process.stdout.write("", () => process.exit()),
+  (error) => {
+    console.error(error.message);
+    process.exit(error.message.includes("Usage:") ? 2 : 1);
+  },
+);

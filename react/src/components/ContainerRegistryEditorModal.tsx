@@ -41,7 +41,7 @@ type RegistryFormInput = {
   allowed_group_ids?: string[];
 };
 
-export type ContainerRegistryEditorModalResult = {
+type ContainerRegistryEditorModalResult = {
   id: string;
   row_id?: string | null;
   registry_name: string;

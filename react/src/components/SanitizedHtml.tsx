@@ -5,7 +5,7 @@
 import type { DOMPurify } from 'dompurify';
 import React, { Suspense, use } from 'react';
 
-export interface SanitizedHtmlProps extends Omit<
+interface SanitizedHtmlProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
   'children' | 'dangerouslySetInnerHTML'
 > {

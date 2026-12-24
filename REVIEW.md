@@ -51,8 +51,12 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   `handle.access`.)
 - **An i18n key that does not exist.** A `t('…')` key absent from `resources/i18n/en.json`, or a
   BUI `comp:…` key absent from `packages/backend.ai-ui/src/locale/en.json` — the UI then shows the
-  raw key. Also `useTranslation` inside `packages/backend.ai-ui/src/**` (BUI uses `useBAIi18n()`,
-  FR-2986). (`.github/instructions/i18n.instructions.md`.)
+  raw key. When the PR changes either `en.json` or a translation call, run
+  `node scripts/check-i18n-keys.mjs` at the PR head: no CI workflow runs it, and it also finds a
+  key the PR removed or renamed while code the PR did not touch still reads it. Each line it
+  prints is a finding; for a removed key, post it on the `en.json` line. Also `useTranslation`
+  inside `packages/backend.ai-ui/src/**` (BUI uses `useBAIi18n()`, FR-2986).
+  (`.github/instructions/i18n.instructions.md`.)
 - **Two pagination modes in one connection call** — `first` + `offset`, `limit` + `after`, … on a
   `*V2` field fails only at runtime. (`.claude/rules/graphql-pagination.md`.)
 - **An irreversible action without typed confirmation.** Permanent delete, purge or terminate

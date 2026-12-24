@@ -3,10 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentDetailModalFragment$key } from '../__generated__/AgentDetailModalFragment.graphql';
-import {
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../helper';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Grid } from '@lablup/ui-common/Grid';
@@ -19,6 +15,8 @@ import {
   BAIModalProps,
   BAIProgressWithLabel,
   convertToBinaryUnit,
+  convertToDecimalUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';

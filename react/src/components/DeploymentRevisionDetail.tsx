@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
-import { convertToBinaryUnit } from '../helper';
 import { formatShellCommand } from '../helper/parseCliCommand';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
@@ -14,11 +13,11 @@ import './DeploymentRevisionDetail.css';
 import FolderLink from './FolderLink';
 import SourceCodeView from './SourceCodeView';
 import { Badge } from '@lablup/ui-common/Badge';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIId,
@@ -29,6 +28,7 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useBAIBreakpoint,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';
@@ -453,18 +453,8 @@ const DeploymentRevisionDetail: React.FC<{
         namedEnvironEntries.length > 0 ? (
           <SourceCodeView language="shell">
             {namedEnvironEntries
-              .map((entry) => {
-                // Render `KEY="VALUE"` with shell escaping so a value
-                // containing a literal `"`, `\`, `$`, backtick, or newline
-                // stays valid (and copy-pasteable) shell.
-                const value = (entry.value ?? '')
-                  .replace(/\\/g, '\\\\')
-                  .replace(/"/g, '\\"')
-                  .replace(/\$/g, '\\$')
-                  .replace(/`/g, '\\`')
-                  .replace(/\n/g, '\\n');
-                return `${entry.name}="${value}"`;
-              })
+              // The value as stored: no quotes or escapes added (#12022).
+              .map((entry) => `${entry.name}=${entry.value ?? ''}`)
               .join('\n')}
           </SourceCodeView>
         ) : (
@@ -601,9 +591,9 @@ const DeploymentRevisionDetail: React.FC<{
         label={{ position: 'start', width: screens.md ? 160 : 120 }}
       >
         {[...baseItems, ...modelItems].map((item) => (
-          <MetadataListItem key={item.key} label={item.label}>
+          <BAIMetadataListItem key={item.key} label={item.label}>
             {item.children}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         ))}
       </BAIMetadataList>
     </BAICard>

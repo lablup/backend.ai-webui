@@ -13,7 +13,11 @@ export const CREATE_ACTION_VALUE = 'add';
  * Arrival half of the `?action=add` contract: opens the page's create modal
  * once and strips the param, so a reload is not a second arrival.
  */
-export const useCreateActionArrival = (open: () => void): void => {
+export const useCreateActionArrival = (
+  open: () => void,
+  // While false the arrival waits; it fires once this turns true.
+  isReady: boolean = true,
+): void => {
   'use memo';
 
   // Read from the router, not nuqs: nuqs applies the palette's navigation in a
@@ -33,6 +37,6 @@ export const useCreateActionArrival = (open: () => void): void => {
   });
 
   useEffect(() => {
-    if (action === CREATE_ACTION_VALUE) arrive();
-  }, [action]);
+    if (isReady && action === CREATE_ACTION_VALUE) arrive();
+  }, [action, isReady]);
 };

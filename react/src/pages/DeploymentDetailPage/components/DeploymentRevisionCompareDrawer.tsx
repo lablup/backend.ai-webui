@@ -6,7 +6,6 @@ import type {
   DeploymentRevisionCompareDrawer_revision$data,
   DeploymentRevisionCompareDrawer_revision$key,
 } from '../../../__generated__/DeploymentRevisionCompareDrawer_revision.graphql';
-import { convertToBinaryUnit } from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import {
   diffRevisions,
@@ -30,6 +29,7 @@ import {
   BAITable,
   BAIText,
   type BAIColumnType,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CirclePlay, SquareDot, SquareMinus, SquarePlus } from 'lucide-react';
@@ -139,7 +139,7 @@ const styles = stylex.create({
   value: { wordBreak: 'break-all', whiteSpace: 'pre-wrap' },
 });
 
-export interface DeploymentRevisionCompareDrawerProps extends Omit<
+interface DeploymentRevisionCompareDrawerProps extends Omit<
   BAIDrawerProps,
   'title' | 'children' | 'extra'
 > {

@@ -24,7 +24,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import classNames from 'classnames';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 export type BAISessionPinwheelMeadowProps = BAISessionSceneBaseProps;

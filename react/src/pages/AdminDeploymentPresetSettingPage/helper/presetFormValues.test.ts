@@ -303,7 +303,7 @@ describe('splitExtraArgsFromEnviron', () => {
 describe('environWithCustomArgs', () => {
   const args = [
     { name: '--enforce-eager', value: '' },
-    { name: '--new-custom', value: 'abc 123' },
+    { name: '--new-custom', value: "'abc 123'" },
   ];
 
   it('adds the extra-args variable after the other variables', () => {

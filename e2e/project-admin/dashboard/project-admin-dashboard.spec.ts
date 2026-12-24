@@ -36,9 +36,8 @@ test.describe(
             'true',
           );
         });
-        await loginAsAdmin(page, request);
         // /summary replace-redirects to /project/:name/dashboard.
-        await navigateTo(page, 'summary');
+        await loginAsAdmin(page, request, { path: 'summary' });
         await expect(page).toHaveURL(/\/project\/[^/]+\/dashboard/, {
           timeout: WIDGET_TIMEOUT,
         });
@@ -49,70 +48,66 @@ test.describe(
         const projectSelector = page.getByRole('button', {
           name: 'Select Project',
         });
-        await expect(projectSelector).not.toHaveText('');
+        await expect(projectSelector).not.toHaveText('', {
+          timeout: WIDGET_TIMEOUT,
+        });
         selectedProject = (await projectSelector.innerText()).trim();
         await navigateTo(page, `project/${projectName}/admin/dashboard`);
         await expect(page).toHaveURL(adminDashboardUrl(projectName));
       });
 
-      test('Admin can view the project admin dashboard cards', async ({
-        page,
-      }) => {
-        // 1. Every default card of the project admin board is shown
-        for (const title of [
-          'Session Status',
-          'Pending Sessions',
-          'Resource Allocation',
-          'Deployments',
-          'Project Folders',
-          'Project Users',
-          'Audit Log',
-        ]) {
-          await expect(
-            page.getByRole('heading', { name: title, exact: true }),
-          ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+      // The switch is saved on the shared admin account's board.
+      const auditLogCard = (page: Page) =>
+        page
+          .locator('.uic-board-item')
+          .filter({
+            has: page.getByRole('heading', {
+              name: 'Audit Log',
+              exact: true,
+            }),
+          })
+          .first();
+      const failuresOnlySwitch = (page: Page) =>
+        auditLogCard(page).getByRole('switch', {
+          name: 'Show failures only',
+        });
+      test.afterEach(async ({ page }) => {
+        const toggle = failuresOnlySwitch(page);
+        if (await toggle.isVisible().catch(() => false)) {
+          await setFailuresOnly(page, toggle, false);
         }
-
-        // 2. The header project selector stays on the URL's project
-        await expect(page).toHaveURL(adminDashboardUrl(projectName));
-        await expect(
-          page.getByRole('button', { name: 'Select Project' }),
-        ).toHaveText(selectedProject);
       });
 
-      test.describe('Audit Log failures only', () => {
-        // The switch is saved on the shared admin account's board.
-        const auditLogCard = (page: Page) =>
-          page
-            .locator('.uic-board-item')
-            .filter({
-              has: page.getByRole('heading', {
-                name: 'Audit Log',
-                exact: true,
-              }),
-            })
-            .first();
-        const failuresOnlySwitch = (page: Page) =>
-          auditLogCard(page).getByRole('switch', {
-            name: 'Show failures only',
-          });
-        test.afterEach(async ({ page }) => {
-          const toggle = failuresOnlySwitch(page);
-          if (await toggle.isVisible().catch(() => false)) {
-            await setFailuresOnly(page, toggle, false);
+      test('Admin can view the project admin dashboard cards and toggle "Show failures only" on the Audit Log card', async ({
+        page,
+      }) => {
+        await test.step('every default card is shown on the URL project', async () => {
+          for (const title of [
+            'Session Status',
+            'Pending Sessions',
+            'Resource Allocation',
+            'Deployments',
+            'Project Folders',
+            'Project Users',
+            'Audit Log',
+          ]) {
+            await expect(
+              page.getByRole('heading', { name: title, exact: true }),
+            ).toBeVisible({ timeout: WIDGET_TIMEOUT });
           }
+          await expect(page).toHaveURL(adminDashboardUrl(projectName));
+          await expect(
+            page.getByRole('button', { name: 'Select Project' }),
+          ).toHaveText(selectedProject);
         });
 
-        test('Admin can toggle "Show failures only" on the project admin Audit Log card', async ({
-          page,
-        }) => {
-          // 1. Locate the "Audit Log" card, starting from the switch off
+        await test.step('toggle "Show failures only" on the Audit Log card', async () => {
           const widget = auditLogCard(page);
           await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
           const failuresOnly = failuresOnlySwitch(page);
           await setFailuresOnly(page, failuresOnly, false);
 
-          // 2. Turning the switch on reloads the list with the failure statuses
+          // Turning the switch on reloads the list with the failure statuses
           const filteredList = waitForGraphQL(
             page,
             'AuditLogPanelScopedListQuery',
@@ -127,7 +122,7 @@ test.describe(
             widget.getByRole('group', { name: 'Table' }).getByRole('table'),
           ).toBeVisible({ timeout: WIDGET_TIMEOUT });
 
-          // 3. Turning it off again saves the board without the filter
+          // Turning it off again saves the board without the filter
           await setFailuresOnly(page, failuresOnly, false);
           await expect(failuresOnly).not.toBeChecked();
         });

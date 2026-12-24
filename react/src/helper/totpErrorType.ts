@@ -4,7 +4,7 @@
  */
 import { extractErrorType } from '.';
 
-export type TotpActivationErrorMessageKey =
+type TotpActivationErrorMessageKey =
   | 'totp.RegistrationTokenExpired'
   | 'totp.RegistrationTokenInvalid'
   | 'totp.InvalidTotpCode'

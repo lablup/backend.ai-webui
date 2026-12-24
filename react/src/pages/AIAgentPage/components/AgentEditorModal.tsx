@@ -31,7 +31,7 @@ import {
   BAIModalProps,
   generateRandomString,
 } from 'backend.ai-ui';
-import { isEmpty, map, split, trim } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -71,7 +71,9 @@ const AgentTagsInput: React.FC<{
       value={(value ?? []).join(', ')}
       onChange={(text) =>
         onChange?.(
-          map(split(text, /[,\s]+/), trim).filter((tag) => !isEmpty(tag)),
+          _.map(_.split(text, /[,\s]+/), _.trim).filter(
+            (tag) => !_.isEmpty(tag),
+          ),
         )
       }
     />

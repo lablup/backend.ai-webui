@@ -6,7 +6,7 @@ import { useCustomThemeConfig } from '../hooks/useCustomThemeConfig';
 import { resolveRoleTheme } from './resolveRoleTheme';
 import type { DefinedTheme } from '@lablup/ui-common/theme';
 
-export interface WebUIThemes {
+interface WebUIThemes {
   brand: DefinedTheme;
   admin: DefinedTheme;
   secondary: DefinedTheme;

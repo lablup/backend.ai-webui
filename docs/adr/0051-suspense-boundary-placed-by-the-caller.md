@@ -1,5 +1,7 @@
 # 0051 — Suspense boundary placed by the caller
 
+> [ADR 0053](0053-preloaded-queries-for-click-opened-modals.md) narrows the **Caller** item of Decision section 1 for a modal whose query a button's action preloads: the caller still places the boundary, but mounts it before the click and never together with the modal.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.

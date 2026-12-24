@@ -80,7 +80,7 @@ interface QueryProps<TVariables, TData> {
 }
 
 /** Whose audit log a scope reads: the viewer's own actions, or a project and the entities in it. */
-export const auditLogScope = (
+const auditLogScope = (
   scope: Exclude<CardScope, { kind: 'domain' }>,
   userId: string,
 ): AuditLogScope =>
@@ -98,7 +98,7 @@ export const isClusterAuditScope = (scope: AuditLogScope | null | undefined) =>
   !!scope && _.isEmpty(scope.entity) && _.isEmpty(scope.triggeredUser);
 
 /** The superadmin page's audit log scope; null `domain` (any other page) reads nothing. */
-export const useDomainAuditScope = (
+const useDomainAuditScope = (
   domain: Pick<
     Extract<CardScope, { kind: 'domain' }>,
     'domainId' | 'domainName'

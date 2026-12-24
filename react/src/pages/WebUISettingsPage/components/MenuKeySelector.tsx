@@ -18,7 +18,7 @@ import {
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
-export interface MenuKeySelectorProps extends Omit<
+interface MenuKeySelectorProps extends Omit<
   BAIMultiSelectorProps,
   'options' | 'value' | 'onChange'
 > {

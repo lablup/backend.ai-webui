@@ -1,5 +1,72 @@
+import { listImageNamespacesViaApi } from '../../api/session';
 import { navigateTo } from '../../test-util';
 import { Page, Locator, expect } from '@playwright/test';
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Picks `image` (`registry/namespace/name:version-os@arch`) in the
+ * "Environments / Version" selects inside `scope`. An environment option reads
+ * the display name plus any non-standard namespace and accelerator tokens, so
+ * the image's own option is the one without another `name` image's namespace.
+ */
+export async function selectEnvironmentAndVersion(
+  page: Page,
+  scope: Locator | Page,
+  image: string,
+): Promise<void> {
+  const [reference, architecture = 'x86_64'] = image.split('@');
+  // The tag starts at the first ':' after the last '/': a registry may carry a port.
+  const tagAt = reference.indexOf(':', reference.lastIndexOf('/'));
+  const path = tagAt < 0 ? reference : reference.slice(0, tagAt);
+  const tag = tagAt < 0 ? '' : reference.slice(tagAt + 1);
+  const segments = path.split('/');
+  const key = segments[segments.length - 1];
+  const namespace = segments.slice(1, -1).join('/');
+  const [version, os = ''] = tag.split('-');
+  const others = (await listImageNamespacesViaApi(key)).filter(
+    (other) => other && other !== namespace,
+  );
+  const notOther = others.length
+    ? `(?!(${others.map(escapeRegExp).join('|')})(\\s|$))`
+    : '';
+  // The launcher hides these namespaces from the label; any other is a segment.
+  const ownSegment = ['lablup', 'cloud', 'stable'].includes(namespace)
+    ? ''
+    : `(?=.*\\s${escapeRegExp(namespace)}(\\s|$))`;
+
+  await scope.getByRole('button', { name: /^Environments \/ Version/ }).click();
+  await page
+    .getByRole('combobox', { name: 'Search options', exact: true })
+    .fill(key);
+  const envOption = page
+    .getByRole('listbox', { name: /^Environments \/ Version/ })
+    .getByRole('option', {
+      name: new RegExp(
+        `^${ownSegment}${escapeRegExp(key)}(\\s+${notOther}\\S+)*$`,
+        'i',
+      ),
+    });
+  await expect(envOption, `the ${namespace}/${key} environment`).toHaveCount(
+    1,
+    { timeout: 15000 },
+  );
+  await envOption.click();
+
+  const versionSelect = scope.locator('[id$="environments_version"]');
+  await versionSelect.click();
+  await page
+    .getByRole('option')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(version)}(?![\\d.])`) })
+    .filter({ hasText: architecture })
+    .filter({
+      hasText: new RegExp(os.replace(/^([a-z]+)(\d)/i, '$1\\s*$2'), 'i'),
+    })
+    .first()
+    .click();
+  await expect(versionSelect).toContainText(version);
+}
 
 /**
  * Configuration options for SessionLauncher
@@ -242,7 +309,7 @@ export class SessionLauncher {
    */
   getSessionRow(): Locator {
     return this.page
-      .locator('tr')
+      .getByRole('row')
       .filter({ hasText: this.options.sessionName });
   }
 
@@ -302,9 +369,10 @@ export class SessionLauncher {
     await this.page.getByRole('button', { name: 'Skip to review' }).click();
 
     // Step 10: Click Launch button
-    const launchButton = this.page
-      .locator('button')
-      .filter({ hasText: 'Launch' });
+    const launchButton = this.page.getByRole('button', {
+      name: 'Launch',
+      exact: true,
+    });
     await expect(launchButton).toBeEnabled({ timeout: 10000 });
     await launchButton.click();
 
@@ -362,7 +430,7 @@ export class SessionLauncher {
 
     // Step 3: Check if already terminated/terminating
     const currentStatus = sessionRow
-      .locator('td')
+      .getByRole('cell')
       .filter({ hasText: /TERMINATED|TERMINATING/ });
     const isAlreadyTerminated = await currentStatus
       .isVisible({ timeout: 1000 })
@@ -379,9 +447,9 @@ export class SessionLauncher {
     const sessionDetailDrawer = await this.openSessionDetailDrawer();
 
     // Step 5: Find and click terminate button
-    const terminateButton = sessionDetailDrawer
-      .getByRole('button')
-      .filter({ has: this.page.getByLabel('terminate') });
+    const terminateButton = sessionDetailDrawer.getByRole('button', {
+      name: 'Terminate Session',
+    });
 
     const terminateButtonVisible = await terminateButton
       .isVisible({ timeout: 3000 })
@@ -434,9 +502,7 @@ export class SessionLauncher {
     // and is moved to the "Finished" tab, so it will no longer be visible in the
     // "Running" tab. Waiting for the row to be hidden is more reliable than checking
     // for a specific status text that may appear on a different tab.
-    const updatedSessionRow = this.page
-      .locator('tr')
-      .filter({ hasText: this.options.sessionName });
+    const updatedSessionRow = this.getSessionRow();
     await expect(updatedSessionRow).not.toBeVisible({ timeout: 60000 });
   }
 
@@ -457,14 +523,10 @@ export class SessionLauncher {
     // Use navigateTo to bypass any open modals that may intercept pointer events
     // when clicking the menu item directly.
     await navigateTo(this.page, 'session');
-    // Wait for the session type tab list as a reliable page-ready indicator.
-    // The tablist (All / Interactive / Batch / Inference / Upload Sessions) is
-    // always rendered, even when no sessions exist or the data API returns an
-    // error. Unlike `.ant-table` or the hidden radio inputs, the tablist is
-    // always visible after navigation to the session page.
-    await expect(this.page.getByRole('tablist')).toBeVisible({
-      timeout: 10000,
-    });
+    // The session-type tabs render even with no sessions; a boot can take ~20 s.
+    await expect(
+      this.page.getByRole('navigation', { name: 'Tabs' }),
+    ).toBeVisible({ timeout: 60000 });
   }
 
   /**
@@ -479,10 +541,9 @@ export class SessionLauncher {
     const sessionNameLink = sessionRow.getByText(this.options.sessionName);
     await sessionNameLink.click();
 
-    // Wait for drawer to open
-    const sessionDetailDrawer = this.page
-      .locator('.ant-drawer')
-      .filter({ hasText: 'Session Info' });
+    const sessionDetailDrawer = this.page.getByRole('dialog', {
+      name: 'Session Info',
+    });
     await expect(sessionDetailDrawer).toBeVisible({ timeout: 10000 });
 
     return sessionDetailDrawer;
@@ -498,11 +559,9 @@ export class SessionLauncher {
   private async selectSessionType(): Promise<void> {
     const typeLabel =
       this.options.sessionType === 'interactive' ? 'Interactive' : 'Batch';
-    const radioButton = this.page
-      .locator('label')
-      .filter({ hasText: typeLabel })
-      .locator('input[type="radio"]');
-    await expect(radioButton).toBeVisible({ timeout: 10000 });
+    const radioButton = this.page.getByRole('radio', { name: typeLabel });
+    // The launcher's first render waits on a dozen serial queries.
+    await expect(radioButton).toBeVisible({ timeout: 60000 });
     await radioButton.check();
   }
 
@@ -510,7 +569,9 @@ export class SessionLauncher {
    * Fill the session name input
    */
   private async fillSessionName(): Promise<void> {
-    const sessionNameInput = this.page.locator('#sessionName');
+    const sessionNameInput = this.page.getByRole('textbox', {
+      name: 'Session Name',
+    });
     await expect(sessionNameInput).toBeVisible();
     await sessionNameInput.fill(this.options.sessionName);
   }
@@ -535,100 +596,48 @@ export class SessionLauncher {
     // TODO: Add schedule date configuration if needed
   }
 
-  /**
-   * Select the container image
-   *
-   * The image selection UI has two separate dropdowns:
-   * 1. Environment dropdown (combobox "Environments / Version"): options show display name
-   *    e.g., "Python" (standard namespaces like 'stable', 'lablup', 'cloud' are not shown as tags)
-   *    e.g., "Python [multiarch]" (non-standard namespaces are shown as purple tags)
-   * 2. Version dropdown (#environments_version): options show "3.9 | x86_64 | Ubuntu 20.04"
-   *
-   * For image strings like 'cr.backend.ai/stable/python:3.13-ubuntu24.04-amd64@x86_64':
-   * - imageKey: 'python' (last segment before ':')
-   * - namespacePrefix: 'stable' (segments between registry and imageKey)
-   * - versionMajorMinor: '3.13' (tag before first '-')
-   *
-   * Note: Standard namespaces ('lablup', 'cloud', 'stable') are not shown in the option text.
-   * Non-standard namespaces are shown as purple tags.
-   */
+  /** Select the container image (`options.image`). */
   private async selectImage(): Promise<void> {
-    const colonIndex = this.options.image.lastIndexOf(':');
-    const environmentPath =
-      colonIndex >= 0
-        ? this.options.image.substring(0, colonIndex)
-        : this.options.image;
-    const imageTag =
-      colonIndex >= 0 ? this.options.image.substring(colonIndex + 1) : '';
-
-    const pathSegments = environmentPath.split('/');
-    const imageKey = pathSegments[pathSegments.length - 1]; // e.g., 'python'
-    const namespacePrefix =
-      pathSegments.length > 2
-        ? pathSegments.slice(1, pathSegments.length - 1).join('/')
-        : '';
-
-    // Standard namespaces that are hidden from option display text
-    const hiddenNamespaces = ['lablup', 'cloud', 'stable'];
-    const isNamespaceHidden =
-      !namespacePrefix || hiddenNamespaces.includes(namespacePrefix);
-
-    // Step 1: Select the environment from the first dropdown
-    // The combobox label is "Environments / Version" with a Copy button appended
-    const environmentsSelect = this.page
-      .getByRole('combobox', { name: 'Environments' })
-      .first();
-    await environmentsSelect.click();
-    await environmentsSelect.fill(imageKey);
-
-    // For standard/hidden namespaces, options show only displayName (e.g., "Python")
-    // For non-standard namespaces, options show displayName + namespace tag (e.g., "Python [multiarch]")
-    const envOption = this.page
-      .getByRole('option')
-      .filter({
-        hasText: new RegExp(
-          isNamespaceHidden ? imageKey : namespacePrefix,
-          'i',
-        ),
-      })
-      .first();
-    await envOption.click();
-
-    // Step 2: Select the version from the second dropdown
-    const versionMajorMinor = imageTag.split('-')[0]; // e.g., '3.13'
-    if (versionMajorMinor) {
-      await this.page.locator('#environments_version').click();
-      const versionOption = this.page
-        .getByRole('option')
-        .filter({ hasText: versionMajorMinor })
-        .first();
-      await versionOption.click();
-    }
+    await selectEnvironmentAndVersion(this.page, this.page, this.options.image);
   }
 
   /**
    * Select the resource group
    */
   private async selectResourceGroup(): Promise<void> {
-    const resourceGroup = this.page.getByRole('combobox', {
-      name: 'Resource Group',
-    });
-    await expect(resourceGroup).toBeVisible({ timeout: 10000 });
-    await resourceGroup.fill(this.options.resourceGroup);
-    await this.page.keyboard.press('Enter');
+    const trigger = this.page
+      .getByText('Resource Group', { exact: true })
+      .locator('xpath=ancestor::*[.//button][1]')
+      .getByRole('button');
+    await expect(trigger).toBeVisible({ timeout: 20000 });
+    if ((await trigger.textContent())?.trim() === this.options.resourceGroup) {
+      return;
+    }
+    await trigger.click();
+    await this.page
+      .getByRole('option', { name: this.options.resourceGroup, exact: true })
+      .click();
+    await expect(trigger).toHaveText(this.options.resourceGroup);
   }
 
   /**
    * Select the resource preset
    */
   private async selectResourcePreset(): Promise<void> {
-    const resourcePreset = this.page.getByRole('combobox', {
+    const resourcePreset = this.page.getByRole('button', {
       name: 'Resource Presets',
     });
     await expect(resourcePreset).toBeVisible({ timeout: 10000 });
-    await resourcePreset.fill(this.options.resourcePreset);
+    await resourcePreset.click();
+    // 'minimum' picks the "Minimum requirements" allocation preset.
     await this.page
-      .getByRole('option', { name: this.options.resourcePreset })
+      .getByRole('option', {
+        name: new RegExp(
+          `^${this.options.resourcePreset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+          'i',
+        ),
+      })
+      .first()
       .click();
   }
 

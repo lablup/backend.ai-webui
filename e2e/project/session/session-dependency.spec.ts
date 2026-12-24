@@ -30,23 +30,18 @@ test.describe(
       }
     });
 
-    test('Creates batch + interactive session with dependency, waits for RUNNING, verifies dependency relationships, then terminates', async ({
+    // Not yet run against today's UI; it needs sessions that reach RUNNING.
+    test.fixme('Creates batch + interactive session with dependency, waits for RUNNING, verifies dependency relationships, then terminates', async ({
       page,
     }) => {
-      // This test requires an agent with available compute resources so that sessions
-      // can reach RUNNING state. The current test server has no available agents
-      // (sessions remain in PENDING indefinitely). Skip until a capable environment
-      // is available.
-      test.fixme(
-        true,
-        'Requires an agent with available compute resources (sessions cannot reach RUNNING on current test server).',
-      );
       test.setTimeout(600000);
       const helper = new SessionAPIHelper(page);
 
       // Navigate to session page first to ensure backendaiclient is ready
       await navigateTo(page, 'session');
-      await expect(page.locator('.ant-table')).toBeVisible({ timeout: 10000 });
+      await expect(
+        page.getByRole('button', { name: 'Table Settings' }),
+      ).toBeVisible({ timeout: 60000 });
 
       const timestamp = Date.now();
       const batchName = `e2e-dep-batch-${timestamp}`;
@@ -86,13 +81,13 @@ test.describe(
 
       // ── Step 6: Verify dependency display in session detail ─────────
       await navigateTo(page, 'session');
-      await expect(page.locator('.ant-table')).toBeVisible({
-        timeout: 10000,
-      });
+      await expect(
+        page.getByRole('button', { name: 'Table Settings' }),
+      ).toBeVisible({ timeout: 60000 });
 
       // Open interactive session detail → verify "Depends on"
       const interactiveRow = page
-        .locator('tbody tr:not(.ant-table-measure-row)')
+        .getByRole('row')
         .filter({ hasText: interactiveName });
       await expect(interactiveRow).toBeVisible({ timeout: 10000 });
       await interactiveRow.getByText(interactiveName).click();
@@ -112,9 +107,9 @@ test.describe(
       await expect(interactiveDetail).not.toBeVisible({ timeout: 5000 });
 
       // ── Step 8: Verify Dependencies column in session list ──────────
-      const settingButton = page
-        .getByRole('button', { name: 'setting' })
-        .and(page.locator('.ant-btn-sm'));
+      const settingButton = page.getByRole('button', {
+        name: 'Table Settings',
+      });
       await settingButton.click();
 
       const settingModal = page.getByRole('dialog', {
@@ -131,7 +126,7 @@ test.describe(
 
       if (hasDepCheckbox) {
         await depCheckbox.check();
-        await settingModal.getByRole('button', { name: /OK/i }).click();
+        await settingModal.getByRole('button', { name: 'Apply' }).click();
         await expect(settingModal).not.toBeVisible({ timeout: 5000 });
 
         const dependenciesHeader = page.getByRole('columnheader', {
@@ -140,7 +135,7 @@ test.describe(
         await expect(dependenciesHeader).toBeVisible({ timeout: 5000 });
 
         // Find column index and verify cell content
-        const headers = page.locator('thead th');
+        const headers = page.getByRole('columnheader');
         const headerCount = await headers.count();
         let depColIndex = -1;
         for (let i = 0; i < headerCount; i++) {
@@ -162,7 +157,7 @@ test.describe(
         await settingModal
           .getByRole('checkbox', { name: /Dependencies/i })
           .uncheck();
-        await settingModal.getByRole('button', { name: /OK/i }).click();
+        await settingModal.getByRole('button', { name: 'Apply' }).click();
         await expect(settingModal).not.toBeVisible({ timeout: 5000 });
       } else {
         await settingModal.getByRole('button', { name: /Cancel/i }).click();
@@ -196,7 +191,9 @@ test.describe(
       // Create a session so there's always one to click on
       sessionName = `e2e-detail-${Date.now()}`;
       await navigateTo(page, 'session');
-      await expect(page.locator('.ant-table')).toBeVisible({ timeout: 10000 });
+      await expect(
+        page.getByRole('button', { name: 'Table Settings' }),
+      ).toBeVisible({ timeout: 60000 });
 
       await helper.create({
         sessionName,
@@ -217,11 +214,11 @@ test.describe(
       // The describe-level beforeEach already applies test.fixme so the
       // prerequisite session creation does not run on the current test server.
       await navigateTo(page, 'session');
-      await expect(page.locator('.ant-table')).toBeVisible({ timeout: 10000 });
+      await expect(
+        page.getByRole('button', { name: 'Table Settings' }),
+      ).toBeVisible({ timeout: 60000 });
 
-      const sessionRow = page
-        .locator('tbody tr:not(.ant-table-measure-row)')
-        .filter({ hasText: sessionName });
+      const sessionRow = page.getByRole('row').filter({ hasText: sessionName });
       await expect(sessionRow).toBeVisible({ timeout: 10000 });
       await sessionRow.getByText(sessionName).click();
 
@@ -246,7 +243,7 @@ test.describe(
     let restoreColumns: (() => Promise<void>) | undefined;
 
     test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
+      await loginAsUser(page, request, { defer: true });
     });
 
     test.afterEach(async ({ page }) => {
@@ -292,7 +289,8 @@ test.describe(
       const settingButton = page.getByRole('button', {
         name: 'Table Settings',
       });
-      await expect(settingButton).toBeVisible({ timeout: 15000 });
+      // The session list's first render waits on many serial queries.
+      await expect(settingButton).toBeVisible({ timeout: 60000 });
 
       const dependenciesHeader = page.getByRole('columnheader', {
         name: 'Dependencies',

@@ -23,6 +23,13 @@ on:
       - packages/eslint-config-bai/**
       - react/eslint.config.js
       - packages/backend.ai-ui/eslint.config.js
+      # scripts/eslint-import-surface-parser.test.ts reads every file the
+      # unused-export rule parses (ADR 0058) and the installed import-x.
+      - react/scripts/**
+      - react/src/**
+      - e2e/**
+      - e2e-agent/**
+      - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - package.json
       - .github/workflows/vitest-root.yml

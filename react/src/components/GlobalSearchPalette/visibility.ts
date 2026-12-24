@@ -9,13 +9,10 @@ export const ALWAYS_VISIBLE_MENU_KEYS: ReadonlySet<string> = new Set([
   'usersettings',
 ]);
 
-export type TabGate = (ctx: SearchContext) => boolean;
+type TabGate = (ctx: SearchContext) => boolean;
 
-export const tabGateKey = (
-  menuKey: string,
-  param: string,
-  key: string,
-): string => `${menuKey}:${param}=${key}`;
+const tabGateKey = (menuKey: string, param: string, key: string): string =>
+  `${menuKey}:${param}=${key}`;
 
 /**
  * The one hand-maintained table in the search core: tabs whose strip is built

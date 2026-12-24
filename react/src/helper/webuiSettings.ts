@@ -14,11 +14,9 @@ import * as _ from 'lodash-es';
  * (`getDefaultLoginConfig`).
  */
 export const WEBUI_SETTINGS_CONFIG_KEY = 'settings';
-/** `WebUISettingsPage`'s `?tab=` default; kept a literal there for the search-index extractor. */
-export const WEBUI_SETTINGS_DEFAULT_TAB = 'settings';
 
 export type WebUISettingScope = 'public' | 'domain';
-export type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
+type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
 
 /** Display grouping for the admin page only; the stored document is flat. */
 export type WebUISettingGroup =
@@ -82,7 +80,7 @@ export const AGENT_NETWORK_STAT_KEYS: ReadonlyArray<string> = [
 ];
 
 /** The SSO vendors the login form renders a button for. */
-export const SSO_VENDOR_OPTIONS: ReadonlyArray<{
+const SSO_VENDOR_OPTIONS: ReadonlyArray<{
   value: string;
   label: string;
 }> = [
@@ -323,6 +321,7 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
     // `null` opens the hosted manual; `''` hides help.
     { ...def('manualUrl', 'public', 'string', 'menu'), isNullable: true },
     def('isManualUrlFixed', 'public', 'boolean', 'menu'),
+    def('hideExternalLinks', 'domain', 'boolean', 'menu'),
 
     // Downloads.
     def('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),
@@ -376,7 +375,7 @@ export const isValidWebUISetting = (
         (definition.max === undefined || (value as number) <= definition.max) &&
         (!definition.isInteger || Number.isInteger(value)))));
 
-export const isValidWebUISettingValue = (
+const isValidWebUISettingValue = (
   type: WebUISettingType,
   value: unknown,
 ): boolean => {

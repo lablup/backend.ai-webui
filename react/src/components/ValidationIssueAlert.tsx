@@ -12,7 +12,7 @@ import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface ValidationIssue {
+interface ValidationIssue {
   message: string;
   /** 1-based; absent when the position is unknown. */
   line?: number;
@@ -58,7 +58,7 @@ export const ValidationIssueList: React.FC<ValidationIssueListProps> = ({
   );
 };
 
-export interface ValidationIssueAlertProps extends Omit<
+interface ValidationIssueAlertProps extends Omit<
   BAIListAlertProps,
   'type' | 'items' | 'maxHeight' | 'message' | 'children'
 > {

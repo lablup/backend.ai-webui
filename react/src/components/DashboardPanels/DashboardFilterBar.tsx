@@ -17,7 +17,7 @@ import type { DashboardFilters } from './useDashboardFilters';
 import { BAIFetchKeyButton, BAIFlex } from 'backend.ai-ui';
 import React from 'react';
 
-export interface DashboardFilterBarProps {
+interface DashboardFilterBarProps {
   filters: DashboardFilters;
   isRefetching: boolean;
   /** The board tabs, on the pages that keep several boards. */

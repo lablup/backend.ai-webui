@@ -5,7 +5,7 @@
 import { EnvVarConfig } from '../components/EnvVarFormList';
 import { useTranslation } from 'react-i18next';
 
-export interface RuntimeVariantConfig {
+interface RuntimeVariantConfig {
   requiredEnvVars?: EnvVarConfig[];
   optionalEnvVars?: EnvVarConfig[];
 }

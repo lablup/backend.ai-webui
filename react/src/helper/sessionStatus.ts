@@ -35,7 +35,7 @@ const CREATING_SESSION_STATUSES: ReadonlyArray<string> = [
   'CREATING',
 ];
 
-export interface SessionKernelProgress {
+interface SessionKernelProgress {
   /** Which way the kernel set is moving, or `null` when it is not moving. */
   phase: 'creating' | 'terminating' | null;
   /** Kernels that have reached the phase's target status. */
@@ -99,7 +99,7 @@ export const getSessionKernelProgress = (
   return { phase, done, total, percent };
 };
 
-export interface SessionKernelBucket {
+interface SessionKernelBucket {
   /** Bucket label — a kernel status, or the status the bucket collapses into. */
   status: string;
   count: number;

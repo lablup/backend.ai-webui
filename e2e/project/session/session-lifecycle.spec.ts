@@ -1,31 +1,21 @@
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import { sessionDetailMockResponse } from '../../mocks/session/session-detail-mock';
 import { createMockSessionNode } from '../../mocks/session/session-list-mock';
+import { createAccountApiContext } from '../../utils/admin-api';
+import { findInstalledSessionImage } from '../../utils/api/session';
 import { SessionDetailPage } from '../../utils/classes/session/SessionDetailPage';
 import { SessionLauncher } from '../../utils/classes/session/SessionLauncher';
-import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
-import { waitForAccountSettingWrite } from '../../utils/user-settings-util';
+import {
+  loginAsAdmin,
+  loginAsUser,
+  navigateTo,
+  userInfo,
+} from '../../utils/test-util';
+import {
+  waitForAccountSettingWrite,
+  writeAccountSettingViaApi,
+} from '../../utils/user-settings-util';
 import { test, expect, type Page } from '@playwright/test';
-
-// NOTE: These tests are currently marked as test.fixme() due to Backend.AI infrastructure limitations.
-// The tests themselves are correct and properly structured. The issue is that the test environment
-// does not have enough agent resources to run sessions. Sessions are created but remain in PENDING
-// status indefinitely because there are no available agents to schedule them.
-//
-// Tests run sequentially (mode: 'serial') to minimize resource contention, but even with sequential
-// execution, there are insufficient resources available.
-//
-// To enable these tests, you need:
-// 1. A Backend.AI agent with sufficient CPU/memory resources
-// 2. No other sessions consuming resources in the test environment
-// 3. Proper cleanup of previous test sessions
-//
-// Code improvements made:
-// - Fixed SessionDetailPage.getSessionStatus() - uses getByRole('cell') instead of locator('cell')
-// - Fixed SessionDetailPage.waitForStatus() - uses expect.poll() instead of manual polling
-// - Fixed SessionDetailPage.filterByStatusCategory() - clicks text label instead of hidden radio
-// - Added withWaitForRunning(false) to prevent double-waiting in tests
-// - Configured tests to run sequentially to avoid parallel resource exhaustion
 
 test.describe(
   'Session Lifecycle Management',
@@ -37,19 +27,30 @@ test.describe(
     tag: ['@critical', '@session', '@functional'],
   },
   () => {
-    // Run tests sequentially to avoid resource exhaustion
+    // One real session at a time, to avoid exhausting the agent.
     test.describe.configure({ mode: 'serial' });
 
-    // When no Backend.AI agent is available, sessions stay PENDING indefinitely.
-    // Set BACKEND_AI_AGENTS_AVAILABLE=true to enable these tests.
-    const noAgentAvailable = process.env.BACKEND_AI_AGENTS_AVAILABLE !== 'true';
+    // The smoke config sets BACKEND_AI_AGENTS_AVAILABLE=true; gated here so
+    // a default run skips before the login in beforeEach.
+    test.fixme(
+      process.env.BACKEND_AI_AGENTS_AVAILABLE !== 'true',
+      'Requires Backend.AI agent with available resources; set BACKEND_AI_AGENTS_AVAILABLE=true.',
+    );
 
     let sessionDetailPage: SessionDetailPage;
     let createdSessionName: string;
+    // Picked explicitly: the launcher's first environment may not start here.
+    let sessionImage: string;
+
+    test.beforeAll(async () => {
+      const image =
+        process.env.E2E_DEFAULT_IMAGE || (await findInstalledSessionImage());
+      expect(image, 'an installed session image').toBeTruthy();
+      sessionImage = image!;
+    });
 
     test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'session');
+      await loginAsAdmin(page, request, { path: 'session' });
       sessionDetailPage = new SessionDetailPage(page);
       await sessionDetailPage.verifyPageLoaded();
     });
@@ -82,15 +83,12 @@ test.describe(
       // this describe stay out of the smoke set.
       { tag: ['@smoke', '@smoke-admin'] },
       async ({ page }) => {
-        // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-        test.fixme(
-          noAgentAvailable,
-          'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-        );
         // Increase timeout for this test due to slow termination in resource-constrained environments
         test.setTimeout(120000);
         // Create interactive session
-        const sessionLauncher = new SessionLauncher(page);
+        const sessionLauncher = new SessionLauncher(page).withImage(
+          sessionImage,
+        );
         const sessionName = `lifecycle-test-${Date.now()}`;
         await sessionLauncher
           .withSessionName(sessionName)
@@ -139,16 +137,11 @@ test.describe(
     );
 
     test('Batch session completes automatically', async ({ page }) => {
-      // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-      test.fixme(
-        noAgentAvailable,
-        'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-      );
       // Increase timeout for this test as batch sessions may take time to complete
       test.setTimeout(240000); // 4 minutes
 
       // Create batch session with simple command
-      const sessionLauncher = new SessionLauncher(page);
+      const sessionLauncher = new SessionLauncher(page).withImage(sessionImage);
       const sessionName = `batch-test-${Date.now()}`;
       await sessionLauncher
         .withSessionName(sessionName)
@@ -177,14 +170,9 @@ test.describe(
     });
 
     test('View session container logs', async ({ page }, testInfo) => {
-      // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-      test.fixme(
-        noAgentAvailable,
-        'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-      );
       testInfo.setTimeout(120000);
       // Create session
-      const sessionLauncher = new SessionLauncher(page);
+      const sessionLauncher = new SessionLauncher(page).withImage(sessionImage);
       const sessionName = `logs-test-${Date.now()}`;
       await sessionLauncher
         .withSessionName(sessionName)
@@ -212,14 +200,9 @@ test.describe(
     });
 
     test('Monitor session resource usage', async ({ page }, testInfo) => {
-      // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-      test.fixme(
-        noAgentAvailable,
-        'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-      );
       testInfo.setTimeout(120000);
       // Create session with minimum preset (resources are set via preset, not directly)
-      const sessionLauncher = new SessionLauncher(page);
+      const sessionLauncher = new SessionLauncher(page).withImage(sessionImage);
       const sessionName = `resource-test-${Date.now()}`;
       await sessionLauncher
         .withSessionName(sessionName)
@@ -250,16 +233,11 @@ test.describe(
     test('Cannot select terminated sessions for bulk operations', async ({
       page,
     }) => {
-      // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-      test.fixme(
-        noAgentAvailable,
-        'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-      );
       // Increase timeout for this test as termination can take time in resource-constrained environments
       test.setTimeout(120000);
 
       // Create and terminate a session
-      const sessionLauncher = new SessionLauncher(page);
+      const sessionLauncher = new SessionLauncher(page).withImage(sessionImage);
       const sessionName = `bulk-test-${Date.now()}`;
       await sessionLauncher
         .withSessionName(sessionName)
@@ -295,15 +273,10 @@ test.describe(
     });
 
     test('Session status transitions are correct', async ({ page }) => {
-      // Sessions remain PENDING indefinitely in CI - no agents available to schedule them.
-      test.fixme(
-        noAgentAvailable,
-        'Requires Backend.AI agent with available resources. Sessions stay PENDING in this environment.',
-      );
       test.setTimeout(180000); // 3 minutes
 
       // Create session
-      const sessionLauncher = new SessionLauncher(page);
+      const sessionLauncher = new SessionLauncher(page).withImage(sessionImage);
       const sessionName = `transition-test-${Date.now()}`;
       await sessionLauncher
         .withSessionName(sessionName)
@@ -351,9 +324,12 @@ const MOCK_DETAIL_SESSION_NAME = 'mock-session-for-scheduling-history';
 
 // The header session monitor is an experimental user setting (off by default).
 const setSessionMonitorEnabled = async (page: Page, enabled: boolean) => {
-  await navigateTo(page, 'usersettings');
   const settingsDialog = page.getByRole('dialog', { name: 'Settings & Logs' });
-  await expect(settingsDialog).toBeVisible();
+  if (!(await settingsDialog.isVisible())) {
+    await navigateTo(page, 'usersettings');
+  }
+  // A full app boot on a slow server.
+  await expect(settingsDialog).toBeVisible({ timeout: 60_000 });
   const checkbox = settingsDialog
     .getByTestId('items-experimental-session-monitor')
     .getByRole('checkbox', { name: 'Session monitor' });
@@ -361,15 +337,23 @@ const setSessionMonitorEnabled = async (page: Page, enabled: boolean) => {
   const saved =
     (await checkbox.isChecked()) === enabled
       ? Promise.resolve()
-      : waitForAccountSettingWrite(
-          page,
-          'experimental_session_monitor',
-          enabled,
-        );
+      : waitForAccountSettingWrite(page, MONITOR_SETTING, enabled);
   await checkbox.setChecked(enabled);
   await settingsDialog.getByRole('button', { name: 'Close' }).click();
   await expect(settingsDialog).toBeHidden();
   await saved;
+};
+
+const MONITOR_SETTING = 'experimental_session_monitor';
+
+/** Sets the shared user's monitor flag without the UI; read on the next boot. */
+const writeSessionMonitorViaApi = async (enabled: boolean) => {
+  const api = await createAccountApiContext(userInfo.user, 'User');
+  try {
+    await writeAccountSettingViaApi(api, MONITOR_SETTING, enabled);
+  } finally {
+    await api.dispose();
+  }
 };
 
 const sessionMonitorChip = (page: Page) =>
@@ -409,17 +393,29 @@ test.describe(
     test.describe.configure({ mode: 'serial' });
     // The shared account keeps the flag, so a test that fails midway turns it back off.
     test.afterEach(async ({ page }) => {
-      if (await page.getByTestId('user-dropdown-button').isVisible()) {
-        await setSessionMonitorEnabled(page, false);
-      }
+      // Leaving the page flushes pending settings writes; drop them first.
+      await page
+        .route('**/admin/gql', (route) =>
+          (route.request().postData() ?? '').includes(
+            'useAppConfigMyUpsertMutation',
+          )
+            ? route.abort()
+            : route.fallback(),
+        )
+        .catch(() => undefined);
+      await page.goto('about:blank').catch(() => undefined);
+      await writeSessionMonitorViaApi(false);
     });
 
     test('User can enable the session monitor and see their unfinished session count in the header', async ({
       page,
       request,
     }) => {
-      await loginAsUser(page, request);
-      await navigateTo(page, 'session');
+      await writeSessionMonitorViaApi(false);
+      await loginAsUser(page, request, { path: 'usersettings' });
+      await expect(
+        page.getByRole('dialog', { name: 'Settings & Logs' }),
+      ).toBeVisible({ timeout: 60_000 });
       await expect(sessionMonitorChip(page)).toBeHidden();
 
       await setSessionMonitorEnabled(page, true);
@@ -481,11 +477,12 @@ test.describe(
         SessionDetailContentQuery: sessionDetailMockResponse,
       });
 
-      await loginAsUser(page, request);
-      await setSessionMonitorEnabled(page, true);
-      await navigateTo(page, 'data');
+      await writeSessionMonitorViaApi(true);
+      await loginAsUser(page, request, { path: 'data' });
       // The data page redirects to its project-scoped path; wait for it to settle.
-      await expect(page).toHaveURL(/\/project\/[^/]+\/data\/?$/);
+      await expect(page).toHaveURL(/\/project\/[^/]+\/data\/?$/, {
+        timeout: 60_000,
+      });
       const pathBefore = new URL(page.url()).pathname.replace(/\/$/, '');
 
       await expect(sessionMonitorChip(page)).toContainText('Sessions 2');

@@ -1,5 +1,5 @@
 // spec: Credential Keypairs tests
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, { expect, Page } from '@playwright/test';
 
 // `role="tab"` is never emitted unless `TabList` is given `role="tablist"`,
@@ -22,96 +22,55 @@ test.describe(
   'Credential Keypairs',
   { tag: ['@critical', '@credential', '@functional'] },
   () => {
-    test('Admin can see Credential list with expected columns', async ({
+    test('Admin can see the credential list, open a keypair and filter by status', async ({
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'credential');
-
-      // Switch to Credentials tab
+      await loginAsAdmin(page, request, { path: 'credential' });
       await credentialsTab(page).click();
       await expect(credentialsTab(page)).toHaveAttribute(
         'aria-current',
         'true',
       );
-
-      // Verify table columns
-      await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
-      await expect(credentialColumnHeader(page, 'User ID')).toBeVisible();
-      await expect(credentialColumnHeader(page, 'Allocation')).toBeVisible();
-      await expect(credentialColumnHeader(page, 'Permission')).toBeVisible();
-      await expect(
-        credentialColumnHeader(page, 'Resource Policy'),
-      ).toBeVisible();
-
-      // Verify at least one keypair row exists in the credentials table
       const credentialTable = page.locator('table').filter({
         has: credentialColumnHeader(page, 'Access Key'),
       });
       const dataRows = credentialTable.locator('tbody tr');
-      await expect(dataRows.first()).toBeVisible({ timeout: 10000 });
-    });
 
-    test('Admin can view Keypair info modal', async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'credential');
-
-      // Switch to Credentials tab
-      await credentialsTab(page).click();
-
-      // Scope row lookup to the credentials table to avoid matching other tables
-      const credentialTable = page.locator('table').filter({
-        has: credentialColumnHeader(page, 'Access Key'),
+      await test.step('Admin can see Credential list with expected columns', async () => {
+        await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
+        await expect(credentialColumnHeader(page, 'User ID')).toBeVisible();
+        await expect(credentialColumnHeader(page, 'Allocation')).toBeVisible();
+        await expect(credentialColumnHeader(page, 'Permission')).toBeVisible();
+        await expect(
+          credentialColumnHeader(page, 'Resource Policy'),
+        ).toBeVisible();
+        await expect(dataRows.first()).toBeVisible({ timeout: 10000 });
       });
-      const dataRows = credentialTable.locator('tbody tr');
-      await expect(dataRows.first()).toBeVisible({ timeout: 10000 });
 
-      // Click the info button on the first keypair row.
-      // BAINameActionCell now sets aria-label={action.title} unconditionally
-      // (PR #8320); the info action's title is t('button.Info') = "Info",
-      // not the icon name "info-circle".
-      const firstRow = dataRows.first();
-      await firstRow.getByRole('button', { name: 'Info' }).click();
+      await test.step('Admin can view Keypair info modal', async () => {
+        // BAINameActionCell names each action button by its title ("Info").
+        await dataRows.first().getByRole('button', { name: 'Info' }).click();
+        const modal = page.getByRole('dialog', { name: /Keypair Detail/ });
+        await expect(modal).toBeVisible();
+        await expect(modal.getByText('Information')).toBeVisible();
+        await expect(modal.getByText('Allocation')).toBeVisible();
+        await modal.getByRole('button', { name: 'Close' }).click();
+        await expect(modal).toBeHidden({ timeout: 5000 });
+      });
 
-      // Verify Keypair Detail dialog appears
-      const modal = page.getByRole('dialog', { name: /Keypair Detail/ });
-      await expect(modal).toBeVisible();
-
-      // Verify key information sections are displayed
-      await expect(modal.getByText('Information')).toBeVisible();
-      await expect(modal.getByText('Allocation')).toBeVisible();
-
-      // Close modal
-      await modal.getByRole('button', { name: 'Close' }).click();
-      await expect(modal).toBeHidden({ timeout: 5000 });
-    });
-
-    test('Admin can see Active/Inactive radio filter', async ({
-      page,
-      request,
-    }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'credential');
-
-      // Switch to Credentials tab
-      await credentialsTab(page).click();
-
-      // Verify Active/Inactive radio group exists
-      const radioGroup = page.getByRole('radiogroup');
-      await expect(radioGroup).toBeVisible();
-      await expect(
-        radioGroup.getByText('Active', { exact: true }),
-      ).toBeVisible();
-      await expect(radioGroup.getByText('Inactive')).toBeVisible();
-
-      // Click Inactive and verify the table still renders
-      await radioGroup.getByText('Inactive').click();
-      await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
-
-      // Switch back to Active and verify the table still renders
-      await radioGroup.getByText('Active', { exact: true }).click();
-      await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
+      await test.step('Admin can see Active/Inactive radio filter', async () => {
+        const radioGroup = page.getByRole('radiogroup');
+        await expect(radioGroup).toBeVisible();
+        await expect(
+          radioGroup.getByText('Active', { exact: true }),
+        ).toBeVisible();
+        await expect(radioGroup.getByText('Inactive')).toBeVisible();
+        await radioGroup.getByText('Inactive').click();
+        await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
+        await radioGroup.getByText('Active', { exact: true }).click();
+        await expect(credentialColumnHeader(page, 'Access Key')).toBeVisible();
+      });
     });
   },
 );

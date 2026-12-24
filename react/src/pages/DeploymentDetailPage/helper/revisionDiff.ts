@@ -75,7 +75,7 @@ export interface RevisionDiffInput {
 export type RevisionDiffGroup =
   'image' | 'resources' | 'runtime' | 'environ' | 'mounts' | 'modelDefinition';
 
-export type RevisionDiffStatus = 'added' | 'removed' | 'changed' | 'same';
+type RevisionDiffStatus = 'added' | 'removed' | 'changed' | 'same';
 
 /**
  * `field` names a fixed setting (the view maps it to a label); `name` is the

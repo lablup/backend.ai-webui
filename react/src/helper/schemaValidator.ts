@@ -20,20 +20,40 @@ const escapeRegExp = (str: string) =>
 const formatPath = (instancePath: string) =>
   instancePath ? instancePath.replace(/^\//, '').replace(/\//g, '.') : 'root';
 
-const KEY_LINE_PATTERN: Record<SchemaTextFormat, (key: string) => RegExp> = {
-  json: (key) => new RegExp(`^\\s*"${key}"\\s*:`),
-  yaml: (key) => new RegExp(`^\\s*${key}\\s*:`),
-  toml: (key) => new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`),
-};
+const TOML_TABLE_HEADER = /^\s*\[{1,2}[^[\],]+\]{1,2}\s*(?:#.*)?$/;
 
-const findLineOfKey = (
+/** The line of a root key; a nested key of the same name is not a match. */
+const findLineOfRootKey = (
   lines: string[],
   format: SchemaTextFormat,
   key: string,
 ): number | undefined => {
-  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(key));
-  const index = lines.findIndex((line) => pattern.test(line));
-  return index === -1 ? undefined : index + 1;
+  const escaped = escapeRegExp(key);
+  const name = `(?:${escaped}|"${escaped}"|'${escaped}')`;
+
+  if (format === 'toml') {
+    // `key = …` / `key.sub = …` above the first table, or `[key]` / `[key.sub]`
+    const assignment = new RegExp(`^\\s*${name}\\s*[=.]`);
+    const table = new RegExp(`^\\s*\\[{1,2}\\s*${name}\\s*[.\\]]`);
+    const firstTable = lines.findIndex((line) => TOML_TABLE_HEADER.test(line));
+    const index = lines.findIndex(
+      (line, i) =>
+        table.test(line) ||
+        ((firstTable === -1 || i < firstTable) && assignment.test(line)),
+    );
+    return index === -1 ? undefined : index + 1;
+  }
+
+  // Root keys are the least indented ones.
+  const pattern = new RegExp(`^(\\s*)${name}\\s*:`);
+  let found: { line: number; indent: number } | undefined;
+  lines.forEach((line, i) => {
+    const indent = pattern.exec(line)?.[1].length;
+    if (indent !== undefined && (!found || indent < found.indent)) {
+      found = { line: i + 1, indent };
+    }
+  });
+  return found?.line;
 };
 
 const parseText = async (
@@ -60,32 +80,14 @@ const toSyntaxIssue = (error: unknown): SchemaIssue => {
   return { kind: 'syntax', message };
 };
 
-// Compiling costs more than a check, and a text is checked as it is typed.
-const compiledSchemas = new WeakMap<object, Promise<ValidateFunction>>();
-
-const compileSchema = (schema: object): Promise<ValidateFunction> => {
-  const cached = compiledSchemas.get(schema);
-  if (cached) return cached;
-  const isDraft2020 = String(
-    (schema as { $schema?: unknown }).$schema ?? '',
-  ).includes('2020-12');
-  const compiled = (isDraft2020 ? import('ajv/dist/2020') : import('ajv')).then(
-    ({ default: Ajv }) =>
-      new Ajv({ allErrors: true, strict: false }).compile(schema),
-  );
-  compiledSchemas.set(schema, compiled);
-  compiled.catch(() => compiledSchemas.delete(schema));
-  return compiled;
-};
-
 /**
- * Parse `text` and check it against a JSON schema. Resolves to the issues
- * found; an empty list means the text is valid.
+ * Parse `text` and check it with a validator from a `*.schema.json?validator`
+ * import. Resolves to the issues found; an empty list means the text is valid.
  */
 export const validateTextAgainstSchema = async (
   text: string,
   format: SchemaTextFormat,
-  schema: object,
+  validate: ValidateFunction,
 ): Promise<SchemaIssue[]> => {
   let parsed: unknown;
   try {
@@ -93,58 +95,50 @@ export const validateTextAgainstSchema = async (
   } catch (error) {
     return [toSyntaxIssue(error)];
   }
-  const validate = await compileSchema(schema);
   if (validate(parsed)) return [];
   const lines = text.split('\n');
   // Approximate: the line of the first key of the path, not of the failing value.
   const lineOfKey = new Map<string, number | undefined>();
-  return (validate.errors ?? []).map((error) => {
-    const topKey = error.instancePath.split('/').filter(Boolean)[0];
+  // An `if` error only repeats that the `then` errors beside it exist.
+  const errors = (validate.errors ?? []).filter(
+    (error) => error.keyword !== 'if',
+  );
+  return errors.map((error) => {
+    const unknownKey: string | undefined =
+      error.keyword === 'additionalProperties'
+        ? error.params.additionalProperty
+        : undefined;
+    const topKey =
+      error.instancePath.split('/').filter(Boolean)[0] ?? unknownKey;
     if (topKey !== undefined && !lineOfKey.has(topKey)) {
-      lineOfKey.set(topKey, findLineOfKey(lines, format, topKey));
+      lineOfKey.set(topKey, findLineOfRootKey(lines, format, topKey));
     }
     return {
       kind: 'schema',
-      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
+      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}${unknownKey === undefined ? '' : ` ('${unknownKey}')`}`,
       line: topKey === undefined ? undefined : lineOfKey.get(topKey),
     };
   });
 };
 
-// A stalled fetch fails after this, so a submit waiting on it goes on and
+// A stalled chunk load fails after this, so a submit waiting on it goes on and
 // unlocks its editor (ADR 0050, section 3).
-const SCHEMA_FETCH_TIMEOUT_MS = 10_000;
+const VALIDATOR_LOAD_TIMEOUT_MS = 10_000;
 
-const loadJsonSchema = async (url: string): Promise<object> => {
-  const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(new Error(`Timed out loading schema from ${url}`)),
-    SCHEMA_FETCH_TIMEOUT_MS,
-  );
+/** Load a `*.schema.json?validator` chunk, failing when it takes over 10 s. */
+export const loadSchemaValidator = async (
+  load: () => Promise<{ default: ValidateFunction }>,
+): Promise<ValidateFunction> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Timed out loading the schema validator')),
+      VALIDATOR_LOAD_TIMEOUT_MS,
+    );
+  });
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(
-        `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
-      );
-    }
-    return await response.json();
+    return (await Promise.race([load(), timeout])).default;
   } finally {
     clearTimeout(timer);
   }
-};
-
-const fetchedSchemas = new Map<string, Promise<object>>();
-
-/**
- * Fetch a JSON schema served under `/resources`, once per URL. A fetch that
- * failed is not kept: the next call tries again.
- */
-export const fetchJsonSchema = (url: string): Promise<object> => {
-  const cached = fetchedSchemas.get(url);
-  if (cached) return cached;
-  const fetched = loadJsonSchema(url);
-  fetchedSchemas.set(url, fetched);
-  fetched.catch(() => fetchedSchemas.delete(url));
-  return fetched;
 };
