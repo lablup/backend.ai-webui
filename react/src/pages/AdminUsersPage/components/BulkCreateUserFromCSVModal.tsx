@@ -269,7 +269,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       relayEnvironment,
       groupsQuery,
       { domain_name: currentDomainName, type: ['GENERAL', 'MODEL_STORE'] },
-      { fetchPolicy: 'store-or-network' },
+      { fetchPolicy: 'network-only' },
     )
       .toPromise()
       .then((result) => {

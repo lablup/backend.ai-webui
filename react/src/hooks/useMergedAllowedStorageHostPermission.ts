@@ -46,7 +46,7 @@ export const useMergedAllowedStorageHostPermission = (
         accessKey: userAccessKey,
       },
       {
-        fetchPolicy: 'store-or-network',
+        fetchPolicy: 'store-and-network',
       },
     );
   const keypair = myKeypairs.edges[0]?.node;
@@ -81,7 +81,7 @@ export const useMergedAllowedStorageHostPermission = (
         skipProjectScope: projectId === null,
       },
       {
-        fetchPolicy: 'store-or-network',
+        fetchPolicy: 'store-and-network',
       },
     );
 

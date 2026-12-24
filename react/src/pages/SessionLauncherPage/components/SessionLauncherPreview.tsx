@@ -133,7 +133,7 @@ const SessionLauncherPreview: React.FC<{
       }
     `,
     {},
-    { fetchPolicy: 'store-or-network' },
+    { fetchPolicy: 'store-and-network' },
   );
   const allocationPreset = form.getFieldValue('allocationPreset');
   // Names how the resources were allocated, ahead of the numbers.

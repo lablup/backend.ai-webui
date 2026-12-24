@@ -38,6 +38,7 @@ export const useResourceGroupNames = (
       }
     `,
     { filter: filter ?? null },
+    { fetchPolicy: 'store-and-network' },
   );
   return _.compact(
     _.map(adminResourceGroups?.edges, (edge) => edge?.node?.name),

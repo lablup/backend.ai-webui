@@ -113,6 +113,7 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
           userId === undefined ||
           !selectedVolumeInfo?.id,
       },
+      { fetchPolicy: 'store-and-network' },
     );
 
   if (!selectedVolumeInfo?.capabilities?.includes('quota')) {

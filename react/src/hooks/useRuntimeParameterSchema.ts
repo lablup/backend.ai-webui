@@ -175,7 +175,7 @@ export function useRuntimeParameterSchema(
           { name: { equals: '__none__' } },
       orderBy: [{ field: 'RANK', direction: 'ASC' }],
     },
-    { fetchPolicy: 'store-or-network' },
+    { fetchPolicy: 'store-and-network' },
   );
 
   if (!runtimeVariant || !variantId) return null;

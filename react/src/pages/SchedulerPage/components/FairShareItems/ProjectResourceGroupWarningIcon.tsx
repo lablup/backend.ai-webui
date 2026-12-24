@@ -44,6 +44,7 @@ const ProjectResourceGroupWarningIcon: React.FC<
         }
       `,
       { projectId, domainName },
+      { fetchPolicy: 'store-and-network' },
     );
 
   const projectScalingGroups = group?.scaling_groups ?? [];

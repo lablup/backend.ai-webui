@@ -121,7 +121,7 @@ export const DashboardResourceGroupsProvider: React.FC<{
       limit: PAGE_SIZE,
       hasScope,
     },
-    { fetchPolicy: 'store-or-network', fetchKey },
+    { fetchPolicy: 'store-and-network', fetchKey },
   );
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value

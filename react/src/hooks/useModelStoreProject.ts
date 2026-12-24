@@ -36,7 +36,7 @@ export const useModelStoreProject = () => {
     `,
     { userId },
     {
-      fetchPolicy: 'store-or-network',
+      fetchPolicy: 'store-and-network',
     },
   );
 

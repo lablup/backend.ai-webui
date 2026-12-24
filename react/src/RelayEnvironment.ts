@@ -223,7 +223,6 @@ function fetchForSubscribe(
 }
 
 const RELEASED_QUERY_LIMIT = 200;
-const QUERY_RESULT_MAX_AGE_MS = 5 * 60 * 1000;
 
 export function createRelayEnvironment(
   fetch: FetchFunction = fetchFn,
@@ -231,10 +230,9 @@ export function createRelayEnvironment(
 ) {
   return new Environment({
     network: Network.create(fetch, subscribe ?? undefined),
-    // Results kept after their component unmounts: how many, how long (ADR 0063).
+    // Results kept after their component unmounts, without an age limit (ADR 0063).
     store: new Store(new RecordSource(), {
       gcReleaseBufferSize: RELEASED_QUERY_LIMIT,
-      queryCacheExpirationTime: QUERY_RESULT_MAX_AGE_MS,
     }),
     // fetchFn strips version-gated fields (@since etc.); store them as null, not
     // missing, so availability checks can serve the cache instead of refetching.

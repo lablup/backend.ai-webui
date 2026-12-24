@@ -72,7 +72,7 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
         limit: PAGE_SIZE,
         hasScope: !!currentProject.id,
       },
-      { fetchPolicy: 'store-or-network' },
+      { fetchPolicy: 'store-and-network' },
     );
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value

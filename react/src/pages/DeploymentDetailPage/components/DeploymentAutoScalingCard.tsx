@@ -254,6 +254,7 @@ const DeploymentAutoScalingCardContent: React.FC<
         }
       `,
       { limit: CATALOG_FETCH_LIMIT },
+      { fetchPolicy: 'store-and-network' },
     );
 
   const presetMap = (() => {

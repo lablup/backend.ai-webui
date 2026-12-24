@@ -82,13 +82,17 @@ describe('released query results', () => {
     expect(statusOf(environment, 'users')).toBe('available');
   });
 
-  it('are requested again after five minutes', async () => {
+  it('are still available after their page stayed open for a long time', async () => {
     const environment = newEnvironment();
-    await visit(environment, 'users');
-    vi.advanceTimersByTime(4 * MINUTE);
+    const operation = operationOf('users');
+    const mounted = environment.retain(operation);
+    const done = environment.execute({ operation }).toPromise();
+    await vi.runAllTimersAsync();
+    await done;
+    vi.advanceTimersByTime(30 * MINUTE);
+    mounted.dispose();
+    await visit(environment, 'sessions');
     expect(statusOf(environment, 'users')).toBe('available');
-    vi.advanceTimersByTime(MINUTE);
-    expect(statusOf(environment, 'users')).toBe('stale');
   });
 });
 

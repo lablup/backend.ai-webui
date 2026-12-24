@@ -22,7 +22,7 @@ const BAIProjectResourcePolicySelect = ({
         }
       `,
       {},
-      {},
+      { fetchPolicy: 'store-and-network' },
     );
 
   return (

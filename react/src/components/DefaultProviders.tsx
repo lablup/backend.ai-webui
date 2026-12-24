@@ -25,6 +25,7 @@ import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
 import NotificationHost from './NotificationHost';
+import ResetQueriesOnClientChange from './ResetQueriesOnClientChange';
 import { pageToolRegistry } from './WebUIAssistant/pageToolRegistry';
 import { useTheme } from '@lablup/ui-common/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -78,9 +79,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-// REST results of the previous client go with its Relay store (ADR 0063).
-subscribeRelayEnvironment(() => queryClient.clear());
 
 if (typeof window !== 'undefined') {
   window.switchLanguage = (lang: string) => {
@@ -354,6 +352,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                             the Suspense below so toasts work on every route and
                             in both anonymous and authenticated states. */}
                       <NotificationHost />
+                      <ResetQueriesOnClientChange />
                       {process.env.NODE_ENV === 'development' && (
                         <I18nKeyMarkers />
                       )}
