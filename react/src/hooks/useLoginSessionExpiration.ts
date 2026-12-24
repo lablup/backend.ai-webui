@@ -20,7 +20,9 @@ export const LOGIN_SESSION_EXPIRY_STORAGE_KEY =
 
 /** The webserver drops a session only after its last second has passed. */
 const EXPIRY_GRACE_MS = 1_000;
-const EXPIRED_RECHECK_MS = 5_000;
+const RECHECK_MS = 5_000;
+/** After the countdown, this many checks in a row without an answer end it. */
+const MAX_UNANSWERED_CHECKS = 3;
 
 interface LoginSessionExpiry {
   /** Which login session it belongs to, see `getLoginSessionFingerprint`. */
@@ -33,23 +35,15 @@ const loginSessionExpiryState = atom<LoginSessionExpiry | null>(null);
 
 export const isLoginSessionExpiredState = atom(false);
 
-/** Within one session it only moves later: a slow response never shortens it. */
 const learnLoginSessionExpiryState = atom(
   null,
-  (get, set, expiry: LoginSessionExpiry) => {
-    const current = get(loginSessionExpiryState);
-    if (
-      current?.session === expiry.session &&
-      expiry.expiresAt <= current.expiresAt
-    ) {
-      return;
-    }
+  (_get, set, expiry: LoginSessionExpiry) => {
     set(loginSessionExpiryState, expiry);
     set(isLoginSessionExpiredState, false);
   },
 );
 
-/** The session id signs requests, so only this one-way value is stored (djb2). */
+/** One-way (djb2), so the record is no second copy of the id that signs requests. */
 export const getLoginSessionFingerprint = (sessionId?: string | null) => {
   if (!sessionId) return '';
   let hash = 5381;
@@ -86,10 +80,17 @@ const readSharedExpiry = (session: string): LoginSessionExpiry | null => {
   }
 };
 
+/** The next page load then extends the session instead of reading its expiry. */
+export const forgetSharedLoginSessionExpiry = () => {
+  try {
+    localStorage.removeItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY);
+  } catch {
+    // Storage is blocked.
+  }
+};
+
 const shareExpiry = (expiry: LoginSessionExpiry) => {
   if (!expiry.session) return;
-  const shared = readSharedExpiry(expiry.session);
-  if (shared && shared.expiresAt >= expiry.expiresAt) return;
   try {
     localStorage.setItem(
       LOGIN_SESSION_EXPIRY_STORAGE_KEY,
@@ -97,18 +98,14 @@ const shareExpiry = (expiry: LoginSessionExpiry) => {
     );
   } catch {
     // Storage is full: a new tab must not start from the older expiry.
-    try {
-      localStorage.removeItem(LOGIN_SESSION_EXPIRY_STORAGE_KEY);
-    } catch {
-      // Storage is blocked.
-    }
+    forgetSharedLoginSessionExpiry();
   }
 };
 
 /**
  * The expiry of this tab's login session, shared by every tab of that session.
- * A tab ends its session only when the server says it is over; the local clock
- * decides when to ask, and decides alone when the server does not answer.
+ * A tab ends its session when the server says it is over; the local clock
+ * decides when to ask, and decides alone when the server keeps not answering.
  */
 export const useLoginSessionExpiration = () => {
   const baiClient = useSuspendedBackendaiClient();
@@ -153,6 +150,8 @@ export const useLoginSessionExpiration = () => {
       }
     },
     staleTime: 1000,
+    // A refetch would extend the session without the user asking for it.
+    refetchOnReconnect: false,
   });
 
   const [sessionChangeCount, setSessionChangeCount] = useState(0);
@@ -169,9 +168,10 @@ export const useLoginSessionExpiration = () => {
       ) {
         return;
       }
-      const incoming = parseSharedExpiry(event.newValue);
-      if (session && incoming?.session === session) {
-        learnExpiry(incoming);
+      // Not `event.newValue`: when two tabs write at once, the last write counts.
+      const current = readSharedExpiry(session);
+      if (current) {
+        learnExpiry(current);
       } else {
         // Another tab logged out or signed in: this session may be over.
         setSessionChangeCount((count) => count + 1);
@@ -195,24 +195,32 @@ export const useLoginSessionExpiration = () => {
       isCountdownOver,
       sessionChangeCount,
     ],
-    queryFn: async ({ signal }) => {
+    /** Resolves to how many checks in a row got no answer. */
+    queryFn: async ({ client, queryKey, signal }) => {
       const shared = readSharedExpiry(session);
       if (isCountdownOver && shared && shared.expiresAt > Date.now()) {
         learnExpiry(shared);
-        return true;
+        return 0;
       }
-      const isAlive = await request<{ authenticated?: boolean }>({
+      const answer = await request<{ authenticated?: boolean } | null>({
         method: 'POST',
         url: `/server/login-check`,
-      }).then(
-        (result) => result.authenticated !== false,
-        () => !isCountdownOver,
-      );
-      if (!isAlive && !signal.aborted) setIsExpired(true);
-      return isAlive;
+      }).catch(() => null);
+      if (answer?.authenticated === true) return 0;
+
+      const unanswered = (client.getQueryData<number>(queryKey) ?? 0) + 1;
+      const isOver =
+        answer?.authenticated === false ||
+        (isCountdownOver && unanswered >= MAX_UNANSWERED_CHECKS);
+      if (isOver && !signal.aborted) setIsExpired(true);
+      return unanswered;
     },
     enabled: isCountdownOver || sessionChangeCount > 0,
-    refetchInterval: isCountdownOver ? EXPIRED_RECHECK_MS : false,
+    refetchInterval: ({ state }) =>
+      isCountdownOver || state.data ? RECHECK_MS : false,
+    refetchIntervalInBackground: true,
+    // Offline is one more way to get no answer; a paused query would never end.
+    networkMode: 'always',
   });
 
   return {

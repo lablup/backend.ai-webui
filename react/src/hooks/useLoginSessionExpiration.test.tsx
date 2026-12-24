@@ -5,6 +5,7 @@
 import LoginSessionExtendButton from '../components/LoginSessionExtendButton';
 import {
   LOGIN_SESSION_EXPIRY_STORAGE_KEY,
+  forgetSharedLoginSessionExpiry,
   getLoginSessionFingerprint,
 } from './useLoginSessionExpiration';
 import { useLogout } from './useLogout';
@@ -42,14 +43,18 @@ const server = {
   clockOffsetMs: 0,
   hasExtendEndpoint: true,
   isReachable: true,
+  /** A proxy that answers 200 with its own page. */
+  isBehindOddProxy: false,
+  extensionSec: EXTENSION_SEC,
   requests: [] as Array<{ tab: string; url: string }>,
   now: () => Date.now() + server.clockOffsetMs,
   isAlive: (id: string) => (server.sessions.get(id) ?? 0) > server.now(),
   signIn: (id: string) =>
-    server.sessions.set(id, server.now() + EXTENSION_SEC * 1000),
+    server.sessions.set(id, server.now() + server.extensionSec * 1000),
   async handle(tab: string, sessionId: string, url: string) {
     server.requests.push({ tab, url });
     if (!server.isReachable) throw { isError: true };
+    if (server.isBehindOddProxy) return '<html></html>';
     if (url === CHECK) return { authenticated: server.isAlive(sessionId) };
     if (!server.hasExtendEndpoint) throw { isError: true, statusCode: 405 };
     if (!server.isAlive(sessionId)) throw { isError: true, statusCode: 401 };
@@ -128,6 +133,8 @@ describe('useLoginSessionExpiration', () => {
     server.clockOffsetMs = 0;
     server.hasExtendEndpoint = true;
     server.isReachable = true;
+    server.isBehindOddProxy = false;
+    server.extensionSec = EXTENSION_SEC;
     // jsdom fires no `storage` event inside the window that wrote the value.
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
       this: Storage,
@@ -176,6 +183,53 @@ describe('useLoginSessionExpiration', () => {
 
       expect(remaining('two')).toBe(remaining('one'));
       expect(requestsOf('two', EXTEND)).toBe(0);
+    });
+
+    it('extends the session for a tab the user signed in from', async () => {
+      await openTab('one', 'session-a');
+      await advance(300_000);
+      act(() => forgetSharedLoginSessionExpiry());
+      await openTab('two', 'session-a');
+
+      expect(requestsOf('two', EXTEND)).toBe(1);
+      expect(remaining('two')).toMatch(/^00:(09:5|10:0)/);
+      expect(remaining('one')).toBe(remaining('two'));
+    });
+
+    it('takes over a shorter time when the server grants less than before', async () => {
+      await openTab('one', 'session-a');
+      await openTab('two', 'session-a');
+      server.extensionSec = 60;
+      await extendIn('one');
+
+      expect(remaining('one')).toMatch(/^00:00:5/);
+      expect(remaining('two')).toBe(remaining('one'));
+    });
+
+    it('does not extend the session when the network comes back', async () => {
+      await openTab('one', 'session-a');
+      await extendIn('one');
+      await advance(5_000);
+      act(() => {
+        window.dispatchEvent(new Event('offline'));
+        window.dispatchEvent(new Event('online'));
+      });
+      await advance(200);
+
+      expect(requestsOf('one', EXTEND)).toBe(2);
+    });
+
+    it('asks again when the check after a logout in another tab got no answer', async () => {
+      await openTab('one', 'session-a');
+      server.isReachable = false;
+      server.sessions.delete('session-a');
+      act(() => forgetSharedLoginSessionExpiry());
+      await advance(30_000);
+      expect(remaining('one')).toMatch(/^00:09:2/);
+
+      server.isReachable = true;
+      await advance(6_000);
+      expectExpired('one');
     });
 
     it('ends both tabs once the server has ended the session', async () => {
@@ -326,12 +380,42 @@ describe('useLoginSessionExpiration', () => {
       expect(screen.getByTestId('one')).toBeEmptyDOMElement();
     });
 
-    it('ends the session by the local clock when the server does not answer', async () => {
-      await openTab('one', 'session-a');
-      server.isReachable = false;
-      await advance(EXTENSION_SEC * 1000 + 3_000);
+    it.each([
+      ['does not answer', () => (server.isReachable = false)],
+      ['answers with something else', () => (server.isBehindOddProxy = true)],
+      [
+        'cannot be asked while offline',
+        () => {
+          server.isReachable = false;
+          window.dispatchEvent(new Event('offline'));
+        },
+      ],
+    ])(
+      'ends the session by the local clock when the server %s',
+      async (_, fail) => {
+        await openTab('one', 'session-a');
+        act(() => void fail());
+        await advance(EXTENSION_SEC * 1000 - 5_000);
+        expect(remaining('one')).toMatch(/^00:00:0/);
 
-      expectExpired('one');
+        // React renders at the end of each step, so the checks need several.
+        for (let i = 0; i < 5; i++) await advance(5_000);
+        window.dispatchEvent(new Event('online'));
+        expectExpired('one');
+      },
+    );
+
+    it('stays open when one check fails after the server said the session is alive', async () => {
+      server.clockOffsetMs = -EXTENSION_SEC * 1000 - 60_000;
+      server.signIn('session-a');
+      await openTab('one', 'session-a');
+      await advance(10_000);
+      server.isReachable = false;
+      await advance(5_000);
+      server.isReachable = true;
+      for (let i = 0; i < 5; i++) await advance(5_000);
+
+      expect(remaining('one')).toBe('00:00:00');
     });
 
     it('keeps the tab open while a browser clock ahead of the server runs out early', async () => {
