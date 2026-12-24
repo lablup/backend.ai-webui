@@ -2,11 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  readSTokenCookieOnReload,
-  useLauncherSToken,
-  writeSTokenCookie,
-} from './useSToken';
+import { readSTokenCookieOnReload, useLauncherSToken } from './useSToken';
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -16,9 +12,6 @@ import {
   MemoryRouter,
   RouterProvider,
 } from 'react-router-dom';
-
-// Exposed by Vitest's jsdom environment.
-declare const jsdom: { reconfigure: (settings: { url: string }) => void };
 
 const setNavigationType = (type: NavigationTimingType) => {
   // jsdom has no getEntriesByType, so vi.spyOn cannot wrap it.
@@ -50,29 +43,6 @@ const launchAndClearUrl = async (token: string) => {
   await waitFor(() => expect(window.history.state).not.toBeNull());
   expect(result.current[0]).toBe(token);
 };
-
-describe('writeSTokenCookie', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it.each([
-    ['https://webui.example/', 'sToken=a%2Fb; path=/; SameSite=Lax; Secure'],
-    ['http://webui.example/', 'sToken=a%2Fb; path=/; SameSite=Lax'],
-  ])('writes the encoded token on %s', (url, expected) => {
-    const originalUrl = window.location.href;
-    jsdom.reconfigure({ url });
-    const write = vi.spyOn(document, 'cookie', 'set');
-
-    writeSTokenCookie('a/b');
-
-    expect(write).toHaveBeenCalledWith(expected);
-    // The jar follows the browser's rule: no Secure cookie from an http page.
-    expect(document.cookie).toBe('sToken=a%2Fb');
-    document.cookie = 'sToken=; path=/; max-age=0';
-    jsdom.reconfigure({ url: originalUrl });
-  });
-});
 
 describe('useLauncherSToken and readSTokenCookieOnReload', () => {
   beforeEach(() => {

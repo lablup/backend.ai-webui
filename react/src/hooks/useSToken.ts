@@ -77,13 +77,6 @@ const fingerprint = (token: string) => {
   return (hash >>> 0).toString(16);
 };
 
-/** Write the login cookie (ADR 0022 section 5). */
-export const writeSTokenCookie = (token: string) => {
-  // `Secure` only over https: a browser drops a Secure cookie set from http.
-  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `sToken=${encodeURIComponent(token)}; path=/; SameSite=Lax${secure}`;
-};
-
 const readSTokenCookie = () => {
   const value = document.cookie
     .split('; ')

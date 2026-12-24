@@ -15,7 +15,7 @@
 - **Launch flow**: LMS가 사용자를 `/edu-applauncher?sToken=…&app=…`로 보낸다. route는 `STokenLoginBoundary`로 login하고, `EduAppLauncher`는 session을 만들거나 재사용한다. 새로 만들 때는 `eduApp.get_user_credential(sToken)`을 부르고, 앱은 `window.open(url, '_blank', 'noopener,noreferrer')`로 새 tab에 연다. launcher tab은 launcher URL에 그대로 열려 있다.
 - **Exposure under ADR 0022**: ADR 0022는 launch 단계가 token을 다시 보낼 수 있도록 launcher URL에 token을 남겼다. 그래서 token이 launcher tab의 주소창과 history 항목에 남았다. URL을 복사하거나 공유할 때, history를 동기화할 때, 화면을 공유할 때 token이 드러나는 곳이 바로 여기다.
 - **Retry needs the token**: launch가 실패하면 error card가 새로고침을 안내하고, `BAIErrorBoundary`는 "Reload the page"를 보여 준다. 새로 불러온 document는 token을 URL에서만 읽는다. token이 없으면 `EduAppLauncher`는 `eduApp.get_user_credential` 없이 session을 만들고 error를 보여 주지 않는다. browser에 session이 없으면 boundary가 `missing-token` card를 보여 준다.
-- **Existing cookie**: ADR 0022 section 5에 따라 boundary는 login 전에 `sToken=<encodeURIComponent(sToken)>; path=/; SameSite=Lax`를 쓰고 지우지 않는다. https page에서는 여기에 `Secure`를 붙인다. script가 이 cookie를 쓰므로 script가 읽을 수도 있다.
+- **Existing cookie**: ADR 0022 section 5에 따라 boundary는 login 전에 `sToken=<encodeURIComponent(sToken)>; path=/; Secure; SameSite=Lax`를 쓰고 지우지 않는다. script가 이 cookie를 쓰므로 script가 읽을 수도 있다.
 
 ## 설계도
 
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ## 출처
 
-- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록, https에서만 `Secure`).
+- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록).
 - 코드: `react/src/routes.tsx`(`/edu-applauncher`와 `/applauncher` route), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) (sToken login boundary).
 
