@@ -81,7 +81,9 @@ const useErrorMessageResolver = () => {
     response: ErrorResponse | GraphQLErrorResponseBody | undefined,
   ): string | undefined => {
     const errors =
-      response && 'errors' in response ? response.errors : undefined;
+      response && typeof response === 'object' && 'errors' in response
+        ? response.errors
+        : undefined;
     if (!Array.isArray(errors)) return undefined;
     const messages = errors
       .map((entry) => entry?.message)
