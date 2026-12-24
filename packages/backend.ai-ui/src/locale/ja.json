@@ -1317,6 +1317,11 @@
     "WARNING": "警告",
     "YouAreAboutToCancelThisVersion": "このバージョンをキャンセルしようとしています"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "この内容を更新できませんでした。",
+    "ShowingPreviousContent": "一部の内容を更新できませんでした。以前の内容を表示しています。",
+    "TryAgain": "再試行"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "リソースグループを選択"
   },

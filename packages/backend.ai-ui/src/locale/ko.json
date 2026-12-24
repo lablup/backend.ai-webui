@@ -1317,6 +1317,11 @@
     "WARNING": "경고",
     "YouAreAboutToCancelThisVersion": "다음의 버전을 취소하려고 합니다"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "이 내용을 새로 고치지 못했습니다.",
+    "ShowingPreviousContent": "일부 내용을 새로 고치지 못했습니다. 이전 내용이 표시됩니다.",
+    "TryAgain": "다시 시도"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "자원 그룹을 선택해주세요"
   },

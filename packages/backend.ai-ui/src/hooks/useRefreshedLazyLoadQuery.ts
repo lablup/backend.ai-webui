@@ -2,8 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  isAccessDenied,
+  RefreshRegionContext,
+} from '../relay/BackgroundRefreshEnvironment';
+import { useBackgroundRefreshEnvironment } from '../relay/useFailedRefresh';
 import useBAILogger from './useBAILogger';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { use, useEffect, useEffectEvent, useRef } from 'react';
 import { fetchQuery, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 import {
   createOperationDescriptor,
@@ -32,8 +37,8 @@ export interface UseRefreshedLazyLoadQueryOptions {
 
 /**
  * Shows the kept result at once and requests a new one, as `store-and-network`
- * does. A failed request leaves the kept result on the screen, where
- * `store-and-network` replaces the component, and any form around it, with an error.
+ * does. A failed request leaves the kept result on the screen, and the refresh
+ * failure notice says so. A denied one only logs, where `store-and-network` shows an error.
  */
 const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
   query: GraphQLTaggedNode,
@@ -42,6 +47,8 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
 ): TQuery['response'] => {
   const { logger } = useBAILogger();
   const environment = useRelayEnvironment();
+  const refreshEnvironment = useBackgroundRefreshEnvironment();
+  const region = use(RefreshRegionContext);
   const data = useLazyLoadQuery<TQuery>(query, variables, {
     fetchPolicy: isSkipped ? 'store-only' : 'store-or-network',
   });
@@ -49,8 +56,10 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
   const getOperation = useEffectEvent(() =>
     createOperationDescriptor(getRequest(query), variables),
   );
-  const warnRefreshFailed = useEffectEvent((error: unknown) => {
+  const reportRefreshFailed = useEffectEvent((error: unknown) => {
     logger.warn('The kept result stays: its refresh failed', error);
+    if (isAccessDenied(error)) return;
+    refreshEnvironment?.reportFailedRefresh(getOperation(), region);
   });
   const variablesKey = JSON.stringify(variables);
   // StrictMode runs the effect twice; the second run finds the mount's request here.
@@ -81,7 +90,7 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
       ? null
       : fetchQuery<TQuery>(environment, node, operation.request.variables, {
           fetchPolicy: 'network-only',
-        }).subscribe({ error: warnRefreshFailed });
+        }).subscribe({ error: reportRefreshFailed });
 
     return () => {
       subscription?.unsubscribe();

@@ -1317,6 +1317,11 @@
     "WARNING": "WARNUNG",
     "YouAreAboutToCancelThisVersion": "Sie sind kurz davor, diese Version abzusagen"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Dieser Inhalt konnte nicht aktualisiert werden.",
+    "ShowingPreviousContent": "Einige Inhalte konnten nicht aktualisiert werden. Es wird der vorherige Inhalt angezeigt.",
+    "TryAgain": "Erneut versuchen"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Ressourcengruppe auswählen"
   },

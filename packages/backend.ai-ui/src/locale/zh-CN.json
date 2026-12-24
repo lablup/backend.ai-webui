@@ -1317,6 +1317,11 @@
     "WARNING": "警告",
     "YouAreAboutToCancelThisVersion": "您即将取消此版本"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "此内容刷新失败。",
+    "ShowingPreviousContent": "部分内容刷新失败，当前显示的是之前的内容。",
+    "TryAgain": "重试"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "选择资源组"
   },

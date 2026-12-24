@@ -35,6 +35,7 @@ export * from './app-shim';
 // `Form` is exported as a NAMED export only — BUI has no default export — and
 // `react/src/form-engine` re-exports it for app files.
 export * from './form-engine';
+export * from './relay';
 // The `locale` prop shape for `<BAIConfigProvider>`; the per-language values
 // are the `backend.ai-ui/locale/*` export. The i18next INSTANCE stays unexported
 // on purpose — BUI components bind to it explicitly via `useBAIi18n()`.

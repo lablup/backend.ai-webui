@@ -1317,6 +1317,11 @@
     "WARNING": "OSTRZEŻENIE",
     "YouAreAboutToCancelThisVersion": "Masz zamiar anulować tę wersję"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Nie udało się odświeżyć tej treści.",
+    "ShowingPreviousContent": "Nie udało się odświeżyć części treści. Wyświetlana jest poprzednia treść.",
+    "TryAgain": "Spróbuj ponownie"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Wybierz grupę zasobów"
   },

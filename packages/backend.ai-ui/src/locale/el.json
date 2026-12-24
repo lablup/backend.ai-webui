@@ -1317,6 +1317,11 @@
     "WARNING": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
     "YouAreAboutToCancelThisVersion": "Πρόκειται να ακυρώσετε αυτήν την έκδοση"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Δεν ήταν δυνατή η ανανέωση αυτού του περιεχομένου.",
+    "ShowingPreviousContent": "Δεν ήταν δυνατή η ανανέωση μέρους του περιεχομένου. Εμφανίζεται το προηγούμενο περιεχόμενο.",
+    "TryAgain": "Δοκιμάστε ξανά"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Επιλέξτε ομάδα πόρων"
   },

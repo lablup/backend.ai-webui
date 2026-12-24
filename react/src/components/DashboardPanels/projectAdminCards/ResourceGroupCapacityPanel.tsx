@@ -9,6 +9,7 @@ import { toLimitUsageRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { Text } from '@lablup/ui-common/Text';
+import { BAIRefreshRegion } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -74,10 +75,12 @@ const ResourceGroupCapacityPanel: React.FC<PanelComponentProps> = ({
         !vars.resourceGroup ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
-          <ResourceGroupCapacity
-            resourceGroupName={vars.resourceGroup}
-            fetchKey={key}
-          />
+          <BAIRefreshRegion hidesOldContent>
+            <ResourceGroupCapacity
+              resourceGroupName={vars.resourceGroup}
+              fetchKey={key}
+            />
+          </BAIRefreshRegion>
         )
       }
     </MemberCard>

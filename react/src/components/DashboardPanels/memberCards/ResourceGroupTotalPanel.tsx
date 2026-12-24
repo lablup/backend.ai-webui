@@ -15,6 +15,7 @@ import {
   BAIBoardItemErrorBoundary,
   BAIBoardItemTitle,
   BAIFlex,
+  BAIRefreshRegion,
   BAIIconWithTooltip,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -136,12 +137,14 @@ const ResourceGroupTotalPanel: React.FC<PanelComponentProps> = ({
         {resourceGroup ? (
           <PanelPermissionBoundary resetKeys={[fetchKey, resourceGroup]}>
             <Suspense fallback={<BAISkeleton />}>
-              <ResourceGroupTotal
-                resourceGroup={resourceGroup}
-                fetchKey={fetchKey}
-                isRefetching={isRefetching}
-                displayType={displayType}
-              />
+              <BAIRefreshRegion hidesOldContent>
+                <ResourceGroupTotal
+                  resourceGroup={resourceGroup}
+                  fetchKey={fetchKey}
+                  isRefetching={isRefetching}
+                  displayType={displayType}
+                />
+              </BAIRefreshRegion>
             </Suspense>
           </PanelPermissionBoundary>
         ) : (

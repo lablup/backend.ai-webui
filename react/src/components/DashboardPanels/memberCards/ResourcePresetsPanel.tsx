@@ -10,7 +10,11 @@ import { toPresetRows, type PresetRow } from './memberCardData';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Table, type TableColumn } from '@lablup/ui-common/Table';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex, BAIResourceNumberWithIcon } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAIRefreshRegion,
+  BAIResourceNumberWithIcon,
+} from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -114,11 +118,13 @@ const ResourcePresetsPanel: React.FC<PanelComponentProps> = ({
         ) : !resourceGroupName ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
-          <PresetAvailabilityTable
-            projectId={projectId}
-            resourceGroupName={resourceGroupName}
-            fetchKey={key}
-          />
+          <BAIRefreshRegion hidesOldContent>
+            <PresetAvailabilityTable
+              projectId={projectId}
+              resourceGroupName={resourceGroupName}
+              fetchKey={key}
+            />
+          </BAIRefreshRegion>
         )
       }
     </MemberCard>

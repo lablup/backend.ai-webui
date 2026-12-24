@@ -10,6 +10,7 @@ import MemberCard, { NoProjectText, mineProjectId } from './MemberCard';
 import ResourceUsageStatistics from './ResourceUsageStatistics';
 import { freeAsLimits, offeredSlotsOf, toUsageRows } from './memberCardData';
 import { Text } from '@lablup/ui-common/Text';
+import { BAIRefreshRegion } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -148,11 +149,13 @@ const MyResourcesPanel: React.FC<PanelComponentProps> = ({
         ) : !resourceGroupName ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
-          <MyResourcesInResourceGroup
-            projectId={projectId}
-            resourceGroupName={resourceGroupName}
-            fetchKey={key}
-          />
+          <BAIRefreshRegion hidesOldContent>
+            <MyResourcesInResourceGroup
+              projectId={projectId}
+              resourceGroupName={resourceGroupName}
+              fetchKey={key}
+            />
+          </BAIRefreshRegion>
         )
       }
     </MemberCard>

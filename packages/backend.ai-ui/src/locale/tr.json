@@ -1317,6 +1317,11 @@
     "WARNING": "UYARI",
     "YouAreAboutToCancelThisVersion": "Bu sürümü iptal etmek üzeresiniz"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Bu içerik yenilenemedi.",
+    "ShowingPreviousContent": "İçeriğin bir kısmı yenilenemedi. Önceki içerik gösteriliyor.",
+    "TryAgain": "Tekrar dene"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Kaynak Grubu Seç"
   },

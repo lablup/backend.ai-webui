@@ -45,6 +45,7 @@ import {
   BAIRadioListItem,
   BAISwitch,
   BAITextInput,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -122,6 +123,45 @@ interface FolderCreateModalProps extends Omit<
   autoMountUser?: { id: string; email?: string | null };
 }
 
+const autoMountPermissionQuery = graphql`
+  query FolderCreateModalAutoMountPermissionQuery(
+    $scopeType: String!
+    $scopeId: UUID!
+  ) {
+    myScopePermissions(
+      input: {
+        target: {
+          scopeType: $scopeType
+          scopeId: $scopeId
+          entityType: "vfolder_auto_mount"
+        }
+      }
+    ) {
+      item {
+        permissions
+      }
+    }
+  }
+`;
+
+const createPermissionQuery = graphql`
+  query FolderCreateModalPermissionQuery($projectId: UUID!) {
+    myScopePermissions(
+      input: {
+        target: {
+          scopeType: "project"
+          scopeId: $projectId
+          entityType: "vfolder"
+        }
+      }
+    ) {
+      item {
+        permissions
+      }
+    }
+  }
+`;
+
 const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   onRequestClose,
   project,
@@ -167,7 +207,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     isSharedTarget && !baiClient?.is_superadmin;
   const [createPermission, setCreatePermission] = useState<{
     projectId: string;
-    canCreate: boolean;
+    canCreate: boolean | undefined;
   } | null>(null);
   // `undefined` until known, and for targets that need no notice.
   const canCreateInSharedProject: boolean | undefined = !isSharedTarget
@@ -218,7 +258,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     : null;
   const [autoMountPermission, setAutoMountPermission] = useState<{
     key: string;
-    canCreate: boolean;
+    canCreate: boolean | undefined;
   } | null>(null);
   // `undefined` while the check for the current target is in flight.
   const canSetAutoMount: boolean | undefined =
@@ -872,41 +912,31 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
 interface FolderCreatePermissionCheckProps {
   projectId: string;
-  onResolved: (canCreate: boolean) => void;
+  /** `undefined` when the check failed to refresh: the old answer no longer counts. */
+  onResolved: (canCreate: boolean | undefined) => void;
 }
 
 /** Reports whether the caller may create auto-mounts on the scope. */
 const AutoMountPermissionCheck: React.FC<{
   scopeType: string;
   scopeId: string;
-  onResolved: (canCreate: boolean) => void;
+  /** `undefined` when the check failed to refresh: the old answer no longer counts. */
+  onResolved: (canCreate: boolean | undefined) => void;
 }> = ({ scopeType, scopeId, onResolved }) => {
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalAutoMountPermissionQuery>(
-      graphql`
-        query FolderCreateModalAutoMountPermissionQuery(
-          $scopeType: String!
-          $scopeId: UUID!
-        ) {
-          myScopePermissions(
-            input: {
-              target: {
-                scopeType: $scopeType
-                scopeId: $scopeId
-                entityType: "vfolder_auto_mount"
-              }
-            }
-          ) {
-            item {
-              permissions
-            }
-          }
-        }
-      `,
+      autoMountPermissionQuery,
       { scopeType, scopeId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const isRefreshFailed =
+    useIsRefreshFailed<FolderCreateModalAutoMountPermissionQuery>(
+      autoMountPermissionQuery,
+      { scopeType, scopeId },
+    );
+  const canCreate = isRefreshFailed
+    ? undefined
+    : _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {
@@ -922,27 +952,17 @@ const FolderCreatePermissionCheck: React.FC<
 > = ({ projectId, onResolved }) => {
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalPermissionQuery>(
-      graphql`
-        query FolderCreateModalPermissionQuery($projectId: UUID!) {
-          myScopePermissions(
-            input: {
-              target: {
-                scopeType: "project"
-                scopeId: $projectId
-                entityType: "vfolder"
-              }
-            }
-          ) {
-            item {
-              permissions
-            }
-          }
-        }
-      `,
+      createPermissionQuery,
       { projectId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const isRefreshFailed = useIsRefreshFailed<FolderCreateModalPermissionQuery>(
+    createPermissionQuery,
+    { projectId },
+  );
+  const canCreate = isRefreshFailed
+    ? undefined
+    : _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {

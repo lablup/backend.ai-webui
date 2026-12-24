@@ -1317,6 +1317,11 @@
     "WARNING": "VAROITUS",
     "YouAreAboutToCancelThisVersion": "Olet peruuttanut tämän version"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Tätä sisältöä ei voitu päivittää.",
+    "ShowingPreviousContent": "Osaa sisällöstä ei voitu päivittää. Näytetään aiempi sisältö.",
+    "TryAgain": "Yritä uudelleen"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Valitse resurssiryhmä"
   },

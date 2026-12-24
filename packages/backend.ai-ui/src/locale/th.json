@@ -1317,6 +1317,11 @@
     "WARNING": "คำเตือน",
     "YouAreAboutToCancelThisVersion": "คุณกำลังจะยกเลิกเวอร์ชันนี้"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "รีเฟรชเนื้อหานี้ไม่สำเร็จ",
+    "ShowingPreviousContent": "รีเฟรชเนื้อหาบางส่วนไม่สำเร็จ กำลังแสดงเนื้อหาก่อนหน้า",
+    "TryAgain": "ลองอีกครั้ง"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "เลือกกลุ่มทรัพยากร"
   },

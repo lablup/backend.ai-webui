@@ -18,6 +18,7 @@ import {
   BAISkeleton,
   convertToDecimalUnit,
   useRefreshedLazyLoadQuery,
+  BAIRefreshRegion,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -262,7 +263,9 @@ const QuotaPerStorageVolumePanelCard: React.FC<
       {/* antd `Skeleton paragraph={{rows: 0}}` (title bar only) →
           `BAISkeleton rows={0}`; `active` is always-on behaviour. */}
       <Suspense fallback={<BAISkeleton rows={0} />}>
-        <QuotaScopeContent selectedVolumeInfo={selectedVolumeInfo} />
+        <BAIRefreshRegion hidesOldContent>
+          <QuotaScopeContent selectedVolumeInfo={selectedVolumeInfo} />
+        </BAIRefreshRegion>
       </Suspense>
     </BAIFlex>
   );

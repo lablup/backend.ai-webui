@@ -1317,6 +1317,11 @@
     "WARNING": "ПРЕДУПРЕЖДЕНИЕ",
     "YouAreAboutToCancelThisVersion": "Вы собираетесь отменить эту версию"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Не удалось обновить это содержимое.",
+    "ShowingPreviousContent": "Не удалось обновить часть содержимого. Показано предыдущее содержимое.",
+    "TryAgain": "Повторить"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Выберите группу ресурсов"
   },

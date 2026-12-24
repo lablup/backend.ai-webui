@@ -60,6 +60,10 @@ export type {
   FilterProperty as BAIGraphQLFilterProperty,
   BAIGraphQLPropertyFilterProps,
 } from './BAIGraphQLPropertyFilter';
+export { default as BAIRefreshFailureNotice } from './BAIRefreshFailureNotice';
+export type { BAIRefreshFailureNoticeProps } from './BAIRefreshFailureNotice';
+export { default as BAIRefreshRegion } from './BAIRefreshRegion';
+export type { BAIRefreshRegionProps } from './BAIRefreshRegion';
 export { default as BAIRowWrapWithDividers } from './BAIRowWrapWithDividers';
 export { default as BAIStatistic } from './BAIStatistic';
 export type { BAIStatisticProps } from './BAIStatistic';

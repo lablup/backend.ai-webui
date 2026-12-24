@@ -1317,6 +1317,11 @@
     "WARNING": "警告",
     "YouAreAboutToCancelThisVersion": "您即將取消此版本"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "此內容重新整理失敗。",
+    "ShowingPreviousContent": "部分內容重新整理失敗，目前顯示的是先前的內容。",
+    "TryAgain": "重試"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "選擇資源群組"
   },
