@@ -2,7 +2,7 @@
 
 Operational checklist for the release manager. This file documents what to
 do _during_ a release that goes beyond "tag the commit". Background and
-design decisions live in ADR 0023 (`docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md` at the repo root);
+design decisions live in ADR 0023 and ADR 0070 (`docs/adr/` at the repo root);
 this file is the short, testable checklist.
 
 ---
@@ -11,9 +11,9 @@ this file is the short, testable checklist.
 
 From v1 of the multi-version docs site (Epic
 [FR-2729](https://lablup.atlassian.net/browse/FR-2729)) onward, every
-`vMAJOR.MINOR.PATCH` release tag triggers three steps on the docs side. Run
-them in order. The PDFs are produced automatically by CI — there is no
-manual upload step.
+`vMAJOR.MINOR.PATCH` release updates the docs site by itself. Nothing below
+needs a person unless a workflow fails: `docs-site-sync.yml` turns red when the
+site has not caught up with the repository.
 
 ### 1. `docs-archive-orphan-branch.yml` (now automatic on release)
 
@@ -104,77 +104,42 @@ PDFs attached and fails the job; a PDF failure does not skip the bundle. Fix the
 `webui-docs-bundle` workflow artifact keeps the zip of every run, dry runs
 included.
 
-### 3. Update `versions:` in `docs-toolkit.config.yaml` on `main`
+### 3. Versions, latest and PDF links (automatic, ADR 0070)
 
-> **Automated since FR-3246 (both cases).** On a stable release the
-> `docs-version-pdftag-pr.yml` workflow auto-opens a PR against `main` that
-> syncs the released minor into `versions:` — **just review and merge it**
-> (merging triggers the Amplify rebuild):
->
-> - **Brand-new minor** → the workflow ADDS an `archive-branch` entry
->   immediately below `next` (source `docs-archive/<minor>`, `pdfTag` set to
->   the release tag) and promotes it to `latest: true` **iff it is newer than
->   the current latest**. An older-minor backfill is added *without* moving
->   `latest:`.
-> - **Existing minor** (a later patch on a listed line) → the workflow bumps
->   that entry's `pdfTag` only; `latest:` is untouched.
->
-> The add/promote policy lives in `scripts/set-version-pdftag.mjs`
-> (`syncVersionEntry`, covered by `pnpm run test:scripts`). The manual edit
-> below is now only a **fallback** — e.g. reordering entries, retiring an old
-> minor, or a promotion the semver rule wouldn't make. To re-run the
-> automation for an already-published tag, dispatch the workflow manually:
-> `gh workflow run docs-version-pdftag-pr.yml -f tag=v26.7.0`.
+The Amplify build runs `scripts/site-versions.mjs resolve`, which reads the
+release tags and the `docs-archive/<minor>` branches:
 
-Manual fallback — open a small PR against `main` that edits
-`packages/backend.ai-webui-docs/docs-toolkit.config.yaml`:
+- A new minor is added once it has a stable tag and an archive branch.
+- The highest stable release is the latest version, whatever `latest: true`
+  says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
+- Each minor shows, and links the PDFs of, its newest patch that has PDFs in
+  all four languages. A new patch therefore appears after `package.yml` has
+  attached them.
 
-- Add a new entry under `versions:` for the new minor, with
-  `pdfTag: "v<version>"` set to the **patch-level** release tag (e.g.
-  `v26.5.0`, not `v26.5`).
-- Move `latest: true` to the new entry so the new minor becomes the
-  default `/latest/` route.
+`docs-site-sync.yml` runs after each release's `package.yml`, every six hours,
+and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`
+with the repository, requests one build when they differ, and fails when the
+site is still different after 30 minutes.
 
-Each entry uses `label:` (the `MAJOR.MINOR` string) and a `source:` block
-that points the renderer at where to read that version's docs from. For
-archived minors that means `kind: archive-branch` plus the
-`docs-archive/<MAJOR.MINOR>` ref produced in step 1. The `next` entry
-(unreleased trunk) uses `kind: workspace` and is left alone during a
-release.
+When it fails, its log names what differs. Look for a failed build in the
+Amplify console first: one build renders every version, so one broken page
+stops them all while the previous site stays up. To compare by hand:
 
-Example diff (publishing 26.5):
-
-```yaml
- versions:
-   - label: "26.4"
-     source:
-       kind: archive-branch
-       ref: docs-archive/26.4
--    latest: true
-     pdfTag: "v26.4.3"
-+  - label: "26.5"
-+    source:
-+      kind: archive-branch
-+      ref: docs-archive/26.5
-+    latest: true
-+    pdfTag: "v26.5.0"
-   - label: "next"
-     source:
-       kind: workspace
+```bash
+node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
 ```
 
-PR title format: `feat(FR-XXXX): publish 26.5 to docs site` (replace
-`FR-XXXX` with the Jira ticket created for the release-publish task and
-`26.5` with the actual minor).
+Edit `versions:` in `docs-toolkit.config.yaml` only to retire a minor (delete
+its entry) or to publish one older than the newest entry (add it, newest
+first). Do not add a `pdfTag`; the build sets it.
 
 ### 4. Redirects: nothing to do on a release (release-invariant since FR-3247)
 
 `packages/backend.ai-webui-docs/amplify-redirects.json` targets only the
 version-agnostic `/latest/...` alias, which the docs build emits as part
-of the site artifact and re-points to the `latest: true` minor on every
-deploy. Flipping `latest: true` (step 3) therefore requires **no change
-to the redirect rules and no Amplify console action** — the merged
-config PR's Amplify build updates the alias automatically.
+of the site artifact and re-points to the latest minor on every deploy. A new
+latest version (step 3) therefore requires **no change to the redirect rules
+and no Amplify console action**.
 
 The rules need (re)application only when the rule **set** itself changes
 in `amplify-redirects.json` (new/removed/edited rules — rare). In that
@@ -217,6 +182,8 @@ rejected as part of FR-2729 / FR-2710 F6:
 ## See also
 
 - ADR 0023: `docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md`
+- ADR 0070: `docs/adr/0070-docs-site-versions-from-release-tags.md`
 - Workflow: `.github/workflows/docs-archive-orphan-branch.yml`
+- Workflow: `.github/workflows/docs-site-sync.yml`
 - Workflow: `.github/workflows/package.yml` (job `build_docs`)
 - Config: `packages/backend.ai-webui-docs/docs-toolkit.config.yaml`
