@@ -38,7 +38,11 @@ const SECTIONS = `
 const roots: string[] = [];
 const warnings: string[] = [];
 
-async function build(navigation: string, home = false): Promise<string> {
+async function build(
+  navigation: string,
+  home = false,
+  strict = true,
+): Promise<string> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-sections-"));
   roots.push(root);
   const write = (rel: string, content: string) => {
@@ -61,7 +65,7 @@ async function build(navigation: string, home = false): Promise<string> {
   }
   await generateWebsite(resolveConfig(loadToolkitConfig(root)), {
     lang: "all",
-    strict: true,
+    strict,
   });
   return path.join(root, "dist", "web");
 }
@@ -223,4 +227,57 @@ it("keeps the category in the breadcrumb of a site without sections", async () =
     fs.readFileSync(path.join(web, "en/ops/backup/index.html"), "utf-8"),
     /breadcrumb__item--category">The backup page</,
   );
+});
+
+it("keeps a page in the first section that lists it, with a warning", async () => {
+  warnings.length = 0;
+  const web = await build(`
+    - section: Guide
+      items: [{ path: start/install.md }, { path: ops/deploy.md }]
+    - section: Reference
+      items: [{ path: ops/deploy.md }, { path: ops/backup.md }]
+`);
+  const html = fs.readFileSync(
+    path.join(web, "en/ops/deploy/index.html"),
+    "utf-8",
+  );
+  assert.equal(tabs(html).match(/aria-current/g)?.length, 1);
+  assert.match(tabs(html), /href="\.\.\/\.\.\/ops\/backup\/">Reference</);
+  assert.ok(warnings.some((w) => w.includes('already in section "Guide"')));
+});
+
+it("links the right pages when a listed page has no file", async () => {
+  const web = await build(
+    SECTIONS.replace("start/install.md", "start/missing.md"),
+    false,
+    false,
+  );
+  const html = fs.readFileSync(
+    path.join(web, "en/ops/runbooks/backlog/index.html"),
+    "utf-8",
+  );
+  const list = sidebar(html);
+  assert.match(
+    list,
+    /class="doc-sidebar-group__label" href="\.\.\/\.\.\/\.\.\/ops\/runbooks\/">Runbooks</,
+  );
+  assert.match(
+    list,
+    /href="\.\.\/\.\.\/\.\.\/ops\/runbooks\/backlog\/" class="active" aria-current="page">/,
+  );
+  assert.match(list, /href="\.\.\/\.\.\/\.\.\/ops\/backup\/">/);
+});
+
+it("styles a category name with a page on a site without sections", async () => {
+  const web = await build(`
+    - category: Runbooks
+      path: ops/runbooks/index.md
+      items: [{ path: ops/runbooks/backlog.md }]
+`);
+  const html = fs.readFileSync(
+    path.join(web, "en/ops/runbooks/index.html"),
+    "utf-8",
+  );
+  assert.match(html, /assets\/sections\.[^"]+\.css"/);
+  assert.equal(tabs(html), "");
 });

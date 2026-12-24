@@ -378,14 +378,14 @@ function buildWebsiteSidebar(
 ): string {
   const langLabel = config.languageLabels[metadata.lang] || metadata.lang;
 
-  // Build a map of nav.path -> index in `chapters` so we can render the
-  // group's items in `book.config.yaml` order while still highlighting the
-  // active one (which is identified by index, not by path/title).
+  // `chapters` leaves out listed pages that have no file, so chapters are
+  // found by slug; the index only numbers the entries.
+  const pageUrls = resolvePageUrls(config);
+  const chapterBySlug = new Map(chapters.map((c) => [c.slug, c]));
+  const chapterOf = (navPath: string): Chapter | undefined =>
+    chapterBySlug.get(pageSlug(navPath, pageUrls));
+  const currentSlug = chapters[currentIndex]?.slug;
   const indexByPath = new Map<string, number>();
-  // The chapter index sequence matches the flattened nav order produced by
-  // `loadBookConfig`, but path may not be on the Chapter (it's derived
-  // from nav). Walk navGroups + a mirror counter so we know each item's
-  // global index.
   let counter = 0;
   for (const group of navGroups) {
     for (const item of group.items) {
@@ -396,15 +396,11 @@ function buildWebsiteSidebar(
 
   const renderItem = (item: NavItem, globalIndex: number): string => {
     const num = sectionLinks.length > 0 ? "" : `${globalIndex + 1}. `;
-    const chapter = chapters[globalIndex];
+    const chapter = chapterOf(item.path);
     if (!chapter) {
-      // Defensive fallback: chapter array length and nav length should
-      // always match because both are derived from the same flattened
-      // navigation. If they don't, render a plain text entry rather than
-      // throwing — keeps the build alive while the mismatch is debugged.
       return `<li><span>${num}${escapeHtml(item.title ?? item.path)}</span></li>`;
     }
-    const isActive = globalIndex === currentIndex;
+    const isActive = chapter.slug === currentSlug;
     const href = hrefTo(chapter.slug);
     const activeClass = isActive ? ' class="active" aria-current="page"' : "";
     return `<li><a href="${href}"${activeClass}>${num}${escapeHtml(chapter.title)}</a></li>`;
@@ -422,9 +418,10 @@ function buildWebsiteSidebar(
       return `<ul class="doc-sidebar-nav">${itemsHtml}</ul>`;
     }
 
-    const containsActive = group.items.some(
-      (item) => indexByPath.get(item.path) === currentIndex,
-    );
+    const containsActive = group.items.some((item) => {
+      const slug = chapterOf(item.path)?.slug;
+      return slug !== undefined && slug === currentSlug;
+    });
     const openAttr = containsActive ? " open" : "";
     const groupSlug = slugify(group.category) || "group";
     // Phase 2 (FR-2726): each summary now carries a leading icon + a
@@ -433,11 +430,9 @@ function buildWebsiteSidebar(
     // item's path (language-stable) instead of the localized label.
     const iconSvg = sidebarCategoryIconSvg(group);
     const itemCount = listed.length;
-    const indexPage = group.indexPath
-      ? chapters[indexByPath.get(group.indexPath) ?? -1]
-      : undefined;
+    const indexPage = group.indexPath ? chapterOf(group.indexPath) : undefined;
     const labelHtml = indexPage
-      ? `<a class="doc-sidebar-group__label" href="${hrefTo(indexPage.slug)}"${indexPage === chapters[currentIndex] ? ' aria-current="page"' : ""}>${escapeHtml(group.category)}</a>`
+      ? `<a class="doc-sidebar-group__label" href="${hrefTo(indexPage.slug)}"${indexPage.slug === currentSlug ? ' aria-current="page"' : ""}>${escapeHtml(group.category)}</a>`
       : `<span class="doc-sidebar-group__label">${escapeHtml(group.category)}</span>`;
     return `<details class="doc-sidebar-group"${openAttr}>
   <summary class="doc-sidebar-group__summary">

@@ -128,13 +128,15 @@ navigation:
       items:
         - path: operations/deployment.md # a page outside a category
         - category: Runbooks
-          path: operations/runbooks/index.md # optional: the category name opens this page
+          path: operations/runbooks.md # optional: the category name opens this page
           items:
             - path: operations/runbooks/full-disk.md
 ```
 
 If the first entry of a language has `section`, every entry must have one with a name of
-its own; other entries are dropped with a warning. Categories may have a `path` without
+its own; other entries are dropped with a warning, and so is a page that an earlier
+section already lists. An `index.md` as the page of a category needs
+`website.pageUrls: folder` (next section). Categories may have a `path` without
 sections too. The PDF keeps the order of the pages and does not show sections.
 `packages/backend.ai-docs-toolkit-example/sections` is a small working site.
 

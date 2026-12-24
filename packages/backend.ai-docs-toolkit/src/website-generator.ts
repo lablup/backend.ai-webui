@@ -41,7 +41,6 @@ import type {
   PageVersionContext,
   WebsiteMetadata,
 } from "./website-builder.js";
-import { navSections } from "./nav-sections.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -1216,13 +1215,14 @@ async function buildLanguage(args: {
   // resolution is O(1). Empty-string category (anonymous group) means
   // the breadcrumb omits the middle segment for that page.
   const navGroups: NavGroup[] = bookConfig.navigationGroups[lang] ?? [];
-  const pageAssets: PageAssets =
-    navSections(navGroups).length > 0
-      ? {
-          ...args.pageAssets,
-          sections: writeSectionsCss(args.assetsDir, args.assetManifest),
-        }
-      : args.pageAssets;
+  const pageAssets: PageAssets = navGroups.some(
+    (group) => group.section !== undefined || group.indexPath,
+  )
+    ? {
+        ...args.pageAssets,
+        sections: writeSectionsCss(args.assetsDir, args.assetManifest),
+      }
+    : args.pageAssets;
   const categoryByPath = new Map<string, string>();
   for (const group of navGroups) {
     for (const item of group.items) {

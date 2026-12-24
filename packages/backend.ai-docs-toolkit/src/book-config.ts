@@ -361,6 +361,7 @@ function isSectionEntry(entry: unknown): entry is RawNavSection {
 function normalizeSections(lang: string, raw: readonly unknown[]): NavGroup[] {
   const groups: NavGroup[] = [];
   const names = new Set<string>();
+  const sectionByPath = new Map<string, string>();
   for (const entry of raw) {
     const section = isSectionEntry(entry)
       ? (entry.section ?? "").toString().trim()
@@ -373,14 +374,29 @@ function normalizeSections(lang: string, raw: readonly unknown[]): NavGroup[] {
     }
     names.add(section);
     const where = `navigation.${lang}/${section}`;
+    // A page has one place in the header, sidebar and breadcrumb.
+    const isFree = (page: NavItem): boolean => {
+      const owner = sectionByPath.get(page.path);
+      if (owner !== undefined && owner !== section) {
+        console.warn(
+          `[book.config.yaml] ${where}: dropping "${page.path}", already in section "${owner}"`,
+        );
+        return false;
+      }
+      sectionByPath.set(page.path, section);
+      return true;
+    };
     let loose: NavGroup | null = null;
     const before = groups.length;
     for (const it of Array.isArray(entry.items) ? entry.items : []) {
       if (isGroupedEntry(it)) {
         const group = normalizeGroup(where, it);
-        if (group) groups.push({ ...group, section });
+        const items = group?.items.filter(isFree) ?? [];
+        if (group && items.length > 0)
+          groups.push({ ...group, items, section });
         loose = null;
       } else if (isNavItem(it)) {
+        if (!isFree(it)) continue;
         if (!loose) {
           loose = { category: "", items: [], section };
           groups.push(loose);
