@@ -469,47 +469,76 @@ describe('applyRule — user events', () => {
     }
   });
 
-  it('a preset with a zero accelerator slot picked before the slots load keeps its label', () => {
-    const zeroGpu: ResourcePreset = {
-      id: 'p-zero-gpu',
-      name: 'e-zero-gpu',
-      resource_slots: { cpu: '2', mem: String(4 * GiB), 'cuda.device': '0' },
-      shared_memory: null,
-      allocatable: true,
-    };
-    const base = { image: cpuImage, presets: [...presets, zeroGpu] };
-    const values = makeValues({
-      resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
-      allocationPreset: 'p-zero-gpu',
+  it('a preset picked before the slots load keeps its label, and in free mode ends up as if picked after', () => {
+    const group = (...acceleratorSlotsInRG: string[]) => ({
+      slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
+      acceleratorSlotsInRG,
     });
-    const picked = written(
-      values,
-      applyRule(
-        values,
-        { type: 'user.selectPreset', id: 'p-zero-gpu' },
-        makeCtx({ ...base, slotsInRG: undefined, acceleratorSlotsInRG: [] }),
-      ),
-    );
-    // The group has the slot, but not first; or it lacks the slot.
-    for (const acceleratorSlotsInRG of [
-      ['cuda.shares', 'cuda.device'],
-      ['cuda.shares'],
-    ]) {
-      const settled = written(
-        picked,
-        applyRule(
-          picked,
-          dataChanged,
-          makeCtx({
-            ...base,
-            slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
-            acceleratorSlotsInRG,
-          }),
-        ),
-      );
-      expect(settled.allocationPreset).toBe('p-zero-gpu');
-      expect(settled.resource).toMatchObject({ cpu: 2, accelerator: 0 });
+    for (const [accelerators, slots] of [
+      [{ 'cuda.device': '0' }, group('cuda.shares', 'cuda.device')],
+      [{ 'cuda.device': '0' }, group('cuda.shares')],
+      [
+        { 'cuda.device': '0', 'cuda.shares': '0' },
+        group('cuda.shares', 'cuda.device'),
+      ],
+      [
+        { 'cuda.device': '2', 'cuda.shares': '1' },
+        group('cuda.shares', 'cuda.device'),
+      ],
+      [{ 'cuda.unified': '0' }, group()],
+      [{ 'cuda.unified': '1' }, group('cuda.shares', 'cuda.unified')],
+    ] as const) {
+      for (const mode of ['free', 'preset-only'] as const) {
+        const preset = {
+          id: 'p-picked',
+          name: 'e-picked',
+          resource_slots: { cpu: '2', mem: String(4 * GiB), ...accelerators },
+          shared_memory: null,
+          allocatable: true,
+        } as ResourcePreset;
+        const ctx = { mode, image: cpuImage, presets: [preset] };
+        const loading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
+        const values = makeValues({
+          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+          allocationPreset: 'p-picked',
+        });
+        const pickThenSettle = (pickedWith: Partial<RuleContext>) => {
+          const picked = written(
+            values,
+            applyRule(
+              values,
+              { type: 'user.selectPreset', id: 'p-picked' },
+              makeCtx({ ...ctx, ...pickedWith }),
+            ),
+          );
+          return written(
+            picked,
+            applyRule(picked, dataChanged, makeCtx({ ...ctx, ...slots })),
+          );
+        };
+        const early = pickThenSettle(loading);
+        if (mode === 'free') {
+          expect(early).toEqual(pickThenSettle(slots));
+        }
+        expect(early.resource).toMatchObject({ cpu: 2, mem: '4g' });
+        // Never a type the group lacks: the session would be tagged with it.
+        if (early.resource?.acceleratorType) {
+          expect(slots.acceleratorSlotsInRG).toContain(
+            early.resource.acceleratorType,
+          );
+        }
+        expect(early.allocationPreset).toBe('p-picked');
+      }
     }
+  });
+
+  it('a value edited after an early pick still turns the preset into custom', () => {
+    const values = onGpuPreset({
+      resource: { ...onGpuPreset().resource, cpu: 6 },
+    });
+    expect(applyRule(values, dataChanged, makeCtx()).allocationPreset).toBe(
+      'custom',
+    );
   });
 
   it('selecting an id the check-presets response lacks writes only the label', () => {
