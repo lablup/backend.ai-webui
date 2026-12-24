@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T15:24:19.748Z",
+  "generatedAt": "2026-12-24T16:01:58.943Z",
   "languages": [
     "en",
     "ja",
@@ -13,9 +13,9 @@
     "en": {
       "totals": {
         "pages": 2,
-        "changes": 53,
+        "changes": 54,
         "added": 10,
-        "modified": 31,
+        "modified": 32,
         "removed": 12,
         "images": 3,
         "newPages": 0,
@@ -30,10 +30,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
           "counts": {
             "added": 1,
-            "modified": 14,
+            "modified": 15,
             "removed": 2,
             "images": 0,
-            "total": 17
+            "total": 18
           },
           "fingerprints": [
             "6fe8c3e25439",
@@ -52,7 +52,8 @@
             "c259a60f872a",
             "86fda3adedce",
             "0b2d61670d74",
-            "3abae063c985"
+            "3abae063c985",
+            "b83d9979c71e"
           ]
         },
         {
