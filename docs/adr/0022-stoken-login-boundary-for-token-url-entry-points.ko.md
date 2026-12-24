@@ -129,6 +129,7 @@ sequenceDiagram
 - **Order**: boundary는 endpoint를 정하고, cookie를 쓰고, `createBackendAIClient('', '', apiEndpoint, 'SESSION')`로 client를 만든 뒤, `probeServer()`(익명 연결 확인)와 `helper/loginBootstrap.ts`의 `probeLoginSession(client)`를 함께 실행한다. 매니저 버전은 로그인한 뒤에만 `connectViaGQL`이 읽는다.
 - **Probe failure**: `probeLoginSession`이 `LoginBootstrapIncompleteError`가 아닌 이유로 reject하면 boundary는 session이 없다고 보고 `token_login`으로 넘어간다.
 - **Existing session**: `probeLoginSession`이 살아 있는 session을 찾으면 boundary는 `token_login`을 건너뛰고 그 session으로 `connectViaGQL`을 부른다. 이 경로는 `extraParams`, OTP, `force` 중 어느 것도 보내지 않는다. boundary는 token이 있든 없든 이 경로를 타고, session의 사용자와 token을 비교하지 않는다. 그래서 URL token은 browser가 이미 가진 session을 대신하지 않는다.
+- **Unconfirmed logout**: 이 서버에서 한 마지막 logout이 확인되지 않았으면(`helper/unconfirmedLogout.ts`의 `isLogoutUnconfirmed`) boundary는 session probe 전에 logout을 다시 보내고, 실패하면 `server-unreachable`을 보고한다.
 - **Missing token**: boundary는 session이 없고 `sToken`이 비어 있을 때만 `missing-token`을 보고한다.
 - **Event once**: boundary는 성공한 시도 뒤에 client를 `detail`로 담아 `backend-ai-connected`를 mount당 최대 한 번 dispatch한다. ref 하나가 retry 사이에서 이 한 번을 지키고, 다른 ref 하나가 StrictMode의 effect 이중 실행을 막는다.
 
