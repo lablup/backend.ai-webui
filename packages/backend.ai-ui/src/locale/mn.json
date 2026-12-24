@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Регистри болон төсөлийг хоёуланг нь оруулна уу.",
     "Project": "Төсөл",
     "ProjectCreated": "Төсөл амжилттай үүслээ.",
+    "ProjectCreatedWithoutResourceGroups": "Төсөл үүссэн боловч нөөцийн бүлгүүд нь хадгалагдсангүй.",
     "ProjectResourcePolicy": "Ресурсийн бодлого",
     "ProjectUpdated": "Төсөл шинэчлэгдлээ.",
     "Registry": "Регистри",

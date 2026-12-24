@@ -18,7 +18,6 @@ const useAccountStats = (
   active: number | null,
   inactive: number | null,
 ): Array<StatRowItem> => {
-  'use memo';
   const { t } = useTranslation();
   return [
     {
@@ -38,7 +37,6 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = useDeferredValue({ projectId });
   const data = useLazyLoadQuery<UsersPanelProjectQuery>(
@@ -111,7 +109,6 @@ const DomainUsers: React.FC<{ domainId: string; fetchKey: string }> = ({
   domainId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = useDeferredValue({ domainId });
   const data = useLazyLoadQuery<UsersPanelDomainQuery>(
@@ -163,7 +160,6 @@ const UserCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return null;
@@ -176,7 +172,6 @@ const UserCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
 
 /** Accounts in the page's scope by status, and its admins. */
 const UsersPanel: React.FC<PanelComponentProps> = ({ scope, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

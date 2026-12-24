@@ -31,8 +31,6 @@ export const useBackendAIAppLauncher = (
     subdomain?: string;
   },
 ) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();

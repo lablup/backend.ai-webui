@@ -140,7 +140,6 @@ const EDITOR_LABEL: Record<EditorProps["kind"], string> = {
 const noop = () => undefined;
 
 const Editor = ({ kind, value, editorRef, onChange }: EditorProps) => {
-  "use memo";
   const ownRef = useRef<HTMLDivElement>(null);
   const rootRef = editorRef ?? ownRef;
   const isGraphQL = kind === "query" || kind === "schema";
@@ -205,7 +204,6 @@ interface ViewerProps {
 }
 
 const Viewer = ({ language, value, isSmall, testId }: ViewerProps) => {
-  "use memo";
   return (
     <CodeEditor
       className={
@@ -290,7 +288,6 @@ const CopyButton = ({
   testId: string;
   label?: string;
 }) => {
-  "use memo";
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
     if (state === "idle") return;
@@ -365,7 +362,6 @@ interface EntryDetailProps {
 }
 
 const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
-  "use memo";
   const [tab, setTab] = useState<(typeof DETAIL_TABS)[number]>("Request");
   const [type, ...rest] = entry.label.split(" ");
   const isTyped = ["query", "mutation", "subscription"].includes(type);
@@ -512,7 +508,6 @@ interface PanelProps {
 }
 
 const Panel = ({ isOpen, width, onClose }: PanelProps) => {
-  "use memo";
   const dragRef = useRef<{ x: number; width: number } | null>(null);
   const [query, setQuery] = useState("");
   const [variables, setVariables] = useState("");

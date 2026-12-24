@@ -45,7 +45,6 @@ const PendingReason: React.FC<{ sessionId: string; fetchKey: string }> = ({
   sessionId,
   fetchKey,
 }) => {
-  'use memo';
   const data = useLazyLoadQuery<PendingSessionsPanelReasonQuery>(
     graphql`
       query PendingSessionsPanelReasonQuery($scope: SessionScope!) {
@@ -83,7 +82,6 @@ export const PendingReasonCell: React.FC<{
   /** `undefined` when the history could not be read. */
   reason: string | null | undefined;
 }> = ({ reason }) => {
-  'use memo';
   const { t } = useTranslation();
   if (reason === undefined) return '-';
   return reason ? (
@@ -181,7 +179,6 @@ const PendingSessionTable: React.FC<{
   columnOverrides,
   onChangeSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [historyQueryRef, loadHistoryQuery, disposeHistoryQuery] =
     useQueryLoader<SessionSchedulingHistoryModalQuery>(
@@ -306,7 +303,6 @@ const PendingSessionsPanel: React.FC<PanelComponentProps> = ({
   panel,
   onChangeSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

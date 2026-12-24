@@ -1,8 +1,6 @@
 import type { Chapter } from './markdown-processor.js';
-import { processCatalogMarkdownForPdf } from './markdown-processor.js';
 import type { PdfTheme } from './theme.js';
 import { resolveHeaderFooter } from './theme.js';
-import { getCatalogMarkdown } from './sample-content-markdown.js';
 
 function escapeHtml(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -90,23 +88,4 @@ export function buildThemeInfoChapter(theme: PdfTheme): Chapter {
 <pre><code>${escapeHtml(footerHtml.trim())}</code></pre>
 `,
   };
-}
-
-/**
- * Build sample chapters by processing shared markdown through the PDF pipeline.
- * The markdown source is shared with the web preview for consistency.
- */
-export async function buildSampleChapters(): Promise<Chapter[]> {
-  const markdownEntries = getCatalogMarkdown();
-  return processCatalogMarkdownForPdf(markdownEntries);
-}
-
-/**
- * Build catalog chapters: theme reference + all sample elements.
- * When rendered through renderPdf, produces a PDF that shows
- * all styling elements exactly as they appear in production.
- */
-export async function buildCatalogChapters(theme: PdfTheme): Promise<Chapter[]> {
-  const sampleChapters = await buildSampleChapters();
-  return [buildThemeInfoChapter(theme), ...sampleChapters];
 }

@@ -82,8 +82,6 @@ const PROJECT_TYPES = ['GENERAL', 'MODEL_STORE', 'PERSONAL'] as const;
 const DEFAULT_PROJECT_FILTER = 'type != "PERSONAL"';
 
 const ProjectPage = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message } = App.useApp();

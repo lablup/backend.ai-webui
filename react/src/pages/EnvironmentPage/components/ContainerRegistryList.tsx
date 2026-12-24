@@ -95,7 +95,6 @@ const EditingRegistryModal: React.FC<
     queryRef: PreloadedQuery<ContainerRegistryListEditingRegistryQuery>;
   }
 > = ({ queryRef, ...modalProps }) => {
-  'use memo';
   const { container_registry_node } =
     usePreloadedQuery<ContainerRegistryListEditingRegistryQuery>(
       EditingRegistryQuery,
@@ -172,7 +171,6 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
   onReload,
   style,
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const baiClient = useSuspendedBackendaiClient();
   const painKiller = usePainKiller();

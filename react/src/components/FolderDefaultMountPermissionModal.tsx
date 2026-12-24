@@ -46,7 +46,6 @@ const FolderDefaultMountPermissionModal: React.FC<
   afterClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

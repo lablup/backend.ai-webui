@@ -87,7 +87,6 @@ const tabValues = ['roles', 'presets'] as const;
 // Since 26.9.0 scope types are lowercase names the manager lists, not an enum
 // the client could enumerate.
 const ScopeTypeSelect: React.FC<Omit<BAISelectProps, 'options'>> = (props) => {
-  'use memo';
   const { t } = useTranslation();
   const { rbacScopeEntityCombinations } =
     useLazyLoadQuery<RBACManagementPageScopeTypesQuery>(
@@ -152,8 +151,6 @@ interface RoleListTabProps {
 }
 
 const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
   const variables = queryRef.variables;
@@ -627,8 +624,6 @@ const paginationVariablesOf = ({ current, pageSize }: ListState) => ({
 });
 
 const RBACManagementPage: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [queryParams, setQueryParams] = useQueryStates(queryParsers, {
     history: 'replace',

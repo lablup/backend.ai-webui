@@ -47,7 +47,6 @@ const MyResource: React.FC<MyResourceProps> = ({
   extra,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
@@ -154,7 +153,6 @@ export const MyTotalResourceStatistics: React.FC<{
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
-  'use memo';
   const queryRef = useLazyLoadQuery<MyResourceQuery>(
     graphql`
       query MyResourceQuery($projectId: UUID!) {
@@ -174,7 +172,6 @@ const MyTotalResourceStatisticsContent: React.FC<{
   queryRef: MyResourceV2StatisticsFragment$key;
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ queryRef, notesOf }) => {
-  'use memo';
   // Fields a plain project member can read; the user's figures count every keypair.
   const data = useFragment(
     graphql`

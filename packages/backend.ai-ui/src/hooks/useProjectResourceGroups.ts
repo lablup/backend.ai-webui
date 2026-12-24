@@ -118,7 +118,6 @@ export const useProjectResourceGroups = (
   projectName: string,
   options?: UseProjectResourceGroupsOptions,
 ) => {
-  'use memo';
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const projectId = options?.projectId || undefined;
 

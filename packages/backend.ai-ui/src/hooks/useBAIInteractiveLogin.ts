@@ -292,7 +292,6 @@ const useBAIInteractiveLogin = ({
   callbackUrl,
   timeoutMs = BAI_INTERACTIVE_LOGIN_DEFAULT_TIMEOUT_MS,
 }: UseBAIInteractiveLoginOptions): UseBAIInteractiveLoginResult => {
-  'use memo';
   const [isProbing, setIsProbing] = useState(false);
   const [failure, setFailure] = useState<BAIInteractiveLoginFailure | null>(
     null,

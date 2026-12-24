@@ -124,7 +124,6 @@ const AutoScalingRuleEditorModalContent: React.FC<{
   autoScalingRule: AutoScalingRuleEditorModalFragment$data | null;
   formRef: RefObject<FormInstance<AutoScalingRuleFormValues>>;
 }> = ({ queryRef, autoScalingRule, formRef }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const currentUserRole = useCurrentUserRole();
@@ -688,7 +687,6 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
   autoScalingRuleFrgmt,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

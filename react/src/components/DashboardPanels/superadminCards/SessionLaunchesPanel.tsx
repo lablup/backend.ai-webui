@@ -34,7 +34,6 @@ const SessionLaunches: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ scopeId, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = useDeferredValue({
     scopeId,
@@ -154,7 +153,6 @@ const SessionLaunchesPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.SessionLaunches'),

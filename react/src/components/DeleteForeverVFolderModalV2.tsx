@@ -36,7 +36,6 @@ interface DeleteForeverVFolderModalV2Props extends Omit<
 const DeleteForeverVFolderModalV2: React.FC<
   DeleteForeverVFolderModalV2Props
 > = ({ vfolderFrgmts, onRequestClose, open, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

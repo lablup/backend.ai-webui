@@ -143,7 +143,6 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
   onStartServiceFallback,
   noDeployTooltip,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { generateFolderPath } = useFolderExplorerOpener();
@@ -269,7 +268,6 @@ interface VFolderHostCellProps {
 const VFolderAutoMountCell: React.FC<{
   vfolderFrgmt: VFolderNodesV2AutoMountCellFragment$key;
 }> = ({ vfolderFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { vfolderAutoMounts } = useFragment(
     graphql`
@@ -346,7 +344,6 @@ const VFolderAutoMountCell: React.FC<{
 // so rows would get stuck in the fallback branch and never pick up the badge
 // after the query resolved.
 const VFolderHostCell: React.FC<VFolderHostCellProps> = ({ host }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -408,7 +405,6 @@ interface HostQuotaTriggerProps {
 }
 
 const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -448,7 +444,6 @@ const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
 );
 
 const HostQuotaModalContent: React.FC = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<{
@@ -478,7 +473,6 @@ interface HostQuotaModalProps {
 }
 
 const HostQuotaModal: React.FC<HostQuotaModalProps> = ({ open, onCancel }) => {
-  'use memo';
   const { t } = useTranslation();
 
   // PILOT-DECISION: the antd modal put a help-tooltip icon INSIDE the title
@@ -550,7 +544,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   shareRecipient = 'project',
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [currentUser] = useCurrentUserInfo();

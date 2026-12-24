@@ -44,7 +44,6 @@ const TOTPActivateModal: React.FC<TOTPActivateModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // Static `message` from antd -> the app-shim's `App.useApp()` bridge.
   const { message } = App.useApp();
@@ -147,7 +146,6 @@ export const TOTPActivateForm: React.FC<TOTPActiveFormProps> = ({
   totp_key,
   ref,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   return (

@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Παρακαλώ εισάγετε τόσο το μητρώο όσο και το έργο.",
     "Project": "Έργο",
     "ProjectCreated": "Το έργο δημιουργήθηκε.",
+    "ProjectCreatedWithoutResourceGroups": "Το έργο δημιουργήθηκε, αλλά οι ομάδες πόρων του δεν αποθηκεύτηκαν.",
     "ProjectResourcePolicy": "Πολιτική Πόρων",
     "ProjectUpdated": "Το έργο ενημερώθηκε.",
     "Registry": "Μητρώο",

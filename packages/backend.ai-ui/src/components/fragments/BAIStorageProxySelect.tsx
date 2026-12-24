@@ -17,7 +17,6 @@ export interface BAIStorageProxySelectProps extends Omit<
 const VOLUME_FETCH_LIMIT = 1000;
 
 const BAIStorageProxySelect = (selectProps: BAIStorageProxySelectProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const { storage_volume_list } = useLazyLoadQuery<BAIStorageProxySelectQuery>(

@@ -109,7 +109,6 @@ type ScopeIdBranchProps = Omit<ScopeIdSelectProps, 'scopeType'> & {
 };
 
 const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
-  'use memo';
   const queryRef = useLazyLoadQuery<RoleFormModalResourceGroupQuery>(
     graphql`
       query RoleFormModalResourceGroupQuery {
@@ -130,7 +129,6 @@ const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const scopeType = rawScopeType?.toUpperCase();
   const { id: domainId } = useCurrentDomain();
@@ -276,7 +274,6 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
