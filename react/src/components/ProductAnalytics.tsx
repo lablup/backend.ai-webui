@@ -37,6 +37,18 @@ const stripUrlQueryAndHash = (properties?: Properties) => {
   }
 };
 
+// Proxy routes are `/proxy/<segment>/<session>/…`; `auth` is the only fixed name there.
+const maskRecordedUrl = (url: string) =>
+  url
+    .split(/[?#]/)[0]
+    .split('/')
+    .map((segment, index, segments) =>
+      segments[index - 1] === 'proxy' && segment && segment !== 'auth'
+        ? '********'
+        : segment,
+    )
+    .join('/');
+
 const isDuplicateException = (event: CaptureResult) => {
   const exceptions: Array<{
     type?: string;
@@ -122,7 +134,7 @@ const ProductAnalytics: React.FC<{ apiKey: string; apiHost: string }> = ({
         recordHeaders: false,
         maskCapturedNetworkRequestFn: (request) => ({
           ...request,
-          name: request.name.split(/[?#]/)[0],
+          name: maskRecordedUrl(request.name),
         }),
       },
       before_send: (event) => {
