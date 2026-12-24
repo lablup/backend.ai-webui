@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "feat/gh-11454-app-config-migrations",
+  "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
+  "headSha": "7e533d312d0a44aea0ef0cb01397a2a485494609",
+  "adrs": [
+    {
+      "id": "0033",
+      "status": "modified",
+      "title": "App config hooks",
+      "files": {
+        "en": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0067",
+      "status": "added",
+      "title": "App config schema versions with conversion on read",
+      "files": {
+        "en": {
+          "path": "adr/0067-app-config-schema-versions-with-conversion-on-read.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0067-app-config-schema-versions-with-conversion-on-read.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
