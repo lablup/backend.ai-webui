@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/FR-3664-cross-tab-login-session-expiry",
-  "baseSha": "609d5ca216a607f9fd53f6c458318aa19f7e612d",
-  "headSha": "b0a0b89c48b01d7954a32c37ec7d31175409cd84",
+  "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
+  "headSha": "9a06faffce84a0859aba3d5d87b94fddf37a2f5a",
   "adrs": [
     {
       "id": "0066",
