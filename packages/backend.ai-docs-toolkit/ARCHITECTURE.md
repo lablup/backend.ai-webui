@@ -767,6 +767,8 @@ A vanilla DOM script (no framework, no deps; ~5 KB unminified, well under the pe
 3. Click → `navigator.clipboard.writeText(<pre>.textContent)`. Falls back to a hidden-textarea + `document.execCommand("copy")` for non-secure-context previews.
 4. Flash "Copied!" / "Copy failed" states for 1.5s, then revert.
 
+The same script makes a plain click (or Enter) on a heading's `a.hash-link` copy that heading's address: origin and path plus `#id`, without the query string. The jump stays the browser's own, clicks with a modifier key copy nothing, and a failed copy shows nothing. The "Copied!" label is one `role="status"` element in `<body>` placed next to the "#", so headings, the TOC, the search index, the PDF and the `.md` copies are unchanged.
+
 Localized labels (`copy`, `copied`, `copyFailed`) live in `WEBSITE_LABELS` (`src/config.ts`) and are injected as `data-*` attributes on `<body>`, so the script itself stays language-agnostic and gets content-hashed once across every language.
 
 The script is automatically picked up by `website-generator.ts`'s asset pipeline (the slot was wired in F5) — drop the file at `templates/assets/code-copy.js` and the build hashes it and includes it via `PageAssets.codeCopy`.
