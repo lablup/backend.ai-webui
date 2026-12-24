@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-23T16:05:03.794Z",
+  "generatedAt": "2026-12-24T01:10:34.181Z",
   "languages": [
     "en",
     "ja",
@@ -13,10 +13,10 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 7,
-        "added": 1,
-        "modified": 6,
-        "removed": 0,
+        "changes": 21,
+        "added": 5,
+        "modified": 11,
+        "removed": 5,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -29,18 +29,32 @@
           "url": "next/en/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
           "counts": {
-            "added": 1,
-            "modified": 6,
-            "removed": 0,
+            "added": 5,
+            "modified": 11,
+            "removed": 5,
             "images": 1,
-            "total": 7
+            "total": 21
           },
           "fingerprints": [
             "02e7cc963bb1",
             "1edbe92f7bee",
             "a986680acec9",
             "cdb4d7d5c1e8",
-            "58ae4f8c451f",
+            "796ac7230fe0",
+            "009501824f43",
+            "db2b44d48608",
+            "14a16f67b857",
+            "a9d39e43eea5",
+            "b25dca7f4d44",
+            "cddca7ac2e6a",
+            "f37e0843323f",
+            "5473904a90d2",
+            "24a2b0394647",
+            "ace6ebd96de5",
+            "b628941f2446",
+            "f3f57969a80a",
+            "e97f3a03e575",
+            "57b73d2b8162",
             "48e90df4fe02",
             "e93992491523"
           ]
@@ -50,10 +64,10 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 8,
-        "added": 2,
-        "modified": 5,
-        "removed": 1,
+        "changes": 22,
+        "added": 6,
+        "modified": 10,
+        "removed": 6,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -66,11 +80,11 @@
           "url": "next/ja/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
           "counts": {
-            "added": 2,
-            "modified": 5,
-            "removed": 1,
+            "added": 6,
+            "modified": 10,
+            "removed": 6,
             "images": 1,
-            "total": 8
+            "total": 22
           },
           "fingerprints": [
             "8e9ab3589395",
@@ -78,7 +92,21 @@
             "8dca9c46b6d4",
             "afeb9278ee2a",
             "2aa68131a77f",
-            "973e4af44858",
+            "3de3039d0cdb",
+            "7b350933140e",
+            "0b5d1155d9d7",
+            "be31122e3d7d",
+            "2253612e5a39",
+            "1249fab9ca6a",
+            "da5c217ffd09",
+            "c86191b945e7",
+            "5473904a90d2",
+            "485536fbc66d",
+            "cf79f20ddb61",
+            "797d10c29e5b",
+            "d0f76ee6ce99",
+            "69b459ec1c36",
+            "747c5837b230",
             "07d4089190b5",
             "bfe780cd3f55"
           ]
@@ -88,10 +116,10 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 7,
-        "added": 1,
-        "modified": 6,
-        "removed": 0,
+        "changes": 21,
+        "added": 5,
+        "modified": 11,
+        "removed": 5,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -104,18 +132,32 @@
           "url": "next/ko/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
           "counts": {
-            "added": 1,
-            "modified": 6,
-            "removed": 0,
+            "added": 5,
+            "modified": 11,
+            "removed": 5,
             "images": 1,
-            "total": 7
+            "total": 21
           },
           "fingerprints": [
             "eb92d900452e",
             "d22173c834fb",
             "1424d2508358",
             "2f3926423550",
-            "96259435cfdd",
+            "e8b20662d771",
+            "cbe8240804f0",
+            "b48c05343e11",
+            "30d8295953f6",
+            "67d9ea40639f",
+            "96c5ab8d57b7",
+            "e6bb9ac2b237",
+            "39dd45b9d33a",
+            "5473904a90d2",
+            "f986ef75fb57",
+            "f2ae4258ec77",
+            "22ac51538f95",
+            "9fa4dcabdb35",
+            "023768f2ae05",
+            "09e64292b985",
             "fb2870b5d43c",
             "d9d55e83210c"
           ]
@@ -125,10 +167,10 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 8,
-        "added": 2,
-        "modified": 5,
-        "removed": 1,
+        "changes": 22,
+        "added": 6,
+        "modified": 10,
+        "removed": 6,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -141,11 +183,11 @@
           "url": "next/th/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
           "counts": {
-            "added": 2,
-            "modified": 5,
-            "removed": 1,
+            "added": 6,
+            "modified": 10,
+            "removed": 6,
             "images": 1,
-            "total": 8
+            "total": 22
           },
           "fingerprints": [
             "5b250f18f67a",
@@ -153,7 +195,21 @@
             "7fe0c9d398f6",
             "36c634e3f240",
             "6474f29f2e28",
-            "15edadc7bd7c",
+            "7a8c18187103",
+            "12540c4608de",
+            "359536f94577",
+            "73a061a7dfe5",
+            "e2cf3c305676",
+            "e5277c84f50d",
+            "d8650a36948c",
+            "5d28201da775",
+            "5473904a90d2",
+            "e55267fd02e0",
+            "0c546e4f6acf",
+            "0ce741c84540",
+            "47c27f0c0549",
+            "35fddd9ac610",
+            "3a490e86b670",
             "d74d47b9c10d",
             "9cdf4cfdd64c"
           ]
