@@ -299,6 +299,8 @@ templates — copy the nearest one and adapt.
 
 ## Review checklist (project-specific)
 
+- [ ] No `'use memo'` directive; `'use no memo'` only with its reason; no speculative
+      `useMemo` / `useCallback`; no `exhaustive-deps` disables.
 - [ ] Forms (ADR 0040): `<Form ref={formRef}>` by default. Every new `Form.useForm()` is one
       of the rule 2 cases in `.claude/rules/form-store-ownership.md` (render-time read outside the `<Form>`, or input that
       must survive a brief unmount).
