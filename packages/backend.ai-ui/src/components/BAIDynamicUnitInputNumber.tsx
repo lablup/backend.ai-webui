@@ -253,23 +253,25 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   const accessibleLabel =
     resolveAccessibleLabel(label, ariaLabel, formItem.label, placeholder) ||
     t('general.Select');
+  const isGroupLabelHidden = isLabelHidden ?? label === undefined;
 
   return (
     <InputGroup
       className={className}
-      label={accessibleLabel}
-      isLabelHidden={isLabelHidden ?? label === undefined}
+      // Astryx prefixes each control's name with the group's label, which would
+      // read "Memory Memory": a hidden label goes on the controls instead.
+      label={isGroupLabelHidden ? '' : accessibleLabel}
+      aria-label={isGroupLabelHidden ? accessibleLabel : undefined}
+      isLabelHidden={isGroupLabelHidden}
       isDisabled={disabled}
       size={size ? ASTRYX_SIZE[size] : undefined}
       style={width === undefined ? style : { ...style, width }}
     >
       {addonPrefix ? <InputGroupText>{addonPrefix}</InputGroupText> : null}
-      {/* Astryx joins the group's name and the field's own ("Memory Memory"),
-          so only the group is named. */}
       <FormItemInputContext.Provider value={{ ...formItem, label: undefined }}>
         <BAINumberInput
           {..._.omit(restProps, ['value', 'onChange', 'defaultValue'])}
-          aria-label=""
+          aria-label={isGroupLabelHidden ? accessibleLabel : ''}
           value={numValue}
           onChange={(next: number | null) =>
             setValue(_.isNil(next) ? undefined : `${next}${unit}`)
@@ -300,7 +302,11 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
       {units.length > 1 ? (
         <BAISelect
           showSearch={false}
-          aria-label={t('general.Unit')}
+          aria-label={
+            isGroupLabelHidden
+              ? `${accessibleLabel} ${t('general.Unit')}`
+              : t('general.Unit')
+          }
           value={unit}
           options={units.map((u) => ({
             value: u,

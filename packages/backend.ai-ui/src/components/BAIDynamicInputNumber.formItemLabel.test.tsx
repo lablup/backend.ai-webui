@@ -22,10 +22,14 @@ describe('BAIDynamicUnitInputNumber accessible name', () => {
         </FormItem>
       </Form>,
     );
-    // Exact: the group's name must not be read twice ("Memory Memory").
-    expect(screen.getByRole('group', { name: 'Memory' })).toBeInTheDocument();
+    // Browsers skip the empty `aria-labelledby` target; dom-testing-library
+    // does not, so the group is checked by its attribute.
+    expect(screen.getByRole('group')).toHaveAttribute('aria-label', 'Memory');
     expect(
       screen.getByRole('spinbutton', { name: 'Memory' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: 'Memory Unit' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Select')).not.toBeInTheDocument();
   });
@@ -60,6 +64,19 @@ describe('BAIDynamicUnitInputNumber accessible name', () => {
       ).toBeInTheDocument();
     },
   );
+
+  it('names the clear button after the field', () => {
+    render(
+      <Form>
+        <FormItem label="Memory">
+          <BAIDynamicUnitInputNumber value="4g" hasClear />
+        </FormItem>
+      </Form>,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Clear Memory' }),
+    ).toBeInTheDocument();
+  });
 
   it('falls back to the placeholder outside a Form.Item', () => {
     render(<BAIDynamicUnitInputNumber placeholder="Amount" />);
