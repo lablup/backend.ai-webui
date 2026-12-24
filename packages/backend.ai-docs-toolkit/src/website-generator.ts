@@ -88,7 +88,8 @@ export interface GenerateWebsiteOptions {
   lang: string;
   /**
    * When true (the default for production `build:web`), broken links, links
-   * to `.md` files and missing images cause the build to exit with a non-zero
+   * to `.md` files, missing images and pages with the same address cause the
+   * build to exit with a non-zero
    * status. When false, diagnostics are still printed but the build
    * succeeds — used by preview / dev paths to preserve the legacy
    * warning-only behavior.
@@ -344,7 +345,7 @@ export async function generateWebsite(
   console.log(`Version: ${version}`);
   console.log(`Languages: ${languages.join(", ")}`);
   console.log(
-    `Strict: ${strict ? "on (broken links and missing images fail the build)" : "off (warnings only)"}`,
+    `Strict: ${strict ? "on (broken links, missing images and duplicate pages fail the build)" : "off (warnings only)"}`,
   );
   if (optimizeImages) {
     console.log(
@@ -883,7 +884,7 @@ export async function generateWebsite(
   if (strict && broken.length > 0) {
     console.error("");
     console.error(
-      `Strict mode: build failed — ${broken.length} link / image problem(s), listed above.`,
+      `Strict mode: build failed — ${broken.length} link / image problem(s) or duplicate page(s), listed above.`,
     );
     console.error("Re-run with --no-strict to only warn about them.");
     process.exit(1);

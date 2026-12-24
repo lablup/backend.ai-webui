@@ -67,9 +67,13 @@ export interface LinkDiagnostic {
     | "broken-link"
     | "duplicate-anchor"
     | "ambiguous-link"
+    | "duplicate-page"
     | "markdown-file-link"
     | "missing-image";
-  /** The anchor; for `markdown-file-link` and `missing-image`, the URL. */
+  /**
+   * The anchor; for `markdown-file-link` and `missing-image`, the URL; for
+   * `duplicate-page`, the slug the pages share.
+   */
   anchorId: string;
   sourceFile: string;
   message: string;
@@ -215,6 +219,31 @@ function detectDuplicateAnchors(
 }
 
 /**
+ * Detect pages that share a slug: both are written to `<slug>.html`, so only
+ * the last one would be published. One page listed twice loses nothing.
+ */
+function detectDuplicatePages(
+  pages: ReadonlyArray<{ slug: string; filePath: string }>,
+  diagnostics: LinkDiagnostic[],
+): void {
+  const pathsBySlug = new Map<string, Set<string>>();
+  for (const { slug, filePath } of pages) {
+    const paths = pathsBySlug.get(slug) ?? new Set();
+    pathsBySlug.set(slug, paths.add(path.posix.normalize(filePath)));
+  }
+  for (const [slug, paths] of pathsBySlug) {
+    if (paths.size < 2) continue;
+    const files = [...paths].join(", ");
+    diagnostics.push({
+      type: "duplicate-page",
+      anchorId: slug,
+      sourceFile: files,
+      message: `${slug}.html: ${files}`,
+    });
+  }
+}
+
+/**
  * Rewrite fragment-only links (#anchor) using the global anchor registry.
  *
  * Resolution order for each href="#anchorId":
@@ -316,7 +345,16 @@ export function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
     (d) => d.type === "markdown-file-link",
   );
   const missingImages = diagnostics.filter((d) => d.type === "missing-image");
+  const duplicatePages = diagnostics.filter((d) => d.type === "duplicate-page");
 
+  if (duplicatePages.length > 0) {
+    console.warn(
+      `\n⚠ Pages with the same address (${duplicatePages.length}) — only the last one is published, rename the others:`,
+    );
+    for (const d of duplicatePages) {
+      console.warn(`  ${d.message}`);
+    }
+  }
   if (duplicates.length > 0) {
     console.warn(`\n⚠ Duplicate anchors (${duplicates.length}):`);
     for (const d of duplicates) {
@@ -725,6 +763,10 @@ export async function processMarkdownFilesForWeb(
   // ── Build anchor registry from rendered HTML (accurate IDs) ──
   const registry = buildAnchorRegistryFromRendered(rendered);
   detectDuplicateAnchors(registry, diagnostics);
+  detectDuplicatePages(
+    rendered.map((r) => ({ slug: r.chapter.slug, filePath: r.filePath })),
+    diagnostics,
+  );
   options?.onAnchorRegistry?.(registry);
 
   // ── Pass 2: Rewrite cross-page links using the registry ──────

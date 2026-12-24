@@ -77,8 +77,9 @@ Options:
 
   build:web:
     --lang <all|en|ko|...>    Language(s) to generate (default: all)
-    --strict                  Fail on broken links, links to .md files and
-                              missing images (default for production)
+    --strict                  Fail on broken links, links to .md files, missing
+                              images and pages with the same address (default
+                              for production)
     --no-strict               Warn-only mode (legacy behavior)
     --optimize-images         Generate .webp variants for PNG > 50 KB and emit
                               <picture> wrappers in HTML (off by default;
