@@ -54,14 +54,15 @@ const setup = async ({ withResourceGroup = true } = {}) => {
   const user = userEvent.setup();
   const onOk = vi.fn();
   const onCancel = vi.fn();
-  environment.mock.queueOperationResolver(() => ({
-    data: { vfolder_host_permissions: { vfolder_host_permission_list: [] } },
-  }));
   const queryRef = loadQuery<BAIProjectSettingModalQuery>(
     environment,
     BAIProjectSettingQuery,
     {},
   );
+  // A queued resolver never sees a `loadQuery` request, so resolve it here.
+  environment.mock.resolveMostRecentOperation({
+    data: { vfolder_host_permissions: { vfolder_host_permission_list: [] } },
+  });
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback="loading">
