@@ -162,14 +162,26 @@ The path to the model definition file itself lives in the **Advanced Settings** 
 
 When you select the `vLLM` or `SGLang` runtime variant, a **Runtime Parameters** section appears in place of the Service Configuration section. This section lets you configure the serving framework without editing configuration files manually.
 
-Parameters are organized into tab-separated categories. The available tabs vary by runtime variant.
+You can add parameters one at a time, or type or paste several of them into the **Add parameter** input and add them together:
+
+1. In the **Add parameter** input, search by flag, name, or description and pick a parameter from the list. The list shows each parameter's category and default value.
+2. Alternatively, type a flag followed by its value (for example `--max-model-len 8192`) and press Enter. To add several parameters at once, type or paste them into the same input (for example `--max-model-len 8192 --gpu-memory-utilization 0.9`). A list shows whether each argument is new or updates an added parameter; press Enter or click `Apply` to add them all.
+3. Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter. Required parameters have no remove button, and a reset keeps them with their values cleared.
+
+The **Resulting arguments** box below the input shows the command-line arguments the rows add up to, and **Resulting environment variables** shows the values passed as environment variables.
 
 :::note
-Unchanged parameters use the runtime's default values.
+Parameters you do not add use the runtime's default values.
 :::
 
+**Custom arguments**
+
+A flag the server does not define for the runtime is added as a **Custom** argument. Its row carries a **Custom** tag and the caption *"Not defined on the server. Passed to the runtime as typed."* Custom arguments are passed in the runtime's extra-arguments environment variable — `VLLM_EXTRA_ARGS` for vLLM, `SGLANG_EXTRA_ARGS` for SGLang. If you also set that variable yourself in **Environment Variables**, the custom arguments are appended after your value.
+
+When you switch from **Preset Mode** to **Advanced Mode** with a preset selected, the preset's `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` value appears as **Custom** rows in this section instead of an environment variable row. The same happens when you load the current revision.
+
 :::note[Required parameters]
-Administrators can mark individual parameters as required. Required parameters are indicated by a red asterisk (★) next to the label. Submitting the form with an empty required parameter is blocked — the field shows an inline validation error even if the parameter is on an unvisited tab.
+Administrators can mark individual parameters as required. A required parameter is added to the list automatically and starts empty, except a slider parameter, which starts at its default value (or at its minimum when it has none). It is indicated by a red asterisk (`*`) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.
 :::
 
 **Enable Health Check**
@@ -178,11 +190,7 @@ The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runti
 
 **vLLM Runtime Parameters**
 
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
+vLLM parameters span categories such as **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, and **Tool Reasoning**. Commonly added parameters include:
 
 - **Model**: The name or path of the model to use.
 - **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
@@ -193,11 +201,7 @@ Key fields in the **Model Loading** tab:
 
 **SGLang Runtime Parameters**
 
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
+SGLang parameters span categories such as **Model Loading**, **Resource Memory**, **Serving Performance**, and **Tool Reasoning**. Commonly added parameters include:
 
 - **Model**: The name or path of the model to use.
 - **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
@@ -206,18 +210,18 @@ Key fields in the **Model Loading** tab:
 - **Served Model Name**: The model name to expose at the API endpoint.
 - **Trust Remote Code**: Allows execution of custom model code from the model repository.
 
-In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
+The `vLLM` and `SGLang` runtimes also read the following environment variables, which you can set in the **Environments** section:
 
-- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE` (tensor parallelism), `VLLM_PP_SIZE` (pipeline parallelism), `VLLM_EXTRA_ARGS` (extra CLI arguments)
-- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE` (tensor parallelism), `SGLANG_PP_SIZE` (pipeline parallelism), `SGLANG_EXTRA_ARGS` (extra CLI arguments)
+- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE` (tensor parallelism), `VLLM_PP_SIZE` (pipeline parallelism), `VLLM_EXTRA_ARGS` (extra CLI arguments; the custom arguments of the Runtime Parameters section are added here)
+- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE` (tensor parallelism), `SGLANG_PP_SIZE` (pipeline parallelism), `SGLANG_EXTRA_ARGS` (extra CLI arguments; the custom arguments of the Runtime Parameters section are added here)
 
 #### Environments
 
 The **Environments** section is present for all runtime variants.
 
-- **Environment / Version**: The container image used for the inference server. Selecting a runtime variant filters this list to images that are compatible with that runtime.
+- **Environment / Version**: The container image used for the inference server.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
-- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
+- **Environment Variables**: Key/value pairs passed to the inference server container. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
 
 ##### Entering an image name manually
 
@@ -491,13 +495,11 @@ Click on a deployment name in the Deployments list to view detailed information 
 
 The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:
 
-- **Deployment is ready**: Shown when the deployment is `HEALTHY`. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
+- **Deployment is ready**: Shown when the deployment's status is **Ready**, it has a revision, and at least one replica is running. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
 - **Private deployment - use an access token to access the endpoint.**: Shown when **Open to Public** is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an **Add Access Token** button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See [Access Tokens](#generating-tokens).
 - **No revision is deployed - add a revision to activate this service.**: Shown when the deployment has no current revision. Click `Add Revision` to create the first revision and activate the service.
 
-- **Preparing your service**: Shown while the deployment is being created or transitioning between states. Indicates the service is not yet ready to handle requests.
-
-- **Not In Project**: Shown when the deployment belongs to a different project than the currently selected one. The Edit button is disabled while this alert is active. Click the **Switch Project** button in the alert to switch to the correct project and manage the deployment.
+- **This deployment belongs to a different project**: Shown when the deployment belongs to a different project than the currently selected one. `Add Revision` is disabled while this alert is active. Click the **Switch to '{project name}'** button in the alert to switch to the deployment's project and manage the deployment.
 
 ### Basic information
 
@@ -573,7 +575,6 @@ The following fields are displayed:
 When the model definition file defines a model, the following fields are also shown:
 
 - **Model Name**, **Model Path**, **Start Command**, **Port**, **Shell**, **Pre-Start Actions**, **Health Check URL**, **Startup Grace Period**, **Max Retries**, **Interval (s)**, **Max Wait Time (s)**, **Expected Status Code**
-- **Health Check Enabled**: Whether periodic health checking is enabled for this revision.
 
 **Applying-in-progress state**
 
@@ -657,10 +658,6 @@ Next to the status tag in the **Lifecycle** column is a history icon button. Cli
 
 ![](../images/replica_scheduling_history.webp)
 
-If a replica has encountered an error, clicking the error indicator on the row opens a JSON viewer modal that displays the raw error data. This is useful for diagnosing issues with individual replicas.
-
-![=492px](../images/route_error_json_viewer.webp)
-
 ### Auto scaling rules
 
 Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.
@@ -704,7 +701,7 @@ To modify an existing rule, click the edit icon on its row; the **Edit Auto Scal
 
 ### Generating tokens
 
-Once the deployment is `HEALTHY`, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Endpoint URL** is shown in the **Basic Information** card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
+Once the deployment's status is **Ready**, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Endpoint URL** is shown in the **Basic Information** card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
 
 Access tokens are managed in the **Access Tokens** card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: *"Manage access tokens for authenticating API requests to this deployment's endpoint."*
 
@@ -752,7 +749,7 @@ Deleting an access token is **irreversible** and takes effect immediately. Any c
 
 ### Terminating a deployment
 
-When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Destroyed** filter view.
+When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Delete** button. The terminated deployment then appears in the **Terminated** filter view.
 
 ![=520px](../images/terminate_model_service_dialog.webp)
 
@@ -805,9 +802,7 @@ If the deployment has no valid token, the selector is empty; create one first as
 If you encounter issues connecting to the API, the Chat page will display options that allow you to manually configure the model settings.
 To use the model, you will need the following information:
 
-- **baseURL** (optional): Base URL of the server where the model is located.
-  Make sure to include the version information.
-  For instance, when utilizing the OpenAI API, you should enter https://api.openai.com/v1.
+- **Base Path** (optional): The path appended to the deployment's endpoint URL, for example `v1`.
 - **Token** (optional): An authentication key to access the model service. Tokens can be
   generated from various services, not just Backend.AI. The format and generation process
   may vary depending on the service. Always refer to the specific service's guide for details.
@@ -840,7 +835,7 @@ The page uses a filter and sort layout at the top:
 The model list is automatically scoped to the current domain's MODEL_STORE project. There is no separate domain filter — all cards visible on this page already belong to your domain.
 :::
 
-Each card displays the model brand icon, title (or name when no title is set), task tag, relative creation time, and the author with an icon. Cards that have **no compatible presets** for the current project are shown at 50% opacity. You can still open such a card to view its details, but its **Deploy** button is disabled and an error alert is shown in the drawer: **No compatible presets available. This model cannot be deployed.**
+Each card displays the model brand icon, title (or name when no title is set), task tag, relative creation time, and the author with an icon. Cards that have **no compatible presets** for the current project are shown at 50% opacity. You can still open such a card to view its details, but it cannot be deployed: the **Create New Deployment with Preset** modal shows **No deployment presets available.** and its `Deploy` button is disabled.
 
 If the `MODEL_STORE` project is not set up on the server, the page shows a *Model Store project not found* message with instructions to contact an administrator. If no model cards match your filters, the page displays *No models found*.
 
@@ -867,9 +862,9 @@ If the model card includes a README, it is rendered as a `README.md` card at the
 Click the **Deploy** button in the drawer header to deploy the model as a service. The deploy flow behaves in one of two ways:
 
 - **Auto-deploy**: If the model has exactly one available preset and the current project has exactly one accessible resource group, the deployment is created silently without showing a modal. You are then navigated to the Deployment Detail Page.
-- **Deploy Model modal**: Otherwise, a **Deploy Model** modal opens with the following required fields:
+- **Create New Deployment with Preset modal**: Otherwise, the **Create New Deployment with Preset** modal opens with the following required fields:
 
-   - **Preset**: A grouped dropdown of available resource presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.
+   - **Preset**: A grouped dropdown of available deployment presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.
    - **Resource Group**: The resource group where the service will run.
 
    Click the **Deploy** button in the modal to start the deployment. A success toast confirms that the model has been deployed, and you are navigated to the Deployment Detail Page.
@@ -877,6 +872,6 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 ![](../images/model_card_deploy_modal.webp)
 
 :::note
-If the selected model has no compatible presets for the current project, the drawer's
-**Deploy** button is disabled and deployment is blocked until a compatible preset is available.
+If the selected model has no compatible presets for the current project, the modal's
+`Deploy` button is disabled and deployment is blocked until a compatible preset is available.
 :::
