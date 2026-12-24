@@ -224,6 +224,14 @@ const pendingStateHook = (init) => {
   return name === "useState" || name === "useTransition" ? name : undefined;
 };
 
+// `cond ? save : undefined`, `cond && save`, `save as Handler`, `save!`.
+const transparentWrappers = new Set([
+  "ConditionalExpression",
+  "LogicalExpression",
+  "TSAsExpression",
+  "TSSatisfiesExpression",
+  "TSNonNullExpression",
+]);
 const promiseMethods = new Set(["then", "catch", "finally"]);
 // Their function child renders its content once; other functions may render it per row.
 const formItems = new Set(["Form.Item", "BAIFormItem"]);
@@ -303,7 +311,9 @@ const noManualButtonLoading = {
 
     // False for a function or a function name that something else may call after
     // the handler settles: a timer, a listener, an object property, a ref.
-    const runsWithCaller = (node, setter) => {
+    const runsWithCaller = (start, setter) => {
+      let node = start;
+      while (transparentWrappers.has(node.parent.type)) node = node.parent;
       const { parent } = node;
       if (parent.type === "JSXExpressionContainer") return true;
       if (parent.type !== "CallExpression") return false;

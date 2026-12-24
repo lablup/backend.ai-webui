@@ -207,6 +207,23 @@ ruleTester.run(
         errors: button(),
       },
       {
+        name: "a conditional named handler",
+        code: component(
+          state +
+            "const save = async () => { setBusy(true); try { await post(); } finally { setBusy(false); } };",
+          "<BAIButton loading={busy} onClick={canSave ? save : undefined} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a conditional inline handler",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={canSave && (async () => { setBusy(true); await post(); setBusy(false); })} />",
+        ),
+        errors: button(),
+      },
+      {
         name: "a handler split over local functions",
         code: component(
           state +
