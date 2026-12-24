@@ -25,9 +25,6 @@ import { generateUUID } from './helper/uuid';
 import * as ai from 'backend.ai-client';
 import * as _ from 'lodash-es';
 
-// Keys that would reach Object.prototype when copied with `o[k] = …`.
-const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-
 (globalThis as any).BackendAIClient = ai.backend.Client;
 (globalThis as any).BackendAIClientConfig = ai.backend.ClientConfig;
 
@@ -474,7 +471,11 @@ class BackendAICommonUtils {
     }
     function _merge(a: Record<string, any>, b: Record<string, any>) {
       for (const [k, v] of Object.entries(b)) {
-        if (UNSAFE_MERGE_KEYS.has(k)) continue;
+        // These would write into Object.prototype. Compared inline, not through a
+        // Set: CodeQL does not recognise a Set lookup as the guard.
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+          continue;
+        }
         a[k] = _.isPlainObject(v)
           ? _merge(_.isPlainObject(a[k]) ? a[k] : {}, v)
           : v;
