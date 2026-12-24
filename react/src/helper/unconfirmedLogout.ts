@@ -23,26 +23,28 @@ export const isLogoutUnconfirmed = (endpoint: string) => {
   return isRecordedIn(() => localStorage) || isRecordedIn(() => sessionStorage);
 };
 
-// A full or blocked storage must stop neither the logout nor the sign-in. This
-// tab's sessionStorage keeps the record when localStorage cannot.
+// A full or blocked storage must stop neither the logout nor the sign-in.
+const tryStorage = (write: () => void) => {
+  try {
+    write();
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** Call before the logout request, so an app that quits meanwhile keeps it. */
 export const markLogoutUnconfirmed = (endpoint: string) => {
-  try {
-    localStorage.setItem(keyOf(endpoint), '1');
-  } catch {
-    try {
-      sessionStorage.setItem(keyOf(endpoint), '1');
-    } catch {}
+  const key = keyOf(endpoint);
+  // This tab's sessionStorage keeps the record when localStorage cannot.
+  if (!tryStorage(() => localStorage.setItem(key, '1'))) {
+    tryStorage(() => sessionStorage.setItem(key, '1'));
   }
 };
 
 /** Call once the server confirmed the logout or a new session sign-in. */
 export const clearUnconfirmedLogout = (endpoint: string) => {
-  try {
-    localStorage.removeItem(keyOf(endpoint));
-  } catch {}
-  try {
-    sessionStorage.removeItem(keyOf(endpoint));
-  } catch {}
+  const key = keyOf(endpoint);
+  tryStorage(() => localStorage.removeItem(key));
+  tryStorage(() => sessionStorage.removeItem(key));
 };
