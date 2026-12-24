@@ -23,13 +23,6 @@ and then create a session.
 
 
 :::note
-By looking at the data and folder information within that project, users can see information such as usage mode,
-the storage host the folder belongs to, permissions, and more.
-Note that the 'Data & Storage' step only lists storage folders that are mountable by the current user.
-For example, folders that belong to other projects cannot be viewed.
-:::
-
-:::note
 Clicking a 'folder name' in the 'Data & Storage' step will open the folder explorer for that folder.
 From this, users can view the folders that have been created, create new folders, and upload files.
 For more detailed instructions related to folders, please refer [Explore Folder](#explore-folder) section.

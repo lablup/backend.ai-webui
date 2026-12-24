@@ -221,8 +221,6 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
   onReload,
   onChangeView,
 }) => {
-  'use memo';
-
   const userRole = useCurrentUserRole();
 
   const { t } = useTranslation();

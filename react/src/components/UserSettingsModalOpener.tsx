@@ -20,7 +20,6 @@ import { useLocation } from 'react-router-dom';
  * it opens over the current page instead of navigating to one.
  */
 const UserSettingsModalOpener = () => {
-  'use memo';
   // Mounted above the route tree, so without this gate a `?settings=` URL would
   // paint a dialog over the login screen.
   useSuspendedBackendaiClient();

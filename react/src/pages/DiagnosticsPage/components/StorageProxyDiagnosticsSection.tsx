@@ -17,8 +17,6 @@ interface StorageProxyDiagnosticsSectionProps {
 const StorageProxyDiagnosticsSection: React.FC<
   StorageProxyDiagnosticsSectionProps
 > = ({ hidePassed = false, fetchKey, onHasIssues, onResultsChange }) => {
-  'use memo';
-
   const results = useStorageProxyDiagnostics(fetchKey);
   const hasIssues = results.some((r) => r.severity !== 'passed');
 

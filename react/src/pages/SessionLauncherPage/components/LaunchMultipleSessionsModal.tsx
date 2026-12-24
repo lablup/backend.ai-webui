@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-'use memo';
 import type { ResourceAllocationFormValue } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import { Form, FormInstance } from '../../../form-engine';
 import { useCurrentKeyPairResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
@@ -52,7 +51,6 @@ const ClusterModeSummary: React.FC<{
   clusterMode: 'single-node' | 'multi-node';
   clusterSize: number;
 }> = ({ clusterMode, clusterSize }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const label =
@@ -82,7 +80,6 @@ const LaunchMultipleSessionsModal: React.FC<
   afterClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const formRef = useRef<FormInstance<BatchLaunchFormValues>>(null);
   const [{ sessionLimitAndRemaining }] =

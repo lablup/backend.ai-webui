@@ -22,7 +22,6 @@ const PresetAvailabilityTable: React.FC<{
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ projectId, resourceGroupName, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = { input: { projectId, resourceGroupName } };
   const deferredVariables = useDeferredValue(variables);
@@ -99,7 +98,6 @@ const ResourcePresetsPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
   const resourceGroupName = vars.resourceGroup;

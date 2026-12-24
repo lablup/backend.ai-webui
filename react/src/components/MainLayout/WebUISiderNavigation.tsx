@@ -32,7 +32,6 @@ interface WebUISiderNavigationProps {
 const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
   collapsed,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { admin } = useWebUIThemes();

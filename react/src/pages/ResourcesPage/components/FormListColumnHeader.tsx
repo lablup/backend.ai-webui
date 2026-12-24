@@ -21,7 +21,6 @@ const FormListColumnHeader: React.FC<{
   columns: ReadonlyArray<FormListColumn>;
   removeLabel: string;
 }> = ({ columns, removeLabel }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="center" gap="xs">
       {columns.map((column) => (

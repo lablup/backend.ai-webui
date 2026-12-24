@@ -26,7 +26,6 @@ const WEBUIHelpButton: React.FC<WEBUIHelpButtonProps> = ({
   isOnHeaderBand,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const openHelp = useOpenHelp();
   // The band context stays on the button so the tooltip keeps the page's palette.

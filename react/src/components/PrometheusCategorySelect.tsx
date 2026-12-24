@@ -19,7 +19,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * underlying select, and callers can still override any default via props.
  */
 const PrometheusCategorySelect: React.FC<BAISelectProps> = (props) => {
-  'use memo';
   const { t } = useTranslation();
   const { prometheusQueryPresetCategories } =
     useLazyLoadQuery<PrometheusCategorySelectQuery>(

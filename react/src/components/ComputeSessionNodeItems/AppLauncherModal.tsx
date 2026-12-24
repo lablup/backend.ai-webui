@@ -76,7 +76,6 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
   sessionFrgmt,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const loginConfig = useEffectiveLoginConfig();

@@ -44,7 +44,6 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming,
   avatar,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);

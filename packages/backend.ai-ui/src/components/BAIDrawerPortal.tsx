@@ -37,8 +37,6 @@ const BAIDrawerPortal: React.FC<BAIDrawerPortalProps> = ({
   children,
   ...rest
 }) => {
-  'use memo';
-
   // Theme CSS is `@scope`d to `[data-astryx-theme]`, and the portal escapes DOM
   // ancestry — re-emit the nearest theme's NAME as ui-common `Modal` does.
   const themeName = useThemeName();

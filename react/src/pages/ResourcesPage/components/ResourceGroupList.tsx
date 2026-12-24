@@ -155,7 +155,6 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

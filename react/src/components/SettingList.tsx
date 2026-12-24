@@ -177,8 +177,6 @@ const SettingList: React.FC<SettingPageProps> = ({
   hideGroupNav = false,
   isStickyHeader = !hideGroupNav,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   // ADR 0020 R3: JS behaviour branches use `useBAIBreakpoint()`, not
   // Astryx `useMediaQuery` (which reports `false` on first render and flashes).

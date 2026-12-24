@@ -15,7 +15,6 @@ const FolderInvitationResponseModal = React.lazy(
 
 // Mounted once at the router root, so the route is its only project signal (ADR-0001).
 const FolderInvitationResponseModalOpener = () => {
-  'use memo';
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
   const [isInvitationOpen, setIsInvitationOpen] = useQueryState(

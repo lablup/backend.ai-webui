@@ -73,7 +73,6 @@ const RolePresetListTab: React.FC<RolePresetListTabProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role_preset');
   const [{ presetDetail: selectedRolePresetId }, setPresetDetailParam] =

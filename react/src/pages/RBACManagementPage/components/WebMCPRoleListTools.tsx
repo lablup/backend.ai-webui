@@ -57,7 +57,6 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
   viewParams,
   selectedRoleId,
 }) => {
-  'use memo';
   const [hiddenColumnKeys] = useHiddenColumnKeysSetting('RoleList');
   const { pathname, search } = useLocation();
 
@@ -141,7 +140,6 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
  * for the RBAC role list (ADR 0025).
  */
 const WebMCPRoleListTools: React.FC<WebMCPRoleListToolsProps> = (props) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <RoleListToolsRegistrar {...props} /> : null;
 };

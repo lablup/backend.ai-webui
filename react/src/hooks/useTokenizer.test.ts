@@ -1,8 +1,6 @@
 import * as tokenizerModule from './useTokenizer';
 import { useTokenCount, encodeAsync } from './useTokenizer';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { encode } from 'gpt-tokenizer';
-import type { Mock } from 'vitest';
 
 // A manually-resolvable promise, used to drive the order in which
 // concurrent encodeAsync calls complete.
@@ -14,13 +12,27 @@ const createDeferred = <T>() => {
   return { promise, resolve };
 };
 
-// Mock gpt-tokenizer
-vi.mock('gpt-tokenizer', () => ({
+const tokenizer = vi.hoisted(() => ({
+  loadCount: 0,
   encode: vi.fn((str: string) => Array(str.length).fill(0)), // Mock: 1 token per character
 }));
 
+vi.mock('gpt-tokenizer', () => {
+  tokenizer.loadCount += 1;
+  return { encode: tokenizer.encode };
+});
+
 describe('useTokenizer', () => {
   describe('encodeAsync', () => {
+    // Must stay first: the mock factory runs once, on the first import.
+    it('loads the tokenizer only for a non-empty string', async () => {
+      expect(await encodeAsync('')).toBe(0);
+      expect(tokenizer.loadCount).toBe(0);
+
+      expect(await encodeAsync('hi')).toBe(2);
+      expect(tokenizer.loadCount).toBe(1);
+    });
+
     it('should encode string and return token count', async () => {
       const result = await encodeAsync('hello world');
       expect(result).toBe(11); // 11 characters = 11 tokens in our mock
@@ -72,7 +84,7 @@ describe('useTokenizer', () => {
     });
 
     it('should fallback to string length on encoding error', async () => {
-      (encode as Mock).mockImplementationOnce(() => {
+      tokenizer.encode.mockImplementationOnce(() => {
         throw new Error('Encoding failed');
       });
 

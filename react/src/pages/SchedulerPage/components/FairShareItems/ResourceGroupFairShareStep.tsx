@@ -29,8 +29,6 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
   loading,
   onClickResourceGroupName,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const {
