@@ -60,20 +60,28 @@ login dialog allowing you to choose between `Session` mode and `API` mode.
 
 - **Session**: The standard login mode. Enter your email/username and password
   to authenticate. This is the default mode for most users.
-- **API**: Log in using an API keypair. Enter your **API Key** and **Secret Key**
-  instead of email and password. This mode is useful for programmatic access.
+- **API**: Log in directly to a Backend.AI Manager with a keypair. Enter the
+  Manager address, your **API Key**, and your **Secret Key** instead of email
+  and password. This mode cannot be selected when the WebUI is set to connect
+  through a Backend.AI Webserver.
 
 <a id="api-endpoint"></a>
 
 ### API endpoint
 
-Click the `Advanced` link to expand the endpoint configuration section. In the
-API Endpoint field, enter the URL of the Backend.AI Webserver that relays
-requests to the Manager.
+If your administrator has not fixed the endpoint, the login dialog first asks
+which server to connect to. Enter the URL of the Backend.AI Webserver in the
+**Login Endpoint** field and click the `Continue` button. Once the WebUI
+reaches the server, the login form appears. To connect to a different server,
+click `Change endpoint` on the login form.
+
+The WebUI remembers the endpoint you connected to, so the next time the login
+form appears without this step.
 
 :::note
-Depending on the installation and setup environment of the Webserver,
-the endpoint might be pinned and not configurable.
+Depending on the installation and setup environment of the Webserver, the
+endpoint might be fixed. In that case, the login form appears right away and
+the endpoint cannot be changed.
 :::
 
 :::note
@@ -118,10 +126,11 @@ or Bitwarden) and enter the 6-digit code in the OTP field to complete login.
 ### TOTP setup on first login
 
 If your administrator requires two-factor authentication and you have not yet
-set up TOTP, a setup dialog will appear automatically after your first
-successful login. Scan the QR code with your authenticator application or
-manually enter the provided key, then enter the 6-digit verification code to
-complete the setup.
+set up TOTP, a setup dialog appears when you enter your email and password and
+click the `Login` button. Scan the QR code with your authenticator application
+or manually enter the provided key, then enter the 6-digit verification code to
+complete the setup. The login dialog then shows the OTP field. Enter the OTP
+code and click the `Login` button again.
 
 After setting up TOTP, you will need to enter the OTP code on every subsequent
 login.

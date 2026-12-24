@@ -12,8 +12,8 @@ Normal directories and files created under `/home/work/` will disappear when the
 This is because compute sessions are dynamically created and deleted based on the container.
 To preserve data inside a container regardless of the container's lifecycle, a separate host folder must be mounted in the container, and then files must be created within the mounted folder.
 
-Go to 'Sessions' page and click the `Start` button.
-After filling out the 'Session Type', 'Environments & Resource allocation' steps,
+Go to 'Sessions' page and click the `Start Session` button.
+After filling out the 'Session Type', 'Environments & Resource Allocation' steps,
 navigate to the 'Data & Storage' step and open the **Select Folder** dropdown to see the folders that users can mount.
 Choose one or more folders from this dropdown; each selected folder is added to the list of folders to mount.
 The documentation will explain how to mount two folders, `user1-ml-test` and `user2-vfolder`,
@@ -42,10 +42,10 @@ please refer [Create storage folder](#create-storage-folder) section.
 :::
 
 In the created session, click the created session name to open detail information drawer. Then,
-click the `Execute Terminal App` icon button (upper right corner, second from the right) to open terminal app.
+click the `Execute Terminal App` icon button to open terminal app.
 Or you can also open terminal app from the notification.
-`ls` command will mount ``user1-ml-test` folder and `user2-vfolder` under the `user1-ml-test`
-and `user2-vfolder` folders are mounted under the home directory.
+Run the `ls` command to see that the `user1-ml-test` and `user2-vfolder` folders
+are mounted under the home directory.
 
 ![](../images/execute_terminal_app.webp)
 
@@ -76,7 +76,7 @@ Fill the contents with \"file inside user2-vfolder\".
 Running `ls` command against `user2-vfolder`, users can confirm the file was created successfully.
 Please note the contents of the file can be chekced with `cat` command.
 
-Now delete the compute session and go to the Storage page.
+Now delete the compute session and go to the Data page.
 Locate the `user2-vfolder folder`, open a file explorer and check that the `test_file` exists.
 Click the `Download` button on the file's row, which appears in the `Name` column,
 to download the file to the local machine and open it
