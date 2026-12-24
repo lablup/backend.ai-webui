@@ -33,16 +33,8 @@ The switch is not shown when your personal project is selected in the top bar or
 when you have no personal project. In that case, only the folders of the current
 project and the folders shared with it are listed.
 
-The **Project** column shows the project each folder belongs to: the project
-name, **My Project** for folders in your personal project, or `-` for folders
-owned by a user rather than a project. An **Invited** label next to the name
-marks a folder shared from another project. The **Owner** column shows the
-project name, or the user's email for a folder owned by a user.
-
-To list only the folders for one purpose, use the **Usage Mode** property of the
-search filter (**General**, **Pipeline**, or **Models**). **Pipeline** is
-available only when FastTrack is configured, and **Models** only when model
-folders are enabled.
+The **Project** column shows the project each folder belongs to. An **Invited**
+label next to the name marks a folder shared from another project.
 
 ## Pending invitations
 
@@ -73,7 +65,7 @@ the creation dialog as follows:
 
 The meaning of each field in the creation dialog is as follows.
 
-- **Target Project**: Select the project to create the folder in: **Current Project** (shown with the project name) or **My Project**. Other members of the project can see a folder created in the current project, while a folder in **My Project** is visible only to you and the people you share it with. The initial value follows the switch on the Data page; with **All**, it is the current project. This field appears only when the switch is shown.
+- **Target Project**: Select the project to create the folder in: **Current Project** (shown with the project name) or **My Project**. Other members of the project can see a folder created in the current project, while a folder in **My Project** is visible only to you and the people you share it with.
 - **Folder name**: The name of the folder (up to 64 characters). It cannot start with a dot (`.`).
 - **Usage Mode**: Set the purpose of the folder.
 
@@ -433,8 +425,7 @@ refer to [managing user's SSH keypair](user_settings.md#user-ssh-keypair-managem
 Pipeline folders are created automatically when you run a pipeline in FastTrack.
 When a pipeline is created, a new folder is created and mounted under `/pipeline`
 for each instance of work (computing session). To list these folders, set the
-**Usage Mode** filter on the Data page to **Pipeline**. This value is available
-when FastTrack is configured.
+**Usage Mode** filter on the Data page to **Pipeline**.
 
 <a id="automount-folder"></a>
 
