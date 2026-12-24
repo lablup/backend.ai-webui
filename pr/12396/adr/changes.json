@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-12287-dashboard-reopen",
   "baseSha": "1c9aae1a09b7e2184241675b715639c3e8ad8856",
-  "headSha": "52bf2148d92d434829505d96ad2c0b0cef12012f",
+  "headSha": "9a3d3d8f44903250e7f246e044a970e0ead2d169",
   "adrs": [
     {
       "id": "0063",
