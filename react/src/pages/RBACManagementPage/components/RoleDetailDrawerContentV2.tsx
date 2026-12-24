@@ -201,11 +201,13 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
           </BAIMetadataListItem>
           {isLabelable && (
             <BAIMetadataListItem label={t('entityLabel.Labels')}>
-              <BAIEntityLabelTargetCell
-                entityType="role"
-                entityId={role.entityId}
-                name={role.name ?? undefined}
-              />
+              <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+                <BAIEntityLabelTargetCell
+                  entityType="role"
+                  entityId={role.entityId}
+                  name={role.name ?? undefined}
+                />
+              </Suspense>
             </BAIMetadataListItem>
           )}
         </BAIMetadataList>

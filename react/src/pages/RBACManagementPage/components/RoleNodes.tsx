@@ -26,11 +26,12 @@ import {
   tokenColorForTagColor,
   tokenColorForStatus,
   useBAITableSettingModal,
+  BAISkeleton,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -247,12 +248,14 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
             key: 'labels',
             title: t('entityLabel.Labels'),
             render: (_value: unknown, record: RoleNodeInList) => (
-              <BAIEntityLabelTargetCell
-                entityType="role"
-                entityId={record.entityId}
-                name={record.name}
-                onLabelClick={onLabelClick}
-              />
+              <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+                <BAIEntityLabelTargetCell
+                  entityType="role"
+                  entityId={record.entityId}
+                  name={record.name}
+                  onLabelClick={onLabelClick}
+                />
+              </Suspense>
             ),
           },
         ]

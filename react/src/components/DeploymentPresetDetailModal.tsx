@@ -17,8 +17,9 @@ import {
   BAIModalProps,
   BAIText,
   useIsLabelableEntityType,
+  BAISkeleton,
 } from 'backend.ai-ui';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -151,11 +152,15 @@ const DeploymentPresetDetailModal: React.FC<
           {isLabelable && (
             <BAIMetadataList columns={1}>
               <BAIMetadataListItem label={t('entityLabel.Labels')}>
-                <BAIEntityLabelTargetCell
-                  entityType="deployment_preset"
-                  entityId={preset.entityId}
-                  name={preset.name}
-                />
+                <Suspense
+                  fallback={<BAISkeleton variant="input" size="small" />}
+                >
+                  <BAIEntityLabelTargetCell
+                    entityType="deployment_preset"
+                    entityId={preset.entityId}
+                    name={preset.name}
+                  />
+                </Suspense>
               </BAIMetadataListItem>
             </BAIMetadataList>
           )}

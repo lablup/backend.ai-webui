@@ -41,7 +41,7 @@ import {
   useErrorMessageResolver,
   useTanQuery,
 } from 'backend.ai-ui';
-import { Suspense, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const PEM_PLACEHOLDER = '-----BEGIN …-----';
@@ -52,19 +52,6 @@ const labelWithHelp = (label: string, help: string) => (
     <BAIQuestionIconWithTooltip title={help} />
   </BAIFlex>
 );
-// Keeps the Form.Item outside the boundary: a suspended select stays registered, with its value and rules.
-const SuspendedControl = ({
-  render,
-  ...controlProps
-}: {
-  render: (controlProps: Record<string, unknown>) => ReactNode;
-} & Record<string, unknown>) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={<BAISelect loading disabled />}>
-    {render(controlProps)}
-  </Suspense>
-);
-
 interface OpenIDConnectSettingModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
@@ -405,32 +392,40 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('credential.Domain'),
                         width: 1.5,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'domain']}
-                            style={{ marginBottom: 0 }}
-                            rules={[requiredRule]}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <BAIDomainSelect
-                                  {...controlProps}
+                          // The fallback repeats the field so its value and rules stay registered while the select loads.
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'domain']}
+                                style={{ marginBottom: 0 }}
+                                rules={[requiredRule]}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
                                   aria-label={`${t('credential.Domain')} ${index + 1}`}
-                                  onChange={(value, option) => {
-                                    (
-                                      controlProps.onChange as
-                                        | ((v: unknown, o?: unknown) => void)
-                                        | undefined
-                                    )?.(value, option);
-                                    formRef.current?.setFieldValue(
-                                      ['group_mapping', name, 'project'],
-                                      undefined,
-                                    );
-                                  }}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'domain']}
+                              style={{ marginBottom: 0 }}
+                              rules={[requiredRule]}
+                            >
+                              <BAIDomainSelect
+                                aria-label={`${t('credential.Domain')} ${index + 1}`}
+                                onChange={() => {
+                                  formRef.current?.setFieldValue(
+                                    ['group_mapping', name, 'project'],
+                                    undefined,
+                                  );
+                                }}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                       {
@@ -452,35 +447,47 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                                 'domain',
                               ]);
                               return (
-                                <Form.Item
-                                  {...rest}
-                                  name={[name, 'project']}
-                                  style={{ marginBottom: 0 }}
-                                  rules={[requiredRule]}
+                                <Suspense
+                                  fallback={
+                                    <Form.Item
+                                      {...rest}
+                                      name={[name, 'project']}
+                                      style={{ marginBottom: 0 }}
+                                      rules={[requiredRule]}
+                                    >
+                                      <BAISelect
+                                        loading
+                                        disabled
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                      />
+                                    </Form.Item>
+                                  }
                                 >
-                                  <SuspendedControl
-                                    render={(controlProps) =>
-                                      domain ? (
-                                        <ProjectNameSelect
-                                          {...controlProps}
-                                          domain={domain}
-                                          aria-label={`${t('general.Project')} ${index + 1}`}
-                                        />
-                                      ) : (
-                                        <BAISelect
-                                          disabled
-                                          disabledMessage={t(
-                                            'settings.sso.SelectDomainFirst',
-                                          )}
-                                          aria-label={`${t('general.Project')} ${index + 1}`}
-                                          placeholder={t(
-                                            'settings.sso.SelectDomainFirst',
-                                          )}
-                                        />
-                                      )
-                                    }
-                                  />
-                                </Form.Item>
+                                  <Form.Item
+                                    {...rest}
+                                    name={[name, 'project']}
+                                    style={{ marginBottom: 0 }}
+                                    rules={[requiredRule]}
+                                  >
+                                    {domain ? (
+                                      <ProjectNameSelect
+                                        domain={domain}
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                      />
+                                    ) : (
+                                      <BAISelect
+                                        disabled
+                                        disabledMessage={t(
+                                          'settings.sso.SelectDomainFirst',
+                                        )}
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                        placeholder={t(
+                                          'settings.sso.SelectDomainFirst',
+                                        )}
+                                      />
+                                    )}
+                                  </Form.Item>
+                                </Suspense>
                               );
                             }}
                           </Form.Item>
@@ -491,22 +498,33 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('credential.UserResourcePolicy'),
                         width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'user_resource_policy']}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <UserResourcePolicySelect
-                                  {...controlProps}
-                                  allowClear
-                                  placeholder={t('settings.sso.SelectValue')}
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'user_resource_policy']}
+                                style={{ marginBottom: 0 }}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
                                   aria-label={`${t('credential.UserResourcePolicy')} ${index + 1}`}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'user_resource_policy']}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <UserResourcePolicySelect
+                                allowClear
+                                placeholder={t('settings.sso.SelectValue')}
+                                aria-label={`${t('credential.UserResourcePolicy')} ${index + 1}`}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                       {
@@ -514,23 +532,34 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('resourcePolicy.KeypairResourcePolicy'),
                         width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'keypair_resource_policy']}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <BAIAdminKeypairResourcePolicySelect
-                                  {...controlProps}
-                                  label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
-                                  isLabelHidden
-                                  allowClear
-                                  placeholder={t('settings.sso.SelectValue')}
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'keypair_resource_policy']}
+                                style={{ marginBottom: 0 }}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
+                                  aria-label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'keypair_resource_policy']}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <BAIAdminKeypairResourcePolicySelect
+                                label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
+                                isLabelHidden
+                                allowClear
+                                placeholder={t('settings.sso.SelectValue')}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                     ]}
