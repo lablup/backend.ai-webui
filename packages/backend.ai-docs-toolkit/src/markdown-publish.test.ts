@@ -213,7 +213,11 @@ test("rewriteMarkdownForPublish — resolves images against the file actually re
 });
 
 function registry(entries: Record<string, AnchorEntry[]>): AnchorRegistry {
-  return { anchors: new Map(Object.entries(entries)), resolvedIds: new Set() };
+  return {
+    anchors: new Map(Object.entries(entries)),
+    resolvedIds: new Set(),
+    slugByPath: new Map(),
+  };
 }
 
 const entry = (

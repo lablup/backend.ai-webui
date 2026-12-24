@@ -4,6 +4,7 @@
  */
 
 import type { Chapter } from './markdown-processor.js';
+import { pageUrl, type PageUrls } from './page-address.js';
 import { stripHtmlTags } from './markdown-extensions.js';
 
 export interface SearchDocument {
@@ -129,7 +130,11 @@ const FIELD_WEIGHTS = { title: 3, headings: 2, body: 1 } as const;
 /**
  * Build a search index from processed chapters.
  */
-export function buildSearchIndex(chapters: Chapter[], lang: string): SearchIndex {
+export function buildSearchIndex(
+  chapters: Chapter[],
+  lang: string,
+  pageUrls: PageUrls = 'filename',
+): SearchIndex {
   const documents: SearchDocument[] = [];
   const invertedIndex: Record<string, SearchIndexEntry[]> = {};
 
@@ -142,7 +147,7 @@ export function buildSearchIndex(chapters: Chapter[], lang: string): SearchIndex
     documents.push({
       slug: chapter.slug,
       title: chapter.title,
-      url: `./${chapter.slug}.html`,
+      url: `./${pageUrl(chapter.slug, pageUrls)}`,
       headings: headingTexts,
       body: bodyText,
     });
