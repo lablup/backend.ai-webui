@@ -84,17 +84,19 @@ const ENCODED_BODY = /^[A-Za-z0-9]{16}:[A-Za-z0-9+/]+={0,2}$/;
 const isEnvironKey = (key: string) =>
   key === 'env' || key === 'envs' || /environ$/i.test(key);
 
-const PAIR_NAME_KEYS = ['name', 'key', 'variable'];
+const PAIR_NAME_KEYS = ['name', 'key', 'variable', 'presetId'];
 
 /** Replaces every value of a map, a list or a list of pairs; names stay. */
-function redactEveryValue(value: unknown): unknown {
+function redactEveryValue(value: unknown, isListItem = false): unknown {
   if (value === null || value === undefined) return value;
   if (typeof value !== 'object') return REDACTED_PLACEHOLDER;
-  if (Array.isArray(value)) return value.map(redactEveryValue);
+  if (Array.isArray(value)) {
+    return value.map((item) => redactEveryValue(item, true));
+  }
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => [
       key,
-      'value' in value && PAIR_NAME_KEYS.includes(key)
+      isListItem && 'value' in value && PAIR_NAME_KEYS.includes(key)
         ? item
         : redactEveryValue(item),
     ]),
@@ -130,7 +132,9 @@ function redactField(
   if (isSensitiveLogKey(key)) return REDACTED_PLACEHOLDER;
   if (value === null || value === undefined) return value;
   if (isContentField(owner, key)) return REDACTED_PLACEHOLDER;
-  if (isEnvironKey(key)) return redactEveryValue(value);
+  if (isEnvironKey(key) || (key === 'args' && 'action' in owner)) {
+    return redactEveryValue(value);
+  }
   if (typeof value === 'string') return redactJsonText(value, key);
   return redactSensitiveValues(value);
 }
