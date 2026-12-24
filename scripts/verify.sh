@@ -491,6 +491,8 @@ start_lane gate "TypeScript (review-overlay)" bin packages/backend.ai-review-ove
 # The review overlay client is vendored by the Chrome extension (ADR 0008).
 start_lane gate "TypeScript (review overlay host seam)" \
   bin packages/backend.ai-review-overlay tsc --noEmit -p tsconfig.host.json
+# Loads every e2e/ and e2e-agent/ spec without running it, and type-checks them.
+start_lane gate "E2E specs load" ./scripts/check-e2e-specs.sh
 start_lane gate "Vite warmup paths" check_warmup_paths
 start_lane gate "StyleX cssInjectionTarget" check_stylex_injection
 # Stamped on what the CLI reads: the theme source and its built output, the
