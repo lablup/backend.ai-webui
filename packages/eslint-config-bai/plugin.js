@@ -234,9 +234,9 @@ const noManualButtonLoading = {
     schema: [],
     messages: {
       button:
-        "`{{flag}}` only tracks this button's own handler. Drop the state and pass the handler as `action` (BAIButton) or `clickAction` (Astryx), which shows the pending state itself (ADR 0067).",
+        "`{{flag}}` only tracks this button's own handler. Drop the state and pass the handler as `action` (BAIButton) or `clickAction` (Astryx), which shows the pending state itself (ADR 0068).",
       modal:
-        "`{{flag}}` only tracks this modal's own `onOk`. Drop the state and return the promise from `onOk`, which keeps the OK button pending until it settles (ADR 0067).",
+        "`{{flag}}` only tracks this modal's own `onOk`. Drop the state and return the promise from `onOk`, which keeps the OK button pending until it settles (ADR 0068).",
     },
   },
   create(context) {

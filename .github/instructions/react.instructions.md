@@ -281,7 +281,7 @@ interfaces, enum members.
   automatic loading state + double-click guard). Do not hand-roll `useState(isLoading)`, and
   do not pair `action` with `onClick` on the same button. `onClick` is for simple sync state.
   A modal's `onOk` returns its promise instead of setting `confirmLoading` from a local state.
-  Lint reports both (`bai/no-manual-button-loading`, ADR 0067).
+  Lint reports both (`bai/no-manual-button-loading`, ADR 0068).
 - `useFetchKey` drives manual refetch / cache invalidation; wire it into the query that must
   re-run after a mutation.
 - `BAIUnmountAfterClose` must wrap modal/drawer content that holds a form — otherwise form
