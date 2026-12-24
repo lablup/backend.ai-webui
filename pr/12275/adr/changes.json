@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12261-query-retention",
-  "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
-  "headSha": "31d674c69eabb5d5229eec89768186d3ed535494",
+  "baseSha": "1c9aae1a09b7e2184241675b715639c3e8ad8856",
+  "headSha": "43cc765d5f98d25c07be77d5d3487f99367ac4ae",
   "adrs": [
     {
       "id": "0063",
