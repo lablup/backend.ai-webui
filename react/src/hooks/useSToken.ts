@@ -105,10 +105,15 @@ export const readSTokenCookieOnReload = (): string | null => {
   return marked && token && fingerprint(token) === marked ? token : null;
 };
 
+// Read at call time. `http://localhost` is a secure context, so it does not match.
+const isPlainHttpPage = () =>
+  window.location.protocol === 'http:' && !window.isSecureContext;
+
 /**
  * The launcher routes' token (ADR 0057 on main): read once from the URL, or on a reload
  * from the login cookie. Once the URL no longer carries it, the history entry
  * is marked with its fingerprint so a reload of this entry can read it back.
+ * On an http page other than localhost, clearing it leaves the URL as it is.
  */
 export const useLauncherSToken = (): [
   string | null,
@@ -128,5 +133,10 @@ export const useLauncherSToken = (): [
     );
   }, [sToken, urlSToken, locationKey]);
 
-  return [sToken, setSToken];
+  const setLauncherSToken = async (next: string | null) =>
+    next === null && isPlainHttpPage()
+      ? new URLSearchParams(window.location.search)
+      : setSToken(next);
+
+  return [sToken, setLauncherSToken];
 };
