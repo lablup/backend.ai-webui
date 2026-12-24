@@ -12,7 +12,7 @@ import {
   useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { Info, ShieldUser } from 'lucide-react';
+import { ShieldUser } from 'lucide-react';
 import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -172,8 +172,6 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   const showNoProjectError =
     !optionProjects.length && !selectProps.disabled && !selectProps.loading;
 
-  const noAccessibleProjectsMessage = t('projectSelect.NoAccessibleProjects');
-
   return (
     <BAISelect
       onChange={(value, option) => {
@@ -193,24 +191,15 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
         _.size(groupOptions) > 1 ? groupOptions : groupOptions[0]?.options
       }
       status={showNoProjectError ? 'error' : selectProps.status}
-      // Surface the empty-state reason on the focusable control itself,
-      // not only on the non-focusable suffix icon. `tooltip` wraps the
-      // whole BAISelect in an antd Tooltip (hover over the entire control,
-      // not just the tiny icon), and `aria-label` gives keyboard /
-      // screen-reader users a persistent accessible description that does
-      // not depend on the tooltip being open.
-      tooltip={
-        showNoProjectError ? noAccessibleProjectsMessage : selectProps.tooltip
+      aria-label={ariaLabel}
+      // Disabled rather than an empty list; `disabledMessage` is the tooltip
+      // on hover and focus, and the control's accessible description.
+      disabled={showNoProjectError || selectProps.disabled}
+      disabledMessage={
+        showNoProjectError
+          ? t('projectSelect.NoAccessibleProjects')
+          : selectProps.disabledMessage
       }
-      aria-label={showNoProjectError ? noAccessibleProjectsMessage : ariaLabel}
-      suffixIcon={
-        showNoProjectError ? <Info size="1em" /> : selectProps.suffixIcon
-      }
-      // Prevent the dropdown from opening in the empty-error state so it
-      // does not visually overlap the explanation tooltip. The tooltip
-      // alone communicates why the control is unusable; an empty popup
-      // beneath it just looks broken.
-      open={showNoProjectError ? false : selectProps.open}
     />
   );
 };
