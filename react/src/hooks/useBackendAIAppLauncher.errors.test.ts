@@ -388,4 +388,29 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
     expect(cause).toBeInstanceOf(SyntaxError);
     expect(message).toBe(`Request failed: ${(cause as SyntaxError).message}`);
   });
+
+  it('sendRequest path: a timed-out request does not expose the request URL', async () => {
+    const uri =
+      'http://mock-appproxy/v2/proxy/secret-token/session-id/add?app=jupyter&permit_key=secret-key';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('signal timed out', 'TimeoutError');
+      }),
+    );
+
+    const rejection = await sendRequest({ uri, method: 'GET' }).catch(
+      (e: unknown) => e,
+    );
+    expect(rejection).toBeInstanceOf(Error);
+    const error = rejection as Error;
+    expect(error.message).toBe('Request timed out after 30 seconds.');
+    // What the failure notification renders as its copyable details.
+    const details = buildAppLaunchFailureExtraDescription(
+      new AppLaunchError(error.message, 'requesting', error),
+    );
+    expect(details).toContain('Request timed out after 30 seconds.');
+    expect(details).not.toContain('secret-token');
+    expect(details).not.toContain('secret-key');
+  });
 });
