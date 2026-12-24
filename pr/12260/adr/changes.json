@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12255-sign-in-role-check",
   "baseSha": "ef0903d8c9635abd3b030093d70d98995f84e994",
-  "headSha": "cefeb5267054c76e5ae23094517d2daade8d81a8",
+  "headSha": "833ea923d134543235fffee84d68d1ea3adfe010",
   "adrs": [
     {
       "id": "0022",
