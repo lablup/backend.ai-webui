@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Укажите и реестр, и проект.",
     "Project": "Проект",
     "ProjectCreated": "Проект создан",
+    "ProjectCreatedWithoutResourceGroups": "Проект создан, но его группы ресурсов не сохранены.",
     "ProjectResourcePolicy": "Политика ресурсов",
     "ProjectUpdated": "Проект обновлён.",
     "Registry": "Реестр",
