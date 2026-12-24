@@ -37,6 +37,7 @@ sequenceDiagram
 
 - **Writer**: An effect in `useLauncherSToken()` (`react/src/hooks/useSToken.ts`) writes the token to `sessionStorage` under `backendaiwebui.launcher_stoken` once the URL no longer carries it, which is after a successful login.
 - **http only**: The effect writes only when `window.location.protocol` is `http:` and the `sToken` cookie does not hold the same token. The second condition leaves localhost with the cookie alone.
+- **Failed write**: When the browser refuses a write, for example because the storage is full, the login continues and a later reload has no token. The same holds for the fingerprint in section 2.
 - **Launcher routes only**: The other routes that accept an sToken never read it back, so they store no copy.
 
 ### 2. All tabs share the fingerprint of the last sToken login
@@ -53,12 +54,12 @@ sequenceDiagram
 
 - **No storage on http**: The launcher keeps ADR 0057 as it is. Its advantage is that nothing new holds the token. It is rejected because a reload on an http page then creates the session without `eduApp.get_user_credential`.
 - **A cookie without `Secure`**: The launcher writes the login cookie again without `Secure`. Its advantage is that both protocols use one storage place. It is rejected because it changes the cookie format of ADR 0022 section 5, while only the reloaded launcher in the same tab needs the token.
-- **`localStorage` for the token**: The launcher keeps the token itself in `localStorage`. Its advantage is that one logout removes it for all tabs without a fingerprint. It is rejected because the token would then remain after the tab and the browser close.
+- **`localStorage` for the token**: The launcher keeps the token itself in `localStorage`. Its advantage is that one logout removes it for all tabs without a fingerprint. It is rejected because `localStorage` then keeps the token until a logout, and every tab of the origin can read it.
 
 ## Consequences
 
 - **Reload on http**: A reload or Back/Forward of a launcher on an http page keeps the token, as on https.
-- **Lifetime**: The copy ends when the tab closes or the user logs out in that tab. After a logout in another tab the copy stays in `sessionStorage`, but the reader ignores it.
+- **Lifetime**: The copy lasts as long as the tab's `sessionStorage`, or until the user logs out in that tab. After a logout in another tab the copy stays in `sessionStorage`, but the reader ignores it.
 - **App tab**: The launcher opens the app with `noopener`, so the app's tab gets no copy.
 - **Fingerprint in `localStorage`**: The fingerprint is a 32-bit hash. It stays after the browser closes and until the next logout or sToken login.
 

@@ -94,10 +94,19 @@ const readSTokenCookie = () => {
   }
 };
 
+// A full storage must not stop the login; only a reload then has no token.
+const writeQuietly = (storage: Storage, key: string, value: string) => {
+  try {
+    storage.setItem(key, value);
+  } catch {
+    storage.removeItem(key);
+  }
+};
+
 /** Called by `STokenLoginBoundary` beside its cookie, which an http page cannot store. */
 export const recordSTokenLogin = (sToken: string) => {
   if (window.location.protocol !== 'http:') return;
-  localStorage.setItem(LAST_LOGIN_KEY, fingerprint(sToken));
+  writeQuietly(localStorage, LAST_LOGIN_KEY, fingerprint(sToken));
 };
 
 const readSTokenCopy = () => {
@@ -152,7 +161,7 @@ export const useLauncherSToken = (): [
     if (window.location.protocol !== 'http:') return;
     // Browsers store the boundary's `Secure` cookie on http://localhost.
     if (readSTokenCookie() === sToken) return;
-    sessionStorage.setItem(TOKEN_COPY_KEY, sToken);
+    writeQuietly(sessionStorage, TOKEN_COPY_KEY, sToken);
   }, [sToken, urlSToken]);
 
   return [sToken, setSToken];

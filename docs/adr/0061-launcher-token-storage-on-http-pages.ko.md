@@ -37,6 +37,7 @@ sequenceDiagram
 
 - **Writer**: `useLauncherSToken()`(`react/src/hooks/useSToken.ts`)의 effect가 URL에서 token이 사라진 뒤, 곧 login이 성공한 뒤에 token을 `sessionStorage`의 `backendaiwebui.launcher_stoken`에 쓴다.
 - **http only**: effect는 `window.location.protocol`이 `http:`이고 `sToken` cookie에 같은 token이 없을 때만 쓴다. 두 번째 조건 때문에 localhost에서는 cookie만 쓴다.
+- **Failed write**: storage가 가득 찬 경우처럼 browser가 쓰기를 거부하면 login은 계속되고, 그 뒤의 새로고침에는 token이 없다. section 2의 fingerprint도 같다.
 - **Launcher routes only**: sToken을 받는 다른 route는 token을 다시 읽지 않으므로 사본을 두지 않는다.
 
 ### 2. 모든 tab이 마지막 sToken login의 fingerprint를 공유한다
@@ -53,12 +54,12 @@ sequenceDiagram
 
 - **No storage on http**: launcher가 ADR 0057을 그대로 따른다. token을 가진 곳이 새로 생기지 않는다는 장점이 있다. http page에서 새로고침하면 `eduApp.get_user_credential` 없이 session이 만들어지기 때문에 기각한다.
 - **A cookie without `Secure`**: launcher가 login cookie를 `Secure` 없이 다시 쓴다. 두 protocol이 같은 저장 위치를 쓴다는 장점이 있다. token은 같은 tab에서 새로고침한 launcher에만 필요한데 ADR 0022 section 5의 cookie 형식을 바꿔야 하기 때문에 기각한다.
-- **`localStorage` for the token**: launcher가 token 자체를 `localStorage`에 둔다. fingerprint 없이도 한 번의 logout으로 모든 tab에서 지워진다는 장점이 있다. tab과 browser를 닫은 뒤에도 token이 남기 때문에 기각한다.
+- **`localStorage` for the token**: launcher가 token 자체를 `localStorage`에 둔다. fingerprint 없이도 한 번의 logout으로 모든 tab에서 지워진다는 장점이 있다. 그러면 logout할 때까지 `localStorage`에 token이 남고 같은 origin의 모든 tab이 읽을 수 있기 때문에 기각한다.
 
 ## Consequences
 
 - **Reload on http**: http page의 launcher를 새로고침하거나 Back/Forward로 열어도 https처럼 token이 유지된다.
-- **Lifetime**: 사본은 tab을 닫거나 사용자가 그 tab에서 logout하면 없어진다. 다른 tab에서 logout하면 사본은 `sessionStorage`에 남지만 reader가 쓰지 않는다.
+- **Lifetime**: 사본은 그 tab의 `sessionStorage`가 유지되는 동안, 또는 사용자가 그 tab에서 logout할 때까지 남는다. 다른 tab에서 logout하면 사본은 `sessionStorage`에 남지만 reader가 쓰지 않는다.
 - **App tab**: launcher는 app을 `noopener`로 연다. 그래서 app의 tab에는 사본이 생기지 않는다.
 - **Fingerprint in `localStorage`**: fingerprint는 32-bit hash다. browser를 닫아도 남고, 다음 logout이나 sToken login 때까지 유지된다.
 

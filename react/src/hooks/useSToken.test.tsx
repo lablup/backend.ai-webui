@@ -144,6 +144,20 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
     expect(sessionStorage).toHaveLength(0);
   });
 
+  it('does not stop the login when an http page cannot write its storage', async () => {
+    jsdom.reconfigure({ url: 'http://webui.example/' });
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+    expect(() => recordSTokenLogin('a/b')).not.toThrow();
+    await launchAndClearUrl('a/b');
+    setItem.mockRestore();
+    setNavigationType('reload');
+    expect(readSTokenOnReload()).toBeNull();
+  });
+
   describe('with the sessionStorage copy of an http page', () => {
     beforeEach(async () => {
       jsdom.reconfigure({ url: 'http://webui.example/' });
