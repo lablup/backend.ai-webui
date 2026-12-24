@@ -307,6 +307,47 @@ describe('createLocalStorageCache persistence', () => {
     expect(stored.get('new')?.parts[1].url).toBe('');
   });
 
+  it('leaves out only the large image of an entry that also holds a small one', () => {
+    const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
+    const small = entry('2026-01-01T00:00:00.000Z').parts;
+    const large = entry('2026-01-01T00:00:00.000Z', 2_100_000).parts;
+
+    expect(
+      cache.set('a', {
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        parts: [...small, ...large, ...small],
+      }).status,
+    ).toBe('attachments-dropped');
+    const [[, stored]] = JSON.parse(lastWrittenValue(setItem));
+    expect(
+      stored.parts
+        .filter((part: Entry['parts'][number]) => part.type === 'file')
+        .map((part: Entry['parts'][number]) => part.url),
+    ).toEqual([small[1].url, '', small[1].url]);
+  });
+
+  it('leaves out attachments before entries when the browser has less room than the budget', () => {
+    setItem.mockImplementation((_key, value) => {
+      if (value.length > 1_500_000) throw quotaError();
+    });
+    const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
+    const text = (updatedAt: string, chars: number, imageChars?: number) => ({
+      updatedAt,
+      parts: [
+        { type: 'text', text: 'A'.repeat(chars) },
+        ...(imageChars ? [entry(updatedAt, imageChars).parts[1]] : []),
+      ],
+    });
+    cache.set('old', text('2026-01-01T00:00:00.000Z', 700_000));
+
+    expect(
+      cache.set('new', text('2026-01-02T00:00:00.000Z', 750_000, 400_000)),
+    ).toEqual({ status: 'attachments-dropped', unpersistedKeys: [] });
+    expect(
+      JSON.parse(lastWrittenValue(setItem)).map(([key]: [string]) => key),
+    ).toEqual(['old', 'new']);
+  });
+
   it('leaves out an oversized entry rather than the smaller ones around it', () => {
     const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
     const oversized: Entry = {

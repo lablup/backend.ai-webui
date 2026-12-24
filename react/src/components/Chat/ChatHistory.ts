@@ -74,8 +74,11 @@ function isInlinedFilePart(value: unknown): value is { url: string } {
 
 // JSON replacer keeping an attachment's identity (type/mediaType/filename) but
 // dropping the inlined base64 payload, which is what blows the quota.
-function withoutInlinedAttachments(_key: string, value: unknown) {
-  return isInlinedFilePart(value) ? { ...value, url: '' } : value;
+function withoutInlinedAttachments(isDropped: (part: object) => boolean) {
+  return (_key: string, value: unknown) =>
+    isInlinedFilePart(value) && isDropped(value)
+      ? { ...value, url: '' }
+      : value;
 }
 
 export function createLocalStorageCache<T>(
@@ -99,20 +102,27 @@ export function createLocalStorageCache<T>(
   };
 
   // Degrades the stored copy instead of throwing. Text comes before
-  // attachments, and both are kept from the newest entry on, skipping the ones
-  // that do not fit. Every call starts over, so freed space is used again.
+  // attachments, and both are kept from the newest on, skipping what does not
+  // fit. Every call starts over, so freed space is used again.
   const persist = (): CachePersistResult => {
     const entries = Array.from(cache.entries());
-    const serialized = JSON.stringify(entries);
-    if (write(serialized)) return { status: 'ok', unpersistedKeys: [] };
+    if (write(JSON.stringify(entries))) {
+      return { status: 'ok', unpersistedKeys: [] };
+    }
 
     const newestFirst = entries
-      .map((entry) => ({
-        key: entry[0],
-        value: entry[1],
-        full: JSON.stringify(entry),
-        stripped: JSON.stringify(entry, withoutInlinedAttachments),
-      }))
+      .map((entry) => {
+        const attachments: Array<{ part: object; size: number }> = [];
+        const text = JSON.stringify(
+          entry,
+          withoutInlinedAttachments((part) => {
+            const url = JSON.stringify(_.get(part, 'url'));
+            attachments.unshift({ part, size: url.length - 2 });
+            return true;
+          }),
+        );
+        return { key: entry[0], value: entry[1], text, attachments };
+      })
       .reverse();
     if (compareRecency) {
       newestFirst.sort((a, b) => compareRecency(b.value, a.value));
@@ -120,37 +130,42 @@ export function createLocalStorageCache<T>(
 
     // The newest entry is the conversation the user is in: without it the
     // previously stored copy is worth more than a new one.
-    const minBudget = (newestFirst[0]?.stripped.length ?? 0) + 2;
+    const minBudget = (newestFirst[0]?.text.length ?? 0) + 2;
     let budget = MAX_PERSISTED_CHARS;
     while (minBudget <= budget) {
-      const stored = new Map<string, string>();
-      let size = 1;
-      for (const { key, stripped } of newestFirst) {
-        if (size + stripped.length + 1 > budget) continue;
-        stored.set(key, stripped);
-        size += stripped.length + 1;
-      }
-      let isAttachmentDropped = false;
-      for (const { key, full, stripped } of newestFirst) {
-        const attachmentSize = full.length - stripped.length;
-        if (!stored.has(key) || attachmentSize === 0) continue;
-        if (size + attachmentSize > budget) {
-          isAttachmentDropped = true;
-          continue;
-        }
-        stored.set(key, full);
-        size += attachmentSize;
+      const storedKeys = new Set<string>();
+      let textSize = 1;
+      for (const { key, text } of newestFirst) {
+        if (textSize + text.length + 1 > budget) continue;
+        storedKeys.add(key);
+        textSize += text.length + 1;
       }
 
-      const keptEntries = entries.filter(([key]) => stored.has(key));
-      if (write(`[${keptEntries.map(([key]) => stored.get(key)).join(',')}]`)) {
+      const droppedParts = new Set<object>();
+      let size = textSize;
+      for (const { key, attachments } of newestFirst) {
+        if (!storedKeys.has(key)) continue;
+        for (const attachment of attachments) {
+          if (size + attachment.size > budget) {
+            droppedParts.add(attachment.part);
+          } else {
+            size += attachment.size;
+          }
+        }
+      }
+
+      const serialized = JSON.stringify(
+        entries.filter(([key]) => storedKeys.has(key)),
+        withoutInlinedAttachments((part) => droppedParts.has(part)),
+      );
+      if (write(serialized)) {
         const unpersistedKeys = entries
           .map(([key]) => key)
-          .filter((key) => !stored.has(key));
+          .filter((key) => !storedKeys.has(key));
         return {
           status: unpersistedKeys.length
             ? 'entries-unpersisted'
-            : isAttachmentDropped
+            : droppedParts.size
               ? 'attachments-dropped'
               : 'ok',
           unpersistedKeys,
@@ -158,7 +173,11 @@ export function createLocalStorageCache<T>(
       }
       if (size <= minBudget) break;
       // The browser has less room than the budget; how much is not readable.
-      budget = Math.max(minBudget, Math.floor(size * 0.75));
+      // Every text is tried without attachments before an entry is left out.
+      budget = Math.max(
+        size > textSize ? textSize : minBudget,
+        Math.floor(size * 0.75),
+      );
     }
 
     return { status: 'failed', unpersistedKeys: [] };
