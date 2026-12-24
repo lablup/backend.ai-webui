@@ -95,7 +95,7 @@ sequenceDiagram
 
 ### 4. The login page shows the notice
 
-- **`LoginView`**: `doGQLConnect` catches the error, closes the [login panel](#glossary) and the waiting dialog that `block` opens, and opens a `BAIModal` that the user cannot close. Its title is `login.UnsupportedManagerVersion`, and its body is `login.UnsupportedManagerVersionDesc` with `version` and `minVersion`.
+- **`LoginView`**: `doGQLConnect` catches the error, closes the [login panel](#glossary) and the waiting dialog that `block` opens, and opens a `BAIModal` that the user cannot close. Its title is `login.UnsupportedManagerVersion`, and its body is `login.UnsupportedManagerVersionDesc` with `minVersion`.
 - **Change endpoint**: The modal's only action is `login.ChangeEndpoint`, and it renders only when the login panel uses the [endpoint step](#glossary). The action returns the panel to that step. When `config.toml` fixes the endpoint, the modal has no action.
 - **`STokenLoginBoundary`**: The error becomes the `unsupported-manager` kind of `STokenLoginError`, with `managerVersion` and `minManagerLine`. The default error card shows the same two strings and neither the retry nor the copy button. A caller's `errorFallback` and `onError` receive the kind.
 

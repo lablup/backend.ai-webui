@@ -95,7 +95,7 @@ sequenceDiagram
 
 ### 4. 로그인 페이지가 안내를 보여 준다
 
-- **`LoginView`**: `doGQLConnect`가 error를 catch해서 [login panel](#용어)과 `block`이 여는 대기 dialog를 닫고, 사용자가 닫을 수 없는 `BAIModal`을 연다. 제목은 `login.UnsupportedManagerVersion`이고 본문은 `version`과 `minVersion`을 넣은 `login.UnsupportedManagerVersionDesc`다.
+- **`LoginView`**: `doGQLConnect`가 error를 catch해서 [login panel](#용어)과 `block`이 여는 대기 dialog를 닫고, 사용자가 닫을 수 없는 `BAIModal`을 연다. 제목은 `login.UnsupportedManagerVersion`이고 본문은 `minVersion`을 넣은 `login.UnsupportedManagerVersionDesc`다.
 - **Change endpoint**: modal의 유일한 action은 `login.ChangeEndpoint`이고, login panel이 [endpoint step](#용어)을 쓸 때만 render된다. 이 action은 panel을 그 step으로 되돌린다. `config.toml`이 endpoint를 고정하면 modal에는 action이 없다.
 - **`STokenLoginBoundary`**: error는 `STokenLoginError`의 `unsupported-manager` kind가 되고 `managerVersion`과 `minManagerLine`을 가진다. 기본 error card는 같은 두 문자열을 보여 주고 retry 버튼과 copy 버튼은 보여 주지 않는다. 호출자의 `errorFallback`과 `onError`가 이 kind를 받는다.
 
