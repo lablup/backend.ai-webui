@@ -473,7 +473,7 @@ const PureChatPage = ({ id }: { id: string }) => {
                           removeChatData(chatData.id);
                         }}
                         onAddChat={() => {
-                          addChatData(chatData);
+                          addChatData(chatData.id);
                         }}
                         onSaveMessage={(message) => {
                           saveChatMessage(chatData.id, message);
