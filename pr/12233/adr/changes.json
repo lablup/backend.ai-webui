@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12227-http-launcher-stoken",
   "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
-  "headSha": "e7eb8bccf14cca462b2d695d103792eea1cdeb73",
+  "headSha": "c92d2adb8155bde564a9343069fc0f814334d222",
   "adrs": [
     {
       "id": "0057",
@@ -16,6 +16,21 @@
         "ko": {
           "path": "adr/0057-launcher-route-token-removal-from-the-url.ko.md",
           "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "added",
+      "title": "Launcher token storage on http pages",
+      "files": {
+        "en": {
+          "path": "adr/0061-launcher-token-storage-on-http-pages.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0061-launcher-token-storage-on-http-pages.ko.md",
+          "status": "added"
         }
       }
     }
