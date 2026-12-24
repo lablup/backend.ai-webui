@@ -1022,6 +1022,7 @@ const LoginView: React.FC<{
         );
         return;
       }
+      markLogoutUnconfirmed(ep);
       try {
         await client.logout();
         clearUnconfirmedLogout(ep);
