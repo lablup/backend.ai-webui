@@ -38,8 +38,6 @@ function parseStorageWarningThreshold(raw: unknown): number {
 export function useStorageProxyDiagnostics(
   fetchKey?: string,
 ): DiagnosticResult[] {
-  'use memo';
-
   const loginConfig = useLoginConfig();
   const storageWarningThreshold = parseStorageWarningThreshold(
     loginConfig?.storageWarningThreshold,

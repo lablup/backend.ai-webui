@@ -220,7 +220,6 @@ export const createNavigateTool = ({
 });
 
 const WebMCPGlobalToolsRegistrar: React.FC = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const role = useCurrentUserRole();
@@ -303,7 +302,6 @@ const WebMCPGlobalToolsRegistrar: React.FC = () => {
 
 /** The app-shell WebMCP tools (ADR 0025). Mount inside a Suspense boundary: it waits for login. */
 const WebMCPGlobalTools: React.FC = () => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <WebMCPGlobalToolsRegistrar /> : null;
 };

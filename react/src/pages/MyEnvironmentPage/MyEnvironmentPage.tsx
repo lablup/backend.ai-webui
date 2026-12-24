@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 // fallback is replaced with BAISkeleton, matching the loading idiom used
 // by the other converted tab hosts (ticket 15).
 const MyEnvironmentPage = () => {
-  'use memo';
   const { t } = useTranslation();
   const [curTabKey, setCurTabKey] = useQueryState(
     'tab',

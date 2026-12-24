@@ -4,17 +4,23 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
+import type { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import type { InviteFolderSettingModalTestQuery } from '../__generated__/InviteFolderSettingModalTestQuery.graphql';
 import { BAIApp } from '../app-shim';
-import InviteFolderSettingModal from './InviteFolderSettingModal';
+import InviteFolderSettingModal, {
+  InviteFolderSettingQuery,
+} from './InviteFolderSettingModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
   graphql,
+  loadQuery,
+  type PreloadedQuery,
   RelayEnvironmentProvider,
   useLazyLoadQuery,
+  useQueryLoader,
 } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { MockResolverContext } from 'relay-test-utils/lib/RelayMockPayloadGenerator';
@@ -209,9 +215,10 @@ const RESOLVERS = {
   }),
 };
 
-const Harness: React.FC<{ onRequestClose?: () => void }> = ({
-  onRequestClose = () => {},
-}) => {
+const Harness: React.FC<{
+  initialQueryRef: PreloadedQuery<InviteFolderSettingModalQuery>;
+  onRequestClose?: () => void;
+}> = ({ initialQueryRef, onRequestClose = () => {} }) => {
   const data = useLazyLoadQuery<InviteFolderSettingModalTestQuery>(
     graphql`
       query InviteFolderSettingModalTestQuery($vfolderId: UUID!) {
@@ -222,8 +229,14 @@ const Harness: React.FC<{ onRequestClose?: () => void }> = ({
     `,
     { vfolderId: VFOLDER_ID },
   );
+  const [queryRef, reloadQuery] = useQueryLoader<InviteFolderSettingModalQuery>(
+    InviteFolderSettingQuery,
+    initialQueryRef,
+  );
   return (
     <InviteFolderSettingModal
+      queryRef={queryRef ?? initialQueryRef}
+      onReload={reloadQuery}
       vfolderFrgmt={data.vfolderV2 ?? null}
       open
       onRequestClose={onRequestClose}
@@ -361,12 +374,20 @@ const findOptionResolvingQueries = (
 
 const renderModal = async () => {
   const environment = createMockEnvironment();
+  const initialQueryRef = loadQuery<InviteFolderSettingModalQuery>(
+    environment,
+    InviteFolderSettingQuery,
+    {
+      vfolderId: VFOLDER_ID,
+      scope: { target: [{ entityType: 'vfolder', entityId: VFOLDER_ID }] },
+    },
+  );
   render(
     <RelayEnvironmentProvider environment={environment}>
       {/* Hosts the app-shim toasts the invite flow reports through. */}
       <BAIApp>
         <Suspense fallback={null}>
-          <Harness />
+          <Harness initialQueryRef={initialQueryRef} />
         </Suspense>
       </BAIApp>
     </RelayEnvironmentProvider>,

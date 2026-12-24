@@ -71,7 +71,6 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
   pending,
   viewParams,
 }) => {
-  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const userRole = useCurrentUserRole();
   const { pathname, search } = useLocation();
@@ -168,7 +167,6 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
 const WebMCPSessionListTools: React.FC<WebMCPSessionListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <SessionListToolsRegistrar {...props} /> : null;
 };

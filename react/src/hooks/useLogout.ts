@@ -163,8 +163,6 @@ async function performAppCloseCleanup(
  * Must be used within a React Router context (needs `useWebUINavigate`).
  */
 export function useLogout() {
-  'use memo';
-
   const navigate = useWebUINavigate();
   const { t } = useTranslation();
 
@@ -220,8 +218,6 @@ export function useLogout() {
  * - `beforeunload` -> saves last_window_close_time
  */
 export function useLogoutEventListeners() {
-  'use memo';
-
   const { logout, closeAppWindow } = useLogout();
   const { logger } = useBAILogger();
 

@@ -77,8 +77,6 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
   isDisabled,
   ...selectProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const modelStoreProject = useModelStoreProject();
   // `useModelStoreProject().id` is `null` in domains without an active

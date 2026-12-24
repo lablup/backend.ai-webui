@@ -45,7 +45,6 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const [isPendingReload, startReloadTransition] = useTransition();

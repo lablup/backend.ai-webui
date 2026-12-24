@@ -42,7 +42,6 @@ const BAIStatistic: React.FC<BAIStatisticProps> = ({
   style,
   ...statisticProps
 }) => {
-  'use memo';
   return (
     <Statistic
       {...statisticProps}

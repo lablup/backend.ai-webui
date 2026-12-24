@@ -120,7 +120,6 @@ const AgentList: React.FC<AgentListProps> = ({
   listState,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const { showAgentNetworkStats } = useEffectiveLoginConfig();

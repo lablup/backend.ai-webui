@@ -20,7 +20,6 @@ export type BAILabelableEntityType =
  * kept for the session. Empty until the first response arrives.
  */
 export const useLabelableEntityTypes = (): ReadonlySet<string> => {
-  'use memo';
   const relayEnv = useRelayEnvironment();
   const { data } = useQuery({
     queryKey: ['bai', 'entityTypes'],
@@ -48,7 +47,6 @@ export const useLabelableEntityTypes = (): ReadonlySet<string> => {
 export const useIsLabelableEntityType = (
   entityType: BAILabelableEntityType,
 ): boolean => {
-  'use memo';
   return useLabelableEntityTypes().has(entityType);
 };
 

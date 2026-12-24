@@ -48,7 +48,6 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
   deniedFrame,
   children,
 }) => {
-  'use memo';
   const filters = useDashboardFilterContext();
   const scheduler = useDashboardRefreshScheduler();
   const { fetchKey, manualFetchKey, refreshedAt, isPending } =

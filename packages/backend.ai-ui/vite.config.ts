@@ -103,7 +103,13 @@ export default defineConfig(({ mode }) => {
         formats: ['es'],
       },
       target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
-      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+      cssTarget: [
+        'chrome111',
+        'edge111',
+        'firefox114',
+        'safari16.4',
+        'ios16.4',
+      ],
       rolldownOptions: {
         plugins: [esmExternalRequirePlugin({ external: externalPatterns })],
         output: { comments: { legal: true } },
@@ -115,7 +121,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       umdWithoutAmd(),
       noVitestMockTextInDist(),
-      react({ compiler: { compilationMode: 'annotation' } }),
+      react({ compiler: true }),
       relay({
         module: 'esmodule',
         codegen: !isDevMode,

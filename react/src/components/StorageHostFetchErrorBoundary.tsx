@@ -18,7 +18,6 @@ interface StorageHostFetchErrorBoundaryProps {
 const StorageHostFetchErrorBoundary: React.FC<
   StorageHostFetchErrorBoundaryProps
 > = ({ children, style }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ErrorBoundary

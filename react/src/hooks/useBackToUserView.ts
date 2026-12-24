@@ -16,7 +16,6 @@ import { useSessionStorageState } from 'backend.ai-ui';
  * page, which `WebUISiderNavigation` records, rewritten to the active project.
  */
 export const useBackToUserView = () => {
-  'use memo';
   const webuiNavigate = useWebUINavigate();
   const activeProjectName = useActiveProjectName();
   const { defaultMenuPath } = useWebUIMenuItems();

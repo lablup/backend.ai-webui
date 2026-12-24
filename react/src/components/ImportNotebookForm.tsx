@@ -55,7 +55,6 @@ const ImportNotebookForm: React.FC<ImportNotebookFormProps> = ({
   initialUrl,
   ...props
 }) => {
-  'use memo';
   const formRef = useRef<FormInstance<{
     url: string;
   }> | null>(null);

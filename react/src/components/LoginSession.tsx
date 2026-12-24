@@ -87,7 +87,6 @@ const LoginSession = ({
   onReload,
   ...tableProps
 }: LoginSessionProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 

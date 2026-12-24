@@ -12,7 +12,6 @@ import { useLocation } from 'react-router-dom';
  */
 export const useOpenSessionDetail = ():
   ((sessionId: string) => void) | null => {
-  'use memo';
   const location = useLocation();
   const webuiNavigate = useWebUINavigate();
   const scope = useDashboardFilterContext()?.scope;
