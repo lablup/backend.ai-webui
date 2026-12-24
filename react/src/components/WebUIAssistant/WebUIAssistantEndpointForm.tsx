@@ -10,7 +10,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
-import { useImperativeHandle, useState, type Ref } from 'react';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type WebUIAssistantEndpointFormValues = {
@@ -36,6 +36,11 @@ interface WebUIAssistantEndpointFormProps {
 }
 
 type ProbeFailure = ModelsFetchError | { kind: 'no-models' };
+
+function getOrigin(baseURL?: string) {
+  const normalized = normalizeCustomEndpointURL(baseURL ?? '');
+  return normalized && new URL(normalized).origin;
+}
 
 function suggestV1(baseURL: string) {
   const url = new URL(baseURL);
@@ -63,6 +68,33 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     baseURL: string;
   }>();
 
+  // The server that the key in the field was typed for or sent to.
+  const keyOriginRef = useRef(apiKey ? getOrigin(baseURL) : undefined);
+
+  // Binds a key to its first server and empties it when the address names
+  // another one. Run on a complete address: a half-typed one names other servers.
+  const matchKeyToServer = () => {
+    const origin = getOrigin(form.getFieldValue('baseURL'));
+    if (!origin) return;
+    if (keyOriginRef.current && origin !== keyOriginRef.current) {
+      keyOriginRef.current = undefined;
+      form.setFieldsValue({ apiKey: '' });
+    } else if (form.getFieldValue('apiKey')) {
+      keyOriginRef.current = origin;
+    }
+  };
+
+  const handleValuesChange = (
+    changed: Partial<WebUIAssistantEndpointFormValues>,
+  ) => {
+    if ('baseURL' in changed) setFailure(undefined);
+    if ('apiKey' in changed) {
+      keyOriginRef.current = changed.apiKey
+        ? getOrigin(form.getFieldValue('baseURL'))
+        : undefined;
+    }
+  };
+
   const connect = async (values: WebUIAssistantEndpointFormValues) => {
     const normalized = normalizeCustomEndpointURL(values.baseURL) ?? '';
     const key = values.apiKey?.trim() || undefined;
@@ -84,7 +116,10 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     }
   };
 
-  const submit = () => form.validateFields().then(connect, () => undefined);
+  const submit = () => {
+    matchKeyToServer();
+    return form.validateFields().then(connect, () => undefined);
+  };
   useImperativeHandle(ref, () => ({ submit }));
 
   const retryWithV1 = (url: string) => {
@@ -159,6 +194,7 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
+        onValuesChange={handleValuesChange}
       >
         {failureView ? (
           <Banner
@@ -204,6 +240,10 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
+            onBlur={(event) => {
+              // Switching windows blurs the input too, but it stays the active element.
+              if (event.target !== document.activeElement) matchKeyToServer();
+            }}
             onEnter={() => void submit()}
           />
         </BAIFormItem>
