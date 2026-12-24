@@ -102,7 +102,7 @@ export const docs = {
       name: 'label',
       type: 'string',
       description:
-        'Accessible name for the group and the input. Without it the name falls back to `placeholder`, then to a generic string, and the label is hidden.',
+        'Accessible name for the group and the input. Without it the name falls back to the enclosing Form.Item label, `placeholder`, then to a generic string, and the label is hidden.',
     },
     {
       name: 'isLabelHidden',

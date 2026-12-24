@@ -9,7 +9,7 @@ import BAIProjectResourcePolicySelect from '../components/fragments/BAIProjectRe
 import useRefreshedLazyLoadQuery from './useRefreshedLazyLoadQuery';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense, useEffect, useReducer } from 'react';
+import { StrictMode, Suspense, useEffect, useReducer } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
@@ -121,5 +121,44 @@ describe('useRefreshedLazyLoadQuery, in a component that reads an atom', () => {
     await answer('default', 'just-created');
     expect(screen.getByText('default,just-created')).toBeInTheDocument();
     expect(pending()).toBe(0);
+  });
+});
+
+describe('useRefreshedLazyLoadQuery, in StrictMode', () => {
+  it('requests once on the first open, and refreshes when opened again', async () => {
+    const { environment, form, answer, pending } = setup();
+    const execute = vi.spyOn(environment, 'execute');
+    const first = render(<StrictMode>{form()}</StrictMode>);
+    await answer('default');
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(pending()).toBe(0);
+    first.unmount();
+
+    render(<StrictMode>{form()}</StrictMode>);
+    expect(pending()).toBe(1);
+  });
+
+  it('requests again when the fetch key changes', async () => {
+    const { environment, answer, pending } = setup();
+    const Policies = ({ fetchKey }: { fetchKey: number }) =>
+      useRefreshedLazyLoadQuery<BAIProjectResourcePolicySelectQuery>(
+        PolicyQuery,
+        {},
+        { fetchKey },
+      ).project_resource_policies?.length;
+    const page = (fetchKey: number) => (
+      <StrictMode>
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback="loading">
+            <Policies fetchKey={fetchKey} />
+          </Suspense>
+        </RelayEnvironmentProvider>
+      </StrictMode>
+    );
+    const { rerender } = render(page(0));
+    await answer('default');
+    expect(pending()).toBe(0);
+    rerender(page(1));
+    expect(pending()).toBe(1);
   });
 });

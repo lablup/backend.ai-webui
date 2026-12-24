@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import useBAILogger from './useBAILogger';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { fetchQuery, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 import {
   createOperationDescriptor,
@@ -53,8 +53,13 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
     logger.warn('The kept result stays: its refresh failed', error);
   });
   const variablesKey = JSON.stringify(variables);
+  // StrictMode runs the effect twice; the second run finds the mount's request here.
+  const mountRequest = useRef<string>(null);
   useEffect(() => {
-    if (isSkipped) return;
+    if (isSkipped) {
+      mountRequest.current = null;
+      return;
+    }
     const operation = getOperation();
     const { identifier, node } = operation.request;
     const shown = shownFetchTimes.get(environment) ?? new Map();
@@ -65,10 +70,13 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
     };
 
     const fetchTime = fetchTimeOf();
+    const request = JSON.stringify([identifier, fetchKey, fetchTime]);
     const isRequestedByMount =
-      fetchTime != null &&
-      fetchTime !== shown.get(identifier) &&
-      Date.now() - fetchTime < MOUNT_FETCH_MS;
+      request === mountRequest.current ||
+      (fetchTime != null &&
+        fetchTime !== shown.get(identifier) &&
+        Date.now() - fetchTime < MOUNT_FETCH_MS);
+    mountRequest.current = isRequestedByMount ? request : null;
     const subscription = isRequestedByMount
       ? null
       : fetchQuery<TQuery>(environment, node, operation.request.variables, {
