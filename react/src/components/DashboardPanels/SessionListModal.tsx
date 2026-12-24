@@ -26,7 +26,6 @@ const SessionListModal: React.FC<{
   fetchKey?: string;
   onClose: () => void;
 }> = ({ selection, isOpen, isMine, fetchKey, onClose }) => {
-  'use memo';
   const [userInfo] = useCurrentUserInfo();
   const filter =
     selection && isMine

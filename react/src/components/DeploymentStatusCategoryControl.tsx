@@ -72,7 +72,6 @@ interface DeploymentStatusCategoryControlProps {
 const DeploymentStatusCategoryControl: React.FC<
   DeploymentStatusCategoryControlProps
 > = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const servingId = useId();
   const pausedId = useId();

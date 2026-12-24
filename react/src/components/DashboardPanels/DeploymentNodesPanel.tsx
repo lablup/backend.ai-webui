@@ -42,7 +42,6 @@ export const DeploymentNodesPanelContent: React.FC<{
   /** Modal preview: keep rows inert (no navigation). */
   disableNavigation?: boolean;
 }> = ({ descriptor, fetchKey, onChangeOrder, disableNavigation }) => {
-  'use memo';
   const queryScope = useDashboardQueryScope();
   const webUINavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();

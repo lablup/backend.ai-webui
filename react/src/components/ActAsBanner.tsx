@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 
 /** Marks a tab that acts as another user; not dismissable on purpose. */
 const ActAsBanner: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const target = getActAsTarget();
   if (!target) return null;

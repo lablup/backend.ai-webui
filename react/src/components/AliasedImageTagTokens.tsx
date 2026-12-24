@@ -22,7 +22,6 @@ const AliasedImageTagTokens: React.FC<AliasedImageTagTokensProps> = ({
   imageFrgmt,
   highlightKeyword,
 }) => {
-  'use memo';
   const image = useFragment(
     graphql`
       fragment AliasedImageTagTokensFragment on ImageNode {

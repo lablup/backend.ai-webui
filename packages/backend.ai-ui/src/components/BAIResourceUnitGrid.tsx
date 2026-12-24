@@ -24,7 +24,6 @@ const BAIResourceUnitGrid: React.FC<BAIResourceUnitGridProps> = ({
   className,
   ...unitGridProps
 }) => {
-  'use memo';
   return (
     <UnitGrid
       {...unitGridProps}

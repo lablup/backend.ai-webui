@@ -87,7 +87,6 @@ const BAIAppContext = createContext<BAIAppScope | null>(null);
 
 /** Drop-in for antd's `App.useApp()`. */
 export function useApp(): AppShimApi {
-  'use memo';
   return (useContext(BAIAppContext) ?? ROOT_SCOPE).api;
 }
 
@@ -104,7 +103,6 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 const BAIAppBridgeMount: React.FC<{
   messageConfig?: AppShimMessageConfig;
 }> = ({ messageConfig }) => {
-  'use memo';
   const showToast = useToast();
 
   useEffect(() => {
@@ -128,7 +126,6 @@ const BAIAppBridgeMount: React.FC<{
  * so the outlet is marked once the viewport (`[popover]`) appears in it.
  */
 const ToastViewportLiveMark: React.FC = () => {
-  'use memo';
   const anchorRef = useRef<HTMLTemplateElement>(null);
 
   useLayoutEffect(() => {
@@ -170,7 +167,6 @@ const BAIAppComponent: React.FC<BAIAppProps> = ({
   message: messageConfig,
   toast,
 }) => {
-  'use memo';
   const parentScope = useContext(BAIAppContext);
   const [nestedScope] = useState(() =>
     parentScope ? createScope(createModalStore()) : null,

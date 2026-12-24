@@ -33,7 +33,6 @@ export interface BAICodeEditorProps extends Omit<
 }
 
 const BAICodeEditor: React.FC<BAICodeEditorProps> = (props) => {
-  'use memo';
   const {
     value: _value,
     onChange: _onChange,

@@ -94,7 +94,6 @@ const styles = stylex.create({
 });
 
 const ComputeSessionListPage = () => {
-  'use memo';
   const currentProject = useCurrentProjectValue();
 
   const [currentUser] = useCurrentUserInfo();

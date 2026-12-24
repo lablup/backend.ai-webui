@@ -58,7 +58,6 @@ const BAISchedulingHistoryNodes = ({
   onChangeOrder,
   ...tableProps
 }: BAISchedulingHistoryNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const histories = useFragment<BAISchedulingHistoryNodesFragment$key>(

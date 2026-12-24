@@ -58,7 +58,6 @@ const BAIRouteSchedulingHistoryNodeTable = ({
   onChangeOrder,
   ...tableProps
 }: BAIRouteSchedulingHistoryNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const histories = useFragment<BAIRouteSchedulingHistoryNodeTableFragment$key>(

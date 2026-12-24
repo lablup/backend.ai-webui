@@ -168,7 +168,6 @@ const ConfirmPopoverButton: React.FC<{
   confirm: BAIPopconfirmConfig;
   className?: string;
 }> = ({ action, confirm, className }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -246,7 +245,6 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const { modal } = App.useApp();

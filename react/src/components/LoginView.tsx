@@ -136,8 +136,6 @@ const LoginView: React.FC<{
    */
   waitForMainLayout?: boolean;
 }> = ({ waitForMainLayout = true }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { modal } = App.useApp();
   const { logger } = useBAILogger();

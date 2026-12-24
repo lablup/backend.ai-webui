@@ -56,7 +56,6 @@ const AnnouncementEditModal: React.FC<AnnouncementEditModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
@@ -85,8 +84,6 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message: appMessage, modal } = App.useApp();

@@ -93,7 +93,6 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
   onCategoryChange,
   onRequestClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // ADR 0020 R3 — the BUI breakpoint hook, never Astryx `useMediaQuery`.
   const { md } = useBAIBreakpoint();
