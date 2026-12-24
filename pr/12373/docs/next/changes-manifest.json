@@ -1,0 +1,2178 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T15:17:52.703Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 16,
+        "changes": 161,
+        "added": 20,
+        "modified": 115,
+        "removed": 26,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 12,
+            "modified": 65,
+            "removed": 12,
+            "images": 1,
+            "total": 89
+          },
+          "fingerprints": [
+            "1498169b31fd",
+            "484536015d3f",
+            "c5fe200ac6c2",
+            "4233b2715b0c",
+            "88060d3ec3a8",
+            "decf6ee4e2e8",
+            "ac974b8cfee1",
+            "d7b7016d9154",
+            "034f7acc42e5",
+            "884d8dc738d2",
+            "8a1284fb5a6b",
+            "c60d23455d47",
+            "3b41853980fb",
+            "16f7efa43bd0",
+            "0455615cd923",
+            "aed794a76869",
+            "be05de2ab306",
+            "5bf346b9102d",
+            "b29026949202",
+            "5e3b95a40d4c",
+            "5c484da94cc5",
+            "fd1da6f53096",
+            "24d76ec16894",
+            "3689cc6d194b",
+            "c107fda49af2",
+            "440b1381945c",
+            "790be9a2783d",
+            "7a09f44f3113",
+            "82c3c4226894",
+            "ff53a655181c",
+            "bb6325fba41f",
+            "407003d55fa9",
+            "76ed37c80090",
+            "6b0cb0ee0767",
+            "e28d8ac33ae2",
+            "8703ebf755eb",
+            "4f4401278770",
+            "43446c0bb438",
+            "adc2f9349043",
+            "e35e9be738f9",
+            "5c8cc83de1ff",
+            "58c1badd1442",
+            "31879c90398a",
+            "9629ea8ff49b",
+            "50a972fc9de3",
+            "571306bc4aff",
+            "66f40912de48",
+            "90e59fce915e",
+            "b4c926bb82e4",
+            "6278fcd6fdf3",
+            "f1424cd83374",
+            "9a0e5b52eb6a",
+            "5fb5dae683a9",
+            "f1424cd83374-2",
+            "d31558bae4c2",
+            "44a7596606a6",
+            "4a19cfe2d0e1",
+            "9436728ec6c2",
+            "ee0a18af434f",
+            "82822177ae0f",
+            "4a918ca94f07",
+            "c7bb59ed87aa",
+            "1f3011ffe1b9",
+            "20ac03eb7dac",
+            "b8ec4f05832a",
+            "1941c84de352",
+            "b235e3ac6006",
+            "f2a6ac7d7126",
+            "1129b80c0d43",
+            "dba0988832e4",
+            "54cac2ee441e",
+            "3f9f9f9e6331",
+            "f3d23dcd2375",
+            "f117fc72b2ce",
+            "9906851b6ad8",
+            "066388f373a9",
+            "f557aa5c4b24",
+            "a27b1fbd5a8b",
+            "e46733edffc2",
+            "95d614e96630",
+            "67882ca2133b",
+            "d9cefef08c5c",
+            "3183fc17abb9",
+            "2ecfc9e4e22f",
+            "ae615a92dc97",
+            "eab8c74cc53a",
+            "d961135890ba",
+            "60560139b966",
+            "dae095b7e22a"
+          ]
+        },
+        {
+          "slug": "appendix",
+          "title": "Appendix",
+          "status": "modified",
+          "url": "next/en/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/appendix/appendix.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 2,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "190dfa91c767",
+            "de3bf650c8f9",
+            "c5da29d78668",
+            "98c8090f512d",
+            "86690a9d2480",
+            "8443e85e6649"
+          ]
+        },
+        {
+          "slug": "cluster_session",
+          "title": "Cluster Session",
+          "status": "modified",
+          "url": "next/en/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "21bd573fd180",
+            "fdb875844e1f",
+            "bb33e9ad2e73",
+            "3704247200df"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "e4be6502b227"
+          ]
+        },
+        {
+          "slug": "installation",
+          "title": "Installation",
+          "status": "modified",
+          "url": "next/en/installation.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/installation/installation.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "f0fca9cc4c6d"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 2,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "7892dd909062",
+            "6faaf628efc9",
+            "2e641fbba6f2",
+            "e37d1819e1bc",
+            "ebbb1c34c965",
+            "02f089ed94d3"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "Mount Storage Folders",
+          "status": "modified",
+          "url": "next/en/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "2f04843de20e",
+            "9ef8f601d5df",
+            "467e694c77ab"
+          ]
+        },
+        {
+          "slug": "project_admin",
+          "title": "Project Admin Features",
+          "status": "modified",
+          "url": "next/en/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "27536c526567",
+            "15e5296af88a",
+            "708008b6e501",
+            "c136369d215d"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC Management",
+          "status": "modified",
+          "url": "next/en/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "d062b0851e35",
+            "415d4d5e44e8",
+            "a57635550b93",
+            "e37ede0e647e",
+            "5edb384245c6"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 2,
+            "modified": 9,
+            "removed": 2,
+            "images": 0,
+            "total": 13
+          },
+          "fingerprints": [
+            "a6041a8413c9",
+            "12d6665363a4",
+            "02ab8e76187d",
+            "b0f28b6eccf7",
+            "48ef5dd99d8c",
+            "4222ef5a6819",
+            "64d767bc58bd",
+            "8f87747d240c",
+            "02c9c2565392",
+            "83c72f9f668d",
+            "42933ea39efc",
+            "182727c50a5a",
+            "0aaa5f3bea2e"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "SFTP to Container",
+          "status": "modified",
+          "url": "next/en/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "abfed251e86d",
+            "d292a6077c7a",
+            "fde56cf208d4"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "Share Storage Folders",
+          "status": "modified",
+          "url": "next/en/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "bb762783830f"
+          ]
+        },
+        {
+          "slug": "statistics",
+          "title": "Statistics",
+          "status": "modified",
+          "url": "next/en/statistics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/statistics/statistics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 5,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "e97f3a03e575",
+            "7e6c48459b60",
+            "9456eeaf2d85",
+            "e57ecfb65733",
+            "5a4ee853abfe",
+            "5a000c052e65"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "Troubleshooting",
+          "status": "modified",
+          "url": "next/en/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "e1ad8cb9b880",
+            "15ee8f86360e",
+            "71b4b551c59d"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "User Settings",
+          "status": "modified",
+          "url": "next/en/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "a259f35d6714",
+            "83068444a323",
+            "c2c3b8cfdbd6",
+            "54e34a778407",
+            "01de4fbccb36"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 10,
+            "removed": 1,
+            "images": 0,
+            "total": 11
+          },
+          "fingerprints": [
+            "1ae585f2a86e",
+            "97e287a85589",
+            "c2c3c69e1187",
+            "bc43d92171d0",
+            "279830cdd7ba",
+            "82a640640263",
+            "2d2c4949cb67",
+            "7497d2bbe7aa",
+            "fb2f7c6953f3",
+            "df14c1e71ed1",
+            "97efcda5ea9b"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 19,
+        "changes": 261,
+        "added": 22,
+        "modified": 211,
+        "removed": 28,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 12,
+            "modified": 111,
+            "removed": 12,
+            "images": 1,
+            "total": 135
+          },
+          "fingerprints": [
+            "c50548c36022",
+            "b33cf0c9b3bd",
+            "c3edc101c27e",
+            "f13a929edc83",
+            "7b1f3acd0b93",
+            "e59c53ec07c7",
+            "b94f8b2b12f3",
+            "cbb5da77a2b6",
+            "e66e08a084ec",
+            "2a4fd3f5b679",
+            "d0eb66779552",
+            "becb86fc54e1",
+            "37e1dbf124ed",
+            "8e22d433be2d",
+            "4e0ea6eecdd4",
+            "305c5a3a3bda",
+            "2ca2f10f6754",
+            "458dd6479301",
+            "db5230b16afb",
+            "30eebe89963d",
+            "552e18afe8ae",
+            "972faf34aedb",
+            "31b29d9f4e63",
+            "feddd14df253",
+            "c38fd4473313",
+            "77de48611b14",
+            "9f1ee49c595c",
+            "c4fd67e52894",
+            "3bcaa3440055",
+            "94862f60cb92",
+            "9e0c2876629e",
+            "0ef5e68f033c",
+            "8a7b01c1bf71",
+            "3fa27eda415b",
+            "aa688044c762",
+            "19b4107dbbaf",
+            "25cec4cee380",
+            "51bf31d1f7bb",
+            "6d543a1e5d00",
+            "50ef5b59ae96",
+            "93d9ba67fb90",
+            "d0a91e4c0ca1",
+            "1b4a09f40a6c",
+            "c2f66d901866",
+            "2290c34dfd7b",
+            "f7e823c004bf",
+            "e7bc9f1cb8d4",
+            "f03dd6526f55",
+            "537f28a32e93",
+            "47415ebf1bf2",
+            "45fb077fc40b",
+            "ff14ad00a17c",
+            "b3e1280af7ac",
+            "eb76615df619",
+            "9fb62fc13564",
+            "17dd1ba79768",
+            "0a7a1257a6f6",
+            "8237252b1494",
+            "223ad97fb1cd",
+            "53142a1509f1",
+            "25b41a951de4",
+            "b59a6950f448",
+            "538955acefc5",
+            "7cad633b65be",
+            "427fc0c81beb",
+            "ede6d4a5acb3",
+            "808417358be4",
+            "26657cf8b9b9",
+            "49c2a93f6e5a",
+            "a1176b56e6de",
+            "2ede476ea4b8",
+            "521f8f7c9c8f",
+            "47b0666e8a74",
+            "d2ce74a19d39",
+            "36e3ce7c00db",
+            "a73b13718ee2",
+            "a32224caa619",
+            "6540c7a5e6c1",
+            "f6796af8a2e8",
+            "f87ad7ef721a",
+            "ec4f0db731bd",
+            "f950df767996",
+            "ee236300570a",
+            "724cf56361c3",
+            "f87ad7ef721a-2",
+            "ee236300570a-2",
+            "27832837b23b",
+            "b6e49ef388b1",
+            "f8ef599ecdca",
+            "61a1bfea0f62",
+            "3b9beca703d4",
+            "298f9375ff6f",
+            "8402175b33ca",
+            "fb27778314ed",
+            "c95984884598",
+            "0bcfed2554be",
+            "1eed78c445c1",
+            "d630ca982024",
+            "71e068e03e28",
+            "6407c0fafe77",
+            "a9dc47755cb2",
+            "e8b20b88c946",
+            "05e97f0a7864",
+            "ccd3448caded",
+            "f8d283c368bf",
+            "1f201c48ebf2",
+            "260a7b61d08c",
+            "8991377d58cc",
+            "12168f0d05e5",
+            "ebae9cc1222d",
+            "a2d3acceacbe",
+            "f5c0dbb27085",
+            "7bb80b9b84dc",
+            "db9bf6c5b82e",
+            "1b5cc2c8d317",
+            "dee40015b757",
+            "c2c4f0f0339a",
+            "29f6ce99cdf8",
+            "961906b6b381",
+            "4829b15f56c3",
+            "3e114dd94a00",
+            "a3d75e09cb5e",
+            "f5c7a0b87c3b",
+            "70e86c03bf9d",
+            "158323bcb4df",
+            "bccb8c466df9",
+            "b35452b4ac35",
+            "a4e289bc9d97",
+            "5d3149c4cb1b",
+            "fb92ca72ada8",
+            "8b245e85168e",
+            "1621b9af3a02",
+            "3abae724387e",
+            "254e2fbd43af",
+            "a8c258cb5f30"
+          ]
+        },
+        {
+          "slug": "agent_summary",
+          "title": "リソース概要",
+          "status": "modified",
+          "url": "next/ja/agent_summary.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/agent_summary/agent_summary.md",
+          "counts": {
+            "added": 1,
+            "modified": 2,
+            "removed": 1,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "d58b559910c6",
+            "0d77967a3bdd",
+            "6d321974a595",
+            "700e50c80b20"
+          ]
+        },
+        {
+          "slug": "appendix",
+          "title": "付録",
+          "status": "modified",
+          "url": "next/ja/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/appendix/appendix.md",
+          "counts": {
+            "added": 1,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "2fb6e311d082",
+            "c15ae6a6fe52",
+            "9566678227df",
+            "b8e6588b9de6",
+            "532eb18110d5"
+          ]
+        },
+        {
+          "slug": "cluster_session",
+          "title": "クラスターセッション",
+          "status": "modified",
+          "url": "next/ja/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 8,
+            "removed": 0,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "9784fda1611b",
+            "a9c3db181bad",
+            "a8b5f97d287b",
+            "bd6d79b309dc",
+            "8954eb5807d5",
+            "e145578230b3",
+            "67da483a90cb",
+            "884c2f1e1d61"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2e743a6b420e"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "トップバー",
+          "status": "modified",
+          "url": "next/ja/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "d358bf14831c",
+            "1b3be4c89e51"
+          ]
+        },
+        {
+          "slug": "installation",
+          "title": "インストール",
+          "status": "modified",
+          "url": "next/ja/installation.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/installation/installation.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "868d927772b2"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 2,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "133e9abe43ad",
+            "5aec98323e56",
+            "102053b5c909",
+            "50ed96c4bc58",
+            "00ef107e4294",
+            "0b8214245dd1",
+            "6c5d00aa6800"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "ストレージフォルダのマウント",
+          "status": "modified",
+          "url": "next/ja/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "5c1fbe48a0d4",
+            "13bbb051210a",
+            "935e6b7dce56",
+            "ca496cfc91cf"
+          ]
+        },
+        {
+          "slug": "project_admin",
+          "title": "プロジェクト管理者機能",
+          "status": "modified",
+          "url": "next/ja/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "596d0307167c",
+            "359aa5e029d5",
+            "7cc822124d3c",
+            "fe359d910f94",
+            "969efd44f10e"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC管理",
+          "status": "modified",
+          "url": "next/ja/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "2ee2f9de6a2a",
+            "4c95547918e5",
+            "91f747dad76a",
+            "ddfdab2f2fb2",
+            "87f83948ad8c",
+            "f05c5a9f5765"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "セッションページ",
+          "status": "modified",
+          "url": "next/ja/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "4bd74fd525be",
+            "cb090e26b6f6"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 3,
+            "modified": 37,
+            "removed": 3,
+            "images": 0,
+            "total": 43
+          },
+          "fingerprints": [
+            "41f417afe93d",
+            "73bf833278e1",
+            "31afbfd2be87",
+            "1a2a2e1efe8a",
+            "752c72e68113",
+            "c33003c4ca95",
+            "97e3ed489c20",
+            "a848582c30cd",
+            "567f464df31c",
+            "44f04bd17ca7",
+            "2d6c03fb9abe",
+            "fb2250137338",
+            "371672d7ca34",
+            "243ba9c1e505",
+            "e949abc8b7d1",
+            "8571b8e49c9e",
+            "c1e933f0bd51",
+            "06ecc6e5f837",
+            "a9796db48de0",
+            "ad0b40664a7d",
+            "b210fe44b481",
+            "177beda91544",
+            "8fd51fb1f64d",
+            "2ded053a6ad2",
+            "efd78b0f97de",
+            "80c9a18aa7b4",
+            "979c98ab4b90",
+            "928d37d69b3b",
+            "4037c01fe015",
+            "f01a5b2a7e17",
+            "7c6e4acee3c9",
+            "f113818dc6c9",
+            "3505da9779cf",
+            "54ce7ad90462",
+            "2a54a005042d",
+            "091d3f4bf9d3",
+            "8a0f4dd35262",
+            "76c7718d2195",
+            "1f18109fa45e",
+            "bfe180dfe035",
+            "60d30079e84e",
+            "10514a038a3c",
+            "396e93e8b2fc"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "コンピュートセッションへのSFTP接続",
+          "status": "modified",
+          "url": "next/ja/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "2d21553bad53",
+            "710a542e331c",
+            "05429f7bbcec",
+            "186fea8b555c"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "ストレージフォルダの共有",
+          "status": "modified",
+          "url": "next/ja/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "ad08be6b697f",
+            "f97ceb838ee2"
+          ]
+        },
+        {
+          "slug": "statistics",
+          "title": "統計",
+          "status": "modified",
+          "url": "next/ja/statistics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/statistics/statistics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 5,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "69b459ec1c36",
+            "aac3aab63cc3",
+            "3460b44815a4",
+            "55cb99faa3f4",
+            "08b84e67cf8f",
+            "8127c4806739"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ＆トラブルシューティング",
+          "status": "modified",
+          "url": "next/ja/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "1f0d21fce5bc",
+            "04347740c757",
+            "9e593c0649ef",
+            "c86a3b839a00",
+            "e41a966f864b",
+            "be88d17d69ec"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ユーザー設定",
+          "status": "modified",
+          "url": "next/ja/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "f7071ed7e55f",
+            "a012b8461217",
+            "505bdbcb524f",
+            "4dcf9fa4798a",
+            "99540d0020b3"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 12,
+            "removed": 2,
+            "images": 0,
+            "total": 15
+          },
+          "fingerprints": [
+            "c26064b59c84",
+            "4f2e24093a2e",
+            "f4081897a807",
+            "2f9204de86be",
+            "3a1a7880681d",
+            "9cbbd2be612d",
+            "0918cb19c332",
+            "3dbb374c1132",
+            "9f3a25fe141f",
+            "b5de520b893d",
+            "577f320b8fc9",
+            "f297c90263c9",
+            "2cf518fab34b",
+            "cd67f61c5ac9",
+            "4fbc4351da0c"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 19,
+        "changes": 226,
+        "added": 23,
+        "modified": 174,
+        "removed": 29,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 14,
+            "modified": 97,
+            "removed": 14,
+            "images": 1,
+            "total": 125
+          },
+          "fingerprints": [
+            "d80124d3babe",
+            "c7850d299261",
+            "56af51b5ff4d",
+            "50df284b266a",
+            "699edf2eedc9",
+            "d71941caff47",
+            "f33e2987c6e3",
+            "37491da7e20d",
+            "d77ca1bd116a",
+            "009a181a2f6b",
+            "2c3eddc77c48",
+            "ef413e71729c",
+            "0fa01f6389bc",
+            "8980488f232f",
+            "fcc892c3855b",
+            "6edd13a5b5ca",
+            "14bffb15db86",
+            "8c0726492aab",
+            "2dd84822b5b7",
+            "8a217d04c27c",
+            "c1b9c398ce72",
+            "3b12f16711c5",
+            "37072b94821b",
+            "7fa0242abb67",
+            "94cb3d9f9c2b",
+            "1469218ee20e",
+            "4889d1a4b2a0",
+            "00d759cd49bd",
+            "4ab2fcafd82e",
+            "2676369056f2",
+            "d521a2ec2a75",
+            "cdf3c0a8c6b1",
+            "231c6b3aa244",
+            "7ad443af60bb",
+            "c0cb525caac5",
+            "73d9d32a3335",
+            "6679dadb25c6",
+            "2c920befc652",
+            "2e87c23cdf59",
+            "e49dc936914c",
+            "cbc6d6847e33",
+            "f9184b362924",
+            "f4d30a59a605",
+            "416784528dbe",
+            "b86193f88851",
+            "2be3fd92aa70",
+            "f882ae7b6301",
+            "65a688f31a8a",
+            "9bc43699675b",
+            "9f4ee2b652e9",
+            "af35622e5409",
+            "bfdd113196a0",
+            "f8a7db8ba685",
+            "1bd033283a32",
+            "fe99194a9097",
+            "3ded332d3a02",
+            "f04c5dd5101f",
+            "3e494b9b133d",
+            "bf74dc064508",
+            "9073e39968e5",
+            "297924ece50f",
+            "6688df90a5c4",
+            "e8a0e63445c4",
+            "2a07820edceb",
+            "3e0dd02170e1",
+            "f571391d1a77",
+            "745474082d20",
+            "6b9e618f608c",
+            "9c69b3efe88c",
+            "4a01cf66112a",
+            "c5b266c56b4d",
+            "6a3016b0ba53",
+            "8e140b7018b8",
+            "c3f16777e9ff",
+            "a90be06c9551",
+            "bb4ee74a4cb9",
+            "8c9257e8ad8c",
+            "5e181100b769",
+            "3b523687c916",
+            "f7f2ca2a7f7f",
+            "d867555f475e",
+            "040bdf9d21c0",
+            "5e181100b769-2",
+            "d867555f475e-2",
+            "906f4e25b1fa",
+            "038bb477c6e1",
+            "11456507758f",
+            "c11204499e9e",
+            "efe5ba3b04fb",
+            "b58e5088d35b",
+            "3e0e97cd793a",
+            "028677438ebd",
+            "1f9ce4d92f89",
+            "0607af0c1e10",
+            "687cfc86c6f9",
+            "4bb344d6114c",
+            "e7e0cb1b3bea",
+            "8de3319b0a15",
+            "d002e6d0ffaf",
+            "d26e411fe33f",
+            "e009fa3a7432",
+            "e94deb5accf5",
+            "376857767e94",
+            "96bd817ab202",
+            "32edf0733a30",
+            "70169a6ad809",
+            "f623889162d9",
+            "d9844fbe29ac",
+            "5ab33f0276da",
+            "d839750629dc",
+            "9e86310069c1",
+            "24a2c6fac852",
+            "fe2ce5b46664",
+            "2cdfab7aa29a",
+            "986db62dbab3",
+            "4778a5ac5ea0",
+            "c6953a5f9a97",
+            "f633bbcd7d04",
+            "977ed8fb9230",
+            "12559553bbb3",
+            "a686061770c9",
+            "d5155db87544",
+            "7b89c382be16",
+            "801df6666062",
+            "3bae1b14c561"
+          ]
+        },
+        {
+          "slug": "agent_summary",
+          "title": "자원 요약",
+          "status": "modified",
+          "url": "next/ko/agent_summary.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/agent_summary/agent_summary.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "a3705eb9c6d0",
+            "b66a091cf8eb",
+            "7b999b1dc794"
+          ]
+        },
+        {
+          "slug": "appendix",
+          "title": "부록",
+          "status": "modified",
+          "url": "next/ko/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/appendix/appendix.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 2,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "317eff52f2ad",
+            "d96bd3a05a8b",
+            "876c7e156c8f",
+            "d056476b0bf1",
+            "41449493ec39",
+            "6f4bedbbe924"
+          ]
+        },
+        {
+          "slug": "cluster_session",
+          "title": "클러스터 세션",
+          "status": "modified",
+          "url": "next/ko/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 7,
+            "removed": 0,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "0d846176d923",
+            "2f225bd95985",
+            "e03ce874064a",
+            "d1c44213f0b2",
+            "cdae658bf67f",
+            "8160459a47f6",
+            "43876cb4f3f7"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "7b07a0987677"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "상단 바",
+          "status": "modified",
+          "url": "next/ko/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "ad8894d70341",
+            "674a15af9ffd",
+            "cc65a9d899e8"
+          ]
+        },
+        {
+          "slug": "installation",
+          "title": "설치",
+          "status": "modified",
+          "url": "next/ko/installation.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/installation/installation.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "5252a1080fbf"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 2,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "d1104c84fb58",
+            "144306a1a24d",
+            "72b8da94e0bf",
+            "776ac071b597",
+            "6a848e0e35f0",
+            "054e7f8c9526",
+            "66f9b9e21932"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "스토리지 폴더 마운트",
+          "status": "modified",
+          "url": "next/ko/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "ecbfdf2ac5ee",
+            "456d9d5e7993",
+            "ccb803e61e49"
+          ]
+        },
+        {
+          "slug": "project_admin",
+          "title": "프로젝트 관리자 기능",
+          "status": "modified",
+          "url": "next/ko/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "3c841651781b",
+            "f93ff25ea39e",
+            "7a6c3a851aab",
+            "609bc9c572f3"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC 관리",
+          "status": "modified",
+          "url": "next/ko/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 1,
+            "modified": 3,
+            "removed": 2,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "71f404ac4107",
+            "6345e6d4675d",
+            "1bc7be478b02",
+            "f704753a5a7e",
+            "ab1c7943c336",
+            "cca03d6a449f"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "세션 페이지",
+          "status": "modified",
+          "url": "next/ko/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "ddd900522b52",
+            "7659d03fe0ae",
+            "f1d24f506b91"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 3,
+            "modified": 18,
+            "removed": 3,
+            "images": 0,
+            "total": 24
+          },
+          "fingerprints": [
+            "4c6b2acf4a37",
+            "8c733f0e716d",
+            "b0b47fb3483c",
+            "5bfa68a2c70f",
+            "d92f3f2094cb",
+            "bafba06e0edf",
+            "d8ae0545cb80",
+            "f144716f1247",
+            "6d63a0778567",
+            "d3852e6934f0",
+            "eb43e745cfe7",
+            "342e34033cf4",
+            "50ecd4ecafc1",
+            "337ccbf90c14",
+            "5d5004afa720",
+            "49b11ad85f88",
+            "a9b64dd72ec1",
+            "6266aa11f2b3",
+            "5e2a2453ded9",
+            "7d38ec98ded4",
+            "30130ebcffc6",
+            "e1d9bcf6819c",
+            "3fcd18b459e8",
+            "e6678e052bcc"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "연산 세션에 대한 SFTP 연결",
+          "status": "modified",
+          "url": "next/ko/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "b9aec915c64f",
+            "d8973c1238fd",
+            "029721842ca0"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "스토리지 폴더 공유",
+          "status": "modified",
+          "url": "next/ko/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "fb26f073eb30",
+            "929c72a31b1d"
+          ]
+        },
+        {
+          "slug": "statistics",
+          "title": "통계",
+          "status": "modified",
+          "url": "next/ko/statistics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/statistics/statistics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 5,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "023768f2ae05",
+            "ae76738c4911",
+            "4c972a02d1d6",
+            "688fd008acaa",
+            "258154e54046",
+            "eaccdaaecb37"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ 및 문제 해결",
+          "status": "modified",
+          "url": "next/ko/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "123de3da5b5f",
+            "1dbfe050bd4e",
+            "6cdbf6445b88",
+            "386e1fefacbb",
+            "f4d0e9662fec"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "사용자 설정",
+          "status": "modified",
+          "url": "next/ko/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 3,
+            "removed": 1,
+            "images": 0,
+            "total": 5
+          },
+          "fingerprints": [
+            "9a6d72728383",
+            "9ce15f1a023d",
+            "6e11b82c8a87",
+            "f2e6cf5ec724",
+            "c1cc4b584ff1"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 11,
+            "removed": 1,
+            "images": 0,
+            "total": 12
+          },
+          "fingerprints": [
+            "cafd2bd61538",
+            "956ede62340b",
+            "7f9da8c06941",
+            "bc4e6d09aa42",
+            "728f9b4108b9",
+            "8882df880bac",
+            "24c4c4bc606f",
+            "36ea7ec401ea",
+            "9e82e38b30ed",
+            "eb47fca08133",
+            "0743f62b40d3",
+            "05a1cc9d61bb"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 18,
+        "changes": 308,
+        "added": 23,
+        "modified": 255,
+        "removed": 30,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 15,
+            "modified": 120,
+            "removed": 16,
+            "images": 1,
+            "total": 151
+          },
+          "fingerprints": [
+            "d748b00b9b7f",
+            "b597cd95870d",
+            "415c3eb39754",
+            "1a515644a76a",
+            "ccbe1cf7a170",
+            "0caf9698bb41",
+            "4ccd03a93f9f",
+            "28190d39e14a",
+            "2fbb1779cb63",
+            "ea85ac87a8a9",
+            "19d73fbc6246",
+            "205046049942",
+            "559edef225cb",
+            "141c85070a56",
+            "09585e50c081",
+            "8490aafccf27",
+            "ed488c3bb8a6",
+            "db0aac16edac",
+            "e49409da9e23",
+            "be2a14c76f1b",
+            "5f9f903c865a",
+            "ab7763b676ca",
+            "04f2fb80d08c",
+            "0de3c6a0ba8d",
+            "688007041547",
+            "be3ebf901d8c",
+            "5cf3e115b57a",
+            "1408c85b82c5",
+            "27bf93d8e987",
+            "c15c2c39b11c",
+            "9e98fd090dd1",
+            "1752d9c1f21b",
+            "3c6e1cf90ca2",
+            "ea7c149d3702",
+            "b1836859448f",
+            "53a00126523d",
+            "9a761108c224",
+            "9e659dfe99a2",
+            "5dbf8020991c",
+            "f1f456ae5f66",
+            "f2e48ab98ffa",
+            "17f22550d551",
+            "2e1461260116",
+            "6d1bdcdd4053",
+            "f4fc265aef94",
+            "f5acf557ff76",
+            "215c0a9d67b7",
+            "793c27c141c5",
+            "6d719685f5f5",
+            "089a0a51d5bd",
+            "7a02ff0e8510",
+            "f1472d6ea60e",
+            "30bde4bc0184",
+            "07157d362b7f",
+            "20d8ca5abd07",
+            "f2a6e7a99b8e",
+            "1d4c874690da",
+            "b56fb1332f0e",
+            "20b14d55f121",
+            "84f5a91b34f8",
+            "d168aeeafd9c",
+            "4574c8178cbd",
+            "2b8aedb9052a",
+            "fc332d666a70",
+            "def84038d995",
+            "cbb3b7f6f79d",
+            "f7e6c8dff587",
+            "8db27b916047",
+            "999085b5ed8d",
+            "082b711bfaee",
+            "dd315de1f069",
+            "0c0af676b9d1",
+            "3d26e6969961",
+            "c7b676374eb3",
+            "8b5345890d8f",
+            "1e597bac66a4",
+            "2d2b1e8d345a",
+            "bf754ffa2f8d",
+            "311d4f9432ad",
+            "b952b54b57d6",
+            "b8f46876ea9b",
+            "1373061959d8",
+            "96c3d9530385",
+            "407d9237e0af",
+            "0f03740a3bfd",
+            "2425634a69f3",
+            "fcfb57e3185f",
+            "c0947364e0bf",
+            "8c6a89230529",
+            "3be7e5d3d846",
+            "dfe79e9e24af",
+            "dd2475aa89a1",
+            "0564ede5cc64",
+            "c57003db867b",
+            "a6b30b3586a8",
+            "3c3d842e50ad",
+            "c57003db867b-2",
+            "7262537ef8af",
+            "3067a7768d71",
+            "c1eb9d7a0ded",
+            "fb43c9f14d8f",
+            "663b6e7a0cf5",
+            "d8e2f882cf12",
+            "de6b378a7ce5",
+            "d4a8fd9a2dc4",
+            "e16601ea052b",
+            "819b59921da8",
+            "5b4d1bf2315c",
+            "7b758155c0ee",
+            "f1fd492eebc8",
+            "da3ff4120cf9",
+            "7f076b5ae339",
+            "428c0acc0ab5",
+            "7ebaa1b75ea8",
+            "c6fffe442547",
+            "ff446894cc46",
+            "e8256cea45a1",
+            "59bae823ef6c",
+            "c5cd3ea31de4",
+            "9f865a78fbc4",
+            "b87e6297c7b7",
+            "8d8e3926da6c",
+            "99ea0e20c1a4",
+            "fad662034aba",
+            "9514e4024fc9",
+            "10d810bcba4b",
+            "a53bdcf07459",
+            "d053b9d76395",
+            "2df5b82df65b",
+            "278c45a1ad75",
+            "161f05f9cd24",
+            "3421ebd034af",
+            "fff45de7a9f4",
+            "94b75d599975",
+            "a112c143f8aa",
+            "c8c8139eecc5",
+            "3a0e39271125",
+            "e5725c64710e",
+            "b2bf42010e3d",
+            "d1caa29207c9",
+            "2893ea746d50",
+            "623e9c2e04d3",
+            "851fdb5a1db7",
+            "9ba6df20c627",
+            "d401f63e77b1",
+            "ff369b9f3461",
+            "3c86fc30bc74",
+            "a78280fc396a",
+            "d1104d2d936f",
+            "a958b665d3ed",
+            "87d62f017e9b"
+          ]
+        },
+        {
+          "slug": "appendix",
+          "title": "ภาคผนวก",
+          "status": "modified",
+          "url": "next/th/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/appendix/appendix.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "4a249ab2f483",
+            "d12b1a4170ab",
+            "c3eff28cfe15",
+            "4b39f28952d7",
+            "542fb45e6b34",
+            "fef1b2e44652"
+          ]
+        },
+        {
+          "slug": "cluster_session",
+          "title": "เซสชันคลัสเตอร์",
+          "status": "modified",
+          "url": "next/th/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "baecf2de305b",
+            "4e661d5199b0",
+            "f5cd020ee912",
+            "1bd60928ed75",
+            "d7d29498ff8e",
+            "839355494c1b"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2d237fad772d"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "แถบด้านบน",
+          "status": "modified",
+          "url": "next/th/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "a1e7f70f0397",
+            "10e4ed8ca63b"
+          ]
+        },
+        {
+          "slug": "installation",
+          "title": "การติดตั้ง",
+          "status": "modified",
+          "url": "next/th/installation.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/installation/installation.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "e61b8ef6746e"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 2,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "6cf0e72090f2",
+            "61e99e927153",
+            "6bb136405a3a",
+            "6ee550ccdc6c",
+            "328933fb1a22",
+            "3ea020180fc6",
+            "8a8a6971673b",
+            "e3d5ccac0791"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "การเมาท์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "2be750f90fd6",
+            "52cfa0169a73",
+            "1b877ae1ee60"
+          ]
+        },
+        {
+          "slug": "project_admin",
+          "title": "ฟีเจอร์ผู้ดูแลโปรเจกต์",
+          "status": "modified",
+          "url": "next/th/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "8b811f175448",
+            "3c8dbb838830",
+            "8f99f840fb62",
+            "2feb9f3f2e82",
+            "85947a8c0608",
+            "a886036f8933"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "การจัดการ RBAC",
+          "status": "modified",
+          "url": "next/th/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 9,
+            "removed": 1,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "a292f99cc344",
+            "f904bddcaba6",
+            "f1b4d900be81",
+            "962be75e8605",
+            "5f101321ee0c",
+            "ddb4fc230f76",
+            "4ed214ef0edd",
+            "4b4dfe3fb55d",
+            "5d46aa48005e",
+            "2561675539e7"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "หน้าเซสชัน",
+          "status": "modified",
+          "url": "next/th/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "7045e81f0c92"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 3,
+            "modified": 61,
+            "removed": 3,
+            "images": 0,
+            "total": 67
+          },
+          "fingerprints": [
+            "e044fd58af28",
+            "540efbdb0a73",
+            "a011400c2055",
+            "b70433c3145b",
+            "d0ed13ff8580",
+            "23549c56412b",
+            "a78fca48ce1a",
+            "9adac3a25ee1",
+            "7e7b53ecaac1",
+            "0f2cd708aced",
+            "2be9d209e54c",
+            "301d11a9921c",
+            "5516f5125506",
+            "faa865003b12",
+            "122a897a7336",
+            "76c2abcbdf1f",
+            "90e8ec75b02b",
+            "d909f8cc58db",
+            "9edd243cdfaa",
+            "f28736a146b6",
+            "df29a568ecb4",
+            "6c26b9efa8d6",
+            "88de4e0fccbd",
+            "a8d6aa08a4b4",
+            "d55fcbe93e00",
+            "0608b5789769",
+            "c53de545b161",
+            "b38114ca9932",
+            "8cced4f1114b",
+            "35260cc6857f",
+            "be23413eded2",
+            "c777e35f1a55",
+            "7654555a9da0",
+            "6815f2ed8e7b",
+            "377f1c5a7d90",
+            "4d607b28d3f5",
+            "1b9ef97b8447",
+            "97e638460f0c",
+            "b59c393b2792",
+            "2bfe1ecad658",
+            "8bee505f3b1d",
+            "babe3760061e",
+            "33986bf295ca",
+            "565ccd454fca",
+            "c7f86aef95ef",
+            "3ded1196f1a7",
+            "c0d2cb006b8d",
+            "fd4ec85b0ced",
+            "76acd88e7f0c",
+            "6f59fe91db7e",
+            "1e3a2ed8debe",
+            "a7e6267c29d1",
+            "3442f7ef8b9c",
+            "3bf616325cd1",
+            "f7a10a268cfe",
+            "378024c78a4f",
+            "bb28dfbdc611",
+            "fc21f0150658",
+            "16975d29c55f",
+            "aaef72e9a0d5",
+            "c6c3628420e7",
+            "719a67488a3f",
+            "df764c59064f",
+            "1e237692b8a8",
+            "61bc9e516ea4",
+            "261ccb4f29e5",
+            "a670eb6f0c27"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "fc13d580ebcb",
+            "8151e6da96bf",
+            "a27ab1d99602",
+            "419e4e0590a4"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "การแชร์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "23a53bac48ee",
+            "d092882e2e50",
+            "375763bab165",
+            "d35155174096"
+          ]
+        },
+        {
+          "slug": "statistics",
+          "title": "สถิติ",
+          "status": "modified",
+          "url": "next/th/statistics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/statistics/statistics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 5,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "35fddd9ac610",
+            "635a8b89ff6a",
+            "b799024536db",
+            "37a8cc5487dd",
+            "5e8f86890fae",
+            "0006c3db7856"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ และการแก้ไขปัญหา",
+          "status": "modified",
+          "url": "next/th/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "b47a19b66de9",
+            "939b6282e3c3",
+            "3f6c3897a5b5",
+            "bce5c967a462",
+            "52472a7fb5bb",
+            "2a86389d1bbd"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ตั้งค่าผู้ใช้",
+          "status": "modified",
+          "url": "next/th/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "cab423e2bcd6",
+            "ddbfc4b87de9",
+            "58c046e40713",
+            "6f8486f3a44e",
+            "6ca4ea39b5cd",
+            "4374f7b9a330"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 17,
+            "removed": 2,
+            "images": 0,
+            "total": 20
+          },
+          "fingerprints": [
+            "066852070ad2",
+            "899d4ac74fdf",
+            "863dfd99f193",
+            "2f0fab234ed6",
+            "963a5dfe25e6",
+            "80dc2e6cda94",
+            "f8d219ad8d32",
+            "2e0ad37035f7",
+            "9e8843073707",
+            "d5763f50072c",
+            "20ea19b696f5",
+            "77f041d6ac0b",
+            "f876f4b9bc0d",
+            "11731157a96e",
+            "1bfc266f585d",
+            "234b2b9e4e84",
+            "7488c5e55997",
+            "bbb851c28e9f",
+            "a65612514dcd",
+            "df475369cb25"
+          ]
+        }
+      ]
+    }
+  }
+}
