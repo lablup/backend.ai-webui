@@ -172,9 +172,15 @@ describe("generateWebsite — link and image checks", () => {
       );
       assert.match(output.join("\n"), /build failed — 1 link \/ image problem/);
 
+      // The deploy, the PR preview and the release bundle build this way.
+      // The strict build stopped before it wrote the site's index.html.
+      const siteIndex = path.join(config.distDir, "web", "index.html");
+      assert.ok(!fs.existsSync(siteIndex));
       output.length = 0;
       await generateWebsite(config, { lang: "all", strict: false });
       assert.ok(output.includes(`  [start.md] ${reported}`));
+      assert.ok(fs.existsSync(siteIndex));
+      assert.doesNotMatch(output.join("\n"), /build failed/);
     });
   }
 
