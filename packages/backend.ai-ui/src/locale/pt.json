@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Por favor, insira tanto o registro quanto o projeto.",
     "Project": "Projeto",
     "ProjectCreated": "O projeto foi criado",
+    "ProjectCreatedWithoutResourceGroups": "O projeto foi criado, mas os seus grupos de recursos não foram guardados.",
     "ProjectResourcePolicy": "Política de Recursos",
     "ProjectUpdated": "O projeto foi atualizado.",
     "Registry": "Registo",
