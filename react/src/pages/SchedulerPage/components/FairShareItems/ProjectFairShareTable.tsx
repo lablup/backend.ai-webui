@@ -53,7 +53,7 @@ const isEnableSorter = (key: string) => {
 };
 
 interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
-  projectFairShareNodeFragment: ProjectFairShareTableFragment$key | null;
+  projectFairShareNodeFrgmt: ProjectFairShareTableFragment$key | null;
   selectedRows: Array<ProjectFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],
@@ -64,7 +64,7 @@ interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
 }
 
 const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
-  projectFairShareNodeFragment,
+  projectFairShareNodeFrgmt,
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
@@ -119,7 +119,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
         ...UsageBucketModal_ProjectFragment
       }
     `,
-    projectFairShareNodeFragment,
+    projectFairShareNodeFrgmt,
   );
 
   const columns: BAIColumnsType<ProjectFairShare> = [

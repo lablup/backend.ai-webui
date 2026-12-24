@@ -514,7 +514,7 @@ const ProjectPage = () => {
           </BAIFlex>
         </BAIFlex>
         <BAIProjectTable
-          projectFragment={filterOutEmpty(
+          projectFrgmt={filterOutEmpty(
             group_nodes?.edges.map((e) => e?.node) ?? [],
           )}
           loading={
@@ -672,13 +672,13 @@ const ProjectPage = () => {
               setSelectedProject(null);
               disposeSettingQuery();
             }}
-            projectFragment={selectedProject}
+            projectFrgmt={selectedProject}
           />
         )}
         <BAIUnmountAfterClose>
           <BAIProjectBulkEditModal
             open={openBulkEditModal}
-            selectedProjectFragments={selectedProjectList}
+            selectedProjectsFrgmt={selectedProjectList}
             onOk={() => {
               updateFetchKey();
               setOpenBulkEditModal(false);

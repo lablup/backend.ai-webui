@@ -67,7 +67,7 @@ const Harness = ({
   return (
     <BAIProjectBulkEditModal
       open
-      selectedProjectFragments={(group_nodes?.edges ?? []).flatMap((edge) =>
+      selectedProjectsFrgmt={(group_nodes?.edges ?? []).flatMap((edge) =>
         edge?.node ? [edge.node] : [],
       )}
       onOk={onOk}

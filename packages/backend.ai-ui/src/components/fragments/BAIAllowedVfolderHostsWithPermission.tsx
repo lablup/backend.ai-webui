@@ -19,18 +19,18 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 export type BAIAllowedVfolderHostsWithPermissionProps =
   | {
-      allowedHostPermissionFrgmtFromKeyPair: BAIAllowedVfolderHostsWithPermissionFromKeyPairResourcePolicyFragment$key;
-      allowedHostPermissionFrgmtFromGroup?: never;
+      keyPairAllowedHostPermissionFrgmt: BAIAllowedVfolderHostsWithPermissionFromKeyPairResourcePolicyFragment$key;
+      groupAllowedHostPermissionFrgmt?: never;
       allowedVfolderHostEntries?: never;
     }
   | {
-      allowedHostPermissionFrgmtFromKeyPair?: never;
-      allowedHostPermissionFrgmtFromGroup: BAIAllowedVfolderHostsWithPermissionFromGroupFragment$key;
+      keyPairAllowedHostPermissionFrgmt?: never;
+      groupAllowedHostPermissionFrgmt: BAIAllowedVfolderHostsWithPermissionFromGroupFragment$key;
       allowedVfolderHostEntries?: never;
     }
   | {
-      allowedHostPermissionFrgmtFromKeyPair?: never;
-      allowedHostPermissionFrgmtFromGroup?: never;
+      keyPairAllowedHostPermissionFrgmt?: never;
+      groupAllowedHostPermissionFrgmt?: never;
       /**
        * The Strawberry V2 `[VFolderHostPermissionEntry!]` shape, for callers
        * on a V2 node that has no JSONString field to spread a fragment from.
@@ -41,8 +41,8 @@ export type BAIAllowedVfolderHostsWithPermissionProps =
 const BAIAllowedVfolderHostsWithPermission: React.FC<
   BAIAllowedVfolderHostsWithPermissionProps
 > = ({
-  allowedHostPermissionFrgmtFromKeyPair,
-  allowedHostPermissionFrgmtFromGroup,
+  keyPairAllowedHostPermissionFrgmt,
+  groupAllowedHostPermissionFrgmt,
   allowedVfolderHostEntries,
 }) => {
   const { t } = useBAIi18n();
@@ -56,7 +56,7 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
           allowed_vfolder_hosts
         }
       `,
-      allowedHostPermissionFrgmtFromKeyPair,
+      keyPairAllowedHostPermissionFrgmt,
     );
 
   const groupNode =
@@ -66,7 +66,7 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
           allowed_vfolder_hosts
         }
       `,
-      allowedHostPermissionFrgmtFromGroup,
+      groupAllowedHostPermissionFrgmt,
     );
 
   const allowedVfolderHosts: Record<string, string[]> =

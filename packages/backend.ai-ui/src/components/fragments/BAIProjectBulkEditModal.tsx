@@ -14,13 +14,13 @@ import { Suspense, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
-  selectedProjectFragments: BAIProjectBulkEditModalFragment$key;
+  selectedProjectsFrgmt: BAIProjectBulkEditModalFragment$key;
   /** Called after `onCancel` when some projects were saved, with their `id`s. */
   onCancelAfterPartialSave?: (savedProjectIds: Array<string>) => void;
 }
 
 const BAIProjectBulkEditModal = ({
-  selectedProjectFragments,
+  selectedProjectsFrgmt,
   onCancelAfterPartialSave,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
@@ -52,7 +52,7 @@ const BAIProjectBulkEditModal = ({
         row_id
       }
     `,
-    selectedProjectFragments,
+    selectedProjectsFrgmt,
   );
 
   return (
