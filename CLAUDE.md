@@ -191,6 +191,10 @@ When reviewing or writing code:
 5. **Custom Hooks**: Verify `useFetchKey` and `BAIUnmountAfterClose` are used where appropriate
 6. **Error Handling**: Use pre-defined error boundaries instead of creating new ones
 
+## Reviewing Pull Requests
+
+This repository is public. For a security weakness that already exists on the default branch or a release branch and is not fixed there, do not post the condition, the effect or how to reproduce it: not in a comment, not in a review summary, not in an issue. Post one line instead: "A maintainer should look at this change before merging; details are shared privately." A weakness the PR itself introduces has not shipped anywhere yet: report it in full, as any other finding.
+
 ## Other guidelines
 
 Read and follow below guides:
