@@ -2,8 +2,23 @@
   "base": "main",
   "head": "fix/gh-12222-launcher-stoken-reload",
   "baseSha": "1c9aae1a09b7e2184241675b715639c3e8ad8856",
-  "headSha": "5a0fb08fbf7013d55207df84cf5682343101976a",
+  "headSha": "ae6c78e35606efa5649677a7fcd1a9dc1bd3562d",
   "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0057",
       "status": "modified",
