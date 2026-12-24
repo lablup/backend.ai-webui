@@ -54,18 +54,18 @@ If needed, setting the name of the session (optional) is also available.
 
   - Batch compute session
 
-    - Pre-define the script that will be executed when a compute session is
-      ready.
+    - **Startup Command** (required): Pre-define the script or command that
+      will be executed when a compute session is ready.
     - This session will execute the script as soon as the compute session is ready, and then
       automatically terminates the session as soon as the execution finishes.
       It will utilize the server farm's resources efficiently and flexibly if a user can write the execution script in advance or is
       building a pipeline of workloads.
-    - Users can set the start time of a batch-type compute session.
+    - **Session Starts**: Check `Enable` to set the start time of a batch-type compute session.
       However, keep in mind that this feature does not guarantee that the session will start at the registered time.
       It may still stay at 'PENDING' due to the lack of resources, etc. Rather, it guarantees that
       the session WILL NOT run until the start time.
-    - Users can also set the 'Timeout Duration' of a batch-type compute session.
-      When users set the timeout duration, The session will automatically terminate if the specified time is exceeded.
+    - **Batch Job Timeout Duration**: Check `Enable` to set the timeout duration of a batch-type compute session.
+      The session will automatically terminate if the specified time is exceeded.
 
     ![](../images/session_type_batch.webp)
 
@@ -74,8 +74,10 @@ If needed, setting the name of the session (optional) is also available.
 - Session name: Users can specify the name of the compute session to be
   created. If set, this name appears in Session Info, so it is
   distinguishable among multiple compute sessions. If not specified, random
-  word will be assigned automatically. Session names only accept alphanumeric
-  characters between 4 and 64 without spaces.
+  word will be assigned automatically. Session names must be 4 to 64 characters
+  long and can contain only alphanumeric characters, hyphens (`-`), underscores
+  (`_`), and periods (`.`). The first and last characters must be an
+  alphanumeric character or an underscore.
 
 To create a session on behalf of another user, a superadmin uses the
 **Use as this user** action on the Users page.
@@ -203,12 +205,12 @@ The Agent Select feature may not be available depending on the server environmen
   which has the effect of accelerating typical high-performance computing workloads.
   Nevertheless, for some multi-thread workloads, multiple processes using OpenMP are used at same time,
   resulting in an abnormally large number of threads and significant performance degradation.
-  To resolve this issue, setting the number of threads to 1 or 2 would work.
+  To resolve this issue, turn off **Use automatic OpenMP optimization**, which is on by default,
+  and set **Number of OpenMP threads** and **Number of OpenBLAS threads** to 1 or 2.
 
 ![=700px](../images/session_hpc_optimization.webp)
 
 <a id="data-and-storage"></a>
-<a id="session-mounts"></a>
 
 ### Data & Storage
 
@@ -299,7 +301,7 @@ one session by default.
 ![=750px](../images/session_start_dropdown.webp)
 
 :::note
-Concurrent session launch is capped by the system; if the requested total
+You can launch up to 10 sessions at once. If the requested total
 exceeds your remaining session quota, a warning is shown and some sessions may
 be queued until resources become available.
 :::
@@ -309,7 +311,7 @@ Users can edit their settings when this happens.
 
 ![=700px](../images/launch_session_error_card.webp)
 
-When you click the `Launch` button, a warning dialog appears stating that there are no mounted folders.
+If you click the `Launch` button without mounting any folder, a warning dialog appears stating that there are no mounted folders.
 If folder mounting is not required, you can ignore the warning and click the `Start` button in the dialog to proceed.
 
 ![=400px](../images/no_folder_notification_dialog.webp)
@@ -345,9 +347,9 @@ Each item can be renamed or pinned for easier access.
 
 
 :::note
-Superadmins can query all compute session information currently running (or
-terminated) in the cluster, and users can only view the sessions they have
-created.
+The session list on the 'Sessions' page always shows only the sessions you
+have created, regardless of your role. To view the sessions of other users in
+a project, use the **Sessions** page under **Project Settings**.
 :::
 
 :::note
@@ -431,8 +433,7 @@ Click the `Log` button next to the `Hostname` in `Kernels` to view the logs of t
 
 ![=799px](../images/session_detail.webp)
 
-Backend.AI provides additional information for sessions in `PENDING`, `TERMINATED`, or `CANCELLED` states.
-Click the `Info` button to check the details when available.
+To find out why a session stays in `PENDING` or has failed to start, check its scheduling history.
 
 A clock icon button appears next to the session status tag
 in the session detail panel. Clicking this icon opens the Session Scheduling History modal, which provides
@@ -619,14 +620,16 @@ applies the following features, respectively:
   other users, even if the user knows the service URL, since they are
   considered unauthenticated. However, checking this option makes it possible
   for anyone who knows the service URL (and port number) to access and use it. Of
-  course, the user must have a network path to access the service.
+  course, the user must have a network path to access the service. To limit who
+  can connect, enter the allowed client IP addresses or CIDR ranges, separated
+  by commas or spaces, in the field below the option.
 * Try preferred port: Without this option checked, a port number for the web service is randomly
   assigned from the port pool prepared in advance by Backend.AI.
   If you check this item and enter a specific port number, the entered
   port number will be tried first. However, there is no guarantee that the desired
   port will always be assigned because the port may not exist at all in the port
   pool or another service may already be using the port. In this case, the
-  port number is randomly assigned.
+  port number is randomly assigned. The port number must be between 1025 and 65534.
 
 Depending on the system configuration, these options may not be shown.
 :::
@@ -715,9 +718,17 @@ To terminate a specific session, simply click on the red power button and click
 `Terminate` button in the dialog. Since the data in the folder inside the compute
 session is deleted as soon as the compute session ends, it is recommended to
 move the data to the mounted folder or upload it to the mounted folder from the
-beginning.
+beginning. To terminate several sessions at once, select them with the checkboxes
+in the session list and click the `Terminate Session` button above the list.
 
 ![=520px](../images/session_destroy_dialog.webp)
+
+:::warning
+Checking **Force Terminate** in the dialog terminates or cancels the session
+regardless of its current status. Use it only when the status of a session
+does not change for an unreasonably long time. The actual containers on the
+agents are not deleted, so manual cleanup may be required.
+:::
 
 <a id="idleness-checks"></a>
 
@@ -850,13 +861,15 @@ Backend.AI supports preopen ports setting at container startup. When using this 
 separate images when you want to expose the serving port.
 
 To add preopen ports, simply enter multiple values separated by either a comma (,) or a space.
+You can also enter a port range in the form `start:end`, such as `8000:8010`.
 
 ![=700px](../images/preopen-ports-config.webp)
 
 On the fourth page of the session creation page, users can add, update and delete written preopen ports. To see more detailed
 information, please click the `Help (?)` button.
 
-Users can put port numbers in between 1024 ~ 65535, to the input fields. Then, press `Enter`. Users can specify multiple ports, separated by commas (,).
+Users can put port numbers in between 1024 ~ 65535, to the input fields. Then, press `Enter`. Users can specify multiple ports, separated by commas (,) or spaces.
+The number of ports you can add is limited by the system configuration, and the same port cannot be added twice.
 Users can check the configured preopen ports in the session app launcher.
 
 ![](../images/session_app_launcher.webp)
@@ -874,14 +887,14 @@ before use.
 
 
 Backend.AI supports the \"Convert Session to Image\" feature. Committing a `RUNNING` session will save the
-current state of the session as a new image. Click the `Commit` button (the fourth icon) in the session detail panel
-to open a dialog displaying the session information. After entering the session name, users can convert the session to
-a new image. The session name must be 4 to 32 characters long and can only contain alphanumeric letters, hyphens (`-`),
-or underscores (`_`).
+current state of the session as a new image. Click the `Request Container Commit` button (the fourth icon) in the session detail panel
+to open the **Commit Session** dialog displaying the session information. After entering the **Committed image name**, users can convert the session to
+a new image. The image name must be 4 to 32 characters long and can only contain alphanumeric letters, hyphens (`-`),
+underscores (`_`), or periods (`.`). Depending on the system configuration, this button may not be shown.
 
 ![](../images/push_session_to_customized_image.webp)
 
-After filling out session name in the input field, click the `PUSH SESSION TO CUSTOMIZED IMAGE` button.
+After filling out the image name in the input field, click the `OK` button.
 The customized image created in this way can be used in future session creations. However, directories
 mounted to the container for image commits are considered external resources and are not included in
 the final image. Remember that `/home/work` is a mount folder (scratch directory), so it is not included.
