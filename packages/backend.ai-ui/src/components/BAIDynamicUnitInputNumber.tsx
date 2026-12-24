@@ -99,7 +99,6 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   className,
   ...restProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [value, setValue] = useControllableValue<string | null | undefined>(
     restProps,

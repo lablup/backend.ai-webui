@@ -12,7 +12,6 @@ const BAISftpIcon: React.FC<BAISftpIconProps> = ({
   'aria-label': ariaLabel = 'sftp',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

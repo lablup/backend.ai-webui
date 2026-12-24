@@ -10,7 +10,7 @@ import { FolderInput } from 'lucide-react';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-export interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProps {
+interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProps {
   loading?: boolean;
   revisionsFrgmt: ImportArtifactRevisionToFolderButtonFragment$key;
 }
@@ -18,7 +18,6 @@ export interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProp
 const ImportArtifactRevisionToFolderButton: React.FC<
   ImportArtifactRevisionToFolderButtonProps
 > = ({ revisionsFrgmt, ...buttonProps }) => {
-  'use memo';
   const { token } = useTheme();
   const revisions =
     useFragment<ImportArtifactRevisionToFolderButtonFragment$key>(

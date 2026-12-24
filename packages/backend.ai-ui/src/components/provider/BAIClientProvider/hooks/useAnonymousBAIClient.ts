@@ -4,7 +4,6 @@ import { BAIClient } from '../types';
 import { use } from 'react';
 
 const useBAIAnonymousClient = (apiEndpoint: string): BAIClient => {
-  'use memo';
   const { logger } = useBAILogger();
   // `use` cannot be called inside try/catch, so read the context first.
   const baiAnonymousClient = use(BAIAnonymousClientContext);

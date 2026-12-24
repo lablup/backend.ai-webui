@@ -14,7 +14,6 @@ const BAIJupyterIcon: React.FC<BAIJupyterIconProps> = ({
   'aria-label': ariaLabel = 'jupyter',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

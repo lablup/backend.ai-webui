@@ -6,11 +6,9 @@ import type { DashboardPageConfig, PanelPage } from './types';
 import { createWriteQueue, type WriteBatch } from './writeQueue';
 import * as _ from 'lodash-es';
 
-export const DASHBOARD_WRITE_DELAY_MS = 800;
+const DASHBOARD_WRITE_DELAY_MS = 800;
 
-export type PageConfigUpdate = (
-  config: DashboardPageConfig,
-) => DashboardPageConfig;
+type PageConfigUpdate = (config: DashboardPageConfig) => DashboardPageConfig;
 
 /** One page's queued change, replayed on the server value at write time. */
 export interface PageWrite {
@@ -24,7 +22,7 @@ export interface PageWrite {
   keep?: (written: DashboardPageConfig, stored: unknown) => DashboardPageConfig;
 }
 
-export interface DashboardWriter {
+interface DashboardWriter {
   /** Queues a page's change behind the debounce. Rejects when the write fails. */
   save: (page: PanelPage, write: PageWrite) => Promise<void>;
   flush: () => Promise<void>;
@@ -40,7 +38,7 @@ export const applyPageUpdate = (
 };
 
 /** A newer change on top of a queued one: both updates run, the newer screen state wins. */
-export const combinePageWrites = (
+const combinePageWrites = (
   previous: PageWrite,
   next: PageWrite,
 ): PageWrite => ({

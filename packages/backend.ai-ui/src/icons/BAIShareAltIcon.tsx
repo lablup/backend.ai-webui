@@ -12,7 +12,6 @@ const BAIShareAltIcon: React.FC<BAIShareAltIconProps> = ({
   'aria-label': ariaLabel = 'share',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

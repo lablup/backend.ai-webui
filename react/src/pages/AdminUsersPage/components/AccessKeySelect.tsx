@@ -9,7 +9,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface AccessKeySelectProps extends BAISelectProps {
+interface AccessKeySelectProps extends BAISelectProps {
   userId: string;
   fetchKey?: string;
 }
@@ -19,7 +19,6 @@ const AccessKeySelect: React.FC<AccessKeySelectProps> = ({
   fetchKey,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   // Only the user edit modal mounts this, and it is superadmin-only (ADR 0012).

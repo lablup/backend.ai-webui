@@ -13,7 +13,7 @@ export type ChatMessagePlacement = {
   bottom?: boolean;
 };
 
-export interface ChatMessageContainerProps extends BAIFlexProps {
+interface ChatMessageContainerProps extends BAIFlexProps {
   placement?: ChatMessagePlacement;
   containerStyle?: React.CSSProperties;
   avatar?: React.ReactNode;
@@ -22,7 +22,6 @@ export interface ChatMessageContainerProps extends BAIFlexProps {
 
 export const ChatMessageContainer: React.FC<ChatMessageContainerProps> = memo(
   ({ children, placement = {}, avatar, onMouseEnter, onMouseLeave }) => {
-    'use memo';
     const { token } = useTheme();
 
     return (

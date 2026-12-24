@@ -13,7 +13,6 @@ import {
  * StrictMode's double-invoke) re-arms the "first run is the mount" rule.
  */
 function useUpdateEffect(effect: EffectCallback, deps?: DependencyList): void {
-  'use memo';
   const isMountedRef = useRef(false);
 
   useEffect(() => {

@@ -62,7 +62,6 @@ export function useEffectWithTarget(
   deps: unknown[],
   target: BasicTarget<TargetType> | Array<BasicTarget<TargetType>>,
 ): void {
-  'use memo';
   const hasInitRef = useRef(false);
   const lastElementRef = useRef<Array<TargetValue<TargetType>>>([]);
   const lastDepsRef = useRef<unknown[]>([]);

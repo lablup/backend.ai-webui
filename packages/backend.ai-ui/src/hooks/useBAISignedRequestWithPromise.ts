@@ -16,7 +16,6 @@ export const baiSignedRequestWithPromise = ({
 };
 
 export const useBAISignedRequestWithPromise = () => {
-  'use memo';
   const baliClient = useConnectedBAIClient();
   return ({
     method,

@@ -12,7 +12,6 @@ const BAICalculateResourceIcon: React.FC<BAICalculateResourceIconProps> = ({
   'aria-label': ariaLabel = 'calculate resource',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

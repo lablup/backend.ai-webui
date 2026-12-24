@@ -34,7 +34,6 @@ const UNSAFELazyUserEmailView: React.FC<UNSAFELazyUserEmailViewProps> = ({
   fetchKey,
   ...textProps
 }) => {
-  'use memo';
   const { scopedUsersV2 } = useLazyLoadQuery<UNSAFELazyUserEmailViewQuery>(
     graphql`
       query UNSAFELazyUserEmailViewQuery($scope: UserScope!, $uuid: UUID!) {

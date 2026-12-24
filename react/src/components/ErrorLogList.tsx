@@ -40,7 +40,6 @@ type LogType = {
 const ErrorLogList: React.FC<{
   onChangeSearch?: (value: string) => void;
 }> = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [isOpenClearLogsModal, setIsOpenClearLogsModal] = useState(false);
@@ -176,6 +175,7 @@ const ErrorLogList: React.FC<{
     'table_column_overrides.ErrorLogList',
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- reads localStorage, keyed by `updateKey`, which the body does not read
   const storageLogData = useMemo(() => {
     const raw: LogType[] = JSON.parse(
       localStorage.getItem('backendaiwebui.logs') || '[]',
@@ -191,6 +191,7 @@ const ErrorLogList: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updateKey]);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the compiler skips this component; would search up to 3000 logs on every render
   const filteredLogData = useMemo(() => {
     if (_.isEmpty(logSearch)) return storageLogData;
     const regExp = new RegExp(`${_.escapeRegExp(logSearch)}`, 'i');

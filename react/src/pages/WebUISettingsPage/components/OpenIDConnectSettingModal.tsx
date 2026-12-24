@@ -8,7 +8,6 @@ import UserResourcePolicySelect from '../../../components/UserResourcePolicySele
 import { isValidUrl } from '../../../diagnostics/rules/configRules';
 import { Form, type FormInstance, type Rule } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   buildOpenIDConfigChange,
   OPENID_CLIENT_ASSERTION_ALGS,
@@ -40,6 +39,7 @@ import {
   BAITextArea,
   BAITextInput,
   useErrorMessageResolver,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { Suspense, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -58,15 +58,12 @@ const SuspendedControl = ({
   ...controlProps
 }: {
   render: (controlProps: Record<string, unknown>) => ReactNode;
-} & Record<string, unknown>) => {
-  'use memo';
-  return (
-    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-    <Suspense fallback={<BAISelect loading disabled />}>
-      {render(controlProps)}
-    </Suspense>
-  );
-};
+} & Record<string, unknown>) => (
+  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
+  <Suspense fallback={<BAISelect loading disabled />}>
+    {render(controlProps)}
+  </Suspense>
+);
 
 interface OpenIDConnectSettingModalProps extends BAIModalProps {
   onRequestClose: () => void;

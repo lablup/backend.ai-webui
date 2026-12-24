@@ -20,13 +20,10 @@ const BAITextHighlighter: React.FC<BAITextHighlighterProps> = ({
   children,
   keyword,
   style,
-}) => {
-  'use memo';
-  return (
-    <TextHighlighter keyword={keyword} highlightStyle={style}>
-      {children}
-    </TextHighlighter>
-  );
-};
+}) => (
+  <TextHighlighter keyword={keyword} highlightStyle={style}>
+    {children}
+  </TextHighlighter>
+);
 
 export default BAITextHighlighter;

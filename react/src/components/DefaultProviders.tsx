@@ -33,6 +33,7 @@ import {
   useUpdateEffect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
+import advancedFormat from 'dayjs/plugin/advancedFormat';
 import duration from 'dayjs/plugin/duration';
 import localeData from 'dayjs/plugin/localeData';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
@@ -62,6 +63,7 @@ dayjs.extend(relativeTime);
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(duration);
+dayjs.extend(advancedFormat);
 
 // Create a client
 const queryClient = new QueryClient({
@@ -164,7 +166,6 @@ if (import.meta.hot) {
 }
 
 export const useCurrentLanguage = () => {
-  'use memo';
   // Resolve through the same helper as the i18n init above. On first visit
   // the stored value is absent (legacy code may also have persisted the
   // 'default' sentinel), and the mount effect below re-applies `lang` via
@@ -220,7 +221,6 @@ const messageConfig = { duration: 4 };
 const toastConfig = { position: 'topStart' } as const;
 
 const BAIMetaDataProviderWrapper = ({ children }: { children: ReactNode }) => {
-  'use memo';
   const { data: deviceMetaData } = useDeviceMetaData();
   const { data: imageMetaData } = useImageMetaData();
 
@@ -236,7 +236,6 @@ const BAIMetaDataProviderWrapper = ({ children }: { children: ReactNode }) => {
 };
 
 export const RoutingEventHandler = () => {
-  'use memo';
   const navigate = useWebUINavigate();
   const location = useLocation();
   useLayoutEffect(() => {

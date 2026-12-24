@@ -12,9 +12,8 @@ import { useVFolderInvitationsQuery } from '../__generated__/useVFolderInvitatio
 import { useVFolderInvitationsRejectMutation } from '../__generated__/useVFolderInvitationsRejectMutation.graphql';
 import type { ProjectContext } from '../types/projectContext';
 import { mutationOptions, useCurrentUserRole } from './backendai';
-import { useTanMutation } from './reactQueryAlias';
 import { useIsPersonalProject } from './useAccessibleProjects';
-import { useMutationWithPromise } from 'backend.ai-ui';
+import { useMutationWithPromise, useTanMutation } from 'backend.ai-ui';
 import { useAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { atomWithDefault } from 'jotai/utils';

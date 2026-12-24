@@ -191,9 +191,7 @@ export const toKernelExecutionSpecInput = (
 };
 
 // The manager also requires `imageId` once any other spec value is set.
-export const specHasValueBesidesImage = (
-  value?: SessionExecutionSpecFormValue,
-) => {
+const specHasValueBesidesImage = (value?: SessionExecutionSpecFormValue) => {
   const input = toKernelExecutionSpecInput({ ...value, imageId: null });
   return !_.isNil(input);
 };

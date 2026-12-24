@@ -36,7 +36,6 @@ const BAIDeactivateArtifactsModal = ({
   onCancel,
   ...modalProps
 }: BAIDeactivateArtifactsModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const selectedArtifacts =

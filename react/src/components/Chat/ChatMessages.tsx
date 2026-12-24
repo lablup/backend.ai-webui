@@ -28,7 +28,6 @@ const ChatMessages: React.FC<ChatMessageProps> = ({
   startTime,
   endTime,
 }) => {
-  'use memo';
   const { token } = useTheme();
   return (
     // `minHeight: 0` lets this pane absorb the shrink when the composer grows

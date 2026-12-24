@@ -17,7 +17,6 @@ const BAIArtifactRevisionDeleteButton = ({
   revisionsFrgmt,
   ...buttonProps
 }: BAIArtifactRevisionDeleteButtonProps) => {
-  'use memo';
   const { token } = useTheme();
 
   const revisions = useFragment<BAIArtifactRevisionDeleteButtonFragment$key>(

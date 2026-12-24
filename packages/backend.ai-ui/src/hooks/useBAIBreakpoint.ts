@@ -183,7 +183,6 @@ function subscribe(onStoreChange: () => void): () => void {
  * const screens = useBAIBreakpoint();
  */
 export function useBAIBreakpoint(): BAIScreenMap {
-  'use memo';
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
@@ -192,7 +191,6 @@ export function useBAIBreakpoint(): BAIScreenMap {
  * than a map (`Row`/`Col` responsive props will need this when they land).
  */
 export function useBAIActiveBreakpoint(): BAIBreakpointKey {
-  'use memo';
   const screens = useBAIBreakpoint();
   let active: BAIBreakpointKey = 'xs';
   BAI_BREAKPOINT_KEYS.forEach((key) => {

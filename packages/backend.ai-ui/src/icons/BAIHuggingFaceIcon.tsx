@@ -12,7 +12,6 @@ const BAIHuggingFaceIcon: React.FC<BAIHuggingFaceIconProps> = ({
   'aria-label': ariaLabel = 'hugging face',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

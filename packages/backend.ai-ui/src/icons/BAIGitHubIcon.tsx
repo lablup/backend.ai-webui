@@ -15,7 +15,6 @@ const BAIGitHubIcon: React.FC<BAIGitHubIconProps> = ({
   'aria-label': ariaLabel = 'GitHub',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

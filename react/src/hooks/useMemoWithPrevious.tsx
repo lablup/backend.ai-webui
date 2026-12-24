@@ -9,14 +9,14 @@ export const useMemoWithPrevious = <T,>(
   deps: DependencyList,
   { initialPrev }: { initialPrev?: T } | undefined = {},
 ) => {
-  'use memo';
   const prevRef = useRef(initialPrev);
   const [prevResetKey, setPrevResetKey] = useState({});
 
   // Generic utility: `deps` is caller-provided and dynamic, so it cannot be an
   // array literal as react-hooks/use-memo requires.
-  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo, bai/no-manual-memoization -- the caller passes the dependency list
   const current = useMemo(factory, deps);
+  // eslint-disable-next-line bai/no-manual-memoization -- reads a ref, keyed by the caller's dependency list
   const memoizedPrev = useMemo(() => {
     return prevRef.current;
     // Only update when the reset key changes and deps change.

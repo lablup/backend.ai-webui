@@ -40,7 +40,6 @@ export function copyCustomEndpointApiKey(fromChatId: string, toChatId: string) {
 }
 
 export function useCustomEndpointApiKey(chatId: string) {
-  'use memo';
   return useSyncExternalStore(
     subscribe,
     () => keys[chatId] || undefined,

@@ -21,7 +21,6 @@ export function useLazyPaginatedQuery<
   options: Parameters<typeof useLazyLoadQuery<T>>[2],
   { getItem, getId, getTotal }: extraOptions<T['response'], ItemType>,
 ) {
-  'use memo';
   const previousResult = useRef<T['response'][]>([]);
   const [isLoadingNext, startLoadingNextTransition] = useTransition();
 
@@ -50,6 +49,7 @@ export function useLazyPaginatedQuery<
     options,
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- reads and resets a ref; must run only when `result` changes
   const data = useMemo(() => {
     const items = getItem(result);
     if (isNewQuery) {

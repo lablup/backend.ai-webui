@@ -24,7 +24,6 @@ export const useMergedAllowedStorageHostPermission = (
   projectId: string | null,
   userAccessKey: string,
 ) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const { myKeypairs } =
     useLazyLoadQuery<useMergedAllowedStorageHostPermission_KeypairQuery>(

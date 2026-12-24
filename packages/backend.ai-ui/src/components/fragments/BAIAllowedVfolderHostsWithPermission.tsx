@@ -45,7 +45,6 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
   allowedHostPermissionFrgmtFromGroup,
   allowedVfolderHostEntries,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const [storageHost, setStorageHost] = React.useState<string | null>();

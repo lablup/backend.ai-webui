@@ -60,7 +60,6 @@ const BAIImportArtifactModal = ({
   connectionIds,
   ...modalProps
 }: BAIImportArtifactModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { token } = useTheme();

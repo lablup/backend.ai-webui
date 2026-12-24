@@ -9,7 +9,7 @@ import * as dotenv from "dotenv";
 import * as path from "path";
 
 /*
- * E2E_PART narrows the `chromium` project to folders of the suite
+ * E2E_PART narrows the `chromium*` projects to folders of the suite
  * (e2e/e2e-parts.ts); unset means all. E2E_ENV_FILE picks the env file:
  * default e2e/envs/.env.playwright; a part list with `admin` requires
  * e2e/envs/.env.playwright.admin. One run talks to one server.
@@ -59,6 +59,7 @@ if (!process.env.TEST_WORKER_INDEX && !process.env.E2E_LOGIN_STATE_RUN) {
 }
 
 const teardownSpec = /global-cleanup\.teardown\.ts/;
+const longRunning = /@long-running/;
 const partFilter = e2ePartFilter(e2eParts, path.join(__dirname, "e2e"));
 /**
  * Read environment variables from file.
@@ -113,12 +114,26 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Listed first so its tests are queued first: a `@long-running` test
+    // spends minutes waiting on the server and would otherwise start mid-run
+    // and outlast everything else.
+    {
+      name: "chromium-long-running",
+      use: { ...devices["Desktop Chrome"], locale: "en-US" },
+      grep: longRunning,
+      ...(partFilter.testMatch && { testMatch: partFilter.testMatch }),
+      testIgnore: partFilter.testIgnore
+        ? [teardownSpec, partFilter.testIgnore]
+        : teardownSpec,
+      teardown: "cleanup",
+    },
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"], locale: "en-US" },
+      grepInvert: longRunning,
       // The global cleanup runs as a dedicated teardown project, not as a
       // regular test in the suite. E2E_PART narrows this project rather than
-      // adding one per part, so `--project chromium` keeps working.
+      // adding one per part.
       ...(partFilter.testMatch && { testMatch: partFilter.testMatch }),
       testIgnore: partFilter.testIgnore
         ? [teardownSpec, partFilter.testIgnore]
@@ -128,7 +143,7 @@ export default defineConfig({
 
     // Best-effort global cleanup (FR-3090): sweeps leftover e2e-* vfolders and
     // services after the whole suite finishes, regardless of pass/fail, so the
-    // shared test server is always left clean. Runs only as chromium's teardown.
+    // shared test server is always left clean. Runs only as a teardown.
     {
       name: "cleanup",
       testMatch: /global-cleanup\.teardown\.ts/,

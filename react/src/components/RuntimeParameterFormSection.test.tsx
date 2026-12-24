@@ -14,7 +14,14 @@ import RuntimeParameterFormSection, {
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const effective = vi.hoisted(() => ({ hideExternalLinks: false }));
+
+vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => effective,
+}));
 
 vi.mock('react-i18next', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-i18next')>();
@@ -126,6 +133,25 @@ const setup = (
 };
 
 describe('RuntimeParameterFormSection', () => {
+  afterEach(() => {
+    effective.hideExternalLinks = false;
+  });
+
+  it('links an argument row to the runtime documentation', () => {
+    setup();
+    expect(
+      screen.getByRole('link', { name: 'modelService.RuntimeParamDocs' }),
+    ).toHaveAttribute('href', expect.stringContaining('docs.vllm.ai'));
+  });
+
+  it('renders no documentation link when external links are hidden', () => {
+    effective.hideExternalLinks = true;
+    setup();
+    expect(
+      screen.queryByRole('link', { name: 'modelService.RuntimeParamDocs' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('starts with the required parameters only', () => {
     setup();
     expect(screen.getByRole('textbox', { name: 'Model' })).toBeInTheDocument();
@@ -310,7 +336,7 @@ describe('RuntimeParameterFormSection', () => {
     expect(screen.getByText('1024 → 2048')).toBeInTheDocument();
   });
 
-  it('quotes a value with a space in the resulting arguments', async () => {
+  it('shows a quoted value as typed in the resulting arguments', async () => {
     const { user } = setup();
     await user.type(
       screen.getByRole('combobox', { name: ADD_LABEL }),
@@ -319,7 +345,7 @@ describe('RuntimeParameterFormSection', () => {
 
     expect(
       await screen.findByTestId('runtime-param-result-args'),
-    ).toHaveTextContent("--model 'my model' --dtype half");
+    ).toHaveTextContent('--model "my model" --dtype half');
   });
 
   it('shows environment variables apart from the arguments, one a line', async () => {
@@ -354,7 +380,7 @@ describe('RuntimeParameterFormSection', () => {
     );
   });
 
-  it('keeps a custom value plain in its row and quotes it in the result', async () => {
+  it('keeps a custom value as typed in its row and in the result', async () => {
     const { values, customRows, user } = setup();
     await user.type(
       screen.getByRole('combobox', { name: ADD_LABEL }),
@@ -363,14 +389,166 @@ describe('RuntimeParameterFormSection', () => {
 
     await waitFor(() => expect(customRows.current).toHaveLength(1));
     expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
-      'abc 123',
+      '"abc 123"',
     );
     expect(screen.getByRole('textbox', { name: '--new-custom' })).toHaveValue(
-      'abc 123',
+      '"abc 123"',
     );
     expect(
       await screen.findByTestId('runtime-param-result-args'),
-    ).toHaveTextContent("--new-custom 'abc 123'");
+    ).toHaveTextContent('--new-custom "abc 123"');
+  });
+
+  it('keeps several values of a custom argument as separate words', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--lora-modules a=b c=d{Enter}',
+    );
+
+    expect(
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent('--lora-modules a=b c=d');
+  });
+
+  it('reports an open quote in a custom row', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      `--new-custom 'abc{Enter}`,
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamUnbalancedQuotes'),
+    ).toBeInTheDocument();
+  });
+
+  it('warns about JSON without quotes in a custom row', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--other-custom {{"a":1}{Enter}',
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamWarnUnquotedJson'),
+    ).toBeInTheDocument();
+  });
+
+  it('quotes a stored argument value that is itself quoted, so a save keeps it', async () => {
+    const { values } = setup({
+      initialPresetValues: [{ presetId: 'id:--model', value: '"END"' }],
+    });
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--model']).toBe(`'"END"'`),
+    );
+  });
+
+  it('keeps a defined flag with several stored values as a custom row', async () => {
+    const { values, customRows } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(customRows.current[0].name).toBe('--dtype');
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
+  it('updates a defined flag kept as a custom row instead of adding it twice', async () => {
+    const { values, touched, customRows, user } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype bfloat16 --max-model-len 1024{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+        'bfloat16',
+      ),
+    );
+    expect(touched.current.has('--dtype')).toBe(false);
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
+  it('adds a defined flag pasted with several values as a custom argument', async () => {
+    const { values, touched, customRows, user } = setup();
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype half float16{Enter}',
+    );
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(customRows.current[0].name).toBe('--dtype');
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+      'half float16',
+    );
+    expect(touched.current.has('--dtype')).toBe(false);
+  });
+
+  it('adds a defined flag pasted with an escaped value as a custom argument', async () => {
+    const { values, customRows, user } = setup();
+
+    await user.click(screen.getByRole('combobox', { name: ADD_LABEL }));
+    await user.paste(String.raw`--dtype "{\"a\": 1}"`);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+      String.raw`"{\"a\": 1}"`,
+    );
+  });
+
+  it('replaces the defined row when its flag is pasted with several values', async () => {
+    const { values, touched, customRows, user } = setup();
+    const input = screen.getByRole('combobox', { name: ADD_LABEL });
+    await user.type(input, '--dtype half{Enter}');
+    await waitFor(() => expect(touched.current.has('--dtype')).toBe(true));
+
+    await user.type(input, '--dtype half float16{Enter}');
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(touched.current.has('--dtype')).toBe(false);
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
+  it('keeps a quoted value of a defined flag in its defined row', async () => {
+    const { values, touched, customRows, user } = setup();
+
+    await user.click(screen.getByRole('combobox', { name: ADD_LABEL }));
+    await user.paste(`--dtype '{"a": 1}'`);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(touched.current.has('--dtype')).toBe(true));
+    expect(values().runtimeParams['--dtype']).toBe(`'{"a": 1}'`);
+    expect(customRows.current).toHaveLength(0);
+  });
+
+  it('keeps several values of a required flag in its row, with a warning', async () => {
+    const { values, customRows, user } = setup();
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--model a b{Enter}',
+    );
+
+    await waitFor(() => expect(values().runtimeParams['--model']).toBe('a b'));
+    expect(customRows.current).toHaveLength(0);
+    expect(
+      await screen.findByText('modelService.RuntimeParamWarnSentAsOneValue'),
+    ).toBeInTheDocument();
+  });
+
+  it('puts a required flag found in the extra-args string into its required row', async () => {
+    const { values, customRows } = setup({ initialCustomArgs: '--model a b' });
+
+    await waitFor(() => expect(values().runtimeParams['--model']).toBe('a b'));
+    expect(customRows.current).toHaveLength(0);
   });
 
   it('restores custom arguments from the stored extra-args string', async () => {

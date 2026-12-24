@@ -12,7 +12,6 @@ const BAITerminateIcon: React.FC<BAITerminateIconProps> = ({
   'aria-label': ariaLabel = 'terminate',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

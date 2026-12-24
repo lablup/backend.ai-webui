@@ -12,7 +12,6 @@ interface IdleCheckDescriptionModalProps extends BAIModalProps {}
 const IdleCheckDescriptionModal: React.FC<IdleCheckDescriptionModalProps> = ({
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

@@ -16,7 +16,7 @@
 import WebUILink from './WebUILink';
 import React from 'react';
 
-export interface AstryxRouterLinkProps extends Omit<
+interface AstryxRouterLinkProps extends Omit<
   React.ComponentProps<typeof WebUILink>,
   'to'
 > {
@@ -27,9 +27,6 @@ export interface AstryxRouterLinkProps extends Omit<
 const AstryxRouterLink: React.FC<AstryxRouterLinkProps> = ({
   href,
   ...props
-}) => {
-  'use memo';
-  return <WebUILink to={href ?? ''} {...props} />;
-};
+}) => <WebUILink to={href ?? ''} {...props} />;
 
 export default AstryxRouterLink;

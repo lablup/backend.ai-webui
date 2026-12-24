@@ -12,7 +12,6 @@ const BAISystemMonitorIcon: React.FC<BAISystemMonitorIconProps> = ({
   'aria-label': ariaLabel = 'system monitor',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

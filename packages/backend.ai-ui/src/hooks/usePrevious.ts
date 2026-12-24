@@ -16,7 +16,6 @@ function usePrevious<T>(
   state: T,
   shouldUpdate: ShouldUpdateFunc<T> = defaultShouldUpdate,
 ): T | undefined {
-  'use memo';
   const prevRef = useRef<T | undefined>(undefined);
   const curRef = useRef<T | undefined>(undefined);
 

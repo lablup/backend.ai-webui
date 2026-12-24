@@ -1,6 +1,11 @@
 // spec: e2e/AppLauncher-Test-Plan.md
-// Section 2: App Launcher - Basic App Launch Tests
+// Sections 1-2: App Launcher - basic interaction and app launch
+import {
+  computeSessionBlocker,
+  findInstalledSessionImage,
+} from '../../utils/api/session';
 import { AppLauncherModal } from '../../utils/classes/session/AppLauncherModal';
+import { SessionAPIHelper } from '../../utils/classes/session/SessionAPIHelper';
 import { SessionLauncher } from '../../utils/classes/session/SessionLauncher';
 import { loginAsUser, modifyConfigToml } from '../../utils/test-util';
 import { test, expect, Page, BrowserContext, Request } from '@playwright/test';
@@ -47,11 +52,9 @@ const handleProxyError = async (page: Page): Promise<void> => {
   }
 };
 
+// The tests share one RUNNING session and its open app launcher modal.
 test.describe.configure({ mode: 'serial' });
 
-// NOTE: These tests require compute environment with available capacity.
-// Sessions must reach RUNNING status for app launcher to be testable.
-// If tests are consistently failing due to PENDING status, check resource availability.
 test.describe(
   'AppLauncher - Basic App Launch',
   { tag: ['@regression', '@app-launcher', '@functional'] },
@@ -61,112 +64,110 @@ test.describe(
     let sharedPage: Page;
     let appLauncherModal: AppLauncherModal;
     let sessionLauncher: SessionLauncher;
+    let sessionApi: SessionAPIHelper | undefined;
+    const sessionName = `e2e-app-launch-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
     test.beforeAll(async ({ browser, request }, testInfo) => {
-      testInfo.setTimeout(300000); // 5 minutes timeout for session creation + modal opening
+      const blocker = await computeSessionBlocker();
+      test.skip(!!blocker, `Needs a session that reaches RUNNING: ${blocker}`);
+      testInfo.setTimeout(300000);
 
-      // Create shared context and page for all tests
       sharedContext = await browser.newContext();
       sharedPage = await sharedContext.newPage();
-
-      // Enable allowNonAuthTCP to allow SFTP and VS Code Desktop apps
+      // allowNonAuthTCP shows the SFTP and VS Code Desktop apps.
       await modifyConfigToml(sharedPage, request, {
-        resources: {
-          allowNonAuthTCP: true,
-        },
+        resources: { allowNonAuthTCP: true },
       });
+      await loginAsUser(sharedPage, request, { path: 'session' });
 
-      await loginAsUser(sharedPage, request);
-
-      // Initialize SessionLauncher with a unique session name
-      // NOTE: No specific image is set to use the default available image in the test environment.
-      sessionLauncher = new SessionLauncher(sharedPage).withSessionName(
-        `e2e-app-launch-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+      // The launcher form is not under test here, so the session comes from the API.
+      await sharedPage.waitForFunction(
+        () => (globalThis as any).backendaiclient?.email,
+        null,
+        { timeout: 60000 },
       );
-
-      // Create session using SessionLauncher
-      // Session creation requires an available Backend.AI agent. If none are available,
-      // the session will stay PENDING and the create() call will time out. We catch that
-      // case here so the individual tests can be skipped gracefully via the sessionCreated flag.
-      try {
-        await sessionLauncher.create();
-        sessionCreated = true;
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : String(error ?? '');
-        const isAgentUnavailableError =
-          /timeout/i.test(message) ||
-          /pending/i.test(message) ||
-          /no agent/i.test(message);
-
-        if (isAgentUnavailableError) {
-          console.log(
-            `Session creation failed (likely no agent available): ${message}`,
-          );
-          // Best-effort cleanup: session row may exist even if create() timed out
-          try {
-            await sessionLauncher.terminate();
-          } catch {
-            // Ignore cleanup failures
-          }
-          // sessionCreated remains false - all tests will be skipped via test.skip(!sessionCreated)
-          return;
-        }
-
-        // For unexpected errors, rethrow so CI fails on genuine breakages.
-        throw error;
+      sessionApi = new SessionAPIHelper(sharedPage);
+      await sessionApi.create({
+        sessionName,
+        sessionType: 'interactive',
+        image: await findInstalledSessionImage(),
+      });
+      // Still waiting at the timeout means no agent took it (skip); a session
+      // that ended (ERROR, TERMINATED, CANCELLED) is a failure.
+      const settled = await sessionApi
+        .waitForStatus(
+          sessionName,
+          ['RUNNING', 'ERROR', 'TERMINATED', 'CANCELLED'],
+          180000,
+        )
+        .then(() => true)
+        .catch(() => false);
+      if (!settled) {
+        console.log(`Session ${sessionName} was still pending at the timeout`);
+        return;
       }
+      const status = await sessionApi.getStatus(sessionName);
+      expect(status, `session ${sessionName} status`).toBe('RUNNING');
+      sessionCreated = true;
 
-      // Open app launcher modal once for all tests
+      sessionLauncher = new SessionLauncher(sharedPage).withSessionName(
+        sessionName,
+      );
       appLauncherModal = await AppLauncherModal.openFromSession(
         sharedPage,
         sessionLauncher,
       );
     });
 
-    // Cleanup: Terminate the session and close context after all tests
     test.afterAll(async ({}, testInfo) => {
-      testInfo.setTimeout(120000); // 2 minutes for session termination
-      if (sessionCreated && sharedPage) {
-        // Close the modal first if it's still open
-        if (appLauncherModal) {
-          const isModalVisible = await appLauncherModal
-            .getModal()
-            .isVisible()
-            .catch(() => false);
-          if (isModalVisible) {
-            await appLauncherModal.close();
-          }
-        }
-
-        // Close the session detail drawer if it's still open
-        const sessionDetailDrawer = sharedPage
-          .locator('.ant-drawer')
-          .filter({ hasText: 'Session Info' });
-        const isDrawerVisible = await sessionDetailDrawer
-          .isVisible()
-          .catch(() => false);
-        if (isDrawerVisible) {
-          const drawerCloseButton = sessionDetailDrawer
-            .getByRole('button', { name: 'Close' })
-            .first();
-          await drawerCloseButton.click();
-        }
-
-        // Terminate the session using SessionLauncher
-        try {
-          await sessionLauncher.terminate();
-        } catch (error) {
-          console.log(
-            `Session cleanup failed (may already be terminated): ${error}`,
-          );
-        }
-      }
-
-      if (sharedContext) {
-        await sharedContext.close();
-      }
+      testInfo.setTimeout(120000);
+      await sessionApi?.terminate(sessionName).catch((error) => {
+        console.log(`Session cleanup failed: ${error}`);
+      });
+      await sharedContext?.close();
     });
+
+    test(
+      'User can open the app launcher modal from the session drawer and sees its apps by category with their titles',
+      { tag: ['@critical'] },
+      async () => {
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
+        const modal = appLauncherModal;
+        await expect(modal.getModal()).toBeVisible();
+
+        await test.step('the title names the session and there is no footer', async () => {
+          await modal.verifyModalTitle(sessionName);
+          await modal.verifyNoFooter();
+        });
+
+        await test.step('apps render in a grid under their categories', async () => {
+          await modal.verifyGridLayout();
+          expect((await modal.getVisibleApps()).length).toBeGreaterThan(0);
+        });
+
+        await test.step('each app shows its title', async () => {
+          await modal.verifyAppVisible('ttyd');
+          await modal.verifyAppTitle('ttyd', 'Console');
+          // Which other apps show depends on the image's service ports.
+          for (const [app, title] of [
+            ['sshd', 'SSH / SFTP'],
+            ['jupyter', 'Jupyter Notebook'],
+            ['jupyterlab', 'JupyterLab'],
+            ['vscode', 'Visual Studio Code'],
+            ['vscode-desktop', 'Visual Studio Code (Desktop)'],
+          ] as const) {
+            if (
+              await modal
+                .getAppButton(app)
+                .isVisible()
+                .catch(() => false)
+            ) {
+              await modal.verifyAppTitle(app, title);
+            }
+          }
+        });
+      },
+    );
 
     // FR-3126: `sharedPage` is reused across the whole serial suite, so a
     // `request` listener left attached accumulates test-by-test (duplicated
@@ -202,7 +203,7 @@ test.describe(
 
     test('User can launch Console (Terminal/ttyd) app in new browser tab', async ({}, testInfo) => {
       testInfo.setTimeout(120000); // 2 minutes timeout for app initialization
-      test.skip(!sessionCreated, 'Session was not created successfully');
+      test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
       // Modal is already opened in beforeAll, verify it's visible
       await expect(appLauncherModal.getModal()).toBeVisible();
@@ -270,7 +271,7 @@ test.describe(
       { tag: ['@requires-app-jupyter'] },
       async ({}, testInfo) => {
         testInfo.setTimeout(120000); // 2 minutes timeout for app initialization
-        test.skip(!sessionCreated, 'Session was not created successfully');
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
         // Modal is already open, verify it's visible
         await expect(appLauncherModal.getModal()).toBeVisible();
@@ -347,7 +348,7 @@ test.describe(
       { tag: ['@requires-app-jupyterlab'] },
       async ({}, testInfo) => {
         testInfo.setTimeout(120000); // 2 minutes timeout for app initialization
-        test.skip(!sessionCreated, 'Session was not created successfully');
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
         // Modal is already open, verify it's visible
         await expect(appLauncherModal.getModal()).toBeVisible();
@@ -422,7 +423,7 @@ test.describe(
       { tag: ['@requires-app-vscode'] },
       async ({}, testInfo) => {
         testInfo.setTimeout(120000); // 2 minutes timeout for app initialization
-        test.skip(!sessionCreated, 'Session was not created successfully');
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
         // Modal is already open, verify it's visible
         await expect(appLauncherModal.getModal()).toBeVisible();
@@ -498,7 +499,7 @@ test.describe(
       'User sees SFTP connection info modal after launching SSH/SFTP app',
       { tag: ['@requires-app-sshd'] },
       async () => {
-        test.skip(!sessionCreated, 'Session was not created successfully');
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
         // Modal is already open, verify it's visible
         await expect(appLauncherModal.getModal()).toBeVisible();
@@ -560,7 +561,7 @@ test.describe(
       'User sees VS Code Desktop connection modal after launching VS Code Desktop app',
       { tag: ['@requires-app-vscode-desktop'] },
       async () => {
-        test.skip(!sessionCreated, 'Session was not created successfully');
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
         // Modal is already open, verify it's visible
         await expect(appLauncherModal.getModal()).toBeVisible();
@@ -643,7 +644,7 @@ test.describe(
     // — the actual fix under test — runs unchanged against a real 503 response.
     test('User sees "Worker not available." error instead of a bogus connection dialog when the proxy worker is unavailable (FR-3027)', async ({}, testInfo) => {
       testInfo.setTimeout(120000);
-      test.skip(!sessionCreated, 'Session was not created successfully');
+      test.skip(!sessionCreated, 'Session did not reach RUNNING');
 
       await expect(appLauncherModal.getModal()).toBeVisible();
 
@@ -719,5 +720,27 @@ test.describe(
         await sharedPage.unroute(`**/${PERMIT_MARKER}**`);
       }
     });
+
+    test(
+      'User can close app launcher modal',
+      { tag: ['@critical'] },
+      async () => {
+        test.skip(!sessionCreated, 'Session did not reach RUNNING');
+        await expect(appLauncherModal.getModal()).toBeVisible();
+        await appLauncherModal.close();
+        await expect(appLauncherModal.getModal()).not.toBeVisible();
+
+        const sessionDetailDrawer = sharedPage.getByRole('dialog', {
+          name: 'Session Info',
+        });
+        await expect(sessionDetailDrawer).toBeVisible();
+        await sessionDetailDrawer
+          .getByRole('button', { name: 'Close' })
+          .first()
+          .click();
+        await expect(sessionDetailDrawer).not.toBeVisible();
+        await expect(sharedPage).toHaveURL(/\/session/);
+      },
+    );
   },
 );

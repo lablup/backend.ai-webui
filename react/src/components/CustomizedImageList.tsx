@@ -10,7 +10,7 @@ import {
 import { CustomizedImageListUntagMutation } from '../__generated__/CustomizedImageListUntagMutation.graphql';
 import { App } from '../app-shim';
 import TableColumnsSettingModal from '../components/TableColumnsSettingModal';
-import { getImageFullName, localeCompare } from '../helper';
+import { getImageFullName } from '../helper';
 import { useBackendAIImageMetaData } from '../hooks';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import AliasedImageTagTokens from './AliasedImageTagTokens';
@@ -31,10 +31,11 @@ import {
   toLocalId,
   useErrorMessageResolver,
   useBAITableSettingModal,
+  localeCompare,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
-import React, { useMemo, useState, useTransition } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
@@ -124,52 +125,49 @@ const CustomizedImageList: React.FC = () => {
   // BA-1905: purge_image_by_id not yet available
 
   // Sort images by humanized_name to prevent the image list from jumping around when the images are updated
-  const defaultSortedImages = useMemo(
-    () => _.sortBy(customized_images, (image) => image?.humanized_name),
-    [customized_images],
+  const defaultSortedImages = _.sortBy(
+    customized_images,
+    (image) => image?.humanized_name,
   );
 
-  const imageFilterValues = useMemo(() => {
-    return defaultSortedImages?.map((image) => {
-      return {
-        namespace: image?.namespace,
-        fullName: getImageFullName(image) || '',
-        digest: image?.digest || '',
-        baseImageName: image?.base_image_name,
-        tags: image?.tags,
-        version: image?.version,
-      };
-    });
-  }, [defaultSortedImages]);
+  const imageFilterValues = defaultSortedImages?.map((image) => {
+    return {
+      namespace: image?.namespace,
+      fullName: getImageFullName(image) || '',
+      digest: image?.digest || '',
+      baseImageName: image?.base_image_name,
+      tags: image?.tags,
+      version: image?.version,
+    };
+  });
 
-  const filteredImageData = useMemo(() => {
-    if (_.isEmpty(imageSearch)) return defaultSortedImages;
-    const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
-    return _.filter(defaultSortedImages, (image, idx) => {
-      return _.some(image, (value, key) => {
-        if (key === 'id') return false;
-        if (['digest', 'architecture', 'registry'].includes(key))
-          return regExp.test(_.toString(value));
-        const curFilterValues = imageFilterValues[idx] || {};
-        const namespaceMatch = regExp.test(curFilterValues.namespace || '');
-        const fullNameMatch = regExp.test(curFilterValues.fullName);
-        const tagsMatch = _.some(
-          curFilterValues.tags,
-          (tag: { key: string; value: string }) =>
-            regExp.test(tag.key) || regExp.test(tag.value),
-        );
-        const versionMatch = regExp.test(curFilterValues.version || '');
-        const digestMatch = regExp.test(curFilterValues.digest);
-        return (
-          namespaceMatch ||
-          fullNameMatch ||
-          tagsMatch ||
-          versionMatch ||
-          digestMatch
-        );
+  const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
+  const filteredImageData = _.isEmpty(imageSearch)
+    ? defaultSortedImages
+    : _.filter(defaultSortedImages, (image, idx) => {
+        return _.some(image, (value, key) => {
+          if (key === 'id') return false;
+          if (['digest', 'architecture', 'registry'].includes(key))
+            return regExp.test(_.toString(value));
+          const curFilterValues = imageFilterValues[idx] || {};
+          const namespaceMatch = regExp.test(curFilterValues.namespace || '');
+          const fullNameMatch = regExp.test(curFilterValues.fullName);
+          const tagsMatch = _.some(
+            curFilterValues.tags,
+            (tag: { key: string; value: string }) =>
+              regExp.test(tag.key) || regExp.test(tag.value),
+          );
+          const versionMatch = regExp.test(curFilterValues.version || '');
+          const digestMatch = regExp.test(curFilterValues.digest);
+          return (
+            namespaceMatch ||
+            fullNameMatch ||
+            tagsMatch ||
+            versionMatch ||
+            digestMatch
+          );
+        });
       });
-    });
-  }, [imageSearch, imageFilterValues, defaultSortedImages]);
 
   const columns: BAIColumnsType<CommittedImage> = filterOutEmpty([
     {

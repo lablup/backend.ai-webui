@@ -20,7 +20,7 @@ import { Popover } from '@lablup/ui-common/Popover';
 import { Text } from '@lablup/ui-common/Text';
 import * as _ from 'lodash-es';
 import { Copy } from 'lucide-react';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { graphql, useFragment } from 'react-relay';
 
@@ -45,10 +45,7 @@ const BAISessionAgentIds: React.FC<BAISessionAgentIdsProps> = ({
     sessionFrgmt,
   );
 
-  const agents = useMemo(
-    () => _.uniq(session.agent_ids ?? []),
-    [session.agent_ids],
-  );
+  const agents = _.uniq(session.agent_ids ?? []);
 
   const inline = agents.slice(0, maxInline).join(', ');
   const rest = agents.slice(maxInline);

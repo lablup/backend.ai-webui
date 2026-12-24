@@ -11,7 +11,6 @@ export interface BAIProjectResourcePolicySelectProps extends Omit<
 const BAIProjectResourcePolicySelect = ({
   ...selectProps
 }: BAIProjectResourcePolicySelectProps) => {
-  'use memo';
   const { project_resource_policies } =
     useLazyLoadQuery<BAIProjectResourcePolicySelectQuery>(
       graphql`

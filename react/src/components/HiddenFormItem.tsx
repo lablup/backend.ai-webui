@@ -9,7 +9,6 @@ interface HiddenFormItemProps extends Omit<FormItemProps, 'children'> {
   value: any;
 }
 const HiddenFormItem: React.FC<HiddenFormItemProps> = ({ value, ...props }) => {
-  'use memo';
   const form = Form.useFormInstance();
   useEffect(() => {
     form.setFieldValue(props.name, value);

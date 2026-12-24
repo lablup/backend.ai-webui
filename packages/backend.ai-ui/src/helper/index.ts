@@ -7,6 +7,7 @@ export * from './combineFilters';
 export { detectCodeLanguage } from './codeLanguage';
 export * from './durationFormatter';
 export * from './lazyWithPreload';
+export * from './reactQueryAlias';
 export * from './runtimeVariantPresetUI';
 export * from './vfolderHostPermission';
 
@@ -491,7 +492,6 @@ export type SemanticColor =
   'success' | 'info' | 'warning' | 'error' | 'default';
 
 export const useSemanticColorMap = (): Record<SemanticColor, string> => {
-  'use memo';
   const { token } = useTheme();
   return {
     success: token('--color-success'),

@@ -2,7 +2,6 @@ import { useBAIi18n } from '../hooks/useBAIi18n';
 import { useState } from 'react';
 
 const BAITestButton = () => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const [count, setCount] = useState(0);

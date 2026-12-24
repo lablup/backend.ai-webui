@@ -148,7 +148,6 @@ const BAIButton: React.FC<BAIButtonProps> = ({
   style,
   ...restProps
 }) => {
-  'use memo';
   const emphasis = type ?? antdVariant;
   const variant =
     danger || antdColor === 'danger'

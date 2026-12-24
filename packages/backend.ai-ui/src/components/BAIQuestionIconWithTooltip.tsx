@@ -68,7 +68,6 @@ const BAIQuestionIconWithTooltip = ({
   iconProps,
   focusable,
 }: BAIQuestionIconWithTooltipProps) => {
-  'use memo';
   const { placement: astryxPlacement, alignment } =
     splitAntdPlacement(placement);
   return (

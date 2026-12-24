@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useBaiSignedRequestWithPromise } from '../helper';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -12,6 +11,7 @@ import {
   BAIIntervalView,
   useBAIBreakpoint,
   useUpdatableState,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import { default as dayjs } from 'dayjs';
 import { atom, useAtom } from 'jotai';
@@ -31,7 +31,6 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
   isCompact,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiRequestWithPromise = useBaiSignedRequestWithPromise();
   const [isPending, startTransition] = useTransition();

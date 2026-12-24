@@ -28,7 +28,6 @@ const BAIId: React.FC<BAIIdProps> = ({
   style,
   ...restProps
 }) => {
-  'use memo';
   const value = uuid ?? safeDecodeGlobalId(globalId as string);
 
   return (

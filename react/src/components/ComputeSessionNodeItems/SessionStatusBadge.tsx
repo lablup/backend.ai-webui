@@ -43,7 +43,6 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
   showQueuePosition = true,
   showTooltip = true,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const session = useFragment(

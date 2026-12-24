@@ -6,12 +6,13 @@ import { QuotaSettingModalFragment$key } from '../../../__generated__/QuotaSetti
 import { QuotaSettingModalSetMutation } from '../../../__generated__/QuotaSettingModalSetMutation.graphql';
 import { message } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
-import { GBToBytes, bytesToGB } from '../../../helper';
 import {
   BAIModal,
   BAIModalProps,
   BAINumberInput,
   useBAILogger,
+  GBToBytes,
+  bytesToGB,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,6 @@ const QuotaSettingModal: React.FC<Props> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const { t } = useTranslation();
 

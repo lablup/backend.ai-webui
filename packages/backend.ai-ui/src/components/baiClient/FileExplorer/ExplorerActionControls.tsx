@@ -7,6 +7,7 @@ import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAISelectionLabel from '../../BAISelectionLabel';
+import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import { FolderInfoContext } from './BAIFileExplorer';
@@ -70,7 +71,6 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   onFolderCreated,
   extra,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   // ADR 0020 R3: Astryx `useMediaQuery` returns `false` on first render,
   // which would make every label here flash in and out.
@@ -322,27 +322,31 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
           toggleDeleteModal();
         }}
       />
-      <CreateDirectoryModal
-        open={openCreateModal}
-        onRequestClose={(success: boolean, createdFolderName?: string) => {
-          if (success) {
-            onRequestClose(true);
-            if (createdFolderName) {
-              onFolderCreated?.(createdFolderName);
+      <BAIUnmountAfterClose>
+        <CreateDirectoryModal
+          open={openCreateModal}
+          onRequestClose={(success: boolean, createdFolderName?: string) => {
+            if (success) {
+              onRequestClose(true);
+              if (createdFolderName) {
+                onFolderCreated?.(createdFolderName);
+              }
             }
-          }
-          toggleCreateModal();
-        }}
-      />
-      <CreateFileModal
-        open={openCreateFileModal}
-        onRequestClose={(success: boolean) => {
-          if (success) {
-            onRequestClose(true);
-          }
-          toggleCreateFileModal();
-        }}
-      />
+            toggleCreateModal();
+          }}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <CreateFileModal
+          open={openCreateFileModal}
+          onRequestClose={(success: boolean) => {
+            if (success) {
+              onRequestClose(true);
+            }
+            toggleCreateFileModal();
+          }}
+        />
+      </BAIUnmountAfterClose>
       {extra}
     </BAIFlex>
   );

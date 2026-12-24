@@ -12,7 +12,6 @@ const BAIEndpointIcon: React.FC<BAIEndpointIconProps> = ({
   'aria-label': ariaLabel = 'endpoint',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

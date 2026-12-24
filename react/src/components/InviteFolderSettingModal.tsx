@@ -18,7 +18,6 @@ import { InviteFolderSettingModalRevokeShareMutation } from '../__generated__/In
 import { InviteFolderSettingModalSetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalSetMountPolicyMutation.graphql';
 import { InviteFolderSettingModalUnsetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalUnsetMountPolicyMutation.graphql';
 import { App } from '../app-shim';
-import { localeCompare } from '../helper';
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
@@ -59,6 +58,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
   BAISelect,
+  localeCompare,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleXIcon, MailXIcon, PencilIcon } from 'lucide-react';

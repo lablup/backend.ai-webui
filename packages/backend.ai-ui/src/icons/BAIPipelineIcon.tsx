@@ -12,7 +12,6 @@ const BAIPipelineIcon: React.FC<BAIPipelineIconProps> = ({
   'aria-label': ariaLabel = 'pipeline',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

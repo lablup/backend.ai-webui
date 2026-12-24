@@ -187,7 +187,8 @@ const VFOLDER_GLOBAL_ID = btoa('VFolder:folder-0000');
 const TestRenderer: React.FC<{
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
-}> = ({ project, noProjectTooltip }) => {
+  disabledReason?: string;
+}> = ({ project, noProjectTooltip, disabledReason }) => {
   'use memo';
   const data = useLazyLoadQuery<SFTPServerButtonV2TestQuery>(
     graphql`
@@ -206,6 +207,7 @@ const TestRenderer: React.FC<{
       vfolderNodeFrgmt={data.vfolderV2}
       project={project}
       noProjectTooltip={noProjectTooltip}
+      disabledReason={disabledReason}
     />
   );
 };
@@ -213,6 +215,7 @@ const TestRenderer: React.FC<{
 const renderButton = (
   project: ProjectContextOrNull,
   noProjectTooltip?: string,
+  disabledReason?: string,
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolver = (operation: any) =>
@@ -265,6 +268,7 @@ const renderButton = (
             <TestRenderer
               project={project}
               noProjectTooltip={noProjectTooltip}
+              disabledReason={disabledReason}
             />
           </Suspense>
         </BAIApp>
@@ -414,5 +418,61 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     expect(target.pathname).toBe('/project/passed-project-name/session');
     expect(target.pathname).not.toContain('/admin/');
     expect(target.search).toBe('?type=system');
+  });
+
+  it('disables the launch button and its options menu with the caller-provided reason', async () => {
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('button', { name: 'import.StartWithOptions' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the caller-provided reason before the missing SFTP group one', async () => {
+    // The mocked host lists no SFTP group in this case.
+    mockListHosts.mockResolvedValue({
+      allowed: ['local:volume1'],
+      default: 'local:volume1',
+      volume_info: {
+        'local:volume1': {
+          backend: 'vfs',
+          capabilities: [],
+          sftp_scaling_groups: [],
+        },
+      },
+    });
+    renderButton(
+      { id: 'passed-project-id', name: 'passed-project-name' },
+      undefined,
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('data.explorer.NoSFTPSupportingScalingGroup'),
+    ).not.toBeInTheDocument();
   });
 });

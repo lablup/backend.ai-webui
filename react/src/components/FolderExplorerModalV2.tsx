@@ -26,11 +26,14 @@ import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import { toProjectContext } from '../types/projectContext';
+import { type ProjectContext, toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
 import { useFileUploadManager } from './FileUploadManager';
@@ -243,6 +246,38 @@ const usePageProject = () => {
   };
 };
 
+// Separate component so a project-agnostic page never queries the ambient
+// project's resource groups.
+const ProjectFolderExplorerHeader: React.FC<{
+  vfolderNodeFrgmt: ComponentProps<
+    typeof FolderExplorerHeaderV2
+  >['vfolderNodeFrgmt'];
+  project: ProjectContext;
+}> = ({ vfolderNodeFrgmt, project }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { isMissing, isMissingIncludingSFTP } =
+    useResourceGroupStatusForCurrentProject();
+
+  return (
+    <FolderExplorerHeaderV2
+      vfolderNodeFrgmt={vfolderNodeFrgmt}
+      project={project}
+      fileBrowserDisabledReason={
+        isMissing
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+      // SFTP sessions run in SFTP resource groups, so those count here.
+      sftpDisabledReason={
+        isMissingIncludingSFTP
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+    />
+  );
+};
+
 const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   vfolderID,
 }) => {
@@ -251,21 +286,26 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
 
-  return vfolderNode ? (
+  if (!vfolderNode) return <span />;
+
+  return pageProject ? (
+    <ProjectFolderExplorerHeader
+      vfolderNodeFrgmt={vfolderNode}
+      project={pageProject}
+    />
+  ) : (
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
       // FileBrowser/SFTP buttons render disabled with the tooltip
       // below, and rename gating falls back to owner/super-admin.
-      project={pageProject}
+      project={null}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
           : undefined
       }
     />
-  ) : (
-    <span />
   );
 };
 

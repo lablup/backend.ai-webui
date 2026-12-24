@@ -25,7 +25,6 @@ function parseMarkdownIntoBlocks(markdown: string): string[] {
 
 const CodeHead = memo<{ lang: string; extra?: React.ReactNode }>(
   ({ lang, extra }) => {
-    'use memo';
     const { token } = useTheme();
 
     return (

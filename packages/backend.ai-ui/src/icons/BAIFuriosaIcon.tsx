@@ -12,7 +12,6 @@ const BAIFuriosaIcon: React.FC<BAIFuriosaIconProps> = ({
   'aria-label': ariaLabel = 'furiosa',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

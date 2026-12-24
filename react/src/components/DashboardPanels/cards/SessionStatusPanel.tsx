@@ -61,7 +61,7 @@ const COUNT_KEYS: ReadonlyArray<CountKey> = [
 const ACTIVE_STATUSES = SESSION_V2_STATUS_BUCKETS.running;
 
 /** One count alias per status group and per active session type, narrowed by `base`. */
-export const sessionCountFilters = (
+const sessionCountFilters = (
   base: SessionV2Filter = {},
 ): Record<CountKey, SessionV2Filter> => {
   const withStatus = (statuses: ReadonlyArray<SessionV2Status>) => ({

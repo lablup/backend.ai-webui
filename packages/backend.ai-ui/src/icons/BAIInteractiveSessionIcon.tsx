@@ -12,7 +12,6 @@ const BAIInteractiveSessionIcon: React.FC<BAIInteractiveSessionIconProps> = ({
   'aria-label': ariaLabel = 'interactive session',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

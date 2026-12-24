@@ -16,7 +16,7 @@ import {
 import { borderVars, colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import { Circle } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
@@ -123,19 +123,16 @@ const LegendLine: React.FC<{
   height: number;
   isCompact?: boolean;
   children: React.ReactNode;
-}> = ({ height, isCompact, children }) => {
-  'use memo';
-  return (
-    <HStack
-      align="center"
-      gap={isCompact ? 2 : 5}
-      wrap="nowrap"
-      xstyle={layout.legendLine(height)}
-    >
-      {children}
-    </HStack>
-  );
-};
+}> = ({ height, isCompact, children }) => (
+  <HStack
+    align="center"
+    gap={isCompact ? 2 : 5}
+    wrap="nowrap"
+    xstyle={layout.legendLine(height)}
+  >
+    {children}
+  </HStack>
+);
 
 interface LegendRow extends Record<string, unknown> {
   key: string;
@@ -166,7 +163,7 @@ const legendHeight = (density: LegendDensity, rowCount: number) =>
   (Math.ceil(rowCount / density.columns) + (density.hasHeader ? 1 : 0)) *
   density.rowHeight;
 
-export interface DonutChartProps {
+interface DonutChartProps {
   rows: ReadonlyArray<DonutRow>;
   /** The chart's accessible name. */
   label: string;

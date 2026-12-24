@@ -13,7 +13,7 @@ import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-export interface LoginEndpointStepProps {
+interface LoginEndpointStepProps {
   defaultEndpoint: string;
   isConnecting: boolean;
   error: string | null;

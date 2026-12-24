@@ -10,7 +10,7 @@ import { CLOSING_DURATION, useSetBAINotification } from './useBAINotification';
 import { useBAILogger } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 
-export interface PagedCSVExportOptions<Row> {
+interface PagedCSVExportOptions<Row> {
   fetchPage: (limit: number, offset: number) => Promise<PagedExportPage<Row>>;
   /** Builds and downloads the file from every row the walk collected. */
   writeCSV: (rows: Row[]) => void;
@@ -24,7 +24,6 @@ export interface PagedCSVExportOptions<Row> {
  * state; it never rejects.
  */
 export const usePagedCSVExport = () => {
-  'use memo';
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { logger } = useBAILogger();

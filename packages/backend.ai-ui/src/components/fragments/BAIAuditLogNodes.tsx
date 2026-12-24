@@ -39,7 +39,6 @@ export const availableAuditLogSorterValues = [
 
 /** An audit log action's label, as the audit log table shows it; the raw name when no label exists. */
 export const useAuditLogActionLabel = () => {
-  'use memo';
   const { t } = useBAIi18n();
   return (actionName?: string | null) =>
     actionName

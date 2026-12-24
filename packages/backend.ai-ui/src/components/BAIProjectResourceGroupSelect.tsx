@@ -2,7 +2,12 @@ import { useControllableValue, useProjectResourceGroups } from '../hooks';
 import BAISelect, { BAISelectProps } from './BAISelect';
 import BAITextHighlighter from './BAITextHighlighter';
 import * as _ from 'lodash-es';
-import React, { useEffect, useState, useTransition } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useState,
+  useTransition,
+} from 'react';
 
 interface BAIProjectResourceGroupSelectProps extends BAISelectProps {
   projectName: string;
@@ -43,21 +48,25 @@ const BAIProjectResourceGroupSelect: React.FC<
   const [isPendingChangeTransition, startChangeTransition] = useTransition();
 
   const [optimisticValue, setOptimisticValue] = useState();
-  const setControllableValueWithTransition = React.useCallback(
-    (v: typeof controllableValue, ...args: any[]) => {
-      setOptimisticValue(v);
-      startChangeTransition(() => {
-        setControllableValueDoNotUseWithoutTransition(v, ...args);
-      });
-    },
-    [startChangeTransition, setControllableValueDoNotUseWithoutTransition],
-  );
+  const setControllableValueWithTransition = (
+    v: typeof controllableValue,
+    ...args: any[]
+  ) => {
+    setOptimisticValue(v);
+    startChangeTransition(() => {
+      setControllableValueDoNotUseWithoutTransition(v, ...args);
+    });
+  };
 
   const { resourceGroups } = useProjectResourceGroups(projectName, {
     projectId,
     filter,
     includeSFTPResourceGroups,
   });
+
+  const resetValue = useEffectEvent(() =>
+    setControllableValueWithTransition(undefined),
+  );
 
   // If the loaded resource group list does not contain the current value, reset to undefined.
   // Guard on resourceGroups.length > 0 so we don't wipe a pre-filled value while the list
@@ -69,9 +78,9 @@ const BAIProjectResourceGroupSelect: React.FC<
       !_.some(resourceGroups, (item) => item.name === controllableValue)
     ) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- transition-wrapped parent sync; can't run during render, no user event to move into
-      setControllableValueWithTransition(undefined);
+      resetValue();
     }
-  }, [resourceGroups, controllableValue, setControllableValueWithTransition]);
+  }, [resourceGroups, controllableValue]);
 
   // Auto select is only executed once
   const autoSelectedResourceGroup =

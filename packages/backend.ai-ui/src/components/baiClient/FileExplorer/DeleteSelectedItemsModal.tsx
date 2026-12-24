@@ -31,7 +31,6 @@ const DeleteSelectedItemsModal: React.FC<DeleteSelectedItemsModalProps> = ({
   selectedFiles,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { currentPath, targetVFolderId } = use(FolderInfoContext);

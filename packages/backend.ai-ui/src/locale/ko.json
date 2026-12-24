@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "아티팩트 {{count}}개를 활성화하지 못했습니다",
     "SuccessfullyActivated": "아티팩트를 활성화했습니다."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "컨테이너 레지스트리를 선택해주세요"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "키페어 자원 정책을 선택해주세요"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "예기치 못한 오류가 발생했습니다. 잠시 후 다시 시도하거나 문제가 지속되면 지원팀에 문의하세요."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "컨테이너 레지스트리를 선택해주세요"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "{{name}}를 비활성화 하시겠습니까?",
     "AreYouSureYouWantToDeactivateSome": "{{count}}개의 아티팩트를 비활성화 하시겠습니까?",
@@ -1468,6 +1468,8 @@
     "InviteByEmail": "이메일로 초대"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "초대됨",
+    "MyProject": "내 프로젝트",
     "NoMountPermission": "이 폴더를 마운트할 권한이 없습니다.",
     "SelectFolder": "폴더를 선택해주세요"
   },

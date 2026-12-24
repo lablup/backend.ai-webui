@@ -30,7 +30,6 @@ const StepIcon: React.FC<{
   size?: number;
   animated?: boolean;
 }> = ({ status, size = 14, animated = false }) => {
-  'use memo';
   const { token } = useTheme();
 
   if (status === 'resolved') {

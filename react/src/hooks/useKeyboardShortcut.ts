@@ -19,7 +19,6 @@ const useKeyboardShortcut = (
     skipShortcutOnMetaKey?: boolean;
   },
 ) => {
-  'use memo';
   /**
    * Checks if an element is a focusable input field (input, textarea, or select).
    * @param element - The element to check.

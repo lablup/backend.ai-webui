@@ -16,7 +16,6 @@ const EmailVerificationViewLazy = React.lazy(
  * Gets apiEndpoint from localStorage or config.
  */
 const EmailVerificationPage: React.FC = () => {
-  'use memo';
   return (
     <>
       <CSSTokenVariables />

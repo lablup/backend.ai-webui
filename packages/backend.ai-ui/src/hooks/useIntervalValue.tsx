@@ -14,7 +14,6 @@ export function useInterval(
   pauseWhenHidden: boolean = true,
   resetKey?: unknown,
 ) {
-  'use memo';
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === 'undefined' ? true : !document.hidden,
   );
@@ -66,7 +65,6 @@ export function useIntervalValue<T>(
   triggerKey?: string,
   pauseWhenHidden: boolean = true,
 ): T {
-  'use memo';
   const [result, setResult] = useState<T>(calculator());
 
   const [prevTriggerKey, setPrevTriggerKey] = useState(triggerKey);

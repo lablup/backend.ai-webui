@@ -52,7 +52,7 @@ type SessionActionButtonKey =
  * `BAIComputeSessionNodeNotificationItem` (`"small"`) — stay at zero diff, and
  * the translation to the Astryx enum below is unchanged.
  */
-export type SessionActionButtonSize = 'small' | 'middle' | 'large';
+type SessionActionButtonSize = 'small' | 'middle' | 'large';
 
 export type PrimaryAppOption = {
   appName: 'jupyter' | 'filebrowser';
@@ -148,10 +148,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const userInfo = useCurrentUserInfo();
   const isOwner = userInfo[0]?.uuid === session?.user_id;
 
-  const hiddenButtons = React.useMemo(
-    () => new Set(hiddenButtonKeys ?? []),
-    [hiddenButtonKeys],
-  );
+  const hiddenButtons = new Set(hiddenButtonKeys ?? []);
   const isVisible = (key: SessionActionButtonKey) => {
     // If system session, hide not applicable buttons
     if (
@@ -405,11 +402,13 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           </BAIUnmountAfterClose>
         )}
         {isVisible('containerCommit') && (
-          <ContainerCommitModal
-            sessionFrgmt={session}
-            open={openContainerCommitModal}
-            onRequestClose={() => setOpenContainerCommitModal(false)}
-          />
+          <BAIUnmountAfterClose>
+            <ContainerCommitModal
+              sessionFrgmt={session}
+              open={openContainerCommitModal}
+              onRequestClose={() => setOpenContainerCommitModal(false)}
+            />
+          </BAIUnmountAfterClose>
         )}
         {isVisible('sftp') && (
           <BAIUnmountAfterClose>

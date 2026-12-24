@@ -20,7 +20,7 @@
     "@typescript/native": "npm:typescript@~7.0.2",
     "eslint": "catalog:",
     "eslint-config-bai": "workspace:*",
-    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
     "globals": "catalog:",
     "jsdom": "^29.1.1",
     "lucide-react": "catalog:",

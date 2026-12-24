@@ -395,7 +395,6 @@ export function setEffectiveWebUISettings(
  * Hook to access the processed login config state.
  */
 export function useLoginConfig(): LoginConfigState | null {
-  'use memo';
   return useAtomValue(loginConfigState);
 }
 
@@ -406,7 +405,6 @@ const DEFAULT_LOGIN_CONFIG = getDefaultLoginConfig();
  * `settings`), the code defaults until they load. Re-renders on a System Settings change.
  */
 export function useEffectiveLoginConfig(): LoginConfigState {
-  'use memo';
   return useAtomValue(loginConfigState) ?? DEFAULT_LOGIN_CONFIG;
 }
 
@@ -414,7 +412,6 @@ export function useEffectiveLoginConfig(): LoginConfigState {
  * Hook to access the raw config.toml state.
  */
 export function useRawConfig(): RawTomlConfig | null {
-  'use memo';
   return useAtomValue(rawConfigState);
 }
 
@@ -422,7 +419,6 @@ export function useRawConfig(): RawTomlConfig | null {
  * Hook to check if config has been loaded.
  */
 export function useConfigLoaded(): boolean {
-  'use memo';
   return useAtomValue(configLoadedState);
 }
 
@@ -430,7 +426,6 @@ export function useConfigLoaded(): boolean {
  * Hook to access the auto-logout setting.
  */
 export function useAutoLogout(): boolean {
-  'use memo';
   return useAtomValue(autoLogoutState);
 }
 
@@ -438,7 +433,6 @@ export function useAutoLogout(): boolean {
  * Hook to access the proxy URL.
  */
 export function useProxyUrl(): string {
-  'use memo';
   return useAtomValue(proxyUrlState);
 }
 
@@ -446,7 +440,6 @@ export function useProxyUrl(): string {
  * Hook to access the config.toml parse error, if any.
  */
 export function useConfigParseError(): unknown | null {
-  'use memo';
   return useAtomValue(configParseErrorState);
 }
 
@@ -455,7 +448,6 @@ export function useConfigParseError(): unknown | null {
  * when the user connects (replaces Lit shell's refreshPage).
  */
 export function useConfigRefreshPageEffect(): void {
-  'use memo';
   const proxyUrl = useAtomValue(proxyUrlState);
 
   useEffect(() => {

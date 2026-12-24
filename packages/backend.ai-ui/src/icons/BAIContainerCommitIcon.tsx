@@ -12,7 +12,6 @@ const BAIContainerCommitIcon: React.FC<BAIContainerCommitIconProps> = ({
   'aria-label': ariaLabel = 'container commit',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

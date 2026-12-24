@@ -23,14 +23,19 @@ import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Card } from '@lablup/ui-common/Card';
 import { Divider } from '@lablup/ui-common/Divider';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton, BAITable, BAITextInput } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAISkeleton,
+  BAITable,
+  BAITextInput,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
@@ -83,7 +88,6 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
 export function useChatProviderData(
   defaultDeploymentId?: string,
 ): ChatProviderData {
-  'use memo';
   const [{ deploymentId, modelId, agentId, apiKey, baseURL }] = useQueryStates({
     deploymentId: parseAsString,
     agentId: parseAsString,
@@ -383,9 +387,8 @@ const PureChatPage = ({ id }: { id: string }) => {
             §5.1) — the header/body split is hand-composed (BAICardAstryx's
             generic recipe assumes a padded body, which collides with this
             page's full-bleed chat body). */}
-        <Card
+        <BAICard
           padding={6}
-          variant="default"
           style={{
             overflow: 'hidden',
             minHeight: 0,
@@ -518,7 +521,7 @@ const PureChatPage = ({ id }: { id: string }) => {
               }}
             />
           )}
-        </Card>
+        </BAICard>
       </BAIFlex>
     )
   );

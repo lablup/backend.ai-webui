@@ -51,7 +51,6 @@ export interface RcFile extends File {
 export const useDragOverlay = (
   containerRef?: React.RefObject<HTMLDivElement | null>,
 ) => {
-  'use memo';
   const [isDragMode, setIsDragMode] = useState(false);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(
     null,
@@ -115,7 +114,6 @@ export const useDragOverlay = (
 };
 
 export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
-  'use memo';
   const baiClient = useConnectedBAIClient();
   const [currentPath, setCurrentPath] = useState<string>('.');
   const [directoryTree, setDirectoryTree] = useState<

@@ -60,9 +60,8 @@ export const convertToNumber = (value: any): number => {
 const WithNote: React.FC<{
   note?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ note, children }) => {
-  'use memo';
-  return note ? (
+}> = ({ note, children }) =>
+  note ? (
     <BAIFlex direction="column" align="start" gap="xxs">
       {children}
       {note}
@@ -70,7 +69,6 @@ const WithNote: React.FC<{
   ) : (
     <>{children}</>
   );
-};
 
 const ResourceStatistics: React.FC<ResourceStatisticsProps> = ({
   resourceData,
@@ -80,7 +78,6 @@ const ResourceStatistics: React.FC<ResourceStatisticsProps> = ({
   precision = 2,
   notes,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();

@@ -16,7 +16,6 @@ const ChangePasswordViewLazy = React.lazy(
  * Gets apiEndpoint from localStorage or config.
  */
 const ChangePasswordPage: React.FC = () => {
-  'use memo';
   return (
     <>
       <CSSTokenVariables />

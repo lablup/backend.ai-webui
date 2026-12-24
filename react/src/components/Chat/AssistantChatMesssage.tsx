@@ -11,7 +11,6 @@ export const AssistantChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming,
   placement,
 }) => {
-  'use memo';
   return (
     <ChatMessage
       key={message.id}

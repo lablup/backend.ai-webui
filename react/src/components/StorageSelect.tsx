@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIFlex,
@@ -11,13 +10,14 @@ import {
   BAISelectProps,
   StorageUsageBadge,
   BAITextHighlighter,
+  useSuspenseTanQuery,
   useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type VolumeInfo = {
+type VolumeInfo = {
   id: string;
   backend: string;
   capabilities: string[];
@@ -54,7 +54,6 @@ const StorageSelect: React.FC<Props> = ({
   showSearch,
   ...partialSelectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const baiClient = useSuspendedBackendaiClient();

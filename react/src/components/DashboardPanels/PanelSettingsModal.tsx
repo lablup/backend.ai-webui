@@ -25,7 +25,7 @@ interface SettingsFormValues {
   range?: string;
 }
 
-export interface PanelSettingsModalProps {
+interface PanelSettingsModalProps {
   open: boolean;
   /** The card's title, shown in the modal title. */
   title: string;

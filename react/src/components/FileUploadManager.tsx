@@ -85,7 +85,6 @@ const uploadStatusAtomFamily = atomFamily((vFolderId: string) => {
 const useUploadStatusAtomStatus = (
   vFolderId: string,
 ): [UploadStatusInfo, (newStatus: UploadStatusInfo) => void] => {
-  'use memo';
   return useAtom(uploadStatusAtomFamily(vFolderId));
 };
 

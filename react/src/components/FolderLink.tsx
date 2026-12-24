@@ -39,7 +39,6 @@ const FolderLink = ({
   showIcon,
   ...baiLinkProps
 }: FolderLinkProps) => {
-  'use memo';
   const { generateFolderPath } = useFolderExplorerOpener();
   const vfolderNode = useFragment(
     graphql`

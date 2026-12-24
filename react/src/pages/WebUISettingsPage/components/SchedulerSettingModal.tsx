@@ -26,9 +26,8 @@ interface SchedulerSettingModalProps extends BAIModalProps {
 
 const SchedulerSettingModal = ({
   onRequestClose,
-  open,
+  ...modalProps
 }: SchedulerSettingModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [isFetchingSchedulerOptions, setIsFetchingSchedulerOptions] =
     useState(false);
@@ -40,6 +39,7 @@ const SchedulerSettingModal = ({
 
   return (
     <BAIModal
+      {...modalProps}
       title={
         <BAIFlex align="center" gap="xxs">
           {t('settings.ConfigPerJobSchduler')}
@@ -49,7 +49,6 @@ const SchedulerSettingModal = ({
         </BAIFlex>
       }
       confirmLoading={isFetchingSchedulerOptions}
-      open={open}
       centered
       width={'auto'}
       onCancel={onRequestClose}

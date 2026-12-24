@@ -11,7 +11,9 @@ import {
   isAccountUserSetting,
   queueUserSettingWrite,
   rawToSetting,
+  sessionOpenedToursState,
   settingToRaw,
+  TOUR_FLAG_PREFIX,
   USER_SETTING_STORAGE_PREFIX,
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
@@ -98,7 +100,6 @@ interface GeneralSettings {
 export const useBAISettingUserState = <K extends keyof UserSettings>(
   name: K,
 ): [UserSettings[K], (newValue: SetStateAction<UserSettings[K]>) => void] => {
-  'use memo';
   return useAtom<UserSettings[K]>(SettingAtomFamily('user.' + name));
 };
 
@@ -110,15 +111,11 @@ export const useBAISettingUserState = <K extends keyof UserSettings>(
  */
 export const useHasStoredUserSetting = <K extends keyof UserSettings>(
   name: K,
-): boolean => {
-  'use memo';
-  return useAtomValue(HasStoredSettingAtomFamily(name));
-};
+): boolean => useAtomValue(HasStoredSettingAtomFamily(name));
 
 export const useBAISettingGeneralState = <K extends keyof GeneralSettings>(
   name: K,
 ): [GeneralSettings[K], (newValue: GeneralSettings[K]) => void] => {
-  'use memo';
   return useAtom(SettingAtomFamily('general.' + name));
 };
 
@@ -147,26 +144,32 @@ const isAccountParam = (param: string) => {
   return namespace === 'user' && isAccountUserSetting(name);
 };
 
-const TOUR_FLAG_PREFIX = 'has_opened_tour_';
-
 const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
-      // Without the account document a dismissal cannot be stored, so a tour
-      // reads as already opened and never shows.
-      if (
-        name.startsWith(TOUR_FLAG_PREFIX) &&
-        get(myAppConfigState).status !== 'loaded'
-      )
-        return true;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        // Without the account document a dismissal cannot be stored, so a tour
+        // reads as already opened and never shows.
+        if (
+          get(myAppConfigState).status !== 'loaded' ||
+          get(sessionOpenedToursState).has(name)
+        )
+          return true;
+      }
       return get(accountUserSettingsAtom)[name] ?? null;
     },
-    (get, _set, newValueOrUpdater: any) => {
+    (get, set, newValueOrUpdater: any) => {
       const current = get(accountUserSettingsAtom);
       const newValue =
         typeof newValueOrUpdater === 'function'
           ? newValueOrUpdater(current[name] ?? null)
           : newValueOrUpdater;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        const opened = new Set(get(sessionOpenedToursState));
+        if (newValue === true) opened.add(name);
+        else opened.delete(name);
+        set(sessionOpenedToursState, opened);
+      }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (
         _.isEqual(current[name], newValue) &&

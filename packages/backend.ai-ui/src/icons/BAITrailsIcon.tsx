@@ -12,7 +12,6 @@ const BAITrailsIcon: React.FC<BAITrailsIconProps> = ({
   'aria-label': ariaLabel = 'trails',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

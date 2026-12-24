@@ -51,7 +51,6 @@ const BAIFlex = React.forwardRef<HTMLDivElement, BAIFlexProps>(
     },
     ref,
   ) => {
-    'use memo';
     const getGapSize = (size: GapSize | undefined) => {
       if (size === undefined) return '0px';
       return typeof size === 'string' ? BAI_FLEX_GAP_VAR[size] : `${size}px`;

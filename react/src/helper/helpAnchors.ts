@@ -19,7 +19,7 @@ import type { RouteScope } from './pathBuilder';
  * each page's `?tab=` values; unmapped routes fall back to the index page.
  */
 
-export interface HelpAnchorEntry {
+interface HelpAnchorEntry {
   /** Route menu key (`useCurrentMenuKey()`); `''` is the root route. */
   path: string;
   /** Route scope this entry overrides, for a menu key shared across scopes. */
@@ -36,7 +36,7 @@ export const helpAnchors: ReadonlyArray<HelpAnchorEntry> =
   helpAnchorsData.entries as ReadonlyArray<HelpAnchorEntry>;
 
 /** `docPage` plus its `#anchor`, the form appended to the manual base URL. */
-export const helpAnchorTarget = (entry: HelpAnchorEntry): string =>
+const helpAnchorTarget = (entry: HelpAnchorEntry): string =>
   entry.anchor ? `${entry.docPage}#${entry.anchor}` : entry.docPage;
 
 // A scoped entry is keyed `<scope> <menuKey>`; a space never occurs in a menu key.

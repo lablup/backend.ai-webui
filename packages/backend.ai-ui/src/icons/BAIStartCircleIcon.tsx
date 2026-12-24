@@ -12,7 +12,6 @@ const BAIStartCircleIcon: React.FC<BAIStartCircleIconProps> = ({
   'aria-label': ariaLabel = 'start',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

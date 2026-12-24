@@ -6,7 +6,6 @@ import { message } from '../app-shim';
 // Ticket 34: `Form` is the self-hosted engine (was the antd SHIM).
 import { Form, type FormInstance } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
 import {
@@ -14,6 +13,7 @@ import {
   BAIModalProps,
   useErrorMessageResolver,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,6 @@ const SignoutModal: React.FC<SignoutModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const formRef = useRef<FormInstance>(null);
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -69,6 +68,8 @@ const SignoutModal: React.FC<SignoutModalProps> = ({
       centered
       width={450}
       open={open}
+      // Only the content unmounts (form reset); SignoutModal stays mounted so its mutate callbacks run after a close.
+      unmountOnClose
       onOk={handleOk}
       okText={t('login.LeaveService')}
       okButtonProps={{ danger: true }}

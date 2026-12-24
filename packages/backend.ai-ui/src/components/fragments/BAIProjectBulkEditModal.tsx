@@ -20,7 +20,6 @@ const BAIProjectBulkEditModal = ({
   selectedProjectFragments,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [form] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);

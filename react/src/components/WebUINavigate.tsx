@@ -9,7 +9,6 @@ import { Navigate, NavigateProps } from 'react-router-dom';
 
 interface WebUINavigateProps extends NavigateProps {}
 const WebUINavigate: React.FC<WebUINavigateProps> = ({ ...props }) => {
-  'use memo';
   useSuspendedBackendaiClient();
   return <Navigate {...props} />;
 };

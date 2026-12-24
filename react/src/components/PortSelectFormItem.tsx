@@ -23,7 +23,6 @@ const PortSelectFormItem: React.FC<Props> = ({
   name = 'ports',
   ...formItemProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   return (
@@ -137,7 +136,6 @@ export const PortToken: React.FC<PortTokenProps> = ({
   children,
   ...tokenProps
 }) => {
-  'use memo';
   return (
     <Token
       {...tokenProps}
@@ -147,7 +145,7 @@ export const PortToken: React.FC<PortTokenProps> = ({
   );
 };
 
-export const isValidPortStr = (portStr: string) => {
+const isValidPortStr = (portStr: string) => {
   // consider range as valid
   if (isPortRangeStr(portStr)) {
     const splitPortRange = portStr.split(':');
@@ -163,7 +161,7 @@ export const isValidPortStr = (portStr: string) => {
   return false;
 };
 
-export const isPortRangeStr = (portRange: string) => {
+const isPortRangeStr = (portRange: string) => {
   const splitPortRange = portRange.split(':');
   if (splitPortRange.length === 2) {
     const [start, end] = splitPortRange.map((v) => parseInt(v));
@@ -172,7 +170,7 @@ export const isPortRangeStr = (portRange: string) => {
   return false;
 };
 
-export const parsePortRangeToNumbers = (portRange: string) => {
+const parsePortRangeToNumbers = (portRange: string) => {
   const [start, end] = portRange.split(':').map((v) => parseInt(v));
   return _.range(start, end + 1);
 };

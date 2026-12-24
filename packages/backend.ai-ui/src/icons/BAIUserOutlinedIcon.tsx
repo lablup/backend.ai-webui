@@ -12,7 +12,6 @@ const BAIUserOutlinedIcon: React.FC<BAIUserOutlinedIconProps> = ({
   'aria-label': ariaLabel = 'user',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

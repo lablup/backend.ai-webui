@@ -2,7 +2,7 @@
 // `scopedProjectsV2` instead of the domain-admin-only
 // `domainV2.projects`, so the Model Store page no longer falls back to the
 // "Model Store project not found" banner.
-import { loginAsUser, navigateTo } from '../../utils/test-util';
+import { loginAsUser } from '../../utils/test-util';
 import { test, expect } from '@playwright/test';
 
 test.describe(
@@ -17,25 +17,32 @@ test.describe(
     ],
   },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
-    });
-
     test('User can open the Model Store page without a project error', async ({
       page,
+      request,
     }) => {
-      const projectQueryResponse = page.waitForResponse(
-        (response) =>
+      // Read each body as it lands: a boot that reloads the page discards the
+      // earlier document's bodies, so a later `response.json()` can fail.
+      const projectQueryBodies: any[] = [];
+      page.on('response', (response) => {
+        if (
           response.url().includes('/gql') &&
           (response.request().postData() ?? '').includes(
             'useModelStoreProjectQuery',
-          ),
-      );
+          )
+        ) {
+          response.json().then(
+            (body) => projectQueryBodies.push(body),
+            () => {},
+          );
+        }
+      });
 
-      await navigateTo(page, 'model-store');
+      await loginAsUser(page, request, { path: 'model-store' });
       await expect(page).toHaveURL(/\/model-store(\?|$)/);
 
-      const projectQueryBody = await (await projectQueryResponse).json();
+      await expect.poll(() => projectQueryBodies.length).toBeGreaterThan(0);
+      const projectQueryBody = projectQueryBodies.at(-1);
       expect(projectQueryBody.errors).toBeUndefined();
       expect(
         projectQueryBody.data?.scopedProjectsV2?.edges?.length ?? 0,

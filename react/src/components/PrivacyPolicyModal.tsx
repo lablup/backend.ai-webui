@@ -2,12 +2,16 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import SanitizedHtml from './SanitizedHtml';
 import './documentProse.css';
-import { BAISkeleton, BAIModal, BAIModalProps } from 'backend.ai-ui';
-import { Suspense, useMemo } from 'react';
+import {
+  BAISkeleton,
+  BAIModal,
+  BAIModalProps,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface PrivacyPolicyModalProps extends BAIModalProps {
@@ -22,12 +26,11 @@ const RenderPrivacyPolicyHtml = () => {
     globalThis.navigator.language.split('-')[0] === 'ko'
       ? 'ko'
       : 'en';
-  const language = useMemo(() => {
-    if (!selectedLanguage) {
-      return defaultLanguage;
-    }
-    return selectedLanguage === 'ko' ? 'ko' : 'en';
-  }, [selectedLanguage, defaultLanguage]);
+  const language = !selectedLanguage
+    ? defaultLanguage
+    : selectedLanguage === 'ko'
+      ? 'ko'
+      : 'en';
 
   const { data } = useSuspenseTanQuery({
     queryKey: ['privacyPolicy', language],
@@ -52,7 +55,6 @@ const PrivacyPolicyModal = ({
   onRequestClose,
   ...props
 }: PrivacyPolicyModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIModal

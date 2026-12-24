@@ -12,7 +12,6 @@ const BAIGaudiIcon: React.FC<BAIGaudiIconProps> = ({
   'aria-label': ariaLabel = 'gaudi',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

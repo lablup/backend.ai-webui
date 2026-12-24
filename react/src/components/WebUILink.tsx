@@ -21,7 +21,6 @@ const resolveHref = (to: LinkProps['to']): string => {
 };
 
 const WebUILink: React.FC<WebUILinkProps> = ({ ...props }) => {
-  'use memo';
   const hasActiveErrorBoundary = useHasActiveErrorBoundary();
 
   // After any error boundary has been triggered, the React tree may still

@@ -50,7 +50,6 @@ export const memoryMetricOf = (slotKey: string) =>
 
 /** The memory metrics the manager reports (`mem`, `cuda_mem`, …). */
 export const useReportedMemoryMetrics = (): ReadonlySet<string> => {
-  'use memo';
   const { container_utilization_metric_metadata } =
     useLazyLoadQuery<MemoryInUseNoteMetricNamesQuery>(
       graphql`
@@ -165,16 +164,13 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
  * a line under that slot's statistic. Nothing with nothing allocated; a failed
  * query shows nothing until the next refresh.
  */
-const MemoryInUseNote: React.FC<MemoryInUseNoteProps> = (props) => {
-  'use memo';
-  return (
-    // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-    <ErrorBoundary fallbackRender={() => null} resetKeys={[props.fetchKey]}>
-      <Suspense fallback={null}>
-        <MemoryInUseNoteContent {...props} />
-      </Suspense>
-    </ErrorBoundary>
-  );
-};
+const MemoryInUseNote: React.FC<MemoryInUseNoteProps> = (props) => (
+  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+  <ErrorBoundary fallbackRender={() => null} resetKeys={[props.fetchKey]}>
+    <Suspense fallback={null}>
+      <MemoryInUseNoteContent {...props} />
+    </Suspense>
+  </ErrorBoundary>
+);
 
 export default MemoryInUseNote;

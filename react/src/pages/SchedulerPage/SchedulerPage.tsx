@@ -74,7 +74,6 @@ const FairShareErrorFallback: React.FC<{
   isInvalidURLParameterError: boolean;
   onReset: () => void;
 }> = ({ isInvalidURLParameterError, onReset }) => {
-  'use memo';
   const { t } = useTranslation();
   const [, setStepQueryParams] = useQueryStates(
     {

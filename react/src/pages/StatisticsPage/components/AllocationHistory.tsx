@@ -23,7 +23,6 @@ const periodParam = parseAsStringLiteral(['1D', '1W'] as const).withDefault(
 );
 
 const AllocationHistory: React.FC = () => {
-  'use memo';
   const [selectedPeriod, setSelectedPeriod] = useQueryState(
     'period',
     periodParam,

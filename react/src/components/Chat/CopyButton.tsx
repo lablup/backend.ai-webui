@@ -33,7 +33,6 @@ const CopyButton: React.FC<CopyButtonProps> = ({
   variant,
   ...props
 }) => {
-  'use memo';
   const [isCopied, setIsCopied] = useState(false);
   const { t } = useTranslation();
 

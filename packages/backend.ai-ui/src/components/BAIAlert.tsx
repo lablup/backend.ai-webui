@@ -121,9 +121,8 @@ export const toBannerProps = ({
   };
 };
 
-const BAIAlert: React.FC<BAIAlertProps> = ({ children, ...alertProps }) => {
-  'use memo';
-  return <Banner {...toBannerProps(alertProps)}>{children}</Banner>;
-};
+const BAIAlert: React.FC<BAIAlertProps> = ({ children, ...alertProps }) => (
+  <Banner {...toBannerProps(alertProps)}>{children}</Banner>
+);
 
 export default BAIAlert;

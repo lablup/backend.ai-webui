@@ -24,7 +24,6 @@ export interface BAIBackButtonProps {
 }
 
 const BAIBackButton = ({ to, options }: BAIBackButtonProps) => {
-  'use memo';
   const navigate = useNavigate();
   const { t } = useBAIi18n();
   const label = t('general.button.Back');

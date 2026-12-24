@@ -12,7 +12,6 @@ const BAIPurgeIcon: React.FC<BAIPurgeIconProps> = ({
   'aria-label': ariaLabel = 'purge',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

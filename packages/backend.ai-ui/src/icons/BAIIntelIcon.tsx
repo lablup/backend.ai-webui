@@ -12,7 +12,6 @@ const BAIIntelIcon: React.FC<BAIIntelIconProps> = ({
   'aria-label': ariaLabel = 'intel',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

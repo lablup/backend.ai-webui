@@ -12,7 +12,6 @@ const BAIFileBrowserIcon: React.FC<BAIFileBrowserIconProps> = ({
   'aria-label': ariaLabel = 'file browser',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

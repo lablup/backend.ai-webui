@@ -89,7 +89,7 @@ const DASHBOARD_COLUMN_BREAKPOINTS: BAIBoardProps['columnBreakpoints'] = [
   { minWidth: 3600, columns: 12 },
 ];
 
-export interface DashboardPanelBoardProps {
+interface DashboardPanelBoardProps {
   page: PanelPage;
   /** The project in the URL path; `null` on the superadmin page (ADR 0001). */
   project: ProjectContextOrNull;
@@ -114,22 +114,19 @@ const WithResourceGroups: React.FC<{
   scope: DashboardScope;
   fallback: React.ReactNode;
   children: React.ReactNode;
-}> = ({ scope, fallback, children }) => {
-  'use memo';
-  return (
-    // A failed lookup leaves the cards on their saved groups instead of failing the page.
-    <ErrorBoundary
-      fallbackRender={() => children}
-      resetKeys={[JSON.stringify(scope)]}
-    >
-      <Suspense fallback={fallback}>
-        <DashboardResourceGroupsProvider scope={scope}>
-          {children}
-        </DashboardResourceGroupsProvider>
-      </Suspense>
-    </ErrorBoundary>
-  );
-};
+}> = ({ scope, fallback, children }) => (
+  // A failed lookup leaves the cards on their saved groups instead of failing the page.
+  <ErrorBoundary
+    fallbackRender={() => children}
+    resetKeys={[JSON.stringify(scope)]}
+  >
+    <Suspense fallback={fallback}>
+      <DashboardResourceGroupsProvider scope={scope}>
+        {children}
+      </DashboardResourceGroupsProvider>
+    </Suspense>
+  </ErrorBoundary>
+);
 
 /**
  * A dashboard page's board under the dashboard bar (board tabs and refresh). Moving and resizing work at

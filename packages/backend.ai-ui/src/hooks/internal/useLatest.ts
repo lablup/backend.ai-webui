@@ -13,7 +13,6 @@ import { useRef, useState } from 'react';
  * this util exists so the ported hooks keep ahooks' exact timing.
  */
 export function useLatest<T>(value: T) {
-  'use memo';
   const ref = useRef(value);
   // eslint-disable-next-line react-hooks/refs -- see the doc comment: ahooks' `useLatest` contract is a render-time refresh. Nothing reads this during render; it exists so callbacks invoked later see the newest value.
   ref.current = value;
@@ -32,7 +31,6 @@ export function useLatest<T>(value: T) {
 export function useLatestCallback<Args extends unknown[], Return>(
   fn: (...args: Args) => Return,
 ) {
-  'use memo';
   const fnRef = useLatest(fn);
   const [stableFn] = useState(
     () =>

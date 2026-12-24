@@ -13,9 +13,8 @@
  spellings the adapter layer uses elsewhere.
 */
 import { KeypairResourcePolicySelectQuery } from '../../../__generated__/KeypairResourcePolicySelectQuery.graphql';
-import { localeCompare } from '../../../helper';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';
-import { BAISelect, useControllableValue } from 'backend.ai-ui';
+import { BAISelect, localeCompare, useControllableValue } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +33,6 @@ interface KeypairResourcePolicySelectProps {
 const KeypairResourcePolicySelect: React.FC<
   KeypairResourcePolicySelectProps
 > = ({ disabled, loading, style, ...selectProps }) => {
-  'use memo';
   const { t } = useTranslation();
   // An undefined `value` leaves the select uncontrolled.
   const [value, setValue] = useControllableValue<string>(

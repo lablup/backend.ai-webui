@@ -12,7 +12,6 @@ const BAIModelStoreIcon: React.FC<BAIModelStoreIconProps> = ({
   'aria-label': ariaLabel = 'model store',
   ...props
 }) => {
-  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

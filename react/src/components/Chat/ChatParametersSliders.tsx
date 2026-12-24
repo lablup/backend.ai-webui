@@ -41,7 +41,6 @@ export const ChatParameterSliderFormItem = ({
   description,
   disabled,
 }: ChatParameterSliderFormItemProps & { disabled: boolean }) => {
-  'use memo';
   return (
     <BAIFormItem
       label={
@@ -128,7 +127,6 @@ export const ChatParametersSliders = ({
     parameters: ChatParameters,
   ) => void;
 }) => {
-  'use memo';
   const currentParameters = useRef<ChatParameters>(
     Object.keys(parameters).length > 0 ? parameters : DEFAULT_CHAT_PARAMETERS,
   );

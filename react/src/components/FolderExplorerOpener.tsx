@@ -67,7 +67,6 @@ const FolderExplorerOpener = () => {
 export default FolderExplorerOpener;
 
 export const useFolderExplorerOpener = () => {
-  'use memo';
   const [, setFolderId] = useQueryState(
     'folder',
     // Push (nuqs defaults to replace), so Back closes a folder opened in-app.

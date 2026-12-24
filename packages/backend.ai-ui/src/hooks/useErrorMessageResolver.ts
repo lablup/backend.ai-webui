@@ -71,7 +71,6 @@ export type GetErrorMessageOptions = {
 };
 
 const useErrorMessageResolver = () => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const isErrorLike = (error: unknown): error is ErrorLike => {

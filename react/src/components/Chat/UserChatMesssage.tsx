@@ -17,7 +17,6 @@ export const UserChatMessage: React.FC<UserChatMessageProps> = ({
   isStreaming,
   placement,
 }) => {
-  'use memo';
   return (
     <ChatMessage
       key={message.id}

@@ -18,6 +18,5 @@ export const diagnosticsBadgeSeverityAtom = atom<BadgeSeverity>(null);
  * Hook to read the current diagnostics badge severity from the sidebar.
  */
 export function useDiagnosticsBadgeSeverity(): BadgeSeverity {
-  'use memo';
   return useAtomValue(diagnosticsBadgeSeverityAtom);
 }

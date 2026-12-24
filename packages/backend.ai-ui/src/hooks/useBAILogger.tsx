@@ -190,8 +190,6 @@ export class ContextualLogger {
 export type BAILogger = Logger;
 
 const useBAILogger = () => {
-  // It calls no hook and is also called outside render, where compiled code has no cache.
-  'use no memo';
   return { logger: Logger.getInstance() };
 };
 

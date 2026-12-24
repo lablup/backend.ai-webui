@@ -6,14 +6,13 @@ import { useHighlight } from '../../hooks/useHighlight';
 import SanitizedHtml from '../SanitizedHtml';
 import { HTMLAttributes, memo } from 'react';
 
-export interface SyntaxHighlighterProps extends HTMLAttributes<HTMLDivElement> {
+interface SyntaxHighlighterProps extends HTMLAttributes<HTMLDivElement> {
   children: string;
   language: string;
 }
 
 export const SyntaxHighlighter = memo<SyntaxHighlighterProps>(
   ({ children, language, ...props }) => {
-    'use memo';
     const { data, isLoading } = useHighlight(children, language);
 
     return (
