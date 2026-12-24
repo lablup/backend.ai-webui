@@ -1,0 +1,11 @@
+{
+  "base": "refactor/gh-12307-pages",
+  "head": "refactor/gh-12308-backend-ai-ui",
+  "baseSha": "4cec3923bc90dfba4ec3146c603443fd1a4d2763",
+  "headSha": "5a51f598dd802985442c2e23ef8b5b0e8991da29",
+  "adrs": [],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
