@@ -17,7 +17,6 @@ import { useResetPageOn } from './useResetPageOn';
 import { BAIAuditLogNodes, filterOutNullAndUndefined } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import 'react-relay';
 
 const PANEL_COLUMN_KEYS = [
   'createdAt',

@@ -16,7 +16,6 @@ import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
 import { filterOutNullAndUndefined } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
-import 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 /**

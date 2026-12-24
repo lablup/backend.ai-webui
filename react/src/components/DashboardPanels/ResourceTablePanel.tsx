@@ -17,7 +17,6 @@ import { BAISkeleton, BAITable } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import 'react-relay';
 
 export interface ResourceTablePanelProps {
   descriptor: PanelDescriptor;
