@@ -1,27 +1,27 @@
 {
-  "base": "feat/gh-12261-query-retention",
+  "base": "main",
   "head": "feat/gh-12287-dashboard-reopen",
-  "baseSha": "e5f4718ed3781048ab2dcbb4c1bf28991eab305b",
-  "headSha": "a919a881b798dbaf93f2605096f6f0b3bd793edd",
+  "baseSha": "1c9aae1a09b7e2184241675b715639c3e8ad8856",
+  "headSha": "52bf2148d92d434829505d96ad2c0b0cef12012f",
   "adrs": [
     {
       "id": "0063",
-      "status": "modified",
+      "status": "added",
       "title": "Query result retention between pages",
       "files": {
         "en": {
           "path": "adr/0063-query-result-retention-between-pages.md",
-          "status": "modified"
+          "status": "added"
         },
         "ko": {
           "path": "adr/0063-query-result-retention-between-pages.ko.md",
-          "status": "modified"
+          "status": "added"
         }
       }
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }
