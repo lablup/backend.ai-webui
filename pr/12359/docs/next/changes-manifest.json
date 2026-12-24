@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T14:39:50.113Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 4,
+        "changes": 26,
+        "added": 4,
+        "modified": 20,
+        "removed": 2,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "cluster_session",
+          "title": "Cluster Session",
+          "status": "modified",
+          "url": "next/en/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "21bd573fd180",
+            "fdb875844e1f",
+            "bb33e9ad2e73",
+            "3704247200df"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "e4be6502b227"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 4,
+            "modified": 14,
+            "removed": 2,
+            "images": 0,
+            "total": 20
+          },
+          "fingerprints": [
+            "a6041a8413c9",
+            "12d6665363a4",
+            "02ab8e76187d",
+            "b0f28b6eccf7",
+            "48ef5dd99d8c",
+            "4222ef5a6819",
+            "64d767bc58bd",
+            "8f87747d240c",
+            "02c9c2565392",
+            "83c72f9f668d",
+            "42933ea39efc",
+            "92d80674720e",
+            "528362d070cb",
+            "9383f9fccbb1",
+            "fb2852b378af",
+            "db8ceb5d4200",
+            "72db0471660d",
+            "7d6e5d365429",
+            "182727c50a5a",
+            "0aaa5f3bea2e"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "97e287a85589"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 5,
+        "changes": 61,
+        "added": 5,
+        "modified": 53,
+        "removed": 3,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "cluster_session",
+          "title": "クラスターセッション",
+          "status": "modified",
+          "url": "next/ja/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 8,
+            "removed": 0,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "9784fda1611b",
+            "a9c3db181bad",
+            "a8b5f97d287b",
+            "bd6d79b309dc",
+            "8954eb5807d5",
+            "e145578230b3",
+            "67da483a90cb",
+            "884c2f1e1d61"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2e743a6b420e"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "セッションページ",
+          "status": "modified",
+          "url": "next/ja/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "4bd74fd525be",
+            "cb090e26b6f6"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 5,
+            "modified": 41,
+            "removed": 3,
+            "images": 0,
+            "total": 49
+          },
+          "fingerprints": [
+            "41f417afe93d",
+            "73bf833278e1",
+            "31afbfd2be87",
+            "1a2a2e1efe8a",
+            "752c72e68113",
+            "c33003c4ca95",
+            "97e3ed489c20",
+            "a848582c30cd",
+            "567f464df31c",
+            "44f04bd17ca7",
+            "2d6c03fb9abe",
+            "fb2250137338",
+            "371672d7ca34",
+            "243ba9c1e505",
+            "e949abc8b7d1",
+            "8571b8e49c9e",
+            "c1e933f0bd51",
+            "06ecc6e5f837",
+            "a9796db48de0",
+            "ad0b40664a7d",
+            "b210fe44b481",
+            "177beda91544",
+            "8fd51fb1f64d",
+            "2ded053a6ad2",
+            "efd78b0f97de",
+            "80c9a18aa7b4",
+            "979c98ab4b90",
+            "928d37d69b3b",
+            "4037c01fe015",
+            "f01a5b2a7e17",
+            "7c6e4acee3c9",
+            "f113818dc6c9",
+            "be6d6e07454b",
+            "79a37e515331",
+            "136b8a7e0637",
+            "b497ed002ea2",
+            "b1e3d4a7978a",
+            "54ce7ad90462",
+            "2a54a005042d",
+            "091d3f4bf9d3",
+            "8a0f4dd35262",
+            "76c7718d2195",
+            "1f18109fa45e",
+            "bfe180dfe035",
+            "60d30079e84e",
+            "c6e7986e88f2",
+            "8373a51d8eb6",
+            "10514a038a3c",
+            "396e93e8b2fc"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "f4081897a807"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 5,
+        "changes": 44,
+        "added": 5,
+        "modified": 36,
+        "removed": 3,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "cluster_session",
+          "title": "클러스터 세션",
+          "status": "modified",
+          "url": "next/ko/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 7,
+            "removed": 0,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "0d846176d923",
+            "2f225bd95985",
+            "e03ce874064a",
+            "d1c44213f0b2",
+            "cdae658bf67f",
+            "8160459a47f6",
+            "43876cb4f3f7"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "7b07a0987677"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "세션 페이지",
+          "status": "modified",
+          "url": "next/ko/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "ddd900522b52",
+            "7659d03fe0ae",
+            "f1d24f506b91"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 5,
+            "modified": 24,
+            "removed": 3,
+            "images": 0,
+            "total": 32
+          },
+          "fingerprints": [
+            "4c6b2acf4a37",
+            "8c733f0e716d",
+            "b0b47fb3483c",
+            "5bfa68a2c70f",
+            "d92f3f2094cb",
+            "bafba06e0edf",
+            "d8ae0545cb80",
+            "f144716f1247",
+            "6d63a0778567",
+            "eb43e745cfe7",
+            "342e34033cf4",
+            "50ecd4ecafc1",
+            "337ccbf90c14",
+            "5d5004afa720",
+            "49b11ad85f88",
+            "a9b64dd72ec1",
+            "6af097db0c68",
+            "6266aa11f2b3",
+            "5e2a2453ded9",
+            "2b027add2605",
+            "db179086cab8",
+            "7eb0eedf11c0",
+            "65e2183657c9",
+            "ebc6bbda276b",
+            "c0c591658dde",
+            "7d38ec98ded4",
+            "30130ebcffc6",
+            "6d636f312ba0",
+            "58b109aec383",
+            "42a6f12d2aef",
+            "3fcd18b459e8",
+            "e6678e052bcc"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "7f9da8c06941"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 5,
+        "changes": 81,
+        "added": 5,
+        "modified": 73,
+        "removed": 3,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "cluster_session",
+          "title": "เซสชันคลัสเตอร์",
+          "status": "modified",
+          "url": "next/th/cluster_session.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/cluster_session/cluster_session.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "baecf2de305b",
+            "4e661d5199b0",
+            "f5cd020ee912",
+            "1bd60928ed75",
+            "d7d29498ff8e",
+            "bd6e520a7056"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2d237fad772d"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "หน้าเซสชัน",
+          "status": "modified",
+          "url": "next/th/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "0a051501cc64",
+            "7045e81f0c92"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 5,
+            "modified": 63,
+            "removed": 3,
+            "images": 0,
+            "total": 71
+          },
+          "fingerprints": [
+            "e044fd58af28",
+            "540efbdb0a73",
+            "a011400c2055",
+            "b70433c3145b",
+            "d0ed13ff8580",
+            "23549c56412b",
+            "a78fca48ce1a",
+            "9adac3a25ee1",
+            "7e7b53ecaac1",
+            "2be9d209e54c",
+            "301d11a9921c",
+            "5516f5125506",
+            "faa865003b12",
+            "122a897a7336",
+            "76c2abcbdf1f",
+            "90e8ec75b02b",
+            "d909f8cc58db",
+            "9edd243cdfaa",
+            "f28736a146b6",
+            "df29a568ecb4",
+            "6c26b9efa8d6",
+            "88de4e0fccbd",
+            "a8d6aa08a4b4",
+            "d55fcbe93e00",
+            "0608b5789769",
+            "c53de545b161",
+            "b38114ca9932",
+            "8cced4f1114b",
+            "35260cc6857f",
+            "be23413eded2",
+            "c777e35f1a55",
+            "7654555a9da0",
+            "4d178bd03ff8",
+            "377f1c5a7d90",
+            "4d607b28d3f5",
+            "1b9ef97b8447",
+            "12db5bafc675",
+            "b59c393b2792",
+            "2bfe1ecad658",
+            "8bee505f3b1d",
+            "babe3760061e",
+            "33986bf295ca",
+            "565ccd454fca",
+            "c7f86aef95ef",
+            "3ded1196f1a7",
+            "c0d2cb006b8d",
+            "fd4ec85b0ced",
+            "76acd88e7f0c",
+            "6f59fe91db7e",
+            "1e3a2ed8debe",
+            "a7e6267c29d1",
+            "3442f7ef8b9c",
+            "3bf616325cd1",
+            "f7a10a268cfe",
+            "21259c801461",
+            "5b7da232116a",
+            "378024c78a4f",
+            "b27b01f46fc1",
+            "ffd63c3b6dbb",
+            "f70a9e59f4f3",
+            "fc21f0150658",
+            "16975d29c55f",
+            "aaef72e9a0d5",
+            "c6c3628420e7",
+            "719a67488a3f",
+            "df764c59064f",
+            "1e237692b8a8",
+            "9a2f51ab2f1b",
+            "141fed1d8d1e",
+            "261ccb4f29e5",
+            "a670eb6f0c27"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "899d4ac74fdf"
+          ]
+        }
+      ]
+    }
+  }
+}
