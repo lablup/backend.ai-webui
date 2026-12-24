@@ -3,6 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { preloadMainLayout } from './components/MainLayout/lazyMainLayout';
+import { buildPath } from './helper/pathBuilder';
+import { preloadRoute } from './helper/routePreload';
 
 const ignore = () => {};
 
@@ -13,7 +15,10 @@ const ignore = () => {};
  */
 export function preloadAfterSignIn() {
   preloadMainLayout().catch(ignore);
-  import('./pages/DashboardPage/DashboardPage').catch(ignore);
+  // The page the URL asks for, or the dashboard behind `/` and its redirects.
+  if (!preloadRoute(globalThis.location.pathname)) {
+    preloadRoute(buildPath('project', 'dashboard', '_'));
+  }
   import('./components/FolderExplorerOpener').catch(ignore);
   import('./components/FolderInvitationResponseModalOpener').catch(ignore);
   import('./components/FileUploadManager').catch(ignore);

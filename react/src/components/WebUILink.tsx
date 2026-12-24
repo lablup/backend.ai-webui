@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { preloadRoute } from '../helper/routePreload';
 import { useHasActiveErrorBoundary } from '../hooks/useActiveErrorBoundary';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -47,7 +48,20 @@ const WebUILink: React.FC<WebUILinkProps> = ({ ...props }) => {
     );
   }
 
-  return <Link {...props} />;
+  // Hover and focus come 100-300 ms before the click (ADR 0062).
+  return (
+    <Link
+      {...props}
+      onPointerEnter={(e) => {
+        preloadRoute(props.to);
+        props.onPointerEnter?.(e);
+      }}
+      onFocus={(e) => {
+        preloadRoute(props.to);
+        props.onFocus?.(e);
+      }}
+    />
+  );
 };
 
 export default WebUILink;
