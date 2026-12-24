@@ -214,3 +214,13 @@ it("adds nothing to a site without sections", async () => {
       .some((f) => f.startsWith("sections")),
   );
 });
+
+it("keeps the category in the breadcrumb of a site without sections", async () => {
+  const web = await build(
+    "\n    - category: The backup page\n      items:\n        - path: ops/backup.md\n",
+  );
+  assert.match(
+    fs.readFileSync(path.join(web, "en/ops/backup/index.html"), "utf-8"),
+    /breadcrumb__item--category">The backup page</,
+  );
+});

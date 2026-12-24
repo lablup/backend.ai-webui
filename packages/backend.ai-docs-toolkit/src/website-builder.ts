@@ -692,6 +692,7 @@ function breadcrumbParents(
   );
   const section = sectionLinks.find((link) => link.current);
   const indexSlug = group?.indexPath && pageSlug(group.indexPath, pageUrls);
+  if (!section && !indexSlug) return [{ title: category }];
   return [
     {
       title: section?.title ?? "",
