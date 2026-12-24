@@ -87,7 +87,7 @@ const submit = async () => {
     MockPayloadGenerator.generate(operation, {
       GroupConnection: () => ({
         edges: ['a', 'b'].map((id) => ({
-          node: { id, row_id: id, name: `project-${id}` },
+          node: { id, row_id: `row-${id}`, name: `project-${id}` },
         })),
       }),
     }),

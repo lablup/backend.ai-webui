@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8e7afe7059ff641c9c33855951d147ee>>
+ * @generated SignedSource<<204310b54e9b23dce31f3535f1fcecef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -116,6 +116,13 @@ return {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
+                    "name": "id",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
                     "name": "name",
                     "storageKey": null
                   },
@@ -124,13 +131,6 @@ return {
                     "args": null,
                     "kind": "ScalarField",
                     "name": "row_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
                     "storageKey": null
                   }
                 ],
@@ -145,7 +145,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f71c214bdf4cef43a59df1f78d8d9fcf",
+    "cacheID": "d41ab250238195152dac4f7d68aa0e7d",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -189,7 +189,7 @@ return {
     },
     "name": "BAIProjectBulkEditModalTestQuery",
     "operationKind": "query",
-    "text": "query BAIProjectBulkEditModalTestQuery {\n  group_nodes(first: 2) {\n    edges {\n      node {\n        ...BAIProjectBulkEditModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on GroupNode {\n  name\n  row_id\n}\n"
+    "text": "query BAIProjectBulkEditModalTestQuery {\n  group_nodes(first: 2) {\n    edges {\n      node {\n        ...BAIProjectBulkEditModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on GroupNode {\n  id\n  name\n  row_id\n}\n"
   }
 };
 })();

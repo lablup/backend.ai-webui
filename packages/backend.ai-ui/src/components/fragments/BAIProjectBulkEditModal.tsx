@@ -15,7 +15,7 @@ import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
   selectedProjectFragments: BAIProjectBulkEditModalFragment$key;
-  /** Called after `onCancel` when some projects were saved, with their `row_id`s. */
+  /** Called after `onCancel` when some projects were saved, with their `id`s. */
   onCancelAfterPartialSave?: (savedProjectIds: Array<string>) => void;
 }
 
@@ -47,6 +47,7 @@ const BAIProjectBulkEditModal = ({
     graphql`
       fragment BAIProjectBulkEditModalFragment on GroupNode
       @relay(plural: true) {
+        id
         name
         row_id
       }
@@ -75,10 +76,10 @@ const BAIProjectBulkEditModal = ({
           .then(async (values) => {
             const results = await Promise.allSettled(
               _.map(
-                _.compact(_.map(selectedProjects, (project) => project.row_id)),
-                async (id) => {
+                _.filter(selectedProjects, (project) => !!project.row_id),
+                async ({ id, row_id }) => {
                   const { modify_group } = await mutateProjectWithPromise({
-                    gid: id,
+                    gid: row_id ?? '',
                     props: {
                       resource_policy: values.resource_policy,
                     },
