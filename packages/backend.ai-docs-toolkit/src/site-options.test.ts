@@ -203,6 +203,14 @@ describe("diagrams and shared images", () => {
     );
   });
 
+  it("leaves a block in indented code alone and takes no indentation outside a list", () => {
+    for (const before of ["para\n\n    ", "- item\n\n      "]) {
+      const text = before + block("a.svg").replace("\n", "\n      ");
+      assert.deepEqual(problems(text), [text, []]);
+    }
+    assert.match(problems(`para\n\n   ${block("a.svg")}`)[0], /\n<figure/);
+  });
+
   it("reports a block that is not closed and keeps the text after it", () => {
     const [html, found] = problems(
       `<!-- diagram: a.svg -->\n\n## Kept\n\n${block("b.svg")}`,
@@ -214,6 +222,20 @@ describe("diagrams and shared images", () => {
 });
 
 describe("convertCallouts", () => {
+  it("reads a callout in a list, up to three columns in from its text", () => {
+    for (const [item, indent] of [
+      ["- a", 2],
+      ["- a", 4],
+      ["1. a", 4],
+      ["10. a", 4],
+      ["- a\n    - b", 8],
+    ] as const) {
+      const pad = " ".repeat(indent);
+      const html = convertCallouts(`${item}\n\n${pad}!!! note\n${pad}    x`);
+      assert.ok(html.includes(`\n${pad}<div class="admonition`), item);
+    }
+  });
+
   it("keeps tabs in code and takes no indentation outside a list", () => {
     const text = "!!! note\n    ```make\n    all:\n    \techo\n    ```";
     assert.match(convertCallouts(text), /\nall:\n\techo\n/);
@@ -245,6 +267,8 @@ describe("convertCallouts", () => {
     for (const text of [
       "```\n!!! note\n    x\n```",
       "para\n\n    !!! note\n        x",
+      "- item\n\n      !!! note\n          x",
+      "    - code\n\n      !!! note\n          x",
       '!!! note "open',
       "!!! wow, really",
       "!!!note",

@@ -15,7 +15,7 @@ import {
 } from "./markdown-extensions.js";
 
 const CALLOUT_RE = /^([ \t]*)!!![ \t]+([A-Za-z][\w-]*)(.*)$/;
-const LIST_ITEM_RE = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]/;
+const LIST_ITEM_RE = /^[ \t]*([-*+]|\d+[.)])([ \t]+)/;
 
 /** Columns of leading white space; a tab goes to the next multiple of 4. */
 function indentOf(line: string): number {
@@ -38,15 +38,28 @@ function dedent(line: string, columns: number): string {
   return " ".repeat(Math.max(0, at - columns)) + line.slice(i);
 }
 
-/** Whether an indented line at `index` belongs to a list and is not code. */
-function isInList(lines: readonly string[], index: number): boolean {
-  let indent = indentOf(lines[index]);
-  for (let i = index - 1; i >= 0 && indent > 0; i--) {
-    if (!lines[i].trim() || indentOf(lines[i]) >= indent) continue;
-    if (LIST_ITEM_RE.test(lines[i])) return true;
-    indent = indentOf(lines[i]);
+/**
+ * The column where the list item around an indented line starts its text, 0
+ * outside a list, or null when the line is indented code.
+ */
+function contentColumn(lines: readonly string[], index: number): number | null {
+  const indent = indentOf(lines[index]);
+  let outer = indent;
+  for (let i = index - 1; i >= 0 && outer > 0; i--) {
+    if (!lines[i].trim() || indentOf(lines[i]) >= outer) continue;
+    outer = indentOf(lines[i]);
+    const item = LIST_ITEM_RE.exec(lines[i]);
+    if (!item) continue;
+    // Text more than 4 columns after the marker is code inside the item.
+    const marker = outer + item[1].length;
+    const text =
+      marker + indentOf(lines[i].slice(item[0].length - item[2].length));
+    const column = text - marker > 4 ? marker + 1 : text;
+    if (column > indent) continue;
+    if (contentColumn(lines, i) === null) return null;
+    return indent - column > 3 ? null : column;
   }
-  return false;
+  return indent > 3 ? null : 0;
 }
 
 /**
@@ -66,11 +79,11 @@ export function convertCallouts(
     const open = inCode[i] ? null : CALLOUT_RE.exec(lines[i].trimEnd());
     const title = open && /"(.*)"\s*$/.exec(open[3]);
     const indent = indentOf(lines[i]);
-    const inList = open !== null && indent > 0 && isInList(lines, i);
+    const column = open && contentColumn(lines, i);
     if (
       !open ||
-      !/^[\w \t-]*$/.test(title ? open[3].slice(0, title.index) : open[3]) ||
-      (indent > 3 && !inList)
+      column === null ||
+      !/^[\w \t-]*$/.test(title ? open[3].slice(0, title.index) : open[3])
     ) {
       result.push(lines[i]);
       continue;
@@ -95,7 +108,7 @@ export function convertCallouts(
       title?.[1] ? ' style="text-transform:none"' : "",
     );
     // Outside a list, `convertIndentedNotes` would quote lines indented by 3.
-    const pad = inList ? " ".repeat(indent) : "";
+    const pad = column > 0 ? " ".repeat(indent) : "";
     result.push(
       ...block
         .join("\n")
@@ -123,7 +136,7 @@ export interface DiagramOptions {
 
 /**
  * Replace the lines of each diagram block by what `render` returns. A block
- * that cannot be read stays as written and is reported.
+ * that cannot be read stays as written and is reported; one in code is text.
  */
 function replaceDiagrams(
   markdown: string,
@@ -134,7 +147,11 @@ function replaceDiagrams(
   const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const open = inCode[i] ? null : DIAGRAM_OPEN_RE.exec(lines[i]);
+    const column =
+      !inCode[i] && DIAGRAM_MARK_RE.test(lines[i])
+        ? contentColumn(lines, i)
+        : null;
+    const open = column === null ? null : DIAGRAM_OPEN_RE.exec(lines[i]);
     const file = open?.[2] ?? "";
     const end = open
       ? lines.findIndex(
@@ -147,7 +164,7 @@ function replaceDiagrams(
     const close = end !== -1 && DIAGRAM_CLOSE_RE.test(lines[end]) ? end : -1;
     if (!open || close === -1) {
       if (open) report(`diagram: ${file} (no closing marker)`);
-      else if (!inCode[i] && DIAGRAM_MARK_RE.test(lines[i])) {
+      else if (column !== null) {
         report(`${lines[i].trim()} (not a diagram marker)`);
       }
       result.push(lines[i]);
@@ -163,7 +180,8 @@ function replaceDiagrams(
       const alt = /\balt=(["'])(.*?)\1/.exec(open[3] ?? "")?.[2];
       const name = path.posix.basename(file, path.posix.extname(file));
       result.push(
-        open[1] + render(file, alt || name.replace(/[-_]+/g, " ")),
+        (column ? open[1] : "") +
+          render(file, alt || name.replace(/[-_]+/g, " ")),
         "",
       );
     }
