@@ -36,6 +36,7 @@ import {
   DefaultChatTransport,
   convertToModelMessages,
   extractReasoningMiddleware,
+  generateId,
   streamText,
   wrapLanguageModel,
 } from 'ai';
@@ -432,6 +433,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             }
 
             return result.toUIMessageStreamResponse({
+              // Gives the stored answer the id of the one on screen.
+              generateMessageId: generateId,
               // Surface the model-reported output token count on the final
               // message so ChatTokenCounter can use the exact usage value for
               // TPS instead of the gpt-tokenizer estimate. Only emitted on the
@@ -544,7 +547,14 @@ const PureChatCard: React.FC<ChatCardProps> = ({
 
   useEffect(() => {
     if (chat.messages.length > 0) {
-      setMessages(chat.messages);
+      setMessages((shownMessages) => {
+        // An answer still streaming, stopped or failed is not stored.
+        const lastShown = shownMessages.at(-1);
+        return lastShown?.role === 'assistant' &&
+          !chat.messages.some(({ id }) => id === lastShown.id)
+          ? [...chat.messages, lastShown]
+          : chat.messages;
+      });
     }
   }, [setMessages, chat.messages]);
 
