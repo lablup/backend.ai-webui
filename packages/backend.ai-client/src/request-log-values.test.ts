@@ -20,12 +20,14 @@ describe('values stored for a request body', () => {
         items: [
           { key: 'A', value: 'v' },
           { variable: 'B', value: 'v' },
+          { presetId: 'C', value: 'v' },
         ],
       },
       {
         items: [
           { key: 'A', value: MASK },
           { variable: 'B', value: MASK },
+          { presetId: 'C', value: MASK },
         ],
       },
     ],
@@ -33,6 +35,16 @@ describe('values stored for a request body', () => {
       'a map',
       { config: { environ: { A: 'v', B: 1 }, cpu: 2 } },
       { config: { environ: { A: MASK, B: MASK }, cpu: 2 } },
+    ],
+    [
+      'a map with the names of a pair',
+      { environ: { name: 'v', key: 'v', value: 'v' } },
+      { environ: { name: MASK, key: MASK, value: MASK } },
+    ],
+    [
+      'the arguments of an action',
+      { actions: [{ action: 'a', args: { b: 'v', c: ['v'] } }] },
+      { actions: [{ action: 'a', args: { b: MASK, c: [MASK] } }] },
     ],
     [
       'a list inside a map',
@@ -79,6 +91,7 @@ describe('values stored for a request body', () => {
     { filter: { name: { contains: 'a' }, value: 1 }, description: 'text' },
     { data: 'text', name: 'folder', group: 'default' },
     { environ: null, script: null, arguments: '--flag 1', tags: ['a', '1'] },
+    { args: { b: 'v' } },
     { extra: '12', note: 'a {b} [c]' },
   ])('keeps %j as it is', (params) => {
     expect(stored(params)).toEqual(params);
