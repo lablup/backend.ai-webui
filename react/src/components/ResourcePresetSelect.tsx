@@ -30,7 +30,12 @@ import {
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
 import { Info, SquarePen } from 'lucide-react';
-import React, { useEffect, useTransition, type CSSProperties } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useTransition,
+  type CSSProperties,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface SessionResourcePreset extends CheckedResourcePreset {
@@ -234,14 +239,16 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
     .sort((a, b) => localeCompare(a.name, b.name))[0];
   const firstAvailablePresetId = firstAvailablePreset?.id;
 
-  useEffect(() => {
+  const autoSelectFirstPreset = useEffectEvent(() => {
     if (autoSelectDefault && !controllableValue && firstAvailablePresetId) {
       setControllableValue(firstAvailablePresetId, {
         value: firstAvailablePresetId,
         label: firstAvailablePreset?.name ?? '',
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    autoSelectFirstPreset();
   }, [autoSelectDefault, firstAvailablePresetId]);
 
   // `label` stays the plain string; the rich row is `optionRender`.

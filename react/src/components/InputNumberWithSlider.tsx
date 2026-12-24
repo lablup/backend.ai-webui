@@ -24,7 +24,7 @@ import {
   useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useEffectEvent } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -164,14 +164,16 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const displayValue = isEmptyMode ? undefined : value;
   const accessibleLabel = label ?? t('general.Value');
 
-  useEffect(() => {
+  const roundValueForIntegerStep = useEffectEvent(() => {
     if (!allowNegative && _.isNumber(value)) {
       // when step is 1, make sure the value is integer
       if (step === 1 && value % 1 !== 0) {
         setValue(_.max([Math.round(value), min]));
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    roundValueForIntegerStep();
   }, [step]);
 
   const sliderMin = min ?? 0;

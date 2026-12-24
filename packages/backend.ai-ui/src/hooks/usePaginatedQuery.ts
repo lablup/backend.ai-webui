@@ -19,7 +19,7 @@ export function useLazyPaginatedQuery<
   initialPaginationVariables: Pick<T['variables'], 'limit'>,
   otherVariables: Omit<Partial<T['variables']>, 'limit' | 'offset'>,
   options: Parameters<typeof useLazyLoadQuery<T>>[2],
-  { getItem, getId, getTotal }: extraOptions<T['response'], ItemType>,
+  { getTotal, ...accessors }: extraOptions<T['response'], ItemType>,
 ) {
   const previousResult = useRef<T['response'][]>([]);
   const [isLoadingNext, startLoadingNextTransition] = useTransition();
@@ -27,6 +27,9 @@ export function useLazyPaginatedQuery<
   // limit doesn't change after the first render
   const [limit] = useState(initialPaginationVariables.limit);
   const [offset, setOffset] = useState(0);
+  // Callers pass these inline, and a caller's effect may depend on `paginationData`:
+  // the first render's accessors keep it from changing on every render.
+  const [{ getItem, getId }] = useState(accessors);
 
   const fetchKey = options?.fetchKey;
   const previousQueryKeyRef = useRef({ otherVariables, fetchKey });
@@ -49,18 +52,13 @@ export function useLazyPaginatedQuery<
     options,
   );
 
-  // eslint-disable-next-line bai/no-manual-memoization -- reads and resets a ref; must run only when `result` changes
+  // eslint-disable-next-line bai/no-manual-memoization -- reads a ref, so the compiler skips this hook
   const data = useMemo(() => {
     const items = getItem(result);
-    if (isNewQuery) {
-      // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
-      previousResult.current = [];
-    }
-    return items
-      ? _.uniqBy([...previousResult.current, ...items], getId) // eslint-disable-line react-hooks/refs
-      : undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
+    // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
+    const previousItems = isNewQuery ? [] : previousResult.current;
+    return items ? _.uniqBy([...previousItems, ...items], getId) : undefined;
+  }, [result, isNewQuery, getItem, getId]);
 
   const hasNext = currentOffset + limit < (getTotal(result) as number);
 
@@ -74,8 +72,9 @@ export function useLazyPaginatedQuery<
   });
 
   useEffect(() => {
-    // Reset the offset when otherVariables or fetchKey change after success rendering
+    // Drop the loaded pages and the offset when otherVariables or fetchKey change after success rendering
     if (isNewQuery) {
+      previousResult.current = [];
       previousQueryKeyRef.current = { otherVariables, fetchKey };
       // eslint-disable-next-line react-hooks/set-state-in-effect -- offset reset on variable change kept per review
       setOffset(0);

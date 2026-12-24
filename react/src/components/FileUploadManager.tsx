@@ -20,7 +20,7 @@ import { atom, useAtom, useSetAtom, useStore } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import * as _ from 'lodash-es';
 import PQueue from 'p-queue';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as tus from 'tus-js-client';
 
@@ -108,7 +108,7 @@ const FileUploadManager: React.FC = () => {
   // updates state.
   const notifiedCyclesRef = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
+  const enqueueUploadRequests = useEffectEvent(() => {
     if (uploadRequests.length === 0 || !baiClient) return;
 
     // Created inside the effect so its ref reads happen outside render.
@@ -323,10 +323,12 @@ const FileUploadManager: React.FC = () => {
       });
     });
     setUploadRequests([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    enqueueUploadRequests();
   }, [uploadRequests]);
 
-  useEffect(() => {
+  const notifyEndedCycles = useEffectEvent(() => {
     Object.entries(uploadStatus).forEach(([vFolderId, status]) => {
       if (!_.isEmpty(status?.pendingFiles)) return;
       if (!status?.cycleKey) return;
@@ -384,7 +386,9 @@ const FileUploadManager: React.FC = () => {
         notifiedCyclesRef.current.add(cycleKey);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    notifyEndedCycles();
   }, [uploadStatus]);
 
   return null;
