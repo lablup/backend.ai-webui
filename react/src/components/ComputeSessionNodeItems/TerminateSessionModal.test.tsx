@@ -139,7 +139,8 @@ describe('TerminateSessionModal', () => {
       'http://proxy.test/v2/proxy/MY_ACCESS_KEY/row-train',
       'http://proxy.test/v2/proxy/MY_ACCESS_KEY/row-train/delete',
     ]);
-    expect(client.destroy).toHaveBeenCalledExactlyOnceWith(
+    expect(client.destroy).toHaveBeenCalledTimes(1);
+    expect(client.destroy).toHaveBeenCalledWith(
       'row-train',
       'OWNER_OF_train',
       false,
@@ -247,7 +248,8 @@ describe('TerminateSessionModal', () => {
       'row-broken',
       'row-train',
     ]);
-    expect(upsertNotification).toHaveBeenCalledExactlyOnceWith(
+    expect(upsertNotification).toHaveBeenCalledTimes(1);
+    expect(upsertNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         message: 'Agent is lost',
         description: 'Try again later',
@@ -264,7 +266,8 @@ describe('TerminateSessionModal', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
 
-    expect(onRequestClose).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(onRequestClose).toHaveBeenCalledWith(false);
     expect(client.destroy).not.toHaveBeenCalled();
     expect(proxyRequests()).toEqual([]);
   });
