@@ -1,0 +1,85 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import useBAILogger from './useBAILogger';
+import { useEffect, useEffectEvent } from 'react';
+import { fetchQuery, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import {
+  createOperationDescriptor,
+  getRequest,
+  type GraphQLTaggedNode,
+  type IEnvironment,
+  type OperationType,
+  type VariablesOf,
+} from 'relay-runtime';
+
+/** A mount commits this soon after the response it suspended for. */
+const MOUNT_FETCH_MS = 10_000;
+
+/**
+ * Per query, the time of the result last shown. A newer result was requested by
+ * the mount itself, so it needs no second request.
+ */
+const shownFetchTimes = new WeakMap<IEnvironment, Map<string, number>>();
+
+export interface UseRefreshedLazyLoadQueryOptions {
+  /** Requests a new result whenever it changes. */
+  fetchKey?: string | number;
+}
+
+/**
+ * Shows the kept result at once and requests a new one, as `store-and-network`
+ * does. A failed request leaves the kept result on the screen, where
+ * `store-and-network` replaces the component, and any form around it, with an error.
+ */
+const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
+  query: GraphQLTaggedNode,
+  variables: VariablesOf<TQuery>,
+  { fetchKey }: UseRefreshedLazyLoadQueryOptions = {},
+): TQuery['response'] => {
+  const { logger } = useBAILogger();
+  const environment = useRelayEnvironment();
+  const data = useLazyLoadQuery<TQuery>(query, variables, {
+    fetchPolicy: 'store-or-network',
+  });
+
+  const getOperation = useEffectEvent(() =>
+    createOperationDescriptor(getRequest(query), variables),
+  );
+  const warnRefreshFailed = useEffectEvent((error: unknown) => {
+    logger.warn('The kept result stays: its refresh failed', error);
+  });
+  const variablesKey = JSON.stringify(variables);
+  useEffect(() => {
+    const operation = getOperation();
+    const { identifier, node } = operation.request;
+    const shown = shownFetchTimes.get(environment) ?? new Map();
+    shownFetchTimes.set(environment, shown);
+    const fetchTimeOf = () => {
+      const kept = environment.check(operation);
+      return kept.status === 'available' ? kept.fetchTime : null;
+    };
+
+    const fetchTime = fetchTimeOf();
+    const isRequestedByMount =
+      fetchTime != null &&
+      fetchTime !== shown.get(identifier) &&
+      Date.now() - fetchTime < MOUNT_FETCH_MS;
+    const subscription = isRequestedByMount
+      ? null
+      : fetchQuery<TQuery>(environment, node, operation.request.variables, {
+          fetchPolicy: 'network-only',
+        }).subscribe({ error: warnRefreshFailed });
+
+    return () => {
+      subscription?.unsubscribe();
+      const lastFetchTime = fetchTimeOf();
+      if (lastFetchTime != null) shown.set(identifier, lastFetchTime);
+    };
+  }, [environment, variablesKey, fetchKey]);
+
+  return data;
+};
+
+export default useRefreshedLazyLoadQuery;

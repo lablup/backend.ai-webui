@@ -1,0 +1,83 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import BAIProjectResourcePolicySelect from '../components/fragments/BAIProjectResourcePolicySelect';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment } from 'relay-test-utils';
+
+const setup = () => {
+  const environment = createMockEnvironment();
+  const user = userEvent.setup();
+  const form = () => (
+    <RelayEnvironmentProvider environment={environment}>
+      <ErrorBoundary fallback="error">
+        <input aria-label="Name" />
+        <Suspense fallback="loading">
+          <BAIProjectResourcePolicySelect label="Policy" />
+        </Suspense>
+      </ErrorBoundary>
+    </RelayEnvironmentProvider>
+  );
+  const answer = (...names: string[]) =>
+    act(async () => {
+      environment.mock.resolveMostRecentOperation({
+        data: {
+          project_resource_policies: names.map((name) => ({ id: name, name })),
+        },
+      });
+    });
+  const pending = () => environment.mock.getAllOperations().length;
+  return { environment, user, form, answer, pending };
+};
+
+describe('useRefreshedLazyLoadQuery, in a resource policy select', () => {
+  it('requests once on the first open', async () => {
+    const { form, answer, pending } = setup();
+    render(form());
+    expect(screen.getByText('loading')).toBeInTheDocument();
+    await answer('default');
+    expect(screen.queryByText('loading')).toBeNull();
+    expect(pending()).toBe(0);
+  });
+
+  it('shows a policy created right before the form is opened again', async () => {
+    const { form, user, answer, pending } = setup();
+    const first = render(form());
+    await answer('default');
+    first.unmount();
+
+    render(form());
+    expect(screen.queryByText('loading')).toBeNull();
+    expect(pending()).toBe(1);
+    await answer('default', 'just-created');
+    await user.click(screen.getByRole('button', { name: /Policy/ }));
+    expect(
+      await screen.findByRole('option', { name: 'just-created' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the form and the typed value when the refresh fails', async () => {
+    const { environment, form, user, answer } = setup();
+    const first = render(form());
+    await answer('default');
+    first.unmount();
+
+    const { rerender } = render(form());
+    await user.type(screen.getByLabelText('Name'), 'e2e-project');
+    await act(async () => {
+      environment.mock.rejectMostRecentOperation(new Error('502'));
+    });
+    // The error of a `store-and-network` refresh is thrown by the next render.
+    rerender(form());
+    await user.click(screen.getByRole('button', { name: /Policy/ }));
+    expect(screen.getByLabelText('Name')).toHaveValue('e2e-project');
+    expect(
+      await screen.findByRole('option', { name: 'default' }),
+    ).toBeInTheDocument();
+  });
+});

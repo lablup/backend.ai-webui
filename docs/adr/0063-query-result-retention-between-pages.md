@@ -33,12 +33,14 @@ flowchart TD
 
 ### 2. The fetch policy of a query
 
-| Policy              | Use it for                                                                                                                                                                                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `store-and-network` | Lists, dashboards, limits a launch form checks, and every value a user can change in this tab                                                                                                                                                            |
-| `store-or-network`  | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID                                                                                                               |
-| `network-only`      | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists", and a list a form fills its fields from, because a list that changes after the first render would reset what the user typed |
+| Policy                      | Use it for                                                                                                                                                                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store-and-network`         | Lists, dashboards, and limits a launch form checks                                                                                                                                                                                                       |
+| `useRefreshedLazyLoadQuery` | A value a user can change in this tab that a form, a select or a whole page reads, for example the options of a select or the allowed folder hosts                                                                                                       |
+| `store-or-network`          | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID                                                                                                               |
+| `network-only`              | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists", and a list a form fills its fields from, because a list that changes after the first render would reset what the user typed |
 
+- **Failed refresh**: When the refresh of a `store-and-network` query fails, Relay throws the error in the next render, so the component and the form around it are replaced by an error. `useRefreshedLazyLoadQuery` in `backend.ai-ui` also shows the kept result and requests a new one, but a failed refresh leaves the kept result on the screen.
 - **Default policy**: A query without `fetchPolicy` counts as `store-or-network`. Name the policy when the value can change in this tab.
 - **Mutations**: A value whose mutation returns the changed fields is updated in the store and may stay `store-or-network`. A list is not: a created or deleted item does not change it.
 - **Query that stays mounted**: A second component with the same query and variables gets the result of the mounted one. The project roles and the accessible projects, which the header and the menu keep mounted, are refreshed only by a reload or by the project selector, as before.
@@ -60,7 +62,8 @@ flowchart TD
 ## Consequences
 
 - A launch form opened again shows its last limits until the new ones arrive.
-- Queries that moved from `store-or-network` to `store-and-network` send one more request each time their component mounts again.
+- Queries that moved from `store-or-network` to `useRefreshedLazyLoadQuery` send one more request each time their component mounts again.
+- The queries that already used `store-and-network` keep it, so a failed refresh still replaces them with an error.
 - The page uses more memory. #12261 holds the comparison between 20 and 200 results.
 - A new query that reads a changing value with the default policy shows an old value until the tab is reloaded. No lint rule reports it; review checks it.
 

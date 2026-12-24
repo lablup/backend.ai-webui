@@ -1,11 +1,11 @@
 import type { ProjectResourceGroupWarningIconFragment$key } from '../../../../__generated__/ProjectResourceGroupWarningIconFragment.graphql';
 import type { ProjectResourceGroupWarningIconQuery } from '../../../../__generated__/ProjectResourceGroupWarningIconQuery.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIIconWithTooltip } from 'backend.ai-ui';
+import { BAIIconWithTooltip, useRefreshedLazyLoadQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 interface ProjectResourceGroupWarningIconProps {
   projectFairShareFrgmt: ProjectResourceGroupWarningIconFragment$key;
@@ -29,7 +29,7 @@ const ProjectResourceGroupWarningIcon: React.FC<
   );
 
   const { group, domain } =
-    useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
+    useRefreshedLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
       graphql`
         query ProjectResourceGroupWarningIconQuery(
           $projectId: UUID!
@@ -44,7 +44,6 @@ const ProjectResourceGroupWarningIcon: React.FC<
         }
       `,
       { projectId, domainName },
-      { fetchPolicy: 'store-and-network' },
     );
 
   const projectScalingGroups = group?.scaling_groups ?? [];
