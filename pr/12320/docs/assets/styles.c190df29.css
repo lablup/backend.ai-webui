@@ -20,8 +20,9 @@
   --bai-primary-active: #E65C00;
   --bai-primary-soft: #FFF4E5;
   --bai-inline-code: var(--bai-primary-active);
-  /* Text on a surface filled with the primary color. */
+  /* Text on a surface filled with the primary color, and with its hover variant. */
   --bai-on-primary: #FFFFFF;
+  --bai-on-primary-hover: #FFFFFF;
 
   /* Semantic */
   --bai-success: #00BD9B;
@@ -2671,7 +2672,7 @@ details > :last-child {
 
 .home-cta--primary:hover {
   background: var(--bai-primary-hover);
-  color: var(--bai-on-primary);
+  color: var(--bai-on-primary-hover);
 }
 
 .home-cta--primary:hover .home-cta__arrow {
