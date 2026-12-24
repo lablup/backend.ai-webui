@@ -776,6 +776,7 @@ export async function generateWebsite(
           versionLabel: v.label,
           loadedVersions,
           pageAssets,
+          assetsDir,
           assetManifest,
           allDiagnostics,
           imageStats,
@@ -813,6 +814,7 @@ export async function generateWebsite(
         versionLabel: null,
         loadedVersions,
         pageAssets,
+        assetsDir,
         assetManifest,
         allDiagnostics,
         imageStats,
@@ -1094,6 +1096,20 @@ interface SeoBaseContext {
   ogImageRelUrl: string | undefined;
 }
 
+/** Written by the first language that has sections, so other sites get no file. */
+function writeSectionsCss(assetsDir: string, manifest: AssetManifest): string {
+  const template = new URL("../templates/assets/sections.css", import.meta.url);
+  return (
+    manifest["sections.css"] ??
+    writeHashedAsset(
+      assetsDir,
+      "sections.css",
+      fs.readFileSync(template),
+      manifest,
+    )
+  );
+}
+
 async function buildLanguage(args: {
   lang: string;
   version: string;
@@ -1105,6 +1121,7 @@ async function buildLanguage(args: {
   versionLabel: string | null;
   loadedVersions: LoadedVersions;
   pageAssets: PageAssets;
+  assetsDir: string;
   assetManifest: AssetManifest;
   allDiagnostics: LinkDiagnostic[];
   imageStats: { total: number; withDims: number };
@@ -1126,7 +1143,6 @@ async function buildLanguage(args: {
     rootDepth,
     versionLabel,
     loadedVersions,
-    pageAssets,
     allDiagnostics,
     imageStats,
     pageRegistry,
@@ -1199,6 +1215,14 @@ async function buildLanguage(args: {
   // resolution is O(1). Empty-string category (anonymous group) means
   // the breadcrumb omits the middle segment for that page.
   const navGroups: NavGroup[] = bookConfig.navigationGroups[lang] ?? [];
+  const pageAssets: PageAssets = navGroups.some(
+    (group) => group.section !== undefined || group.indexPath,
+  )
+    ? {
+        ...args.pageAssets,
+        sections: writeSectionsCss(args.assetsDir, args.assetManifest),
+      }
+    : args.pageAssets;
   const categoryByPath = new Map<string, string>();
   for (const group of navGroups) {
     for (const item of group.items) {
