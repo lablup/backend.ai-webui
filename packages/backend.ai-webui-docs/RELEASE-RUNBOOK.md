@@ -111,8 +111,9 @@ included.
 The Amplify build runs `scripts/site-versions.mjs resolve`, which reads the
 release tags and the `docs-archive/<minor>` branches:
 
-- A new minor is added once it has a stable tag and an archive branch.
-- The highest stable release that has an archive branch is the latest version,
+- A new minor is added once it has an archive branch and a published stable
+  release with at least one PDF. A tag alone changes nothing.
+- The highest such release is the latest version,
   whatever `latest: true` says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows, and links the PDFs of, its newest patch that has PDFs in
   all four languages. A new patch therefore appears after `package.yml` has

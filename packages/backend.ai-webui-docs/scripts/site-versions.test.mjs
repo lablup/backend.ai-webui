@@ -23,10 +23,11 @@ const latestOf = async (listed, tags, archives) =>
   (await resolveVersions(listed, remote({ tags, archives })))
     .filter((v) => v.latest)
     .map((v) => v.label);
-const remote = ({ tags, archives = ["26.4", "26.9"], withoutPdfs = [] }) => ({
+const remote = ({ tags, archives = ["26.4", "26.9"], withoutPdfs = [], partialPdfs = [] }) => ({
   tags,
   archives: new Map(archives.map((label) => [label, `sha-${label}`])),
-  hasPdfs: async (tag) => !withoutPdfs.includes(tag),
+  findPdfs: async (tag) =>
+    withoutPdfs.includes(tag) ? "none" : partialPdfs.includes(tag) ? "some" : "all",
 });
 
 test("orders patches by number and ignores prerelease and suffixed tags", () => {
@@ -49,7 +50,11 @@ test("moves each listed minor to its newest release", async () => {
 test("keeps the previous release until the PDFs of the new one exist", async () => {
   const resolved = await resolveVersions(
     LISTED,
-    remote({ tags: ["v26.9.0", "v26.9.1"], withoutPdfs: ["v26.9.1"] }),
+    remote({
+      tags: ["v26.9.0", "v26.9.1", "v26.9.2"],
+      withoutPdfs: ["v26.9.2"],
+      partialPdfs: ["v26.9.1"],
+    }),
   );
   assert.equal(resolved[1].pdfTag, "v26.9.0");
   assert.equal("pdfTag" in resolved[2], false);
@@ -61,12 +66,13 @@ test("fails instead of going back a release when the PDF check cannot answer", a
     if (url === "v26.4.1") throw new Error("socket hang up");
     return { status: answers[url] };
   };
-  const hasPdfs = (tag) => assetExists(tag, { fetch, retryMs: 0 });
+  const findPdfs = async (tag) =>
+    (await assetExists(tag, { fetch, retryMs: 0 })) ? "all" : "none";
   for (const [tags, reason] of [
     [["v26.9.0", "v26.9.1"], /v26\.9\.1: HTTP 503/],
     [["v26.4.1"], /v26\.4\.1: socket hang up/],
   ]) {
-    await assert.rejects(resolveVersions(LISTED, { ...remote({ tags }), hasPdfs }), reason);
+    await assert.rejects(resolveVersions(LISTED, { ...remote({ tags }), findPdfs }), reason);
   }
 });
 
@@ -86,7 +92,7 @@ test("adds newer minors below next, newest first, and moves latest", async () =>
     remote({
       tags: ["v26.9.0", "v26.10.0", "v26.11.0"],
       archives: ["26.4", "26.9", "26.10", "26.11"],
-      withoutPdfs: ["v26.11.0"],
+      partialPdfs: ["v26.11.0"],
     }),
   );
   assert.deepEqual(
@@ -133,6 +139,22 @@ test("latest ignores a prerelease of a newer minor", async () => {
   }
 });
 
+test("a stable tag without a published release adds nothing and moves nothing", async () => {
+  const resolved = await resolveVersions(
+    WITH_26_10,
+    remote({
+      tags: [...TAGS, "v26.11.0"],
+      archives: [...ARCHIVES, "26.11"],
+      withoutPdfs: ["v26.11.0"],
+    }),
+  );
+  assert.deepEqual(resolved.map((v) => [v.label, v.latest]), [
+    ["next", undefined],
+    ["26.10", true],
+    ["26.9", undefined],
+  ]);
+});
+
 test("latest moves to a newer minor or major on its stable release", async () => {
   const archives = [...ARCHIVES, "26.11", "27.1"];
   assert.deepEqual(await latestOf(WITH_26_10, [...TAGS, "v26.11.0"], archives), ["26.11"]);
@@ -156,7 +178,7 @@ test("the highest release wins over a stale latest: true in the committed list",
 });
 
 test("fails when no minor can be latest", async () => {
-  await assert.rejects(latestOf(WITH_26_10, ["v26.10.0-rc.1"], ARCHIVES), /no listed minor/);
+  await assert.rejects(latestOf(WITH_26_10, ["v26.10.0-rc.1"], ARCHIVES), /no minor has a published release/);
 });
 
 test("reports every difference between the site and the repository", () => {

@@ -53,62 +53,61 @@ export function groupStableTags(tags) {
 /**
  * The `versions:` list to publish.
  *
- * - A minor newer than every listed one is added below `next` once it has a
- *   stable tag and an archive branch.
+ * - A minor is released when one of its stable tags has a PDF: package.yml
+ *   attaches PDFs only to a published release, and a tag alone can come first.
+ * - A minor newer than every listed one is added below `next` once it is
+ *   released and has an archive branch.
  * - A listed minor without an archive branch is left out: it has no pages.
- * - Latest is the highest minor that has both, whatever `latest: true` the
+ * - Latest is the highest released minor, whatever `latest: true` the
  *   committed list carries.
- * - Every `pdfTag` is the newest stable tag of the minor whose PDFs all exist.
+ * - Every `pdfTag` is the newest stable tag of the minor that has all PDFs.
  *
  * @param {object[]} listed `versions:` as committed
  * @param {{ tags: string[], archives: Map<string, string>,
- *   hasPdfs: (tag: string) => Promise<boolean> }} remote
+ *   findPdfs: (tag: string) => Promise<"all" | "some" | "none"> }} remote
  */
-export async function resolveVersions(listed, { tags, archives, hasPdfs }) {
+export async function resolveVersions(listed, { tags, archives, findPdfs }) {
   const stable = groupStableTags(tags);
-  const newestListed = listed
-    .map((v) => v.label)
+  const byLabel = new Map(listed.map((v) => [v.label, v]));
+  const newestListed = [...byLabel.keys()]
     .filter((label) => label !== "next")
     .sort(byNumber)
     .at(-1);
-  const isReleased = (minor) => stable.has(minor) && archives.has(minor);
-  const added = [...archives.keys()]
-    .filter(isReleased)
-    .filter((minor) => !newestListed || byNumber(minor, newestListed) > 0)
-    .sort(byNumber)
-    .reverse();
+  const isNew = (minor) => !newestListed || byNumber(minor, newestListed) > 0;
 
-  const next = listed.filter((v) => v.label === "next");
-  const minors = [
-    ...added.map((minor) => ({
-      label: minor,
-      source: { kind: "archive-branch", ref: `docs-archive/${minor}` },
-    })),
-    ...listed.filter((v) => v.label !== "next" && archives.has(v.label)),
-  ];
+  const inspect = async (label) => {
+    let isReleased = false;
+    for (const tag of stable.get(label) ?? []) {
+      const pdfs = await findPdfs(tag);
+      if (pdfs !== "none") isReleased = true;
+      if (pdfs === "all") return { label, isReleased, pdfTag: tag };
+    }
+    return { label, isReleased };
+  };
+  const added = [...archives.keys()].filter(isNew).sort(byNumber).reverse();
+  const kept = [...byLabel.keys()].filter((label) => archives.has(label));
+  const minors = (await Promise.all([...added, ...kept].map(inspect))).filter(
+    ({ label, isReleased }) => isReleased || byLabel.has(label),
+  );
   const latest = minors
+    .filter((v) => v.isReleased)
     .map((v) => v.label)
-    .filter(isReleased)
     .sort(byNumber)
     .at(-1);
-  if (!latest) throw new Error("no listed minor has a stable tag and an archive branch");
+  if (!latest) throw new Error("no minor has a published release and an archive branch");
 
-  const withPdfs = async (candidates = []) => {
-    for (const tag of candidates) if (await hasPdfs(tag)) return tag;
-    return undefined;
-  };
-  const resolved = await Promise.all(
-    minors.map(async ({ label, source }) => {
-      const pdfTag = await withPdfs(stable.get(label));
-      return {
-        label,
-        source,
-        ...(label === latest ? { latest: true } : {}),
-        ...(pdfTag ? { pdfTag } : {}),
-      };
-    }),
-  );
-  return [...next, ...resolved];
+  return [
+    ...listed.filter((v) => v.label === "next"),
+    ...minors.map(({ label, pdfTag }) => ({
+      label,
+      source: byLabel.get(label)?.source ?? {
+        kind: "archive-branch",
+        ref: `docs-archive/${label}`,
+      },
+      ...(label === latest ? { latest: true } : {}),
+      ...(pdfTag ? { pdfTag } : {}),
+    })),
+  ];
 }
 
 /** What a site is made from; `record` publishes it and `check` compares it. */
@@ -170,16 +169,18 @@ function readRemote(languages) {
   if (tags.length === 0 || archives.size === 0) {
     throw new Error("origin returned no release tags or no docs-archive branches");
   }
-  const hasPdfs = async (tag) => {
-    for (const lang of languages) {
-      const name = `Backend.AI_WebUI_User_Guide_${tag}_${lang}.pdf`;
-      if (!(await assetExists(`${PDF_RELEASE_BASE_URL}/${tag}/${name}`))) {
-        return false;
-      }
-    }
-    return true;
+  const findPdfs = async (tag) => {
+    const found = await Promise.all(
+      languages.map((lang) =>
+        assetExists(
+          `${PDF_RELEASE_BASE_URL}/${tag}/Backend.AI_WebUI_User_Guide_${tag}_${lang}.pdf`,
+        ),
+      ),
+    );
+    if (found.every(Boolean)) return "all";
+    return found.some(Boolean) ? "some" : "none";
   };
-  return { tags, archives, hasPdfs };
+  return { tags, archives, findPdfs };
 }
 
 const knownAssets = new Set();

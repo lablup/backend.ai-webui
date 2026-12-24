@@ -55,12 +55,13 @@ flowchart LR
 
 `amplify.yml`은 archive를 fetch하기 전에 `packages/backend.ai-webui-docs`에서 `node scripts/site-versions.mjs resolve`를 실행한다. 이 명령은 그 checkout의 `docs-toolkit.config.yaml`에 있는 `versions:`를 다시 쓰고, 아무것도 commit하지 않는다.
 
-| 값             | 규칙                                                                                                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 안정 release   | `^v(\d+\.\d+)\.(\d+)$`에 맞는 tag다. `-alpha`, `-beta`, `-rc`, `+` suffix가 붙은 tag는 무시한다. minor와 patch는 숫자로 비교하므로 26.9는 26.10보다 낮다.                |
-| 추가되는 minor | 나열된 모든 minor보다 새것이고 안정 release와 archive branch가 둘 다 있는 minor다. 명령은 이것을 `next` 아래에 최신 순으로 넣는다.                                       |
-| `latest`       | 목록에서 안정 release와 archive branch가 둘 다 있는 가장 높은 minor다. `main`에 commit된 `latest: true`는 결과를 바꾸지 않으며, `next`는 latest가 되지 않는다.           |
-| `pdfTag`       | 그 minor의 안정 release 가운데 `languageLabels`의 모든 언어로 PDF가 있는 가장 새 release다. 그런 release가 없는 minor는 `pdfTag`를 받지 않고 PDF card를 렌더하지 않는다. |
+| 값             | 규칙                                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 안정 tag       | `^v(\d+\.\d+)\.(\d+)$`에 맞는 tag다. `-alpha`, `-beta`, `-rc`, `+` suffix가 붙은 tag는 무시한다. minor와 patch는 숫자로 비교하므로 26.9는 26.10보다 낮다.      |
+| 안정 release   | GitHub Release에 적어도 한 언어의 PDF가 있는 안정 tag다. `package.yml`은 release가 게시된 뒤에만 PDF를 붙이므로, 게시된 release가 없는 tag는 세지 않는다.      |
+| 추가되는 minor | 나열된 모든 minor보다 새것이고 안정 release와 archive branch가 둘 다 있는 minor다. 명령은 이것을 `next` 아래에 최신 순으로 넣는다.                             |
+| `latest`       | 목록에서 안정 release와 archive branch가 둘 다 있는 가장 높은 minor다. `main`에 commit된 `latest: true`는 결과를 바꾸지 않으며, `next`는 latest가 되지 않는다. |
+| `pdfTag`       | 그 minor의 안정 tag 가운데 `languageLabels`의 모든 언어로 PDF가 있는 가장 새 tag다. 그런 tag가 없는 minor는 `pdfTag`를 받지 않고 PDF card를 렌더하지 않는다.   |
 
 ### 2. commit된 목록은 release 정보를 담지 않는다
 
@@ -78,6 +79,7 @@ flowchart LR
 
 - **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`의 docs package와 toolkit의 git tree id를 담는다.
 - **Runs**: `docs-site-sync.yml`은 release의 `package.yml`이 끝났을 때, 6시간마다, 그리고 손으로 실행된다. 자동 event 두 가지는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
+- **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
 - **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
@@ -96,7 +98,7 @@ flowchart LR
 ## Consequences
 
 - **Release steps**: 안정 release는 merge 없이 공개된 site를 바꾼다. 새 patch의 PDF는 desktop build를 포함한 `package.yml` 실행 전체가 끝나고 다음 build가 돈 뒤에 나타난다.
-- **Tag as the signal**: build는 GitHub Release가 아니라 tag를 읽는다. 안정 tag와 archive branch가 있는 새 minor는 GitHub Release가 게시되기 전에도 추가되고 latest가 될 수 있다.
+- **PDFs as the signal**: release는 게시되고 몇 분 뒤 첫 PDF가 붙은 때부터 센다. 새 minor의 PDF를 하나도 만들지 못하면 그 minor는 추가되지 않고 이전 latest version이 남는다. 그때 `package.yml` 실행은 실패로 표시된다.
 - **Version shown**: `pdfTag`는 page가 표시하는 patch version이기도 하다. PDF가 없는 patch는 문서가 올라와 있어도 표시되지 않는다. v26.7.1부터 v26.7.3까지 PDF가 없어서 26.7은 v26.7.0을 표시한다. `package.yml`은 언어 하나가 빠져도 통과할 수 있고, 그때 site가 이전 patch에 머무는 것을 알리는 workflow는 없다.
 - **Delay**: 잃어버린 webhook 호출이나 실패한 build는 6시간 안에 다시 시도된다.
 - **Local builds**: `resolve`를 건너뛴 build는 commit된 목록을 PDF card 없이 렌더한다.
@@ -110,6 +112,6 @@ flowchart LR
 
 ## 용어
 
-| 용어         | 뜻                                                              |
-| ------------ | --------------------------------------------------------------- |
-| 안정 release | 안정 release는 suffix가 없는 `vMAJOR.MINOR.PATCH` 모양의 tag다. |
+| 용어         | 뜻                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------- |
+| 안정 release | 안정 release는 tag가 suffix 없는 `vMAJOR.MINOR.PATCH` 형식인 게시된 GitHub Release다. |
