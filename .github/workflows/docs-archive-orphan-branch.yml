@@ -269,11 +269,8 @@ jobs:
       # yet the deployed /<minor>/ pages stay stale until an unrelated
       # `main` merge happens to land (FR-3275). POSTing the Amplify
       # incoming webhook starts a rebuild of the main-HEAD pipeline so
-      # the refreshed archive is re-rendered immediately. The release
-      # path already rebuilds via the auto-opened pdfTag PR merge
-      # (FR-3246); this covers the push/dispatch paths. Skips with a
-      # warning when the secret is not configured, preserving the
-      # previous behavior.
+      # the refreshed archive is re-rendered immediately. A failure here is
+      # only a warning: docs-site-sync.yml requests the build again (ADR 0070).
       - name: Trigger Amplify docs rebuild
         if: ${{ steps.resolve.outputs.dry_run != 'true' }}
         env:

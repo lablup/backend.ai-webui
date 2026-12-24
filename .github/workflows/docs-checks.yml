@@ -54,6 +54,9 @@ jobs:
       - name: Nav labels relate to page H1s
         run: pnpm --filter backend.ai-webui-docs run check:nav-titles
 
+      - name: Docs script tests
+        run: pnpm --filter backend.ai-webui-docs run test:scripts
+
       # The header's "?" button opens a manual page#anchor from the curated
       # react/src/helper/helpAnchors.json, so a renamed heading here turns it
       # into a no-op scroll (FR-3773). Dependency-free native Node, like the
