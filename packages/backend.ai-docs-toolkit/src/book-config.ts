@@ -392,8 +392,16 @@ function normalizeSections(lang: string, raw: readonly unknown[]): NavGroup[] {
       if (isGroupedEntry(it)) {
         const group = normalizeGroup(where, it);
         const items = group?.items.filter(isFree) ?? [];
-        if (group && items.length > 0)
-          groups.push({ ...group, items, section });
+        if (group && items.length > 0) {
+          const { indexPath, ...rest } = group;
+          const keepsIndex = items.some((page) => page.path === indexPath);
+          groups.push({
+            ...rest,
+            items,
+            section,
+            ...(keepsIndex && { indexPath }),
+          });
+        }
         loose = null;
       } else if (isNavItem(it)) {
         if (!isFree(it)) continue;

@@ -246,6 +246,23 @@ it("keeps a page in the first section that lists it, with a warning", async () =
   assert.ok(warnings.some((w) => w.includes('already in section "Guide"')));
 });
 
+it("does not link a category to a page of another section", async () => {
+  const web = await build(`
+    - section: Guide
+      items: [{ path: start/install.md }]
+    - section: Operations
+      items:
+        - category: Runbooks
+          path: start/install.md
+          items: [{ path: ops/runbooks/backlog.md }]
+`);
+  const html = fs.readFileSync(
+    path.join(web, "en/ops/runbooks/backlog/index.html"),
+    "utf-8",
+  );
+  assert.match(html, /<span class="doc-sidebar-group__label">Runbooks</);
+});
+
 it("links the right pages when a listed page has no file", async () => {
   const web = await build(
     SECTIONS.replace("start/install.md", "start/missing.md"),
