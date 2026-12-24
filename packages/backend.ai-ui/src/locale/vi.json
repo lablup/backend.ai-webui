@@ -1469,6 +1469,8 @@
     "InviteByEmail": "Mời qua e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Được mời",
+    "MyProject": "Dự án của tôi",
     "NoMountPermission": "Bạn không có quyền gắn thư mục này.",
     "SelectFolder": "Chọn thư mục"
   },

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4a61439aea803120c93ca9836093ceeb>>
+ * @generated SignedSource<<d854d2ef3b00ddb193456b5a5912a056>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -158,6 +158,12 @@ export type BAIScopedVFolderSelectQuery$data = {
         readonly mountPermission: VFolderMountPermission | null | undefined;
         readonly ownership: {
           readonly creatorEmail: string | null | undefined;
+          readonly project: {
+            readonly basicInfo: {
+              readonly name: string;
+            };
+          } | null | undefined;
+          readonly projectId: string | null | undefined;
         };
       };
     }>;
@@ -245,18 +251,19 @@ v7 = {
 v8 = {
   "alias": null,
   "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
   "concreteType": "VFolderMetadataInfo",
   "kind": "LinkedField",
   "name": "metadata",
   "plural": false,
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "name",
-      "storageKey": null
-    },
+    (v8/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -274,29 +281,44 @@ v8 = {
   ],
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountPermission",
   "storageKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
-  "concreteType": "VFolderOwnershipInfo",
+  "kind": "ScalarField",
+  "name": "creatorEmail",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "projectId",
+  "storageKey": null
+},
+v13 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "ProjectBasicInfo",
   "kind": "LinkedField",
-  "name": "ownership",
+  "name": "basicInfo",
   "plural": false,
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "creatorEmail",
-      "storageKey": null
-    }
+    (v8/*: any*/)
   ],
+  "storageKey": null
+},
+v14 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 };
 return {
@@ -338,9 +360,33 @@ return {
                 "selections": [
                   (v6/*: any*/),
                   (v7/*: any*/),
-                  (v8/*: any*/),
                   (v9/*: any*/),
-                  (v10/*: any*/)
+                  (v10/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "VFolderOwnershipInfo",
+                    "kind": "LinkedField",
+                    "name": "ownership",
+                    "plural": false,
+                    "selections": [
+                      (v11/*: any*/),
+                      (v12/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ProjectV2",
+                        "kind": "LinkedField",
+                        "name": "project",
+                        "plural": false,
+                        "selections": [
+                          (v13/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
                 ],
                 "storageKey": null
               }
@@ -392,16 +438,35 @@ return {
                 "selections": [
                   (v6/*: any*/),
                   (v7/*: any*/),
-                  (v8/*: any*/),
                   (v9/*: any*/),
                   (v10/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
+                    "concreteType": "VFolderOwnershipInfo",
+                    "kind": "LinkedField",
+                    "name": "ownership",
+                    "plural": false,
+                    "selections": [
+                      (v11/*: any*/),
+                      (v12/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ProjectV2",
+                        "kind": "LinkedField",
+                        "name": "project",
+                        "plural": false,
+                        "selections": [
+                          (v13/*: any*/),
+                          (v14/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
+                    ],
                     "storageKey": null
-                  }
+                  },
+                  (v14/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -414,16 +479,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "735e95dd01123f4a67a1aeb1fe48837c",
+    "cacheID": "94f30fdb9d6b3e8f5a754bdb5a885ed1",
     "id": null,
     "metadata": {},
     "name": "BAIScopedVFolderSelectQuery",
     "operationKind": "query",
-    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        mountPermission\n        ownership {\n          creatorEmail\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        mountPermission\n        ownership {\n          creatorEmail\n          projectId\n          project {\n            basicInfo {\n              name\n            }\n            id\n          }\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fc97a8ae18ba3cea57ac40b59b4c77bc";
+(node as any).hash = "4fa68f610ad6a3968743c73c6ce60d6a";
 
 export default node;
