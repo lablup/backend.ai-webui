@@ -42,6 +42,7 @@ const SERVICE_PORTS = 'ai.backend.service-ports';
 type Labels = Array<{ key: string; value: string | null } | null> | null;
 
 const Host = ({ onRequestClose }: { onRequestClose: () => void }) => {
+  'use memo';
   const { image_node } = useLazyLoadQuery<ManageAppsModalTestQuery>(
     graphql`
       query ManageAppsModalTestQuery($id: GlobalIDField!)
