@@ -7,6 +7,7 @@ import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
 import {
   clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from '../helper/unconfirmedLogout';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
@@ -104,14 +105,14 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
-    const config = globalThis.backendaiclient._config;
-    const serverLoggedOut = await logoutBackendAIClient();
+    const endpoint = globalThis.backendaiclient._config?.endpoint ?? '';
+    await logoutBackendAIClient();
+    // Read after the request: another tab may have signed in meanwhile.
+    const isUnconfirmed = isLogoutUnconfirmed(endpoint);
     clearLoginStorage();
     // Again: the clear removes a record kept in sessionStorage, and may have
     // made room for it in localStorage.
-    if (!serverLoggedOut && config?.connectionMode === 'SESSION') {
-      markLogoutUnconfirmed(config.endpoint);
-    }
+    if (isUnconfirmed) markLogoutUnconfirmed(endpoint);
 
     // Set the flag AFTER clearLoginStorage() so its sessionStorage.clear()
     // does not erase it; useLoginOrchestration consumes it after the reload.
