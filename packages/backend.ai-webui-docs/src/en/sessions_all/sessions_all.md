@@ -24,6 +24,15 @@ Click the `Start Session` button to start a new compute session.
 
 ![](../images/launch_session_type.webp)
 
+:::note
+If the current project has no resource group that can run compute sessions
+(SFTP-only resource groups do not count), the `Start Session` buttons on the
+Sessions page and the `Launch` button in the session launcher are disabled. Ask
+your administrator to assign a resource group to the project. Superadmins can do
+this by editing the project on the Projects page and selecting the resource
+group in **Allowed Resource Groups**. See [Manage projects](#manage-projects).
+:::
+
 <a id="session-type"></a>
 
 ### Session Type
