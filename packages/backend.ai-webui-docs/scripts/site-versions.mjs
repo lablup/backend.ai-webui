@@ -54,7 +54,9 @@ export function groupStableTags(tags) {
  * The `versions:` list to publish.
  *
  * - A minor newer than every listed one is added below `next` once it has a
- *   stable tag and an archive branch; the newest added minor becomes latest.
+ *   stable tag and an archive branch.
+ * - Latest is the highest minor that has both, whatever `latest: true` the
+ *   committed list carries.
  * - Every `pdfTag` is the newest stable tag of the minor whose PDFs all exist.
  *
  * @param {object[]} listed `versions:` as committed
@@ -68,8 +70,9 @@ export async function resolveVersions(listed, { tags, archives, hasPdfs }) {
     .filter((label) => label !== "next")
     .sort(byNumber)
     .at(-1);
+  const isReleased = (minor) => stable.has(minor) && archives.has(minor);
   const added = [...archives.keys()]
-    .filter((minor) => stable.has(minor))
+    .filter(isReleased)
     .filter((minor) => !newestListed || byNumber(minor, newestListed) > 0)
     .sort(byNumber)
     .reverse();
@@ -82,7 +85,12 @@ export async function resolveVersions(listed, { tags, archives, hasPdfs }) {
     })),
     ...listed.filter((v) => v.label !== "next"),
   ];
-  const latest = added[0] ?? listed.find((v) => v.latest)?.label;
+  const latest = minors
+    .map((v) => v.label)
+    .filter(isReleased)
+    .sort(byNumber)
+    .at(-1);
+  if (!latest) throw new Error("no listed minor has a stable tag and an archive branch");
 
   const withPdfs = async (candidates = []) => {
     for (const tag of candidates) if (await hasPdfs(tag)) return tag;

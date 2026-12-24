@@ -31,8 +31,9 @@ pdfMetadata:
 # Versions of the multi-version site (ADR 0023, ADR 0070).
 # A release needs no edit here. The site build runs
 # `scripts/site-versions.mjs resolve`, which adds the minors newer than the
-# ones listed below, moves `latest: true` to the newest one it adds, and sets
-# each minor's `pdfTag` from the release tags.
+# ones listed below, puts `latest: true` on the highest released minor, and
+# sets each minor's `pdfTag` from the release tags. The `latest: true` below
+# only serves builds that skip that step, such as a local one.
 #
 # Edit this list to retire a minor (delete its entry) or to publish one older
 # than the newest entry (add it in newest-first order). Labels are minors only,
