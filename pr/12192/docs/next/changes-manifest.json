@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T04:45:27.880Z",
+  "generatedAt": "2026-12-24T05:25:04.770Z",
   "languages": [
     "en",
     "ja",
@@ -14,9 +14,9 @@
       "totals": {
         "pages": 1,
         "changes": 3,
-        "added": 1,
+        "added": 0,
         "modified": 1,
-        "removed": 1,
+        "removed": 2,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -29,16 +29,16 @@
           "url": "next/en/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 1,
+            "added": 0,
             "modified": 1,
-            "removed": 1,
+            "removed": 2,
             "images": 1,
             "total": 3
           },
           "fingerprints": [
             "994a48a25717",
-            "aea7463b711e",
-            "cfd54bdef270"
+            "e97f3a03e575",
+            "aea7463b711e"
           ]
         }
       ]
@@ -47,9 +47,9 @@
       "totals": {
         "pages": 1,
         "changes": 3,
-        "added": 1,
+        "added": 0,
         "modified": 1,
-        "removed": 1,
+        "removed": 2,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -62,16 +62,16 @@
           "url": "next/ja/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 1,
+            "added": 0,
             "modified": 1,
-            "removed": 1,
+            "removed": 2,
             "images": 1,
             "total": 3
           },
           "fingerprints": [
             "4f713cb643ab",
-            "d9b6e3330a9d",
-            "048900774ac1"
+            "69b459ec1c36",
+            "d9b6e3330a9d"
           ]
         }
       ]
@@ -113,9 +113,9 @@
       "totals": {
         "pages": 1,
         "changes": 3,
-        "added": 1,
+        "added": 0,
         "modified": 1,
-        "removed": 1,
+        "removed": 2,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -128,16 +128,16 @@
           "url": "next/th/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 1,
+            "added": 0,
             "modified": 1,
-            "removed": 1,
+            "removed": 2,
             "images": 1,
             "total": 3
           },
           "fingerprints": [
             "240447a8b498",
-            "69e629f38276",
-            "f86941797996"
+            "35fddd9ac610",
+            "69e629f38276"
           ]
         }
       ]
