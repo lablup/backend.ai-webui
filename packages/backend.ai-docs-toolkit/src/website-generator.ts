@@ -28,7 +28,7 @@ import {
   buildSearchIndex,
   buildSectionSearchIndex,
 } from "./search-index-builder.js";
-import { imageFolder } from "./site-syntax.js";
+import { imageFolder, sharedFolders } from "./site-syntax.js";
 import {
   langRoot,
   markdownRoot,
@@ -1294,17 +1294,7 @@ async function buildLanguage(args: {
     lang,
     labelPrefix,
   );
-  const sharedFolders = new Set(
-    (config.website?.sharedImageDirs ?? []).map((value) =>
-      imageFolder("website.sharedImageDirs", value),
-    ),
-  );
-  if (config.markdown?.diagrams) {
-    sharedFolders.add(
-      imageFolder("markdown.diagrams", config.markdown.diagrams),
-    );
-  }
-  for (const folder of sharedFolders) {
+  for (const folder of sharedFolders(config)) {
     chapterImageDirs.push(...sharedImageDirs(config.srcDir, lang, folder));
   }
   for (const { srcDir: chapterImagesDir, urlPrefix } of chapterImageDirs) {
@@ -1569,6 +1559,7 @@ async function buildLanguage(args: {
                 : () => undefined,
             rootPrefix: markdownRoot(chapters[i].slug),
             callouts: config.markdown?.callouts,
+            sharedFolders: sharedFolders(config),
             diagramFolder:
               config.markdown?.diagrams &&
               imageFolder("markdown.diagrams", config.markdown.diagrams),

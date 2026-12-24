@@ -28,7 +28,13 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
-import { convertCallouts, convertDiagrams, imageFolder } from "./site-syntax.js";
+import {
+  convertCallouts,
+  convertDiagrams,
+  imageFolder,
+  publishedImagePath,
+  sharedFolders,
+} from "./site-syntax.js";
 import { mapOutsideCode } from "./code-fences.js";
 import {
   createHeadingIds,
@@ -100,6 +106,7 @@ function rewriteImagePathsForWeb(
   mdFilePath: string,
   lang: string,
   srcDir: string,
+  shared: readonly string[] = [],
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
@@ -115,13 +122,12 @@ function rewriteImagePathsForWeb(
       // Resolve relative to the md file's directory
       const resolved = path.resolve(mdDir, imgPath);
 
-      // Ensure the resolved path is within the language directory
-      if (!resolved.startsWith(langDir + path.sep)) return match;
-
-      // Make path relative to lang dir and convert to a URL path
-      const relToLang = path.relative(langDir, resolved);
-      const webPath = "/" + relToLang.split(path.sep).join("/");
-      return `![${alt}](${webPath})`;
+      // Only files of the language directory and of shared folders are published
+      const published = publishedImagePath(
+        path.relative(langDir, resolved).split(path.sep).join("/"),
+        shared,
+      );
+      return published === null ? match : `![${alt}](/${published})`;
     },
   ));
 }
@@ -883,7 +889,14 @@ export async function processMarkdownFilesForWeb(
       });
     }
     markdown = substituteTemplateVars(markdown, version);
-    markdown = rewriteImagePathsForWeb(markdown, mdPath, lang, srcDir);
+    markdown = rewriteImagePathsForWeb(
+      markdown,
+      mdPath,
+      lang,
+      srcDir,
+      // The preview serves no shared images.
+      multiPage ? sharedFolders(config) : [],
+    );
     markdown = normalizeRstTables(markdown);
     markdown = convertIndentedNotes(markdown);
 

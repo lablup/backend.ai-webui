@@ -191,6 +191,33 @@ describe("diagrams and shared images", () => {
     assert.match(html, /max-width:100%;height:auto/);
   });
 
+  it("finds a shared image from pages at every depth, in both address modes", async () => {
+    for (const mode of ["filename", "folder"]) {
+      const web = await build(
+        `website:\n  pageUrls: ${mode}\n  sharedImageDirs: [shared/images]\n`,
+        {
+          "top.md": "# Top\n\n![A](../shared/images/one.svg)\n",
+          "guide/deep.md":
+            "# Deep\n\n![A](../../shared/images/one.svg)\n\n![B](../shared/images/one.svg)\n",
+          "shared/images/one.svg": SVG,
+        },
+      );
+      const pages = (
+        fs.readdirSync(path.join(web, "en"), { recursive: true }) as string[]
+      ).filter((file) => /(?:top|deep)(?:\/index)?\.(?:html|md)$/.test(file));
+      assert.equal(pages.length, 4);
+      for (const page of pages) {
+        const text = fs.readFileSync(path.join(web, "en", page), "utf-8");
+        const found = [...text.matchAll(/(?:src="|\]\()([^")]*one\.svg)/g)];
+        assert.equal(found.length, /deep/.test(page) ? 2 : 1, page);
+        for (const [, src] of found) {
+          const file = path.join(web, "en", path.dirname(page), src);
+          assert.ok(fs.existsSync(file), `${mode} ${page} ${src}`);
+        }
+      }
+    }
+  });
+
   it("fails a strict build on a diagram without a file", async () => {
     mock.method(process, "exit", (code: number) => {
       throw new Error(`exit ${code}`);

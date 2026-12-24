@@ -8,7 +8,7 @@
  * code are left alone — the WebUI splits the file on those markers.
  */
 import { mapOutsideCode } from "./code-fences.js";
-import { diagramsToImages } from "./site-syntax.js";
+import { diagramsToImages, publishedImagePath } from "./site-syntax.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
 import { safeDecode } from "./page-address.js";
@@ -26,6 +26,8 @@ export interface PublishMarkdownOptions {
   resolveFileLink?: (
     href: string,
   ) => { slug: string | undefined; hash: string } | null;
+  /** Image folders beside the language folder that are published inside it. */
+  sharedFolders?: readonly string[];
   /** `markdown.callouts`: a block in the body of a `!!!` callout is not code. */
   callouts?: boolean;
   /** `markdown.diagrams`: show diagram blocks as images of this folder. */
@@ -147,11 +149,13 @@ export function rewriteMarkdownForPublish(
     prose
       .replace(IMAGE_RE, (match, alt: string, imgPath: string) => {
         if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(imgPath)) return match;
-        const fromLangRoot = path.posix.normalize(
-          path.posix.join(sourceDir, imgPath),
+        const published = publishedImagePath(
+          path.posix.normalize(path.posix.join(sourceDir, imgPath)),
+          opts.sharedFolders,
         );
-        if (fromLangRoot.startsWith("../")) return match;
-        return `![${alt}](${rootPrefix}${fromLangRoot})`;
+        return published === null
+          ? match
+          : `![${alt}](${rootPrefix}${published})`;
       })
       .replace(linkRe, (match, lead: string, href: string) => {
         if (href.startsWith("#")) {

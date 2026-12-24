@@ -198,6 +198,39 @@ function replaceDiagrams(
   return result.join("\n");
 }
 
+/** The checked folders of `website.sharedImageDirs` and `markdown.diagrams`. */
+export function sharedFolders(
+  config:
+    | {
+        website?: { sharedImageDirs?: string[] };
+        markdown?: { diagrams?: string };
+      }
+    | undefined,
+): string[] {
+  const folders = (config?.website?.sharedImageDirs ?? []).map((value) =>
+    imageFolder("website.sharedImageDirs", value),
+  );
+  const diagrams = config?.markdown?.diagrams;
+  if (diagrams) folders.push(imageFolder("markdown.diagrams", diagrams));
+  return [...new Set(folders)];
+}
+
+/**
+ * Where an image is published in the language folder, from its path relative
+ * to that folder in the source; null for a file that is not published. A shared
+ * folder lies next to the language folder and is published inside it.
+ */
+export function publishedImagePath(
+  fromLangDir: string,
+  shared: readonly string[] = [],
+): string | null {
+  if (!fromLangDir.startsWith("../")) return fromLangDir;
+  const fromSrcDir = fromLangDir.slice(3);
+  return shared.some((folder) => fromSrcDir.startsWith(`${folder}/`))
+    ? fromSrcDir
+    : null;
+}
+
 /** The file of a shared image: the language's own copy first. */
 export function sharedImageFile(
   srcDir: string,
