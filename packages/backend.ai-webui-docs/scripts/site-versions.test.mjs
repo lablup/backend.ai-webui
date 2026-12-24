@@ -85,7 +85,7 @@ test("adds newer minors below next, newest first, and moves latest", async () =>
     LISTED,
     remote({
       tags: ["v26.9.0", "v26.10.0", "v26.11.0"],
-      archives: ["26.9", "26.10", "26.11"],
+      archives: ["26.4", "26.9", "26.10", "26.11"],
       withoutPdfs: ["v26.11.0"],
     }),
   );
@@ -146,6 +146,8 @@ test("latest waits for the archive branch, for new and for listed minors", async
   const tags = [...TAGS, "v26.11.0"];
   assert.deepEqual(await latestOf(WITH_26_10, tags, ARCHIVES), ["26.10"]);
   assert.deepEqual(await latestOf(WITH_26_10, tags, ["26.9"]), ["26.9"]);
+  const resolved = await resolveVersions(WITH_26_10, remote({ tags, archives: ["26.9"] }));
+  assert.deepEqual(resolved.map((v) => v.label), ["next", "26.9"]);
 });
 
 test("the highest release wins over a stale latest: true in the committed list", async () => {

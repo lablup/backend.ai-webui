@@ -33,10 +33,11 @@ pdfMetadata:
 # `scripts/site-versions.mjs resolve`, which adds the minors newer than the
 # ones listed below, puts `latest: true` on the highest released minor, and
 # sets each minor's `pdfTag` from the release tags. The `latest: true` below
-# only serves builds that skip that step, such as a local one.
+# only serves readers of this file as committed, such as a local build.
 #
-# Edit this list to retire a minor (delete its entry) or to publish one older
-# than the newest entry (add it in newest-first order). Labels are minors only,
+# Edit this list to retire a minor (delete its entry; the build adds the newest
+# one back) or to publish one older than the newest entry (add it in
+# newest-first order). Labels are minors only,
 # plus `next`; exactly one entry carries `latest: true`, never `next`.
 versions:
   # FR-2765: `next` is intentionally listed first so it appears at the

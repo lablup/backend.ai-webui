@@ -13,7 +13,7 @@
 // Amplify build keeps the previous site.
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -55,6 +55,7 @@ export function groupStableTags(tags) {
  *
  * - A minor newer than every listed one is added below `next` once it has a
  *   stable tag and an archive branch.
+ * - A listed minor without an archive branch is left out: it has no pages.
  * - Latest is the highest minor that has both, whatever `latest: true` the
  *   committed list carries.
  * - Every `pdfTag` is the newest stable tag of the minor whose PDFs all exist.
@@ -83,7 +84,7 @@ export async function resolveVersions(listed, { tags, archives, hasPdfs }) {
       label: minor,
       source: { kind: "archive-branch", ref: `docs-archive/${minor}` },
     })),
-    ...listed.filter((v) => v.label !== "next"),
+    ...listed.filter((v) => v.label !== "next" && archives.has(v.label)),
   ];
   const latest = minors
     .map((v) => v.label)
@@ -119,7 +120,7 @@ export function describeSite(versions, archives, trees) {
       latest: latest === true,
       pdfTag: pdfTag ?? null,
       archive:
-        source.kind === "archive-branch" ? (archives.get(label) ?? null) : null,
+        source.kind === "archive-branch" ? archives.get(label) : null,
     })),
   };
 }
@@ -239,15 +240,8 @@ function recordCommand() {
   const archives = new Map();
   for (const { label, source } of versions) {
     if (source.kind !== "archive-branch") continue;
-    const worktree = join(
-      DOCS_ROOT,
-      ".docs-archive",
-      source.ref.replaceAll("/", "__"),
-    );
-    // A version whose archive was not checked out is missing from the site.
-    if (existsSync(worktree)) {
-      archives.set(label, git("-C", worktree, "rev-parse", "HEAD"));
-    }
+    const worktree = join(DOCS_ROOT, ".docs-archive", source.ref.replaceAll("/", "__"));
+    archives.set(label, git("-C", worktree, "rev-parse", "HEAD"));
   }
   const site = {
     builtAt: new Date().toISOString(),

@@ -6,14 +6,14 @@
 
 - `https://webui.docs.backend.ai`는 사람이 `main`의 `versions:`를 고치는 봇 PR을 merge한 뒤에야 release를 보여 주었다. 그 PR들이 열린 채로 남아서 site는 계속 옛 patch를 표시했다.
 - 이제 Amplify build가 version 목록, latest version, 각 `pdfTag`를 직접 정한다. build는 `origin`의 release tag와 `docs-archive/<minor>` branch를 읽고, 실제로 있는 PDF에만 링크한다.
-- latest version은 항상 숫자로 비교해 가장 높은 안정 release다. 사람이 확인하는 단계는 없다.
+- latest version은 archive branch가 있는 [안정 release](#용어) 가운데 가장 높은 것이다. 높낮이는 숫자로 비교한다. 사람이 확인하는 단계는 없다.
 - `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다르면 build를 요청하고, site가 따라오지 않으면 실패한다.
-- 이 결정은 ADR 0023의 **Release automation** 항목과 merge 단계를 대신한다. ADR 0023의 Amplify app, archive branch, redirect는 그대로다.
+- [minor](0023-multi-version-docs-site-from-source-archive-branches.ko.md#용어)와 그 archive branch `docs-archive/<minor>`는 ADR 0023이 정의한 그대로다. 이 결정은 그 ADR의 **Release automation** 항목, **Missing archive** 항목, merge 단계를 대신한다. ADR 0023의 Amplify app, archive branch, redirect는 그대로다.
 
 ## Context
 
 - **Bot PR**: `docs-version-pdftag-pr.yml`은 안정 release마다 `main`을 향한 PR을 열었다. 2026-12-24에 그런 PR 세 개가 열려 있었고, v26.10.5, v26.9.10, v26.8.2가 release된 상태에서 site는 v26.10.0, v26.9.0, v26.8.1을 표시했다.
-- **Missing PDFs**: `package.yml`은 release가 게시되고 3~5분 뒤에 PDF를 붙이고, 실패한 실행은 PDF를 붙이지 않는다. 26.7 page는 존재하지 않는 v26.7.3의 PDF에 링크했다.
+- **Missing PDFs**: `package.yml`은 release가 게시되고 몇 분 뒤에 PDF를 붙이고, 실패한 실행은 PDF를 붙이지 않는다. 26.7 page는 존재하지 않는 v26.7.3의 PDF에 링크했다.
 - **Unreported failures**: `docs-archive-orphan-branch.yml`은 webhook 호출이 실패하면 경고만 남기고, Amplify build가 실패한 사실은 저장소의 어느 것도 알지 못한다. build 하나가 모든 version을 렌더하므로, 실패한 build는 모든 version의 갱신을 멈춘다.
 - **Workflow copies**: push나 release event는 그 일이 일어난 branch나 tag의 workflow 파일을 실행한다. 그런 workflow에 둔 규칙은 모든 release branch에 복사해야 한다.
 
@@ -62,16 +62,17 @@ flowchart LR
 | `latest`       | 목록에서 안정 release와 archive branch가 둘 다 있는 가장 높은 minor다. `main`에 commit된 `latest: true`는 결과를 바꾸지 않으며, `next`는 latest가 되지 않는다.           |
 | `pdfTag`       | 그 minor의 안정 release 가운데 `languageLabels`의 모든 언어로 PDF가 있는 가장 새 release다. 그런 release가 없는 minor는 `pdfTag`를 받지 않고 PDF card를 렌더하지 않는다. |
 
-### 2. commit된 목록은 minor만 담는다
+### 2. commit된 목록은 release 정보를 담지 않는다
 
-- **Purpose**: `main`의 `versions:` 목록은 site가 유지할 옛 minor를 적는다. 이 목록에는 `pdfTag`가 없고, release 때문에 고칠 일도 없다.
-- **Retiring a minor**: 더 새 minor가 나열되어 있는 한, entry를 지우면 그 minor는 site에서 사라진다.
+- **Purpose**: `main`의 `versions:` 목록은 site가 유지할 옛 minor를 적는다. 이 목록에는 `pdfTag`가 없고, release 때문에 고칠 일도 없다. `latest: true` 하나는 `loadVersions`가 요구하므로 남기며, `bai-agent`는 checkout의 version을 읽지 못할 때 이 값을 대신 쓴다.
+- **Retiring a minor**: 더 새 minor가 나열되어 있는 한, entry를 지우면 그 minor는 site에서 사라진다. 가장 새 entry를 지우면 build가 다시 더한다.
+- **Missing archive**: `origin`에 archive branch가 없는 나열된 minor는 build가 목록에서 뺀다.
 - **Older minors**: build는 나열된 가장 새 minor보다 오래된 minor를 더하지 않는다. 그런 entry는 사람이 손으로 더한다.
 
 ### 3. 읽을 수 없는 답은 build를 실패시킨다
 
 - **PDF check**: HTTP 404만 PDF가 없다는 뜻이다. 명령은 세 번까지 묻고, 그 밖의 실패는 build를 끝낸다. 그래서 장애가 minor를 옛 patch로 되돌리지 않는다.
-- **Git access**: `git ls-remote`가 비어 있거나 실패해도 build가 끝난다. Amplify는 마지막으로 성공한 배포를 계속 제공한다(ADR 0023).
+- **Git access**: `git ls-remote`가 비어 있거나 실패해도, archive branch를 fetch하지 못해도 build가 끝난다. Amplify는 마지막으로 성공한 배포를 계속 제공한다(ADR 0023).
 
 ### 4. workflow 하나가 site와 저장소를 비교한다
 
@@ -94,9 +95,9 @@ flowchart LR
 
 ## Consequences
 
-- **Release steps**: 안정 release는 merge 없이 공개된 site를 바꾼다. 새 patch의 PDF는 `package.yml`이 PDF를 붙이고 다음 build가 돈 뒤에 나타난다.
-- **Tag as the signal**: build는 GitHub Release가 아니라 tag를 읽는다. archive branch가 있는 안정 tag는 GitHub Release가 게시되기 전에도 site에 나온다.
-- **Version shown**: `pdfTag`는 page가 표시하는 patch version이기도 하다. PDF가 없는 patch는 문서가 올라와 있어도 표시되지 않는다. v26.7.1부터 v26.7.3까지 PDF가 없어서 26.7은 v26.7.0을 표시한다.
+- **Release steps**: 안정 release는 merge 없이 공개된 site를 바꾼다. 새 patch의 PDF는 desktop build를 포함한 `package.yml` 실행 전체가 끝나고 다음 build가 돈 뒤에 나타난다.
+- **Tag as the signal**: build는 GitHub Release가 아니라 tag를 읽는다. 안정 tag와 archive branch가 있는 새 minor는 GitHub Release가 게시되기 전에도 추가되고 latest가 될 수 있다.
+- **Version shown**: `pdfTag`는 page가 표시하는 patch version이기도 하다. PDF가 없는 patch는 문서가 올라와 있어도 표시되지 않는다. v26.7.1부터 v26.7.3까지 PDF가 없어서 26.7은 v26.7.0을 표시한다. `package.yml`은 언어 하나가 빠져도 통과할 수 있고, 그때 site가 이전 patch에 머무는 것을 알리는 workflow는 없다.
 - **Delay**: 잃어버린 webhook 호출이나 실패한 build는 6시간 안에 다시 시도된다.
 - **Local builds**: `resolve`를 건너뛴 build는 commit된 목록을 PDF card 없이 렌더한다.
 
@@ -109,8 +110,6 @@ flowchart LR
 
 ## 용어
 
-| 용어           | 뜻                                                                                 |
-| -------------- | ---------------------------------------------------------------------------------- |
-| minor          | minor는 `26.9` 같은 `MAJOR.MINOR` release line이며, ADR 0023이 정의한 것과 같다.   |
-| 안정 release   | 안정 release는 suffix가 없는 `vMAJOR.MINOR.PATCH` 모양의 tag다.                    |
-| archive branch | archive branch는 한 minor의 docs source를 담는 `docs-archive/<minor>`다(ADR 0023). |
+| 용어         | 뜻                                                              |
+| ------------ | --------------------------------------------------------------- |
+| 안정 release | 안정 release는 suffix가 없는 `vMAJOR.MINOR.PATCH` 모양의 tag다. |

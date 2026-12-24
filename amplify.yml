@@ -218,10 +218,10 @@ applications:
                 # `git` operates on the enclosing repo regardless of
                 # cwd — this works even though cwd is a subdirectory
                 # of the workspace root.
-                git fetch --depth=1 origin "${ref}:${ref}" || {
-                  echo "WARNING: ${ref} not found on origin — skipping (toolkit will warn)"
-                  continue
-                }
+                # `resolve` listed only refs it saw on origin, so a failure
+                # here is an outage: fail rather than publish a site without
+                # this version.
+                git fetch --depth=1 origin "${ref}:${ref}"
                 git worktree add --detach "${worktree}" "${ref}"
                 bash "$PULL_IMAGES" "${worktree}"
               done

@@ -12,8 +12,9 @@ this file is the short, testable checklist.
 From v1 of the multi-version docs site (Epic
 [FR-2729](https://lablup.atlassian.net/browse/FR-2729)) onward, every
 `vMAJOR.MINOR.PATCH` release updates the docs site by itself. Nothing below
-needs a person unless a workflow fails: `docs-site-sync.yml` turns red when the
-site has not caught up with the repository.
+needs a person unless a workflow fails or a release lacks a PDF (step 2):
+`docs-site-sync.yml` turns red when the site has not caught up with the
+repository.
 
 ### 1. `docs-archive-orphan-branch.yml` (now automatic on release)
 
@@ -54,12 +55,12 @@ Workflow file: `.github/workflows/docs-archive-orphan-branch.yml`.
 > `main`, and each build re-renders every archive branch. After refreshing
 > an archive, the workflow's final step POSTs the Amplify incoming webhook
 > (repo secret `AMPLIFY_DOCS_WEBHOOK_URL`) so the live `/<minor>/` pages
-> re-render immediately — otherwise they stay stale until the next
-> unrelated `main` merge. One-time setup: Amplify console → docs app →
+> re-render immediately. If that call fails, `docs-site-sync.yml` requests the
+> build again within six hours (step 3). One-time setup: Amplify console → docs app →
 > App settings → Build settings → **Incoming webhooks** → create a webhook
 > for the branch Amplify builds (`main`), then store its URL as the
 > `AMPLIFY_DOCS_WEBHOOK_URL` repository secret. When the secret is missing
-> the step logs a warning and the workflow still succeeds.
+> this step only logs a warning, and `docs-site-sync.yml` fails.
 
 ### 2. Verify FR-2719's `build_docs` job in `package.yml` succeeded
 
@@ -72,7 +73,8 @@ on the release tag and uploads four PDFs as release assets:
 - `Backend.AI_WebUI_User_Guide_v<version>_th.pdf`
 
 Verify by opening the release page on GitHub and confirming all four PDFs
-are attached. There is **no manual upload step** — if any PDF is missing,
+are attached. The job can pass with a language missing, and the site then keeps
+showing the previous patch. There is **no manual upload step** — if any PDF is missing,
 investigate the `build_docs` job logs for that workflow run and rerun the
 job once the underlying issue is fixed.
 
@@ -110,8 +112,8 @@ The Amplify build runs `scripts/site-versions.mjs resolve`, which reads the
 release tags and the `docs-archive/<minor>` branches:
 
 - A new minor is added once it has a stable tag and an archive branch.
-- The highest stable release is the latest version, whatever `latest: true`
-  says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
+- The highest stable release that has an archive branch is the latest version,
+  whatever `latest: true` says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows, and links the PDFs of, its newest patch that has PDFs in
   all four languages. A new patch therefore appears after `package.yml` has
   attached them.
@@ -130,8 +132,8 @@ node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
 ```
 
 Edit `versions:` in `docs-toolkit.config.yaml` only to retire a minor (delete
-its entry) or to publish one older than the newest entry (add it, newest
-first). Do not add a `pdfTag`; the build sets it.
+its entry; the build adds the newest one back) or to publish one older than the
+newest entry (add it, newest first). Do not add a `pdfTag`; the build sets it.
 
 ### 4. Redirects: nothing to do on a release (release-invariant since FR-3247)
 
@@ -173,9 +175,7 @@ rejected as part of FR-2729 / FR-2710 F6:
   `docs-archive-orphan-branch.yml` — overwriting the branch from the
   workflow, never by hand.
 - **Do not add patch-level entries to `versions:`.** The site exposes
-  minors only (FR-2710 F6). `pdfTag` inside an entry is the patch-level
-  tag used to fetch the right PDFs, but `versions:` itself is a list of
-  minors.
+  minors only (FR-2710 F6), and the build sets the patch in `pdfTag`.
 
 ---
 
