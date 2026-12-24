@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="프로젝트 관리자 기능" />
   <meta name="twitter:description" content="프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-16T05:03:05.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-24T14:07:03.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8de5e4b)">v26.11.0-alpha.0 (8de5e4b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2045ef3)">v26.11.0-alpha.0 (2045ef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -276,7 +276,7 @@
 <p data-bai-block="35">프로젝트 관리자는 관리자 사이드바의 대시보드 메뉴에서 해당 프로젝트의 전체 현황을 한눈에 확인할 수 있으며, 표시할 카드는 편집 사이드바에서 자유롭게 구성할 수 있습니다.</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/project_admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 19.7</figcaption></figure>
 </p>
-<p data-bai-block="37">보드, 카드 설정, 새로고침 컨트롤은 사용자 <a href="./dashboard.html#dashboard">대시보드</a>와 동일하게 동작합니다.</p>
+<p data-bai-block="37">보드, 카드 설정, 새로고침 컨트롤은 사용자 <a href="./dashboard.html#user-dashboard">대시보드</a>와 동일하게 동작합니다.</p>
 <p><a id="users"></a></p>
 <h2 data-bai-block="38" id="project_admin-사용자">사용자<a class="hash-link" href="#project_admin-사용자" aria-label="Direct link to 사용자">#</a></h2>
 <p data-bai-block="39"><strong>사용자</strong> 페이지에는 현재 선택된 프로젝트에 속한 모든 사용자가 표시됩니다. 이 페이지를 사용하면 프로젝트의 멤버를 한눈에 검토할 수 있습니다. 예를 들어 프로젝트 리소스에 접근 가능한 사용자를 확인하거나 비활성 계정을 식별할 수 있습니다.</p>
@@ -358,7 +358,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 16일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 24일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">

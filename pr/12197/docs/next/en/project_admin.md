@@ -80,7 +80,7 @@ Project administrators can view an overview of the project at a glance from the 
 
 ![](images/project_admin_dashboard.webp)
 
-Boards, card settings and the refresh control work as they do on the user [Dashboard](#dashboard).
+Boards, card settings and the refresh control work as they do on the user [Dashboard](dashboard.md#user-dashboard).
 
 <a id="users"></a>
 

@@ -80,7 +80,7 @@ navTitle: プロジェクト管理者機能
 
 ![](images/project_admin_dashboard.webp)
 
-ボード、カード設定、更新コントロールはユーザーの [ダッシュボード](dashboard.md#dashboard) と同じように動作します。
+ボード、カード設定、更新コントロールはユーザーの [ダッシュボード](dashboard.md#user-dashboard) と同じように動作します。
 
 <a id="users"></a>
 

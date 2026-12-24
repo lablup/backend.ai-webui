@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ストレージフォルダの共有" />
   <meta name="twitter:description" content="ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。","dateModified":"2026-12-16T05:03:05.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。","dateModified":"2026-12-24T05:27:03.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8de5e4b)">v26.11.0-alpha.0 (8de5e4b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2045ef3)">v26.11.0-alpha.0 (2045ef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,11 +243,9 @@
 <p data-bai-block="18">リンクをクリックすると<strong>招待されたフォルダー</strong>モーダルが開き、保留中のフォルダ招待を承諾または辞退できます。</p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>図 16.7</figcaption></figure>
 </p>
-<p data-bai-block="20">データページに移動し、<code>tests</code>フォルダがリストに表示されていることを確認します。リストに表示されない場合は、ブラウザページを更新してみてください。招待を承諾したので、ユーザーBのアカウントでユーザーAの<code>tests</code>フォルダの内容を確認できるようになりました。ユーザーBが作成したフォルダとは異なり、共有フォルダにはオーナー列にユーザーAのメールアドレスが表示されます。</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/test_vfolder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2264" height="636" /><figcaption>図 16.8</figcaption></figure>
+<p data-bai-block="20">データページに移動し、<code>tests</code>フォルダがリストに表示されていることを確認します。データページのリストは<strong>全て</strong>、<strong>現在のプロジェクト</strong>、<strong>マイプロジェクト</strong>に分かれています。プロジェクトに共有されたフォルダは<strong>現在のプロジェクト</strong>で、個人ユーザーに共有されたフォルダは<strong>マイプロジェクト</strong>で確認できます。ユーザーBが招待を承諾したので、データページで共有された<code>tests</code>フォルダを確認できます。</p>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/test_vfolder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="845" /><figcaption>図 16.8</figcaption></figure>
 </p>
-<!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
-
 <p data-bai-block="22">リストで<code>tests</code>フォルダ名をクリックして、フォルダ内に移動しましょう。ユーザーAのアカウントで確認した<code>hello.txt</code>と<code>myfolder</code>を再び確認できます。ユーザーAが<code>読み取り専用</code>で共有したため、フォルダーエクスプローラーでは書き込み系の操作が無効化されます。<strong>アップロード</strong>、<strong>フォルダー作成</strong>、<strong>消去</strong>の各ボタンと、項目名の隣にある<strong>Rename</strong>ボタンは使用できず、ユーザーBはフォルダの内容の閲覧とダウンロードのみ行えます。</p>
 <p><figure data-bai-block="23" class="doc-figure"><img src="./images/folder_explorer_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2628" height="1648" /><figcaption>図 16.9</figcaption></figure>
 </p>
@@ -286,7 +284,7 @@
 <p data-bai-block="38">招待者としてフォルダの共有を停止するには、フォルダリストで該当フォルダ名の横にある共有ボタンをクリックして、フォルダの共有モーダルを開きます。<strong>共有ユーザー</strong>テーブルで、アクセスを取り消すユーザーの行にある<strong>共有を停止します</strong>をクリックします。確認ダイアログが表示されたら、<code>確認</code>ボタンをクリックしてそのユーザーのアクセスを取り消します。まだ回答を待っている招待は、代わりに<strong>招待を取り消す</strong>で取り消します。</p>
 <p><figure data-bai-block="39" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>図 16.13</figcaption></figure>
 </p>
-<p data-bai-block="40">招待されたユーザーとして共有フォルダへのアクセスが不要になった場合は、フォルダリストで該当フォルダの共有ボタンをクリックして、共有フォルダ権限モーダルを開きます。権限テーブルの<strong>制御</strong>列にある退出アイコンをクリックして、共有フォルダから退出します。操作が完了する前に確認ダイアログが表示されます。</p>
+<p data-bai-block="40">招待されたユーザーとして共有フォルダへのアクセスが不要になった場合は、フォルダリストで該当フォルダの共有ボタンをクリックして、<strong>共有フォルダー許可</strong>モーダルを開きます。権限テーブルの<strong>コントロール</strong>列にある退出アイコンをクリックして、共有フォルダから退出します。操作が完了する前に確認ダイアログが表示されます。</p>
 <p><figure data-bai-block="41" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 16.14</figcaption></figure>
 </p>
 
@@ -294,7 +292,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月16日</span>
+  <span class="last-updated">最終更新日 2026年12月24日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./mount_vfolder.html">

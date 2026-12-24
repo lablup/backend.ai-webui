@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ダッシュボード" />
   <meta name="twitter:description" content="ダッシュボードでは、主要な指標をひと目で確認し、よく行う作業をすぐに開始できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ダッシュボード","inLanguage":"ja","description":"ダッシュボードでは、主要な指標をひと目で確認し、よく行う作業をすぐに開始できます。","dateModified":"2026-12-23T17:04:24.000Z","url":"https://webui.docs.backend.ai/next/ja/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ダッシュボード","inLanguage":"ja","description":"ダッシュボードでは、主要な指標をひと目で確認し、よく行う作業をすぐに開始できます。","dateModified":"2026-12-24T14:07:03.000Z","url":"https://webui.docs.backend.ai/next/ja/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/dashboard.html" />
   <link rel="alternate" hreflang="en" href="../en/dashboard.html" />
   <link rel="alternate" hreflang="ja" href="../ja/dashboard.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8de5e4b)">v26.11.0-alpha.0 (8de5e4b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2045ef3)">v26.11.0-alpha.0 (2045ef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -209,7 +209,8 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-dashboard">
-<p><a id="dashboard"></a></p>
+<p><a id="dashboard"></a>
+<a id="user-dashboard"></a></p>
 <h1 data-bai-block="0" id="dashboard-ダッシュボード">ダッシュボード<a class="hash-link" href="#dashboard-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h1>
 <p data-bai-block="1">ダッシュボードでは、主要な指標をひと目で確認し、よく行う作業をすぐに開始できます。</p>
 <ul>
@@ -236,7 +237,7 @@
 <div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="9">現在のプロジェクトにセッションやデプロイを実行できるリソースグループが割り当てられていない場合（SFTP 専用のリソースグループは対象外）、<strong>インタラクティブセッション開始</strong>、<strong>バッチセッション開始</strong>、<strong>最近の履歴からセッション開始</strong>、<strong>デプロイ開始</strong>、<strong>URLから開始</strong>の各カードのボタンは無効になります。無効なボタンにマウスを合わせると、「このプロジェクトに割り当てられたリソースグループがないため、使用できません。」と表示されます。<strong>保存フォルダー作成</strong>カードは引き続き使用できます。管理者にプロジェクトへのリソースグループの割り当てを依頼してください。管理者は、プロジェクトページでプロジェクトを編集し、<strong>許可されたリソースグループ</strong>でリソースグループを選択して割り当てます。<a href="./admin_menu.html#manage-projects">プロジェクト管理</a>を参照してください。</p>
+<p data-bai-block="9">現在のプロジェクトにセッションやデプロイを実行できるリソースグループが割り当てられていない場合（SFTP 専用のリソースグループは対象外）、<strong>インタラクティブセッション開始</strong>、<strong>バッチセッション開始</strong>、<strong>最近の履歴からセッション開始</strong>、<strong>デプロイ開始</strong>、<strong>URLから開始</strong>の各カードのボタンは無効になります。<strong>保存フォルダー作成</strong>カードは引き続き使用できます。管理者にプロジェクトへのリソースグループの割り当てを依頼してください。管理者は、プロジェクトページでプロジェクトを編集し、<strong>許可されたリソースグループ</strong>でリソースグループを選択して割り当てます。<a href="./admin_menu.html#manage-projects">プロジェクト管理</a>を参照してください。</p>
 </div></div>
 
 
@@ -265,110 +266,113 @@
 <li data-bai-block="18"><p><strong>ストレージボリュームごとの利用可能量:</strong>
   各ストレージボリュームで利用可能な容量を表示します。利用可能量の設定に対応したストレージホストがない場合は、代わりに案内メッセージが表示されます。</p>
 </li>
-<li data-bai-block="19"><p><strong>自分のデプロイ:</strong>
+<li data-bai-block="19"><p><strong>リソースプリセット:</strong>
+  カードに設定されたリソースグループで、各リソースプリセットを今すぐ開始できるかを表示します。このカードは既定では非表示で、<strong>編集</strong>サイドバーから追加できます。</p>
+</li>
+<li data-bai-block="20"><p><strong>自分のデプロイ:</strong>
   自分のモデルデプロイをレプリカの状態とともに一覧表示します。</p>
 </li>
-<li data-bai-block="20"><p><strong>作成されたセッション:</strong>
+<li data-bai-block="21"><p><strong>作成されたセッション:</strong>
   カードに設定された期間の区間ごとに、自分が作成したセッション数を表示します。</p>
 </li>
-<li data-bai-block="21"><p><strong>自分のアクティビティ:</strong>
+<li data-bai-block="22"><p><strong>自分のアクティビティ:</strong>
   カードに設定された期間に記録された自分の監査ログを一覧表示します。</p>
 </li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="23" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="23"><strong>リソースグループの総リソース</strong>と<strong>エージェントの統計</strong>のカードは、システム構成によって表示されない場合があります。</p>
+<p data-bai-block="24"><strong>リソースグループの総リソース</strong>と<strong>エージェントの統計</strong>のカードは、システム構成によって表示されない場合があります。</p>
 </div></div>
 
 
-<p data-bai-block="24">プロジェクト管理者とスーパー管理者には、管理者メニューに専用の<strong>ダッシュボード</strong>があり、プロジェクトまたはクラスター全体を対象とするカードが表示されます。</p>
-<h2 data-bai-block="25" id="dashboard-ダッシュボードレイアウトのカスタマイズ">ダッシュボードレイアウトのカスタマイズ<a class="hash-link" href="#dashboard-ダッシュボードレイアウトのカスタマイズ" aria-label="Direct link to ダッシュボードレイアウトのカスタマイズ">#</a></h2>
-<p data-bai-block="26">ボードは特別なモードに切り替えなくても、いつでも並べ替えられます：</p>
+<p data-bai-block="25">プロジェクト管理者とスーパー管理者には、管理者メニューに専用の<strong>ダッシュボード</strong>があり、プロジェクトまたはクラスター全体を対象とするカードが表示されます。</p>
+<h2 data-bai-block="26" id="dashboard-ダッシュボードレイアウトのカスタマイズ">ダッシュボードレイアウトのカスタマイズ<a class="hash-link" href="#dashboard-ダッシュボードレイアウトのカスタマイズ" aria-label="Direct link to ダッシュボードレイアウトのカスタマイズ">#</a></h2>
+<p data-bai-block="27">ボードは特別なモードに切り替えなくても、いつでも並べ替えられます：</p>
 <ul>
-<li data-bai-block="27"><strong>カードの移動</strong>: カードのヘッダーをドラッグして、ボード上の位置を変更できます。</li>
-<li data-bai-block="28"><strong>カードのサイズ変更</strong>: カードの右下隅をドラッグしてサイズを調整できます。各カードにはコンテンツの可読性を確保するための最小サイズが設定されています。</li>
+<li data-bai-block="28"><strong>カードの移動</strong>: カードのヘッダーをドラッグして、ボード上の位置を変更できます。</li>
+<li data-bai-block="29"><strong>カードのサイズ変更</strong>: カードの右下隅をドラッグしてサイズを調整できます。各カードにはコンテンツの可読性を確保するための最小サイズが設定されています。</li>
 </ul>
-<p data-bai-block="29"><strong>編集</strong>ボタンをクリックすると編集サイドバーが開き、<strong>閉じる</strong>をクリックすると再び非表示になります。サイドバーにはそのページで提供されるすべてのカードがテーマ別に一覧表示されます。カードを選択するとボードに追加され、選択を解除するとボードから削除されます。</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/dashboard_edit_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.2</figcaption></figure>
+<p data-bai-block="30"><strong>編集</strong>ボタンをクリックすると編集サイドバーが開き、<strong>閉じる</strong>をクリックすると再び非表示になります。サイドバーにはそのページで提供されるすべてのカードがテーマ別に一覧表示されます。カードを選択するとボードに追加され、選択を解除するとボードから削除されます。</p>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/dashboard_edit_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.2</figcaption></figure>
 </p>
-<p data-bai-block="31">配置はサーバー上の自分のアカウントに保存されるため、ログインするどのブラウザーでも同じ配置が使われます。配置をデフォルトに戻すには、編集サイドバー下部の<strong>レイアウトを初期化</strong>ボタンをクリックして確認します。レイアウトを初期化してもカスタムパネルは削除されません。</p>
+<p data-bai-block="32">配置はサーバー上の自分のアカウントに保存されるため、ログインするどのブラウザーでも同じ配置が使われます。配置をデフォルトに戻すには、編集サイドバー下部の<strong>レイアウトを初期化</strong>ボタンをクリックして確認します。レイアウトを初期化してもカスタムパネルは削除されません。</p>
 <div class="admonition admonition-tip">
-<div data-bai-block="32" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
+<div data-bai-block="33" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
 <div class="admonition-content">
 
-<p data-bai-block="33">WebUIの更新で新しいダッシュボードカードが追加された場合、保存済みの配置が
+<p data-bai-block="34">WebUIの更新で新しいダッシュボードカードが追加された場合、保存済みの配置が
 あっても、新しいカードは自動的にダッシュボードに表示されます。</p>
 </div></div>
 
 
-<h3 data-bai-block="34" id="dashboard-カードの既定の設定">カードの既定の設定<a class="hash-link" href="#dashboard-カードの既定の設定" aria-label="Direct link to カードの既定の設定">#</a></h3>
-<p data-bai-block="35">リソースグループや期間を使用するカードには、既定値を保存しておけます。編集サイドバーでそのカードの<strong>カードの既定の設定</strong>を開き、ボードを開いたときに適用する値を指定します。カードのヘッダーの選択メニューで変更した値は、表示中の間だけ適用されます。</p>
+<h3 data-bai-block="35" id="dashboard-カードの既定の設定">カードの既定の設定<a class="hash-link" href="#dashboard-カードの既定の設定" aria-label="Direct link to カードの既定の設定">#</a></h3>
+<p data-bai-block="36">リソースグループや期間を使用するカードには、既定値を保存しておけます。編集サイドバーでそのカードの<strong>カードの既定の設定</strong>を開き、ボードを開いたときに適用する値を指定します。カードのヘッダーの選択メニューで変更した値は、表示中の間だけ適用されます。</p>
 <p><a id="custom-panels"></a></p>
-<h3 data-bai-block="36" id="dashboard-カスタムパネル">カスタムパネル<a class="hash-link" href="#dashboard-カスタムパネル" aria-label="Direct link to カスタムパネル">#</a></h3>
-<p data-bai-block="37">編集サイドバーにはカスタムパネルの一覧も表示されます。カスタムパネルは、選択したデータソースを指定した条件で絞り込んで表示します。パネルにはタイトルとデータのみが表示されるため、条件がわかるタイトルを付けることをおすすめします。</p>
-<p data-bai-block="38">パネルを追加するには、サイドバーの<strong>追加</strong>ボタンをクリックします。パネルのダイアログには以下の項目があります。<strong>パネル形式</strong>と<strong>データソース</strong>は必須項目で、両方を選択しないとダイアログを送信できません。</p>
+<h3 data-bai-block="37" id="dashboard-カスタムパネル">カスタムパネル<a class="hash-link" href="#dashboard-カスタムパネル" aria-label="Direct link to カスタムパネル">#</a></h3>
+<p data-bai-block="38">編集サイドバーにはカスタムパネルの一覧も表示されます。カスタムパネルは、選択したデータソースを指定した条件で絞り込んで表示します。パネルにはタイトルとデータのみが表示されるため、条件がわかるタイトルを付けることをおすすめします。</p>
+<p data-bai-block="39">パネルを追加するには、サイドバーの<strong>追加</strong>ボタンをクリックします。パネルのダイアログには以下の項目があります。<strong>パネル形式</strong>と<strong>データソース</strong>は必須項目で、両方を選択しないとダイアログを送信できません。</p>
 <ul>
-<li data-bai-block="39"><strong>データソース</strong>: パネルに表示するデータソースです。<strong>セッション</strong>、<strong>デプロイ</strong>、<strong>データストレージ選択</strong>、<strong>監査ログ</strong>から選択します。</li>
-<li data-bai-block="40"><strong>パネル形式</strong>: データソースの表示方法です。<strong>テーブル</strong>、<strong>カウント</strong>、<strong>チャート</strong>から選択します。<strong>セッション</strong>データソースの場合は <strong>グリッド</strong> も選択できます。</li>
-<li data-bai-block="41"><strong>タイトル</strong>: パネルのタイトル（オプション）です。省略した場合はデータソース名が使用されます。</li>
-<li data-bai-block="42"><strong>条件</strong>: パネルに表示する項目を絞り込むプロパティフィルターです。</li>
+<li data-bai-block="40"><strong>データソース</strong>: パネルに表示するデータソースです。<strong>セッション</strong>、<strong>デプロイ</strong>、<strong>データストレージ選択</strong>、<strong>監査ログ</strong>から選択します。</li>
+<li data-bai-block="41"><strong>パネル形式</strong>: データソースの表示方法です。<strong>テーブル</strong>、<strong>カウント</strong>、<strong>チャート</strong>から選択します。<strong>セッション</strong>データソースの場合は <strong>グリッド</strong> も選択できます。</li>
+<li data-bai-block="42"><strong>タイトル</strong>: パネルのタイトル（オプション）です。省略した場合はデータソース名が使用されます。</li>
+<li data-bai-block="43"><strong>条件</strong>: パネルに表示する項目を絞り込むプロパティフィルターです。</li>
 </ul>
-<p data-bai-block="43">入力項目の下のライブプレビューには、現在の条件に一致する行が表示されます。プレビューで列をソートすると、そのソート順がパネルに適用されます。<strong>追加</strong>ボタンをクリックすると、パネルがボードに配置されます。</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/dashboard_panel_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>図 7.3</figcaption></figure>
+<p data-bai-block="44">入力項目の下のライブプレビューには、現在の条件に一致する行が表示されます。プレビューで列をソートすると、そのソート順がパネルに適用されます。<strong>追加</strong>ボタンをクリックすると、パネルがボードに配置されます。</p>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/dashboard_panel_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>図 7.3</figcaption></figure>
 </p>
-<p data-bai-block="45"><strong>デプロイ</strong>パネルは、デプロイページと同じテーブル（名前、状態、レプリカ概要、モデル、作成日時）を使用して、プロジェクトのモデルデプロイを一覧表示します。デプロイの名前をクリックすると、その詳細ページが開きます。</p>
-<p data-bai-block="46"><strong>チャート</strong>を選択すると、条件に一致する項目をチャートとして表示します。<strong>グループ比較</strong>のチャートの種類（ドーナツ、円、棒、レーダー）は、<strong>グループ化</strong>で選んだプロパティごとに項目数を数えます。<strong>作成数の推移</strong>のチャートの種類（折れ線、面、縦棒）は、選択した期間を区切った各区間で作成された項目数を数えます。<strong>テーブルも表示</strong>をオンにすると、条件に一致する行がパネルのチャートの下に表示されます。</p>
-<p data-bai-block="47"><strong>グリッド</strong>を選択すると、セッションリソースグリッドが表示されます。条件に一致する各セッションに割り当てられたリソースを、使用率に応じて色分けされたユニットセルとして表示します。セッションをクリックすると、テーブルで行をクリックしたときと同様に詳細ドロワーが開きます。グリッドは条件に一致するセッションのうち最大100件までを表示し、それを超える場合は件数の通知が表示されます。</p>
-<p data-bai-block="48">グリッドの表示設定（リソース／カーネルモード、表示するリソースまたはメトリック、メモリ単位、レイアウト）は、パネルの追加／編集ダイアログのライブプレビューで指定し、パネルとともに保存されます。パネル自体にはこれらの設定を変更するコントロールがないため、別の表示にしたい場合はパネルをもう一つ追加してください。</p>
+<p data-bai-block="46"><strong>デプロイ</strong>パネルは、デプロイページと同じテーブル（名前、状態、レプリカ概要、モデル、作成日時）を使用して、プロジェクトのモデルデプロイを一覧表示します。デプロイの名前をクリックすると、その詳細ページが開きます。</p>
+<p data-bai-block="47"><strong>チャート</strong>を選択すると、条件に一致する項目をチャートとして表示します。<strong>グループ比較</strong>のチャートの種類（ドーナツ、円、棒、レーダー）は、<strong>グループ化</strong>で選んだプロパティごとに項目数を数えます。<strong>作成数の推移</strong>のチャートの種類（折れ線、面、縦棒）は、選択した期間を区切った各区間で作成された項目数を数えます。<strong>テーブルも表示</strong>をオンにすると、条件に一致する行がパネルのチャートの下に表示されます。</p>
+<p data-bai-block="48"><strong>グリッド</strong>を選択すると、セッションリソースグリッドが表示されます。条件に一致する各セッションに割り当てられたリソースを、使用率に応じて色分けされたユニットセルとして表示します。セッションをクリックすると、テーブルで行をクリックしたときと同様に詳細ドロワーが開きます。グリッドは条件に一致するセッションのうち最大100件までを表示し、それを超える場合は件数の通知が表示されます。</p>
+<p data-bai-block="49">グリッドの表示設定（リソース／カーネルモード、表示するリソースまたはメトリック、メモリ単位、レイアウト）は、パネルの追加／編集ダイアログのライブプレビューで指定し、パネルとともに保存されます。パネル自体にはこれらの設定を変更するコントロールがないため、別の表示にしたい場合はパネルをもう一つ追加してください。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="49" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="50" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="50"><strong>グリッド</strong>は実験的機能です。<strong>パネル形式</strong>の選択肢に表示されるのは、<a href="./user_settings.html#experimental-features">実験的特徴</a>で<strong>Session resource grid view</strong> がオンになっている場合のみです。後でこの設定をオフにしても、作成済みのグリッドパネルは保存された設定を維持したまま、設定を再度オンにするまでセッションテーブルとして表示されます。</p>
+<p data-bai-block="51"><strong>グリッド</strong>は実験的機能です。<strong>パネル形式</strong>の選択肢に表示されるのは、<a href="./user_settings.html#experimental-features">実験的特徴</a>で<strong>セッションリソースグリッド表示</strong>がオンになっている場合のみです。後でこの設定をオフにしても、作成済みのグリッドパネルは保存された設定を維持したまま、設定を再度オンにするまでセッションテーブルとして表示されます。</p>
 </div></div>
 
 
-<p data-bai-block="51">パネルのデータソース、パネル形式、条件、タイトルを後から変更するには、サイドバーの該当パネルの横、またはボード上のパネルヘッダーにある鉛筆（<strong>編集</strong>）アイコンをクリックし、変更内容を保存します。パネルを削除するには、ゴミ箱（<strong>削除</strong>）アイコンをクリックし、確認ポップアップで承認します。</p>
+<p data-bai-block="52">パネルのデータソース、パネル形式、条件、タイトルを後から変更するには、サイドバーの該当パネルの横、またはボード上のパネルヘッダーにある鉛筆（<strong>編集</strong>）アイコンをクリックし、変更内容を保存します。パネルを削除するには、ゴミ箱（<strong>削除</strong>）アイコンをクリックし、確認ポップアップで承認します。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="52" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="53" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="53"><strong>セッション</strong>および<strong>デプロイ</strong>パネルは現在のプロジェクトのデータを表示し、すべてのプロジェクトメンバーが利用できます。<strong>データストレージ選択</strong>パネルはスーパー管理者のみ利用できます。<strong>監査ログ</strong>パネルはすべての権限で利用でき、自分のダッシュボードでは自分が行った操作、プロジェクト管理者ダッシュボードではそのプロジェクトの記録、スーパー管理者ダッシュボードではクラスター全体の記録を一覧表示します。現在の権限で照会できないデータソースのパネルは、サイドバーの一覧には残りますが、ボードには表示されません。</p>
+<p data-bai-block="54"><strong>セッション</strong>および<strong>デプロイ</strong>パネルは現在のプロジェクトのデータを表示し、すべてのプロジェクトメンバーが利用できます。<strong>データストレージ選択</strong>パネルはスーパー管理者のみ利用できます。<strong>監査ログ</strong>パネルはすべての権限で利用でき、自分のダッシュボードでは自分が行った操作、プロジェクト管理者ダッシュボードではそのプロジェクトの記録、スーパー管理者ダッシュボードではクラスター全体の記録を一覧表示します。現在の権限で照会できないデータソースのパネルは、サイドバーの一覧には残りますが、ボードには表示されません。</p>
 </div></div>
 
 
 <p><a id="assistant-proposed-changes"></a></p>
-<h3 data-bai-block="54" id="dashboard-webui-アシスタントが提案した変更">WebUI アシスタントが提案した変更<a class="hash-link" href="#dashboard-webui-アシスタントが提案した変更" aria-label="Direct link to WebUI アシスタントが提案した変更">#</a></h3>
-<p data-bai-block="55"><a href="./user_settings.html#user-settings">ユーザー設定</a>ページの<strong>実験的特徴</strong>セクションで <strong>WebUI アシスタント</strong>をオンにすると、アシスタントのチャットでこのダッシュボードに加えたい変更を伝えられます。カードを非表示にする、位置を移動する、カードやパネルを追加するといった依頼ができます。アシスタントは変更をすぐに保存せず、ボード上に提案として表示し、影響を受けるカードごとに<strong>追加</strong>、<strong>非表示予定</strong>、<strong>変更</strong>のいずれかを表示します。提案された変更を保存するには<strong>適用</strong>を、ボードをそのままにするには<strong>破棄</strong>をクリックします。</p>
+<h3 data-bai-block="55" id="dashboard-webui-アシスタントが提案した変更">WebUI アシスタントが提案した変更<a class="hash-link" href="#dashboard-webui-アシスタントが提案した変更" aria-label="Direct link to WebUI アシスタントが提案した変更">#</a></h3>
+<p data-bai-block="56"><a href="./user_settings.html#user-settings">ユーザー設定</a>ページの<strong>実験的特徴</strong>セクションで <strong>WebUI アシスタント</strong>をオンにすると、アシスタントのチャットでこのダッシュボードに加えたい変更を伝えられます。カードを非表示にする、位置を移動する、カードやパネルを追加するといった依頼ができます。アシスタントは変更をすぐに保存せず、ボード上に提案として表示し、影響を受けるカードごとに<strong>追加</strong>、<strong>非表示予定</strong>、<strong>変更</strong>のいずれかを表示します。提案された変更を保存するには<strong>適用</strong>を、ボードをそのままにするには<strong>破棄</strong>をクリックします。</p>
 <p><a id="automatic-refresh"></a></p>
-<h2 data-bai-block="56" id="dashboard-自動更新">自動更新<a class="hash-link" href="#dashboard-自動更新" aria-label="Direct link to 自動更新">#</a></h2>
-<p data-bai-block="57">ダッシュボードバーの更新コントロールで、すべてのカードの更新間隔を設定できます。<strong>オフ</strong>または5秒から10分の間隔を選択でき、コントロールをクリックするとすべてのカードをすぐに更新します。</p>
+<h2 data-bai-block="57" id="dashboard-自動更新">自動更新<a class="hash-link" href="#dashboard-自動更新" aria-label="Direct link to 自動更新">#</a></h2>
+<p data-bai-block="58">ダッシュボードバーの更新コントロールで、すべてのカードの更新間隔を設定できます。<strong>オフ</strong>または5秒から10分の間隔を選択でき、コントロールをクリックするとすべてのカードをすぐに更新します。</p>
 <p><a id="start-from-url"></a></p>
-<h2 data-bai-block="58" id="dashboard-urlから開始">URLから開始<a class="hash-link" href="#dashboard-urlから開始" aria-label="Direct link to URLから開始">#</a></h2>
-<p data-bai-block="59"><strong>URLから開始</strong>ダイアログには、インポート元ごとに<strong>ノートブック取り込み</strong>、
+<h2 data-bai-block="59" id="dashboard-urlから開始">URLから開始<a class="hash-link" href="#dashboard-urlから開始" aria-label="Direct link to URLから開始">#</a></h2>
+<p data-bai-block="60"><strong>URLから開始</strong>ダイアログには、インポート元ごとに<strong>ノートブック取り込み</strong>、
 <strong>GitHubリポジトリをインポートする</strong>、<strong>GitLabリポジトリ取り込み</strong>のタブがあります。
 実験的機能であるHugging Faceインポートを有効にすると、
 <strong>Hugging Face モデルをインポート</strong>タブが追加で表示されます。</p>
-<h3 data-bai-block="60" id="dashboard-ノートブック取り込み">ノートブック取り込み<a class="hash-link" href="#dashboard-ノートブック取り込み" aria-label="Direct link to ノートブック取り込み">#</a></h3>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 7.4</figcaption></figure>
+<h3 data-bai-block="61" id="dashboard-ノートブック取り込み">ノートブック取り込み<a class="hash-link" href="#dashboard-ノートブック取り込み" aria-label="Direct link to ノートブック取り込み">#</a></h3>
+<p><figure data-bai-block="62" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 7.4</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="62"><p><strong>ノートブックのURL</strong>フィールドにJupyter Notebook URL（<code>.ipynb</code>で終わる）を
+<li data-bai-block="63"><p><strong>ノートブックのURL</strong>フィールドにJupyter Notebook URL（<code>.ipynb</code>で終わる）を
 入力します</p>
 </li>
-<li data-bai-block="63"><p><strong>インポート &amp; 実行</strong>をクリックすると、自動的にセッションが作成され、Jupyterで
+<li data-bai-block="64"><p><strong>インポート &amp; 実行</strong>をクリックすると、自動的にセッションが作成され、Jupyterで
 ノートブックが開きます</p>
 <p>ボタンの横にあるドロップダウン矢印をクリックして<strong>オプション付きで開始</strong>を
 選択すると、起動前にセッション環境をカスタマイズできます。</p>
 </li>
 </ol>
 <div class="admonition admonition-note">
-<div data-bai-block="64" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="65" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="65">ノートブックはコンピュートセッション内部でダウンロードされる（ブートストラップ
+<p data-bai-block="66">ノートブックはコンピュートセッション内部でダウンロードされる（ブートストラップ
 スクリプトが<code>curl -O &lt;url&gt;</code>を実行する）ため、入力するURLはセッションから到達可能で
 ある必要があります。<code>localhost</code>や<code>127.0.0.1</code>などのローカルアドレスは、お使いのマシン
 ではなくセッションコンテナ自体を指すため利用できません。コンピュートセッションから
@@ -377,59 +381,59 @@
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="67" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="67">ブラウザのポップアップブロッカーをオフにすると、実行中のノートブックウィンドウが
+<p data-bai-block="68">ブラウザのポップアップブロッカーをオフにすると、実行中のノートブックウィンドウが
 自動的に開きます。セッションを開始するためのリソースが不足している場合、インポート
 されたノートブックは実行されません。</p>
 </div></div>
 
 
-<p data-bai-block="68">タブの下部では、「Run on Backend.AI」バッジコードを生成できます。HTMLまたは
+<p data-bai-block="69">タブの下部では、「Run on Backend.AI」バッジコードを生成できます。HTMLまたは
 Markdownのバッジコードをコピーして、プロジェクトのドキュメントに直接実行リンクを
 埋め込むことができます。</p>
-<h3 data-bai-block="69" id="dashboard-githubリポジトリをインポートする">GitHubリポジトリをインポートする<a class="hash-link" href="#dashboard-githubリポジトリをインポートする" aria-label="Direct link to GitHubリポジトリをインポートする">#</a></h3>
-<p><figure data-bai-block="70" class="doc-figure"><img src="./images/start_from_url_github.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>図 7.5</figcaption></figure>
+<h3 data-bai-block="70" id="dashboard-githubリポジトリをインポートする">GitHubリポジトリをインポートする<a class="hash-link" href="#dashboard-githubリポジトリをインポートする" aria-label="Direct link to GitHubリポジトリをインポートする">#</a></h3>
+<p><figure data-bai-block="71" class="doc-figure"><img src="./images/start_from_url_github.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>図 7.5</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="71"><strong>GitHubのURL</strong>フィールドに有効なGitHubリポジトリURLを入力します</li>
-<li data-bai-block="72">リポジトリを保存する<strong>ストレージホスト</strong>を選択します</li>
-<li data-bai-block="73">必要に応じて<strong>フォルダ利用モード</strong>（一般またはモデル）を設定します</li>
-<li data-bai-block="74"><strong>フォルダに移動</strong>をクリックしてリポジトリを新しいストレージフォルダにクローン
+<li data-bai-block="72"><strong>GitHubのURL</strong>フィールドに有効なGitHubリポジトリURLを入力します</li>
+<li data-bai-block="73">リポジトリを保存する<strong>ストレージホスト</strong>を選択します</li>
+<li data-bai-block="74">必要に応じて<strong>フォルダ利用モード</strong>（一般またはモデル）を設定します</li>
+<li data-bai-block="75"><strong>フォルダに移動</strong>をクリックしてリポジトリを新しいストレージフォルダにクローン
 します</li>
 </ol>
-<p data-bai-block="75">インポートされたリポジトリはストレージフォルダに変換され、セッション開始時に
+<p data-bai-block="76">インポートされたリポジトリはストレージフォルダに変換され、セッション開始時に
 マウントできます。</p>
-<h3 data-bai-block="76" id="dashboard-gitlabリポジトリ取り込み">GitLabリポジトリ取り込み<a class="hash-link" href="#dashboard-gitlabリポジトリ取り込み" aria-label="Direct link to GitLabリポジトリ取り込み">#</a></h3>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/start_from_url_gitlab.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>図 7.6</figcaption></figure>
+<h3 data-bai-block="77" id="dashboard-gitlabリポジトリ取り込み">GitLabリポジトリ取り込み<a class="hash-link" href="#dashboard-gitlabリポジトリ取り込み" aria-label="Direct link to GitLabリポジトリ取り込み">#</a></h3>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/start_from_url_gitlab.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>図 7.6</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="78"><strong>GitLabアドレス</strong>フィールドに有効なGitLabリポジトリURLを入力します</li>
-<li data-bai-block="79">必要に応じて<strong>GitLab ブランチ名</strong>を指定します（デフォルト: <code>master</code>）</li>
-<li data-bai-block="80">リポジトリを保存する<strong>ストレージホスト</strong>を選択します</li>
-<li data-bai-block="81">必要に応じて<strong>フォルダ利用モード</strong>（一般またはモデル）を設定します</li>
-<li data-bai-block="82"><strong>フォルダに移動</strong>をクリックしてリポジトリを新しいストレージフォルダにクローン
+<li data-bai-block="79"><strong>GitLabアドレス</strong>フィールドに有効なGitLabリポジトリURLを入力します</li>
+<li data-bai-block="80">必要に応じて<strong>GitLab ブランチ名</strong>を指定します（デフォルト: <code>master</code>）</li>
+<li data-bai-block="81">リポジトリを保存する<strong>ストレージホスト</strong>を選択します</li>
+<li data-bai-block="82">必要に応じて<strong>フォルダ利用モード</strong>（一般またはモデル）を設定します</li>
+<li data-bai-block="83"><strong>フォルダに移動</strong>をクリックしてリポジトリを新しいストレージフォルダにクローン
 します</li>
 </ol>
-<h3 data-bai-block="83" id="dashboard-hugging-face-モデルをインポート">Hugging Face モデルをインポート<a class="hash-link" href="#dashboard-hugging-face-モデルをインポート" aria-label="Direct link to Hugging Face モデルをインポート">#</a></h3>
-<p data-bai-block="84"><strong>Hugging Face モデルをインポート</strong>タブでは、Hugging Faceのモデルをモデル
+<h3 data-bai-block="84" id="dashboard-hugging-face-モデルをインポート">Hugging Face モデルをインポート<a class="hash-link" href="#dashboard-hugging-face-モデルをインポート" aria-label="Direct link to Hugging Face モデルをインポート">#</a></h3>
+<p data-bai-block="85"><strong>Hugging Face モデルをインポート</strong>タブでは、Hugging Faceのモデルをモデル
 フォルダーにダウンロードできます。ダウンロードしたモデルは、あとでコンピュート
 セッションにマウントしたり、デプロイとして公開したりできます。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="85" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>実験的機能</div>
+<div data-bai-block="86" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>実験的機能</div>
 <div class="admonition-content">
 
-<p data-bai-block="86">このタブは、<a href="./user_settings.html#user-settings">ユーザー設定</a>ページの<strong>実験的特徴</strong>セクションで
+<p data-bai-block="87">このタブは、<a href="./user_settings.html#user-settings">ユーザー設定</a>ページの<strong>実験的特徴</strong>セクションで
 <strong>Hugging Face からインポート</strong>を有効にするまで表示されません。実験的機能は
 将来のアップデートで変更または削除される可能性があります。</p>
 </div></div>
 
 
-<p><figure data-bai-block="87" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>図 7.7</figcaption></figure>
+<p><figure data-bai-block="88" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>図 7.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="88"><p><strong>Hugging Face モデルの URL または ID</strong>フィールドにモデルを入力します。
+<li data-bai-block="89"><p><strong>Hugging Face モデルの URL または ID</strong>フィールドにモデルを入力します。
 <code>https://huggingface.co/openai/gpt-oss-20b</code>のようなモデルページのURLと、
 <code>openai/gpt-oss-20b</code>のようなモデルIDのどちらも使用できます。データセットや
 スペースなど、モデル以外のページのアドレスは受け付けられません</p>
@@ -439,49 +443,40 @@ Markdownのバッジコードをコピーして、プロジェクトのドキュ
 のモデルページへのリンクになったモデルID、モデルのタスクおよびライブラリの
 タグ、サイズ、更新日時が表示されます</p>
 </li>
-<li data-bai-block="89"><p>必要に応じて<strong>Revision</strong>にダウンロードするモデルリポジトリのブランチ、タグ、
+<li data-bai-block="90"><p>必要に応じて<strong>リビジョン</strong>にダウンロードするモデルリポジトリのブランチ、タグ、
 またはコミットを入力します。空欄のままにするとデフォルトのリビジョンが
 ダウンロードされます。入力したアドレスにリビジョンが含まれている場合は、その
 リビジョンが使用されます</p>
 </li>
-<li data-bai-block="90"><p>必要に応じて<strong>Hugging Face トークン</strong>を入力します。アクセスが制限された
+<li data-bai-block="91"><p>必要に応じて<strong>Hugging Face トークン</strong>を入力します。アクセスが制限された
 モデルや非公開モデルにはトークンが必要です</p>
 </li>
-<li data-bai-block="91"><p>ダウンロード先の<strong>モデルフォルダー</strong>を選択します。現在のプロジェクトのモデル
-フォルダー、自分のモデルフォルダー、自分に共有されたモデルフォルダーのうち、
-書き込み権限でマウントできるものだけが表示されます。ダウンロードセッションが
-フォルダーに書き込むため、読み取り専用でしかマウントできないフォルダーは除外
-されます。各フォルダーには所有するプロジェクトが表示され（個人プロジェクトは
-<strong>マイプロジェクト</strong>）、そのプロジェクトが現在のプロジェクトでも個人プロジェクト
-でもない場合は<strong>招待済み</strong>ラベルも表示されます。そのプロジェクトへのアクセス権が
-ない場合は、プロジェクト名の代わりに <code>-</code> が表示されます。セレクターの横のボタンで、
-選択したフォルダーを開く、新しいモデルフォルダーを作成する、一覧を更新する
-操作ができます。</p>
+<li data-bai-block="92"><p>ダウンロード先の<strong>モデルフォルダー</strong>を選択します。書き込み権限でマウントできるモデルフォルダーだけが表示されます。現在のプロジェクトのフォルダー、自分のフォルダー、自分に共有されたフォルダーが対象です。ほかのプロジェクトに属するフォルダーには<strong>招待済み</strong>ラベルが付きます。</p>
 </li>
-<li data-bai-block="92"><p><strong>モデルをフォルダにダウンロード</strong>をクリックします</p>
+<li data-bai-block="93"><p><strong>モデルをフォルダにダウンロード</strong>をクリックします</p>
 </li>
 </ol>
-<p data-bai-block="93">ダイアログが閉じ、ダウンロードを実行するバッチセッションが開始されます。
+<p data-bai-block="94">ダイアログが閉じ、ダウンロードを実行するバッチセッションが開始されます。
 ダウンロードはそのセッション内部で実行されるため、進行状況はセッションページで
 確認できます。セッションが正常に終了するとモデルを利用できます。セッションが
 失敗した場合、ダウンロードは完了しておらずモデルは利用できません。</p>
-<p data-bai-block="94">モデルは、選択したフォルダー内にモデル名で作成されたサブフォルダーに保存
+<p data-bai-block="95">モデルは、選択したフォルダー内にモデル名で作成されたサブフォルダーに保存
 されます。たとえば<code>openai/gpt-oss-20b</code>は<code>gpt-oss-20b/</code>にダウンロードされます。
 そのため、1つのモデルフォルダーに複数のモデルを保管できます。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="96" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="96">トークンはダウンロードセッションに<code>HF_TOKEN</code>環境変数として渡され、管理者が閲覧
+<p data-bai-block="97">トークンはダウンロードセッションに<code>HF_TOKEN</code>環境変数として渡され、管理者が閲覧
 できます。読み取り専用のトークンを使用してください。</p>
 </div></div>
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="97" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="98" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="98">このタブはモデルフォルダーにダウンロードするため、デプロイ機能が有効な
+<p data-bai-block="99">このタブはモデルフォルダーにダウンロードするため、デプロイ機能が有効な
 アカウントでのみ利用できます。サイズの大きいモデルはダウンロードに時間がかかり、
 対象フォルダーのストレージ容量を消費します。</p>
 </div></div>
@@ -491,7 +486,7 @@ Markdownのバッジコードをコピーして、プロジェクトのドキュ
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/dashboard/dashboard.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月23日</span>
+  <span class="last-updated">最終更新日 2026年12月24日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./header.html">
