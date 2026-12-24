@@ -83,10 +83,12 @@ export const useDashboardFetchKey = (
   const { refreshedAt, isLastRange } = state;
   useEffect(() => {
     if (isLastRange) {
+      // Read once: React runs the updater again on every retry of the transition.
+      const now = Date.now();
       startTransition(() =>
         setState((previous) => ({
           ...previous,
-          refreshedAt: Date.now(),
+          refreshedAt: now,
           isLastRange: false,
         })),
       );

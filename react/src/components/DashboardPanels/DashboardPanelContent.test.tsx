@@ -180,23 +180,24 @@ describe('a card opened again', () => {
   };
 
   const environment = createMockEnvironment();
+  const card = (settings?: PersistedPanelV2['settings']) => (
+    <RelayEnvironmentProvider environment={environment}>
+      <DashboardRefreshProvider>
+        <DashboardPanelContent
+          panel={{ ...panel, settings }}
+          isPageRefetching={false}
+        >
+          {({ vars, fetchKey }) => (
+            <Suspense fallback="loading">
+              <Usage end={vars.timeRange.before} fetchKey={fetchKey} />
+            </Suspense>
+          )}
+        </DashboardPanelContent>
+      </DashboardRefreshProvider>
+    </RelayEnvironmentProvider>
+  );
   const open = (settings?: PersistedPanelV2['settings']) =>
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <DashboardRefreshProvider>
-          <DashboardPanelContent
-            panel={{ ...panel, settings }}
-            isPageRefetching={false}
-          >
-            {({ vars, fetchKey }) => (
-              <Suspense fallback="loading">
-                <Usage end={vars.timeRange.before} fetchKey={fetchKey} />
-              </Suspense>
-            )}
-          </DashboardPanelContent>
-        </DashboardRefreshProvider>
-      </RelayEnvironmentProvider>,
-    );
+    render(card(settings));
   const requestedEnds = () =>
     environment.mock
       .getAllOperations()
@@ -231,6 +232,9 @@ describe('a card opened again', () => {
     const again = open();
     await act(async () => {});
     expect(again.container.textContent).toBe('10');
+    // React renders the pending card again whenever anything near it changes.
+    vi.setSystemTime(REOPENED + 5_000);
+    await act(async () => again.rerender(card()));
     expect(requestedEnds()).toEqual([new Date(REOPENED).toISOString()]);
     await answer('20');
     expect(again.container.textContent).toBe('20');
