@@ -163,20 +163,15 @@ export function useHistory(id: string, provider: ChatProviderData) {
     }
   };
 
-  const findChatDataIndex = (latestChat: ChatHistoryData, id: string) => {
-    const index = latestChat.chats.findIndex((item) => item.id === id);
-    if (index === -1) {
-      logger.error(`Chat with id ${id} not found in cache.`);
-    }
-    return index;
-  };
-
   const updateLatestChatData = (
     id: string,
     getNextChatData: (latestChatData: ChatData) => ChatData,
   ) => {
     updateLatestChat((latestChat) => {
-      if (findChatDataIndex(latestChat, id) === -1) return undefined;
+      if (!latestChat.chats.some((item) => item.id === id)) {
+        logger.error(`Chat with id ${id} not found in cache.`);
+        return undefined;
+      }
 
       return {
         ...latestChat,
@@ -191,11 +186,15 @@ export function useHistory(id: string, provider: ChatProviderData) {
     updateLatestChat((latestChat) => ({ ...latestChat, label }));
   };
 
-  const addChatData = ({ provider, id }: ChatData) => {
+  const addChatData = (id: string) => {
     updateLatestChat((latestChat) => {
-      const index = findChatDataIndex(latestChat, id);
-      if (index === -1) return undefined;
+      const index = latestChat.chats.findIndex((item) => item.id === id);
+      if (index === -1) {
+        logger.error(`Chat with id ${id} not found in cache.`);
+        return undefined;
+      }
 
+      const { provider } = latestChat.chats[index];
       const chatData = createChatData({ provider });
       copyCustomEndpointApiKey(id, chatData.id);
 
@@ -221,8 +220,11 @@ export function useHistory(id: string, provider: ChatProviderData) {
 
   const saveChatMessage = (id: string, message: ChatMessage) => {
     updateLatestChat((latestChat) => {
-      const index = findChatDataIndex(latestChat, id);
-      if (index === -1) return undefined;
+      const index = latestChat.chats.findIndex((item) => item.id === id);
+      if (index === -1) {
+        logger.error(`Chat with id ${id} not found in cache.`);
+        return undefined;
+      }
 
       const chatData = latestChat.chats[index];
       const lastMessage = chatData.messages.at(-1);

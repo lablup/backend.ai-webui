@@ -75,7 +75,7 @@ describe('useHistory', () => {
 
     act(() => {
       stale.saveChatMessage(panelId, answer);
-      stale.addChatData(stale.chat!.chats[0]);
+      stale.addChatData(panelId);
     });
 
     expect(getChatById(chatId)?.chats).toHaveLength(2);
@@ -83,9 +83,20 @@ describe('useHistory', () => {
     expect(storedMessageIds(chatId, 1)).toEqual([]);
   });
 
+  it('starts an added panel from the setting the source panel has just been given', () => {
+    const { stale, panelId, chatId } = setupStoredChat();
+
+    act(() => {
+      stale.updateChatData(panelId, { provider: { modelId: 'model-b' } });
+      stale.addChatData(panelId);
+    });
+
+    expect(getChatById(chatId)?.chats[1].provider.modelId).toBe('model-b');
+  });
+
   it('keeps an answer saved just before another panel is removed', () => {
     const { result, panelId, chatId } = setupStoredChat();
-    act(() => result.current.addChatData(result.current.chat!.chats[0]));
+    act(() => result.current.addChatData(panelId));
     const stale = result.current;
     const otherPanelId = stale.chat!.chats[1].id;
 
@@ -100,7 +111,7 @@ describe('useHistory', () => {
 
   it('clears only the chosen panel and keeps an answer just saved in another', () => {
     const { result, panelId, chatId } = setupStoredChat();
-    act(() => result.current.addChatData(result.current.chat!.chats[0]));
+    act(() => result.current.addChatData(panelId));
     const otherPanelId = result.current.chat!.chats[1].id;
     act(() => result.current.saveChatMessage(otherPanelId, question));
     const stale = result.current;
