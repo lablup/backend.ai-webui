@@ -1,4 +1,4 @@
-# 0067 — Lint rule for manual button loading state
+# 0068 — Lint rule for manual button loading state
 
 ## Summary
 

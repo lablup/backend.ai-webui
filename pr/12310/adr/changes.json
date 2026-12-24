@@ -2,19 +2,19 @@
   "base": "main",
   "head": "chore/gh-11949-button-manual-loading",
   "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
-  "headSha": "e9505386e95653b1232ded0c953e9c801aac29d4",
+  "headSha": "2f771cbe754cb9eeb19071dfaf0d5bc27d7a1fc4",
   "adrs": [
     {
-      "id": "0067",
+      "id": "0068",
       "status": "added",
       "title": "Lint rule for manual button loading state",
       "files": {
         "en": {
-          "path": "adr/0067-lint-rule-for-manual-button-loading-state.md",
+          "path": "adr/0068-lint-rule-for-manual-button-loading-state.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0067-lint-rule-for-manual-button-loading-state.ko.md",
+          "path": "adr/0068-lint-rule-for-manual-button-loading-state.ko.md",
           "status": "added"
         }
       }
