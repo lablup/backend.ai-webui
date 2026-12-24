@@ -1,5 +1,5 @@
 # Example of a larger site: top-level sections, folder addresses, heading ids
-# as written, links to `.md` files, callouts, a diagram and section search. Build it with `pnpm run build:web:sections`.
+# as written, links to `.md` files, callouts, a diagram, section search, a welcome page, a third sidebar level and footer links. Build it with `pnpm run build:web:sections`.
 title: "Docs Toolkit Sections Example"
 company: "Lablup Inc."
 logoPath: "../assets/logo.svg"
@@ -11,6 +11,16 @@ website:
   pageUrls: folder
   sharedImageDirs: [shared/images]
   searchUnit: section
+  welcomePage: welcome.yaml
+  footer:
+    groups:
+      - title: { en: Operations, ko: 운영 }
+        links:
+          - { label: { en: Deployment, ko: 배포 }, link: operations/deployment.md }
+          - { label: { en: Backup, ko: 백업 }, link: operations/backup.md }
+      - title: { en: Project, ko: 프로젝트 }
+        links:
+          - { label: GitHub, link: "https://github.com/lablup/backend.ai-webui" }
 markdown:
   headingIds: source
   fileLinks: true

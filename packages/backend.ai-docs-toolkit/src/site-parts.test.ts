@@ -195,7 +195,9 @@ describe("third sidebar level", () => {
     const rest = (dir: string) =>
       allFiles(dir).filter((f) => !/nav-tree|manifest|\.html$/.test(f));
     assert.deepEqual(rest(out), rest(flat));
-    for (const f of rest(flat).filter((name) => /\.(md|txt|json)$/.test(name))) {
+    for (const f of rest(flat).filter((name) =>
+      /\.(md|txt|json)$/.test(name),
+    )) {
       assert.equal(read(out, f), read(flat, f), f);
     }
     for (const page of ["share", "roles"]) {
@@ -263,7 +265,9 @@ describe("welcome page", () => {
     warnings.length = 0;
     const out = await build({ website, files, strict: false });
     assert.ok(
-      warnings.some((w) => w.includes("start.md#gone") && w.includes("tasks[0]")),
+      warnings.some(
+        (w) => w.includes("start.md#gone") && w.includes("tasks[0]"),
+      ),
     );
     assert.doesNotMatch(read(out, "en/index.html"), /welcome-task/);
   });
@@ -348,7 +352,10 @@ describe("question panel", () => {
       for (const page of ["index", "start"]) {
         const html = read(out, `en/${page}.html`);
         assert.match(html, /data-endpoint="https:\/\/ask\.example\.com\/v1"/);
-        assert.match(html, /data-assistant-open aria-expanded="false"[^>]* hidden/);
+        assert.match(
+          html,
+          /data-assistant-open aria-expanded="false"[^>]* hidden/,
+        );
         assert.match(html, /assets\/assistant\.[\w-]+\.js/);
       }
     } finally {
@@ -357,7 +364,9 @@ describe("question panel", () => {
   });
 
   it("can be switched off by the deployment", async () => {
-    const website = { website: { assistant: { endpoint: "https://a.example" } } };
+    const website = {
+      website: { assistant: { endpoint: "https://a.example" } },
+    };
     assert.equal(
       resolveAssistant(website, { [ASSISTANT_ENDPOINT_ENV]: "" }),
       undefined,

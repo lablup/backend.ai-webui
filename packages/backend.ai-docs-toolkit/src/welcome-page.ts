@@ -41,18 +41,38 @@ const stroke = (d: string): string =>
 
 /** Icons that a card can name. */
 export const WELCOME_ICONS: Readonly<Record<string, string>> = {
-  book: stroke('<path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/>'),
-  box: stroke('<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
-  chart: stroke('<path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/>'),
-  chat: stroke('<path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/>'),
+  book: stroke(
+    '<path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/>',
+  ),
+  box: stroke(
+    '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  ),
+  chart: stroke(
+    '<path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/>',
+  ),
+  chat: stroke(
+    '<path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/>',
+  ),
   code: stroke('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
   folder: stroke('<path d="M3 6h6l2 2.5h10V19H3V6Z"/>'),
-  globe: stroke('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),
-  play: stroke('<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/>'),
-  server: stroke('<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>'),
-  settings: stroke('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
-  terminal: stroke('<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/>'),
-  users: stroke('<circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2.3.7 3.5 2.5 3.5 5"/>'),
+  globe: stroke(
+    '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>',
+  ),
+  play: stroke(
+    '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/>',
+  ),
+  server: stroke(
+    '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+  ),
+  settings: stroke(
+    '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  ),
+  terminal: stroke(
+    '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/>',
+  ),
+  users: stroke(
+    '<circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2.3.7 3.5 2.5 3.5 5"/>',
+  ),
 };
 
 interface WelcomeItem {
@@ -219,7 +239,11 @@ const p = (className: string, value: string | undefined): string =>
 const span = (className: string, value: string | undefined): string =>
   value ? `<span class="${className}">${escapeHtml(value)}</span>` : "";
 
-function renderItem(type: SectionType, item: WelcomeItem, lang: string): string {
+function renderItem(
+  type: SectionType,
+  item: WelcomeItem,
+  lang: string,
+): string {
   const mark = item.link ? externalMark(item.link, lang) : "";
   const attrs = item.link ? siteLinkAttrs(item.link) : "";
   const icon = item.icon

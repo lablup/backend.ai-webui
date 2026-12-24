@@ -217,6 +217,62 @@ leaves the blocks as they are.
 <!-- /diagram -->
 ```
 
+### Welcome page, third level, footer and question panel
+
+Four parts of a page, website only. Each is off until you set it, and a site without
+them builds to the same files as before
+([ADR 0072](../../docs/adr/0072-optional-page-parts-in-the-docs-toolkit.md)).
+`packages/backend.ai-docs-toolkit-example/sections` uses the first three.
+
+```yaml
+website:
+  # src/<lang>/welcome.yaml replaces the generated home page, across the full width.
+  # A language or an archived version without the file keeps the generated one.
+  welcomePage: welcome.yaml
+  # Groups of links at the end of every page. `link` is a navigation path, with an
+  # optional #anchor, or an https:// address. Texts are one string or one per language.
+  footer:
+    groups:
+      - title: { en: Manual, ko: 매뉴얼 }
+        links:
+          - { label: { en: Quickstart, ko: 빠른 시작 }, link: quickstart.md }
+          - { label: GitHub, link: "https://github.com/lablup/backend.ai-webui" }
+```
+
+**Welcome page.** `src/welcome-page.ts` describes the file: a title, a list of `tasks`,
+and `sections` of the types `cards`, `goals`, `steps` and `links`. An unknown key, type
+or icon stops the build. A link to a page or an anchor that the language does not have
+is reported as a broken link, and the item is left out.
+
+**Third level.** A page in `src/book.config.yaml` may have `items`, the pages under it:
+
+```yaml
+- category: Storage
+  items:
+    - path: folders.md
+      items:
+        - path: share.md
+```
+
+The sidebar then keeps categories and pages open and folds only this third level, except
+around the current page. Addresses, search, previous and next, `llms.txt` and the PDF
+stay as if the pages were in one list.
+
+**Question panel.** The panel sends a reader's question to an API of yours and shows the
+answer with its sources. It appears only when the build has an address:
+
+```bash
+DOCS_ASSISTANT_ENDPOINT=https://ask.example.com/v1 docs-toolkit build:web --lang all
+```
+
+`website.assistant.endpoint` in the config does the same; the environment variable wins,
+and an empty one turns the panel off. `website.assistant.timeoutSeconds` (default 60)
+limits the wait for the next sign of the answer. The address is written into public
+files, so the build stops at anything that looks like a key: keep keys on the server
+behind the address. ADR 0072 defines the request and the answer. The panel tells readers
+where the question goes and that answers can be wrong. An offline copy
+(`--standalone`) has no panel.
+
 ## CLI Commands
 
 | Command | Description |

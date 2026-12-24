@@ -43,7 +43,9 @@ export function resolveAssistant(
   // A deployment can set the address, or switch the panel off with an empty one.
   const fromEnv = env[ASSISTANT_ENDPOINT_ENV];
   const where =
-    fromEnv === undefined ? "website.assistant.endpoint" : ASSISTANT_ENDPOINT_ENV;
+    fromEnv === undefined
+      ? "website.assistant.endpoint"
+      : ASSISTANT_ENDPOINT_ENV;
   const raw = fromEnv ?? settings.endpoint;
   if (raw === undefined || raw === null || raw === "") return undefined;
   if (typeof raw !== "string") throw new Error(`${where}: expected an address`);
@@ -105,9 +107,12 @@ const LABELS = {
   en: {
     open: "Ask AI",
     title: "Ask about this manual",
-    intro: "Ask in your own words. The answer comes with links to the pages it is based on.",
-    mistakes: "Answers are written by AI and can be wrong. Check them against the linked pages.",
-    sentTo: "Your question, the address of this page and its language are sent to {host}. Do not enter passwords or personal data.",
+    intro:
+      "Ask in your own words. The answer comes with links to the pages it is based on.",
+    mistakes:
+      "Answers are written by AI and can be wrong. Check them against the linked pages.",
+    sentTo:
+      "Your question, the address of this page and its language are sent to {host}. Do not enter passwords or personal data.",
     thisSite: "this site's server",
     input: "Your question",
     placeholder: "Ask a question",
@@ -125,16 +130,20 @@ const LABELS = {
     failed: "The answer could not be loaded. Try again in a moment.",
     busy: "Too many questions are being asked right now. Try again in a moment.",
     timeout: "The answer took too long.",
-    empty: "There was no answer to this question. Try other words, or use the search.",
+    empty:
+      "There was no answer to this question. Try other words, or use the search.",
     cutOff: "The connection ended before the answer was complete.",
     newTab: "opens in a new tab",
   },
   ko: {
     open: "AI에게 묻기",
     title: "매뉴얼에 대해 묻기",
-    intro: "궁금한 것을 편하게 적어 주세요. 답과 함께 근거가 된 페이지의 링크를 보여 드립니다.",
-    mistakes: "답변은 AI가 작성하며 틀릴 수 있습니다. 링크된 페이지에서 확인하세요.",
-    sentTo: "질문과 이 페이지의 주소, 언어를 보냅니다. 받는 곳: {host}. 비밀번호나 개인정보는 입력하지 마세요.",
+    intro:
+      "궁금한 것을 편하게 적어 주세요. 답과 함께 근거가 된 페이지의 링크를 보여 드립니다.",
+    mistakes:
+      "답변은 AI가 작성하며 틀릴 수 있습니다. 링크된 페이지에서 확인하세요.",
+    sentTo:
+      "질문과 이 페이지의 주소, 언어를 보냅니다. 받는 곳: {host}. 비밀번호나 개인정보는 입력하지 마세요.",
     thisSite: "이 사이트의 서버",
     input: "질문",
     placeholder: "질문을 입력하세요",
@@ -152,16 +161,20 @@ const LABELS = {
     failed: "답변을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
     busy: "지금 질문이 많습니다. 잠시 후 다시 시도하세요.",
     timeout: "답변이 너무 오래 걸려 중단했습니다.",
-    empty: "이 질문에 대한 답변이 없습니다. 다른 말로 묻거나 검색을 이용하세요.",
+    empty:
+      "이 질문에 대한 답변이 없습니다. 다른 말로 묻거나 검색을 이용하세요.",
     cutOff: "답변이 끝나기 전에 연결이 끊어졌습니다.",
     newTab: "새 탭에서 열림",
   },
   ja: {
     open: "AI に質問",
     title: "マニュアルについて質問",
-    intro: "知りたいことを自由に入力してください。回答とともに、根拠となるページへのリンクを表示します。",
-    mistakes: "回答は AI が作成するため、誤りを含むことがあります。リンク先のページで確認してください。",
-    sentTo: "質問、このページのアドレスと言語が {host} に送信されます。パスワードや個人情報は入力しないでください。",
+    intro:
+      "知りたいことを自由に入力してください。回答とともに、根拠となるページへのリンクを表示します。",
+    mistakes:
+      "回答は AI が作成するため、誤りを含むことがあります。リンク先のページで確認してください。",
+    sentTo:
+      "質問、このページのアドレスと言語が {host} に送信されます。パスワードや個人情報は入力しないでください。",
     thisSite: "このサイトのサーバー",
     input: "質問",
     placeholder: "質問を入力",
@@ -176,10 +189,12 @@ const LABELS = {
     sources: "出典",
     retry: "再試行",
     stopped: "回答を停止しました。",
-    failed: "回答を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    failed:
+      "回答を読み込めませんでした。しばらくしてからもう一度お試しください。",
     busy: "現在、質問が集中しています。しばらくしてからもう一度お試しください。",
     timeout: "回答に時間がかかりすぎたため中断しました。",
-    empty: "この質問への回答がありません。別の言葉で質問するか、検索をご利用ください。",
+    empty:
+      "この質問への回答がありません。別の言葉で質問するか、検索をご利用ください。",
     cutOff: "回答が完了する前に接続が切れました。",
     newTab: "新しいタブで開く",
   },
@@ -188,7 +203,8 @@ const LABELS = {
     title: "ถามเกี่ยวกับคู่มือนี้",
     intro: "ถามด้วยคำของคุณเอง คำตอบจะมาพร้อมลิงก์ไปยังหน้าที่ใช้อ้างอิง",
     mistakes: "คำตอบเขียนโดย AI และอาจผิดพลาดได้ โปรดตรวจสอบกับหน้าที่ลิงก์ไว้",
-    sentTo: "คำถาม ที่อยู่ของหน้านี้ และภาษาจะถูกส่งไปยัง {host} อย่ากรอกรหัสผ่านหรือข้อมูลส่วนบุคคล",
+    sentTo:
+      "คำถาม ที่อยู่ของหน้านี้ และภาษาจะถูกส่งไปยัง {host} อย่ากรอกรหัสผ่านหรือข้อมูลส่วนบุคคล",
     thisSite: "เซิร์ฟเวอร์ของเว็บไซต์นี้",
     input: "คำถามของคุณ",
     placeholder: "พิมพ์คำถาม",

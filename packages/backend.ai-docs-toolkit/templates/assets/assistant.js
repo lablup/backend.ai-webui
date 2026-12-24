@@ -176,7 +176,8 @@
       var list = box.appendChild(el("ol"));
       turn.sources.forEach(function (source) {
         var url = safeUrl(source.url);
-        if (url) list.appendChild(el("li")).appendChild(anchor(url, source.title));
+        if (url)
+          list.appendChild(el("li")).appendChild(anchor(url, source.title));
       });
       view.end.appendChild(box);
     }
@@ -316,15 +317,15 @@
       ) {
         await readStream(response, turn, function () {
           keepAlive();
-          var atEnd =
-            log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+          var atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
           if (turn.answer) view.wait.hidden = true;
           renderAnswer(view.answer, turn.answer);
           if (atEnd) log.scrollTop = log.scrollHeight;
         });
       } else {
         var body = await response.json();
-        turn.answer = body && typeof body.answer === "string" ? body.answer : "";
+        turn.answer =
+          body && typeof body.answer === "string" ? body.answer : "";
         turn.sources = cleanSources(body && body.sources);
       }
       if (!turn.note && !turn.answer.trim()) turn.note = "empty";

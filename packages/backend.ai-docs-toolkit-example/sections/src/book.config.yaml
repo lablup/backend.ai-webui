@@ -6,13 +6,15 @@ languages:
   - ko
 
 # Each section is a tab in the header and opens its first page. Pages and
-# categories may be mixed; a category with a `path` has a page of its own.
+# categories may be mixed; a category with a `path` has a page of its own. The
+# `items` of a page are the pages under it, which the sidebar folds.
 navigation:
   en:
     - section: Get started
       items:
         - path: start/install.md
-        - path: start/first-run.md
+          items:
+            - path: start/first-run.md
     - section: Operations
       items:
         - path: operations/deployment.md
@@ -28,7 +30,8 @@ navigation:
     - section: 시작하기
       items:
         - path: start/install.md
-        - path: start/first-run.md
+          items:
+            - path: start/first-run.md
     - section: 운영
       items:
         - path: operations/deployment.md
