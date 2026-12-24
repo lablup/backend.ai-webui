@@ -286,6 +286,12 @@
     "ToolConfig": "Konfigurasi alat",
     "ToolPermissionOverrides": "Penggantian izin alat"
   },
+  "appConfig": {
+    "ConversionFailed": "Beberapa pengaturan tersimpan tidak dapat dimuat",
+    "ConversionFailedDesc": "Nilai bawaan ditampilkan untuk {{names}}. Nilai yang tersimpan tetap ada di server sampai Anda menyimpan pengaturan ini lagi.",
+    "SavedByNewerVersion": "Beberapa pengaturan disimpan oleh versi WebUI yang lebih baru",
+    "SavedByNewerVersionDesc": "{{names}} mungkin tidak ditampilkan dengan benar di sini, dan perubahan yang Anda buat tidak disimpan. Gunakan WebUI yang lebih baru untuk mengubahnya."
+  },
   "auditLog": {
     "Action": "Tindakan",
     "AuditLog": "Log Audit",

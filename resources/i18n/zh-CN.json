@@ -286,6 +286,12 @@
     "ToolConfig": "工具配置",
     "ToolPermissionOverrides": "工具权限覆盖"
   },
+  "appConfig": {
+    "ConversionFailed": "部分已保存的设置无法加载",
+    "ConversionFailedDesc": "{{names}} 当前显示默认值。在您重新保存这些设置之前，已保存的值会保留在服务器上。",
+    "SavedByNewerVersion": "部分设置由更新版本的 WebUI 保存",
+    "SavedByNewerVersionDesc": "{{names}} 在此处可能无法正确显示，您对其所做的更改也不会保存。请使用更新版本的 WebUI 进行更改。"
+  },
   "auditLog": {
     "Action": "操作名称",
     "AuditLog": "审计日志",

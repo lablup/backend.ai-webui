@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { readAppConfigDocument } from './appConfigMigrations';
 import { MAX_CPU_QUOTA } from './const-vars';
 import { getDefaultLoginConfig, type LoginConfigState } from './loginConfig';
 import * as _ from 'lodash-es';
@@ -519,9 +520,11 @@ export const readDomainWebUISettings = (
     configs,
     (row) => row?.configName === 'domainConfig',
   )?.config;
-  const settings: unknown = (doc as Record<string, unknown> | undefined)?.[
-    WEBUI_SETTINGS_CONFIG_KEY
-  ];
+  if (!_.isPlainObject(doc)) return undefined;
+  const settings: unknown = readAppConfigDocument(
+    'domainConfig',
+    doc as Record<string, unknown>,
+  ).doc[WEBUI_SETTINGS_CONFIG_KEY];
   return _.isPlainObject(settings)
     ? (settings as WebUISettingsDocument)
     : undefined;

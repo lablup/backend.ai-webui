@@ -286,6 +286,12 @@
     "ToolConfig": "Tool Configuration",
     "ToolPermissionOverrides": "Tool Permission Overrides"
   },
+  "appConfig": {
+    "ConversionFailed": "Some saved settings could not be loaded",
+    "ConversionFailedDesc": "The defaults are shown for {{names}}. The saved values stay on the server until you save these settings again.",
+    "SavedByNewerVersion": "Some settings were saved by a newer WebUI version",
+    "SavedByNewerVersionDesc": "{{names}} may not show correctly here, and changes you make to them are not saved. Use the newer WebUI to change them."
+  },
   "auditLog": {
     "Action": "Action",
     "AuditLog": "Audit Log",

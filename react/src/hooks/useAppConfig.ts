@@ -11,6 +11,13 @@ import {
   useAppConfigScopedQuery$variables,
 } from '../__generated__/useAppConfigScopedQuery.graphql';
 import { useAppConfigUpsertMutation } from '../__generated__/useAppConfigUpsertMutation.graphql';
+import {
+  isNewerSubKey,
+  readAppConfigDocument,
+  SCHEMA_VERSION_KEY,
+  updateAppConfigDocument,
+  type AppConfigReadIssue,
+} from '../helper/appConfigMigrations';
 import { useCurrentDomain } from './index';
 import { atom, createStore, useAtomValue, useStore } from 'jotai';
 import * as _ from 'lodash-es';
@@ -35,6 +42,8 @@ import {
  * - `loadMyAppConfig` reads the signed-in user's merged view into an atom.
  * - `useMyAppConfig` reads that atom; only `userConfig` is written from it.
  * - `useScopedAppConfig` reads and writes one scope's raw documents (admin pages).
+ * Readers get each sub-key in this release's shape; a write converts only the
+ * sub-key it changes (ADR 0067).
  */
 export type AppConfigName =
   'userConfig' | 'domainConfig' | 'publicConfigByDomain';
@@ -77,10 +86,26 @@ export interface MyAppConfigState {
   configs: AppConfigDocuments;
 }
 
+/** The documents as stored. Readers use `readableAppConfigState`. */
 export const myAppConfigState = atom<MyAppConfigState>({
   status: 'idle',
   configs: {},
 });
+
+/** `myAppConfigState` with every sub-key converted, and what could not be read as this release's shape. */
+export const readableAppConfigState = atom(
+  (get): MyAppConfigState & { issues: Array<AppConfigReadIssue> } => {
+    const { status, configs } = get(myAppConfigState);
+    const issues: Array<AppConfigReadIssue> = [];
+    const readable = _.mapValues(configs, (stored, configName) => {
+      if (!stored) return stored;
+      const read = readAppConfigDocument(configName as AppConfigName, stored);
+      issues.push(...read.issues);
+      return read.doc;
+    });
+    return { status, configs: readable, issues };
+  },
+);
 
 const loadQuery = graphql`
   query useAppConfigLoadQuery($configNames: [String!]!) {
@@ -134,20 +159,14 @@ const upsertMutation = graphql`
 `;
 
 const applySubKey = (
+  configName: AppConfigName,
   base: AppConfigDocument,
   subKey: AppConfigSubKey,
   update: AppConfigUpdate,
-): AppConfigDocument => {
-  const next = _.cloneDeep(base);
-  const nextValue =
-    typeof update === 'function' ? update(_.get(base, subKey)) : update;
-  if (nextValue === undefined) {
-    _.unset(next, subKey);
-  } else {
-    _.set(next, subKey, nextValue);
-  }
-  return next;
-};
+): AppConfigDocument =>
+  updateAppConfigDocument(configName, base, _.toPath(subKey), (current) =>
+    typeof update === 'function' ? update(current) : update,
+  );
 
 // The upsert replaces the whole document, so two overlapping writes to one
 // scope would drop a change: each runs after the previous one settles.
@@ -181,13 +200,20 @@ const toDocuments = (
 // The `userConfig` the server last accepted (read or written): the base a failed write rolls back to.
 const confirmedUserConfigs = new WeakMap<JotaiStore, AppConfigDocument>();
 
-/** Leaf paths where two documents differ; arrays and scalars are leaves. */
+/**
+ * Leaf paths where two documents differ; arrays and scalars are leaves. So is
+ * an object whose shape version differs: its keys do not mix with the other's.
+ */
 const changedPaths = (
   a: unknown,
   b: unknown,
   path: Array<string> = [],
 ): Array<Array<string>> => {
-  if (_.isPlainObject(a) && _.isPlainObject(b)) {
+  if (
+    _.isPlainObject(a) &&
+    _.isPlainObject(b) &&
+    _.get(a, SCHEMA_VERSION_KEY) === _.get(b, SCHEMA_VERSION_KEY)
+  ) {
     const keys = _.union(_.keys(a), _.keys(b));
     return keys.flatMap((key) =>
       changedPaths(
@@ -236,7 +262,10 @@ export const setMyAppConfigs = (
       configs.userConfig = withPaths(
         server,
         current,
-        changedPaths(confirmed, current),
+        // A sub-key a newer WebUI saved meanwhile keeps its value.
+        changedPaths(confirmed, current).filter(
+          ([name]) => !isNewerSubKey('userConfig', name, server[name]),
+        ),
       );
     }
     confirmedUserConfigs.set(store, server);
@@ -319,7 +348,8 @@ const commitMyUserConfig = (
 
 /**
  * Changes `userConfig` in the atom at once; `sendMyUserConfig` stores it. Throws
- * while the status is not `loaded`, since there is no document to build on.
+ * while the status is not `loaded`, since there is no document to build on, and
+ * for a sub-key a newer WebUI saved.
  */
 export const applyMyUserConfig = (
   store: JotaiStore,
@@ -335,7 +365,12 @@ export const applyMyUserConfig = (
     status,
     configs: {
       ...configs,
-      userConfig: applySubKey(configs.userConfig ?? {}, subKey, update),
+      userConfig: applySubKey(
+        'userConfig',
+        configs.userConfig ?? {},
+        subKey,
+        update,
+      ),
     },
   });
 };
@@ -407,7 +442,7 @@ export function useMyAppConfig(
 ) {
   const store = useStore();
   const environment = useRelayEnvironment();
-  const { status, configs } = useAtomValue(myAppConfigState);
+  const { status, configs } = useAtomValue(readableAppConfigState);
   const doc = configs[configName];
   const value = subKey === undefined ? doc : _.get(doc, subKey);
 
@@ -584,6 +619,7 @@ export const useScopedAppConfig = (
       }
       for (const change of list) {
         docs[change.configName] = applySubKey(
+          change.configName,
           docs[change.configName] ?? {},
           change.subKey,
           change.value,
@@ -627,11 +663,18 @@ export const useScopedAppConfig = (
     return written;
   };
 
+  const storedDocuments = scopedDocumentsOf(
+    data.scopedAppConfigFragmentsByNames,
+    configNames,
+  );
   return {
-    scopedAppConfig: scopedDocumentsOf(
-      data.scopedAppConfigFragmentsByNames,
-      configNames,
-    ),
+    scopedAppConfig:
+      storedDocuments &&
+      (_.mapValues(
+        storedDocuments,
+        (doc, configName) =>
+          doc && readAppConfigDocument(configName as AppConfigName, doc).doc,
+      ) as AppConfigDocuments),
     upsertScopedAppConfig,
   };
 };

@@ -286,6 +286,12 @@
     "ToolConfig": "Cấu hình công cụ",
     "ToolPermissionOverrides": "Ghi đè quyền công cụ"
   },
+  "appConfig": {
+    "ConversionFailed": "Không thể tải một số cài đặt đã lưu",
+    "ConversionFailedDesc": "Đang hiển thị giá trị mặc định cho {{names}}. Các giá trị đã lưu vẫn ở trên máy chủ cho đến khi bạn lưu lại các cài đặt này.",
+    "SavedByNewerVersion": "Một số cài đặt đã được lưu bởi phiên bản WebUI mới hơn",
+    "SavedByNewerVersionDesc": "{{names}} có thể không hiển thị đúng ở đây và các thay đổi của bạn sẽ không được lưu. Hãy dùng phiên bản WebUI mới hơn để thay đổi."
+  },
   "auditLog": {
     "Action": "Hành động",
     "AuditLog": "Nhật ký kiểm tra",

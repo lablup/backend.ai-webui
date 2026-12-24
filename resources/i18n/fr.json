@@ -286,6 +286,12 @@
     "ToolConfig": "Configuration des outils",
     "ToolPermissionOverrides": "Substitutions de permissions des outils"
   },
+  "appConfig": {
+    "ConversionFailed": "Certains paramètres enregistrés n'ont pas pu être chargés",
+    "ConversionFailedDesc": "Les valeurs par défaut sont affichées pour {{names}}. Les valeurs enregistrées restent sur le serveur jusqu'à ce que vous enregistriez à nouveau ces paramètres.",
+    "SavedByNewerVersion": "Certains paramètres ont été enregistrés par une version plus récente de WebUI",
+    "SavedByNewerVersionDesc": "{{names}} peut ne pas s'afficher correctement ici, et vos modifications ne sont pas enregistrées. Utilisez la version plus récente de WebUI pour les modifier."
+  },
   "auditLog": {
     "Action": "Action",
     "AuditLog": "Journal d'audit",

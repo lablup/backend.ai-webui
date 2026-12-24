@@ -1,5 +1,7 @@
 # 0033 — App config hooks
 
+> [ADR 0067](0067-app-config-schema-versions-with-conversion-on-read.ko.md)이 2절과 3절에 더한다. `useMyAppConfig`와 `useScopedAppConfig`는 각 sub-key를 현재 모양으로 변환해 돌려주고, 더 새로운 WebUI가 저장한 sub-key에 대한 쓰기는 거부한다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
@@ -74,9 +76,9 @@ flowchart LR
 
 ### 2. `useMyAppConfig`
 
-| 호출                                                                | 반환                                    | 읽는 곳                                    | 쓰는 곳                                                  |
-| ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
-| `useMyAppConfig<T>('userConfig', subKey)`                           | `[value, set, reset, status]`           | `subKey`의 `configs.userConfig`            | `myAtomicBulkUpsertAppConfigFragments`를 거친 USER scope |
+| 호출                                                                   | 반환                                    | 읽는 곳                                     | 쓰는 곳                                                  |
+| ---------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| `useMyAppConfig<T>('userConfig', subKey)`                              | `[value, set, reset, status]`           | `subKey`의 `configs.userConfig`             | `myAtomicBulkUpsertAppConfigFragments`를 거친 USER scope |
 | `useMyAppConfig<T>('domainConfig' \| 'publicConfigByDomain', subKey?)` | `[value, undefined, undefined, status]` | `subKey`의 `configs[configName]`, 또는 전체 | 없음                                                     |
 
 - **Write base**: `set(update)`는 atom의 merge된 `userConfig`에 `update`(값, 또는 현재 값을 받는 함수. `undefined`는 키를 지운다)를 즉시 적용하고(`applyMyUserConfig`), atom의 `userConfig` 전체를 USER 문서로 보낸다(`sendMyUserConfig`). 보낼 문서가 서버가 마지막으로 받아들인 문서와 같으면 아무것도 보내지 않는다.

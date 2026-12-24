@@ -286,6 +286,12 @@
     "ToolConfig": "Konfiguracja narzędzia",
     "ToolPermissionOverrides": "Zastąpienia uprawnień narzędzi"
   },
+  "appConfig": {
+    "ConversionFailed": "Nie udało się wczytać niektórych zapisanych ustawień",
+    "ConversionFailedDesc": "Dla {{names}} wyświetlane są wartości domyślne. Zapisane wartości pozostają na serwerze, dopóki nie zapiszesz tych ustawień ponownie.",
+    "SavedByNewerVersion": "Niektóre ustawienia zapisano w nowszej wersji WebUI",
+    "SavedByNewerVersionDesc": "Ustawienia {{names}} mogą być tu wyświetlane nieprawidłowo, a wprowadzone w nich zmiany nie są zapisywane. Aby je zmienić, użyj nowszej wersji WebUI."
+  },
   "auditLog": {
     "Action": "Akcja",
     "AuditLog": "Dziennik audytu",
