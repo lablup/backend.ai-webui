@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../../__test__/matchMedia.mock.js';
+import ChatPageQuery from '../../__generated__/ChatPageQuery.graphql';
 import type { ChatHistoryData } from '../../components/Chat/ChatHistory';
+import type { ChatData } from '../../components/Chat/ChatModel';
 import {
   createChatHistoryStore,
   getChatHistoryOwner,
@@ -18,13 +20,24 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import {
+  createOperationDescriptor,
+  type OperationDescriptor,
+} from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock('../../components/Chat/ChatCard', () => ({ default: () => null }));
+vi.mock('../../components/Chat/ChatCard', () => ({
+  default: ({ chat }: { chat: ChatData }) => (
+    <>
+      <span>{chat.provider.deploymentId}</span>
+      <input aria-label={chat.id} />
+    </>
+  ),
+}));
 vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
   useCurrentDomain: () => ({ id: undefined, name: 'default' }),
@@ -119,11 +132,16 @@ describe('ChatPage', () => {
       getChatHistoryOwner(mockClient._config.endpoint, userId),
     );
 
-  const renderPage = async (path: string) => {
-    const environment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation),
-    );
+  const withDefaultDeployment =
+    (id: string) => (operation: OperationDescriptor) =>
+      MockPayloadGenerator.generate(operation, {
+        ModelDeployment: () => ({ id, entityId: id }),
+      });
+
+  const renderPageIn = async (
+    environment: ReturnType<typeof createMockEnvironment>,
+    path: string,
+  ) => {
     const router = createMemoryRouter(
       [
         {
@@ -147,6 +165,14 @@ describe('ChatPage', () => {
       );
     });
     return router;
+  };
+
+  const renderPage = (path: string) => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(
+      withDefaultDeployment('deployment-a'),
+    );
+    return renderPageIn(environment, path);
   };
 
   it('keeps the open chat on screen while the chosen one is read', async () => {
@@ -189,6 +215,51 @@ describe('ChatPage', () => {
     expect(await screen.findByText('Title of earlier')).toBeVisible();
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  it('gives a new chat the current default deployment, and a stored chat its own', async () => {
+    mockClient.user_uuid = 'default-deployment';
+    await accountStore('default-deployment').set({
+      ...storedChat('kept'),
+      chats: [
+        { id: 'panel', messages: [], provider: { deploymentId: 'chosen' } },
+      ] as unknown as ChatData[],
+    });
+    const environment = createMockEnvironment();
+    // The result of an earlier visit.
+    const lastQuery = createOperationDescriptor(ChatPageQuery, {
+      filter: {
+        replicas: {
+          some: {
+            status: { equals: 'RUNNING' },
+            trafficStatus: { equals: 'ACTIVE' },
+          },
+        },
+      },
+    });
+    environment.retain(lastQuery);
+    environment.commitPayload(lastQuery, {
+      myDeployments: {
+        edges: [{ node: { id: 'deployment-a', entityId: 'deployment-a' } }],
+      },
+    });
+
+    const router = await renderPageIn(environment, '/chat');
+    expect(await screen.findByText('deployment-a')).toBeVisible();
+    const input = screen.getByRole('textbox');
+    await userEvent.type(input, 'draft');
+    await act(async () =>
+      environment.mock.resolveMostRecentOperation(
+        withDefaultDeployment('deployment-b'),
+      ),
+    );
+
+    expect(await screen.findByText('deployment-b')).toBeVisible();
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(input).toHaveValue('draft');
+
+    await act(() => router.navigate('/chat/kept'));
+    expect(await screen.findByText('chosen')).toBeVisible();
   });
 
   it('opens a new chat for one that is not stored', async () => {

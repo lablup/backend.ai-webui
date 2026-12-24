@@ -272,7 +272,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     },
     {
       fetchPolicy: chat.provider.deploymentId
-        ? 'store-or-network'
+        ? 'store-and-network'
         : 'store-only',
     },
   );

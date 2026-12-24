@@ -81,6 +81,7 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
         },
       },
     },
+    { fetchPolicy: 'store-and-network' },
   );
 
   return myDeployments?.edges[0]?.node?.entityId;
