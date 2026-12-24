@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "fix/gh-12222-launcher-stoken-reload",
-  "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
-  "headSha": "7edd03bffb2f5586d9bec0e86a65ec59044b17fa",
+  "baseSha": "1c9aae1a09b7e2184241675b715639c3e8ad8856",
+  "headSha": "fd73871b80fcc884e67c373eb97ec497559b5482",
   "adrs": [
     {
       "id": "0057",
