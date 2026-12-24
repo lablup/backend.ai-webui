@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-12020-remove-multi-step-notification",
+  "baseSha": "5413dbd51cee2f11e43dec93b4fa3ff248275cc2",
+  "headSha": "9c8a4fa302f22dd76dde3d43f84d42b88b179072",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
