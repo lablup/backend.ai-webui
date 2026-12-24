@@ -32,7 +32,6 @@ import {
   pageUrl,
   parseFileLink,
   resolvePageUrls,
-  slugsByPath,
 } from "./page-address.js";
 import type {
   LanguagePeer,
@@ -1413,7 +1412,6 @@ async function buildLanguage(args: {
   console.log(`${labelPrefix} Generating ${chapters.length} pages...`);
   const publishedTitleBySlug = new Map<string, string>();
   let crossPageMarkdownLinks = 0;
-  const slugByPath = slugsByPath(navigation, pageUrls);
   for (let i = 0; i < chapters.length; i++) {
     const navEntry = navigation.find(
       (n) => pageSlug(n.path, pageUrls) === chapters[i].slug,
@@ -1504,22 +1502,25 @@ async function buildLanguage(args: {
           config.srcDir,
           config.pathFallbacks ?? {},
         );
+        const sourceFile = path
+          .relative(path.join(config.srcDir, lang), sourcePath)
+          .split(path.sep)
+          .join("/");
         const published = rewriteMarkdownForPublish(
           fs.readFileSync(sourcePath, "utf-8"),
           {
-            sourcePath: path
-              .relative(path.join(config.srcDir, lang), sourcePath)
-              .split(path.sep)
-              .join("/"),
+            sourcePath: sourceFile,
             version,
             resolveAnchorPage: anchorRegistry
               ? anchorPageResolver(anchorRegistry, chapters[i].slug)
               : () => undefined,
             // The `.md` of `a/b` sits in `a/`, one folder above its page.
             rootPrefix: "../".repeat(chapters[i].slug.split("/").length - 1),
-            resolveFileLink: config.markdown?.fileLinks
-              ? (href) => parseFileLink(href, navEntry.path, slugByPath)
-              : undefined,
+            resolveFileLink:
+              config.markdown?.fileLinks && anchorRegistry
+                ? (href) =>
+                    parseFileLink(href, sourceFile, anchorRegistry!.slugByPath)
+                : undefined,
           },
         );
         const markdownPath = path.join(langDir, `${chapters[i].slug}.md`);
@@ -1570,9 +1571,11 @@ async function buildLanguage(args: {
 
     // The lookups above use `./images/x.png`, seen from the language folder.
     if (toLangRoot !== "./") {
-      pageHtml = pageHtml.replace(
-        /\b(src|srcset|href)="\.\/([^"]+\.(?:png|jpe?g|gif|svg|webp|avif))"/gi,
-        (_match, attr, imgPath) => `${attr}="${toLangRoot}${imgPath}"`,
+      pageHtml = pageHtml.replace(/<(?:img|source|a)\s[^>]*>/gi, (tag) =>
+        tag.replace(
+          /\b(src|srcset|href)="\.\/([^"]+\.(?:png|jpe?g|gif|svg|webp|avif))"/gi,
+          (_match, attr, imgPath) => `${attr}="${toLangRoot}${imgPath}"`,
+        ),
       );
     }
 

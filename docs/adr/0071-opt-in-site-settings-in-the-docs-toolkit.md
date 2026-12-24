@@ -58,7 +58,7 @@ flowchart LR
 | `api/index.md`        | build error          | `<lang>/api/`                                 |
 | `index.md`            | build error          | `<lang>/`, instead of the generated home page |
 
-- **Slug**: in `folder` mode the slug is the whole path without the extension and without a last `/index`. The slug stays the one identifier of a page in the navigation, the version switcher, and the search index.
+- **Slug**: in `folder` mode the slug is the whole path without the extension and without a last `/index`, capitals and dots kept. A name with other characters than `a-z`, `A-Z`, digits and `- _ . ~` stops the build. The slug stays the one identifier of a page in the navigation, the version switcher, and the search index.
 - **Relative links**: every link stays relative to the page, so a site works under any path of a server. `pageHref(fromSlug, toSlug, pageUrls)` is the way to build a link between two pages of one language.
 - **Script data**: a page below the language folder carries `data-lang-root` on `<body>`, and `search.js` loads the search index from there.
 - **Markdown copies**: the published source of a page is `<lang>/<slug>.md` in both modes.
@@ -68,7 +68,8 @@ flowchart LR
 - **Explicit ids**: with `headingIds: source`, `## Title {#id}` gives the heading the id `id`, underscores included. The `{#id}` does not show in the title, the sidebar, or the table of contents.
 - **Derived ids**: a heading without an explicit id uses its title alone. A second heading with the same id on a page gets `_1`, then `_2`.
 - **Other anchors**: with `headingIds: source`, the `id` of any element can be linked to, `<span id="pools">` included.
-- **File links**: with `fileLinks: true`, `[x](../api/admin.md#keys)` becomes a link to the page of that file. A file that is not in the navigation, or an anchor that the page does not have, is a `broken-link` diagnostic, which fails a strict build.
+- **Ids of the page frame**: `FRAME_IDS` in `src/heading-ids.ts` lists the ids that the page frame looks up itself, such as `search-results`. A derived id never takes one, and an id written in the source that equals one stops the build. An element with an id that a script added to the frame looks up goes on that list.
+- **File links**: with `fileLinks: true`, `[x](../api/admin.md#keys)` becomes a link to the page of that file. A file that is not a page in that language, or an anchor that the page does not have, is a `broken-link` diagnostic, which fails a strict build.
 
 ## Rejected alternatives
 

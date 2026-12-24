@@ -15,6 +15,7 @@ import {
   getFigureLabel,
   parseImageSizeHint,
 } from './markdown-extensions.js';
+import { fencedCodeLines, mapOutsideCode } from './code-fences.js';
 import type { ResolvedDocConfig } from './config.js';
 import { parseWebpDimensions } from './image-meta.js';
 
@@ -260,7 +261,7 @@ function rewriteImagePaths(
   mdFilePath: string,
 ): string {
   const mdDir = path.dirname(mdFilePath);
-  return markdown.replace(
+  return mapOutsideCode(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       if (/^(?:https?|file):\/\//.test(imgPath)) return match;
@@ -276,25 +277,7 @@ function rewriteImagePaths(
       }
       return match;
     },
-  );
-}
-
-const FENCE_RE = /^[\s>]*(`{3,}|~{3,})(.*)$/;
-
-/** For each line, whether it belongs to a fenced code block (fence lines included). */
-function fencedCodeLines(lines: readonly string[]): boolean[] {
-  let open: string | null = null;
-  return lines.map((line) => {
-    const [, fence, rest] = FENCE_RE.exec(line) ?? [];
-    if (open === null) {
-      // The info string of a backtick fence cannot hold a backtick (CommonMark).
-      if (!fence || (fence[0] === '`' && rest.includes('`'))) return false;
-      open = fence;
-    } else if (fence?.startsWith(open) && rest.trim() === '') {
-      open = null;
-    }
-    return true;
-  });
+  ));
 }
 
 export function normalizeRstTables(markdown: string): string {
@@ -356,44 +339,25 @@ export function substituteTemplateVars(
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
 
-  return removeEscapedSpaces(
-    markdown
-      .replace(/\|\s*year\s*\|/g, year)
-      .replace(/\|\s*version\s*\|/g, version)
-      .replace(/\|\s*version_date\s*\|/g, `${year}.${month}.${day}`)
-      .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`),
-  );
-}
-
-/** Turn the RST escape `\ ` into a space, except in code, where it is the text. */
-function removeEscapedSpaces(markdown: string): string {
-  const lines = markdown.split('\n');
-  const inCode = fencedCodeLines(lines);
-  const result: string[] = [];
-  for (let i = 0; i < lines.length; ) {
-    const start = i;
-    while (i < lines.length && inCode[i] === inCode[start]) i++;
-    const block = lines.slice(start, i).join('\n');
-    result.push(inCode[start] ? block : block.replace(/\\\s/g, ' '));
-  }
-  return result.join('\n');
+  const substituted = markdown
+    .replace(/\|\s*year\s*\|/g, year)
+    .replace(/\|\s*version\s*\|/g, version)
+    .replace(/\|\s*version_date\s*\|/g, `${year}.${month}.${day}`)
+    .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`);
+  // The RST escape `\ ` is a space, except in code, where it is the text.
+  return mapOutsideCode(substituted, (prose) => prose.replace(/\\\s/g, ' '));
 }
 
 export function convertIndentedNotes(markdown: string): string {
   const lines = markdown.split('\n');
   const result: string[] = [];
+  const inCode = fencedCodeLines(lines);
   let inList = false;
-  let inCodeBlock = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    if (line.trim().startsWith('```')) {
-      inCodeBlock = !inCodeBlock;
-      result.push(line);
-      continue;
-    }
-    if (inCodeBlock) {
+    if (inCode[i]) {
       result.push(line);
       continue;
     }

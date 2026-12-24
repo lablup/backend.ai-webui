@@ -7,8 +7,10 @@
  * template variables. Front matter, `<a id>` lines, directives, headings and
  * code are left alone — the WebUI splits the file on those markers.
  */
+import { mapOutsideCode } from "./code-fences.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
+import { safeDecode } from "./page-address.js";
 
 export interface PublishMarkdownOptions {
   /** Path of the file actually read, relative to `src/<lang>/` (POSIX). */
@@ -35,45 +37,20 @@ export interface PublishedMarkdown {
 const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
 // Same image pattern as the HTML pipeline's `rewriteImagePathsForWeb`.
 const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi;
-const FRAGMENT_LINK_RE = /\]\(#([^)\s]+)\)/g;
-const FILE_LINK_RE = /\]\(([^)\s#]+\.md(?:#[^)\s]*)?)\)/gi;
+const FRAGMENT_LINK_RE = /(\]\()(#[^)\s]+)(?=\))/g;
+// Also with a title, in `<…>`, as a reference definition and as an HTML link.
+const LINK_RE =
+  /(\]\([ \t]*<?|^ {0,3}\[[^\]\n]+\]:[ \t]*<?|<a\s[^<>]*?\bhref=")([^)\s<>"]+)/gim;
 // No whitespace inside the bars and no neighbouring `|` or word character,
 // so a table cell such as `| col | version |` never matches.
 const TEMPLATE_VAR_RE =
   /(?<![|\w])\|(year|version_date|version|date)\|(?![|\w])/g;
-const FENCE_OPEN_RE = /^ {0,3}(`{3,}|~{3,})/;
 
 const splitLines = (text: string): string[] => text.split(/(?<=\n)/);
 
 /** Apply `rewrite` to everything outside fenced blocks and inline code spans. */
-function mapProse(text: string, rewrite: (prose: string) => string): string {
-  const lines = splitLines(text);
-  const out: string[] = [];
-  let prose = "";
-  for (let i = 0; i < lines.length; i++) {
-    const open = FENCE_OPEN_RE.exec(lines[i]);
-    // A backtick fence's info string may not contain a backtick (CommonMark).
-    const isFence =
-      open !== null &&
-      !(open[1][0] === "`" && lines[i].slice(open[0].length).includes("`"));
-    if (!isFence) {
-      prose += lines[i];
-      continue;
-    }
-    out.push(mapParagraphs(prose, rewrite));
-    prose = "";
-    const fence = open[1];
-    const closeRe = new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`);
-    let block = lines[i];
-    while (++i < lines.length) {
-      block += lines[i];
-      if (closeRe.test(lines[i])) break;
-    }
-    out.push(block);
-  }
-  out.push(mapParagraphs(prose, rewrite));
-  return out.join("");
-}
+const mapProse = (text: string, rewrite: (prose: string) => string): string =>
+  mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
 
 /** Code spans never cross a blank line, so match them paragraph by paragraph. */
 function mapParagraphs(
@@ -159,6 +136,7 @@ export function rewriteMarkdownForPublish(
 
   const sourceDir = path.posix.dirname(opts.sourcePath);
   const rootPrefix = opts.rootPrefix ?? "";
+  const linkRe = opts.resolveFileLink ? LINK_RE : FRAGMENT_LINK_RE;
   let crossPageLinks = 0;
   body = mapProse(body, (prose) =>
     prose
@@ -170,23 +148,17 @@ export function rewriteMarkdownForPublish(
         if (fromLangRoot.startsWith("../")) return match;
         return `![${alt}](${rootPrefix}${fromLangRoot})`;
       })
-      .replace(FRAGMENT_LINK_RE, (match, rawId: string) => {
-        let anchorId = rawId;
-        try {
-          anchorId = decodeURIComponent(rawId);
-        } catch {
-          // Malformed escape: look it up as written.
+      .replace(linkRe, (match, lead: string, href: string) => {
+        if (href.startsWith("#")) {
+          const page = opts.resolveAnchorPage(safeDecode(href.slice(1)));
+          if (!page) return match;
+          crossPageLinks++;
+          return `${lead}${rootPrefix}${page}.md${href}`;
         }
-        const page = opts.resolveAnchorPage(anchorId);
-        if (!page) return match;
-        crossPageLinks++;
-        return `](${rootPrefix}${page}.md#${rawId})`;
-      })
-      .replace(FILE_LINK_RE, (match, href: string) => {
         const target = opts.resolveFileLink?.(href);
         if (!target?.slug) return match;
         const hash = target.hash ? `#${target.hash}` : "";
-        return `](${rootPrefix}${target.slug}.md${hash})`;
+        return `${lead}${rootPrefix}${target.slug}.md${hash}`;
       }),
   );
 

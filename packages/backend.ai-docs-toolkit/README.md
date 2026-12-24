@@ -136,6 +136,13 @@ markdown:
   fileLinks: true # default: false
 ```
 
+With `pageUrls: folder` file and folder names are used as written, capitals and dots
+included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
+any other name. With `headingIds: source` four ids belong to the page itself:
+`search-results`, `search-input`, `version-switcher` and `doc-toc-heading`. A title
+that would give one of them gets `_1`; writing one as `{#id}` stops the build.
+`preview:html` shows all pages as one document and keeps the page name in front.
+
 Folder addresses need a web server that serves `index.html` for a folder, as
 `docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
 the PDF ignores all three settings.

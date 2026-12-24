@@ -21,15 +21,22 @@ export function resolvePageUrls(
   return value;
 }
 
-/** The page id: a basename, or in folder mode the path without a trailing `/index`. */
+/**
+ * The page id: a basename, or in folder mode the path as written, without the
+ * extension and a trailing `/index`.
+ */
 export function pageSlug(navPath: string, pageUrls: PageUrls): string {
   if (pageUrls === "filename") return slugFromNavPath(navPath);
   const segments = path.posix
     .normalize(navPath)
     .replace(/\.[^./]+$/, "")
-    .split("/")
-    // The added extension keeps a dot inside a folder name from being cut off.
-    .map((segment) => slugFromNavPath(`${segment}.md`));
+    .split("/");
+  if (!segments.every((s) => /^[\w~-][\w.~-]*$/.test(s))) {
+    throw new Error(
+      `Cannot use navigation path "${navPath}" as a page address: file and ` +
+        `folder names may hold only letters a-z, digits and - _ . ~ and may not start with a dot.`,
+    );
+  }
   if (segments.length > 1 && segments.at(-1) === RESERVED_HOME_SLUG) {
     segments.pop();
   }
@@ -75,6 +82,15 @@ export function idPrefix(slug: string): string {
   return slug.replaceAll("/", "-");
 }
 
+/** Decode part of a link; a malformed escape leaves it as written. */
+export function safeDecode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 /**
  * Read a relative link to another Markdown file. Null when `href` is not one;
  * `slug` is undefined when the navigation holds no such page.
@@ -89,28 +105,12 @@ export function parseFileLink(
   if (!/\.md$/i.test(file) || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(file)) {
     return null;
   }
-  let decoded = file;
-  try {
-    decoded = decodeURIComponent(file);
-  } catch {
-    // Malformed escape: look the file up as written.
-  }
-  const target = path.posix.join(path.posix.dirname(sourceFile), decoded);
+  const target = path.posix.join(
+    path.posix.dirname(sourceFile),
+    safeDecode(file),
+  );
   return {
     slug: slugByPath.get(target),
     hash: hashAt === -1 ? "" : href.slice(hashAt + 1),
   };
-}
-
-/** Navigation path to page id, for `parseFileLink`. */
-export function slugsByPath(
-  navigation: ReadonlyArray<{ path: string }>,
-  pageUrls: PageUrls,
-): Map<string, string> {
-  return new Map(
-    navigation.map((nav) => [
-      path.posix.normalize(nav.path),
-      pageSlug(nav.path, pageUrls),
-    ]),
-  );
 }

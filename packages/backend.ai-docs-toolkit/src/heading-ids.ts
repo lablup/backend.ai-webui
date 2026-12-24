@@ -3,7 +3,15 @@
  * keeps the id as written, other headings use the title alone.
  */
 
-/** Split a trailing `{#id}` (also `{: #id }`) off a heading's text. */
+/** Ids the page frame uses itself; scripts and styles look them up. */
+export const FRAME_IDS: ReadonlySet<string> = new Set([
+  "doc-toc-heading",
+  "search-input",
+  "search-results",
+  "version-switcher",
+]);
+
+/** Split a trailing `{#id}` (also `{: #id }`) off a heading's Markdown source. */
 export function splitExplicitId(text: string): { text: string; id?: string } {
   const trimmed = text.trimEnd();
   if (!trimmed.endsWith("}")) return { text };
@@ -16,7 +24,10 @@ export function splitExplicitId(text: string): { text: string; id?: string } {
     .find((attr) => attr.startsWith("#") && attr.length > 1);
   // Quotes and brackets would end the attribute the id is written into.
   if (!id || /["'<>&]/.test(id)) return { text };
-  return { text: trimmed.slice(0, open).trimEnd(), id: id.slice(1) };
+  return {
+    text: trimmed.slice(0, open).trimEnd(),
+    id: id.slice(1).replace(/\\(?=[!-/:-@[-`{-~])/g, ""),
+  };
 }
 
 /** Unlike `slugify`, keeps underscores, so `backend_sync` stays readable. */
@@ -30,12 +41,12 @@ function titleToId(title: string): string {
 
 /**
  * Ids of one page. An id already taken gets `_1`, `_2`, …; explicit ids are
- * passed in first, so a derived id never takes one.
+ * passed in first, so a derived id never takes one, nor one of `FRAME_IDS`.
  */
 export function createHeadingIds(
   explicitIds: Iterable<string>,
 ): (title: string) => string {
-  const used = new Set(explicitIds);
+  const used = new Set([...FRAME_IDS, ...explicitIds]);
   return (title) => {
     const base = titleToId(title);
     let id = base;

@@ -28,15 +28,20 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
-import { createHeadingIds, splitExplicitId } from "./heading-ids.js";
+import { mapOutsideCode } from "./code-fences.js";
+import {
+  createHeadingIds,
+  FRAME_IDS,
+  splitExplicitId,
+} from "./heading-ids.js";
 import {
   idPrefix,
   pageFile,
   pageHref,
   pageSlug,
   parseFileLink,
+  safeDecode,
   resolvePageUrls,
-  slugsByPath,
   type PageUrls,
 } from "./page-address.js";
 import type { ResolvedDocConfig } from "./config.js";
@@ -69,6 +74,8 @@ export interface AnchorRegistry {
   anchors: Map<string, AnchorEntry[]>;
   /** Set of all resolved IDs for quick "already resolved?" checks */
   resolvedIds: Set<string>;
+  /** Rendered page by source path, for links to `.md` files */
+  slugByPath: Map<string, string>;
 }
 
 export interface LinkDiagnostic {
@@ -94,7 +101,7 @@ function rewriteImagePathsForWeb(
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
-  return markdown.replace(
+  return mapOutsideCode(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       // Skip already-absolute URLs
@@ -114,7 +121,7 @@ function rewriteImagePathsForWeb(
       const webPath = "/" + relToLang.split(path.sep).join("/");
       return `![${alt}](${webPath})`;
     },
-  );
+  ));
 }
 
 /**
@@ -123,11 +130,11 @@ function rewriteImagePathsForWeb(
  */
 function fixMalformedCrossReferences(
   html: string,
-  chapterSlug: string,
+  toId: (anchor: string) => string,
 ): string {
   return html.replace(
     /href="#([^"]*)<([^>]+)>[^"]*"/g,
-    (_, _text, anchor) => `href="#${chapterSlug}-${slugify(anchor)}"`,
+    (_, _text, anchor) => `href="#${toId(anchor)}"`,
   );
 }
 
@@ -135,11 +142,24 @@ function fixMalformedCrossReferences(
 
 interface RenderedChapter {
   chapter: Chapter;
+  /** Nav path. */
   filePath: string;
+  /** The file read, relative to the language folder; differs for a path fallback. */
+  sourcePath: string;
 }
 
 /** An `id` on any element, `<span id="pools">` included. */
-const ELEMENT_ID_RE = /<[a-z][a-z0-9-]*\s(?:[^<>]*?\s)?id="([^"<>]+)"/gi;
+const ELEMENT_ID_RE =
+  /<[a-z][a-z0-9-]*\s(?:[^<>]*?\s)?id=(?:"([^"<>]+)"|'([^'<>]+)'|([^\s"'<>=`]+))/gi;
+
+function elementIds(html: string): Set<string> {
+  return new Set(
+    Array.from(
+      html.matchAll(ELEMENT_ID_RE),
+      ([, double, single, bare]) => double ?? single ?? bare,
+    ),
+  );
+}
 
 /**
  * Build a global anchor registry from rendered chapters.
@@ -152,6 +172,12 @@ function buildAnchorRegistryFromRendered(
 ): AnchorRegistry {
   const anchors = new Map<string, AnchorEntry[]>();
   const resolvedIds = new Set<string>();
+  const slugByPath = new Map([
+    ...rendered.map((r) => [r.sourcePath, r.chapter.slug] as const),
+    ...rendered.map(
+      (r) => [path.posix.normalize(r.filePath), r.chapter.slug] as const,
+    ),
+  ]);
 
   const addEntry = (rawId: string, entry: AnchorEntry) => {
     const existing = anchors.get(rawId) ?? [];
@@ -182,10 +208,14 @@ function buildAnchorRegistryFromRendered(
 
     if (sourceIds) {
       // Ids belong to their page here, so every page registers its own.
-      const pageIds = new Set(chapter.headings.map((h) => h.id));
-      for (const [, id] of chapter.htmlContent.matchAll(ELEMENT_ID_RE)) {
-        if (pageIds.has(id)) continue;
-        pageIds.add(id);
+      const headingIds = new Set(chapter.headings.map((h) => h.id));
+      for (const id of elementIds(chapter.htmlContent)) {
+        if (FRAME_IDS.has(id)) {
+          throw new Error(
+            `${filePath}: the id "${id}" is used by the page itself, choose another one.`,
+          );
+        }
+        if (headingIds.has(id)) continue;
         addEntry(id, {
           chapterSlug: chapter.slug,
           filePath,
@@ -214,7 +244,7 @@ function buildAnchorRegistryFromRendered(
     }
   }
 
-  return { anchors, resolvedIds };
+  return { anchors, resolvedIds, slugByPath };
 }
 
 /**
@@ -292,7 +322,7 @@ function rewriteCrossPageLinks(
     // Marked URL-encodes non-ASCII characters in href attributes (e.g. Korean,
     // Japanese). Decode here so the registry lookup uses the same unencoded
     // form that slugify() and buildAnchorRegistryFromRendered() produce.
-    const anchorId = decodeURIComponent(rawAnchorId);
+    const anchorId = safeDecode(rawAnchorId);
     // Already a resolved ID (e.g., heading hash-links from the renderer) → skip
     // But only if the ID belongs to the current chapter; otherwise fall through
     // to cross-chapter resolution below.
@@ -364,10 +394,8 @@ function rewriteCrossPageLinks(
  * A link whose file or anchor does not exist is reported as broken.
  */
 function rewriteFileLinks(
-  html: string,
-  currentSlug: string,
-  sourceFile: string,
-  slugByPath: ReadonlyMap<string, string>,
+  { chapter, filePath, sourcePath }: RenderedChapter,
+  idsBySlug: ReadonlyMap<string, ReadonlySet<string>>,
   registry: AnchorRegistry,
   diagnostics: LinkDiagnostic[],
   pageUrls: PageUrls,
@@ -380,32 +408,30 @@ function rewriteFileLinks(
       type: "broken-link",
       anchorId: href.split("#")[1] ?? "",
       href,
-      sourceFile,
+      sourceFile: filePath,
       message,
     });
   };
-  return html.replace(/(<a\s[^<>]*?\bhref=")([^"]+)"/g, (match, lead, href) => {
-    const target = parseFileLink(href, sourceFile, slugByPath);
+  const linkRe = /(<a\s[^<>]*?\bhref=")([^"]+)"/g;
+  return chapter.htmlContent.replace(linkRe, (match, lead, href) => {
+    const target = parseFileLink(href, sourcePath, registry.slugByPath);
     if (!target) return match;
     if (target.slug === undefined) {
-      report(href, `No page in the navigation for ${href}`);
+      report(href, `No page of this site for ${href}`);
       return match;
     }
-    const page = pageHref(currentSlug, target.slug, pageUrls);
+    const page = pageHref(chapter.slug, target.slug, pageUrls);
     if (!target.hash) return `${lead}${page}"`;
-    let anchorId = target.hash;
-    try {
-      anchorId = decodeURIComponent(target.hash);
-    } catch {
-      // Malformed escape: look it up as written.
+    const anchorId = safeDecode(target.hash);
+    if (idsBySlug.get(target.slug)?.has(anchorId)) {
+      return `${lead}${page}#${target.hash}"`;
     }
-    const entries = registry.anchors
+    // With prefixed ids, a heading is also found by its title alone.
+    const heading = registry.anchors
       .get(anchorId)
-      ?.filter((e) => e.chapterSlug === target.slug);
-    const entry =
-      entries?.find((e) => e.source === "explicit") ?? entries?.[0];
-    if (!entry) report(href, `No anchor #${anchorId} for ${href}`);
-    return `${lead}${page}#${entry?.resolvedId ?? target.hash}"`;
+      ?.find((e) => e.chapterSlug === target.slug);
+    if (!heading) report(href, `No anchor #${anchorId} for ${href}`);
+    return `${lead}${page}#${heading?.resolvedId ?? target.hash}"`;
   });
 }
 
@@ -468,7 +494,9 @@ function buildWebRenderer(
     figureLabels?: Record<string, string>;
     /** Pre-rendered Shiki HTML keyed by `${lang}\0${code}`. */
     highlightedCode?: Map<string, string>;
-    /** Set for `markdown.headingIds: source`: the id of a title. */
+    /** `{#id}` of each heading in page order, for `markdown.headingIds: source`. */
+    explicitIds?: ReadonlyArray<string | undefined>;
+    /** The id of a title; unset when ids start with the page's name. */
     sourceHeadingId?: (title: string) => string;
   },
 ) {
@@ -480,12 +508,14 @@ function buildWebRenderer(
   return {
     heading(rawText: string, level: number, _raw: string): string {
       const sourceHeadingId = options?.sourceHeadingId;
-      const explicit = sourceHeadingId ? splitExplicitId(rawText) : undefined;
-      const text = explicit?.text ?? rawText;
+      const explicitId = options?.explicitIds?.[headings.length];
+      const text = explicitId
+        ? rawText.slice(0, rawText.lastIndexOf("{")).trimEnd()
+        : rawText;
       const plainText = decodeHtmlEntities(stripHtmlTags(text));
       const id = sourceHeadingId
-        ? (explicit?.id ?? sourceHeadingId(plainText))
-        : `${idPrefix(chapterSlug)}-${slugify(plainText)}`;
+        ? (explicitId ?? sourceHeadingId(plainText))
+        : `${idPrefix(chapterSlug)}-${explicitId ?? slugify(plainText)}`;
       headings.push({ level, text: plainText, id });
       const escapedPlainText = escapeHtml(plainText);
       return `<h${level} id="${id}">${text}<a class="hash-link" href="#${id}" aria-label="Direct link to ${escapedPlainText}">#</a></h${level}>\n`;
@@ -762,7 +792,9 @@ export async function processMarkdownFilesForWeb(
       `markdown.headingIds must be "prefixed" or "source", got ${JSON.stringify(headingIds)}`,
     );
   }
-  const sourceIds = headingIds === "source";
+  const multiPage = options?.multiPage ?? false;
+  // One document of all pages needs the page's name in front of every id.
+  const sourceIds = headingIds === "source" && multiPage;
 
   // ── Pass 1: Render all chapters to HTML ──────────────────────
   const rendered: RenderedChapter[] = [];
@@ -805,17 +837,19 @@ export async function processMarkdownFilesForWeb(
 
     const headings: Heading[] = [];
     const marked = new Marked();
-    const explicitIds: string[] = [];
-    if (sourceIds) {
+    const explicitIds: Array<string | undefined> = [];
+    if (headingIds === "source") {
       marked.walkTokens(marked.lexer(markdown), (token) => {
         if (token.type !== "heading") return;
-        const { id } = splitExplicitId(token.text);
-        if (id) explicitIds.push(id);
+        explicitIds.push(splitExplicitId(token.text).id);
       });
     }
     marked.use({
       renderer: buildWebRenderer(chapterSlug, headings, {
-        sourceHeadingId: sourceIds ? createHeadingIds(explicitIds) : undefined,
+        explicitIds,
+        sourceHeadingId: sourceIds
+          ? createHeadingIds(explicitIds.filter((id) => id !== undefined))
+          : undefined,
         chapterIndex,
         lang,
         figureLabels,
@@ -837,6 +871,10 @@ export async function processMarkdownFilesForWeb(
     rendered.push({
       chapter: { title: chapterTitle, slug: chapterSlug, htmlContent, headings },
       filePath: nav.path,
+      sourcePath: path
+        .relative(path.join(srcDir, lang), mdPath)
+        .split(path.sep)
+        .join("/"),
     });
   }
 
@@ -851,15 +889,21 @@ export async function processMarkdownFilesForWeb(
   options?.onAnchorRegistry?.(registry);
 
   // ── Pass 2: Rewrite cross-page links using the registry ──────
-  const multiPage = options?.multiPage ?? false;
-  const slugByPath =
+  const idsBySlug =
     multiPage && config?.markdown?.fileLinks
-      ? slugsByPath(navigation, pageUrls)
+      ? new Map(
+          rendered.map(({ chapter }) => [
+            chapter.slug,
+            elementIds(chapter.htmlContent),
+          ]),
+        )
       : undefined;
-  for (const { chapter, filePath } of rendered) {
+  for (const page of rendered) {
+    const { chapter, filePath } = page;
     chapter.htmlContent = fixMalformedCrossReferences(
       chapter.htmlContent,
-      chapter.slug,
+      (anchor) =>
+        sourceIds ? anchor : `${idPrefix(chapter.slug)}-${slugify(anchor)}`,
     );
     chapter.htmlContent = rewriteCrossPageLinks(
       chapter.htmlContent,
@@ -870,12 +914,10 @@ export async function processMarkdownFilesForWeb(
       multiPage,
       pageUrls,
     );
-    if (slugByPath) {
+    if (idsBySlug) {
       chapter.htmlContent = rewriteFileLinks(
-        chapter.htmlContent,
-        chapter.slug,
-        filePath,
-        slugByPath,
+        page,
+        idsBySlug,
         registry,
         diagnostics,
         pageUrls,

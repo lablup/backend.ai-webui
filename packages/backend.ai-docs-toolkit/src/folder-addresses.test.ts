@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { loadToolkitConfig, resolveConfig } from "./config.js";
 import { createHeadingIds, splitExplicitId } from "./heading-ids.js";
+import { processMarkdownFilesForWeb } from "./markdown-processor-web.js";
 import {
   langRoot,
   pageFile,
@@ -62,6 +63,8 @@ async function build(options: {
   settings: string;
   pages?: Record<string, string>;
   strict?: boolean;
+  /** Source files left out, `ko/b.md`. */
+  missing?: string[];
 }): Promise<string> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-folder-addresses-"));
   roots.push(root);
@@ -85,6 +88,7 @@ async function build(options: {
   );
   for (const lang of ["en", "ko"]) {
     for (const [file, text] of Object.entries(pages)) {
+      if (options.missing?.includes(`${lang}/${file}`)) continue;
       write(`src/${lang}/${file}`, text);
     }
     write(`src/${lang}/images/pools.png`, PNG);
@@ -121,7 +125,10 @@ describe("page addresses", () => {
     assert.equal(pageSlug("user-guide/fleet.md", "folder"), "user-guide/fleet");
     assert.equal(pageSlug("api/index.md", "folder"), "api");
     assert.equal(pageSlug("index.md", "folder"), "index");
-    assert.equal(pageSlug("v1.2/notes.md", "folder"), "v1-2/notes");
+    assert.equal(pageSlug("API/v24.09_.md", "folder"), "API/v24.09_");
+    for (const file of ["a b.md", "../a.md", "a/.b.md", "한글.md"]) {
+      assert.throws(() => pageSlug(file, "folder"), /navigation path/, file);
+    }
     assert.equal(pageFile("api", "folder"), "api/index.html");
     assert.equal(pageFile("index", "folder"), "index.html");
   });
@@ -167,6 +174,7 @@ describe("heading ids", () => {
       text: "Sync",
       id: "a",
     });
+    assert.equal(splitExplicitId("New {#__init\\_\\_}").id, "__init__");
     for (const text of ["Plain", "Set {a, b}", "Use {#}", 'Bad {#a"b}']) {
       assert.deepEqual(splitExplicitId(text), { text });
     }
@@ -175,8 +183,22 @@ describe("heading ids", () => {
   it("numbers repeated titles and leaves explicit ids alone", () => {
     const next = createHeadingIds(["rules"]);
     assert.deepEqual(
-      ["Rules", "Rules", "Log_ingest & more", "한글 제목", "!!"].map(next),
-      ["rules_1", "rules_2", "log_ingest-more", "한글-제목", "_1"],
+      [
+        "Rules",
+        "Rules",
+        "Log_ingest & more",
+        "한글 제목",
+        "!!",
+        "Search results",
+      ].map(next),
+      [
+        "rules_1",
+        "rules_2",
+        "log_ingest-more",
+        "한글-제목",
+        "_1",
+        "search-results_1",
+      ],
     );
   });
 });
@@ -356,6 +378,156 @@ describe("broken file links", () => {
         .readFileSync(path.join(web, "en/a.html"), "utf-8")
         .includes('href="./b.html#b-keys"'),
     );
+  });
+});
+
+describe("file links and ids in unusual places", () => {
+  const read = (web: string, rel: string) =>
+    fs.readFileSync(path.join(web, rel), "utf-8");
+
+  it("reports a link to a page that is not translated yet", async () => {
+    output = [];
+    await assert.rejects(
+      build({
+        settings: FOLDER,
+        pages: { "a.md": "# A\n\n[x](b.md)\n", "b.md": "# B\n" },
+        missing: ["ko/b.md"],
+      }),
+      /exit 1/,
+    );
+    assert.equal(output.filter((l) => l === "  [a.md] b.md").length, 1);
+  });
+
+  it("accepts the full id and an anchor that several pages have", async () => {
+    const top = '<a id="top"></a>\n\n';
+    const web = await build({
+      settings: "markdown:\n  fileLinks: true\n",
+      pages: {
+        "a.md": `# A\n\n${top}[x](b.md#b-keys) [y](b.md#top)\n`,
+        "b.md": `# B\n\n${top}## Keys\n`,
+      },
+    });
+    const html = read(web, "en/a.html");
+    assert.ok(html.includes('href="./b.html#b-keys"'));
+    assert.ok(html.includes('href="./b.html#top"'));
+  });
+
+  it("keeps ids that hold Markdown, a percent sign or other quotes", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "a.md":
+          "# A\n\n## New {#__init__}\n\n## All {#cov-100%}\n\n<b id='one'></b><b id=two></b>\n",
+        "b.md":
+          "# B\n\n[x](a.md#__init__) [y](a.md#cov-100%) [z](a.md#one) [w](a.md#two)\n",
+      },
+    });
+    const html = read(web, "en/a/index.html");
+    assert.match(html, /<h2 id="__init__">New<a /);
+    assert.match(html, /<h2 id="cov-100%">All<a /);
+  });
+
+  it("fails on an id the page frame uses", async () => {
+    await assert.rejects(
+      build({
+        settings: FOLDER,
+        pages: { "a.md": "# A\n\n## Results {#search-results}\n" },
+      }),
+      /a\.md: the id "search-results"/,
+    );
+  });
+
+  it("resolves links from the file read for a path fallback", async () => {
+    const web = await build({
+      settings: `${FOLDER}pathFallbacks:\n  guide/setup.md: legacy/setup.md\n`,
+      pages: {
+        "guide/setup.md": "",
+        "legacy/setup.md": "# Setup\n\n[x](install.md)\n",
+        "legacy/install.md": "# Install\n\n[y](setup.md)\n",
+      },
+      missing: ["en/guide/setup.md", "ko/guide/setup.md"],
+    });
+    assert.ok(
+      read(web, "en/guide/setup/index.html").includes(
+        'href="../../legacy/install/"',
+      ),
+    );
+    assert.ok(
+      read(web, "en/guide/setup.md").includes("(../legacy/install.md)"),
+    );
+  });
+
+  it("repairs malformed cross-references with the ids of the page", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "g/a.md": '# A\n\n## Pools\n\n<a href="#Pools <pools>">x</a>\n',
+      },
+    });
+    assert.ok(read(web, "en/g/a/index.html").includes('<a href="#pools">x'));
+  });
+
+  it("leaves an image path in a code sample as written", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "g/a.md": `# A\n\n\`\`\`bash\necho '<img src="./x.png">'\n\`\`\`\n`,
+      },
+    });
+    const text = read(web, "en/g/a/index.html").replace(/<[^>]+>/g, "");
+    assert.ok(text.includes('src="./x.png"'));
+  });
+
+  it("rewrites every kind of link in the published Markdown once", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "overview.md": "# Overview\n\n## Limits\n",
+        "api/overview.md": "# API overview\n",
+        "api/index.md": [
+          "# API",
+          "",
+          '[a](#limits) [b](overview.md "Title") [c](<overview.md>) [d][ref]',
+          "",
+          '<a href="../overview.md#limits">e</a>',
+          "",
+          "[ref]: ../overview.md",
+          "",
+        ].join("\n"),
+      },
+    });
+    const md = read(web, "en/api.md");
+    assert.ok(md.includes("[a](overview.md#limits)"));
+    assert.ok(md.includes('[b](api/overview.md "Title")'));
+    assert.ok(md.includes("[c](<api/overview.md>)"));
+    assert.ok(md.includes('<a href="overview.md#limits">'));
+    assert.ok(md.includes("[ref]: overview.md"));
+  });
+
+  it("keeps ids unique when all pages are one document", async () => {
+    await build({
+      settings: FOLDER,
+      pages: { "a.md": "# A\n", "b.md": "# B\n" },
+    });
+    const root = roots.at(-1)!;
+    for (const p of ["a", "b"]) {
+      fs.writeFileSync(
+        path.join(root, `src/en/${p}.md`),
+        `# ${p}\n\n## Same {#same}\n\n[x](#same)\n`,
+      );
+    }
+    const chapters = await processMarkdownFilesForWeb(
+      "en",
+      [{ path: "a.md" }, { path: "b.md" }],
+      path.join(root, "src"),
+      "1",
+      resolveConfig(loadToolkitConfig(root)),
+    );
+    assert.deepEqual(
+      chapters.map((c) => c.headings[1]),
+      ["a-same", "b-same"].map((id) => ({ level: 2, text: "Same", id })),
+    );
+    assert.ok(chapters[1].htmlContent.includes('<a href="#b-same">x'));
   });
 });
 

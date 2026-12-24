@@ -58,7 +58,7 @@ flowchart LR
 | `api/index.md`        | build 오류          | `<lang>/api/`                   |
 | `index.md`            | build 오류          | 생성된 home page 대신 `<lang>/` |
 
-- **Slug**: `folder` mode에서 slug는 확장자와 마지막 `/index`를 뺀 전체 path다. navigation, version switcher, 검색 index에서 page를 가리키는 식별자는 계속 slug 하나다.
+- **Slug**: `folder` mode에서 slug는 확장자와 마지막 `/index`를 뺀 전체 path이고, 대문자와 점은 그대로 둔다. 이름에 `a-z`, `A-Z`, 숫자, `- _ . ~` 밖의 글자가 있으면 build를 멈춘다. navigation, version switcher, 검색 index에서 page를 가리키는 식별자는 계속 slug 하나다.
 - **Relative links**: 모든 link는 page 기준 상대 link로 남으므로 site는 server의 어느 path 아래에서도 동작한다. 한 언어의 두 page를 잇는 link는 `pageHref(fromSlug, toSlug, pageUrls)`로 만든다.
 - **Script data**: 언어 폴더 아래의 page는 `<body>`에 `data-lang-root`를 갖고, `search.js`는 그 위치에서 검색 index를 읽는다.
 - **Markdown copies**: 게시되는 page source는 두 mode 모두 `<lang>/<slug>.md`다.
@@ -68,7 +68,8 @@ flowchart LR
 - **Explicit ids**: `headingIds: source`이면 `## Title {#id}`의 heading은 밑줄을 포함해 id `id`를 갖는다. `{#id}`는 제목, sidebar, 목차에 보이지 않는다.
 - **Derived ids**: id를 쓰지 않은 heading은 제목만으로 id를 만든다. 한 page에서 같은 id를 갖는 두 번째 heading은 `_1`, 그다음은 `_2`가 붙는다.
 - **Other anchors**: `headingIds: source`이면 `<span id="pools">`를 포함해 모든 element의 `id`로 link할 수 있다.
-- **File links**: `fileLinks: true`이면 `[x](../api/admin.md#keys)`는 그 파일의 page로 가는 link가 된다. navigation에 없는 파일이나 page에 없는 anchor는 `broken-link` diagnostic이고, strict build를 실패시킨다.
+- **Ids of the page frame**: `src/heading-ids.ts`의 `FRAME_IDS`에는 `search-results`처럼 page 틀이 직접 찾는 id가 있다. 제목에서 만든 id는 이 값을 쓰지 않고, source에 이 값을 id로 쓰면 build를 멈춘다. page 틀에 추가한 script가 찾는 id는 이 목록에 넣는다.
+- **File links**: `fileLinks: true`이면 `[x](../api/admin.md#keys)`는 그 파일의 page로 가는 link가 된다. 그 언어의 page가 아닌 파일이나 page에 없는 anchor는 `broken-link` diagnostic이고, strict build를 실패시킨다.
 
 ## 대안과 기각 사유
 
