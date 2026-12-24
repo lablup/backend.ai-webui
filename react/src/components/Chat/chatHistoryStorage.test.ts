@@ -109,6 +109,9 @@ describe('chat history storage', () => {
     localStorage.setItem(keyOf(OWNER), '{broken');
 
     expect(await historyOf(OWNER)).toEqual([]);
+
+    localStorage.setItem(keyOf(OWNER), '[1,null,["a",{}]]');
+    expect(await historyOf(OWNER)).toEqual([]);
   });
 
   it('makes room with the least recently used account', async () => {
@@ -138,6 +141,22 @@ describe('chat history storage', () => {
 
     expect(error).toMatchObject({ name: 'QuotaExceededError' });
     expect(cache.get('a')).toBeDefined();
+    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
+  });
+
+  it('leaves the other accounts alone when the error is not a full storage', async () => {
+    const { getChatHistoryCache } = await reload();
+    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1));
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('Failed.', 'UnknownError');
+      });
+
+    const error = getChatHistoryCache(OWNER).set('a', chatOf('a', 2));
+    setItem.mockRestore();
+
+    expect(error).toMatchObject({ name: 'UnknownError' });
     expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
   });
 

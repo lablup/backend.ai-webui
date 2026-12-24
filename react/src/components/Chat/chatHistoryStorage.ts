@@ -15,7 +15,9 @@ type Entries = Array<[string, ChatHistoryData]>;
 const parseEntries = (value: string | null): Entries => {
   try {
     const entries: unknown = JSON.parse(value ?? '[]');
-    return Array.isArray(entries) ? entries : [];
+    return Array.isArray(entries)
+      ? entries.filter((entry) => Array.isArray(_.get(entry, [1, 'chats'])))
+      : [];
   } catch {
     return [];
   }
@@ -42,6 +44,9 @@ const lastUsedAt = (key: string) =>
     parseEntries(localStorage.getItem(key)).map(([, chat]) => chat.updatedAt),
   ) ?? '';
 
+const isQuotaError = (error: unknown) =>
+  _.get(error, 'name') === 'QuotaExceededError';
+
 /** The size that did not fit even without the other histories. */
 let refusedSize = Infinity;
 
@@ -64,18 +69,24 @@ const storeEntries = (key: string, entries: Entries): unknown => {
     };
 
     let error = trySet();
-    if (!error || value.length >= refusedSize) return error;
+    if (!isQuotaError(error) || value.length >= refusedSize) return error;
     const otherKeys = _.sortBy(_.without(accountKeys(), key), lastUsedAt);
     for (const otherKey of otherKeys) {
       removed.push([otherKey, localStorage.getItem(otherKey) ?? '[]']);
       localStorage.removeItem(otherKey);
       error = trySet();
       if (!error) return undefined;
+      if (!isQuotaError(error)) break;
     }
     refusedSize = value.length;
-    removed.forEach(([otherKey, history]) =>
-      localStorage.setItem(otherKey, history),
-    );
+    // Each on its own: one that is refused does not cost the next ones.
+    removed.forEach(([otherKey, history]) => {
+      try {
+        localStorage.setItem(otherKey, history);
+      } catch {
+        // Not stored again.
+      }
+    });
     return error;
   } catch (error) {
     // Storage is blocked.
