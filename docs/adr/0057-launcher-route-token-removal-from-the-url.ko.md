@@ -1,6 +1,6 @@
 # 0057 — Launcher route token removal from the URL
 
-> [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) section 1의 launcher route 행과 section 4의 "Launcher routes" 항목을 대체한다. ADR 0022의 나머지는 그대로 유효하다.
+> [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) section 1의 launcher route 행과 section 4의 "Launcher routes" 항목을 대체한다. 또 아래 section 3은 ADR 0022 section 5의 cookie를 browser session보다 먼저 끝낸다. ADR 0022의 나머지는 그대로 유효하다.
 
 ## Summary
 
@@ -56,12 +56,14 @@ sequenceDiagram
 
 - **Hook**: 두 launcher route는 `useSToken()` 대신 `react/src/hooks/useSToken.ts`의 `useLauncherSToken()`을 부른다. 이 hook은 token과 `useSToken`의 setter를 돌려준다.
 - **Captured once**: hook은 `useState(() => urlSToken ?? readSTokenCookieOnReload())`로 token을 한 번만 정한다. route는 그 값을 `STokenLoginBoundary`와 `EduAppLauncherPage`에 넘긴다. URL을 지워도 이 값은 바뀌지 않는다.
-- **History entry marker**: hook이 token을 가지고 있고 URL에는 token이 없으면, hook 안의 effect가 기존 state field를 유지한 채 `history.replaceState`로 `history.state`에 `baiSTokenFingerprint`를 쓴다. 값은 token이 아니라 token의 32-bit FNV-1a hash를 hex로 쓴 것이다. 이 effect는 router가 URL 변경을 commit한 뒤에 실행되므로, router 자신의 `replace`가 이 값을 덮어쓰지 않는다.
+- **History entry marker**: hook이 token을 가지고 있고 URL에는 token이 없으면, hook 안의 effect가 기존 state field를 유지한 채 `history.replaceState`로 `history.state`에 `baiSTokenFingerprint`를 쓴다. 값은 token이 아니라 token의 32-bit FNV-1a hash를 hex로 쓴 것이다. router는 token을 지우는 navigation을 포함해 navigation마다 `history.state`를 바꾼다. 그래서 이 effect는 `useLocation().key`에도 의존하고, navigation이 끝날 때마다 marker를 다시 쓴다.
 
 ### 3. A reloaded document reads the login cookie
 
 - **Reader**: `react/src/hooks/useSToken.ts`의 `readSTokenCookieOnReload()`는 document의 `PerformanceNavigationTiming.type`이 `reload`나 `back_forward`이고 그 값의 fingerprint가 `history.state.baiSTokenFingerprint`와 같을 때만 `sToken` cookie를 decode한 값을 돌려준다. 그 밖에는 `null`을 돌려준다.
 - **Other launches**: browser 안의 모든 sToken login은 하나뿐인 `sToken` cookie를 덮어쓴다. 다른 token으로 launch한 tab을 새로고침하면 fingerprint가 달라 `null`을 받는다. 그래서 다른 launch의 token으로 login하거나 credential을 가져오는 일이 없다.
+- **Login with a password or an API key**: `client.login()`이 성공하거나 API key로 연결에 성공하면 `LoginView`가 `forgetSTokenLogin()`으로 cookie를 만료시킨다. 그래서 그 뒤에 launcher tab을 새로고침하면 token이 없다. 살아 있는 session으로 page를 열거나 sToken으로 login할 때는 만료시키지 않는다.
+- **Logout from the login screen**: 계정 오류 dialog와 auto-logout이 쓰는 `LoginView`의 `logoutSession()`도 server의 답과 관계없이 `forgetSTokenLogin()`을 부른다. 메뉴의 logout에서 `clearLoginStorage()`가 하는 것과 같다. 다른 계정으로 login하면서 앞 계정을 logout할 때도 마찬가지다.
 - **Entries without a token**: URL에 token이 한 번도 없었던 history 항목에는 marker가 없다. 그래서 그 항목을 새로고침해도 cookie를 읽지 않는다.
 - **URL wins**: route는 URL에 token이 있으면 항상 그것을 먼저 쓴다. cookie는 URL에 token이 없을 때만 읽는다.
 - **First visit**: link로 연 document(`navigate`)는 cookie를 읽지 않는다. 그래서 token 없는 launcher URL은 ADR 0022 section 1에 적힌 대로 동작한다.
@@ -84,7 +86,7 @@ sequenceDiagram
 
 ## 출처
 
-- #12025, 2026-12-21 결정.
+- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록).
 - 코드: `react/src/routes.tsx`(`/edu-applauncher`와 `/applauncher` route), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) (sToken login boundary).
 

@@ -165,6 +165,9 @@ const renderBoundary = (
   );
 };
 
+// Exposed by Vitest's jsdom environment.
+declare const jsdom: { reconfigure: (settings: { url: string }) => void };
+
 // ---------------------------------------------------------------------------
 // Event spy
 // ---------------------------------------------------------------------------
@@ -205,6 +208,16 @@ describe('STokenLoginBoundary', () => {
     });
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(tokenLogin).toHaveBeenCalledTimes(1);
+  });
+
+  test('leaves the sToken cookie in place after the login succeeds', async () => {
+    jsdom.reconfigure({ url: 'https://webui.example/' });
+    renderBoundary({ sToken: 'a/b=c+d' });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(document.cookie).toContain('sToken=a%2Fb%3Dc%2Bd');
   });
 
   test('dispatches backend-ai-connected exactly once on success', async () => {
