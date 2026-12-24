@@ -19,7 +19,6 @@ import {
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
-import 'react-relay';
 
 /** Compact column set — the deployments page's default-visible keys. */
 const PANEL_COLUMN_KEYS = [
