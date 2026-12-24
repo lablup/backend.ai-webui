@@ -312,18 +312,17 @@ const sizeOf = (summaries: StoredSummary[]) =>
 
 /**
  * Attachments of the oldest chats go first, then the oldest chats. Nothing is
- * removed when all of them together are smaller than `least`.
+ * removed when all of them together are smaller than `excess`.
  */
 const evict = async (
   tx: Transaction<'readwrite'>,
   candidates: StoredSummary[],
   excess: number,
-  least = excess,
 ): Promise<Eviction> => {
   const oldestFirst = _.sortBy(candidates, 'updatedAt');
   const evicted: Eviction = { attachmentsOf: [], chats: [] };
   let remaining = excess;
-  if (least > sizeOf(candidates)) return evicted;
+  if (excess > sizeOf(candidates)) return evicted;
 
   for (const summary of oldestFirst) {
     if (remaining <= 0) break;
@@ -354,6 +353,9 @@ const makeRoom = async (
     throw error;
   }
 };
+
+const hasRemoved = ({ attachmentsOf, chats }: Eviction) =>
+  attachmentsOf.length + chats.length > 0;
 
 const mergeEvictions = (evictions: Eviction[]): Eviction => ({
   attachmentsOf: evictions.flatMap((eviction) => eviction.attachmentsOf),
@@ -389,21 +391,17 @@ export async function saveChat(
       stored = result;
       break;
     }
-    if (!canMakeRoom) continue;
+    if (!canMakeRoom || evictions.some(hasRemoved)) continue;
     evictions.push(
       await makeRoom(async (tx) => {
         const needed = await newSizeOf(tx, owner, chat, { isTextOnly });
         const all = await tx.objectStore('summaries').getAll();
-        // The text that is stored already is replaced, so less can be enough.
+        // The text that is stored already is replaced and needs no new room.
         const replaced = all.find(
           (summary) => summary.owner === owner && summary.id === chat.id,
         );
-        return evict(
-          tx,
-          all.filter(isRemovable),
-          needed,
-          needed - (replaced?.textSize ?? 0),
-        );
+        const added = needed - (replaced?.textSize ?? 0);
+        return evict(tx, all.filter(isRemovable), Math.max(added, 1));
       }),
     );
     if (await tryWriteChat(owner, chat, { isTextOnly })) {

@@ -218,14 +218,16 @@ export function createChatHistoryStore(
     writeAccountStorage(failed);
   };
 
+  const listUnlessOlder = (summary: ChatSummary) => {
+    const known = summaries.get(summary.id);
+    if (!known || known.updatedAt < summary.updatedAt) {
+      summaries.set(summary.id, summary);
+    }
+  };
+
   const readList = async () => {
     try {
-      for (const summary of await loadSummaries(owner)) {
-        const known = summaries.get(summary.id);
-        if (!known || known.updatedAt < summary.updatedAt) {
-          summaries.set(summary.id, summary);
-        }
-      }
+      (await loadSummaries(owner)).forEach(listUnlessOlder);
       await importAccountStorage();
     } catch (error) {
       // The chat goes on without a stored history.
@@ -262,7 +264,7 @@ export function createChatHistoryStore(
       removedIds.delete(id);
     }
     loads.delete(id);
-    summaries.set(id, summary);
+    listUnlessOlder(summary);
     if (!chats.has(id)) {
       notifyPages();
       return;

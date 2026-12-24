@@ -514,8 +514,9 @@ describe('a browser that refuses to store', () => {
   it('makes room for a long chat, of which most text is stored already', async () => {
     const store = await reload();
     await store.set(chatOf('old', 1, [question('m1', 'A', [image(5_000)])]));
+    await store.set(chatOf('mid', 2, [question('m1', 'A', [image(5_000)])]));
     const long = question('m1', 'B'.repeat(20_000));
-    await store.set(chatOf('long', 2, [long]));
+    await store.set(chatOf('long', 3, [long]));
     const { put, delete: remove } = IDBObjectStore.prototype;
     let isFull = true;
     vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(function (
@@ -534,13 +535,34 @@ describe('a browser that refuses to store', () => {
     });
 
     const saved = await store.set(
-      chatOf('long', 3, [long, question('m2', 'and now?')]),
+      chatOf('long', 4, [long, question('m2', 'and now?')]),
     );
 
     expect(saved.status).not.toBe('failed');
     expect((await reload('long')).get('long')?.chats[0].messages).toHaveLength(
       2,
     );
+    // Only the new text needs room.
+    expect(urlsOf((await reload('old')).get('old'))).toEqual(['']);
+    expect(urlsOf((await reload('mid')).get('mid'))).toEqual([image(5_000)]);
+  });
+
+  it('makes room once for a save, also when that does not help', async () => {
+    const store = await reload();
+    await store.set(chatOf('old', 1, [question('m1', 'A', [image(6_000)])]));
+    await store.set(chatOf('mid', 2, [question('m1', 'A', [image(6_000)])]));
+    const { put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args
+    ) {
+      if (this.name !== 'summaries') throw quotaError();
+      return put.apply(this, args);
+    });
+
+    await store.set(chatOf('new', 3, [question('m1', 'look', [image(5_000)])]));
+
+    expect(urlsOf((await reload('mid')).get('mid'))).toEqual([image(6_000)]);
   });
 
   it('keeps the older chats when removing them does not help', async () => {
@@ -761,6 +783,28 @@ describe('two tabs', () => {
 
     expect(onChange).toHaveBeenCalled();
     expect(listedIds(here)).toEqual(['c', 'b']);
+  });
+
+  it('keep the newer title when an earlier change arrives late', async () => {
+    const owner = `${OWNER} newer title`;
+    const here = await reload(undefined, owner);
+    await here.set({ ...chatOf('a', 2), label: 'New title' });
+
+    const channel = new BroadcastChannel('backendaiwebui.chat_history');
+    const { label, updatedAt } = chatOf('a', 1);
+    channel.postMessage({
+      owner,
+      id: 'a',
+      summary: { id: 'a', label, updatedAt },
+    });
+    channel.close();
+    // A later change of another tab shows that the first one has arrived.
+    await (await reload(undefined, owner)).set(chatOf('c', 3));
+    await waitFor(() => expect(listedIds(here)).toContain('c'));
+
+    expect(here.getSummaries()).toContainEqual(
+      expect.objectContaining({ id: 'a', label: 'New title' }),
+    );
   });
 
   it('list a removed chat again when the other tab stores it again', async () => {

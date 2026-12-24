@@ -52,11 +52,11 @@ flowchart LR
 
 ### 2. Records
 
-| object store  | key                             | value                                                                                                                     |
-| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `summaries`   | `[owner, id]`                   | what the history list shows (`id`, `label`, `updatedAt`), and the sizes of the text and of the attachments                |
-| `chats`       | `[owner, chatId]`               | the chat, with `attachment:<id>` in place of each inlined attachment                                                      |
-| `attachments` | `[owner, chatId, attachmentId]` | the `data:` URL as a string; the id is made of the panel, the message, the position of the part and the length of the URL |
+| object store  | key                             | value                                                                                                                                        |
+| ------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `summaries`   | `[owner, id]`                   | what the history list shows (`id`, `label`, `updatedAt`), and the sizes of the text and of the attachments                                   |
+| `chats`       | `[owner, chatId]`               | the chat, with `attachment:<id>` in place of each inlined attachment                                                                         |
+| `attachments` | `[owner, chatId, attachmentId]` | the `data:` URL as a string; the id is made of the panel, the message, the position of the part, and the length and 32 characters of the URL |
 
 - **Missing attachment**: A chat whose attachment record is gone is read with an empty `url`. The message list already shows that as an attachment that is not stored.
 - **Token**: `provider.apiKey` is left out of the record. The chat card looks a token of the deployment up when the chat opens. When another tab has changed a chat, this tab keeps the token or key of a panel only if the agent, the deployment and the endpoint URL of the panel are the same.
