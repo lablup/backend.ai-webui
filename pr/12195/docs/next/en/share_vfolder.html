@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Share Storage Folders" />
   <meta name="twitter:description" content="You may need to share the contents of storage folders with other users or project members to collaborate." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"You may need to share the contents of storage folders with other users or project members to collaborate.","dateModified":"2026-12-23T16:51:29.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"You may need to share the contents of storage folders with other users or project members to collaborate.","dateModified":"2026-12-24T04:56:23.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4da8240)">v26.11.0-alpha.0 (4da8240)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4e57fe9)">v26.11.0-alpha.0 (4e57fe9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -261,17 +261,11 @@ of the folder list, showing the number of pending invitations.</p>
 invitations can be accepted or declined.</p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>Figure 16.7</figcaption></figure>
 </p>
-<p data-bai-block="20">Go to the Data page and check that the <code>tests</code> folder is displayed in
-the list. The switch on the Data page has three options: <strong>All</strong> (default),
-<strong>Current Project</strong>, and <strong>My Project</strong>. A folder shared with you is listed
-under <strong>All</strong> and <strong>My Project</strong>, not under <strong>Current Project</strong>. A folder shared
-with the current project is listed under <strong>All</strong> and <strong>Current Project</strong>. If you
-don&#39;t see the <code>tests</code> folder on the list, try refreshing your browser page.
-Since you have accepted the invitation, you can now view the contents of User
-A&#39;s <code>tests</code> folder in User B account. The <strong>Invited</strong> label in the <strong>Project</strong>
-column marks a folder shared from another project. To see User A&#39;s email
-address, click the share button next to the folder and check <strong>Owner</strong> in the
-<strong>Shared Folder Permission</strong> modal.</p>
+<p data-bai-block="20">Go to the Data page and check that <code>tests</code> appears in the list. The Data page
+list is divided into <strong>All</strong>, <strong>Current Project</strong>, and <strong>My Project</strong>.
+Project-shared folders appear under <strong>Current Project</strong>, and folders shared
+with an individual user appear under <strong>My Project</strong>. Since User B accepted the
+invitation, the shared <code>tests</code> folder appears on the Data page.</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/test_vfolder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="845" /><figcaption>Figure 16.8</figcaption></figure>
 </p>
 <p data-bai-block="22">Let&#39;s navigate inside the <code>tests</code> folder by clicking its name in the list. You
@@ -338,12 +332,7 @@ still waiting for an answer is withdrawn with <strong>Cancel invitation</strong>
 button next to the folder in the folder list to open the Shared Folder
 Permission modal. In the permission table, click the leave icon in the
 <strong>Controls</strong> column to leave the shared folder. A confirmation dialog will
-appear before the action is completed. If the folder is also shared with the
-current project, you leave your own share under <strong>My Project</strong> and the project&#39;s
-share under <strong>Current Project</strong>; under <strong>All</strong>, you leave the project&#39;s share if
-you have permission to, and otherwise your own. Leaving the project&#39;s share
-requires permission and removes the folder for all members of the project. To
-give up only your own access, select <strong>My Project</strong> first.</p>
+appear before the action is completed.</p>
 <p><figure data-bai-block="41" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>Figure 16.14</figcaption></figure>
 </p>
 
@@ -351,7 +340,7 @@ give up only your own access, select <strong>My Project</strong> first.</p>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/share_vfolder/share_vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 23, 2026</span>
+  <span class="last-updated">Last updated on Dec 24, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./mount_vfolder.html">
