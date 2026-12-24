@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T15:23:24.330Z",
+  "generatedAt": "2026-12-24T15:35:36.878Z",
   "languages": [
     "en",
     "ja",
@@ -444,9 +444,9 @@
     "ja": {
       "totals": {
         "pages": 19,
-        "changes": 260,
+        "changes": 261,
         "added": 22,
-        "modified": 210,
+        "modified": 211,
         "removed": 28,
         "images": 1,
         "newPages": 0,
@@ -461,10 +461,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
           "counts": {
             "added": 12,
-            "modified": 110,
+            "modified": 111,
             "removed": 12,
             "images": 1,
-            "total": 134
+            "total": 135
           },
           "fingerprints": [
             "c50548c36022",
@@ -563,6 +563,7 @@
             "c95984884598",
             "0bcfed2554be",
             "1eed78c445c1",
+            "4e50ab4864de",
             "d630ca982024",
             "71e068e03e28",
             "6407c0fafe77",
@@ -1022,9 +1023,9 @@
     "ko": {
       "totals": {
         "pages": 19,
-        "changes": 226,
+        "changes": 227,
         "added": 23,
-        "modified": 174,
+        "modified": 175,
         "removed": 29,
         "images": 1,
         "newPages": 0,
@@ -1039,10 +1040,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
           "counts": {
             "added": 14,
-            "modified": 97,
+            "modified": 98,
             "removed": 14,
             "images": 1,
-            "total": 125
+            "total": 126
           },
           "fingerprints": [
             "d80124d3babe",
@@ -1141,6 +1142,7 @@
             "0607af0c1e10",
             "687cfc86c6f9",
             "4bb344d6114c",
+            "f8b3c96d37c1",
             "e7e0cb1b3bea",
             "8de3319b0a15",
             "d002e6d0ffaf",
