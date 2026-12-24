@@ -8,7 +8,7 @@
 - 이 설정을 하나도 쓰지 않는 site는 이전과 같은 결과를 얻는다. 설정을 추가하는 PR은 WebUI 매뉴얼과 예제 site를 두 toolkit으로 build하고 모든 파일을 비교해 이를 증명한다.
 - `website.pageUrls: folder`는 각 page에 source path를 따른 주소 `<lang>/user-guide/fleet/`를 준다. 기본값 `filename`은 `<lang>/fleet.html`을 유지한다.
 - `markdown.headingIds: source`는 heading id를 작성자가 쓴 그대로 유지하고, `markdown.fileLinks: true`는 다른 Markdown 파일로 가는 link를 그 page로 가는 link로 바꾼다.
-- 주소 계산은 모두 `packages/backend.ai-docs-toolkit/src/page-address.ts`에 있다. 다른 module은 [slug](#용어)에 `.html`을 붙이거나 `../`를 세지 않는다.
+- 주소 계산은 모두 `packages/backend.ai-docs-toolkit/src/page-address.ts`에 있다. website build의 다른 단계는 [slug](#용어)에 `.html`을 붙이거나 `../`를 세지 않는다. build가 부르지 않는 export 함수 `buildIndexPage`는 기본 주소만 안다.
 - 범위 밖: PDF pipeline, 그리고 `filename` 주소만 읽는 `diff:web`의 PR preview 표시.
 
 ## Context
@@ -66,7 +66,7 @@ flowchart LR
 ### 3. heading id와 파일 link를 쓴 그대로 다룬다
 
 - **Explicit ids**: `headingIds: source`이면 `## Title {#id}`의 heading은 밑줄을 포함해 id `id`를 갖는다. `{#id}`는 제목, sidebar, 목차에 보이지 않는다.
-- **Derived ids**: id를 쓰지 않은 heading은 제목만으로 id를 만든다. 한 page에서 같은 id를 갖는 두 번째 heading은 `_1`, 그다음은 `_2`가 붙는다.
+- **Derived ids**: id를 쓰지 않은 heading은 제목만으로 id를 만든다. heading이든 HTML element이든 page에 이미 있는 id와 같으면 `_1`, 그다음은 `_2`가 붙는다. source에 같은 id를 두 번 쓰면 보고만 하고 그대로 둔다. link는 첫 번째를 연다.
 - **Other anchors**: `headingIds: source`이면 `<span id="pools">`를 포함해 모든 element의 `id`로 link할 수 있다.
 - **Ids of the page frame**: `src/heading-ids.ts`의 `FRAME_IDS`에는 `search-results`처럼 page 틀이 직접 찾는 id가 있다. 제목에서 만든 id는 이 값을 쓰지 않고, source에 이 값을 id로 쓰면 build를 멈춘다. page 틀에 추가한 script가 찾는 id는 이 목록에 넣는다.
 - **File links**: `fileLinks: true`이면 `[x](../api/admin.md#keys)`는 그 파일의 page로 가는 link가 된다. 그 언어의 page가 아닌 파일이나 page에 없는 anchor는 `broken-link` diagnostic이고, strict build를 실패시킨다.
