@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="연산 세션" />
   <meta name="twitter:description" content="여기서는 세션 페이지에서 컨테이너 기반의 연산 세션을 생성하고 각종 웹 애플리케이션을 활용하는 방법을 알아봅니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"연산 세션","inLanguage":"ko","description":"여기서는 세션 페이지에서 컨테이너 기반의 연산 세션을 생성하고 각종 웹 애플리케이션을 활용하는 방법을 알아봅니다.","dateModified":"2026-12-24T14:36:43.000Z","url":"https://webui.docs.backend.ai/next/ko/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"연산 세션","inLanguage":"ko","description":"여기서는 세션 페이지에서 컨테이너 기반의 연산 세션을 생성하고 각종 웹 애플리케이션을 활용하는 방법을 알아봅니다.","dateModified":"2026-12-24T14:48:20.000Z","url":"https://webui.docs.backend.ai/next/ko/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (95db069)">v26.11.0-alpha.0 (95db069)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e59256f)">v26.11.0-alpha.0 (e59256f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -296,7 +296,7 @@
 <li data-bai-block="39"><p>자원 프리셋: 이 템플릿은 연산 세션에 할당할 CPU, 메모리, GPU 등의 자원 세트를 미리 정의해 둔 것입니다. 관리자는 미리 자주 사용하는 자원 설정을 정의할 수 있습니다. 숫자 입력을 조정하거나 슬라이더를 움직이면 원하는 자원량을 할당할 수 있습니다.</p>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>그림 9.8</figcaption></figure>
 </p>
-<p>각 항목의 의미는 다음과 같습니다. <code>도움 (?)</code> 버튼을 클릭하면 자세한 정보를 확인할 수 있습니다.</p>
+<p>각 항목의 의미는 다음과 같습니다. <code>도움말 (?)</code> 버튼을 클릭하면 자세한 정보를 확인할 수 있습니다.</p>
 <ul>
 <li data-bai-block="41">CPU: CPU는 명령어로 지정된 기본 산술, 논리, 제어 및 입출력 (I/O) 작업을 수행합니다. 고성능 컴퓨팅 워크로드의 경우 많은 CPU가 도움이 되지만, 여러 CPU를 사용하도록 프로그램 코드를 작성해야 합니다. (그렇지 않으면 대부분의 CPU는 사용되지 않을 것입니다.)</li>
 <li data-bai-block="42">메모리: 컴퓨터 메모리는 임시 저장 영역입니다. 중앙 처리 장치 (CPU)에 필요한 데이터와 명령들을 보관하는 역할을 합니다. 머신 러닝 워크로드를 처리할 때 GPU를 연산 장치로 사용하는 경우, GPU 메모리의 두 배 이상의 메모리를 할당해야 합니다. 그렇지 않으면 GPU의 유휴 시간이 증가하여 성능이 저하됩니다.</li>
@@ -830,7 +830,7 @@
 <p data-bai-block="281">사전 개방 포트를 추가하려면 쉼표(,)나 공백으로 구분하여 여러 값을 입력할 수 있습니다. <code>시작:끝</code> 형식(예: <code>8000:8010</code>)으로 포트 범위를 입력할 수도 있습니다.</p>
 <p><figure data-bai-block="282" class="doc-figure"><img src="./images/preopen-ports-config.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="430" /><figcaption>그림 9.45</figcaption></figure>
 </p>
-<p data-bai-block="283">세션 생성 화면의 네 번째 페이지(네트워크)에서 사전 개방 포트를 추가하거나, 작성한 사전 개방 포트를 갱신, 삭제할 수 있습니다. 더욱 자세한 설명이 필요한 경우 <code>도움 (?)</code> 버튼을 클릭하세요.</p>
+<p data-bai-block="283">세션 생성 화면의 네 번째 페이지(네트워크)에서 사전 개방 포트를 추가하거나, 작성한 사전 개방 포트를 갱신, 삭제할 수 있습니다. 더욱 자세한 설명이 필요한 경우 <code>도움말 (?)</code> 버튼을 클릭하세요.</p>
 <p data-bai-block="284">입력란에 1024 ~ 65535 사이의 포트값을 입력한 뒤, 엔터 키를 누르세요. 각 포트는 쉼표(,)나 공백으로 구분하며, 여러 포트를 설정할 수 있습니다. 추가할 수 있는 포트 수는 시스템 설정에 따라 제한되며, 같은 포트를 두 번 추가할 수 없습니다. 설정된 사전 개방 포트값은 세션 앱 런처에서 확인할 수 있습니다.</p>
 <p><figure data-bai-block="285" class="doc-figure"><img src="./images/session_app_launcher.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="450" height="722" /><figcaption>그림 9.46</figcaption></figure>
 </p>

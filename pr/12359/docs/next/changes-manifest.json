@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T14:39:50.113Z",
+  "generatedAt": "2026-12-24T14:51:24.949Z",
   "languages": [
     "en",
     "ja",
@@ -272,9 +272,9 @@
     "ko": {
       "totals": {
         "pages": 5,
-        "changes": 44,
+        "changes": 45,
         "added": 5,
-        "modified": 36,
+        "modified": 37,
         "removed": 3,
         "images": 0,
         "newPages": 0,
@@ -348,10 +348,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
           "counts": {
             "added": 5,
-            "modified": 24,
+            "modified": 25,
             "removed": 3,
             "images": 0,
-            "total": 32
+            "total": 33
           },
           "fingerprints": [
             "4c6b2acf4a37",
@@ -363,6 +363,7 @@
             "d8ae0545cb80",
             "f144716f1247",
             "6d63a0778567",
+            "d3852e6934f0",
             "eb43e745cfe7",
             "342e34033cf4",
             "50ecd4ecafc1",
@@ -382,7 +383,7 @@
             "7d38ec98ded4",
             "30130ebcffc6",
             "6d636f312ba0",
-            "58b109aec383",
+            "e1d9bcf6819c",
             "42a6f12d2aef",
             "3fcd18b459e8",
             "e6678e052bcc"
@@ -410,9 +411,9 @@
     "th": {
       "totals": {
         "pages": 5,
-        "changes": 81,
+        "changes": 80,
         "added": 5,
-        "modified": 73,
+        "modified": 72,
         "removed": 3,
         "images": 0,
         "newPages": 0,
@@ -466,13 +467,12 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/session_page/session_page.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 1,
             "removed": 0,
             "images": 0,
-            "total": 2
+            "total": 1
           },
           "fingerprints": [
-            "0a051501cc64",
             "7045e81f0c92"
           ]
         },
