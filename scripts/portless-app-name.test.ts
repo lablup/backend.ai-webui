@@ -53,6 +53,12 @@ describe('portless app name', () => {
       expect(sanitizeAppName('frame123')).toBe('frame123');
       expect(sanitizeAppName('french75')).toBe('french75');
     });
+
+    it('normalizes a GitHub-native issue key the same way', () => {
+      expect(sanitizeAppName('GH10144')).toBe('gh-10144');
+      expect(sanitizeAppName('gh-10144')).toBe('gh-10144');
+      expect(sanitizeAppName('high5')).toBe('high5');
+    });
   });
 
   describe('branchAppName', () => {
@@ -62,6 +68,13 @@ describe('portless app name', () => {
       ['fix/FR-1234-statusline', 'fr-1234'],
       ['jongeun/FR-1234-x', 'fr-1234'],
       ['topic/fr1234-x', 'fr-1234'],
+      ['fix/gh-10144-drawer-header', 'gh-10144'],
+      ['gh-10144', 'gh-10144'],
+      ['jongeun/GH-10144-x', 'gh-10144'],
+      ['topic/gh10144-x', 'gh-10144'],
+      // The Jira key wins when a branch somehow names both, whichever comes first.
+      ['fix/FR-1234-gh-10144-x', 'fr-1234'],
+      ['fix/gh-10144-FR-1234-x', 'fr-1234'],
     ])('derives %s -> %s', (branch, expected) => {
       expect(branchAppName(branch)).toBe(expected);
     });
@@ -69,6 +82,8 @@ describe('portless app name', () => {
     it('returns null for a branch with no issue key', () => {
       expect(branchAppName('main')).toBeNull();
       expect(branchAppName('')).toBeNull();
+      // `gh-` inside a word is not an issue key.
+      expect(branchAppName('fix/through-123')).toBeNull();
     });
   });
 
@@ -79,6 +94,7 @@ describe('portless app name', () => {
       expect(titleWord('docs: update statistics docs (2026-08-24)')).toBe('update-statistics-docs');
       expect(titleWord('feat(FR-3668): redesign scheduling-history sub-steps as a compact inline row'))
         .toBe('redesign-scheduling-history');
+      expect(titleWord('fix(#10144): keep the drawer header visible')).toBe('keep-drawer-header');
     });
 
     it('normalizes an issue key that survives into the words', () => {
@@ -159,9 +175,55 @@ describe('portless app name', () => {
         .toBe('v26-4-8-rc-3');
     });
 
+    describe('on the branch of a GitHub-native issue', () => {
+      const ghPr = { number: 10150, title: 'fix(#10144): keep the drawer header visible' };
+
+      it('puts gh-N where an FR branch puts fr-N', () => {
+        expect(resolveAppName({ envName: 'word', branch: 'fix/gh-10144-drawer-header', pr: ghPr }))
+          .toBe('gh-10144-pr10150-word');
+        expect(resolveAppName({ branch: 'fix/gh-10144-drawer-header', pr: ghPr }))
+          .toBe('gh-10144-pr10150-keep-drawer-header');
+        expect(resolveAppName({ branch: 'fix/gh-10144-drawer-header' })).toBe('gh-10144');
+      });
+
+      it('does not duplicate the issue key a caller passed in', () => {
+        expect(resolveAppName({ envName: 'gh-10144', branch: 'fix/gh-10144-x', pr: ghPr }))
+          .toBe('gh-10144-pr10150');
+      });
+    });
+
     it('returns null so the caller can let portless auto-derive', () => {
       expect(resolveAppName({ envName: '', branch: 'main' })).toBeNull();
       expect(resolveAppName()).toBeNull();
+    });
+
+    describe('maxLen (the one-label gateway budget)', () => {
+      const pr = { number: 11350, title: 'chore(#11344): move the gateway domain' };
+      const envName = 'a very long descriptive session name';
+
+      it('truncates only the descriptive tail', () => {
+        const name = resolveAppName({ envName, branch: 'chore/gh-11344-x', pr, maxLen: 29 });
+        expect(name).toBe('gh-11344-pr11350-a-very-long');
+        expect(name.length).toBeLessThanOrEqual(29);
+      });
+
+      it('caps a name with no identifiers too', () => {
+        expect(resolveAppName({ envName, branch: 'main', maxLen: 10 })).toBe('a-very-lon');
+      });
+
+      it('never raises the 50-char default', () => {
+        expect(resolveAppName({ envName, branch: 'chore/gh-11344-x', pr, maxLen: 63 }))
+          .toBe(resolveAppName({ envName, branch: 'chore/gh-11344-x', pr }));
+      });
+
+      it('leaves exact names alone, for the share step to refuse', () => {
+        expect(resolveAppName({ envName: 'v26-4-8-rc-3-preview', exact: true, maxLen: 5 }))
+          .toBe('v26-4-8-rc-3-preview');
+      });
+
+      it('never produces a `--` that would move the box separator', () => {
+        expect(resolveAppName({ envName: 'a--b', branch: 'main', maxLen: 29 })).toBe('a-b');
+      });
     });
   });
 });

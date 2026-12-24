@@ -8,17 +8,20 @@ import { ContainerRegistryEditorModalModifyRegistryMutation } from '../__generat
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { theme } from '../theme-shim';
-import BAICodeEditor from './BAICodeEditor';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import BAIFormItem from './BAIFormItem';
 import HiddenFormItem from './HiddenFormItem';
-import ProjectSelectForAdminPage from './ProjectSelectForAdminPage';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
-  AstryxFormCheckbox,
-  AstryxFormSelector,
-  AstryxFormTextInput,
-} from './astryxFormControls';
-import { BAIFlex, BAIModal, BAIModalProps, BAISelect } from 'backend.ai-ui';
+  BAIAdminProjectSelect,
+  BAIFlex,
+  BAIModal,
+  BAIModalProps,
+  BAISelect,
+  BAICheckboxInput,
+  BAITextInput,
+  BAICodeEditor,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,12 +37,11 @@ type RegistryFormInput = {
   password?: string;
   isChangedPassword?: boolean;
   extra?: string;
-  is_global?: boolean;
   ssl_verify?: boolean;
   allowed_group_ids?: string[];
 };
 
-export type ContainerRegistryEditorModalResult = {
+type ContainerRegistryEditorModalResult = {
   id: string;
   row_id?: string | null;
   registry_name: string;
@@ -47,6 +49,10 @@ export type ContainerRegistryEditorModalResult = {
   url?: string;
   type?: string;
 };
+
+/** `ContainerRegistryV2.type` (`HARBOR2`) as the legacy string the form's type options use (`harbor2`). */
+export const toLegacyRegistryType = (type: string): string =>
+  type === 'ECR_PUB' ? 'ecr-public' : _.toLower(type);
 
 /** The mutation nodes carry form-only fields (`password`, …); hand `onOk` only the result shape. */
 const toResult = (
@@ -89,11 +95,11 @@ const ContainerRegistryEditorModal: React.FC<
 > = ({ containerRegistryFrgmt = null, onOk, initialValues, ...modalProps }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { message, modal } = App.useApp();
 
   const baiClient = useSuspendedBackendaiClient();
-  const isSupportExtraField = baiClient.supports('extra-field');
+  const loginConfig = useEffectiveLoginConfig();
 
   const formRef = useRef<FormInstance<RegistryFormInput>>(null);
 
@@ -109,20 +115,39 @@ const ContainerRegistryEditorModal: React.FC<
         project
         username
         ssl_verify
-        extra @since(version: "24.09.3")
-        is_global @since(version: "24.09.0")
-        allowed_groups @since(version: "25.3.0") {
+        extra
+        allowed_groups(first: 100) {
           edges {
             node {
               id
               row_id
               name
+              type
+              is_active
+              domain_name
             }
           }
         }
       }
     `,
     containerRegistryFrgmt,
+  );
+
+  const projectTypes: Array<'GENERAL' | 'MODEL_STORE'> = _.includes(
+    loginConfig.blockList,
+    'model-store',
+  )
+    ? ['GENERAL']
+    : ['GENERAL', 'MODEL_STORE'];
+  // Only projects the select can list are edited here; the rest stay allowed untouched.
+  const originalGroupIds = _.compact(
+    _.map(containerRegistry?.allowed_groups?.edges, (edge) =>
+      edge?.node?.is_active &&
+      edge.node.domain_name === baiClient._config.domainName &&
+      _.includes(projectTypes, edge.node.type)
+        ? edge.node.row_id
+        : null,
+    ),
   );
 
   const [commitCreateRegistry, isInflightCreateRegistry] =
@@ -161,14 +186,16 @@ const ContainerRegistryEditorModal: React.FC<
             username
             password
             ssl_verify
-            extra @since(version: "24.09.3")
-            is_global @since(version: "24.09.0")
-            allowed_groups @since(version: "25.3.0") {
+            extra
+            allowed_groups(first: 100) {
               edges {
                 node {
                   id
                   row_id
                   name
+                  type
+                  is_active
+                  domain_name
                 }
               }
             }
@@ -197,24 +224,16 @@ const ContainerRegistryEditorModal: React.FC<
           extra: _.isEmpty(values.extra)
             ? null
             : JSON.stringify(JSON.parse(values.extra ?? '{}')),
-          is_global: values.is_global,
+          // Only allowed projects may use a registry now; an existing registry keeps its stored flag.
+          is_global: containerRegistry ? undefined : false,
           ssl_verify: values.ssl_verify,
-          allowed_groups: values.is_global
-            ? undefined
-            : (() => {
-                const selected = values.allowed_group_ids ?? [];
-                // When fetched is_global was true, no real assoc records exist,
-                // so treat original as empty to avoid removing non-existent associations
-                const original = containerRegistry?.is_global
-                  ? []
-                  : (containerRegistry?.allowed_groups?.edges
-                      ?.map((edge) => edge?.node?.row_id)
-                      .filter(Boolean) ?? []);
-                return {
-                  add: _.difference(selected, original),
-                  remove: _.difference(original, selected),
-                };
-              })(),
+          allowed_groups: {
+            add: _.difference(values.allowed_group_ids ?? [], originalGroupIds),
+            remove: _.difference(
+              originalGroupIds,
+              values.allowed_group_ids ?? [],
+            ),
+          },
         };
 
         if (containerRegistry) {
@@ -340,14 +359,10 @@ const ContainerRegistryEditorModal: React.FC<
                       2,
                     )
                   : '',
-                is_global: containerRegistry?.is_global ?? true,
                 ssl_verify: containerRegistry?.ssl_verify === true,
-                allowed_group_ids:
-                  containerRegistry?.allowed_groups?.edges
-                    ?.map((edge) => edge?.node?.row_id)
-                    .filter(Boolean) ?? [],
+                allowed_group_ids: originalGroupIds,
               }
-            : { is_global: true, ssl_verify: true, ...initialValues }
+            : { ssl_verify: true, ...initialValues }
         }
         preserve={false}
       >
@@ -371,8 +386,8 @@ const ContainerRegistryEditorModal: React.FC<
             },
           ]}
         >
-          <AstryxFormTextInput
-            label={t('registry.RegistryName')}
+          <BAITextInput
+            aria-label={t('registry.RegistryName')}
             disabled={!!containerRegistry}
           />
         </BAIFormItem>
@@ -408,7 +423,7 @@ const ContainerRegistryEditorModal: React.FC<
             },
           ]}
         >
-          <AstryxFormTextInput label={t('registry.RegistryURL')} />
+          <BAITextInput aria-label={t('registry.RegistryURL')} />
         </BAIFormItem>
 
         <BAIFormItem
@@ -436,7 +451,7 @@ const ContainerRegistryEditorModal: React.FC<
                   },
                 ]}
               >
-                <AstryxFormTextInput label={t('registry.Username')} />
+                <BAITextInput aria-label={t('registry.Username')} />
               </BAIFormItem>
             );
           }}
@@ -451,8 +466,8 @@ const ContainerRegistryEditorModal: React.FC<
           >
             {(form) => (
               <BAIFormItem noStyle name={'password'}>
-                <AstryxFormTextInput
-                  label={t('registry.Password')}
+                <BAITextInput
+                  aria-label={t('registry.Password')}
                   type="password"
                   disabled={
                     !_.isEmpty(containerRegistry) &&
@@ -466,14 +481,15 @@ const ContainerRegistryEditorModal: React.FC<
           </BAIFormItem>
           {!_.isEmpty(containerRegistry) && (
             <BAIFormItem noStyle name="isChangedPassword">
-              <AstryxFormCheckbox
-                label={t('webui.menu.ChangePassword')}
-                onValueChange={(checked) => {
+              <BAICheckboxInput
+                onChange={(checked) => {
                   if (!checked) {
                     formRef.current?.setFieldValue('password', '');
                   }
                 }}
-              />
+              >
+                {t('webui.menu.ChangePassword')}
+              </BAICheckboxInput>
             </BAIFormItem>
           )}
         </BAIFormItem>
@@ -488,8 +504,9 @@ const ContainerRegistryEditorModal: React.FC<
             },
           ]}
         >
-          <AstryxFormSelector
-            label={t('registry.RegistryType')}
+          <BAISelect
+            showSearch={false}
+            aria-label={t('registry.RegistryType')}
             options={[
               'docker',
               'harbor',
@@ -498,7 +515,7 @@ const ContainerRegistryEditorModal: React.FC<
               'gitlab',
               'ecr',
               'ecr-public',
-            ]}
+            ].map((value) => ({ value, label: value }))}
           />
         </BAIFormItem>
         <BAIFormItem
@@ -523,102 +540,82 @@ const ContainerRegistryEditorModal: React.FC<
                   },
                 ]}
               >
-                <AstryxFormTextInput
-                  label={t('registry.ProjectName')}
-                  allowClear
-                />
+                <BAITextInput aria-label={t('registry.ProjectName')} hasClear />
               </BAIFormItem>
             );
           }}
         </BAIFormItem>
         <BAIFormItem name="ssl_verify" label={t('registry.SSLVerify')}>
-          <AstryxFormCheckbox label={t('registry.SSLVerifyDescription')} />
+          <BAICheckboxInput>
+            {t('registry.SSLVerifyDescription')}
+          </BAICheckboxInput>
         </BAIFormItem>
-        <BAIFormItem name="is_global" label={t('registry.IsGlobal')}>
-          <AstryxFormCheckbox
-            label={t('registry.IsGlobalDescription')}
-            onValueChange={(checked) => {
-              if (!checked) {
-                // Restore original allowed groups from fragment data on uncheck
-                const originalGroupIds =
-                  containerRegistry?.allowed_groups?.edges
-                    ?.map((edge) => edge?.node?.row_id)
-                    .filter(Boolean) ?? [];
-                formRef.current?.setFieldValue(
-                  'allowed_group_ids',
-                  originalGroupIds,
-                );
-              }
-            }}
-          />
-        </BAIFormItem>
-        <BAIFormItem
-          noStyle
-          shouldUpdate={(prev, next) => prev?.is_global !== next?.is_global}
-        >
-          {(form) =>
-            !(form as FormInstance<RegistryFormInput>).getFieldValue(
-              'is_global',
-            ) && (
-              <Suspense
-                fallback={
-                  <BAIFormItem label={t('registry.AllowedProjects')}>
-                    <BAISelect mode="multiple" loading disabled />
-                  </BAIFormItem>
-                }
-              >
-                <BAIFormItem
-                  name="allowed_group_ids"
-                  label={t('registry.AllowedProjects')}
-                >
-                  <ProjectSelectForAdminPage
-                    domain={baiClient._config.domainName}
-                    mode="multiple"
-                    allowClear
-                  />
-                </BAIFormItem>
-              </Suspense>
-            )
-          }
-        </BAIFormItem>
-        {isSupportExtraField && (
-          <BAIFormItem label={t('registry.ExtraInformation')}>
-            <BAIFlex
-              style={{
-                border: `1px solid ${token.colorBorder}`,
-                borderRadius: token.borderRadius,
-                overflow: 'hidden',
-              }}
+        <Suspense
+          fallback={
+            <BAIFormItem
+              label={t('registry.AllowedProjects')}
+              tooltip={t('registry.AllowedProjectsTooltip')}
             >
-              <BAIFormItem
-                name="extra"
-                noStyle
-                rules={[
-                  {
-                    validator: (_, value) => {
-                      if (value) {
-                        try {
-                          JSON.parse(value);
-                        } catch {
-                          return Promise.reject(
-                            t('registry.DescExtraJsonFormat'),
-                          );
-                        }
-                      }
-                      return Promise.resolve();
-                    },
-                  },
-                ]}
-              >
-                <BAICodeEditor
-                  editable
-                  language="json"
-                  style={{ width: '100%' }}
-                />
-              </BAIFormItem>
-            </BAIFlex>
+              <BAISelect mode="multiple" loading disabled />
+            </BAIFormItem>
+          }
+        >
+          <BAIFormItem
+            name="allowed_group_ids"
+            label={t('registry.AllowedProjects')}
+            tooltip={t('registry.AllowedProjectsTooltip')}
+          >
+            <BAIAdminProjectSelect
+              label={t('registry.AllowedProjects')}
+              isLabelHidden
+              multiple
+              allowClear
+              // Same scope as `originalGroupIds`, so the trigger and the list count alike.
+              filter={{
+                isActive: true,
+                domainName: { equals: baiClient._config.domainName },
+                type: { in_: projectTypes },
+              }}
+            />
           </BAIFormItem>
-        )}
+        </Suspense>
+        <BAIFormItem label={t('registry.ExtraInformation')}>
+          <BAIFlex
+            style={{
+              border: `1px solid ${token('--color-border-emphasized')}`,
+              borderRadius: token('--radius-inner'),
+              overflow: 'hidden',
+            }}
+          >
+            <BAIFormItem
+              name="extra"
+              noStyle
+              rules={[
+                {
+                  validator: (_, value) => {
+                    if (value) {
+                      try {
+                        JSON.parse(value);
+                      } catch {
+                        return Promise.reject(
+                          t('registry.DescExtraJsonFormat'),
+                        );
+                      }
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <BAICodeEditor
+                label={t('registry.ExtraInformation')}
+                editable
+                language="json"
+                style={{ width: '100%' }}
+              />
+            </BAIFormItem>
+          </BAIFlex>
+        </BAIFormItem>
       </Form>
     </BAIModal>
   );

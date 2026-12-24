@@ -74,7 +74,7 @@ export const docs = {
       name: 'allowClear',
       type: 'boolean',
       description:
-        "Shows a clear button between the loading spinner and the chevron while a non-root path is picked (Astryx `ComplexSelector.hasClear`, added by `react/patches/@astryxdesign__core@0.6.2.patch`). Clearing emits `undefined` (nothing picked), which is distinct from the vfolder root `''`.",
+        "Shows a clear button between the loading spinner and the chevron while a non-root path is picked (Astryx `ComplexSelector.hasClear`, from the ui-common `ComplexSelector` fork). Clearing emits `undefined` (nothing picked), which is distinct from the vfolder root `''`.",
     },
     {
       name: 'placeholder',
@@ -110,6 +110,13 @@ export const docs = {
       type: 'string',
       description:
         'Accessible name of the trigger; visually hidden (the surrounding Form.Item renders the visible label). Defaults to the picker\'s own "Select a path" copy.',
+    },
+    {
+      name: 'isDirectorySizeVisible',
+      type: 'boolean',
+      default: 'false',
+      description:
+        "Shows each directory's size in the picker modal; the host passes its `isDirectorySizeVisible` setting.",
     },
   ],
   examples: [

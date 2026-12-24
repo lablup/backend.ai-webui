@@ -32,25 +32,29 @@ vi.mock('../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       _config: { domainName: 'default' },
-      supports: () => false,
+      isManagerVersionCompatibleWith: () => false,
     }),
   };
 });
 
-// The real select fetches with network-only, so it always suspends on mount;
+// The real select suspends while it resolves the selected project names;
 // this stand-in does the same until the test resolves it.
 let resolveProjects: () => void;
 let projectsPromise: Promise<void>;
 let projectsSettled = false;
-vi.mock('./ProjectSelectForAdminPage', async () => {
+vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
+  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
-    default: () => {
+    ...originalModule,
+    BAIAdminProjectSelect: () => {
       if (!projectsSettled) throw projectsPromise;
       return React.createElement('input', {
         'data-testid': 'allowed-projects-select',
       });
     },
+    // The Extra Information editor is outside what these tests cover.
+    BAICodeEditor: () => React.createElement('div'),
   };
 });
 
@@ -85,9 +89,6 @@ const PREFILL = {
 
 const sslCheckbox = () =>
   screen.getByLabelText('registry.SSLVerifyDescription');
-const globalCheckbox = () =>
-  screen.getByLabelText('registry.IsGlobalDescription');
-
 describe('ContainerRegistryEditorModal (FR-3705)', () => {
   beforeEach(() => {
     projectsSettled = false;
@@ -99,23 +100,44 @@ describe('ContainerRegistryEditorModal (FR-3705)', () => {
     });
   });
 
-  it('unchecking "Set as global registry" keeps SSL verification unchecked across the project-select suspension', async () => {
+  it('keeps SSL verification unchecked across the project-select suspension', async () => {
     const user = userEvent.setup();
     renderModal();
 
     expect(sslCheckbox()).toBeChecked();
-    expect(globalCheckbox()).toBeChecked();
-
     await user.click(sslCheckbox());
     expect(sslCheckbox()).not.toBeChecked();
 
     // The Suspense boundary must sit inside the form — engine contract 30.
-    await user.click(globalCheckbox());
     resolveProjects();
     await screen.findByTestId('allowed-projects-select');
 
-    expect(globalCheckbox()).not.toBeChecked();
     expect(sslCheckbox()).not.toBeChecked();
+  });
+});
+
+describe('ContainerRegistryEditorModal global flag (#11575)', () => {
+  beforeEach(() => {
+    projectsSettled = true;
+  });
+
+  it('shows Allowed Projects without a global switch', async () => {
+    renderModal();
+    await screen.findByTestId('allowed-projects-select');
+    expect(screen.queryByLabelText('registry.IsGlobalDescription')).toBeNull();
+  });
+
+  it('creates the registry with is_global false', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal({ initialValues: PREFILL });
+
+    await user.click(screen.getByRole('button', { name: 'button.Add' }));
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.props,
+    ).toMatchObject({ is_global: false });
   });
 });
 
@@ -135,7 +157,9 @@ describe('ContainerRegistryEditorModal (FR-3939)', () => {
 
     const registryName = screen.getByLabelText('registry.RegistryName');
     expect(registryName).toHaveValue('nvcr.io');
-    expect(registryName).toBeEnabled();
+    // A disabled field is aria-disabled + readOnly, never native `disabled`.
+    expect(registryName).not.toHaveAttribute('aria-disabled', 'true');
+    expect(registryName).not.toHaveAttribute('readonly');
     expect(screen.getByLabelText('registry.RegistryURL')).toHaveValue(
       'https://nvcr.io',
     );
@@ -245,6 +269,11 @@ describe('ContainerRegistryEditorModal modify mode (FR-3939)', () => {
     await waitFor(() =>
       expect(environment.mock.getAllOperations()).toHaveLength(1),
     );
+    // Saving an existing registry leaves its stored global flag alone.
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.props
+        .is_global,
+    ).toBeUndefined();
 
     act(() => {
       environment.mock.resolveMostRecentOperation({

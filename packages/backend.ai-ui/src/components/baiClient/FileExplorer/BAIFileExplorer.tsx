@@ -4,12 +4,10 @@ import {
   localeCompare,
 } from '../../../helper';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
-import { theme } from '../../../theme-shim';
 import BAIFetchKeyButton from '../../BAIFetchKeyButton';
 import BAIFlex from '../../BAIFlex';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable, BAITableProps } from '../../Table';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import DeleteSelectedItemsModal from './DeleteSelectedItemsModal';
 import DragAndDrop from './DragAndDrop';
@@ -20,22 +18,22 @@ import {
   useDragOverlay,
   useSearchVFolderFiles,
   useUploadVFolderFiles,
+  type RcFile,
 } from './hooks';
-import type { RcFile } from './hooks';
-import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
-import type { DropdownMenuOption } from '@astryxdesign/core/DropdownMenu';
-import { Skeleton } from '@astryxdesign/core/Skeleton';
-import { Text } from '@astryxdesign/core/Text';
+import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
+import type { DropdownMenuOption } from '@lablup/ui-common/DropdownMenu';
+import { Skeleton } from '@lablup/ui-common/Skeleton';
+import { Text } from '@lablup/ui-common/Text';
+import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { File, Folder, HouseIcon } from 'lucide-react';
 import {
-  createContext,
   Suspense,
+  createContext,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
-  useMemo,
   useState,
 } from 'react';
 
@@ -75,11 +73,13 @@ export interface BAIFileExplorerProps {
   fileDropContainerRef?: React.RefObject<HTMLDivElement | null>;
   enableDownload?: boolean;
   enableDelete?: boolean;
+  // Fallback for `enableCreate` / `enableRename` when they are not passed.
   enableWrite?: boolean;
-  // Gates upload entry points (upload dropdown + drag-drop). Defaults to
-  // `enableWrite` for backwards compatibility — callers that need to gate
-  // upload independently (e.g., on the `upload-file` host permission) should
-  // pass this explicitly.
+  // Gates "Create Folder" / "Create File".
+  enableCreate?: boolean;
+  // Gates inline rename of files and folders.
+  enableRename?: boolean;
+  // Gates upload entry points (upload dropdown + drag-drop).
   enableUpload?: boolean;
   enableEdit?: boolean;
   onChangeFetchKey?: (fetchKey: string) => void;
@@ -92,6 +92,8 @@ export interface BAIFileExplorerProps {
   // FIXME: need to delete when `delete-file-async` API returns deleting file paths
   deletingFilePaths?: Array<string>;
   onClickEditFile?: (file: VFolderFile, currentPath: string) => void;
+  // Shows each directory's size; computing it is costly on large folders.
+  isDirectorySizeVisible?: boolean;
 }
 
 const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
@@ -107,18 +109,21 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   enableDownload = false,
   enableDelete = false,
   enableWrite = false,
+  enableCreate = enableWrite,
+  enableRename = enableWrite,
   enableUpload = false,
   enableEdit = false,
   onDeleteFilesInBackground,
   deletingFilePaths,
   onClickEditFile,
+  isDirectorySizeVisible = false,
   style,
   ref,
 }) => {
   'use memo';
 
   const { t } = useBAIi18n();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
 
   // The container ref is parent-owned; the hook captures its element when
   // dragging starts.
@@ -130,8 +135,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   const [selectedItems, setSelectedItems] = useState<Array<VFolderFile>>([]);
   const [selectedSingleItem, setSelectedSingleItem] =
     useState<VFolderFile | null>(null);
-  const baiClient = useConnectedBAIClient();
-  const isDirectorySizeVisible = baiClient?._config?.isDirectorySizeVisible;
 
   const {
     files,
@@ -188,59 +191,52 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   // by mouse only). The Astryx rows are real menu items: the label is the
   // folder name, the icon is the folder glyph, and `onClick` belongs to the
   // ITEM — so keyboard selection works, which it did not before.
-  const breadCrumbItems = useMemo(() => {
-    const pathParts = currentPath === '.' ? [] : currentPath.split('/');
+  const pathParts = currentPath === '.' ? [] : currentPath.split('/');
 
-    const items: Array<{
-      key: string;
-      label: React.ReactNode;
-      onClick: () => void;
-      menu?: Array<DropdownMenuOption>;
-    }> = [
-      {
-        key: '.',
-        label: <HouseIcon size="1em" />,
-        onClick: () => {
-          navigateToPath('.');
-          setSelectedItems([]);
-        },
+  const breadCrumbItems: Array<{
+    key: string;
+    label: React.ReactNode;
+    onClick: () => void;
+    menu?: Array<DropdownMenuOption>;
+  }> = [
+    {
+      key: '.',
+      label: <HouseIcon size="1em" />,
+      onClick: () => {
+        navigateToPath('.');
+        setSelectedItems([]);
       },
-    ];
+    },
+  ];
 
-    _.forEach(pathParts, (part, index) => {
-      const navigatePath = pathParts.slice(0, index + 1).join('/');
-      const parentPath =
-        index === 0 ? '.' : pathParts.slice(0, index).join('/');
-      const parentFolders =
-        directoryTree[parentPath]?.filter(
-          (item) => item.type === 'DIRECTORY',
-        ) || [];
+  _.forEach(pathParts, (part, index) => {
+    const navigatePath = pathParts.slice(0, index + 1).join('/');
+    const parentPath = index === 0 ? '.' : pathParts.slice(0, index).join('/');
+    const parentFolders =
+      directoryTree[parentPath]?.filter((item) => item.type === 'DIRECTORY') ||
+      [];
 
-      const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
-        label: dir.name,
-        icon: <Folder size="1em" />,
-        onClick: () => {
-          const newPath =
-            parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
-          navigateToPath(newPath);
-          setSelectedItems([]);
-        },
-      }));
+    const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
+      label: dir.name,
+      icon: <Folder size="1em" />,
+      onClick: () => {
+        const newPath =
+          parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
+        navigateToPath(newPath);
+        setSelectedItems([]);
+      },
+    }));
 
-      items.push({
-        key: navigatePath,
-        label: part,
-        onClick: () => {
-          navigateToPath(navigatePath);
-          setSelectedItems([]);
-        },
-        menu: menuItems.length > 1 ? menuItems : undefined,
-      });
+    breadCrumbItems.push({
+      key: navigatePath,
+      label: part,
+      onClick: () => {
+        navigateToPath(navigatePath);
+        setSelectedItems([]);
+      },
+      menu: menuItems.length > 1 ? menuItems : undefined,
     });
-
-    return items;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, directoryTree]);
+  });
 
   const tableColumns: BAIColumnsType<VFolderFile> = filterOutEmpty([
     {
@@ -257,7 +253,10 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           // interactive — only directories can be entered and chosen.
           return (
             <BAIFlex gap="xs" style={{ display: 'inline-flex' }}>
-              <File style={{ color: token.colorTextDisabled }} size="1em" />
+              <File
+                style={{ color: token('--color-text-disabled') }}
+                size="1em"
+              />
               <Text color="disabled" maxLines={1} style={{ maxWidth: 200 }}>
                 {name}
               </Text>
@@ -280,7 +279,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             <FileNameCell
               selectedItem={record}
               existingFiles={files?.items || []}
-              enableRename={enableWrite}
+              enableRename={enableRename}
               onEndRename={() => {
                 refetch();
               }}
@@ -369,7 +368,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           <Breadcrumbs
             label={t('comp:FileExplorer.Path')}
             style={{
-              marginLeft: token.marginXXS,
+              marginLeft: token('--spacing-1'),
             }}
           >
             {breadCrumbItems.map((item, index) => (
@@ -388,18 +387,9 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             mode={mode}
             enableDownload={enableDownload}
             enableDelete={enableDelete}
-            enableWrite={enableWrite}
+            enableCreate={enableCreate}
             enableUpload={enableUpload}
             onUpload={requestUpload}
-            onFolderCreated={
-              isDirectoryPicker
-                ? (folderName) => {
-                    // Jump straight into the created folder so "select this
-                    // location" picks it.
-                    navigateDown(folderName);
-                  }
-                : undefined
-            }
             onDeleteFilesInBackground={onDeleteFilesInBackground}
             onClearSelection={() => setSelectedItems([])}
             onRequestClose={(

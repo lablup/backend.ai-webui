@@ -5,13 +5,11 @@
 import { DeleteForeverVFolderModalV2Fragment$key } from '../__generated__/DeleteForeverVFolderModalV2Fragment.graphql';
 import { DeleteForeverVFolderModalV2Mutation } from '../__generated__/DeleteForeverVFolderModalV2Mutation.graphql';
 import { App } from '../app-shim';
-import { useSuspendedBackendaiClient } from '../hooks';
 import {
   BAIBulkErrorModal,
   type BAIColumnsType,
   BAIDeleteConfirmModal,
   type BAIDeleteConfirmModalProps,
-  toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -42,11 +40,6 @@ const DeleteForeverVFolderModalV2: React.FC<
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  // `successes` is 26.9.0+ and `failed` 26.4.4+; `@since` strips each from
-  // the document below its version, and the flag picks which count to read.
-  const supportsPerIdResults = useSuspendedBackendaiClient().supports(
-    'bulk-mutation-per-id-results',
-  );
   // Per-folder failures of the last request; `total` is what the request
   // carried, kept apart from the selection the parent clears on success.
   const [failureReport, setFailureReport] = useState<{
@@ -59,6 +52,7 @@ const DeleteForeverVFolderModalV2: React.FC<
       fragment DeleteForeverVFolderModalV2Fragment on VFolder
       @relay(plural: true) {
         id
+        entityId
         metadata {
           name
         }
@@ -73,12 +67,11 @@ const DeleteForeverVFolderModalV2: React.FC<
         $input: BulkPurgeVFoldersV2Input!
       ) {
         bulkPurgeVfoldersV2(input: $input) {
-          successes @since(version: "26.9.0")
-          failed @since(version: "26.4.4") {
+          successes
+          failed {
             vfolderId
             message
           }
-          purgedCount @deprecatedSince(version: "26.9.0")
         }
       }
     `);
@@ -136,7 +129,7 @@ const DeleteForeverVFolderModalV2: React.FC<
             onRequestClose?.(false);
             return;
           }
-          const ids = _.map(purgeable, (vfolder) => toLocalId(vfolder.id));
+          const ids = _.map(purgeable, (vfolder) => vfolder.entityId);
           commitBulkPurgeMutation({
             variables: { input: { ids } },
             onCompleted: (data, errors) => {
@@ -147,15 +140,14 @@ const DeleteForeverVFolderModalV2: React.FC<
                 );
                 return;
               }
-              const purgedCount = supportsPerIdResults
-                ? (data?.bulkPurgeVfoldersV2?.successes?.length ?? 0)
-                : (data?.bulkPurgeVfoldersV2?.purgedCount ?? 0);
+              const purgedCount =
+                data?.bulkPurgeVfoldersV2?.successes?.length ?? 0;
               const failed = data?.bulkPurgeVfoldersV2?.failed ?? [];
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
               if (failed.length > 0) {
                 const nameByLocalId = _.fromPairs(
-                  _.map(purgeable, (v) => [toLocalId(v.id), v.metadata?.name]),
+                  _.map(purgeable, (v) => [v.entityId, v.metadata?.name]),
                 );
                 setFailureReport({
                   total: purgeable.length,
@@ -166,8 +158,6 @@ const DeleteForeverVFolderModalV2: React.FC<
                   })),
                 });
               } else if (purgedCount === 0) {
-                // Older managers report only the count, so there is no reason
-                // to show per folder.
                 message.error(
                   t('data.folders.FailedToDeleteFolders', {
                     folderNames: _.map(

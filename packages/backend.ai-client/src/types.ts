@@ -9,6 +9,8 @@ Licensed under LGPL-3.0-or-later
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** The project by id; never together with `group_name`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
@@ -127,9 +129,8 @@ export interface LoginEnvelope {
 }
 
 /**
- * Feature-flag map populated by `Client._updateSupportList`. Values are
- * booleans for capability presence; the actual key set is server-version
- * dependent.
+ * Feature-flag map read by `Client.supports`. Nothing populates it: manager
+ * version gates live at the call site (`isManagerVersionCompatibleWith`, ADR 0010).
  */
 export type FeatureSet = Record<string, boolean>;
 

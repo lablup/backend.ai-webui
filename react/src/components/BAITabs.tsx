@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Tab } from '@astryxdesign/core/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { BAITabList } from 'backend.ai-ui';
 import React from 'react';
 
@@ -44,7 +44,7 @@ import React from 'react';
  * this wrapper only translates antd's `items` array into `Tab` children and
  * renders the active item's panel.
  */
-export interface BAITabItem {
+interface BAITabItem {
   key: string;
   label: React.ReactNode;
   /** Trailing slot — badge counts, status dots. Astryx-native. */
@@ -60,7 +60,7 @@ export interface BAITabItem {
   children?: React.ReactNode;
 }
 
-export interface BAITabsProps {
+interface BAITabsProps {
   activeKey?: string;
   defaultActiveKey?: string;
   onChange?: (activeKey: string) => void;

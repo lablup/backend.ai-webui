@@ -4,13 +4,6 @@
  */
 import type { SessionV2Status } from 'backend.ai-ui';
 
-/** Gated behind the client's `session-preemption-statuses` feature flag. */
-const PREEMPTION_STATUSES: ReadonlyArray<SessionV2Status> = [
-  'RESERVED',
-  'PREEMPTED',
-  'RESCHEDULING',
-];
-
 /** Sessions still occupying (or about to occupy) agent resources. */
 const RUNNING_STATUSES: ReadonlyArray<SessionV2Status> = [
   'PENDING',
@@ -33,21 +26,13 @@ const FINISHED_STATUSES: ReadonlyArray<SessionV2Status> = [
 ];
 
 export const sessionStatusCategoryValues = ['running', 'finished'] as const;
-export type SessionStatusCategory =
-  (typeof sessionStatusCategoryValues)[number];
+type SessionStatusCategory = (typeof sessionStatusCategoryValues)[number];
 
-/**
- * The running / finished status buckets, narrowed to what the connected
- * manager's `SessionV2Status` enum actually accepts. Callers read
- * `supports('session-preemption-statuses')` and pass it in.
- */
-export const getSessionV2StatusBuckets = (
-  supportsPreemptionStatuses: boolean,
-): Record<SessionStatusCategory, ReadonlyArray<SessionV2Status>> => ({
-  running: supportsPreemptionStatuses
-    ? RUNNING_STATUSES
-    : RUNNING_STATUSES.filter(
-        (status) => !PREEMPTION_STATUSES.includes(status),
-      ),
+/** The running / finished `SessionV2Status` buckets. */
+export const SESSION_V2_STATUS_BUCKETS: Record<
+  SessionStatusCategory,
+  ReadonlyArray<SessionV2Status>
+> = {
+  running: RUNNING_STATUSES,
   finished: FINISHED_STATUSES,
-});
+};

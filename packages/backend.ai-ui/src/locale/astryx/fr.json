@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Heure de {label}",
   "@astryx.dialog.close": "Fermer",
   "@astryx.dropdownMenu.label": "Menu",
+  "@astryx.field.labelTooltip": "À propos de {label}",
   "@astryx.field.optional": "Facultatif",
   "@astryx.field.required": "Obligatoire",
   "@astryx.fileInput.clearLabel": "Effacer {label}",

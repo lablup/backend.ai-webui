@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Время: {label}",
   "@astryx.dialog.close": "Закрыть",
   "@astryx.dropdownMenu.label": "Меню",
+  "@astryx.field.labelTooltip": "О поле «{label}»",
   "@astryx.field.optional": "Необязательно",
   "@astryx.field.required": "Обязательно",
   "@astryx.fileInput.clearLabel": "Очистить {label}",

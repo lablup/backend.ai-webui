@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<396c6971fd2f0ea5106d835dcc84d893>>
+ * @generated SignedSource<<968052caac758d86a0edcdf925791ffb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,6 @@ export type DeleteForeverVFolderModalV2Mutation$data = {
       readonly message: string;
       readonly vfolderId: string;
     }>;
-    readonly purgedCount: number;
     readonly successes: ReadonlyArray<string>;
   } | null | undefined;
 };
@@ -89,13 +88,6 @@ v1 = [
           }
         ],
         "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "purgedCount",
-        "storageKey": null
       }
     ],
     "storageKey": null
@@ -119,16 +111,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "1fffaa3e9f288133c1cec83218ab971c",
+    "cacheID": "08f62ce93b257312e680011ac516ce05",
     "id": null,
     "metadata": {},
     "name": "DeleteForeverVFolderModalV2Mutation",
     "operationKind": "mutation",
-    "text": "mutation DeleteForeverVFolderModalV2Mutation(\n  $input: BulkPurgeVFoldersV2Input!\n) {\n  bulkPurgeVfoldersV2(input: $input) {\n    successes @since(version: \"26.9.0\")\n    failed @since(version: \"26.4.4\") {\n      vfolderId\n      message\n    }\n    purgedCount @deprecatedSince(version: \"26.9.0\")\n  }\n}\n"
+    "text": "mutation DeleteForeverVFolderModalV2Mutation(\n  $input: BulkPurgeVFoldersV2Input!\n) {\n  bulkPurgeVfoldersV2(input: $input) {\n    successes\n    failed {\n      vfolderId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "10a513e45393cfbdcb39e6de438bec7d";
+(node as any).hash = "473054b15aa5bd925d740ed06bbaf73c";
 
 export default node;

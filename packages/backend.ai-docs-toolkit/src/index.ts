@@ -46,6 +46,8 @@ export {
   resolveVersionSource,
   canonicalPathFor,
   VersionPageRegistry,
+  standaloneLabelFor,
+  standaloneVersions,
 } from "./versions.js";
 
 // ── Theme ───────────────────────────────────────────────────────
@@ -97,6 +99,7 @@ export { buildWebDocument } from "./html-builder-web.js";
 export type {
   LanguagePeer,
   LanguagePickerPageOptions,
+  LlmsHeadLinks,
   PageAssets,
   PageSeoContext,
   PageVersionContext,
@@ -125,6 +128,7 @@ export type {
 export {
   loadBookConfig,
   normalizeTitle,
+  resolveBookSummary,
   resolveBookTitle,
 } from "./book-config.js";
 
@@ -143,6 +147,20 @@ export type { BuildSitemapOptions } from "./sitemap.js";
 export { buildSitemapXml } from "./sitemap.js";
 export type { BuildRobotsTxtOptions } from "./robots-txt.js";
 export { buildRobotsTxt } from "./robots-txt.js";
+export type {
+  BuildLlmsTxtOptions,
+  LlmsTxtLink,
+  LlmsTxtSection,
+} from "./llms-txt.js";
+export { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
+export type {
+  PublishMarkdownOptions,
+  PublishedMarkdown,
+} from "./markdown-publish.js";
+export {
+  anchorPageResolver,
+  rewriteMarkdownForPublish,
+} from "./markdown-publish.js";
 export type { RenderedOgImage } from "./og-image-renderer.js";
 export { renderDefaultOgImage, copyUserOgImage } from "./og-image-renderer.js";
 
@@ -197,6 +215,30 @@ export { generateWebStyles, generateWebsiteStyles } from "./styles-web.js";
 // ── Version ─────────────────────────────────────────────────────
 export { getDocVersion } from "./version.js";
 
+// ── Git LFS pointer guard ───────────────────────────────────────
+export {
+  assertNoLfsPointers,
+  findLfsPointerFiles,
+  isLfsPointerFile,
+  LfsPointerError,
+} from "./lfs-pointer.js";
+
 // ── Sample Content ──────────────────────────────────────────────
 export { buildThemeInfoChapter } from "./sample-content.js";
 export { getCatalogMarkdown } from "./sample-content-markdown.js";
+
+// ── Screenshot visual-change gate ───────────────────────────────
+export {
+  acceptImages,
+  compareImages,
+  isLfsPointer,
+  ImageGateError,
+} from "./image-gate.js";
+export type {
+  AcceptImagesOptions,
+  CompareOptions,
+  CompareResult,
+  GateFileResult,
+  GateReport,
+  GateStatus,
+} from "./image-gate.js";

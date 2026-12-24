@@ -17,7 +17,7 @@ was to make **scripts nonce-strict** (so `script-src` no longer needs `'unsafe-i
 inline `style=` attributes that cannot be threaded with a nonce today.
 
 Getting the policy wrong fails in two opposite ways: too loose (no real XSS protection) or
-too tight (the app silently breaks — Monaco editor, lazy routes, SSO login, syntax
+too tight (the app silently breaks — lazy routes, SSO login, syntax
 highlighting, or app-proxy launch stop working with no obvious cause). Both failure modes
 are subtle, so the exact policy and the reasons for every token are recorded here.
 
@@ -42,6 +42,8 @@ are subtle, so the exact policy and the reasons for every token are recorded her
    `https://*.DOMAIN wss://*.DOMAIN` when services live on subdomains of one domain. These
    bounded wildcards are exactly what keeps `style-src 'unsafe-inline'` acceptable — a
    CSS-exfil attacker can still only reach *your own* infra, never an external collector.
+   The one external host is `https://webui.docs.backend.ai` in `connect-src` and
+   `frame-src`: Lablup's static public user manual (see the `connect-src` rationale below).
 5. **Always template both http(s) AND ws(s) variants** of the manager and app-proxy origins
    in `connect-src`. A host-only entry does not cover the websocket scheme.
 6. **The policy MUST be delivered as an HTTP `Content-Security-Policy` header**, not a
@@ -58,7 +60,7 @@ are subtle, so the exact policy and the reasons for every token are recorded her
 Single-line HTTP header value (substitute the `<...>` origins per deployment):
 
 ```
-default-src 'self'; script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <BACKEND>; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' <BACKEND> <BACKEND_WS>; frame-src 'self' <APP_PROXY> https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' <MANAGER_API>; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+default-src 'self'; script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <BACKEND>; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' <BACKEND> <BACKEND_WS> https://webui.docs.backend.ai; frame-src 'self' <APP_PROXY> https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' <MANAGER_API>; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
 ```
 
 `<BACKEND>` / `<BACKEND_WS>` is the **deployment-scoped wildcard (or enumerated list)** that
@@ -96,7 +98,7 @@ upgraded to https. The backend host uses a **`:*` port wildcard** so storage-pro
 (`:6021`) and any other service port on that host pass without enumeration:
 
 ```
-default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'
+default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'
 ```
 
 Note: `serve.json` `headers` deliver the policy as a real HTTP header (so `frame-ancestors`
@@ -108,15 +110,11 @@ is honored), which is exactly the prod delivery channel — making this a faithf
 
 - **`'nonce-{{nonce}}'`** authorizes the 5 nonced `<script>` tags in `index.html`
   (`index.html:25,41,60,124` plus the splash/bootstrap) and the Vite-injected entry module.
-- **`'strict-dynamic'` is REQUIRED, not optional.** Monaco is the key dependency: its
-  `@monaco-editor/loader` does `document.createElement('script')` for
-  `/resources/monaco/vs/loader.js` with **no nonce**, and Monaco's own loader injects
-  further un-nonced scripts (`loadMonacoEditor` in `react/src/helper/monacoEditor.ts` does
-  not pass `cspNonce`). Those only execute via nonce-propagated trust. `'strict-dynamic'`
-  also covers Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`), and the
-  runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
-  `react/src/components/LoginView.tsx`. A nonce-only policy (no `strict-dynamic`) would
-  break the code editor.
+- **`'strict-dynamic'`** propagates the nonce's trust to scripts the entry loads without a
+  nonce of their own: Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`),
+  and the runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
+  `react/src/components/LoginView.tsx`. The code editor no longer injects scripts: it is
+  the Astryx `CodeEditor`, part of the app bundle (ADR 0050).
 - **`'self'`** is the CSP2/old-browser fallback (CSP3 browsers ignore it once
   `strict-dynamic` is present). It is a real, low-severity residual surface: a CSP2 browser
   honors `'self'` and would run any same-origin JS — most relevantly `/dist/plugins/*.js`.
@@ -181,13 +179,15 @@ directive is deliberately omitted (adding `'none'` would break all of these).
 DOMPurify sinks could attempt CSS-based exfil (attribute selectors + `background: url()`) or
 clickjacking overlays. This is contained because (a) `script-src` stays nonce+strict-dynamic
 (no JS injection), (b) `img-src`/`connect-src`/`font-src` are origin-restricted with no
-external host (no remote CSS-exfil sink), and (c) `frame-ancestors 'self'` blocks framing.
+external host an attacker controls (the one external `connect-src` host is Lablup's static
+docs site, and CSS cannot issue `connect-src` requests at all), and (c) `frame-ancestors
+'self'` blocks framing.
 **Invariant:** never add an external host to `img-src`/`font-src`/`connect-src` without
 re-evaluating CSS exfil.
 
 ### `img-src 'self' data: blob: <BACKEND>`
 
-`data:` = `react/src/components/BrandingSettingItems/LogoPreviewer.tsx:120` 1x1 placeholder
+`data:` = `react/src/pages/BrandingPage/components/BrandingSettingItems/LogoPreviewer.tsx:120` 1x1 placeholder
 + antd `<Image>` fallback. `blob:` = Chat attachment previews
 (`react/src/components/Chat/ChatCard.tsx:368` `URL.createObjectURL` →
 `ChatMessage.tsx` `<Image src={blobUrl}>`). `<BACKEND>` is the same deployment-scoped backend
@@ -205,11 +205,12 @@ future antd/icon-font upgrade inlining a base64 woff; data: fonts are not an XSS
 ### `worker-src 'self' blob:`
 
 `'self'` = same-origin `/sw.js` (VitePWA `generateSW`, registered `index.html:176`).
-`blob:` = Monaco's AMD-loader worker bootstrap wraps the worker entry in a Blob and
-instantiates via a `blob:` URL (used by `BAICodeEditor`, `VFolderTextFileEditorModal`,
-`ThemeJsonConfigModal`). No app-authored `new Worker`/`SharedWorker` exists.
+`blob:` was there for Monaco's worker bootstrap. Monaco is removed (ADR 0050) and no
+app-authored `new Worker`/`SharedWorker` exists, so nothing in the app is known to need
+`blob:` here. The recommended policy keeps it until a build without it has passed the
+smoke checks below.
 
-### `connect-src 'self' <BACKEND> <BACKEND_WS>`
+### `connect-src 'self' <BACKEND> <BACKEND_WS> https://webui.docs.backend.ai`
 
 The primary exfil boundary, and the directive most exposed to Backend.AI's dynamic topology.
 It must cover **every** backend service the app talks to, which is more than just the manager:
@@ -239,6 +240,19 @@ single-host backend (the `:*` admits `:6021`, `:8090`, … on that one host) or
 makes `style-src 'unsafe-inline'` acceptable. No Sentry/analytics/CDN/external font origins
 are needed (grep returns zero).
 
+`https://webui.docs.backend.ai` is the one external host, re-evaluated against the CSS-exfil
+invariant above:
+
+- **What reads it**: the WebUI Assistant fetches the user manual's `search-index.json` and
+  `<slug>.md` pages from it (`react/src/components/WebUIAssistant/hostedManual.ts`, ADR 0045).
+- **Why it is not an exfil sink**: CSS `url()` loads are governed by `img-src` / `font-src`,
+  not `connect-src`, so injected styles cannot reach this host; only script (`fetch`) can,
+  and scripts stay nonce-strict. The host is Lablup's static public docs site, already
+  trusted in `frame-src` for the help drawer, and the Assistant's requests carry no
+  credentials.
+- **Optional**: a deployment that omits it loses only the Assistant's manual search; the
+  Assistant still answers without manual excerpts.
+
 ### `frame-src 'self' https://webui.docs.backend.ai`
 
 The always-present embedded iframe is the help drawer
@@ -263,7 +277,7 @@ presence must be verified manually on the served response.
 
 `base-uri 'self'` closes the canonical `strict-dynamic` bypass: an injected
 `<base href="//evil">` would repoint Vite's relative chunk/modulepreload URLs (trusted via
-the nonced entry) and Monaco's loader path onto an attacker origin. `index.html:15` ships a
+the nonced entry) onto an attacker origin. `index.html:15` ships a
 static `<base href="/">` and no code injects a `<base>` at runtime. `object-src 'none'`
 blocks `<object>/<embed>` plugin script execution (none used in source).
 
@@ -311,8 +325,7 @@ propagation:
    substitution.
 
 With all three in place, `'strict-dynamic'` propagates trust from the nonced entry through
-the entire module graph (Vite chunks, `React.lazy`, runtime plugin `import()`, Monaco's
-loader-injected scripts), and `script-src` needs no `'unsafe-inline'`.
+the entire module graph (Vite chunks, `React.lazy`, runtime plugin `import()`), and `script-src` needs no `'unsafe-inline'`.
 
 ## Why styles stay `'unsafe-inline'` — injector inventory
 
@@ -344,7 +357,7 @@ with antd-style; see above.)
          "headers": [
            {
              "key": "Content-Security-Policy",
-             "value": "default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'"
+             "value": "default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'"
            }
          ]
        }
@@ -356,8 +369,8 @@ with antd-style; see above.)
    - App boots with **no CSP violation** in the console (entry + chunks load).
    - Navigate to a **lazy route** (confirms modulepreload nonce parity — the meta nonce must
      equal the header nonce).
-   - Open a **Monaco editor** (code/theme/file editor) — confirms `strict-dynamic` (loader
-     scripts) + `worker-src blob:`.
+   - Open a **code editor** (theme JSON or folder file editor) and type in it — confirms the
+     editor needs no script or worker of its own.
    - Render **syntax-highlighted code** (Chat / source view) — confirms `'wasm-unsafe-eval'`.
    - Open the **container log modal** and a **modal/drawer** — confirms the un-nonced style
      injectors are allowed by `'unsafe-inline'`.
@@ -372,7 +385,7 @@ with antd-style; see above.)
 - **Trusted Types** (`require-trusted-types-for 'script'`) is the strongest DOM-XSS defense
   but is infeasible without a multi-file refactor: live `dangerouslySetInnerHTML` sinks
   (Chat `SyntaxHighlighter`, `LoginFormPanel`, Terms/Privacy modals) pass DOMPurify strings,
-  not `TrustedHTML`, and Monaco/Vite inject script URLs without a policy. Adopting it means
+  not `TrustedHTML`, and Vite injects script URLs without a policy. Adopting it means
   registering a default policy and threading DOMPurify output through `policy.createHTML`.
   Track as a separate epic. (Note: `src/lib/webcomponents-loader.js` uses
   `trustedTypes.createPolicy`, but it is the legacy Polymer/Electron path and is not imported
@@ -402,8 +415,6 @@ with antd-style; see above.)
 - `packages/backend.ai-ui/src/components/BAIModal.tsx` — scroll-unlock `<style>` nonce.
 - `react/src/components/ComputeSessionNodeItems/ContainerLogModal.tsx` — the
   `@melloware/react-logviewer` consumer (un-nonced style injector).
-- `react/src/helper/monacoEditor.ts` — Monaco loader (un-nonced injected scripts →
-  `strict-dynamic` dependency).
 - `react/src/hooks/useHighlight.ts` — shiki/oniguruma WASM (`'wasm-unsafe-eval'` dependency).
 - `react/src/diagnostics/rules/cspRules.ts` — in-app CSP self-diagnostics.
 - `config.toml` — `apiEndpoint` (commented, dynamic), `[wsproxy] proxyURL`, `[pipeline]

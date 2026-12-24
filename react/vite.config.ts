@@ -1,10 +1,18 @@
+import { barrelImports } from './vite-plugins/barrel-imports';
+import { chunkReport } from './vite-plugins/chunk-report';
+import { relay } from './vite-plugins/relay';
+import { schemaValidator } from './vite-plugins/schema-validator';
+import { findStalePrebundle } from './vite-plugins/stale-prebundle';
+import { umdWithoutAmd } from './vite-plugins/umd-without-amd';
+import stylexVite from '@stylexjs/unplugin/vite';
+import react from '@vitejs/plugin-react';
+import { graphqlDevtools } from 'backend.ai-graphql-devtools';
 import {
   devReviewOverlayPlugin,
   reviewOverlayBuildPlugin,
-} from './vite-plugins/review-overlay/index';
-import stylexVite from '@stylexjs/unplugin/vite';
-import react from '@vitejs/plugin-react';
+} from 'backend.ai-review-overlay';
 import compression from 'compression';
+import { Features } from 'lightningcss';
 import { execSync } from 'node:child_process';
 import {
   createReadStream,
@@ -25,9 +33,16 @@ import {
   join,
   relative,
   resolve,
+  sep,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, normalizePath, type Plugin } from 'vite';
+import {
+  defaultClientConditions,
+  defineConfig,
+  loadEnv,
+  normalizePath,
+  type Plugin,
+} from 'vite';
 import checker from 'vite-plugin-checker';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -160,10 +175,10 @@ const isDevTypecheckEnabled = process.env.VITE_DEV_TYPECHECK === 'on';
 
 // `vite-plugin-node-polyfills` injects bare-specifier imports of its own shim
 // paths (`vite-plugin-node-polyfills/shims/{buffer,global,process}`) during
-// production build via `@rollup/plugin-inject`. With
+// production build via Rolldown's `transform.inject`. With
 // `enableGlobalVirtualStore: true` (pnpm-workspace.yaml) the importer of those
 // injected statements lives under `~/Library/pnpm/store/v11/links/...`, and
-// Rollup's walk-up resolution from there cannot reach the plugin in the
+// Rolldown's walk-up resolution from there cannot reach the plugin in the
 // project tree. Pre-resolving each shim's absolute entry via Node's require
 // once and aliasing makes resolution independent of importer location.
 const polyfillShimAlias = (name: 'buffer' | 'global' | 'process') => ({
@@ -299,7 +314,7 @@ const MIME: Record<string, string> = {
  * changes on disk. Mirrors the `fs.watch` / `fs.watchFile` setup in the
  * craco devServer config (craco.config.cjs:80-147).
  *
- * Why this is needed: `i18next-http-backend` fetches `resources/i18n/*.json`
+ * Why this is needed: the host i18n backend fetches `resources/i18n/*.json`
  * at runtime — those JSONs are NOT part of the Vite module graph, so Vite
  * will never HMR them on its own. `config.toml`, `resources/theme.json`,
  * and the project-root `index.html` are in the same category.
@@ -311,7 +326,7 @@ const MIME: Record<string, string> = {
  * (open modals, forms, Relay cache) on copy edits.
  *
  * BUI's locale JSONs (packages/backend.ai-ui/src/locale/*.json) are NOT
- * watched here — they are statically imported by BUI's `locale/index.ts`
+ * watched here — they are imported (lazily) by BUI's `locale/index.ts`
  * so Vite already tracks them in the module graph. BUI's bootstrap
  * registers its own `import.meta.hot.accept` boundary to update its
  * (separate) i18n instance.
@@ -357,18 +372,24 @@ function devAssetsReloadPlugin(): Plugin {
         }, 300);
       };
 
+      // A checkout or pull rewrites many locale files in one burst; every one is reloaded.
+      const changedLngs = new Set<string>();
       const scheduleI18nUpdate = (lng: string) => {
+        changedLngs.add(lng);
         clearTimeout(i18nTimer);
         i18nTimer = setTimeout(() => {
-          server.config.logger.info(`[bai] host i18n hot-reload: ${lng}`, {
-            clear: false,
-            timestamp: true,
-          });
-          server.ws.send({
-            type: 'custom',
-            event: 'bai:host-i18n-changed',
-            data: { lng },
-          });
+          for (const changed of changedLngs) {
+            server.config.logger.info(
+              `[bai] host i18n hot-reload: ${changed}`,
+              { clear: false, timestamp: true },
+            );
+            server.ws.send({
+              type: 'custom',
+              event: 'bai:host-i18n-changed',
+              data: { lng: changed },
+            });
+          }
+          changedLngs.clear();
         }, 150);
       };
 
@@ -407,6 +428,18 @@ function devAssetsReloadPlugin(): Plugin {
   };
 }
 
+function resolveUnder(root: string, encodedPath: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(encodedPath);
+  } catch {
+    return null;
+  }
+  if (decoded.includes('\0')) return null;
+  const filePath = resolve(root, `.${sep}${decoded}`);
+  return filePath.startsWith(resolve(root) + sep) ? filePath : null;
+}
+
 function projectRootStaticPlugin(
   devCspHeaders: Record<string, string>,
 ): Plugin {
@@ -437,25 +470,29 @@ function projectRootStaticPlugin(
         //    client script injection).
         if (url === '/' || url === '/index.html') {
           let html = readFileSync(rootIndexHtml, 'utf-8');
-          html = await server.transformIndexHtml(
-            req.url,
-            html,
-            req.originalUrl,
-          );
+          html = await server.transformIndexHtml(url, html, req.originalUrl);
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           res.end(html);
           return;
         }
 
-        // 2. Serve legacy static assets from projectRoot (mirrors craco
-        //    devServer.static block).
-        const isStaticPrefix = STATIC_PREFIXES_FROM_ROOT.some((p) =>
+        // 2. Serve legacy static assets from projectRoot.
+        const staticPrefix = STATIC_PREFIXES_FROM_ROOT.find((p) =>
           url.startsWith(p),
         );
         const isStaticFile = STATIC_FILES_FROM_ROOT.has(url);
-        if (isStaticPrefix || isStaticFile) {
-          const filePath = join(projectRoot, url);
-          if (!filePath.startsWith(projectRoot)) return next();
+        if (staticPrefix || isStaticFile) {
+          const filePath = staticPrefix
+            ? resolveUnder(
+                join(projectRoot, staticPrefix),
+                url.slice(staticPrefix.length),
+              )
+            : join(projectRoot, url);
+          if (!filePath) {
+            res.statusCode = 403;
+            res.end();
+            return;
+          }
           if (existsSync(filePath) && statSync(filePath).isFile()) {
             const mime =
               MIME[extname(filePath).toLowerCase()] ??
@@ -552,23 +589,6 @@ function cspBundleNoncePlugin(): Plugin {
 }
 
 /**
- * Serve the Monaco AMD runtime at `/resources/monaco/vs/*` from
- * `react/node_modules/monaco-editor/min/vs/*` during dev. Mirrors the
- * `static` directory entry that lived in the deleted `react/craco.config.cjs`.
- *
- * `@monaco-editor/react` resolves the URL prefix via
- *   loader.config({ paths: { vs: '/resources/monaco/vs' } })
- * (see `react/src/helper/monacoEditor.ts`). Self-hosting keeps Monaco
- * working in offline / air-gapped deployments where jsDelivr is unreachable.
- *
- * Production is unchanged: the root `copymonaco` script (`package.json:32`)
- * copies the same tree into `build/web/resources/monaco/vs/`.
- *
- * `min/vs` is Monaco's prebuilt AMD bundle — used here rather than the ESM
- * tree because `@monaco-editor/react` consumes the AMD form to keep the
- * Monaco worker chunks intact for runtime lazy-loading.
- */
-/**
  * Gzip-compress every dev-server response. Vite's dev server does NOT compress
  * by default — source modules, optimized dep bundles, even multi-MB chunks all
  * go over the wire raw. On a local LAN that's fine; on a high-RTT remote
@@ -585,7 +605,7 @@ function cspBundleNoncePlugin(): Plugin {
  * in registration order, and compression needs to wrap the response stream
  * before any later middleware writes to it (it hooks `res.write` /
  * `res.end`). Placing it first means everything downstream — projectRoot
- * static, Monaco static, Vite's own internal middlewares — flows through
+ * static, Vite's own internal middlewares — flows through
  * the gzip transform.
  *
  * Portless passes through `Content-Encoding` unchanged (verified via curl),
@@ -613,35 +633,71 @@ function devCompressionPlugin(): Plugin {
   };
 }
 
-function monacoStaticPlugin(): Plugin {
-  const monacoRoot = resolve(__dirname, 'node_modules/monaco-editor/min/vs');
-  const URL_PREFIX = '/resources/monaco/vs/';
-
+function devLinkedDepSourcemapPlugin(): Plugin {
   return {
-    name: 'bai-monaco-static',
+    name: 'bai-dev-linked-dep-sourcemap',
     apply: 'serve',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (!req.url) return next();
-        const url = req.url.split('?')[0];
-        if (!url.startsWith(URL_PREFIX)) return next();
-
-        const rel = url.slice(URL_PREFIX.length);
-        const filePath = join(monacoRoot, rel);
-        // Path-traversal guard: `join` normalizes `..`, so prefix comparison
-        // catches any URL that escapes `monacoRoot`.
-        if (!filePath.startsWith(monacoRoot)) return next();
-        if (!existsSync(filePath) || !statSync(filePath).isFile()) {
-          return next();
-        }
-        const mime =
-          MIME[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
-        res.setHeader('Content-Type', mime);
-        createReadStream(filePath).pipe(res);
-      });
+    enforce: 'post',
+    transform(code, id) {
+      if (!this.environment.depsOptimizer?.isOptimizedDepFile(id)) return;
+      const file = basename(id.split('?')[0]);
+      return {
+        code: `${code}\n//# sourceMappingURL=${file}.map`,
+        map: { mappings: '' },
+      };
     },
   };
 }
+
+const nodeModules = (packages: string) =>
+  new RegExp(`[\\\\/]node_modules[\\\\/](?:${packages})[\\\\/]`);
+const initialGroup = (name: string, test: RegExp, priority: number) => ({
+  name,
+  test,
+  priority,
+  tags: ['$initial' as const],
+});
+const initialChunkGroups = [
+  initialGroup('framework', nodeModules('react|react-dom|scheduler'), 30),
+  initialGroup(
+    'relay',
+    nodeModules('react-relay|relay-runtime|graphql|graphql-sse|fbjs|invariant'),
+    29,
+  ),
+  initialGroup('astryx', nodeModules('@astryxdesign|@stylexjs'), 27),
+  initialGroup(
+    'router',
+    nodeModules(
+      'react-router|react-router-dom|@remix-run|@tanstack|jotai|jotai-family|nuqs',
+    ),
+    28,
+  ),
+  initialGroup(
+    'i18n',
+    nodeModules(
+      'i18next|react-i18next|intl-messageformat|@formatjs|html-parse-stringify',
+    ),
+    26,
+  ),
+  initialGroup(
+    'misc',
+    nodeModules(
+      'dayjs|crypto-es|smol-toml|uuid|classnames|copy-to-clipboard|toggle-selection|react-error-boundary|@babel',
+    ),
+    24,
+  ),
+  initialGroup(
+    'ui',
+    /[\\/](?:packages[\\/]backend\.ai-ui|@lablup[\\/]ui-common)[\\/]/,
+    15,
+  ),
+  // Per-function packages shared by many lazy pages otherwise become one
+  // ~1 KB chunk per function (29 lodash-es + 13 lucide chunks on the login
+  // page, measured 2026-10-22); both are mostly in the boot path already, so
+  // one chunk each costs no extra bytes.
+  { name: 'lodash', test: nodeModules('lodash-es'), priority: 1 },
+  { name: 'icons', test: nodeModules('lucide-react'), priority: 1 },
+];
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, projectRoot, '');
@@ -651,6 +707,7 @@ export default defineConfig(({ command, mode }) => {
   // `VITE_DEV_CSP` set in a `.env*` file is honoured (not only a shell var).
   // On by default (relaxed `enforce`); `{}` only when explicitly opted out.
   const devCspHeaders = buildDevCspHeaders();
+  const shouldRewriteBarrelImports = process.env.VITE_BARREL_IMPORTS !== 'off';
 
   // Only resolve the pnpm store when actually serving — `vite build` does not
   // use `server.fs.allow`, so the subprocess is wasted there. See the
@@ -662,19 +719,8 @@ export default defineConfig(({ command, mode }) => {
   // `isDevTypecheckEnabled` definition above.
   const runTypeChecker = command !== 'serve' || isDevTypecheckEnabled;
 
-  // vite-plugin-checker's build mode spawns a bare `tsc` with a PATH built by
-  // npm-run-path, which PREPENDS every ancestor `node_modules/.bin` of cwd
-  // that is not already literally on PATH. In a git worktree under
-  // `.claude/worktrees/<name>/` that walk-up passes through the MAIN
-  // checkout's `<repo>/node_modules/.bin`, whose root TypeScript (~5.5.4)
-  // cannot parse some modern dependency `.d.ts` (296 parse errors inside
-  // gpt-tokenizer@3.4.0 alone) — while this workspace's own `.bin` entries,
-  // already placed on PATH by pnpm, are skipped by npm-run-path's dedupe and
-  // stay BEHIND the prepended ancestors. Net effect: `pnpm run
-  // build:react-only` inside a worktree type-checks with the wrong compiler
-  // and fails. Removing react/'s own `.bin` from the inherited PATH makes
-  // npm-run-path re-prepend it at the very front (the walk-up starts at
-  // `react/`), so the spawned `tsc` is always react/'s TypeScript (~6.0.3).
+  // npm-run-path puts ancestor `.bin`s (the main checkout's, from a worktree) ahead of
+  // react/'s own; dropping it here makes the checker's bare `tsc` react/'s TS7 again.
   if (runTypeChecker && command === 'build' && process.env.PATH) {
     const ownBinDir = join(__dirname, 'node_modules', '.bin');
     process.env.PATH = process.env.PATH.split(delimiter)
@@ -690,6 +736,29 @@ export default defineConfig(({ command, mode }) => {
       '[vite] no TypeScript checking in this dev server (no terminal errors, no ' +
         'browser overlay). Start with `VITE_DEV_TYPECHECK=on` to enable it, or run ' +
         '`bash scripts/verify.sh` before committing.',
+    );
+  }
+
+  const cacheDir = resolve(__dirname, 'node_modules/.vite');
+  const stalePrebundle =
+    command === 'serve'
+      ? findStalePrebundle(cacheDir, (name) => {
+          try {
+            return JSON.parse(
+              readFileSync(
+                resolve(__dirname, 'node_modules', name, 'package.json'),
+                'utf8',
+              ),
+            ).version;
+          } catch {
+            return undefined;
+          }
+        })
+      : null;
+  if (stalePrebundle) {
+    console.warn(
+      `[vite] the dependency pre-bundle has ${stalePrebundle.name}@${stalePrebundle.cached}, ` +
+        `but ${stalePrebundle.installed} is installed; re-optimizing every dependency (#10341).`,
     );
   }
 
@@ -713,13 +782,17 @@ export default defineConfig(({ command, mode }) => {
   // (per FR-2612 policy: one build, post-patch — never a second `vite build`).
   return {
     base: '/',
+    experimental: {
+      renderBuiltUrl: (_filename, { hostType }) =>
+        hostType === 'js' ? { relative: true } : undefined,
+    },
     // Keep root at `react/` so pnpm's react/react-dom installed in
     // react/node_modules resolve correctly. Static assets from projectRoot
     // are handled by projectRootStaticPlugin above.
     root: __dirname,
     publicDir: false,
     envDir: projectRoot,
-    cacheDir: resolve(__dirname, 'node_modules/.vite'),
+    cacheDir,
 
     resolve: {
       // Force a single instance of shared singletons across the monorepo.
@@ -738,6 +811,8 @@ export default defineConfig(({ command, mode }) => {
         'i18next',
         'react-i18next',
       ],
+      // Replaces Vite's defaults, hence the spread (ADR 0013).
+      conditions: ['@backend.ai/source', ...defaultClientConditions],
       // Array form lets us mix regex aliases (for `src/` baseUrl imports) with
       // the workspace-package aliases. `find` is matched against the import
       // source; `replacement` replaces the match.
@@ -747,15 +822,10 @@ export default defineConfig(({ command, mode }) => {
         // imports that start with `src/`, not ones like `backend.ai-ui/src/`.
         { find: /^src\//, replacement: reactSrc + '/' },
 
-        // backend.ai-ui workspace package, dev-aliased to source so HMR
-        // tracks it without a BUI rebuild. `locale/*` is the published
-        // export-map alias for dist/locale/* and gets the same treatment.
-        { find: /^backend\.ai-ui\/dist(\/|$)/, replacement: buiSrc + '$1' },
-        {
-          find: /^backend\.ai-ui\/locale(\/|$)/,
-          replacement: buiSrc + '/locale$1',
-        },
-        { find: /^backend\.ai-ui$/, replacement: buiSrc },
+        // `react-relay`'s CJS index also carries the legacy container APIs,
+        // which a bundler cannot drop from CJS; every name the app and BUI
+        // import is on the hooks entry. vitest.config.ts mirrors this.
+        { find: /^react-relay$/, replacement: 'react-relay/hooks' },
 
         // backend.ai-client workspace package, dev-aliased to source so HMR
         // tracks the SDK without rebuilding tsup output.
@@ -802,6 +872,9 @@ export default defineConfig(({ command, mode }) => {
     },
 
     optimizeDeps: {
+      // Vite keys the cache on the lockfile hash only; see stale-prebundle.ts.
+      force: stalePrebundle !== null,
+      rolldownOptions: { plugins: [umdWithoutAmd()] },
       // Tell Vite exactly which files to scan for dependency optimization.
       // Without this, Vite crawls from `root` following all imports, which
       // pulled in stale legacy Lit plugins under scripts/temp-releases/ on
@@ -819,7 +892,7 @@ export default defineConfig(({ command, mode }) => {
       //   (index.tsx → App → DefaultProviders → routes → MainLayout / LoginView).
       // - Subpath imports whose specifier is the actual entry the app uses —
       //   e.g. `react-dom/client` (for `createRoot`) and
-      //   `nuqs/adapters/react-router/v6` (the only nuqs entry that ships the
+      //   `nuqs/adapters/react-router/v7` (the only nuqs entry that ships the
       //   adapter). Listing these saves the optimizer a discover-and-reload
       //   cycle the first time the source scan reaches them. Pure deep-import
       //   conveniences with no separate entry are NOT listed — the entries
@@ -834,13 +907,13 @@ export default defineConfig(({ command, mode }) => {
         'react-dom/client',
         'react-router-dom',
         'jotai',
-        'react-relay',
+        // What the `react-relay` alias above resolves to.
+        'react-relay/hooks',
         'relay-runtime',
         '@tanstack/react-query',
         'nuqs',
-        'nuqs/adapters/react-router/v6',
+        'nuqs/adapters/react-router/v7',
         'dayjs',
-        'lodash',
       ],
       exclude: [
         'backend.ai-ui',
@@ -870,12 +943,8 @@ export default defineConfig(({ command, mode }) => {
       open: false,
       allowedHosts: allowedHosts,
       fs: {
-        // Allow Vite to read files from the whole monorepo so that the
-        // alias to `../dist/lib/...` and `../packages/backend.ai-ui/src`
-        // resolves without FS sandbox 403s. Additionally allow the pnpm
-        // global virtual store root (resolved dynamically above) so that
-        // dependencies hard-linked outside the repo can be served — see
-        // `resolvePnpmStorePath` for the full rationale.
+        // The whole monorepo (workspace package sources) and the pnpm global
+        // store — see `resolvePnpmStorePath`.
         allow: [projectRoot, ...(pnpmStorePath ? [pnpmStorePath] : [])],
       },
       watch: {
@@ -932,7 +1001,6 @@ export default defineConfig(({ command, mode }) => {
           // routes.tsx need warmup.
           './src/routes.tsx',
           './src/components/BAIErrorBoundary.tsx',
-          './src/components/ErrorBoundaryWithNullFallback.tsx',
           './src/components/LocationStateBreadCrumb.tsx',
           './src/components/LoginView.tsx',
           './src/components/MainLayout/MainLayout.tsx',
@@ -940,21 +1008,17 @@ export default defineConfig(({ command, mode }) => {
           './src/components/MainLayout/WebUISider.tsx',
           './src/components/STokenLoginBoundary.tsx',
           './src/components/WebUINavigate.tsx',
-          // Pages marked "High priority" in routes.tsx (eagerly imported,
-          // not behind React.lazy).
-          './src/pages/ComputeSessionListPage.tsx',
-          './src/pages/Page404.tsx',
-          './src/pages/VFolderNodeListPage.tsx',
+          // Page404 is imported eagerly; the session and data lists are lazy
+          // but are the first screens most users open, so they stay warm.
+          './src/pages/ComputeSessionListPage/ComputeSessionListPage.tsx',
+          './src/pages/Page404/Page404.tsx',
+          './src/pages/VFolderNodeListPage/VFolderNodeListPage.tsx',
           // Hooks barrel — pulled in by virtually every page/component the
           // first render touches (useSuspendedBackendaiClient, useCurrentProject,
           // useBAISetting, etc. all re-export from here).
           './src/hooks/index.tsx',
-          // backend.ai-ui is excluded from `optimizeDeps` (see the long note
-          // above on i18n Context isolation), so its barrel is served as
-          // on-the-fly source modules every time. Warming the barrel — which
-          // is `export *` over components/helper/hooks/icons — primes the
-          // most-frequently-touched BUI surface during startup instead of on
-          // the browser's critical path.
+          // Crawls every BUI module at startup so the dep optimizer sees their
+          // dependencies; found later, each one costs a full page reload.
           '../packages/backend.ai-ui/src/index.ts',
         ],
       },
@@ -962,13 +1026,14 @@ export default defineConfig(({ command, mode }) => {
 
     plugins: [
       // Must run before @vitejs/plugin-react so we own the HTML transform
-      // and the index.html resolution. Monaco's narrower prefix is matched
-      // first so the more general projectRoot middleware never has to
-      // reach into the filesystem for a `/resources/monaco/vs/*` request.
+      // and the index.html resolution.
       // Compression must come first so its res.write/res.end hooks wrap
       // every downstream middleware's writes (see comment on the plugin).
       devCompressionPlugin(),
-      monacoStaticPlugin(),
+      ...(shouldRewriteBarrelImports ? [barrelImports('backend.ai-ui')] : []),
+      devLinkedDepSourcemapPlugin(),
+      umdWithoutAmd(),
+      schemaValidator(),
       projectRootStaticPlugin(devCspHeaders),
       cspBundleNoncePlugin(),
       devAssetsReloadPlugin(),
@@ -976,21 +1041,22 @@ export default defineConfig(({ command, mode }) => {
       // default — opt out with VITE_DEV_REVIEW_OVERLAY=0, which leaves the
       // plugin inert (no middleware, no script injection). Must come after
       // projectRootStaticPlugin — its 'pre' HTML handler discards earlier
-      // transforms (see review-overlay/index.ts).
+      // transforms (see packages/backend.ai-review-overlay/index.ts).
       devReviewOverlayPlugin(),
+      graphqlDevtools({
+        schemaPath: resolve(projectRoot, 'data/schema.graphql'),
+        clientDirectivesPath: resolve(
+          projectRoot,
+          'data/client-directives.graphql',
+        ),
+      }),
       // FR-3880: the same overlay inside a `vite build` artifact, for the
       // nightly Amplify deployment. Opt IN with VITE_REVIEW_OVERLAY_BUILD=1;
       // inert (and so a byte-identical bundle) without it.
       reviewOverlayBuildPlugin(),
 
-      // StyleX compiler for Astryx `xstyle` authoring (to-astryx ticket 01),
-      // wired DIRECTLY via `@stylexjs/unplugin` (sole peer: `unplugin` — no
-      // vite peer) instead of `@astryxdesign/build/vite`, which declares peer
-      // `vite ^8`. The plugin sets `enforce: 'pre'` internally, so StyleX
-      // sees raw TSX ahead of @vitejs/plugin-react, and the React Compiler /
-      // babel-plugin-relay see StyleX-compiled output. It only processes
-      // files that literally import `@stylexjs/stylex`, so Astryx's
-      // precompiled dist/ is never re-transformed.
+      // StyleX compiler for Astryx `xstyle` authoring. It, relay() and the
+      // React Compiler in react() are `enforce: 'pre'`, so it must stay first.
       stylexVite({
         // Unlayered output: StyleX's own `:not(#\#)` priority ladder orders
         // rules inside the sheet, and unlayered CSS outranks every named
@@ -1002,9 +1068,11 @@ export default defineConfig(({ command, mode }) => {
         // MANDATORY. Without this the plugin appends its CSS to "whichever
         // .css asset rollup emitted first", which in a code-split app can be
         // a lazy route's stylesheet — silently putting every authored style
-        // behind that route boundary. Pin it to the entry stylesheet.
-        // scripts/verify.sh guards this with a sentinel check on the emitted
-        // entry CSS (see check_stylex_injection there).
+        // behind that route boundary. Pin it to the entry chunk's own sheet
+        // (react/src/stylex-output.css), which index.html links after every
+        // other eager sheet, so this unlayered output follows the app's
+        // unlayered CSS. scripts/verify.sh checks it is declared;
+        // scripts/check-stylex-sheet.sh checks where the output lands.
         cssInjectionTarget: (fileName: string) =>
           /assets\/index-[^/]*\.css$/.test(fileName),
         // Must differ from Astryx's 'x': content-hashed class names collide
@@ -1015,28 +1083,27 @@ export default defineConfig(({ command, mode }) => {
         // across react/ and (future) packages/backend.ai-ui builds.
         unstable_moduleResolution: { type: 'commonJS', rootDir: projectRoot },
       }),
-
-      react({
-        babel: (id) => {
-          const isBUI = id.startsWith(buiSrc);
-          const isReactSrc = id.startsWith(reactSrc);
-          const plugins: Array<string | [string, unknown]> = [
-            ['babel-plugin-react-compiler', { compilationMode: 'annotation' }],
-          ];
-          if (isBUI) {
-            plugins.push([
-              'babel-plugin-relay',
-              { artifactDirectory: buiArtifactDir },
-            ]);
-          } else if (isReactSrc) {
-            plugins.push([
-              'babel-plugin-relay',
-              { artifactDirectory: reactArtifactDir },
-            ]);
+      // StyleX excludes every dependency that peers on @stylexjs/stylex from
+      // the dep optimizer; ui-common must stay pre-bundled like Astryx core, or
+      // a cold dev start deadlocks (StyleX `ctx.load`s optimized deps mid-crawl).
+      {
+        name: 'webui:prebundle-ui-common',
+        enforce: 'post',
+        config(config) {
+          const exclude = config.optimizeDeps?.exclude;
+          if (exclude) {
+            config.optimizeDeps!.exclude = exclude.filter(
+              (name) => name !== '@lablup/ui-common',
+            );
           }
-          return { plugins };
         },
-      }),
+      },
+
+      relay([
+        { srcDir: buiSrc, artifactDirectory: buiArtifactDir },
+        { srcDir: reactSrc, artifactDirectory: reactArtifactDir },
+      ]),
+      react({ compiler: { compilationMode: 'annotation' } }),
 
       svgr({
         include: '**/*.svg?react',
@@ -1055,14 +1122,14 @@ export default defineConfig(({ command, mode }) => {
           //   shims_buffer` also *imports* it (via the injected prelude),
           //   and the import lands in the same chunk before the export is
           //   initialized → TDZ on first browser load. `'build'` scopes
-          //   the injection to the production rollup build only.
+          //   the injection to the production build only.
           //
           // Why this is safe to do here:
           //   No app code under `react/src` or `packages/backend.ai-ui/src`
           //   references the Buffer global. The only Buffer.* call that
-          //   survives into the prod bundle is `Buffer.byteLength` inside
-          //   `cross-fetch/dist/browser-ponyfill.js` (pulled transitively
-          //   by `i18next-http-backend`), and that lives on a Node-only
+          //   can reach the prod bundle is `Buffer.byteLength` inside
+          //   `cross-fetch/dist/browser-ponyfill.js` (a transitive
+          //   dependency of `fbjs`), and that lives on a Node-only
           //   code path the browser ponyfill never enters. The polyfill
           //   itself could likely be removed entirely; see follow-up.
           Buffer: 'build',
@@ -1071,20 +1138,8 @@ export default defineConfig(({ command, mode }) => {
         },
       }),
 
-      // Service worker generation (build only). Mirrors the options used
-      // by craco's workbox-webpack-plugin GenerateSW call in
-      // craco.config.cjs:390-400.
-      //
-      // Run `tsc --noEmit` in a worker so type errors surface in the dev
-      // terminal and as a browser overlay during `vite dev`. Vite itself
-      // only strips types via esbuild, so without this plugin type
-      // errors are visible only in the IDE or via `scripts/verify.sh`.
-      // `tsconfigPath` pins the checker to the consumer's tsconfig (which has
-      // the `paths` workaround for pnpm-global-virtual-store type resolution —
-      // see FR-2925). During dev it is the derived `tsconfig.checker.json`
-      // that excludes the pnpm store from the watch program (FR-3214) — see
-      // `resolveCheckerTsconfigPath` above; for `vite build` it is the plain
-      // base tsconfig.
+      // Type errors in the dev terminal and browser overlay; Vite only strips
+      // types. The tsconfig choice is `resolveCheckerTsconfigPath` (FR-3214).
       ...(runTypeChecker
         ? [
             checker({
@@ -1135,15 +1190,40 @@ export default defineConfig(({ command, mode }) => {
           navigateFallback: null,
         },
       }),
+
+      ...(process.env.VITE_CHUNK_REPORT
+        ? [chunkReport(resolve(process.env.VITE_CHUNK_REPORT))]
+        : []),
     ],
+
+    css: {
+      lightningcss: { exclude: Features.LightDark },
+    },
 
     build: {
       outDir: resolve(__dirname, 'build'),
+      target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+      cssTarget: [
+        'chrome111',
+        'edge111',
+        'firefox114',
+        'safari16.4',
+        'ios16.4',
+      ],
       emptyOutDir: true,
       sourcemap: true,
       // Suppress the warning about chunk size; the app is large and this
       // matches the existing craco/webpack threshold expectation.
       chunkSizeWarningLimit: 2000,
+      rolldownOptions: {
+        output: {
+          comments: { legal: true },
+          // ADR 0048: the login page's modules go into a few `$initial`
+          // groups (159 requests -> ~30). No `maxSize`: every split tried ran
+          // modules out of order at runtime.
+          codeSplitting: { groups: initialChunkGroups },
+        },
+      },
     },
   };
 });

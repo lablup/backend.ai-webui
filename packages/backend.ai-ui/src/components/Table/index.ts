@@ -15,11 +15,15 @@ export { default as BAITable } from './BAITable';
  * rendering here so those tables' column settings look like every other
  * table's (QA-FINDINGS Q-13) without migrating their storage shape.
  */
-export { default as BAITableSettingModal } from './BAITableSettingModal';
+export {
+  default as BAITableSettingModal,
+  useBAITableSettingModal,
+} from './BAITableSettingModal';
 export type {
   BAITableSettingColumn,
   BAITableSettingResult,
   BAITableSettingModalProps,
+  UseBAITableSettingModalResult,
 } from './BAITableSettingModal';
 export {
   default as BAINameActionCell,

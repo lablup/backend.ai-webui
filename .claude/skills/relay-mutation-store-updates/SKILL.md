@@ -125,9 +125,7 @@ commitModifyAgentSetting({
     const agentRecord = store.get(agent?.id || "");
     if (agentRecord) {
       agentRecord.setValue(values.schedulable, "schedulable");
-      if (baiClient?.supports("admin-resource-group-select")) {
-        agentRecord.setValue(values.scaling_group, "scaling_group");
-      }
+      agentRecord.setValue(values.scaling_group, "scaling_group");
     }
   },
   onCompleted(res, errors) { ... },
@@ -240,5 +238,4 @@ matchable the same way.
 
 ## Related
 
-- `.specs/FR-3372-refetch-after-mutation/spec.md` — the remediation spec this skill distills
 - FR-3170 — the audit epic; FR-3372 — this analysis

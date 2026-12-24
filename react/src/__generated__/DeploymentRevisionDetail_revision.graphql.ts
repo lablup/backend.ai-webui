@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04ad84d6b98377f65e86377c4fa59410>>
+ * @generated SignedSource<<115b4226e3a4bab68f87345c3e132a29>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,6 +28,7 @@ export type DeploymentRevisionDetail_revision$data = {
     } | null | undefined;
     readonly vfolderId: string;
   }>;
+  readonly fieldId: string;
   readonly id: string;
   readonly imageV2: {
     readonly id: string;
@@ -180,6 +181,13 @@ return {
   "name": "DeploymentRevisionDetail_revision",
   "selections": [
     (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "fieldId",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -627,6 +635,6 @@ return {
 };
 })();
 
-(node as any).hash = "e02238f8ad15240354a9836125a3c742";
+(node as any).hash = "a2f4a6eeca902e1d2c9198f6c749f551";
 
 export default node;

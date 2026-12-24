@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<205c2c643e838d8f0f07a5098902a2f8>>
+ * @generated SignedSource<<eb7ed714bb7e02f37238d5ff105868b0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -114,7 +114,7 @@ export type AdminDeploymentPresetSettingPageUpdateMutation$variables = {
   input: UpdateDeploymentRevisionPresetInput;
 };
 export type AdminDeploymentPresetSettingPageUpdateMutation$data = {
-  readonly adminUpdateDeploymentRevisionPreset: {
+  readonly updateDeploymentRevisionPreset: {
     readonly preset: {
       readonly id: string;
       readonly image: {
@@ -132,7 +132,7 @@ export type AdminDeploymentPresetSettingPageUpdateMutation$data = {
       readonly updatedAt: string | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"AdminDeploymentPresetSettingPageContent_preset">;
     };
-  } | null | undefined;
+  };
 };
 export type AdminDeploymentPresetSettingPageUpdateMutation = {
   response: AdminDeploymentPresetSettingPageUpdateMutation$data;
@@ -178,24 +178,11 @@ v4 = {
 v5 = {
   "alias": null,
   "args": null,
-  "concreteType": "RuntimeVariant",
-  "kind": "LinkedField",
-  "name": "runtimeVariant",
-  "plural": false,
-  "selections": [
-    (v2/*: any*/),
-    (v3/*: any*/)
-  ],
-  "storageKey": null
-},
-v6 = {
-  "alias": null,
-  "args": null,
   "kind": "ScalarField",
   "name": "architecture",
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": null,
   "args": null,
   "concreteType": "ImageV2",
@@ -219,21 +206,21 @@ v7 = {
           "name": "canonicalName",
           "storageKey": null
         },
-        (v6/*: any*/)
+        (v5/*: any*/)
       ],
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "description",
   "storageKey": null
 },
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -252,7 +239,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "UpdateDeploymentRevisionPresetPayload",
         "kind": "LinkedField",
-        "name": "adminUpdateDeploymentRevisionPreset",
+        "name": "updateDeploymentRevisionPreset",
         "plural": false,
         "selections": [
           {
@@ -266,8 +253,20 @@ return {
               (v2/*: any*/),
               (v3/*: any*/),
               (v4/*: any*/),
-              (v5/*: any*/),
-              (v7/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
+                "kind": "LinkedField",
+                "name": "runtimeVariant",
+                "plural": false,
+                "selections": [
+                  (v2/*: any*/),
+                  (v3/*: any*/)
+                ],
+                "storageKey": null
+              },
+              (v6/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -294,7 +293,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "UpdateDeploymentRevisionPresetPayload",
         "kind": "LinkedField",
-        "name": "adminUpdateDeploymentRevisionPreset",
+        "name": "updateDeploymentRevisionPreset",
         "plural": false,
         "selections": [
           {
@@ -308,9 +307,28 @@ return {
               (v2/*: any*/),
               (v3/*: any*/),
               (v4/*: any*/),
-              (v5/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
+                "kind": "LinkedField",
+                "name": "runtimeVariant",
+                "plural": false,
+                "selections": [
+                  (v2/*: any*/),
+                  (v3/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "readsVfolderConfigFiles",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              (v6/*: any*/),
               (v7/*: any*/),
-              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -387,7 +405,7 @@ return {
                         "name": "key",
                         "storageKey": null
                       },
-                      (v9/*: any*/)
+                      (v8/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -411,7 +429,7 @@ return {
                     "plural": true,
                     "selections": [
                       (v3/*: any*/),
-                      (v9/*: any*/)
+                      (v8/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -497,7 +515,7 @@ return {
                     "name": "presetId",
                     "storageKey": null
                   },
-                  (v9/*: any*/)
+                  (v8/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -692,7 +710,7 @@ return {
                             "name": "lastModified",
                             "storageKey": null
                           },
-                          (v8/*: any*/),
+                          (v7/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -707,7 +725,7 @@ return {
                             "name": "category",
                             "storageKey": null
                           },
-                          (v6/*: any*/),
+                          (v5/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -754,16 +772,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7e80f2540f5ea6ef48db1d821cafa664",
+    "cacheID": "3a8d876130bf439a4f3d3c216da09bdf",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminDeploymentPresetSettingPageUpdateMutation(\n  $input: UpdateDeploymentRevisionPresetInput!\n) {\n  adminUpdateDeploymentRevisionPreset(input: $input) {\n    preset {\n      id\n      name\n      updatedAt\n      runtimeVariant {\n        id\n        name\n      }\n      image @since(version: \"26.4.4\") {\n        id\n        identity {\n          canonicalName\n          architecture\n        }\n      }\n      ...AdminDeploymentPresetSettingPageContent_preset\n    }\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  cluster {\n    clusterMode\n    clusterSize\n  }\n  execution {\n    imageId\n    startupCommand\n    bootstrapScript\n    environ {\n      key\n      value\n    }\n  }\n  resource {\n    resourceOpts {\n      name\n      value\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    deploymentStrategy\n  }\n  presetValues @since(version: \"26.4.4rc9\") {\n    presetId\n    value\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command @since(version: \"26.7.0\")\n        startCommand\n        shell\n        port\n        healthCheck {\n          enable @since(version: \"26.4.4rc7\")\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        created\n        lastModified\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n        minResource\n      }\n    }\n  }\n}\n"
+    "text": "mutation AdminDeploymentPresetSettingPageUpdateMutation(\n  $input: UpdateDeploymentRevisionPresetInput!\n) {\n  updateDeploymentRevisionPreset(input: $input) {\n    preset {\n      id\n      name\n      updatedAt\n      runtimeVariant {\n        id\n        name\n      }\n      image {\n        id\n        identity {\n          canonicalName\n          architecture\n        }\n      }\n      ...AdminDeploymentPresetSettingPageContent_preset\n    }\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  cluster {\n    clusterMode\n    clusterSize\n  }\n  execution {\n    imageId\n    startupCommand\n    bootstrapScript\n    environ {\n      key\n      value\n    }\n  }\n  resource {\n    resourceOpts {\n      name\n      value\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    deploymentStrategy\n  }\n  presetValues {\n    presetId\n    value\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command\n        startCommand\n        shell\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        created\n        lastModified\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n        minResource\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2a3776b549b9c5cb358c6be8e504c805";
+(node as any).hash = "3b8e84b65073e749c9201d142764c8ee";
 
 export default node;

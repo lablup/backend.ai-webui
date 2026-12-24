@@ -12,11 +12,6 @@ import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
-export type {
-  ResourceStatItem,
-  SessionLiveStats,
-} from '../helper/mergeKernelLiveStats';
-
 export const useSessionLiveStat = (
   kernelFrgmt: useSessionNodeLiveStatSessionFragment$key,
 ) => {

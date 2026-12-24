@@ -5,16 +5,16 @@
 /**
  * Tests for STokenLoginBoundary (Epic FR-2616).
  *
- * Focus areas mapped to spec acceptance criteria:
+ * Focus areas, mapped to the contract in ADR 0022:
  * - Children only render after the authentication sequence succeeds.
  * - `backend-ai-connected` fires exactly once per successful login, even
- *   across a retry-then-success sequence (invariant from spec Pitfall #6).
+ *   across a retry-then-success sequence.
  * - Error classification surfaced via `onError` for each branch the test
  *   can provoke without network (missing-token, endpoint-unresolved,
  *   server-unreachable, token-invalid).
- * - `errorFallback` prop replaces the built-in card for every kind (Q4).
- * - Source file does not reference forbidden URL APIs — this is the
- *   CI-enforced gate for the spec FR-2616 "URL 파라미터 파싱 규약" rule.
+ * - `errorFallback` prop replaces the built-in card for every kind.
+ * - Source file does not reference forbidden URL APIs — the CI-enforced
+ *   gate for ADR 0022's no-URL-API rule.
  *
  * The helper module is mocked entirely because the real
  * `createBackendAIClient` instantiates a global `BackendAIClient` that is
@@ -22,6 +22,11 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import {
+  LoginBootstrapIncompleteError,
+  probeLoginSession,
+} from '../helper/loginBootstrap';
+import {
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
@@ -73,6 +78,19 @@ vi.mock('../helper/loginSessionAuth', () => ({
   createBackendAIClient: vi.fn(),
   tokenLogin: vi.fn(),
   connectViaGQL: vi.fn(),
+  UnsupportedManagerVersionError: class UnsupportedManagerVersionError extends Error {
+    constructor(
+      readonly managerVersion: string,
+      readonly minManagerLine: string,
+    ) {
+      super();
+    }
+  },
+}));
+vi.mock('../helper/loginBootstrap', () => ({
+  __esModule: true,
+  probeLoginSession: vi.fn().mockResolvedValue(null),
+  LoginBootstrapIncompleteError: class LoginBootstrapIncompleteError extends Error {},
 }));
 
 vi.mock('backend.ai-ui', async () => {
@@ -106,6 +124,9 @@ const mockedTokenLogin = tokenLogin as MockedFunction<typeof tokenLogin>;
 const mockedConnectViaGQL = connectViaGQL as MockedFunction<
   typeof connectViaGQL
 >;
+const mockedProbeLoginSession = probeLoginSession as MockedFunction<
+  typeof probeLoginSession
+>;
 const endpointState = (
   endpointModule as unknown as { __endpointState: { endpoint: string } }
 ).__endpointState;
@@ -114,14 +135,14 @@ const setEndpoint = (next: string) => {
 };
 
 type FakeClient = {
+  probeServer: Mock;
   get_manager_version: Mock;
-  check_login: Mock;
   token_login: Mock;
 };
 
 const buildFakeClient = (overrides: Partial<FakeClient> = {}): FakeClient => ({
+  probeServer: vi.fn().mockResolvedValue(undefined),
   get_manager_version: vi.fn().mockResolvedValue('1.0'),
-  check_login: vi.fn().mockResolvedValue(false),
   token_login: vi.fn().mockResolvedValue(true),
   ...overrides,
 });
@@ -131,6 +152,7 @@ const renderBoundary = (
     sToken: string;
     onSuccess: (client: unknown) => void;
     onError: (error: STokenLoginError) => void;
+    onManagerSupported: () => void;
     errorFallback: (
       error: STokenLoginError,
       retry: () => void,
@@ -146,6 +168,7 @@ const renderBoundary = (
         onSuccess={overrides.onSuccess}
         onError={overrides.onError}
         errorFallback={overrides.errorFallback}
+        onManagerSupported={overrides.onManagerSupported}
       >
         {children}
       </STokenLoginBoundary>
@@ -227,13 +250,27 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
   });
 
-  test('reports server-unreachable when get_manager_version rejects', async () => {
-    const serverErr = new Error('network down');
+  test('checks the login without a health probe or the manager version before login', async () => {
+    const client = buildFakeClient();
     mockedCreateBackendAIClient.mockImplementation(() => ({
-      client: {
-        get_manager_version: vi.fn().mockRejectedValue(serverErr),
-        token_login: vi.fn(),
-      },
+      client,
+      clientConfig: {},
+    }));
+    renderBoundary({});
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(mockedProbeLoginSession).toHaveBeenCalledTimes(1);
+    expect(client.probeServer).not.toHaveBeenCalled();
+    expect(client.get_manager_version).not.toHaveBeenCalled();
+  });
+
+  test('reports server-unreachable when the login check gets no answer', async () => {
+    const serverErr = new Error('network down');
+    mockedProbeLoginSession.mockRejectedValueOnce(serverErr);
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient({ token_login: vi.fn() }),
       clientConfig: {},
     }));
     const onError = vi.fn();
@@ -247,6 +284,67 @@ describe('STokenLoginBoundary', () => {
     });
     expect(tokenLogin).not.toHaveBeenCalled();
     expect(connectedEventCount).toBe(0);
+  });
+
+  test('proceeds to token_login when the login check is refused with 403', async () => {
+    const actual = await vi.importActual<
+      typeof import('../helper/loginBootstrap')
+    >('../helper/loginBootstrap');
+    mockedProbeLoginSession.mockImplementationOnce(actual.probeLoginSession);
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: {
+        ...buildFakeClient(),
+        newSignedRequest: vi.fn(() => ({})),
+        _wrapWithPromise: vi
+          .fn()
+          .mockRejectedValue({ isError: true, statusCode: 403 }),
+        isManagerVersionCompatibleWith: () => true,
+        adoptLoginSession: vi.fn(),
+        check_login: vi.fn(),
+      },
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(tokenLogin).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  test('reports server-unreachable when the login check gets a 502 and the server probe fails', async () => {
+    const actual = await vi.importActual<
+      typeof import('../helper/loginBootstrap')
+    >('../helper/loginBootstrap');
+    mockedProbeLoginSession.mockImplementationOnce(actual.probeLoginSession);
+    const serverErr = new TypeError('Failed to fetch');
+    const client = {
+      ...buildFakeClient({ probeServer: vi.fn().mockRejectedValue(serverErr) }),
+      newSignedRequest: vi.fn(() => ({})),
+      _wrapWithPromise: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 502 }),
+      isManagerVersionCompatibleWith: () => true,
+      adoptLoginSession: vi.fn(),
+      check_login: vi.fn(),
+    };
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client,
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'server-unreachable',
+        cause: serverErr,
+      });
+    });
+    expect(client.probeServer).toHaveBeenCalledTimes(1);
+    expect(tokenLogin).not.toHaveBeenCalled();
   });
 
   test('reports token-invalid when tokenLogin throws', async () => {
@@ -265,14 +363,14 @@ describe('STokenLoginBoundary', () => {
   });
 
   test('skips token_login when the browser already holds a valid session', async () => {
-    // Reuse the existing session: check_login resolves truthy.
-    const client = buildFakeClient({
-      check_login: vi.fn().mockResolvedValue(true),
-    });
+    // Reuse the existing session: the bootstrap probe resolves with data.
+    const client = buildFakeClient();
     mockedCreateBackendAIClient.mockImplementation(() => ({
       client,
       clientConfig: {},
     }));
+    const bootstrap = { myKeypairs: null, myUserV2: null, groups: null };
+    mockedProbeLoginSession.mockResolvedValueOnce(bootstrap);
     const onSuccess = vi.fn();
     renderBoundary({ onSuccess });
 
@@ -284,8 +382,112 @@ describe('STokenLoginBoundary', () => {
     // Relay and plugin subscribers unblock.
     expect(mockedTokenLogin).not.toHaveBeenCalled();
     expect(mockedConnectViaGQL).toHaveBeenCalledTimes(1);
+    expect(mockedConnectViaGQL.mock.calls[0][3]).toBe(bootstrap);
     expect(connectedEventCount).toBe(1);
     expect(onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  test('offers a retry instead of token_login when the live session has no user', async () => {
+    const incomplete = new LoginBootstrapIncompleteError('resolver failed');
+    mockedProbeLoginSession.mockRejectedValueOnce(incomplete);
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'account-unavailable',
+        cause: incomplete,
+      });
+    });
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(mockedConnectViaGQL).not.toHaveBeenCalled();
+    expect(connectedEventCount).toBe(0);
+  });
+
+  test('stops a live session on a manager below the supported line before token_login', async () => {
+    mockedProbeLoginSession.mockRejectedValueOnce(
+      new UnsupportedManagerVersionError('25.15.2', '26.10'),
+    );
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'unsupported-manager',
+        managerVersion: '25.15.2',
+        minManagerLine: '26.10',
+      });
+    });
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(mockedConnectViaGQL).not.toHaveBeenCalled();
+    expect(connectedEventCount).toBe(0);
+  });
+
+  test('stops on a manager below the supported line, with no retry', async () => {
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient(),
+      clientConfig: {},
+    }));
+    mockedTokenLogin.mockRejectedValueOnce(
+      new UnsupportedManagerVersionError('26.9.3', '26.10'),
+    );
+    const onError = vi.fn();
+    const onSuccess = vi.fn();
+    renderBoundary({ onError, onSuccess });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'unsupported-manager',
+        managerVersion: '26.9.3',
+        minManagerLine: '26.10',
+      });
+    });
+    expect(connectedEventCount).toBe(0);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(screen.queryByText('children-rendered')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
+    expect(await screen.findByText('26.9.3')).toBeInTheDocument();
+    expect(screen.getByText('26.10')).toBeInTheDocument();
+  });
+
+  test('hands the after-version-check callback to the token login', async () => {
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient(),
+      clientConfig: {},
+    }));
+    mockedTokenLogin.mockResolvedValueOnce([]);
+    const onManagerSupported = vi.fn();
+    renderBoundary({ onManagerSupported });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(mockedTokenLogin.mock.calls[0][5]).toBe(onManagerSupported);
+  });
+
+  test('reports a manager failure after sign-in as account-unavailable, not token-invalid', async () => {
+    const client = buildFakeClient();
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client,
+      clientConfig: {},
+    }));
+    mockedProbeLoginSession.mockResolvedValueOnce({
+      myKeypairs: null,
+      myUserV2: null,
+      groups: null,
+    });
+    const incomplete = new LoginBootstrapIncompleteError('version read 502');
+    mockedConnectViaGQL.mockRejectedValueOnce(incomplete);
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'account-unavailable',
+        cause: incomplete,
+      });
+    });
+    expect(connectedEventCount).toBe(0);
   });
 
   test('awaits the config.toml bootstrap before authenticating (FR-3128)', async () => {

@@ -25,7 +25,7 @@ export type ModelHealthCheckFormValue = {
   initialDelay?: number;
 };
 
-export type ModelServiceFormValue = {
+type ModelServiceFormValue = {
   // `service` itself is optional on a model, and so are `port` /
   // `startCommand` within it — neither carries a `required` rule on either
   // form (BA-6613, enforced in the shared `ServiceConfigurationFormItems`).
@@ -36,10 +36,10 @@ export type ModelServiceFormValue = {
   // optional/deprecated in 26.7.0 (superseded by the single-string `command`)
   // and this form still emits it, but optionally.
   //
-  // `startCommand` holds the raw command string typed by the user. On 26.7.0+
-  // it is submitted as the single-string `command` (with `shell` derived from
-  // the Execution/Shell controls); on older managers it is tokenized into the
-  // deprecated `startCommand` list (FR-3205).
+  // `startCommand` holds the raw command string typed by the user. It is
+  // submitted as the single-string `command` (with `shell` derived from the
+  // Execution/Shell controls), never as the deprecated `startCommand` list
+  // (FR-3205).
   //
   // `shell` is the shell binary for Shell execution; it stays
   // `string | undefined` (never null) so an existing value round-trips on edit
@@ -60,7 +60,7 @@ export type ModelServiceFormValue = {
   healthCheck?: ModelHealthCheckFormValue;
 };
 
-export type ModelMetadataFormValue = {
+type ModelMetadataFormValue = {
   author?: string;
   title?: string;
   version?: string;

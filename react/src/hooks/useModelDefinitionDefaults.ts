@@ -7,8 +7,7 @@ import {
   type ParsedModelDefinition,
 } from '../helper/parseModelDefinitionYaml';
 import { useSuspendedBackendaiClient } from './index';
-import { useTanQuery } from './reactQueryAlias';
-import { safeDecodeUuid } from 'backend.ai-ui';
+import { safeDecodeUuid, useTanQuery } from 'backend.ai-ui';
 
 // The model definition file lives at the model vfolder root by convention.
 const MODEL_DEFINITION_FILENAME = 'model-definition.yaml';
@@ -22,7 +21,7 @@ const MODEL_DEFINITION_FILENAME = 'model-definition.yaml';
  * `null` so callers silently fall back to their static placeholders — the user
  * never sees an error for a missing/invalid definition file.
  *
- * @param modelFolderId  `VirtualFolderNode` global id from `BAIVFolderSelect`.
+ * @param modelFolderId  `VirtualFolderNode` global id the add-revision form holds.
  * @param enabled        Gate the read (custom variant + a folder selected).
  */
 export const useModelDefinitionPlaceholders = (

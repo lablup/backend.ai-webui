@@ -4,6 +4,7 @@
  */
 import { useSuspendedBackendaiClient, useWebUINavigate } from '.';
 import { useBackendAIAppLauncherFragment$key } from '../__generated__/useBackendAIAppLauncherFragment.graphql';
+import { isActAsDebugMode } from '../helper/actAs';
 import { requestLocalProxyToken } from '../helper/localProxyToken';
 import { useSetBAINotification } from './useBAINotification';
 import { useProjectPath } from './useRouteScope';
@@ -38,6 +39,7 @@ export const useBackendAIAppLauncher = (
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const baiClient = useSuspendedBackendaiClient();
+  const isDebugMode = isActAsDebugMode();
   const { logger } = useBAILogger();
 
   const session = useFragment(
@@ -82,13 +84,11 @@ export const useBackendAIAppLauncher = (
       scaling_group: session?.scaling_group,
       project_id: session?.project_id,
       isElectron: globalThis.isElectron,
-      // @ts-ignore
-      debug: globalThis?.backendaiwebui?.debug,
+      debug: isDebugMode,
       forceUseV1Proxy: debugOptions?.forceUseV1Proxy,
       forceUseV2Proxy: debugOptions?.forceUseV2Proxy,
     });
-    // @ts-ignore
-    if (globalThis?.backendaiwebui?.debug === true) {
+    if (isDebugMode) {
       if (debugOptions?.forceUseV1Proxy) {
         logger.info('[wsproxy] forced v1 via debugOptions');
         return 'v1';
@@ -1279,7 +1279,7 @@ const PROXY_REQUEST_TIMEOUT_MS = 30000;
  * @param request - Request configuration object
  * @returns Parsed response body or error object with status
  */
-export interface SendRequestConfig extends RequestInit {
+interface SendRequestConfig extends RequestInit {
   uri: string;
   method?: string;
 }
@@ -1323,11 +1323,16 @@ export async function sendRequest(request: SendRequestConfig) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
       throw new Error(
         `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        { cause: e },
       );
     }
-    // Network errors or other exceptions
+    // fetch's TypeError can quote the request URL, which carries the proxy
+    // token and permit_key, so its message is not repeated (#11960).
     throw new Error(
-      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      e instanceof TypeError
+        ? 'Request failed: network error.'
+        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      { cause: e },
     );
   }
 }

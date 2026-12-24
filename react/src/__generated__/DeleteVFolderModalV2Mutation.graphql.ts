@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9afbab8199bdcebc69bc6203b8b6ab6b>>
+ * @generated SignedSource<<09db4c48abd40fd3d86c5b3119ecb39f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkDeleteVFoldersV2Input = {
+export type PartialBulkDeleteVFoldersInput = {
   ids: ReadonlyArray<string>;
 };
 export type DeleteVFolderModalV2Mutation$variables = {
-  input: BulkDeleteVFoldersV2Input;
+  input: PartialBulkDeleteVFoldersInput;
 };
 export type DeleteVFolderModalV2Mutation$data = {
-  readonly bulkDeleteVfoldersV2: {
-    readonly deletedCount: number;
+  readonly partialBulkDeleteVfoldersV2: {
     readonly failed: ReadonlyArray<{
+      readonly id: string;
       readonly message: string;
-      readonly vfolderId: string;
     }>;
-    readonly items: ReadonlyArray<{
+    readonly successes: ReadonlyArray<{
       readonly id: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type DeleteVFolderModalV2Mutation = {
   response: DeleteVFolderModalV2Mutation$data;
@@ -40,7 +39,14 @@ var v0 = [
     "name": "input"
   }
 ],
-v1 = [
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v2 = [
   {
     "alias": null,
     "args": [
@@ -50,9 +56,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkDeleteVFoldersV2Payload",
+    "concreteType": "PartialBulkVFoldersPayload",
     "kind": "LinkedField",
-    "name": "bulkDeleteVfoldersV2",
+    "name": "partialBulkDeleteVfoldersV2",
     "plural": false,
     "selections": [
       {
@@ -60,34 +66,22 @@ v1 = [
         "args": null,
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "items",
+        "name": "successes",
         "plural": true,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
+          (v1/*: any*/)
         ],
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkDeleteVFolderV2Error",
+        "concreteType": "PartialBulkFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "vfolderId",
-            "storageKey": null
-          },
+          (v1/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -96,13 +90,6 @@ v1 = [
             "storageKey": null
           }
         ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "deletedCount",
         "storageKey": null
       }
     ],
@@ -115,7 +102,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "DeleteVFolderModalV2Mutation",
-    "selections": (v1/*: any*/),
+    "selections": (v2/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -124,19 +111,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "DeleteVFolderModalV2Mutation",
-    "selections": (v1/*: any*/)
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "ee3e97a85af9c6b5d681ea26074a160b",
+    "cacheID": "1ff832acf0156922e96d7cf547782928",
     "id": null,
     "metadata": {},
     "name": "DeleteVFolderModalV2Mutation",
     "operationKind": "mutation",
-    "text": "mutation DeleteVFolderModalV2Mutation(\n  $input: BulkDeleteVFoldersV2Input!\n) {\n  bulkDeleteVfoldersV2(input: $input) {\n    items @since(version: \"26.9.0\") {\n      id\n    }\n    failed @since(version: \"26.9.0\") {\n      vfolderId\n      message\n    }\n    deletedCount @deprecatedSince(version: \"26.9.0\")\n  }\n}\n"
+    "text": "mutation DeleteVFolderModalV2Mutation(\n  $input: PartialBulkDeleteVFoldersInput!\n) {\n  partialBulkDeleteVfoldersV2(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "43ec619764a3c87bdd5b6bf723e7080c";
+(node as any).hash = "91b3a7847e9621ea2eb99f528f586114";
 
 export default node;

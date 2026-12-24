@@ -6,7 +6,9 @@ import '../../__test__/resizeObserver.mock.js';
 import AnnouncementEditModal from './AnnouncementEditModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment } from 'relay-test-utils';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -18,42 +20,33 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
-let announcementPromise: Promise<{ enabled: boolean; message: string }>;
-let resolveAnnouncement: (value: { enabled: boolean; message: string }) => void;
+// The announcement lives in the domain app config now (FR-3877) and the content
+// suspends on that Relay read. Stubbing the hooks puts the test past that phase.
+vi.mock('../hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks')>()),
+  useCurrentDomain: () => ({ id: 'domain-1', name: 'default' }),
+}));
+vi.mock('../hooks/useAppConfig', () => ({
+  useScopedAppConfig: () => ({
+    scopedAppConfig: {
+      domainConfig: {
+        settings: {
+          announcement: { enabled: true, title: 'hello', body: 'world' },
+        },
+      },
+    },
+    upsertScopedAppConfig: async () => ({}),
+  }),
+}));
 
-vi.mock('../hooks', async (importOriginal) => {
-  const originalModule = await importOriginal<typeof import('../hooks')>();
-  return {
-    ...originalModule,
-    useSuspendedBackendaiClient: () => ({
-      service: { get_announcement: () => announcementPromise },
-    }),
-  };
-});
-
-// Stand-in for the lazily-imported Monaco editor: `onMount` fires only when the
-// test calls `mountEditor()`, reproducing the second loading phase.
-let mountEditor: () => void = () => {};
-vi.mock('./BAICodeEditor', async () => {
+vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   return {
-    default: ({ onMount }: { onMount?: (e: unknown, m: unknown) => void }) => {
-      mountEditor = () => onMount?.({}, {});
-      return React.createElement('div', { 'data-testid': 'code-editor' });
-    },
+    ...(await importOriginal<typeof import('backend.ai-ui')>()),
+    BAICodeEditor: () =>
+      React.createElement('div', { 'data-testid': 'code-editor' }),
   };
 });
-
-const renderModal = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  render(
-    <QueryClientProvider client={queryClient}>
-      <AnnouncementEditModal open onRequestClose={vi.fn()} />
-    </QueryClientProvider>,
-  );
-};
 
 const previewLabel = () => screen.getByText('summary.AnnouncementPreview');
 // The two-pane row: label -> column -> row. It carries the visibility gate, and
@@ -63,39 +56,26 @@ const bodyRow = () => previewLabel().parentElement!.parentElement!;
 const publishButton = () =>
   screen.getByRole('button', { name: 'button.Publish' });
 
-describe('AnnouncementEditModal (FR-3723)', () => {
-  beforeEach(() => {
-    announcementPromise = new Promise((res) => {
-      resolveAnnouncement = res;
-    });
+const renderModal = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
   });
+  render(
+    <RelayEnvironmentProvider environment={createMockEnvironment()}>
+      <QueryClientProvider client={queryClient}>
+        <AnnouncementEditModal open onRequestClose={vi.fn()} />
+      </QueryClientProvider>
+    </RelayEnvironmentProvider>,
+  );
+};
 
-  it('shows only the skeleton until both the announcement and the editor are ready', async () => {
+describe('AnnouncementEditModal', () => {
+  it('shows the editor beside the preview once the announcement is read', async () => {
     renderModal();
 
-    // Phase 1 — the announcement request is still in flight. The body is
-    // already mounted, so Monaco's chunk loads in parallel with the query, but
-    // none of it may be visible yet.
-    expect(previewLabel()).not.toBeVisible();
-    expect(publishButton()).toBeDisabled();
-
-    // Phase 2 — data resolved, but Monaco has not mounted yet: the body stays
-    // hidden behind the Skeleton.
-    await act(async () => {
-      resolveAnnouncement({ enabled: true, message: 'hello' });
-      await announcementPromise;
-    });
     await screen.findByTestId('code-editor');
-    expect(previewLabel()).not.toBeVisible();
-    expect(publishButton()).toBeDisabled();
-
-    // Phase 3 — the editor reported ready.
-    act(() => mountEditor());
     expect(previewLabel()).toBeVisible();
-    expect(publishButton()).not.toBeDisabled();
-    // The revealed row must still be a flex container: BAIFlex merges as
-    // `{ display: 'flex', ...style }`, so gating with `undefined` would drop it
-    // and drop the preview below the editor, out of the modal body.
+    expect(publishButton()).not.toHaveAttribute('aria-disabled');
     expect(bodyRow()).toHaveStyle({ display: 'flex' });
   });
 });

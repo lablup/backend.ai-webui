@@ -124,10 +124,11 @@ export async function sweepServices(
  * current tab that is actionable (not in `skip`, carrying the phase's action
  * button, and — when `action.requireEnabled` is set — with that button
  * enabled), or
- * null when none qualifies. The name is read from the row's identicon name cell
- * (`VFolder Identicon <name>`); the identicon is an <img> (no text), so the
- * cell's text content is just the folder name — exactly the string the
- * maintained trash/delete helpers and the "type to confirm" dialog need.
+ * null when none qualifies. The name is read from the row's name cell — the
+ * cell holding the phase's action button. The identicon is an <img> with an
+ * empty alt and the action buttons are icon-only, so the cell's text content
+ * is just the folder name — exactly the string the maintained trash/delete
+ * helpers and the "type to confirm" dialog need.
  *
  * Why the enabled check matters: the broad teardown sweep runs on /data as the
  * regular user, where project-type folders (created by an admin) are visible
@@ -170,8 +171,11 @@ async function firstActionableVFolderName(
   const count = await rows.count();
   for (let i = 0; i < count; i++) {
     const row = rows.nth(i);
+    // The name cell is the one holding the row's action buttons; the
+    // identicon renders `alt=""`, so it no longer names the cell.
     const nameCell = row
-      .getByRole('cell', { name: /VFolder Identicon/ })
+      .getByRole('cell')
+      .filter({ has: page.getByRole('button', { name: action.buttonName }) })
       .first();
     const name = (await nameCell.textContent().catch(() => null))?.trim();
     if (!name || skip.has(name)) continue;
@@ -207,10 +211,8 @@ async function firstActionableVFolderName(
  * data page. Choose `dataPath` to match where the folder is DELETABLE:
  *   - `data`        — personal folders (the regular user data page);
  *   - `admin-data`  — project folders and any folder visible to an admin
- *                     (`AdminVFolderNodeListPage`). Project folders are created
- *                     on `/project-data` but can only be deleted from
- *                     `/admin-data`, which shares the same table component as
- *                     `/data`.
+ *                     (`AdminVFolderNodeListPage`), which shares the same table
+ *                     component as `/data`.
  *
  * Phase 1: Active tab — move each match to Trash and delete it forever.
  * Phase 2: Trash tab — delete forever any remaining orphans (folders a previous,
@@ -352,7 +354,7 @@ export async function cleanupVFolderSafely(
   }
 
   // Fallback B: folder may still be in Active — sweep it out by exact name on
-  // the same data page it was created on (project folders live on project-data).
+  // the given data page.
   try {
     const escaped = folderName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await sweepVFolders(page, new RegExp(escaped, 'i'), dataPath);

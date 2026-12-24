@@ -2,13 +2,27 @@ export { default as BAIImageWithFallback } from './BAIImageWithFallback';
 export type { BAIImageWithFallbackProps } from './BAIImageWithFallback';
 export { default as BAIBadge } from './BAIBadge';
 export type { BAIBadgeProps } from './BAIBadge';
+export { default as BAIBoard, useIsInBAIBoardItem } from './BAIBoard';
+export type {
+  BAIBoardDataType,
+  BAIBoardItem,
+  BAIBoardItemsChangeEvent,
+  BAIBoardProps,
+} from './BAIBoard';
 export { default as BAIBoardItemTitle } from './BAIBoardItemTitle';
 export type { BAIBoardItemTitleProps } from './BAIBoardItemTitle';
 export { default as BAIBulkEditFormItem } from './BAIBulkEditFormItem';
 export type { BAIBulkEditFormItemProps } from './BAIBulkEditFormItem';
 export { default as BAIFlex } from './BAIFlex';
 export type { BAIFlexProps } from './BAIFlex';
+export { default as BAIDynamicList } from './BAIDynamicList';
+export type {
+  BAIDynamicListColumn,
+  BAIDynamicListProps,
+} from './BAIDynamicList';
 export { default as BAICard } from './BAICard';
+export { default as BAICodeEditor } from './BAICodeEditor';
+export type { BAICodeEditorProps } from './BAICodeEditor';
 export type { BAICardProps, BAICardTabItem } from './BAICard';
 export { default as BAITabList } from './BAITabList';
 export type { BAITabListProps } from './BAITabList';
@@ -29,7 +43,11 @@ export type {
   BAIPropertyFilterProps,
   FilterProperty,
 } from './BAIPropertyFilter';
-export { default as BAIGraphQLPropertyFilter } from './BAIGraphQLPropertyFilter';
+export {
+  default as BAIGraphQLPropertyFilter,
+  availableOperatorsOf,
+  graphQLFilterOfConditions,
+} from './BAIGraphQLPropertyFilter';
 export type {
   StringFilter,
   IntFilter,
@@ -69,6 +87,7 @@ export {
 } from './BAISelect';
 export type {
   BAISelectProps,
+  BAISelectOption,
   BAISelectOptionProps,
   BAISelectOptionGroupProps,
 } from './BAISelect';
@@ -79,11 +98,22 @@ export type {
   BAIComplexSelectValue,
   BAILabeledValue,
 } from './BAIComplexSelect';
-export { default as BAINotificationItem } from './BAINotificationItem';
+export { default as BAIEntitySharePermissionSelector } from './BAIEntitySharePermissionSelector';
+export {
+  ENTITY_SHARE_PERMISSION_BITS,
+  ENTITY_SHARE_PERMISSION_PRESETS,
+  normalizeEntitySharePermissionBits,
+  toEntitySharePermissionChoice,
+  useEntitySharePermissionLabels,
+} from './BAIEntitySharePermissionSelector';
 export type {
-  BAINotificationItemProps,
-  BAINotificationItemStyles,
-} from './BAINotificationItem';
+  BAIEntitySharePermissionBit,
+  BAIEntitySharePermissionChoice,
+  BAIEntitySharePermissionPreset,
+  BAIEntitySharePermissionSelectorProps,
+} from './BAIEntitySharePermissionSelector';
+export { default as BAINotificationItem } from './BAINotificationItem';
+export type { BAINotificationItemProps } from './BAINotificationItem';
 export { default as BAIModal } from './BAIModal';
 export type { BAIModalProps } from './BAIModal';
 export { default as BAISkeleton } from './BAISkeleton';
@@ -122,6 +152,7 @@ export type { BAIDynamicUnitInputNumberProps } from './BAIDynamicUnitInputNumber
 export { default as BAIDynamicUnitInputNumberWithSlider } from './BAIDynamicUnitInputNumberWithSlider';
 export type { BAIDynamicUnitInputNumberWithSliderProps } from './BAIDynamicUnitInputNumberWithSlider';
 export { default as BAIAlert } from './BAIAlert';
+export { bannerLiveRole } from './BAIAlert';
 export type { BAIAlertProps } from './BAIAlert';
 export { default as BAIAppShell } from './BAIAppShell';
 export type { BAIAppShellProps, BAIAppShellDrawer } from './BAIAppShell';
@@ -135,11 +166,6 @@ export { default as BAIProjectResourceGroupSelect } from './BAIProjectResourceGr
 export { default as BAITextHighlighter } from './BAITextHighlighter';
 export { default as BAIBooleanToken } from './BAIBooleanToken';
 export type { BAIBooleanTokenProps } from './BAIBooleanToken';
-export {
-  default as BAIUserNodes,
-  availableUserSorterValues,
-} from './BAIUserNodes';
-export type { UserNodeInList } from './BAIUserNodes';
 export {
   default as BAIAdminUserV2Table,
   availableUserV2SorterValues,
@@ -194,6 +220,14 @@ export type {
   BAIProjectResourcePolicyV2TableProps,
   ProjectResourcePolicyV2InList,
 } from './BAIProjectResourcePolicyV2Table';
+export {
+  default as BAIAdminRetentionPolicyTable,
+  availableRetentionPolicySorterValues,
+} from './BAIAdminRetentionPolicyTable';
+export type {
+  BAIAdminRetentionPolicyTableProps,
+  RetentionPolicyInList,
+} from './BAIAdminRetentionPolicyTable';
 export type { BAIUncontrolledInputProps } from './BAIUncontrolledInput';
 export { default as BAIUncontrolledInput } from './BAIUncontrolledInput';
 export { default as BAITokenList } from './BAITokenList';
@@ -204,10 +238,12 @@ export {
   DEPLOYMENT_STOPPED_CATEGORY_STATUSES,
   isDeploymentInProgress,
   DEPLOYMENT_IN_PROGRESS_STATUSES,
+  getDeploymentPauseCause,
 } from './BAIDeploymentStatusBadge';
 export type {
   BAIDeploymentStatusBadgeProps,
   BAIDeploymentStatus,
+  DeploymentPauseCause,
 } from './BAIDeploymentStatusBadge';
 export { default as BAIIntervalView } from './BAIIntervalView';
 export { default as BAIImageMetaIcon } from './BAIImageMetaIcon';
@@ -224,6 +260,14 @@ export type {
 } from './BAIDoubleBadge';
 export { default as BAIProgressWithLabel } from './BAIProgressWithLabel';
 export type { BAIProgressWithLabelProps } from './BAIProgressWithLabel';
+export { default as BAIProgressRing } from './BAIProgressRing';
+export { getVisibleArcRange } from './BAIProgressRing';
+export type { BAIProgressRingProps } from './BAIProgressRing';
+export { default as BAIKernelProgressBreakdown } from './BAIKernelProgressBreakdown';
+export type {
+  BAIKernelProgressBreakdownProps,
+  BAIKernelProgressSegment,
+} from './BAIKernelProgressBreakdown';
 export { default as BAISchedulingResultBadge } from './BAISchedulingResultBadge';
 export type {
   BAISchedulingResultBadgeProps,
@@ -245,8 +289,69 @@ export type {
 } from './BAIResourceUnitGrid';
 export { default as BAIResourceUnitGridSkeleton } from './BAIResourceUnitGridSkeleton';
 export type { BAIResourceUnitGridSkeletonProps } from './BAIResourceUnitGridSkeleton';
+export { default as BAISessionCrowdScene } from './BAISessionCrowdScene';
+export { crowdFigureMoods } from './BAISessionCrowdScene';
+export { default as BAISessionPinwheelMeadow } from './BAISessionPinwheelMeadow';
+export type { BAISessionPinwheelMeadowProps } from './BAISessionPinwheelMeadow';
+export type {
+  BAISessionCrowdSceneProps,
+  BAICrowdFigure,
+  BAICrowdFigureMood,
+  BAICrowdFinder,
+  BAICrowdZone,
+} from './BAISessionCrowdScene';
 export { default as BAISegmentedControlItem } from './BAISegmentedControlItem';
 export type { BAISegmentedControlItemProps } from './BAISegmentedControlItem';
+export { default as BAICheckboxInput } from './BAICheckboxInput';
+export type { BAICheckboxInputProps } from './BAICheckboxInput';
+export {
+  default as BAICheckboxList,
+  BAICheckboxListItem,
+} from './BAICheckboxList';
+export type {
+  BAICheckboxListProps,
+  BAICheckboxListItemProps,
+} from './BAICheckboxList';
+export { default as BAIDateInput } from './BAIDateInput';
+export type { BAIDateInputProps } from './BAIDateInput';
+export { default as BAIDateRangeInput } from './BAIDateRangeInput';
+export type { BAIDateRangeInputProps } from './BAIDateRangeInput';
+export { default as BAIDateTimeRangeInput } from './BAIDateTimeRangeInput';
+export type {
+  BAIDateTimeRangeInputPreset,
+  BAIDateTimeRangeInputProps,
+  BAIDateTimeRangeInputValue,
+} from './BAIDateTimeRangeInput';
+export { default as BAIDateTimeInput } from './BAIDateTimeInput';
+export type { BAIDateTimeInputProps } from './BAIDateTimeInput';
+export { default as BAIFileInput } from './BAIFileInput';
+export type { BAIFileInputProps } from './BAIFileInput';
+export { default as BAIMultiSelector } from './BAIMultiSelector';
+export type { BAIMultiSelectorProps } from './BAIMultiSelector';
+export { default as BAINumberInput } from './BAINumberInput';
+export type { BAINumberInputProps } from './BAINumberInput';
+export { default as BAIPasswordInput } from './BAIPasswordInput';
+export type { BAIPasswordInputProps } from './BAIPasswordInput';
+export { default as BAIRadioList, BAIRadioListItem } from './BAIRadioList';
+export type { BAIRadioListProps, BAIRadioListItemProps } from './BAIRadioList';
+export { default as BAISegmentedControl } from './BAISegmentedControl';
+export type { BAISegmentedControlProps } from './BAISegmentedControl';
+export { default as BAISlider } from './BAISlider';
+export type { BAISliderProps } from './BAISlider';
+export { default as BAISwitch } from './BAISwitch';
+export type { BAISwitchProps } from './BAISwitch';
+export { default as BAITagsInput } from './BAITagsInput';
+export type { BAITagsInputProps } from './BAITagsInput';
+export { default as BAITextArea } from './BAITextArea';
+export type { BAITextAreaProps } from './BAITextArea';
+export { default as BAITextInput } from './BAITextInput';
+export type { BAITextInputProps } from './BAITextInput';
+export { default as BAITimeInput } from './BAITimeInput';
+export type { BAITimeInputProps } from './BAITimeInput';
+export { default as BAITokenizer } from './BAITokenizer';
+export type { BAITokenizerProps } from './BAITokenizer';
+export { default as BAITypeahead } from './BAITypeahead';
+export type { BAITypeaheadProps } from './BAITypeahead';
 export { default as BAIPopconfirm } from './BAIPopconfirm';
 export type { BAIPopconfirmProps } from './BAIPopconfirm';
 export { default as BAIBadgeCount } from './BAIBadgeCount';
@@ -263,20 +368,12 @@ export type {
   BAINotificationSource,
   ToBAINotificationStackItemsOptions,
 } from './BAINotificationStackAdapter';
-export { default as BAIVFolderDeleteButton } from './BAIVFolderDeleteButton';
-export type { BAIVFolderDeleteButtonProps } from './BAIVFolderDeleteButton';
-export { default as BAIVFolderDeleteButtonV2 } from './BAIVFolderDeleteButtonV2';
-export type { BAIVFolderDeleteButtonV2Props } from './BAIVFolderDeleteButtonV2';
 export { default as BAIVFolderIdenticon } from './BAIVFolderIdenticon';
 export type { BAIVFolderIdenticonProps } from './BAIVFolderIdenticon';
 export { default as BAIDrawer } from './BAIDrawer';
 export type { BAIDrawerProps } from './BAIDrawer';
-export { default as BAIDialog } from './BAIDialog';
-export type { BAIDialogProps } from './BAIDialog';
 export { default as BAIAlertDialog } from './BAIAlertDialog';
 export type { BAIAlertDialogProps } from './BAIAlertDialog';
-// `react/`'s `BAIDrawerPortal` joins this stack — one ladder for both (FR-3585).
-export { BAI_MODAL_OPEN_ATTRIBUTE, useDialogLevel } from './dialogLevelStack';
 export * from './Table';
 export * from './fragments';
 export * from './provider';

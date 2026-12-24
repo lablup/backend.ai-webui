@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2e95fe37ba3c51a25c81d5a9b06dfbca>>
+ * @generated SignedSource<<4abac1dd7d57656cd6a962c4336e9fec>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,7 @@ export type ModelCardDeployModalFragment$data = {
   readonly availablePresets: {
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly entityId: string;
         readonly id: string;
         readonly name: string;
         readonly runtimeVariantId: string;
@@ -21,6 +22,7 @@ export type ModelCardDeployModalFragment$data = {
       };
     }>;
   } | null | undefined;
+  readonly entityId: string;
   readonly id: string;
   readonly " $fragmentType": "ModelCardDeployModalFragment";
 };
@@ -36,6 +38,13 @@ var v0 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
 };
 return {
   "argumentDefinitions": [],
@@ -44,9 +53,15 @@ return {
   "name": "ModelCardDeployModalFragment",
   "selections": [
     (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        },
         {
           "kind": "Literal",
           "name": "orderBy",
@@ -80,6 +95,7 @@ return {
               "plural": false,
               "selections": [
                 (v0/*: any*/),
+                (v1/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -106,7 +122,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "availablePresets(orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+      "storageKey": "availablePresets(limit:100,orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
     }
   ],
   "type": "ModelCardV2",
@@ -114,6 +130,6 @@ return {
 };
 })();
 
-(node as any).hash = "59149a747da6a659eb4b7c126a6d89aa";
+(node as any).hash = "437b87751889b219c884a0b4428ddc96";
 
 export default node;

@@ -1,20 +1,22 @@
 import { App } from '../../app-shim';
+import { cssLengthToPx } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { useEventNotStable } from '../../hooks/useEventNotStable';
-import { theme } from '../../theme-shim';
 import BAIButton from '../BAIButton';
 import BAILink from '../BAILink';
 import BAIText from '../BAIText';
 import './BAINameActionCell.css';
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@lablup/ui-common/Button';
 import {
   DropdownMenu,
   type DropdownMenuItemData,
   type DropdownMenuOption,
-} from '@astryxdesign/core/DropdownMenu';
-import { Popover } from '@astryxdesign/core/Popover';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
+} from '@lablup/ui-common/DropdownMenu';
+import { Popover } from '@lablup/ui-common/Popover';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Text } from '@lablup/ui-common/Text';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
+import { useTheme } from '@lablup/ui-common/theme';
 import classNames from 'classnames';
 import { EllipsisVertical } from 'lucide-react';
 import React, { useEffect, useRef, useState, useTransition } from 'react';
@@ -127,11 +129,10 @@ export interface BAINameActionCellProps {
   minVisibleActions?: number;
   /**
    * Width (px) the title keeps before an action may claim space; actions that
-   * no longer fit fold into the more menu. `showActions="always"` only —
-   * hover mode collapses its actions to zero width at rest, so nothing
-   * competes for the title there. The default suits an identifier a few
-   * characters of which already identify the row; raise it where the title is
-   * long and the cell narrow (FR-3926).
+   * no longer fit fold into the more menu. Applies in both modes: hover mode
+   * reserves the actions' width at rest too (#10371). The default suits an
+   * identifier a few characters of which already identify the row; raise it
+   * where the title is long and the cell narrow (FR-3926).
    */
   minTitleWidth?: number;
   /** Disable the overflow More (…) button. Individual menu items remain visible. */
@@ -218,6 +219,7 @@ const ConfirmPopoverButton: React.FC<{
       }
     >
       <BAIButton
+        data-testid={`bai-name-action-${action.key}`}
         type="text"
         size="small"
         icon={action.icon}
@@ -246,7 +248,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
 }) => {
   'use memo';
   const { t } = useBAIi18n();
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   const { modal } = App.useApp();
   const [, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -277,19 +279,24 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
         '.bai-name-action-cell-title-icon',
       );
       const titleIconWidth = titleIcon ? titleIcon.clientWidth : 0;
-      const minTitleReserve = titleIconWidth + token.marginXXS + minTitleWidth;
+      const minTitleReserve =
+        titleIconWidth + cssLengthToPx(token('--spacing-1')) + minTitleWidth;
       // Account for the more button which is always shown when menuOnlyActions exist
       const moreButtonReserve =
         menuOnlyActions.length > 0 ? MORE_BUTTON_WIDTH + ACTIONS_GAP : 0;
-      // Hover mode keeps the whole width: its action group is `max-width: 0`
-      // until the row is hovered, so the title never competes with it at rest.
       const availableWidth =
-        (showActions === 'hover'
-          ? containerWidth
-          : containerWidth - minTitleReserve) - moreButtonReserve;
+        containerWidth - minTitleReserve - moreButtonReserve;
+      // Folding one icon action alone only swaps it for an equally wide More button;
+      // an icon-less action renders as a wider text button, so it may still fold.
+      const settle = (count: number) =>
+        menuOnlyActions.length === 0 &&
+        autoActionCount - count === 1 &&
+        autoActions[count]?.icon
+          ? autoActionCount
+          : count;
 
       if (availableWidth <= 0) {
-        setVisibleCount(Math.max(0, minVisibleActions));
+        setVisibleCount(settle(Math.max(0, minVisibleActions)));
         return;
       }
 
@@ -318,7 +325,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
         }
       }
 
-      setVisibleCount(Math.max(count, minVisibleActions));
+      setVisibleCount(settle(Math.max(count, minVisibleActions)));
     },
   );
 
@@ -340,7 +347,12 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
       ro.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, [autoActionCount, minTitleWidth, calculateVisibleActions]);
+  }, [
+    autoActionCount,
+    menuOnlyActions.length,
+    minTitleWidth,
+    calculateVisibleActions,
+  ]);
 
   const hasOverflow = visibleCount < autoActionCount;
   const visibleActions = autoActions.slice(0, visibleCount);
@@ -353,12 +365,15 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
   const toMenuItem = (
     action: BAINameActionCellAction,
   ): DropdownMenuItemData => ({
-    // FR-3423: a disabled action must still explain itself once it overflows
-    // into this menu. The reason is folded into the label text rather than a
-    // tooltip, which a disabled menu row swallows.
-    label: disabledReason(action.disabled)
-      ? `${action.title} — ${disabledReason(action.disabled)}`
-      : action.title,
+    // A disabled action still explains itself in the menu, as a hover tooltip
+    // on the label (a disabled row does not block pointer events).
+    label: disabledReason(action.disabled) ? (
+      <Tooltip content={disabledReason(action.disabled)} placement="end">
+        <span>{action.title}</span>
+      </Tooltip>
+    ) : (
+      action.title
+    ),
     variant: action.type === 'danger' ? 'destructive' : 'default',
     // Both rows use the same wrapper so the icon box is identical; only the
     // default one needs a colour, a danger row inherits `--color-error`.
@@ -366,7 +381,9 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
       <span
         className="bai-nac-menu-icon"
         style={
-          action.type === 'danger' ? undefined : { color: token.colorInfo }
+          action.type === 'danger'
+            ? undefined
+            : { color: token('--color-info') }
         }
       >
         {action.icon}
@@ -499,7 +516,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
           // (#89001A/#FFC6C1) — which are 4 ramp steps darker than what antd
           // drew and match no antd token. The visible consequence was that the
           // SAME semantic action had two colours: the bulk-selection buttons
-          // kept their inline `token.colorInfo` and stayed #028DF2, while the
+          // kept their inline `token('--color-info')` and stayed #028DF2, while the
           // per-row buttons went through the remap and came out #00458C.
           //
           // The shim's measured antd values close that. `--color-error` happens
@@ -508,10 +525,10 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
           // warning only), so both pairs travel the same way for symmetry.
           style={
             {
-              '--bai-nac-info': token.colorInfo,
-              '--bai-nac-info-bg': token.colorInfoBg,
-              '--bai-nac-error': token.colorError,
-              '--bai-nac-error-bg': token.colorErrorBg,
+              '--bai-nac-info': token('--color-info'),
+              '--bai-nac-info-bg': token('--color-info-bg'),
+              '--bai-nac-error': token('--color-error'),
+              '--bai-nac-error-bg': token('--color-error-bg'),
             } as React.CSSProperties
           }
         >
@@ -539,6 +556,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
             return (
               <BAIButton
                 key={action.key}
+                data-testid={`bai-name-action-${action.key}`}
                 type="text"
                 size="small"
                 icon={action.icon}

@@ -13,7 +13,11 @@ export {
 } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageTagFact } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageNodeSimpleTagV2Props } from './BAIImageNodeSimpleTagV2';
-export { default as BAIArtifactRevisionTable } from './BAIArtifactRevisionTable';
+export {
+  default as BAIArtifactRevisionTable,
+  availableArtifactRevisionSorterKeys,
+  availableArtifactRevisionSorterValues,
+} from './BAIArtifactRevisionTable';
 export type {
   BAIArtifactRevisionTableProps,
   ArtifactRevision,
@@ -70,6 +74,27 @@ export type {
   BAIDeactivateArtifactsModalProps,
   BAIDeactivateArtifactsModalArtifactsFragmentKey,
 } from './BAIDeactivateArtifactsModal';
+export { default as BAIEntityLabelBulkEditButton } from './BAIEntityLabelBulkEditButton';
+export type { BAIEntityLabelBulkEditButtonProps } from './BAIEntityLabelBulkEditButton';
+export { default as BAIEntityLabelSettingModal } from './BAIEntityLabelSettingModal';
+export type {
+  BAIEntityLabelSettingModalProps,
+  BAIEntityLabelSettingModalTarget,
+} from './BAIEntityLabelSettingModal';
+export {
+  default as BAIEntityLabelTokens,
+  entityLabelFilterProperties,
+  formatEntityLabel,
+  toEntityLabelFilter,
+} from './BAIEntityLabelTokens';
+export type {
+  BAIEntityLabel,
+  BAIEntityLabelTokensProps,
+} from './BAIEntityLabelTokens';
+export { default as BAIEntityLabelCell } from './BAIEntityLabelCell';
+export type { BAIEntityLabelCellProps } from './BAIEntityLabelCell';
+export { default as BAIEntityLabelTargetCell } from './BAIEntityLabelTargetCell';
+export type { BAIEntityLabelTargetCellProps } from './BAIEntityLabelTargetCell';
 export { default as BAIActivateArtifactsModal } from './BAIActivateArtifactsModal';
 export type {
   BAIActivateArtifactsModalProps,
@@ -108,13 +133,14 @@ export { default as BAIProjectBulkEditModal } from './BAIProjectBulkEditModal';
 export type { BAIProjectBulkEditModalProps } from './BAIProjectBulkEditModal';
 export { default as BAIAgentTable } from './BAIAgentTable';
 export type { BAIAgentTableProps, AgentNodeInList } from './BAIAgentTable';
-export { default as BAIVFolderSelect } from './BAIVFolderSelect';
+export { default as BAIScopedVFolderSelect } from './BAIScopedVFolderSelect';
 export type {
-  BAIVFolderSelectProps,
-  VFolderNode,
-  BAIVFolderPermission,
-  BAIVFolderSelectRef,
-} from './BAIVFolderSelect';
+  BAIScopedVFolderSelectProps,
+  BAIScopedVFolderSelectRef,
+  ScopedVFolderNode,
+  ScopedVFolderResolution,
+  ScopedVFolderSummary,
+} from './BAIScopedVFolderSelect';
 export { default as BAIVFolderMountConfigInput } from './BAIVFolderMountConfigInput';
 export {
   inputToMountDestination,
@@ -125,10 +151,8 @@ export {
   useVFolderMountConfigFormRule,
 } from './BAIVFolderMountConfigInput';
 export type {
-  AutoMountedFolder,
   BAIVFolderMountConfigInputProps,
   BAIVFolderMountConfigInputRef,
-  LegacyVFolder,
   VFolderMountConfigValue,
   VFolderMountConfigStatusOptions,
   VFolderMountConfigEntryStatus,
@@ -154,12 +178,19 @@ export type {
   BAIRuntimeVariantSelectRef,
   RuntimeVariantNode,
 } from './BAIRuntimeVariantSelect';
-export { default as BAIUserSelect } from './BAIUserSelect';
+export { default as BAIScopedUserSelect } from './BAIScopedUserSelect';
 export type {
-  BAIUserSelectProps,
-  AstryxUserNode,
-  BAIUserSelectRef,
-} from './BAIUserSelect';
+  BAIScopedUserSelectProps,
+  BAIScopedUserSelectFilter,
+  BAIScopedUserSelectRef,
+  BAIScopedUserSelectOption,
+  ScopedUserNode,
+} from './BAIScopedUserSelect';
+export { default as BAIScopedResourceGroupSelect } from './BAIScopedResourceGroupSelect';
+export type {
+  BAIScopedResourceGroupSelectProps,
+  BAIScopedResourceGroupSelectFilter,
+} from './BAIScopedResourceGroupSelect';
 export { default as BAIAdminUserV2Select } from './BAIAdminUserV2Select';
 export type {
   BAIAdminUserV2SelectProps,
@@ -216,12 +247,14 @@ export { default as BAIRuntimeVariantPresetSettingModal } from './BAIRuntimeVari
 export type { BAIRuntimeVariantPresetSettingModalProps } from './BAIRuntimeVariantPresetSettingModal';
 export {
   default as BAIModelDeploymentNodes,
+  availableDeploymentSorterKeys,
   availableDeploymentSorterValues,
 } from './BAIModelDeploymentNodes';
 export type {
   BAIModelDeploymentNodesProps,
   ModelDeploymentNodeInList,
   DeploymentOrderValue,
+  DeploymentSorterKey,
 } from './BAIModelDeploymentNodes';
 export { default as BAIDeploymentTagTokens } from './BAIDeploymentTagTokens';
 export type { BAIDeploymentTagTokensProps } from './BAIDeploymentTagTokens';
@@ -232,7 +265,10 @@ export type {
   BAISchedulingHistoryNodesProps,
   SchedulingHistoryNodeInList,
 } from './BAISchedulingHistoryNodes';
-export { default as BAIAuditLogNodes } from './BAIAuditLogNodes';
+export {
+  default as BAIAuditLogNodes,
+  useAuditLogActionLabel,
+} from './BAIAuditLogNodes';
 export type {
   BAIAuditLogNodesProps,
   AuditLogNodeInList,
@@ -265,11 +301,11 @@ export type {
   BAIStorageHostSelectRef,
   StorageHostNode,
 } from './BAIStorageHostSelect';
-export { default as BAIAdminImageSelect } from './BAIAdminImageSelect';
+export { default as BAIScopedImageSelect } from './BAIScopedImageSelect';
 export type {
-  BAIAdminImageSelectProps,
-  BAIAdminImageSelectRef,
+  BAIScopedImageSelectProps,
+  BAIScopedImageSelectRef,
   AstryxImageV2Node,
-} from './BAIAdminImageSelect';
+} from './BAIScopedImageSelect';
 export { default as BAISubStepNodes } from './BAISubStepNodes';
 export type { BAISubStepNodesProps, SubStepInList } from './BAISubStepNodes';

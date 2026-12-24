@@ -27,7 +27,7 @@ navTitle: 統計
 また、アカウントが作成されてから1週間以内のユーザーについては、1週間の統計が表示されない場合があります。
 :::
 
-![](../images/usage_panel.png)
+![](../images/usage_panel.webp)
 
 <a id="user-session-history"></a>
 
@@ -82,4 +82,4 @@ navTitle: 統計
 
 より詳細な統計情報は、管理者専用のコントロールパネルに表示されます。
 
-![](../images/user_session_history.png)
+![](../images/user_session_history.webp)

@@ -92,6 +92,17 @@ Backend.AI Web UI focuses to
   - Delegate login to web server
   - Support userid / password login
 
+## Supported Browsers
+
+| Browser | Minimum version |
+|---|---|
+| Chrome | 123 |
+| Edge | 123 |
+| Safari (macOS, iOS / iPadOS) | 17.5 |
+| Firefox | 125 |
+
+A browser below this range, or one without the Popover API or CSS `light-dark()`, sees a notice on the loading screen listing these versions, and the Web UI does not load. A **Use anyway** button under the notice lets the user continue after a confirmation, with normal behavior not guaranteed ([ADR 0038](docs/adr/0038-use-anyway-past-the-unsupported-browser-block.md)). The desktop app ships its own engine and is not affected. The range and how it is checked are recorded in [ADR 0037](docs/adr/0037-supported-browser-range-and-load-block.md); the table lives in [`manifest/app.js`](manifest/app.js).
+
 ## Setup Guide
 
 ### Baked versions
@@ -143,7 +154,7 @@ Backend.AI Web UI is built with
 - `react` 19 as library for web UI
 - `vite` 6 as bundler and dev server
 - `relay` / GraphQL as data-fetching layer
-- `@astryxdesign/core` (Astryx) as component library, with StyleX `xstyle` for styling
+- Astryx as component library, imported through `@lablup/ui-common`, with StyleX `xstyle` for styling
 - `jotai` for global UI state management
 - `typescript` for type safety
 - `eslint` 9 (flat config) + `prettier` for code quality
@@ -191,6 +202,25 @@ You must perform first-time compilation for testing. Some additional mandatory p
 $ make compile_wsproxy
 ```
 
+#### User manual screenshots (Git LFS)
+
+The user manual images (anywhere under `packages/backend.ai-webui-docs/src/`) are in
+[Git LFS](https://git-lfs.com). Normal development needs nothing extra: a clone keeps them as
+small pointer files, even with git-lfs installed (`.lfsconfig`). To build the manual or work on
+its screenshots, install git-lfs, set it up once, and fetch the images:
+
+```console
+$ git lfs install --skip-repo
+$ pnpm --filter backend.ai-webui-docs run images:pull
+```
+
+Use `--skip-repo`: Husky owns this repository's hooks, so a plain `git lfs install` stops at
+`Hook already exists: pre-push` (it still sets up the filters). The upload is done by Husky's
+`.husky/pre-push`, which runs `git lfs pre-push`. Then add or replace images and commit and
+push as usual; the images are committed as pointers and `git push` uploads them. A push
+that carries an image committed as raw bytes (added without git-lfs) is refused, with the
+commands that rewrite the commit; every other push goes through, with or without git-lfs.
+
 ### Developing / testing with dev server
 
 On a terminal:
@@ -215,7 +245,7 @@ Safari users (and some corporate networks) need a one-time `/etc/hosts` sync:
 $ sudo pnpm exec portless hosts sync
 ```
 
-If your branch name contains an `FR-XXXX` issue number, the URL is `https://fr-XXXX.localhost:1355`; otherwise Portless picks a branch-derived subdomain. To pin a specific React port, run `PORT=9081 pnpm run dev`. See `DEV_ENVIRONMENT.md` for theme color and troubleshooting.
+If your branch name contains an `FR-XXXX` issue number, the URL is `https://fr-XXXX.localhost:1355` (`gh-N` gives `https://gh-N.localhost:1355` for a GitHub-native issue); otherwise Portless picks a branch-derived subdomain. To pin a specific React port, run `PORT=9081 pnpm run dev`. See `DEV_ENVIRONMENT.md` for theme color and troubleshooting.
 
 ### Commands Reference
 
@@ -275,29 +305,6 @@ On another terminal:
 $ pnpm run test      # Run tests (tests are located in `tests` directory)
 ```
 
-#### Visual Regression test
-
-To perform visual regression tests,
-On a terminal;
-
-```console
-$ pnpm playwright test e2e/visual_regression
-```
-
-You can see screenshots in `e2e/snapshots`.
-
-If you want to update screenshots due to UI changes, On a terminal;
-
-```console
-$ pnpm playwright test e2e/visual_regression --update-snapshots
-```
-
-Also, If you want to see visual regression test report, On a terminal;
-
-```console
-$ pnpm exec playwright show-report
-```
-
 #### Jest test
 
 To perform JavaScript test,
@@ -351,6 +358,12 @@ After installing the extension, add the following configuration to your `./vscod
 }
 ```
 
+### Dependency vulnerability gate
+
+`node scripts/audit-gate.mjs` fails on any high/critical `pnpm audit` advisory in shipped dependencies (production dependencies, plus everything reachable from the root entries listed under `shippedRootEntries`: the Electron package itself and the pkg-built local proxy's requires) that is not listed in `scripts/audit-allowlist.json`. CI runs it on PRs that change dependencies, weekly, and before every release build (`.github/workflows/dependency-audit.yml`).
+
+When it fails, upgrade the dependency. If that is not possible yet, add a reviewed allowlist entry: the GHSA id, the package, a reason, and either an `expires` date with the tracking issue (the gate fails once it passes) or `importers` that limit it to tooling which is never bundled.
+
 ## Serving Guide
 
 ### Preparing bundled source
@@ -368,6 +381,7 @@ $ make bundle
 ```
 
 will generate compiled static web bundle at `./app` directory. Then you can serve the web bundle via webservers.
+It also generates `backend.ai-webui-bundle-<version>-nosourcemap.zip`, the same bundle without source maps, for deployments that must not expose them.
 
 ### Serving with nginx
 
@@ -387,8 +401,20 @@ server {
     root [APP PATH];
     index index.html;
 
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain application/javascript application/json image/svg+xml;
+
     location / {
         try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Only /assets/ is content-hashed; everything else must revalidate.
+    location ^~ /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
     keepalive_timeout 120;
 
@@ -396,6 +422,27 @@ server {
     ssl_certificate_key [CERTIFICATE KEY FILE PATH];
 }
 ```
+
+### Serving the user manual offline
+
+Sites that cannot reach https://webui.docs.backend.ai can serve the manual themselves. Every release carries `backend.ai-webui-docs-<version>.zip`, a static build of that release's manual in all languages that makes no request outside its own directory. Extract it anywhere under a web root, for example next to the WebUI:
+
+```console
+$ scripts/fetch-docs-bundle.sh 26.9.2 [APP PATH]/manual
+```
+
+(or download the zip from the release page and unzip it there). Opening `/manual/` lands on `/manual/<label>/<lang>/`, where `<label>` is `MAJOR.MINOR` for a stable release and `next` for a prerelease, the same path the hosted site uses. With the SPA fallback above, add a location so directory requests reach the manual instead of the WebUI:
+
+```nginx
+    location = /manual {
+        return 301 /manual/;
+    }
+    location /manual/ {
+        try_files $uri $uri/ =404;
+    }
+```
+
+A WebUI that lets you set the manual's root URL should point it at that directory (`https://[SERVER URL]/manual`). Serve the bundle from the same origin as the WebUI: from a different origin it must send `Access-Control-Allow-Origin` for the WebUI's origin, or the WebUI Assistant's manual search (which fetches `search-index.json` and the `.md` pages) fails while help links still work.
 
 ### Building docker image using docker-compose
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8508e0d30e118be1babd0c2b101d2142>>
+ * @generated SignedSource<<d9bd029f8fd29bf5103584f552d81d52>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -227,16 +227,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "b982e031fe7b1ad29f2aa13dcfbaf1d8",
+    "cacheID": "1f62256da213b713e4e83f1a86e26ef0",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalVariantDefaultQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalVariantDefaultQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    defaultModelDefinition @since(version: \"26.8.0\") {\n      models {\n        name\n        modelPath\n        service {\n          command\n          shell\n          port\n          healthCheck {\n            path\n            interval\n            maxRetries\n            maxWaitTime\n            expectedStatusCode\n            initialDelay\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalVariantDefaultQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    defaultModelDefinition {\n      models {\n        name\n        modelPath\n        service {\n          command\n          shell\n          port\n          healthCheck {\n            path\n            interval\n            maxRetries\n            maxWaitTime\n            expectedStatusCode\n            initialDelay\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7d801edfc0a79e2ccabc5d40a37fa110";
+(node as any).hash = "0f304b92652a00f3b9b74378a1ed1622";
 
 export default node;

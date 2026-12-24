@@ -404,7 +404,7 @@ describe('BAIInteractiveLoginButton', () => {
         name: /Sign in with Backend.AI/,
       });
       expect(button).not.toHaveAttribute('aria-busy');
-      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
     });
   });
 

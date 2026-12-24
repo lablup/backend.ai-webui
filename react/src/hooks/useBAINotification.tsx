@@ -4,7 +4,6 @@
  */
 import { useWebUINavigate } from '.';
 import { BAINodeNotificationItemFragment$key } from '../__generated__/BAINodeNotificationItemFragment.graphql';
-import BAIMultiStepNotificationItem from '../components/BAIMultiStepNotificationItem';
 import BAINodeNotificationItem from '../components/BAINodeNotificationItem';
 import { SSEEventHandlerTypes, listenToBackgroundTask } from '../helper';
 import { useBAISettingUserState } from './useBAISetting';
@@ -17,6 +16,7 @@ import * as _ from 'lodash-es';
 import React, {
   Key,
   ReactNode,
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -24,6 +24,11 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { To, createPath } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
+
+// Only multi-step background tasks use it, so it loads with the first one.
+const BAIMultiStepNotificationItem = React.lazy(
+  () => import('../components/BAIMultiStepNotificationItem'),
+);
 
 /**
  * Keys that have already been announced. Its only remaining job is the
@@ -39,7 +44,7 @@ const _activeNotificationKeys: Key[] = [];
  * repo). Only the fields call sites actually set are kept; anything else
  * antd's toast accepted was never reaching a renderer.
  */
-export interface BAINotificationArgs {
+interface BAINotificationArgs {
   /** Headline. */
   title?: ReactNode;
   /** @deprecated antd's pre-v6 name for `title`; most call sites still use it. */
@@ -120,16 +125,16 @@ interface NotificationOptions {
   skipOverrideByStatus?: boolean;
 }
 
-export type NotificationStateForOnChange = Partial<
+type NotificationStateForOnChange = Partial<
   Omit<NotificationState, 'key' | 'created'>
 >;
 
-export const notificationListState = atom<NotificationState[]>([]);
+const notificationListState = atom<NotificationState[]>([]);
 
 export const CLOSING_DURATION = 4; //second
 
 /** How many notices float at once (FR-3829). The rest wait in the drawer. */
-export const MAX_VISIBLE_NOTIFICATIONS = 3;
+const MAX_VISIBLE_NOTIFICATIONS = 3;
 
 /**
  * Custom hook that returns the BAI notification state.
@@ -220,11 +225,13 @@ export const BAINotificationStackHost: React.FC = () => {
           nodeFrgmt={notification.node}
         />
       ) : notification.multiStep ? (
-        <BAIMultiStepNotificationItem
-          notification={notification}
-          onRetry={notification.onRetry ?? undefined}
-          onCancel={notification.onCancel ?? undefined}
-        />
+        <Suspense fallback={null}>
+          <BAIMultiStepNotificationItem
+            notification={notification}
+            onRetry={notification.onRetry ?? undefined}
+            onCancel={notification.onCancel ?? undefined}
+          />
+        </Suspense>
       ) : null,
     // Only the general notice needs the disclosure wired here — the two
     // renderers above draw their own `extraDescription`.

@@ -1,30 +1,49 @@
-// e2e/utils/classes/AdminModelCardPage.ts
-import { webuiEndpoint } from '../test-util';
+import { navigateTo, webuiEndpoint } from '../test-util';
 import { expect, Locator, Page } from '@playwright/test';
 
-/**
- * Page Object Model for the Admin Model Card Management page.
- * Route: /admin-deployments?tab=model-store-management
- * Requires: superadmin login
- */
+/** App path of the Admin Model Card tab (the non-redirecting admin route). */
+export const ADMIN_MODEL_CARD_PATH =
+  'admin/deployments?tab=model-store-management';
+
+/** Page Object Model for the Admin Model Card tab; requires a superadmin. */
 export class AdminModelCardPage {
   readonly page: Page;
   readonly url: string;
 
   constructor(page: Page) {
     this.page = page;
-    this.url = `${webuiEndpoint}/admin-deployments?tab=model-store-management`;
+    this.url = new URL(ADMIN_MODEL_CARD_PATH, webuiEndpoint).toString();
   }
 
-  // ── Navigation ──────────────────────────────────────────────────────────
-
+  /** Opens the tab; also completes a deferred `loginAs*` on the way. */
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
+    await navigateTo(this.page, ADMIN_MODEL_CARD_PATH);
     await this.waitForTableLoad();
   }
 
   async waitForTableLoad(): Promise<void> {
     await this.getCreateModelCardButton().waitFor({ state: 'visible' });
+  }
+
+  /** Opens the tab through the legacy `/admin-deployments` index URL and checks the redirect keeps `?tab=`. */
+  async gotoViaLegacyUrl(): Promise<void> {
+    await navigateTo(this.page, 'admin-deployments?tab=model-store-management');
+    await expect(this.page).toHaveURL(
+      /\/admin\/deployments\?tab=model-store-management/,
+    );
+    await this.waitForTableLoad();
+  }
+
+  /** Whether the list spans more than one page (10 rows), read once rows show. */
+  async spansSeveralPages(): Promise<boolean> {
+    await expect(this.getDataRows().first()).toBeVisible({ timeout: 15000 });
+    if ((await this.getPaginationInfo().count()) === 0) return false;
+    const total = Number(
+      (await this.getPaginationInfo().textContent())?.match(
+        /of (\d+) items/,
+      )?.[1] ?? 0,
+    );
+    return total > 10;
   }
 
   // ── Table locators ───────────────────────────────────────────────────────
@@ -98,11 +117,19 @@ export class AdminModelCardPage {
   }
 
   async applyNameFilter(value: string): Promise<void> {
-    // PowerSearch has no submit button — typing opens a quoted free-text
-    // suggestion, and clicking it commits the condition.
-    await this.getFilterSearchInput().fill(value);
-    await this.getFilterSearchResultOption(value).click();
-    await this.page.waitForURL(new RegExp(`filter=`));
+    // PowerSearch commits the quoted free-text suggestion on click. Retry until
+    // the URL filter holds the value, and never type again once it does.
+    const option = this.getFilterSearchResultOption(value);
+    const isApplied = () =>
+      (new URL(this.page.url()).searchParams.get('filter') ?? '').includes(
+        value,
+      );
+    await expect(async () => {
+      if (isApplied()) return;
+      await this.getFilterSearchInput().fill(value);
+      await option.click({ timeout: 3000 });
+      await expect.poll(isApplied, { timeout: 5000 }).toBe(true);
+    }).toPass({ timeout: 30000 });
   }
 
   async clearFilter(): Promise<void> {
@@ -149,7 +176,8 @@ export class AdminModelCardPage {
   }
 
   getSelectionLabel(): Locator {
-    return this.page.getByText(/\d+ selected/);
+    // Anchored: a closed bulk dialog stays in the DOM with "… 2 selected …".
+    return this.page.getByText(/^\d+ selected$/);
   }
 
   getBulkDeleteButton(): Locator {
@@ -158,7 +186,7 @@ export class AdminModelCardPage {
     // name is the generic "Action" placeholder (`BAIButton.tsx`), not
     // "delete" — key on the trash icon, as `bulk-user-creation.spec.ts` does.
     return this.page
-      .getByText(/\d+ selected/)
+      .getByText(/^\d+ selected$/)
       .locator('..')
       .locator('..')
       .getByRole('button', { name: 'Action', exact: true })
@@ -192,10 +220,9 @@ export class AdminModelCardPage {
   }
 
   getCreateModalVFolderSelect(): Locator {
-    // The VFolder picker is Astryx `ComplexSelector` (`aria-haspopup="dialog"`),
-    // which renders role="button" (not "combobox") with its accessible name
-    // taken from the field label via `aria-labelledby`.
-    return this.getCreateModal().getByRole('button', {
+    // The VFolder picker is Astryx `ComplexSelector`: a role="combobox"
+    // trigger named by the field label.
+    return this.getCreateModal().getByRole('combobox', {
       name: 'Model Storage Folder',
     });
   }
@@ -246,7 +273,7 @@ export class AdminModelCardPage {
       name: 'Change Project',
     });
     const plusButton = modal
-      .locator('[data-bai-form-item]')
+      .locator('.uic-form-item')
       .filter({ hasText: 'Model Storage Folder' })
       .getByRole('button', { name: 'Action', exact: true });
 
@@ -310,7 +337,7 @@ export class AdminModelCardPage {
       .toBeVisible({ timeout: 5000 })
       .catch(() => {});
     await folderDialog
-      .locator('[data-bai-form-item]')
+      .locator('.uic-form-item')
       .filter({ hasText: 'Folder name' })
       .getByRole('textbox')
       .fill(folderName);
@@ -325,13 +352,13 @@ export class AdminModelCardPage {
     // re-open the VFolder dropdown and explicitly select the newly-created folder by name.
     // This ensures the form field has the correct VirtualFolderNode GlobalID value.
     const vfolderFormItem = modal
-      .locator('[data-bai-form-item]')
+      .locator('.uic-form-item')
       .filter({ hasText: 'Model Storage Folder' });
-    // The picker is Astryx `ComplexSelector`: its trigger is role="button"
+    // The picker is Astryx `ComplexSelector`: its trigger is role="combobox"
     // (named after the field label via `aria-labelledby`), and opening it
     // pops a nested role="dialog" (also named after the field label)
     // containing a search box and a role="listbox" of role="option" rows.
-    const vfolderTrigger = vfolderFormItem.getByRole('button', {
+    const vfolderTrigger = vfolderFormItem.getByRole('combobox', {
       name: 'Model Storage Folder',
     });
 
@@ -386,17 +413,17 @@ export class AdminModelCardPage {
       await this.createNewFolderViaPlus(fields.createNewFolderName);
     } else {
       // Select an existing VFolder: use specified title or pick the first available option.
-      // The picker is Astryx `ComplexSelector` — its role="button" trigger
+      // The picker is Astryx `ComplexSelector` — its role="combobox" trigger
       // (named after the field label) opens a nested role="dialog" holding a
       // search box and a role="listbox" of role="option" rows.
       const vfolderFormItem = modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Model Storage Folder' });
-      const vfolderTrigger = vfolderFormItem.getByRole('button', {
+      const vfolderTrigger = vfolderFormItem.getByRole('combobox', {
         name: 'Model Storage Folder',
       });
       await vfolderTrigger.click();
-      // Wait for the VFolder query to load options (BAIVFolderSelect uses network-only fetch on open)
+      // Wait for the VFolder query to load options (the folder select reads its options only once open)
       const dropdown = this.page.getByRole('dialog', {
         name: 'Model Storage Folder',
       });
@@ -406,6 +433,11 @@ export class AdminModelCardPage {
         timeout: 10000,
       });
       if (fields.vfolderTitle) {
+        // The list is paged; narrow it so the folder is on the first page.
+        const search = dropdown.getByRole('combobox', {
+          name: 'Search options',
+        });
+        if ((await search.count()) > 0) await search.fill(fields.vfolderTitle);
         // Same trailing-id accessible-name shape as createNewFolderViaPlus —
         // anchor on the title as a prefix rather than an exact match.
         await dropdown
@@ -424,63 +456,63 @@ export class AdminModelCardPage {
       // In antd v6, Form.Item tooltip icons contribute to the accessible name.
       // Use the form item container to locate the textbox by label text instead.
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Author' })
         .getByRole('textbox')
         .fill(fields.author);
     }
     if (fields.title) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Title' })
         .getByRole('textbox')
         .fill(fields.title);
     }
     if (fields.modelVersion) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Model Version' })
         .getByRole('textbox')
         .fill(fields.modelVersion);
     }
     if (fields.description) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Description' })
         .getByRole('textbox')
         .fill(fields.description);
     }
     if (fields.task) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Task' })
         .getByRole('textbox')
         .fill(fields.task);
     }
     if (fields.category) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Category' })
         .getByRole('textbox')
         .fill(fields.category);
     }
     if (fields.architecture) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'Architecture' })
         .getByRole('textbox')
         .fill(fields.architecture);
     }
     if (fields.license) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'License' })
         .getByRole('textbox')
         .fill(fields.license);
     }
     if (fields.readme) {
       await modal
-        .locator('[data-bai-form-item]')
+        .locator('.uic-form-item')
         .filter({ hasText: 'README.md' })
         .getByRole('textbox')
         .fill(fields.readme);
@@ -490,7 +522,7 @@ export class AdminModelCardPage {
     // Access Level is a plain Astryx `Selector` (role="combobox" trigger,
     // role="listbox"/"option" popup) — unlike the VFolder `ComplexSelector`.
     await modal
-      .locator('[data-bai-form-item]')
+      .locator('.uic-form-item')
       .filter({ hasText: 'Access Level' })
       .getByRole('combobox')
       .click();

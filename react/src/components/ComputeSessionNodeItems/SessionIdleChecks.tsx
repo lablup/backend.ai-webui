@@ -7,7 +7,7 @@ import { SessionReclamationStatusCellFragment$key } from '../../__generated__/Se
 import { formatDurationAsDays } from '../../helper';
 import SessionReclamationStatusCell from './SessionReclamationStatusCell';
 import { getOverallReclamation } from './SessionReclamationStatusPopover';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import {
   useMemoizedJSONParse,
@@ -123,6 +123,7 @@ const SessionIdleCheckItem: React.FC<{
   // as wall-clock time advances. `idle_checks` returns the remaining seconds
   // relative to fetch time, so the deadline is only recomputed when that value
   // changes (e.g. on refetch), not on every one-second interval tick.
+  // eslint-disable-next-line bai/no-manual-memoization -- reads the current time; must be recomputed only when `remaining` changes
   const deadline = useMemo(
     () => dayjs().add(remaining, 'second').toISOString(),
     [remaining],

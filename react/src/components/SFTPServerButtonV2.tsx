@@ -18,16 +18,16 @@ import {
   useStartSession,
 } from '../hooks/useStartSession';
 import { useVHostInfo } from '../hooks/useVHostInfo';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { ProjectContext, ProjectContextOrNull } from '../types/projectContext';
 import { openSFTPFailureModal } from './sftpFailureModal';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
+import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIButton,
   BAIButtonProps,
-  toLocalId,
   useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
@@ -47,6 +47,8 @@ interface SFTPServerButtonV2Props extends BAIButtonProps {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the button is disabled and shows this as its reason. */
+  disabledReason?: string;
 }
 
 const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
@@ -54,6 +56,7 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
   vfolderNodeFrgmt,
   project,
   noProjectTooltip,
+  disabledReason,
   ...buttonProps
 }) => {
   'use memo';
@@ -93,6 +96,7 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
       showTitle={showTitle}
       vfolderNodeFrgmt={vfolderNodeFrgmt}
       project={project}
+      disabledReason={disabledReason}
       {...buttonProps}
     />
   );
@@ -102,11 +106,18 @@ interface SFTPServerButtonWithProjectProps extends BAIButtonProps {
   showTitle: boolean;
   vfolderNodeFrgmt: SFTPServerButtonV2Fragment$key;
   project: ProjectContext;
+  disabledReason?: string;
 }
 
 const SFTPServerButtonWithProject: React.FC<
   SFTPServerButtonWithProjectProps
-> = ({ showTitle, vfolderNodeFrgmt, project, ...buttonProps }) => {
+> = ({
+  showTitle,
+  vfolderNodeFrgmt,
+  project,
+  disabledReason,
+  ...buttonProps
+}) => {
   'use memo';
 
   const { logger } = useBAILogger();
@@ -117,6 +128,7 @@ const SFTPServerButtonWithProject: React.FC<
   const buildProjectPath = useProjectPath();
 
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentDomain = useCurrentDomainValue();
   const currentUserAccessKey = baiClient?._config?.accessKey;
   const { unitedAllowedPermissionByVolume } =
@@ -139,6 +151,7 @@ const SFTPServerButtonWithProject: React.FC<
     graphql`
       fragment SFTPServerButtonV2Fragment on VFolder {
         id
+        entityId
         host
         metadata {
           name
@@ -160,7 +173,9 @@ const SFTPServerButtonWithProject: React.FC<
   );
 
   const getTooltipTitle = () => {
-    if (!hasAccessPermission) {
+    if (disabledReason) {
+      return disabledReason;
+    } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (_.isEmpty(sftpScalingGroupsByProject)) {
       return t('data.explorer.NoSFTPSupportingScalingGroup');
@@ -173,13 +188,13 @@ const SFTPServerButtonWithProject: React.FC<
 
   // Helper to create launcher value for SFTP session
   const createSftpLauncherValue = (): StartSessionWithDefaultValue => ({
-    sessionName: `sftp-${toLocalId(vfolderNode?.id || '')}`,
+    sessionName: `sftp-${vfolderNode.entityId}`,
     sessionType: 'system',
-    ...(baiClient._config?.systemSSHImage &&
-    baiClient._config?.allow_manual_image_name_for_session
+    ...(loginConfig.systemSSHImage &&
+    loginConfig.allow_manual_image_name_for_session
       ? {
           environments: {
-            manual: baiClient._config.systemSSHImage,
+            manual: loginConfig.systemSSHImage,
           },
         }
       : {
@@ -191,7 +206,7 @@ const SFTPServerButtonWithProject: React.FC<
     cluster_size: 1,
     vfolderMounts: [
       {
-        vfolderId: toLocalId(vfolderNode?.id || ''),
+        vfolderId: vfolderNode.entityId,
         name: vfolderNode?.metadata.name,
       },
     ],
@@ -215,7 +230,8 @@ const SFTPServerButtonWithProject: React.FC<
           disabled={
             _.isEmpty(sftpScalingGroupsByProject) ||
             !systemSSHImage ||
-            !hasAccessPermission
+            !hasAccessPermission ||
+            !!disabledReason
           }
           // MAPPING §5: antd `Image preview={false}` is not a Thumbnail or a
           // Lightbox — with the preview off it is a plain 18px inline glyph,
@@ -233,6 +249,7 @@ const SFTPServerButtonWithProject: React.FC<
               ...createSftpLauncherValue(),
               // Pin the session to exactly the passed project (FR-3412).
               projectName: project.name,
+              projectId: project.id,
             };
             await startSessionWithDefault(sftpSessionConf)
               .then((results) => {
@@ -240,7 +257,7 @@ const SFTPServerButtonWithProject: React.FC<
                   // set notification key for handling duplicate session creation
                   upsertSessionNotification(results.fulfilled, [
                     {
-                      key: `sftp-${toLocalId(vfolderNode?.id || '')}`,
+                      key: `sftp-${vfolderNode.entityId}`,
                     },
                   ]);
                 }
@@ -290,7 +307,8 @@ const SFTPServerButtonWithProject: React.FC<
             isDisabled:
               _.isEmpty(sftpScalingGroupsByProject) ||
               !systemSSHImage ||
-              !hasAccessPermission,
+              !hasAccessPermission ||
+              !!disabledReason,
           }}
           hasChevron={false}
           alignment="end"

@@ -8,15 +8,12 @@ import {
   usePinnedSessionHistory,
   useRecentSessionHistory,
 } from '../hooks/useRecentSessionHistory';
-import {
-  ResourceNumbersOfSession,
-  SessionLauncherFormValue,
-} from '../pages/SessionLauncherPage';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Token } from '@astryxdesign/core/Token';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
+import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
+import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIImageMetaIcon,
   BAIQuestionIconWithTooltip,
@@ -25,6 +22,7 @@ import {
   BAITable,
   BAIFlex,
   BAILink,
+  BAITextInput,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -63,6 +61,7 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
     value: string;
   } | null>(null);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- no 'use memo' here: it would freeze the relative creation times while the modal stays mounted
   const parsedSessionHistory: Array<ParsedSessionHistory> = useMemo(() => {
     const parseToFormValues = (history: SessionHistory, isPinned: boolean) => {
       const params = new URLSearchParams(history.params);
@@ -137,7 +136,8 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
                 </BAIFlex>
               ),
               dataIndex: 'pinned',
-              width: 40,
+              // Room for the header's pin and help icons; at 40px the help icon was cut off.
+              width: 64,
               render: (_value, record) => {
                 const isPinned = !!record.pinned;
                 const isHovered = hoverRowKey === record.id;
@@ -192,9 +192,8 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
                 // IconButton — antd Typography's editable behaviour has no
                 // Astryx destination (MAPPING.md §3.4).
                 return editingRow?.id === record.id ? (
-                  <TextInput
-                    label={t('data.folders.Rename')}
-                    isLabelHidden
+                  <BAITextInput
+                    aria-label={t('data.folders.Rename')}
                     value={editingRow.value}
                     onChange={(value) =>
                       setEditingRow({ id: record.id, value })

@@ -3,15 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
-import { theme } from '../theme-shim';
-import { Tooltip } from '@astryxdesign/core/Tooltip';
 import {
   BAIFlex,
   BAIIconWithTooltip,
   BAISelect,
   BAISelectProps,
+  useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Info, ShieldUser } from 'lucide-react';
@@ -32,8 +30,13 @@ export interface ProjectSelectProps extends BAISelectProps {
   disableDefaultFilter?: boolean;
   lockedProjectTypes?: string[];
   /** The user's personal project, which the domain's option list never
-   * contains; shown as a locked option. */
+   * contains. */
   personalProject?: { id: string; name: string };
+  /** Whether the personal project is a locked option. Defaults to true. */
+  lockPersonalProject?: boolean;
+  /** Label the personal project "My Project" instead of its name; only for
+   * the signed-in user's own personal project. */
+  labelPersonalProjectAsMine?: boolean;
   'aria-label'?: string;
 }
 
@@ -43,14 +46,20 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   disableDefaultFilter,
   lockedProjectTypes,
   personalProject,
+  lockPersonalProject = true,
+  labelPersonalProjectAsMine,
   'aria-label': ariaLabel,
   ...selectProps
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = theme.useToken();
 
-  const [value, setValue] = useControllableState_deprecated(selectProps);
+  // An undefined `value` leaves the select uncontrolled.
+  const [value, setValue] = useControllableValue(
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
+  );
   const { projectAdminIds } = useCurrentUserProjectRoles();
   // Shared accessible-project source (FR-3388): the same hook backs
   // `useUrlProjectValidity`, so the selector and URL validation cannot
@@ -121,44 +130,40 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
           const isAdmin = !!project?.id && projectAdminIds.includes(project.id);
           const isPersonal =
             !!personalProject && project?.id === personalProject.id;
-          // Fills the option row so the whole item opens the hint; `pointerEvents`
-          // covers single mode, whose disabled Item sets `none` (FR-3837).
+          const isLockedPersonal = lockPersonalProject && isPersonal;
+          const displayName =
+            labelPersonalProjectAsMine && isPersonal
+              ? t('projectSelect.MyProject')
+              : project?.name;
           const row = (
-            <BAIFlex
-              gap={token.marginXS}
-              align="center"
-              style={
-                isPersonal ? { flexGrow: 1, pointerEvents: 'auto' } : undefined
-              }
-            >
-              <span>{project?.name}</span>
+            <BAIFlex gap="xs" align="center">
+              <span>{displayName}</span>
               {isAdmin && (
                 <BAIIconWithTooltip
                   content={t('projectSelect.ProjectAdminBadge')}
                   focusable={false}
                   icon={<ShieldUser />}
+                  // The icon's Text uses `--color-text-secondary`; follow the name's color instead.
+                  style={
+                    {
+                      '--color-text-secondary': 'currentColor',
+                    } as React.CSSProperties
+                  }
                 />
               )}
             </BAIFlex>
           );
           return {
-            label: isPersonal ? (
-              <Tooltip
-                content={t('projectSelect.PersonalProjectCannotBeRemoved')}
-              >
-                {row}
-              </Tooltip>
-            ) : isAdmin ? (
-              row
-            ) : (
-              project?.name
-            ),
+            label: isAdmin ? row : displayName,
             value: project?.id,
             projectId: project?.id,
             projectResourcePolicy: project?.resource_policy,
             projectName: project?.name,
-            disabled:
-              isPersonal || lockedProjectIds.includes(project?.id ?? ''),
+            disabled: isLockedPersonal
+              ? { reason: t('projectSelect.PersonalProjectCannotBeRemoved') }
+              : lockedProjectIds.includes(project?.id ?? '')
+                ? { reason: t('projectSelect.LockedProjectCannotBeRemoved') }
+                : false,
           };
         }),
       };
@@ -178,6 +183,8 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
       }}
       placeholder={t('storageHost.quotaSettings.SelectProject')}
       popupMatchSelectWidth={false}
+      // Renders a rich option row (e.g. the Project Admin shield) on the closed trigger too.
+      optionLabelProp="children"
       {...selectProps}
       value={value}
       showSearch={{

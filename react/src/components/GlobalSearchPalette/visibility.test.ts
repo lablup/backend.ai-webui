@@ -31,8 +31,8 @@ const hits = buildHits({
 
 const makeCtx = (overrides: Partial<SearchContext> = {}): SearchContext => ({
   isSuperAdmin: false,
-  supports: () => false,
-  config: { fasttrackEndpoint: null },
+  isManagerVersionCompatibleWith: () => false,
+  config: { fasttrackEndpoint: null, isHelpHidden: false },
   visibleMenuKeys: new Set(allMenuKeys),
   disabledMenuKeys: new Set(),
   blockedMenuKeys: new Set(),
@@ -93,7 +93,7 @@ describe('isHitVisible', () => {
     expect(isHitVisible(hitById('page:/usersettings'), ctx)).toBe(false);
     expect(
       isHitVisible(
-        hitById('setting:/usersettings#userSettings.AutoLogout'),
+        hitById('setting:/usersettings#userSettings.AutomaticUpdateCheck'),
         ctx,
       ),
     ).toBe(false);
@@ -116,7 +116,9 @@ describe('isHitVisible', () => {
     const ctx = makeCtx({
       visibleMenuKeys: new Set(_.without(allMenuKeys, 'usersettings')),
     });
-    const settingHit = hitById('setting:/usersettings#userSettings.AutoLogout');
+    const settingHit = hitById(
+      'setting:/usersettings#userSettings.AutomaticUpdateCheck',
+    );
     // Whitelisted globally, so the page gate is not what hides it.
     expect(isHitVisible(settingHit, ctx)).toBe(true);
     expect(
@@ -128,28 +130,19 @@ describe('isHitVisible', () => {
   });
 
   it.each([
-    [
-      'tab:/project/:projectName/statistics?tab=user-session-history',
-      'user-metrics',
-      false,
-    ],
-    [
-      'tab:/admin/deployments?tab=prometheus-preset',
-      'prometheus-query-preset',
-      false,
-    ],
-    [
-      'tab:/admin/deployments?tab=deployment-presets',
-      'deployment-preset',
-      false,
-    ],
-  ])('gates %s on supports(%s)', (id, feature, isSuperAdmin) => {
-    const hit = hitById(id);
-    expect(isHitVisible(hit, makeCtx({ isSuperAdmin }))).toBe(false);
+    'tab:/admin/deployments?tab=prometheus-preset',
+    'tab:/admin/deployments?tab=deployment-presets',
+  ])('does not gate %s on the manager version', (id) => {
+    expect(isHitVisible(hitById(id), makeCtx())).toBe(true);
+  });
+
+  it('does not gate the user session history tab', () => {
     expect(
       isHitVisible(
-        hit,
-        makeCtx({ isSuperAdmin, supports: (f) => f === feature }),
+        hitById(
+          'tab:/project/:projectName/statistics?tab=user-session-history',
+        ),
+        makeCtx(),
       ),
     ).toBe(true);
   });
@@ -164,7 +157,7 @@ describe('isHitVisible', () => {
     expect(
       isHitVisible(hitById('tab:/admin/environment?tab=image'), makeCtx()),
     ).toBe(true);
-    expect(_.size(TAB_GATES)).toBe(4);
+    expect(_.size(TAB_GATES)).toBe(1);
   });
 
   it('lets actions bring their own gate', () => {

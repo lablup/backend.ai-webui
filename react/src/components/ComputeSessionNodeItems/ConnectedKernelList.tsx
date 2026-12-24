@@ -8,10 +8,11 @@ import {
 } from '../../__generated__/ConnectedKernelListFragment.graphql';
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
 // import BAIPropertyFilter from '../BAIPropertyFilter';
-import ContainerLogModal from './ContainerLogModal';
-import { Badge } from '@astryxdesign/core/Badge';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Text } from '@astryxdesign/core/Text';
+import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
+import ContainerLogModal from './ContainerLogModalLazy';
+import { Badge } from '@lablup/ui-common/Badge';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
 import {
   badgeVariantForStatus,
   filterOutEmpty,
@@ -26,7 +27,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ScrollTextIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -44,6 +45,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
   kernelsFrgmt,
   sessionFrgmtForLogModal,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const [kernelIdForLogModal, setKernelIdForLogModal] = useState<string>();
 
@@ -76,6 +78,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
               variant="ghost"
               size="sm"
               icon={<ScrollTextIcon />}
+              isDisabled={isNotYetAllocatedSession(record.status ?? '')}
               label={t('session.SeeContainerLogs')}
               tooltip={t('session.SeeContainerLogs')}
               onClick={() => {
@@ -136,12 +139,10 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     },
   ]);
 
-  const sortedKernels = useMemo(() => {
-    return _.orderBy(filterOutNullAndUndefined(kernelNodes), [
-      'cluster_role',
-      'cluster_idx',
-    ] as Array<keyof Kernel>);
-  }, [kernelNodes]);
+  const sortedKernels = _.orderBy(filterOutNullAndUndefined(kernelNodes), [
+    'cluster_role',
+    'cluster_idx',
+  ] as Array<keyof Kernel>);
   return (
     <>
       {/* TODO: implement filter when compute_session_node query supports filter */}

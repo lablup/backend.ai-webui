@@ -3,18 +3,20 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentPresetDetailModalFragment$key } from '../__generated__/DeploymentPresetDetailModalFragment.graphql';
-import { ResourceNumbersOfSession } from '../pages/SessionLauncherPage';
-import { ResourceAllocationFormValue } from './SessionFormItems/ResourceAllocationFormItems';
-import { Heading } from '@astryxdesign/core/Heading';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Text } from '@astryxdesign/core/Text';
+import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
+import type { ResourceAllocationFormValue } from './SessionFormItems/ResourceAllocationFormItems';
+import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAICard,
+  BAIEntityLabelTargetCell,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
   BAIText,
+  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,11 +42,13 @@ const DeploymentPresetDetailModal: React.FC<
   'use memo';
 
   const { t } = useTranslation();
+  const isLabelable = useIsLabelableEntityType('deployment_preset');
 
   const preset = useFragment(
     graphql`
       fragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {
         id
+        entityId
         name
         description
         runtimeVariantId
@@ -65,7 +69,7 @@ const DeploymentPresetDetailModal: React.FC<
             value
           }
         }
-        image @since(version: "26.4.4") {
+        image {
           id
           identity {
             canonicalName
@@ -87,7 +91,7 @@ const DeploymentPresetDetailModal: React.FC<
           revisionHistoryLimit
           deploymentStrategy
         }
-        presetValues @since(version: "26.4.4rc9") {
+        presetValues {
           presetId
           value
         }
@@ -96,8 +100,7 @@ const DeploymentPresetDetailModal: React.FC<
             name
             service {
               healthCheck {
-                # TODO: change to "26.4.4" once the 26.4.4 release is out
-                enable @since(version: "26.4.4rc7")
+                enable
                 interval
                 path
                 maxRetries
@@ -113,8 +116,7 @@ const DeploymentPresetDetailModal: React.FC<
     presetFrgmt ?? null,
   );
 
-  // `image` is gated by @since(26.4.4); on older managers it is null, so the
-  // Image row falls back to "-". This replaces the previous secondary
+  // The Image row falls back to "-" when `image` does not resolve. This replaces the previous secondary
   // useImageCanonicalName(imageId) lookup now that the preset exposes the
   // resolved image directly (BA-5952).
   const imageCanonicalName = preset?.image?.identity?.canonicalName;
@@ -126,9 +128,7 @@ const DeploymentPresetDetailModal: React.FC<
   const healthCheck = preset?.modelDefinition?.models?.find(
     (m) => m.service?.healthCheck,
   )?.service?.healthCheck;
-  // On 26.4.4rc7+ `enable` is authoritative; on older managers `enable` is
-  // stripped (undefined), so fall back to presence of the object.
-  const isHealthCheckEnabled = healthCheck?.enable ?? !!healthCheck;
+  const isHealthCheckEnabled = healthCheck?.enable ?? false;
   const hasServiceConfig = (preset?.modelDefinition?.models?.length ?? 0) > 0;
 
   return (
@@ -150,22 +150,33 @@ const DeploymentPresetDetailModal: React.FC<
           {preset.description && (
             <Text color="secondary">{preset.description}</Text>
           )}
+          {isLabelable && (
+            <BAIMetadataList columns={1}>
+              <BAIMetadataListItem label={t('entityLabel.Labels')}>
+                <BAIEntityLabelTargetCell
+                  entityType="deployment_preset"
+                  entityId={preset.entityId}
+                  name={preset.name}
+                />
+              </BAIMetadataListItem>
+            </BAIMetadataList>
+          )}
           <BAICard
             size="small"
             title={t('adminDeploymentPreset.SectionImage')}
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={1}>
-              <MetadataListItem label={t('adminDeploymentPreset.Image')}>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Image')}>
                 {imageCanonicalName ? (
                   <BAIText copyable>{imageCanonicalName}</BAIText>
                 ) : (
                   '-'
                 )}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.Runtime')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Runtime')}>
                 {preset.runtimeVariant?.name ?? preset.runtimeVariantId}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           <BAICard
@@ -174,12 +185,16 @@ const DeploymentPresetDetailModal: React.FC<
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={2}>
-              <MetadataListItem label={t('adminDeploymentPreset.ClusterMode')}>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.ClusterMode')}
+              >
                 {preset.cluster?.clusterMode || '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.ClusterSize')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.ClusterSize')}
+              >
                 {preset.cluster?.clusterSize ?? '-'}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           <BAICard
@@ -208,9 +223,9 @@ const DeploymentPresetDetailModal: React.FC<
                   {(preset.resource?.resourceOpts ?? [])
                     .filter((opt) => opt.name !== 'shmem')
                     .map((opt) => (
-                      <MetadataListItem key={opt.name} label={opt.name}>
+                      <BAIMetadataListItem key={opt.name} label={opt.name}>
                         {opt.value}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     ))}
                 </BAIMetadataList>
               )}
@@ -222,24 +237,26 @@ const DeploymentPresetDetailModal: React.FC<
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={2}>
-              <MetadataListItem label={t('adminDeploymentPreset.Replicas')}>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Replicas')}>
                 {preset.deploymentDefaults?.replicaCount ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
                 label={t('adminDeploymentPreset.RevisionHistoryLimit')}
               >
                 {preset.deploymentDefaults?.revisionHistoryLimit ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.Strategy')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Strategy')}>
                 {preset.deploymentDefaults?.deploymentStrategy ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.OpenToPublic')}
+              >
                 {preset.deploymentDefaults?.openToPublic != null
                   ? preset.deploymentDefaults.openToPublic
                     ? t('button.Yes')
                     : t('button.No')
                   : '-'}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           {hasServiceConfig && (
@@ -249,57 +266,57 @@ const DeploymentPresetDetailModal: React.FC<
               styles={{ body: { paddingTop: 0 } }}
             >
               <BAIMetadataList columns={isHealthCheckEnabled ? 2 : 1}>
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t('adminDeploymentPreset.modelDef.EnableHealthCheck')}
                 >
                   {isHealthCheckEnabled
                     ? t('general.Enabled')
                     : t('general.Disabled')}
-                </MetadataListItem>
+                </BAIMetadataListItem>
                 {isHealthCheckEnabled && (
                   <>
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckPath',
                       )}
                     >
                       {healthCheck?.path ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckInterval',
                       )}
                     >
                       {healthCheck?.interval ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckMaxRetries',
                       )}
                     >
                       {healthCheck?.maxRetries ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckMaxWaitTime',
                       )}
                     >
                       {healthCheck?.maxWaitTime ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckExpectedStatus',
                       )}
                     >
                       {healthCheck?.expectedStatusCode ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckInitialDelay',
                       )}
                     >
                       {healthCheck?.initialDelay ?? '-'}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   </>
                 )}
               </BAIMetadataList>

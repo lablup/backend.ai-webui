@@ -3,12 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { findBrandIconLoader } from '../helper/modelBrandIcons';
-import { theme } from '../theme-shim';
 import type { BrandIconType } from './brandIcons/createBrandIcon';
+import { useTheme } from '@lablup/ui-common/theme';
 import { Bot } from 'lucide-react';
 import React, { Suspense, use } from 'react';
 
-export interface ModelBrandIconProps {
+interface ModelBrandIconProps {
   modelName: string;
   size?: number;
   style?: React.CSSProperties;
@@ -39,13 +39,13 @@ const DefaultIcon: React.FC<{
   className?: string;
 }> = ({ size, style, className }) => {
   'use memo';
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   return (
     <Bot
       className={className}
       style={{
         fontSize: size,
-        color: token.colorTextSecondary,
+        color: token('--color-text-secondary'),
         flexShrink: 0,
         ...style,
       }}
@@ -115,6 +115,7 @@ const ModelBrandIcon: React.FC<ModelBrandIconProps> = ({
 }) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense
       fallback={<DefaultIcon size={size} style={style} className={className} />}
     >

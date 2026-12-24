@@ -3,19 +3,18 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form } from '../../form-engine';
-import { theme } from '../../theme-shim';
 import BAIFormItem from '../BAIFormItem';
-import { AstryxFormTextInput } from '../astryxFormControls';
 import { normalizeCustomEndpointURL, type ChatModel } from './ChatModel';
 import { fetchOpenAIModels, type ModelsFetchError } from './openAIModels';
-import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
-import { BAIFlex } from 'backend.ai-ui';
+import { Banner } from '@lablup/ui-common/Banner';
+import { Button } from '@lablup/ui-common/Button';
+import { useTheme } from '@lablup/ui-common/theme';
+import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { LinkIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type CustomEndpointFormValues = {
+type CustomEndpointFormValues = {
   baseURL: string;
   apiKey?: string;
 };
@@ -51,7 +50,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token: themeToken } = theme.useToken();
+  const { token } = useTheme();
   const [form] = Form.useForm<CustomEndpointFormValues>();
   const [isProbing, setIsProbing] = useState(false);
   const [failure, setFailure] = useState<
@@ -154,10 +153,10 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
       direction="column"
       align="stretch"
       style={{
-        padding: themeToken.paddingContentVerticalLG,
-        paddingInline: themeToken.paddingContentHorizontal,
-        backgroundColor: themeToken.colorBgContainer,
-        borderBottom: `1px solid ${themeToken.colorBorderSecondary}`,
+        padding: token('--spacing-4'),
+        paddingInline: token('--spacing-4'),
+        backgroundColor: token('--color-background-surface'),
+        borderBottom: `1px solid ${token('--color-border')}`,
       }}
     >
       <Form
@@ -169,6 +168,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
       >
         {failureView ? (
           <Banner
+            role="alert"
             status="error"
             title={failureView.title}
             description={failureView.description}
@@ -183,13 +183,14 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
                 />
               ) : undefined
             }
-            style={{ marginBottom: themeToken.size }}
+            style={{ marginBottom: token('--spacing-4') }}
           />
         ) : isApiKeyMissing ? (
           <Banner
+            role="alert"
             status="warning"
             title={t('chatui.customEndpoint.ApiKeyMissing')}
-            style={{ marginBottom: themeToken.size }}
+            style={{ marginBottom: token('--spacing-4') }}
           />
         ) : null}
         <BAIFormItem
@@ -211,8 +212,8 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
           ]}
           extra={t('chatui.customEndpoint.BaseURLHint')}
         >
-          <AstryxFormTextInput
-            label={t('chatui.customEndpoint.BaseURL')}
+          <BAITextInput
+            aria-label={t('chatui.customEndpoint.BaseURL')}
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
@@ -224,9 +225,9 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
           name="apiKey"
           extra={t('chatui.customEndpoint.ApiKeyHint')}
         >
-          <AstryxFormTextInput
+          <BAITextInput
             type="password"
-            label={t('chatui.customEndpoint.ApiKey')}
+            aria-label={t('chatui.customEndpoint.ApiKey')}
             placeholder="sk-…"
             disabled={isBusy}
             autoComplete="off"

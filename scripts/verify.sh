@@ -3,13 +3,17 @@
 # Run from project root: bash scripts/verify.sh
 # Agents should check for "=== ALL PASS ===" in the output.
 #
-# Stage 0 rebuilds the committed generated artifacts (Relay, search index)
-# and waits — TypeScript reads __generated__ and the Vitest lane reads the
-# search index. Every other check is a lane: lanes run in parallel, each
-# writing its own log under $LOG_DIR, and are reported in a fixed order once
-# all have finished — PASS prints one line plus the lane's `>>` scope notes,
-# FAIL prints the tail of the lane's log. Wall time is stage 0 + the slowest
-# lane instead of the sum.
+# Every check is a lane: lanes run in parallel, each writing its own log under
+# $LOG_DIR, and are reported in a fixed order once all have finished — PASS
+# prints one line plus the lane's `>>` scope notes, FAIL prints the tail of the
+# lane's log. Wall time is the slowest lane instead of the sum. Only the lanes
+# that read a generated artifact wait for the lane that rebuilds it (`after`):
+# TypeScript and Vitest for Relay, Vitest (react) for the search index.
+#
+# A lane whose result depends on a known set of files is stamped: after a pass
+# it records a hash of those files and of what is installed, and the next run
+# skips it while the hash still matches (`>> … skipped`). Stamps live under
+# node_modules/.cache, so a fresh checkout and CI always run everything.
 #
 # Lint (react, backend.ai-ui), Format and the Vitest lanes look only at what
 # this branch changed relative to main; without a main to compare against
@@ -18,11 +22,13 @@
 #   VERIFY_BASE=<ref> compare against this ref instead of the merge-base with
 #                     main (a stack parent, or HEAD for uncommitted work only)
 #   VERIFY_SERIAL=1   run lanes one at a time (debugging, small machines)
+#   VERIFY_FRESH=1    ignore the stamps and run every lane
 #   VERIFY_TESTS=1    add the Vitest suites CI runs (react, backend.ai-ui,
-#                     agent-cli, root), limited to tests that import a
-#                     changed file
+#                     agent-cli, review-overlay, root), limited to tests
+#                     that import a changed file
 #   VERIFY_TAIL=60    lines of a failed lane's log to print
 #   VERIFY_LOG_DIR    lane logs, default node_modules/.cache/verify
+#   VERIFY_STAMP_DIR  stamps, default node_modules/.cache/verify-stamps
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -35,6 +41,11 @@ if ! { rm -rf "$LOG_DIR" && mkdir -p "$LOG_DIR"; }; then
   exit 1
 fi
 
+STAMP_DIR="${VERIFY_STAMP_DIR:-node_modules/.cache/verify-stamps}"
+# Lanes read the index in parallel: none may take index.lock to refresh it.
+export GIT_OPTIONAL_LOCKS=0
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-$PWD/node_modules/.cache/node-compile}"
+
 FAIL=0
 LANE_KINDS=()
 LANE_NAMES=()
@@ -44,9 +55,7 @@ LANE_SLUGS=()
 # actually checked (changed files vs full tree, fallbacks, skipped parts).
 note() { echo ">> $*"; }
 
-# Run a package-local binary directly: `pnpm exec` costs ~1.5s of start-up per
-# call, and the packages pin different TypeScript majors, so the binary must be
-# the package's own, not the root one.
+# Run a package-local binary directly, without a `pnpm exec` hop.
 bin() { # bin <package dir> <binary> [args...]
   local dir="$1" name="$2"
   shift 2
@@ -98,9 +107,64 @@ report_lane() { # report_lane <index>
   echo ""
 }
 
+# after <lane slug> <command...>: run once that lane has finished.
+after() {
+  local slug="$1"
+  shift
+  while [ ! -s "$LOG_DIR/$slug.rc" ]; do sleep 0.05; done
+  "$@"
+}
+
+# stamp_key <path...>: one hash over what is installed, this script, and the
+# content of the paths — the index, plus every modified or untracked file.
+stamp_key() {
+  local dirty
+  dirty=$({ git diff --name-only -z -- "$@" && git ls-files -z --others --exclude-standard -- "$@"; } \
+    | tr '\0' '\n') || return 1
+  {
+    echo "$ENV_ID"
+    git ls-files -s -- "$@" || echo "ls-files failed $RANDOM"
+    printf '%s\n' "$dirty"
+    printf '%s\n' "$dirty" \
+      | while IFS= read -r f; do if [ -f "$f" ]; then printf '%s\n' "$f"; fi; done \
+      | git hash-object --stdin-paths
+  } | git hash-object --stdin
+}
+
+# stamped <id> <path...> -- <command...>: skip the command while the paths and
+# the installed packages are what they were when it last passed. The path list
+# must cover every file the command reads; a file it does not cover can change
+# without the command running again.
+stamped() {
+  local id="$1" paths=() key
+  shift
+  while [ "$1" != -- ]; do
+    paths+=("$1")
+    shift
+  done
+  shift
+  if [ -z "$ENV_ID" ] || ! key=$(stamp_key "${paths[@]}"); then
+    rm -f "$STAMP_DIR/$id"
+    "$@"
+    return
+  fi
+  if [ -n "${VERIFY_FRESH:-}" ]; then
+    # Dropped first, so a failure here is not skipped by the next plain run.
+    rm -f "$STAMP_DIR/$id"
+  elif [ "$(cat "$STAMP_DIR/$id" 2> /dev/null)" = "$key" ]; then
+    note "$id: inputs unchanged since the last pass — skipped (VERIFY_FRESH=1 runs it)"
+    return 0
+  fi
+  "$@" || return
+  # Not stamped when a file changed under the command.
+  [ "$(stamp_key "${paths[@]}")" = "$key" ] && echo "$key" > "$STAMP_DIR/$id"
+  return 0
+}
+
 # Sets CHANGED_BASE (merge-base with main) and CHANGED_FILES (paths this branch
 # touched relative to it, committed or not, plus untracked; deleted ones
-# dropped). Returns 1 when there is no main to compare against.
+# dropped). Returns 1 when there is no main to compare against. Called once,
+# before the lanes start; the lanes read HAVE_BASE.
 changed_since_main() {
   CHANGED_BASE=$(git rev-parse --verify --quiet "${VERIFY_BASE:-}^{commit}" 2>/dev/null \
     || git merge-base HEAD origin/main 2>/dev/null \
@@ -124,14 +188,15 @@ check_relay_drift() {
 
 check_search_index_drift() {
   # The committed index is what ships — see docs/adr/0003-committed-search-index-artifact.md.
-  pnpm --prefix ./react run search-index || return 1
+  (cd react && node scripts/build-search-index.mjs) || return 1
   bash scripts/check-generated-drift.sh "Search index" "pnpm run search-index" \
     react/src/generated/searchIndex.json
 }
 
 # lint_changed <package dir> <path regex>: the package's `lint:files` on the
 # changed files under it. Nothing to lint is a pass — an untouched file's
-# result cannot differ from main's, which CI linted in full.
+# result is main's, except for `import-x/no-unused-modules`, which reports on
+# the file that holds the export (ADR 0058).
 lint_changed() {
   local dir="$1" list
   list=$(printf '%s\n' "$CHANGED_FILES" \
@@ -147,27 +212,61 @@ lint_changed() {
 }
 
 check_lint() {
-  # react and backend.ai-ui: every rule is per-file, so linting only the files
-  # this branch changed is as exact as `lint:ci`'s content cache — and the
-  # cache does not exist in a fresh worktree. A lint-config or dependency
-  # change invalidates every file, hence the full run. backend.ai-client and
-  # backend.ai-agent-cli stay full: their type-aware no-floating-promises rule
-  # can flag a caller whose own content is unchanged.
-  if ! changed_since_main; then
+  # react, backend.ai-ui and backend.ai-review-overlay: every rule but react's
+  # `import-x/no-unused-modules` (ADR 0058) is per-file, so linting only the
+  # files this branch changed is as exact as `lint:ci`'s content cache — and
+  # the cache does not exist in a fresh worktree. A lint-config or dependency change invalidates every file, hence
+  # the full run. backend.ai-client and backend.ai-agent-cli stay full: their
+  # type-aware no-floating-promises rule can flag a caller whose own content
+  # is unchanged.
+  if [ -z "$HAVE_BASE" ]; then
     note "no merge-base with main — full lint"
-    pnpm -r --stream lint:ci
+    lint_full
     return
   fi
   if printf '%s\n' "$CHANGED_FILES" \
-    | grep -qE '(^|/)(eslint\.config\.[cm]?js|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
+    | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/|^react/scripts/eslint-'; then
     note "lint config or dependencies changed — full lint"
-    pnpm -r --stream lint:ci
+    lint_full
     return
   fi
+  # The parts run side by side; each prints when it is done.
+  local rc=0 part pids=()
+  lint_part react lint_changed react 'react/(src|vite-plugins)/'
+  lint_part bui lint_changed packages/backend.ai-ui 'packages/backend\.ai-ui/((src|\.storybook|test)/|vitest\.visual\.config\.)'
+  lint_part overlay lint_changed packages/backend.ai-review-overlay 'packages/backend\.ai-review-overlay/'
+  # Neither package imports from outside its own directory, so its own files
+  # and the shared config are everything the type-aware rules can see.
+  lint_part client stamped lint-backend.ai-client packages/backend.ai-client packages/eslint-config-bai -- \
+    pnpm --filter backend.ai-client run lint:ci
+  lint_part agent-cli stamped lint-backend.ai-agent-cli packages/backend.ai-agent-cli packages/eslint-config-bai -- \
+    pnpm --filter backend.ai-agent-cli run lint:ci
+  for part in react bui overlay client agent-cli; do
+    wait "${pids[0]}" || rc=1
+    pids=("${pids[@]:1}")
+    cat "$LOG_DIR/lint-$part.part"
+  done
+  return $rc
+}
+
+lint_part() { # lint_part <name> <command...>; appends to the caller's `pids`
+  local name="$1"
+  shift
+  "$@" > "$LOG_DIR/lint-$name.part" 2>&1 &
+  pids+=($!)
+  [ -n "${VERIFY_SERIAL:-}" ] && wait $!
+  return 0
+}
+
+lint_full() {
+  # react and backend.ai-ui get a cache of their own, by mtime: with the
+  # `content` strategy of `lint:ci` (which CI needs, its checkout resets every
+  # mtime) eslint starts a worker per core even when every file is cached.
   local rc=0
-  lint_changed react 'react/(src|vite-plugins)/' || rc=1
-  lint_changed packages/backend.ai-ui 'packages/backend\.ai-ui/src/' || rc=1
-  pnpm -r --stream --filter backend.ai-client --filter backend.ai-agent-cli lint:ci || rc=1
+  pnpm -r --stream --filter backend-ai-webui-react --filter backend.ai-ui lint:ci \
+    --cache-strategy metadata --cache-location node_modules/.cache/eslint-verify/full &
+  pnpm -r --stream --filter '!backend-ai-webui-react' --filter '!backend.ai-ui' lint:ci || rc=1
+  wait $! || rc=1
   return $rc
 }
 
@@ -176,11 +275,18 @@ check_format() {
   # files this branch touched — the same set lint-staged formats at commit
   # time, so a `--no-verify` commit cannot slip past. A full-tree check needs
   # the pre-existing drift fixed first.
-  local rc=0
-  pnpm run format || rc=1
-  if ! changed_since_main; then
+  # One prettier process for both; the glob is the root `format` script's.
+  local root_glob='src/**/*.{js,ts}'
+  # The cache is per installed-package set (prettier does not key it on plugin
+  # versions) and unused under VERIFY_FRESH.
+  local prettier="node_modules/.bin/prettier --check"
+  if [ -z "${VERIFY_FRESH:-}" ] && [ -n "$ENV_ID" ]; then
+    prettier="$prettier --cache --cache-location node_modules/.cache/prettier/verify-$(printf '%s' "$ENV_ID" | git hash-object --stdin | cut -c1-12)"
+  fi
+  if [ -z "$HAVE_BASE" ]; then
     note "no merge-base with main — changed-file format check skipped"
-    return $rc
+    $prettier "$root_glob"
+    return
   fi
   # No full-tree fallback on a config change (unlike Lint): it would fail on
   # the pre-existing drift, so the note is the signal to check the tree by hand.
@@ -190,22 +296,22 @@ check_format() {
   fi
   local files
   files=$(printf '%s\n' "$CHANGED_FILES" \
-    | grep -E '^(react/(src|vite-plugins)|packages/backend\.ai-ui/src|e2e)/.*\.(js|jsx|mjs|cjs|ts|tsx|json|css|scss|md)$|^resources/i18n/[^/]+\.json$' \
+    | grep -E '^(react/(src|vite-plugins)|packages/backend\.ai-ui/src|packages/backend\.ai-review-overlay|e2e)/.*\.(js|jsx|mjs|cjs|ts|tsx|json|css|scss|md)$|^resources/i18n/[^/]+\.json$' \
     | grep -vE '/__generated__/|^react/src/astryx-theme/built/')
   if [ -z "$files" ]; then
-    note "no changed files under react/, packages/backend.ai-ui/, e2e/, resources/i18n/"
-    return $rc
+    note "no changed files under react/, packages/backend.ai-ui/, packages/backend.ai-review-overlay/, e2e/, resources/i18n/"
+    $prettier "$root_glob"
+    return
   fi
   note "$(printf '%s\n' "$files" | wc -l | tr -d ' ') changed file(s) checked with prettier"
-  printf '%s\n' "$files" | xargs node_modules/.bin/prettier --check || rc=1
-  return $rc
+  printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 $prettier "$root_glob"
 }
 
 # vitest_lane <package dir>: only the tests that import a file this branch
 # changed (`--changed <merge-base>`); the whole suite without main.
 vitest_lane() {
   local dir="$1" args="--passWithNoTests"
-  if changed_since_main; then
+  if [ -n "$HAVE_BASE" ]; then
     note "tests related to files changed since ${CHANGED_BASE:0:10}"
     args="$args --changed $CHANGED_BASE"
   else
@@ -256,58 +362,35 @@ check_stylex_injection() {
   # without `cssInjectionTarget` (react/vite.config.ts) it picks whichever
   # stylesheet rollup emitted first — possibly a lazy route's. Nothing warns
   # when the predicate stops matching, so: (1) the config must declare it;
-  # (2) when a production build is present, the sentinel rule authored in
-  # react/src/pages/AstryxStylexProbePage.tsx must land in the entry
-  # stylesheet only. Keep STYLEX_SENTINEL in sync with that `sentinel` style.
-  local STYLEX_SENTINEL='z-index: ?2147480001'
+  # (2) when a production build is present, scripts/check-stylex-sheet.sh
+  # (also run by bundle-size.yml) checks where the output landed (ADR 0048).
   local config=react/vite.config.ts
 
   if ! grep -q 'cssInjectionTarget' "$config"; then
     echo "cssInjectionTarget is missing from $config."
     echo "Without it the StyleX plugin appends authored CSS to an arbitrary"
-    echo "code-split stylesheet. Restore the predicate pinning it to"
-    echo "assets/index-*.css."
+    echo "code-split stylesheet. Restore the predicate pinning it to the"
+    echo "stylesheet index.html links."
     return 1
   fi
 
-  local assets=react/build/assets
-  if [ ! -d "$assets" ]; then
+  if [ ! -d react/build/assets ]; then
     note "no production build present — config gate only; run" \
       "\`pnpm run build:react-only\` for the full sentinel check"
     return 0
   fi
-
-  local entry_hits other_hits
-  entry_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/index-*.css 2>/dev/null || true)
-  other_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/*.css 2>/dev/null \
-    | grep -v '/index-' || true)
-
-  if [ -z "$entry_hits" ]; then
-    echo "StyleX sentinel not found in the entry stylesheet ($assets/index-*.css)."
-    echo "cssInjectionTarget no longer matches the entry CSS asset — authored"
-    echo "xstyle/StyleX output is landing somewhere else (or nowhere)."
-    [ -n "$other_hits" ] && echo "Found instead in: $other_hits"
-    return 1
-  fi
-  if [ -n "$other_hits" ]; then
-    echo "StyleX sentinel leaked into non-entry stylesheets: $other_hits"
-    return 1
-  fi
-  echo "sentinel found in: $entry_hits"
-  return 0
+  scripts/check-stylex-sheet.sh react/build
 }
 
 check_astryx_theme_built() {
   # The committed `astryx theme build` artifacts under
   # react/src/astryx-theme/built/ must match the theme source; `-c` recompiles
   # in memory and exits non-zero on drift. Rebuild procedure: built/index.ts.
-  # The theme source imports `backend.ai-ui`, which resolves to its dist, so a
-  # fresh worktree needs that package built once.
-  if [ ! -f packages/backend.ai-ui/dist/backend.ai-ui.js ]; then
-    note "backend.ai-ui dist missing — built it first (once per checkout)"
-    pnpm --filter backend.ai-ui run build > /dev/null || return 1
-  fi
-  bin react astryx theme build -c \
+  # jiti ignores --conditions, so alias the subpath to what it resolves to (ADR 0013 §4).
+  local theme
+  theme=$(cd react && node --conditions=@backend.ai/source -p "require.resolve('backend.ai-ui/theme')") || return 1
+  JITI_ALIAS="{\"backend.ai-ui/theme\":\"$theme\"}" \
+    bin react astryx theme build -c \
     src/astryx-theme/built/backendai-default.ts \
     -o src/astryx-theme/built/backendai-default-built.css
 }
@@ -319,12 +402,29 @@ check_astryx_integration() {
   bin react astryx doctor integration validate backend.ai-ui
 }
 
+check_ui_common_agents() {
+  # Both UI-COMMON blocks are `ui-common agents` output (ADR 0009), so a
+  # ui-common bump fails here until they are regenerated.
+  bin react ui-common agents --check --write AGENTS.md || return 1
+  bin react ui-common agents --check --write ../AGENTS.md
+}
+
+dist_hash() {
+  cat "$1"/dist/*.js "$1"/dist/*.d.ts 2> /dev/null | git hash-object --stdin
+}
+
 check_agent_mappings() {
   # `mappings/<Type>.yaml` references types, fields, enum values, terminology
   # concepts and manual headings that other changes can orphan; `doctor
   # --mappings` re-resolves all of them. The build is the CLI's own tsup run.
-  pnpm --filter backend.ai-agent-cli run build > /dev/null || return 1
-  node packages/backend.ai-agent-cli/dist/cli.js doctor --mappings
+  local pkg=packages/backend.ai-agent-cli
+  # A build outside this script (another branch's) replaces dist/ under the stamp.
+  [ "$(dist_hash "$pkg")" = "$(cat "$STAMP_DIR/agent-cli-dist" 2> /dev/null)" ] \
+    || rm -f "$STAMP_DIR/agent-cli-build"
+  stamped agent-cli-build "$pkg/src" "$pkg/tsup.config.ts" "$pkg/package.json" "$pkg/tsconfig.json" -- \
+    bin "$pkg" tsup --silent || return 1
+  dist_hash "$pkg" > "$STAMP_DIR/agent-cli-dist"
+  node "$pkg/dist/cli.js" doctor --mappings
 }
 
 check_help_anchors() {
@@ -343,6 +443,19 @@ check_layer_order() {
   node scripts/migration-gates/layer-order-gate.mjs
 }
 
+check_compat_floor_report() {
+  # The supported manager floor is read from the team dev catalog (ADR 0011),
+  # which sits behind the dev VPN, so this can only report: the floor and the
+  # application-code gates at or below it. CI has no gateway config and skips.
+  local config="${DEV_GW_CONFIG:-$HOME/.config/fw/dev-gw.json}"
+  if [ -z "${WEBUI_DEV_ENV_CATALOG:-}${WEBUI_DEV_ENV_CATALOG_URL:-}" ] && [ ! -f "$config" ]; then
+    echo "skipped: no dev box gateway config ($config) — run \`pnpm run dev-env compat\` on a box that joined the gateway"
+    return 0
+  fi
+  WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=1500 node scripts/dev-env.mjs compat
+  return 0
+}
+
 check_token_gate_report() {
   # Undeclared `var(--name)` produces no compiler, lint or runtime error. The
   # gate has pre-existing findings, so it is report-only here and the bar is
@@ -353,58 +466,94 @@ check_token_gate_report() {
   return 0
 }
 
-# Stage 0: the generated artifacts other lanes read.
+mkdir -p "$STAMP_DIR"
+# Empty (no stamping) when what is installed cannot be identified.
+ENV_ID=$({ node -v && git hash-object node_modules/.pnpm/lock.yaml scripts/verify.sh; } 2> /dev/null | tr '\n' ' ') || ENV_ID=""
+HAVE_BASE=""
+changed_since_main && HAVE_BASE=1
+
+# The generated artifacts other lanes read.
 start_lane gate "Relay" check_relay_drift
 start_lane gate "Search index" check_search_index_drift
-wait
-report_lane 0
-report_lane 1
 
 # The coverage gate fails when a package defines `lint` without `lint:ci`,
 # because the full-lint fallback (`pnpm -r lint:ci`) silently skips it.
 start_lane gate "Lint script coverage" node scripts/lint-ci-coverage-gate.mjs
 start_lane gate "Lint" check_lint
 start_lane gate "Format" check_format
-start_lane gate "TypeScript" bin react tsc --noEmit --incremental
-# The react lane reaches backend.ai-{ui,client} through tsconfig `paths`,
-# but nothing pulls in the agent CLI, so it gets its own lane.
+start_lane gate "TypeScript" after Relay bin react tsc --noEmit --incremental
+# The react lane sees only the backend.ai-ui files react imports (through the
+# `@backend.ai/source` export condition), and nothing pulls in the agent CLI,
+# so each gets its own lane.
+start_lane gate "TypeScript (backend.ai-ui)" after Relay bin packages/backend.ai-ui tsc --noEmit --incremental
 start_lane gate "TypeScript (agent-cli)" bin packages/backend.ai-agent-cli tsc --noEmit
-# The review overlay client is vendored by the Chrome extension (ADR 0008) and
-# built with narrower flags than react's. Deliberately the ROOT TypeScript
-# (5.5.4): react's 6.x folded the iterable DOM declarations into the base `DOM`
-# lib, so the no-`DOM.Iterable` half of the gate cannot fail there.
+start_lane gate "TypeScript (review-overlay)" bin packages/backend.ai-review-overlay tsc --noEmit
+# The review overlay client is vendored by the Chrome extension (ADR 0008).
 start_lane gate "TypeScript (review overlay host seam)" \
-  bin . tsc --noEmit -p react/vite-plugins/review-overlay/tsconfig.host.json
+  bin packages/backend.ai-review-overlay tsc --noEmit -p tsconfig.host.json
 start_lane gate "Vite warmup paths" check_warmup_paths
 start_lane gate "StyleX cssInjectionTarget" check_stylex_injection
-start_lane gate "Astryx theme build" check_astryx_theme_built
-start_lane gate "Astryx integration (backend.ai-ui)" check_astryx_integration
+# Stamped on what the CLI reads: the theme source and its built output, the
+# appearance document, BUI's theme entry, and the project files it discovers.
+start_lane gate "Astryx theme build" stamped astryx-theme-build \
+  react/src/astryx-theme resources/theme.json packages/backend.ai-ui/src/theme \
+  packages/backend.ai-ui/package.json react/src/package.json \
+  react/src/helper/customThemeConfig.ts react/astryx.config.ts react/package.json -- \
+  check_astryx_theme_built
+# Discovery walks BUI's whole import graph, so the package is the input.
+start_lane gate "Astryx integration (backend.ai-ui)" stamped astryx-integration \
+  packages/backend.ai-ui react/astryx.config.ts react/package.json -- \
+  check_astryx_integration
+# The block comes from the installed packages and the integrations react lists.
+start_lane gate "ui-common agent blocks" stamped ui-common-agents \
+  AGENTS.md react/AGENTS.md react/package.json react/astryx.config.ts react/.claude \
+  packages/backend.ai-ui/package.json packages/backend.ai-ui/astryx.integration.ts \
+  ':(glob)packages/backend.ai-ui/src/**/*.doc.ts' -- check_ui_common_agents
+# ADR 0009's import ban in ESLint covers JS/TS only; this also sees CSS @import.
+start_lane gate "ui-common import mirror" node scripts/ui-common-codemod.mjs --check
+# A local tarball pin fails here; a PR preview only fails in CI (typecheck.yml),
+# so an unmerged ui-common change can still be verified end to end.
+start_lane gate "ui-common pin" node scripts/ui-common-pin.mjs --check --allow-preview
 start_lane gate "Cascade-layer order" check_layer_order
+# The bare-name Astryx patch keys used to trip a second core at install time;
+# with the patches gone (FR-4098) the lockfile is read instead (ADR 0009).
+start_lane gate "Single Astryx core" node scripts/migration-gates/single-astryx-core-gate.mjs
 # vitest.yml's path filter never fires for an index.html-only PR, so the
 # ladder mirrors are checked here, always.
 start_lane gate "z-index ladder mirrors" node scripts/migration-gates/z-index-ladder-gate.mjs
 start_lane gate "Agent mappings" check_agent_mappings
 start_lane gate "Help anchors (user manual)" check_help_anchors
 start_lane gate "Terminology" check_terminology_drift
+# A literal key missing from the English catalog renders as the raw key.
+# No CI workflow runs this check; this lane is the only gate.
+start_lane gate "i18n keys" node scripts/check-i18n-keys.mjs
+# ADR 0018: every ADR and docs/ARCHITECTURE.md has a Korean `.ko.md` companion.
+start_lane gate "ADR pairs" node scripts/check-adr-pairs.mjs
 # Gates the non-English avoid-row DATA, a separate axis from CHECK 1 above; the
 # hard gate is terminology-selftest.yml (FR-3051).
 start_lane report "Terminology self-test (report-only here; hard gate in CI)" \
   node scripts/check-terminology-i18n.selftest.mjs
 start_lane report "Astryx token gate (report-only; bar is no NEW findings)" \
   check_token_gate_report
+start_lane report "Compat floor (report-only; the floor is in the team dev catalog, ADR 0011)" \
+  check_compat_floor_report
+# A `merge=` driver missing from git config does nothing, silently.
+start_lane report "Merge drivers (report-only)" \
+  node scripts/register-merge-drivers.mjs --check
 
 if [ -n "${VERIFY_TESTS:-}" ]; then
-  start_lane gate "Vitest (react)" vitest_lane react
-  start_lane gate "Vitest (backend.ai-ui)" vitest_lane packages/backend.ai-ui
+  start_lane gate "Vitest (react)" after Relay after Search-index vitest_lane react
+  start_lane gate "Vitest (backend.ai-ui)" after Relay vitest_lane packages/backend.ai-ui
   start_lane gate "Vitest (agent-cli)" vitest_lane packages/backend.ai-agent-cli
+  start_lane gate "Vitest (review-overlay)" vitest_lane packages/backend.ai-review-overlay
   start_lane gate "Vitest (root)" vitest_lane .
 fi
 
-echo "... $((${#LANE_NAMES[@]} - 2)) lanes running$([ -n "${VERIFY_SERIAL:-}" ] && echo ' serially' || echo ' in parallel'); logs in $LOG_DIR/"
+echo "... ${#LANE_NAMES[@]} lanes running$([ -n "${VERIFY_SERIAL:-}" ] && echo ' serially' || echo ' in parallel'); logs in $LOG_DIR/"
 echo ""
 wait
 
-i=2
+i=0
 while [ "$i" -lt "${#LANE_NAMES[@]}" ]; do
   report_lane "$i"
   i=$((i + 1))

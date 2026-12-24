@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<47e4a5b466b148b3de3f9f07519d3002>>
+ * @generated SignedSource<<5d36d90d63e6ce8af7eaa413550809fe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -58,7 +58,7 @@ export type BAIRuntimeVariantPresetSettingModalUpdateMutation$variables = {
   input: UpdateRuntimeVariantPresetInput;
 };
 export type BAIRuntimeVariantPresetSettingModalUpdateMutation$data = {
-  readonly adminUpdateRuntimeVariantPreset: {
+  readonly updateRuntimeVariantPreset: {
     readonly preset: {
       readonly category: string | null | undefined;
       readonly createdAt: string;
@@ -98,7 +98,7 @@ export type BAIRuntimeVariantPresetSettingModalUpdateMutation$data = {
       } | null | undefined;
       readonly updatedAt: string | null | undefined;
     };
-  } | null | undefined;
+  };
 };
 export type BAIRuntimeVariantPresetSettingModalUpdateMutation = {
   response: BAIRuntimeVariantPresetSettingModalUpdateMutation$data;
@@ -139,7 +139,7 @@ v3 = [
     ],
     "concreteType": "UpdateRuntimeVariantPresetPayload",
     "kind": "LinkedField",
-    "name": "adminUpdateRuntimeVariantPreset",
+    "name": "updateRuntimeVariantPreset",
     "plural": false,
     "selections": [
       {
@@ -389,16 +389,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "ec39a90730c3396ada97c5b9a8532912",
+    "cacheID": "73592f11c3a57e39dfec90fb175e984f",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantPresetSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIRuntimeVariantPresetSettingModalUpdateMutation(\n  $input: UpdateRuntimeVariantPresetInput!\n) {\n  adminUpdateRuntimeVariantPreset(input: $input) {\n    preset {\n      id\n      runtimeVariantId\n      name\n      description\n      rank\n      targetSpec {\n        presetTarget\n        valueType\n        defaultValue\n        key\n      }\n      required @since(version: \"26.4.4\")\n      category\n      displayName\n      uiOption {\n        uiType\n        slider {\n          min\n          max\n          step\n        }\n        number {\n          min\n          max\n        }\n        choices {\n          items {\n            value\n            label\n          }\n        }\n        text {\n          placeholder\n        }\n      }\n      createdAt\n      updatedAt\n    }\n  }\n}\n"
+    "text": "mutation BAIRuntimeVariantPresetSettingModalUpdateMutation(\n  $input: UpdateRuntimeVariantPresetInput!\n) {\n  updateRuntimeVariantPreset(input: $input) {\n    preset {\n      id\n      runtimeVariantId\n      name\n      description\n      rank\n      targetSpec {\n        presetTarget\n        valueType\n        defaultValue\n        key\n      }\n      required\n      category\n      displayName\n      uiOption {\n        uiType\n        slider {\n          min\n          max\n          step\n        }\n        number {\n          min\n          max\n        }\n        choices {\n          items {\n            value\n            label\n          }\n        }\n        text {\n          placeholder\n        }\n      }\n      createdAt\n      updatedAt\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "990528f6fc88a85e70a3d4db39fb7316";
+(node as any).hash = "5d07a7c297bbd9a654b1dd3e004664cd";
 
 export default node;

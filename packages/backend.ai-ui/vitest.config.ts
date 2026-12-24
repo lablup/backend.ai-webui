@@ -27,17 +27,13 @@ export default defineConfig({
       // Matches the alias in BUI's vite.config.ts so relay imports
       // (`./__generated__/*.graphql`) resolve to `src/__generated__/*.graphql.ts`.
       { find: './__generated__', replacement: generatedDir },
+      // The app build (react/vite.config.ts) resolves `react-relay` this way.
+      { find: /^react-relay$/, replacement: 'react-relay/hooks' },
     ],
   },
 
   plugins: [
-    react({
-      babel: {
-        plugins: [
-          ['babel-plugin-react-compiler', { compilationMode: 'annotation' }],
-        ],
-      },
-    }),
+    react({ compiler: { compilationMode: 'annotation' } }),
     relay({ module: 'esmodule' }),
     svgr(),
   ],
@@ -45,11 +41,12 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: [
-      resolve(__dirname, 'setupTests.ts'),
-    ],
+    setupFiles: [resolve(__dirname, 'setupTests.ts')],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/__generated__/**'],
+    // ui-common's own components import their `.css`, which Node cannot load
+    // when the package is externalized; let Vite transform it instead.
+    server: { deps: { inline: [/@lablup\/ui-common/] } },
 
     // CI-only transform cache — see comment in `react/vitest.config.ts`.
     experimental: { fsModuleCache: !!process.env.CI },
@@ -62,6 +59,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary'],
       reportsDirectory: 'coverage',
+      // Write the summary even when a test fails, so the report step shows the
+      // real failure instead of a missing-file error.
+      reportOnFailure: true,
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/**/*.{test,spec}.{ts,tsx}',

@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { SearchableItem } from '@astryxdesign/core/Typeahead';
+import type { SearchableItem } from '@lablup/ui-common/Typeahead';
 import type { ReactNode } from 'react';
 import type { To } from 'react-router-dom';
 
@@ -12,14 +12,14 @@ export type SearchHitKind = 'page' | 'tab' | 'settingItem' | 'action';
 /** Resolves an i18n key in one locale. Never stores strings in the index. */
 export type HitTranslator = (key: string) => string;
 
-export interface SearchHitTarget {
+interface SearchHitTarget {
   /** Router path with `:projectName` already filled in. */
   path: string;
   /** Query params the arrival contract needs (`tab`, `setting`, …). */
   search?: Record<string, string>;
 }
 
-export interface SearchHitAuxiliaryData {
+interface SearchHitAuxiliaryData {
   /** Astryx `CommandPalette` auto-groups rows by this string. */
   group: string;
 }
@@ -64,9 +64,11 @@ export interface SearchHit extends SearchableItem<SearchHitAuxiliaryData> {
 
 export interface SearchConfigFlags {
   fasttrackEndpoint: string | null;
+  /** System Settings `manualUrl` is empty, so help is hidden. */
+  isHelpHidden: boolean;
 }
 
-export type ThemeModeValue = 'system' | 'light' | 'dark';
+type ThemeModeValue = 'system' | 'light' | 'dark';
 
 /** The handles an action's `run` may use, assembled by the palette. */
 export interface PaletteActionContext {
@@ -82,13 +84,13 @@ export interface PaletteActionContext {
 /** Everything `isHitVisible` and the ranker need that is not in the index. */
 export interface SearchContext {
   isSuperAdmin: boolean;
-  supports: (feature: string) => boolean;
+  isManagerVersionCompatibleWith: (version: string) => boolean;
   config: SearchConfigFlags;
   /** Menu keys `useWebUIMenuItems()` emitted. */
   visibleMenuKeys: ReadonlySet<string>;
-  /** Subset disabled by `_config.inactiveList` — hidden from search. */
+  /** Subset disabled by the `inactiveList` setting — hidden from search. */
   disabledMenuKeys: ReadonlySet<string>;
-  /** `_config.blockList`: removed from the menu outright, so a whitelisted
+  /** The `blockList` setting: removed from the menu outright, so a whitelisted
    * page has to be checked against it separately. */
   blockedMenuKeys: ReadonlySet<string>;
   t: HitTranslator;

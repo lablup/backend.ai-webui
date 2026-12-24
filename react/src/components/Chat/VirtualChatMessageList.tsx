@@ -2,13 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { theme } from '../../theme-shim';
 import { AssistantChatMessage } from './AssistantChatMesssage';
 import ScrollBottomHandlerButton from './ScrollBottomHandlerButton';
 import { UserChatMessage } from './UserChatMesssage';
 import { UIMessage } from '@ai-sdk/react';
 import { BAIFlex } from 'backend.ai-ui';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 
 interface VirtualizedListProps {
@@ -27,34 +26,33 @@ const VirtualChatMessageList: React.FC<VirtualizedListProps> = ({
   messages,
   isStreaming,
 }) => {
+  'use memo';
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const [atBottom, setAtBottom] = useState(true);
-  const { token } = theme.useToken();
 
   // overscan should be 1.5 times the height of the window
   const overscan = typeof window !== 'undefined' ? window.innerHeight * 1.5 : 0;
 
-  const itemContent = useCallback(
-    (index: number, message: UIMessage) => {
-      const RenderChatMessage = ChatMessageRenders[message.role];
+  const itemContent = (index: number, message: UIMessage) => {
+    const RenderChatMessage = ChatMessageRenders[message.role];
 
-      return (
-        <RenderChatMessage
-          key={message.id}
-          message={message}
-          isStreaming={isStreaming ?? false}
-          placement={{
-            top: index === 0,
-            bottom: index === messages.length - 1,
-          }}
-        />
-      );
-    },
-    [isStreaming, messages.length],
-  );
+    return (
+      <RenderChatMessage
+        key={message.id}
+        message={message}
+        // Only the last message can be the one streaming.
+        isStreaming={(isStreaming ?? false) && index === messages.length - 1}
+        placement={{
+          top: index === 0,
+          bottom: index === messages.length - 1,
+        }}
+      />
+    );
+  };
 
   return (
     <BAIFlex
+      data-testid="chat-message-list"
       direction="column"
       align="stretch"
       style={{ height: '100%', flex: 1 }}
@@ -75,10 +73,7 @@ const VirtualChatMessageList: React.FC<VirtualizedListProps> = ({
           position: 'absolute',
           right: '50%',
           transform: 'translateX(+50%)',
-          bottom: token.marginSM,
-          opacity: atBottom ? 0 : 1,
-          transition: 'opacity 0.2s',
-          transitionDelay: atBottom ? '0s' : '0.2s',
+          bottom: 0,
           zIndex: 1,
         }}
       >

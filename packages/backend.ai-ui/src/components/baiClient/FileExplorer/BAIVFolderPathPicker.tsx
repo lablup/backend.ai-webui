@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { BAIDirectoryPickerModalQuery } from '../../../__generated__/BAIDirectoryPickerModalQuery.graphql';
-import { toGlobalId } from '../../../helper';
 import { useControllableValue } from '../../../hooks';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
@@ -13,8 +12,8 @@ import BAIDirectoryPickerModal, {
 import {
   ComplexSelector,
   type ComplexSelectorSize,
-} from '@astryxdesign/core/ComplexSelector';
-import type { SizeValue } from '@astryxdesign/core/utils';
+} from '@lablup/ui-common/ComplexSelector';
+import type { SizeValue } from '@lablup/ui-common/utils';
 import {
   useEffectEvent,
   useLayoutEffect,
@@ -55,6 +54,8 @@ export interface BAIVFolderPathPickerProps {
    * "Select a path" copy.
    */
   label?: string;
+  /** Shows each directory's size in the explorer; the host passes its setting. */
+  isDirectorySizeVisible?: boolean;
 }
 
 /**
@@ -102,6 +103,7 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
     label,
     allowClear,
     placeholder,
+    isDirectorySizeVisible = false,
   } = props;
   const { t } = useBAIi18n();
   const [selectedSubPath, setSelectedSubPath] = useControllableValue<
@@ -123,7 +125,7 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
     // `loading` (isPickerPending) instead of a blank Suspense gap.
     startPickerTransition(() => {
       loadPickerQuery(
-        { vfolderGlobalId: toGlobalId('VirtualFolderNode', vfolderUuid) },
+        { vfolderId: vfolderUuid },
         { fetchPolicy: 'store-and-network' },
       );
       setIsPickerOpen(true);
@@ -133,8 +135,8 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
   return (
     <>
       <ComplexSelector<string | undefined>
-        // Display-only trigger. Astryx `Selector` owns its popup with no open
-        // hook (BAISelect keeps `open`/`onOpenChange` inert), so the trigger
+        // Display-only trigger. Astryx `Selector` owns its popup and can't be
+        // held closed (BAISelect keeps `open` inert), so the trigger
         // is a ComplexSelector: preventDefault() makes composeEventHandlers
         // skip its own popover-open handler, and the modal opens instead.
         onClick={(e) => {
@@ -154,13 +156,13 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
             : (placeholder ?? t('comp:VFolderPathPicker.ClickToSelectPath'))
         }
         isDisabled={disabled}
-        // `hasClear` / `onClear`: react/patches/@astryxdesign__core@0.6.2.patch
+        // `hasClear` / `onClear`: ui-common's ComplexSelector fork
         // (upstream: https://github.com/facebook/astryx/pull/6362)
         hasClear={allowClear}
         onClear={() => setSelectedSubPath(undefined)}
         size={size}
         width={width}
-        style={style}
+        controlStyle={style}
       >
         {(_value, _onChange, close, { isOpen }) => (
           <PopoverToModalRedirect
@@ -181,6 +183,7 @@ const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
             open={isPickerOpen}
             vfolderUuid={vfolderUuid ?? ''}
             queryRef={pickerQueryRef}
+            isDirectorySizeVisible={isDirectorySizeVisible}
             defaultPath={selectedSubPath ?? ''}
             onRequestClose={(newSubPath) => {
               // `undefined` means the modal was cancelled — keep the value.

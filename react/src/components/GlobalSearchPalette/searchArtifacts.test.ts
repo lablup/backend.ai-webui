@@ -39,8 +39,11 @@ const menuSources = (): Array<MenuHitSource> =>
 
 const context = (): SearchContext => ({
   isSuperAdmin: true,
-  supports: () => true,
-  config: { fasttrackEndpoint: 'https://fasttrack.example' },
+  isManagerVersionCompatibleWith: () => true,
+  config: {
+    fasttrackEndpoint: 'https://fasttrack.example',
+    isHelpHidden: false,
+  },
   visibleMenuKeys: new Set(indexedMenuKeys),
   disabledMenuKeys: new Set<string>(),
   blockedMenuKeys: new Set<string>(),

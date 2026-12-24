@@ -24,7 +24,7 @@ import {
   MetadataListItem,
   type MetadataListItemProps,
   type MetadataListProps,
-} from '@astryxdesign/core/MetadataList';
+} from '@lablup/ui-common/MetadataList';
 import React, { type ReactNode } from 'react';
 
 export interface BAIMetadataListProps extends MetadataListProps {
@@ -76,7 +76,7 @@ BAIMetadataList.displayName = 'BAIMetadataList';
 
 /**
  * Astryx types `label` as `string`, but `MetadataListItem` renders it as a JSX
- * child with no attribute path, so a node works (CONVERSION-IDIOMS §3).
+ * child with no attribute path, so a node works (`component-props-extension.md`, "Widening a `string`-typed slot").
  */
 export interface BAIMetadataListItemProps extends Omit<
   MetadataListItemProps,

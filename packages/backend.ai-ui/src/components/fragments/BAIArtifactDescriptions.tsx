@@ -17,10 +17,9 @@
 import { BAIArtifactDescriptionsFragment$key } from '../../__generated__/BAIArtifactDescriptionsFragment.graphql';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAILink from '../BAILink';
-import BAIMetadataList from '../BAIMetadataList';
+import BAIMetadataList, { BAIMetadataListItem } from '../BAIMetadataList';
 import BAIArtifactTypeToken from './BAIArtifactTypeToken';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Text } from '@astryxdesign/core/Text';
+import { Text } from '@lablup/ui-common/Text';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { graphql, useFragment } from 'react-relay';
@@ -52,18 +51,20 @@ const BAIArtifactDescriptions = ({
 
   return (
     <BAIMetadataList columns="multi">
-      <MetadataListItem label={t('comp:BAIArtifactDescriptions.Name')}>
+      <BAIMetadataListItem label={t('comp:BAIArtifactDescriptions.Name')}>
         {artifact.name}
-      </MetadataListItem>
-      <MetadataListItem label={t('comp:BAIArtifactDescriptions.Type')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('comp:BAIArtifactDescriptions.Type')}>
         <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />
-      </MetadataListItem>
-      <MetadataListItem label={t('comp:BAIArtifactDescriptions.Source')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('comp:BAIArtifactDescriptions.Source')}>
         <BAILink to={artifact.source.url ?? ''} target="_blank">
           {artifact.source.name}
         </BAILink>
-      </MetadataListItem>
-      <MetadataListItem label={t('comp:BAIArtifactDescriptions.Description')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem
+        label={t('comp:BAIArtifactDescriptions.Description')}
+      >
         {artifact.description ? (
           <Text as="p" display="block">
             {artifact.description}
@@ -71,7 +72,7 @@ const BAIArtifactDescriptions = ({
         ) : (
           'N/A'
         )}
-      </MetadataListItem>
+      </BAIMetadataListItem>
     </BAIMetadataList>
   );
 };

@@ -36,7 +36,7 @@ export interface GroupedMenuNode {
   children?: Array<GroupedMenuNode>;
 }
 
-export interface ToMenuSourcesOptions {
+interface ToMenuSourcesOptions {
   /** Prepended to every group label, e.g. "Administration". */
   scopeLabel?: string;
   /** Heading for entries the sidebar shows outside any group (Start, Dashboard). */
@@ -101,7 +101,7 @@ export const fillProjectName = (
 ): string =>
   path.replace(':projectName', encodeURIComponent(projectName ?? ''));
 
-export interface BuildHitsParams {
+interface BuildHitsParams {
   index?: SearchIndex;
   menuSources: ReadonlyArray<MenuHitSource>;
   projectName?: string | null;
@@ -185,8 +185,8 @@ const makeSettingHit = (
 
 /**
  * Trailing marker of a page row. The admin twins of a project page
- * (`/admin/data`, `/project/x/admin/data`) carry the same label and no
- * breadcrumb, so the marker is what tells them apart from `/project/x/data` —
+ * (`/admin/session`, `/project/x/admin/session`) carry the same label and no
+ * breadcrumb, so the marker is what tells them apart from `/project/x/session` —
  * which carries none, since the palette only ever runs in the active project.
  */
 const scopeTextOf = (
@@ -264,7 +264,7 @@ export const buildHits = ({
   return hits;
 };
 
-export interface BuildActionHitsParams {
+interface BuildActionHitsParams {
   actions?: ReadonlyArray<PaletteAction>;
   /** Translated heading per group, in `CommandPalette` insertion order. */
   groupLabels: Record<PaletteActionGroup, string>;

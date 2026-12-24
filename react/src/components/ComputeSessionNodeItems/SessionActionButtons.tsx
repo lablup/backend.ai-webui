@@ -6,19 +6,19 @@ import {
   SessionActionButtonsFragment$data,
   SessionActionButtonsFragment$key,
 } from '../../__generated__/SessionActionButtonsFragment.graphql';
-import { useSuspendedBackendaiClient } from '../../hooks';
+import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import { useBackendAIAppLauncher } from '../../hooks/useBackendAIAppLauncher';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import AppLauncherModal from './AppLauncherModal';
 import ContainerCommitModal from './ContainerCommitModal';
-import ContainerLogModal from './ContainerLogModal';
+import ContainerLogModal from './ContainerLogModalLazy';
 import SFTPConnectionInfoModal from './SFTPConnectionInfoModal';
 import TerminateSessionModal from './TerminateSessionModal';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { HStack } from '@astryxdesign/core/Stack';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { HStack } from '@lablup/ui-common/Stack';
 import {
   BAIAppIcon,
   BAIContainerCommitIcon,
@@ -33,6 +33,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -51,7 +52,7 @@ type SessionActionButtonKey =
  * `BAIComputeSessionNodeNotificationItem` (`"small"`) — stay at zero diff, and
  * the translation to the Astryx enum below is unchanged.
  */
-export type SessionActionButtonSize = 'small' | 'middle' | 'large';
+type SessionActionButtonSize = 'small' | 'middle' | 'large';
 
 export type PrimaryAppOption = {
   appName: 'jupyter' | 'filebrowser';
@@ -107,8 +108,9 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   primaryAppOption,
   onAction,
 }) => {
+  'use memo';
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
 
   const session = useFragment(
@@ -146,10 +148,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const userInfo = useCurrentUserInfo();
   const isOwner = userInfo[0]?.uuid === session?.user_id;
 
-  const hiddenButtons = React.useMemo(
-    () => new Set(hiddenButtonKeys ?? []),
-    [hiddenButtonKeys],
-  );
+  const hiddenButtons = new Set(hiddenButtonKeys ?? []);
   const isVisible = (key: SessionActionButtonKey) => {
     // If system session, hide not applicable buttons
     if (
@@ -175,7 +174,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     }
 
     // If containerCommit feature is disabled in the config, hide the button
-    if (!baiClient._config.enableContainerCommit && key === 'containerCommit') {
+    if (!loginConfig.enableContainerCommit && key === 'containerCommit') {
       return false;
     }
     return !hiddenButtons.has(key);
@@ -188,6 +187,8 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const isSftpDisabled = !session || !isActive(session) || !isOwner;
   const isContainerCommitDisabled = session?.status !== 'RUNNING' || !isOwner;
   const isTerminateDisabled = !session || !isActive(session);
+  const isLogDisabled =
+    !session || isNotYetAllocatedSession(session.status ?? '');
 
   const launchApp = () => {
     if (!primaryAppOption?.appName) return;
@@ -303,6 +304,8 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             key="logs"
             data-testid="session-container-logs-button"
             size={astryxSize}
+            variant={variantWhenEnabled(isLogDisabled, 'secondary')}
+            isDisabled={isLogDisabled}
             icon={<BAISessionLogIcon />}
             label={t('session.SeeContainerLogs')}
             tooltip={t('session.SeeContainerLogs')}
@@ -372,7 +375,10 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
 
       <Suspense fallback={null}>
         {isVisible('appLauncher') && (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <BAIUnmountAfterClose>
               <AppLauncherModal
                 sessionFrgmt={session}
@@ -382,7 +388,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
                 }}
               />
             </BAIUnmountAfterClose>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>
@@ -396,11 +402,13 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           </BAIUnmountAfterClose>
         )}
         {isVisible('containerCommit') && (
-          <ContainerCommitModal
-            sessionFrgmt={session}
-            open={openContainerCommitModal}
-            onRequestClose={() => setOpenContainerCommitModal(false)}
-          />
+          <BAIUnmountAfterClose>
+            <ContainerCommitModal
+              sessionFrgmt={session}
+              open={openContainerCommitModal}
+              onRequestClose={() => setOpenContainerCommitModal(false)}
+            />
+          </BAIUnmountAfterClose>
         )}
         {isVisible('sftp') && (
           <BAIUnmountAfterClose>

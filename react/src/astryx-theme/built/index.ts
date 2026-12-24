@@ -12,7 +12,9 @@ import './backendai-default-built.css';
  this wrapper instead, so a rebuild only touches this one import line.
 
  After changing seeds or bumping `THEME_NAME_REV`:
-   1. cd react && pnpm exec astryx theme build \
+   1. cd react && JITI_ALIAS="{\"backend.ai-ui/theme\":\"$(node \
+        --conditions=@backend.ai/source -p "require.resolve('backend.ai-ui/theme')")\"}" \
+        pnpm exec astryx theme build \
         src/astryx-theme/built/backendai-default.ts \
         -o src/astryx-theme/built/backendai-default-built.css
    2. Update the import below to the newly generated module, delete the old
@@ -21,4 +23,4 @@ import './backendai-default-built.css';
       drift apart (built name ≠ derived default name), and
       `scripts/verify.sh` runs the CLI's `--check` for artifact staleness.
  */
-export { baiR24DefaultBrandH1you1viTheme as builtBackendAiBrandTheme } from './bai-r24-default-brand-h1you1vi';
+export { baiR32DefaultBrandH10lscusTheme as builtBackendAiBrandTheme } from './bai-r32-default-brand-h10lscus';

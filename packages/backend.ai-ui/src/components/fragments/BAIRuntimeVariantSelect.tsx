@@ -1,28 +1,10 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIRuntimeVariantSelect — ticket-27 Astryx sibling of
- `BAIRuntimeVariantSelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIRuntimeVariantSelect` is NOT touched. It keeps serving every unmigrated
- call site until this wrapper's last consumer is converted. This file's OUTER
- value contract is deliberately the same plain key (`string | undefined`) the
- antd wrapper exposes today — `labelInValue` lives strictly between this
- wrapper and `BAIComplexSelect`.
-
- Single-value only: the antd original never handled `mode="multiple"` in its
- `onChange`, so this sibling keeps that same single-value assumption.
-
- PILOT-DECISIONs: none. The antd original used no `optionRender` /
- `labelRender` / `onClickVFolder`-style rich rendering, so there is nothing
- beyond the standard `notFoundContent={<Skeleton.Input/>}` drop (P26-7) to
- record here.
 */
 import { BAIRuntimeVariantSelectPaginatedQuery } from '../../__generated__/BAIRuntimeVariantSelectPaginatedQuery.graphql';
 import { BAIRuntimeVariantSelectValueQuery } from '../../__generated__/BAIRuntimeVariantSelectValueQuery.graphql';
-import { convertToUUID, toLocalId } from '../../helper';
+import { convertToUUID } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
@@ -133,8 +115,9 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
         query BAIRuntimeVariantSelectValueQuery($id: UUID!, $skip: Boolean!) {
           runtimeVariant(id: $id) @skip(if: $skip) {
             id
+            entityId
             name
-            readsVfolderConfigFiles @since(version: "26.8.0")
+            readsVfolderConfigFiles
           }
         }
       `,
@@ -175,8 +158,9 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
             edges {
               node {
                 id
+                entityId
                 name
-                readsVfolderConfigFiles @since(version: "26.8.0")
+                readsVfolderConfigFiles
               }
             }
           }
@@ -212,35 +196,25 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   // Notify parent of resolved variant metadata (name +
   // readsVfolderConfigFiles). We feed *both* the currently selected variant
   // (from the point lookup) and the visible page (from the paginated list), so
-  // callers get resolution as soon as either lands. `readsVfolderConfigFiles`
-  // is stripped on old managers (< 26.8.0) via @since → undefined; fall back to
-  // the legacy `name === 'custom'` heuristic (NEVER `?? false`, which would
-  // pre-empt the caller-side fallback and hide Service Configuration).
+  // callers get resolution as soon as either lands.
   const notifyResolvedVariants = useEffectEvent(() => {
     if (!onResolvedVariantsChange && !onResolvedNamesChange) return;
     const variantMap: Record<
       string,
       { name: string; readsVfolderConfigFiles: boolean }
     > = {};
-    if (selectedVariant?.id && selectedVariant.name) {
-      const uuid = toLocalId(selectedVariant.id);
-      if (uuid)
-        variantMap[uuid] = {
-          name: selectedVariant.name,
-          readsVfolderConfigFiles:
-            selectedVariant.readsVfolderConfigFiles ??
-            selectedVariant.name === 'custom',
-        };
+    if (selectedVariant?.entityId && selectedVariant.name) {
+      variantMap[selectedVariant.entityId] = {
+        name: selectedVariant.name,
+        readsVfolderConfigFiles: selectedVariant.readsVfolderConfigFiles,
+      };
     }
     for (const node of paginationData ?? []) {
-      if (node?.id && node.name) {
-        const uuid = toLocalId(node.id);
-        if (uuid)
-          variantMap[uuid] = {
-            name: node.name,
-            readsVfolderConfigFiles:
-              node.readsVfolderConfigFiles ?? node.name === 'custom',
-          };
+      if (node?.entityId && node.name) {
+        variantMap[node.entityId] = {
+          name: node.name,
+          readsVfolderConfigFiles: node.readsVfolderConfigFiles,
+        };
       }
     }
     if (_.isEmpty(variantMap)) return;
@@ -256,7 +230,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
 
   const options = _.compact(
     _.map(paginationData, (item) => {
-      const key = item?.id ? toLocalId(item.id) : undefined;
+      const key = item?.entityId;
       return key
         ? {
             value: key,
@@ -280,6 +254,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
       {...selectProps}
       isLoading={
         isLoading ||
+        (!!controllableOpen && !deferredOpen) ||
         controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue ||
         isPendingRefetch

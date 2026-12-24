@@ -15,7 +15,6 @@ import {
   BAITable,
   BAITableProps,
 } from '../Table';
-import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
@@ -58,21 +57,15 @@ const BAIRuntimeVariantPresetTable = ({
 }: BAIRuntimeVariantPresetTableProps) => {
   'use memo';
   const { t } = useBAIi18n();
-  const baiClient = useConnectedBAIClient();
-  const isRequiredSupported = baiClient.supports(
-    'runtime-variant-preset-required',
-  );
-  const isRuntimeVariantFieldSupported = baiClient.supports(
-    'runtime-variant-preset-runtime-variant-field',
-  );
 
   const presets = useFragment<BAIRuntimeVariantPresetTableFragment$key>(
     graphql`
       fragment BAIRuntimeVariantPresetTableFragment on RuntimeVariantPreset
       @relay(plural: true) {
         id @required(action: NONE)
+        entityId
         runtimeVariantId
-        runtimeVariant @since(version: "26.8.0") {
+        runtimeVariant {
           name
         }
         name @required(action: NONE)
@@ -86,7 +79,7 @@ const BAIRuntimeVariantPresetTable = ({
           defaultValue
           key
         }
-        required @since(version: "26.4.4")
+        required
         uiOption {
           uiType
         }
@@ -142,8 +135,6 @@ const BAIRuntimeVariantPresetTable = ({
         defaultHidden: true,
         render: (desc: string | null) => desc || '-',
       },
-      // Read-only, so no capability gate: `category` / `displayName` ship with
-      // the type since 26.4.2. Only WRITING them needs 26.9.0.
       {
         key: 'category',
         title: t('comp:BAIRuntimeVariantPresetTable.Category'),
@@ -157,21 +148,16 @@ const BAIRuntimeVariantPresetTable = ({
         render: (__, record) => record.displayName ?? '-',
       },
       {
-        // One column either way — the id and the name it carries are one
-        // reference. The nested field only decides whether the id can be
-        // qualified by that name. Not sortable in either mode: the manager's
-        // `RuntimeVariantPresetOrderField` exposes NAME / RANK / CREATED_AT
-        // only, which is what `availablePresetSorterKeys` mirrors.
+        // Not sortable: the manager's `RuntimeVariantPresetOrderField` exposes
+        // NAME / RANK / CREATED_AT only, which `availablePresetSorterKeys` mirrors.
         key: 'runtimeVariantId',
-        title: isRuntimeVariantFieldSupported
-          ? t('comp:BAIRuntimeVariantPresetTable.RuntimeVariantWithID')
-          : t('comp:BAIRuntimeVariantPresetTable.RuntimeVariantId'),
+        title: t('comp:BAIRuntimeVariantPresetTable.RuntimeVariantWithID'),
         dataIndex: 'runtimeVariantId',
         sorter: isEnableSorter('runtimeVariantId'),
         // The qualified form adds a name and a pair of parens to the ~100px id
-        // and its copy button; the bare id needs neither.
-        width: isRuntimeVariantFieldSupported ? 240 : 160,
-        minWidth: isRuntimeVariantFieldSupported ? 200 : 140,
+        // and its copy button.
+        width: 240,
+        minWidth: 200,
         render: (runtimeVariantId: string, record) => {
           const name = record.runtimeVariant?.name;
           // Nothing to qualify without a name, so the id stands alone rather
@@ -252,7 +238,7 @@ const BAIRuntimeVariantPresetTable = ({
         sorter: isEnableSorter('defaultValue'),
         render: (__, record) => record.targetSpec?.defaultValue ?? '-',
       },
-      isRequiredSupported && {
+      {
         key: 'required',
         title: t('comp:BAIRuntimeVariantPresetTable.Required'),
         sorter: isEnableSorter('required'),

@@ -1,149 +1,162 @@
 # 0006 — Version-gated field pairs across manager versions
 
+> [ADR 0010](0010-component-level-manager-version-gates.md) replaces the feature flag rule of section 4 (choosing a branch outside a document with a `backend.ai-client` flag and `baiClient.supports(flag)`). Of the flags this document names, each flag at 26.5.0 or later is now a `baiClient.isManagerVersionCompatibleWith('<version>')` check, and each flag of the 26.4 line or earlier (`my-roles`, `rbac-filter-wrapper`) behaves as if it were on, with no check. The field pairs and the remaining decisions stay in force.
+
 ## Summary
 
-> 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
+> Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- `data/schema.graphql`은 매니저 [supergraph](#용어)의 복사본이고 손으로 고치지 않는다. 26.9.0 supergraph는 26.9.0이 폐기한 RBAC field를 `@deprecated`로 남기므로, 옛 field를 select한 document도 relay-compiler가 컴파일한다.
-- 한 document가 26.8 매니저와 26.9 매니저가 각각 답하는 field를 함께 select한다. 옛 field에는 `@deprecatedSince(version: "26.9.0")`, 새 field에는 `@since(version: "26.9.0")`를 달고, `react/src/helper/graphql-transformer.ts`가 요청 전에 연결된 매니저에 맞지 않는 쪽을 지운다.
-- 이 방식을 따르는 RBAC document는 `useCurrentUserProjectRoles`의 query, role 목록의 `RoleNodesFragment`, role drawer의 `RoleAssignmentTabFragment`와 `RolePermissionDetailTab_roleScopeFragment`다. 권한 tab의 document는 아직 gate되지 않았고, 26.9 매니저에서 어떻게 동작하는지는 Consequences에 적었다.
-- RBAC type 문자열을 비교하는 component는 값을 대문자로 바꾼 뒤 비교하고, 매니저에 보낼 때는 매니저가 답한 표기를 그대로 보낸다. role form은 `rbac-single-scope-role` flag로 `CreateRoleInput.scope`와 `scopes` 중 하나를 보낸다.
+- `data/schema.graphql` is a copy of the manager [supergraph](#glossary), and nobody edits it by hand. The 26.9.0 supergraph keeps the RBAC fields that 26.9.0 retired as `@deprecated` fields, so relay-compiler compiles a document that selects an old field.
+- One document selects both the fields a 26.8 manager answers and the fields a 26.9 manager answers. The old field carries `@deprecatedSince(version: "26.9.0a4")`, the new field carries `@since(version: "26.9.0a4")`, and `react/src/helper/graphql-transformer.ts` removes the side that does not match the connected manager before the request goes out.
+- The RBAC documents that follow this approach are the query of `useCurrentUserProjectRoles`, the role list's `RoleNodesFragment`, the role drawer's `RoleAssignmentTabFragment` and `RolePermissionDetailTab_roleScopeFragment`, the 26.9 drawer's `RoleDetailDrawerContentV2Fragment` and `RolePermissionSummaryTableFragment` (only `@since` on the new fields), and the assignment modal's `AssignRoleModalBulkAssignMutation`. The documents of `LegacyRoleScopeTab`, `LegacyRolePermissionTab`, and `LegacyCreatePermissionModal` reach only managers below 26.8.0. The old drawer's `ScopedRolePermissionCard` and `RoleScopePermissionEditModal` reach only managers below 26.9.0a4, and the query and mutations of the new drawer's `RolePermissionSummaryTable` reach only managers at 26.9.0a4 or later. Those documents therefore carry no gate.
+- A component that compares RBAC type strings converts the value to upper case before it compares, and it sends the manager the spelling the manager answered, unchanged. The role form uses the `rbac-single-scope-role` flag to send either `CreateRoleInput.scope` or `scopes`. `RBACManagementPage` uses the same flag to choose the role drawer: when the flag is on, the page mounts `RoleDetailDrawerV2` (one scope, a permission summary table); when the flag is off, the page mounts the previous `RoleDetailDrawer` (one card per scope type, and an edit modal).
 
 ## Context
 
-- **Schema copy**: `data/schema.graphql`은 backend.ai 저장소의 `docs/manager/graphql-reference/supergraph.graphql`을 그대로 복사한 파일이다. `bai-agent query`는 네트워크에 나가기 전에 이 파일로 document를 검증하므로, 매니저에 없는 정의가 여기 들어가면 그 검증이 매니저에 없는 field를 통과시킨다.
-- **Compiler constraint**: `relay-base.config.js`는 `data/schema.graphql`과 `data/client-directives.graphql`을 이어 붙여 `data/merged_schema.graphql`을 쓰고, relay-compiler는 그 파일 하나만 schema로 읽는다. relay-compiler는 이 schema에 없는 field를 select한 document를 컴파일하지 않는다.
-- **Changed 26.9.0 fields**: 매니저 26.9.0은 role이 scope 하나에만 속하도록 바꾸었다(backend.ai BA-7796, #14478). 아래 표는 이 저장소의 document가 select하던 것 중 바뀐 것이다.
+- **Schema copy**: `data/schema.graphql` is an unchanged copy of `docs/manager/graphql-reference/supergraph.graphql` in the backend.ai repository. `bai-agent query` validates a document against this file before it goes to the network, so a definition in this file that the manager does not have would let that validation pass a field the manager does not have.
+- **Compiler constraint**: `relay-base.config.js` concatenates `data/schema.graphql` and `data/client-directives.graphql` and writes `data/merged_schema.graphql`, and relay-compiler reads only that one file as the schema. relay-compiler does not compile a document that selects a field missing from this schema.
+- **Changed 26.9.0 fields**: Manager 26.9.0 changed a role so that it belongs to exactly one scope (backend.ai BA-7796, #14478). The table below lists what changed among the things this repository's documents selected.
 
-| 26.8.3 | 26.9.0 |
-|---|---|
-| `Role.scopes` connection | `Role.scopeType`, `scopeId`, `scope`. `scopes`는 `@deprecated`로 남고 role의 scope 하나만 담으며 `filter`와 `order_by`를 무시한다. |
-| `CreateRoleInput.scopes` | `CreateRoleInput.scope`. `scopes`는 `@deprecated`로 남아 항목 하나만 받는다. |
-| `RBACElementType` enum, 대문자 값 | `String`, 소문자 snake_case 값. enum 정의는 schema에 남고, 설명 문자열이 "Deprecated since 26.9.0"이라고 적는다. |
-| `Permission.scopeType`, `scopeId`, `operation: OperationType`, 모두 non-null | `Permission.permission: PermissionBit!`. 옛 field는 nullable `@deprecated` field로 남고 항상 `null`을 답한다. |
-| `CreatePermissionInput.scopeType`, `scopeId`, `operation` | `CreatePermissionInput.permission: PermissionBit!`가 required다. 옛 field는 `@deprecated`로 남고 값은 무시된다. |
-| `PermissionNestedFilter.entityType: RBACElementTypeFilter`, 프로젝트 관리자 entity `PROJECT_ADMIN_PAGE` | `StringFilter`, 프로젝트 관리자 entity [`scope_admin`](#용어). `scopeType`, `scopeId`, `operation` filter는 `@deprecated`로 남고 값은 무시된다. |
-| `RoleMappedScopeNestedFilter.scopeId: StringFilter` | `UUIDFilter` |
+| 26.8.3                                                                                                | 26.9.0                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Role.scopes` connection                                                                              | `Role.scopeType`, `scopeId`, `scope`. `scopes` remains as a `@deprecated` field, holds only the role's one scope, and ignores `filter` and `order_by`.                                     |
+| `CreateRoleInput.scopes`                                                                              | `CreateRoleInput.scope`. `scopes` remains as a `@deprecated` field and accepts only one item.                                                                                              |
+| `RBACElementType` enum, upper-case values                                                             | `String`, lower-case snake_case values. The enum definition remains in the schema, and its description string says "Deprecated since 26.9.0".                                              |
+| `Permission.scopeType`, `scopeId`, `operation: OperationType`, all non-null                           | `Permission.permission: PermissionBit!`. The old fields remain as nullable `@deprecated` fields and always answer `null`.                                                                  |
+| `CreatePermissionInput.scopeType`, `scopeId`, `operation`                                             | `CreatePermissionInput.permission: PermissionBit!` is required. The old fields remain as `@deprecated` fields, and the manager ignores their values.                                       |
+| `PermissionNestedFilter.entityType: RBACElementTypeFilter`, project admin entity `PROJECT_ADMIN_PAGE` | `StringFilter`, project admin entity [`scope_admin`](#glossary). The `scopeType`, `scopeId`, and `operation` filters remain as `@deprecated` fields, and the manager ignores their values. |
+| `RoleMappedScopeNestedFilter.scopeId: StringFilter`                                                   | `UUIDFilter`                                                                                                                                                                               |
+| `rbacPermissionMatrix`'s `OperationInfo.requiredPermission: OperationType!` (including `GRANT_*`)     | `PermissionBit!`                                                                                                                                                                           |
 
-- **Unknown field rejection**: 매니저는 요청 문서에 모르는 field가 하나만 있어도 요청 전체를 거부한다. 26.8.3 supergraph에는 `myAtomicBulkScopePermissions`, `Role.scopeType`, `Permission.permission`이 없다.
-- **First failure site**: `useCurrentUserProjectRoles`는 `useRouteAccess`, `useWebUIMenuItems`, `WebUIHeaderProjectSelect`와 folder component가 프로젝트 관리자 여부를 묻는 hook이다. 이 hook이 `PROJECT_ADMIN_PAGE`로 거른 `myRoles`만 select하면 26.9 매니저에서 맞는 permission이 없어 프로젝트 관리자 메뉴와 route가 사라진다. 26.9의 답은 `myAtomicBulkScopePermissions`(backend BA-7924, #14678)로, 호출자가 각 프로젝트의 `scope_admin`에 실제로 가진 [`PermissionBit`](#용어) 목록을 답한다.
-- **Existing mechanism**: `data/client-directives.graphql`이 `@since`와 `@deprecatedSince`를 `on FIELD`로 선언한다. `react/src/RelayEnvironment.ts`의 fetch가 `manipulateGraphQLQueryWithClientDirectives`에 요청 문서와 `isNotCompatibleWithVersion`을 넘기고, 그 함수가 반환한 문서를 원래 variables 객체와 함께 보낸다.
+- **Unknown field rejection**: The manager rejects the whole request when the request document contains even one field the manager does not know. The 26.8.3 supergraph has no `myRolesV2`, `Role.scopeType`, or `Permission.permission`.
+- **First failure site**: `useCurrentUserProjectRoles` is the hook that `useRouteAccess`, `useWebUIMenuItems`, `WebUIHeaderProjectSelect`, and the folder components call to ask whether the user is a project admin. If this hook selects only `myRoles` filtered by `PROJECT_ADMIN_PAGE`, a 26.9 manager finds no matching permission, and the project admin menu and routes disappear. The 26.9 answer is `myRolesV2`, which answers the user's roles that are mapped to a project scope and hold a `scope_admin` permission. The hook does not use `myAtomicBulkScopePermissions`, which answers effective permissions: that field also counts permissions inherited from the domain and global scopes, so it would judge a superadmin and a domain admin to be the admin of every project (FR-4128).
+- **Existing mechanism**: `data/client-directives.graphql` declares `@since` and `@deprecatedSince` as `on FIELD`. The fetch in `react/src/RelayEnvironment.ts` passes the request document and `isNotCompatibleWithVersion` to `manipulateGraphQLQueryWithClientDirectives`, and it sends the document that function returns together with the original variables object.
 
-## 설계도
+## Diagram
 
 ```mermaid
 flowchart LR
-  supergraph["data/schema.graphql<br/>26.9.0 supergraph 복사본"]
-  directives["data/client-directives.graphql<br/>@since, @deprecatedSince 선언"]
+  supergraph["data/schema.graphql<br/>copy of the 26.9.0 supergraph"]
+  directives["data/client-directives.graphql<br/>declares @since, @deprecatedSince"]
   config["relay-base.config.js"]
   merged["data/merged_schema.graphql<br/>gitignore"]
   compiler["relay-compiler"]
-  hook["RBAC documents<br/>useCurrentUserProjectRoles, RoleNodes,<br/>role drawer fragments<br/>옛 field @deprecatedSince 26.9.0<br/>새 field @since 26.9.0"]
-  form["RoleFormModal<br/>CreateRoleInput.scope 또는 scopes"]
+  hook["RBAC documents<br/>useCurrentUserProjectRoles, RoleNodes,<br/>role drawer fragments<br/>old field @deprecatedSince 26.9.0a4<br/>new field @since 26.9.0a4"]
+  form["RoleFormModal<br/>CreateRoleInput.scope or scopes"]
+  permtab["role drawer (chosen by RBACManagementPage with a flag)<br/>RoleDetailDrawerV2 + RolePermissionSummaryTable (26.9 fields only)<br/>RoleDetailDrawer + ScopedRolePermissionCard, RoleScopePermissionEditModal (26.8 fields only)"]
   transformer["graphql-transformer.ts<br/>RelayEnvironment fetch"]
   client["backend.ai-client<br/>isManagerVersionCompatibleWith"]
   old["manager 26.8"]
   new["manager 26.9"]
-  supergraph -- "정의 그대로" --> config
-  directives -- "선언 그대로" --> config
-  config -- "두 파일을 이어 쓰기 (side effect)" --> merged
+  supergraph -- "definitions as they are" --> config
+  directives -- "declarations as they are" --> config
+  config -- "concatenates the two files (side effect)" --> merged
   merged -- "schema" --> compiler
   hook -- "graphql tag" --> compiler
-  hook -- "요청 문서와 variables" --> transformer
+  hook -- "request document and variables" --> transformer
   client -- "manager version" --> transformer
   client -- "supports rbac-single-scope-role" --> hook
   client -- "supports rbac-single-scope-role" --> form
+  client -- "supports rbac-single-scope-role" --> permtab
   form -- "create mutation" --> transformer
-  transformer -- "옛 field만 남긴 문서" --> old
-  transformer -- "새 field만 남긴 문서" --> new
+  permtab -- "ungated query, mutation" --> transformer
+  transformer -- "document with only the old fields" --> old
+  transformer -- "document with only the new fields" --> new
 ```
 
 ## Decision
 
-### 1. supergraph 복사본 하나만 schema로 쓴다
+### 1. One supergraph copy is the only schema
 
-- **Source file**: `data/schema.graphql`은 backend.ai supergraph를 복사한 파일이며, 옛 매니저용 정의를 여기에 더하지 않는다. 옛 매니저가 답하는 field는 supergraph가 `@deprecated`로 남긴 정의를 그대로 select한다.
+- **Source file**: `data/schema.graphql` is a copy of the backend.ai supergraph, and nobody adds definitions for older managers to it. A document selects a field that an older manager answers through the definition that the supergraph kept as `@deprecated`.
 
-### 2. 매니저마다 다른 field는 directive 쌍으로 가른다
+### 2. A directive pair separates fields that differ by manager
 
-- **Directive pair**: 옛 field에는 `@deprecatedSince(version: V)`, 새 field에는 `@since(version: V)`를 단다. V는 매니저가 그 field를 폐기하거나 더한 버전이다. `useCurrentUserProjectRoles`는 한 query에 `legacyRoles: myRoles … @deprecatedSince(version: "26.9.0")`와 `heldPermissions: myAtomicBulkScopePermissions … @since(version: "26.9.0")`를 나란히 둔다.
-- **Version boundary**: `graphql-transformer.ts`는 연결된 매니저가 V 이상이면 `@since` field를 남기고 `@deprecatedSince` field를 지우며, V 미만이면 반대로 한다.
-- **Variable pruning**: 두 root field는 각자 variable(`$targets`, `$legacyPermissionFilter`)을 받는다. `graphql-transformer.ts`는 field를 지운 뒤 문서 안에서 더는 참조되지 않는 variable 정의를 지우므로, 26.8 매니저가 받는 문서에는 `$targets: [PermissionTarget!]!` 정의가 없다. `RelayEnvironment.ts`는 variables 객체를 줄이지 않고 그대로 보낸다.
-- **Why both gates**: `@since`는 26.8 매니저가 모르는 새 field 때문에 요청 전체가 거부되지 않게 한다. `@deprecatedSince`는 26.9 매니저에게 맞는 permission이 없는 `myRoles` filter를 보내지 않게 한다. 폐기된 field는 26.9에서 거부되지 않으므로, 이 gate가 빠져도 오류는 나지 않고 결과가 비어 있다.
-- **Error isolation**: 두 root field 모두 `@catch(to: RESULT)`를 단다. field가 오류를 내면 hook은 `{ ok: false }`를 받아 그 결과를 건너뛰고, 페이지는 계속 그려진다.
-- **Object field pair**: `RoleNodesFragment`는 role의 `scopes`에 `@deprecatedSince(version: "26.9.0")`를, `scopeType`·`scopeId`·`scope`에 `@since(version: "26.9.0")`를 단다. `RoleAssignmentTabFragment`는 `firstScope: scopes(first: 1)`와 `scopeType`·`scopeId`에 같은 쌍을 단다.
-- **Read order**: `RoleNodes`와 `RoleAssignmentTab`은 `scopeType`에 값이 있으면 그 scope를 읽고, 없으면 `scopes`의 첫 항목을 읽는다. `RoleNodes`의 `readRoleScope`는 두 경로에서 `scopeType`·`scopeId`·`scope`와 `extraCount`를 답한다. `extraCount`는 26.9에서 항상 0이고, 26.8 이하에서는 cell이 이름을 대지 못한 나머지 scope 개수다. scope type과 scope id 열은 이 값이 0보다 클 때만 `+N` badge를 붙이므로 매니저 버전을 보지 않는다.
-- **Empty-scope check**: `RolePermissionDetailTab_roleScopeFragment`는 `totalScopes: scopes(first: 1) @deprecatedSince(version: "26.9.0")`의 `count`와 `scopeId @since(version: "26.9.0")`를 select한다. `RolePermissionDetailTab`은 `scopeId`가 없고 `count`가 0일 때만 빈 상태를 그린다. 26.9 role은 항상 scope 하나를 가진다.
-- **Result merge**: hook은 `heldPermissions`의 답에서 `permissions`에 `READ`가 있는 `scopeId`를 모으고, `legacyRoles`의 답에서 각 role의 `scopes` 중 `scopeType`이 PROJECT인 `scopeId`를 모아 한 집합으로 합친다. transformer가 한쪽만 남기므로 한 요청에서는 한쪽만 값이 있다.
+- **Directive pair**: The old field carries `@deprecatedSince(version: V)`, and the new field carries `@since(version: V)`. V is the version in which the manager retired or added that field. `useCurrentUserProjectRoles` places `legacyRoles: myRoles … @deprecatedSince(version: "26.9.0a4")` and `projectAdminRoles: myRolesV2 … @since(version: "26.9.0a4")` side by side in one query.
+- **Pre-release boundary**: The V of the RBAC field pairs and of `rbac-single-scope-role` is `26.9.0a4`. `comparePEP440Versions` treats `26.9.0a4` as lower than `26.9.0`, so if a document wrote V as `26.9.0`, a 26.9 pre-release manager would receive the old-shape request, and the `RBACElementType` enum would reject the lower-case scope types of 26.9. A non-RBAC document such as `DeleteVFolderModalV2` keeps its `26.9.0`, because each such document follows the time of its own backend change.
+- **Version boundary**: When the connected manager is at V or later, `graphql-transformer.ts` keeps the `@since` field and removes the `@deprecatedSince` field. When the manager is below V, it does the opposite.
+- **Variable pruning**: Only `legacyRoles` takes the variable `$legacyPermissionFilter`. After `graphql-transformer.ts` removes fields, it removes every variable definition that the document no longer references, so the document a 26.9 manager receives has no `$legacyPermissionFilter: PermissionNestedFilter` definition. `RelayEnvironment.ts` sends the variables object as it is, without trimming it.
+- **Why both gates**: `@since` keeps a 26.8 manager from rejecting the whole request because of a new field it does not know. `@deprecatedSince` keeps the hook from sending a 26.9 manager the `myRoles` filter that matches no permission. A 26.9 manager does not reject a retired field, so without this gate no error occurs, and the result is empty.
+- **Error isolation**: Both root fields carry `@catch(to: RESULT)`. When a field returns an error, the hook receives `{ ok: false }` and skips that result, and the page keeps rendering.
+- **Object field pair**: `RoleNodesFragment` puts `@deprecatedSince(version: "26.9.0a4")` on the role's `scopes` and `@since(version: "26.9.0a4")` on `scopeType`, `scopeId`, and `scope`. `RoleAssignmentTabFragment` puts the same pair on `firstScope: scopes(first: 1)` and on `scopeType` and `scopeId`.
+- **Read order**: `RoleNodes` and `RoleAssignmentTab` read the scope from `scopeType` when it has a value, and otherwise read the first item of `scopes`. `RoleNodes`'s `readRoleScope` answers `scopeType`, `scopeId`, `scope`, and `extraCount` on both paths. `extraCount` is always 0 on 26.9; on 26.8 and earlier it is the number of remaining scopes the cell could not name. The scope type and scope id columns add a `+N` badge only when this value is greater than 0, so the columns do not look at the manager version.
+- **Empty-scope check**: `RolePermissionDetailTab_roleScopeFragment` selects the `count` of `totalScopes: scopes(first: 1) @deprecatedSince(version: "26.9.0a4")` and `scopeType` and `scopeId @since(version: "26.9.0a4")`. `RolePermissionDetailTab` renders the empty state only when `scopeId` has no value and `count` is 0, and it renders one `ScopedRolePermissionCard` for each scope type of `rbacPermissionMatrix`. This tab belongs to the old drawer, so it mounts only on a manager where the flag is off, and `scopeId @since` is always empty on that manager.
+- **V2 drawer fields**: `RoleDetailDrawerContentV2Fragment` puts `@since(version: "26.9.0a4")` on `scopeType`, `scopeId`, and `scope`, and it does not select the old fields (the old drawer exists separately). This fragment is spread into the list query, which every manager receives, so it needs `@since`. The information list renders the scope type and name with `BAIDoubleToken`. `resolveRBACScopeName` in `react/src/helper/rbacScopeName.ts` resolves the name from the `scope` entity, and when there is no name the list renders a copyable id.
+- **Per-version permission documents**: The documents of the permission tab carry no pair. `RolePermissionSummaryTableQuery` and its grant and revoke mutations select only 26.9 fields (`Permission.permission`, `CreatePermissionInput.permission`). `ScopedRolePermissionCardQuery` and the fragments and mutation of `RoleScopePermissionEditModal` select only 26.8 fields (the filter of `Role.scopes`, `Permission.scopeId` and `operation`, `PermissionFilter.scopeType`). `RBACManagementPage` mounts only one drawer, chosen by the flag, so each manager receives only the documents of its own shape.
+- **Per-version drawer**: `RoleDetailDrawerV2` (≥ 26.9.0a4) has a fixed title, and it renders the role name and description above the body and a scope token in the information list. On its Permissions tab, `RolePermissionSummaryTable` renders one row per permission type of the scope and shows the five `PermissionBit` values as checkboxes in two column groups: Read (Read) and Write (Create, Update, Soft Delete, Hard Delete). A changed checkbox stays pending until the user saves, and Save on the save bar at the bottom of the drawer sends all changes at once through the bulk add and remove mutations. The previous `RoleDetailDrawer` (< 26.9.0a4) is the code on `main`, unchanged: the role name is the title, `ScopedRolePermissionCard` renders scope rows for each scope type, and `RoleScopePermissionEditModal` edits several scopes at once.
+- **Result merge**: The hook collects each role's `scopeId` from the `projectAdminRoles` answer, collects each `scopeId` whose `scopeType` is PROJECT from each role's `scopes` in the `legacyRoles` answer, and merges them into one set. The transformer keeps only one side, so in a single request only one side has values.
 
-### 3. RBAC type 문자열은 대소문자를 무시하고 매니저의 표기로 보낸다
+### 3. RBAC type strings are compared case-insensitively and sent in the manager's spelling
 
-- **Spellings**: 26.8은 scope/entity type을 대문자 enum 값(`PROJECT`)으로, 26.9는 소문자 snake_case 문자열(`project`)로 답한다.
-- **Case folding**: type 값을 비교하는 component는 값을 `toUpperCase()`한 뒤 대문자 값과 비교한다. 지금 비교하는 곳은 `RoleFormModal`의 scope type 옵션 필터와 `ScopeIdSelect`의 picker 분기, `RoleAssignmentTab`의 `PROJECT` 판정이다.
-- **Labels**: `react/src/helper/rbacElementTypes.ts`의 `rbacTypeI18nKey(type)`가 `rbac.types.<대문자 type>` 키를 만든다. `RoleNodes`, `RoleFormModal`, `RBACManagementPage`가 이 함수로 라벨을 찾고, i18n 키는 대문자 표기 그대로 둔다.
-- **Filter options**: role 목록 filter의 scope type 옵션은 `rbacScopeEntityCombinations`가 답한 `scopeType` 전부다. 이 query는 `RBACManagementPage`의 `ScopeTypeSelect`가 직접 들고, filter 속성의 `renderInput`이 그 select를 `Suspense`로 감싼다. 페이지는 filter를 열기 전에는 이 query를 보내지 않는다.
-- **Form options**: role form의 scope type 옵션은 `rbacPermissionMatrix`가 답한 `scopeType` 중, 대문자로 바꾼 값이 `RBAC_ELEMENT_TYPES`(scope-id picker가 있는 type의 대문자 목록)에 있고 action이 하나 이상인 entity를 가진 것이다. 대문자 기준으로 중복을 없앤다.
-- **Sent value**: 두 옵션 모두 매니저가 답한 표기를 option value로 쓰고, 그 값을 filter와 mutation에 그대로 보낸다.
-- **Scope id filter**: role 목록의 `mappedScope.scopeId` filter는 `type: 'uuid'`와 `fixedOperator: 'equals'`를 쓴다. `equals`는 26.8과 26.9의 filter type이 모두 받는 operator다.
+- **Spellings**: 26.8 answers a scope or entity type as an upper-case enum value (`PROJECT`), and 26.9 answers it as a lower-case snake_case string (`project`).
+- **Case folding**: A component that compares type values applies `toUpperCase()` to the value and then compares it with the upper-case value. The places that compare today are the scope type option filter of `RoleFormModal`, the picker branch of `ScopeIdSelect`, and the `PROJECT` check of `RoleAssignmentTab`.
+- **Labels**: `rbacTypeI18nKey(type)` in `react/src/helper/rbacElementTypes.ts` builds the key `rbac.types.<upper-case type>`. `RoleNodes`, `RoleFormModal`, and `RBACManagementPage` look up labels with this function, and the i18n keys keep the upper-case spelling.
+- **Filter options**: The scope type options of the role list filter are all the `scopeType` values that `rbacScopeEntityCombinations` answered. `ScopeTypeSelect` in `RBACManagementPage` owns this query, and the filter property's `renderInput` wraps that select in `Suspense`. The page does not send this query until the user opens the filter.
+- **Form options**: The scope type options of the role form are the `scopeType` values that `rbacPermissionMatrix` answered whose upper-case value is in `RBAC_ELEMENT_TYPES` (the upper-case list of types that have a scope-id picker) and that have at least one entity with one or more actions. The form removes duplicates by the upper-case value.
+- **Sent value**: Both option sets use the spelling the manager answered as the option value, and they send that value to the filter and the mutation unchanged.
+- **Scope id filter**: The `mappedScope.scopeId` filter of the role list uses `type: 'uuid'` and `fixedOperator: 'equals'`. `equals` is an operator that the filter types of both 26.8 and 26.9 accept.
 
-### 4. document 밖의 분기는 feature flag로 고른다
+### 4. A feature flag chooses a branch outside a document
 
-- **Flag location**: [feature flag](#용어)는 `packages/backend.ai-client/src/client.ts`의 `isManagerVersionCompatibleWith('<version>')` block이 켜고, component와 hook은 `baiClient.supports(flag)`로 읽는다.
-- **Hook flags**: `useCurrentUserProjectRoles`가 읽는 flag와 그 값이다.
+- **Flag location**: An `isManagerVersionCompatibleWith('<version>')` block in `packages/backend.ai-client/src/client.ts` turns a [feature flag](#glossary) on, and components and hooks read it with `baiClient.supports(flag)`.
+- **Hook flags**: The table lists the flags that `useCurrentUserProjectRoles` reads and their effects.
 
-| flag | 켜지는 버전 | 켜졌을 때 | 꺼졌을 때 |
-|---|---|---|---|
-| `rbac-single-scope-role` | 26.9.0 | `useCurrentUserProjectRolesProjectsQuery`를 `store-or-network`로 읽어 `$targets`를 만든다. | 같은 query를 `store-only`로 읽어 요청을 보내지 않는다. |
-| `my-roles` | 26.4.0 | 주 query를 `store-or-network`로 읽는다. | 주 query를 `store-only`로 읽는다. |
-| `rbac-filter-wrapper` | 26.4.4rc9 | `$legacyPermissionFilter.entityType`을 `{ equals: 'PROJECT_ADMIN_PAGE' }`로 보낸다. | 같은 값을 문자열 그대로 보낸다. |
+| flag                     | version that turns it on | when on                                                                                                                                          | when off                                                                                                           |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `rbac-single-scope-role` | 26.9.0a4                 | The hook sends `$supportsMyRolesV2` as `true`, which applies `@include` to `projectAdminRoles: myRolesV2` and `@skip` to `legacyRoles: myRoles`. | The hook sends `$supportsMyRolesV2` as `false`, which keeps only `legacyRoles` and leaves out `projectAdminRoles`. |
+| `my-roles`               | 26.4.0                   | The hook reads the main query with `store-or-network`.                                                                                           | The hook reads the main query with `store-only`.                                                                   |
+| `rbac-filter-wrapper`    | 26.4.4rc9                | The hook sends `$legacyPermissionFilter.entityType` as `{ equals: 'PROJECT_ADMIN_PAGE' }`.                                                       | The hook sends the same value as a plain string.                                                                   |
 
-- **Role form flag**: `RoleFormModal`은 scope type 하나와 scope id 하나를 받는다. `rbac-single-scope-role`이 켜져 있으면 `CreateRoleInput.scope`로, 꺼져 있으면 항목 하나짜리 `CreateRoleInput.scopes`로 보낸다.
+- **Role form flag**: `RoleFormModal` takes one scope type and one scope id. When `rbac-single-scope-role` is on, the form sends them as `CreateRoleInput.scope`; when it is off, the form sends them as a one-item `CreateRoleInput.scopes`.
+- **Drawer switch**: `RBACManagementPage` mounts `RoleDetailDrawerV2` when `rbac-single-scope-role` is on and `RoleDetailDrawer` when it is off. The fragments of both drawers are spread into the list query, so directives separate the fields and the flag separates the components. On a 26.9 pre-release below 26.9.0a4, the flag is off and the page uses the old drawer, and that drawer's card sends `PermissionFilter.scopeType` (`RBACElementTypeFilter`), which rejects the lower-case scope type the manager answered.
+- **Assignment source**: `RoleAssignmentTabFragment` puts `@deprecatedSince(version: "26.9.0a4")` on `Role.users` and `@since(version: "26.9.0a4")` on `Role.usersV2`. The two fields have different filter and orderBy types, so each takes its own refetch variables. `usersV2` answers users rather than assignment rows and has no `grantedAt`, so `RoleAssignmentTab` does not render the Granted At column on a manager at 26.9.0a4 or later. `AssignRoleModalBulkAssignMutation` puts `@deprecatedSince(version: "26.9.0a4")` on `failed`. A manager at 26.9.0a4 or later assigns all users in one transaction and rolls back the whole mutation if it rejects even one user, so `AssignRoleModal` records that error in the table as a failure for every selected user.
 
-### 5. 26.8 지원을 끝낼 때 함께 지운다
+### 5. The PR that ends 26.8 support removes these pieces together
 
-- **Removal set**: 26.8 매니저 지원을 끝내는 PR은 RBAC document의 `@deprecatedSince(version: "26.9.0")` 선택과 그 결과를 읽는 코드, `rbac-single-scope-role` 분기(`useCurrentUserProjectRoles`, `RoleFormModal`), 옛 shape로 보내는 permission input의 `as CreatePermissionInput` cast를 함께 지운다. 같은 버전 표시는 RBAC가 아닌 document(`DeleteVFolderModalV2`, `DeleteForeverVFolderModalV2`, `PurgeUsersModal`)에도 있으므로, 대상은 `@deprecatedSince(version: "26.9.0")`를 grep한 결과에서 RBAC document만 고른다.
+- **Removal set**: The PR that ends support for 26.8 managers removes the items below together. Only RBAC documents write V as `26.9.0a4`, so the targets are the results of a grep for `@deprecatedSince(version: "26.9.0a4")`.
+  - The `@deprecatedSince(version: "26.9.0a4")` selections in RBAC documents and the code that reads their results.
+  - The `rbac-single-scope-role` branches: `useCurrentUserProjectRoles`, `RoleFormModal`, and the drawer choice in `RBACManagementPage`.
+  - The whole old drawer: `RoleDetailDrawer`, `RoleDetailDrawerContent`, `RolePermissionDetailTab`, `ScopedRolePermissionCard`, `RoleScopePermissionEditModal`. `RoleDetailDrawerV2` takes over the name.
 
-## 대안과 기각 사유
+## Rejected alternatives
 
-- **New schema only**: document는 새 field만 select한다. directive와 fallback이 없다는 것이 장점이다. 기각한 이유는 26.8 매니저를 쓰는 배포에서 `useCurrentUserProjectRoles`의 요청이 거부되어 메뉴와 route 접근 판정이 멈추고, 이 저장소는 한 빌드로 여러 매니저 버전에 붙기 때문이다.
-- **Compat schema fold**: 폐기된 정의를 별도 compat 파일에 두고 `relay-base.config.js`가 merged schema에 접어 넣는다. supergraph가 정의를 완전히 지워도 옛 document가 컴파일된다는 것이 장점이다. 기각한 이유는 26.9.0 supergraph가 그 정의를 `@deprecated`로 이미 담고 있어, compat 파일은 같은 field를 다시 선언하는 두 번째 schema가 될 뿐이기 때문이다.
-- **Hand-edited supergraph copy**: 옛 정의를 `data/schema.graphql`에 직접 넣는다. 병합 단계가 없다는 것이 장점이다. 기각한 이유는 다음 sync가 그 편집을 덮어쓰고, `bai-agent`가 이 파일로 document를 검증하므로 매니저에 없는 field가 검증을 통과하기 때문이다.
-- **Documents per manager version**: 매니저 버전마다 fragment와 query를 따로 두고 component가 고른다. 각 document가 한 매니저 버전에만 맞으면 된다는 것이 장점이다. 기각한 이유는 fragment를 spread하는 곳마다 분기가 생기고, relay-compiler가 schema를 하나만 받으므로 두 document가 여전히 같은 schema에 맞아야 하기 때문이다.
+- **New schema only**: Documents select only the new fields. The advantage is that there are no directives and no fallback. This alternative is rejected because, in a deployment with a 26.8 manager, the manager would reject the request of `useCurrentUserProjectRoles`, and the menu and route access checks would stop working, while this repository connects one build to several manager versions.
+- **Compat schema fold**: The retired definitions live in a separate compat file, and `relay-base.config.js` folds them into the merged schema. The advantage is that old documents still compile even after the supergraph removes the definitions completely. This alternative is rejected because the 26.9.0 supergraph already contains those definitions as `@deprecated`, so the compat file would only be a second schema that declares the same fields again.
+- **Hand-edited supergraph copy**: The old definitions go directly into `data/schema.graphql`. The advantage is that there is no merge step. This alternative is rejected because the next sync overwrites that edit, and because `bai-agent` validates documents against this file, so a field the manager does not have would pass the validation.
+- **Documents per manager version**: Each manager version has its own fragments and queries, and the component chooses one. The advantage is that each document needs to match only one manager version. This alternative is rejected because every place that spreads a fragment would need a branch, and because relay-compiler accepts only one schema, so the two documents would still have to match the same schema. The role drawer is the one exception: the 26.9 `RoleDetailDrawerV2` and the 26.8 `RoleDetailDrawer` are different components, so the query and mutations of each drawer select only its own manager's fields, and `RBACManagementPage` mounts only one of them, chosen by the flag (Ungated RBAC documents in Consequences). The fragments of both drawers are spread into the same list query, so the fields inside those fragments still carry directives.
 
 ## Consequences
 
-- **One build, two managers**: `useCurrentUserProjectRoles`는 같은 빌드로 26.8 매니저와 26.9 매니저 모두에서 프로젝트 관리자 여부를 답한다.
-- **Nullability gap**: `@since` field는 generated type에서 non-null이지만 옛 매니저에서는 `undefined`다. component가 그 값을 확인 없이 쓰면 TypeScript는 잡지 못한다. `useCurrentUserProjectRoles`는 `@catch` 결과의 `ok`와 optional chaining으로, `RoleNodes`와 `RoleAssignmentTab`은 `scopeType`에, `RolePermissionDetailTab`은 `scopeId`에 값이 있는지 먼저 확인한다.
-- **Deprecated nulls**: 폐기된 field는 generated type에서 nullable이다. `RoleScopePermissionEditModal`과 `ScopedRolePermissionCard`는 `scopeId`나 `operation`이 `null`인 permission 행을 건너뛰고, `LegacyRolePermissionTab`은 `null`을 빈 문자열로 바꾼다.
-- **Bulk target cap**: `myAtomicBulkScopePermissions`는 target 100개까지 받으므로 `useCurrentUserProjectRoles`는 사용자의 프로젝트 중 앞 100개만 묻는다. 그 뒤의 프로젝트는 사용자가 관리자여도 관리자로 판정되지 않는다.
-- **Ungated RBAC documents**: 아래 document는 폐기된 정의를 gate 없이 select하거나 보낸다. 이 화면들을 26.9 permission 모델로 옮기는 일은 FR-3957, FR-3959다.
+- **One build, two managers**: With the same build, `useCurrentUserProjectRoles` answers whether the user is a project admin on both a 26.8 manager and a 26.9 manager.
+- **Nullability gap**: A field that the transformer removed is `undefined`, whatever the generated type says. A `@since` field is `undefined` on an old manager, and a `@deprecatedSince` field is `undefined` on a new manager. TypeScript does not catch a component that uses that value without checking it. `useCurrentUserProjectRoles` checks with the `ok` of the `@catch` result and optional chaining. `RoleNodes` and `RoleAssignmentTab` first check whether `scopeType` has a value. `RoleDetailDrawerContentV2` and `RolePermissionSummaryTable` mount only on a manager where the flag is on, so they render `-` when a `@since` field is empty.
+- **Role page cap**: `useCurrentUserProjectRoles` asks for both root fields with `first: 100`. For a user with more than 100 project admin roles, the hook does not judge the user to be the admin of the projects after the first 100.
+- **Ungated RBAC documents**: The documents below select or send retired definitions without a gate. `RoleDetailDrawerContent` renders `LegacyRoleScopeTab`, `LegacyRolePermissionTab`, and `LegacyCreatePermissionModal` only on a manager where `role-mapped-scope-filter` (26.8.0) is off, so a 26.9 manager does not receive these documents. `RBACManagementPage` renders `RoleDetailDrawerV2` (`RolePermissionSummaryTable`) only on a manager where the flag is on and `RoleDetailDrawer` (`ScopedRolePermissionCard`, `RoleScopePermissionEditModal`) only on a manager where the flag is off, so each manager also receives only the drawer queries and mutations of its own shape.
 
-| document | 폐기된 정의 | 26.9 매니저에서 |
-|---|---|---|
-| `ScopedRolePermissionCardQuery` | `Role.scopes`, `Permission.scopeId`, `operation`, `$permissionFilter`의 `PermissionFilter.scopeType: RBACElementTypeFilter` | component는 matrix가 답한 `scopeType`을 `permissionFilter.scopeType.equals`에 넣는다. 26.9의 소문자 값은 `RBACElementType` enum 값이 아니므로 variable 검증에서 요청이 거부된다. `scopeFilter.scopeType`은 `EntityFilter`의 `StringFilter`라 거부되지 않는다. |
-| `RoleScopePermissionEditModal_permissionsFragment` | `Permission.scopeId`, `operation` | 두 값이 `null`이다. |
-| `RoleScopePermissionEditModalBulkAddMutation` | input의 `scopeType`, `scopeId`, `operation`, payload의 같은 field | input에 required `permission`이 없어 mutation이 거부된다. component는 `as CreatePermissionInput[]` cast로 컴파일한다. |
-| `LegacyCreatePermissionModal`의 create, update mutation | input의 옛 field, payload의 `scopeType`, `scopeId`, `operation` | create는 `permission`이 없어 거부된다. component는 `as CreatePermissionInput` cast로 컴파일한다. |
-| `LegacyRolePermissionTabQuery` | `Permission.scopeType`, `scopeId`, `operation`, `scope`, `PermissionFilter.scopeType` | `RoleDetailDrawerContent`는 `role-mapped-scope-filter`(26.8.0)가 꺼진 매니저에서만 이 tab과 `LegacyCreatePermissionModal`을 보여 주므로 26.9에서는 요청하지 않는다. |
+| document                                                                                                                                                                          | retired definitions                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LegacyRoleScopeTabQuery`                                                                                                                                                         | `filter`, `orderBy` of `Role.scopes`                                                                                                                                                                       |
+| `LegacyRolePermissionTabQuery`                                                                                                                                                    | `Permission.scopeType`, `scopeId`, `operation`, `scope`, `PermissionFilter.scopeType`                                                                                                                      |
+| The create and update mutations of `LegacyCreatePermissionModal`                                                                                                                  | `scopeType`, `scopeId`, `operation` of the input, and the same fields of the payload. The component compiles with an `as CreatePermissionInput` cast.                                                      |
+| `ScopedRolePermissionCardQuery`, `RoleScopePermissionEditModal_scopesFragment`, `RoleScopePermissionEditModal_permissionsFragment`, `RoleScopePermissionEditModalBulkAddMutation` | `filter` of `Role.scopes`, `PermissionFilter.scopeType`, `Permission.scopeId` and `operation`, and `scopeType`, `scopeId`, `operation` of the input. A manager at 26.9.0a4 or later does not receive them. |
+| `RolePermissionSummaryTableQuery`, `RolePermissionSummaryTableGrantMutation`, `RolePermissionSummaryTableRevokeMutation`                                                          | None — these select only 26.9 fields (`Permission.permission`, `CreatePermissionInput.permission`), and a manager below 26.9.0a4 does not receive them.                                                    |
 
-- **Chip label after reload**: `renderInput`을 쓰는 filter 속성은 commit한 값의 label을 `onAddCondition`이 넘긴 메모리 상의 map에만 남긴다. 새로고침하면 scope type chip이 번역된 label 대신 매니저가 준 값(`project`)을 보여 준다. 같은 filter의 assigned-user 속성도 같다. 속성 단위 `resolveLabels`가 생기면 함께 풀린다.
-- **Case-sensitive leftovers**: `ScopedRolePermissionCard`는 카드 제목 라벨을 `rbac.types.${scopeType}`로 직접 만든다. 26.9의 소문자 값에는 맞는 키가 없어 소문자 원문이 제목에 나온다. `LegacyCreatePermissionModal`은 `RBAC_ELEMENT_TYPES`와 대소문자를 구분해 비교하지만, 이 modal은 26.9에서 보이지 않는다.
+- **Chip label after reload**: A filter property that uses `renderInput` keeps the label of a committed value only in the in-memory map that `onAddCondition` passed. After a reload, the scope type chip shows the value the manager gave (`project`) instead of the translated label. The assigned-user property of the same filter behaves the same way. Both are resolved when a per-property `resolveLabels` exists.
 
-## 출처
+## Sources
 
-- Jira: FR-3905 (Epic FR-3906). 호환 정책은 FR-3962에서 정했다. role 목록·drawer fragment의 gate는 FR-3955, role form의 단일 scope 입력은 FR-3956이다. 후속은 FR-3957 권한 탭, FR-3958 할당 탭, FR-3959 Legacy 탭이다.
-- backend.ai: BA-7796 (#14478) scope-entity association table 제거, BA-7885 (#14628) role, permission, assignment를 scope로 읽기, BA-7919 (#14669) `Role.scopes`를 deprecated로 복구, BA-7924 (#14678) `myScopePermissions`·`myAtomicBulkScopePermissions`와 `RoleFilter.permission`.
-- schema: `data/schema.graphql`은 backend.ai 26.9.0 supergraph의 복사본이다. 비교 기준인 26.8.3은 backend.ai 태그 `26.8.3`의 supergraph다.
-- 결정일: 2026-09-17.
-- 관련: `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts`, `react/src/helper/graphql-transformer.test.ts`의 version-gated field pair 테스트.
+- Jira: FR-3905 (Epic FR-3906). FR-3962 set the compatibility policy. FR-3955 covers the gates of the role list and drawer fragments, FR-3956 the single-scope input of the role form, FR-3957 the gates of the permission tab, and FR-3958 the gates of the assignment tab. The follow-up is FR-3959, the Legacy tabs.
+- backend.ai: BA-7796 (#14478) removes the scope-entity association table, BA-7885 (#14628) reads roles, permissions, and assignments through the scope, BA-7919 (#14669) restores `Role.scopes` as deprecated, and BA-7924 (#14678) adds `myScopePermissions`, `myAtomicBulkScopePermissions`, and `RoleFilter.permission`.
+- schema: `data/schema.graphql` is a copy of the backend.ai 26.9.0 supergraph. The comparison baseline, 26.8.3, is the supergraph at the backend.ai tag `26.8.3`.
+- Decision date: 2026-09-17.
+- Related: `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts`, and the version-gated field pair tests in `react/src/helper/graphql-transformer.test.ts`.
 
-## 용어
+## Glossary
 
-| 용어 | 뜻 |
-|---|---|
-| supergraph | backend.ai 매니저의 여러 GraphQL 서비스 schema를 하나로 합친 SDL이다. backend.ai 저장소의 `docs/manager/graphql-reference/supergraph.graphql`에 있다. |
-| client directive | `@since`, `@deprecatedSince`처럼 매니저가 아니라 `graphql-transformer.ts`가 읽고 요청 문서에서 지우는 directive다. `data/client-directives.graphql`에 `on FIELD`로 선언되어 relay-compiler가 받아들인다. |
-| feature flag | `backend.ai-client`의 `Client`가 연결된 매니저 버전으로 켜는 이름 붙은 boolean이다. `baiClient.supports(name)`으로 읽는다. |
-| `@catch(to: RESULT)` | Relay directive로, field 오류를 throw하지 않고 `{ ok: false, errors }` 또는 `{ ok: true, value }`로 돌려준다. |
-| `PermissionBit` | 26.9.0에서 permission 하나가 갖는 권한 종류 enum이다. `READ`, `UPDATE`, `CREATE`, `SOFT_DELETE`, `HARD_DELETE`가 있다. |
-| `scope_admin` | 26.9.0 매니저에서 scope 관리 권한을 나타내는 entity type 문자열이다. 프로젝트 scope에 대해 이 entity의 `READ`를 가진 사용자를 hook이 프로젝트 관리자로 본다. |
+| term                 | meaning                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| supergraph           | The supergraph is the SDL that combines the schemas of the backend.ai manager's several GraphQL services into one. It is at `docs/manager/graphql-reference/supergraph.graphql` in the backend.ai repository.                                                                                               |
+| client directive     | A client directive is a directive such as `@since` or `@deprecatedSince` that `graphql-transformer.ts`, not the manager, reads and removes from the request document. `data/client-directives.graphql` declares these directives `on FIELD`, so relay-compiler accepts them.                                |
+| feature flag         | A feature flag is a named boolean that the `Client` of `backend.ai-client` turns on according to the connected manager version. Code reads it with `baiClient.supports(name)`.                                                                                                                              |
+| `@catch(to: RESULT)` | `@catch(to: RESULT)` is a Relay directive that does not throw a field error and instead returns `{ ok: false, errors }` or `{ ok: true, value }`.                                                                                                                                                           |
+| `PermissionBit`      | `PermissionBit` is the 26.9.0 enum of the kinds of access one permission grants. Its values are `READ`, `UPDATE`, `CREATE`, `SOFT_DELETE`, and `HARD_DELETE`.                                                                                                                                               |
+| `scope_admin`        | `scope_admin` is the entity type string that represents the scope management permission on a 26.9.0 manager. The hook treats a user who directly holds an active project-scoped role with at least one permission on this entity as the admin of that project. The hook does not check the permission bits. |

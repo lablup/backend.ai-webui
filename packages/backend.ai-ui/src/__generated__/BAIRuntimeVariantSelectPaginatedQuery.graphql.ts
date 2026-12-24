@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e896b52b64ab2eb9e1c102b726177d5e>>
+ * @generated SignedSource<<664e9380b67440a8d045799c57f1224d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,6 +13,7 @@ export type RuntimeVariantFilter = {
   AND?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
   NOT?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
   OR?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
 };
 export type StringFilter = {
@@ -37,6 +38,12 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
 export type BAIRuntimeVariantSelectPaginatedQuery$variables = {
   filter?: RuntimeVariantFilter | null | undefined;
   limit: number;
@@ -47,6 +54,7 @@ export type BAIRuntimeVariantSelectPaginatedQuery$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly entityId: string;
         readonly id: string;
         readonly name: string;
         readonly readsVfolderConfigFiles: boolean;
@@ -144,6 +152,13 @@ v3 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "name",
                 "storageKey": null
               },
@@ -190,16 +205,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "efaf624f7d5575f263fb5cdb118297f4",
+    "cacheID": "8bdeed8113062d51c31298d5ae7325a2",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  runtimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        name\n        readsVfolderConfigFiles @since(version: \"26.8.0\")\n      }\n    }\n  }\n}\n"
+    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  runtimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        readsVfolderConfigFiles\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "184889e70ee760a562c9af7dbb69496a";
+(node as any).hash = "30ea1094ab526b223103ac5b649a6b05";
 
 export default node;

@@ -1,0 +1,21 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Recharts axis theming for UsageBucketChartContent; the tooltip is ui-common's chart tooltip.
+*/
+.usage-bucket-chart .recharts-label {
+  fill: var(--color-text-secondary);
+}
+
+.usage-bucket-chart .recharts-cartesian-axis-line {
+  stroke: var(--color-border-emphasized);
+}
+
+.usage-bucket-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--color-border-emphasized);
+}
+
+.usage-bucket-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-secondary);
+}

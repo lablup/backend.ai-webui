@@ -5,49 +5,50 @@
 import { ModelCardDrawerFragment$key } from '../__generated__/ModelCardDrawerFragment.graphql';
 import { ModelCardDrawerQuery } from '../__generated__/ModelCardDrawerQuery.graphql';
 import { useBackendAIImageMetaData } from '../hooks';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ModelBrandIcon from './ModelBrandIcon';
 import ModelCardDeployModal from './ModelCardDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Heading, Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
+import { Button } from '@lablup/ui-common/Button';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { Heading, Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIDrawer,
+  BAIEntityLabelTargetCell,
   BAISkeleton,
   BAIFlex,
   BAILink,
   BAIMetadataList,
   BAIResourceNumberWithIcon,
   BAIUnmountAfterClose,
-  toLocalId,
+  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Landmark, File } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import React, { Suspense, useDeferredValue, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: props no longer extend antd `DrawerProps` (same tactic as
-// `DeploymentRevisionDetailDrawer.tsx`, ticket 18) — grepped call site
-// (ModelStoreListPageV2) only ever passes `modelCardId`/`open`/`onClose`.
+// Standalone props: callers pass only these, none of the drawer's own.
 interface ModelCardDrawerProps {
   modelCardId: string | undefined;
   open?: boolean;
   onClose?: () => void;
+  /** When set, the Deploy button is disabled and shows this as its reason. */
+  deployDisabledReason?: string;
 }
 
 const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   modelCardId,
   open,
   onClose,
+  deployDisabledReason,
 }) => {
   'use memo';
 
@@ -55,6 +56,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   const [imageMetaData] = useBackendAIImageMetaData();
   const { generateFolderPath } = useFolderExplorerOpener();
   const [deployModalOpen, setDeployModalOpen] = useState(false);
+  const isLabelable = useIsLabelableEntityType('model_card');
 
   // Defer `open` so the lazy query only fires once the drawer has actually
   // committed to opening. `loading={deferredOpen !== open}` then lets the
@@ -90,6 +92,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
     graphql`
       fragment ModelCardDrawerFragment on ModelCardV2 {
         id
+        entityId
         name
         metadata {
           title
@@ -112,6 +115,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
         updatedAt
         vfolder {
           id
+          entityId
           metadata {
             name
           }
@@ -155,7 +159,8 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
           <Button
             variant="primary"
             label={t('modelStore.Deploy')}
-            isDisabled={!modelCard?.id}
+            isDisabled={!modelCard?.id || !!deployDisabledReason}
+            tooltip={deployDisabledReason}
             // `clickAction` (not `onClick`) so the state update that mounts
             // `<ModelCardDeployModal>` (which suspends while its Relay
             // query loads) runs inside a transition — the drawer stays
@@ -203,16 +208,16 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                 <BAICard>
                   <BAIMetadataList columns="single">
                     {modelCard.metadata?.author && (
-                      <MetadataListItem label={t('modelStore.Author')}>
+                      <BAIMetadataListItem label={t('modelStore.Author')}>
                         {modelCard.metadata.author}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     )}
                     {modelCard.metadata?.architecture && (
-                      <MetadataListItem label={t('modelStore.Architecture')}>
+                      <BAIMetadataListItem label={t('modelStore.Architecture')}>
                         {modelCard.metadata.architecture}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     )}
-                    <MetadataListItem label={t('modelStore.Framework')}>
+                    <BAIMetadataListItem label={t('modelStore.Framework')}>
                       <BAIFlex direction="row" gap="xs">
                         {_.map(
                           _.filter(
@@ -244,25 +249,28 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                           },
                         )}
                       </BAIFlex>
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                     {modelCard.metadata?.modelVersion && (
-                      <MetadataListItem label={t('modelStore.Version')}>
+                      <BAIMetadataListItem label={t('modelStore.Version')}>
                         {modelCard.metadata.modelVersion}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     )}
                     {modelCard.createdAt && (
-                      <MetadataListItem label={t('modelStore.Created')}>
+                      <BAIMetadataListItem label={t('modelStore.Created')}>
                         {dayjs(modelCard.createdAt).format('lll')}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     )}
-                    <MetadataListItem label={t('modelStore.LastModified')}>
+                    <BAIMetadataListItem label={t('modelStore.LastModified')}>
                       {modelCard.updatedAt
                         ? dayjs(modelCard.updatedAt).format('lll')
                         : '-'}
-                    </MetadataListItem>
-                    <MetadataListItem label={t('modelStore.ModelFolder')}>
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem label={t('modelStore.ModelFolder')}>
                       {modelCard.vfolder?.id ? (
-                        <ErrorBoundaryWithNullFallback>
+                        <ErrorBoundary
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                          fallback={null}
+                        >
                           <Suspense
                             fallback={
                               <BAISkeleton variant="input" size="small" />
@@ -271,7 +279,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                             <BAILink
                               type="hover"
                               to={generateFolderPath(
-                                toLocalId(modelCard.vfolder.id),
+                                modelCard.vfolder.entityId,
                               )}
                             >
                               <BAIFlex gap="xs" align="center">
@@ -282,14 +290,16 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                               </BAIFlex>
                             </BAILink>
                           </Suspense>
-                        </ErrorBoundaryWithNullFallback>
+                        </ErrorBoundary>
                       ) : (
                         '-'
                       )}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                     {modelCard.minResource &&
                       modelCard.minResource.length > 0 && (
-                        <MetadataListItem label={t('modelStore.MinResource')}>
+                        <BAIMetadataListItem
+                          label={t('modelStore.MinResource')}
+                        >
                           <BAIFlex gap="sm" wrap="wrap">
                             {_.map(modelCard.minResource, (entry) => (
                               <BAIResourceNumberWithIcon
@@ -299,13 +309,22 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                               />
                             ))}
                           </BAIFlex>
-                        </MetadataListItem>
+                        </BAIMetadataListItem>
                       )}
+                    {isLabelable && (
+                      <BAIMetadataListItem label={t('entityLabel.Labels')}>
+                        <BAIEntityLabelTargetCell
+                          entityType="model_card"
+                          entityId={modelCard.entityId}
+                          name={modelCard.name ?? undefined}
+                        />
+                      </BAIMetadataListItem>
+                    )}
                   </BAIMetadataList>
                 </BAICard>
 
                 {modelCard.readme && (
-                  <Card padding={4} style={{ width: '100%' }}>
+                  <BAICard padding={4} style={{ width: '100%' }}>
                     <VStack gap={4} align="stretch">
                       <HStack gap={2} align="center">
                         <File size="1em" />
@@ -315,7 +334,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                         {modelCard.readme}
                       </Markdown>
                     </VStack>
-                  </Card>
+                  </BAICard>
                 )}
               </BAIFlex>
             )

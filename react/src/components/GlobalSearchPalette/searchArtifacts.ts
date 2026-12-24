@@ -25,14 +25,14 @@ import * as _ from 'lodash-es';
  * header trigger's idle `warmGlobalSearch`, then pay nothing.
  */
 
-export interface Translators {
+interface Translators {
   t: HitTranslator;
   tEn: HitTranslator;
 }
 
 /**
  * `postProcess: []` bypasses the dev-only `copyableI18nKey` processor, which
- * returns JSX; the ranker needs plain strings in every environment.
+ * appends the key; the ranker needs plain strings in every environment.
  */
 export const toTranslator = (translate: TFunction): HitTranslator => {
   return (key: string) => {
@@ -82,7 +82,7 @@ export const getTranslators = (i18n: I18n): Translators => {
   return translators;
 };
 
-export interface SearchArtifactsParams {
+interface SearchArtifactsParams {
   menuSources: ReadonlyArray<MenuHitSource>;
   projectName?: string | null;
   ctx: SearchContext;
@@ -90,7 +90,7 @@ export interface SearchArtifactsParams {
   groupLabels: Record<PaletteActionGroup, string>;
 }
 
-export interface SearchArtifacts {
+interface SearchArtifacts {
   hits: Array<SearchHit>;
   hitById: Record<string, SearchHit>;
 }
@@ -107,7 +107,7 @@ let artifactsCache: ArtifactsCacheEntry | null = null;
 /**
  * Everything `buildHits` and `isHitVisible` read apart from the menu rows. The
  * gates are evaluated rather than compared by identity because they close over
- * `supports()`, which is a fresh function on every render.
+ * `isManagerVersionCompatibleWith()`, a fresh function on every render.
  */
 const signatureOf = ({
   projectName,

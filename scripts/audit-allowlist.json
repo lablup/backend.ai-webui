@@ -1,0 +1,43 @@
+{
+  "$comment": "Reviewed exceptions for scripts/audit-gate.mjs. Each entry: id (GHSA), package, reason, optional expires (YYYY-MM-DD, gate fails after it), optional importers (exemption applies only to paths rooted in these workspace packages). Prefer upgrading over adding entries. shippedRootEntries: root dependencies a release artifact ships (Electron, the pkg-built local proxy's requires); every advisory on a path from them is gated, transitive ones included unless the entry sets transitive: false (the package itself only).",
+  "shippedRootEntries": [
+    {
+      "package": "electron",
+      "transitive": false,
+      "reason": "Root devDependency, but @electron/packager bundles it as the Backend.AI Desktop runtime."
+    },
+    {
+      "package": "express",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "express-rate-limit",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "cors",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "ws",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "dotenv",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "winston",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "https-proxy-agent",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    },
+    {
+      "package": "backend.ai-client",
+      "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
+    }
+  ],
+  "entries": []
+}

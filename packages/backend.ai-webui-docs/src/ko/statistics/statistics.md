@@ -27,7 +27,7 @@ navTitle: 통계
 또한, 가입 일주일 미만의 사용자에게는 주간 통계가 표시되지 않을 수 있습니다.
 :::
 
-![](../images/usage_panel.png)
+![](../images/usage_panel.webp)
 
 <a id="user-session-history"></a>
 
@@ -82,4 +82,4 @@ navTitle: 통계
 
 보다 자세한 통계 기능은 관리자 전용 Control-Panel에서 제공합니다.
 
-![](../images/user_session_history.png)
+![](../images/user_session_history.webp)

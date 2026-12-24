@@ -6,12 +6,14 @@
  reason inside the flag that disables it — the two cannot drift apart, and a
  silent disable is only reachable by writing `true` on purpose.
 */
-import { theme } from '../../theme-shim';
+import { buildBaiCustomTokens } from '../../theme/baiCustomTokens';
 import BAINameActionCell from './BAINameActionCell';
 import type { BAINameActionCellAction } from './BAINameActionCell';
+import { Theme, defineTheme, useTheme } from '@lablup/ui-common/theme';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 
 // jsdom reports every element as 0px wide, which would collapse each action
 // into the overflow menu. Give the container room so the visible-button path
@@ -23,8 +25,25 @@ beforeAll(() => {
   });
 });
 
-const renderAction = (action: Partial<BAINameActionCellAction>) =>
+// Astryx's base token values live in its CSS, which jsdom never loads, so
+// `useTheme().token()` is empty unless a runtime theme defines the token.
+// `--color-info` is a BUI custom token, declared the way the app theme does.
+const testTheme = defineTheme({
+  name: 'bai-nac-test',
+  tokens: {
+    ...buildBaiCustomTokens({ info: { light: '#028DF2', dark: '#028DF2' } }),
+  },
+});
+
+const renderWithTheme = (ui: ReactElement) =>
   render(
+    <Theme theme={testTheme} mode="light">
+      {ui}
+    </Theme>,
+  );
+
+const renderAction = (action: Partial<BAINameActionCellAction>) =>
+  renderWithTheme(
     <BAINameActionCell
       title="row-name"
       showActions="always"
@@ -53,7 +72,6 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
 
     const button = actionButton();
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).not.toBeDisabled();
 
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -76,7 +94,7 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
     renderAction({ disabled: false, onClick });
 
     const button = actionButton();
-    expect(button).not.toBeDisabled();
+    expect(button).not.toHaveAttribute('aria-disabled');
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -93,15 +111,18 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('the overflow-menu row folds the reason into its label and disables it', () => {
+  it('the overflow-menu row keeps its label plain, disables it and shows the reason on hover', async () => {
     renderAction({
       showInMenu: 'always',
       disabled: { reason: 'Not allowed' },
     });
 
-    const item = screen.getByText('Act — Not allowed');
-    expect(item).toBeInTheDocument();
+    const item = screen.getByText('Act');
     expect(item.closest('[aria-disabled="true"],[disabled]')).not.toBeNull();
+    expect(screen.queryByText(/Act — /)).not.toBeInTheDocument();
+
+    await userEvent.hover(item, { pointerEventsCheck: 0 });
+    expect(await screen.findByText('Not allowed')).toBeInTheDocument();
   });
 });
 
@@ -119,10 +140,10 @@ describe('BAINameActionCell — the overflow row keeps its action colour (FR-372
   const expectedMenuIconTint = () => {
     let value = '';
     const Probe = () => {
-      value = theme.useToken().token.colorInfo;
+      value = useTheme().token('--color-info');
       return null;
     };
-    render(<Probe />);
+    renderWithTheme(<Probe />);
     const probe = document.createElement('span');
     probe.style.color = value;
     return probe.style.color;
@@ -211,12 +232,95 @@ describe('BAINameActionCell — minTitleWidth reserves width for the title', () 
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
-  it('does not fold them in hover mode, where the actions cost the title nothing at rest', () => {
+  it('folds them in hover mode too, where the reserved width costs the title at rest (#10371)', () => {
     renderTwoActions(NARROW_CELL_WIDTH, 'hover');
 
+    expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  const editLabels = {
+    key: 'edit-labels',
+    title: 'Edit labels',
+    icon: <span data-testid="edit-labels-icon" />,
+  };
+
+  it.each([
+    ['always', NARROW_CELL_WIDTH],
+    ['hover', NARROW_CELL_WIDTH],
+    // Leaves a few px for actions, so the fit loop rather than the early return decides.
+    ['always', NARROW_CELL_WIDTH - 20],
+  ] as const)(
+    'keeps a single icon action as its own button instead of a More button of the same width (showActions=%s, minTitleWidth=%i)',
+    (showActions, minTitleWidth) => {
+      render(
+        <BAINameActionCell
+          title="label-a, label-b"
+          showActions={showActions}
+          minTitleWidth={minTitleWidth}
+          actions={[editLabels]}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', { name: /Edit labels/ }),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+    },
+  );
+
+  it('still folds a lone icon-less action, which renders as a wider text button', () => {
+    render(
+      <BAINameActionCell
+        title="label-a, label-b"
+        showActions="always"
+        minTitleWidth={NARROW_CELL_WIDTH}
+        actions={[{ key: 'edit', title: 'Edit' }]}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /^Edit$/ })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('re-measures when the menu-only action that justified the fold goes away', () => {
+    const cell = (actions: BAINameActionCellAction[]) => (
+      <BAINameActionCell
+        title="label-a, label-b"
+        showActions="always"
+        minTitleWidth={NARROW_CELL_WIDTH}
+        actions={actions}
+      />
+    );
+    const { rerender } = render(
+      cell([
+        editLabels,
+        { key: 'delete', title: 'Delete', showInMenu: 'always' },
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: /Edit labels/ })).toBeNull();
+
+    rerender(cell([editLabels]));
     expect(
-      screen.getByRole('button', { name: /Download/ }),
+      screen.getByRole('button', { name: /Edit labels/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Delete/ })).toBeInTheDocument();
+  });
+
+  it('still folds a single action when a menu-only action already shows the More button', () => {
+    render(
+      <BAINameActionCell
+        title="a-very-long-file-name.tar.gz"
+        showActions="always"
+        minTitleWidth={NARROW_CELL_WIDTH}
+        actions={[
+          { ...editLabels, key: 'download', title: 'Download' },
+          { key: 'delete', title: 'Delete', showInMenu: 'always' },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6e4fcfff9abea66150a4e0e2be7291e9>>
+ * @generated SignedSource<<0fd21280783dc0bd92662939fdd869e5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,7 @@ export type KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt$data = Reado
     readonly host: string;
     readonly permissions: ReadonlyArray<VFolderHostPermissionV2>;
   }>;
+  readonly entityId: string;
   readonly id: string;
   readonly keypairs?: {
     readonly edges: ReadonlyArray<{
@@ -68,6 +69,13 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "name",
       "storageKey": null
     },
@@ -108,6 +116,11 @@ return {
               "kind": "Variable",
               "name": "filter",
               "variableName": "keypairFilter"
+            },
+            {
+              "kind": "Literal",
+              "name": "limit",
+              "value": 100
             }
           ],
           "concreteType": "KeyPairConnection",
@@ -185,6 +198,6 @@ return {
 };
 })();
 
-(node as any).hash = "800b150bbf0d2d323b61562a2d653b80";
+(node as any).hash = "c4f0c352710eed611330960f3c778787";
 
 export default node;

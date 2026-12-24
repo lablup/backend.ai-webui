@@ -10,7 +10,7 @@
  *
  *   mint.mjs --manifest <path> [--app <name>] [--endpoint <url>] [--sha <sha>]
  *            [--pr <n>] [--repo <owner/repo>] [--env-file <path>]
- *            [--report <path>] [--settle <ms>] [--dry-run]
+ *            [--report <path>] [--settle <ms>] [--keep-tours] [--dry-run]
  *
  * Without `--pr` the PR is the current branch's and the app is the name
  * `dev-server` claims for it. With `--pr <n>` the PR is looked up on GitHub
@@ -70,6 +70,7 @@ function parseArgs(argv) {
     report: "",
     settle: "",
     dryRun: false,
+    keepTours: false,
   };
   const names = {
     "--manifest": "manifest",
@@ -86,6 +87,10 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--dry-run") {
       flags.dryRun = true;
+      continue;
+    }
+    if (arg === "--keep-tours") {
+      flags.keepTours = true;
       continue;
     }
     const name = names[arg];
@@ -195,11 +200,15 @@ async function resolveApp(flags) {
     // Offline, or no PR yet: `resolveAppName` falls back to the branch alone.
   }
   const mod = await import(resolve(REPO_ROOT, "scripts/portless-app-name.mjs"));
+  // dev.mjs caps the name to the gateway's label budget; predict the same name.
+  const gwPath = resolve(REPO_ROOT, "scripts/dev-gw.mjs");
+  const gw = existsSync(gwPath) ? await import(gwPath) : null;
   const name = mod.resolveAppName({
     envName: process.env.PORTLESS_APP_NAME,
     branch,
     pr,
     exact: !!(process.env.PORTLESS_APP_NAME_EXACT ?? "").trim(),
+    maxLen: gw?.appNameBudget(gw.shareBaseOf(gw.readDevGwConfig())),
   });
   if (!name) fail(3, `no app name for branch '${branch}' — pass --app <name>`);
   return name;
@@ -323,7 +332,22 @@ async function mintInPage(page, find, fields, at, texts = {}) {
       // entry — as `mintStop` read them. A language it could not read resolves
       // by selector, testid landmark and rect.
       const captured = raw.txt;
-      if (raw.i18n) {
+      // A selector that is one testid, unique on the page, already names the
+      // element; its text (a notification's message) would only pin the stop
+      // to what happened to be on screen while minting.
+      const soleTestid =
+        /^\[data-testid="[^"]+"\]$/.test(raw.s) &&
+        document.querySelectorAll(raw.s).length === 1;
+      if (soleTestid) {
+        delete raw.txt;
+        if (raw.i18n)
+          raw.i18n = Object.fromEntries(
+            Object.entries(raw.i18n).map(([lang, entry]) => {
+              const { txt: _txt, ...rest } = entry ?? {};
+              return [lang, rest];
+            }),
+          );
+      } else if (raw.i18n) {
         delete raw.txt;
         if (texts[raw.lng]) raw.txt = texts[raw.lng];
         const i18n = { ...raw.i18n };
@@ -706,6 +730,19 @@ async function main() {
     ignoreHTTPSErrors: true,
     viewport: { width: 1440, height: 900 },
   });
+  // A fresh origin shows a superadmin AdminViewSwitchTour: the intro modal on
+  // admin pages, the spotlight on project pages. `--keep-tours` is for a PR on the tour.
+  // TODO: the tour flags are account settings (ADR 0035), so this seed reaches only an
+  // account without `settings`; write them through the API after sign-in.
+  if (!flags.keepTours)
+    await context.addInitScript((origin) => {
+      if (location.origin !== origin) return;
+      for (const name of [
+        "has_opened_tour_back_to_user_view",
+        "has_opened_tour_back_to_admin_settings",
+      ])
+        localStorage.setItem(`backendaiwebui.settings.user.${name}`, "true");
+    }, new URL(base).origin);
   const page = await context.newPage();
   try {
     await login(page, base, endpoint, env);
@@ -892,7 +929,7 @@ async function login(page, base, endpoint, env) {
   });
   if (await shell.isVisible().catch(() => false)) return;
   await form.fill(env.E2E_ADMIN_EMAIL);
-  await page.getByLabel("Password").fill(env.E2E_ADMIN_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(env.E2E_ADMIN_PASSWORD);
   const endpointInput = page.getByRole("textbox", {
     name: "Endpoint",
     exact: true,
@@ -936,28 +973,44 @@ function showIn(page, lang) {
 
 /**
  * The element's text, with the overlay's own capture: by the stop's `find`, or
- * in another language's pass by where it stood — the element of the same tag
- * under its left edge, which a translated (longer, shorter) text keeps.
+ * in another language's pass by the element the base pass read (`home`). A
+ * `find` without text names it in every language; otherwise the selector
+ * captured there does, when it lands on the same tag; the point where it
+ * stood is the last resort, since another element can sit there unscrolled.
  */
-function readElement(page, find, spot) {
+function readElement(page, find, home) {
   return page.evaluate(
-    async ([find, findJs, spot]) => {
+    async ([find, findJs, home]) => {
       const anchorMod = await import(/* @vite-ignore */ "/__review/anchor.js");
-      const el = spot
-        ? document
-            .elementsFromPoint(spot.x, spot.y)
-            .find(
-              (node) =>
-                node.tagName === spot.tag &&
-                !node.closest("[data-bai-review-overlay]"),
-            )
-        : (0, eval)(findJs)(find);
+      const bySelector = () => {
+        try {
+          const node = home.sel ? document.querySelector(home.sel) : null;
+          return node?.tagName === home.spot.tag ? node : null;
+        } catch {
+          return null;
+        }
+      };
+      const byPoint = () =>
+        document
+          .elementsFromPoint(home.spot.x, home.spot.y)
+          .find(
+            (node) =>
+              node.tagName === home.spot.tag &&
+              !node.closest("[data-bai-review-overlay]"),
+          );
+      const el = !home
+        ? (0, eval)(findJs)(find)
+        : ((!find.text && (0, eval)(findJs)(find)) ||
+          bySelector() ||
+          byPoint());
       if (!el) return null;
       el.scrollIntoView({ block: "center" });
       const box = el.getBoundingClientRect();
+      const signals = anchorMod.captureAnchorSignals(el);
       return {
-        txt: anchorMod.captureAnchorSignals(el).txt,
+        txt: signals.txt,
         lang: document.documentElement.lang,
+        sel: signals.s,
         spot: {
           x: box.left + Math.min(4, box.width / 2),
           y: box.top + box.height / 2,
@@ -965,7 +1018,7 @@ function readElement(page, find, spot) {
         },
       };
     },
-    [find, FIND_JS, spot],
+    [find, FIND_JS, home],
   );
 }
 
@@ -1002,14 +1055,36 @@ async function mintStop(
         { timeout: FIND_TIMEOUT_MS },
       )
       .catch(() => {});
+  const mint = async (via) => {
+    if (stop.via) fields.via = via;
+    const result = await mintInPage(page, stop.find, fields, at, texts);
+    // The testids replay added can push a stop past the part cap; the
+    // manifest's own via fit before them.
+    if (
+      result.error?.startsWith("anchor is") &&
+      stop.via &&
+      fields.via !== stop.via
+    )
+      return mintInPage(
+        page,
+        stop.find,
+        { ...fields, via: stop.via },
+        at,
+        texts,
+      );
+    return result;
+  };
 
   // A translated stop's element text, per language: an element rendered in
   // one language (a validation message) keeps that text when the app merely
   // switches, so each language gets its own replay.
   const texts = {};
   if (stop.i18n) {
-    await reach();
+    const via = await reach();
     await waitFor();
+    // A sole-testid anchor drops every txt in `mintInPage`, so the language
+    // passes would read texts nobody keeps; mint from this page as it stands.
+    if (await soleTestid(page, stop.find)) return mint(via);
     const home = await readElement(page, stop.find);
     if (home) {
       texts[home.lang] = home.txt;
@@ -1021,7 +1096,7 @@ async function mintStop(
         for (let attempt = 0; attempt < 3; attempt++) {
           if (!(await reach(lang).catch(() => null))) continue;
           await page.waitForTimeout(settleMs);
-          const there = await readElement(page, stop.find, home.spot);
+          const there = await readElement(page, stop.find, home);
           if (there?.lang !== lang || !there.txt) continue;
           texts[lang] = there.txt;
           if (there.txt !== home.txt) break;
@@ -1031,20 +1106,31 @@ async function mintStop(
   }
 
   const via = await reach();
-  if (stop.via) fields.via = via;
   // A lazy route renders long after `domcontentloaded`, so wait for the
   // element itself rather than guessing how long the page needs.
   await waitFor();
-  const result = await mintInPage(page, stop.find, fields, at, texts);
-  // The testids replay added can push a stop past the part cap; the manifest's
-  // own via fit before them.
-  if (
-    result.error?.startsWith("anchor is") &&
-    stop.via &&
-    fields.via !== stop.via
-  )
-    return mintInPage(page, stop.find, { ...fields, via: stop.via }, at, texts);
-  return result;
+  return mint(via);
+}
+
+/** Whether the anchor captured for `find` is one testid, unique on the page. */
+function soleTestid(page, find) {
+  return page
+    .evaluate(
+      async ([find, findJs]) => {
+        const el = (0, eval)(findJs)(find);
+        if (!el) return false;
+        const anchorMod = await import(
+          /* @vite-ignore */ "/__review/anchor.js"
+        );
+        const { s } = anchorMod.captureAnchorSignals(el);
+        return (
+          /^\[data-testid="[^"]+"\]$/.test(s) &&
+          document.querySelectorAll(s).length === 1
+        );
+      },
+      [find, FIND_JS],
+    )
+    .catch(() => false);
 }
 
 /**

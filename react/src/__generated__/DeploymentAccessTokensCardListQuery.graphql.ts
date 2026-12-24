@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<845b566b21002728cf444c71dafd0578>>
+ * @generated SignedSource<<08f0f19682a4e75dbbe2eeb1aff2fd70>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,8 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type AccessTokenOrderField = "CREATED_AT" | "EXPIRES_AT" | "FIELD_ID" | "%future added value";
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type AccessTokenOrderBy = {
+  direction?: OrderDirection;
+  field: AccessTokenOrderField;
+};
 export type DeploymentAccessTokensCardListQuery$variables = {
   deploymentId: string;
+  limit: number;
+  offset: number;
+  orderBy?: ReadonlyArray<AccessTokenOrderBy> | null | undefined;
 };
 export type DeploymentAccessTokensCardListQuery$data = {
   readonly deployment: {
@@ -20,6 +29,7 @@ export type DeploymentAccessTokensCardListQuery$data = {
         readonly node: {
           readonly createdAt: string;
           readonly expiresAt: string | null | undefined;
+          readonly fieldId: string;
           readonly id: string;
           readonly token: string;
         };
@@ -38,6 +48,21 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "deploymentId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "offset"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "orderBy"
   }
 ],
 v1 = [
@@ -58,14 +83,19 @@ v3 = {
   "alias": null,
   "args": [
     {
-      "kind": "Literal",
+      "kind": "Variable",
+      "name": "limit",
+      "variableName": "limit"
+    },
+    {
+      "kind": "Variable",
+      "name": "offset",
+      "variableName": "offset"
+    },
+    {
+      "kind": "Variable",
       "name": "orderBy",
-      "value": [
-        {
-          "direction": "DESC",
-          "field": "CREATED_AT"
-        }
-      ]
+      "variableName": "orderBy"
     }
   ],
   "concreteType": "AccessTokenConnection",
@@ -101,6 +131,13 @@ v3 = {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
+              "name": "fieldId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
               "name": "token",
               "storageKey": null
             },
@@ -125,7 +162,7 @@ v3 = {
       "storageKey": null
     }
   ],
-  "storageKey": "accessTokens(orderBy:[{\"direction\":\"DESC\",\"field\":\"CREATED_AT\"}])"
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -172,16 +209,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fe0599e3ca582035a0afb69f61751a53",
+    "cacheID": "8723756e1b855c36c96dc66cc1aeb61d",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardListQuery",
     "operationKind": "query",
-    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}]) {\n      count\n      edges {\n        node {\n          id\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [AccessTokenOrderBy!]\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: $orderBy, limit: $limit, offset: $offset) {\n      count\n      edges {\n        node {\n          id\n          fieldId\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b43bdbd02f49d9e5a3e3b15dac4c1b90";
+(node as any).hash = "e5b02d62e34cea1e103a1dead799f1b8";
 
 export default node;

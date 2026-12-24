@@ -1,11 +1,10 @@
-import { useSuspendedBackendaiClient } from '.';
 import { downloadCSV } from '../helper/csv-util';
 import { useCurrentUserRole } from './backendai';
-import { useSuspenseTanQuery } from './reactQueryAlias';
 import {
   ErrorResponse,
   useBAISignedRequestWithPromise,
   useErrorMessageResolver,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
@@ -13,10 +12,10 @@ import { useTranslation } from 'react-i18next';
 type SupportedNodeKeys = 'sessions' | 'users' | 'projects' | 'audit-logs';
 
 /** Export route the caller asks for; `my` is only available for `sessions`. */
-export type CSVExportScope = 'admin' | 'my';
+type CSVExportScope = 'admin' | 'my';
 
 /** Route the hook resolved to, or `none` when the user can reach neither. */
-export type CSVExportRoute = CSVExportScope | 'none';
+type CSVExportRoute = CSVExportScope | 'none';
 
 /**
  * Field keys of the manager's `sessions` export report. `GET /export/reports/*`
@@ -74,14 +73,11 @@ export const resolveCSVExportRoute = ({
   nodeKey,
   scope,
   userRole,
-  supportsExportCSV,
 }: {
   nodeKey: SupportedNodeKeys;
   scope: CSVExportScope;
   userRole: string | undefined;
-  supportsExportCSV: boolean;
 }): CSVExportRoute => {
-  if (!supportsExportCSV) return 'none';
   if (userRole === 'superadmin') return 'admin';
   if (scope === 'my' && nodeKey === 'sessions') return 'my';
   return 'none';
@@ -108,7 +104,6 @@ export const useCSVExport = (
   'use memo';
 
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const { getErrorMessage } = useErrorMessageResolver();
   const userRole = useCurrentUserRole();
@@ -117,7 +112,6 @@ export const useCSVExport = (
     nodeKey,
     scope,
     userRole,
-    supportsExportCSV: baiClient.supports('export-csv'),
   });
 
   const { data: supportedFields } = useSuspenseTanQuery<Array<string>>({

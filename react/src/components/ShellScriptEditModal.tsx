@@ -4,15 +4,12 @@
  */
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
-import BAICodeEditor from './BAICodeEditor';
 import BAIFormItem from './BAIFormItem';
-import { Button } from '@astryxdesign/core/Button';
-import { ButtonGroup } from '@astryxdesign/core/ButtonGroup';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Text } from '@astryxdesign/core/Text';
+import { Button } from '@lablup/ui-common/Button';
+import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
+import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
+import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
 import {
   BAIPopconfirm,
   BAIModal,
@@ -21,6 +18,9 @@ import {
   BAIDeleteConfirmModal,
   useErrorMessageResolver,
   useBAILogger,
+  BAISelect,
+  useTanMutation,
+  BAICodeEditor,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, ChevronDown } from 'lucide-react';
@@ -286,9 +286,9 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
             }}
             label={t('userSettings.UserConfigScript')}
           >
-            <Selector
-              label={t('userSettings.UserConfigScript')}
-              isLabelHidden
+            <BAISelect
+              showSearch={false}
+              aria-label={t('userSettings.UserConfigScript')}
               value={rcfileNames}
               options={[
                 '.bashrc',
@@ -296,7 +296,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
                 '.tmux.conf.local',
                 '.vimrc',
                 '.Renviron',
-              ]}
+              ].map((value) => ({ value, label: value }))}
               onChange={(value) => {
                 const selectedScript = _.find(userConfigScript, {
                   path: value,
@@ -304,11 +304,12 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
                 setScript(selectedScript?.data || '');
                 setRcfileNames(value);
               }}
-              width={200}
+              style={{ width: 200 }}
             />
           </BAIFormItem>
         )}
         <BAICodeEditor
+          label={t('general.ShellScript')}
           onChange={(value) => setScript(value)}
           language="sh"
           editable

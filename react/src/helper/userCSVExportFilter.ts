@@ -41,7 +41,7 @@ const EXPORT_STRING_FIELDS: Record<string, string> = {
   domainName: 'domain_name',
 };
 
-export interface UserCSVExportFilter {
+interface UserCSVExportFilter {
   username?: Record<string, string | Array<string>>;
   email?: Record<string, string | Array<string>>;
   domain_name?: Record<string, string | Array<string>>;
@@ -50,7 +50,7 @@ export interface UserCSVExportFilter {
   created_at?: { after?: string; before?: string };
 }
 
-export interface UserCSVExportFilterResult {
+interface UserCSVExportFilterResult {
   filter: UserCSVExportFilter;
   /**
    * `UserV2Filter` keys whose condition could not be carried over, so the

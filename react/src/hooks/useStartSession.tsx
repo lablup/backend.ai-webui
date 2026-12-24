@@ -10,16 +10,17 @@ import {
   UNIFIED_SLOT_TAG_PREFIX,
   isUnifiedAcceleratorSlot,
 } from '../components/SessionFormItems/ResourceAllocationFormItems';
-import {
+import type {
   SessionLauncherFormValue,
   SessionResources,
-} from '../pages/SessionLauncherPage';
+} from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { useSetBAINotification } from './useBAINotification';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
 } from './useCurrentProject';
 import { useResolveImageReference } from './useDefaultImagesWithFallback';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   generateRandomString,
   toGlobalId,
@@ -48,7 +49,7 @@ interface CreateSessionInfo {
   resources: SessionResources;
 }
 
-export const SESSION_LAUNCHER_NOTI_PREFIX = 'session-launcher:';
+const SESSION_LAUNCHER_NOTI_PREFIX = 'session-launcher:';
 
 // Field names that have default values in SessionLauncherFormValue
 type SessionLauncherDefaultFields =
@@ -86,7 +87,7 @@ type StartSessionEnvironments = {
 };
 
 // Type that makes certain fields optional while keeping others required
-export type StartSessionValue =
+type StartSessionValue =
   // Required fields (environments with only version required)
   StartSessionEnvironments &
     // Optional fields from SessionLauncherFormValue
@@ -94,12 +95,13 @@ export type StartSessionValue =
       /**
        * Explicit target project (group) name for the created session
        * (ADR-0001, FR-3412). When set, `group_name` is pinned to exactly
-       * this project instead of the ambient current project. Distinct from
-       * the `owner` branch, which is coupled to `owner_access_key`.
+       * this project instead of the ambient current project.
        * Callers that omit it keep the ambient-project fallback — a
        * sanctioned interim state until they are converted.
        */
       projectName?: string;
+      /** Id of `projectName`; the manager takes it for a project of any domain. */
+      projectId?: string;
     };
 
 // Type for minimum required values (all fields except those with defaults are required)
@@ -118,9 +120,58 @@ export type StartSessionWithDefaultValue = Omit<
     dependencies?: string[];
   };
 
-export type StartSessionResults = {
+type StartSessionResults = {
   fulfilled?: PromiseFulfilledResult<SessionCreationSuccess>[];
   rejected?: PromiseRejectedResult[];
+};
+
+export const useSessionCreationNotification = () => {
+  'use memo';
+
+  const { upsertNotification } = useSetBAINotification();
+  const relayEnv = useRelayEnvironment();
+
+  const upsertSessionNotification = async (
+    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
+    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
+  ) => {
+    const promises = _.map(successCreations, (creation) => {
+      const session = creation.value;
+      return fetchQuery<useStartSessionCreationQuery>(
+        relayEnv,
+        graphql`
+          query useStartSessionCreationQuery($id: GlobalIDField!) {
+            compute_session_node(id: $id) {
+              ...BAINodeNotificationItemFragment
+            }
+          }
+        `,
+        {
+          id: toGlobalId('ComputeSessionNode', session.sessionId),
+        },
+      )
+        .toPromise()
+        .then((queryResult) => {
+          const createdSession = queryResult?.compute_session_node ?? null;
+
+          if (createdSession) {
+            upsertNotification(
+              {
+                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
+                node: createdSession,
+                open: true,
+                duration: 0,
+                ...upsertNotificationOverrides?.[0],
+              },
+              upsertNotificationOverrides?.[1],
+            );
+          }
+        });
+    });
+    return Promise.allSettled(promises);
+  };
+
+  return { upsertSessionNotification };
 };
 
 export const useStartSession = () => {
@@ -128,12 +179,11 @@ export const useStartSession = () => {
 
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
-  const { upsertNotification } = useSetBAINotification();
+  const { upsertSessionNotification } = useSessionCreationNotification();
 
-  const relayEnv = useRelayEnvironment();
   const resolveImageReference = useResolveImageReference();
   const baiClient = useSuspendedBackendaiClient();
-  const supportBatchTimeout = baiClient?.supports('batch-timeout') ?? false;
+  const loginConfig = useEffectiveLoginConfig();
 
   const [currentGlobalResourceGroup] = useCurrentResourceGroupState();
 
@@ -148,17 +198,15 @@ export const useStartSession = () => {
       enabled: false,
       command: undefined,
       scheduleDate: undefined,
-      ...(supportBatchTimeout && {
-        timeoutEnabled: false,
-        timeout: undefined,
-        timeoutUnit: 's',
-      }),
+      timeoutEnabled: false,
+      timeout: undefined,
+      timeoutUnit: 's',
     },
     envvars: [],
     // set default_session_environment only if set
-    ...(baiClient._config?.default_session_environment && {
+    ...(loginConfig.default_session_environment && {
       environments: normalizeEnvironmentFormat(
-        baiClient._config.default_session_environment,
+        loginConfig.default_session_environment,
       ),
     }),
     ..._.omit(RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, ['resource']),
@@ -173,6 +221,7 @@ export const useStartSession = () => {
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
         projectName?: string;
+        projectId?: string;
       },
     );
   };
@@ -180,6 +229,7 @@ export const useStartSession = () => {
     values: SessionLauncherFormValue & {
       dependencies?: string[];
       projectName?: string;
+      projectId?: string;
     },
   ) => {
     // A manual image (the `allowManualImageNameForSession` escape hatch) is
@@ -202,6 +252,23 @@ export const useStartSession = () => {
       ? generateSessionId()
       : values.sessionName;
 
+    // `projectName` (explicit project contract, FR-3412) wins over the ambient
+    // current project; name and id always come from the same one.
+    const targetProject =
+      values.projectName && values.projectName !== currentProject.name
+        ? { name: values.projectName, id: values.projectId }
+        : {
+            name: values.projectName || currentProject.name,
+            id: values.projectId || currentProject.id,
+          };
+    // The manager refuses a request that names the project both ways.
+    const projectParams = targetProject.id
+      ? { project_id: targetProject.id }
+      : {
+          group_name: targetProject.name || undefined,
+          domain: baiClient._config.domainName,
+        };
+
     const sessionInfo: CreateSessionInfo = {
       // Basic session information
       sessionName: sessionName,
@@ -209,16 +276,7 @@ export const useStartSession = () => {
       architecture,
       resources: {
         enqueueOnly: true,
-        // Project and domain settings. `projectName` (explicit project
-        // contract, FR-3412) wins over the ambient current project; the
-        // `owner` branch stays independent because it is coupled to
-        // `owner_access_key`.
-        group_name: values.owner?.enabled
-          ? values.owner.project
-          : values.projectName || currentProject.name || undefined,
-        domain: values.owner?.enabled
-          ? values.owner.domainName
-          : baiClient._config.domainName,
+        ...projectParams,
 
         // Session configuration
         type: values.sessionType,
@@ -232,14 +290,6 @@ export const useStartSession = () => {
         cluster_size: values.cluster_size,
         maxWaitSeconds: 15,
         reuseIfExists: values.reuseIfExists ?? false,
-
-        // Owner settings (optional)
-        // FYI, `config.scaling_group` also changes based on owner settings
-        ...(values.owner?.enabled
-          ? {
-              owner_access_key: values.owner.accesskey,
-            }
-          : {}),
 
         // Batch mode settings (optional)
         ...(values.sessionType === 'batch'
@@ -257,8 +307,7 @@ export const useStartSession = () => {
           : {}),
 
         // Batch timeout configuration (optional)
-        ...(supportBatchTimeout &&
-        values?.batch?.timeoutEnabled &&
+        ...(values?.batch?.timeoutEnabled &&
         !_.isUndefined(values?.batch?.timeout)
           ? {
               batchTimeout:
@@ -301,9 +350,7 @@ export const useStartSession = () => {
                 : undefined),
             },
           }),
-          scaling_group: values.owner?.enabled
-            ? values.owner.resourceGroup
-            : values.resourceGroup,
+          scaling_group: values.resourceGroup,
           ...(values?.resource && {
             resource_opts: {
               shmem: values?.resource?.shmem,
@@ -326,8 +373,7 @@ export const useStartSession = () => {
           preopen_ports: transformPortValuesToNumbers(values.ports),
 
           // Agent selection (optional)
-          ...(baiClient.supports('agent-select') &&
-          !baiClient?._config?.hideAgents &&
+          ...(!loginConfig.hideAgents &&
           values.agent !== undefined &&
           !_.isEqual(_.castArray(values.agent), ['auto'])
             ? {
@@ -380,46 +426,6 @@ export const useStartSession = () => {
         return results;
       },
     );
-  };
-
-  const upsertSessionNotification = async (
-    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
-    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
-  ) => {
-    const promises = _.map(successCreations, (creation) => {
-      const session = creation.value;
-      return fetchQuery<useStartSessionCreationQuery>(
-        relayEnv,
-        graphql`
-          query useStartSessionCreationQuery($id: GlobalIDField!) {
-            compute_session_node(id: $id) {
-              ...BAINodeNotificationItemFragment
-            }
-          }
-        `,
-        {
-          id: toGlobalId('ComputeSessionNode', session.sessionId),
-        },
-      )
-        .toPromise()
-        .then((queryResult) => {
-          const createdSession = queryResult?.compute_session_node ?? null;
-
-          if (createdSession) {
-            upsertNotification(
-              {
-                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
-                node: createdSession,
-                open: true,
-                duration: 0,
-                ...upsertNotificationOverrides?.[0],
-              },
-              upsertNotificationOverrides?.[1],
-            );
-          }
-        });
-    });
-    return Promise.allSettled(promises);
   };
 
   return {

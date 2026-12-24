@@ -1,9 +1,13 @@
-import { theme } from '../theme-shim';
+import { useTheme } from '@lablup/ui-common/theme';
 import Big from 'big.js';
 import * as _ from 'lodash-es';
 
 export * from './astryxTagVariant';
 export * from './combineFilters';
+export { detectCodeLanguage } from './codeLanguage';
+export * from './durationFormatter';
+export * from './lazyWithPreload';
+export * from './reactQueryAlias';
 export * from './runtimeVariantPresetUI';
 export * from './vfolderHostPermission';
 
@@ -322,12 +326,15 @@ export const localeCompare = (a?: string | null, b?: string | null) => {
 
 type KnownGlobalIdType =
   | 'VirtualFolderNode'
+  | 'VFolder'
   | 'ComputeSessionNode'
   | 'GroupNode'
   | 'UserNode'
   | 'ProjectNode'
   | 'ModelDeployment'
-  | 'ImageV2';
+  | 'ModelRevision'
+  | 'ImageV2'
+  | 'ContainerRegistryNode';
 
 export const toGlobalId = (type: KnownGlobalIdType, id: string): string => {
   return btoa(`${type}:${id}`);
@@ -485,13 +492,13 @@ export type SemanticColor =
   'success' | 'info' | 'warning' | 'error' | 'default';
 
 export const useSemanticColorMap = (): Record<SemanticColor, string> => {
-  const { token } = theme.useToken();
+  const { token } = useTheme();
   return {
-    success: token.colorSuccess,
-    info: token.colorInfo,
-    warning: token.colorWarning,
-    error: token.colorError,
-    default: token.colorBorder,
+    success: token('--color-success'),
+    info: token('--color-info'),
+    warning: token('--color-warning'),
+    error: token('--color-error'),
+    default: token('--color-border-emphasized'),
   };
 };
 
@@ -604,4 +611,18 @@ export const initiateDownload = async (
   document.body.appendChild(downloadLink);
   downloadLink.click();
   document.body.removeChild(downloadLink);
+};
+
+/**
+ * A CSS length token (`'8px'`, `'0.5rem'`) as a pixel number, for props that
+ * take numbers. Astryx 0.7 declares `--spacing-*` in rem.
+ */
+export const cssLengthToPx = (length: string): number => {
+  const value = parseFloat(length);
+  if (!length.trim().endsWith('rem')) return value;
+  const rootFontSize =
+    typeof document === 'undefined'
+      ? NaN
+      : parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return value * (Number.isFinite(rootFontSize) ? rootFontSize : 16);
 };

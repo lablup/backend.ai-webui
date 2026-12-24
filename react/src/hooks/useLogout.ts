@@ -4,35 +4,43 @@
  */
 import { useWebUINavigate } from '.';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
+import { exitActAs, getActAsTarget } from '../helper/actAs';
+import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
+import { useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * Clears all Backend.AI login-related localStorage keys and sessionStorage.
+ * Clears all Backend.AI login-related localStorage keys, sessionStorage and
+ * the sToken cookie. Settings keys (`backendaiwebui.settings`, theme, lang, …) survive.
  */
 function clearLoginStorage() {
-  const keys = Object.keys(localStorage);
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i];
-    if (/^(BackendAIWebUI\.login\.)/.test(key)) {
+  const loginRelated = /^backendaiwebui\.(login\.|appproxy-permit-key)/i;
+  Object.keys(localStorage)
+    .filter((key) => loginRelated.test(key))
+    .forEach((key) => {
       localStorage.removeItem(key);
-    }
-  }
+    });
   sessionStorage.clear();
+  // Same name and path as STokenLoginBoundary sets it with.
+  document.cookie = 'sToken=; path=/; max-age=0';
 }
 
 /**
- * Logs out the backendaiclient if it exists and is in SESSION mode,
- * then nullifies the global reference.
+ * Logs out the backendaiclient in SESSION mode and nullifies the global
+ * reference either way. Resolves false when the server-side logout failed.
  */
-async function logoutBackendAIClient() {
-  if (
-    typeof globalThis.backendaiclient !== 'undefined' &&
-    globalThis.backendaiclient !== null
-  ) {
-    if (globalThis.backendaiclient._config.connectionMode === 'SESSION') {
-      await globalThis.backendaiclient.logout();
+async function logoutBackendAIClient(): Promise<boolean> {
+  const client = globalThis.backendaiclient;
+  if (typeof client === 'undefined' || client === null) return true;
+  try {
+    if (client._config.connectionMode === 'SESSION') {
+      await client.logout();
     }
+    return true;
+  } catch {
+    return false;
+  } finally {
     globalThis.backendaiclient = null;
   }
 }
@@ -47,6 +55,9 @@ async function logoutBackendAIClient() {
  */
 export const INTENTIONAL_LOGOUT_FLAG = 'backendai_intentional_logout';
 
+/** Set beside the intentional-logout flag when the server-side logout failed. */
+export const SERVER_LOGOUT_FAILED_FLAG = 'backendai_server_logout_failed';
+
 /**
  * Perform the full logout flow (framework-agnostic core):
  * 1. Delete recent project group info
@@ -54,6 +65,9 @@ export const INTENTIONAL_LOGOUT_FLAG = 'backendai_intentional_logout';
  * 3. Logout backendaiclient (SESSION mode)
  * 4. Clear localStorage/sessionStorage
  * 5. Set intentional-logout flag so the next page load skips auto-login
+ *
+ * A failed server-side logout still completes steps 4-5 locally and marks
+ * the failure for the next page load to report.
  *
  * Returns true if cleanup was performed, false if there was no client to
  * clean up.
@@ -82,14 +96,17 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
-    await logoutBackendAIClient();
+    // Send the debounced account settings while the client can still write.
+    await flushUserSettingsSyncWithin();
+    const serverLoggedOut = await logoutBackendAIClient();
     clearLoginStorage();
 
-    // Set the flag AFTER clearLoginStorage() so it is not erased by the
-    // sessionStorage.clear() call inside clearLoginStorage().  The flag
-    // persists across the upcoming location.reload() and is consumed by
-    // useLoginOrchestration to suppress the silent re-login attempt.
+    // Set the flags AFTER clearLoginStorage() so its sessionStorage.clear()
+    // does not erase them; useLoginOrchestration consumes them after the reload.
     sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
+    if (!serverLoggedOut) {
+      sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
+    }
 
     return true;
   }
@@ -100,10 +117,13 @@ async function performLogoutCleanup(notificationMessage: string) {
  * Electron-only: clean up login data when the app window is closing,
  * unless the user has chosen to preserve their login.
  *
- * The logout API call is performed before clearing storage so that
- * session tokens remain available for the server-side logout request.
+ * Storage is cleared before any network call: Electron quits shortly after
+ * the window closes, and the client keeps its session in memory.
  */
-async function performAppCloseCleanup(notificationMessage: string) {
+async function performAppCloseCleanup(
+  notificationMessage: string,
+  serverLogoutFailedMessage: string,
+) {
   if (backendaiOptions.get('preserve_login') === false) {
     document.dispatchEvent(
       new CustomEvent('add-bai-notification', {
@@ -114,8 +134,20 @@ async function performAppCloseCleanup(notificationMessage: string) {
       }),
     );
 
-    await logoutBackendAIClient();
     clearLoginStorage();
+    await flushUserSettingsSyncWithin();
+    const serverLoggedOut = await logoutBackendAIClient();
+    if (!serverLoggedOut) {
+      document.dispatchEvent(
+        new CustomEvent('add-bai-notification', {
+          detail: {
+            open: true,
+            type: 'warning',
+            message: serverLogoutFailedMessage,
+          },
+        }),
+      );
+    }
   }
 }
 
@@ -140,6 +172,12 @@ export function useLogout() {
    * 2. Redirect (Electron -> electronInitialHref, Web -> navigate + reload)
    */
   const logout = async (performClose = false, callbackURL = '/') => {
+    // The login cookie is shared with the super admin's other tabs; only leave act-as.
+    if (getActAsTarget()) {
+      await flushUserSettingsSyncWithin();
+      exitActAs();
+      return;
+    }
     const didCleanup = await performLogoutCleanup(t('webui.CleanUpNow'));
 
     if (didCleanup) {
@@ -161,7 +199,10 @@ export function useLogout() {
    * unless the user has chosen to preserve their login.
    */
   const closeAppWindow = async () => {
-    await performAppCloseCleanup(t('webui.CleanUpLoginSession'));
+    await performAppCloseCleanup(
+      t('webui.CleanUpLoginSession'),
+      t('webui.ServerLogoutFailed'),
+    );
   };
 
   return { logout, closeAppWindow };
@@ -177,17 +218,24 @@ export function useLogout() {
  * - `beforeunload` -> saves last_window_close_time
  */
 export function useLogoutEventListeners() {
+  'use memo';
+
   const { logout, closeAppWindow } = useLogout();
+  const { logger } = useBAILogger();
 
   // useEffectEvent captures the latest logout/closeAppWindow without
   // making them dependencies of the useEffect below.
   const onLogout = useEffectEvent((e: Event) => {
     const detail = (e as CustomEvent<{ callbackURL?: string }>).detail;
-    logout(false, detail?.callbackURL);
+    logout(false, detail?.callbackURL).catch((error) => {
+      logger.error('Logout failed', error);
+    });
   });
 
   const onAppClose = useEffectEvent(() => {
-    closeAppWindow();
+    closeAppWindow().catch((error) => {
+      logger.error('App-close cleanup failed', error);
+    });
   });
 
   useEffect(() => {
