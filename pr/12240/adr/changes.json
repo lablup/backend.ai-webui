@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-12236-unconfirmed-logout",
+  "baseSha": "ef0903d8c9635abd3b030093d70d98995f84e994",
+  "headSha": "3a5be230dc7d891f2b3819cfaf222e9b8aae4968",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
