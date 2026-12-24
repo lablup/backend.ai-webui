@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}}件のダウンロードが開始されました。",
     "ChangeFileExtension": "ファイル拡張子を変更します",
     "ChangeFileExtensionDesc": "ファイル拡張子を変更すると、ファイルが使用できなくなったり、誤って開いたりすることがあります。\n先に進みたいですか？",
+    "CouldNotCheckPermission": "権限を確認できませんでした。しばらくしてからもう一度お試しください。",
     "CreateANewFile": "新しいファイルを作成します",
     "CreateANewFolder": "新しいフォルダーを作成します",
     "CreateFile": "ファイル作成",

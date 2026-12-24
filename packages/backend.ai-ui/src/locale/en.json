@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "Download of {{count}} item(s) has started.",
     "ChangeFileExtension": "Change File Extension",
     "ChangeFileExtensionDesc": "Changing the file extension may cause the file to become unusable or open incorrectly. Do you want to proceed?",
+    "CouldNotCheckPermission": "Couldn't check your permission. Try again later.",
     "CreateANewFile": "Create a new file",
     "CreateANewFolder": "Create a new folder",
     "CreateFile": "Create File",

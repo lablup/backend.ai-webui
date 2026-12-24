@@ -2,14 +2,20 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { BAIDirectoryPickerModalQuery } from '../__generated__/BAIDirectoryPickerModalQuery.graphql';
 import PolicyQuery, {
   type BAIProjectResourcePolicySelectQuery,
 } from '../__generated__/BAIProjectResourcePolicySelectQuery.graphql';
 import BAIRefreshFailureNotice from '../components/BAIRefreshFailureNotice';
+import BAIDirectoryPickerModal, {
+  BAIDirectoryPickerQuery,
+} from '../components/baiClient/FileExplorer/BAIDirectoryPickerModal';
 import useRefreshedLazyLoadQuery from '../hooks/useRefreshedLazyLoadQuery';
+import { createMockVFolderFileClient } from '../tests/mockVFolderFileTree';
 import { BackgroundRefreshEnvironment } from './BackgroundRefreshEnvironment';
 import { BackgroundRefreshProvider } from './BackgroundRefreshProvider';
 import { useIsRefreshFailed } from './useFailedRefresh';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, Suspense, useState } from 'react';
@@ -31,6 +37,12 @@ import {
   type FetchPolicy,
   type GraphQLResponse,
 } from 'relay-runtime';
+
+const mockClient = createMockVFolderFileClient({ folder: { '.': [] } });
+vi.mock(
+  '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient',
+  () => ({ default: () => mockClient }),
+);
 
 type PolicyQueryType = BAIProjectResourcePolicySelectQuery;
 
@@ -441,4 +453,57 @@ it('tells a component that its own value is old', async () => {
   await user.click(retryButton());
   await answer('new');
   expect(screen.getByText('allowed')).toBeVisible();
+});
+
+it('turns off the directory picker actions whose permission is old', async () => {
+  const requests: Array<{ error: (error: Error) => void }> = [];
+  const environment = new BackgroundRefreshEnvironment({
+    network: Network.create(() =>
+      Observable.create<GraphQLResponse>((sink) => {
+        requests.push(sink);
+      }),
+    ),
+    store: new Store(new RecordSource(), { gcReleaseBufferSize: 10 }),
+  });
+  const variables = { vfolderId: 'folder' };
+  const operation = createOperationDescriptor(
+    getRequest(BAIDirectoryPickerQuery),
+    variables,
+  );
+  environment.retain(operation);
+  environment.commitPayload(operation, {
+    vfolderV2: {
+      id: 'folder',
+      host: 'local',
+      metadata: { name: 'my-folder' },
+      permissions: ['UPDATE'],
+    },
+    myStorageHostPermissions: {
+      items: [{ host: 'local', permissions: ['CREATE_VFOLDER'] }],
+    },
+  });
+  const queryRef = loadQuery<BAIDirectoryPickerModalQuery>(
+    environment,
+    BAIDirectoryPickerQuery,
+    variables,
+    { fetchPolicy: 'store-and-network' },
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BackgroundRefreshProvider environment={environment}>
+        <Suspense fallback="loading">
+          <BAIDirectoryPickerModal
+            isOpen
+            vfolderUuid="folder"
+            queryRef={queryRef}
+            onRequestClose={vi.fn()}
+          />
+        </Suspense>
+      </BackgroundRefreshProvider>
+    </QueryClientProvider>,
+  );
+  const create = await screen.findByRole('button', { name: 'Create Folder' });
+  expect(create).not.toHaveAttribute('aria-disabled', 'true');
+  await act(async () => requests[0].error(new Error('Bad gateway')));
+  expect(create).toHaveAttribute('aria-disabled', 'true');
 });

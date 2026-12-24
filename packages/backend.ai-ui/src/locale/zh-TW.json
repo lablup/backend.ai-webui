@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}} 個項目的下載已開始。",
     "ChangeFileExtension": "更改文件擴展名",
     "ChangeFileExtensionDesc": "更改文件擴展名可能會導致文件變得無法使用或不正確打開。你想繼續嗎？",
+    "CouldNotCheckPermission": "無法確認您的權限。請稍後再試。",
     "CreateANewFile": "建立新檔案",
     "CreateANewFolder": "創建一個新文件夾",
     "CreateFile": "建立檔案",

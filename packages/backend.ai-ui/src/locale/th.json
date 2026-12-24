@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "การดาวน์โหลด {{count}} รายการเริ่มแล้ว",
     "ChangeFileExtension": "เปลี่ยนนามสกุลไฟล์",
     "ChangeFileExtensionDesc": "การเปลี่ยนนามสกุลไฟล์อาจทำให้ไฟล์ไม่สามารถใช้งานได้หรือเปิดไม่ถูกต้อง \nคุณต้องการดำเนินการต่อหรือไม่?",
+    "CouldNotCheckPermission": "ไม่สามารถตรวจสอบสิทธิ์ของคุณได้ โปรดลองอีกครั้งในภายหลัง",
     "CreateANewFile": "สร้างไฟล์ใหม่",
     "CreateANewFolder": "สร้างโฟลเดอร์ใหม่",
     "CreateFile": "สร้างไฟล์",

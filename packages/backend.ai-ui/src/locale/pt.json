@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "O download de {{count}} item(s) foi iniciado.",
     "ChangeFileExtension": "Alterar a extensão do arquivo",
     "ChangeFileExtensionDesc": "Alterar a extensão do arquivo pode fazer com que o arquivo se torne inutilizável ou aberto incorretamente. \nVocê quer prosseguir?",
+    "CouldNotCheckPermission": "Não foi possível verificar a sua permissão. Tente novamente mais tarde.",
     "CreateANewFile": "Criar um novo ficheiro",
     "CreateANewFolder": "Crie uma nova pasta",
     "CreateFile": "Criar ficheiro",

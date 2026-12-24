@@ -1569,6 +1569,7 @@
     "ArchiveDownloadStarted": "Muat turun untuk {{count}} item telah bermula.",
     "ChangeFileExtension": "Tukar Sambungan Fail",
     "ChangeFileExtensionDesc": "Menukar sambungan fail boleh menyebabkan fail menjadi tidak dapat digunakan atau dibuka dengan tidak betul. \nAdakah anda mahu meneruskan?",
+    "CouldNotCheckPermission": "Tidak dapat menyemak kebenaran anda. Cuba lagi nanti.",
     "CreateANewFile": "Cipta fail baharu",
     "CreateANewFolder": "Buat folder baru",
     "CreateFile": "Cipta Fail",
