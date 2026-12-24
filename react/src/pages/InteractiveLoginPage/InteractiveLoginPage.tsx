@@ -3,19 +3,22 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAI_Z_INDEX,
+  BAIAlert,
   BAICard,
   BAIFlex,
   BAIMetadataList,
+  BAIMetadataListItem,
+  BAIText,
+  getDocumentSite,
   resolveCallbackUrl,
 } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
@@ -32,18 +35,24 @@ const InteractiveLoginPage = () => {
 
 const Children = () => {
   'use memo';
-  useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const [userInfo] = useCurrentUserInfo();
   const { pathname, search } = useLocation();
   const [callback] = useQueryState('callback', parseAsString);
   const [name] = useQueryState('name', parseAsString);
   const { t } = useTranslation();
 
-  // Never navigate to the raw param: a `javascript:` callback would run in this
-  // origin. Blank → null, since the helper would fall back to this page's URL.
-  const resolvedCallback = callback?.trim()
-    ? resolveCallbackUrl(callback)
-    : null;
+  // This page is served by the webserver, so its site is the webserver's.
+  const [webserverSite] = useState(getDocumentSite);
+
+  // Never navigate to the raw param: only an http(s) URL same-site with the
+  // webserver passes, and an unknown site passes nothing. Blank → null, since
+  // the helper would fall back to this page.
+  const hasCallback = !!callback?.trim();
+  const resolvedCallback =
+    hasCallback && webserverSite
+      ? resolveCallbackUrl(callback, undefined, webserverSite)
+      : null;
 
   // This route has no MainLayout, so the interactive-login card is its "main
   // UI". Put the splash into login-backdrop mode (keeps the Diagonal Weave +
@@ -70,45 +79,53 @@ const Children = () => {
             username: userInfo.username,
             email: userInfo.email,
           })}
-          {/* antd `Descriptions` -> `MetadataList` (MAPPING §4).
-              `bordered` has no destination (project-wide PILOT-DECISION since
-              ticket 20); `column={1}` becomes `columns="single"`. */}
           <BAIMetadataList columns="single">
-            <MetadataListItem label={t('interactiveLogin.ServiceName')}>
+            <BAIMetadataListItem label={t('interactiveLogin.ServiceName')}>
               {name}
-            </MetadataListItem>
-            <MetadataListItem label="URL">
-              {resolvedCallback ? new URL(resolvedCallback).origin : '-'}
-            </MetadataListItem>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('interactiveLogin.RedirectDestination')}
+            >
+              {resolvedCallback ? (
+                <BAIText code>{new URL(resolvedCallback).origin}</BAIText>
+              ) : (
+                '-'
+              )}
+            </BAIMetadataListItem>
           </BAIMetadataList>
+          {hasCallback && !resolvedCallback && (
+            <BAIAlert
+              type="warning"
+              showIcon
+              title={t('interactiveLogin.CallbackNotAllowed')}
+            />
+          )}
           <BAIFlex
             direction="row"
-            justify="between"
+            justify={
+              loginConfig.enableInteractiveLoginAccountSwitch
+                ? 'between'
+                : 'end'
+            }
             style={{ alignSelf: 'stretch' }}
           >
-            {
-              // @ts-ignore
-              globalThis?.backendaiclient?._config
-                ?.enableInteractiveLoginAccountSwitch ? (
-                <Button
-                  size="lg"
-                  label={t('interactiveLogin.UseAnotherAccount')}
-                  onClick={() => {
-                    const event: CustomEvent = new CustomEvent(
-                      'backend-ai-logout',
-                      {
-                        detail: {
-                          callbackURL: `${pathname}${search}`,
-                        },
+            {loginConfig.enableInteractiveLoginAccountSwitch && (
+              <Button
+                size="lg"
+                label={t('interactiveLogin.UseAnotherAccount')}
+                onClick={() => {
+                  const event: CustomEvent = new CustomEvent(
+                    'backend-ai-logout',
+                    {
+                      detail: {
+                        callbackURL: `${pathname}${search}`,
                       },
-                    );
-                    document.dispatchEvent(event);
-                  }}
-                />
-              ) : (
-                <div></div>
-              )
-            }
+                    },
+                  );
+                  document.dispatchEvent(event);
+                }}
+              />
+            )}
             <Button
               size="lg"
               variant="primary"

@@ -21,6 +21,7 @@ import RouteSchedulingHistoryModal, {
   RouteSchedulingHistoryQuery,
 } from './RouteSchedulingHistoryModal';
 import { Badge } from '@lablup/ui-common/Badge';
+import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
@@ -120,7 +121,7 @@ const DeploymentReplicasCard: React.FC<DeploymentReplicasCardProps> = ({
     <BAICard
       title={
         <BAIFlex gap="xs" align="center">
-          {t('deployment.tab.Replicas')}
+          <Heading level={5}>{t('deployment.tab.Replicas')}</Heading>
           <BAIQuestionIconWithTooltip
             title={t('deployment.tab.description.Replicas')}
           />

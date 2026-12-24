@@ -1,33 +1,9 @@
 // FR-4058: an ordinary user reads the MODEL_STORE project through
-// `scopedProjectsV2` (manager >= 26.9.0a1) instead of the domain-admin-only
+// `scopedProjectsV2` instead of the domain-admin-only
 // `domainV2.projects`, so the Model Store page no longer falls back to the
 // "Model Store project not found" banner.
-import { loginAsUser, navigateTo } from '../../utils/test-util';
-import { test, expect, type Page } from '@playwright/test';
-
-// PEP 440: a `26.9.0.devN` manager sorts before `a1` and is skipped.
-const SCOPED_PROJECTS_MIN_MANAGER_VERSION = '26.9.0a1';
-
-async function skipUnlessManagerSupportsScopedProjects(page: Page) {
-  await page.waitForFunction(
-    () => {
-      const client = (globalThis as any).backendaiclient;
-      return client !== undefined && client !== null && client.ready === true;
-    },
-    { timeout: 10000 },
-  );
-  const supported = await page.evaluate(
-    (version) =>
-      (globalThis as any).backendaiclient.isManagerVersionCompatibleWith(
-        version,
-      ) as boolean,
-    SCOPED_PROJECTS_MIN_MANAGER_VERSION,
-  );
-  test.skip(
-    !supported,
-    `scopedProjectsV2 requires manager >= ${SCOPED_PROJECTS_MIN_MANAGER_VERSION}`,
-  );
-}
+import { loginAsUser } from '../../utils/test-util';
+import { test, expect } from '@playwright/test';
 
 test.describe(
   'Model Store - Regular User Access',
@@ -41,26 +17,32 @@ test.describe(
     ],
   },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
-      await skipUnlessManagerSupportsScopedProjects(page);
-    });
-
     test('User can open the Model Store page without a project error', async ({
       page,
+      request,
     }) => {
-      const projectQueryResponse = page.waitForResponse(
-        (response) =>
+      // Read each body as it lands: a boot that reloads the page discards the
+      // earlier document's bodies, so a later `response.json()` can fail.
+      const projectQueryBodies: any[] = [];
+      page.on('response', (response) => {
+        if (
           response.url().includes('/gql') &&
           (response.request().postData() ?? '').includes(
             'useModelStoreProjectQuery',
-          ),
-      );
+          )
+        ) {
+          response.json().then(
+            (body) => projectQueryBodies.push(body),
+            () => {},
+          );
+        }
+      });
 
-      await navigateTo(page, 'model-store');
+      await loginAsUser(page, request, { path: 'model-store' });
       await expect(page).toHaveURL(/\/model-store(\?|$)/);
 
-      const projectQueryBody = await (await projectQueryResponse).json();
+      await expect.poll(() => projectQueryBodies.length).toBeGreaterThan(0);
+      const projectQueryBody = projectQueryBodies.at(-1);
       expect(projectQueryBody.errors).toBeUndefined();
       expect(
         projectQueryBody.data?.scopedProjectsV2?.edges?.length ?? 0,

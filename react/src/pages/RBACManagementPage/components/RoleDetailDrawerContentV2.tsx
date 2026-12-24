@@ -7,10 +7,11 @@ import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
 import { resolveRBACScopeName } from '../../../helper/rbacScopeName';
 import RoleAssignmentTab from './RoleAssignmentTab';
 import RolePermissionSummaryTable from './RolePermissionSummaryTable';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
+  BAITabList,
   BAIAlert,
   BAICard,
   BAIDoubleToken,
@@ -26,7 +27,7 @@ import {
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -138,23 +139,23 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
       </BAIFlex>
       <BAICard>
         <BAIMetadataList columns={md ? 2 : 1}>
-          <MetadataListItem label={t('rbac.Source')}>
+          <BAIMetadataListItem label={t('rbac.Source')}>
             <Token
               color={tokenColorForStatus('role', role.source ?? undefined)}
               label={
                 role.source === 'SYSTEM' ? t('rbac.System') : t('rbac.Custom')
               }
             />
-          </MetadataListItem>
-          <MetadataListItem label={t('rbac.Status')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('rbac.Status')}>
             <Token
               color={tokenColorForStatus('role', role.status ?? undefined)}
               label={
                 role.status === 'ACTIVE' ? t('rbac.Active') : t('rbac.Inactive')
               }
             />
-          </MetadataListItem>
-          <MetadataListItem label={t('rbac.ScopeTypeAndId')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('rbac.ScopeTypeAndId')}>
             {role.scopeType ? (
               <BAIDoubleToken
                 values={[
@@ -178,8 +179,8 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('rbac.AutoAssign')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('rbac.AutoAssign')}>
             <Token
               color={tokenColorForTagColor(
                 role.autoAssign ? 'green' : 'default',
@@ -188,33 +189,33 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
                 role.autoAssign ? t('general.Active') : t('general.Inactive')
               }
             />
-          </MetadataListItem>
-          <MetadataListItem label={t('general.CreatedAt')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('general.CreatedAt')}>
             {role.createdAt
               ? dayjs(role.createdAt).format('YYYY-MM-DD HH:mm:ss')
               : '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('general.UpdatedAt')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('general.UpdatedAt')}>
             {role.updatedAt
               ? dayjs(role.updatedAt).format('YYYY-MM-DD HH:mm:ss')
               : '-'}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {isLabelable && (
-            <MetadataListItem label={t('entityLabel.Labels')}>
+            <BAIMetadataListItem label={t('entityLabel.Labels')}>
               <BAIEntityLabelTargetCell
                 entityType="role"
                 entityId={role.entityId}
                 name={role.name ?? undefined}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
       <BAIFlex direction="column" gap="sm" align="stretch">
-        <TabList hasDivider value={activeTab} onChange={setActiveTab}>
+        <BAITabList hasDivider value={activeTab} onChange={setActiveTab}>
           <Tab value="permissions" label={t('rbac.Permissions')} />
           <Tab value="assignments" label={t('rbac.RoleAssignments')} />
-        </TabList>
+        </BAITabList>
         {activeTab === 'permissions' && role.source === 'SYSTEM' && (
           <BAIAlert
             type="warning"

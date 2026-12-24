@@ -40,6 +40,9 @@ import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFo
 import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
 import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
+  RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
+  type RuntimeCustomParamValues,
   type RuntimeParameterValues,
 } from '../../../components/RuntimeParameterFormSection';
 import ResourceAllocationFormItems, {
@@ -48,8 +51,7 @@ import ResourceAllocationFormItems, {
   type ResourceAllocationFormValue,
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import '../../../components/collapsible-section.css';
-import { Form, type FormInstance } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
+import { Form, type FormInstance, type NamePath } from '../../../form-engine';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -57,23 +59,36 @@ import {
   type CommandExecutionMode,
 } from '../../../helper/modelServiceCommand';
 import { queryWithinOpenModal } from '../../../helper/openModalRoot';
-import { tokenizeShellCommand } from '../../../helper/parseCliCommand';
 import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
 } from '../../../helper/parseModelDefinitionYaml';
+import {
+  getExtraArgsEnvName,
+  mergeExtraArgsEnv,
+  splitExtraArgsEnv,
+} from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useRouteScope } from '../../../hooks/useRouteScope';
 import {
   buildRuntimeVariantPresetValues,
   type RuntimeParameterGroup,
   type RuntimeVariantPresetValueEntry,
 } from '../../../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContextOrNull } from '../../../types/projectContext';
+import {
+  effectiveTensorParallelValue,
+  findTensorParallelParam,
+  tensorParallelFgpuWarningKind,
+} from '../helper/tensorParallelWarning';
 import ModelCardSelect from './ModelCardSelect';
+import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -94,12 +109,13 @@ import {
   BAIRuntimeVariantSelect,
   BAISkeleton,
   BAIVFolderMountConfigInput,
+  BAIScopedVFolderSelect,
+  BAIScopedVFolderSelectRef,
   BAIVFolderPathPicker,
-  BAIVFolderSelect,
-  BAIVFolderSelectRef,
   convertToUUID,
   mountDestinationToInput,
   mountableVFolderScope,
+  notDeletedVFolderFilter,
   resolveVFolderMounts,
   safeDecodeUuid,
   toGlobalId,
@@ -107,7 +123,9 @@ import {
   useBAILogger,
   useSuspendedAutoMountedVFolders,
   useVFolderMountConfigFormRule,
+  type VFolderFilter,
   type VFolderMountConfigValue,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
@@ -130,7 +148,7 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 
-export type FormValues = ImageEnvironmentFormInput &
+type FormValues = ImageEnvironmentFormInput &
   ResourceAllocationFormValue & {
     runtimeVariantId: string;
     /** The additional folders mounted next to the model folder. */
@@ -162,11 +180,17 @@ export type FormValues = ImageEnvironmentFormInput &
     environ: EnvVarFormListValue[];
     /** Runtime-variant preset values, registered by RuntimeParameterFormSection. */
     runtimeParams?: RuntimeParameterValues;
+    /** Custom argument values keyed by row id, registered by the same section. */
+    runtimeCustomParams?: RuntimeCustomParamValues;
   };
 
-export type PresetModelSource = 'folder' | 'card';
+const PRESET_MODE_MODAL_WIDTH = 800;
+const CUSTOM_MODE_MODAL_WIDTH = 1100;
+const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
-export type PresetFormValues = {
+type PresetModelSource = 'folder' | 'card';
+
+type PresetFormValues = {
   /** Which model source drives this preset revision. */
   presetModelSource: PresetModelSource;
   revisionPresetId: string;
@@ -228,6 +252,21 @@ export const toImageFullName = (
       : identity.canonicalName
     : undefined;
 
+/** The path a copied revision brings into the form; none while the setting hides it. */
+export const prefillDefinitionPath = (
+  path: string | null | undefined,
+  isHidden: boolean,
+): string | undefined => (isHidden ? undefined : path || undefined);
+
+/** The path a revision sends; `null` lets the server use model-definition.yaml. */
+export const definitionPathToSubmit = (
+  value: string | undefined,
+  options: { readsVfolderConfigFiles: boolean; isHidden: boolean },
+): string | null =>
+  options.readsVfolderConfigFiles && !options.isHidden
+    ? value?.trim() || null
+    : null;
+
 // Suspense-wrapped side query that resolves the selected runtime variant's DB
 // `defaultModelDefinition` baseline (FR-3205/FR-3342) and pushes the parsed
 // result up via `onLoaded`. Runs only when the variant reads the vfolder
@@ -250,7 +289,7 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
       ) {
         runtimeVariant(id: $id) @skip(if: $skip) {
           id
-          defaultModelDefinition @since(version: "26.8.0") {
+          defaultModelDefinition {
             models {
               name
               modelPath
@@ -361,6 +400,22 @@ const ModelCardDetailLoader: React.FC<{
 // Suspense fallback for the self-fetching selects: the same `BAIComplexSelect`
 // they render, so the placeholder keeps their exact height and 100% width
 // (`BAISelect` sits on Astryx `Selector` — taller, and it ignores `flex: 1`).
+const toModelFolderUuid = (globalId: string) =>
+  convertToUUID(toLocalId(globalId));
+
+// The forms hold the `VirtualFolderNode` global id; the select takes the folder UUID.
+const modelFolderFieldAdapter = {
+  getValueProps: (globalId?: string | null) => ({
+    value: globalId ? toModelFolderUuid(globalId) : globalId,
+  }),
+  getValueFromEvent: (uuid?: string) =>
+    uuid ? toGlobalId('VirtualFolderNode', uuid) : uuid,
+};
+
+const modelFolderFilter: VFolderFilter = {
+  AND: [notDeletedVFolderFilter, { usageMode: { equals: 'MODEL' } }],
+};
+
 const SelectLoadingFallback: React.FC<{ label: string }> = ({ label }) => {
   'use memo';
   return <BAIComplexSelect label={label} isLabelHidden isLoading isDisabled />;
@@ -379,6 +434,8 @@ const ExtraVFolderMountsFormItem: React.FC<{
   const { t } = useTranslation();
   const { generateFolderPath } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
+  const { isDirectorySizeVisible } = useEffectiveLoginConfig();
+  const { personalProject } = useAccessibleProjects();
   const scope = mountableVFolderScope(baiClient.user_uuid, project?.id);
   const mountableHosts = useMountableStorageHosts(project?.id ?? null);
   // Shares the query the input reads, so the rule sees what the input lists.
@@ -399,7 +456,9 @@ const ExtraVFolderMountsFormItem: React.FC<{
     >
       <BAIVFolderMountConfigInput
         scope={scope}
+        personalProjectId={personalProject?.id}
         mountableHosts={mountableHosts}
+        isDirectorySizeVisible={isDirectorySizeVisible}
         folderExplorerPath={generateFolderPath}
         // The model folder is mounted already, and other model folders are
         // not data mounts.
@@ -426,6 +485,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { token } = useTheme();
   const { message } = App.useApp();
   const relayEnvironment = useRelayEnvironment();
+  const { isDirectorySizeVisible, allowCustomModelDefinitionPath } =
+    useEffectiveLoginConfig();
+  const hideModelDefinitionPath = !allowCustomModelDefinitionPath;
 
   // Deployment-scoped data (resourceGroupName for resource defaults,
   // currentRevision for the optional "Load current" affordance). Fragment-
@@ -442,7 +504,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           projectV2 {
             basicInfo {
               name
+              type
             }
+          }
+        }
+        creator {
+          entityId
+          basicInfo {
+            email
           }
         }
         currentRevision {
@@ -491,7 +560,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         runtimeVariantId
         runtimeVariant {
           name
-          readsVfolderConfigFiles @since(version: "26.8.0")
+          readsVfolderConfigFiles
         }
         environ {
           entries {
@@ -519,8 +588,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name
           modelPath
           service {
-            command @since(version: "26.7.0")
-            shell @since(version: "26.7.0")
+            command
+            shell
             startCommand
             port
             preStartActions {
@@ -561,12 +630,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     );
   // Display names for prefilled model folders the selector may not resolve
   // itself (deleted, or outside its project scope — e.g. a model-store
-  // folder behind a card-born revision). Keyed by the folder's global id.
+  // folder behind a card-born revision). Keyed by the folder UUID the select holds.
   const revisionFolderFallbackLabels: Record<string, string> = _.fromPairs(
     _.compact(
       [currentRevision, sourceRevision].map((rev) => {
         const vfolder = rev?.modelMountConfig?.vfolder;
-        return vfolder?.id && vfolder.name ? [vfolder.id, vfolder.name] : null;
+        return vfolder?.id && vfolder.name
+          ? [toModelFolderUuid(vfolder.id), vfolder.name]
+          : null;
       }),
     ),
   );
@@ -585,29 +656,33 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name: deployment.metadata.projectV2.basicInfo.name,
         }
       : null;
+  // The admin console's folder creation always shows a project selector.
+  const isSystemAdminScope = useRouteScope() === 'admin';
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
+  const modelFolderScope = mountableVFolderScope(
+    baiClient.user_uuid,
+    deploymentProject?.id,
+  );
   const commonEnvVars = useCommonEnvVarConfigs();
-  // Single-string `command` + `shell` (BA-6742); older managers get the
-  // deprecated `startCommand` token list instead.
-  const supportsCommandShell =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
-  // `readsVfolderConfigFiles` / `defaultModelDefinition` on RuntimeVariant
-  // (FR-3342); otherwise the legacy `name === 'custom'` heuristic decides.
-  const supportsRuntimeVariantConfigReads =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
 
   // Refs to refetch each form's model folder select after creating a new
   // model-usage folder, or via the manual refresh button. Two refs because
-  // the Preset and Custom forms each mount their own BAIVFolderSelect.
-  const presetVFolderSelectRef = useRef<BAIVFolderSelectRef>(null);
-  const customVFolderSelectRef = useRef<BAIVFolderSelectRef>(null);
+  // the Preset and Custom forms each mount their own BAIScopedVFolderSelect.
+  const presetVFolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
+  const customVFolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
   const [isModelFolderCreateModalOpen, setIsModelFolderCreateModalOpen] =
     useState(false);
 
   const [customForm] = Form.useForm<FormValues>();
   const [presetForm] = Form.useForm<PresetFormValues>();
+  // The preset form's selected preset drives the preset TP/fGPU warning.
+  const presetFormSelectedPresetId = Form.useWatch(['revisionPresetId'], {
+    form: presetForm,
+    preserve: true,
+  });
   // FR-2862 feedback: hoist `autoActivate` from the Custom body into the
   // modal so it can be rendered in the modal footer. Both modes forward
   // the value via `AddRevisionOptions.autoActivate` on `addModelRevision`.
@@ -693,11 +768,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
   // Runtime parameter values live in `customForm` under the `runtimeParams`
   // namespace (registered by RuntimeParameterFormSection), so required presets
-  // participate in normal form validation. Touched keys and groups are kept in
-  // refs since changing them must not re-render the modal — both are only read
-  // at submit time to collect runtime-variant preset values.
+  // participate in normal form validation. Touched keys are kept in a ref —
+  // changing them must not re-render the modal, and they are only read at
+  // submit time. The groups live in a ref too, read at submit time and by the
+  // TP/fGPU rule; only the TP parameter's key is state, for its dependencies.
   const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
   const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
+  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
+  const [tpParamKey, setTpParamKey] = useState<string>();
 
   // Initial preset values fed into `RuntimeParameterFormSection` for non-custom
   // variants in edit mode, keyed by preset id. State (not ref) so the child
@@ -705,6 +783,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [initialRuntimePresetValues, setInitialRuntimePresetValues] = useState<
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined
   >(undefined);
+  // The source revision's extra-args env var, shown as custom argument rows
+  // instead of an Environment Variables entry.
+  // Kept with the env var it came from, so a switch to another runtime does
+  // not carry it over.
+  const [initialRuntimeCustomArgs, setInitialRuntimeCustomArgs] = useState<
+    { envName: string; value: string } | undefined
+  >(undefined);
+  // Bumped on every prefill: the section hydrates on mount, and a prefill with
+  // the same runtime already selected must hydrate again.
+  const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
 
   // The preset "empty state" probe runs as a side-effect fetchQuery rather
   // than part of the main `useLazyLoadQuery`, because reading the count
@@ -795,6 +883,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             deploymentRevisionPreset(id: $id) {
               id
               runtimeVariantId
+              runtimeVariant {
+                name
+                readsVfolderConfigFiles
+              }
               cluster {
                 clusterMode
                 clusterSize
@@ -952,12 +1044,27 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       const presetValues = presetForm.getFieldsValue();
       const selectedPresetId = presetValues.revisionPresetId;
       let prefill: Partial<FormValues> = {};
+      let customArgsSeed: { envName: string; value: string } | undefined;
       if (selectedPresetId) {
         const preset = await fetchPresetData(selectedPresetId);
         if (preset) {
           prefill = buildPrefillFromPreset(preset);
+          // The preset's extra-args variable becomes custom argument rows.
+          const variant = preset.runtimeVariant;
+          const envName = variant?.readsVfolderConfigFiles
+            ? undefined
+            : getExtraArgsEnvName(variant?.name);
+          const extraArgs = prefill.environ?.find(
+            (e) => e.variable === envName,
+          );
+          if (envName && extraArgs) {
+            prefill.environ = prefill.environ?.filter((e) => e !== extraArgs);
+            customArgsSeed = { envName, value: extraArgs.value };
+          }
         }
       }
+      setInitialRuntimeCustomArgs(customArgsSeed);
+      setRuntimeParamsHydrationKey((key) => key + 1);
       if (presetValues.modelFolderId) {
         prefill.modelFolderId = presetValues.modelFolderId;
       }
@@ -984,6 +1091,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       setSelectedCardVfolderId(null);
     }
     customForm.resetFields();
+    setInitialRuntimeCustomArgs(undefined);
     setPresetTransferPrefill(null);
     setCustomTransferPrefill(
       Object.keys(carryOver).length > 0 ? carryOver : null,
@@ -1012,13 +1120,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     // `readsVfolderConfigFiles`, so the prefill path knows the variant metadata
     // without waiting for `BAIRuntimeVariantSelect` to resolve it.
     const variantName = rev.modelRuntimeConfig?.runtimeVariant?.name ?? '';
-    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
-    // undefined. Fall back to the legacy `name === 'custom'` heuristic — NEVER
-    // `?? false` — so pre-26.8.0 managers keep identical custom-variant
-    // behavior.
     const readsVfolderConfigFiles =
-      rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles ??
-      variantName === 'custom';
+      !!rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles;
     // Seed `runtimeVariantMap` so submit and any other consumers can resolve
     // `runtimeVariantId → { name, readsVfolderConfigFiles }` immediately,
     // without waiting for `BAIRuntimeVariantSelect`'s point lookup to
@@ -1069,6 +1172,19 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           : undefined,
       );
     }
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    const { extraArgs, rest: environEntries } = splitExtraArgsEnv(
+      rev.modelRuntimeConfig?.environ?.entries ?? [],
+      extraArgsEnvName,
+    );
+    setInitialRuntimeCustomArgs(
+      extraArgsEnvName && extraArgs !== undefined
+        ? { envName: extraArgsEnvName, value: extraArgs }
+        : undefined,
+    );
+    setRuntimeParamsHydrationKey((key) => key + 1);
 
     customForm.setFieldsValue({
       cluster_mode:
@@ -1123,7 +1239,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       modelMountDestination:
         rev.modelMountConfig?.mountDestination ?? undefined,
       modelSubpath: rev.modelMountConfig?.subpath ?? undefined,
-      definitionPath: rev.modelMountConfig?.definitionPath || undefined,
+      definitionPath: prefillDefinitionPath(
+        rev.modelMountConfig?.definitionPath,
+        hideModelDefinitionPath,
+      ),
       // `ImageEnvironmentSelectFormItems` matches the form's
       // `environments.version` against its image catalog by full name
       // (`registry/namespace:tag@architecture`); the architecture suffix is
@@ -1141,7 +1260,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         : undefined,
       // EnvVarFormList stores entries as { variable, value } — translate
       // from the GraphQL `{ name, value }` shape on prefill.
-      environ: (rev.modelRuntimeConfig?.environ?.entries ?? []).map((e) => ({
+      environ: environEntries.map((e) => ({
         variable: e.name,
         value: e.value,
       })),
@@ -1304,8 +1423,66 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       groups,
       stringValues,
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
+
+  // Warns when the TP runtime parameter and the requested fGPU quantity
+  // conflict (lablup/backend.ai-webui#11283). Dependencies match exact paths
+  // only, so the TP field's own path is listed, not just its namespace.
+  const tpFgpuDependencies: NamePath[] = tpParamKey
+    ? [[RUNTIME_PARAMS_NAMESPACE], [RUNTIME_PARAMS_NAMESPACE, tpParamKey]]
+    : [[RUNTIME_PARAMS_NAMESPACE]];
+  // A variant switch or a restored revision brings the TP parameter without a
+  // field edit. An empty accelerator is skipped: it would show `required`.
+  useEffect(() => {
+    if (Number(customForm.getFieldValue(['resource', 'accelerator'])) > 0) {
+      customForm.validateFields([['resource', 'accelerator']]).catch(() => {});
+    }
+    customForm
+      .validateFields(['allocationPreset'], { dirty: true })
+      .catch(() => {});
+  }, [customForm, tpParamKey]);
+  const tpFgpuAcceleratorRules = [
+    {
+      warningOnly: true,
+      validator: async (_rule: unknown, value: number) => {
+        const tpParam = findTensorParallelParam(runtimeParamGroupsRef.current);
+        if (!tpParam) return Promise.resolve();
+        const accelType = customForm.getFieldValue([
+          'resource',
+          'acceleratorType',
+        ]);
+        if (typeof accelType !== 'string' || !accelType.endsWith('.shares')) {
+          return Promise.resolve();
+        }
+        if (!Number.isFinite(value) || value <= 0) return Promise.resolve();
+        const tpValue = effectiveTensorParallelValue(
+          tpParam,
+          customForm.getFieldValue(RUNTIME_PARAMS_NAMESPACE),
+        );
+        if (tpValue == null) return Promise.resolve();
+        const kind = tensorParallelFgpuWarningKind(tpValue, value);
+        if (kind === 'nonInteger') {
+          return Promise.reject(
+            t('deployment.TensorParallelFgpuNotInteger', {
+              tp: tpValue,
+              gpu: value,
+            }),
+          );
+        }
+        if (kind === 'mismatch') {
+          return Promise.reject(
+            t('deployment.TensorParallelFgpuMismatch', {
+              tp: tpValue,
+              gpu: value,
+            }),
+          );
+        }
+        return Promise.resolve();
+      },
+    },
+  ];
 
   // `scrollToFirstError` walks `errorFields` in field *registration* order, not
   // DOM order, so DOM order is resolved by querying the document instead — the
@@ -1455,12 +1632,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
     const variant = runtimeVariantMap[values.runtimeVariantId];
     const variantName = variant?.name ?? '';
-    // `readsVfolderConfigFiles` (26.8.0+) drives whether this variant reads the
-    // vfolder config files (command / modelDefinition override). On pre-26.8.0
-    // managers the field is stripped → undefined, so fall back to the legacy
-    // `name === 'custom'` heuristic — NEVER `?? false` — to preserve behavior.
-    const readsVfolderConfigFiles =
-      variant?.readsVfolderConfigFiles ?? variantName === 'custom';
+    // Whether this variant reads the vfolder config files (command /
+    // modelDefinition override).
+    const readsVfolderConfigFiles = !!variant?.readsVfolderConfigFiles;
 
     // Resolve the model folder's mount destination + subpath from the plain
     // inputs beneath the folder selector (FR-3205). An empty destination falls
@@ -1476,9 +1650,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     for (const { variable, value } of values.environ ?? []) {
       if (variable) environRecord[variable] = value;
     }
-    const environEntries = Object.entries(environRecord).map(
-      ([name, value]) => ({ name, value }),
-    );
+    // Custom arguments travel in the runtime's extra-args env var, after
+    // anything the user put in that variable by hand.
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    const environEntries = Object.entries(
+      mergeExtraArgsEnv(
+        environRecord,
+        extraArgsEnvName,
+        runtimeCustomParamRowsRef.current.map((row) => ({
+          name: row.name,
+          value: values.runtimeCustomParams?.[row.id] ?? '',
+        })),
+      ),
+    ).map(([name, value]) => ({ name, value }));
 
     // Health check is opt-in via the explicit checkbox (FR-3068), shown for
     // every runtime variant and definition mode; blank fields are left to the
@@ -1512,22 +1698,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       ? []
       : collectRuntimeVariantPresetValues(values.runtimeParams);
 
-    // Start Command (FR-3205): when the command/shell path is enabled (26.8.0+
-    // by client policy) send the user's raw command string in
-    // `command` plus a `shell` derived from the Execution mode (Shell →
-    // selected shell, Exec → null). On older managers fall back to the
-    // deprecated tokenized `startCommand`. Never send both — the backend
-    // prefers `command`.
-    const rawCommand = values.startCommand ?? '';
-    const commandServiceFields = supportsCommandShell
-      ? {
-          command: rawCommand,
-          shell: resolveCommandShell({
-            execution: values.execution,
-            shell: values.shell,
-          }),
-        }
-      : { startCommand: tokenizeShellCommand(rawCommand) };
+    // Start Command (FR-3205): send the user's raw command string in `command`
+    // plus a `shell` derived from the Execution mode (Shell → selected shell,
+    // Exec → null).
+    const commandServiceFields = {
+      command: values.startCommand ?? '',
+      shell: resolveCommandShell({
+        execution: values.execution,
+        shell: values.shell,
+      }),
+    };
 
     // Pre-start actions from the form (FR-3205). Parse the JSON `args` string
     // for each entry; fallback to `{}` on invalid JSON.
@@ -1612,9 +1792,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             // Only variants that read the vfolder config files expose this
             // field; anything left in the form store for the others is not
             // theirs to send.
-            definitionPath: readsVfolderConfigFiles
-              ? values.definitionPath?.trim() || null
-              : null,
+            definitionPath: definitionPathToSubmit(values.definitionPath, {
+              readsVfolderConfigFiles,
+              isHidden: hideModelDefinitionPath,
+            }),
             // `subpath` mounts a subfolder inside the model vfolder.
             subpath: modelMountSubpath,
           },
@@ -1732,20 +1913,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const watchedRuntimeVariantId = Form.useWatch('runtimeVariantId', customForm);
   const watchedVariant = runtimeVariantMap[watchedRuntimeVariantId ?? ''];
   // Whether the watched variant reads the vfolder config files (command /
-  // service-config fields, placeholders). `readsVfolderConfigFiles` (26.8.0+)
-  // is stripped on older managers → undefined; fall back to the legacy
-  // `name === 'custom'` heuristic — NEVER `?? false` — so pre-26.8.0 managers
-  // keep identical custom-variant behavior.
-  const readsVfolderConfigFiles =
-    watchedVariant?.readsVfolderConfigFiles ??
-    watchedVariant?.name === 'custom';
-
-  // 26.8.0+ treats `readsVfolderConfigFiles` as authoritative in either Preset
-  // or Custom mode. Pre-26.8.0 (field stripped → `name === 'custom'` fallback)
-  // keeps the legacy Custom-mode-only gate.
-  const readsVfolderConfigFilesInMode =
-    readsVfolderConfigFiles &&
-    (supportsRuntimeVariantConfigReads || effectiveMode === 'custom');
+  // service-config fields, placeholders), in either Preset or Custom mode.
+  const readsVfolderConfigFiles = !!watchedVariant?.readsVfolderConfigFiles;
 
   // Read the selected model folder's `model-definition.yaml` and use its parsed
   // values as placeholders (display-only hints) on the command fields. Enabled
@@ -1754,7 +1923,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { defaults: vfolderModelDefinitionDefaults } =
     useModelDefinitionPlaceholders(
       watchedModelFolderId,
-      readsVfolderConfigFilesInMode,
+      readsVfolderConfigFiles,
     );
 
   // Low-priority placeholder layer: the runtime variant's built-in
@@ -1769,7 +1938,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     defaults: Partial<ParsedModelDefinition> | null;
   } | null>(null);
   const shouldLoadVariantDefault =
-    readsVfolderConfigFilesInMode && !!watchedRuntimeVariantId;
+    readsVfolderConfigFiles && !!watchedRuntimeVariantId;
   // A stored baseline counts only while it still describes the current form
   // state: the selected variant must read the vfolder config files in this mode,
   // and the baseline must be the one loaded for that same variant. Deriving this
@@ -1853,11 +2022,23 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAISegmentedControl>
         </BAIFlex>
       }
-      width={800}
-      footer={
+      // Custom (advanced) mode carries many more fields than Preset mode.
+      width={
+        effectiveMode === 'custom'
+          ? CUSTOM_MODE_MODAL_WIDTH
+          : PRESET_MODE_MODAL_WIDTH
+      }
+      maxHeight={
+        effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
+      }
+      okText={t('deployment.AddRevision')}
+      okButtonProps={{
+        disabled:
+          (effectiveMode === 'preset' && hasNoPresets) || !deploymentProject,
+      }}
+      onOk={handleOk}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
-          {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
-              receives the boolean value directly (no CheckboxChangeEvent). */}
           <BAICheckboxInput
             value={autoActivate}
             onChange={(next) => setAutoActivate(next)}
@@ -1866,23 +2047,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             {t('deployment.AutoApply')}
           </BAICheckboxInput>
           <BAIFlex direction="row" align="center" gap="xs">
-            <Button
-              label={t('button.Cancel')}
-              onClick={() => onRequestClose()}
-            />
-            <Button
-              variant="primary"
-              label={t('deployment.AddRevision')}
-              isLoading={isAddInFlight || isResolvingImage}
-              onClick={handleOk}
-              isDisabled={
-                (effectiveMode === 'preset' && hasNoPresets) ||
-                !deploymentProject
-              }
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
       onCancel={() => onRequestClose()}
       confirmLoading={isAddInFlight || isResolvingImage}
       {...restModalProps}
@@ -2087,16 +2256,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           }}
                           noStyle
                           rules={[{ required: true }]}
+                          {...modelFolderFieldAdapter}
                         >
-                          <BAIVFolderSelect
+                          <BAIScopedVFolderSelect
                             ref={presetVFolderSelectRef}
                             fallbackLabels={revisionFolderFallbackLabels}
                             label={t('deployment.ModelFolder')}
                             isLabelHidden
-                            currentProjectId={deploymentProject?.id}
+                            scope={modelFolderScope}
+                            personalProjectId={personalProject?.id}
                             isDisabled={!deploymentProject}
-                            excludeDeleted
-                            filter='usage_mode == "model"'
+                            filter={modelFolderFilter}
                           />
                         </BAIFormItem>
                       </Suspense>
@@ -2129,7 +2299,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                                 icon={<PlusIcon />}
                                 label={t('data.CreateANewStorageFolder')}
                                 tooltip={t('data.CreateANewStorageFolder')}
-                                // Same gate as the BAIVFolderSelect above.
+                                // Same gate as the BAIScopedVFolderSelect above.
                                 isDisabled={!deploymentProject}
                                 onClick={() =>
                                   setIsModelFolderCreateModalOpen(true)
@@ -2240,6 +2410,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         }}
                       </BAIFormItem>
                     </BAIFlex>
+                    {/* Warns when the selected preset's TP value and its fGPU
+                        quantity conflict (lablup/backend.ai-webui#11283).
+                        Inside the item so the message sits right under the
+                        input, like a validation warning — outside it would sit
+                        a form-item margin below. */}
+                    <PresetTensorParallelFgpuWarning
+                      presetId={presetFormSelectedPresetId}
+                    />
                   </BAIFormItem>
                 );
               }}
@@ -2282,16 +2460,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   messageVariables={{ label: t('deployment.ModelFolder') }}
                   noStyle
                   rules={[{ required: true }]}
+                  {...modelFolderFieldAdapter}
                 >
-                  <BAIVFolderSelect
+                  <BAIScopedVFolderSelect
                     ref={customVFolderSelectRef}
                     fallbackLabels={revisionFolderFallbackLabels}
                     label={t('deployment.ModelFolder')}
                     isLabelHidden
-                    currentProjectId={deploymentProject?.id}
+                    scope={modelFolderScope}
+                    personalProjectId={personalProject?.id}
                     isDisabled={!deploymentProject}
-                    excludeDeleted
-                    filter='usage_mode == "model"'
+                    filter={modelFolderFilter}
                     onChange={() => {
                       // A subpath belongs to the folder it was picked from.
                       customForm.setFieldValue('modelSubpath', undefined);
@@ -2320,7 +2499,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         icon={<PlusIcon />}
                         label={t('data.CreateANewStorageFolder')}
                         tooltip={t('data.CreateANewStorageFolder')}
-                        // Same gate as the BAIVFolderSelect above.
+                        // Same gate as the BAIScopedVFolderSelect above.
                         isDisabled={!deploymentProject}
                         onClick={() => setIsModelFolderCreateModalOpen(true)}
                       />
@@ -2365,6 +2544,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             >
               <BAIVFolderPathPicker
                 label={t('modelService.Subpath')}
+                isDirectorySizeVisible={isDirectorySizeVisible}
                 vfolderUuid={
                   watchedModelFolderId
                     ? toLocalId(watchedModelFolderId)
@@ -2391,11 +2571,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                     const v = runtimeVariantMap[value];
                     // Warn for variants that do NOT read the vfolder config
                     // files: their default command is applied by the backend.
-                    // Fall back to the legacy `name === 'custom'` heuristic on
-                    // pre-26.8.0 managers (field stripped → undefined).
-                    const reads =
-                      v?.readsVfolderConfigFiles ?? v?.name === 'custom';
-                    if (v && !reads) {
+                    if (v && !v.readsVfolderConfigFiles) {
                       return Promise.reject(
                         t(
                           'modelService.RuntimeVariantDefaultCommandAppliedNote',
@@ -2424,23 +2600,32 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               const v = runtimeVariantMap[variantId];
               const variantName = v?.name;
               // Runtime-parameter presets apply only to variants that do NOT
-              // read the vfolder config files. Legacy fallback on pre-26.8.0
-              // managers: `name === 'custom'` (field stripped → undefined).
-              const reads =
-                v?.readsVfolderConfigFiles ?? variantName === 'custom';
-              if (!variantName || reads) return null;
+              // read the vfolder config files.
+              if (!variantName || v?.readsVfolderConfigFiles) return null;
               return (
                 <div style={{ marginBottom: token('--spacing-5') }}>
                   <Suspense fallback={null}>
                     <RuntimeParameterFormSection
+                      key={runtimeParamsHydrationKey}
                       runtimeVariant={variantName}
                       onTouchedKeysChange={(keys) => {
                         runtimeParamTouchedKeysRef.current = keys;
                       }}
                       onGroupsLoaded={(groups) => {
                         runtimeParamGroupsRef.current = groups;
+                        setTpParamKey(findTensorParallelParam(groups)?.key);
+                      }}
+                      onCustomRowsChange={(rows) => {
+                        runtimeCustomParamRowsRef.current = rows;
                       }}
                       initialPresetValues={initialRuntimePresetValues}
+                      initialCustomArgs={
+                        initialRuntimeCustomArgs &&
+                        initialRuntimeCustomArgs.envName ===
+                          getExtraArgsEnvName(variantName)
+                          ? initialRuntimeCustomArgs.value
+                          : undefined
+                      }
                     />
                   </Suspense>
                 </div>
@@ -2454,11 +2639,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               const variantId = getFieldValue('runtimeVariantId');
               const v = runtimeVariantMap[variantId];
               // Service Configuration (command / port / etc.) is shown only for
-              // variants that read the vfolder config files. Legacy fallback on
-              // pre-26.8.0 managers: `name === 'custom'` (field stripped →
-              // undefined).
-              const reads = v?.readsVfolderConfigFiles ?? v?.name === 'custom';
-              if (!reads) {
+              // variants that read the vfolder config files.
+              if (!v?.readsVfolderConfigFiles) {
                 return null;
               }
               return (
@@ -2514,6 +2696,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 enableResourcePresets
                 hideResourceGroupFormItem
                 keepRestoredAllocation
+                extraAcceleratorRules={tpFgpuAcceleratorRules}
+                extraAcceleratorDependencies={tpFgpuDependencies}
               />
             </Suspense>
           ) : null}
@@ -2531,8 +2715,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             <Suspense fallback={<BAISkeleton />}>
               {/* The path points at the model-definition.yaml the server
                   will read, so the field means nothing for a variant that
-                  does not read the vfolder config files. */}
-              {readsVfolderConfigFiles && (
+                  does not read the vfolder config files. With
+                  `allowCustomModelDefinitionPath` off, the server default applies. */}
+              {readsVfolderConfigFiles && !hideModelDefinitionPath && (
                 <BAIFormItem
                   name="definitionPath"
                   label={t('deployment.ModelDefinitionPath')}
@@ -2613,11 +2798,28 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         // would write back a folder this revision cannot mount.
         open={isModelFolderCreateModalOpen && !!deploymentProject}
         project={deploymentProject}
+        showProjectSelect={isSystemAdminScope}
+        projectSelectTooltip={t('data.folders.TargetProjectFixedToDeployment')}
+        // ADR 0044: a personal project's deployment auto-mounts on its owner.
+        autoMountScopeType={
+          deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL'
+            ? 'USER'
+            : 'PROJECT'
+        }
+        autoMountUser={
+          deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL' &&
+          deployment.creator
+            ? {
+                id: deployment.creator.entityId,
+                email: deployment.creator.basicInfo.email,
+              }
+            : undefined
+        }
         initialValues={{ usage_mode: 'model' }}
         onRequestClose={(result) => {
           setIsModelFolderCreateModalOpen(false);
           if (result?.entityId) {
-            // BAIVFolderSelect's value is a `VirtualFolderNode` global ID.
+            // The form holds the `VirtualFolderNode` global ID.
             const newFolderGlobalId = toGlobalId(
               'VirtualFolderNode',
               result.entityId,

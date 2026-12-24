@@ -48,3 +48,20 @@
 .bai-slider--empty .astryx-slider-track + * {
   display: none;
 }
+
+/* The slider shows its item's messages under its own input, so the nearest
+   Form.Item keeps its message list for assistive tech only. */
+.uic-form-item:has(.bai-input-slider__explain):not(
+    :has(.uic-form-item .bai-input-slider__explain)
+  )
+  > .uic-form-item__row
+  > .uic-form-item__control
+  > .uic-form-item__additional
+  > .uic-form-item__explain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

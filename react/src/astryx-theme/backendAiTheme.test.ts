@@ -162,6 +162,15 @@ describe('backendAiTheme', () => {
     );
   });
 
+  it('gives chips on a dark media surface their own fill and border (#11538)', () => {
+    expect(brandTheme.__onDark?.tokens['--color-background-muted']).toBe(
+      'rgba(255,255,255,0.16)',
+    );
+    expect(brandTheme.__onDark?.tokens['--color-border']).toBe(
+      'rgba(255,255,255,0.35)',
+    );
+  });
+
   describe('theme name numbering', () => {
     it('is deterministic and encodes rev/family/role', () => {
       const name = computeThemeName(shippedOptions);

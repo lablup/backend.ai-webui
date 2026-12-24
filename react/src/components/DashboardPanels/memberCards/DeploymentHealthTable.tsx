@@ -8,6 +8,7 @@ import {
   BAIModelDeploymentNodes,
   BAINameActionCell,
   toLocalId,
+  type DeploymentOrderValue,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
 import React from 'react';
@@ -22,7 +23,7 @@ export type DeploymentHealthNode = React.ComponentProps<
   readonly healthyReplicas?: { readonly count: number } | null;
 };
 
-export interface DeploymentHealthTableProps {
+interface DeploymentHealthTableProps {
   nodes: ReadonlyArray<DeploymentHealthNode>;
   total: number;
   loading: boolean;
@@ -31,6 +32,8 @@ export interface DeploymentHealthTableProps {
     current: number;
     onChange: (current: number, pageSize: number) => void;
   };
+  order: DeploymentOrderValue | null;
+  onChangeOrder: (order: DeploymentOrderValue | null) => void;
   /** The card's column picks; the table's settings button edits them. */
   columnOverrides?: BAITableColumnOverrideRecord;
   onColumnOverridesChange?: (overrides: BAITableColumnOverrideRecord) => void;
@@ -40,7 +43,7 @@ export interface DeploymentHealthTableProps {
 const DEFAULT_COLUMN_KEYS = ['name', 'status', 'replicaSummary', 'health'];
 
 /** Columns that read the fields `BAIModelDeploymentNodesFragment` fetches only `withDetails`. */
-export const DETAIL_COLUMN_KEYS = [
+const DETAIL_COLUMN_KEYS = [
   'currentRevisionNumber',
   'model',
   'projectId',
@@ -63,6 +66,8 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   total,
   loading,
   pagination,
+  order,
+  onChangeOrder,
   columnOverrides,
   onColumnOverridesChange,
 }) => {
@@ -81,8 +86,9 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   return (
     <BAIModelDeploymentNodes
       deploymentsFrgmt={nodes}
-      disableSorter
       loading={loading}
+      order={order}
+      onChangeOrder={onChangeOrder}
       customizeColumns={(base) => {
         const columns = base.map((column) => ({
           ...column,

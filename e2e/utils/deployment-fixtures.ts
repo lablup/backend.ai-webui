@@ -1,48 +1,11 @@
 /**
- * Self-contained provisioning for the deployment e2e specs.
- *
- * The Add Revision flow needs (1) a selectable deployment preset and (2) a
- * selectable model VFolder. Earlier revisions of the deployment specs assumed
- * a pre-seeded `mockvllm-preset` + `mockllm-svc` pair existed on the target
- * cluster, which silently fails on any cluster that has not been hand-seeded.
- * These helpers make each run self-sufficient instead:
- *
- *  - The preset is FOUND-OR-CREATED: if the cluster already has a preset
- *    compatible with the provisioned model folder (see
- *    {@link findCompatiblePreset} for the exact criteria), it is reused
- *    as-is and never modified or deleted; otherwise one is created as the
- *    admin over GraphQL (`adminCreateDeploymentRevisionPreset` — the admin
- *    preset-creation wizard is a heavy multi-step form that is not what
- *    these specs verify) and torn down at cleanup. The required
- *    `runtimeVariantId`/`imageId` are resolved dynamically by name — they
- *    are per-cluster UUIDs.
- *  - The model folder is created through the same UI helpers the vfolder
- *    specs use, then seeded with `e2e/fixtures/serving/` (a GPU-free mock
- *    OpenAI server, its model-definition.yaml, and a `start.sh` shim so the
- *    folder is startable under both this helper's own startup command and
- *    the common `bash /models/start.sh` convention of hand-made presets).
- *    Live probing confirmed the Add Revision submit succeeds even with an
- *    EMPTY folder, but uploading the fixtures keeps the revision genuinely
- *    startable — if cleanup is ever interrupted, a leaked deployment idles
- *    as a tiny mock server instead of crash-looping on a missing startup
- *    file on the shared cluster.
- *
- * Both specs verify "revision submit succeeds" only — replica scheduling and
- * health are cluster-timing-dependent (measured ~40s to 20min+ on the shared
- * QA cluster) and are deliberately out of scope for webui e2e.
+ * Deployment e2e helpers: the Add Revision preset (found or created over
+ * GraphQL, see {@link ensureDeploymentPreset}), the UI deployment-shell
+ * create/delete flows, and the Add Revision modal's select driver. Model
+ * folders are prepared through `./api/project-deployments`.
  */
-import { FolderExplorerModal } from './classes/vfolder/FolderExplorerModal';
-import {
-  createVFolderAndVerify,
-  deleteForeverAndVerifyFromTrash,
-  moveToTrashAndVerify,
-  navigateTo,
-} from './test-util';
+import { navigateTo } from './test-util';
 import { expect, Page } from '@playwright/test';
-import fs from 'fs';
-import path from 'path';
-
-const FIXTURES_DIR = path.join(__dirname, '..', 'fixtures', 'serving');
 
 /**
  * The runtime variant / image / resources the provisioned preset uses. These
@@ -77,7 +40,8 @@ export function escapeForRegExp(value: string): string {
 /**
  * Creates a deployment shell from the /deployments list page. Caller must
  * already be on /deployments. Creating a deployment auto-navigates directly
- * to its detail page, so this resolves once that page has loaded.
+ * to its detail page, so this resolves once that page has loaded and its
+ * first-revision prompt is dismissed.
  */
 export async function createDeploymentShell(
   page: Page,
@@ -91,6 +55,19 @@ export async function createDeploymentShell(
   await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({
     timeout: 20000,
   });
+  // The detail page offers the first revision right after creation (#11499),
+  // unless the deployment already has one; dismiss it only when it shows.
+  const prompt = page.getByRole('dialog', {
+    name: 'Add a revision to start serving',
+  });
+  const isPromptShown = await prompt
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (isPromptShown) {
+    await prompt.getByRole('button', { name: 'Later', exact: true }).click();
+    await expect(prompt).toBeHidden();
+  }
 }
 
 /**
@@ -132,34 +109,6 @@ export async function deleteDeploymentAndVerify(
   await expect(page.getByText(name).first()).toBeHidden({ timeout: 30000 });
 }
 
-/**
- * Best-effort safety-net cleanup for a deployment that a test may not have
- * deleted itself (e.g. due to an earlier assertion failure). Never throws.
- */
-export async function cleanupDeploymentSafely(
-  page: Page,
-  name: string,
-): Promise<void> {
-  try {
-    await navigateTo(page, 'deployments');
-    const row = page.getByRole('row', {
-      name: new RegExp(escapeForRegExp(name)),
-    });
-    // Use a polling `expect` (not `isVisible()`, which does not reliably
-    // retry) with a generous timeout -- under parallel worker load the
-    // deployments list can take a while to fetch/render after navigation,
-    // and a too-short existence check previously caused this safety net to
-    // silently skip cleanup, leaking `e2e-plan-*` rows (observed live).
-    await expect(row.first()).toBeVisible({ timeout: 15000 });
-    await deleteDeploymentAndVerify(page, name);
-  } catch (error) {
-    console.warn(
-      `[cleanupDeploymentSafely] could not verify cleanup of deployment "${name}":`,
-      error,
-    );
-  }
-}
-
 export interface DeploymentFixtures {
   /**
    * Preset name selectable in the Add Revision modal — either a compatible
@@ -174,8 +123,6 @@ export interface DeploymentFixtures {
    * run does not own.
    */
   presetId?: string;
-  /** Unique model VFolder name, selectable in the Add Revision modal. */
-  folderName: string;
 }
 
 /**
@@ -279,106 +226,6 @@ async function sweepStaleDeploymentPresets(page: Page): Promise<void> {
       '[deployment-fixtures] stale preset sweep failed (ignored):',
       error,
     );
-  }
-}
-
-/**
- * Uploads the GPU-free mock-server fixtures into the provisioned model folder
- * via the FolderExplorerModal (same UI path as serving-deploy-lifecycle).
- */
-async function uploadDeploymentFixtureFiles(
-  page: Page,
-  folderName: string,
-  options: { yamlContent?: string } = {},
-): Promise<void> {
-  const FIXTURE_FILES = [
-    'mock_openai_server.py',
-    'model-definition.yaml',
-    'start.sh',
-  ];
-
-  const folderLink = page.getByRole('link', { name: folderName }).first();
-  // The folder list is fetched once per navigation, and right after the
-  // folder was created the list read can lag behind the mutation — observed
-  // live under concurrent worker load. Poll with re-navigation (the same
-  // retry-by-refetch pattern as verifyVFolder / deleteDeploymentAndVerify)
-  // instead of a single in-page wait that never refetches.
-  const openExplorer = async (): Promise<FolderExplorerModal> => {
-    await expect(async () => {
-      await navigateTo(page, 'data');
-      await expect(folderLink).toBeVisible({ timeout: 15000 });
-    }).toPass({ timeout: 60_000 });
-    await folderLink.click();
-    const modal = new FolderExplorerModal(page);
-    await modal.waitForOpen();
-    await modal.verifyFileExplorerLoaded();
-    return modal;
-  };
-
-  const modal = await openExplorer();
-  // The Astryx file explorer's upload affordance is a DropdownMenu: a trigger
-  // button labeled "Upload" that opens a menu with "Upload Files" /
-  // "Upload Folder" items (role="menuitem"). Scope the trigger to the
-  // explorer dialog (identified by the folder-name heading) so background
-  // page content can never shadow it.
-  const explorerDialog = page
-    .getByRole('dialog')
-    .filter({ hasText: folderName });
-  await explorerDialog
-    .getByRole('button', { name: 'Upload', exact: true })
-    .click();
-
-  const [fileChooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.getByRole('menuitem', { name: 'Upload Files' }).click(),
-  ]);
-  // `options.yamlContent` swaps in a caller-provided model-definition.yaml
-  // body (e.g. a partial fixture defining only `start_command`, to exercise
-  // the field-by-field DB-fallback merge) — `setFiles` only accepts either
-  // all paths or all in-memory payloads in one call, so once any override is
-  // needed every entry is read into a buffer, uploaded under its original
-  // fixture filename regardless of source.
-  await fileChooser.setFiles(
-    options.yamlContent === undefined
-      ? FIXTURE_FILES.map((f) => path.join(FIXTURES_DIR, f))
-      : await Promise.all(
-          FIXTURE_FILES.map(async (f) => ({
-            name: f,
-            mimeType:
-              f === 'model-definition.yaml'
-                ? 'text/yaml'
-                : 'application/octet-stream',
-            buffer:
-              f === 'model-definition.yaml'
-                ? Buffer.from(options.yamlContent!)
-                : await fs.promises.readFile(path.join(FIXTURES_DIR, f)),
-          })),
-        ),
-  );
-
-  // The explorer's file table refreshes when uploads complete, but with
-  // several files in flight the refresh can land before the last file's
-  // row exists — observed live under load as one of the three rows never
-  // appearing within its wait even though the upload itself succeeded.
-  // Retry once by closing and reopening the explorer, which refetches the
-  // listing (the modal itself has no refresh affordance) — the same
-  // eventual-consistency retry convention as verifyVFolder.
-  try {
-    for (const fileName of FIXTURE_FILES) {
-      await modal.verifyFileVisible(fileName);
-    }
-    await modal.close();
-  } catch (error) {
-    console.warn(
-      `[deployment-fixtures] fixture rows missing after upload; reopening the explorer to refetch the listing:`,
-      error,
-    );
-    await modal.close();
-    const reopened = await openExplorer();
-    for (const fileName of FIXTURE_FILES) {
-      await reopened.verifyFileVisible(fileName);
-    }
-    await reopened.close();
   }
 }
 
@@ -549,64 +396,8 @@ export async function ensureDeploymentPreset(
 }
 
 /**
- * Provisions a uniquely-named `e2e-dfx-*` model folder seeded with the
- * GPU-free mock-server fixtures, and returns its name. Usable on its own by
- * flows that need a model folder but no preset (e.g. the Advanced Mode
- * manual-revision test). Callers must clean it up via
- * {@link cleanupDeploymentFixtures} (as `{ folderName }`).
- */
-export async function provisionDeploymentModelFolder(
-  page: Page,
-  options: { yamlContent?: string } = {},
-): Promise<string> {
-  const folderName = `e2e-dfx-fld-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  await createVFolderAndVerify(page, folderName, 'model');
-  try {
-    await uploadDeploymentFixtureFiles(page, folderName, options);
-  } catch (error) {
-    await cleanupDeploymentFixtures(page, { folderName });
-    throw error;
-  }
-  return folderName;
-}
-
-/**
- * Provisions the preset + model-folder pair the Add Revision flow needs —
- * the preset via find-or-create ({@link ensureDeploymentPreset}), the folder
- * always freshly created. Requires an already-logged-in admin `page` (the
- * preset mutation is admin-only). If any step fails, everything THIS run
- * created so far is torn back down before the error is rethrown, so callers
- * never have to clean up a partially-provisioned state they were never
- * handed.
- *
- * Callers own the returned fixtures and must pass them to
- * {@link cleanupDeploymentFixtures} when done (typically from `afterEach`).
- */
-export async function provisionDeploymentFixtures(
-  page: Page,
-): Promise<DeploymentFixtures> {
-  const preset = await ensureDeploymentPreset(page);
-  try {
-    const folderName = await provisionDeploymentModelFolder(page);
-    return { ...preset, folderName };
-  } catch (error) {
-    // The folder helper already unwound itself; unwind the preset only if
-    // this run created it.
-    await cleanupDeploymentFixtures(page, { presetId: preset.presetId });
-    throw error;
-  }
-}
-
-/**
- * Best-effort teardown of everything THIS RUN created. Never throws — a
- * cleanup hiccup must not mask the real test result. Accepts a partial
- * fixtures object so it can also unwind a partially-failed provisioning.
- * A reused pre-existing preset is naturally left untouched: its
- * `presetId` is never set on the fixtures object (see
- * {@link ensureDeploymentPreset}).
- *
- * The caller must delete any deployment that references the fixtures BEFORE
- * calling this (the specs' existing deployment cleanup already does).
+ * Deletes the preset this run created (a reused one has no `presetId`).
+ * Never throws. Delete the deployments using it first.
  */
 export async function cleanupDeploymentFixtures(
   page: Page,
@@ -628,29 +419,6 @@ export async function cleanupDeploymentFixtures(
       );
     }
   }
-
-  if (fixtures.folderName) {
-    try {
-      await moveToTrashAndVerify(page, fixtures.folderName, 'data', {
-        skipTrashVerify: true,
-      });
-      await deleteForeverAndVerifyFromTrash(page, fixtures.folderName);
-    } catch (error) {
-      console.warn(
-        `[deployment-fixtures] primary folder cleanup of "${fixtures.folderName}" failed; retrying delete-from-trash:`,
-        error,
-      );
-      // The folder may already be in Trash (move succeeded, purge failed).
-      try {
-        await deleteForeverAndVerifyFromTrash(page, fixtures.folderName);
-      } catch (retryError) {
-        console.warn(
-          `[deployment-fixtures] could not purge folder "${fixtures.folderName}" — the global e2e teardown sweep will collect it:`,
-          retryError,
-        );
-      }
-    }
-  }
 }
 
 /**
@@ -659,7 +427,7 @@ export async function cleanupDeploymentFixtures(
  * cluster, as every provisioned `e2e-dfx-*` name is.
  *
  * Both fields are `BAIComplexSelect`-backed (BAIAvailablePresetSelect /
- * BAIVFolderSelect): the Astryx ComplexSelector's field trigger is a
+ * BAIScopedVFolderSelect): the Astryx ComplexSelector's field trigger is a
  * `role="combobox"` named by the field label (`aria-haspopup="dialog"`), and
  * its popup is a
  * `role="dialog"` (aria-labelled with the same field label) hosting a search
@@ -673,7 +441,7 @@ export async function cleanupDeploymentFixtures(
  * settle gate AND the selection in one step (a click on the named row cannot
  * land on a stale neighbor the way blind keyboard-Enter could). The option
  * name is matched as a substring because the rows carry extra content in
- * their accessible name (e.g. the folder id in the description slot). The
+ * their accessible name (e.g. the folder details in the description slot). The
  * closing assertion reads the trigger, which renders the selected label once
  * the selection committed.
  */

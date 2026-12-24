@@ -1,11 +1,15 @@
 # 0028 — WebUI settings in the app config settings key
 
+> The write hooks this ADR names (**Write scope**) are replaced by [ADR 0033](0033-scoped-and-merged-app-config-hooks.md): a save changes `settings` on the raw document the page read, without reading it again.
+
+> ADR 0034 replaces the `applyConfigToClient` edge of the first diagram, the "Saving" diagram, the `_config` copy and the "Apply and Reset" wording of section 4, and the "Reload to apply" consequence.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- Administrators change the 53 WebUI settings that lived only in `config.toml` on the System Settings page (`/admin/system-settings`). The values are stored in the manager's [app config](#glossary) documents.
-- Each [scope](#glossary) document carries one flat key, `settings`. The 10 keys needed before sign-in live in `publicConfigByDomain.<domain>.settings`; the 43 used after sign-in live in `domainConfig.settings`.
+- Administrators change the 52 WebUI settings that lived only in `config.toml` on the System Settings page (`/admin/system-settings`). The values are stored in the manager's [app config](#glossary) documents.
+- Each [scope](#glossary) document carries one flat key, `settings`. The 9 keys needed before sign-in live in `publicConfigByDomain.<domain>.settings`; the 43 used after sign-in live in `domainConfig.settings`.
 - The two documents hold different keys. Only a key the document carries, with the right type, overrides the setting's code default (`getDefaultLoginConfig`); with no document, or a document that cannot be read, the code default is used.
 - `config.toml` no longer carries these settings (#10664). It keeps only the values needed before the documents can be read and the values the webserver enforces as well (section 3).
 - The scope and type of each key are set by the [definition table](#glossary) `WEBUI_SETTING_DEFINITIONS` in `react/src/helper/webuiSettings.ts`. The page, the merge and the save all read that table.
@@ -30,7 +34,7 @@ flowchart LR
   client["backendaiclient._config"]
   defaults -- "every setting's default" --> state
   toml -- "the section 3 keys only (refreshConfigFromToml)" --> state
-  pub -- "10 public keys, before sign-in" --> state
+  pub -- "9 public keys, before sign-in" --> state
   dom -- "43 domain keys, at sign-in" --> state
   state -- "applyConfigToClient" --> client
 ```
@@ -50,15 +54,15 @@ flowchart LR
 
 ### 1. One flat `settings` key per scope
 
-| Scope  | Document path                            | Read         | Keys                                                                                                                                                                                                                        |
-| ------ | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PUBLIC | `publicConfigByDomain.<domain>.settings` | before login | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `debug`, `pluginLogin`, `pluginPage` |
-| DOMAIN | `domainConfig.settings`                  | at sign-in   | the other 43 keys of the definition table                                                                                                                                                                                   |
+| Scope  | Document path                            | Read         | Keys                                                                                                                                                                                                                                                |
+| ------ | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PUBLIC | `publicConfigByDomain.<domain>.settings` | before login | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `pluginLogin`, `pluginPage`, `manualUrl`, `isManualUrlFixed` |
+| DOMAIN | `domainConfig.settings`                  | at sign-in   | the other 43 keys of the definition table                                                                                                                                                                                                           |
 
 - **Document shape**: the value of `settings` is a `WebUISettingsDocument` (`Record<string, unknown>`), with no section or group level inside it. The page groups come only from the definition table's `group` field.
 - **Key names**: a key keeps the name it had in `config.toml`. The exceptions are `menuBlocklist`/`menuInactivelist` (the file's `menu.blocklist`/`inactivelist`), `fasttrackEndpoint` (the file's `pipeline.frontendEndpoint`) and `pluginLogin`/`pluginPage` (the file's `plugin.login`/`page`). A comma-joined string in the file is an array of strings.
-- **Public scope criterion**: only the keys the login page uses, and keys applied once before sign-in (`debug`, and `pluginPage`, loaded once at boot), are PUBLIC.
-- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`).
+- **Public scope criterion**: only the keys the login page uses, keys applied once before sign-in (`pluginPage`, loaded once at boot), and the superadmin-only keys in section 5, are PUBLIC.
+- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`). The backend webserver always renders it from its `[api] domain` setting, and the Electron app takes it from the `config.toml` of the server it joins. It is absent only from a `config.toml` served without the backend webserver that omits it, or from one rendered by a webserver older than 26.9. There, or when no endpoint is known, no PUBLIC document is read and the PUBLIC keys keep their code defaults, so `manualUrl` / `isManualUrlFixed` do not apply and help opens the online manual.
 - **Write scope**: a save changes the `settings` sub-key only, never the whole document. The write hooks (`useUpdateDomainAppConfig`, `useUpdatePublicDomainAppConfig`) re-read the manager's raw document and change `settings` alone ([read-modify-write](#glossary)).
 
 ### 2. Merge rules
@@ -68,33 +72,39 @@ flowchart LR
 - **No seeding**: a save writes the keys the administrator set, a value equal to the code default included (`buildWebUISettingsDocument`). Clearing a field or resetting its row removes the key, which then keeps following the default. When no key is left, the `settings` sub-key is removed.
 - **Read failures**: a document that cannot be read leaves a warning and the code defaults. The DOMAIN document rides in the sign-in query (`loginSessionAuthMyUserQuery`, `myAppConfigs … @catch(to: NULL)`, read by `readDomainWebUISettings`); the PUBLIC one comes from `fetchPublicDomainConfigOnce`.
 - **Merge points**: the PUBLIC document is merged at boot (`initializeConfigOnce`) and when another webserver's config is taken in (`loadConfigFromWebServer`), which looks the document up under that webserver's `apiEndpoint` and merges that server's file keys onto the bundled `config.toml`. The DOMAIN document is merged at sign-in (`connectViaGQL`).
-- **One store**: the merged values live only in `loginConfigState`. A value read outside React, such as `debug`, is read with `jotaiStore.get(loginConfigState)`; there is no `globalThis` copy. `refreshConfigFromToml`, which parses the file, has no side effects.
+- **One store**: the merged values live only in `loginConfigState`. A value read outside React is read with `jotaiStore.get(loginConfigState)`; there is no `globalThis` copy. `refreshConfigFromToml`, which parses the file, has no side effects.
 
 ### 3. Keys that stay in `config.toml` only
 
-| Key                                                                                                            | Why                                                                                                                                               |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `general.apiEndpoint`, `general.apiDomainName`                                                                 | They are the address and domain the documents are looked up with.                                                                                 |
-| `general.connectionMode`                                                                                       | A webserver deployment is fixed to SESSION, and Electron has no domain to look the PUBLIC document up with.                                       |
-| `general.signupSupport`                                                                                        | The webserver's `service.enable-signup` blocks sign-up requests on its own; changing the webui alone shows the button and the request is refused. |
-| `general.enableWebMCP`                                                                                         | ADR 0025 makes it the deployment switch for the WebMCP tools, set by whoever runs the deployment.                                                 |
-| `wsproxy.proxyURL`, `wsproxy.disableCertCheck`, `server.webServerURL`, `license.edition`, `license.validUntil` | Values for the Electron local proxy and window, the boot, and the About modal.                                                                    |
+| Key                                                                                                            | Why                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `general.apiEndpoint`, `general.apiDomainName`                                                                 | They are the address and domain the documents are looked up with.                                                                                                                                                                                                                                                                                                                         |
+| `general.connectionMode`                                                                                       | The backend webserver's template writes `connectionMode = "SESSION"`, and the login form signs in by session whenever `general.apiEndpoint` is set or the server's `allowChangeSigninMode` is off. Otherwise the value is only the starting mode of a toggle the user owns, and the Electron app keeps the user's stored choice over it, so a document value would set no more than that. |
+| `general.signupSupport`                                                                                        | The webserver's `service.enable-signup` blocks sign-up requests on its own; changing the webui alone shows the button and the request is refused.                                                                                                                                                                                                                                         |
+| `general.enableWebMCP`                                                                                         | ADR 0025 makes it the deployment switch for the WebMCP tools, set by whoever runs the deployment.                                                                                                                                                                                                                                                                                         |
+| `wsproxy.proxyURL`, `wsproxy.disableCertCheck`, `server.webServerURL`, `license.edition`, `license.validUntil` | Values for the Electron local proxy and window, the boot, and the About modal.                                                                                                                                                                                                                                                                                                            |
 
 - **Removed keys**: the 10 file keys no code read (`apiEndpointText`, `allowProjectResourceMonitor`, `alwaysEnqueueComputeSession`, `force2FA`, `directoryBasedUsage`, `enableImportFromHuggingFace`, `environments.allowlist`, `wsproxy.proxyBaseURL`, `wsproxy.proxyListenIP`, `pipeline.endpoint`) and `loginAttemptLimit`/`loginBlockTime`, with the browser-side login limiter they fed, are gone (#10664). The webserver's own limiter (`session.login-allowed-fail-count`, `session.login-block-time`) is the only one.
 
 ### 4. Definition table
 
-- **Entry shape**: an entry (`WebUISettingDefinition`) has `key`, `scope`, `type` (`boolean`, `number`, `string`, `stringList`), `group`, `field` (`keyof LoginConfigState`), and the optional `options`, `unit` and `min` / `max` (the inclusive range of a `number`; a value outside it is ignored when read and not saved).
+- **Entry shape**: an entry (`WebUISettingDefinition`) has `key`, `scope`, `type` (`boolean`, `number`, `string`, `stringList`), `group`, `field` (`keyof LoginConfigState`), and the optional `options`, `unit`, `min` / `max` (the inclusive range of a `number`; a value outside it is ignored when read and not saved) `isInteger` (a `number` that takes whole values only; a fraction is treated the same way, and the page's input rounds it) and `size` (a byte-size `number`: the unit it is stored in, the one the setting's reader takes, and optionally a toggle with the value it stores, such as the server's own limit; the page edits it with a unit picker and, when there is a toggle, a checkbox).
 - **Single source**: the page (`WebUISettingList`), the merge (`applyWebUISettings`) and the save (`buildWebUISettingsDocument`) read only this table.
 - **Keys outside the table**: `settings` also holds keys the table does not define; today that is the system announcement alone (`settings.announcement`, #10713). The page does not count such a key when deciding whether anything changed (`ownedWebUISettings`). Apply and Reset carry it over unchanged from the raw document at save time (`withForeignWebUISettings`), and the write hooks take a `(current) => next` function applied to that raw value.
-- **Adding a setting**: a new setting adds a `LoginConfigState` field with its default in `getDefaultLoginConfig`, its `_config` copy in `applyConfigToClient`, one table entry, and its copy in `WebUISettingLabels.ts`, together. It is not read from `config.toml`.
+- **Adding a setting**: a new setting adds a `LoginConfigState` field with its default in `getDefaultLoginConfig`, one table entry, and its copy in `WebUISettingLabels.ts`, together. It is not read from `config.toml`.
 
 ### 5. Who may edit, and safeguards
 
 - **Who sees what**: the page and its menu item are superadmin-only (`access: 'superadmin'`). A superadmin sees and saves both scopes. A domain admin page is outside this decision.
 - **Who may write**: whether a save succeeds is the manager's RBAC call; only a superadmin may write the PUBLIC document. A refused save lists the settings that were not saved.
+- **Superadmin-only keys**: a key also goes to PUBLIC when only a superadmin may set it, even though nothing reads it before sign-in. `manualUrl` and `isManualUrlFixed` (#11570) are such keys: unless the URL is fixed, the WebUI Assistant reads the manual pages under `manualUrl` into its prompt, so they sit with `pluginLogin` / `pluginPage`, and their values are readable before sign-in like theirs.
 - **Reset**: the toolbar's Reset removes the table's keys from `settings` in the scopes on screen. It cannot be undone, so it runs only after the button's name (`button.Reset`) is typed into a `BAIDeleteConfirmModal`.
 - **Self-hiding**: `system-settings` in `menuBlocklist`/`menuInactivelist` is ignored (`useWebUIMenuItems`); hiding this page would leave no screen to undo it from.
+
+### 6. Debug mode is not a setting
+
+- **Where it lives**: debug mode (i18n key markers, raw error messages, the app launcher's proxy options, error details) is not in the definition table and no document carries it; a stored `debug` key is ignored. A superadmin turns it on with the "Debug mode" checkbox of the "Use as this user" modal, for that act-as tab only (`ActAsTarget.debug`, read by `isActAsDebugMode`).
+- **Why**: a PUBLIC key showed these details to every user of the domain, the login page included (#10952), and writing the flag into the target user's USER document would turn it on for that user too. The act-as tab's `sessionStorage` holds it, so it ends when the act-as tab exits or closes. A browser that duplicates the tab or reopens a closed one copies its `sessionStorage`, and the flag with it.
 
 ## Rejected alternatives
 

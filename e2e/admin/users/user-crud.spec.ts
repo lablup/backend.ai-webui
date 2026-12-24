@@ -4,6 +4,12 @@ import {
   gqlAdmin,
   purgeUserViaApi,
 } from '../../utils/admin-api';
+import {
+  canLogInViaApi,
+  listLabelableEntityTypesViaApi,
+  loginToAdminUsersPage,
+  purgeUsersViaApi,
+} from '../../utils/api/admin-users';
 import { PurgeUsersModal } from '../../utils/classes/user/PurgeUsersModal';
 import {
   KeyPairModal,
@@ -11,12 +17,9 @@ import {
   UserSettingModal,
 } from '../../utils/classes/user/UserSettingModal';
 import { getE2EDomainName } from '../../utils/e2e-scope';
-import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
 import {
   fillLoginEndpoint,
-  loginAsAdmin,
   loginAsCreatedAccount,
-  logout,
   modifyConfigToml,
   navigateTo,
   webServerEndpoint,
@@ -25,7 +28,6 @@ import {
 import {
   clickRowAction,
   createUserMoreButton,
-  navigateToUsersPage,
 } from '../../utils/user-profile-util';
 import test, {
   APIRequestContext,
@@ -59,384 +61,177 @@ const PASSWORD = 'testing@123';
 const NEW_PASSWORD = 'new-password@123';
 const MODIFIED_USERNAME = `modified-e2e-user-${TEST_RUN_ID}`;
 
-// Keep serial: lifecycle chain on a single user (EMAIL) — create → update
-// password → deactivate → reactivate → purge → login-denied all carry the
-// user's credentials and active/inactive state forward between tests.
-test.describe.serial(
+// One user carried through create → update → deactivate → reactivate → purge;
+// the login form proves create + password change once, other checks use the API.
+test.describe(
   'User CRUD',
   { tag: ['@critical', '@user', '@functional'] },
   () => {
-    // Cleanup function to delete the test user if it exists
-    async function cleanupTestUser(page: any) {
-      // Check if user exists in Active users
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      const isVisible = await userRow
-        .isVisible({ timeout: 2000 })
-        .catch(() => false);
+    test.afterAll(async () => {
+      await purgeUsersViaApi([EMAIL]);
+    });
 
-      if (isVisible) {
-        // Deactivate the user.
-        // The Deactivate action uses a lucide BanIcon which has no accessible name,
-        // so we target it by its position (3rd button) in the actions area.
-        // Hover first so that hover-only action cells reveal their buttons.
+    test('Admin can create, update, deactivate, reactivate and purge a user', async ({
+      page,
+      request,
+      browser,
+    }) => {
+      test.setTimeout(180_000);
+      await loginToAdminUsersPage(page, request);
+      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
+      // BAINameActionCell's icon-only actions, by position (hover reveals them).
+      const rowAction = async (index: number) => {
         await userRow.hover();
         await userRow
           .locator('.bai-name-action-cell-actions button')
-          .nth(2)
+          .nth(index)
           .click();
-        // BAINameActionCell's popConfirm renders as an Astryx Popover with
-        // role="dialog", labeled by the action's title ("Deactivate"), not
-        // the confirm copy inside it ("Deactivate user").
+      };
+      const deactivate = async () => {
+        await rowAction(2);
+        // The popConfirm is an Astryx Popover named after the action title.
         const popconfirm = page.getByRole('dialog', { name: 'Deactivate' });
+        await expect(popconfirm).toBeVisible();
         await popconfirm
           .getByRole('button', { name: 'Deactivate', exact: true })
           .click();
-        // Wait for user to disappear from the Active list
         await expect(userRow).toBeHidden({ timeout: 10000 });
-      }
+      };
 
-      // Switch to Inactive filter and check if user exists there
-      await page.getByText('Inactive', { exact: true }).click();
-      const inactiveUserRow = page.getByRole('row').filter({ hasText: EMAIL });
-      const isInactiveVisible = await inactiveUserRow
-        .isVisible({ timeout: 2000 })
-        .catch(() => false);
+      await test.step('Admin can create a new user', async () => {
+        await page.getByRole('button', { name: 'Create User' }).click();
+        const userSettingModal = new UserSettingModal(page);
+        await userSettingModal.waitForVisible();
+        await userSettingModal.fillRequiredFields(EMAIL, USERNAME, PASSWORD);
+        await submitUserSettingModal(userSettingModal, 'Create');
+        const keyPairModal = new KeyPairModal(page);
+        await keyPairModal.waitForVisible(30000);
+        await keyPairModal.close();
+        await userSettingModal.waitForHidden();
+        await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
+          timeout: 10000,
+        });
+        expect(await canLogInViaApi(EMAIL, PASSWORD)).toBe(true);
+      });
 
-      if (isInactiveVisible) {
-        // Permanently delete the user
-        await inactiveUserRow.getByRole('checkbox').click();
-        // The purge button uses <DeleteFilled /> icon whose aria-label is "delete".
-        // Use .first() to target the selection-area bulk delete button.
-        await page.getByRole('button', { name: 'delete' }).first().click();
+      await test.step('Admin can update user information (password change)', async () => {
+        await rowAction(1);
+        const editDialog = page.getByRole('dialog', {
+          name: 'Edit User Detail',
+        });
+        await expect(editDialog).toBeVisible();
+        const editUserNameInput = editDialog.getByLabel('User Name');
+        await editUserNameInput.fill(MODIFIED_USERNAME);
+        await expect(editUserNameInput).toHaveValue(MODIFIED_USERNAME);
+        await editDialog.getByLabel(/^New Password/).fill(NEW_PASSWORD);
+        await editDialog
+          .getByLabel(/^New password \(again\)/)
+          .fill(NEW_PASSWORD);
+        await editDialog.getByRole('button', { name: 'Save' }).click();
+        await expect(editDialog).toBeHidden({ timeout: 10000 });
 
+        await rowAction(0);
+        const userInfoModal = new UserInfoModal(page);
+        await userInfoModal.waitForVisible();
+        await userInfoModal.verifyUserName(MODIFIED_USERNAME);
+        await userInfoModal.close();
+      });
+
+      await test.step('Created user can log in through the login form with the changed password', async () => {
+        // A separate context, so the admin's saved login stays signed in.
+        const context = await browser.newContext();
+        try {
+          const loginPage = await context.newPage();
+          await loginAsCreatedAccount(loginPage, request, EMAIL, NEW_PASSWORD);
+          await expect(
+            loginPage.getByTestId('user-dropdown-button'),
+          ).toBeVisible();
+        } finally {
+          await context.close();
+        }
+      });
+
+      await test.step('Admin can deactivate a user', async () => {
+        await deactivate();
+        await page.getByText('Inactive', { exact: true }).click();
+        await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
+          timeout: 10000,
+        });
+      });
+
+      await test.step('Admin can reactivate an inactive user', async () => {
+        await rowAction(2);
+        const popconfirm = page.getByRole('dialog', { name: 'Activate' });
+        await expect(popconfirm).toBeVisible();
+        await popconfirm
+          .getByRole('button', { name: 'Activate', exact: true })
+          .click();
+        await expect(userRow).toBeHidden({ timeout: 10000 });
+        await page.getByText('Active', { exact: true }).click();
+        await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
+          timeout: 10000,
+        });
+        expect(await canLogInViaApi(EMAIL, NEW_PASSWORD)).toBe(true);
+      });
+
+      await test.step('Admin can deactivate and permanently delete (purge) a user', async () => {
+        await deactivate();
+        await page.getByText('Inactive', { exact: true }).click();
+        await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
+          timeout: 10000,
+        });
+        await userRow.getByRole('checkbox').click();
+        await expect(page.getByText('1 selected')).toBeVisible();
+        // Both bulk-toolbar IconButtons are named "Action"; the purge one has the trash icon.
+        await page
+          .getByRole('button', { name: 'Action', exact: true })
+          .filter({ has: page.locator('svg.lucide-trash-2') })
+          .click();
         const purgeModal = new PurgeUsersModal(page);
         await purgeModal.waitForVisible();
         await purgeModal.confirmDeletion();
-
-        // Wait for user to disappear from the list after deletion
-        await expect(inactiveUserRow).toBeHidden({ timeout: 10000 });
-      }
-
-      // Return to Active filter
-      await page.getByText('Active', { exact: true }).click();
-    }
-
-    test('Admin can create a new user', async ({ page, request }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request, { fresh: true });
-
-      // 2. Navigate to credential page
-      await navigateToUsersPage(page);
-
-      // 4. Clean up any existing test user from previous runs
-      await cleanupTestUser(page);
-
-      // 5. Click "Create User" button
-      await page.getByRole('button', { name: 'Create User' }).click();
-
-      // 6. Create user using the modal class
-      const userSettingModal = new UserSettingModal(page);
-      await userSettingModal.waitForVisible();
-      await userSettingModal.fillRequiredFields(EMAIL, USERNAME, PASSWORD);
-      await submitUserSettingModal(userSettingModal, 'Create');
-
-      // 7. Handle the key pair modal that appears after user creation
-      const keyPairModal = new KeyPairModal(page);
-      await keyPairModal.waitForVisible();
-      await keyPairModal.close();
-
-      // 8. Verify user setting modal is also closed
-      await userSettingModal.waitForHidden();
-
-      // 9. Verify new user appears in the Active users list
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 10000,
+        await expect(
+          page
+            .getByRole('region', { name: 'Notifications' })
+            .getByText(/Permanently deleted \d+ out of \d+ users/),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(userRow).toBeHidden({ timeout: 10000 });
       });
 
-      // 10. Logout and login as the created user to verify account works
-      await logout(page);
-      await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-
-      // 11. Verify login was successful by checking user dropdown is visible
-      await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
-    });
-
-    test('Admin can update user information (password change)', async ({
-      page,
-      request,
-    }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request, { fresh: true });
-
-      // 2. Navigate to credential page
-      await navigateToUsersPage(page);
-
-      // 4. Locate the user in the table
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-
-      // 5. Click the Edit button to open the modify modal.
-      // The edit action is the 2nd button (index 1) in the action cell.
-      // Hover first so that hover-only action cells reveal their buttons.
-      await userRow.hover();
-      await userRow
-        .locator('.bai-name-action-cell-actions button')
-        .nth(1)
-        .click();
-
-      // 6. Update user name and password.
-      // FR-3339 renamed this dialog from "Modify User Detail" to "Edit User
-      // Detail" as part of unifying edit terminology across the app.
-      // UserSettingModal.forEdit() still targets the stale dialog name (a fix
-      // is pending in another in-flight PR touching that shared page
-      // object), so this test locates the dialog directly instead.
-      const editDialog = page.getByRole('dialog', { name: 'Edit User Detail' });
-      await expect(editDialog).toBeVisible();
-      const editUserNameInput = editDialog.getByLabel('User Name');
-      await editUserNameInput.fill(MODIFIED_USERNAME);
-      await expect(editUserNameInput).toHaveValue(MODIFIED_USERNAME);
-      await editDialog.getByLabel(/^New Password/).fill(NEW_PASSWORD);
-      await editDialog.getByLabel(/^New password \(again\)/).fill(NEW_PASSWORD);
-      await editDialog.getByRole('button', { name: 'Save' }).click();
-
-      // 7. Wait for modal to close
-      await expect(editDialog).toBeHidden({ timeout: 10000 });
-
-      // 8. Verify success by checking user info.
-      // The info button is the 1st button (index 0) in the action cell.
-      // Hover first so that hover-only action cells reveal their buttons.
-      await userRow.hover();
-      await userRow
-        .locator('.bai-name-action-cell-actions button')
-        .nth(0)
-        .click();
-      const userInfoModal = new UserInfoModal(page);
-      await userInfoModal.waitForVisible();
-      await userInfoModal.verifyUserName(MODIFIED_USERNAME);
-      await userInfoModal.close();
-
-      // 9. Verify the new password works by logging in
-      await logout(page);
-      await loginAsCreatedAccount(page, request, EMAIL, NEW_PASSWORD);
-      await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
-    });
-
-    test('Admin can deactivate a user', async ({ page, request }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to credential page
-      await navigateToUsersPage(page);
-      await page.getByText('Active', { exact: true }).click();
-
-      // 4. Locate the user to deactivate in the table
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-
-      // 5. Click the "Deactivate" button (Ban icon) in the Control column.
-      // The Deactivate action uses a lucide BanIcon which has no accessible name,
-      // so we target it by its position (3rd button) in the actions area.
-      // Hover first so that hover-only action cells reveal their buttons.
-      await userRow.hover();
-      await userRow
-        .locator('.bai-name-action-cell-actions button')
-        .nth(2)
-        .click();
-
-      // 6. Verify popconfirm dialog appears. BAINameActionCell's popConfirm
-      // renders as an Astryx Popover with role="dialog", labeled by the
-      // action's title ("Deactivate") — not the antd `.ant-popconfirm` class.
-      const popconfirm = page.getByRole('dialog', { name: 'Deactivate' });
-      await expect(popconfirm).toBeVisible();
-
-      // 7. Confirm deactivation
-      await popconfirm
-        .getByRole('button', { name: 'Deactivate', exact: true })
-        .click();
-
-      // 8. Verify user disappears from Active users list
-      await expect(page.getByRole('row').filter({ hasText: EMAIL })).toBeHidden(
-        {
-          timeout: 10000,
-        },
-      );
-
-      // 10. Switch to "Inactive" filter and verify the deactivated user appears there
-      await page.getByText('Inactive', { exact: true }).click();
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 10000,
+      await test.step('Deleted user cannot log in', async () => {
+        // A separate context, so the admin's saved login stays signed in.
+        const context = await browser.newContext();
+        try {
+          const loginPage = await context.newPage();
+          await modifyConfigToml(loginPage, request, {
+            general: {
+              connectionMode: 'SESSION',
+              apiEndpoint: '',
+              apiEndpointText: '',
+            },
+          });
+          await loginPage.goto(webuiEndpoint);
+          await fillLoginEndpoint(loginPage, webServerEndpoint);
+          await loginPage.getByLabel('Email or Username').fill(EMAIL);
+          await loginPage
+            .getByRole('textbox', { name: 'Password' })
+            .fill(NEW_PASSWORD);
+          await loginPage
+            .getByRole('button', { name: 'Login', exact: true })
+            .click();
+          await expect(
+            loginPage
+              .getByRole('alert')
+              .getByText('Login information mismatch'),
+          ).toBeVisible({ timeout: 10000 });
+          await expect(loginPage.getByLabel('Email or Username')).toBeVisible();
+        } finally {
+          await context.close();
+        }
       });
-    });
-
-    test('Admin can reactivate an inactive user', async ({ page, request }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request, { fresh: true });
-
-      // 2. Navigate to credential page
-      await navigateToUsersPage(page);
-
-      // 3. Switch to "Inactive" filter
-      await page.getByText('Inactive', { exact: true }).click();
-
-      // 4. Locate the inactive user in the table
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-
-      // 5. Click the "Activate" button (Undo icon) in the Control column.
-      // The Activate action uses a lucide UndoIcon which has no accessible name,
-      // so we target it by its position (3rd button) in the actions area.
-      // Hover first so that hover-only action cells reveal their buttons.
-      await userRow.hover();
-      await userRow
-        .locator('.bai-name-action-cell-actions button')
-        .nth(2)
-        .click();
-
-      // 6. Verify popconfirm dialog appears (Astryx Popover, role="dialog").
-      const popconfirm = page.getByRole('dialog', { name: 'Activate' });
-      await expect(popconfirm).toBeVisible();
-
-      // 7. Confirm activation
-      await popconfirm
-        .getByRole('button', { name: 'Activate', exact: true })
-        .click();
-
-      // 8. Verify user disappears from Inactive users list
-      await expect(page.getByRole('row').filter({ hasText: EMAIL })).toBeHidden(
-        {
-          timeout: 10000,
-        },
-      );
-
-      // 10. Switch to "Active" filter and verify the activated user appears there
-      await page.getByText('Active', { exact: true }).click();
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 10000,
-      });
-
-      // 11. Verify the reactivated user can log in
-      await logout(page);
-      await loginAsCreatedAccount(page, request, EMAIL, NEW_PASSWORD);
-      await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
-    });
-
-    test('Admin can deactivate and permanently delete (purge) a user', async ({
-      page,
-      request,
-    }) => {
-      // 1. Login as admin
-      await loginAsAdmin(page, request);
-
-      // 2. Navigate to credential page
-      await navigateToUsersPage(page);
-
-      // 3. Deactivate the user first (required before purging).
-      // The Deactivate action uses a lucide BanIcon which has no accessible name,
-      // so we target it by its position (3rd button) in the actions area.
-      // Hover first so that hover-only action cells reveal their buttons.
-      const userRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await expect(userRow).toBeVisible();
-      await userRow.hover();
-      await userRow
-        .locator('.bai-name-action-cell-actions button')
-        .nth(2)
-        .click();
-      const popconfirm = page.getByRole('dialog', { name: 'Deactivate' });
-      await popconfirm
-        .getByRole('button', { name: 'Deactivate', exact: true })
-        .click();
-      // Wait for user to disappear from Active list before switching filters
-      await expect(userRow).toBeHidden({ timeout: 10000 });
-
-      // 4. Switch to "Inactive" filter
-      await page.getByText('Inactive', { exact: true }).click();
-
-      // 5. Wait for the inactive users list to load
-      await expect(page.getByRole('cell', { name: EMAIL })).toBeVisible({
-        timeout: 10000,
-      });
-
-      // 6. Select the user by clicking its checkbox
-      const inactiveUserRow = page.getByRole('row').filter({ hasText: EMAIL });
-      await inactiveUserRow.getByRole('checkbox').click();
-
-      // 7. Verify selection count appears
-      await expect(page.getByText('1 selected')).toBeVisible();
-
-      // 8. Click the bulk-delete (purge selected) button to open purge modal.
-      // The purge button uses <DeleteFilled /> icon whose aria-label is "delete".
-      // Use .first() to target the selection-area bulk delete button, not row-level purge buttons.
-      await page.getByRole('button', { name: 'delete' }).first().click();
-
-      // 9. Use PurgeUsersModal class to handle the deletion
-      const purgeModal = new PurgeUsersModal(page);
-      await purgeModal.waitForVisible();
-
-      // 10. Confirm the deletion
-      // Note: BAIDeleteConfirmModal only shows the item list when deleting >1 items,
-      // so we cannot verify the email directly in the modal for a single-user deletion.
-      await purgeModal.confirmDeletion();
-
-      // 12. Verify success message appears. The toast text is rendered twice
-      // (notification stack + screen-reader announcer), so scope to the stack.
-      await expect(
-        page
-          .getByRole('region', { name: 'Notifications' })
-          .getByText(/Permanently deleted \d+ out of \d+ users/),
-      ).toBeVisible({ timeout: 10000 });
-
-      // 13. Verify user completely disappears from inactive users list
-      await expect(page.getByRole('row').filter({ hasText: EMAIL })).toBeHidden(
-        {
-          timeout: 10000,
-        },
-      );
-    });
-
-    test('Deleted user cannot log in', async ({ page, request }) => {
-      // 1. Modify config.toml to enable session-based login with manual endpoint input
-      await modifyConfigToml(page, request, {
-        general: {
-          connectionMode: 'SESSION',
-          apiEndpoint: '',
-          apiEndpointText: '',
-        },
-      });
-
-      // 2. Attempt to login as the deleted user
-      await page.goto(webuiEndpoint);
-      await fillLoginEndpoint(page, webServerEndpoint);
-      await page.getByLabel('Email or Username').fill(EMAIL);
-      await page.getByRole('textbox', { name: 'Password' }).fill(NEW_PASSWORD);
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      // 3. Verify "Login information mismatch" error notification appears
-      await expect(
-        page.getByRole('alert').getByText('Login information mismatch'),
-      ).toBeVisible({ timeout: 10000 });
-
-      // 4. Verify user is still on login page
-      await expect(page.getByLabel('Email or Username')).toBeVisible();
     });
   },
 );
-
-/** `26.9.0a4` → comparable tuple; a release sorts after its rc/b/a builds. */
-function parseManagerVersion(version: string): Array<number> {
-  const m = version.match(/^v?(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+))?/);
-  if (!m) return [0, 0, 0, 0, 0];
-  const stage = { a: 0, b: 1, rc: 2 }[m[4] ?? ''] ?? 3;
-  return [+m[1], +m[2], +m[3], stage, +(m[5] ?? 0)];
-}
-
-function isVersionAtLeast(version: string, floor: string): boolean {
-  const a = parseManagerVersion(version);
-  const b = parseManagerVersion(floor);
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return true;
-}
 
 type UserListOperation = { errors?: unknown; count?: number | null };
 
@@ -514,13 +309,6 @@ test.describe(
 
     test.beforeEach(async () => {
       api = await createAdminApiContext();
-      // Gate before any setup: scopedUsersV2 needs 26.9.0a4.
-      const info = await (await api.get('/func/')).json().catch(() => ({}));
-      test.skip(
-        !isVersionAtLeast(String(info?.manager ?? ''), '26.9.0a4'),
-        'scopedUsersV2 needs a Backend.AI manager >= 26.9.0a4 (#10302)',
-      );
-
       // An inactive row, the only kind that offers Permanently Delete.
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-superadmin-inactive-${runId}@lablup.com`;
@@ -569,9 +357,7 @@ test.describe(
       request,
     }) => {
       const operations = recordUserListResponses(page);
-      await loginAsAdmin(page, request);
-
-      await navigateToUsersPage(page);
+      await loginToAdminUsersPage(page, request);
 
       const firstRow = page
         .getByRole('row')
@@ -668,15 +454,12 @@ test.describe(
     let api: APIRequestContext | null = null;
     let labelUserEmail: string | null = null;
 
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await skipUnlessLabelableEntityType(
-        page,
-        'user',
+    test.beforeEach(async () => {
+      api = await createAdminApiContext();
+      test.skip(
+        !(await listLabelableEntityTypesViaApi(api)).includes('user'),
         'User labels require a manager that accepts user labels (#10387)',
       );
-
-      api = await createAdminApiContext();
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-user-label-${runId}@lablup.com`;
       // Set before the create call so a partial failure is still purged.
@@ -721,6 +504,7 @@ test.describe(
 
     test("Admin can edit a user's labels from the user info modal", async ({
       page,
+      request,
     }) => {
       // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
       await page.addInitScript(() => {
@@ -733,8 +517,9 @@ test.describe(
           'true',
         );
       });
-      await navigateTo(
+      await loginToAdminUsersPage(
         page,
+        request,
         `credential?tab=users&filter=${encodeURIComponent(
           JSON.stringify({ email: { equals: labelUserEmail } }),
         )}`,
@@ -763,7 +548,9 @@ test.describe(
       await labelModal.getByRole('textbox', { name: 'Key' }).fill('team');
       await labelModal.getByRole('textbox', { name: 'Value' }).fill('e2e');
       await labelModal.getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByText('Labels saved.').first()).toBeVisible();
+      await expect(page.getByText('Labels saved.').first()).toBeVisible({
+        timeout: 20000,
+      });
       await expect(labelModal).toBeHidden({ timeout: 30000 });
 
       await expect(
@@ -836,13 +623,6 @@ test.describe(
       request,
     }) => {
       api = await createAdminApiContext();
-      // Gate before any setup: UserV2Filter.labels needs 26.10.0a5.
-      const info = await (await api.get('/func/')).json().catch(() => ({}));
-      test.skip(
-        !isVersionAtLeast(String(info?.manager ?? ''), '26.10.0a5'),
-        'Filtering users by label needs a Backend.AI manager >= 26.10.0a5 (#10691)',
-      );
-
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-label-user-${runId}@lablup.com`;
       const label = { key: 'e2e-label', value: runId };
@@ -894,9 +674,9 @@ test.describe(
           );
         }
       });
-      await loginAsAdmin(page, request);
-      await navigateTo(
+      await loginToAdminUsersPage(
         page,
+        request,
         `credential?tab=users&status=INACTIVE&filter=${encodeURIComponent(
           JSON.stringify({ email: { equals: email } }),
         )}`,
@@ -958,6 +738,164 @@ test.describe(
           expect(text).toContain(`${label.key}=${label.value}`);
         }
       }).toPass({ timeout: 30000 });
+    });
+  },
+);
+
+// #11089: "Use as this user" opens a confirm modal whose Debug mode checkbox
+// turns debug mode on for the act-as tab only. Each test creates its own
+// active user through the admin API and purges it in afterEach.
+test.describe(
+  'Use as this user - Superadmin',
+  { tag: ['@regression', '@user', '@functional', '@requires-manager-v26.9'] },
+  () => {
+    let api: APIRequestContext | null = null;
+    let actAsEmail: string | null = null;
+
+    test.beforeEach(async ({ page, request }) => {
+      api = await createAdminApiContext();
+      const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
+      const email = `e2e-act-as-${runId}@lablup.com`;
+      // Set before the create call so a partial failure is still purged.
+      actAsEmail = email;
+      const { create_user } = await gqlAdmin<{
+        create_user: { ok: boolean; msg: string };
+      }>(
+        api,
+        `mutation($email: String!, $props: UserInput!) {
+          create_user(email: $email, props: $props) { ok msg }
+        }`,
+        {
+          email,
+          props: {
+            username: email.split('@')[0],
+            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+            need_password_change: false,
+            domain_name: await getE2EDomainName(api),
+            is_active: true,
+            status: 'active',
+          },
+        },
+      );
+      expect(create_user.ok, create_user.msg).toBe(true);
+      await loginToAdminUsersPage(
+        page,
+        request,
+        `credential?tab=users&filter=${encodeURIComponent(
+          JSON.stringify({ email: { equals: email } }),
+        )}`,
+      );
+    });
+
+    test.afterEach(async () => {
+      if (!api) return;
+      const adminApi = api;
+      api = null;
+      try {
+        if (actAsEmail) {
+          await purgeUserViaApi(adminApi, actAsEmail).catch((error) =>
+            console.warn(`could not purge ${actAsEmail}:`, error),
+          );
+        }
+      } finally {
+        actAsEmail = null;
+        await adminApi.dispose();
+      }
+    });
+
+    async function openActAsModal(page: Page, email: string) {
+      const row = page
+        .getByRole('row')
+        .filter({ has: page.getByRole('cell', { name: email }) });
+      await expect(row).toBeVisible({ timeout: 20000 });
+      await clickRowAction(page, row, 'Use as this user');
+      const modal = page.getByRole('dialog', {
+        name: `Use as ${email.split('@')[0]}`,
+      });
+      await expect(modal).toBeVisible();
+      return modal;
+    }
+
+    test('Superadmin can open an act-as tab with Debug mode that stays off in the admin tab', async ({
+      page,
+    }) => {
+      await test.step('the Debug mode checkbox starts unchecked and Cancel opens no tab', async () => {
+        const modal = await openActAsModal(page, actAsEmail!);
+        await expect(modal).toContainText(actAsEmail!);
+
+        const debugCheckbox = modal.getByRole('checkbox', {
+          name: 'Debug mode',
+        });
+        const cancelButton = modal.getByRole('button', {
+          name: 'Cancel',
+          exact: true,
+        });
+        const openButton = modal.getByRole('button', {
+          name: 'Open in new tab',
+          exact: true,
+        });
+        await expect(debugCheckbox).toBeVisible();
+        await expect(debugCheckbox).not.toBeChecked();
+        await expect(cancelButton).toBeVisible();
+        await expect(openButton).toBeVisible();
+
+        // Debug mode sits at the footer's left, the two buttons at its right.
+        const checkboxBox = await debugCheckbox.boundingBox();
+        const cancelBox = await cancelButton.boundingBox();
+        const openBox = await openButton.boundingBox();
+        expect(checkboxBox!.x).toBeLessThan(cancelBox!.x);
+        expect(cancelBox!.x).toBeLessThan(openBox!.x);
+
+        const pagesBefore = page.context().pages().length;
+        await cancelButton.click();
+        await expect(modal).toBeHidden();
+        expect(page.context().pages()).toHaveLength(pagesBefore);
+      });
+
+      await test.step('Debug mode applies to the act-as tab only', async () => {
+        const modal = await openActAsModal(page, actAsEmail!);
+        const debugCheckbox = modal.getByRole('checkbox', {
+          name: 'Debug mode',
+        });
+        await debugCheckbox.check();
+        await expect(debugCheckbox).toBeChecked();
+
+        const newTabPromise = page.context().waitForEvent('page');
+        await modal
+          .getByRole('button', { name: 'Open in new tab', exact: true })
+          .click();
+        const actAsTab = await newTabPromise;
+        try {
+          await expect(modal).toBeHidden();
+          await actAsTab.waitForLoadState('domcontentloaded');
+
+          const banner = actAsTab.getByTestId('act-as-banner');
+          await expect(banner).toBeVisible({ timeout: 20000 });
+          await expect(banner).toContainText(actAsEmail!);
+          // Production builds show no i18n key markers, so the tab's own state is the signal.
+          const actAsState = await actAsTab.evaluate(() =>
+            JSON.parse(
+              sessionStorage.getItem('backendaiwebui.actAs') ?? 'null',
+            ),
+          );
+          expect(actAsState).toMatchObject({ email: actAsEmail, debug: true });
+
+          // The superadmin tab stays out of act-as and out of debug mode.
+          const adminRow = page.getByRole('row').filter({
+            has: page.getByRole('cell', { name: actAsEmail! }),
+          });
+          await page.reload();
+          await expect(adminRow).toBeVisible({ timeout: 20000 });
+          await expect(page.getByTestId('act-as-banner')).toHaveCount(0);
+          expect(
+            await page.evaluate(() =>
+              sessionStorage.getItem('backendaiwebui.actAs'),
+            ),
+          ).toBeNull();
+        } finally {
+          await actAsTab.close();
+        }
+      });
     });
   },
 );

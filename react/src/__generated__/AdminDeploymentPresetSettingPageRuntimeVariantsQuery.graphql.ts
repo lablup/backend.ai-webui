@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eead0a5fd31a7f6cfb482bcc4c5cba12>>
+ * @generated SignedSource<<eb1850665efe20e2d9729229adf10fbc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -154,16 +154,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "61347dc69c5f146657fc7032fe5f3511",
+    "cacheID": "f69dad7c6c2cedde497b921f94ae1afb",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageRuntimeVariantsQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageRuntimeVariantsQuery {\n  runtimeVariants(limit: 100) {\n    edges {\n      node {\n        entityId\n        name\n        readsVfolderConfigFiles @since(version: \"26.8.0\")\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageRuntimeVariantsQuery {\n  runtimeVariants(limit: 100) {\n    edges {\n      node {\n        entityId\n        name\n        readsVfolderConfigFiles\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fd71ca15f7375681e4fc2f113dce6d90";
+(node as any).hash = "27650784a0c763b897ff79d9d855861a";
 
 export default node;

@@ -2,17 +2,38 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- ui-common `DataGridSettingsModal` under its BUI name (FR-4096): `open` →
- `isOpen`, `required` → `isAlwaysVisible`, `disableReorder` → `isReorderable`,
- and one `onRequestClose(result?)` for both Apply and cancel. The strings come
- from ui-common's catalog.
+ ui-common `LazyDataGridSettingsModal` under its BUI name (FR-4096, #11620):
+ `open` → `isOpen`, `required` → `isAlwaysVisible`, `disableReorder` →
+ `isReorderable`, and one `onRequestClose(result?)` for Apply, cancel and a
+ failed load. The strings come from ui-common's catalog.
 */
 import {
-  DataGridSettingsModal,
+  LazyDataGridSettingsModal,
+  useDataGridSettingsModal,
+  type DataGridModalTriggerProps,
   type DataGridSettingsModalProps,
   type DataGridSettingsResult,
 } from '@lablup/ui-common/components/DataGrid';
 import React from 'react';
+
+export interface UseBAITableSettingModalResult {
+  /** Pass to `BAITableSettingModal`'s `open`. */
+  open: boolean;
+  /** Call from `onRequestClose` once the result is handled. */
+  close: () => void;
+  /** Spread onto the trigger button (`Button` / `IconButton`). */
+  triggerProps: DataGridModalTriggerProps;
+}
+
+/**
+ * Open state and trigger wiring for a `BAITableSettingModal`: ui-common's
+ * `useDataGridSettingsModal` under the BUI return shape.
+ */
+export const useBAITableSettingModal = (): UseBAITableSettingModalResult => {
+  'use memo';
+  const { isOpen, close, triggerProps } = useDataGridSettingsModal();
+  return { open: isOpen, close, triggerProps };
+};
 
 export interface BAITableSettingColumn {
   key: string;
@@ -37,7 +58,7 @@ export interface BAITableSettingModalProps extends Omit<
   /** Currently visible keys, in current display order. */
   visibleColumnKeys: Array<string>;
   disableReorder?: boolean;
-  /** `undefined` on cancel, the new settings on Apply. */
+  /** `undefined` on cancel or a failed load, the new settings on Apply. */
   onRequestClose: (result?: BAITableSettingResult) => void;
 }
 
@@ -51,7 +72,7 @@ const BAITableSettingModal: React.FC<BAITableSettingModalProps> = ({
 }) => {
   'use memo';
   return (
-    <DataGridSettingsModal
+    <LazyDataGridSettingsModal
       {...modalProps}
       isOpen={open}
       onOpenChange={(isOpen) => {

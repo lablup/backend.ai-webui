@@ -1,8 +1,6 @@
 import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useDateISOState } from './useUpdatableState';
-import * as _ from 'lodash-es';
-import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import {
   commitMutation,
@@ -33,15 +31,13 @@ export function useMemoizedJSONParse<T = any>(
   'use memo';
   const { fallbackValue } = options || {};
 
-  return useMemo(() => {
-    if (typeof jsonString !== 'string') return fallbackValue;
+  if (typeof jsonString !== 'string') return fallbackValue as T;
 
-    try {
-      return JSON.parse(jsonString);
-    } catch {
-      return fallbackValue;
-    }
-  }, [jsonString, fallbackValue]);
+  try {
+    return JSON.parse(jsonString);
+  } catch {
+    return fallbackValue as T;
+  }
 }
 
 export { useDateISOState, useUpdatableState } from './useUpdatableState';
@@ -121,6 +117,7 @@ export {
 } from './useBAILogger';
 export type { LoggerPlugin, LogContext, BAILogger } from './useBAILogger';
 export { useEventNotStable } from './useEventNotStable';
+export { useLazyPaginatedQuery } from './usePaginatedQuery';
 export {
   default as useBAIInteractiveLogin,
   BAI_INTERACTIVE_LOGIN_DEFAULT_TIMEOUT_MS,
@@ -128,11 +125,14 @@ export {
   classifyBodyReadError,
   classifyFetchError,
   classifyLoginCheckResponse,
+  getDocumentSite,
   normalizeWebserverUrl,
   probeLoginCheck,
   resolveCallbackUrl,
+  resolveRegistrableDomain,
 } from './useBAIInteractiveLogin';
 export type {
+  BAICallbackSite,
   BAIInteractiveLoginFailure,
   BAIInteractiveLoginFailureReason,
   BAIInteractiveLoginProbeResult,
@@ -195,13 +195,15 @@ export {
 } from './useProjectResourceGroups';
 export type { ScalingGroupItem } from './useProjectResourceGroups';
 export {
-  isAutoMountFolderName,
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
+  notDeletedVFolderFilter,
   useSuspendedAutoMountedVFolders,
 } from './useMountableVFolders';
 export type {
   AutoMountedFolder,
+  AutoMountedVFoldersLoadError,
   VFolderFilter,
   VFolderMountScope,
   VFolderScope,

@@ -6,7 +6,7 @@ import {
   webServerEndpoint,
   webuiEndpoint,
 } from '../../utils/test-util';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page, request }) => {
   // Modify config.toml to enable session-based login with manual endpoint input
@@ -17,17 +17,20 @@ test.beforeEach(async ({ page, request }) => {
       apiEndpointText: '',
     },
   });
-  await page.goto(webuiEndpoint);
 });
+
+/** Opens the login page; the Login describe and FR-3562 open their own. */
+const openLoginPage = (page: Page) => page.goto(webuiEndpoint);
 
 test.describe(
   'Before Login',
   { tag: ['@smoke', '@auth', '@functional'] },
   () => {
     test('should display the login form', async ({ page }) => {
+      await openLoginPage(page);
       await fillLoginEndpoint(page, webServerEndpoint);
       await expect(page.getByLabel('Email or Username')).toBeVisible();
-      await expect(page.getByLabel('Password')).toBeVisible();
+      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
       // Astryx `Button`'s accessible name comes from its visible text content,
       // not `aria-label`, so `getByRole` is required (`getByLabel` matches
       // nothing).
@@ -66,26 +69,15 @@ test.describe(
   'Endpoint URL normalization (FR-2199)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test('user can login with endpoint that has a single trailing slash', async ({
-      page,
-    }) => {
-      await fillLoginEndpoint(page, webServerEndpoint + '/');
-      await page.getByLabel('Email or Username').fill(userInfo.admin.email);
-      await page.getByLabel('Password').fill(userInfo.admin.password);
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      await expect(page).toHaveURL(/\/admin\/dashboard/, { timeout: 15_000 });
-      await expect(
-        page.getByTestId('webui-breadcrumb').getByText('Dashboard'),
-      ).toBeVisible();
-    });
-
     test('user can login with endpoint that has multiple trailing slashes', async ({
       page,
     }) => {
+      await openLoginPage(page);
       await fillLoginEndpoint(page, webServerEndpoint + '///');
       await page.getByLabel('Email or Username').fill(userInfo.admin.email);
-      await page.getByLabel('Password').fill(userInfo.admin.password);
+      await page
+        .getByLabel('Password', { exact: true })
+        .fill(userInfo.admin.password);
       await page.getByRole('button', { name: 'Login', exact: true }).click();
 
       await expect(page).toHaveURL(/\/admin\/dashboard/, { timeout: 15_000 });
@@ -94,7 +86,7 @@ test.describe(
       ).toBeVisible();
     });
 
-    test('API requests do not contain double-slash after endpoint normalization', async ({
+    test('user can login with endpoint that has a single trailing slash, without double-slash API requests', async ({
       page,
     }) => {
       const doubleSlashUrls: string[] = [];
@@ -109,12 +101,18 @@ test.describe(
         }
       });
 
+      await openLoginPage(page);
       await fillLoginEndpoint(page, webServerEndpoint + '/');
       await page.getByLabel('Email or Username').fill(userInfo.admin.email);
-      await page.getByLabel('Password').fill(userInfo.admin.password);
+      await page
+        .getByLabel('Password', { exact: true })
+        .fill(userInfo.admin.password);
       await page.getByRole('button', { name: 'Login', exact: true }).click();
 
       await expect(page).toHaveURL(/\/admin\/dashboard/, { timeout: 15_000 });
+      await expect(
+        page.getByTestId('webui-breadcrumb').getByText('Dashboard'),
+      ).toBeVisible();
       expect(doubleSlashUrls).toHaveLength(0);
     });
   },
@@ -127,15 +125,21 @@ test.describe(
     test('should display error message for non-existent email', async ({
       page,
     }) => {
+      await openLoginPage(page);
       await fillLoginEndpoint(page, webServerEndpoint);
       await page
         .getByLabel('Email or Username')
         // Use random email to avoid block due to too many requests
         .fill(`nonexistent-${new Date().getTime()}@example.com`);
-      await page.getByLabel('Password').fill('somepassword');
+      await page.getByLabel('Password', { exact: true }).fill('somepassword');
+      const rejected = page.waitForResponse(
+        (response) =>
+          response.url().includes('/server/login') &&
+          response.request().method() === 'POST',
+      );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
+      await rejected;
 
-      // Wait for and verify the error notification appears
       await expect(
         page.getByText('Login information mismatch. Check your information'),
       ).toBeVisible();
@@ -144,12 +148,20 @@ test.describe(
     test('should display error message for incorrect password', async ({
       page,
     }) => {
+      await openLoginPage(page);
       await fillLoginEndpoint(page, webServerEndpoint);
       await page.getByLabel('Email or Username').fill(userInfo.admin.email);
-      await page.getByLabel('Password').fill(userInfo.admin.password + 'wrong');
+      await page
+        .getByLabel('Password', { exact: true })
+        .fill(userInfo.admin.password + 'wrong');
+      const rejected = page.waitForResponse(
+        (response) =>
+          response.url().includes('/server/login') &&
+          response.request().method() === 'POST',
+      );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
+      await rejected;
 
-      // Wait for and verify the error notification appears
       await expect(
         page.getByText('Login information mismatch. Check your information'),
       ).toBeVisible();

@@ -31,7 +31,7 @@ interface DomainRow {
   allowed_vfolder_hosts: string | null | undefined;
 }
 
-export interface DomainStoragePermissionTableProps extends BAITableProps<DomainRow> {
+interface DomainStoragePermissionTableProps extends BAITableProps<DomainRow> {
   /** Fragment for the storage host — its `id` is read internally. */
   storageVolumeFrgmt: DomainStoragePermissionTable_storageVolumeFrgmt$key;
   /**
@@ -100,6 +100,8 @@ const DomainStoragePermissionTable: React.FC<
     permission?.vfolder_host_permission_list ?? [],
   );
 
+  // TODO(needs-backend): #10300 `UpdateDomainInput` has no allowed vfolder hosts
+  // until storage hosts are normalized; move to `updateDomainV2` then.
   const [commitModifyDomain] =
     useMutation<DomainStoragePermissionTableModifyDomainMutation>(graphql`
       mutation DomainStoragePermissionTableModifyDomainMutation(

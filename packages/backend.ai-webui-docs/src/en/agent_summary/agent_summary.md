@@ -6,7 +6,7 @@ navTitle: Agent Summary
 
 The Agent Summary page gives you a read-only overview of the compute **agents** (agent nodes) available to your project and how their resources are currently allocated. Use it to check how much CPU, memory, and accelerator capacity remains before you create a compute session.
 
-![](../images/agent_summary.png)
+![](../images/agent_summary.webp)
 
 :::note
 Depending on the server configuration, the Agent Summary feature may not be available. In that case, please contact the administrator of your system.

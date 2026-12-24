@@ -18,9 +18,9 @@ import DeploymentSchedulingHistoryModal, {
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIButton,
   BAICard,
   BAIDeleteConfirmModal,
@@ -90,7 +90,7 @@ const DeploymentOverviewContent: React.FC<{
   // Rendered with the wide-case `columns={2}`.
   return (
     <BAIMetadataList columns={2}>
-      <MetadataListItem label={t('deployment.Lifecycle')}>
+      <BAIMetadataListItem label={t('deployment.Lifecycle')}>
         {deployment?.metadata.status ? (
           <BAIFlex align="center" gap="xs">
             <BAIDeploymentStatusBadge
@@ -115,54 +115,33 @@ const DeploymentOverviewContent: React.FC<{
         ) : (
           renderFallback()
         )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.DeploymentId')}>
-        {deployment?.entityId ? (
-          <BAIId
-            uuid={deployment.entityId}
-            copyable
-            ellipsis={false}
-            style={{ maxWidth: 'none' }}
-          />
-        ) : (
-          renderFallback()
-        )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Project')}>
-        {projectName || renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Domain')}>
-        {deployment?.metadata.domainName || renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('modelStore.ResourceGroup')}>
-        {deployment?.metadata.resourceGroupName || renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.EndpointUrl')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.EndpointUrl')}>
         {deployment?.networkAccess.endpointUrl ? (
           <BAIText copyable>{deployment.networkAccess.endpointUrl}</BAIText>
         ) : (
           renderFallback()
         )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Visibility')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.Visibility')}>
         <BAIBooleanToken
           value={deployment?.networkAccess.openToPublic}
           trueLabel={t('deployment.Public')}
           falseLabel={t('deployment.Private')}
           fallback={renderFallback()}
         />
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.DesiredReplicas')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.DesiredReplicas')}>
         {deployment?.replicaState?.desiredReplicaCount ?? renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Tags')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.Tags')}>
         <BAIDeploymentTagTokens
           metadataFrgmt={deployment?.metadata ?? null}
           fallback={renderFallback()}
         />
-      </MetadataListItem>
+      </BAIMetadataListItem>
       {isLabelable && (
-        <MetadataListItem label={t('entityLabel.Labels')}>
+        <BAIMetadataListItem label={t('entityLabel.Labels')}>
           <BAIEntityLabelCell
             entityLabelsFrgmt={deployment?.entityLabels}
             onEdit={onEditLabels}
@@ -180,8 +159,29 @@ const DeploymentOverviewContent: React.FC<{
               });
             }}
           />
-        </MetadataListItem>
+        </BAIMetadataListItem>
       )}
+      <BAIMetadataListItem label={t('deployment.DeploymentId')}>
+        {deployment?.entityId ? (
+          <BAIId
+            uuid={deployment.entityId}
+            copyable
+            ellipsis={false}
+            style={{ maxWidth: 'none' }}
+          />
+        ) : (
+          renderFallback()
+        )}
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('modelStore.ResourceGroup')}>
+        {deployment?.metadata.resourceGroupName || renderFallback()}
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.Project')}>
+        {projectName || renderFallback()}
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('deployment.Domain')}>
+        {deployment?.metadata.domainName || renderFallback()}
+      </BAIMetadataListItem>
     </BAIMetadataList>
   );
 };

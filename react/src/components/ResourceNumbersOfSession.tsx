@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../helper';
 import { isUnifiedAcceleratorSlot } from '../helper/unifiedAcceleratorSlot';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import type { ResourceAllocationFormValue } from './SessionFormItems/ResourceAllocationFormItems';
@@ -15,6 +14,7 @@ import {
   BAIFlex,
   BAIResourceNumberWithIcon,
   ResourceTypeIcon,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';

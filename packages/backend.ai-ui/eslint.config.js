@@ -1,9 +1,23 @@
-import { base, react } from "eslint-config-bai";
+import {
+  baiPlugin,
+  base,
+  iconGlyphRestrictions,
+  react,
+  reactRestrictedSyntax,
+  suspenseRootRestriction,
+} from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
 import storybookPlugin from "eslint-plugin-storybook";
-import jsoncParser from "jsonc-eslint-parser";
+import * as jsoncParser from "jsonc-eslint-parser";
 import globals from "globals";
 import fs from "node:fs";
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperFiles,
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
+} from "eslint-config-bai";
 
 // Embedded inline (not referenced by path) so the schema CONTENT is part of
 // the resolved config: editing i18n.schema.json then invalidates `--cache`d
@@ -31,11 +45,19 @@ const astryxDynamicImportBan = [
   message:
     "Import Astryx through @lablup/ui-common, dynamic imports and require() included (ADR 0009).",
 }));
-// A rule config replaces, never merges, so the shared config's own
-// `no-restricted-syntax` entries are carried into the block that adds these.
-const baseRestrictedSyntax = react.flatMap(
-  (config) => config.rules?.["no-restricted-syntax"]?.slice(1) ?? [],
-);
+
+const reactI18nextBan = {
+  name: "react-i18next",
+  importNames: [
+    "useTranslation",
+    "withTranslation",
+    "Translation",
+    "Trans",
+    "I18nextProvider",
+  ],
+  message:
+    "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) or `BAITrans` from `<relative path>/components/BAITrans` (replaces <Trans>) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
+};
 
 const i18nSchema = JSON.parse(
   fs.readFileSync(new URL("./i18n.schema.json", import.meta.url), "utf8"),
@@ -53,6 +75,15 @@ export default [
         ...globals.browser,
         ...globals.es2016,
       },
+    },
+  },
+
+  {
+    plugins: {
+      bai: baiPlugin,
+    },
+    rules: {
+      "bai/no-manual-memoization": "error",
     },
   },
 
@@ -96,32 +127,52 @@ export default [
       "no-restricted-imports": [
         "error",
         {
-          patterns: [astryxImportBan],
-          paths: [
-            {
-              name: "react-i18next",
-              importNames: [
-                "useTranslation",
-                "withTranslation",
-                "Translation",
-                "Trans",
-                "I18nextProvider",
-              ],
-              message:
-                "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) or `BAITrans` from `<relative path>/components/BAITrans` (replaces <Trans>) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
-            },
+          patterns: [
+            astryxImportBan,
+            ...lodashImportBans,
+            ...buiWrapperImportBans,
+          ],
+          paths: [reactI18nextBan],
+        },
+      ],
+    },
+  },
+
+  // A wrapper renders the ui-common component it replaces.
+  {
+    files: buiWrapperFiles,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [astryxImportBan, ...lodashImportBans],
+          paths: [reactI18nextBan],
+        },
+      ],
+    },
+  },
+
+  // The files the src block exempts from the react-i18next ban keep the other
+  // bans (a later block's rule config replaces an earlier one's).
+  {
+    files: ["src/hooks/useBAIi18n.ts", "src/components/BAITrans.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            astryxImportBan,
+            ...lodashImportBans,
+            ...buiWrapperImportBans,
           ],
         },
       ],
     },
   },
 
-  // The files the block above exempts from the react-i18next ban still get
-  // the Astryx ban (a later block's rule config replaces an earlier one's).
+  // Tests and stories may render the ui-common component a wrapper replaces (ADR 0059).
   {
     files: [
-      "src/hooks/useBAIi18n.ts",
-      "src/components/BAITrans.tsx",
       "**/*.test.*",
       "**/*.stories.*",
       "**/__test__/**",
@@ -129,7 +180,21 @@ export default [
     ],
     ignores: astryxImportBanExempt,
     rules: {
-      "no-restricted-imports": ["error", { patterns: [astryxImportBan] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [astryxImportBan, ...lodashImportBans] },
+      ],
+    },
+  },
+
+  // The Astryx-exempt files keep the lodash and wrapper bans (ADR 0059).
+  {
+    files: astryxImportBanExempt,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [...lodashImportBans, ...buiWrapperImportBans] },
+      ],
     },
   },
 
@@ -142,8 +207,30 @@ export default [
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...baseRestrictedSyntax,
+        ...reactRestrictedSyntax,
         ...astryxDynamicImportBan,
+      ],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: [
+      ...astryxImportBanExempt,
+      "**/*.test.*",
+      "**/__test__/**",
+      "**/__tests__/**",
+      "**/*.stories.*",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...reactRestrictedSyntax,
+        ...astryxDynamicImportBan,
+        ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
@@ -171,6 +258,11 @@ export default [
   },
 
   {
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ...lodashNamespaceImport,
+  },
+
+  {
     files: ["src/locale/*.json"],
     languageOptions: {
       parser: jsoncParser,
@@ -179,7 +271,6 @@ export default [
       "json-schema-validator": jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
       "json-schema-validator/no-invalid": [
         "error",
         {

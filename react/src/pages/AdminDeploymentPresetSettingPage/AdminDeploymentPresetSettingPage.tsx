@@ -7,17 +7,16 @@ import type { AdminDeploymentPresetSettingPagePresetQuery } from '../../__genera
 import type { AdminDeploymentPresetSettingPageResourceSlotTypesQuery } from '../../__generated__/AdminDeploymentPresetSettingPageResourceSlotTypesQuery.graphql';
 import type { AdminDeploymentPresetSettingPageRuntimeVariantsQuery } from '../../__generated__/AdminDeploymentPresetSettingPageRuntimeVariantsQuery.graphql';
 import type { AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery.graphql';
+import type { AdminDeploymentPresetSettingPageSourceRevisionQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSourceRevisionQuery.graphql';
 import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageUpdateMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
 import {
   preStartActionsToInput,
   resolveCommandShell,
-  resolvesReadsVfolderConfigFiles,
 } from '../../helper/modelServiceCommand';
-import { tokenizeShellCommand } from '../../helper/parseCliCommand';
 import { buildPath } from '../../helper/pathBuilder';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import { useWebUINavigate } from '../../hooks';
 import type { RuntimeVariantPresetValueEntry } from '../../hooks/useRuntimeParameterSchema';
 import AdminDeploymentPresetSettingPageContent, {
   type AdminDeploymentPresetFormValue,
@@ -26,12 +25,16 @@ import AdminDeploymentPresetSettingPageContent, {
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIAlert,
   BAIFlex,
   convertToUUID,
+  isValidUUID,
+  toGlobalId,
   useBAILogger,
   useMutationWithPromise,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
+import { parseAsString, useQueryState } from 'nuqs';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -39,19 +42,10 @@ import { useParams } from 'react-router-dom';
 
 const buildModelDefinitionInput = (
   value: ModelDefinitionFormValue | undefined,
-  // The single-string `command` + `shell` fields exist since 26.7.0; the WebUI
-  // gates them at 26.8.0 (see `client.ts`).
-  // older managers only understand the deprecated `startCommand` token list.
-  supportsCommandShell: boolean,
   // Whether the selected runtime variant reads vfolder config files (custom).
   // When false, command/port fields are hidden in the UI, so any stale values
   // in the form store must be excluded from the mutation.
   readsVfolderConfigFiles: boolean,
-  // BA-7210 / FR-3481 (26.9.0+): when true, an omitted name/modelPath/port
-  // is sent as `null` so the server inherits it from the runtime variant
-  // baseline / model mount destination at revision resolution, instead of
-  // the WebUI coercing a fallback value itself.
-  supportsNullableModelDefinition: boolean,
 ) => {
   if (!value?.models?.length) return null;
 
@@ -76,15 +70,6 @@ const buildModelDefinitionInput = (
   // Neither the model definition switch nor any service fields are set → null.
   if (!value.enabled && !hasServiceData) return null;
 
-  // Legacy managers (`PresetModelConfigInput.name`/`modelPath` are
-  // `String!`, min_length=1 server-side, prior to BA-7210) cannot accept a
-  // model entry without a real, non-empty name + modelPath — sending ''
-  // fails backend validation. So the "service-only" submission above (Model
-  // Definition switch off, but Service Configuration has data) is only
-  // possible on managers that support inheriting name/modelPath (26.9.0+);
-  // on older managers, there is no valid payload to send in that state.
-  if (!supportsNullableModelDefinition && !value.enabled) return null;
-
   return {
     models: value.models.flatMap((m) => {
       const service = m.service;
@@ -95,44 +80,27 @@ const buildModelDefinitionInput = (
       // When the model definition switch is off, only send service fields
       // (no name/modelPath/metadata — those belong to the gated section).
       const modelEnabled = !!value.enabled;
-      // BA-7210 (26.9.0+): an omitted name/modelPath/port is sent as `null`
-      // so the server inherits it from the runtime variant baseline / model
-      // mount destination at revision resolution. Older managers require
-      // non-null values, so they keep the previous fallbacks ('' / 8000).
-      const nullableStringField = (value: string | undefined) =>
-        supportsNullableModelDefinition ? value || null : (value ?? '');
-      const portFallback = supportsNullableModelDefinition ? null : 8000;
+      // BA-7210: an omitted name/modelPath/port is sent as `null` so the server
+      // inherits it from the runtime variant baseline / model mount destination.
       return [
         {
-          name: nullableStringField(modelEnabled ? m.name : undefined),
-          modelPath: nullableStringField(
-            modelEnabled ? m.modelPath : undefined,
-          ),
+          name: modelEnabled ? m.name || null : null,
+          modelPath: modelEnabled ? m.modelPath || null : null,
           service: {
-            port: hasCommandData
-              ? (service.port ?? portFallback)
-              : portFallback,
-            // Start Command (FR-3205): when enabled (26.8.0+ by client policy)
-            // send the raw command string in `command` plus a `shell` derived
-            // from the Execution/Shell controls. On older managers fall back
-            // to the deprecated tokenized `startCommand`. When the variant
-            // does not read config files, omit command/shell entirely.
+            port: hasCommandData ? (service.port ?? null) : null,
+            // Start Command (FR-3205): the raw command string in `command` plus
+            // a `shell` derived from the Execution/Shell controls. When the
+            // variant does not read config files, omit command/shell entirely.
             ...(hasCommandData
-              ? supportsCommandShell
-                ? {
-                    command: service.startCommand || null,
-                    shell: service.startCommand
-                      ? resolveCommandShell({
-                          execution: service.execution ?? 'shell',
-                          shell: service.shell,
-                        })
-                      : undefined,
-                  }
-                : {
-                    startCommand: tokenizeShellCommand(
-                      service.startCommand ?? '',
-                    ),
-                  }
+              ? {
+                  command: service.startCommand || null,
+                  shell: service.startCommand
+                    ? resolveCommandShell({
+                        execution: service.execution ?? 'shell',
+                        shell: service.shell,
+                      })
+                    : undefined,
+                }
               : {}),
             preStartActions: preStartActionsToInput(service.preStartActions),
             healthCheck: (() => {
@@ -197,15 +165,6 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const webuiNavigate = useWebUINavigate();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
-  // Single-string `command` + `shell` (FR-3205); older managers only
-  // understand the deprecated `startCommand` token list.
-  const supportsCommandShell =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
-  // BA-7210 / FR-3481: newer managers resolve an omitted name/modelPath/port,
-  // so submit sends null; older managers keep the fallback values.
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -217,6 +176,9 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const collectRuntimePresetValuesRef = useRef<
     () => RuntimeVariantPresetValueEntry[]
   >(() => []);
+  const mergeCustomArgsIntoEnvironRef = useRef(
+    (environ: AdminDeploymentPresetFormValue['environ']) => environ ?? [],
+  );
 
   // Fetch preset in edit mode (@skip avoids the request in create mode).
   const { deploymentRevisionPreset: presetFrgmt } =
@@ -236,6 +198,47 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       { fetchPolicy: presetId ? 'store-and-network' : 'store-only' },
     );
 
+  // Create mode only: a revision to seed the form from (#11669).
+  const [sourceRevisionIdParam] = useQueryState(
+    'sourceRevisionId',
+    parseAsString,
+  );
+  const sourceRevisionId = presetId ? null : sourceRevisionIdParam;
+  // `toGlobalId` (btoa) throws on non-Latin1 input; a malformed id is "not found".
+  const normalizedSourceRevisionId = sourceRevisionId?.toLowerCase();
+  const sourceRevisionUUID =
+    normalizedSourceRevisionId && isValidUUID(normalizedSourceRevisionId)
+      ? normalizedSourceRevisionId
+      : null;
+  const { revision: sourceRevision } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceRevisionQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageSourceRevisionQuery(
+          $id: ID!
+          $skip: Boolean!
+        ) {
+          revision(id: $id) @skip(if: $skip) {
+            id
+            revisionNumber
+            deployment {
+              metadata {
+                name
+              }
+            }
+            ...AdminDeploymentPresetSettingPageContent_sourceRevision
+          }
+        }
+      `,
+      {
+        // The URL carries the revision UUID; `revision(id:)` takes a global ID.
+        id: sourceRevisionUUID
+          ? toGlobalId('ModelRevision', sourceRevisionUUID)
+          : '',
+        skip: !sourceRevisionUUID,
+      },
+      { fetchPolicy: sourceRevisionUUID ? 'store-and-network' : 'store-only' },
+    );
+
   const { runtimeVariants } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageRuntimeVariantsQuery>(
       graphql`
@@ -245,7 +248,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               node {
                 entityId
                 name
-                readsVfolderConfigFiles @since(version: "26.8.0")
+                readsVfolderConfigFiles
               }
             }
           }
@@ -291,7 +294,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           runtimeVariant(id: $id) @skip(if: $skip) {
             entityId
             name
-            readsVfolderConfigFiles @since(version: "26.8.0")
+            readsVfolderConfigFiles
           }
         }
       `,
@@ -420,13 +423,14 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     if (!valid) return;
     const values: AdminDeploymentPresetFormValue = form.getFieldsValue(true);
     const presetValues = collectRuntimePresetValuesRef.current();
+    const environ = mergeCustomArgsIntoEnvironRef.current(values.environ);
 
     // Resolve whether the selected variant reads vfolder config files so
     // buildModelDefinitionInput can exclude stale command/port data.
     const selectedVariant = runtimeVariantList.find(
       (rt) => rt.entityId === values.runtimeVariantId,
     );
-    const reads = resolvesReadsVfolderConfigFiles(selectedVariant);
+    const reads = selectedVariant?.readsVfolderConfigFiles ?? false;
 
     setIsSubmitting(true);
     try {
@@ -447,7 +451,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             // to null in UpdateDeploymentRevisionPresetInput, which means
             // "leave unchanged" — collapsing an empty list to null would
             // silently drop the user's deletion. (FR-3127)
-            environ: (values.environ ?? []).map((e) => ({
+            environ: environ.map((e) => ({
               key: e.variable,
               value: e.value,
             })),
@@ -466,9 +470,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             resourceOpts: values.resourceOpts ?? [],
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
-              supportsCommandShell,
               !!reads,
-              supportsNullableModelDefinition,
             ),
             openToPublic: values.openToPublic ?? null,
             replicaCount: values.replicaCount ?? null,
@@ -491,8 +493,8 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             clusterSize: values.clusterSize!,
             startupCommand: values.startupCommand ?? null,
             bootstrapScript: values.bootstrapScript ?? null,
-            environ: values.environ?.length
-              ? values.environ.map((e) => ({
+            environ: environ.length
+              ? environ.map((e) => ({
                   key: e.variable,
                   value: e.value,
                 }))
@@ -511,9 +513,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               : null,
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
-              supportsCommandShell,
               !!reads,
-              supportsNullableModelDefinition,
             ),
             openToPublic: values.openToPublic ?? null,
             replicaCount: values.replicaCount!,
@@ -558,13 +558,34 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         </Heading>
       </BAIFlex>
 
+      {sourceRevisionId ? (
+        sourceRevision ? (
+          <BAIAlert
+            type="info"
+            showIcon
+            title={t('adminDeploymentPreset.PrefilledFromRevision', {
+              deploymentName: sourceRevision.deployment?.metadata?.name ?? '-',
+              revisionNumber: sourceRevision.revisionNumber,
+            })}
+          />
+        ) : (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('adminDeploymentPreset.SourceRevisionNotFound')}
+          />
+        )
+      ) : null}
+
       <AdminDeploymentPresetSettingPageContent
         mode={mode}
         form={form}
         presetFrgmt={presetFrgmt}
+        sourceRevisionFrgmt={sourceRevision}
         runtimeVariants={runtimeVariantList}
         resourceSlotTypes={resourceSlotTypeList}
         collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}
+        mergeCustomArgsIntoEnvironRef={mergeCustomArgsIntoEnvironRef}
         onCancel={navigateToList}
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}

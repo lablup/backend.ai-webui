@@ -9,18 +9,15 @@
 // Mock strategy:
 //   - POST /server/login → password-expired response (mocked in beforeEach)
 //   - POST /server/update-password-no-auth → success response (mocked per-test when needed)
-//   - GET /func/health and /func/ → mocked reachability probe / version
+//   - GET /func/ → mocked version
 //   - All other requests (the bootstrap POST /func/admin/gql) hit the real cluster.
-import { createAdminApiContext, purgeUserViaApi } from '../../utils/admin-api';
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
   fillLoginEndpoint,
-  loginAsAdmin,
-  logout,
   modifyConfigToml,
   webServerEndpoint,
   webuiEndpoint,
 } from '../../utils/test-util';
-import { createDisposableUser } from '../../utils/user-profile-util';
 import { test, expect, type Page } from '@playwright/test';
 
 const EXPIRED_PASSWORD_RESPONSE = {
@@ -32,11 +29,14 @@ const EXPIRED_PASSWORD_RESPONSE = {
   },
 };
 
-/** Answer for the mocked reachability probe and version read. */
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
+/** Answer for the mocked version read. */
 const MOCK_SERVER_VERSION_RESPONSE = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /** Credentials used in tests. The password drives the "same as current" validation check. */
@@ -50,7 +50,7 @@ const TEST_PASSWORD = 'oldPassword1!';
 async function fillLoginForm(page: Page): Promise<void> {
   await fillLoginEndpoint(page, webServerEndpoint);
   await page.getByLabel('Email or Username').fill(TEST_EMAIL);
-  await page.getByLabel('Password').fill(TEST_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(TEST_PASSWORD);
 }
 
 /**
@@ -74,10 +74,8 @@ test.beforeEach(async ({ page, request }) => {
     },
   });
 
-  // Mock the reachability probe (GET /func/health, falling back to /func/):
-  // connectUsingSession() awaits it before attempting login, and a failure
-  // shows "Network connection failed" before the login mock is reached.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  // Mock the manager version read (GET /func/).
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -104,193 +102,104 @@ test.beforeEach(async ({ page, request }) => {
 });
 
 test(
-  'user sees the password change modal when their password has expired',
+  'user sees an interactive password change modal on expiry, with validation, and can cancel back to the login form',
   { tag: ['@regression', '@auth', '@functional'] },
   async ({ page }) => {
-    await triggerPasswordExpiryModal(page);
-
-    await expect(page.getByRole('button', { name: 'Update' })).toBeVisible();
-  },
-);
-
-test(
-  'the login modal does not block the password change modal when password has expired',
-  { tag: ['@regression', '@auth', '@functional'] },
-  async ({ page }) => {
-    await triggerPasswordExpiryModal(page);
-
-    // The password change modal must be fully interactive — its form fields accessible.
-    await expect(
-      page.getByLabel('New Password', { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByLabel('New password (again)')).toBeVisible();
-
-    // Verify the password change form is not visually blocked by clicking and
-    // typing into the new password field. If the login modal's mask were covering
-    // it, the click would fail or the field would not accept input.
     const newPasswordInput = page.getByLabel('New Password', { exact: true });
-    await newPasswordInput.click();
-    await newPasswordInput.fill('TestPassword1!');
-    await expect(newPasswordInput).toHaveValue('TestPassword1!');
+
+    await test.step('the password change modal appears', async () => {
+      await triggerPasswordExpiryModal(page);
+      await expect(page.getByRole('button', { name: 'Update' })).toBeVisible();
+      await expect(newPasswordInput).toBeVisible();
+      await expect(page.getByLabel('New password (again)')).toBeVisible();
+    });
+
+    await test.step('an empty submit shows a validation error', async () => {
+      await page.getByRole('button', { name: 'Update' }).click();
+      // `ChangePasswordView.tsx` renders its fields through `BAIFormItem`.
+      await expect(
+        page.locator('.uic-form-item__explain-error').first(),
+      ).toBeVisible();
+    });
+
+    await test.step('a new password equal to the current one is rejected', async () => {
+      await newPasswordInput.fill(TEST_PASSWORD);
+      await page.getByLabel('New password (again)').fill(TEST_PASSWORD);
+      await page.getByRole('button', { name: 'Update' }).click();
+      await expect(
+        page.getByText(
+          'Please enter a password that is different from your current password.',
+        ),
+      ).toBeVisible();
+    });
+
+    await test.step('the login modal does not block the form', async () => {
+      // A login-modal mask over it would make the click or the typing fail.
+      await newPasswordInput.click();
+      await newPasswordInput.fill('TestPassword1!');
+      await expect(newPasswordInput).toHaveValue('TestPassword1!');
+    });
+
+    await test.step('cancel returns to the login form', async () => {
+      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(page.getByText('Please change your password.')).toBeHidden();
+      await expect(page.getByLabel('Email or Username')).toBeVisible();
+      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+    });
   },
 );
 
 test(
-  'user can cancel the password change modal and return to the login form',
+  'user can complete the password change flow and the re-login is sent to the server',
   { tag: ['@regression', '@auth', '@functional'] },
   async ({ page }) => {
-    await triggerPasswordExpiryModal(page);
+    // An unknown account: the real server rejects the re-login, as it rejected
+    // the new password of the disposable account this test used to create.
+    const email = `e2e-pw-expiry-${Date.now().toString(36)}@example.com`;
+    const newPassword = 'Changed@456';
+    await fillLoginEndpoint(page, webServerEndpoint);
+    await page.getByLabel('Email or Username').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill('Testing@123');
 
-    // Cancel via the modal's X close button
-    await page.getByRole('button', { name: 'Close' }).click();
-
-    // Password change modal must disappear
-    await expect(page.getByText('Please change your password.')).toBeHidden();
-
-    // Login form must be accessible again (login modal stays open, wrapper restored)
-    await expect(page.getByLabel('Email or Username')).toBeVisible();
-    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-  },
-);
-
-test(
-  'password change form shows a validation error when submitted empty',
-  { tag: ['@regression', '@auth', '@functional'] },
-  async ({ page }) => {
-    await triggerPasswordExpiryModal(page);
-
-    await page.getByRole('button', { name: 'Update' }).click();
-
-    // Validation error message appears for the required password field.
-    // `ChangePasswordView.tsx` renders its fields via `BAIFormItem`, whose
-    // error line carries `uic-form-item__explain-error`
-    // (`BAIFormItem.tsx`; the same element also has `role="alert"`).
-    await expect(
-      page.locator('.uic-form-item__explain-error').first(),
-    ).toBeVisible();
-  },
-);
-
-test(
-  'password change form rejects a new password that is the same as the current one',
-  { tag: ['@regression', '@auth', '@functional'] },
-  async ({ page }) => {
-    await triggerPasswordExpiryModal(page);
-
-    // Fill the new password fields with the same value as the current password
-    await page.getByLabel('New Password', { exact: true }).fill(TEST_PASSWORD);
-    await page.getByLabel('New password (again)').fill(TEST_PASSWORD);
-    await page.getByRole('button', { name: 'Update' }).click();
-
-    await expect(
-      page.getByText(
-        'Please enter a password that is different from your current password.',
-      ),
-    ).toBeVisible();
-  },
-);
-
-test.describe('real account password change flow', () => {
-  const RUN_ID = Date.now().toString(36);
-  const USER_EMAIL = `e2e-pw-expiry-${RUN_ID}@lablup.com`;
-  const USER_NAME = `e2e-pw-expiry-${RUN_ID}`;
-  const ORIGINAL_PASSWORD = 'Testing@123';
-  const NEW_PASSWORD = 'Changed@456';
-  let userCreated = false;
-
-  test.afterEach(async () => {
-    if (!userCreated) return;
-    try {
-      const api = await createAdminApiContext();
-      try {
-        await purgeUserViaApi(api, USER_EMAIL);
-      } finally {
-        await api.dispose();
-      }
-    } catch (error) {
-      // Best-effort: the global sweep reclaims leaked e2e-* users.
-      console.warn(`Cleanup of ${USER_EMAIL} failed: ${String(error)}`);
-    }
-  });
-
-  test(
-    'user can complete the password change flow with a real account and re-login is attempted',
-    { tag: ['@regression', '@auth', '@functional'], timeout: 90_000 },
-    async ({ page, request }) => {
-      // ── Setup: remove the beforeEach mock and create a real test user ──
-      await page.unroute('**/server/login');
-      await loginAsAdmin(page, request, { fresh: true });
-      userCreated = true;
-      await createDisposableUser(
-        page,
-        USER_EMAIL,
-        USER_NAME,
-        ORIGINAL_PASSWORD,
-      );
-      await logout(page);
-
-      // ── Navigate and fill the login form BEFORE registering the mock ──
-      // The app's orchestration hook calls /server/login on load (auto-login check).
-      // We must let that pass through to the real backend so it doesn't consume our mock.
-      await page.goto(webuiEndpoint);
-      await fillLoginEndpoint(page, webServerEndpoint);
-      await page.getByLabel('Email or Username').fill(USER_EMAIL);
-      await page.getByLabel('Password').fill(ORIGINAL_PASSWORD);
-
-      // ── Now register the mock: first user-initiated call → expired, rest → real backend ──
-      // The mock is registered late (after page.goto and form fill) so that the app's
-      // automatic silent login on load hits the real backend instead of consuming our
-      // one-shot expired response meant for the explicit Login button click.
-      let loginCallCount = 0;
-      await page.route('**/server/login', async (route) => {
-        loginCallCount++;
-        if (loginCallCount === 1) {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(EXPIRED_PASSWORD_RESPONSE),
-          });
-        } else {
-          await route.continue();
-        }
-      });
-
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      // ── Password change modal appears ──
-      await expect(page.getByText('Please change your password.')).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // ── Fill new password; submit will go through mocked /server/update-password-no-auth ──
-      await page.getByLabel('New Password', { exact: true }).fill(NEW_PASSWORD);
-      await page.getByLabel('New password (again)').fill(NEW_PASSWORD);
-
-      // Mock the password update endpoint — the real backend returns "Malformed body"
-      // for anonymous signed requests, so the following submit uses this mocked success.
-      await page.route('**/server/update-password-no-auth', async (route) => {
+    // First user-initiated call: expired; the re-login goes to the server.
+    const loginBodies: string[] = [];
+    await page.unroute('**/server/login');
+    await page.route('**/server/login', async (route) => {
+      loginBodies.push(route.request().postData() ?? '');
+      if (loginBodies.length === 1) {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ result: 'ok' }),
+          body: JSON.stringify(EXPIRED_PASSWORD_RESPONSE),
         });
+      } else {
+        await route.continue();
+      }
+    });
+    // The real endpoint answers "Malformed body" to an anonymous signed request.
+    await page.route('**/server/update-password-no-auth', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ result: 'ok' }),
       });
+    });
 
-      await page.getByRole('button', { name: 'Update' }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
+    await expect(page.getByText('Please change your password.')).toBeVisible({
+      timeout: 10_000,
+    });
+    await page.getByLabel('New Password', { exact: true }).fill(newPassword);
+    await page.getByLabel('New password (again)').fill(newPassword);
+    await page.getByRole('button', { name: 'Update' }).click();
 
-      // After mocked update succeeds, the modal's onOk sets needToResetPassword=false
-      // (closing the password change modal) and triggers re-login.
-      // The re-login goes to the real backend with NEW_PASSWORD but the backend
-      // still has ORIGINAL_PASSWORD, so it will fail. We verify the modal closed
-      // successfully, which confirms the password update flow completed.
-      await expect(page.getByText('Please change your password.')).toBeHidden({
-        timeout: 10_000,
-      });
-
-      // Login form should be visible again (re-login failed, user is back at login)
-      await expect(page.getByLabel('Email or Username')).toBeVisible({
-        timeout: 10_000,
-      });
-    },
-  );
-});
+    // The update closes the modal and signs in again with the new password.
+    await expect(page.getByText('Please change your password.')).toBeHidden({
+      timeout: 10_000,
+    });
+    await expect.poll(() => loginBodies.length, { timeout: 10_000 }).toBe(2);
+    await expect(page.getByLabel('Email or Username')).toBeVisible({
+      timeout: 10_000,
+    });
+  },
+);

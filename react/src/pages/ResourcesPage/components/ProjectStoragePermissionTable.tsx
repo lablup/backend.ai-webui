@@ -56,7 +56,7 @@ type ProjectRow = NonNullable<
   >['node']
 >;
 
-export interface ProjectStoragePermissionTableProps extends BAITableProps<ProjectRow> {
+interface ProjectStoragePermissionTableProps extends BAITableProps<ProjectRow> {
   /** Fragment for the storage host — its `id` is read internally. */
   storageVolumeFrgmt: ProjectStoragePermissionTable_storageVolumeFrgmt$key;
   /**

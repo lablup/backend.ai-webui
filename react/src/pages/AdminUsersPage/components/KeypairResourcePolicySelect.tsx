@@ -13,10 +13,8 @@
  spellings the adapter layer uses elsewhere.
 */
 import { KeypairResourcePolicySelectQuery } from '../../../__generated__/KeypairResourcePolicySelectQuery.graphql';
-import { localeCompare } from '../../../helper';
-import useControllableState_deprecated from '../../../hooks/useControllableState';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';
-import { BAISelect } from 'backend.ai-ui';
+import { BAISelect, localeCompare, useControllableValue } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,10 +34,12 @@ const KeypairResourcePolicySelect: React.FC<
   KeypairResourcePolicySelectProps
 > = ({ disabled, loading, style, ...selectProps }) => {
   const { t } = useTranslation();
-  const [value, setValue] = useControllableState_deprecated<string>({
-    value: selectProps.value,
-    onChange: selectProps.onChange,
-  });
+  // An undefined `value` leaves the select uncontrolled.
+  const [value, setValue] = useControllableValue<string>(
+    selectProps.value === undefined
+      ? { onChange: selectProps.onChange }
+      : { value: selectProps.value, onChange: selectProps.onChange },
+  );
 
   const { keypair_resource_policies } =
     useLazyLoadQuery<KeypairResourcePolicySelectQuery>(

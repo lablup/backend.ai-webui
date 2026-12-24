@@ -25,7 +25,7 @@ import * as _ from 'lodash-es';
  * header trigger's idle `warmGlobalSearch`, then pay nothing.
  */
 
-export interface Translators {
+interface Translators {
   t: HitTranslator;
   tEn: HitTranslator;
 }
@@ -82,7 +82,7 @@ export const getTranslators = (i18n: I18n): Translators => {
   return translators;
 };
 
-export interface SearchArtifactsParams {
+interface SearchArtifactsParams {
   menuSources: ReadonlyArray<MenuHitSource>;
   projectName?: string | null;
   ctx: SearchContext;
@@ -90,7 +90,7 @@ export interface SearchArtifactsParams {
   groupLabels: Record<PaletteActionGroup, string>;
 }
 
-export interface SearchArtifacts {
+interface SearchArtifacts {
   hits: Array<SearchHit>;
   hitById: Record<string, SearchHit>;
 }

@@ -6,7 +6,6 @@ import {
   GeneratedKeypairListModalFragment$data,
   GeneratedKeypairListModalFragment$key,
 } from '../../../__generated__/GeneratedKeypairListModalFragment.graphql';
-import { localeCompare } from '../../../helper';
 import {
   csvLiteral,
   exportCSVWithFormattingRules,
@@ -18,6 +17,7 @@ import {
   BAIModalProps,
   BAITable,
   BAIText,
+  localeCompare,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { DownloadIcon } from 'lucide-react';
@@ -121,6 +121,8 @@ const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
               title: t('general.E-Mail'),
               dataIndex: ['keypair', 'user', 'basicInfo', 'email'],
               key: 'email',
+              render: (value) =>
+                value ? <BAIText copyable>{value}</BAIText> : value,
               sorter: (a, b) =>
                 localeCompare(
                   a?.keypair?.user?.basicInfo?.email,

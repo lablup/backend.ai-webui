@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artifak gagal diaktifkan",
     "SuccessfullyActivated": "Artifak yang berjaya diaktifkan."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Pilih Registri Kontena"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Pilih Dasar Sumber Keypair"
   },
@@ -122,6 +125,7 @@
     "ActionName_bulk_assign_role": "Tugaskan peranan secara pukal",
     "ActionName_bulk_delete_access_tokens": "Padam token akses secara pukal",
     "ActionName_bulk_delete_auto_scaling_rules": "Padam peraturan penskalaan auto secara pukal",
+    "ActionName_bulk_delete_model_card": "Padam kad model",
     "ActionName_bulk_get_access_tokens": "Dapatkan token akses secara pukal",
     "ActionName_bulk_get_agents": "Dapatkan ejen secara pukal",
     "ActionName_bulk_get_app_config_allow_lists": "Dapatkan senarai benaran konfigurasi aplikasi secara pukal",
@@ -231,7 +235,7 @@
     "ActionName_create_deployment": "Cipta penggunaan",
     "ActionName_create_deployment_preset": "Cipta pratetap penggunaan",
     "ActionName_create_domain_dotfile": "Cipta dotfile domain",
-    "ActionName_create_endpoint_auto_scaling_rule": "Cipta peraturan penskalaan auto titik akhir",
+    "ActionName_create_endpoint_auto_scaling_rule": "Cipta peraturan penskalaan auto penggunaan",
     "ActionName_create_entity_share": "Kongsi",
     "ActionName_create_error_log": "Rekodkan log ralat",
     "ActionName_create_from_params": "Cipta sesi",
@@ -264,8 +268,10 @@
     "ActionName_create_vfolder_archive_download_session": "Mulakan muat turun arkib folder",
     "ActionName_create_vfolder_download_session": "Mulakan muat turun fail",
     "ActionName_create_vfolder_download_session_v2": "Mulakan muat turun fail",
+    "ActionName_create_vfolder_in_project": "Cipta folder projek",
     "ActionName_create_vfolder_upload_session": "Mulakan muat naik fail",
     "ActionName_create_vfolder_upload_session_v2": "Mulakan muat naik fail",
+    "ActionName_create_vfolder_v2": "Cipta folder",
     "ActionName_create_vfs_storage": "Cipta storan VFS",
     "ActionName_dealias_image": "Buang alias imej",
     "ActionName_delegate_import_artifact_revision_batch": "Wakilkan import revisi artifak",
@@ -278,7 +284,7 @@
     "ActionName_delete_container_registry": "Padam registri kontena",
     "ActionName_delete_domain": "Padam domain",
     "ActionName_delete_domain_dotfile": "Padam dotfile domain",
-    "ActionName_delete_endpoint_auto_scaling_rule": "Padam peraturan penskalaan auto titik akhir",
+    "ActionName_delete_endpoint_auto_scaling_rule": "Padam peraturan penskalaan auto penggunaan",
     "ActionName_delete_error_log": "Padam log ralat",
     "ActionName_delete_etcd_config": "Padam konfigurasi etcd",
     "ActionName_delete_forever_vfolder": "Padam folder selama-lamanya",
@@ -333,6 +339,7 @@
     "ActionName_get_abusing_report": "Dapatkan laporan penyalahgunaan",
     "ActionName_get_access_token": "Dapatkan token akses",
     "ActionName_get_agent_resource_by_slot": "Dapatkan sumber ejen mengikut slot",
+    "ActionName_get_all_images": "Dapatkan semua imej",
     "ActionName_get_allowed_domains_for_resource_group": "Dapatkan domain yang dibenarkan untuk kumpulan sumber",
     "ActionName_get_allowed_projects_for_resource_group": "Dapatkan projek yang dibenarkan untuk kumpulan sumber",
     "ActionName_get_allowed_resource_groups_for_domain": "Dapatkan kumpulan sumber yang dibenarkan untuk domain",
@@ -856,6 +863,7 @@
     "ActionName_search_user_fair_shares": "Cari Fair Share pengguna",
     "ActionName_search_user_resource_policies": "Cari dasar sumber pengguna",
     "ActionName_search_user_usage_buckets": "Cari baldi penggunaan pengguna",
+    "ActionName_search_vfolder_auto_mounts": "Cari folder lekap automatik",
     "ActionName_search_vfs_quota_scopes": "Cari skop kuota VFS",
     "ActionName_search_vfs_storages": "Cari storan VFS",
     "ActionName_set_container_registry_global": "Tetapkan registri kontena sebagai global",
@@ -891,8 +899,8 @@
     "ActionName_update_deployment_preset": "Kemas kini pratetap penggunaan",
     "ActionName_update_domain": "Kemas kini domain",
     "ActionName_update_domain_dotfile": "Kemas kini dotfile domain",
-    "ActionName_update_endpoint": "Kemas kini titik akhir",
-    "ActionName_update_endpoint_auto_scaling_rule": "Kemas kini peraturan penskalaan auto titik akhir",
+    "ActionName_update_endpoint": "Kemas kini penggunaan (warisan)",
+    "ActionName_update_endpoint_auto_scaling_rule": "Kemas kini peraturan penskalaan auto penggunaan",
     "ActionName_update_full_name": "Kemas kini nama penuh",
     "ActionName_update_hugging_face_registry": "Kemas kini registri Hugging Face",
     "ActionName_update_idle_checker": "Kemas kini pemeriksa terbiar",
@@ -974,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Ralat tidak dijangka berlaku. Sila cuba lagi nanti atau hubungi sokongan jika masalah berterusan."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Pilih Registri Kontena"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Adakah anda pasti mahu menyahaktifkan {{name}}?",
@@ -1430,7 +1435,6 @@
     "Rank": "Kedudukan",
     "RankTooltip": "Susunan paparan antara parameter bagi runtime yang sama. Nilai yang lebih rendah dipaparkan dahulu.",
     "Required": "Diperlukan",
-    "RuntimeVariantId": "ID Varian Masa Jalan",
     "RuntimeVariantWithID": "Varian Masa Jalan (ID)",
     "UIType": "Jenis UI",
     "UITypeCheckbox": "Kotak Semak",
@@ -1464,6 +1468,8 @@
     "InviteByEmail": "Jemput melalui e-mel"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Dijemput",
+    "MyProject": "Projek Saya",
     "NoMountPermission": "Anda tidak mempunyai kebenaran untuk melekapkan folder ini.",
     "SelectFolder": "Pilih Folder"
   },
@@ -1537,6 +1543,9 @@
     "AliasOverlappingWithAutoMount": "Laluan mount bertindih dengan folder mount automatik.",
     "AliasPlaceholder": "Laluan mount",
     "AutoMountedFolders": "Folder mount automatik",
+    "AutoMountedFoldersForbidden": "Anda tidak mempunyai kebenaran untuk melihat folder lekap automatik.",
+    "AutoMountedFoldersLoadFailed": "Tidak dapat memuatkan folder lekap automatik.",
+    "AutoMountedFoldersRemoved": "Folder yang sudah dilekap secara automatik telah dikeluarkan daripada pilihan.",
     "CreateFolder": "Buat folder storan baru",
     "DestinationPath": "Laluan kontena (destination)",
     "Folders": "Folder",
@@ -1549,9 +1558,6 @@
     "SubpathInvalid": "Sublaluan mestilah laluan relatif dan tidak boleh mengandungi '..'.",
     "SubpathTooltip": "Mount subfolder di dalam folder sebagai sumber dan bukannya root-nya. Klik medan ini untuk melayari folder dan memilih satu; biarkan kosong untuk mount root folder.",
     "UnmountableFoldersRemoved": "Folder yang tidak lagi boleh anda lekapkan telah dibuang daripada pilihan."
-  },
-  "comp:BAIVFolderSelect": {
-    "SelectFolder": "Pilih Folder"
   },
   "comp:FileExplorer": {
     "ArchiveDownloadStarted": "Muat turun untuk {{count}} item telah bermula.",

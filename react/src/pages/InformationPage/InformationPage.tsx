@@ -3,25 +3,25 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import DescriptionLabel from './components/DescriptionLabel';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Icon } from '@lablup/ui-common/Icon';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Overlay } from '@lablup/ui-common/Overlay';
-import { Spinner } from '@lablup/ui-common/Spinner';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIDoubleToken,
   BAIFlex,
   BAIMetadataList,
+  BAISkeleton,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { Check, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface InformationPageProps {}
 const InformationPage: React.FC<InformationPageProps> = () => {
+  'use memo';
   const { t } = useTranslation();
 
   const baiClient = useSuspendedBackendaiClient();
@@ -52,15 +52,10 @@ const InformationPage: React.FC<InformationPageProps> = () => {
 
   return (
     <BAIFlex direction="column" align="stretch" gap="lg">
-      {/* PILOT-DECISION: antd's per-Descriptions `column` breakpoint map
-          (xxl/xl/lg/md/sm/xs) has no Astryx destination (MAPPING §3.9 —
-          Astryx has no breakpoint system). MetadataList's default single-
-          column flow is adopted everywhere in this area instead (same
-          decision as tickets 16/18: "drop the column map"). */}
       <Grid columns={{ minWidth: 360, max: 2 }} gap={4}>
         <BAICard>
           <BAIMetadataList title={t('information.Core')}>
-            <MetadataListItem label={t('information.ManagerVersion')}>
+            <BAIMetadataListItem label={t('information.ManagerVersion')}>
               <BAIFlex direction="column" gap="xxs" align="start">
                 Backend.AI {baiClient.managerVersion}
                 <BAIDoubleToken
@@ -70,15 +65,15 @@ const InformationPage: React.FC<InformationPageProps> = () => {
                   ]}
                 />
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('information.APIVersion')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('information.APIVersion')}>
               {baiClient.apiVersion}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
         </BAICard>
         <BAICard>
           <BAIMetadataList title={t('information.Security')}>
-            <MetadataListItem
+            <BAIMetadataListItem
               label={t('information.DefaultAdministratorAccountChanged')}
               icon={
                 <DescriptionLabel
@@ -99,8 +94,8 @@ const InformationPage: React.FC<InformationPageProps> = () => {
                   size="sm"
                 />
               )}
-            </MetadataListItem>
-            <MetadataListItem
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
               label={t('information.UsesSSL')}
               icon={
                 <DescriptionLabel subtitle={t('information.DescUsesSSL')} />
@@ -116,22 +111,22 @@ const InformationPage: React.FC<InformationPageProps> = () => {
                   size="sm"
                 />
               )}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
         </BAICard>
       </Grid>
 
       <BAICard>
         <BAIMetadataList title={t('information.Component')}>
-          <MetadataListItem
+          <BAIMetadataListItem
             label={t('information.DockerVersion')}
             icon={
               <DescriptionLabel subtitle={t('information.DescDockerVersion')} />
             }
           >
             <Token label={t('information.Compatible')} />
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('information.PostgreSQLVersion')}
             icon={
               <DescriptionLabel
@@ -140,95 +135,100 @@ const InformationPage: React.FC<InformationPageProps> = () => {
             }
           >
             <Token label={t('information.Compatible')} />
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('information.ETCDVersion')}
             icon={
               <DescriptionLabel subtitle={t('information.DescETCDVersion')} />
             }
           >
             <Token label={t('information.Compatible')} />
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('information.RedisVersion')}
             icon={
               <DescriptionLabel subtitle={t('information.DescRedisVersion')} />
             }
           >
             <Token label={t('information.Compatible')} />
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
       <BAICard>
-        <Overlay
-          isOpen={isLoadingLicenseInfo}
-          scrim="light"
-          content={<Spinner label={t('general.Loading')} />}
-        >
-          <BAIMetadataList title={t('information.License')}>
-            <MetadataListItem
-              label={t('information.IsLicenseValid')}
-              icon={
-                <DescriptionLabel
-                  subtitle={t('information.DescIsLicenseValid')}
-                />
-              }
-            >
-              {licenseInfo.valid ? (
-                <Icon
-                  icon={Check}
-                  label={t('information.IsLicenseValid')}
-                  size="sm"
-                />
-              ) : (
-                <Icon
-                  icon={TriangleAlert}
-                  label={t('information.IsLicenseValid')}
-                  color="warning"
-                  size="sm"
-                />
-              )}
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.LicenseType')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicenseType')} />
-              }
-            >
-              <Token
-                label={
-                  licenseInfo.type === 'fixed'
-                    ? t('information.FixedLicense')
-                    : t('information.DynamicLicense')
+        <BAIMetadataList title={t('information.License')}>
+          {!isLoadingLicenseInfo && (
+            <>
+              <BAIMetadataListItem
+                label={t('information.IsLicenseValid')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescIsLicenseValid')}
+                  />
                 }
-              />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.Licensee')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicensee')} />
-              }
-            >
-              <Token label={licenseInfo.licensee} />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.LicenseKey')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicenseKey')} />
-              }
-            >
-              <Token label={licenseInfo.key} />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.Expiration')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescExpiration')} />
-              }
-            >
-              <Token label={licenseInfo.expiration} />
-            </MetadataListItem>
-          </BAIMetadataList>
-        </Overlay>
+              >
+                {licenseInfo.valid ? (
+                  <Icon
+                    icon={Check}
+                    label={t('information.IsLicenseValid')}
+                    size="sm"
+                  />
+                ) : (
+                  <Icon
+                    icon={TriangleAlert}
+                    label={t('information.IsLicenseValid')}
+                    color="warning"
+                    size="sm"
+                  />
+                )}
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('information.LicenseType')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescLicenseType')}
+                  />
+                }
+              >
+                <Token
+                  label={
+                    licenseInfo.type === 'fixed'
+                      ? t('information.FixedLicense')
+                      : t('information.DynamicLicense')
+                  }
+                />
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('information.Licensee')}
+                icon={
+                  <DescriptionLabel subtitle={t('information.DescLicensee')} />
+                }
+              >
+                <Token label={licenseInfo.licensee} />
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('information.LicenseKey')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescLicenseKey')}
+                  />
+                }
+              >
+                <Token label={licenseInfo.key} />
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('information.Expiration')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescExpiration')}
+                  />
+                }
+              >
+                <Token label={licenseInfo.expiration} />
+              </BAIMetadataListItem>
+            </>
+          )}
+        </BAIMetadataList>
+        {isLoadingLicenseInfo && <BAISkeleton rows={5} hasTitle={false} />}
       </BAICard>
     </BAIFlex>
   );

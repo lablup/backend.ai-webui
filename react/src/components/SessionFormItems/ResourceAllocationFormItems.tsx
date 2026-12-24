@@ -4,13 +4,11 @@
  */
 import { ResourceAllocationFormItemsQuery } from '../../__generated__/ResourceAllocationFormItemsQuery.graphql';
 import { Form, type NamePath, type Store } from '../../form-engine';
-import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
 import {
   getUnifiedSlotNameFromTag,
   isUnifiedAcceleratorSlot,
   UNIFIED_SLOT_TAG_PREFIX,
 } from '../../helper/unifiedAcceleratorSlot';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -22,6 +20,7 @@ import {
   useResourceLimitAndRemaining,
 } from '../../hooks/useResourceLimitAndRemaining';
 import { useSessionResourcePresets } from '../../hooks/useSessionResourcePresets';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { ProjectContext } from '../../types/projectContext';
 import AgentSelect from '../AgentSelect';
 import {
@@ -35,7 +34,6 @@ import ResourcePresetSelect, {
   presetUnavailableReasonText,
   getUnavailableSlotNames,
 } from '../ResourcePresetSelect';
-import RemainingMark from './RemainingMark';
 import SharedMemoryFormItems from './SharedMemoryFormItems';
 import {
   AllocationMode,
@@ -51,13 +49,13 @@ import {
 // FRONTIER (ticket 17): the launcher's form-visual core. The Form ENGINE and
 // `Form.Item` are self-hosted since ticket 34 (live again since ticket 35),
 // and every control and every piece of chrome below is Astryx now.
-import { Card } from '@lablup/ui-common/Card';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { VStack } from '@lablup/ui-common/Stack';
 import { useTheme } from '@lablup/ui-common/theme';
 import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAICard,
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
   BAIQuestionIconWithTooltip,
@@ -66,6 +64,8 @@ import {
   BAISelect,
   useUpdatableState,
   BAISegmentedControl,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw } from 'lucide-react';
@@ -100,7 +100,7 @@ export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAlloca
     agent: ['auto'],
   };
 
-export const isMinOversMaxValue = (min: number, max: number) => {
+const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
 };
 
@@ -151,10 +151,21 @@ interface ResourceAllocationFormItemsProps {
    * for `sessionType === 'system'` (FR-3996).
    */
   includeSFTPResourceGroups?: boolean;
+  /**
+   * Caller rules on the accelerator quantity. In preset-only mode the
+   * accelerator item is hidden, so they report on the Resource Presets item
+   * instead (ADR 0016).
+   */
   extraAcceleratorRules?: Array<{
     warningOnly?: boolean;
     validator: (rule: unknown, value: number) => Promise<void>;
   }>;
+  /**
+   * Extra `dependencies` for the item that reports `extraAcceleratorRules`:
+   * the exact paths of outside fields those rules read, so they re-validate
+   * when one changes.
+   */
+  extraAcceleratorDependencies?: ReadonlyArray<NamePath>;
   /** Keep a prefilled `allocationPreset: 'custom'` and its values in preset-only mode (a cloned revision). */
   keepRestoredAllocation?: boolean;
 }
@@ -226,13 +237,14 @@ const ResourceAllocationFormItems: React.FC<
   hideResourceGroupFormItem = false,
   includeSFTPResourceGroups = false,
   extraAcceleratorRules,
+  extraAcceleratorDependencies,
   keepRestoredAllocation = false,
 }) => {
   const form = Form.useFormInstance<MergedResourceAllocationFormValue>();
   const { t } = useTranslation();
   const { token } = useTheme();
 
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [{ keypairResourcePolicy }] =
     useCurrentKeyPairResourcePolicyLazyLoadQuery();
@@ -301,6 +313,7 @@ const ResourceAllocationFormItems: React.FC<
   const [{ currentImageMinM, remaining, resourceLimits }] =
     useResourceLimitAndRemaining({
       currentProjectName: project.name,
+      currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
       currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
       currentImage: currentImage,
@@ -346,9 +359,12 @@ const ResourceAllocationFormItems: React.FC<
   );
   const allocatablePresetIds: string[] = JSON.parse(allocatablePresetIdsKey);
 
-  const mode: AllocationMode = baiClient._config.allowCustomResourceAllocation
+  const mode: AllocationMode = loginConfig.allowCustomResourceAllocation
     ? 'free'
     : 'preset-only';
+  // Same item choice as `acceleratorTypeErrorTarget` (ADR 0016).
+  const extraAcceleratorRulesTarget =
+    mode === 'free' || !enableResourcePresets ? 'accelerator' : 'preset';
   const ruleContext: RuleContext = {
     mode,
     enableResourcePresets: !!enableResourcePresets,
@@ -403,6 +419,14 @@ const ResourceAllocationFormItems: React.FC<
     if (mode === 'free' || !enableResourcePresets) {
       names.push(['resource', 'acceleratorType']);
     }
+    // A restored accelerator shows the caller's warning on load, not on first edit.
+    if (
+      !_.isEmpty(extraAcceleratorRules) &&
+      extraAcceleratorRulesTarget === 'accelerator' &&
+      Number(form.getFieldValue(['resource', 'accelerator'])) > 0
+    ) {
+      names.push(['resource', 'accelerator']);
+    }
     if (label) names.push('allocationPreset');
     if (names.length > 0) form.validateFields(names).catch(() => {});
   });
@@ -436,6 +460,7 @@ const ResourceAllocationFormItems: React.FC<
       >
         <BAIProjectResourceGroupSelect
           projectName={project.name}
+          projectId={project.id}
           autoSelectDefault={autoSelectFirstResourceGroup}
           includeSFTPResourceGroups={includeSFTPResourceGroups}
           showSearch
@@ -447,6 +472,11 @@ const ResourceAllocationFormItems: React.FC<
           label={t('resourcePreset.ResourcePresets')}
           name="allocationPreset"
           style={{ marginBottom: token('--spacing-2') }}
+          dependencies={
+            extraAcceleratorRulesTarget === 'preset'
+              ? [...(extraAcceleratorDependencies ?? [])]
+              : undefined
+          }
           rules={[
             {
               required: true,
@@ -507,13 +537,21 @@ const ResourceAllocationFormItems: React.FC<
                 if (message) return Promise.reject(message);
               },
             }),
+            ...(extraAcceleratorRulesTarget === 'preset'
+              ? _.map(extraAcceleratorRules, (rule) => ({
+                  warningOnly: rule.warningOnly,
+                  validator: (validatorRule: unknown) =>
+                    rule.validator(
+                      validatorRule,
+                      form.getFieldValue(['resource', 'accelerator']),
+                    ),
+                }))
+              : []),
           ]}
         >
           <ResourcePresetSelect
-            showCustom={baiClient._config.allowCustomResourceAllocation}
-            showMinimumRequired={
-              baiClient._config.allowCustomResourceAllocation
-            }
+            showCustom={loginConfig.allowCustomResourceAllocation}
+            showMinimumRequired={loginConfig.allowCustomResourceAllocation}
             onChange={(value) => {
               runRule({ type: 'user.selectPreset', id: value });
               if (value !== 'custom') validateResource();
@@ -528,10 +566,7 @@ const ResourceAllocationFormItems: React.FC<
           />
         </Form.Item>
       ) : null}
-      {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
-          call site passes no `title`/`extra`/`tabList`, so nothing needs
-          composing around it — only the bottom margin, which stays. */}
-      <Card style={{ marginBottom: token('--spacing-4') }}>
+      <BAICard padding={3} style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>
             prev.allocationPreset !== cur.allocationPreset
@@ -541,11 +576,12 @@ const ResourceAllocationFormItems: React.FC<
           {() => {
             return (
               // getFieldValue('allocationPreset') === 'custom' && (
-              <>
+              // One column: BAICard gaps its children; these items keep their margin.
+              <BAIFlex direction="column" align="stretch">
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
                     name={['resource', 'cpu']}
-                    hidden={!baiClient._config.allowCustomResourceAllocation}
+                    hidden={!loginConfig.allowCustomResourceAllocation}
                     // initialValue={0}
                     label={
                       mergedResourceSlots?.cpu?.human_readable_name || 'CPU'
@@ -614,9 +650,7 @@ const ResourceAllocationFormItems: React.FC<
                           // remaining mark code should be located before max mark code to prevent overlapping when it is same value
                           ...(remaining.cpu && showRemainingWarning
                             ? {
-                                [remaining.cpu]: {
-                                  label: <RemainingMark />,
-                                },
+                                [remaining.cpu]: null,
                               }
                             : {}),
                           ...(resourceLimits.cpu?.min
@@ -627,12 +661,8 @@ const ResourceAllocationFormItems: React.FC<
                             : {}),
                           ...(resourceLimits.cpu?.max
                             ? {
-                                [resourceLimits.cpu?.max]: {
-                                  style: {
-                                    color: token('--color-text-secondary'),
-                                  },
-                                  label: resourceLimits.cpu?.max,
-                                },
+                                [resourceLimits.cpu?.max]:
+                                  resourceLimits.cpu?.max,
                               }
                             : {}),
                         },
@@ -674,13 +704,17 @@ const ResourceAllocationFormItems: React.FC<
                       shouldUpdate={(prev, next) =>
                         prev.resource?.shmem !== next.resource?.shmem
                       }
-                      hidden={!baiClient._config.allowCustomResourceAllocation}
+                      hidden={!loginConfig.allowCustomResourceAllocation}
                     >
                       {() => {
                         return (
                           <Form.Item
                             name={['resource', 'mem']}
                             noStyle
+                            // A noStyle item has no label, so default messages would name the path ("resource,mem").
+                            messageVariables={{
+                              label: t('session.launcher.Memory'),
+                            }}
                             rules={[
                               {
                                 required: true,
@@ -799,9 +833,7 @@ const ResourceAllocationFormItems: React.FC<
                                         remaining.mem,
                                         'g',
                                         3,
-                                      )?.numberFixed]: {
-                                        label: <RemainingMark />,
-                                      },
+                                      )?.numberFixed]: null,
                                     }
                                   : {}),
                               }}
@@ -819,6 +851,7 @@ const ResourceAllocationFormItems: React.FC<
                     </Form.Item>
                     <SharedMemoryFormItems
                       min={resourceLimits.shmem?.min}
+                      max={resourceLimits.shmem?.max}
                       onChangeResourceShmem={(value) => {
                         runRule({
                           type: 'user.setResource',
@@ -844,7 +877,7 @@ const ResourceAllocationFormItems: React.FC<
                       prev.cluster_size !== next.cluster_size
                     );
                   }}
-                  hidden={!baiClient._config.allowCustomResourceAllocation}
+                  hidden={!loginConfig.allowCustomResourceAllocation}
                 >
                   {({ getFieldValue }) => {
                     const currentAcceleratorType = getFieldValue([
@@ -932,6 +965,7 @@ const ResourceAllocationFormItems: React.FC<
                           ['resource', 'acceleratorType'],
                           'cluster_size',
                           ['resource', 'mem'],
+                          ...(extraAcceleratorDependencies ?? []),
                         ]}
                         // Unified-memory slots clear the accelerator field
                         // (it stays empty, not mirrored) and disable direct
@@ -1081,7 +1115,10 @@ const ResourceAllocationFormItems: React.FC<
                                     return Promise.resolve();
                                   },
                                 },
-                                ...(extraAcceleratorRules ?? []),
+                                ...(extraAcceleratorRulesTarget ===
+                                'accelerator'
+                                  ? (extraAcceleratorRules ?? [])
+                                  : []),
                               ]
                         }
                       >
@@ -1094,9 +1131,7 @@ const ResourceAllocationFormItems: React.FC<
                               ...(adjustedRemainingMarkValue &&
                               showRemainingWarning
                                 ? {
-                                    [adjustedRemainingMarkValue]: {
-                                      label: <RemainingMark />,
-                                    },
+                                    [adjustedRemainingMarkValue]: null,
                                   }
                                 : {}),
                               ...(_.isNumber(
@@ -1244,11 +1279,11 @@ const ResourceAllocationFormItems: React.FC<
                     );
                   }}
                 </Form.Item>
-              </>
+              </BAIFlex>
             );
           }}
         </Form.Item>
-      </Card>
+      </BAICard>
       {/* TODO: Support cluster mode */}
       {enableAgentSelect && (
         <Form.Item
@@ -1458,9 +1493,7 @@ const ResourceAllocationFormItems: React.FC<
                             // remaining mark code should be located before max mark code to prevent overlapping when it is same value
                             ...(remainingMarkValue && showRemainingWarning
                               ? {
-                                  [remainingMarkValue]: {
-                                    label: <RemainingMark />,
-                                  },
+                                  [remainingMarkValue]: null,
                                 }
                               : {}),
                             ...(_.isNumber(derivedClusterSizeMaxLimit)
@@ -1517,6 +1550,20 @@ export const getAllocatablePresetIds = (
     //   return !!preset.allocatable;
     // }
 
+    const shmemMax = resourceLimits.shmem?.max;
+    // Same reading as `getPresetResourceFields`: a byte count, 0 meaning automatic.
+    const presetShmem =
+      Number(preset.shared_memory) > 0
+        ? convertToBinaryUnit(preset.shared_memory || 0, 'g', 2)?.value
+        : undefined;
+    if (
+      shmemMax &&
+      presetShmem &&
+      compareNumberWithUnits(presetShmem, shmemMax) > 0
+    ) {
+      return false;
+    }
+
     // Check if all resource slots in the preset are less than or equal to resourceLimits
     // Be careful with the type of values in resourceLimits, they are string or number
     return _.every(preset.resource_slots, (_value, key) => {
@@ -1532,7 +1579,7 @@ export const getAllocatablePresetIds = (
                 resourceLimits[key]?.max,
               ) <= 0;
       } else if (key === 'shmem') {
-        // no need to check shmem
+        // checked from `shared_memory` above
         return true;
       } else if (key === 'cpu') {
         // if cpu resource limit is not defined, it is UNLIMITED

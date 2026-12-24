@@ -4,12 +4,13 @@
  */
 import { ResourcePresetListDeleteMutation } from '../../../__generated__/ResourcePresetListDeleteMutation.graphql';
 import {
-  ResourcePresetListQuery,
+  ResourcePresetListQuery as ResourcePresetListQueryType,
   ResourcePresetListQuery$data,
 } from '../../../__generated__/ResourcePresetListQuery.graphql';
 import { ResourcePresetSettingModalFragment$key } from '../../../__generated__/ResourcePresetSettingModalFragment.graphql';
 import { App } from '../../../app-shim';
 import { reasonMessage } from '../../../helper/mutationError';
+import { useEventWhileMounted } from '../../../hooks';
 import ResourcePresetSettingModal from './ResourcePresetSettingModal';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -19,23 +20,23 @@ import {
   BAIFlex,
   BAINumberWithUnit,
   BAIPropertyFilter,
-  useUpdatableState,
   BAIResourceNumberWithIcon,
   BAINameActionCell,
   BAIDeleteConfirmModal,
   type BAIColumnsType,
+  BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw, Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import React, {
-  Suspense,
-  useDeferredValue,
-  useState,
-  useTransition,
-} from 'react';
+import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import {
+  graphql,
+  useMutation,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
 type ResourcePreset = NonNullable<
   NonNullable<ResourcePresetListQuery$data['resource_presets']>[number]
@@ -44,60 +45,54 @@ type ResourcePreset = NonNullable<
 // Keys of the backend's `_queryorder_colmap` for `resource_presets`; anything
 // else — including from a hand-edited URL — would raise server-side.
 const availableSorterKeys = ['name', 'scaling_group_name'] as const;
-const availableSorterValues = [
+export const availableResourcePresetSorterValues = [
   ...availableSorterKeys,
   ...availableSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
-interface ResourcePresetListProps {}
+export const ResourcePresetListQuery = graphql`
+  query ResourcePresetListQuery($filter: String, $order: String) {
+    resource_presets(filter: $filter, order: $order) {
+      id
+      name
+      resource_slots
+      shared_memory
+      scaling_group_name
+      ...ResourcePresetSettingModalFragment
+    }
+  }
+`;
 
-const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
+interface ResourcePresetListProps {
+  queryRef: PreloadedQuery<ResourcePresetListQueryType>;
+  onReload: (
+    variables: ResourcePresetListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
+}
+
+const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
+  queryRef,
+  onReload,
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const [isRefetchPending, startRefetchTransition] = useTransition();
-  const [resourcePresetsFetchKey, updateResourcePresetsFetchKey] =
-    useUpdatableState('initial-fetch');
   const [editingResourcePreset, setEditingResourcePreset] =
     useState<ResourcePresetSettingModalFragment$key | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [deletingPresetId, setDeletingPresetId] = useState<string | null>(null);
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      filter: parseAsString,
-      order: parseAsStringLiteral(availableSorterValues),
-    },
-    { history: 'replace' },
+  const variables = queryRef.variables;
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
+  const refreshList = useEventWhileMounted(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 
-  const queryVariables = {
-    filter: queryParams.filter || undefined,
-    order: queryParams.order || undefined,
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-
-  const { resource_presets } = useLazyLoadQuery<ResourcePresetListQuery>(
-    graphql`
-      query ResourcePresetListQuery($filter: String, $order: String) {
-        resource_presets(filter: $filter, order: $order) {
-          id
-          name
-          resource_slots
-          shared_memory
-          scaling_group_name
-          ...ResourcePresetSettingModalFragment
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchPolicy:
-        resourcePresetsFetchKey === 'initial-fetch'
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: resourcePresetsFetchKey,
-    },
+  const { resource_presets } = usePreloadedQuery<ResourcePresetListQueryType>(
+    ResourcePresetListQuery,
+    deferredQueryRef,
   );
   const presets = filterOutNullAndUndefined(resource_presets);
 
@@ -200,9 +195,9 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
               type: 'string',
             },
           ]}
-          value={queryParams.filter ?? undefined}
+          value={variables.filter ?? undefined}
           onChange={(value) => {
-            setQueryParams({ filter: value || null });
+            onReload({ ...variables, filter: value || undefined });
           }}
         />
         <BAIFlex
@@ -215,11 +210,9 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
             label={t('button.Refresh')}
             tooltip={t('button.Refresh')}
             icon={<RotateCw size="1em" />}
-            isLoading={isRefetchPending}
+            isLoading={isPending}
             onClick={() => {
-              startRefetchTransition(() => {
-                updateResourcePresetsFetchKey();
-              });
+              refreshList();
             }}
           />
           <Button
@@ -237,12 +230,10 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
         rowKey="id"
         dataSource={presets}
         columns={columns}
-        loading={deferredQueryVariables !== queryVariables}
-        order={queryParams.order}
+        loading={isPending}
+        order={variables.order}
         onChangeOrder={(order) => {
-          setQueryParams({
-            order: order as (typeof availableSorterValues)[number] | null,
-          });
+          onReload({ ...variables, order: order ?? undefined });
         }}
       />
       <BAIDeleteConfirmModal
@@ -269,9 +260,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
                 message.error(reasonMessage(errors));
               } else {
                 message.success(t('resourcePreset.Deleted'));
-                startRefetchTransition(() => {
-                  updateResourcePresetsFetchKey();
-                });
+                refreshList();
                 setDeletingPresetId(null);
               }
             },
@@ -283,20 +272,19 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
         onCancel={() => setDeletingPresetId(null)}
       />
       <Suspense fallback={null}>
-        <ResourcePresetSettingModal
-          resourcePresetFrgmt={editingResourcePreset}
-          open={!!editingResourcePreset || isCreating}
-          unmountOnClose
-          onRequestClose={(success) => {
-            setEditingResourcePreset(null);
-            setIsCreating(false);
-            if (success) {
-              startRefetchTransition(() => {
-                updateResourcePresetsFetchKey();
-              });
-            }
-          }}
-        />
+        <BAIUnmountAfterClose>
+          <ResourcePresetSettingModal
+            resourcePresetFrgmt={editingResourcePreset}
+            open={!!editingResourcePreset || isCreating}
+            onRequestClose={(success) => {
+              setEditingResourcePreset(null);
+              setIsCreating(false);
+              if (success) {
+                refreshList();
+              }
+            }}
+          />
+        </BAIUnmountAfterClose>
       </Suspense>
     </BAIFlex>
   );

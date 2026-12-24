@@ -11,13 +11,13 @@
 import { FolderExplorerHeaderV2Fragment$key } from '../__generated__/FolderExplorerHeaderV2Fragment.graphql';
 import { ProjectContextOrNull } from '../types/projectContext';
 import EditableVFolderNameV2 from './EditableVFolderNameV2';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import FileBrowserButtonV2 from './FileBrowserButtonV2';
 import SFTPServerButtonV2 from './SFTPServerButtonV2';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import { HStack } from '@lablup/ui-common/Stack';
 import { BAISkeleton, useBAIBreakpoint } from 'backend.ai-ui';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, useFragment } from 'react-relay';
 
 interface FolderExplorerHeaderV2Props {
@@ -32,6 +32,9 @@ interface FolderExplorerHeaderV2Props {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the matching button is disabled and shows this as its reason. */
+  fileBrowserDisabledReason?: string;
+  sftpDisabledReason?: string;
 }
 
 const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
@@ -39,6 +42,8 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   titleStyle,
   project,
   noProjectTooltip,
+  fileBrowserDisabledReason,
+  sftpDisabledReason,
 }) => {
   'use memo';
 
@@ -126,22 +131,30 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
       >
         {vfolderNode && !vfolderNode?.unmanagedPath ? (
           <Suspense fallback={<BAISkeleton variant="button" />}>
-            <ErrorBoundaryWithNullFallback>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <FileBrowserButtonV2
                 vfolderNodeFrgmt={vfolderNode}
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={fileBrowserDisabledReason}
               />
-            </ErrorBoundaryWithNullFallback>
-            <ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <SFTPServerButtonV2
                 vfolderNodeFrgmt={vfolderNode}
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={sftpDisabledReason}
               />
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
           </Suspense>
         ) : null}
       </HStack>

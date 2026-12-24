@@ -23,18 +23,18 @@ import {
 } from '../../../hooks';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type {
   SessionLauncherFormValue,
   SessionLauncherStepKey,
 } from '../SessionLauncherPage';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import { Heading } from '@lablup/ui-common/Heading';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIImageMetaIcon,
@@ -117,6 +117,7 @@ const SessionLauncherPreview: React.FC<{
   const { t } = useTranslation();
   const form = Form.useFormInstance<SessionLauncherFormValue>();
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const sessionType = Form.useWatch('sessionType', { form, preserve: true });
   const currentProject = useCurrentProjectValue();
   const mountableHosts = useMountableStorageHosts(currentProjectId);
@@ -204,17 +205,17 @@ const SessionLauncherPreview: React.FC<{
         }}
       >
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('session.SessionType')}>
+          <BAIMetadataListItem label={t('session.SessionType')}>
             {getSessionTypeLabel(t, form.getFieldValue('sessionType'))}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {!_.isEmpty(form.getFieldValue('sessionName')) && (
-            <MetadataListItem label={t('session.launcher.SessionName')}>
+            <BAIMetadataListItem label={t('session.launcher.SessionName')}>
               {form.getFieldValue('sessionName')}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
           {sessionType === 'batch' && (
             <>
-              <MetadataListItem label={t('session.launcher.StartUpCommand')}>
+              <BAIMetadataListItem label={t('session.launcher.StartUpCommand')}>
                 {form.getFieldValue(['batch', 'command']) ? (
                   <SourceCodeView language="shell">
                     {form.getFieldValue(['batch', 'command'])}
@@ -222,8 +223,10 @@ const SessionLauncherPreview: React.FC<{
                 ) : (
                   <Text color="secondary">{t('general.None')}</Text>
                 )}
-              </MetadataListItem>
-              <MetadataListItem label={t('session.launcher.SessionStartTime')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('session.launcher.SessionStartTime')}
+              >
                 {form.getFieldValue(['batch', 'scheduleDate']) ? (
                   dayjs(form.getFieldValue(['batch', 'scheduleDate'])).format(
                     'LLL (Z)',
@@ -231,8 +234,8 @@ const SessionLauncherPreview: React.FC<{
                 ) : (
                   <Text color="secondary">{t('general.None')}</Text>
                 )}
-              </MetadataListItem>
-              <MetadataListItem
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
                 label={t('session.launcher.BatchJobTimeoutDuration')}
               >
                 {form.getFieldValue(['batch', 'timeout']) ? (
@@ -246,7 +249,7 @@ const SessionLauncherPreview: React.FC<{
                 ) : (
                   <Text color="secondary">{t('general.None')}</Text>
                 )}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </>
           )}
         </BAIMetadataList>
@@ -276,14 +279,16 @@ const SessionLauncherPreview: React.FC<{
         }}
       >
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('session.launcher.Project')}>
+          <BAIMetadataListItem label={t('session.launcher.Project')}>
             {currentProject.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('general.Image')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('general.Image')}>
             <SessionLauncherImageRow />
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {form.getFieldValue('envvars')?.length > 0 && (
-            <MetadataListItem label={t('session.launcher.EnvironmentVariable')}>
+            <BAIMetadataListItem
+              label={t('session.launcher.EnvironmentVariable')}
+            >
               {form.getFieldValue('envvars')?.length ? (
                 <SourceCodeView language={'shell'}>
                   {_.map(
@@ -295,7 +300,7 @@ const SessionLauncherPreview: React.FC<{
               ) : (
                 <Text color="secondary">-</Text>
               )}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
@@ -348,12 +353,12 @@ const SessionLauncherPreview: React.FC<{
           )}
 
           <BAIMetadataList columns={2}>
-            <MetadataListItem label={t('general.ResourceGroup')}>
+            <BAIMetadataListItem label={t('general.ResourceGroup')}>
               {form.getFieldValue('resourceGroup') || (
                 <Text color="secondary">{t('general.None')}</Text>
               )}
-            </MetadataListItem>
-            <MetadataListItem
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
               label={t('session.launcher.ResourceAllocationPerContainer')}
             >
               <BAIFlex
@@ -371,25 +376,27 @@ const SessionLauncherPreview: React.FC<{
                   resource={form.getFieldValue('resource')}
                 />
               </BAIFlex>
-            </MetadataListItem>
-            {!baiClient?._config?.hideAgents && (
-              <MetadataListItem label={t('session.launcher.AgentNode')}>
+            </BAIMetadataListItem>
+            {!loginConfig.hideAgents && (
+              <BAIMetadataListItem label={t('session.launcher.AgentNode')}>
                 {_.castArray(form.getFieldValue('agent')).join(', ') ||
                   t('session.launcher.AutoSelect')}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
-            <MetadataListItem label={t('session.launcher.NumberOfContainer')}>
+            <BAIMetadataListItem
+              label={t('session.launcher.NumberOfContainer')}
+            >
               {form.getFieldValue('cluster_size') === 1
                 ? form.getFieldValue('num_of_sessions')
                 : form.getFieldValue('cluster_size')}
-            </MetadataListItem>
-            <MetadataListItem label={t('session.launcher.ClusterMode')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.launcher.ClusterMode')}>
               {form.getFieldValue('cluster_mode') === 'single-node'
                 ? t('session.launcher.SingleNode')
                 : t('session.launcher.MultiNode')}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
-          <Card padding={3}>
+          <BAICard padding={3}>
             <BAIFlex direction="column" align="stretch" gap="xs">
               <Heading level={6}>
                 {t('session.launcher.TotalAllocation')}
@@ -405,7 +412,7 @@ const SessionLauncherPreview: React.FC<{
                 />
               </BAIFlex>
             </BAIFlex>
-          </Card>
+          </BAICard>
         </BAIFlex>
       </BAICard>
       <BAICard
@@ -473,7 +480,7 @@ const SessionLauncherPreview: React.FC<{
           )}
           {autoMountedFolders.length > 0 ? (
             <BAIMetadataList columns="single">
-              <MetadataListItem label={t('data.AutomountFolders')}>
+              <BAIMetadataListItem label={t('data.AutomountFolders')}>
                 <BAIFlex gap="xs" wrap="wrap">
                   {_.map(autoMountedFolders, (folder) => (
                     <BAILink
@@ -484,7 +491,7 @@ const SessionLauncherPreview: React.FC<{
                     </BAILink>
                   ))}
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           ) : null}
         </BAIFlex>
@@ -500,7 +507,7 @@ const SessionLauncherPreview: React.FC<{
         }}
       >
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('session.launcher.PreOpenPortTitle')}>
+          <BAIMetadataListItem label={t('session.launcher.PreOpenPortTitle')}>
             <BAIFlex direction="row" gap="xs" style={{ flex: 1 }} wrap="wrap">
               {_.sortBy(form.getFieldValue('ports'), (v) => parseInt(v)).map(
                 (v, idx) => (
@@ -515,7 +522,7 @@ const SessionLauncherPreview: React.FC<{
                 <Text color="secondary">{t('general.None')}</Text>
               ) : null}
             </BAIFlex>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
     </>

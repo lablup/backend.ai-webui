@@ -1,287 +1,159 @@
 // spec: e2e/.agent-output/test-plan-start-dashboard.md
 // The Start page is retired (#10584): its five actions are member dashboard
 // cards, and `/start` redirects to the dashboard keeping the query string.
+import { purgeVFoldersByNameViaApi } from '../../utils/admin-api';
 import { StartPage } from '../../utils/classes/common/StartPage';
 import { FolderCreationModal } from '../../utils/classes/vfolder/FolderCreationModal';
-import { skipUnlessClientConfig } from '../../utils/feature-gate-util';
+import { skipUnlessWebUISetting } from '../../utils/feature-gate-util';
 import {
+  getVFolderRow,
   loginAsAdmin,
   loginAsUser,
-  moveToTrashAndVerify,
-  deleteForeverAndVerifyFromTrash,
-  getVFolderRow,
-  navigateTo,
 } from '../../utils/test-util';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-// Timeout for card/widget visibility checks - the dashboard board loads items
-// asynchronously after GraphQL queries, which may be slow when multiple workers
-// run in parallel.
+// Board items load after their GraphQL queries, slowly under parallel workers.
 const CARD_TIMEOUT = 30_000;
+
+const START_CARD_TITLES = [
+  'Create New Storage Folder',
+  'Start Interactive Session',
+  'Start Batch Session',
+  'Start From URL',
+];
+
+function boardItem(page: Page, title: string) {
+  return page.locator('.uic-board-item').filter({ hasText: title });
+}
+
+async function expectStartCards(page: Page) {
+  for (const title of START_CARD_TITLES) {
+    await expect(boardItem(page, title)).toBeVisible({ timeout: CARD_TIMEOUT });
+  }
+}
 
 test.describe(
   'Start items on the dashboard',
   { tag: ['@regression', '@start', '@dashboard', '@functional'] },
   () => {
-    // -----------------------------------------------------------------------
-    // 1. Card Rendering
-    // -----------------------------------------------------------------------
     test.describe('Card Rendering', () => {
-      test('Admin can see all expected Start cards on the dashboard', async ({
+      test('Admin can see all expected Start cards as draggable board items', async ({
         page,
         request,
       }) => {
-        // 1. Login as admin and open the dashboard
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
+        await loginAsAdmin(page, request, { path: 'dashboard' });
+        await expectStartCards(page);
 
-        // 2. Verify the "Create New Storage Folder" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Create New Storage Folder' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 3. Verify the "Start Interactive Session" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Start Interactive Session' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 4. Verify the "Start Batch Session" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Start Batch Session' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 5. Verify the "Start From URL" card is visible
-        await expect(
-          page.locator('.uic-board-item').filter({ hasText: 'Start From URL' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
+        await test.step('the board has draggable cards', async () => {
+          const cards = page.locator('.uic-board-item');
+          expect(await cards.count()).toBeGreaterThanOrEqual(2);
+          await expect(
+            page.locator('.uic-board-item__drag-handle').first(),
+          ).toBeVisible();
+        });
       });
 
       test('User can see all expected Start cards on the dashboard', async ({
         page,
         request,
       }) => {
-        // 1. Login as regular user and open the dashboard
-        await loginAsUser(page, request);
-        await navigateTo(page, 'dashboard');
-
-        // 2. Verify the "Create New Storage Folder" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Create New Storage Folder' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 3. Verify the "Start Interactive Session" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Start Interactive Session' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 4. Verify the "Start Batch Session" card is visible
-        await expect(
-          page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Start Batch Session' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 5. Verify the "Start From URL" card is visible
-        await expect(
-          page.locator('.uic-board-item').filter({ hasText: 'Start From URL' }),
-        ).toBeVisible({ timeout: CARD_TIMEOUT });
+        await loginAsUser(page, request, { path: 'dashboard' });
+        await expectStartCards(page);
       });
     });
 
-    // -----------------------------------------------------------------------
-    // 2. Create Folder Action
-    // -----------------------------------------------------------------------
     test.describe('Create Folder Action', () => {
-      test('Admin can open the Create Folder modal from the dashboard', async ({
+      const folderName = `e2e-start-folder-${Date.now()}`;
+
+      test.afterEach(async () => {
+        await purgeVFoldersByNameViaApi([folderName]);
+      });
+
+      test('Admin can create a folder from the Start card and be redirected to the Data page', async ({
         page,
         request,
       }) => {
-        // 1. Login as admin and open the dashboard
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
+        await loginAsAdmin(page, request, { path: 'dashboard' });
 
-        // 2. Locate the "Create New Storage Folder" card and click the "Create Folder" button
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Create New Storage Folder' });
-        await card.getByRole('button', { name: 'Create Folder' }).click();
-
-        // 3. Verify the "Create Folder" modal opens
+        await boardItem(page, 'Create New Storage Folder')
+          .getByRole('button', { name: 'Create Folder' })
+          .click();
         const modal = new FolderCreationModal(page);
         await modal.modalToBeVisible();
-
-        // 4. Verify the folder name input field is visible
         await expect(page.getByLabel('Folder name')).toBeVisible();
 
-        // 5. Close the modal without submitting
-        await page
-          .getByRole('dialog')
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-        await expect(page.getByRole('dialog')).not.toBeVisible();
-      });
-
-      test.describe('Folder creation with cleanup', () => {
-        // Set longer timeout because cleanup (moveToTrash + deleteForever) can be slow
-        // when running in parallel with other tests.
-        test.setTimeout(180_000);
-
-        const folderName = `e2e-start-folder-${Date.now()}`;
-        let folderCreated = false;
-
-        test.afterEach(async ({ page }) => {
-          if (folderCreated) {
-            try {
-              await moveToTrashAndVerify(page, folderName, 'data', {
-                skipTrashVerify: true,
-              });
-              await deleteForeverAndVerifyFromTrash(page, folderName);
-            } catch {
-              /* ignore cleanup errors */
-            }
-            folderCreated = false;
-          }
+        await test.step('an empty name is rejected', async () => {
+          await (await modal.getCreateButton()).click();
+          await expect(
+            page
+              .getByRole('dialog')
+              .getByText(/Please enter folder name|required/i),
+          ).toBeVisible();
         });
 
-        test('Admin can create a folder from the Start page and be redirected to the Data page', async ({
-          page,
-          request,
-        }) => {
-          // 1. Login as admin and open the dashboard
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'dashboard');
+        await test.step('Cancel closes the modal', async () => {
+          await page
+            .getByRole('dialog')
+            .getByRole('button', { name: 'Cancel' })
+            .click();
+          await expect(page.getByRole('dialog')).not.toBeVisible();
+        });
 
-          // 2. Click the "Create Folder" button on the "Create New Storage Folder" card
-          const card = page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Create New Storage Folder' });
-          await card.getByRole('button', { name: 'Create Folder' }).click();
-
-          // 3. Fill in the folder name field with a unique test name
-          const modal = new FolderCreationModal(page);
+        await test.step('create the folder and land on the Data page', async () => {
+          await boardItem(page, 'Create New Storage Folder')
+            .getByRole('button', { name: 'Create Folder' })
+            .click();
           await modal.modalToBeVisible();
           await modal.fillFolderName(folderName);
-
-          // 4. Click the "Create" button in the modal
-          // Before submit: the mutation may succeed even if submit() then throws.
-          folderCreated = true;
           await modal.submit();
-
-          // 5. Verify the modal closes and browser URL changes to /data
           await modal.waitForClosed();
           await expect(page).toHaveURL(/\/data/);
-
-          // 6. Verify the newly created folder appears in the Data page list
           await expect(getVFolderRow(page, folderName)).toBeVisible({
             timeout: 10_000,
           });
         });
       });
-
-      test('Admin sees validation error when submitting Create Folder modal with empty name', async ({
-        page,
-        request,
-      }) => {
-        // 1. Login as admin and open the dashboard
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
-
-        // 2. Click the "Create Folder" button on the "Create New Storage Folder" card
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Create New Storage Folder' });
-        await card.getByRole('button', { name: 'Create Folder' }).click();
-
-        // 3. Leave the folder name field empty and click the "Create" button
-        const modal = new FolderCreationModal(page);
-        await modal.modalToBeVisible();
-        await (await modal.getCreateButton()).click();
-
-        // 4. Verify a validation error message appears near the folder name field
-        await expect(
-          page
-            .getByRole('dialog')
-            .getByText(/Please enter folder name|required/i),
-        ).toBeVisible();
-
-        // 5. Modal remains open - close it
-        await page
-          .getByRole('dialog')
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
     });
 
-    // -----------------------------------------------------------------------
-    // 3. Start Session Navigation
-    // -----------------------------------------------------------------------
     test.describe('Start Session Navigation', () => {
       test.beforeEach(async ({ page, request }) => {
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
+        await loginAsAdmin(page, request, { path: 'dashboard' });
       });
 
-      test('Admin can navigate to the Session Launcher from the "Start Interactive Session" card', async ({
+      test('Admin can open the Session Launcher from the interactive and batch session cards', async ({
         page,
       }) => {
-        // 1. Locate the "Start Interactive Session" card and click "Start Session"
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Start Interactive Session' });
-        await card.getByRole('button', { name: 'Start Session' }).click();
-
-        // 2. Verify the URL changes to /session/start
+        await boardItem(page, 'Start Interactive Session')
+          .getByRole('button', { name: 'Start Session' })
+          .click();
         await expect(page).toHaveURL(/\/session\/start/);
-      });
+        await expect(page).not.toHaveURL(/sessionType.*batch/);
 
-      test('Admin can navigate to the Session Launcher in batch mode from the "Start Batch Session" card', async ({
-        page,
-      }) => {
-        // 1. Locate the "Start Batch Session" card and click "Start Session"
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Start Batch Session' });
-        await card.getByRole('button', { name: 'Start Session' }).click();
-
-        // 2. Verify the URL changes to /session/start with batch sessionType
-        await expect(page).toHaveURL(/\/session\/start/);
-        await expect(page).toHaveURL(/sessionType.*batch|batch.*sessionType/);
+        await test.step('the batch card opens the launcher in batch mode', async () => {
+          await page.goBack();
+          await boardItem(page, 'Start Batch Session')
+            .getByRole('button', { name: 'Start Session' })
+            .click({ timeout: CARD_TIMEOUT });
+          await expect(page).toHaveURL(/\/session\/start/);
+          await expect(page).toHaveURL(/sessionType.*batch|batch.*sessionType/);
+        });
       });
 
       test('Admin can open the Create Deployment modal from the "Start Deployment" card', async ({
         page,
       }) => {
         const startPage = new StartPage(page);
-
-        // Declarative config gate (FR-3112): the "Start Deployment" card
-        // (formerly titled "Start Model Service") is rendered only when
-        // `enableModelFolders = true` in config.toml (the catalog locks the
-        // `start.deployment` card otherwise).
-        await skipUnlessClientConfig(
+        // FR-3112: the card renders only with the `enableModelFolders` System Setting on.
+        await skipUnlessWebUISetting(
           page,
           'enableModelFolders',
-          'Start Deployment card requires `enableModelFolders = true` in config.toml',
+          'Start Deployment card requires the `enableModelFolders` System Setting',
         );
 
-        // 1. The config enables the feature — the card MUST be present; absence is a failure.
         const card = startPage.getDeploymentCard();
         await expect(card).toBeVisible({ timeout: CARD_TIMEOUT });
-
-        // 2. Click the "Create Deployment" button within the card (renamed
-        // from "Start Service").
         await startPage.getCreateDeploymentButton(card).click();
 
-        // 3. The card opens the Create Deployment modal in place of navigating.
         await expect(
           page.getByRole('dialog').filter({ hasText: 'Create Deployment' }),
         ).toBeVisible();
@@ -289,171 +161,77 @@ test.describe(
       });
     });
 
-    // -----------------------------------------------------------------------
-    // 4. Start From URL Modal
-    // -----------------------------------------------------------------------
     test.describe('Start From URL Modal', () => {
-      test.beforeEach(async ({ page, request }) => {
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
-      });
-
-      test('Admin can open the "Start From URL" modal from the dashboard', async ({
+      test('Admin can open the "Start From URL" modal and switch between its tabs', async ({
         page,
+        request,
       }) => {
-        // 1. Locate the "Start From URL" card and click the "Start Now" button
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Start From URL' });
-        await card.getByRole('button', { name: 'Start Now' }).click();
+        await loginAsAdmin(page, request, { path: 'dashboard' });
+        await boardItem(page, 'Start From URL')
+          .getByRole('button', { name: 'Start Now' })
+          .click({ timeout: CARD_TIMEOUT });
 
-        // 2. Verify the "Start From URL" modal opens
         const modal = page
           .getByRole('dialog')
           .filter({ hasText: 'Start From URL' });
         await expect(modal).toBeVisible();
 
-        // 3. Verify three tabs are visible. `BAITabs`/`BAITabList` renders
-        // Astryx `TabList` items as plain `<button>`s (class `astryx-tab`)
-        // inside a `navigation "Tabs"` landmark, not `role="tab"` — scope
-        // through that landmark to avoid matching the modal's other buttons.
+        // `BAITabList` renders plain `<button>`s in `nav[aria-label="Tabs"]`;
+        // the active one carries `aria-current="true"`.
         const tabs = modal.getByRole('navigation', { name: 'Tabs' });
-        await expect(
-          tabs.getByRole('button', { name: /Import Notebook/i }),
-        ).toBeVisible();
-        await expect(
-          tabs.getByRole('button', { name: /Import GitHub Repository/i }),
-        ).toBeVisible();
-        await expect(
-          tabs.getByRole('button', { name: /Import GitLab Repository/i }),
-        ).toBeVisible();
+        const notebookTab = tabs.getByRole('button', {
+          name: /Import Notebook/i,
+        });
+        const githubTab = tabs.getByRole('button', {
+          name: /Import GitHub Repository/i,
+        });
+        const gitlabTab = tabs.getByRole('button', {
+          name: /Import GitLab Repository/i,
+        });
+        await expect(notebookTab).toBeVisible();
+        await expect(githubTab).toBeVisible();
+        await expect(gitlabTab).toBeVisible();
+        await expect(notebookTab).toHaveAttribute('aria-current', 'true');
 
-        // 4. Verify the "Import Notebook" tab is active by default. The
-        // active tab carries `aria-current="true"` (no `aria-selected`).
-        await expect(
-          tabs.getByRole('button', { name: /Import Notebook/i }),
-        ).toHaveAttribute('aria-current', 'true');
+        await test.step('switch between the tabs', async () => {
+          await githubTab.click();
+          await expect(githubTab).toHaveAttribute('aria-current', 'true');
+          await gitlabTab.click();
+          await expect(gitlabTab).toHaveAttribute('aria-current', 'true');
+          await notebookTab.click();
+          await expect(notebookTab).toHaveAttribute('aria-current', 'true');
+        });
 
-        // 5. Close the modal
-        await page
-          .getByRole('dialog')
-          .getByRole('button', { name: 'close' })
-          .click();
+        await modal.getByRole('button', { name: 'close' }).click();
         await expect(modal).not.toBeVisible();
-      });
-
-      test('Admin can switch between tabs in the Start From URL modal', async ({
-        page,
-      }) => {
-        // 1. Open the Start From URL modal
-        const card = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Start From URL' });
-        await card.getByRole('button', { name: 'Start Now' }).click();
-        const modal = page
-          .getByRole('dialog')
-          .filter({ hasText: 'Start From URL' });
-        await expect(modal).toBeVisible();
-        const tabs = modal.getByRole('navigation', { name: 'Tabs' });
-
-        // 2. Click the "Import GitHub Repository" tab
-        await tabs
-          .getByRole('button', { name: /Import GitHub Repository/i })
-          .click();
-
-        // 3. Verify the GitHub tab is active
-        await expect(
-          tabs.getByRole('button', { name: /GitHub/i }),
-        ).toHaveAttribute('aria-current', 'true');
-
-        // 4. Click the "Import GitLab Repository" tab
-        await tabs
-          .getByRole('button', { name: /Import GitLab Repository/i })
-          .click();
-
-        // 5. Verify the GitLab tab is active
-        await expect(
-          tabs.getByRole('button', { name: /GitLab/i }),
-        ).toHaveAttribute('aria-current', 'true');
-
-        // 6. Click the "Import Notebook" tab to return to default
-        await tabs.getByRole('button', { name: /Import Notebook/i }).click();
-
-        // 7. Verify the notebook tab is active
-        await expect(
-          tabs.getByRole('button', { name: /Import Notebook/i }),
-        ).toHaveAttribute('aria-current', 'true');
-
-        // 8. Close the modal
-        await page
-          .getByRole('dialog')
-          .getByRole('button', { name: 'close' })
-          .click();
       });
 
       test('Admin can open the Start From URL modal pre-filled via query parameters', async ({
         page,
+        request,
       }) => {
-        // 1. Open the legacy /start link with type=url and data query params;
-        //    it redirects to the dashboard, which opens the import modal
+        // The legacy /start link redirects to the dashboard, which opens the modal.
         const notebookUrl =
           'https://github.com/example/repo/blob/main/notebook.ipynb';
         const data = JSON.stringify({ url: notebookUrl });
-        await navigateTo(
-          page,
-          `start?type=url&data=${encodeURIComponent(data)}`,
-        );
+        await loginAsAdmin(page, request, {
+          path: `start?type=url&data=${encodeURIComponent(data)}`,
+        });
 
-        // 2. Verify the "Start From URL" modal opens automatically. The modal
-        // is driven by the query params on first render, so it can lag a
-        // plain navigation by more than the default expect timeout — and the
-        // dialog carries "Start From URL" as its accessible name, so match on
-        // that rather than filtering the whole dialog by text.
+        // Opened from the query on first render, so it can lag the navigation.
         const modal = page.getByRole('dialog', { name: 'Start From URL' });
         await expect(modal).toBeVisible({ timeout: 20000 });
 
-        // 3. Verify the "Import Notebook" tab is active
         const tabs = modal.getByRole('navigation', { name: 'Tabs' });
         await expect(
           tabs.getByRole('button', { name: /Import Notebook/i }),
         ).toHaveAttribute('aria-current', 'true');
-
-        // 4. Verify the URL input field is pre-filled with the notebook URL
-        const urlInput = page.getByRole('dialog').getByRole('textbox').first();
-        await expect(urlInput).toHaveValue(notebookUrl);
-
-        // 5. Verify the redirect landed on the dashboard and the deep link was cleared
+        await expect(modal.getByRole('textbox').first()).toHaveValue(
+          notebookUrl,
+        );
         await expect(page).toHaveURL(/\/dashboard(?!\?type)/);
 
-        // 6. Close the modal
-        await page
-          .getByRole('dialog')
-          .getByRole('button', { name: 'close' })
-          .click();
-      });
-    });
-
-    // -----------------------------------------------------------------------
-    // 5. Board Layout (smoke test - verify board and drag handles exist)
-    // -----------------------------------------------------------------------
-    test.describe('Board Layout', () => {
-      test('Admin can see draggable cards on the dashboard board', async ({
-        page,
-        request,
-      }) => {
-        // 1. Login as admin and open the dashboard
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'dashboard');
-
-        // 2. Verify at least two cards are visible
-        const cards = page.locator('.uic-board-item');
-        await expect(cards.first()).toBeVisible({ timeout: CARD_TIMEOUT });
-        const cardCount = await cards.count();
-        expect(cardCount).toBeGreaterThanOrEqual(2);
-
-        // 3. Verify drag handles exist on board items
-        const dragHandles = page.locator('.uic-board-item__drag-handle');
-        await expect(dragHandles.first()).toBeVisible();
+        await modal.getByRole('button', { name: 'close' }).click();
       });
     });
   },

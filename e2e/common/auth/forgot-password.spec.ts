@@ -99,25 +99,50 @@ test.describe('Forgot password email modal', () => {
   });
 
   test(
-    'User can open the forgot password modal from login page',
+    'User can open the forgot password modal, is stopped by an empty or invalid email, and can close it',
     { tag: ['@regression', '@auth', '@functional', '@smoke'] },
     async ({ page }) => {
-      // 1. Verify "Forgot password?" text is visible on the login page
-      await expect(page.getByText('Forgot password?')).toBeVisible({
-        timeout: 10_000,
+      const dialog = page.getByRole('dialog', {
+        name: 'Send change password email',
+      });
+      const emailInput = page.getByRole('textbox', {
+        name: 'Email',
+        exact: true,
       });
 
-      // 2. Click "Change" link to open the ChangePasswordEmailModal
-      await openForgotPasswordModal(page);
+      await test.step('open the modal from the login page', async () => {
+        await expect(page.getByText('Forgot password?')).toBeVisible({
+          timeout: 10_000,
+        });
+        await openForgotPasswordModal(page);
+        await expect(emailInput).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+      });
 
-      // 3. Verify modal title, email input, and Send button are all present
-      await expect(
-        page.getByRole('dialog', { name: 'Send change password email' }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('textbox', { name: 'Email', exact: true }),
-      ).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+      await test.step('cannot submit without an email', async () => {
+        await page.getByRole('button', { name: 'Send' }).click();
+        // `ChangePasswordEmailModal` renders its field through `BAIFormItem`.
+        await expect(
+          page.locator('.uic-form-item__explain-error').first(),
+        ).toBeVisible({ timeout: 10_000 });
+      });
+
+      await test.step('cannot submit an invalid email format', async () => {
+        await emailInput.fill('not-an-email');
+        await page.getByRole('button', { name: 'Send' }).click();
+        await expect(page.getByText('Invalid email address')).toBeVisible({
+          timeout: 10_000,
+        });
+      });
+
+      await test.step('close the modal and return to the login form', async () => {
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog).toBeHidden({ timeout: 10_000 });
+        await expect(page.getByLabel('Email or Username')).toBeVisible();
+        await expect(
+          page.getByLabel('Password', { exact: true }),
+        ).toBeVisible();
+      });
     },
   );
 
@@ -192,67 +217,6 @@ test.describe('Forgot password email modal', () => {
   );
 
   test(
-    'User cannot submit without email',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Open the forgot password modal
-      await openForgotPasswordModal(page);
-
-      // 2. Click Send without entering any email
-      await page.getByRole('button', { name: 'Send' }).click();
-
-      // 3. Verify form validation error appears and no API call is attempted.
-      // `LoginFormPanel.tsx`'s `ChangePasswordEmailModal` renders its field
-      // via `BAIFormItem`, whose error line carries
-      // `uic-form-item__explain-error` (`BAIFormItem.tsx`).
-      await expect(
-        page.locator('.uic-form-item__explain-error').first(),
-      ).toBeVisible({ timeout: 10_000 });
-    },
-  );
-
-  test(
-    'User cannot submit with invalid email format',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Open the forgot password modal
-      await openForgotPasswordModal(page);
-
-      // 2. Enter an invalid email format
-      await page
-        .getByRole('textbox', { name: 'Email', exact: true })
-        .fill('not-an-email');
-
-      // 3. Click the Send button
-      await page.getByRole('button', { name: 'Send' }).click();
-
-      // 4. Verify email validation error appears
-      await expect(page.getByText('Invalid email address')).toBeVisible({
-        timeout: 10_000,
-      });
-    },
-  );
-
-  test(
-    'User can close the modal and return to login form',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Open the forgot password modal
-      await openForgotPasswordModal(page);
-
-      // 2. Click Cancel to close the modal
-      await page.getByRole('button', { name: 'Cancel' }).click();
-
-      // 3. Verify the modal closes and login form is still accessible
-      await expect(
-        page.getByRole('dialog', { name: 'Send change password email' }),
-      ).toBeHidden({ timeout: 10_000 });
-      await expect(page.getByLabel('Email or Username')).toBeVisible();
-      await expect(page.getByLabel('Password')).toBeVisible();
-    },
-  );
-
-  test(
     '"Forgot password?" link is hidden when config is disabled',
     { tag: ['@regression', '@auth', '@functional'] },
     async ({ page, request }) => {
@@ -286,83 +250,75 @@ test.describe('Change password page', () => {
   });
 
   test(
-    'User sees the password change form with a valid token',
+    'User sees the password change form with a valid token and cannot submit empty, weak or mismatched passwords',
     { tag: ['@regression', '@auth', '@functional', '@smoke'] },
     async ({ page }) => {
-      // 1. Navigate directly to the change-password page with a token in the URL
-      await page.goto(changePasswordUrl);
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible({
-        timeout: 10_000,
+      const dialog = page.getByRole('dialog', { name: 'Change Password' });
+      const emailInput = page.getByRole('textbox', {
+        name: 'Enter email address',
+      });
+      const passwordInput = page.getByRole('textbox', {
+        name: 'New Password',
+        exact: true,
+      });
+      const confirmInput = page.getByRole('textbox', {
+        name: 'New password (again)',
       });
 
-      // 2. Verify all form fields and the Update button are visible
-      await expect(
-        page.getByRole('textbox', { name: 'Enter email address' }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('textbox', { name: 'New Password', exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('textbox', { name: 'New password (again)' }),
-      ).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Update' })).toBeVisible();
+      await test.step('see the form with a valid token', async () => {
+        await page.goto(changePasswordUrl);
+        await expect(dialog).toBeVisible({ timeout: 10_000 });
+        await expect(emailInput).toBeVisible();
+        await expect(passwordInput).toBeVisible();
+        await expect(confirmInput).toBeVisible();
+        await expect(
+          page.getByRole('button', { name: 'Update' }),
+        ).toBeVisible();
+        // The view is not closable: no close button in the dialog header.
+        await expect(
+          dialog.getByRole('button', { name: 'Close' }),
+        ).toBeHidden();
+      });
 
-      // 3. Verify modal is not closable (no X close button in dialog header)
-      await expect(
-        page
-          .getByRole('dialog', { name: 'Change Password' })
-          .getByRole('button', { name: 'Close' }),
-      ).toBeHidden();
+      await test.step('cannot submit with empty fields', async () => {
+        await page.getByRole('button', { name: 'Update' }).click();
+        await expect(
+          page.locator('.uic-form-item__explain-error').first(),
+        ).toBeVisible({ timeout: 10_000 });
+      });
+
+      await test.step('cannot submit with a weak password', async () => {
+        await emailInput.fill(TEST_EMAIL);
+        await passwordInput.fill('abc');
+        await confirmInput.fill('abc');
+        await page.getByRole('button', { name: 'Update' }).click();
+        await expect(
+          page
+            .locator('.uic-form-item__explain-error')
+            .filter({
+              hasText:
+                'At least 1 alphabet, 1 number and 1 special character is required with at least 8 chars.',
+            })
+            .first(),
+        ).toBeVisible({ timeout: 10_000 });
+      });
+
+      await test.step('cannot submit when passwords do not match', async () => {
+        // Both pass the pattern on their own.
+        await passwordInput.fill('NewPass1!');
+        await confirmInput.fill('DiffPass2@');
+        await page.getByRole('button', { name: 'Update' }).click();
+        await expect(
+          toastRegion(page).getByText('Password mismatch'),
+        ).toBeVisible({ timeout: 10_000 });
+        // Still the change-password view, not the invalid-token one.
+        await expect(dialog).toBeVisible();
+      });
     },
   );
 
   test(
-    'User can successfully change password with valid token',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // Mock the change-password endpoint to return success
-      await page.route('**/cloud/change-password', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(CHANGE_PASSWORD_SUCCESS),
-        });
-      });
-
-      // 1. Navigate to the change-password page
-      await page.goto(changePasswordUrl);
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // 2. Fill in the form
-      await page
-        .getByRole('textbox', { name: 'Enter email address' })
-        .fill(TEST_EMAIL);
-      await page
-        .getByRole('textbox', { name: 'New Password', exact: true })
-        .fill(TEST_PASSWORD);
-      await page
-        .getByRole('textbox', { name: 'New password (again)' })
-        .fill(TEST_PASSWORD);
-
-      // 3. Click Update
-      await page.getByRole('button', { name: 'Update' }).click();
-
-      // 4. Verify success view appears with the success message and Close button
-      await expect(
-        page.getByText('Password is successfully changed'),
-      ).toBeVisible({ timeout: 10_000 });
-      await expect(page.getByRole('button', { name: 'Close' })).toBeVisible();
-    },
-  );
-
-  test(
-    'User is redirected to login page after closing the success modal',
+    'User can change the password with a valid token and is redirected to login after closing the success view',
     { tag: ['@regression', '@auth', '@functional'] },
     async ({ page }) => {
       // Mock the change-password endpoint to return success
@@ -393,10 +349,11 @@ test.describe('Change password page', () => {
         .fill(TEST_PASSWORD);
       await page.getByRole('button', { name: 'Update' }).click();
 
-      // 2. Verify success message is shown
+      // 2. Verify success message and Close button are shown
       await expect(
         page.getByText('Password is successfully changed'),
       ).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByRole('button', { name: 'Close' })).toBeVisible();
 
       // 3. Click Close and verify redirect to login page
       await page.getByRole('button', { name: 'Close' }).click();
@@ -520,103 +477,6 @@ test.describe('Change password page', () => {
       ).toBeVisible({
         timeout: 10_000,
       });
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible();
-    },
-  );
-
-  test(
-    'User cannot submit with empty fields',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Navigate to the change-password page with a token
-      await page.goto(changePasswordUrl);
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // 2. Click Update without filling any fields
-      await page.getByRole('button', { name: 'Update' }).click();
-
-      // 3. Verify validation errors appear for all three fields
-      await expect(
-        page.locator('.uic-form-item__explain-error').first(),
-      ).toBeVisible({ timeout: 10_000 });
-    },
-  );
-
-  test(
-    'User cannot submit with a weak password',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Navigate to the change-password page with a token
-      await page.goto(changePasswordUrl);
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // 2. Fill email with valid value but use a weak password that fails the pattern
-      await page
-        .getByRole('textbox', { name: 'Enter email address' })
-        .fill(TEST_EMAIL);
-      await page
-        .getByRole('textbox', { name: 'New Password', exact: true })
-        .fill('abc');
-      await page
-        .getByRole('textbox', { name: 'New password (again)' })
-        .fill('abc');
-
-      // 3. Click Update and verify password pattern validation error
-      await page.getByRole('button', { name: 'Update' }).click();
-      await expect(
-        page
-          .locator('.uic-form-item__explain-error')
-          .filter({
-            hasText:
-              'At least 1 alphabet, 1 number and 1 special character is required with at least 8 chars.',
-          })
-          .first(),
-      ).toBeVisible({ timeout: 10_000 });
-    },
-  );
-
-  test(
-    'User cannot submit when passwords do not match',
-    { tag: ['@regression', '@auth', '@functional'] },
-    async ({ page }) => {
-      // 1. Navigate to the change-password page with a token
-      await page.goto(changePasswordUrl);
-      await expect(
-        page.getByRole('dialog', { name: 'Change Password' }),
-      ).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // 2. Fill email and two different passwords that both pass the pattern individually
-      await page
-        .getByRole('textbox', { name: 'Enter email address' })
-        .fill(TEST_EMAIL);
-      await page
-        .getByRole('textbox', { name: 'New Password', exact: true })
-        .fill('NewPass1!');
-      await page
-        .getByRole('textbox', { name: 'New password (again)' })
-        .fill('DiffPass2@');
-
-      // 3. Click Update and verify the password mismatch error notification
-      await page.getByRole('button', { name: 'Update' }).click();
-      await expect(
-        toastRegion(page).getByText('Password mismatch'),
-      ).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // 4. Verify view stays on the change-password dialog (not invalid-token)
       await expect(
         page.getByRole('dialog', { name: 'Change Password' }),
       ).toBeVisible();

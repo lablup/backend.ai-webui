@@ -10,6 +10,12 @@ import {
   readLoginState,
   writeLoginState,
 } from './login-state';
+import {
+  normalizeVFolderId,
+  readCreatedVFolders,
+  runRegistryAvailable,
+  trackVFoldersCreatedBy,
+} from './run-registry';
 import { userInfo, webServerEndpoint } from './test-util';
 import { request, type APIRequestContext } from '@playwright/test';
 
@@ -66,7 +72,7 @@ export async function createAccountApiContext(
     });
     const check = await api.post('/server/login-check').catch(() => undefined);
     const checked = check?.ok() ? await check.json().catch(() => ({})) : {};
-    if (checked?.authenticated === true) return api;
+    if (checked?.authenticated === true) return trackVFoldersCreatedBy(api);
     await api.dispose();
     // Only a definite "not signed in" drops the state; a failed check retries.
     if (checked?.authenticated === false) dropLoginState(stateFile);
@@ -111,7 +117,7 @@ export async function createAccountApiContext(
   if (stateFile) {
     writeLoginState(stateFile, await api.storageState(), account.password);
   }
-  return api;
+  return trackVFoldersCreatedBy(api);
 }
 
 /**
@@ -123,8 +129,12 @@ export async function gqlAdmin<T = any>(
   query: string,
   variables?: Record<string, unknown>,
 ): Promise<T> {
-  const res = await api.post('/func/admin/gql', {
-    data: { query, variables },
+  const send = () =>
+    api.post('/func/admin/gql', { data: { query, variables } });
+  // A failed DNS lookup never reached the server, so one retry is safe.
+  const res = await send().catch((error) => {
+    if (!/ENOTFOUND|EAI_AGAIN/.test(String(error))) throw error;
+    return send();
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok() || json?.errors) {
@@ -230,6 +240,189 @@ export async function sweepProfileTestUsersViaApi(
     );
   }
   return purged;
+}
+
+/**
+ * Creates a keypair resource policy capped at `totalResourceSlots` (e.g.
+ * `{ cpu: '0', mem: '0' }`). Pair it with `deleteKeypairResourcePolicyViaApi`.
+ */
+export async function createKeypairResourcePolicyViaApi(
+  api: APIRequestContext,
+  name: string,
+  totalResourceSlots: Record<string, string>,
+): Promise<void> {
+  const data = await gqlAdmin<{
+    create_keypair_resource_policy: { ok: boolean; msg: string } | null;
+  }>(
+    api,
+    `mutation($name: String!, $props: CreateKeyPairResourcePolicyInput!) {
+      create_keypair_resource_policy(name: $name, props: $props) { ok msg }
+    }`,
+    {
+      name,
+      props: {
+        default_for_unspecified: 'UNLIMITED',
+        total_resource_slots: JSON.stringify(totalResourceSlots),
+        max_concurrent_sessions: 1,
+        max_containers_per_session: 1,
+        idle_timeout: 3600,
+      },
+    },
+  );
+  if (!data.create_keypair_resource_policy?.ok) {
+    throw new Error(
+      `create_keypair_resource_policy failed: ${data.create_keypair_resource_policy?.msg}`,
+    );
+  }
+}
+
+/**
+ * Deletes a keypair resource policy. Returns `false` instead of throwing so
+ * teardown never masks the test result.
+ */
+export async function deleteKeypairResourcePolicyViaApi(
+  api: APIRequestContext,
+  name: string,
+): Promise<boolean> {
+  try {
+    const data = await gqlAdmin<{
+      delete_keypair_resource_policy: { ok: boolean; msg: string } | null;
+    }>(
+      api,
+      `mutation($name: String!) {
+        delete_keypair_resource_policy(name: $name) { ok msg }
+      }`,
+      { name },
+    );
+    if (!data.delete_keypair_resource_policy?.ok) {
+      console.warn(
+        `[admin-api] delete_keypair_resource_policy did not succeed for ${name}: ${data.delete_keypair_resource_policy?.msg}`,
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.warn(
+      `[admin-api] could not delete keypair resource policy ${name}:`,
+      error,
+    );
+    return false;
+  }
+}
+
+/**
+ * Deletes keypair resource policies matching `pattern` that are older than
+ * `minAgeMs`, so a hard-killed run cannot leak them. Stale users matching the
+ * same pattern are purged first, since their keypairs block the delete.
+ */
+export async function sweepStaleKeypairResourcePoliciesViaApi(
+  api: APIRequestContext,
+  pattern: RegExp,
+  minAgeMs = 60 * 60 * 1000,
+): Promise<number> {
+  const data = await gqlAdmin<{
+    keypair_resource_policies: Array<{
+      name: string;
+      created_at: string;
+    }> | null;
+  }>(api, `query { keypair_resource_policies { name created_at } }`);
+  const stale = (data.keypair_resource_policies ?? []).filter((p) => {
+    const createdAt = new Date(p.created_at).getTime();
+    return (
+      pattern.test(p.name) &&
+      Number.isFinite(createdAt) &&
+      Date.now() - createdAt > minAgeMs
+    );
+  });
+  if (stale.length === 0) return 0;
+  const { users } = await gqlAdmin<{
+    users: Array<{ email: string; created_at: string }> | null;
+  }>(api, `query { users(is_active: null) { email created_at } }`);
+  for (const { email, created_at } of users ?? []) {
+    const createdAt = new Date(created_at).getTime();
+    if (
+      pattern.test(email) &&
+      Number.isFinite(createdAt) &&
+      Date.now() - createdAt > minAgeMs
+    ) {
+      await purgeUserViaApi(api, email);
+    }
+  }
+  let deleted = 0;
+  for (const { name } of stale) {
+    if (await deleteKeypairResourcePolicyViaApi(api, name)) deleted++;
+  }
+  return deleted;
+}
+
+/**
+ * Creates an active user in `domainName` and `projectName`. With
+ * `keypairResourcePolicy`, the user's own keypairs are moved onto that policy.
+ * Pair it with `purgeUserViaApi`.
+ */
+export async function createUserViaApi(
+  api: APIRequestContext,
+  user: {
+    email: string;
+    password: string;
+    domainName: string;
+    projectName: string;
+    keypairResourcePolicy?: string;
+  },
+): Promise<void> {
+  const { groups } = await gqlAdmin<{
+    groups: Array<{ id: string; name: string }>;
+  }>(
+    api,
+    `query($domain: String) {
+      groups(domain_name: $domain, is_active: true) { id name }
+    }`,
+    { domain: user.domainName },
+  );
+  const projectId = groups?.find((g) => g.name === user.projectName)?.id;
+  if (!projectId) throw new Error(`Project ${user.projectName} not found`);
+  const created = await gqlAdmin<{
+    create_user: { ok: boolean; msg: string } | null;
+  }>(
+    api,
+    `mutation($email: String!, $props: UserInput!) {
+      create_user(email: $email, props: $props) { ok msg }
+    }`,
+    {
+      email: user.email,
+      props: {
+        username: user.email.split('@')[0],
+        password: user.password,
+        need_password_change: false,
+        domain_name: user.domainName,
+        group_ids: [projectId],
+      },
+    },
+  );
+  if (!created.create_user?.ok) {
+    throw new Error(`create_user failed: ${created.create_user?.msg}`);
+  }
+  if (!user.keypairResourcePolicy) return;
+  const { keypairs } = await gqlAdmin<{
+    keypairs: Array<{ access_key: string }> | null;
+  }>(api, `query($email: String) { keypairs(email: $email) { access_key } }`, {
+    email: user.email,
+  });
+  if (!keypairs?.length) throw new Error(`No keypair for ${user.email}`);
+  for (const { access_key } of keypairs) {
+    const modified = await gqlAdmin<{
+      modify_keypair: { ok: boolean; msg: string } | null;
+    }>(
+      api,
+      `mutation($access_key: String!, $props: ModifyKeyPairInput!) {
+        modify_keypair(access_key: $access_key, props: $props) { ok msg }
+      }`,
+      { access_key, props: { resource_policy: user.keypairResourcePolicy } },
+    );
+    if (!modified.modify_keypair?.ok) {
+      throw new Error(`modify_keypair failed: ${modified.modify_keypair?.msg}`);
+    }
+  }
 }
 
 const UUID_RE =
@@ -465,6 +658,212 @@ export async function sweepLeftoverDeploymentsViaApi(
   return deleted;
 }
 
+/**
+ * Creates an empty `model` folder owned by the signed-in account and returns
+ * its id. Delete it with `purgeVFoldersByNameViaApi`.
+ */
+export async function createModelVFolderViaApi(
+  api: APIRequestContext,
+  name: string,
+  host: string,
+): Promise<string> {
+  const res = await api.post('/func/folders', {
+    data: { name, host, usage_mode: 'model', permission: 'rw' },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok() || !body?.id) {
+    throw new Error(
+      `Could not create model folder "${name}" (${res.status()}): ${JSON.stringify(body).slice(0, 300)}`,
+    );
+  }
+  return body.id;
+}
+
+export interface DeploymentWithRevision {
+  /** Raw UUID, as the `/deployments/:id` route takes it. */
+  id: string;
+  /** The current revision's image as `canonicalName@architecture`. */
+  imageReference: string;
+}
+
+/**
+ * Creates a deployment in `projectName` with zero replicas and an activated
+ * current revision (custom runtime, a registered image, cpu/mem only), so
+ * nothing is scheduled. Delete it with `deleteDeploymentViaApi`.
+ */
+export async function createDeploymentWithRevisionViaApi(
+  api: APIRequestContext,
+  options: {
+    name: string;
+    domainName: string;
+    projectName: string;
+    modelFolderId: string;
+    /** Called with the raw UUID as soon as it exists, before activation. */
+    onCreated?: (id: string) => void;
+  },
+): Promise<DeploymentWithRevision> {
+  const { groups } = await gqlAdmin<{
+    groups: Array<{ id: string; name: string }>;
+  }>(api, `query($d: String) { groups(domain_name: $d) { id name } }`, {
+    d: options.domainName,
+  });
+  const projectId = groups.find((g) => g.name === options.projectName)?.id;
+  if (!projectId) throw new Error(`Project ${options.projectName} not found`);
+
+  const [{ scaling_groups_for_user_group: resourceGroups }, rv, img] =
+    await Promise.all([
+      gqlAdmin<{ scaling_groups_for_user_group: Array<{ name: string }> }>(
+        api,
+        `query($g: String!) {
+          scaling_groups_for_user_group(user_group: $g, is_active: true) { name }
+        }`,
+        { g: projectId },
+      ),
+      gqlAdmin<{
+        runtimeVariants: {
+          edges: Array<{ node: { id: string; name: string } }>;
+        };
+      }>(
+        api,
+        `query { runtimeVariants(limit: 100) { edges { node { id name } } } }`,
+      ),
+      gqlAdmin<{
+        images: Array<{ id: string; name: string; installed: boolean }>;
+      }>(api, `query { images(is_operation: false) { id name installed } }`),
+    ]);
+  // A project with no resource group of its own uses its domain's.
+  const candidates = resourceGroups.length
+    ? resourceGroups
+    : (
+        await gqlAdmin<{ scaling_groups_for_domain: Array<{ name: string }> }>(
+          api,
+          `query($d: String!) {
+            scaling_groups_for_domain(domain: $d, is_active: true) { name }
+          }`,
+          { d: options.domainName },
+        )
+      ).scaling_groups_for_domain;
+  const groupNames = candidates.map((g) => g.name).sort();
+  const resourceGroup = groupNames.includes('default')
+    ? 'default'
+    : groupNames[0];
+  const variant = rv.runtimeVariants.edges.find(
+    (e) => e.node.name === 'custom',
+  )?.node;
+  // Same image family as deployment-fixtures' preset; installed ones first.
+  const images = [...(img.images ?? [])].sort(
+    (a, b) => Number(b.installed) - Number(a.installed),
+  );
+  const image =
+    images.find((i) => i.name === 'bai/ngc-pytorch') ??
+    images.find((i) => /python/i.test(i.name));
+  if (!resourceGroup || !variant || !image) {
+    throw new Error(
+      `Cannot create deployment: resourceGroup=${!!resourceGroup} customRuntime=${!!variant} image=${!!image}`,
+    );
+  }
+
+  const created = await gqlAdmin<{
+    createModelDeployment: { deployment: { entityId: string } };
+  }>(
+    api,
+    `mutation($input: CreateDeploymentInput!) {
+      createModelDeployment(input: $input) { deployment { entityId } }
+    }`,
+    {
+      input: {
+        metadata: {
+          projectId,
+          domainName: options.domainName,
+          resourceGroupName: resourceGroup,
+          name: options.name,
+        },
+        networkAccess: { openToPublic: false },
+        defaultDeploymentStrategy: { type: 'ROLLING' },
+        replicaCount: 0,
+        initialRevision: {
+          clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+          resourceConfig: {
+            resourceSlots: {
+              entries: [
+                { resourceType: 'cpu', quantity: '1' },
+                { resourceType: 'mem', quantity: '1073741824' },
+              ],
+            },
+          },
+          image: { id: toRawUUID(image.id) },
+          modelRuntimeConfig: { runtimeVariantId: toRawUUID(variant.id) },
+          modelMountConfig: {
+            vfolderId: options.modelFolderId,
+            mountDestination: '/models',
+          },
+        },
+      },
+    },
+  );
+  const id = created.createModelDeployment.deployment.entityId;
+  options.onCreated?.(id);
+
+  type Read = {
+    deployment: {
+      currentRevision: {
+        imageV2: { identity: { canonicalName: string; architecture: string } };
+      } | null;
+      revisionHistory: { edges: Array<{ node: { id: string } }> };
+    } | null;
+  };
+  const read = () =>
+    gqlAdmin<Read>(
+      api,
+      `query($id: ID!) {
+        deployment(id: $id) {
+          currentRevision { imageV2 { identity { canonicalName architecture } } }
+          revisionHistory(limit: 1) { edges { node { id } } }
+        }
+      }`,
+      { id: Buffer.from(`ModelDeployment:${id}`).toString('base64') },
+    );
+  // The initial revision is only stored; activating it makes it current a few
+  // seconds to a minute later, even with zero replicas. Transient errors retry.
+  const deadline = Date.now() + 120_000;
+  let activated = false;
+  let lastError: string;
+  for (;;) {
+    try {
+      const { deployment } = await read();
+      lastError = '';
+      const identity = deployment?.currentRevision?.imageV2?.identity;
+      if (identity?.canonicalName) {
+        return {
+          id,
+          imageReference: identity.architecture
+            ? `${identity.canonicalName}@${identity.architecture}`
+            : identity.canonicalName,
+        };
+      }
+      const revisionId = deployment?.revisionHistory.edges[0]?.node.id;
+      if (!activated && revisionId) {
+        await gqlAdmin(
+          api,
+          `mutation($input: ActivateRevisionInput!) {
+            activateDeploymentRevision(input: $input) { activatedRevisionId }
+          }`,
+          { input: { deploymentId: id, revisionId: toRawUUID(revisionId) } },
+        );
+        activated = true;
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+    if (Date.now() > deadline) {
+      throw new Error(
+        `Deployment ${id} got no current revision within 120s (activated=${activated}) ${lastError}`.trim(),
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+}
+
 // Past the trash: the manager is deleting it or already has, so nothing is left to do.
 const PURGED_VFOLDER_STATUSES = new Set([
   'delete-ongoing',
@@ -498,10 +897,14 @@ async function listVFoldersByName(
 async function purgeVFolderViaApi(
   api: APIRequestContext,
   name: string,
+  // Limits the purge to these (normalized) ids among the folders of that name.
+  onlyIds?: Set<string>,
 ): Promise<void> {
   const listRemaining = async () =>
     (await listVFoldersByName(api, name)).filter(
-      ({ status }) => !PURGED_VFOLDER_STATUSES.has(status),
+      ({ id, status }) =>
+        !PURGED_VFOLDER_STATUSES.has(status) &&
+        (!onlyIds || onlyIds.has(normalizeVFolderId(id))),
     );
   const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
   let lastFailure = '';
@@ -566,6 +969,62 @@ export async function purgeVFoldersByNameViaApi(
   if (failures.length > 0) {
     throw new Error(`Folder cleanup failed:\n${failures.join('\n')}`);
   }
+}
+
+/**
+ * Permanently deletes the `e2e-*` / `.e2e-*` folders this run created (the
+ * run registry), plus any older than `minAgeMs`: the leftovers of a run that
+ * never reached its teardown. Another run's live folders are neither.
+ * Best-effort: a folder the manager refuses (still mounted) is skipped.
+ */
+export async function sweepE2EVFoldersViaApi(
+  api: APIRequestContext,
+  // A day: no spec keeps a folder that long, so an old one has no live owner.
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  const data = await gqlAdmin<{
+    vfolder_list: {
+      items: Array<{ id: string; name: string; created_at: string }>;
+    };
+  }>(
+    api,
+    `query($filter: String) {
+      vfolder_list(limit: 500, offset: 0, filter: $filter) {
+        items { id name created_at }
+      }
+    }`,
+    {
+      filter:
+        '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
+    },
+  );
+  const ours = readCreatedVFolders();
+  if (!runRegistryAvailable()) {
+    console.warn(
+      '[sweepE2EVFolders] no run registry (E2E_LOGIN_STATE_RUN unset or not [\\w-]+): only folders past the age gate are swept',
+    );
+  }
+  // Selected by id, purged by id: a folder of the same name may be another run's.
+  const idsByName = new Map<string, Set<string>>();
+  for (const { id, name, created_at } of data.vfolder_list.items) {
+    const created = new Date(created_at).getTime();
+    const stale = Number.isFinite(created) && Date.now() - created > minAgeMs;
+    if (!ours.has(normalizeVFolderId(id)) && !stale) continue;
+    const ids = idsByName.get(name) ?? new Set<string>();
+    idsByName.set(name, ids.add(normalizeVFolderId(id)));
+  }
+  let removed = 0;
+  for (const [name, ids] of idsByName) {
+    try {
+      await purgeVFolderViaApi(api, name, ids);
+      removed += ids.size;
+    } catch (error) {
+      console.warn(
+        `[sweepE2EVFolders] could not remove "${name}" (skipping): ${String(error).slice(0, 300)}`,
+      );
+    }
+  }
+  return removed;
 }
 
 interface PrometheusQueryPresetRow {
@@ -1074,4 +1533,75 @@ export async function sweepStaleResourceGroupsViaApi(
     if (await deleteResourceGroupViaApi(api, name)) deleted++;
   }
   return deleted;
+}
+
+/**
+ * Issues an inactive keypair for `email` under the user's current resource
+ * policy (read from its active keypairs). Returns the new access key.
+ */
+export async function createInactiveKeypairViaApi(
+  api: APIRequestContext,
+  email: string,
+): Promise<string> {
+  const data = await gqlAdmin<{
+    user: { uuid: string } | null;
+    keypairs: Array<{ resource_policy: string | null }> | null;
+  }>(
+    api,
+    `query($email: String) {
+      user(email: $email) { uuid }
+      keypairs(email: $email, is_active: true) { resource_policy }
+    }`,
+    { email },
+  );
+  const userId = data.user?.uuid;
+  const resourcePolicy = data.keypairs?.find(
+    (k) => k.resource_policy,
+  )?.resource_policy;
+  if (!userId || !resourcePolicy) {
+    throw new Error(`No user or active keypair policy found for ${email}`);
+  }
+  const created = await gqlAdmin<{
+    adminCreateKeypairV2: { keypair: { accessKey: string } } | null;
+  }>(
+    api,
+    `mutation($input: AdminCreateKeypairInput!) {
+      adminCreateKeypairV2(input: $input) { keypair { accessKey } }
+    }`,
+    { input: { userId, resourcePolicy, isActive: false } },
+  );
+  const accessKey = created.adminCreateKeypairV2?.keypair.accessKey;
+  if (!accessKey) throw new Error(`adminCreateKeypairV2 failed for ${email}`);
+  return accessKey;
+}
+
+/**
+ * Deletes a keypair by access key. Returns `false` instead of throwing so
+ * teardown never masks the test result.
+ */
+export async function deleteKeypairViaApi(
+  api: APIRequestContext,
+  accessKey: string,
+): Promise<boolean> {
+  try {
+    const data = await gqlAdmin<{
+      delete_keypair: { ok: boolean; msg: string } | null;
+    }>(
+      api,
+      `mutation($access_key: String!) {
+        delete_keypair(access_key: $access_key) { ok msg }
+      }`,
+      { access_key: accessKey },
+    );
+    if (!data.delete_keypair?.ok) {
+      console.warn(
+        `[admin-api] delete_keypair did not succeed for ${accessKey}: ${data.delete_keypair?.msg ?? 'no result'}`,
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.warn(`[admin-api] could not delete keypair ${accessKey}:`, error);
+    return false;
+  }
 }

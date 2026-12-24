@@ -14,7 +14,6 @@ import {
   useSessionMonitorData,
   type SessionMonitorScope,
 } from '../../hooks/useSessionMonitor';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
 import SessionMonitorItem from './SessionMonitorItem';
 import SessionMonitorResourceUsage from './SessionMonitorResourceUsage';
 import SessionMonitorSettingsPane from './SessionMonitorSettingsPane';
@@ -30,6 +29,7 @@ import React, {
   useState,
   useTransition,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 interface SessionMonitorPopoverContentProps {
@@ -199,11 +199,14 @@ const ScopedSessionMonitorPopoverContent: React.FC<
         )}
         {/* The keypair limit is the viewer's; it reads the current project. */}
         {scope.onlyMine && !isProjectAgnosticPage && (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <Suspense fallback={null}>
               <SessionMonitorResourceUsage />
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         )}
         {hiddenCount > 0 && (
           <BAIFlex

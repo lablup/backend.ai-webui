@@ -2,11 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AdminDeploymentPresetSettingPageContentSourceImageQuery } from '../../../__generated__/AdminDeploymentPresetSettingPageContentSourceImageQuery.graphql';
 import type { AdminDeploymentPresetSettingPageContent_preset$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_preset.graphql';
+import type { AdminDeploymentPresetSettingPageContent_sourceRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceRevision.graphql';
 import {
   STEP_KEYS,
   type AdminDeploymentPresetFormValue,
-  type ModelConfigFormValue,
   type ResourceSlotTypeInfo,
   type StepKey,
 } from '../../../components/AdminDeploymentPresetFormTypes';
@@ -16,17 +17,21 @@ import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFo
 import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
 import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
+  RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+  RUNTIME_PARAM_INPUT_FIELD,
   RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
   type RuntimeParameterValues,
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
 import {
-  DEFAULT_MODEL_SERVICE_SHELL,
-  deriveCommandModeState,
-  resolvesReadsVfolderConfigFiles,
-} from '../../../helper/modelServiceCommand';
-import { useSuspendedBackendaiClient, useCurrentDomain } from '../../../hooks';
+  formatExtraArgs,
+  getExtraArgsEnvName,
+  parseStoredExtraArgs,
+  type RuntimeArg,
+} from '../../../helper/runtimeParameterArgs';
+import { useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
   collectTouchedRuntimePresetParams,
@@ -34,6 +39,23 @@ import {
   type RuntimeVariantPresetValueEntry,
 } from '../../../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+import {
+  clearPresetDraftValues,
+  readPresetDraftValues,
+  restoreCustomArgValues,
+  writePresetDraftValues,
+} from '../helper/presetDraftValues';
+import {
+  EMPTY_MODEL_SEED,
+  environWithCustomArgs,
+  mergeURLFormValues,
+  modelDefinitionToFormValue,
+  resourceSlotsToFormValue,
+  restoreBlankedEnvironValues,
+  restoreBlankedPreStartArgs,
+  revisionToPresetFormValues,
+  splitExtraArgsFromEnviron,
+} from '../helper/presetFormValues';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
 import {
   FixedResourceSlotField,
@@ -72,41 +94,33 @@ import React, {
   Suspense,
   useEffect,
   useEffectEvent,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 // Re-export form types for backward compatibility with existing consumers.
 export type {
   AdminDeploymentPresetFormValue,
-  ModelConfigFormValue,
   ModelDefinitionFormValue,
-  ModelHealthCheckFormValue,
-  ModelMetadataFormValue,
-  ModelServiceFormValue,
-  PreStartActionFormValue,
-  ResourceSlotTypeInfo,
 } from '../../../components/AdminDeploymentPresetFormTypes';
 
 // ---------------------------------------------------------------------------
 // Component props
 // ---------------------------------------------------------------------------
 
-export interface AdminDeploymentPresetSettingPageContentProps {
+interface AdminDeploymentPresetSettingPageContentProps {
   mode: 'create' | 'edit';
   form: FormInstance<AdminDeploymentPresetFormValue>;
   presetFrgmt?: AdminDeploymentPresetSettingPageContent_preset$key | null;
+  /** Create mode only: a revision whose configuration seeds the form. */
+  sourceRevisionFrgmt?: AdminDeploymentPresetSettingPageContent_sourceRevision$key | null;
   /** Runtime variants fetched by the parent page layout. */
   runtimeVariants?: ReadonlyArray<{
     entityId: string;
     name: string;
-    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
-    // undefined; call sites fall back to the legacy `name === 'custom'`
-    // heuristic — NEVER `?? false`.
-    readsVfolderConfigFiles?: boolean | null;
+    readsVfolderConfigFiles: boolean;
   }>;
   /** Resource slot type definitions for dynamic slot key selector. */
   resourceSlotTypes?: ReadonlyArray<ResourceSlotTypeInfo>;
@@ -120,6 +134,15 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   collectRuntimePresetValuesRef?: React.RefObject<
     () => RuntimeVariantPresetValueEntry[]
   >;
+  /**
+   * Populated with a function that returns the env list to submit: the given
+   * list plus the custom arguments, in the runtime's extra-args variable.
+   */
+  mergeCustomArgsIntoEnvironRef?: React.RefObject<
+    (
+      environ: AdminDeploymentPresetFormValue['environ'],
+    ) => NonNullable<AdminDeploymentPresetFormValue['environ']>
+  >;
   onCancel?: () => void;
   onSubmit?: () => Promise<void>;
   isSubmitting?: boolean;
@@ -128,6 +151,12 @@ export interface AdminDeploymentPresetSettingPageContentProps {
 // ---------------------------------------------------------------------------
 // ImageSelectField — thin Suspense wrapper around BAIScopedImageSelect
 // ---------------------------------------------------------------------------
+
+/** The images the preset form's image select offers. */
+const imageSelectScope = (domainId: string) => ({
+  domain: [{ value: domainId }],
+  public: true,
+});
 
 const ImageSelectField: React.FC<{
   value?: string;
@@ -139,6 +168,7 @@ const ImageSelectField: React.FC<{
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense
       fallback={
         <BAISelect
@@ -152,7 +182,7 @@ const ImageSelectField: React.FC<{
       }
     >
       <BAIScopedImageSelect
-        scope={{ domain: [{ value: currentDomainId }], public: true }}
+        scope={imageSelectScope(currentDomainId)}
         label={t('adminDeploymentPreset.Image')}
         isLabelHidden
         value={value}
@@ -214,15 +244,6 @@ const sanitizeFormValuesForURL = (
   return next;
 };
 
-// Seed model for an empty / disabled model definition. Used in both the
-// "no existing preset" and "create" initial values so the form has a model
-// entry ready when the model definition switch is turned on. `name`/
-// `modelPath` are left unset (not `''`) — an empty string is a real value,
-// distinct from "the user hasn't provided one".
-const EMPTY_MODEL_SEED: ModelConfigFormValue = {
-  service: { execution: 'shell', shell: DEFAULT_MODEL_SERVICE_SHELL },
-};
-
 // ---------------------------------------------------------------------------
 // Main content component
 // ---------------------------------------------------------------------------
@@ -233,9 +254,11 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   mode,
   form,
   presetFrgmt,
+  sourceRevisionFrgmt,
   runtimeVariants = [],
   resourceSlotTypes = [],
   collectRuntimePresetValuesRef,
+  mergeCustomArgsIntoEnvironRef,
   onSubmit,
   isSubmitting,
 }) => {
@@ -244,11 +267,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const { t } = useTranslation();
   const { token } = useTheme();
   const screens = useBAIBreakpoint();
-  const baiClient = useSuspendedBackendaiClient();
-  // BA-7210 / FR-3481: newer managers resolve an omitted model name/modelPath,
-  // so the form can stop requiring them.
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
   const commonEnvVars = useCommonEnvVarConfigs();
 
   const preset = useFragment(
@@ -260,6 +278,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         runtimeVariantId
         runtimeVariant {
           name
+          readsVfolderConfigFiles
         }
         cluster {
           clusterMode
@@ -303,7 +322,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 action
                 args
               }
-              command @since(version: "26.7.0")
+              command
               startCommand
               shell
               port
@@ -338,12 +357,137 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     `,
     presetFrgmt ?? null,
   );
+  const sourceRevision = useFragment(
+    graphql`
+      fragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {
+        revisionNumber
+        clusterConfig {
+          mode
+          size
+        }
+        resourceConfig {
+          resourceOpts {
+            entries {
+              name
+              value
+            }
+          }
+        }
+        resourceSlots {
+          slotName
+          quantity
+        }
+        modelRuntimeConfig {
+          runtimeVariantId
+          runtimeVariant {
+            name
+            readsVfolderConfigFiles
+          }
+          environ {
+            entries {
+              name
+              value
+            }
+          }
+          runtimeVariantPresetValues {
+            presetId
+            value
+          }
+        }
+        modelDefinition {
+          models {
+            name
+            modelPath
+            service {
+              preStartActions {
+                action
+                args
+              }
+              command
+              startCommand
+              shell
+              port
+              healthCheck {
+                enable
+                interval
+                path
+                maxRetries
+                maxWaitTime
+                expectedStatusCode
+                initialDelay
+              }
+            }
+            metadata {
+              author
+              title
+              version
+              description
+              task
+              category
+              architecture
+              framework
+              label
+              license
+            }
+          }
+        }
+        imageV2 {
+          entityId
+        }
+        deployment {
+          metadata {
+            name
+          }
+          networkAccess {
+            openToPublic
+          }
+          replicaState {
+            replicaCount
+          }
+        }
+      }
+    `,
+    sourceRevisionFrgmt ?? null,
+  );
+  // The revision's image may sit outside the image select's scope (it was
+  // picked under the deployment's project); such an image is not seeded, so
+  // the required field asks for one instead of showing a raw UUID.
+  const { id: currentDomainId } = useCurrentDomain();
+  const sourceImageId = sourceRevision?.imageV2?.entityId;
+  const { scopedImagesV2: sourceImageInScope } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageContentSourceImageQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageContentSourceImageQuery(
+          $ids: [UUID!]
+          $scope: ImageSearchScope!
+          $skip: Boolean!
+        ) {
+          scopedImagesV2(scope: $scope, filter: { id: { in: $ids } }, limit: 1)
+            @skip(if: $skip) {
+            edges {
+              node {
+                entityId
+              }
+            }
+          }
+        }
+      `,
+      {
+        ids: sourceImageId ? [sourceImageId] : [],
+        scope: imageSelectScope(currentDomainId),
+        skip: !sourceImageId,
+      },
+      { fetchPolicy: sourceImageId ? 'store-or-network' : 'store-only' },
+    );
+  const isSourceImageSelectable = !!sourceImageInScope?.edges?.length;
+
   // URL-synced step + form values (create mode only; sensitive fields excluded)
   const [
     {
       step: currentStepKey,
       formValues: formValuesFromURL,
       runtimeParams: runtimeParamsFromURL,
+      runtimeCustomArgNames: runtimeCustomArgNamesFromURL,
     },
     setQuery,
   ] = useQueryStates({
@@ -352,10 +496,14 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       (v) => v as Partial<AdminDeploymentPresetFormValue>,
     ).withDefault({} as Partial<AdminDeploymentPresetFormValue>),
     // Runtime-variant preset values ({ presetId, value }) live outside the antd
-    // form, so they get their own URL key (create mode only).
+    // form, so they get their own URL key (create mode only). The values are
+    // blanked; `presetDraftValues` keeps them.
     runtimeParams: parseAsJson<RuntimeVariantPresetValueEntry[]>(
       (v) => v as RuntimeVariantPresetValueEntry[],
     ).withDefault([] as RuntimeVariantPresetValueEntry[]),
+    // Custom argument names (create mode only); the values are not in the URL.
+    // No default: an empty list means every row was removed.
+    runtimeCustomArgNames: parseAsJson<string[]>((v) => v as string[]),
   });
 
   const currentStepIndex = STEP_KEYS.indexOf(currentStepKey);
@@ -371,11 +519,18 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   // Later edits flow through the section's own state and re-write the URL, so
   // re-seeding from the live URL value would fight the user's input.
   const [initialRuntimeParamsFromURL] = useState(() => runtimeParamsFromURL);
+  // Values the URL does not carry, as they were when this tab last synced.
+  const [draftValues] = useState(() =>
+    mode === 'create' ? readPresetDraftValues() : null,
+  );
+  const sourceRuntimePresetValues =
+    sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues?.map(
+      (pv) => ({ presetId: pv.presetId, value: pv.value }),
+    ) ?? undefined;
 
   // Seed the runtime parameters section: in edit mode from the preset's saved
   // values, in create mode from the URL snapshot. Both are `{ presetId, value
-  // }`, the shape the section's `initialPresetValues` expects. No explicit
-  // useMemo — the React Compiler ('use memo') memoizes this derivation.
+  // }`, the shape the section's `initialPresetValues` expects.
   const initialRuntimePresetValues:
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined =
     mode === 'edit'
@@ -384,7 +539,69 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           value: pv.value,
         })) ?? undefined)
       : initialRuntimeParamsFromURL.length > 0
-        ? initialRuntimeParamsFromURL
+        ? initialRuntimeParamsFromURL.map((pv) => ({
+            presetId: pv.presetId,
+            value:
+              draftValues?.runtimeParams[pv.presetId] ??
+              sourceRuntimePresetValues?.find(
+                (source) => source.presetId === pv.presetId,
+              )?.value ??
+              pv.value,
+          }))
+        : sourceRuntimePresetValues;
+
+  // The env var that carries custom arguments for a runtime variant, if any.
+  const extraArgsEnvNameOf = (variantId: string | null | undefined) => {
+    const variant = runtimeVariants.find((rt) => rt.entityId === variantId);
+    return variant?.readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variant?.name);
+  };
+
+  // The saved preset's (edit) or the source revision's (create) env list, with
+  // the extra-args variable taken out to seed the custom argument rows.
+  const seedSource =
+    mode === 'edit'
+      ? preset && {
+          runtimeVariantId: preset.runtimeVariantId,
+          environ: preset.execution?.environ?.map((e) => ({
+            variable: e.key,
+            value: e.value,
+          })),
+        }
+      : sourceRevision && revisionToPresetFormValues(sourceRevision);
+  // Read from the fragment, not from `runtimeVariants`: that list can resolve
+  // the variant a render late, after the form took its initial env list.
+  const seedVariant =
+    mode === 'edit'
+      ? preset?.runtimeVariant
+      : sourceRevision?.modelRuntimeConfig?.runtimeVariant;
+  const seedExtraArgsEnvName = seedVariant?.readsVfolderConfigFiles
+    ? undefined
+    : getExtraArgsEnvName(seedVariant?.name);
+  const seedEnviron = splitExtraArgsFromEnviron(
+    seedSource?.environ ?? undefined,
+    seedExtraArgsEnvName,
+  );
+
+  const [initialCustomArgNamesFromURL] = useState(
+    () => runtimeCustomArgNamesFromURL,
+  );
+  const sourceCustomArgs = parseStoredExtraArgs(seedEnviron.extraArgs ?? '');
+  // `envName` undefined: from the URL, valid for whichever runtime is selected.
+  const initialCustomArgs: { envName?: string; value: string } | undefined =
+    mode === 'create' && initialCustomArgNamesFromURL
+      ? {
+          value: formatExtraArgs(
+            restoreCustomArgValues(
+              initialCustomArgNamesFromURL,
+              draftValues?.customArgs,
+              sourceCustomArgs,
+            ),
+          ),
+        }
+      : seedEnviron.extraArgs !== undefined
+        ? { envName: seedExtraArgsEnvName, value: seedEnviron.extraArgs }
         : undefined;
 
   // Runtime parameter state. The values themselves live in the enclosing antd
@@ -393,6 +610,27 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   // they can be read at submit/review time without forcing re-renders.
   const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
   const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
+  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
+
+  // Custom argument rows as plain arguments; none when the selected runtime
+  // has no extra-args variable (the rows of a previous runtime may linger).
+  const collectRuntimeCustomArgs = (): RuntimeArg[] => {
+    if (!extraArgsEnvNameOf(form.getFieldValue('runtimeVariantId'))) return [];
+    return runtimeCustomParamRowsRef.current.map((row) => ({
+      name: row.name,
+      value:
+        (form.getFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]) as
+          string | undefined) ?? '',
+    }));
+  };
+  const mergeCustomArgsIntoEnviron = (
+    environ: AdminDeploymentPresetFormValue['environ'],
+  ) =>
+    environWithCustomArgs(
+      environ,
+      extraArgsEnvNameOf(form.getFieldValue('runtimeVariantId')),
+      collectRuntimeCustomArgs(),
+    );
 
   // Read the form's runtime parameter namespace (native-typed values) and
   // stringify each touched, non-empty value into the API's string encoding,
@@ -418,6 +656,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       groups,
       readRuntimeParamStringValues(),
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
   // Expose the collector to the parent page via ref (assigned in an effect — a
@@ -426,6 +665,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   useEffect(() => {
     if (collectRuntimePresetValuesRef) {
       collectRuntimePresetValuesRef.current = collectRuntimePresetValues;
+    }
+    if (mergeCustomArgsIntoEnvironRef) {
+      mergeCustomArgsIntoEnvironRef.current = mergeCustomArgsIntoEnviron;
     }
   });
 
@@ -439,16 +681,25 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     value: string;
   }> => {
     const groups = runtimeParamGroupsRef.current;
-    if (!groups) return [];
-    return collectTouchedRuntimePresetParams(
-      groups,
-      readRuntimeParamStringValues(),
-      runtimeParamTouchedKeysRef.current,
-    ).map(({ param, value }) => ({
-      key: param.key,
-      label: param.displayName ?? param.name,
-      value,
-    }));
+    const definedRows = groups
+      ? collectTouchedRuntimePresetParams(
+          groups,
+          readRuntimeParamStringValues(),
+          runtimeParamTouchedKeysRef.current,
+        ).map(({ param, value }) => ({
+          key: param.key,
+          label: param.displayName ?? param.name,
+          value,
+        }))
+      : [];
+    return [
+      ...definedRows,
+      ...collectRuntimeCustomArgs().map((arg, index) => ({
+        key: `custom:${index}`,
+        label: arg.name,
+        value: arg.value,
+      })),
+    ];
   };
 
   // Model definition is gated by a switch; when off the card shows only its
@@ -458,220 +709,88 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     form,
   );
 
-  // Legacy managers (`PresetModelConfigInput.name`/`modelPath` are required,
-  // non-empty strings pre-BA-7210) cannot submit Service Configuration
-  // (Command/Port/etc.) independently of Model Definition — see
-  // `buildModelDefinitionInput` in AdminDeploymentPresetSettingPage.tsx.
-  // Used below to nest Service Configuration inside the Model Definition
-  // card for legacy managers, instead of showing it in Step 1 where it
-  // would silently be dropped on submit if the switch is off.
   const runtimeVariantIdWatched = Form.useWatch('runtimeVariantId', form);
   const selectedRuntimeVariantForServiceConfig = runtimeVariants.find(
     (rt) => rt.entityId === runtimeVariantIdWatched,
   );
-  const readsVfolderConfigFiles = resolvesReadsVfolderConfigFiles(
-    selectedRuntimeVariantForServiceConfig,
-  );
+  const readsVfolderConfigFiles =
+    selectedRuntimeVariantForServiceConfig?.readsVfolderConfigFiles ?? false;
 
-  // Shared between the two render sites below (Step 1 for nullable-capable
-  // managers, nested in the Model Definition card for legacy managers).
-  // Health Check and Pre-Start Actions have the same constraint as Service
-  // Configuration — all three live inside `PresetModelServiceConfigInput`,
-  // nested inside `PresetModelConfigInput` which requires a real name/
-  // modelPath pre-BA-7210 — so all three move together.
-  const renderServiceConfigurationFormItems = () => (
-    <ServiceConfigurationFormItems
-      namePrefix={['modelDefinition', 'models', 0, 'service']}
-      placeholders={{
-        command: t('adminDeploymentPreset.modelDef.StartCommandPlaceholder'),
-        port: t('general.Example', { value: '8080' }),
-      }}
-      portTooltipExtra={
-        supportsNullableModelDefinition
-          ? t('adminDeploymentPreset.modelDef.PortInheritTooltip')
-          : undefined
-      }
-    />
-  );
-  const renderHealthCheckAndPreStartActionsFormItems = () => (
-    <>
-      <ModelServiceHealthCheckFormItems
-        namePrefix={['modelDefinition', 'models', 0, 'service']}
-        placeholders={{ initialDelay: 1800 }}
-      />
-      <PreStartActionsFormList
-        namePrefix={['modelDefinition', 'models', 0, 'service']}
-      />
-    </>
-  );
-
-  const initialValues: Partial<AdminDeploymentPresetFormValue> = useMemo(() => {
-    if (mode === 'edit' && preset) {
-      return {
-        name: preset.name,
-        description: preset.description ?? undefined,
-        runtimeVariantId: preset.runtimeVariantId,
-        imageId: preset.execution?.imageId ?? undefined,
-        clusterMode:
-          (preset.cluster?.clusterMode as
-            'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
-        clusterSize: preset.cluster?.clusterSize ?? undefined,
-        ...(() => {
-          const slots = preset.resourceSlots ?? [];
-          const cpuSlot = slots.find((s) => s?.slotName === 'cpu');
-          const memSlot = slots.find((s) => s?.slotName === 'mem');
-          const otherSlots = slots.filter(
-            (s) => s && s.slotName !== 'cpu' && s.slotName !== 'mem',
-          );
-          const cpuQty = cpuSlot?.quantity
-            ? String(parseFloat(cpuSlot.quantity))
-            : undefined;
-          let memQty: string | undefined;
-          if (memSlot?.quantity) {
-            const bytes = parseFloat(memSlot.quantity);
-            const gib = bytes / 1073741824;
-            memQty = Number.isInteger(gib)
-              ? `${gib}g`
-              : `${Math.round(bytes / 1048576)}m`;
-          }
-          return {
-            cpu: cpuQty,
-            mem: memQty,
-            resourceSlots: otherSlots
-              .filter((s) => s != null)
-              .map((s) => ({
-                resourceType: s!.slotName,
-                quantity: String(parseFloat(s!.quantity)),
-              })),
-          };
-        })(),
-        startupCommand: preset.execution?.startupCommand ?? undefined,
-        bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
-        environ:
-          preset.execution?.environ?.map((e) => ({
-            variable: e.key,
-            value: e.value,
-          })) ?? [],
-        resourceOpts:
-          preset.resource?.resourceOpts?.map((o) => ({
-            name: o.name,
-            value: o.value,
-          })) ?? [],
-        openToPublic: preset.deploymentDefaults?.openToPublic ?? undefined,
-        replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
-        revisionHistoryLimit:
-          preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
-        modelDefinition: preset.modelDefinition?.models?.length
-          ? {
-              // The model definition switch gates name/path/metadata (Step 2).
-              // A model that only carries service data (port, command, health
-              // check) was created with the switch OFF — treat it as disabled
-              // so the required name/path fields don't trigger validation.
-              // BA-7210: a sparse preset can have name/modelPath both null
-              // (inheriting from the variant baseline) while still carrying
-              // metadata, so check that too — otherwise editing such a
-              // preset shows the switch off, hides its metadata, and the
-              // next save drops it.
-              enabled: preset.modelDefinition.models.some(
-                (m) => !!m.name || !!m.modelPath || !!m.metadata,
-              ),
-              models: preset.modelDefinition.models.map((m) => {
-                // Start Command (FR-3205): reconstruct the raw command string
-                // and Execution/Shell mode from whichever field the preset
-                // carries — the new single-string `command` (26.7.0+) or the
-                // deprecated `startCommand` token list.
-                const commandModeState = deriveCommandModeState({
-                  command: m.service?.command,
-                  shell: m.service?.shell,
-                  startCommand: m.service?.startCommand,
-                });
-                return {
-                  // BA-7210 (26.9.0+): `name`/`modelPath` are nullable in the
-                  // output now (a sparse preset omits them to inherit the
-                  // variant baseline at revision resolution). Fall back to
-                  // '' for prefill until the capability-gated "inherited"
-                  // UX (FR-3481) lands; older managers never send null here.
-                  name: m.name ?? '',
-                  modelPath: m.modelPath ?? '',
-                  service: m.service
-                    ? {
-                        port: m.service.port ?? undefined,
-                        shell: commandModeState.shell,
-                        startCommand: commandModeState.command,
-                        execution: commandModeState.execution,
-                        enableHealthCheck:
-                          m.service.healthCheck?.enable ?? false,
-                        healthCheck: m.service.healthCheck
-                          ? {
-                              path: m.service.healthCheck.path,
-                              interval: m.service.healthCheck.interval,
-                              maxRetries: m.service.healthCheck.maxRetries,
-                              maxWaitTime: m.service.healthCheck.maxWaitTime,
-                              expectedStatusCode:
-                                m.service.healthCheck.expectedStatusCode,
-                              initialDelay: m.service.healthCheck.initialDelay,
-                            }
-                          : undefined,
-                        preStartActions:
-                          m.service.preStartActions?.map((a) => ({
-                            action: a.action,
-                            args: JSON.stringify(a.args),
-                          })) ?? [],
-                      }
-                    : undefined,
-                  metadata: m.metadata
-                    ? {
-                        author: m.metadata.author ?? undefined,
-                        title: m.metadata.title ?? undefined,
-                        version:
-                          m.metadata.version != null
-                            ? String(m.metadata.version)
-                            : undefined,
-                        description: m.metadata.description ?? undefined,
-                        task: m.metadata.task ?? undefined,
-                        category: m.metadata.category ?? undefined,
-                        architecture: m.metadata.architecture ?? undefined,
-                        framework: m.metadata.framework
-                          ? [...m.metadata.framework]
-                          : undefined,
-                        label: m.metadata.label
-                          ? [...m.metadata.label]
-                          : undefined,
-                        license: m.metadata.license ?? undefined,
-                      }
-                    : undefined,
-                };
-              }),
-            }
-          : // No model on the preset → switch off, but seed one empty model so
-            // it is ready when the switch is turned on.
-            { enabled: false, models: [EMPTY_MODEL_SEED] },
-      };
-    }
-    return {
-      // Single-node by default: multi-node needs an overlay network that
-      // all-in-one deployments may not have (FR-3677).
-      clusterMode: 'SINGLE_NODE' as const,
-      clusterSize: 1,
-      // Model definition is off by default (optional). Seed one empty model so
-      // it renders once the switch is turned on.
-      modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
-    };
-  }, [mode, preset]);
+  const initialValues: Partial<AdminDeploymentPresetFormValue> =
+    mode === 'edit' && preset
+      ? {
+          name: preset.name,
+          description: preset.description ?? undefined,
+          runtimeVariantId: preset.runtimeVariantId,
+          imageId: preset.execution?.imageId ?? undefined,
+          clusterMode:
+            (preset.cluster?.clusterMode as
+              'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
+          clusterSize: preset.cluster?.clusterSize ?? undefined,
+          ...resourceSlotsToFormValue(preset.resourceSlots),
+          startupCommand: preset.execution?.startupCommand ?? undefined,
+          bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
+          environ: seedEnviron.environ ?? [],
+          resourceOpts:
+            preset.resource?.resourceOpts?.map((o) => ({
+              name: o.name,
+              value: o.value,
+            })) ?? [],
+          openToPublic: preset.deploymentDefaults?.openToPublic ?? undefined,
+          replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
+          revisionHistoryLimit:
+            preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
+          modelDefinition: modelDefinitionToFormValue(
+            preset.modelDefinition?.models,
+          ),
+        }
+      : {
+          // Single-node by default: multi-node needs an overlay network that
+          // all-in-one deployments may not have (FR-3677).
+          clusterMode: 'SINGLE_NODE' as const,
+          clusterSize: 1,
+          // Model definition is off by default (optional). Seed one empty model so
+          // it renders once the switch is turned on.
+          modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
+          ...(sourceRevision
+            ? _.omitBy(
+                {
+                  ...revisionToPresetFormValues(sourceRevision),
+                  environ: seedEnviron.environ,
+                  ...(isSourceImageSelectable ? {} : { imageId: undefined }),
+                },
+                _.isUndefined,
+              )
+            : {}),
+        };
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
-      // Edit mode: `initialValues` is computed from the Relay fragment via
-      // useMemo and passed as the Form's `initialValues` prop, which antd
-      // applies on mount. resetFields() re-applies those values when the
-      // preset data changes (e.g. after a Relay store update from a mutation).
+      // Edit mode: the Form applies `initialValues` on mount; resetFields()
+      // re-applies them when the preset changes (e.g. a Relay store update).
       if (!preset) return;
       form.resetFields();
     } else {
       // Create mode: merge URL-synced values on top of defaults so a
       // half-filled form survives a reload.
       form.resetFields();
-      form.setFieldsValue(_.merge({}, initialValues, formValuesFromURL));
+      const merged = mergeURLFormValues(initialValues, formValuesFromURL);
+      form.setFieldsValue({
+        ...merged,
+        environ: restoreBlankedEnvironValues(
+          restoreBlankedEnvironValues(
+            merged.environ,
+            Object.entries(draftValues?.environ ?? {}).map(
+              ([variable, value]) => ({ variable, value }),
+            ),
+          ),
+          initialValues.environ,
+        ),
+        modelDefinition: restoreBlankedPreStartArgs(
+          merged.modelDefinition,
+          initialValues.modelDefinition,
+        ),
+      });
     }
   });
 
@@ -679,24 +798,56 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     applyInitialValues();
   }, [preset]);
 
-  // Debounced URL sync — create mode only. Strips secret-prone values
-  // (env-var values, model command/args) via sanitizeFormValuesForURL so a
-  // shared link restores the layout without leaking secrets. Also persists
-  // runtime-variant preset values (read from the refs) so a shared/reloaded
-  // URL restores the configured runtime parameters.
+  // Debounced URL sync, create mode only. The URL keeps the layout; values that
+  // may hold a secret (env vars, runtime parameters, custom arguments) go to
+  // `presetDraftValues` instead, so a reload restores them and a link does not.
+  // The debounced sync can fire after the page is left; it must not write then.
+  const isUnmountedRef = useRef(false);
+  useEffect(() => {
+    isUnmountedRef.current = false;
+    // StrictMode's extra cleanup clears the storage; put the snapshot back.
+    if (draftValues) writePresetDraftValues(draftValues);
+    return () => {
+      isUnmountedRef.current = true;
+      clearPresetDraftValues();
+    };
+  }, [draftValues]);
+
   const { run: syncFormToURL } = useDebounceFn(
     () => {
-      if (mode !== 'create') return;
+      if (mode !== 'create' || isUnmountedRef.current) return;
       const currentValue = form.getFieldsValue();
+      const runtimePresetValues = collectRuntimePresetValues();
+      const customArgs = collectRuntimeCustomArgs();
+      writePresetDraftValues({
+        environ: Object.fromEntries(
+          (
+            (currentValue.environ ??
+              []) as AdminDeploymentPresetFormValue['environ'] & object
+          )
+            .filter((e) => e?.variable)
+            .map((e) => [e.variable, e.value ?? '']),
+        ),
+        runtimeParams: Object.fromEntries(
+          runtimePresetValues.map((pv) => [pv.presetId, pv.value]),
+        ),
+        customArgs,
+      });
       setQuery(
         {
           formValues: _.omit(sanitizeFormValuesForURL(currentValue), [
-            // Runtime params are persisted separately below as { presetId,
-            // value } entries; exclude the raw form namespace to avoid
-            // double-storing and a conflicting restore path.
+            // Runtime params and custom arguments are persisted separately
+            // below; exclude the raw form namespaces to avoid double-storing
+            // and a conflicting restore path.
             RUNTIME_PARAMS_NAMESPACE,
+            RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+            RUNTIME_PARAM_INPUT_FIELD,
           ]) as Partial<AdminDeploymentPresetFormValue>,
-          runtimeParams: collectRuntimePresetValues(),
+          runtimeParams: runtimePresetValues.map((pv) => ({
+            presetId: pv.presetId,
+            value: '',
+          })),
+          runtimeCustomArgNames: customArgs.map((arg) => arg.name),
         },
         { history: 'replace' },
       );
@@ -891,12 +1042,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 );
                 const variantName = variant?.name;
                 // Runtime-parameter presets apply only to variants that do NOT
-                // read the vfolder config files. `readsVfolderConfigFiles`
-                // (26.8.0+) is stripped on older managers → undefined; fall back
-                // to the legacy `name === 'custom'` heuristic — NEVER `?? false`.
-                const reads =
-                  variant?.readsVfolderConfigFiles ?? variantName === 'custom';
-                if (!variantName || reads) return null;
+                // read the vfolder config files.
+                if (!variantName || variant?.readsVfolderConfigFiles)
+                  return null;
                 return (
                   // Pull the section up under the Runtime selector (the
                   // selector's default Form.Item marginBottom leaves too large a
@@ -918,7 +1066,19 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                           runtimeParamGroupsRef.current = groups;
                           syncFormToURL();
                         }}
+                        onCustomRowsChange={(rows) => {
+                          runtimeCustomParamRowsRef.current = rows;
+                          syncFormToURL();
+                        }}
                         initialPresetValues={initialRuntimePresetValues}
+                        initialCustomArgs={
+                          initialCustomArgs &&
+                          (!initialCustomArgs.envName ||
+                            initialCustomArgs.envName ===
+                              getExtraArgsEnvName(variantName))
+                            ? initialCustomArgs.value
+                            : undefined
+                        }
                       />
                     </Suspense>
                   </div>
@@ -928,36 +1088,39 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
 
             {/* Service Configuration (port, command, shell) — shown only when
                 the selected runtime variant reads vfolder config files
-                (custom) AND the manager supports submitting it independently
-                of Model Definition (manager 26.9.0+).
-                Legacy managers require a real name/modelPath alongside any
-                service data (`PresetModelConfigInput.name`/`modelPath` were
-                required, non-empty strings pre-BA-7210) — showing this here
-                would let a user "set" values that silently never get
-                submitted unless Model Definition is also on. For legacy
-                managers it's rendered nested inside the Model Definition
-                card instead (below). Matches the revision modal's Collapse
-                pattern (FR-3205). Reuses the `readsVfolderConfigFiles`
-                already watched above instead of re-deriving it here. */}
-            {readsVfolderConfigFiles && supportsNullableModelDefinition && (
+                (custom). Matches the revision modal's Collapse pattern
+                (FR-3205). */}
+            {readsVfolderConfigFiles && (
               <div
                 style={{
                   marginTop: `calc(-1 * ${token('--spacing-4')})`,
                   marginBottom: token('--spacing-6'),
                 }}
               >
-                {renderServiceConfigurationFormItems()}
+                <ServiceConfigurationFormItems
+                  namePrefix={['modelDefinition', 'models', 0, 'service']}
+                  placeholders={{
+                    command: t(
+                      'adminDeploymentPreset.modelDef.StartCommandPlaceholder',
+                    ),
+                    port: t('general.Example', { value: '8080' }),
+                  }}
+                  portTooltipExtra={t(
+                    'adminDeploymentPreset.modelDef.PortInheritTooltip',
+                  )}
+                />
               </div>
             )}
 
             {/* Health Check + Pre-Start Actions — regardless of runtime
-                variant, but (like Service Configuration above) only
-                independently of Model Definition on managers that can
-                submit them without a real name/modelPath (26.9.0+). Legacy
-                managers get these nested inside the Model Definition card
-                instead (below). */}
-            {supportsNullableModelDefinition &&
-              renderHealthCheckAndPreStartActionsFormItems()}
+                variant. */}
+            <ModelServiceHealthCheckFormItems
+              namePrefix={['modelDefinition', 'models', 0, 'service']}
+              placeholders={{ initialDelay: 1800 }}
+            />
+            <PreStartActionsFormList
+              namePrefix={['modelDefinition', 'models', 0, 'service']}
+            />
 
             <BAIFormItem
               name="imageId"
@@ -1253,11 +1416,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
               ...(modelDefinitionEnabled ? {} : { body: { padding: 0 } }),
             }}
           >
-            {modelDefinitionEnabled ? (
-              <ModelConfigItem
-                readsVfolderConfigFiles={readsVfolderConfigFiles}
-              />
-            ) : null}
+            {modelDefinitionEnabled ? <ModelConfigItem /> : null}
           </BAICard>
 
           {/* ----------------------------------------------------------------

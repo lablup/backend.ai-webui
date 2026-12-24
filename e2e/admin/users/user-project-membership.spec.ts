@@ -7,8 +7,8 @@ import {
   gqlAdmin,
   purgeUserViaApi,
 } from '../../utils/admin-api';
+import { loginToAdminUsersPage } from '../../utils/api/admin-users';
 import { getE2EDomainName } from '../../utils/e2e-scope';
-import { loginAsAdmin } from '../../utils/test-util';
 import { navigateToUsersPage } from '../../utils/user-profile-util';
 import { test, expect, type APIRequestContext, Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
@@ -64,21 +64,30 @@ test.describe(
       const adminApi = api;
       // The admin's Users page lists only its own domain's users.
       const domainName = await getE2EDomainName(adminApi);
-      for (let i = 0; i < EXTRA_PROJECT_COUNT; i++) {
-        const data = await gqlAdmin<{
-          create_group: { ok: boolean; msg: string; group: { id: string } };
-        }>(
-          adminApi,
-          `mutation($name: String!, $props: GroupInput!) {
-            create_group(name: $name, props: $props) { ok msg group { id } }
-          }`,
-          {
-            name: `e2e-mp-${runId}-${String(i).padStart(2, '0')}`,
-            props: { domain_name: domainName },
-          },
-        );
+      const createdGroups = await Promise.all(
+        Array.from({ length: EXTRA_PROJECT_COUNT }, (_, i) =>
+          gqlAdmin<{
+            create_group: { ok: boolean; msg: string; group: { id: string } };
+          }>(
+            adminApi,
+            `mutation($name: String!, $props: GroupInput!) {
+              create_group(name: $name, props: $props) { ok msg group { id } }
+            }`,
+            {
+              name: `e2e-mp-${runId}-${String(i).padStart(2, '0')}`,
+              props: { domain_name: domainName },
+            },
+          ),
+        ),
+      );
+      // Registered before the asserts, so afterEach removes every created one.
+      for (const data of createdGroups) {
+        if (data.create_group.group?.id) {
+          projectIds.push(data.create_group.group.id);
+        }
+      }
+      for (const data of createdGroups) {
         expect(data.create_group.ok, data.create_group.msg).toBe(true);
-        projectIds.push(data.create_group.group.id);
       }
       const created = await gqlAdmin<{
         create_user: { ok: boolean; msg: string };
@@ -108,29 +117,31 @@ test.describe(
       await purgeUserViaApi(adminApi, email).catch((error) =>
         console.warn(`could not purge ${email}:`, error),
       );
-      for (const gid of projectIds.splice(0)) {
-        try {
-          await gqlAdmin(
-            adminApi,
-            `mutation($gid: UUID!) { delete_group(gid: $gid) { ok } }`,
-            { gid },
-          );
-          const purged = await gqlAdmin<{
-            purge_group: { ok: boolean; msg: string };
-          }>(
-            adminApi,
-            `mutation($gid: UUID!) { purge_group(gid: $gid) { ok msg } }`,
-            { gid },
-          );
-          if (!purged.purge_group?.ok) {
-            console.warn(
-              `could not purge project ${gid}: ${purged.purge_group?.msg}`,
+      await Promise.all(
+        projectIds.splice(0).map(async (gid) => {
+          try {
+            await gqlAdmin(
+              adminApi,
+              `mutation($gid: UUID!) { delete_group(gid: $gid) { ok } }`,
+              { gid },
             );
+            const purged = await gqlAdmin<{
+              purge_group: { ok: boolean; msg: string };
+            }>(
+              adminApi,
+              `mutation($gid: UUID!) { purge_group(gid: $gid) { ok msg } }`,
+              { gid },
+            );
+            if (!purged.purge_group?.ok) {
+              console.warn(
+                `could not purge project ${gid}: ${purged.purge_group?.msg}`,
+              );
+            }
+          } catch (error) {
+            console.warn(`could not purge project ${gid}:`, error);
           }
-        } catch (error) {
-          console.warn(`could not purge project ${gid}:`, error);
-        }
-      }
+        }),
+      );
       await adminApi.dispose();
     });
 
@@ -144,8 +155,7 @@ test.describe(
       expect(membershipBefore).toEqual(expect.arrayContaining(projectIds));
       expect(membershipBefore.length).toBeGreaterThan(10);
 
-      await loginAsAdmin(page, request);
-      await navigateToUsersPage(page);
+      await loginToAdminUsersPage(page, request);
 
       // Change an unrelated field only and save.
       let dialog = await openEditUserModal(page, email);
@@ -164,8 +174,7 @@ test.describe(
         .poll(() => listUserProjectIds(adminApi, email))
         .toEqual(membershipBefore);
 
-      // Reopening the modal shows the same full project list.
-      await page.reload();
+      // Reopened after a reload, the modal shows the same full project list.
       await navigateToUsersPage(page);
       dialog = await openEditUserModal(page, email);
       await expect(dialog.getByLabel('Full Name')).toHaveValue(

@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form, type FormItemProps } from '../form-engine';
-import { useSuspendedBackendaiClient } from '../hooks';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Token } from '@lablup/ui-common/Token';
 import { BAITagsInput } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -24,7 +24,7 @@ const PortSelectFormItem: React.FC<Props> = ({
   ...formItemProps
 }) => {
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   return (
     <Form.Item
       label={t('session.launcher.PreOpenPortTitle')}
@@ -36,14 +36,14 @@ const PortSelectFormItem: React.FC<Props> = ({
           validator(_rule, values) {
             if (
               transformPortValuesToNumbers(values).length <=
-              baiClient._config.maxCountForPreopenPorts
+              loginConfig.maxCountForPreopenPorts
             ) {
               return Promise.resolve();
             } else {
               return Promise.reject(
                 new Error(
                   t('session.launcher.PreOpenPortMaxCountLimit', {
-                    count: baiClient._config.maxCountForPreopenPorts,
+                    count: loginConfig.maxCountForPreopenPorts,
                   }),
                 ),
               );
@@ -145,7 +145,7 @@ export const PortToken: React.FC<PortTokenProps> = ({
   );
 };
 
-export const isValidPortStr = (portStr: string) => {
+const isValidPortStr = (portStr: string) => {
   // consider range as valid
   if (isPortRangeStr(portStr)) {
     const splitPortRange = portStr.split(':');
@@ -161,7 +161,7 @@ export const isValidPortStr = (portStr: string) => {
   return false;
 };
 
-export const isPortRangeStr = (portRange: string) => {
+const isPortRangeStr = (portRange: string) => {
   const splitPortRange = portRange.split(':');
   if (splitPortRange.length === 2) {
     const [start, end] = splitPortRange.map((v) => parseInt(v));
@@ -170,7 +170,7 @@ export const isPortRangeStr = (portRange: string) => {
   return false;
 };
 
-export const parsePortRangeToNumbers = (portRange: string) => {
+const parsePortRangeToNumbers = (portRange: string) => {
   const [start, end] = portRange.split(':').map((v) => parseInt(v));
   return _.range(start, end + 1);
 };

@@ -8,7 +8,6 @@ import { ResourcePresetSettingModalModifyMutation } from '../../../__generated__
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
 import { reasonMessage } from '../../../helper/mutationError';
 import {
   useResourceSlots,
@@ -23,6 +22,7 @@ import {
   BAISelect,
   BAINumberInput,
   BAITextInput,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';
@@ -44,6 +44,7 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 const ResourceGroupSelect: React.FC<BAIResourceGroupSelectProps> = (props) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<BAISelect {...props} loading disabled />}>
       <BAIResourceGroupSelect {...props} />
     </Suspense>

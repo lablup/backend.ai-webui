@@ -2,14 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- `AstryxAdminTheme` applies through a wrapper element, so a portalled modal is
+ The admin `WebUIThemeProvider` applies through a wrapper element, so a portalled modal is
  no longer its DOM descendant. Theme CSS is `@scope`d to `[data-astryx-theme]`,
  which makes the nearest such ancestor the whole measurement (FR-3578 T7).
 */
 import { ThemeModeProvider } from '../hooks/useThemeMode';
-import AstryxAdminTheme from './AstryxAdminTheme';
-import AstryxBrandTheme from './AstryxBrandTheme';
+import WebUIThemeProvider from './WebUIThemeProvider';
 import { resolveRoleTheme } from './resolveRoleTheme';
+import { useWebUIThemes } from './useWebUIThemes';
 import { Layout, LayoutContent } from '@lablup/ui-common/Layout';
 import { Modal, ModalHeader } from '@lablup/ui-common/Modal';
 import { MediaTheme } from '@lablup/ui-common/theme';
@@ -33,15 +33,22 @@ const modalBody = (
   />
 );
 
+const AdminRegion = ({ children }: { children: React.ReactNode }) => {
+  const { brand, admin } = useWebUIThemes();
+  return (
+    <WebUIThemeProvider theme={brand} mode="light">
+      <WebUIThemeProvider theme={admin}>
+        <span data-testid="in-region">admin region</span>
+        {children}
+      </WebUIThemeProvider>
+    </WebUIThemeProvider>
+  );
+};
+
 const renderInAdminRegion = (children: React.ReactNode) =>
   render(
     <ThemeModeProvider>
-      <AstryxBrandTheme mode="light">
-        <AstryxAdminTheme>
-          <span data-testid="in-region">admin region</span>
-          {children}
-        </AstryxAdminTheme>
-      </AstryxBrandTheme>
+      <AdminRegion>{children}</AdminRegion>
     </ThemeModeProvider>,
   );
 

@@ -18,6 +18,6 @@ navTitle: クイックスタート
 
 ### パート2. Backend.AIの高度な使用ガイド
 - [複数のシェルを開く（tmux）](#tmux_guide)
-- [自動マウントフォルダを使用したpipパッケージのインストール](#install_pip_pkg)
+- [自動マウントされたフォルダを使用したpipパッケージのインストール](#install_pip_pkg)
 - [コンピュートセッションへのSSH/SFTP接続](#ssh-sftp-container)
 - [aptパッケージのインストール方法](#installing_apt_pkg)

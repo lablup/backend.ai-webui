@@ -26,18 +26,22 @@ import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
-import { toProjectContext } from '../types/projectContext';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
+import { type ProjectContext, toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFileUploadManager } from './FileUploadManager';
 import type { RcFile } from './FileUploadManager';
 import FolderExplorerHeaderV2 from './FolderExplorerHeaderV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
+import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import VFolderNodeDescriptionV2 from './VFolderNodeDescriptionV2';
 import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -65,6 +69,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -204,12 +209,13 @@ const useFolderExplorerQuery = (vfolderID: string) => {
           metadata {
             name
           }
-          permissions @since(version: "26.9.0rc1")
+          permissions
           ownership {
             projectId
           }
           ...FolderExplorerModalV2OwnershipFragment
           ...FolderExplorerHeaderV2Fragment
+          ...VFolderAutoMountMetadataSectionFragment
           ...VFolderNodeDescriptionV2Fragment
         }
       }
@@ -240,6 +246,38 @@ const usePageProject = () => {
   };
 };
 
+// Separate component so a project-agnostic page never queries the ambient
+// project's resource groups.
+const ProjectFolderExplorerHeader: React.FC<{
+  vfolderNodeFrgmt: ComponentProps<
+    typeof FolderExplorerHeaderV2
+  >['vfolderNodeFrgmt'];
+  project: ProjectContext;
+}> = ({ vfolderNodeFrgmt, project }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { isMissing, isMissingIncludingSFTP } =
+    useResourceGroupStatusForCurrentProject();
+
+  return (
+    <FolderExplorerHeaderV2
+      vfolderNodeFrgmt={vfolderNodeFrgmt}
+      project={project}
+      fileBrowserDisabledReason={
+        isMissing
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+      // SFTP sessions run in SFTP resource groups, so those count here.
+      sftpDisabledReason={
+        isMissingIncludingSFTP
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+    />
+  );
+};
+
 const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   vfolderID,
 }) => {
@@ -248,21 +286,26 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
 
-  return vfolderNode ? (
+  if (!vfolderNode) return <span />;
+
+  return pageProject ? (
+    <ProjectFolderExplorerHeader
+      vfolderNodeFrgmt={vfolderNode}
+      project={pageProject}
+    />
+  ) : (
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
       // FileBrowser/SFTP buttons render disabled with the tooltip
       // below, and rename gating falls back to owner/super-admin.
-      project={pageProject}
+      project={null}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
           : undefined
       }
     />
-  ) : (
-    <span />
   );
 };
 
@@ -278,6 +321,7 @@ const FolderExplorerBody: React.FC<{
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentDomain = useCurrentDomainValue();
   const { pageProject } = usePageProject();
   const currentUserAccessKey = baiClient?._config?.accessKey;
@@ -377,11 +421,8 @@ const FolderExplorerBody: React.FC<{
         scope: {
           entity: [
             {
-              // 26.9.0 names the entity by the manager's own `EntityType`;
-              // 26.4.4-26.8.x type this as the RBAC enum instead (FR-3982).
-              entityType: baiClient.isManagerVersionCompatibleWith('26.9.0')
-                ? 'vfolder'
-                : 'VFOLDER',
+              // The manager's own `EntityType`, not the RBAC enum (FR-3982).
+              entityType: 'vfolder',
               entityId: vfolderUuid,
             },
           ],
@@ -457,6 +498,7 @@ const FolderExplorerBody: React.FC<{
       ref={fileExplorerRef}
       targetVFolderId={vfolderID}
       targetVFolderName={folderName ?? 'folder'}
+      isDirectorySizeVisible={loginConfig.isDirectorySizeVisible}
       deletingFilePaths={deletingFilePaths}
       fetchKey={fetchKey}
       onUpload={(files: RcFile[], currentPath: string) => {
@@ -559,11 +601,16 @@ const FolderExplorerBody: React.FC<{
           key: 'metadata',
           label: t('explorer.Metadata'),
           children: (
-            <div style={infoPanelPanelStyle}>
+            <VStack gap={5} align="stretch" style={infoPanelPanelStyle}>
               {vfolderNode ? (
                 <VFolderNodeDescriptionV2 vfolderNodeFrgmt={vfolderNode} />
               ) : null}
-            </div>
+              {vfolderNode ? (
+                <BAIErrorBoundary>
+                  <VFolderAutoMountMetadataSection vfolderFrgmt={vfolderNode} />
+                </BAIErrorBoundary>
+              ) : null}
+            </VStack>
           ),
         },
         {
@@ -626,11 +673,14 @@ const FolderExplorerBody: React.FC<{
         ) : pageProject !== null &&
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <Suspense fallback={null}>
               <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         ) : null}
 
         {isFolderReadable && !hasNoPermissions ? (
@@ -765,7 +815,11 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <ErrorBoundaryWithNullFallback key={shownVFolderID}>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+            key={shownVFolderID}
+          >
             <Suspense
               fallback={
                 <BAISkeleton
@@ -781,7 +835,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
                 <span />
               )}
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

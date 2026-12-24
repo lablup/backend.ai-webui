@@ -1,11 +1,15 @@
-import { e2ePartFilter, resolveE2EParts } from "./e2e/e2e-parts";
+import {
+  e2ePartFilter,
+  e2eRunLine,
+  resolveE2EEnvFile,
+  resolveE2EParts,
+} from "./e2e/e2e-parts";
 import { defineConfig, devices } from "@playwright/test";
 import * as dotenv from "dotenv";
-import * as fs from "fs";
 import * as path from "path";
 
 /*
- * E2E_PART narrows the `chromium` project to folders of the suite
+ * E2E_PART narrows the `chromium*` projects to folders of the suite
  * (e2e/e2e-parts.ts); unset means all. E2E_ENV_FILE picks the env file:
  * default e2e/envs/.env.playwright; a part list with `admin` requires
  * e2e/envs/.env.playwright.admin. One run talks to one server.
@@ -13,20 +17,9 @@ import * as path from "path";
 const requestedPart = process.env.E2E_PART;
 const requestedEnvFile = process.env.E2E_ENV_FILE;
 const e2eParts = resolveE2EParts(requestedPart);
-const defaultEnvFile = "./e2e/envs/.env.playwright";
-const adminEnvFile = "./e2e/envs/.env.playwright.admin";
-const includesAdmin = e2eParts.includes("admin");
-if (!requestedEnvFile && includesAdmin && !fs.existsSync(adminEnvFile)) {
-  throw new Error(
-    `E2E_PART=${e2eParts.join(",")} needs ${adminEnvFile} (copy ` +
-      `e2e/envs/.env.playwright.admin.sample) or an explicit E2E_ENV_FILE`,
-  );
-}
-const e2eEnvFile =
-  requestedEnvFile || (includesAdmin ? adminEnvFile : defaultEnvFile);
-if (requestedEnvFile && !fs.existsSync(e2eEnvFile)) {
-  throw new Error(`E2E_ENV_FILE not found: ${e2eEnvFile}`);
-}
+const e2eEnvFile = resolveE2EEnvFile(e2eParts, requestedEnvFile, {
+  root: __dirname,
+});
 dotenv.config({ path: e2eEnvFile, override: true });
 // Workers re-evaluate this file, so an env file must not change the selection.
 for (const [key, value] of [
@@ -37,17 +30,14 @@ for (const [key, value] of [
   else process.env[key] = value;
 }
 if (!process.env.TEST_WORKER_INDEX && (requestedPart || requestedEnvFile)) {
-  const host = (url?: string) => {
-    try {
-      return new URL(url ?? "").host;
-    } catch {
-      return "(unset)";
-    }
-  };
   console.error(
-    `[e2e] part=${e2eParts.join(",")} env=${e2eEnvFile}` +
-      ` webui=${host(process.env.E2E_WEBUI_ENDPOINT)}` +
-      ` webserver=${host(process.env.E2E_WEBSERVER_ENDPOINT)}`,
+    e2eRunLine(
+      e2eParts,
+      e2eEnvFile,
+      __dirname,
+      process.env.E2E_WEBUI_ENDPOINT,
+      process.env.E2E_WEBSERVER_ENDPOINT,
+    ),
   );
 }
 
@@ -69,6 +59,7 @@ if (!process.env.TEST_WORKER_INDEX && !process.env.E2E_LOGIN_STATE_RUN) {
 }
 
 const teardownSpec = /global-cleanup\.teardown\.ts/;
+const longRunning = /@long-running/;
 const partFilter = e2ePartFilter(e2eParts, path.join(__dirname, "e2e"));
 /**
  * Read environment variables from file.
@@ -123,12 +114,26 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Listed first so its tests are queued first: a `@long-running` test
+    // spends minutes waiting on the server and would otherwise start mid-run
+    // and outlast everything else.
+    {
+      name: "chromium-long-running",
+      use: { ...devices["Desktop Chrome"], locale: "en-US" },
+      grep: longRunning,
+      ...(partFilter.testMatch && { testMatch: partFilter.testMatch }),
+      testIgnore: partFilter.testIgnore
+        ? [teardownSpec, partFilter.testIgnore]
+        : teardownSpec,
+      teardown: "cleanup",
+    },
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"], locale: "en-US" },
+      grepInvert: longRunning,
       // The global cleanup runs as a dedicated teardown project, not as a
       // regular test in the suite. E2E_PART narrows this project rather than
-      // adding one per part, so `--project chromium` keeps working.
+      // adding one per part.
       ...(partFilter.testMatch && { testMatch: partFilter.testMatch }),
       testIgnore: partFilter.testIgnore
         ? [teardownSpec, partFilter.testIgnore]
@@ -138,7 +143,7 @@ export default defineConfig({
 
     // Best-effort global cleanup (FR-3090): sweeps leftover e2e-* vfolders and
     // services after the whole suite finishes, regardless of pass/fail, so the
-    // shared test server is always left clean. Runs only as chromium's teardown.
+    // shared test server is always left clean. Runs only as a teardown.
     {
       name: "cleanup",
       testMatch: /global-cleanup\.teardown\.ts/,

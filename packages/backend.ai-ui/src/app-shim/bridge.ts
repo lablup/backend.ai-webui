@@ -9,12 +9,12 @@
  exists while some component is mounted. antd's contract lets ANY code call
  `message.error(...)` synchronously — including mutation `onError` callbacks
  and the static `import { message } from 'antd'` sites — with no hook in
- sight. Exactly one component (`<BAIAppProvider>`'s internal bridge mount)
+ sight. Exactly one component (the root `<BAIApp>`'s internal bridge mount)
  owns the real hook and registers it here; every `message.*` call routes
  through `withBridge`.
 
  Modal calls do NOT go through this bridge: they land in the modal task store
- (`modal.tsx`), which naturally holds tasks until `<AppShimModalHost>` mounts.
+ (`modal.tsx`), which naturally holds tasks until a host renders them.
 
  Design source: cn-oss-removal answers/07-imperative-answer.md §4.
 */
@@ -26,7 +26,7 @@ export interface BridgeImpl {
 
 let impl: BridgeImpl | null = null;
 
-/** Calls that arrived before `<BAIAppProvider>` mounted. */
+/** Calls that arrived before the root `<BAIApp>` mounted. */
 const pendingCalls: Array<(b: BridgeImpl) => void> = [];
 
 export function registerBridge(next: BridgeImpl | null): void {
@@ -48,7 +48,7 @@ export function withBridge(fn: (b: BridgeImpl) => void): void {
 }
 
 /**
- * antd `AppProps['message']`-shaped global config, set by `<BAIAppProvider>`
+ * antd `AppProps['message']`-shaped global config, set by the root `<BAIApp>`
  * (mirrors how antd's `<App message={{ duration }}>` seeds its message leg).
  */
 export interface AppShimMessageConfig {

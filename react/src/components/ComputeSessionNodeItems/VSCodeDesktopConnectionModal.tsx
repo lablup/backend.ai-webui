@@ -3,19 +3,19 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAISkeleton,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
   BAIText,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -84,11 +84,13 @@ const VSCodeDesktopConnectionModal: React.FC<
               columns="single"
               label={{ position: 'start', width: 210 }}
             >
-              <MetadataListItem label={t('session.VSCodeRemotePasswordTitle')}>
+              <BAIMetadataListItem
+                label={t('session.VSCodeRemotePasswordTitle')}
+              >
                 <BAIText code copyable>
                   {password ?? ''}
                 </BAIText>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           ) : status === 'pending' ? (
             <BAISkeleton variant="input" />

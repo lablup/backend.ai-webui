@@ -17,7 +17,7 @@ import {
   useMutationWithPromise,
   type BAIColumnsType,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
@@ -190,13 +190,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       okText={t('rbac.Assign')}
       maskClosable={false}
       confirmLoading={isAssigning}
-      // The in-flight promise is not cancellable: closing mid-request would
-      // unmount this modal (BAIUnmountAfterClose) and drop the late
-      // success/failure feedback on the floor. Block every close path
-      // (Cancel button, X, Esc) while assigning.
-      cancelButtonProps={{ disabled: isAssigning }}
-      closable={!isAssigning}
-      keyboard={!isAssigning}
       onOk={() => {
         return formRef.current
           ?.validateFields()

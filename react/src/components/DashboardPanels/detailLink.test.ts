@@ -40,6 +40,19 @@ describe('card detail links', () => {
     expect(hrefOf('pendingSessions', 'projectAdmin')).toBeNull();
   });
 
+  it('opens the user console data page from the project admin folders card', () => {
+    expect(hrefOf('projectFolders', 'projectAdmin')).toBe('/project/p/data');
+    expect(hrefOf('projectFolders', 'admin')).toBe('/admin/data');
+  });
+
+  it('opens the Prometheus Preset tab from the GPU utilization card on the superadmin page only', () => {
+    expect(hrefOf('nodeGpuUtilization', 'admin')).toBe(
+      '/admin/deployments?tab=prometheus-preset',
+    );
+    expect(hrefOf('nodeGpuUtilization', 'project')).toBeNull();
+    expect(hrefOf('nodeGpuUtilization', 'projectAdmin')).toBeNull();
+  });
+
   it('leaves cards without a list page without a link', () => {
     [
       'failuresByEntityType',

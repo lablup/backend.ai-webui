@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AuditLogScope } from '../../__generated__/AuditLogPanelScopedListQuery.graphql';
 import type { SessionGridViewParams } from '../../helper/sessionResourceGridData';
 import type { UserRole } from '../../helper/userRole';
 import type { MenuKeys } from '../../hooks/useWebUIMenuItems';
@@ -18,7 +19,12 @@ import type React from 'react';
 import type { GraphQLTaggedNode, OperationType } from 'relay-runtime';
 
 /** Data sources a custom panel can list. */
-export const RESOURCE_KEYS = ['session', 'deployment', 'vfolder'] as const;
+export const RESOURCE_KEYS = [
+  'session',
+  'deployment',
+  'vfolder',
+  'auditLog',
+] as const;
 export type ResourceKey = (typeof RESOURCE_KEYS)[number];
 
 /** Panel kinds the panel registry renders (table rows, a count, the session grid, a chart). */
@@ -163,8 +169,7 @@ export interface DashboardVars {
 }
 
 /** The per-card settings a catalog entry can take, edited in edit mode. */
-export const PANEL_SETTING_KINDS = ['resourceGroup', 'range'] as const;
-export type PanelSettingKind = (typeof PANEL_SETTING_KINDS)[number];
+export type PanelSettingKind = 'resourceGroup' | 'range';
 
 /** A card's own settings; an absent field means the card's default. */
 export interface PanelSettings {
@@ -234,9 +239,6 @@ export interface DashboardPageConfig {
 
 /** `userConfig.dashboard`. */
 export type DashboardConfig = Partial<Record<PanelPage, DashboardPageConfig>>;
-
-/** `dashboardTemplates` in `domainConfig` / `publicConfigByDomain[domain]`. */
-export type DashboardTemplates = Partial<Record<PanelPage, DashboardModel>>;
 
 /** The parts of the WebUI config the catalog reads. */
 export interface PanelCatalogConfig {
@@ -310,6 +312,8 @@ export interface PanelDefinition {
   viz?: Viz;
   Component?: React.FC<PanelComponentProps>;
   defaultSize: PanelSize;
+  /** The size a new board of the page gives the card, overriding `defaultSize` there. */
+  defaultSizeByPage?: Partial<Record<PanelPage, PanelSize>>;
   minSize: PanelSize;
   /** Per-viz sizes of a preset, overriding `defaultSize` / `minSize`. */
   sizeByViz?: Partial<
@@ -317,6 +321,8 @@ export interface PanelDefinition {
   >;
   /** The settings the card reads; only these cards get a settings control. */
   settings?: ReadonlyArray<PanelSettingKind>;
+  /** The settings a new board gives the card. */
+  defaultSettings?: PanelSettings;
   /** The longest custom range the card accepts, in days; `MAX_WINDOW_DAYS` when absent, `0` for the presets only. */
   maxRangeDays?: number;
   /** The card's table offers column settings, kept in its `columnOverrides` setting. */
@@ -343,6 +349,8 @@ export interface ResourceQueryArgs {
   domainId: string;
   /** The viewer, when the page reads only the viewer's own rows (the member page). */
   ownerId: string | null;
+  /** The audit log scope of the page, resolved by `useAuditLogQueryScope`; audit log sources only. */
+  auditScope?: AuditLogScope | null;
 }
 
 /** Normalized connection slice the executor renders. */
@@ -370,9 +378,11 @@ export interface ResourceConfig<
   /** The source can be narrowed to resource groups (the panel's setting). */
   supportsResourceGroup?: boolean;
   /** Render the list page's own table instead of the generic one. */
-  kind?: 'sessionNodes' | 'deploymentNodes';
+  kind?: 'sessionNodes' | 'deploymentNodes' | 'auditLogNodes';
   getFilterProperties?: (
     t: TFunction,
+    /** The entity types the manager lists, for an audit log source's picker. */
+    context?: { entityTypes?: ReadonlyArray<string> },
   ) => ReadonlyArray<BAIGraphQLFilterProperty>;
   /** Properties for `BAIPropertyFilter` (string filter), `kind: 'sessionNodes'`. */
   getStringFilterProperties?: (t: TFunction) => Array<FilterProperty>;

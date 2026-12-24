@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { BAIAppProvider, message } from '../../app-shim';
+import { BAIApp, message } from '../../app-shim';
 import MockVFolderFileProviders from '../../tests/MockVFolderFileProviders';
 import {
   MOCK_MOUNT_SCOPE,
@@ -57,7 +57,7 @@ const renderWithFolders = async (
 ) => {
   await act(async () => {
     render(
-      <BAIAppProvider>
+      <BAIApp>
         <MockVFolderFileProviders
           folders={[...mockMountFolders, noMountFolder]}
           suspenseFallback="Loading..."
@@ -69,7 +69,7 @@ const renderWithFolders = async (
             onChange={onChange}
           />
         </MockVFolderFileProviders>
-      </BAIAppProvider>,
+      </BAIApp>,
     );
     await new Promise((resolve) => setTimeout(resolve, 400));
   });

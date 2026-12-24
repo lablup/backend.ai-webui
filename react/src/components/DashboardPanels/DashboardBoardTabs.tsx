@@ -9,7 +9,7 @@ import { BAITabList } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface DashboardBoardTabsProps {
+interface DashboardBoardTabsProps {
   boards: DashboardBoardsState;
 }
 

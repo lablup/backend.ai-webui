@@ -22,7 +22,7 @@ const renderAt = (store: ReturnType<typeof createStore>) => {
   );
   render(
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </Provider>,
   );
 };

@@ -18,7 +18,7 @@ import {
 import { CircleHelp } from 'lucide-react';
 import React, { use } from 'react';
 
-export interface PanelFrameProps {
+interface PanelFrameProps {
   title: string;
   /** A small glyph before the title. */
   icon?: React.ReactNode;
@@ -50,9 +50,10 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
   const isInBoard = useIsInBAIBoardItem();
   const hasHeaderSettings = !!use(PanelHeaderSettingsContext);
   const heading = icon ? (
-    <BAIFlex align="center" gap="xs">
+    // One line with an ellipsis (full title on hover), so sibling cards keep their body at the same height.
+    <BAIFlex align="center" gap="xs" style={{ flexShrink: 1, minWidth: 0 }}>
       {icon}
-      <Heading level={5} maxLines={1}>
+      <Heading level={5} maxLines={1} style={{ minWidth: 0 }}>
         {title}
       </Heading>
     </BAIFlex>
@@ -72,6 +73,9 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
       }}
     >
       <BAIBoardItemTitle
+        // A one-line title must shrink in place: on a wrapping row, a title wider than the card
+        // pushes the (often empty) controls onto a second line, and the row gap moves the body down.
+        style={icon && !hasHeaderSettings ? { flexWrap: 'nowrap' } : undefined}
         title={
           hasHeaderSettings ? (
             // The card's own controls follow the title and its help glyph; the row's end keeps the actions.
@@ -110,6 +114,9 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
           minHeight: 0,
           overflowY: 'auto',
           overflowX: 'hidden',
+          // Room for content that reaches into the card's inset (the accelerator box), without moving the rest.
+          paddingInline: token('--spacing-4'),
+          marginInline: `calc(-1 * ${token('--spacing-4')})`,
           ...(isInBoard ? {} : { marginBottom: token('--spacing-4') }),
         }}
       >

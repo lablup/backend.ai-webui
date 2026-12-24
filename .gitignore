@@ -193,3 +193,6 @@ e2e/recordings/
 
 # smoke run reports (e2e/playwright.smoke.config.ts)
 e2e/smoke-report/
+
+# Manual copy left behind by builds before #11513; safe to delete
+resources/manual/

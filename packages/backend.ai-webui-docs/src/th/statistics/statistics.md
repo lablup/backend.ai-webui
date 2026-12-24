@@ -27,7 +27,7 @@ navTitle: สถิติ
 นอกจากนี้ สถิติหนึ่งสัปดาห์อาจไม่แสดงสำหรับผู้ใช้ที่บัญชีถูกสร้างขึ้นไม่เกินหนึ่งสัปดาห์
 :::
 
-![](../images/usage_panel.png)
+![](../images/usage_panel.webp)
 
 <a id="user-session-history"></a>
 
@@ -83,4 +83,4 @@ navTitle: สถิติ
 
 สถิติที่ละเอียดกว่านี้จะแสดงในแผงควบคุมที่เฉพาะสำหรับผู้ดูแลระบบเท่านั้น
 
-![](../images/user_session_history.png)
+![](../images/user_session_history.webp)

@@ -21,6 +21,8 @@ export type {
   BAIDynamicListProps,
 } from './BAIDynamicList';
 export { default as BAICard } from './BAICard';
+export { default as BAICodeEditor } from './BAICodeEditor';
+export type { BAICodeEditorProps } from './BAICodeEditor';
 export type { BAICardProps, BAICardTabItem } from './BAICard';
 export { default as BAITabList } from './BAITabList';
 export type { BAITabListProps } from './BAITabList';
@@ -41,7 +43,11 @@ export type {
   BAIPropertyFilterProps,
   FilterProperty,
 } from './BAIPropertyFilter';
-export { default as BAIGraphQLPropertyFilter } from './BAIGraphQLPropertyFilter';
+export {
+  default as BAIGraphQLPropertyFilter,
+  availableOperatorsOf,
+  graphQLFilterOfConditions,
+} from './BAIGraphQLPropertyFilter';
 export type {
   StringFilter,
   IntFilter,
@@ -324,6 +330,8 @@ export { default as BAIMultiSelector } from './BAIMultiSelector';
 export type { BAIMultiSelectorProps } from './BAIMultiSelector';
 export { default as BAINumberInput } from './BAINumberInput';
 export type { BAINumberInputProps } from './BAINumberInput';
+export { default as BAIPasswordInput } from './BAIPasswordInput';
+export type { BAIPasswordInputProps } from './BAIPasswordInput';
 export { default as BAIRadioList, BAIRadioListItem } from './BAIRadioList';
 export type { BAIRadioListProps, BAIRadioListItemProps } from './BAIRadioList';
 export { default as BAISegmentedControl } from './BAISegmentedControl';

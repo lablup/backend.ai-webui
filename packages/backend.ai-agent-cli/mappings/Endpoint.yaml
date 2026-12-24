@@ -9,7 +9,7 @@ fields:
     docs: deployment#deployments-page
   status:
     meaning: Health and lifecycle of the deployment as a whole, aggregated over its replicas.
-    docs: deployment#service-information
+    docs: deployment#basic-information
     values:
       PENDING:
         label: Pending

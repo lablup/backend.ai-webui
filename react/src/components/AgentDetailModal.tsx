@@ -3,11 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentDetailModalFragment$key } from '../__generated__/AgentDetailModalFragment.graphql';
-import {
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../helper';
 import { useResourceSlotsDetails } from '../hooks/backendai';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
@@ -18,6 +15,8 @@ import {
   BAIModalProps,
   BAIProgressWithLabel,
   convertToBinaryUnit,
+  convertToDecimalUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -59,6 +58,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
     agentNodeFrgmt,
   );
   const parsedLiveStat = JSON.parse(agent?.live_stat || '{}');
+  const { showAgentNetworkStats } = useEffectiveLoginConfig();
   const parsedAvailableSlots = JSON.parse(agent?.available_slots || '{}');
 
   return (
@@ -116,7 +116,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                 />
               </BAIFlex>
             ) : null}
-            {parsedLiveStat?.node ? (
+            {parsedLiveStat?.node && showAgentNetworkStats ? (
               <BAIFlex direction="column" gap="xxs" align="start">
                 <Heading level={5}>{t('session.launcher.Network')}</Heading>
                 <BAIFlex gap="xl">

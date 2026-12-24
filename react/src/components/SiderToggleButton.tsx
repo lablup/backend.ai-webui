@@ -51,9 +51,7 @@ const SiderToggleButton: React.FC<SiderToggleButtonProps> = ({
       justify={buttonTop ? 'start' : 'center'}
     >
       {/* `IconButton`'s `tooltip` prop is a plain string, so the shortcut badge
-          needs an explicit `Tooltip`. The `Kbd` takes its colours from the
-          tooltip block of `ANTD_HOVER_PARITY`, not from a `MediaTheme` wrapper
-          — the dark palette's `--color-neutral` equals the bubble. FR-3726. */}
+          needs an explicit `Tooltip`. */}
       <Tooltip
         placement="end"
         content={

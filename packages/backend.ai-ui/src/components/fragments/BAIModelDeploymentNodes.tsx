@@ -24,7 +24,6 @@ import {
 import BAIDeploymentOwnerInfo from './BAIDeploymentOwnerInfo';
 import BAIEntityLabelCell from './BAIEntityLabelCell';
 import type { BAIEntityLabel } from './BAIEntityLabelTokens';
-import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import dayjs from 'dayjs';
@@ -401,9 +400,13 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
             return <Text color="secondary">-</Text>;
           }
           return (
-            <Link href={url} target="_blank" rel="noreferrer">
+            <BAIText
+              copyable
+              ellipsis={{ tooltip: url }}
+              style={{ maxWidth: 240 }}
+            >
               {url}
-            </Link>
+            </BAIText>
           );
         },
       },

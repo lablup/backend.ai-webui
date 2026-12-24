@@ -23,4 +23,4 @@ import './backendai-default-built.css';
       drift apart (built name ≠ derived default name), and
       `scripts/verify.sh` runs the CLI's `--check` for artifact staleness.
  */
-export { baiR29DefaultBrandH10lscusTheme as builtBackendAiBrandTheme } from './bai-r29-default-brand-h10lscus';
+export { baiR32DefaultBrandH10lscusTheme as builtBackendAiBrandTheme } from './bai-r32-default-brand-h10lscus';

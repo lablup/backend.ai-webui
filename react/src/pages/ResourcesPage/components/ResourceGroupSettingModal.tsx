@@ -9,7 +9,6 @@ import { ResourceGroupSettingModalUpdateMutation } from '../../../__generated__/
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import { newLineToBrElement } from '../../../helper';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import {
   useCurrentDomainValue,
@@ -18,10 +17,14 @@ import {
 import {
   computeProxyDelta,
   proxiesServingGroups,
-  useSFTPProxyResourceGroupsQuery,
+  type SFTPProxyMapState,
   useSFTPResourceGroups,
 } from '../../../hooks/useSFTPResourceGroups';
 import { ScalingGroupOpts } from './ResourceGroupList';
+import {
+  SFTPStorageProxyMapErrorAlert,
+  SFTPStorageProxySelectField,
+} from './SFTPStorageProxyFields';
 import { Grid } from '@lablup/ui-common/Grid';
 import {
   BAICard,
@@ -30,7 +33,6 @@ import {
   BAIModalProps,
   BAIQuestionIconWithTooltip,
   BAISkeleton,
-  BAIStorageProxySelect,
   omitNullAndUndefinedFields,
   useBAILogger,
   BAIMultiSelector,
@@ -39,9 +41,11 @@ import {
   BAISwitch,
   BAITextArea,
   BAITextInput,
+  useErrorMessageResolver,
+  newLineToBrElement,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useDeferredValue, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -53,24 +57,41 @@ type FormInputType = {
   active: boolean;
   public: boolean;
   scheduler: string;
-  pendingTimeout: number;
-  retriesToSkip: number;
-  sftpProxies: string[];
+  // validateFields() returns null for a cleared field; INITIAL_FORM_VALUES
+  // seeds null when the stored value is absent.
+  pendingTimeout: number | null;
+  retriesToSkip: number | null;
+  // Undefined when the field never registered (the map or the proxy options
+  // failed to load). The baseline registers with the select, so the save delta
+  // starts from the value the user saw.
+  sftpProxies: string[] | undefined;
+  sftpProxiesBaseline: string[] | undefined;
 };
 
 interface ResourceGroupCreateModalProps extends BAIModalProps {
   resourceGroupFrgmt?: ResourceGroupSettingModalFragment$key | null | undefined;
+  /** The list's read of the SFTP proxy map; edit mode prefills from it. */
+  sftpProxyMap?: SFTPProxyMapState;
   onRequestClose?: (success: boolean) => void;
 }
 
+// The form fields that map into scheduler_opts: on save the form value is set
+// at the dotted path, and a cleared field (null) removes it (_.set / _.unset).
+const SCHEDULER_OPT_FIELDS = [
+  { formKey: 'pendingTimeout', optsKey: 'pending_timeout' },
+  { formKey: 'retriesToSkip', optsKey: 'config.num_retries_to_skip' },
+] as const;
+
 const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
   resourceGroupFrgmt,
+  sftpProxyMap,
   onRequestClose,
   ...modalProps
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const baiClient = useSuspendedBackendaiClient();
   const currentDomain = useCurrentDomainValue();
@@ -92,22 +113,32 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
     resourceGroupFrgmt,
   );
 
-  // Superadmin-only SFTP proxy membership for this group, read from etcd without
-  // suspending: gate on a deferred `open` so enabling runs in a transition. The
-  // field below skeletons until the map resolves, then mounts with its prefill
-  // as the Form.Item `initialValue` — the rest of the form renders immediately.
-  const deferredOpen = useDeferredValue(modalProps.open);
-  const { data: proxyResourceGroups, isFetching: isSftpMapFetching } =
-    useSFTPProxyResourceGroupsQuery({
-      enabled: baiClient.is_superadmin && !!deferredOpen,
-    });
+  // Edit mode prefills from the list's SFTP map; create mode starts empty.
+  const needsSftpMap = baiClient.is_superadmin && !!resourceGroup;
+  const sftpMap = sftpProxyMap?.data;
+  const isSftpMapError = !sftpProxyMap || sftpProxyMap.isError;
+  const isSftpMapUsable = sftpMap !== undefined && !isSftpMapError;
   const currentSftpProxies = proxiesServingGroups(
-    proxyResourceGroups,
+    sftpMap,
     resourceGroup?.name ? [resourceGroup.name] : [],
   );
-  const isSftpMapLoading =
-    proxyResourceGroups === undefined || isSftpMapFetching;
+  // Latched: the field registers its prefill once, and a later failed refetch
+  // leaves it editable, since its save baseline is already frozen.
+  const [isSftpFieldReady, setIsSftpFieldReady] = useState(
+    !needsSftpMap || isSftpMapUsable,
+  );
+  if (!isSftpFieldReady && isSftpMapUsable) {
+    setIsSftpFieldReady(true);
+  }
+  // Hold the save while a fetch could still bring the field in.
+  const isSftpMapPending =
+    !isSftpFieldReady && (!isSftpMapError || !!sftpProxyMap?.isFetching);
+  // The map failed before the field ever loaded: the body is the alert instead
+  // of the form, so there is nothing to save.
+  const isSftpMapUnavailable = !isSftpFieldReady && isSftpMapError;
 
+  // TODO(needs-backend): lablup/backend.ai#16372, lablup/backend.ai#16373 the V2 resource group
+  // inputs have no `scheduler_opts`; move create/update to `adminCreateResourceGroupV2` / `updateResourceGroup` then.
   const [commitUpdateResourceGroup, isInFlightCommitUpdateResourceGroup] =
     useMutation<ResourceGroupSettingModalUpdateMutation>(graphql`
       mutation ResourceGroupSettingModalUpdateMutation(
@@ -135,15 +166,10 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
   const [commitAssociateDomain, isInFlightCommitAssociateDomain] =
     useMutation<ResourceGroupSettingModalAssociateDomainMutation>(graphql`
       mutation ResourceGroupSettingModalAssociateDomainMutation(
-        $domain: String!
-        $scaling_group: String!
+        $input: UpdateAllowedDomainsForResourceGroupInput!
       ) {
-        associate_scaling_group_with_domain(
-          domain: $domain
-          scaling_group: $scaling_group
-        ) {
-          ok
-          msg
+        adminUpdateAllowedDomainsForResourceGroupV2(input: $input) {
+          items
         }
       }
     `);
@@ -162,12 +188,14 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
     ],
     active: resourceGroup?.is_active ?? true,
     public: resourceGroup?.is_public ?? true,
-    pendingTimeout: schedulerOpts?.pending_timeout
-      ? _.toNumber(schedulerOpts?.pending_timeout)
-      : null,
-    retriesToSkip: schedulerOpts?.config?.num_retries_to_skip
-      ? _.toNumber(schedulerOpts?.config?.num_retries_to_skip)
-      : null,
+    pendingTimeout:
+      schedulerOpts?.pending_timeout != null
+        ? _.toNumber(schedulerOpts?.pending_timeout)
+        : null,
+    retriesToSkip:
+      schedulerOpts?.config?.num_retries_to_skip != null
+        ? _.toNumber(schedulerOpts?.config?.num_retries_to_skip)
+        : null,
     wsProxyAddress: resourceGroup?.wsproxy_addr,
   });
 
@@ -183,29 +211,38 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
       }}
       okText={resourceGroup ? t('button.Save') : t('button.Create')}
       okButtonProps={{
+        // No form while the map is unavailable, so nothing to save.
+        disabled: isSftpMapUnavailable,
         loading:
           isInFlightCommitCreateResourceGroup ||
           isInFlightCommitAssociateDomain ||
-          isInFlightCommitUpdateResourceGroup,
+          isInFlightCommitUpdateResourceGroup ||
+          // A failed map skips only the proxy sync (with a warning on save).
+          isSftpMapPending,
       }}
       onOk={() => {
         formRef.current
           ?.validateFields()
           .then((values: FormInputType) => {
+            // The manager replaces the whole scheduler_opts value, so merge
+            // over the stored one: keys the form does not show survive, and a
+            // cleared shown field removes its key.
+            const mergedSchedulerOpts: Record<string, unknown> = {
+              ...schedulerOpts,
+              allowed_session_types: values.allowedSessionTypes,
+            };
+            for (const { formKey, optsKey } of SCHEDULER_OPT_FIELDS) {
+              const value = values[formKey];
+              if (value == null) {
+                _.unset(mergedSchedulerOpts, optsKey);
+              } else {
+                _.set(mergedSchedulerOpts, optsKey, value);
+              }
+            }
             const input = {
               scheduler: values.scheduler,
               description: values.description ?? null,
-              scheduler_opts: JSON.stringify({
-                allowed_session_types: values.allowedSessionTypes,
-                ...(values.pendingTimeout && {
-                  pending_timeout: values.pendingTimeout,
-                }),
-                ...(values.retriesToSkip && {
-                  config: {
-                    num_retries_to_skip: values.retriesToSkip,
-                  },
-                }),
-              }),
+              scheduler_opts: JSON.stringify(mergedSchedulerOpts),
               is_public: values.public,
               is_active: values.active,
               wsproxy_addr: values.wsProxyAddress,
@@ -221,9 +258,16 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
               if (!baiClient.is_superadmin) {
                 return Promise.resolve();
               }
+              // Not loaded must not mean "deselect all" (a deliberate clear is []).
+              if (values.sftpProxies === undefined) {
+                message.warning(t('storageProxy.SFTPStorageProxiesNotSaved'));
+                return Promise.resolve();
+              }
+              // Create mode's baseline is []: it only adds, and never touches
+              // entries a deleted group of the same name left on a proxy.
               const { added, removed } = computeProxyDelta(
-                currentSftpProxies,
-                values.sftpProxies ?? [],
+                values.sftpProxiesBaseline ?? [],
+                values.sftpProxies,
               );
               return applyGroupProxyDelta([groupName], added, removed).then(
                 (results) => {
@@ -252,10 +296,6 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
                   input: input,
                 },
                 onCompleted: ({ modify_scaling_group: res }, errors) => {
-                  if (!res?.ok) {
-                    message.error(res?.msg);
-                    return;
-                  }
                   if (errors && errors.length > 0) {
                     const errorMsgList = _.map(
                       errors,
@@ -266,13 +306,17 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
                     }
                     return;
                   }
+                  if (!res?.ok) {
+                    message.error(res?.msg);
+                    return;
+                  }
                   message.success(t('resourceGroup.ResourceGroupModified'));
                   applySftpProxies(resourceGroup.name).finally(() =>
                     onRequestClose?.(true),
                   );
                 },
                 onError: (err) => {
-                  message.error(err.message);
+                  message.error(getErrorMessage(err));
                 },
               });
               return;
@@ -300,17 +344,12 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
 
                 commitAssociateDomain({
                   variables: {
-                    domain: currentDomain,
-                    scaling_group: values.name,
+                    input: {
+                      resourceGroupName: values.name,
+                      add: [currentDomain],
+                    },
                   },
-                  onCompleted: (
-                    { associate_scaling_group_with_domain: res },
-                    errors,
-                  ) => {
-                    if (!res?.ok) {
-                      message.error(res?.msg);
-                      return;
-                    }
+                  onCompleted: (_res, errors) => {
                     if (errors && errors.length > 0) {
                       const errorMsgList = _.map(
                         errors,
@@ -328,12 +367,12 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
                     );
                   },
                   onError: (err) => {
-                    message.error(err.message);
+                    message.error(getErrorMessage(err));
                   },
                 });
               },
               onError: (err) => {
-                message.error(err.message);
+                message.error(getErrorMessage(err));
               },
             });
           })
@@ -342,180 +381,175 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
       {...modalProps}
     >
       <Suspense fallback={<BAISkeleton rows={6} />}>
-        <Form
-          ref={formRef}
-          initialValues={INITIAL_FORM_VALUES}
-          layout="vertical"
-        >
-          <BAIFormItem
-            label={t('resourceGroup.Name')}
-            name="name"
-            rules={[
-              {
-                required: true,
-                message: t('general.ValueRequired', {
-                  name: t('resourceGroup.Name'),
-                }),
-              },
-            ]}
+        {isSftpMapUnavailable ? (
+          <SFTPStorageProxyMapErrorAlert onRefresh={sftpProxyMap?.refetch} />
+        ) : (
+          <Form
+            ref={formRef}
+            initialValues={INITIAL_FORM_VALUES}
+            layout="vertical"
           >
-            <BAITextInput
-              aria-label={t('resourceGroup.Name')}
-              disabled={!!resourceGroup}
-            />
-          </BAIFormItem>
-          <BAIFormItem
-            label={t('resourceGroup.Description')}
-            name="description"
-          >
-            <BAITextArea aria-label={t('resourceGroup.Description')} />
-          </BAIFormItem>
-          <BAIFormItem
-            label={t('resourceGroup.AllowedSessionTypes')}
-            name="allowedSessionTypes"
-            rules={[
-              {
-                required: true,
-                message: t('general.ValueRequired', {
-                  name: t('resourceGroup.AllowedSessionTypes'),
-                }),
-              },
-            ]}
-          >
-            <BAIMultiSelector
-              aria-label={t('resourceGroup.AllowedSessionTypes')}
-              options={_.map(
-                ['batch', 'interactive', 'inference', 'system'],
-                (value) => ({ label: getSessionTypeLabel(t, value), value }),
-              )}
-            />
-          </BAIFormItem>
-          <BAIFormItem
-            label={t('resourceGroup.AppProxyAddress')}
-            name="wsProxyAddress"
-            rules={[{ type: 'url', message: t('error.InvalidUrl') }]}
-          >
-            <BAITextInput
-              aria-label={t('resourceGroup.AppProxyAddress')}
-              placeholder="http://localhost:10200"
-            />
-          </BAIFormItem>
-          {baiClient.is_superadmin ? (
-            isSftpMapLoading ? (
-              <BAIFormItem label={t('storageProxy.SFTPStorageProxies')}>
-                <BAISkeleton variant="input" />
-              </BAIFormItem>
-            ) : (
-              // Wrap the Form.Item (not the select — that would break Form's
-              // value/onChange binding) in Suspense: BAIStorageProxySelect's
-              // proxy-options query suspends. The prefill is registered as the
-              // Form.Item `initialValue`, computed from the now-resolved map.
-              <Suspense fallback={<BAISkeleton variant="input" />}>
-                <BAIFormItem
-                  label={t('storageProxy.SFTPStorageProxies')}
-                  name="sftpProxies"
-                  initialValue={currentSftpProxies}
-                  tooltip={t('storageProxy.SFTPStorageProxiesDescription')}
-                >
-                  <BAIStorageProxySelect mode="multiple" allowClear />
-                </BAIFormItem>
-              </Suspense>
-            )
-          ) : null}
-          {/* antd Row + Col span={12}×2 → Grid columns={2} (MAPPING §3.9 R2:
-              fixed equal-width columns, no breakpoint props involved). */}
-          <Grid columns={2}>
             <BAIFormItem
-              layout="horizontal"
-              label={t('resourceGroup.Active')}
-              name="active"
-            >
-              <BAISwitch aria-label={t('resourceGroup.Active')} />
-            </BAIFormItem>
-            <BAIFormItem
-              layout="horizontal"
-              label={t('resourceGroup.Public')}
-              name="public"
-              tooltip={t('resourceGroup.PublicDesc')}
-            >
-              <BAISwitch aria-label={t('resourceGroup.Public')} />
-            </BAIFormItem>
-          </Grid>
-          <BAIFormItem
-            label={t('resourceGroup.Scheduler')}
-            name="scheduler"
-            rules={[
-              {
-                required: true,
-                message: t('general.ValueRequired', {
-                  name: t('resourceGroup.Scheduler'),
-                }),
-              },
-            ]}
-          >
-            <BAISelect
-              showSearch={false}
-              aria-label={t('resourceGroup.Scheduler')}
-              options={[
+              label={t('resourceGroup.Name')}
+              name="name"
+              rules={[
                 {
-                  label: 'FIFO',
-                  value: 'fifo',
-                },
-                {
-                  label: 'LIFO',
-                  value: 'lifo',
-                },
-                {
-                  label: 'DRF',
-                  value: 'drf',
-                },
-                {
-                  label: 'Fair Share',
-                  value: 'fair-share',
+                  required: true,
+                  message: t('general.ValueRequired', {
+                    name: t('resourceGroup.Name'),
+                  }),
                 },
               ]}
-            />
-          </BAIFormItem>
-          <BAIFormItem label={t('resourceGroup.SchedulerOptions')}>
-            <BAICard styles={{ body: { paddingBottom: 0 } }}>
-              <BAIFormItem
-                label={
-                  <BAIFlex gap="xxs">
-                    {t('resourceGroup.PendingTimeout')}
-                    <BAIQuestionIconWithTooltip
-                      title={newLineToBrElement(
-                        t('resourceGroup.PendingTimeoutDesc'),
-                      )}
-                    />
-                  </BAIFlex>
-                }
-                name="pendingTimeout"
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourceGroup.PendingTimeout')}
-                  units={t('resourceGroup.TimeoutSeconds')}
-                  min={0}
+            >
+              <BAITextInput
+                aria-label={t('resourceGroup.Name')}
+                disabled={!!resourceGroup}
+              />
+            </BAIFormItem>
+            <BAIFormItem
+              label={t('resourceGroup.Description')}
+              name="description"
+            >
+              <BAITextArea aria-label={t('resourceGroup.Description')} />
+            </BAIFormItem>
+            <BAIFormItem
+              label={t('resourceGroup.AllowedSessionTypes')}
+              name="allowedSessionTypes"
+              rules={[
+                {
+                  required: true,
+                  message: t('general.ValueRequired', {
+                    name: t('resourceGroup.AllowedSessionTypes'),
+                  }),
+                },
+              ]}
+            >
+              <BAIMultiSelector
+                aria-label={t('resourceGroup.AllowedSessionTypes')}
+                options={_.map(
+                  ['batch', 'interactive', 'inference', 'system'],
+                  (value) => ({ label: getSessionTypeLabel(t, value), value }),
+                )}
+              />
+            </BAIFormItem>
+            <BAIFormItem
+              label={t('resourceGroup.AppProxyAddress')}
+              name="wsProxyAddress"
+              rules={[{ type: 'url', message: t('error.InvalidUrl') }]}
+            >
+              <BAITextInput
+                aria-label={t('resourceGroup.AppProxyAddress')}
+                placeholder="http://localhost:10200"
+              />
+            </BAIFormItem>
+            {baiClient.is_superadmin ? (
+              isSftpFieldReady ? (
+                <SFTPStorageProxySelectField
+                  name="sftpProxies"
+                  baselineName="sftpProxiesBaseline"
+                  initialValue={currentSftpProxies}
                 />
+              ) : (
+                <BAIFormItem label={t('storageProxy.SFTPStorageProxies')}>
+                  <BAISkeleton variant="input" />
+                </BAIFormItem>
+              )
+            ) : null}
+            {/* antd Row + Col span={12}×2 → Grid columns={2} (MAPPING §3.9 R2:
+              fixed equal-width columns, no breakpoint props involved). */}
+            <Grid columns={2}>
+              <BAIFormItem
+                layout="horizontal"
+                label={t('resourceGroup.Active')}
+                name="active"
+              >
+                <BAISwitch aria-label={t('resourceGroup.Active')} />
               </BAIFormItem>
               <BAIFormItem
-                label={
-                  <BAIFlex style={{ whiteSpace: 'pre' }}>
-                    {t('resourceGroup.RetriesToSkipDesc')}
-                  </BAIFlex>
-                }
-                name="retriesToSkip"
+                layout="horizontal"
+                label={t('resourceGroup.Public')}
+                name="public"
+                tooltip={t('resourceGroup.PublicDesc')}
               >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourceGroup.RetriesToSkipDesc')}
-                  units={t('resourceGroup.RetriesToSkip')}
-                  min={0}
-                />
+                <BAISwitch aria-label={t('resourceGroup.Public')} />
               </BAIFormItem>
-            </BAICard>
-          </BAIFormItem>
-        </Form>
+            </Grid>
+            <BAIFormItem
+              label={t('resourceGroup.Scheduler')}
+              name="scheduler"
+              rules={[
+                {
+                  required: true,
+                  message: t('general.ValueRequired', {
+                    name: t('resourceGroup.Scheduler'),
+                  }),
+                },
+              ]}
+            >
+              <BAISelect
+                showSearch={false}
+                aria-label={t('resourceGroup.Scheduler')}
+                options={[
+                  {
+                    label: 'FIFO',
+                    value: 'fifo',
+                  },
+                  {
+                    label: 'LIFO',
+                    value: 'lifo',
+                  },
+                  {
+                    label: 'DRF',
+                    value: 'drf',
+                  },
+                  {
+                    label: 'Fair Share',
+                    value: 'fair-share',
+                  },
+                ]}
+              />
+            </BAIFormItem>
+            <BAIFormItem label={t('resourceGroup.SchedulerOptions')}>
+              <BAICard>
+                <BAIFormItem
+                  label={
+                    <BAIFlex gap="xxs">
+                      {t('resourceGroup.PendingTimeout')}
+                      <BAIQuestionIconWithTooltip
+                        title={newLineToBrElement(
+                          t('resourceGroup.PendingTimeoutDesc'),
+                        )}
+                      />
+                    </BAIFlex>
+                  }
+                  name="pendingTimeout"
+                >
+                  <BAINumberInput
+                    width="100%"
+                    aria-label={t('resourceGroup.PendingTimeout')}
+                    units={t('resourceGroup.TimeoutSeconds')}
+                    min={0}
+                  />
+                </BAIFormItem>
+                <BAIFormItem
+                  label={
+                    <BAIFlex style={{ whiteSpace: 'pre' }}>
+                      {t('resourceGroup.RetriesToSkipDesc')}
+                    </BAIFlex>
+                  }
+                  name="retriesToSkip"
+                >
+                  <BAINumberInput
+                    width="100%"
+                    aria-label={t('resourceGroup.RetriesToSkipDesc')}
+                    units={t('resourceGroup.RetriesToSkip')}
+                    min={0}
+                  />
+                </BAIFormItem>
+              </BAICard>
+            </BAIFormItem>
+          </Form>
+        )}
       </Suspense>
     </BAIModal>
   );

@@ -125,14 +125,14 @@ const AUTHOR_ICON_MAPPINGS: Array<{
  * Find the matching author icon loader for an organization/author name.
  * Returns undefined if no match is found.
  */
-export function findAuthorIconLoader(author: string) {
+function findAuthorIconLoader(author: string) {
   const authorLower = author.toLowerCase();
   return AUTHOR_ICON_MAPPINGS.find((mapping) =>
     mapping.keywords.some((keyword) => authorLower.includes(keyword)),
   )?.loader;
 }
 
-export interface AuthorIconProps {
+interface AuthorIconProps {
   author: string;
   size?: number | string;
   style?: React.CSSProperties;
@@ -206,6 +206,7 @@ const AuthorIcon: React.FC<AuthorIconProps> = ({
   if (!findAuthorIconLoader(author)) return null;
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={null}>
       <SuspendingIcon
         author={author}

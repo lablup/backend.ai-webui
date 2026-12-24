@@ -3,9 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-export type DiagnosticSeverity = 'critical' | 'warning' | 'info' | 'passed';
+type DiagnosticSeverity = 'critical' | 'warning' | 'info' | 'passed';
 
-export type DiagnosticCategory = 'config' | 'csp' | 'endpoint' | 'storage';
+type DiagnosticCategory =
+  'appConfig' | 'config' | 'csp' | 'endpoint' | 'storage';
 
 export interface DiagnosticResult {
   id: string;

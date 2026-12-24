@@ -7,6 +7,30 @@ review bot, or a person. Build, architecture and component conventions live in `
 Backend.AI WebUI is a React 19 + Astryx (imported through `@lablup/ui-common`, never
 `@astryxdesign/*`) + Relay 20 application. Ant Design is not a dependency.
 
+## Scope: the PR does what its issue asks, and no more
+
+Read the issue the PR resolves before the diff. A change the title does not announce is hard to
+review and hard to track afterwards. Report both:
+
+- **A requirement of the issue the diff leaves undone.**
+- **A change the issue and the PR title do not lead a reader to expect**: a refactor of the
+  component around a small bug fix, a rename or a move, a second fix, a dependency bump. Such a
+  change goes to its own PR, or to a layer below in the stack.
+
+A PR resolves one issue in full, with `Resolves #N`. A PR that does only part of an issue
+(`Part of #N`) or names no issue is reported: the part it does gets a sub-issue of its own, and
+the PR resolves that. A layer of a stack is a PR like any other, with a sub-issue of its own.
+Two kinds of PR need no issue: one an automation opens (a version bump, the manual update), and
+a backport of merged PRs to a release branch.
+
+The finding names the issue sentence and the files outside it. A change an ADR or a rule in
+force asks for in a file the PR already edits (`Form.useForm()` to a form ref, a trimmed comment
+block, an antd-era idiom converted) is in scope.
+
+The review keeps to the same scope. Do not ask for a fix the issue does not cover: a rewrite of
+code the PR did not change, a wider refactor, a feature next to the fix. A defect found outside
+the scope is tagged Pre-existing and goes to a follow-up issue.
+
 ## What failure looks like in this repository
 
 Report these. Each points at the rule that defines it; cite the rule in the finding.
@@ -16,6 +40,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   as its first statement, or a Suspense boundary that hides a card header or flashes the fallback
   on a background refetch. (`.github/instructions/react.instructions.md` — Relay, React Compiler;
   `.claude/rules/use-bai-card.md` — Suspense pairing.)
+- **A component wraps its own suspension.** A component returns `<Suspense>` around its own output,
+  or its file adds a twin, helper or render function that does it for it, or a return is reshaped
+  to slip past `suspenseRootRestriction`, or a new `eslint-disable` for that restriction appears.
+  The caller places the boundary. (`.claude/rules/suspense-boundary-at-caller.md`, ADR 0051.)
 - **A permission or scope leak.** Admin-only UI or an `admin*` query reachable by a user who
   cannot use it, a leaf component reading the ambient project instead of its `project` prop, or
   the wrong `scope` / `project` passed to a query. (`docs/adr/0001-explicit-project-prop-contract.md`,
@@ -23,8 +51,12 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   `handle.access`.)
 - **An i18n key that does not exist.** A `t('…')` key absent from `resources/i18n/en.json`, or a
   BUI `comp:…` key absent from `packages/backend.ai-ui/src/locale/en.json` — the UI then shows the
-  raw key. Also `useTranslation` inside `packages/backend.ai-ui/src/**` (BUI uses `useBAIi18n()`,
-  FR-2986). (`.github/instructions/i18n.instructions.md`.)
+  raw key. When the PR changes either `en.json` or a translation call, run
+  `node scripts/check-i18n-keys.mjs` at the PR head: no CI workflow runs it, and it also finds a
+  key the PR removed or renamed while code the PR did not touch still reads it. Each line it
+  prints is a finding; for a removed key, post it on the `en.json` line. Also `useTranslation`
+  inside `packages/backend.ai-ui/src/**` (BUI uses `useBAIi18n()`, FR-2986).
+  (`.github/instructions/i18n.instructions.md`.)
 - **Two pagination modes in one connection call** — `first` + `offset`, `limit` + `after`, … on a
   `*V2` field fails only at runtime. (`.claude/rules/graphql-pagination.md`.)
 - **An irreversible action without typed confirmation.** Permanent delete, purge or terminate
@@ -40,19 +72,31 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   server data), a user-controlled URL passed to `window.open`, an `href` or a redirect, or a
   credential or token written to a log, a URL or the PR body. The gate runs `/security-review`
   only on High-tier PRs, so a Medium-tier reviewer checks these themselves.
+- **A layer the change did not need.** A new component, wrapper or hook doing an existing one's
+  job, a hook or type rewritten when one exists, a data hook that reformats its response or
+  decides on its own to skip, or a path no manager in the supported range reaches. Also a
+  function, inner component or hook split out only to remove repetition: a name that hides a
+  branch or a side effect, or a `renderX()` or component defined inside a component body.
+  Report these even though behaviour does not change.
+  (`.github/instructions/react.instructions.md` — Composition;
+  `.claude/rules/extracting-functions-and-hooks.md`.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
 ## Evidence rule
 
 Every finding names a file and line in the diff and says how to show it fails — the query that
-returns nothing, the route a non-admin can open, the key `en.json` does not have. A guess from a
-name ("this looks like it might…") is not a finding. If you cannot point at the line, do not post.
+returns nothing, the route a non-admin can open, the key `en.json` does not have, the issue
+sentence no changed line answers. A guess from a name ("this looks like it might…") is not a
+finding. If you cannot point at the line, do not post. One exception: a Scope finding with no
+changed line (a requirement left undone, a `Part of #N` body, no issue named). Quote the issue
+sentence or the PR body line instead, post it in the summary, and tag it Important, not
+Pre-existing.
 
 ## What not to post
 
-1. Style, naming, formatting, "consider …", and cleanup that changes no behaviour. Lint and
-   Prettier already ran (`scripts/verify.sh`).
+1. Style, naming, formatting, "consider …", and cleanup that changes no behaviour, except a
+   layer the change did not need (above). Lint and Prettier already ran (`scripts/verify.sh`).
 2. Requests to comment self-explanatory code. Comment density follows
    `.claude/rules/comment-density.md`.
 3. Anything already answered, fixed in a later commit, or raised by another reviewer in the
@@ -121,6 +165,7 @@ docs/ARCHITECTURE.md
 **/tsconfig*.json
 packages/eslint-config-bai/**
 react/vite-plugins/**
+packages/backend.ai-review-overlay/**
 **/.prettierrc*
 **/.prettierignore
 **/.npmrc

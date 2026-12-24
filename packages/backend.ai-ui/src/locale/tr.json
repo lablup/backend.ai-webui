@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} yapıt etkinleştirilemedi",
     "SuccessfullyActivated": "Başarıyla etkinleştirilmiş eserler."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Konteyner Kayıt Defteri Seç"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Keypair kaynak politikası seçin"
   },
@@ -122,6 +125,7 @@
     "ActionName_bulk_assign_role": "Rolü toplu ata",
     "ActionName_bulk_delete_access_tokens": "Erişim jetonlarını toplu sil",
     "ActionName_bulk_delete_auto_scaling_rules": "Otomatik ölçeklendirme kurallarını toplu sil",
+    "ActionName_bulk_delete_model_card": "Model kartlarını sil",
     "ActionName_bulk_get_access_tokens": "Erişim jetonlarını toplu al",
     "ActionName_bulk_get_agents": "Ajanları toplu al",
     "ActionName_bulk_get_app_config_allow_lists": "Uygulama yapılandırma izin listelerini toplu al",
@@ -231,7 +235,7 @@
     "ActionName_create_deployment": "Dağıtım oluştur",
     "ActionName_create_deployment_preset": "Dağıtım ön ayarı oluştur",
     "ActionName_create_domain_dotfile": "Etki alanı nokta dosyası oluştur",
-    "ActionName_create_endpoint_auto_scaling_rule": "Uç nokta otomatik ölçeklendirme kuralı oluştur",
+    "ActionName_create_endpoint_auto_scaling_rule": "Dağıtım otomatik ölçeklendirme kuralı oluştur",
     "ActionName_create_entity_share": "Paylaş",
     "ActionName_create_error_log": "Hata günlüğü kaydet",
     "ActionName_create_from_params": "Oturum oluştur",
@@ -264,8 +268,10 @@
     "ActionName_create_vfolder_archive_download_session": "Klasör arşivi indirmeyi başlat",
     "ActionName_create_vfolder_download_session": "Dosya indirmeyi başlat",
     "ActionName_create_vfolder_download_session_v2": "Dosya indirmeyi başlat",
+    "ActionName_create_vfolder_in_project": "Proje klasörü oluştur",
     "ActionName_create_vfolder_upload_session": "Dosya yüklemeyi başlat",
     "ActionName_create_vfolder_upload_session_v2": "Dosya yüklemeyi başlat",
+    "ActionName_create_vfolder_v2": "Klasör oluştur",
     "ActionName_create_vfs_storage": "VFS depolama oluştur",
     "ActionName_dealias_image": "İmaj takma adını kaldır",
     "ActionName_delegate_import_artifact_revision_batch": "Artefakt revizyonu içe aktarmayı devret",
@@ -278,7 +284,7 @@
     "ActionName_delete_container_registry": "Konteyner kayıt defterini sil",
     "ActionName_delete_domain": "Etki alanını sil",
     "ActionName_delete_domain_dotfile": "Etki alanı nokta dosyasını sil",
-    "ActionName_delete_endpoint_auto_scaling_rule": "Uç nokta otomatik ölçeklendirme kuralını sil",
+    "ActionName_delete_endpoint_auto_scaling_rule": "Dağıtım otomatik ölçeklendirme kuralını sil",
     "ActionName_delete_error_log": "Hata günlüğünü sil",
     "ActionName_delete_etcd_config": "etcd yapılandırmasını sil",
     "ActionName_delete_forever_vfolder": "Klasörü kalıcı olarak sil",
@@ -333,6 +339,7 @@
     "ActionName_get_abusing_report": "Kötüye kullanım raporunu al",
     "ActionName_get_access_token": "Erişim jetonunu al",
     "ActionName_get_agent_resource_by_slot": "Slota göre ajan kaynaklarını al",
+    "ActionName_get_all_images": "Tüm imajları al",
     "ActionName_get_allowed_domains_for_resource_group": "Kaynak grubu için izin verilen etki alanlarını al",
     "ActionName_get_allowed_projects_for_resource_group": "Kaynak grubu için izin verilen projeleri al",
     "ActionName_get_allowed_resource_groups_for_domain": "Etki alanı için izin verilen kaynak gruplarını al",
@@ -856,6 +863,7 @@
     "ActionName_search_user_fair_shares": "Kullanıcı adil paylaşımlarında ara",
     "ActionName_search_user_resource_policies": "Kullanıcı kaynak politikalarında ara",
     "ActionName_search_user_usage_buckets": "Kullanıcı kullanım kovalarında ara",
+    "ActionName_search_vfolder_auto_mounts": "Otomatik bağlanan klasörleri ara",
     "ActionName_search_vfs_quota_scopes": "VFS kota kapsamlarında ara",
     "ActionName_search_vfs_storages": "VFS depolamalarında ara",
     "ActionName_set_container_registry_global": "Konteyner kayıt defterini genel olarak ayarla",
@@ -891,8 +899,8 @@
     "ActionName_update_deployment_preset": "Dağıtım ön ayarını güncelle",
     "ActionName_update_domain": "Etki alanını güncelle",
     "ActionName_update_domain_dotfile": "Etki alanı nokta dosyasını güncelle",
-    "ActionName_update_endpoint": "Uç noktayı güncelle",
-    "ActionName_update_endpoint_auto_scaling_rule": "Uç nokta otomatik ölçeklendirme kuralını güncelle",
+    "ActionName_update_endpoint": "Dağıtımı güncelle (eski)",
+    "ActionName_update_endpoint_auto_scaling_rule": "Dağıtım otomatik ölçeklendirme kuralını güncelle",
     "ActionName_update_full_name": "Tam adı güncelle",
     "ActionName_update_hugging_face_registry": "Hugging Face kayıt defterini güncelle",
     "ActionName_update_idle_checker": "Boşta kalma denetleyicisini güncelle",
@@ -974,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin veya sorun devam ederse destekle iletişime geçin."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Konteyner Kayıt Defteri Seç"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "{{name}} 'ı devre dışı bırakmak istediğinizden emin misiniz?",
@@ -1430,7 +1435,6 @@
     "Rank": "Sıra",
     "RankTooltip": "Aynı runtime'ın parametreleri arasında görüntüleme sırası. Düşük değerler önce görünür.",
     "Required": "Zorunlu",
-    "RuntimeVariantId": "Çalışma Zamanı Varyantı ID",
     "RuntimeVariantWithID": "Çalışma Zamanı Varyantı (ID)",
     "UIType": "UI Türü",
     "UITypeCheckbox": "Onay Kutusu",
@@ -1464,6 +1468,8 @@
     "InviteByEmail": "E-posta ile davet et"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Davetli",
+    "MyProject": "Projem",
     "NoMountPermission": "Bu klasörü bağlama izniniz yok.",
     "SelectFolder": "Klasör Seç"
   },
@@ -1537,6 +1543,9 @@
     "AliasOverlappingWithAutoMount": "Bağlama yolu otomatik bağlanan bir klasörle çakışıyor.",
     "AliasPlaceholder": "Bağlama yolu",
     "AutoMountedFolders": "Otomatik bağlanan klasörler",
+    "AutoMountedFoldersForbidden": "Otomatik bağlanan klasörleri görüntüleme izniniz yok.",
+    "AutoMountedFoldersLoadFailed": "Otomatik bağlanan klasörler yüklenemedi.",
+    "AutoMountedFoldersRemoved": "Zaten otomatik bağlanan klasörler seçimden kaldırıldı.",
     "CreateFolder": "Yeni bir depolama klasörü oluşturun",
     "DestinationPath": "Konteyner yolu (destination)",
     "Folders": "klasörler",
@@ -1549,9 +1558,6 @@
     "SubpathInvalid": "Alt yol göreli bir yol olmalı ve '..' içermemelidir.",
     "SubpathTooltip": "Kök yerine klasörün içindeki bir alt klasörü kaynak olarak bağlar. Klasöre göz atıp bir alt klasör seçmek için alana tıklayın; klasörün kökünü bağlamak için boş bırakın.",
     "UnmountableFoldersRemoved": "Artık bağlayamayacağınız klasörler seçimden kaldırıldı."
-  },
-  "comp:BAIVFolderSelect": {
-    "SelectFolder": "Klasör Seç"
   },
   "comp:FileExplorer": {
     "ArchiveDownloadStarted": "{{count}} öğe indirilmeye başlandı.",

@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} 个制品激活失败",
     "SuccessfullyActivated": "成功激活的工件。"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "选择容器镜像仓库"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "选择密钥对资源策略"
   },
@@ -122,6 +125,7 @@
     "ActionName_bulk_assign_role": "批量分配角色",
     "ActionName_bulk_delete_access_tokens": "批量删除访问令牌",
     "ActionName_bulk_delete_auto_scaling_rules": "批量删除自动缩放规则",
+    "ActionName_bulk_delete_model_card": "批量删除模型卡",
     "ActionName_bulk_get_access_tokens": "批量获取访问令牌",
     "ActionName_bulk_get_agents": "批量获取代理",
     "ActionName_bulk_get_app_config_allow_lists": "批量获取应用配置允许列表",
@@ -231,7 +235,7 @@
     "ActionName_create_deployment": "创建部署",
     "ActionName_create_deployment_preset": "创建部署预设",
     "ActionName_create_domain_dotfile": "创建域点文件",
-    "ActionName_create_endpoint_auto_scaling_rule": "创建端点自动缩放规则",
+    "ActionName_create_endpoint_auto_scaling_rule": "创建部署自动缩放规则",
     "ActionName_create_entity_share": "共享",
     "ActionName_create_error_log": "记录错误日志",
     "ActionName_create_from_params": "创建会话",
@@ -264,8 +268,10 @@
     "ActionName_create_vfolder_archive_download_session": "开始下载文件夹归档",
     "ActionName_create_vfolder_download_session": "开始下载文件",
     "ActionName_create_vfolder_download_session_v2": "开始下载文件",
+    "ActionName_create_vfolder_in_project": "创建项目文件夹",
     "ActionName_create_vfolder_upload_session": "开始上传文件",
     "ActionName_create_vfolder_upload_session_v2": "开始上传文件",
+    "ActionName_create_vfolder_v2": "创建文件夹",
     "ActionName_create_vfs_storage": "创建 VFS 存储",
     "ActionName_dealias_image": "移除镜像别名",
     "ActionName_delegate_import_artifact_revision_batch": "委托导入制品版本",
@@ -278,7 +284,7 @@
     "ActionName_delete_container_registry": "删除容器镜像仓库",
     "ActionName_delete_domain": "删除域",
     "ActionName_delete_domain_dotfile": "删除域点文件",
-    "ActionName_delete_endpoint_auto_scaling_rule": "删除端点自动缩放规则",
+    "ActionName_delete_endpoint_auto_scaling_rule": "删除部署自动缩放规则",
     "ActionName_delete_error_log": "删除错误日志",
     "ActionName_delete_etcd_config": "删除 etcd 配置",
     "ActionName_delete_forever_vfolder": "永久删除文件夹",
@@ -333,6 +339,7 @@
     "ActionName_get_abusing_report": "获取滥用报告",
     "ActionName_get_access_token": "获取访问令牌",
     "ActionName_get_agent_resource_by_slot": "按插槽获取代理资源",
+    "ActionName_get_all_images": "获取所有镜像",
     "ActionName_get_allowed_domains_for_resource_group": "获取资源组允许的域",
     "ActionName_get_allowed_projects_for_resource_group": "获取资源组允许的项目",
     "ActionName_get_allowed_resource_groups_for_domain": "获取域允许的资源组",
@@ -856,6 +863,7 @@
     "ActionName_search_user_fair_shares": "搜索用户公平份额",
     "ActionName_search_user_resource_policies": "搜索用户资源策略",
     "ActionName_search_user_usage_buckets": "搜索用户使用量桶",
+    "ActionName_search_vfolder_auto_mounts": "搜索自动挂载文件夹",
     "ActionName_search_vfs_quota_scopes": "搜索 VFS 配额范围",
     "ActionName_search_vfs_storages": "搜索 VFS 存储",
     "ActionName_set_container_registry_global": "将容器镜像仓库设为全局",
@@ -891,8 +899,8 @@
     "ActionName_update_deployment_preset": "更新部署预设",
     "ActionName_update_domain": "更新域",
     "ActionName_update_domain_dotfile": "更新域点文件",
-    "ActionName_update_endpoint": "更新端点",
-    "ActionName_update_endpoint_auto_scaling_rule": "更新端点自动缩放规则",
+    "ActionName_update_endpoint": "更新部署（旧版）",
+    "ActionName_update_endpoint_auto_scaling_rule": "更新部署自动缩放规则",
     "ActionName_update_full_name": "更新全名",
     "ActionName_update_hugging_face_registry": "更新 Hugging Face 仓库",
     "ActionName_update_idle_checker": "更新空闲检查器",
@@ -974,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "发生意外错误。请稍后重试，若问题仍然存在，请联系支持。"
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "选择容器镜像仓库"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "您确定要停用{{name}}吗？",
@@ -1430,7 +1435,6 @@
     "Rank": "排名",
     "RankTooltip": "同一 runtime 下参数间的显示顺序，值越小排序越靠前。",
     "Required": "必填",
-    "RuntimeVariantId": "运行时变体 ID",
     "RuntimeVariantWithID": "运行时变体 (ID)",
     "UIType": "UI 类型",
     "UITypeCheckbox": "复选框",
@@ -1464,6 +1468,8 @@
     "InviteByEmail": "通过电子邮件邀请"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "已受邀",
+    "MyProject": "我的项目",
     "NoMountPermission": "您没有挂载此文件夹的权限。",
     "SelectFolder": "选择文件夹"
   },
@@ -1537,6 +1543,9 @@
     "AliasOverlappingWithAutoMount": "挂载路径与自动挂载文件夹重叠。",
     "AliasPlaceholder": "挂载路径",
     "AutoMountedFolders": "自动挂载文件夹",
+    "AutoMountedFoldersForbidden": "您没有查看自动挂载文件夹的权限。",
+    "AutoMountedFoldersLoadFailed": "无法加载自动挂载文件夹。",
+    "AutoMountedFoldersRemoved": "已从选择中移除已自动挂载的文件夹。",
     "CreateFolder": "创建一个新的存储文件夹",
     "DestinationPath": "容器路径 (destination)",
     "Folders": "文件夹",
@@ -1549,9 +1558,6 @@
     "SubpathInvalid": "子路径必须是相对路径，且不能包含 '..'。",
     "SubpathTooltip": "将文件夹内的子文件夹作为挂载源，而非文件夹根目录。点击该输入框浏览文件夹并选择；留空则挂载文件夹根目录。",
     "UnmountableFoldersRemoved": "已从所选内容中移除您无法再挂载的文件夹。"
-  },
-  "comp:BAIVFolderSelect": {
-    "SelectFolder": "选择文件夹"
   },
   "comp:FileExplorer": {
     "ArchiveDownloadStarted": "已开始下载 {{count}} 个项目。",

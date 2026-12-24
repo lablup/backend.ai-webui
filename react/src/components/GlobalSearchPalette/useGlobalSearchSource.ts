@@ -5,6 +5,7 @@
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useCurrentUserRole } from '../../hooks/backendai';
 import { useActiveProjectName } from '../../hooks/useRouteScope';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { useWebUIMenuItems } from '../../hooks/useWebUIMenuItems';
 import { toMenuIcons, toMenuSources } from './buildHits';
 import type { GroupedMenuNode } from './buildHits';
@@ -26,13 +27,15 @@ import { useTranslation } from 'react-i18next';
 export { toTranslator } from './searchArtifacts';
 
 /** The one place the palette reads deployment config off the client. */
-export const toSearchConfigFlags = (baiClient: {
-  _config?: { fasttrackEndpoint?: string | null };
+export const toSearchConfigFlags = (config: {
+  fasttrackEndpoint?: string | null;
+  manualUrl?: string | null;
 }): SearchConfigFlags => ({
-  fasttrackEndpoint: baiClient?._config?.fasttrackEndpoint ?? null,
+  fasttrackEndpoint: config.fasttrackEndpoint || null,
+  isHelpHidden: config.manualUrl?.trim() === '',
 });
 
-export interface GlobalSearchSource extends SearchSource<SearchHit> {
+interface GlobalSearchSource extends SearchSource<SearchHit> {
   /** Astryx signals selection by id only; ids may carry `recent:` / `#found=`. */
   getHit: (id: string) => SearchHit | undefined;
   /** The row glyph: an action's own, or the live menu's for the hit's page. */
@@ -50,6 +53,7 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
 
   const { i18n } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentUserRole = useCurrentUserRole();
   const projectName = useActiveProjectName();
   const {
@@ -82,7 +86,7 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
     isSuperAdmin: currentUserRole === 'superadmin',
     isManagerVersionCompatibleWith: (version: string) =>
       !!baiClient?.isManagerVersionCompatibleWith?.(version),
-    config: toSearchConfigFlags(baiClient),
+    config: toSearchConfigFlags(loginConfig),
     visibleMenuKeys: new Set(
       _.map([...generalMenu, ...adminMenu], (item) => item.key as string),
     ),

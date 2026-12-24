@@ -3,67 +3,18 @@
  * (add-revision-command-shell.spec.ts / add-revision-runtime-defaults.spec.ts).
  *
  * These specs are "hybrid" mock specs: a real deployment shell is created on
- * the live backend (so the real page + modal render) while the modal-internal
+ * the live backend through the API (so the real page + modal render) while the modal-internal
  * runtime-variant / mutation GraphQL ops are stubbed by operation name. This
  * module hosts the reusable UI drivers so both specs share one set of robust,
  * i18n-label-based locators.
  */
-import { createDeploymentShell } from '../../utils/deployment-fixtures';
-import { navigateTo } from '../../utils/test-util';
-import { expect, type Locator, type Page } from '@playwright/test';
-
-/**
- * Force manager-version compatibility for '26.8.0' — persistently across
- * full-page reloads via `addInitScript`. `DeploymentAddRevisionModal` gates
- * `command`/`shell` support on `baiClient.isManagerVersionCompatibleWith('26.8.0')`
- * (FR-3205/BA-6551). The shared e2e test backend runs `26.8.0rc1`, which sorts
- * *before* `26.8.0` under PEP440 (release candidates are pre-releases), so the
- * real check is false even though the feature is present. Without the
- * override the command/shell UI silently falls back to the legacy path and
- * every assertion in this file fails or times out waiting for elements that
- * never render.
- */
-export async function installDeploymentFlagOverride(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    let clientRef: any;
-    Object.defineProperty(window, 'backendaiclient', {
-      get() {
-        return clientRef;
-      },
-      set(value: any) {
-        if (
-          value &&
-          typeof value.isManagerVersionCompatibleWith === 'function' &&
-          !value.__depFlagPatched
-        ) {
-          const origCompat = value.isManagerVersionCompatibleWith.bind(value);
-          value.isManagerVersionCompatibleWith = function (version: string) {
-            if (version === '26.8.0') return true;
-            return origCompat(version);
-          };
-          value.__depFlagPatched = true;
-        }
-        clientRef = value;
-      },
-      configurable: true,
-    });
-  });
-}
-
-/**
- * Create a fresh no-revision deployment shell and land on its detail page. The
- * detail page renders the top-level "No revision is deployed" alert whose
- * "Add Revision" button opens the modal with `currentRevision = null` (a clean
- * form, no prefill), which is what the command/variant scenarios need.
- */
-export async function createDeploymentAndOpenPage(
-  page: Page,
-  name: string,
-): Promise<void> {
-  await navigateTo(page, 'serving');
-  await navigateTo(page, 'deployments');
-  await createDeploymentShell(page, name);
-}
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+  type Request,
+} from '@playwright/test';
 
 /**
  * Open the Add-Revision modal from the deployment detail page and switch it to
@@ -161,6 +112,98 @@ export async function fillManualImageName(
     .filter({ hasText: 'Environments / Version' })
     .locator('.uic-form-item__label--required');
   await expect(environmentsRequiredMark).toHaveCount(0, { timeout: 10000 });
+}
+
+export const RESOURCE_SLOTS_DETAILS_PATH = '/config/resource-slots/details';
+
+/**
+ * Pick the first preset the account can use, once: the form selects none on its
+ * own, and the presets a shared server offers differ (unavailable ones are
+ * disabled). Returns the picked preset's name.
+ *
+ * Opening the select also refetches the group's resource slots; a pick made
+ * before that answer lands is relabelled "Custom allocation" (the `test.fail`
+ * in add-revision-command-shell.spec.ts), so by default the pick waits for it.
+ */
+export async function selectResourcePresetOnce(
+  page: Page,
+  modal: Locator,
+  { waitForSlots = true } = {},
+): Promise<string> {
+  const trigger = modal.getByRole('button', { name: 'Resource Presets' });
+  const slotRequests = new Set<Request>();
+  const onRequest = (request: Request) => {
+    if (request.url().includes(RESOURCE_SLOTS_DETAILS_PATH)) {
+      slotRequests.add(request);
+    }
+  };
+  const onDone = (request: Request) => slotRequests.delete(request);
+  page.on('request', onRequest);
+  page.on('requestfinished', onDone);
+  page.on('requestfailed', onDone);
+  try {
+    // Opening the select refetches availability; rows are enabled until it lands.
+    const refetched = page
+      .waitForResponse(
+        (response) =>
+          (response.request().postData() ?? '').includes(
+            'query useSessionResourcePresetsQuery',
+          ),
+        { timeout: 15000 },
+      )
+      .catch(() => undefined);
+    await expect(trigger).not.toHaveAttribute('aria-busy', 'true', {
+      timeout: 15000,
+    });
+    await trigger.click();
+    await refetched;
+    if (waitForSlots) {
+      await expect.poll(() => slotRequests.size, { timeout: 30000 }).toBe(0);
+      // Let React render the answer before the pick.
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+    }
+  } finally {
+    page.off('request', onRequest);
+    page.off('requestfinished', onDone);
+    page.off('requestfailed', onDone);
+  }
+  const listbox = page.getByRole('listbox').filter({ visible: true });
+  const option = listbox
+    .getByRole('option', { disabled: false })
+    .filter({ hasNotText: /^(Custom allocation|Minimum requirements)/ })
+    .first();
+  await expect(option).toBeVisible();
+  const name = (await option.innerText()).split('\n')[0].trim();
+  await option.click();
+  await expect(listbox).toHaveCount(0);
+  await expect(trigger).toContainText(name, { timeout: 3000 });
+  return name;
+}
+
+/**
+ * `selectResourcePresetOnce`, repeated until the pick sticks, with an `app-bug`
+ * annotation when it took more than one attempt.
+ */
+export async function selectAvailableResourcePreset(
+  page: Page,
+  modal: Locator,
+): Promise<void> {
+  let attempts = 0;
+  await expect(async () => {
+    attempts++;
+    await selectResourcePresetOnce(page, modal);
+  }).toPass({ timeout: 60000 });
+  if (attempts > 1) {
+    test.info().annotations.push({
+      type: 'app-bug',
+      description: `the resource preset had to be picked ${attempts} times before it stuck`,
+    });
+  }
 }
 
 /** Uncheck "Apply immediately after adding" so no replica is spun up. */

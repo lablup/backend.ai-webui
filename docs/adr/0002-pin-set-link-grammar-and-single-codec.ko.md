@@ -47,7 +47,7 @@ link의 path와 query는 첫 pin에서 가져온다. pin 하나는 N=1인 경우
 link·block과 byte 단위로 같다. version은 올리지 않는다.
 
 이 형식을 **읽는 곳은 하나**다. overlay의 자체 codec
-(`react/vite-plugins/review-overlay/client/codec.ts`, `deeplink.ts`,
+(`packages/backend.ai-review-overlay/client/codec.ts`, `deeplink.ts`,
 `block.ts`, `id.ts`)이 읽고, 이 codec은 Node CLI(`pnpm run review-pins`)로
 노출된다. Claude 쪽 skill은 자체 재구현을 유지하지 않고 Web UI checkout에서 이
 CLI를 실행한다.

@@ -9,12 +9,7 @@ import {
 import { useCurrentMenuKey, useRouteScope } from './useRouteScope';
 import { useLocation } from 'react-router-dom';
 
-export {
-  PROJECT_AGNOSTIC_MENU_KEYS,
-  PROJECT_AGNOSTIC_ROUTE_PATHS,
-  PROJECT_AGNOSTIC_PATHNAME_REGEX,
-} from '../helper/projectAgnosticRoutes';
-export type { ProjectAgnosticMenuKey } from '../helper/projectAgnosticRoutes';
+export { PROJECT_AGNOSTIC_MENU_KEYS } from '../helper/projectAgnosticRoutes';
 
 /**
  * Whether the current route is one of the project-agnostic pages
@@ -44,7 +39,7 @@ export const useIsProjectAgnosticPage = (): boolean => {
   const menuKey = useCurrentMenuKey();
   const scope = useRouteScope();
   const { pathname } = useLocation();
-  // `admin-dashboard` also has a project-admin route, which stays project-scoped.
+  // `admin-dashboard` and `admin-chat` also have a project-admin route, which stays project-scoped.
   if (
     scope === 'admin' &&
     (PROJECT_AGNOSTIC_MENU_KEYS as readonly string[]).includes(menuKey ?? '')

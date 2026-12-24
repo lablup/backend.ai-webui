@@ -89,6 +89,21 @@ job once the underlying issue is fixed.
 
 Workflow file: `.github/workflows/package.yml` (job: `build_docs`).
 
+#### Offline manual bundle
+
+After the PDFs, the same job builds the manual for air-gapped sites
+(`pnpm --filter backend.ai-webui-docs run build:bundle`) and attaches it as
+`backend.ai-webui-docs-<version>.zip` (no `v` in `<version>`, like the WebUI
+bundle). Confirm it is on the release page next to the PDFs. It holds this
+release's manual only, under `<label>/<lang>/` (`<label>` is `MAJOR.MINOR`,
+or `next` for a prerelease) plus a root `index.html` that opens it, and links
+to no other version or to the public site.
+
+The bundle step runs after the PDF upload, so a bundle failure leaves the
+PDFs attached and fails the job; a PDF failure does not skip the bundle. Fix the cause and rerun the job; the
+`webui-docs-bundle` workflow artifact keeps the zip of every run, dry runs
+included.
+
 ### 3. Update `versions:` in `docs-toolkit.config.yaml` on `main`
 
 > **Automated since FR-3246 (both cases).** On a stable release the

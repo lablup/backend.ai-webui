@@ -116,6 +116,8 @@ export const MENU_KEY_TO_SCOPE_FEATURE: Record<string, ScopeFeature> = {
   'admin-data': { scope: 'admin', featureKey: 'data' },
   // Superadmin route; project admins resolve through PROJECT_ADMIN_MENU_KEY_ROUTES.
   'admin-dashboard': { scope: 'admin', featureKey: 'dashboard' },
+  // Shared by the system admin console and Project Settings, like `admin-dashboard`.
+  'admin-chat': { scope: 'admin', featureKey: 'chat' },
   credential: { scope: 'admin', featureKey: 'users' },
   environment: { scope: 'admin', featureKey: 'environment' },
   'resource-policy': { scope: 'admin', featureKey: 'resource-policy' },
@@ -140,6 +142,7 @@ export const PROJECT_ADMIN_MENU_KEY_ROUTES: Readonly<
   Record<string, ScopeFeature>
 > = {
   'admin-dashboard': { scope: 'projectAdmin', featureKey: 'dashboard' },
+  'admin-chat': { scope: 'projectAdmin', featureKey: 'chat' },
 };
 
 /** The viewer's admin role, as `useEffectiveAdminRole` reports it. */

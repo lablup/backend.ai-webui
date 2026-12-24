@@ -5,7 +5,6 @@
 import { PurgeUsersModalBulkMutation } from '../../../__generated__/PurgeUsersModalBulkMutation.graphql';
 import { PurgeUsersModalFragment$key } from '../../../__generated__/PurgeUsersModalFragment.graphql';
 import { App } from '../../../app-shim';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { VStack } from '@lablup/ui-common/Stack';
 import {
   BAIBulkErrorModal,
@@ -34,7 +33,7 @@ interface PurgeFailure {
   message: string;
 }
 
-export interface PurgeUsersModalProps extends Pick<
+interface PurgeUsersModalProps extends Pick<
   BAIDeleteConfirmModalProps,
   'afterOpenChange' | 'afterClose'
 > {
@@ -87,17 +86,11 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
     purgedCount: number;
   } | null>(null);
 
-  // `successes` only exists on 26.9.0+ managers; older ones reject the whole
-  // document, so it is gated and the deprecated count is selected instead.
-  const supportsPerIdResults =
-    useSuspendedBackendaiClient().isManagerVersionCompatibleWith('26.9.0');
-
   const [commitBulkPurge, isInFlightBulkPurge] =
     useMutation<PurgeUsersModalBulkMutation>(graphql`
       mutation PurgeUsersModalBulkMutation($input: BulkPurgeUsersV2Input!) {
         adminBulkPurgeUsersV2(input: $input) {
-          successes @since(version: "26.9.0")
-          purgedCount @deprecatedSince(version: "26.9.0")
+          successes
           failed {
             userId
             message
@@ -137,11 +130,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
             return;
           }
           const { successes, failed } = adminBulkPurgeUsersV2;
-          // `successes`/`failed` answer for every requested user exactly
-          // once; derive from that instead of trusting the deprecated count.
-          const purgedCount = supportsPerIdResults
-            ? (successes?.length ?? 0)
-            : userList.length - failed.length;
+          const purgedCount = successes?.length ?? 0;
 
           if (failed.length > 0) {
             const emailByUserId = _.fromPairs(

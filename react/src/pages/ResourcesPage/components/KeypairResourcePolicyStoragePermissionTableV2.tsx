@@ -41,7 +41,7 @@ import {
 type KeypairResourcePolicyRow =
   KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt$data[number];
 
-export interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAITableProps<KeypairResourcePolicyRow> {
+interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAITableProps<KeypairResourcePolicyRow> {
   /** Fragment for the storage host — its `id` is read internally. */
   storageVolumeFrgmt: KeypairResourcePolicyStoragePermissionTableV2_storageVolumeFrgmt$key;
   /**

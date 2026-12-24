@@ -13,8 +13,8 @@ import {
   type PageToolRow,
   type ViewParamValue,
 } from '../../../helper/webmcpPageTools';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import {
   filterOutNullAndUndefined,
   useBAIWebMCPActive,
@@ -25,10 +25,10 @@ import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
-export const SESSION_DETAIL_PARAM = 'sessionDetail';
+const SESSION_DETAIL_PARAM = 'sessionDetail';
 
 /** `SessionNodes` columns that render a reported field, with their defaults. */
-export const sessionToolColumns = ({
+const sessionToolColumns = ({
   showAgents,
   showOwner,
 }: {
@@ -49,7 +49,7 @@ export const sessionToolColumns = ({
   { key: 'owner', fields: ['ownerEmail'], absent: !showOwner },
 ];
 
-export interface WebMCPSessionListToolsProps {
+interface WebMCPSessionListToolsProps {
   sessionsFrgmt: WebMCPSessionListToolsFragment$key;
   /** The table's effective overrides: its `defaultColumnOverrides` merged under the user's. */
   columnOverrides?: BAITableColumnOverrideRecord | null;
@@ -72,7 +72,7 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
   viewParams,
 }) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const userRole = useCurrentUserRole();
   const { pathname, search } = useLocation();
 
@@ -121,7 +121,7 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
   const list = visibleRowsResult({
     rows,
     columns: sessionToolColumns({
-      showAgents: userRole === 'superadmin' || !baiClient._config?.hideAgents,
+      showAgents: userRole === 'superadmin' || !loginConfig.hideAgents,
       showOwner: userRole === 'superadmin',
     }),
     columnOverrides,

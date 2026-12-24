@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '.';
 import {
   buildPath,
   type MenuAdminRole,
@@ -10,7 +9,7 @@ import {
   resolveMenuKeyScopeFeature,
 } from '../helper/pathBuilder';
 import { useCurrentUserRole } from './backendai';
-import { useDiagnosticsBadgeSeverity } from './useAutoDiagnostics';
+import { useDiagnosticsBadgeSeverity } from './diagnosticsBadgeSeverity';
 import { useBAISettingUserState } from './useBAISetting';
 import {
   useEffectiveAdminRole,
@@ -22,6 +21,7 @@ import {
   useActiveProjectName,
   useCurrentMenuKey,
 } from './useRouteScope';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   useWebUIMenuCatalog,
   type WebUIMenuCatalogEntry,
@@ -42,7 +42,7 @@ import { ExternalLinkIcon, LinkIcon, Plug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-export type MenuGroupName =
+type MenuGroupName =
   | 'none'
   | 'playground'
   | 'storage'
@@ -51,8 +51,12 @@ export type MenuGroupName =
   | 'metrics'
   | 'mlops';
 
-export type AdminMenuGroupName =
-  'none' | 'admin-operations' | 'admin-infrastructure' | 'admin-system';
+type AdminMenuGroupName =
+  | 'none'
+  | 'admin-playground'
+  | 'admin-operations'
+  | 'admin-infrastructure'
+  | 'admin-system';
 
 /**
  * Single source of truth for all valid menu keys.
@@ -83,6 +87,7 @@ export const VALID_MENU_KEYS = [
   'reservoir',
   'admin-deployments',
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -112,6 +117,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'admin-deployments',
   'admin-serving', // legacy redirect path; treat as admin so goBackPath is not polluted
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -128,23 +134,25 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 // Admin-category page keys reachable by a project admin (3-tier admin gating).
-// Project admins see the dashboard, Sessions, Deployments and Members within
+// Project admins see the dashboard, Chat, Sessions, Deployments and Members within
 // the admin category; the project's folders are on its Data page. Other admin
 // pages remain visible only to superadmins.
 const PROJECT_ADMIN_PAGE_KEYS = [
   'admin-dashboard',
+  'admin-chat',
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
 ] as const;
 
-export const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
+const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
   PROJECT_ADMIN_PAGE_KEYS,
 );
 
 // Project-admin keys a superadmin also sees, at the route `resolveMenuKeyScopeFeature` picks.
 const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'admin-dashboard',
+  'admin-chat',
 ]);
 
 // Legacy flat path for a menu key (the pre-scope-aware URL, e.g. `/session`,
@@ -163,7 +171,7 @@ const getLegacyFlatPath = (key: MenuKeys): string => {
 // Convert a menu key to its scope-aware URL path (`session` ->
 // `/project/<name>/session`, `project-admin-users` ->
 // `/project/<name>/admin/users`, `admin-session` -> `/admin/session`). `adminRole` picks the route of a key
-// that has one per role (`admin-dashboard`). Without a project name a
+// that has one per role (`admin-dashboard`, `admin-chat`). Without a project name a
 // project-scoped key falls back to its legacy flat path, which the redirect
 // shims resolve, instead of a broken `/project//...` URL.
 export const getPathFromMenuKey = (
@@ -192,7 +200,7 @@ export const getPathFromMenuKey = (
  * contracts, §1), so the link is built by the renderer (`BAIMenu`) from
  * `labelText` + `to` instead of being baked into the data.
  */
-export interface WebUIMenuItemBase {
+interface WebUIMenuItemBase {
   key: MenuKeys;
   /** Accessible/visible label — a plain string, never JSX (P2). */
   labelText: string;
@@ -205,16 +213,16 @@ export interface WebUIMenuItemBase {
 
 type MenuItem = WebUIMenuItemBase & { group?: string };
 
-export interface WebUIGeneralMenuItemType extends WebUIMenuItemBase {
+interface WebUIGeneralMenuItemType extends WebUIMenuItemBase {
   group: MenuGroupName;
 }
 
-export interface WebUIAdminMenuItemType extends WebUIMenuItemBase {
+interface WebUIAdminMenuItemType extends WebUIMenuItemBase {
   group: AdminMenuGroupName;
 }
 
 /** A titled group of menu items (antd's `{type:'group'}` shape, de-antd'd). */
-export interface WebUIMenuGroupType<T> {
+interface WebUIMenuGroupType<T> {
   type: 'group';
   name: string;
   /** Plain string — `SideNavSection.title` is a required string. */
@@ -222,7 +230,7 @@ export interface WebUIMenuGroupType<T> {
   children: Array<T>;
 }
 
-export interface UseWebUIMenuItemsProps {
+interface UseWebUIMenuItemsProps {
   hideGroupName?: boolean;
 }
 
@@ -253,15 +261,15 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   // `/admin/<feature>` for admin keys, where the name is ignored).
   const activeProjectName = useActiveProjectName();
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
-  const isHideAgents = baiClient?._config?.hideAgents ?? true;
-  const fasttrackEndpoint = baiClient?._config?.fasttrackEndpoint ?? null;
+  const loginConfig = useEffectiveLoginConfig();
+  const isHideAgents = loginConfig.hideAgents ?? true;
+  const fasttrackEndpoint = loginConfig.fasttrackEndpoint ?? null;
   // System Settings is where both lists are edited, so it can never be
   // hidden or disabled by them (that would lock the admin out of undoing it).
   const withoutSystemSettings = (list?: Array<string> | null) =>
     list ? _.without(list, 'system-settings') : null;
-  const blockList = withoutSystemSettings(baiClient?._config?.blockList);
-  const inactiveList = withoutSystemSettings(baiClient?._config?.inactiveList);
+  const blockList = withoutSystemSettings(loginConfig.blockList);
+  const inactiveList = withoutSystemSettings(loginConfig.inactiveList);
 
   const [experimentalAIAgents] = useBAISettingUserState(
     'experimental_ai_agents',
@@ -344,6 +352,8 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     // Superadmins and the current project's admins only; not domain admins.
     (isSuperAdmin || isCurrentProjectAdmin) &&
       createAdminMenuItem('admin-dashboard', 'none'),
+    // Under Playground, as the user menu places Chat.
+    createAdminMenuItem('admin-chat', 'admin-playground'),
     // --- Operations group ---
     createAdminMenuItem('credential', 'admin-operations'),
     createAdminMenuItem('project-admin-users', 'admin-operations'),
@@ -355,7 +365,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     isSuperAdmin &&
       createAdminMenuItem('admin-deployments', 'admin-operations'),
     createAdminMenuItem('environment', 'admin-operations'),
-    baiClient?._config.enableReservoir &&
+    loginConfig.enableReservoir &&
       createAdminMenuItem('reservoir', 'admin-operations'),
     isSuperAdmin && createAdminMenuItem('scheduler', 'admin-operations'),
     createAdminMenuItem('resource-policy', 'admin-operations'),
@@ -492,6 +502,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     [key in AdminMenuGroupName]: string;
   } = {
     none: '',
+    'admin-playground': t('webui.menu.groupName.Playground'),
     'admin-operations': t('webui.menu.groupName.superadmin.Operations'),
     'admin-infrastructure': t('webui.menu.groupName.superadmin.Infrastructure'),
     'admin-system': t('webui.menu.groupName.superadmin.System'),
@@ -581,6 +592,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     undefined,
     'none',
     'admin-operations',
+    'admin-playground',
     'admin-infrastructure',
     'admin-system',
   ];

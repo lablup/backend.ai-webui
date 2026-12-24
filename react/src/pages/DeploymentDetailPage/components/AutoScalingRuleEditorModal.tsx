@@ -10,13 +10,9 @@ import {
 import { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__/AutoScalingRuleEditorModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
-import {
-  CATALOG_FETCH_LIMIT,
-  SIGNED_32BIT_MAX_INT,
-} from '../../../helper/const-vars';
+import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -32,9 +28,11 @@ import {
   BAIModalProps,
   BAISkeleton,
   useBAILogger,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -140,9 +138,8 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       { limit: CATALOG_FETCH_LIMIT },
     );
 
-  const presetNodes = React.useMemo(
-    () => _.compact(_.map(prometheusQueryPresets?.edges, (edge) => edge?.node)),
-    [prometheusQueryPresets],
+  const presetNodes = _.compact(
+    _.map(prometheusQueryPresets?.edges, (edge) => edge?.node),
   );
 
   const [conditionMode, setConditionMode] = useState<ConditionMode>(
@@ -165,9 +162,8 @@ const AutoScalingRuleEditorModalContent: React.FC<{
     ] || [],
   );
 
-  const selectedPreset = React.useMemo(
-    () => presetNodes.find((p) => p.entityId === selectedPresetId),
-    [presetNodes, selectedPresetId],
+  const selectedPreset = presetNodes.find(
+    (p) => p.entityId === selectedPresetId,
   );
 
   type PresetOption = {
@@ -177,26 +173,26 @@ const AutoScalingRuleEditorModalContent: React.FC<{
 
   // Group presets by category name for optgroup display.
   // Presets without a category are shown in a flat list at the end.
-  const presetOptions: BAISelectOption[] = React.useMemo(() => {
-    const sorted = _.orderBy(presetNodes, ['rank'], ['asc']);
-    const withCategory = sorted.filter((p) => p.category?.name);
-    const withoutCategory = sorted.filter((p) => !p.category?.name);
+  const sortedPresets = _.orderBy(presetNodes, ['rank'], ['asc']);
+  const withCategory = sortedPresets.filter((p) => p.category?.name);
+  const withoutCategory = sortedPresets.filter((p) => !p.category?.name);
 
-    const toOption = (preset: (typeof sorted)[number]): PresetOption => ({
-      label: preset.name,
-      value: preset.entityId,
-    });
+  const toOption = (preset: (typeof sortedPresets)[number]): PresetOption => ({
+    label: preset.name,
+    value: preset.entityId,
+  });
 
-    const grouped = _.groupBy(withCategory, (p) => p.category!.name);
-    const groupOptions = Object.entries(grouped).map(([catName, presets]) => ({
-      label: catName,
-      options: presets.map(toOption),
-    }));
+  const groupOptions = Object.entries(
+    _.groupBy(withCategory, (p) => p.category!.name),
+  ).map(([catName, presets]) => ({
+    label: catName,
+    options: presets.map(toOption),
+  }));
 
-    return withoutCategory.length > 0
+  const presetOptions: BAISelectOption[] =
+    withoutCategory.length > 0
       ? [...groupOptions, ...withoutCategory.map(toOption)]
       : groupOptions;
-  }, [presetNodes]);
 
   // Build initial form values from existing rule data
   const getInitialValues = (): Partial<AutoScalingRuleFormValues> => {
@@ -891,7 +887,10 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <ErrorBoundaryWithNullFallback>
+      <ErrorBoundary
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+        fallback={null}
+      >
         <React.Suspense fallback={<BAISkeleton rows={6} />}>
           <AutoScalingRuleEditorModalContent
             autoScalingRule={autoScalingRule ?? null}
@@ -900,7 +899,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
             }
           />
         </React.Suspense>
-      </ErrorBoundaryWithNullFallback>
+      </ErrorBoundary>
     </BAIModal>
   );
 };

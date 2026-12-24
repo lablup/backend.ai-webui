@@ -88,7 +88,6 @@ const SHIM_COMPONENT_FILES = ['react/src/legacyRedirects.tsx'];
 /** Route chrome: renders on the page, but its keys are not page content. */
 const ROUTE_CHROME_COMPONENTS = [
   'react/src/components/BAIErrorBoundary.tsx',
-  'react/src/components/ErrorBoundaryWithNullFallback.tsx',
   'react/src/components/StorageHostFetchErrorBoundary.tsx',
   'react/src/components/LocationStateBreadCrumb.tsx',
   'react/src/components/WebUINavigate.tsx',

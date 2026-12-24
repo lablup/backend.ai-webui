@@ -2,19 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  SizeUnit,
-  convertToBinaryUnit,
-  convertToDecimalUnit,
-} from '../../../helper';
 import { UserStatsData, UserStatsDataKey } from '../../../hooks';
 import { useThemeMode } from '../../../hooks/useThemeMode';
 import useUserUsageStats from '../../../hooks/useUserUsageStats';
 import { Period } from './AllocationHistory';
 import './AllocationHistoryStatistics.css';
+import { ChartTooltipContent } from '@lablup/ui-common';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAICard, BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIQuestionIconWithTooltip,
+  SizeUnit,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
@@ -38,20 +41,8 @@ interface GraphCardProps {
   tooltipText?: string;
   children: React.ReactNode;
 }
-// PILOT-DECISION: antd `Card type="inner"` -> BUI `BAICard` (MAPPING §5.1 —
-// Astryx `Card` is a bare surface, the header is composition). antd's inner
-// variant differed from the outer one by a tinted header strip, a 14px title
-// and 16px body padding; Astryx has no header strip to tint, so the two
-// carried-over metrics are the card title level and `padding={4}` (16px). The
-// tint itself is DROPPED — reproducing it would be a per-component CSS block
-// fighting `astryx-card`, which the defaults-first policy rules out.
-//
-// The title is `Heading level={5}` (16px). It was `level={4}` for the 14px rung
-// of Astryx's own ramp, but the restored antd ramp has no 14px heading rung at
-// all (38/30/24/20/16) and heading-4 is now 20px — bigger than the OUTER card
-// titles this inner card sits under, i.e. an inverted hierarchy. 16px is the
-// nearest rung and lines this up with every other card title.
-export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
+// Inner card: `padding={4}` and a level-5 heading (16px) so it sits below the outer card titles.
+const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
   <BAICard
     padding={4}
     width="100%"
@@ -106,9 +97,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
 
   const windowLength = period === '1D' ? DAY_LENGTH : WEEK_LENGTH;
   // 1D: tick every 3 hours (12 * 15min) labeled as "HH:mm".
-  // 1W: tick every 24 hours (96 * 15min) labeled as "MMM DD".
+  // 1W: tick every 24 hours (96 * 15min) labeled with the localized month and day.
   const tickStep = period === '1D' ? 12 : 96;
-  const tickFormat = period === '1D' ? 'HH:mm' : 'MMM DD';
 
   const chartData = data
     .filter((_, i) => data.length - windowLength <= i)
@@ -116,8 +106,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
       const m = dayjs(d.date * 1000);
       return {
         index: i,
-        axisLabel: m.format(tickFormat),
-        tooltipLabel: m.format('MMM DD HH:mm'),
+        axisLabel: m.format(period === '1D' ? 'HH:mm' : 'MMM Do'),
+        tooltipLabel: m.format('MMM Do HH:mm'),
         value: formatValue(d[dataKey].value),
       };
     });
@@ -154,12 +144,16 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
           }}
         />
         <ChartTooltip
+          content={
+            <ChartTooltipContent
+              formatLabel={(i) => chartData[Number(i)]?.tooltipLabel ?? ''}
+            />
+          }
           cursor={{
             fill: isDarkMode
               ? token('--color-fill-secondary')
               : token('--color-fill-tertiary'),
           }}
-          labelFormatter={(i: number) => chartData[i]?.tooltipLabel ?? ''}
         />
         <Bar
           dataKey="value"

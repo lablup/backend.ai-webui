@@ -239,10 +239,9 @@ const BAIDeleteConfirmModal: React.FC<BAIDeleteConfirmModalProps> = ({
       warningText={cannotBeUndoneText}
       itemListMaxHeight={itemListMaxHeight}
       hasPlainItems={plainItems}
-      // Not awaited: BAIModal's OK never showed a pending state of its own.
-      onAction={() => {
-        onOk?.(undefined as unknown as React.MouseEvent<HTMLButtonElement>);
-      }}
+      onAction={() =>
+        onOk?.(undefined as unknown as React.MouseEvent<HTMLButtonElement>)
+      }
       actionLabel={plainLabel(okText)}
       cancelLabel={plainLabel(cancelText)}
       isActionLoading={

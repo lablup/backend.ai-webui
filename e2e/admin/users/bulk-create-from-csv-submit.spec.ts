@@ -1,18 +1,8 @@
-// spec: Bulk Create Users from CSV — submit (real creation) + purge cleanup
-//
-// Unlike bulk-create-from-csv.spec.ts (which is client-side validation only and
-// never submits), this spec actually clicks "Create N users" to create users on
-// the backend, asserts the success toast, then permanently purges the created
-// users in teardown via the admin GraphQL API so the test is repeatable and
-// leaves no residue. Requires a running Backend.AI cluster.
-import { createAdminApiContext, purgeUserViaApi } from '../../utils/admin-api';
+// Bulk Create Users from CSV — a real submit; users are purged through the API afterwards.
+import { purgeUsersViaApi } from '../../utils/api/admin-users';
 import { KeyPairModal } from '../../utils/classes/user/UserSettingModal';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import test, {
-  expect,
-  type APIRequestContext,
-  type Page,
-} from '@playwright/test';
+import { loginAsAdmin } from '../../utils/test-util';
+import test, { expect, type Page } from '@playwright/test';
 
 // Unique per run so re-runs never collide on email (the modal flags duplicates,
 // and leftover users from a crashed run would otherwise break the next run).
@@ -45,8 +35,6 @@ function toastViewport(page: Page) {
 }
 
 async function openBulkCreateCSVModal(page: Page) {
-  await navigateTo(page, 'credential?tab=users');
-  // Wait for UserManagement to fully load
   await expect(page.getByRole('button', { name: 'Create User' })).toBeVisible({
     timeout: 15000,
   });
@@ -63,52 +51,19 @@ async function openBulkCreateCSVModal(page: Page) {
   ).toBeVisible({ timeout: 5000 });
 }
 
-/**
- * Permanently purge the created users via the admin GraphQL API
- * (`purgeUserViaApi` deactivates then purges, pagination-immune — FR-3138).
- *
- * This replaces a UI-driven deactivate+purge flow that was fragile against the
- * V2 Users table (AdminUserManagement renders row actions as icon-only
- * BAINameActionCell buttons whose labels are hover Tooltips, not accessible
- * names). The API path is robust regardless of pagination or table chrome.
- *
- * Best-effort and never throws: a cleanup hiccup must not mask the real test
- * result. The global-cleanup teardown sweeps any leaked `e2e-*` account too.
- */
-async function purgeCreatedUsers(emails: string[]): Promise<void> {
-  let api: APIRequestContext | undefined;
-  try {
-    api = await createAdminApiContext();
-    for (const email of emails) {
-      await purgeUserViaApi(api, email);
-    }
-  } catch (error) {
-    console.warn(
-      '[bulk-create-from-csv-submit] failed to purge created users:',
-      error,
-    );
-  } finally {
-    await api?.dispose();
-  }
-}
-
 test.describe(
   'Bulk Create Users from CSV — submit & purge',
   { tag: ['@credential', '@functional', '@fr-1818'] },
   () => {
-    // Mutates shared backend state, so run serially.
-    test.describe.configure({ mode: 'serial' });
-
     const users = [makeUser(1), makeUser(2), makeUser(3)];
     const emails = users.map((u) => u.email);
 
     test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
+      await loginAsAdmin(page, request, { path: 'credential?tab=users' });
     });
 
     test.afterEach(async () => {
-      // Best-effort API cleanup; purgeCreatedUsers never throws.
-      await purgeCreatedUsers(emails);
+      await purgeUsersViaApi(emails);
     });
 
     test('admin creates users from a valid CSV and they are persisted', async ({
@@ -145,25 +100,25 @@ test.describe(
       // an Astryx `Toast` inside the shared `ToastViewport` — scope to it
       // since a bare `getByText` would also match the viewport's
       // visually-hidden screen-reader announcer node (same text, twice).
+      // The card has no role outside a native modal (Astryx 0.7.11).
       await expect(
-        toastViewport(page)
-          .getByRole('status')
-          .filter({ hasText: /Successfully created/ }),
+        toastViewport(page).getByText(/Successfully created/),
       ).toBeVisible({ timeout: 30000 });
 
       // A successful bulk create reveals the generated keypairs in a
       // follow-up "Keypair for new users" dialog (secret keys are only shown
       // once) — close it before the Bulk Create Users modal itself hides.
       const keyPairModal = new KeyPairModal(page);
-      await keyPairModal.waitForVisible();
+      await keyPairModal.waitForVisible(30000);
       await keyPairModal.close();
 
       // Modal closes on full success.
       await expect(dialog).toBeHidden({ timeout: 10000 });
 
-      // The created users appear in the (active) user list.
-      await navigateTo(page, 'credential?tab=users');
-      await page.getByText('Active', { exact: true }).click();
+      // The list behind the modal refetches with the created (active) users.
+      await expect(
+        page.getByRole('radio', { name: 'Active', exact: true }),
+      ).toBeChecked();
       for (const email of emails) {
         await expect(
           page.getByRole('row').filter({ hasText: email }),

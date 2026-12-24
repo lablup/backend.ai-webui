@@ -2,12 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  launcherValueFromHistory,
+  reviewStepOf,
+} from '../../../helper/sessionLauncherHistory';
 import { useWebUINavigate } from '../../../hooks';
-import { useIsPersonalProject } from '../../../hooks/useAccessibleProjects';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
+import { useResourceGroupStatusForCurrentProject } from '../../../hooks/useCurrentProject';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import type { SessionLauncherFormValue } from '../../../pages/SessionLauncherPage/SessionLauncherPage';
 import DeploymentSettingModal from '../../DeploymentSettingModal';
 import FolderCreateModal from '../../FolderCreateModal';
+import SessionTemplateModal from '../../SessionTemplateModal';
 import StartFromURLModal from '../../StartFromURLModal';
 import PanelFrame from '../PanelFrame';
 import type { PanelComponentProps } from '../types';
@@ -22,7 +28,7 @@ import {
   BAIUnmountAfterClose,
   BAIURLStartIcon,
 } from 'backend.ai-ui';
-import { Grid2x2Plus } from 'lucide-react';
+import { Grid2x2Plus, History } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -32,6 +38,8 @@ interface StartActionCardProps {
   icon: React.ReactNode;
   buttonLabel: string;
   onClick: () => void;
+  isDisabled?: boolean;
+  disabledReason?: string;
 }
 
 /** One of the Start page's actions as a small dashboard card: header, a short description, a button. */
@@ -41,17 +49,71 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
   icon,
   buttonLabel,
   onClick,
+  isDisabled,
+  disabledReason,
 }) => {
   'use memo';
   return (
     <PanelFrame title={title} icon={icon}>
       <BAIFlex direction="column" align="start" gap="sm">
-        <Text type="supporting" maxLines={2}>
+        {/* Always two lines tall, so every card's button sits at the same height. */}
+        <Text type="supporting" maxLines={2} style={{ minHeight: '2lh' }}>
           {description}
         </Text>
-        <Button variant="primary" label={buttonLabel} onClick={onClick} />
+        <Button
+          variant="primary"
+          label={buttonLabel}
+          onClick={onClick}
+          isDisabled={isDisabled}
+          tooltip={isDisabled ? disabledReason : undefined}
+        />
       </BAIFlex>
     </PanelFrame>
+  );
+};
+
+/** Opens the launcher's recent history; a pick lands on the launcher's review step with that session's settings. */
+export const RecentHistoryPanel: React.FC<PanelComponentProps> = () => {
+  'use memo';
+  const { t } = useTranslation();
+  const webuiNavigate = useWebUINavigate();
+  const buildProjectPath = useProjectPath();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  return (
+    <>
+      <StartActionCard
+        title={t('start.StartSessionFromRecentHistory')}
+        description={t('start.RecentHistoryDesc')}
+        buttonLabel={t('start.button.ViewRecentHistory')}
+        icon={<History size="1em" />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
+        onClick={() => setIsModalOpen(true)}
+      />
+      <BAIUnmountAfterClose>
+        <SessionTemplateModal
+          open={isModalOpen}
+          onRequestClose={(formValue) => {
+            setIsModalOpen(false);
+            if (!formValue) return;
+            const params = new URLSearchParams({
+              step: String(reviewStepOf(formValue.sessionType)),
+              formValues: JSON.stringify(launcherValueFromHistory(formValue)),
+            });
+            webuiNavigate(
+              `${buildProjectPath('session/start')}?${params.toString()}`,
+            );
+          }}
+        />
+      </BAIUnmountAfterClose>
+    </>
   );
 };
 
@@ -60,12 +122,21 @@ export const StartSessionPanel: React.FC<PanelComponentProps> = () => {
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <StartActionCard
       title={t('start.StartSession')}
       description={t('start.StartSessionDesc')}
       buttonLabel={t('start.button.StartSession')}
       icon={<BAIInteractiveSessionIcon />}
+      isDisabled={
+        resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+      }
+      disabledReason={
+        resourceGroupStatus.isMissing
+          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          : undefined
+      }
       onClick={() => webuiNavigate(buildProjectPath('session/start'))}
     />
   );
@@ -76,12 +147,21 @@ export const StartBatchSessionPanel: React.FC<PanelComponentProps> = () => {
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <StartActionCard
       title={t('start.StartBatchSession')}
       description={t('start.StartBatchSessionDesc')}
       buttonLabel={t('start.button.StartSession')}
       icon={<BAIBatchSessionIcon />}
+      isDisabled={
+        resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+      }
+      disabledReason={
+        resourceGroupStatus.isMissing
+          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          : undefined
+      }
       onClick={() => {
         const launcherValue: DeepPartial<SessionLauncherFormValue> = {
           sessionType: 'batch',
@@ -104,7 +184,7 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const project = useDashboardProject();
-  const isPersonalProject = useIsPersonalProject(project?.id);
+  const { personalProject } = useAccessibleProjects();
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
@@ -119,7 +199,9 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
         <FolderCreateModal
           open={isOpen}
           project={project}
-          allowAutoMount={isPersonalProject}
+          autoMountScopeType={
+            project && project.id === personalProject?.id ? 'USER' : 'PROJECT'
+          }
           onRequestClose={(response) => {
             setIsOpen(false);
             if (response) webuiNavigate(buildProjectPath('data'));
@@ -137,6 +219,7 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
   const buildProjectPath = useProjectPath();
   const project = useDashboardProject();
   const [isOpen, setIsOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <>
       <StartActionCard
@@ -144,6 +227,14 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
         description={t('start.StartDeploymentDesc')}
         buttonLabel={t('start.button.StartDeployment')}
         icon={<Grid2x2Plus size="1em" />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
         onClick={() =>
           project
             ? setIsOpen(true)
@@ -168,6 +259,7 @@ export const StartFromURLPanel: React.FC<PanelComponentProps> = () => {
   'use memo';
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   return (
     <>
       <StartActionCard
@@ -175,6 +267,14 @@ export const StartFromURLPanel: React.FC<PanelComponentProps> = () => {
         description={t('start.StartFromURLDesc')}
         buttonLabel={t('start.button.StartNow')}
         icon={<BAIURLStartIcon />}
+        isDisabled={
+          resourceGroupStatus.isLoading || resourceGroupStatus.isMissing
+        }
+        disabledReason={
+          resourceGroupStatus.isMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
         onClick={() => setIsOpen(true)}
       />
       <BAIUnmountAfterClose>

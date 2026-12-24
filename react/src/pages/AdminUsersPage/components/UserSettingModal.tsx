@@ -15,16 +15,15 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import ProjectSelect from '../../../components/ProjectSelect';
 import TOTPActivateModal from '../../../components/TOTPActivateModalLazy';
+import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form, FormInstance } from '../../../form-engine';
 import { isValidIPOrCidr } from '../../../helper';
-import { SIGNED_32BIT_MAX_INT } from '../../../helper/const-vars';
 import { roleFromV2 } from '../../../helper/userRole';
 import {
   useCurrentDomainValue,
   useSuspendedBackendaiClient,
 } from '../../../hooks';
 import { useCurrentUserRole, useTOTPSupported } from '../../../hooks/backendai';
-import { useTanMutation } from '../../../hooks/reactQueryAlias';
 import AccessKeySelect from './AccessKeySelect';
 import {
   BulkCreateUserErrorModal,
@@ -32,7 +31,6 @@ import {
   type FailedUserCreation,
 } from './BulkCreateUserFailure';
 import GeneratedKeypairListModal from './GeneratedKeypairListModal';
-import UserResourcePolicySelect from './UserResourcePolicySelect';
 import { Text } from '@lablup/ui-common/Text';
 import type { SearchSource, SearchableItem } from '@lablup/ui-common/Typeahead';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -55,6 +53,8 @@ import {
   useBAILogger,
   useToggle,
   useUpdatableState,
+  SIGNED_32BIT_MAX_INT,
+  useTanMutation,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleAlert } from 'lucide-react';
@@ -1284,10 +1284,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                 name="main_access_key"
                 label={t('credential.MainAccessKey')}
               >
-                <AccessKeySelect
-                  userEmail={user.basicInfo.email}
-                  fetchKey={fetchKey}
-                />
+                <AccessKeySelect userId={user.entityId} fetchKey={fetchKey} />
               </BAIFormItem>
             </Suspense>
           )}

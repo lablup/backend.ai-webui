@@ -16,7 +16,7 @@ import { filterOutNullAndUndefined } from 'backend.ai-ui';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type SessionRow = NonNullable<
+type SessionRow = NonNullable<
   NonNullable<
     NonNullable<
       CaughtValue<SessionListProjectQuery$data['sessions']>
@@ -24,7 +24,7 @@ export type SessionRow = NonNullable<
   >['node']
 >;
 
-export interface SessionPage {
+interface SessionPage {
   count: number;
   rows: ReadonlyArray<SessionRow>;
 }
@@ -37,7 +37,7 @@ interface SessionQueryArgs {
   fetchKey: string;
 }
 
-export interface SessionListProps extends SessionQueryArgs {
+interface SessionListProps extends SessionQueryArgs {
   scope: CardScope;
   children: (page: SessionPage) => React.ReactNode;
 }

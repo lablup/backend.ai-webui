@@ -2,11 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  addNumberWithUnits,
-  compareNumberWithUnits,
-  convertToBinaryUnit,
-} from '../../helper';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
   MergedResourceLimits,
@@ -14,6 +9,11 @@ import type {
 } from '../../hooks/useResourceLimitAndRemaining';
 import type { Image } from '../ImageEnvironmentSelectFormItems';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
+import {
+  addNumberWithUnits,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export interface ResourceAllocationFormValue {
@@ -38,18 +38,26 @@ export const AUTOMATIC_DEFAULT_SHMEM = '64m';
 /**
  * The shmem the automatic rule picks for a memory size `M_plus_S`: `1g` once
  * M+S reaches both 4G and the image's minimum memory + 1G, otherwise
- * `AUTOMATIC_DEFAULT_SHMEM`.
+ * `AUTOMATIC_DEFAULT_SHMEM`; never more than `maxShmem` when it is set.
  */
-export const getAutomaticShmem = (M_plus_S: string, imageMinMem: string) => {
-  return compareNumberWithUnits(M_plus_S, '4g') >= 0 &&
+export const getAutomaticShmem = (
+  M_plus_S: string,
+  imageMinMem: string,
+  maxShmem?: string,
+) => {
+  const shmem =
+    compareNumberWithUnits(M_plus_S, '4g') >= 0 &&
     compareNumberWithUnits(
       M_plus_S,
       addNumberWithUnits(imageMinMem, '1g') || '0b',
     ) >= 0 &&
     // if 1G < AUTOMATIC_DEFAULT_SHMEM, no need to apply 1G rule
     compareNumberWithUnits('1g', AUTOMATIC_DEFAULT_SHMEM) > 0
-    ? '1g'
-    : AUTOMATIC_DEFAULT_SHMEM;
+      ? '1g'
+      : AUTOMATIC_DEFAULT_SHMEM;
+  return maxShmem && compareNumberWithUnits(shmem, maxShmem) > 0
+    ? maxShmem
+    : shmem;
 };
 
 /**
@@ -79,7 +87,7 @@ export const pickChangedResourceValues = <T extends Record<string, unknown>>(
 // minimum-required and the cpu / mem / accelerator items are visible.
 export type AllocationMode = 'free' | 'preset-only';
 
-export type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
+type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
 
 // The form as a handler sees it: the form engine has already written the
 // edited field when it calls the control's `onChange`.
@@ -187,7 +195,7 @@ export const resolveAcceleratorType = (
 const PSEUDO_PRESET_IDS = ['custom', 'minimum-required', 'auto-select'];
 
 /** D2 protects a preset's values; `custom`, `minimum-required`, `auto-select` and no label are not a preset. */
-export const isPresetId = (label: string | null | undefined): label is string =>
+const isPresetId = (label: string | null | undefined): label is string =>
   !!label && !PSEUDO_PRESET_IDS.includes(label);
 
 /** Free values follow the image and the group; a preset's values are its validator's (#10628). */
@@ -252,10 +260,7 @@ export const acceleratorTypeErrorTarget = (
 };
 
 /** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
-export const getPresetResourceFields = (
-  preset: ResourcePreset,
-  ctx: RuleContext,
-) => {
+const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
   const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
   const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
@@ -273,7 +278,11 @@ export const getPresetResourceFields = (
     mem,
     shmem: hasPresetShmem
       ? convertToBinaryUnit(preset.shared_memory || 0, 'g', 2)?.value
-      : getAutomaticShmem(mem || '0g', ctx.imageMinMem),
+      : getAutomaticShmem(
+          mem || '0g',
+          ctx.imageMinMem,
+          ctx.resourceLimits.shmem?.max,
+        ),
     accelerator: acceleratorType
       ? Number(acceleratorSlots[acceleratorType] || 0)
       : 0,
@@ -283,7 +292,7 @@ export const getPresetResourceFields = (
 };
 
 /** What `minimum-required` writes: the image minimum per slot; accelerator 0 when the image needs none. */
-export const getMinimumRequiredResourceFields = (
+const getMinimumRequiredResourceFields = (
   values: ResourceValues,
   ctx: RuleContext,
 ): ResourceFields => {
@@ -346,6 +355,7 @@ const applyMinimumRequired = (draft: Draft, ctx: RuleContext) => {
     draft.resource.shmem = getAutomaticShmem(
       draft.resource.mem || '0g',
       ctx.imageMinMem,
+      ctx.resourceLimits.shmem?.max,
     );
   }
 };
@@ -415,6 +425,7 @@ const applyDataChanged = (
     draft.resource.shmem = getAutomaticShmem(
       draft.resource.mem as string,
       ctx.imageMinMem,
+      ctx.resourceLimits.shmem?.max,
     );
   }
 };
@@ -483,7 +494,7 @@ const findPresetOn = (
  * one the check-presets response lacks (scoped to another group), keeps its
  * label for the preset validator. Preset-only mode has no `custom`.
  */
-export const deriveAllocationPreset = (
+const deriveAllocationPreset = (
   values: ResourceValues,
   ctx: RuleContext,
   { valueEdited = false } = {},
@@ -545,6 +556,7 @@ export const applyRule = (
         draft.resource.shmem = getAutomaticShmem(
           event.value || '0g',
           ctx.imageMinMem,
+          ctx.resourceLimits.shmem?.max,
         );
       }
       break;
@@ -554,6 +566,7 @@ export const applyRule = (
         draft.resource.shmem = getAutomaticShmem(
           draft.resource.mem || '0g',
           ctx.imageMinMem,
+          ctx.resourceLimits.shmem?.max,
         );
       }
       break;
@@ -592,6 +605,16 @@ export const applyRule = (
     draft.resource.accelerator !== undefined
   ) {
     draft.resource.accelerator = undefined;
+  }
+  // A restored automatic shmem above the cap is lowered to it.
+  const maxShmem = ctx.resourceLimits.shmem?.max;
+  if (
+    draft.enabledAutomaticShmem &&
+    maxShmem &&
+    draft.resource.shmem &&
+    compareNumberWithUnits(draft.resource.shmem, maxShmem) > 0
+  ) {
+    draft.resource.shmem = maxShmem;
   }
   // shmem is a setting: its edit and the automatic toggle never move the label.
   draft.allocationPreset = deriveAllocationPreset(draft, ctx, {

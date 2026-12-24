@@ -29,9 +29,10 @@ import {
   BAISelectionLabel,
   BAITable,
   BAIText,
-  PRIMARY_TOKEN_COLOR,
+  BAIUnmountAfterClose,
   filterOutEmpty,
   filterOutNullAndUndefined,
+  PRIMARY_TOKEN_COLOR,
   useBAILogger,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -55,6 +56,8 @@ import {
   type UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
 
+// TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used` (column and
+// KeypairInfoModal), so the list stays on legacy `keypair_list`.
 export const AdminUserCredentialListQuery = graphql`
   query AdminUserCredentialListQuery(
     $limit: Int!
@@ -742,22 +745,24 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           setKeypairInfoModalFrgmt(null);
         }}
       />
-      <KeypairSettingModal
-        keypairSettingModalFrgmt={keypairSettingModalFrgmt}
-        loading={isPendingSettingModalOpen}
-        open={
-          !!keypairSettingModalFrgmt ||
-          isPendingSettingModalOpen ||
-          openUserKeypairSettingModal
-        }
-        onRequestClose={(success) => {
-          setKeypairSettingModalFrgmt(null);
-          setOpenUserKeypairSettingModal(false);
-          if (success) {
-            onReload(variables, { fetchPolicy: 'network-only' });
+      <BAIUnmountAfterClose>
+        <KeypairSettingModal
+          keypairSettingModalFrgmt={keypairSettingModalFrgmt}
+          loading={isPendingSettingModalOpen}
+          open={
+            !!keypairSettingModalFrgmt ||
+            isPendingSettingModalOpen ||
+            openUserKeypairSettingModal
           }
-        }}
-      />
+          onRequestClose={(success) => {
+            setKeypairSettingModalFrgmt(null);
+            setOpenUserKeypairSettingModal(false);
+            if (success) {
+              onReload(variables, { fetchPolicy: 'network-only' });
+            }
+          }}
+        />
+      </BAIUnmountAfterClose>
       <BAIDeleteConfirmModal
         open={!!deletingKeypair}
         title={t('credential.DeleteCredential')}

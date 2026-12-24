@@ -3,26 +3,25 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient, useCurrentDomain } from '.';
-import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksUsingRelay_ImageCanonicalNameQuery.graphql';
 import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
-import { SIGNED_32BIT_MAX_INT } from '../helper/const-vars';
-import { useUpdatableState } from 'backend.ai-ui';
-import { useCallback } from 'react';
+import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
 
 interface FetchOptions {
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
 }
-export const useKeyPairLazyLoadQuery = (
+const useKeyPairLazyLoadQuery = (
   accessKey: string,
   options: FetchOptions = {
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
+  // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
   const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
     graphql`
       query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
@@ -42,9 +41,9 @@ export const useKeyPairLazyLoadQuery = (
     },
   );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [keypair, { refresh }] as const;
 };
@@ -54,6 +53,7 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const baiClient = useSuspendedBackendaiClient();
   const [keypair] = useKeyPairLazyLoadQuery(baiClient?._config.accessKey);
@@ -77,9 +77,9 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
       },
     );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [
     {
@@ -101,47 +101,16 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
 };
 
 /**
- * Resolve an image id (raw UUID stored on `execution.imageId`) to its
- * canonical name via the user-scoped `imageV2` query. Returns `undefined`
- * when no `imageId` is supplied; otherwise returns the canonical name or
- * falls back to the `imageId` itself when the image cannot be resolved.
- *
- * The hook always runs the query (hooks cannot be conditional), so when
- * `imageId` is empty it issues one no-op request with an empty id and
- * ignores the result.
- */
-export const useImageCanonicalName = (
-  imageId: string | null | undefined,
-  options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | undefined => {
-  const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
-    graphql`
-      query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
-        imageV2(id: $id) {
-          identity {
-            canonicalName
-          }
-        }
-      }
-    `,
-    { id: imageId ?? '' },
-    options,
-  );
-  if (!imageId) return undefined;
-  return data.imageV2?.identity.canonicalName ?? imageId;
-};
-
-/**
  * Resolves an image id to its full reference `<canonicalName>@<architecture>`
  * through `scopedImagesV2` over the current domain and public registries
- * (ADR 0012), for admin pages. Falls back
- * to the canonical name alone, then the raw id. See `useImageCanonicalName` for
- * null-handling semantics.
+ * (ADR 0012), for admin pages. Returns `null` when no `imageId` is passed;
+ * otherwise falls back to the canonical name alone, then the raw id.
  */
 export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | undefined => {
+): string | null => {
+  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(
@@ -167,9 +136,9 @@ export const useScopedImageReference = (
       }
     `,
     { id: imageId ?? '', scope: { ...domainScope, public: true } },
-    options,
+    imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
-  if (!imageId) return undefined;
+  if (!imageId) return null;
   const identity = data.scopedImagesV2?.edges?.[0]?.node?.identity;
   if (!identity?.canonicalName) return imageId;
   return identity.architecture

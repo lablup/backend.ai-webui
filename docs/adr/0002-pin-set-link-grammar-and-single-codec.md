@@ -48,7 +48,7 @@ link's path and query taken from the first pin. A single pin is the N=1 case
 and is byte-identical to today's link and block. There is no version bump.
 
 The format has **one reader**: the overlay's own codec
-(`react/vite-plugins/review-overlay/client/codec.ts`, `deeplink.ts`,
+(`packages/backend.ai-review-overlay/client/codec.ts`, `deeplink.ts`,
 `block.ts`, `id.ts`), exposed as a Node CLI (`pnpm run review-pins`). The
 Claude-side skill runs that CLI from a Web UI checkout instead of keeping its
 own reimplementation.

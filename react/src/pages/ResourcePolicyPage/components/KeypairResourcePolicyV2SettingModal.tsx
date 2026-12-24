@@ -14,11 +14,7 @@ import {
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
-import {
-  MAX_CPU_QUOTA,
-  SIGNED_32BIT_MAX_INT,
-} from '../../../helper/const-vars';
+import { MAX_CPU_QUOTA } from '../../../helper/const-vars';
 import {
   MOUNT_IN_SESSION_PERMISSION,
   v2PermissionToKey,
@@ -28,11 +24,11 @@ import {
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
 import FormItemWithUnlimited from './FormItemWithUnlimited';
-import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Icon } from '@lablup/ui-common/Icon';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
+  BAICard,
   BAIAllowedHostNamesSelect,
   BAIDynamicUnitInputNumber,
   BAIFlex,
@@ -41,6 +37,8 @@ import {
   BAINumberInput,
   BAISelect,
   BAITextInput,
+  SIGNED_32BIT_MAX_INT,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -397,7 +395,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
           />
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.ResourcePolicy')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
               {_.map(_.keys(resourceSlots), (resourceSlotKey) => (
                 <FormItemWithUnlimited
@@ -454,10 +452,10 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                 </FormItemWithUnlimited>
               ))}
             </Grid>
-          </Card>
+          </BAICard>
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.Sessions')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
               <FormItemWithUnlimited
                 label={t('resourcePolicy.ClusterSize')}
@@ -532,17 +530,17 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                 />
               </FormItemWithUnlimited>
             </Grid>
-          </Card>
+          </BAICard>
         </BAIFormItem>
         <BAIFormItem label={t('resourcePolicy.Folders')}>
-          <Card padding={4}>
+          <BAICard padding={4}>
             <BAIFormItem
               label={t('resourcePolicy.AllowedHosts')}
               name="allowed_vfolder_hosts"
             >
               <BAIAllowedHostNamesSelect mode="multiple" />
             </BAIFormItem>
-          </Card>
+          </BAICard>
         </BAIFormItem>
       </Form>
     </BAIModal>

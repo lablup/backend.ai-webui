@@ -26,8 +26,15 @@ import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { configLoadedState, autoLogoutState } from './useWebUIConfig';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
+import {
+  configLoadedState,
+  autoLogoutState,
+  fetchAppConfigOnce,
+} from './useWebUIConfig';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import React from 'react';
@@ -63,7 +70,13 @@ vi.mock('../helper/loginSessionAuth', () => ({
   loadConfigFromWebServer: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('./useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useWebUIConfig')>()),
+  fetchAppConfigOnce: vi.fn(),
+}));
+
 const MockedTabCount = vi.mocked(TabCount, { partial: false });
+const mockedFetchAppConfig = vi.mocked(fetchAppConfigOnce);
 const mockedLoadConfig = vi.mocked(loadConfigFromWebServer);
 
 // ---------------------------------------------------------------------------
@@ -98,7 +111,7 @@ function makeOptions(
     onOpen: vi.fn(),
     onBlock: vi.fn(),
     onCheckLogin: vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
       .mockResolvedValue(false),
     onServerUnreachable: vi.fn(),
     onLogoutSession: vi.fn().mockResolvedValue(undefined),
@@ -164,6 +177,7 @@ beforeEach(() => {
   } as unknown as () => TabCount);
 
   mockedLoadConfig.mockResolvedValue({ status: 'loaded', domainName: null });
+  mockedFetchAppConfig.mockResolvedValue({ config: null });
 });
 
 afterEach(() => {
@@ -208,6 +222,40 @@ describe('useLoginOrchestration - not yet loaded', () => {
     expect(options.onOpen).not.toHaveBeenCalled();
     expect(options.onBlock).not.toHaveBeenCalled();
     expect(options.onCheckLogin).not.toHaveBeenCalled();
+  });
+});
+
+describe('useLoginOrchestration - config.toml parsed before the public config', () => {
+  const fileConfig = { general: { apiEndpoint: 'https://api.example.com' } };
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('hands the parsed config.toml over before config is loaded', async () => {
+    mockedFetchAppConfig.mockResolvedValue({ config: fileConfig });
+    const onConfigFileLoaded = vi.fn();
+    const { options } = await renderOrchestrationHook(false, false, {
+      onConfigFileLoaded,
+    });
+    expect(onConfigFileLoaded).toHaveBeenCalledTimes(1);
+    expect(onConfigFileLoaded).toHaveBeenCalledWith(fileConfig);
+    expect(options.onLogin).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'after an intentional logout',
+      () => sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1'),
+    ],
+    ['when the client is already connected', () => makeConnectedClient()],
+    ['on the applauncher route', () => setWindowPathname('/applauncher')],
+  ])('does not hand it over %s', async (_, arrange) => {
+    arrange();
+    mockedFetchAppConfig.mockResolvedValue({ config: fileConfig });
+    const onConfigFileLoaded = vi.fn();
+    await renderOrchestrationHook(false, false, { onConfigFileLoaded });
+    expect(onConfigFileLoaded).not.toHaveBeenCalled();
   });
 });
 
@@ -282,6 +330,22 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     await renderOrchestrationHook(true, false);
 
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBeNull();
+  });
+
+  it('warns once that the server session may be active when the server logout failed', async () => {
+    sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
+    sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
+    const events: CustomEvent[] = [];
+    const onNotification = (e: Event) => events.push(e as CustomEvent);
+    document.addEventListener('add-bai-notification', onNotification);
+
+    const { options } = await renderOrchestrationHook(true, false);
+
+    document.removeEventListener('add-bai-notification', onNotification);
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(events).toHaveLength(1);
+    expect(events[0].detail.type).toBe('warning');
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
   });
 
   it('proceeds with normal login flow when INTENTIONAL_LOGOUT_FLAG is absent', async () => {
@@ -454,7 +518,7 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     const now = Date.now() / 1000;
     backendaiOptions.set('last_window_close_time', now - 10);
     const onCheckLogin = vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
       .mockResolvedValueOnce('unreachable')
       .mockResolvedValueOnce(true);
 
@@ -475,6 +539,20 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(onCheckLogin).toHaveBeenCalledTimes(2);
     expect(options.onLogoutSession).toHaveBeenCalled();
     expect(options.onOpen).toHaveBeenCalled();
+  });
+
+  it('leaves the unsupported-manager notice alone instead of logging out a stale session (#11879)', async () => {
+    backendaiOptions.set('last_window_close_time', Date.now() / 1000 - 10);
+    const { options } = await renderOrchestrationHook(true, true, {
+      onCheckLogin: vi
+        .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
+        .mockResolvedValue('unsupported'),
+    });
+
+    expect(options.onCheckLogin).toHaveBeenCalledTimes(1);
+    expect(options.onLogoutSession).not.toHaveBeenCalled();
+    expect(options.onOpen).not.toHaveBeenCalled();
+    expect(options.onLogin).not.toHaveBeenCalled();
   });
 });
 

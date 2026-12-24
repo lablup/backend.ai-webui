@@ -7,10 +7,11 @@
  * request body parameters) rather than asserting navigation to /start.
  *
  * Mock strategy (following the pattern in e2e/common/auth/password-expiry.spec.ts):
- *   - GET  /func/health, /func/ → mock reachability probe / server version
+ *   - GET  /func/              → mock server version
  *   - POST /func/admin/gql   → mock 401 auth-failed (no session; show login form)
  *   - POST /server/login       → per-test mock (409, TOTP-required, etc.)
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
   fillLoginEndpoint,
   loginEndpointRow,
@@ -31,10 +32,13 @@ import {
 // Mock response fixtures
 // ---------------------------------------------------------------------------
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /**
@@ -73,11 +77,11 @@ const TEST_PASSWORD = userInfo.admin.password;
 
 /**
  * Set up common mocks so the app reaches the login form without a live backend.
- *   - GET /func/health, /func/ → reachability probe / server version
+ *   - GET /func/              → server version
  *   - POST /func/admin/gql   → 401 auth-failed (no session)
  */
 async function setupBaseMocks(page: Page): Promise<void> {
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -107,7 +111,7 @@ async function setupBaseMocks(page: Page): Promise<void> {
 async function fillLoginForm(page: Page): Promise<void> {
   await fillLoginEndpoint(page, webServerEndpoint);
   await page.getByLabel('Email or Username').fill(TEST_EMAIL);
-  await page.getByLabel('Password').fill(TEST_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(TEST_PASSWORD);
 }
 
 /**
@@ -126,12 +130,12 @@ async function gotoLoginPage(
   });
   await setupBaseMocks(page);
   await seedStoredApiEndpoint(page);
-  // The app attempts a silent re-login on load; let that request finish
-  // before a test installs its own /server/login mock or spy.
-  const silentLogin = page.waitForResponse(
+  // The guest load ends with the refused session probe; let it settle before
+  // a test installs its own mocks or spies.
+  const sessionProbe = page.waitForResponse(
     (response) =>
-      response.url().endsWith('/server/login') &&
-      response.request().method() === 'POST',
+      response.url().endsWith('/func/admin/gql') &&
+      /query loginBootstrapQuery\b/.test(response.request().postData() ?? ''),
     { timeout: 30_000 },
   );
   await page.goto(webuiEndpoint);
@@ -140,7 +144,7 @@ async function gotoLoginPage(
       document.getElementById('webpack-dev-server-client-overlay')?.remove();
     })
     .catch(() => {});
-  await silentLogin;
+  await sessionProbe;
 }
 
 // ---------------------------------------------------------------------------
@@ -151,15 +155,13 @@ test.describe(
   'Concurrent Login Session Guard (FR-2189)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test.describe.configure({ mode: 'serial' });
-
     test.beforeEach(async ({ page, request }) => {
       await gotoLoginPage(page, request);
     });
 
-    // ── 1. Modal appears when concurrent session response is received ──────
+    // ── 1. Modal appears, and Cancel returns to the login form ──────────
 
-    test('user sees concurrent session modal when another session is active', async ({
+    test('user sees the concurrent session modal and can cancel it with credentials preserved', async ({
       page,
     }) => {
       await page.route('**/server/login', async (route) => {
@@ -192,34 +194,6 @@ test.describe(
       await expect(
         concurrentModal.getByRole('button', { name: 'Cancel' }),
       ).toBeVisible();
-    });
-
-    // ── 2. Cancel returns to login form ──────────────────────────────────
-
-    test('user can cancel concurrent session modal and return to login form with credentials preserved', async ({
-      page,
-    }) => {
-      await page.route('**/server/login', async (route) => {
-        if (route.request().method() === 'POST') {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(CONCURRENT_SESSION_RESPONSE),
-          });
-        } else {
-          await route.continue();
-        }
-      });
-
-      await fillLoginForm(page);
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      const concurrentModal = page.getByRole('alertdialog', {
-        name: 'Logged in elsewhere',
-      });
-      await expect(concurrentModal).toBeVisible({
-        timeout: 10_000,
-      });
 
       await concurrentModal.getByRole('button', { name: 'Cancel' }).click();
 
@@ -228,90 +202,16 @@ test.describe(
       await expect(page.getByLabel('Email or Username')).toHaveValue(
         TEST_EMAIL,
       );
-      await expect(page.getByLabel('Password')).toBeVisible();
-      await expect(page.getByLabel('Password')).toHaveValue(TEST_PASSWORD);
+      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+      await expect(page.getByLabel('Password', { exact: true })).toHaveValue(
+        TEST_PASSWORD,
+      );
       await expect(loginEndpointRow(page)).toContainText(webServerEndpoint);
     });
 
-    // ── 3. Force login sends force=true ──────────────────────────────────
+    // ── 3. Force login sends force=true, kept with the OTP that follows ──
 
-    test('clicking Proceed to Login sends a second login request with force=true', async ({
-      page,
-    }) => {
-      // Spy on BackendAIClient.prototype.login to capture arguments before
-      // the body is AES-encrypted. Records each call as { otp, force }.
-      // Uses page.evaluate() because gotoLoginPage (beforeEach) already navigated.
-      await page.evaluate(() => {
-        (window as any).__loginCalls = [];
-        const proto = (globalThis as any).BackendAIClient?.prototype;
-        if (proto) {
-          const origLoginFn = proto.login;
-          proto.login = async function (otp?: string, force?: boolean) {
-            (window as any).__loginCalls.push({ otp, force });
-            return origLoginFn.call(this, otp, force);
-          };
-        }
-      });
-
-      let loginCallCount = 0;
-
-      await page.route('**/server/login', async (route) => {
-        if (route.request().method() !== 'POST') {
-          await route.continue();
-          return;
-        }
-        loginCallCount++;
-
-        if (loginCallCount === 1) {
-          // 1st call: concurrent session response (authenticated: false)
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(CONCURRENT_SESSION_RESPONSE),
-          });
-        } else {
-          // 2nd call: should contain force=true.
-          // Return concurrent session response again (we only care about verifying the request body).
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(CONCURRENT_SESSION_RESPONSE),
-          });
-        }
-      });
-
-      await fillLoginForm(page);
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      // Modal appears
-      const concurrentModal = page.getByRole('alertdialog', {
-        name: 'Logged in elsewhere',
-      });
-      await expect(concurrentModal).toBeVisible({
-        timeout: 10_000,
-      });
-
-      // Click "Login" (OK button) → triggers second login with force=true
-      await concurrentModal.getByRole('button', { name: 'Login' }).click();
-
-      // Wait for the second login call to be captured
-      await expect
-        .poll(() => page.evaluate(() => (window as any).__loginCalls), {
-          timeout: 5_000,
-        })
-        .toHaveLength(2);
-
-      const loginCalls: { otp?: string; force?: boolean }[] =
-        await page.evaluate(() => (window as any).__loginCalls);
-
-      // Verify: 1st call has no force, 2nd call includes force=true
-      expect(loginCalls[0].force).toBeFalsy();
-      expect(loginCalls[1].force).toBe(true);
-    });
-
-    // ── 4. TOTP after force approval (fully mocked) ─────────────────────
-
-    test('TOTP is required after force login approval — force flag persists when submitting OTP', async ({
+    test('Proceeding to login sends force=true, and the force flag persists when TOTP is submitted next', async ({
       page,
     }) => {
       /**
@@ -416,9 +316,9 @@ test.describe(
       expect(loginCalls[2].otp).toBe('123456');
     });
 
-    // ── 5. Silent re-login does not show modal ──────────────────────────
+    // ── 4. Page refresh opens the form without a login call ────────
 
-    test('page refresh does not show concurrent session modal for silent re-login attempts', async ({
+    test('page refresh opens the login form without a login call or the concurrent session modal', async ({
       page,
     }) => {
       let loginRequestCount = 0;
@@ -435,26 +335,19 @@ test.describe(
         }
       });
 
-      // Set a non-empty endpoint so that silent re-login actually fires
-      // (connectUsingSession returns early when endpoint is empty).
+      // A stored endpoint makes the reload probe the session instead of
+      // stopping at an empty endpoint.
       await page.evaluate((ep) => {
         localStorage.setItem('backendaiwebui.api_endpoint', ep);
       }, webServerEndpoint);
 
-      // Reload triggers the silent re-login path (showError=false)
       await page.reload();
 
-      // Wait for the login form to appear (silent re-login failed → login panel opens)
       await expect(page.getByLabel('Email or Username')).toBeVisible({
         timeout: 10_000,
       });
 
-      // Silent re-login must actually fire a /server/login request —
-      // otherwise this test would pass trivially without exercising
-      // the concurrent-session guard.
-      await expect.poll(() => loginRequestCount).toBeGreaterThanOrEqual(1);
-
-      // Concurrent session modal must NOT appear (showError=false path)
+      expect(loginRequestCount).toBe(0);
       await expect(
         page.getByRole('alertdialog', { name: 'Logged in elsewhere' }),
       ).toBeHidden();

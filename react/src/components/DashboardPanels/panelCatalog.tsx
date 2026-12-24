@@ -5,9 +5,11 @@
 import QuotaPerStorageVolumeDashboardItem from '../QuotaPerStorageVolumeDashboardItem';
 import { useDashboardRefreshQuery } from './DashboardRefreshContext';
 import AuditLogPanel from './cards/AuditLogPanel';
+import { chartCard } from './cards/ChartCard';
 import DeploymentStatusPanel from './cards/DeploymentStatusPanel';
 import FoldersPanel from './cards/FoldersPanel';
 import LongRunningSessionsPanel from './cards/LongRunningSessionsPanel';
+import NodeGpuUtilizationPanel from './cards/NodeGpuUtilizationPanel';
 import PendingSessionsPanel from './cards/PendingSessionsPanel';
 import RecentSessionsPanel from './cards/RecentSessionsPanel';
 import ResourceAllocationPanel from './cards/ResourceAllocationPanel';
@@ -21,6 +23,7 @@ import ResourceGroupTotalPanel from './memberCards/ResourceGroupTotalPanel';
 import ResourcePresetsPanel from './memberCards/ResourcePresetsPanel';
 import {
   CreateFolderPanel,
+  RecentHistoryPanel,
   StartBatchSessionPanel,
   StartDeploymentPanel,
   StartFromURLPanel,
@@ -33,8 +36,11 @@ import AgentsPanel from './superadminCards/AgentsPanel';
 import ContainerRegistriesPanel from './superadminCards/ContainerRegistriesPanel';
 import FailedLoginsPanel from './superadminCards/FailedLoginsPanel';
 import FailuresByEntityTypePanel from './superadminCards/FailuresByEntityTypePanel';
+import ProjectAllocationsPanel from './superadminCards/ProjectAllocationsPanel';
 import ResourcePoliciesPanel from './superadminCards/ResourcePoliciesPanel';
 import SchedulingFailuresPanel from './superadminCards/SchedulingFailuresPanel';
+import SessionLaunchesPanel from './superadminCards/SessionLaunchesPanel';
+import TopFailureCausesPanel from './superadminCards/TopFailureCausesPanel';
 import type {
   PanelComponentProps,
   PanelDefinition,
@@ -43,6 +49,7 @@ import type {
   PanelType,
 } from './types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -115,9 +122,20 @@ const ALL_PAGES: ReadonlyArray<PanelPage> = [
 ];
 
 // Each Start card also carries the retired Start page's menu key, which still hides them all.
-const START_SIZE = { defaultSize: size(1, 2), minSize: size(1, 2) };
+// Two columns: on a six-column board one column is too narrow for a title and a button.
+const START_SIZE = { defaultSize: size(2, 2), minSize: size(1, 2) };
 /** The member page's cards and the shared ones, in the order a new board places them. */
 const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
+  {
+    key: 'start.recentHistory',
+    page: ['project'],
+    group: 'start',
+    titleKey: 'start.StartSessionFromRecentHistory',
+    requires: { menuKey: ['session', 'start'] },
+    kind: 'custom',
+    Component: RecentHistoryPanel,
+    ...START_SIZE,
+  },
   {
     key: 'start.session',
     page: ['project'],
@@ -179,7 +197,7 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     kind: 'custom',
     Component: SessionStatusPanel,
     detailLink: RUNNING_SESSIONS,
-    defaultSize: size(2, 2),
+    defaultSize: size(2, 3),
     minSize: size(2, 2),
   },
   {
@@ -200,6 +218,7 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'webui.menu.MyResources',
     kind: 'custom',
     Component: MyTotalResourcePanel,
+    // A row taller for Memory in use.
     defaultSize: size(2, 3),
     minSize: size(2, 2),
   },
@@ -232,7 +251,7 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     group: 'resource',
     titleKey: 'webui.menu.TotalResourcesInResourceGroup',
     requires: {
-      // Superadmins read `agent_nodes` even with hideAgents; others need `agent_summary_list`.
+      // Superadmins read `agentsV2` even with hideAgents; others need `agent_summary_list`.
       config: (config, role) => role === 'superadmin' || !config.hideAgents,
       // Regular users never see it then; admins see it as unavailable.
       hidden: (config, role) =>
@@ -241,6 +260,8 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     kind: 'custom',
     Component: ResourceGroupTotalPanel,
     defaultSize: size(2, 2),
+    // Half of a row with Agent Stats on the member board; beside the 4-row Agents card on the superadmin board.
+    defaultSizeByPage: { project: size(3, 2), admin: size(2, 4) },
     minSize: size(2, 2),
     settings: ['resourceGroup'],
   },
@@ -259,7 +280,7 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink('agent-summary', {
       project: 'webui.menu.AgentSummary',
     }),
-    defaultSize: size(2, 2),
+    defaultSize: size(3, 2),
     minSize: size(2, 2),
   },
   // TODO(needs-backend): BA-8719 - re-add `folderStatus` (FoldersPanel) once
@@ -271,7 +292,7 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'data.QuotaPerStorageVolume',
     kind: 'custom',
     Component: QuotaPerStorageVolumePanel,
-    defaultSize: size(2, 2),
+    defaultSize: size(2, 3),
     minSize: size(2, 2),
   },
   {
@@ -283,7 +304,8 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     kind: 'custom',
     Component: DeploymentStatusPanel,
     detailLink: listLink('deployments', { project: 'webui.menu.Deployments' }),
-    defaultSize: size(2, 3),
+    // Same as My Recent Sessions.
+    defaultSize: size(4, 3),
     minSize: size(2, 2),
     columnSettings: true,
   },
@@ -294,25 +316,12 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'dashboard.card.MyActivity',
     kind: 'custom',
     Component: AuditLogPanel,
-    defaultSize: size(4, 3),
-    minSize: size(2, 2),
+    // A time axis: full width, last on the board. Same size as the admin boards' Audit Log.
+    defaultSize: size(6, 4),
+    minSize: size(2, 3),
     settings: ['range'],
   },
 ];
-
-/** Where the superadmin page's default board places its cards. */
-const ADMIN_ORDER = {
-  projectSessionStatus: 1,
-  pendingSessions: 2,
-  activeAgents: 3,
-  agentStats: 4,
-  failuresByEntityType: 5,
-  projectAuditLog: 6,
-} as const;
-
-const adminOrder = (key: keyof typeof ADMIN_ORDER) => ({
-  order: { admin: ADMIN_ORDER[key] },
-});
 
 /**
  * The admin pages' cards, in the order the project admin board places them.
@@ -329,7 +338,6 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: RUNNING_SESSIONS,
     defaultSize: size(4, 3),
     minSize: size(2, 2),
-    ...adminOrder('projectSessionStatus'),
   },
   {
     key: 'pendingSessions',
@@ -343,7 +351,6 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     minSize: size(2, 2),
     settings: ['resourceGroup'],
     columnSettings: true,
-    ...adminOrder('pendingSessions'),
   },
   {
     key: 'longRunningSessions',
@@ -367,9 +374,20 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'dashboard.card.ResourceAllocation',
     kind: 'custom',
     Component: ResourceAllocationPanel,
-    defaultSize: size(2, 2),
+    defaultSize: size(2, 3),
     minSize: size(2, 2),
     defaultHidden: ['admin'],
+  },
+  {
+    key: 'projectAllocations',
+    page: ['admin'],
+    group: 'resource',
+    titleKey: 'dashboard.card.ResourceAllocationByProject',
+    kind: 'custom',
+    Component: ProjectAllocationsPanel,
+    defaultSize: size(6, 3),
+    minSize: size(3, 3),
+    defaultHidden: true,
   },
   {
     key: 'projectDeployments',
@@ -384,8 +402,9 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
       admin: 'webui.menu.Deployments',
     }),
     defaultSize: size(2, 3),
+    // A full-width list on the superadmin board, where no 4-column card pairs with it.
+    defaultSizeByPage: { admin: size(6, 3) },
     minSize: size(2, 2),
-    defaultHidden: ['admin'],
     columnSettings: true,
   },
   {
@@ -396,11 +415,14 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     pageTitleKeys: { projectAdmin: 'dashboard.card.ProjectFolders' },
     kind: 'custom',
     Component: FoldersPanel,
-    detailLink: listLink('data', {
-      projectAdmin: 'webui.menu.Data',
-      admin: 'webui.menu.Data',
-    }),
-    defaultSize: size(2, 2),
+    // The project admin scope has no data page: open the user console's one.
+    detailLink: ({ page }) =>
+      page === 'projectAdmin'
+        ? { feature: 'data', labelKey: 'webui.menu.Data', scope: 'project' }
+        : page === 'admin'
+          ? { feature: 'data', labelKey: 'webui.menu.Data' }
+          : null,
+    defaultSize: size(3, 2),
     minSize: size(2, 2),
     defaultHidden: ['admin'],
   },
@@ -416,7 +438,7 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
       projectAdmin: 'webui.menu.ProjectMembers',
       admin: 'webui.menu.Users',
     }),
-    defaultSize: size(2, 2),
+    defaultSize: size(3, 2),
     minSize: size(2, 2),
     defaultHidden: ['admin'],
   },
@@ -427,10 +449,10 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'auditLog.AuditLog',
     kind: 'custom',
     Component: AuditLogPanel,
-    defaultSize: size(4, 4),
+    // The counts and a four-row page with its pager fit four board rows (96px each).
+    defaultSize: size(6, 4),
     minSize: size(2, 3),
     settings: ['range'],
-    ...adminOrder('projectAuditLog'),
   },
   {
     key: 'resourceGroupCapacity',
@@ -439,14 +461,80 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'dashboard.card.ResourceGroupCapacity',
     kind: 'custom',
     Component: ResourceGroupCapacityPanel,
-    defaultSize: size(2, 2),
+    defaultSize: size(2, 3),
     minSize: size(2, 2),
     settings: ['resourceGroup'],
-    defaultHidden: true,
+    defaultHidden: ['admin'],
   },
 ];
 
 const SUPERADMIN_ONLY = { role: 'superadmin' } as const;
+
+const LAST_7_DAYS = { range: 'now-7d' } as const;
+
+/** Cards the custom-panel chart engine draws, scoped like every other card on the page. */
+const CHART_PANELS: ReadonlyArray<PanelDefinition> = [
+  {
+    key: 'sessionsCreated',
+    page: ALL_PAGES,
+    group: 'session',
+    titleKey: 'dashboard.card.SessionsCreated',
+    kind: 'custom',
+    Component: chartCard(
+      'session',
+      { type: 'area' },
+      'dashboard.card.SessionsCreated',
+    ),
+    detailLink: listLink('session', SESSIONS),
+    defaultSize: size(4, 3),
+    // Beside My Deployments on the member board; half width beside Sessions by Status and the folder donut.
+    defaultSizeByPage: {
+      project: size(2, 3),
+      projectAdmin: size(3, 3),
+      admin: size(3, 3),
+    },
+    minSize: size(2, 2),
+    settings: ['range'],
+    defaultSettings: LAST_7_DAYS,
+  },
+  {
+    key: 'sessionsByStatus',
+    page: ['projectAdmin', 'admin'],
+    group: 'session',
+    titleKey: 'dashboard.card.SessionsByStatus',
+    kind: 'custom',
+    Component: chartCard(
+      'session',
+      // A donut, not a bar: a bar's six status labels run into each other on a card this wide.
+      { type: 'donut', groupBy: 'status', period: true },
+      'dashboard.card.SessionsByStatus',
+    ),
+    detailLink: listLink('session', SESSIONS),
+    // Narrower than three columns, the ring gives way to its legend.
+    defaultSize: size(3, 3),
+    minSize: size(2, 2),
+    settings: ['range'],
+    defaultSettings: LAST_7_DAYS,
+    defaultHidden: ['admin'],
+  },
+  {
+    key: 'foldersByUsageMode',
+    page: ['admin'],
+    group: 'resource',
+    titleKey: 'dashboard.card.FoldersByUsageMode',
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: chartCard(
+      'vfolder',
+      { type: 'donut', groupBy: 'usageMode' },
+      'dashboard.card.FoldersByUsageMode',
+    ),
+    detailLink: listLink('data', { admin: 'webui.menu.Data' }),
+    // Narrower than three columns, the ring gives way to its legend.
+    defaultSize: size(3, 3),
+    minSize: size(2, 2),
+  },
+];
 
 /** Cards only the superadmin page has: cluster-wide and superadmin-only fields. */
 const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
@@ -465,6 +553,18 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     defaultHidden: true,
   },
   {
+    key: 'sessionLaunches',
+    page: ['admin'],
+    group: 'session',
+    titleKey: 'dashboard.card.SessionLaunches',
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: SessionLaunchesPanel,
+    defaultSize: size(2, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+  },
+  {
     key: 'activeAgents',
     page: ['admin'],
     group: 'resource',
@@ -479,7 +579,6 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     ),
     defaultSize: size(4, 4),
     minSize: size(2, 3),
-    ...adminOrder('activeAgents'),
   },
   {
     key: 'agentStats',
@@ -490,9 +589,28 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     kind: 'custom',
     Component: AgentStatsPanel,
     detailLink: listLink('agent', { admin: 'webui.menu.Resources' }),
-    defaultSize: size(2, 2),
+    defaultSize: size(2, 3),
     minSize: size(2, 2),
-    ...adminOrder('agentStats'),
+  },
+  {
+    key: 'nodeGpuUtilization',
+    page: ALL_PAGES,
+    group: 'resource',
+    titleKey: 'dashboard.card.NodeGpuUtilization',
+    // The manager refuses the preset result to every other role this card considers (ADR 0027).
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: NodeGpuUtilizationPanel,
+    detailLink: listLink(
+      'deployments',
+      { admin: 'webui.menu.PrometheusPreset' },
+      { tab: 'prometheus-preset' },
+    ),
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+    // On a new superadmin board, where its empty state offers to create the preset; elsewhere from the sider.
+    defaultHidden: ['project', 'projectAdmin'],
   },
   {
     key: 'failuresByEntityType',
@@ -505,7 +623,18 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     defaultSize: size(2, 3),
     minSize: size(2, 3),
     settings: ['range'],
-    ...adminOrder('failuresByEntityType'),
+  },
+  {
+    key: 'topFailureCauses',
+    page: ['admin'],
+    group: 'activity',
+    titleKey: 'dashboard.card.TopFailureCauses',
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: TopFailureCausesPanel,
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
   },
   {
     // The member page's My Recent Sessions over the domain; the key is the one stored boards already carry.
@@ -615,9 +744,74 @@ const PRESET_PANELS: ReadonlyArray<PanelDefinition> = resourceKeys.map(
   },
 );
 
+/**
+ * Where each page's default board places its cards, most important first: on
+ * a six-column board each row pairs a 4-column card with the 2-column one that
+ * explains it. Cards not listed follow, in catalog order.
+ */
+const PAGE_ORDER: Record<PanelPage, ReadonlyArray<string>> = {
+  project: [
+    'mySession',
+    'myTotalResource',
+    'myResource',
+    'start.recentHistory',
+    'start.session',
+    'start.batchSession',
+    'start.folder',
+    'start.deployment',
+    'start.url',
+    'myRecentSessions',
+    'quotaPerStorageVolume',
+    'myDeployments',
+    'sessionsCreated',
+    'totalResourceWithinResourceGroup',
+    'memberAgentStats',
+    'myActivity',
+  ],
+  projectAdmin: [
+    'projectSessionStatus',
+    'projectResourceAllocation',
+    'pendingSessions',
+    'resourceGroupCapacity',
+    'longRunningSessions',
+    'projectDeployments',
+    'sessionsCreated',
+    'sessionsByStatus',
+    'projectUsers',
+    'projectFolders',
+    'projectAuditLog',
+  ],
+  admin: [
+    'projectSessionStatus',
+    'agentStats',
+    'pendingSessions',
+    'sessionLaunches',
+    'activeAgents',
+    'totalResourceWithinResourceGroup',
+    'sessionsCreated',
+    'foldersByUsageMode',
+    'projectDeployments',
+    // The audit log cards stay together, failures first.
+    'topFailureCauses',
+    'failuresByEntityType',
+    'projectAuditLog',
+  ],
+};
+
+const withPageOrder = (definition: PanelDefinition): PanelDefinition => {
+  const order = _.fromPairs(
+    ALL_PAGES.flatMap((page) => {
+      const index = PAGE_ORDER[page].indexOf(definition.key);
+      return index === -1 ? [] : [[page, index]];
+    }),
+  );
+  return _.isEmpty(order) ? definition : { ...definition, order };
+};
+
 export const PANEL_CATALOG: ReadonlyArray<PanelDefinition> = [
   ...MEMBER_PANELS,
   ...PROJECT_ADMIN_PANELS,
   ...SUPERADMIN_PANELS,
+  ...CHART_PANELS,
   ...PRESET_PANELS,
-];
+].map(withPageOrder);

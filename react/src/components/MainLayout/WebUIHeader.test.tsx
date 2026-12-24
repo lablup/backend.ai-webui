@@ -33,13 +33,6 @@ vi.mock('react-i18next', async (importOriginal) => {
   };
 });
 
-// The header only reads `_config` off the client.
-vi.mock('../../hooks', () => ({
-  useSuspendedBackendaiClient: () => ({
-    _config: { enableExtendLoginSession: false },
-  }),
-}));
-
 // The header paints its band against the resolved app mode, which normally
 // comes from `ThemeModeProvider` at the app root. Nothing under test depends
 // on the value, so pin it instead of mounting the provider.
@@ -81,7 +74,7 @@ const renderHeaderAt = (
     [{ path, element: <WebUIHeader />, handle }],
     { initialEntries: [path] },
   );
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 /**
@@ -119,7 +112,7 @@ const renderHeaderWithMobileContext = (
     ],
     { initialEntries: ['/project/default/session'] },
   );
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 describe('WebUIHeader project selector gating (FR-3414)', () => {

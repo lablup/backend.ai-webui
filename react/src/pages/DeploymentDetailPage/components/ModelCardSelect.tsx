@@ -15,20 +15,20 @@ import {
 import { ModelCardSelectValueQuery } from '../../../__generated__/ModelCardSelectValueQuery.graphql';
 import ModelBrandIcon from '../../../components/ModelBrandIcon';
 import { useModelStoreProject } from '../../../hooks/useModelStoreProject';
-import { useLazyPaginatedQuery } from '../../../hooks/usePaginatedQuery';
 import {
   BAIComplexSelect,
   useControllableValue,
   type BAIComplexSelectOption,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type ModelCardItem = NonNullable<
+type ModelCardItem = NonNullable<
   NonNullable<
     NonNullable<
       ModelCardSelectQuery$data['projectModelCardsV2']
@@ -37,7 +37,7 @@ export type ModelCardItem = NonNullable<
 >;
 
 /** Minimal shape surfaced to the caller when a card is selected. */
-export interface SelectedModelCard {
+interface SelectedModelCard {
   /** Model card local id (raw UUID). */
   id: string;
   /**
@@ -48,7 +48,7 @@ export interface SelectedModelCard {
   vfolderId: string;
 }
 
-export interface ModelCardSelectProps extends Omit<
+interface ModelCardSelectProps extends Omit<
   BAIComplexSelectProps,
   | 'options'
   | 'value'

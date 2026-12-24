@@ -1,21 +1,13 @@
-// FR-3414 / FR-3415 (ADR-0001): the header's current-project selector must be
-// hidden on every project-agnostic route (they operate above project scope)
-// and visible everywhere else; leaving an admin route must restore the
-// previous selection untouched (the selector block is unmounted there, so
-// nothing can write the current-project atom).
-//
-// The route list is DERIVED from the app's single source of truth
-// (`react/src/helper/projectAgnosticRoutes.ts`) rather than duplicated here —
-// a fourth hand-maintained copy is exactly how the earlier copies drifted.
-// The module is a deliberate leaf (it imports nothing), so pulling it into
-// Playwright costs nothing.
+// FR-3414 / FR-3415 (ADR-0001): the header project selector is not mounted on
+// project-agnostic routes, and leaving one restores the previous selection.
+// The route list comes from the app's own `projectAgnosticRoutes.ts` (a leaf module).
 import {
   PROJECT_AGNOSTIC_MENU_KEYS,
   PROJECT_AGNOSTIC_ROUTE_PATHS,
   type ProjectAgnosticMenuKey,
 } from '../../../react/src/helper/projectAgnosticRoutes';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import { test, expect } from '@playwright/test';
+import { loginAsAdmin, navigateTo, webuiEndpoint } from '../../utils/test-util';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * Menu keys whose visibility depends on cluster config or role (not every
@@ -28,72 +20,81 @@ const FEATURE_GATED_MENU_KEYS = new Set<ProjectAgnosticMenuKey>([
   'reservoir', // 'reservoir'
 ]);
 
-/** `navigateTo` resolves against the base URL, so paths are passed unrooted. */
+const SHELL_BOOT_TIMEOUT = 20_000;
+
+/** Paths are passed unrooted, as `navigateTo` takes them. */
 const PROJECT_AGNOSTIC_ROUTES = PROJECT_AGNOSTIC_MENU_KEYS.filter(
   (menuKey) => !FEATURE_GATED_MENU_KEYS.has(menuKey),
 ).map((menuKey) =>
   PROJECT_AGNOSTIC_ROUTE_PATHS[menuKey].canonicalPath.replace(/^\//, ''),
 );
 
+/** In-app navigation (the router follows `popstate`), so the shell stays mounted. */
+async function clientNavigate(page: Page, path: string) {
+  const url = new URL(path, webuiEndpoint);
+  await page.evaluate((target) => {
+    window.history.pushState({}, '', target);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, `${url.pathname}${url.search}`);
+  // No URL check: routes redirect (`data` → `project/<name>/data`); the callers' checks wait.
+}
+
 test.describe(
   'Header project selector on project-agnostic routes',
   { tag: ['@admin', '@functional'] },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-    });
-
-    test('selector is absent on every project-agnostic route', async ({
+    test('selector is absent on every project-agnostic route and the selection survives leaving them', async ({
       page,
+      request,
     }) => {
-      for (const route of PROJECT_AGNOSTIC_ROUTES) {
-        await navigateTo(page, route);
-        // The header itself must still render (no layout collapse) …
-        await expect(page.getByTestId('webui-header')).toBeVisible();
-        // … but the project selector block must not be mounted at all.
-        await expect(page.getByTestId('selector-project')).toHaveCount(0);
-      }
-    });
-
-    test('the Environments page selects its project in the page, not the header', async ({
-      page,
-    }) => {
-      // FR-3415: `environment` joined the gated set once the page grew its own
-      // all-projects selector. The header selector is gone; the in-page one is
-      // there instead.
-      await navigateTo(page, 'admin/environment');
-      await expect(page.getByTestId('webui-header')).toBeVisible();
-      await expect(page.getByTestId('selector-project')).toHaveCount(0);
-      await expect(
-        page.getByTestId('environment-project-select'),
-      ).toBeVisible();
-    });
-
-    test('selector is present on the user Data page', async ({ page }) => {
-      await navigateTo(page, 'data');
-      await expect(page.getByTestId('selector-project')).toBeVisible();
-    });
-
-    test('leaving an admin route restores the previous selection untouched', async ({
-      page,
-    }) => {
-      // Capture the selection on a general page.
-      await navigateTo(page, 'data');
       const selector = page.getByTestId('selector-project');
-      await expect(selector).toBeVisible();
+      await loginAsAdmin(page, request, { path: 'data' });
+      await expect(selector).toBeVisible({ timeout: SHELL_BOOT_TIMEOUT });
       const before = (await selector.innerText()).trim();
       expect(before).not.toEqual('');
+      // The shell's `page-<menuKey>` test id follows the route; the breadcrumb shares the Outlet's Suspense.
+      const shell = page.locator('[data-testid^="page-"]').first();
+      const dataShellId = await shell.getAttribute('data-testid');
+      const currentCrumb = page
+        .getByTestId('webui-breadcrumb')
+        .locator('[aria-current="page"]');
+      const waitForRoute = async () => {
+        await expect(shell).not.toHaveAttribute('data-testid', dataShellId!, {
+          timeout: SHELL_BOOT_TIMEOUT,
+        });
+        await expect(currentCrumb).toBeVisible({ timeout: SHELL_BOOT_TIMEOUT });
+      };
 
-      // Visit each admin route (selector unmounted there) …
+      // Back to Data after each route, so every check starts from a mounted selector.
       for (const route of PROJECT_AGNOSTIC_ROUTES) {
-        await navigateTo(page, route);
-        await expect(page.getByTestId('selector-project')).toHaveCount(0);
+        await test.step(route, async () => {
+          await clientNavigate(page, route);
+          await waitForRoute();
+          await expect(page.getByTestId('webui-header')).toBeVisible();
+          await expect(selector).toHaveCount(0);
+          if (route === 'admin/environment') {
+            // FR-3415: the Environments page selects its project in the page.
+            await expect(
+              page.getByTestId('environment-project-select'),
+            ).toBeVisible({ timeout: SHELL_BOOT_TIMEOUT });
+          }
+          await clientNavigate(page, 'data');
+          await expect(selector).toHaveText(before, { timeout: 15000 });
+        });
       }
 
-      // … and come back: the selection must be exactly what it was.
-      await navigateTo(page, 'data');
-      await expect(page.getByTestId('selector-project')).toBeVisible();
-      await expect(page.getByTestId('selector-project')).toHaveText(before);
+      await test.step('a full reload of admin routes keeps the selection too', async () => {
+        for (const route of ['admin/environment', 'admin/users']) {
+          await navigateTo(page, route);
+          await waitForRoute();
+          await expect(page.getByTestId('webui-header')).toBeVisible();
+          await expect(selector).toHaveCount(0);
+        }
+        await navigateTo(page, 'data');
+        await expect(selector).toHaveText(before, {
+          timeout: SHELL_BOOT_TIMEOUT,
+        });
+      });
     });
   },
 );

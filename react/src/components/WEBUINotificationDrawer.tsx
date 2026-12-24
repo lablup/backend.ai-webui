@@ -7,6 +7,7 @@ import { useBAINotificationState } from '../hooks/useBAINotification';
 import BAIGeneralNotificationItem from './BAIGeneralNotificationItem';
 import BAIMultiStepNotificationItem from './BAIMultiStepNotificationItem';
 import BAINodeNotificationItem from './BAINodeNotificationItem';
+import { DRAWER_WIDTH } from './WEBUINotificationDrawer.constants';
 import './WEBUINotificationDrawer.css';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -19,7 +20,7 @@ import {
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
 import { BellOff, EllipsisVertical } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type NotificationCategory = 'all' | 'in progress';
@@ -34,7 +35,7 @@ interface Props {
   onClose?: () => void;
 }
 
-export const DRAWER_WIDTH = 280;
+export { DRAWER_WIDTH };
 const WEBUINotificationDrawer: React.FC<Props> = ({
   open = false,
   onClose,
@@ -48,13 +49,9 @@ const WEBUINotificationDrawer: React.FC<Props> = ({
   const [selectedCategory, setSelectedCategory] =
     useState<NotificationCategory>('all');
 
-  const inProgressNotifications = useMemo(
-    () =>
-      notifications.filter((n) => {
-        return n.backgroundTask?.status === 'pending';
-      }),
-    [notifications],
-  );
+  const inProgressNotifications = notifications.filter((n) => {
+    return n.backgroundTask?.status === 'pending';
+  });
 
   const visibleNotifications =
     selectedCategory === 'all' ? notifications : inProgressNotifications;

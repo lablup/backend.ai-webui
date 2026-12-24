@@ -6,8 +6,13 @@ import {
   waitForGraphQLVariables,
 } from '../../utils/entity-label-mock';
 import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import test, { expect, Locator, Page } from '@playwright/test';
+import { loginAsAdmin } from '../../utils/test-util';
+import test, {
+  expect,
+  Locator,
+  Page,
+  type APIRequestContext,
+} from '@playwright/test';
 
 // The role table (900+ roles in the shared nightly env) can take a while to
 // render on a busy shared backend.
@@ -118,8 +123,9 @@ async function expectEveryRowCell(
 const PRESET_NAME_COLUMN = 0;
 const PRESET_SCOPE_TYPE_COLUMN = 1;
 
-async function openPresetsTab(page: Page) {
-  await navigateTo(page, 'rbac');
+// Boots on the Roles tab and switches to Presets, as a user does.
+async function openPresetsTab(page: Page, request: APIRequestContext) {
+  await loginAsAdmin(page, request, { path: 'admin/rbac' });
   await expect(rbacPageTab(page, 'Presets')).toBeVisible({
     timeout: SLOW_PAGE_TIMEOUT,
   });
@@ -136,129 +142,117 @@ test.describe(
   'RBAC Role Presets Tab',
   { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-    });
-
-    test('Superadmin can see the role preset list in the Presets tab', async ({
+    // Read-only checks on one loaded Presets tab.
+    test('Superadmin can view, switch status and filter the role preset list in the Presets tab', async ({
       page,
+      request,
     }) => {
-      await openPresetsTab(page);
-      await expect(page).toHaveURL(/[?&]tab=presets/);
+      await openPresetsTab(page, request);
 
-      for (const label of [
-        'Preset Name',
-        'Scope Type',
-        'Permissions',
-        'Auto Assign',
-        'Created At',
-        'Updated At',
-      ]) {
-        await expect(columnHeader(page, label)).toBeVisible();
-      }
-      // The Roles tab's own controls do not leak into the Presets tab.
-      await expect(
-        page.getByRole('button', { name: 'Create Role' }),
-      ).toBeHidden();
-    });
-
-    test('Superadmin can switch the preset list between Active and Deleted presets', async ({
-      page,
-    }) => {
-      await openPresetsTab(page);
-      const radios = page.getByRole('radiogroup');
-      await expect(radios.getByRole('radio', { name: 'Active' })).toBeChecked();
-
-      await statusFilterOption(page, 'Deleted').click();
-      await expect(
-        radios.getByRole('radio', { name: 'Deleted' }),
-      ).toBeChecked();
-      await expect(page).toHaveURL(/[?&]status=DELETED/);
-      // A server may have no soft-deleted preset; the table must still render.
-      await expect(page.getByRole('table')).toBeVisible({ timeout: 10000 });
-
-      await statusFilterOption(page, 'Active').click();
-      await expect(radios.getByRole('radio', { name: 'Active' })).toBeChecked();
-      await expect(dataRows(page).first()).toBeVisible({ timeout: 10000 });
-    });
-
-    test('Superadmin can filter role presets by name in the Presets tab', async ({
-      page,
-    }) => {
-      await openPresetsTab(page);
-      const presetName = (
-        await dataRows(page)
-          .first()
-          .getByRole('cell')
-          .nth(PRESET_NAME_COLUMN)
-          .innerText()
-      ).trim();
-
-      await applyTextFilter(
-        page,
-        'RolePresetListTabQuery',
-        'Preset Name',
-        presetName,
-      );
-      await expectEveryRowCell(page, PRESET_NAME_COLUMN, (name) =>
-        name.includes(presetName),
-      );
-
-      const filterChip = page.getByRole('button', {
-        name: /^Remove Preset Name: contains /,
+      await test.step('see the role preset list', async () => {
+        await expect(page).toHaveURL(/[?&]tab=presets/);
+        for (const label of [
+          'Preset Name',
+          'Scope Type',
+          'Permissions',
+          'Auto Assign',
+          'Created At',
+          'Updated At',
+        ]) {
+          await expect(columnHeader(page, label)).toBeVisible();
+        }
+        // The Roles tab's own controls do not leak into the Presets tab.
+        await expect(
+          page.getByRole('button', { name: 'Create Role' }),
+        ).toBeHidden();
       });
-      await filterChip.click();
-      await expect(filterChip).toBeHidden({ timeout: 5000 });
-      await expect(dataRows(page).first()).toBeVisible({ timeout: 10000 });
-    });
 
-    test('Superadmin can filter role presets by scope type in the Presets tab', async ({
-      page,
-    }) => {
-      await openPresetsTab(page);
+      await test.step('switch between Active and Deleted presets', async () => {
+        const radios = page.getByRole('radiogroup');
+        await expect(
+          radios.getByRole('radio', { name: 'Active' }),
+        ).toBeChecked();
+        await statusFilterOption(page, 'Deleted').click();
+        await expect(
+          radios.getByRole('radio', { name: 'Deleted' }),
+        ).toBeChecked();
+        await expect(page).toHaveURL(/[?&]status=DELETED/);
+        // A server may have no soft-deleted preset; the table must still render.
+        await expect(page.getByRole('table')).toBeVisible({ timeout: 10000 });
 
-      await applyEnumFilter(
-        page,
-        'RolePresetListTabQuery',
-        'Scope Type',
-        'Project',
-      );
-      await expect(
-        page.getByRole('button', {
+        await statusFilterOption(page, 'Active').click();
+        await expect(
+          radios.getByRole('radio', { name: 'Active' }),
+        ).toBeChecked();
+        await expect(dataRows(page).first()).toBeVisible({ timeout: 10000 });
+      });
+
+      await test.step('filter by preset name', async () => {
+        const presetName = (
+          await dataRows(page)
+            .first()
+            .getByRole('cell')
+            .nth(PRESET_NAME_COLUMN)
+            .innerText()
+        ).trim();
+        await applyTextFilter(
+          page,
+          'RolePresetListTabQuery',
+          'Preset Name',
+          presetName,
+        );
+        await expectEveryRowCell(page, PRESET_NAME_COLUMN, (name) =>
+          name.includes(presetName),
+        );
+        const filterChip = page.getByRole('button', {
+          name: /^Remove Preset Name: contains /,
+        });
+        await settleTableAfter(page, 'RolePresetListTabQuery', () =>
+          filterChip.click(),
+        );
+        await expect(filterChip).toBeHidden({ timeout: 5000 });
+        await expect(dataRows(page).first()).toBeVisible({ timeout: 10000 });
+      });
+
+      await test.step('filter by scope type', async () => {
+        await applyEnumFilter(
+          page,
+          'RolePresetListTabQuery',
+          'Scope Type',
+          'Project',
+        );
+        const chip = page.getByRole('button', {
           name: 'Remove Scope Type: equals Project',
           exact: true,
-        }),
-      ).toBeVisible();
-      await expectEveryRowCell(
-        page,
-        PRESET_SCOPE_TYPE_COLUMN,
-        (scopeType) => scopeType === 'Project',
-      );
+        });
+        await expect(chip).toBeVisible();
+        await expectEveryRowCell(
+          page,
+          PRESET_SCOPE_TYPE_COLUMN,
+          (scopeType) => scopeType === 'Project',
+        );
 
-      await settleTableAfter(page, 'RolePresetListTabQuery', () =>
-        page.getByRole('button', { name: 'Clear all', exact: true }).click(),
-      );
-      await expect(
-        page.getByRole('button', {
-          name: 'Remove Scope Type: equals Project',
-          exact: true,
-        }),
-      ).toBeHidden();
-      // Unfiltered, the list holds presets of more than one scope type (the
-      // manager seeds global/domain/project/user presets).
-      await expect
-        .poll(async () => {
-          const scopeTypes = await dataRows(page).evaluateAll(
-            (rows, column) =>
-              rows.map(
-                (row) =>
-                  row.querySelectorAll('td')[column]?.textContent?.trim() ?? '',
-              ),
-            PRESET_SCOPE_TYPE_COLUMN,
-          );
-          return new Set(scopeTypes).size;
-        })
-        .toBeGreaterThan(1);
+        await settleTableAfter(page, 'RolePresetListTabQuery', () =>
+          page.getByRole('button', { name: 'Clear all', exact: true }).click(),
+        );
+        await expect(chip).toBeHidden();
+        // Unfiltered, the list holds presets of more than one scope type (the
+        // manager seeds global/domain/project/user presets).
+        await expect
+          .poll(async () => {
+            const scopeTypes = await dataRows(page).evaluateAll(
+              (rows, column) =>
+                rows.map(
+                  (row) =>
+                    row.querySelectorAll('td')[column]?.textContent?.trim() ??
+                    '',
+                ),
+              PRESET_SCOPE_TYPE_COLUMN,
+            );
+            return new Set(scopeTypes).size;
+          })
+          .toBeGreaterThan(1);
+      });
     });
 
     // #10691: no shared preset carries a label and labelling one would change
@@ -269,21 +263,7 @@ test.describe(
       {
         tag: ['@requires-manager-v26.10'],
       },
-      async ({ page }) => {
-        await skipUnlessLabelableEntityType(
-          page,
-          'role_preset',
-          'Role preset labels require a manager that accepts them (#10691)',
-        );
-        // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
-        await page.addInitScript(() => {
-          for (const tour of ['back_to_user_view', 'back_to_admin_settings']) {
-            localStorage.setItem(
-              `backendaiwebui.settings.user.has_opened_tour_${tour}`,
-              'true',
-            );
-          }
-        });
+      async ({ page, request }) => {
         const label = {
           key: 'e2e-mock-label',
           value: Date.now().toString(36),
@@ -293,8 +273,12 @@ test.describe(
           connectionField: 'adminRolePresets',
           label,
         });
-
-        await openPresetsTab(page);
+        await loginAsAdmin(page, request, { path: 'admin/rbac?tab=presets' });
+        await skipUnlessLabelableEntityType(
+          page,
+          'role_preset',
+          'Role preset labels require a manager that accepts them (#10691)',
+        );
         const labelToken = page.getByRole('button', {
           name: `${label.key}=${label.value}`,
           exact: true,
@@ -302,7 +286,6 @@ test.describe(
         await expect(labelToken).toBeVisible({ timeout: SLOW_PAGE_TIMEOUT });
         await expect(dataRows(page).nth(1)).toBeVisible();
 
-        // Act
         const labelRequest = waitForGraphQLVariables(
           page,
           'RolePresetListTabQuery',
@@ -337,18 +320,33 @@ function roleDrawer(page: Page) {
   return page.getByRole('dialog', { name: 'RBAC Role Info' });
 }
 
+// Relay global ids are base64 `Type:uuid`; filters and URLs carry the uuid.
+function toLocalId(globalId: string) {
+  return Buffer.from(globalId, 'base64').toString('utf8').split(':')[1];
+}
+
 test.describe(
   'RBAC System Role Permissions',
   { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-    });
-
-    test('Superadmin can see read-only grants and a View Presets link on a system role', async ({
+    test('Superadmin can see read-only grants and a View Presets link to exactly its preset on a system role', async ({
       page,
+      request,
     }) => {
-      await navigateTo(page, 'rbac');
+      // The role list query carries each role's `rolePresetId` (a raw uuid;
+      // #10322 dropped `rolePreset { id }`), the identity the link lands on.
+      const rolePresetIdByRoleName = new Map<string, string>();
+      page.on('response', async (response) => {
+        if (!response.request().postData()?.includes('RBACManagementPageQuery'))
+          return;
+        const body = await response.json().catch(() => null);
+        for (const edge of body?.data?.adminRoles?.edges ?? []) {
+          if (edge?.node?.name && edge.node.rolePresetId) {
+            rolePresetIdByRoleName.set(edge.node.name, edge.node.rolePresetId);
+          }
+        }
+      });
+      await loginAsAdmin(page, request, { path: 'admin/rbac' });
       await expect(rbacPageTab(page, 'Roles')).toBeVisible({
         timeout: SLOW_PAGE_TIMEOUT,
       });
@@ -364,9 +362,7 @@ test.describe(
       // The role list's Scope Type value is a custom select (a `Scope Type`
       // button), which commits only on Apply — unlike `applyEnumFilter`.
       await openFilterField(page, 'Scope Type');
-      await page
-        .getByRole('button', { name: 'Scope Type', exact: true })
-        .click();
+      await page.getByRole('button', { name: /^Scope Type\b/ }).click();
       await page.getByRole('option', { name: 'Project', exact: true }).click();
       await settleTableAfter(page, 'RBACManagementPageQuery', () =>
         page.getByRole('button', { name: 'Apply', exact: true }).click(),
@@ -389,6 +385,12 @@ test.describe(
           .first()
           .innerText()
       ).trim();
+      await expect
+        .poll(() => rolePresetIdByRoleName.get(roleName), {
+          message: `role list response names the preset of ${roleName}`,
+        })
+        .toBeTruthy();
+      const expectedPresetId = rolePresetIdByRoleName.get(roleName)!;
       await roleRow
         .getByRole('button', { name: roleName, exact: true })
         .click();
@@ -396,6 +398,10 @@ test.describe(
       const drawer = roleDrawer(page);
       await expect(drawer).toBeVisible({ timeout: 10000 });
       await expect(drawer.getByText(roleName, { exact: true })).toBeVisible();
+      // `RoleDetailDrawer` renders Edit Role only for CUSTOM roles.
+      await expect(
+        drawer.getByRole('button', { name: 'Edit Role' }),
+      ).toBeHidden();
       await expect(
         drawer
           .getByRole('navigation', { name: 'Tabs' })
@@ -417,20 +423,52 @@ test.describe(
       ).toBeVisible();
       await expect(drawer.getByRole('checkbox')).toHaveCount(0);
 
-      await settleTableAfter(page, 'RolePresetListTabQuery', () =>
-        readOnlyAlert.getByRole('link', { name: 'View Presets' }).click(),
+      const presetListResponse = page.waitForResponse(
+        (response) =>
+          !!response.request().postData()?.includes('RolePresetListTabQuery') &&
+          !!response.request().postData()?.includes(expectedPresetId),
+        { timeout: 20000 },
       );
+      // The link is the banner's action, outside its role="alert" title and description.
+      await drawer
+        .locator('.astryx-banner')
+        .filter({
+          hasText:
+            "Roles automatically created from a preset inherit that preset's permissions.",
+        })
+        .getByRole('link', { name: 'View Presets' })
+        .click();
 
       await expect(drawer).toBeHidden({ timeout: 10000 });
-      await expect(page).toHaveURL(/[?&]tab=presets/);
+      await expect(page).toHaveURL(/[?&]tab=presets(&|$)/);
       await expect(rbacPageTab(page, 'Presets')).toHaveAttribute(
         'aria-current',
         'true',
       );
-      // A role linked to a preset opens exactly that preset by id.
+      expect(
+        JSON.parse(new URL(page.url()).searchParams.get('filter') ?? '{}'),
+      ).toEqual({ id: { equals: expectedPresetId } });
+      // The id condition shows as a removable chip in the Presets filter.
+      const searchFilters = page.getByRole('group', { name: 'Search filters' });
       await expect(
-        page.getByRole('button', { name: /^Remove ID: equals / }),
+        searchFilters.getByRole('button', { name: /^ID: equals / }),
       ).toBeVisible({ timeout: 10000 });
+      await expect(
+        searchFilters.getByRole('button', { name: /^Remove ID: equals / }),
+      ).toBeVisible();
+
+      // Exactly one preset is listed, and it is the role's own preset.
+      const presetEdges =
+        (await (await presetListResponse).json())?.data?.adminRolePresets
+          ?.edges ?? [];
+      expect(
+        presetEdges.map((edge: { node: { id: string } }) =>
+          toLocalId(edge.node.id),
+        ),
+      ).toEqual([expectedPresetId]);
+      await expect(dataRows(page)).toHaveCount(1, {
+        timeout: SLOW_PAGE_TIMEOUT,
+      });
       await expectEveryRowCell(
         page,
         PRESET_SCOPE_TYPE_COLUMN,

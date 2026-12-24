@@ -8,6 +8,10 @@ import type {
   loginBootstrapQuery$data,
 } from '../__generated__/loginBootstrapQuery.graphql';
 import type { BackendAIClient } from '../hooks';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import { graphql } from 'react-relay';
 import {
   fetchQuery,
@@ -18,8 +22,9 @@ import {
 /**
  * Everything the app needs to come up as the signed-in user, in one GraphQL
  * round trip. The webserver refuses it for a session it does not hold, so the
- * same document doubles as the login check (FR-2367). `keypair` and `user`
- * resolve to the requester when called without arguments.
+ * same document doubles as the login check (FR-2367). `myKeypairs` and
+ * `myUserV2` resolve to the requester; a session authorizes with the default
+ * keypair, so that one is the session's access key.
  *
  * No version directives (`@since` …) here: the probe runs before
  * `get_manager_version` (an authenticated call), so the manager version is
@@ -27,25 +32,32 @@ import {
  */
 const loginBootstrapQueryNode = graphql`
   query loginBootstrapQuery {
-    keypair {
-      access_key
-      user_id
-      resource_policy
-      user
-    }
-    user {
-      username
-      email
-      full_name
-      is_active
-      role
-      domain_name
-      groups {
-        name
-        id
+    myKeypairs(filter: { isDefault: true }, limit: 1) {
+      edges {
+        node {
+          id
+          accessKey
+          userId
+          resourcePolicy
+        }
       }
-      need_password_change
-      uuid
+    }
+    myUserV2 {
+      id
+      entityId
+      basicInfo {
+        username
+        email
+        fullName
+      }
+      status {
+        status
+        needPasswordChange
+      }
+      organization {
+        role
+        domainName
+      }
     }
     groups(is_active: true, type: ["GENERAL"]) {
       id
@@ -57,6 +69,11 @@ const loginBootstrapQueryNode = graphql`
 `;
 
 export type LoginBootstrap = loginBootstrapQuery$data;
+
+/** The access key the bootstrapped session authorizes with. */
+export const bootstrapAccessKey = (
+  bootstrap: LoginBootstrap | null | undefined,
+): string | undefined => bootstrap?.myKeypairs?.edges[0]?.node.accessKey;
 
 const AUTH_FAILED_TYPE = 'https://api.backend.ai/probs/auth-failed';
 
@@ -125,8 +142,22 @@ export class SessionAuthFailureError extends Error {
   }
 }
 
+/** Thrown for a manager below the supported line (ADR 0052). */
+export class UnsupportedManagerVersionError extends Error {
+  readonly managerVersion: string;
+  readonly minManagerLine: string;
+  constructor(managerVersion: string, minManagerLine: string) {
+    super(
+      `Backend.AI manager ${managerVersion} is older than ${minManagerLine}, the oldest version this WebUI supports.`,
+    );
+    this.name = 'UnsupportedManagerVersionError';
+    this.managerVersion = managerVersion;
+    this.minManagerLine = minManagerLine;
+  }
+}
+
 /**
- * The session is live but the manager failed to resolve `keypair` or `user`
+ * The session is live but the manager failed to resolve `myKeypairs` or `myUserV2`
  * (an `errors[]` entry that is not a refusal). Not a reason to log out.
  * `message` is the manager's text, else empty.
  */
@@ -165,10 +196,16 @@ function createLoginEnvironment(client: BackendAIClient) {
       ) {
         throw new SessionAuthFailureError(err);
       }
-      // Any other HTTP failure (a wrapped manager 5xx, a timeout) leaves the
-      // session cookie live; 403 stays a refusal for connectViaGQL's logout.
+      // Any other HTTP failure (a wrapped manager 5xx) leaves the session
+      // cookie live; 403 stays a refusal for connectViaGQL's logout, and a
+      // timeout (408) is no answer at all.
       const status = (err as { statusCode?: unknown } | null)?.statusCode;
-      if (typeof status === 'number' && status >= 400 && status !== 403) {
+      if (
+        typeof status === 'number' &&
+        status >= 400 &&
+        status !== 403 &&
+        status !== 408
+      ) {
         throw new LoginBootstrapIncompleteError(err);
       }
       throw err;
@@ -178,10 +215,13 @@ function createLoginEnvironment(client: BackendAIClient) {
     }
     // Relay would hand back the nulls as data; `client.query` threw instead.
     const { data, errors } = result as {
-      data?: { keypair?: unknown; user?: unknown } | null;
+      data?: { myKeypairs?: unknown; myUserV2?: unknown } | null;
       errors?: unknown[];
     };
-    if (errors?.length && (data?.keypair == null || data?.user == null)) {
+    if (
+      errors?.length &&
+      (data?.myKeypairs == null || data?.myUserV2 == null)
+    ) {
       throw new LoginBootstrapIncompleteError(result);
     }
     return result;
@@ -189,7 +229,7 @@ function createLoginEnvironment(client: BackendAIClient) {
   return createRelayEnvironment(loginFetch, null);
 }
 
-export async function fetchLoginBootstrap(
+async function fetchLoginBootstrap(
   client: BackendAIClient,
 ): Promise<LoginBootstrap> {
   const data = await fetchQuery<loginBootstrapQuery>(
@@ -203,24 +243,56 @@ export async function fetchLoginBootstrap(
   return data;
 }
 
+/** True when the request got no HTTP answer: a network failure or a timeout. */
+function isNoAnswerError(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  if (!err || typeof err !== 'object' || !('isError' in err)) return false;
+  const { statusCode } = err as { statusCode?: unknown };
+  return typeof statusCode !== 'number' || statusCode === 408;
+}
+
 /**
- * Ask the manager for the signed-in user's bootstrap data. `null` means the
- * webserver holds no session for this browser; any other failure is thrown.
+ * Ask the manager for the signed-in user's bootstrap data. `null` means no
+ * session. Thrown: no answer, or `LoginBootstrapIncompleteError`; an HTTP error
+ * answer counts as no answer when `checkReachable` then throws.
  * On success the client adopts the identity `login-check` used to supply;
  * when the session id is not known locally, `check_login` supplies it and
  * its verdict wins.
  */
 export async function probeLoginSession(
   client: BackendAIClient,
+  checkReachable: () => Promise<unknown> = () => client.probeServer(),
 ): Promise<LoginBootstrap | null> {
   let bootstrap: LoginBootstrap;
   try {
     bootstrap = await fetchLoginBootstrap(client);
   } catch (err) {
-    if (err instanceof SessionAuthFailureError) return null;
-    throw err;
+    if (
+      err instanceof LoginBootstrapIncompleteError &&
+      typeof (err.cause as { statusCode?: unknown } | null)?.statusCode ===
+        'number'
+    ) {
+      await checkReachable();
+    }
+    if (err instanceof LoginBootstrapIncompleteError) {
+      // A manager below the floor fails the bootstrap query itself (ADR 0052).
+      const managerVersion = await client
+        .get_manager_version()
+        .catch(() => undefined);
+      if (!isSupportedManagerVersion(managerVersion)) {
+        if (!client.actAsUserId) await client.logout().catch(() => {});
+        throw new UnsupportedManagerVersionError(
+          String(managerVersion),
+          MIN_SUPPORTED_MANAGER_LINE,
+        );
+      }
+    }
+    if (err instanceof LoginBootstrapIncompleteError || isNoAnswerError(err)) {
+      throw err;
+    }
+    return null;
   }
-  if (!client.adoptLoginSession(bootstrap.keypair?.access_key)) {
+  if (!client.adoptLoginSession(bootstrapAccessKey(bootstrap))) {
     if (!(await client.check_login())) return null;
   }
   return bootstrap;

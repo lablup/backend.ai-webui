@@ -5,9 +5,11 @@
 import type { WebUISettingGroup } from '../../../helper/webuiSettings';
 import { useTranslation } from 'react-i18next';
 
-export interface WebUISettingLabel {
+interface WebUISettingLabel {
   title: string;
   description: string;
+  /** Shown under the description while a checkbox is on. */
+  notice?: string;
 }
 
 /** Literal `t()` calls so the search index can find every setting. */
@@ -54,10 +56,6 @@ export const useWebUISettingLabels = (): {
       pluginPage: {
         title: t('webuiSettings.PluginPage'),
         description: t('webuiSettings.DescPluginPage'),
-      },
-      debug: {
-        title: t('webuiSettings.Debug'),
-        description: t('webuiSettings.DescDebug'),
       },
       defaultSessionEnvironment: {
         title: t('webuiSettings.DefaultSessionEnvironment'),
@@ -175,6 +173,14 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.MaxFileUploadSize'),
         description: t('webuiSettings.DescMaxFileUploadSize'),
       },
+      allowCustomModelDefinitionPath: {
+        title: t('webuiSettings.AllowCustomModelDefinitionPath'),
+        description: t('webuiSettings.DescAllowCustomModelDefinitionPath'),
+      },
+      fileUploadChunkSize: {
+        title: t('webuiSettings.FileUploadChunkSize'),
+        description: t('webuiSettings.DescFileUploadChunkSize'),
+      },
       storageWarningThreshold: {
         title: t('webuiSettings.StorageWarningThreshold'),
         description: t('webuiSettings.DescStorageWarningThreshold'),
@@ -191,6 +197,10 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.HideAgents'),
         description: t('webuiSettings.DescHideAgents'),
       },
+      showAgentNetworkStats: {
+        title: t('webuiSettings.ShowAgentNetworkStats'),
+        description: t('webuiSettings.DescShowAgentNetworkStats'),
+      },
       enableReservoir: {
         title: t('webuiSettings.EnableReservoir'),
         description: t('webuiSettings.DescEnableReservoir'),
@@ -198,6 +208,21 @@ export const useWebUISettingLabels = (): {
       fasttrackEndpoint: {
         title: t('webuiSettings.FasttrackEndpoint'),
         description: t('webuiSettings.DescFasttrackEndpoint'),
+      },
+      manualUrl: {
+        title: t('webuiSettings.ManualUrl'),
+        description: t('webuiSettings.DescManualUrl'),
+      },
+      isManualUrlFixed: {
+        title: t('webuiSettings.IsManualUrlFixed'),
+        description: t('webuiSettings.DescIsManualUrlFixed'),
+        notice: t('webuiSettings.ManualUrlFixedAssistantNotice', {
+          assistant: t('userSettings.WebUIAssistant'),
+        }),
+      },
+      hideExternalLinks: {
+        title: t('webuiSettings.HideExternalLinks'),
+        description: t('webuiSettings.DescHideExternalLinks'),
       },
       allowAppDownloadPanel: {
         title: t('webuiSettings.AllowAppDownloadPanel'),
@@ -238,6 +263,7 @@ export const useWebUISettingLabels = (): {
       appLauncher: t('webuiSettings.group.AppLauncher'),
       environments: t('webuiSettings.group.Environments'),
       storage: t('webuiSettings.group.Storage'),
+      deployments: t('webuiSettings.group.Deployments'),
       menu: t('webuiSettings.group.Menu'),
       downloads: t('webuiSettings.group.Downloads'),
       account: t('webuiSettings.group.Account'),

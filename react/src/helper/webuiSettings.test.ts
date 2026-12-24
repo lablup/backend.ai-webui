@@ -11,6 +11,8 @@ import {
   WEBUI_SETTING_DEFINITIONS,
   withForeignWebUISettings,
   ownedWebUISettings,
+  pickWebUISettingsOfScope,
+  withWebUISettings,
 } from './webuiSettings';
 import { describe, expect, it } from 'vitest';
 
@@ -91,15 +93,20 @@ describe('applyWebUISettings', () => {
       autoLogout: true,
       pluginLogin: 'signup-cloud',
       pluginPage: ['test-plugin1', 'test-plugin2'],
+      manualUrl: 'https://intra.example.com/manual',
+      isManualUrlFixed: true,
     };
     expect(applyWebUISettings(state, doc, 'domain')).toEqual(state);
     const next = applyWebUISettings(state, doc, 'public');
     expect(next.change_signin_support).toBe(true);
     expect(next.ssoRealmName).toBe('Corp');
-    expect(next.debug).toBe(true);
+    // Debug mode is an act-as tab option, not a setting.
+    expect(next).not.toHaveProperty('debug');
     expect(next.autoLogout).toBe(true);
     expect(next.loginPlugin).toBe('signup-cloud');
     expect(next.pluginPages).toEqual(['test-plugin1', 'test-plugin2']);
+    expect(next.manualUrl).toBe('https://intra.example.com/manual');
+    expect(next.isManualUrlFixed).toBe(true);
   });
 
   it('keeps only the known SSO vendors', () => {
@@ -114,6 +121,33 @@ describe('applyWebUISettings', () => {
         singleSignOnVendors: ['not-a-vendor'],
       }),
     ).toEqual({ singleSignOnVendors: [] });
+  });
+
+  it('keeps each SSO vendor once', () => {
+    const next = applyWebUISettings(
+      state,
+      { singleSignOnVendors: ['saml', 'openid', 'saml'] },
+      'public',
+    );
+    expect(next.singleSignOnVendors).toEqual(['saml', 'openid']);
+    expect(
+      buildWebUISettingsDocument('public', {
+        singleSignOnVendors: ['openid', 'openid'],
+      }),
+    ).toEqual({ singleSignOnVendors: ['openid'] });
+  });
+
+  it('shows the agent network stats unless a domain turns them off', () => {
+    expect(state.showAgentNetworkStats).toBe(true);
+    expect(
+      applyWebUISettings(state, { showAgentNetworkStats: false }, 'domain')
+        .showAgentNetworkStats,
+    ).toBe(false);
+    // A domain-scope key saved under the public document is ignored.
+    expect(
+      applyWebUISettings(state, { showAgentNetworkStats: false }, 'public')
+        .showAgentNetworkStats,
+    ).toBe(true);
   });
 
   it('does not mutate the input state', () => {
@@ -169,6 +203,23 @@ describe('isValidWebUISetting', () => {
     }
   });
 
+  it('accepts null only for a nullable setting', () => {
+    expect(isValidWebUISetting(byKey('manualUrl'), null)).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), '')).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), 1)).toBe(false);
+    expect(isValidWebUISetting(byKey('ssoRealmName'), null)).toBe(false);
+  });
+
+  it('marks every setting whose default is null as nullable', () => {
+    const defaults = getDefaultLoginConfig();
+    for (const d of WEBUI_SETTING_DEFINITIONS) {
+      expect([d.key, !!d.isNullable]).toEqual([
+        d.key,
+        defaults[d.field] === null,
+      ]);
+    }
+  });
+
   it('accepts the bounds and rejects a number outside them', () => {
     const cpu = byKey('maxCPUCoresPerContainer');
     expect(isValidWebUISetting(cpu, 1)).toBe(true);
@@ -180,6 +231,40 @@ describe('isValidWebUISetting', () => {
     expect(isValidWebUISetting(byKey('storageWarningThreshold'), 101)).toBe(
       false,
     );
+  });
+
+  it('rejects a fraction for a whole-number setting only', () => {
+    expect(isValidWebUISetting(byKey('fileUploadChunkSize'), 32)).toBe(true);
+    expect(isValidWebUISetting(byKey('fileUploadChunkSize'), 0)).toBe(true);
+    expect(isValidWebUISetting(byKey('fileUploadChunkSize'), 0.5)).toBe(false);
+    expect(isValidWebUISetting(byKey('maxCUDADevicesPerContainer'), 1.5)).toBe(
+      false,
+    );
+    // fGPU shares, memory and a percentage stay fractional.
+    expect(isValidWebUISetting(byKey('maxCUDASharesPerContainer'), 0.5)).toBe(
+      true,
+    );
+    expect(isValidWebUISetting(byKey('maxMemoryPerContainer'), 1.5)).toBe(true);
+    expect(isValidWebUISetting(byKey('storageWarningThreshold'), 85.5)).toBe(
+      true,
+    );
+  });
+
+  it('marks only number settings as whole-number', () => {
+    for (const d of WEBUI_SETTING_DEFINITIONS.filter((d) => d.isInteger)) {
+      expect([d.key, d.type]).toEqual([d.key, 'number']);
+    }
+  });
+
+  it('keeps a fraction out of the state and the document of a whole-number setting', () => {
+    const state = getDefaultLoginConfig();
+    expect(
+      applyWebUISettings(state, { fileUploadChunkSize: 2.5 }, 'domain')
+        .fileUploadChunkSize,
+    ).toBe(state.fileUploadChunkSize);
+    expect(
+      buildWebUISettingsDocument('domain', { fileUploadChunkSize: 2.5 }),
+    ).toBeUndefined();
   });
 
   it('keeps an out-of-range number out of the state and the document', () => {
@@ -242,5 +327,62 @@ describe('ownedWebUISettings', () => {
         announcement: { enabled: true, title: 'hi' },
       }),
     ).toEqual({ hideAgents: true });
+  });
+});
+
+describe('withWebUISettings', () => {
+  const defaults = getDefaultLoginConfig();
+
+  it('applies the public document, then the domain one', () => {
+    const next = withWebUISettings(
+      defaults,
+      { allowAnonymousChangePassword: true, autoLogout: true },
+      { hideAgents: false, allowSignout: true },
+    );
+    expect(next.allowAnonymousChangePassword).toBe(true);
+    expect(next.autoLogout).toBe(true);
+    expect(next.hideAgents).toBe(false);
+    expect(next.allow_signout).toBe(true);
+  });
+
+  it('puts a key no document carries back to its code default', () => {
+    const changed = withWebUISettings(defaults, undefined, {
+      maxCPUCoresPerContainer: 4,
+      menuBlocklist: ['data'],
+    });
+    const reset = withWebUISettings(changed, undefined, {});
+    expect(reset.maxCPUCoresPerContainer).toBe(
+      defaults.maxCPUCoresPerContainer,
+    );
+    expect(reset.blockList).toEqual(defaults.blockList);
+  });
+
+  it('keeps the fields no definition owns', () => {
+    const state = {
+      ...defaults,
+      api_endpoint: 'https://manager.example',
+      connection_mode: 'API' as const,
+      domain_name: 'default',
+    };
+    const next = withWebUISettings(state, {}, {});
+    expect(next.api_endpoint).toBe('https://manager.example');
+    expect(next.connection_mode).toBe('API');
+    expect(next.domain_name).toBe('default');
+  });
+});
+
+describe('pickWebUISettingsOfScope', () => {
+  it('splits a merged document by scope', () => {
+    const doc = {
+      allowAnonymousChangePassword: true,
+      hideAgents: false,
+      notASetting: 1,
+    };
+    expect(pickWebUISettingsOfScope(doc, 'public')).toEqual({
+      allowAnonymousChangePassword: true,
+    });
+    expect(pickWebUISettingsOfScope(doc, 'domain')).toEqual({
+      hideAgents: false,
+    });
   });
 });

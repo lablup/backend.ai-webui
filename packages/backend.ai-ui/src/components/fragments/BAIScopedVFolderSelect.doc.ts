@@ -50,7 +50,7 @@ export const docs = {
       name: 'scope',
       type: 'VFolderScope',
       description:
-        'The scopes whose folders are read (`user`, `project`, `domain`, each a list of `{ value: uuid }`), combined with OR. Every scope is authorized by the manager before the read runs.',
+        'The scopes whose folders are read (`user`, `project`, `domain`, each a list of `{ value: uuid }`), combined with OR. Every scope is authorized by the manager before the read runs. A scope whose lists are all empty reads nothing, so a caller without a range yet passes an empty list and disables the select.',
       required: true,
     },
     {
@@ -90,6 +90,12 @@ export const docs = {
         'Labels for selected ids the options and the lookup do not name — an id the scope no longer reaches. Without one such an id shows as itself.',
     },
     {
+      name: 'personalProjectId',
+      type: 'string',
+      description:
+        'The viewer\'s personal project. Given, each option names its owning project ("My Project" for this one) and marks a folder owned by a project outside `scope` and other than this one as Invited. Leave it out in admin pickers.',
+    },
+    {
       name: 'onResolve',
       type: '(resolution: { resolved: ScopedVFolderSummary[]; unresolved: string[] }) => void',
       description:
@@ -118,6 +124,19 @@ export const docs = {
     setFolderIds((ids) => ids.filter((id) => !unresolved.includes(id)))
   }
 />`,
+    },
+    {
+      label: "One model folder in a deployment's project, inside a Form.Item",
+      code: `<Form.Item name="modelFolderId">
+  <BAIScopedVFolderSelect
+    label={t('deployment.ModelFolder')}
+    isLabelHidden
+    scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+    filter={{
+      AND: [notDeletedVFolderFilter, { usageMode: { equals: 'MODEL' } }],
+    }}
+  />
+</Form.Item>`,
     },
   ],
 } satisfies ComponentDoc;

@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "ไม่สามารถเปิดใช้งานอาร์ติแฟกต์ {{count}} รายการ",
     "SuccessfullyActivated": "สิ่งประดิษฐ์ที่เปิดใช้งานสำเร็จ"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "เลือกรีจิสทรีคอนเทนเนอร์"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "เลือกนโยบายทรัพยากร Keypair"
   },
@@ -122,6 +125,7 @@
     "ActionName_bulk_assign_role": "กำหนดบทบาทแบบกลุ่ม",
     "ActionName_bulk_delete_access_tokens": "ลบโทเค็นการเข้าถึงแบบกลุ่ม",
     "ActionName_bulk_delete_auto_scaling_rules": "ลบกฎการปรับขนาดอัตโนมัติแบบกลุ่ม",
+    "ActionName_bulk_delete_model_card": "ลบการ์ดโมเดล",
     "ActionName_bulk_get_access_tokens": "ดึงโทเค็นการเข้าถึงแบบกลุ่ม",
     "ActionName_bulk_get_agents": "ดึงตัวแทนแบบกลุ่ม",
     "ActionName_bulk_get_app_config_allow_lists": "ดึงรายการที่อนุญาตของการตั้งค่าแอปแบบกลุ่ม",
@@ -231,7 +235,7 @@
     "ActionName_create_deployment": "สร้างการปรับใช้",
     "ActionName_create_deployment_preset": "สร้างพรีเซ็ตการปรับใช้",
     "ActionName_create_domain_dotfile": "สร้างดอทไฟล์ของโดเมน",
-    "ActionName_create_endpoint_auto_scaling_rule": "สร้างกฎการปรับขนาดอัตโนมัติของเอ็นด์พอยต์",
+    "ActionName_create_endpoint_auto_scaling_rule": "สร้างกฎการปรับขนาดอัตโนมัติของการปรับใช้",
     "ActionName_create_entity_share": "แชร์",
     "ActionName_create_error_log": "บันทึกล็อกข้อผิดพลาด",
     "ActionName_create_from_params": "สร้างเซสชัน",
@@ -264,8 +268,10 @@
     "ActionName_create_vfolder_archive_download_session": "เริ่มดาวน์โหลดไฟล์บีบอัดของโฟลเดอร์",
     "ActionName_create_vfolder_download_session": "เริ่มดาวน์โหลดไฟล์",
     "ActionName_create_vfolder_download_session_v2": "เริ่มดาวน์โหลดไฟล์",
+    "ActionName_create_vfolder_in_project": "สร้างโฟลเดอร์โปรเจกต์",
     "ActionName_create_vfolder_upload_session": "เริ่มอัปโหลดไฟล์",
     "ActionName_create_vfolder_upload_session_v2": "เริ่มอัปโหลดไฟล์",
+    "ActionName_create_vfolder_v2": "สร้างโฟลเดอร์",
     "ActionName_create_vfs_storage": "สร้างพื้นที่จัดเก็บ VFS",
     "ActionName_dealias_image": "ลบนามแฝงอิมเมจ",
     "ActionName_delegate_import_artifact_revision_batch": "มอบหมายการนำเข้ารีวิชันอาร์ติแฟกต์",
@@ -278,7 +284,7 @@
     "ActionName_delete_container_registry": "ลบรีจิสทรีคอนเทนเนอร์",
     "ActionName_delete_domain": "ลบโดเมน",
     "ActionName_delete_domain_dotfile": "ลบดอทไฟล์ของโดเมน",
-    "ActionName_delete_endpoint_auto_scaling_rule": "ลบกฎการปรับขนาดอัตโนมัติของเอ็นด์พอยต์",
+    "ActionName_delete_endpoint_auto_scaling_rule": "ลบกฎการปรับขนาดอัตโนมัติของการปรับใช้",
     "ActionName_delete_error_log": "ลบล็อกข้อผิดพลาด",
     "ActionName_delete_etcd_config": "ลบการกำหนดค่า etcd",
     "ActionName_delete_forever_vfolder": "ลบโฟลเดอร์อย่างถาวร",
@@ -333,6 +339,7 @@
     "ActionName_get_abusing_report": "ดึงรายงานการใช้งานในทางที่ผิด",
     "ActionName_get_access_token": "ดึงโทเค็นการเข้าถึง",
     "ActionName_get_agent_resource_by_slot": "ดึงทรัพยากรของตัวแทนตามสล็อต",
+    "ActionName_get_all_images": "ดึงอิมเมจทั้งหมด",
     "ActionName_get_allowed_domains_for_resource_group": "ดึงโดเมนที่อนุญาตสำหรับกลุ่มทรัพยากร",
     "ActionName_get_allowed_projects_for_resource_group": "ดึงโครงการที่อนุญาตสำหรับกลุ่มทรัพยากร",
     "ActionName_get_allowed_resource_groups_for_domain": "ดึงกลุ่มทรัพยากรที่อนุญาตสำหรับโดเมน",
@@ -856,6 +863,7 @@
     "ActionName_search_user_fair_shares": "ค้นหาการจัดสรรแบบเป็นธรรมของผู้ใช้",
     "ActionName_search_user_resource_policies": "ค้นหานโยบายทรัพยากรของผู้ใช้",
     "ActionName_search_user_usage_buckets": "ค้นหาบัคเก็ตการใช้งานของผู้ใช้",
+    "ActionName_search_vfolder_auto_mounts": "ค้นหาโฟลเดอร์ที่เมานต์อัตโนมัติ",
     "ActionName_search_vfs_quota_scopes": "ค้นหาขอบเขตโควตา VFS",
     "ActionName_search_vfs_storages": "ค้นหาพื้นที่จัดเก็บ VFS",
     "ActionName_set_container_registry_global": "ตั้งรีจิสทรีคอนเทนเนอร์เป็นส่วนกลาง",
@@ -891,8 +899,8 @@
     "ActionName_update_deployment_preset": "แก้ไขพรีเซ็ตการปรับใช้",
     "ActionName_update_domain": "แก้ไขโดเมน",
     "ActionName_update_domain_dotfile": "แก้ไขดอทไฟล์ของโดเมน",
-    "ActionName_update_endpoint": "แก้ไขเอ็นด์พอยต์",
-    "ActionName_update_endpoint_auto_scaling_rule": "แก้ไขกฎการปรับขนาดอัตโนมัติของเอ็นด์พอยต์",
+    "ActionName_update_endpoint": "แก้ไขการปรับใช้ (แบบเดิม)",
+    "ActionName_update_endpoint_auto_scaling_rule": "แก้ไขกฎการปรับขนาดอัตโนมัติของการปรับใช้",
     "ActionName_update_full_name": "แก้ไขชื่อเต็ม",
     "ActionName_update_hugging_face_registry": "แก้ไขรีจิสทรี Hugging Face",
     "ActionName_update_idle_checker": "แก้ไขตัวตรวจสอบการไม่ใช้งาน",
@@ -974,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองอีกครั้งภายหลัง หากปัญหายังคงมีอยู่ โปรดติดต่อฝ่ายสนับสนุน"
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "เลือกรีจิสทรีคอนเทนเนอร์"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "แน่ใจหรือว่าคุณต้องการปิดการใช้งาน {{name}}?",
@@ -1430,7 +1435,6 @@
     "Rank": "อันดับ",
     "RankTooltip": "ลำดับการแสดงผลระหว่างพารามิเตอร์ของ runtime เดียวกัน ค่าที่น้อยกว่าจะแสดงก่อน",
     "Required": "จำเป็น",
-    "RuntimeVariantId": "รหัสตัวแปรรันไทม์",
     "RuntimeVariantWithID": "ตัวแปรรันไทม์ (ID)",
     "UIType": "ประเภท UI",
     "UITypeCheckbox": "ช่องทำเครื่องหมาย",
@@ -1464,6 +1468,8 @@
     "InviteByEmail": "เชิญทางอีเมล"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "ได้รับเชิญ",
+    "MyProject": "โปรเจกต์ของฉัน",
     "NoMountPermission": "คุณไม่มีสิทธิ์เมานต์โฟลเดอร์นี้",
     "SelectFolder": "เลือกโฟลเดอร์"
   },
@@ -1537,6 +1543,9 @@
     "AliasOverlappingWithAutoMount": "พาธ mount ซ้ำซ้อนกับโฟลเดอร์ที่ mount อัตโนมัติ",
     "AliasPlaceholder": "พาธ mount",
     "AutoMountedFolders": "โฟลเดอร์ที่ mount อัตโนมัติ",
+    "AutoMountedFoldersForbidden": "คุณไม่มีสิทธิ์ดูโฟลเดอร์ที่เมานต์อัตโนมัติ",
+    "AutoMountedFoldersLoadFailed": "ไม่สามารถโหลดโฟลเดอร์ที่เมานต์อัตโนมัติได้",
+    "AutoMountedFoldersRemoved": "นำโฟลเดอร์ที่เมานต์อัตโนมัติอยู่แล้วออกจากการเลือกแล้ว",
     "CreateFolder": "สร้างโฟลเดอร์จัดเก็บใหม่",
     "DestinationPath": "พาธในคอนเทนเนอร์ (destination)",
     "Folders": "โฟลเดอร์",
@@ -1549,9 +1558,6 @@
     "SubpathInvalid": "Subpath ต้องเป็น relative path และต้องไม่มี '..'",
     "SubpathTooltip": "mount โฟลเดอร์ย่อยภายในโฟลเดอร์เป็นแหล่งข้อมูลแทน root คลิกที่ช่องนี้เพื่อเรียกดูโฟลเดอร์และเลือกโฟลเดอร์ย่อย หากเว้นว่างไว้จะ mount root ของโฟลเดอร์",
     "UnmountableFoldersRemoved": "โฟลเดอร์ที่คุณไม่สามารถเมานต์ได้อีกต่อไปถูกนำออกจากรายการที่เลือกแล้ว"
-  },
-  "comp:BAIVFolderSelect": {
-    "SelectFolder": "เลือกโฟลเดอร์"
   },
   "comp:FileExplorer": {
     "ArchiveDownloadStarted": "การดาวน์โหลด {{count}} รายการเริ่มแล้ว",

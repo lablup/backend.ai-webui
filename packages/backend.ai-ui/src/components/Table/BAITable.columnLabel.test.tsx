@@ -37,6 +37,8 @@ const openSettings = async (columns: BAIColumnsType<Row>) => {
     />,
   );
   await userEvent.click(screen.getByRole('button', { name: /setting/i }));
+  // DataGrid loads its settings dialog on first open.
+  await screen.findByRole('dialog');
 };
 
 describe('BAITable column labels in the settings modal', () => {

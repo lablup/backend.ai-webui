@@ -6,13 +6,13 @@ import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useIsPersonalProject } from '../../../hooks/useAccessibleProjects';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
 import type { SessionLauncherFormValue } from '../SessionLauncherPage';
 import {
   BAIVFolderMountConfigInput,
-  isAutoMountFolderName,
   mountableVFolderScope,
   type BAIVFolderMountConfigInputRef,
   useSuspendedAutoMountedVFolders,
@@ -30,6 +30,8 @@ const SessionLauncherStorageStep: React.FC<{
   const mountConfigInputRef = useRef<BAIVFolderMountConfigInputRef>(null);
 
   const baiClient = useSuspendedBackendaiClient();
+  const { isDirectorySizeVisible } = useEffectiveLoginConfig();
+  const { personalProject } = useAccessibleProjects();
   const scope = mountableVFolderScope(baiClient.user_uuid, project.id);
   const mountableHosts = useMountableStorageHosts(project.id);
   // Shares the query the input reads, so the input's refetch reaches this rule.
@@ -39,7 +41,6 @@ const SessionLauncherStorageStep: React.FC<{
   });
   const mountConfigRule = useVFolderMountConfigFormRule({ autoMountedFolders });
   const { generateFolderPath } = useFolderExplorerOpener();
-  const isPersonalProject = useIsPersonalProject(project.id);
 
   return (
     <>
@@ -54,7 +55,9 @@ const SessionLauncherStorageStep: React.FC<{
         >
           <BAIVFolderMountConfigInput
             ref={mountConfigInputRef}
+            isDirectorySizeVisible={isDirectorySizeVisible}
             scope={scope}
+            personalProjectId={personalProject?.id}
             mountableHosts={mountableHosts}
             folderExplorerPath={generateFolderPath}
             onClickCreateFolder={() => setIsCreateModalOpen(true)}
@@ -64,13 +67,14 @@ const SessionLauncherStorageStep: React.FC<{
       <FolderCreateModal
         open={isCreateModalOpen}
         project={project}
-        allowAutoMount={isPersonalProject}
-        onRequestClose={(response) => {
+        autoMountScopeType={
+          project.id === personalProject?.id ? 'USER' : 'PROJECT'
+        }
+        onRequestClose={(response, autoMountResponse) => {
           setIsCreateModalOpen(false);
           if (!response) return;
           mountConfigInputRef.current?.refetch();
-          // A dotfile folder is auto-mounted by the session, never selected.
-          if (isAutoMountFolderName(response.metadata.name)) return;
+          if (autoMountResponse) return;
           const vfolderId = response.entityId;
           const mounts = form.getFieldValue('vfolderMounts') ?? [];
           if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) return;

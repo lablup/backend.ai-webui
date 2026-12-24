@@ -11,7 +11,7 @@ import {
   readWebUISettingFromState,
 } from '../../helper/webuiSettings';
 import type { DiagnosticResult } from '../../types/diagnostics';
-import { isPlaceholder, isValidUrl } from './configRules';
+import { hasUrlCredentials, isPlaceholder, isValidUrl } from './configRules';
 import * as _ from 'lodash-es';
 
 // Rules over the effective System Settings values (ADR 0028). A setting that
@@ -50,24 +50,42 @@ export const SETTING_URL_KEYS = [
   'appDownloadUrl',
   'cliDownloadUrl',
   'fasttrackEndpoint',
+  'manualUrl',
 ] as const;
 
 export function checkSettingUrls(state: LoginConfigState): DiagnosticResult[] {
   return SETTING_URL_KEYS.flatMap((key): DiagnosticResult[] => {
     const value = settingValue(state, key);
-    if (!nonEmptyString(value) || isValidUrl(value)) return [];
-    return [
-      {
-        id: `settings-invalid-url-${key}`,
-        severity: 'warning',
-        category: 'config',
-        titleKey: 'diagnostics.InvalidSettingUrl',
-        descriptionKey: 'diagnostics.InvalidSettingUrlDesc',
-        remediationKey: 'diagnostics.InvalidSettingUrlFix',
-        settingKey: key,
-        interpolationValues: { value },
-      },
-    ];
+    if (!nonEmptyString(value)) return [];
+    if (!isValidUrl(value)) {
+      return [
+        {
+          id: `settings-invalid-url-${key}`,
+          severity: 'warning',
+          category: 'config',
+          titleKey: 'diagnostics.InvalidSettingUrl',
+          descriptionKey: 'diagnostics.InvalidSettingUrlDesc',
+          remediationKey: 'diagnostics.InvalidSettingUrlFix',
+          settingKey: key,
+          interpolationValues: { value },
+        },
+      ];
+    }
+    // Anyone reads the manual URL, even before sign-in; the value is not echoed back.
+    if (key === 'manualUrl' && hasUrlCredentials(value)) {
+      return [
+        {
+          id: `settings-url-credentials-${key}`,
+          severity: 'warning',
+          category: 'config',
+          titleKey: 'diagnostics.SettingUrlWithCredentials',
+          descriptionKey: 'diagnostics.SettingUrlWithCredentialsDesc',
+          remediationKey: 'diagnostics.SettingUrlWithCredentialsFix',
+          settingKey: key,
+        },
+      ];
+    }
+    return [];
   });
 }
 
@@ -112,10 +130,7 @@ export function checkSettingImageReferences(
 // Menu key lists (Hide menus / Disable menus)
 // ---------------------------------------------------------------------------
 
-export const SETTING_MENU_KEY_LISTS = [
-  'menuBlocklist',
-  'menuInactivelist',
-] as const;
+const SETTING_MENU_KEY_LISTS = ['menuBlocklist', 'menuInactivelist'] as const;
 
 /** One result per list: invalid entries, or a pass when the list is set. */
 export function checkSettingMenuKeys(
@@ -210,7 +225,7 @@ const RENAMED_CONFIG_TOML_KEYS: Readonly<Record<string, string>> = {
 
 const SETTING_KEYS = new Set(WEBUI_SETTING_DEFINITIONS.map((d) => d.key));
 
-export interface IgnoredConfigTomlKey {
+interface IgnoredConfigTomlKey {
   /** `section.key` as written in the file. */
   path: string;
   settingKey: string;

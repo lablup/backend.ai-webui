@@ -2,10 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { catalogFor, sanitizeBoard, seedBoard } from './boardModel';
+import { addPanel, catalogFor, sanitizeBoard, seedBoard } from './boardModel';
 import { PANEL_CATALOG } from './panelCatalog';
 import { resourceKeys } from './resourceRegistry';
-import type { PanelCatalogContext, PanelPage } from './types';
+import type {
+  PanelCatalogConfig,
+  PanelCatalogContext,
+  PanelPage,
+} from './types';
 
 const keysFor = (context: PanelCatalogContext) =>
   catalogFor(PANEL_CATALOG, context).map((entry) => entry.definition.key);
@@ -50,9 +54,13 @@ describe('PANEL_CATALOG', () => {
   });
 
   it('keeps every default size at or above its minimum', () => {
-    PANEL_CATALOG.forEach(({ defaultSize, minSize }) => {
-      expect(defaultSize.columnSpan).toBeGreaterThanOrEqual(minSize.columnSpan);
-      expect(defaultSize.rowSpan).toBeGreaterThanOrEqual(minSize.rowSpan);
+    PANEL_CATALOG.forEach(({ defaultSize, defaultSizeByPage, minSize }) => {
+      [defaultSize, ...Object.values(defaultSizeByPage ?? {})].forEach(
+        (size) => {
+          expect(size.columnSpan).toBeGreaterThanOrEqual(minSize.columnSpan);
+          expect(size.rowSpan).toBeGreaterThanOrEqual(minSize.rowSpan);
+        },
+      );
     });
   });
 
@@ -69,19 +77,21 @@ describe('PANEL_CATALOG', () => {
     [
       'project',
       [
+        'mySession',
+        'myTotalResource',
+        'myResource',
+        'start.recentHistory',
         'start.session',
         'start.batchSession',
         'start.folder',
         'start.deployment',
         'start.url',
-        'mySession',
         'myRecentSessions',
-        'myTotalResource',
-        'myResource',
-        'totalResourceWithinResourceGroup',
-        'memberAgentStats',
         'quotaPerStorageVolume',
         'myDeployments',
+        'sessionsCreated',
+        'totalResourceWithinResourceGroup',
+        'memberAgentStats',
         'myActivity',
       ],
     ],
@@ -89,12 +99,15 @@ describe('PANEL_CATALOG', () => {
       'projectAdmin',
       [
         'projectSessionStatus',
-        'pendingSessions',
-        'longRunningSessions',
         'projectResourceAllocation',
+        'pendingSessions',
+        'resourceGroupCapacity',
+        'longRunningSessions',
         'projectDeployments',
-        'projectFolders',
+        'sessionsCreated',
+        'sessionsByStatus',
         'projectUsers',
+        'projectFolders',
         'projectAuditLog',
       ],
     ],
@@ -102,18 +115,58 @@ describe('PANEL_CATALOG', () => {
       'admin',
       [
         'projectSessionStatus',
-        'pendingSessions',
-        'activeAgents',
         'agentStats',
+        'pendingSessions',
+        'sessionLaunches',
+        'activeAgents',
+        'totalResourceWithinResourceGroup',
+        'sessionsCreated',
+        'foldersByUsageMode',
+        'projectDeployments',
+        'topFailureCauses',
         'failuresByEntityType',
         'projectAuditLog',
-        'totalResourceWithinResourceGroup',
+        'nodeGpuUtilization',
       ],
     ],
   ])('seeds the %s board with its default cards', (page, keys) => {
     expect(
       seedBoard(PANEL_CATALOG, page).panels.map((panel) => panel.id),
     ).toEqual(keys);
+  });
+
+  it('sizes a card per page where the page overrides it', () => {
+    const sizeOn = (page: PanelPage) =>
+      seedBoard(PANEL_CATALOG, page).panels.find(
+        (panel) => panel.id === 'totalResourceWithinResourceGroup',
+      );
+    expect(sizeOn('project')).toMatchObject({ columnSpan: 3, rowSpan: 2 });
+    expect(sizeOn('admin')).toMatchObject({ columnSpan: 2, rowSpan: 4 });
+  });
+
+  it('gives a card added from the sider the size and range a new board would', () => {
+    const definition = PANEL_CATALOG.find(
+      (entry) => entry.key === 'sessionsCreated',
+    )!;
+    const added = addPanel(
+      { panels: [], knownKeys: [] },
+      definition,
+      {},
+      'project',
+    ).panels[0];
+    expect(added).toMatchObject({
+      columnSpan: 2,
+      rowSpan: 3,
+      settings: { range: 'now-7d' },
+    });
+  });
+
+  it('seeds the session trend card with the last seven days', () => {
+    expect(
+      seedBoard(PANEL_CATALOG, 'project').panels.find(
+        (panel) => panel.id === 'sessionsCreated',
+      )?.settings,
+    ).toEqual({ range: 'now-7d' });
   });
 });
 
@@ -185,18 +238,54 @@ describe('catalogFor on the real catalog', () => {
       expect.arrayContaining([
         'agentStats',
         'activeAgents',
+        'nodeGpuUtilization',
         'resource.vfolder',
       ]),
     );
   });
 
-  it('offers the resource group capacity card on the project admin page without placing it', () => {
+  describe('node GPU utilization card', () => {
+    const NODE_GPU = 'nodeGpuUtilization';
+    const PAGES = ['project', 'projectAdmin', 'admin'] as const;
+
+    it.each(['user', 'admin', 'monitor'] as const)(
+      'is never offered to a %s, whom the manager refuses the preset result',
+      (role) => {
+        PAGES.forEach((page) =>
+          expect(keysFor({ page, role, config: {} })).not.toContain(NODE_GPU),
+        );
+      },
+    );
+
+    it.each<[string, PanelCatalogConfig]>([
+      ['none', {}],
+      ['hideAgents', { hideAgents: true }],
+      ['agent-summary in blockList', { blockList: ['agent-summary'] }],
+      ['agent-summary in inactiveList', { inactiveList: ['agent-summary'] }],
+    ])(
+      'is offered to a superadmin on every page under %s',
+      (_label, config) => {
+        PAGES.forEach((page) =>
+          expect(keysFor({ page, role: 'superadmin', config })).toContain(
+            NODE_GPU,
+          ),
+        );
+      },
+    );
+
+    it('follows Agent Stats in the superadmin sider', () => {
+      const keys = keysFor({ page: 'admin', role: 'superadmin', config: {} });
+      expect(keys[keys.indexOf('agentStats') + 1]).toBe(NODE_GPU);
+    });
+  });
+
+  it('places the resource group capacity card on the project admin board', () => {
     expect(
       keysFor({ page: 'projectAdmin', role: 'user', config: {} }),
     ).toContain('resourceGroupCapacity');
-    expect(seedBoard(PANEL_CATALOG, 'projectAdmin').knownKeys).toContain(
-      'resourceGroupCapacity',
-    );
+    expect(
+      seedBoard(PANEL_CATALOG, 'projectAdmin').panels.map((panel) => panel.id),
+    ).toContain('resourceGroupCapacity');
   });
 
   it('offers the catalog-only superadmin cards without placing them', () => {
@@ -204,10 +293,11 @@ describe('catalogFor on the real catalog', () => {
     const catalogOnly = [
       'longRunningSessions',
       'projectResourceAllocation',
-      'projectDeployments',
+      'projectAllocations',
       'projectFolders',
       'projectUsers',
       'resourceGroupCapacity',
+      'sessionsByStatus',
       'recentlyCreatedSession',
       'resourcePolicies',
       'failedLogins',
@@ -216,6 +306,14 @@ describe('catalogFor on the real catalog', () => {
     expect(board.knownKeys).toEqual(expect.arrayContaining(catalogOnly));
     const placed = board.panels.map((panel) => panel.id);
     for (const key of catalogOnly) expect(placed).not.toContain(key);
+  });
+
+  it('places the node GPU utilization card on a new superadmin board only', () => {
+    const placed = (page: PanelPage) =>
+      seedBoard(PANEL_CATALOG, page).panels.map((panel) => panel.id);
+    expect(placed('admin')).toContain('nodeGpuUtilization');
+    expect(placed('project')).not.toContain('nodeGpuUtilization');
+    expect(placed('projectAdmin')).not.toContain('nodeGpuUtilization');
   });
 
   it('places the shared admin cards on the project admin board but keeps their catalog-only ones off the superadmin board', () => {

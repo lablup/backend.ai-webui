@@ -8,7 +8,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import { Bot } from 'lucide-react';
 import React, { Suspense, use } from 'react';
 
-export interface ModelBrandIconProps {
+interface ModelBrandIconProps {
   modelName: string;
   size?: number;
   style?: React.CSSProperties;
@@ -115,6 +115,7 @@ const ModelBrandIcon: React.FC<ModelBrandIconProps> = ({
 }) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense
       fallback={<DefaultIcon size={size} style={style} className={className} />}
     >

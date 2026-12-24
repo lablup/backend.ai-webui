@@ -17,18 +17,10 @@ test.describe(
   'Chat File Attachment',
   { tag: ['@chat', '@functional', '@regression'] },
   () => {
-    test.beforeEach(async ({ page }) => {
-      // Clear chat history before the page loads so each test starts blank.
-      await page.addInitScript(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
-      });
-    });
-
     test('Attached file is sent to the model as a base64 data URL, not a blob URL', async ({
       page,
       request,
     }) => {
-      // Setup: login, install GraphQL/models/completions mocks, navigate to /chat
       await setupChatPage(page, request);
 
       // Wait for the chat input to be *enabled*, not merely visible. The input
@@ -41,7 +33,7 @@ test.describe(
       // that window would include the model-load time and time out on slower
       // machines while the input is still disabled.
       const chatInput = page.getByLabel('Type your message here...');
-      await expect(chatInput).toBeVisible({ timeout: 10000 });
+      await expect(chatInput).toBeVisible({ timeout: 15000 });
       await expect(chatInput).toHaveAttribute('contenteditable', 'true', {
         timeout: 15000,
       });
@@ -69,7 +61,9 @@ test.describe(
       await chatInput.press('Enter');
 
       // The user message appears in the thread.
-      await expect(page.getByText('Describe this image').first()).toBeVisible({
+      await expect(
+        page.getByTestId('chat-message-list').getByText('Describe this image'),
+      ).toBeVisible({
         timeout: 10000,
       });
 

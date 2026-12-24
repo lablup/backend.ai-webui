@@ -31,7 +31,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Read `readsVfolderConfigFiles` from that map to decide whether to show runtime-parameter fields, and treat a variant named "custom" as reading them when the flag is missing on managers older than 26.8.0.',
+          'Read `readsVfolderConfigFiles` from that map to decide whether to show runtime-parameter fields.',
       },
       {
         guidance: true,
@@ -67,7 +67,7 @@ export const docs = {
       name: 'onResolvedVariantsChange',
       type: '(variantMap: Record<string, { name: string; readsVfolderConfigFiles: boolean }>) => void',
       description:
-        'Reports the variants resolved so far, keyed by UUID, as the point lookup and each loaded page land. It is skipped entirely when neither resolved-metadata callback is given, and when the map would be empty. On managers older than 26.8.0 the `readsVfolderConfigFiles` field is stripped from the response and falls back to whether the variant is named "custom".',
+        'Reports the variants resolved so far, keyed by UUID, as the point lookup and each loaded page land. It is skipped entirely when neither resolved-metadata callback is given, and when the map would be empty.',
     },
     {
       name: 'onResolvedNamesChange',

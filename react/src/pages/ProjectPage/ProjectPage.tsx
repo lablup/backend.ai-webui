@@ -12,7 +12,6 @@ import {
   ProjectPageQuery$variables,
 } from '../../__generated__/ProjectPageQuery.graphql';
 import { App } from '../../app-shim';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
@@ -89,8 +88,6 @@ const ProjectPage = () => {
   const { token } = useTheme();
   const { getErrorMessage } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
-  const baiClient = useSuspendedBackendaiClient();
-  const supportsTypeFilter = baiClient.isManagerVersionCompatibleWith('26.9.0');
   const [openSettingModal, { toggle: toggleSettingModal }] = useToggle(false);
   const [openBulkEditModal, { toggle: toggleBulkEditModal }] = useToggle(false);
   const [selectedProjectList, setSelectedProjectList] = useState<ProjectNode[]>(
@@ -141,8 +138,7 @@ const ProjectPage = () => {
     queryParams.status === 'active'
       ? 'is_active == true'
       : 'is_active == false';
-  const filterValue =
-    queryParams.filter ?? (supportsTypeFilter ? DEFAULT_PROJECT_FILTER : '');
+  const filterValue = queryParams.filter ?? DEFAULT_PROJECT_FILTER;
 
   const queryVariables: ProjectPageQuery$variables = {
     offset: baiPaginationOption.offset,
@@ -430,21 +426,17 @@ const ProjectPage = () => {
                   propertyLabel: t('project.Name'),
                   type: 'string',
                 },
-                ...(supportsTypeFilter
-                  ? [
-                      {
-                        key: 'type',
-                        propertyLabel: t('project.Type'),
-                        type: 'string' as const,
-                        strictSelection: true,
-                        defaultOperator: '==',
-                        options: PROJECT_TYPES.map((type) => ({
-                          label: type,
-                          value: type,
-                        })),
-                      },
-                    ]
-                  : []),
+                {
+                  key: 'type',
+                  propertyLabel: t('project.Type'),
+                  type: 'string',
+                  strictSelection: true,
+                  defaultOperator: '==',
+                  options: PROJECT_TYPES.map((type) => ({
+                    label: type,
+                    value: type,
+                  })),
+                },
                 {
                   key: 'resource_policy',
                   propertyLabel: t('project.ResourcePolicy'),
@@ -672,18 +664,20 @@ const ProjectPage = () => {
           }}
           projectFragment={selectedProject}
         />
-        <BAIProjectBulkEditModal
-          open={openBulkEditModal}
-          selectedProjectFragments={selectedProjectList}
-          onOk={() => {
-            updateFetchKey();
-            toggleBulkEditModal();
-            setSelectedProjectList([]);
-          }}
-          onCancel={() => {
-            toggleBulkEditModal();
-          }}
-        />
+        <BAIUnmountAfterClose>
+          <BAIProjectBulkEditModal
+            open={openBulkEditModal}
+            selectedProjectFragments={selectedProjectList}
+            onOk={() => {
+              updateFetchKey();
+              toggleBulkEditModal();
+              setSelectedProjectList([]);
+            }}
+            onCancel={() => {
+              toggleBulkEditModal();
+            }}
+          />
+        </BAIUnmountAfterClose>
         {projectAdminQueryRef != null && (
           <BAIUnmountAfterClose>
             <ProjectAdminSettingModal

@@ -13,7 +13,7 @@ import {
 import * as _ from 'lodash-es';
 
 /** The settings as the two app config documents hold them (ADR 0028). */
-export type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
+type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
 
 const SCOPES: ReadonlyArray<WebUISettingScope> = ['public', 'domain'];
 
@@ -29,7 +29,7 @@ export const toSettingsJson = (
 };
 
 /** Whether `value` can be set; plugin paths follow the page's path input. */
-export const isApplicableSettingValue = (
+const isApplicableSettingValue = (
   definition: WebUISettingDefinition,
   value: unknown,
 ): boolean => {
@@ -43,23 +43,35 @@ export const isApplicableSettingValue = (
   return true;
 };
 
-export interface SettingsJsonIssue {
+interface SettingsJsonIssue {
   /** `scope.key`, or the scope alone when the whole entry is wrong. */
   path: string;
-  reason: 'unknown' | 'invalid';
+  reason: 'unknown' | 'invalid' | 'notInteger';
 }
 
-export type SettingsJsonParse =
+const isFractionForIntegerRow = (
+  definition: WebUISettingDefinition,
+  value: unknown,
+) =>
+  !!definition.isInteger &&
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  !Number.isInteger(value);
+
+type SettingsJsonParse =
   | {
       ok: true;
       values: Array<{ definition: WebUISettingDefinition; value: unknown }>;
+      /** Unknown entries left out, e.g. `public.debug` from an older export. */
+      skipped: string[];
     }
   | { ok: false; error: string }
   | { ok: false; issues: SettingsJsonIssue[] };
 
 /**
  * The settings a JSON document of `toSettingsJson`'s shape sets. A key left
- * out keeps its value; anything that cannot be applied is reported instead.
+ * out keeps its value. Unknown entries alone are skipped; an invalid value
+ * blocks the document and every entry that cannot be applied is reported.
  */
 export const parseSettingsJson = (text: string): SettingsJsonParse => {
   let doc: unknown;
@@ -93,11 +105,19 @@ export const parseSettingsJson = (text: string): SettingsJsonParse => {
       }
       const value = restrictToOptions(definition, raw);
       if (!isApplicableSettingValue(definition, value)) {
-        issues.push({ path: `${scope}.${key}`, reason: 'invalid' });
+        issues.push({
+          path: `${scope}.${key}`,
+          reason: isFractionForIntegerRow(definition, value)
+            ? 'notInteger'
+            : 'invalid',
+        });
         continue;
       }
       values.push({ definition, value });
     }
   }
-  return issues.length > 0 ? { ok: false, issues } : { ok: true, values };
+  if (issues.some(({ reason }) => reason !== 'unknown')) {
+    return { ok: false, issues };
+  }
+  return { ok: true, values, skipped: issues.map(({ path }) => path) };
 };

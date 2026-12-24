@@ -146,11 +146,6 @@ export class FolderCreationModal {
     });
   }
 
-  async getAutoMountUsageModeRadio(): Promise<Locator> {
-    const usageModeFormItem = await this.getUsageModeFormItem();
-    return usageModeFormItem.getByLabel('Auto Mount', { exact: true });
-  }
-
   /**
    * Close any persistent antd notifications that may overlap the modal footer
    * buttons (e.g. the "Click to check pending invitation(s)" notification that

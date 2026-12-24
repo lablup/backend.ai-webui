@@ -3,57 +3,29 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
-import { maskString } from '../helper';
+import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-  useTanQuery,
-} from './reactQueryAlias';
+import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
-  ImageMetaData,
   ResourceSlotDetail,
+  type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
+  useSuspenseTanQuery,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
 
-export const baseResourceSlotNames = ['cpu', 'mem'] as const;
-export type BaseResourceSlotName = (typeof baseResourceSlotNames)[number];
-export const knownAcceleratorResourceSlotNames = [
-  'cuda.device',
-  'cuda.shares',
-  'rocm.device',
-  'tpu.device',
-  'ipu.device',
-  'atom.device',
-  'atom-plus.device',
-  'atom-max.device',
-  'rebel100.device',
-  'gaudi2.device',
-  'warboy.device',
-  'rngd.device',
-  'hyperaccel-lpu.device',
-  'tt-n300.device',
-] as const;
-export type KnownAcceleratorResourceSlotName =
-  (typeof knownAcceleratorResourceSlotNames)[number];
-
-export type ResourceSlotName =
-  BaseResourceSlotName | KnownAcceleratorResourceSlotName;
-export interface QuotaScope {
-  id: string;
-  quota_scope_id: string;
-  storage_host_name: string;
-  details: {
-    hard_limit_bytes: number | null;
-    usage_bytes: number | null;
-    usage_count: number | null;
-  };
-}
+export {
+  baseResourceSlotNames,
+  knownAcceleratorResourceSlotNames,
+} from 'backend.ai-ui';
+export type { ResourceSlotName } from 'backend.ai-ui';
 
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
@@ -88,19 +60,8 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
-  return useTanQuery<ImageMetaData>({
-    // Share the cache entry with the legacy `useBackendAIImageMetaData`
-    // (react/src/hooks/index.tsx) so `image_metadata.json` is fetched only
-    // once while both hooks coexist. Keep queryKey/retry in sync with it.
-    queryKey: ['backendai-metadata-for-suspense'],
-    queryFn: () => {
-      return fetch('resources/image_metadata.json').then((response) =>
-        response.json(),
-      );
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 60 * 24,
-  });
+  'use memo';
+  return useTanQuery(imageMetadataQueryOptions());
 };
 
 /**
@@ -153,7 +114,9 @@ export type mutationOptions<T> = {
 };
 
 export const useCurrentUserInfo = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [userInfo, _setUserInfo] = useState<UserInfo>({
     full_name: baiClient.full_name,
@@ -162,22 +125,11 @@ export const useCurrentUserInfo = () => {
   });
 
   const getUsername = () => {
-    let name: string =
+    const name: string =
       _.trim(userInfo.full_name).length > 0
         ? userInfo.full_name
         : userInfo.email;
-    // mask username only when the configuration is enabled
-    if (baiClient._config.maskUserInfo) {
-      const maskStartIdx = 2;
-      const emailPattern =
-        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-      const isEmail: boolean = emailPattern.test(name);
-      const maskLength = isEmail
-        ? name.split('@')[0].length - maskStartIdx
-        : name.length - maskStartIdx;
-      name = maskString(name, '*', maskStartIdx, maskLength);
-    }
-    return name;
+    return loginConfig.maskUserInfo ? maskUserIdentity(name) : name;
   };
 
   useEffect(() => {
@@ -309,19 +261,6 @@ export const useSuspendedTOTPSupported = () => {
 
   return isTOTPSupported;
 };
-
-export interface InvitationItem {
-  id: string;
-  vfolder_id: string;
-  vfolder_name: string;
-  invitee_user_email: string;
-  inviter_user_email: string;
-  mount_permission: string;
-  created_at: string;
-  modified_at: string | null;
-  status: string;
-  perm: string;
-}
 
 /**
  * Hook to manage recent project group setting
