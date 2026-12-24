@@ -10,7 +10,7 @@ import {
   toGlobalId,
   toLocalId,
 } from 'backend.ai-ui';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -31,23 +31,17 @@ const SwitchToProjectButtonView: React.FC<
   }
 > = ({ projectId, projectName, ...buttonProps }) => {
   const { t } = useTranslation();
-  const [isPending, startTransition] = useTransition();
   const switchProject = useSwitchProject();
-
-  const handleClick = () => {
-    if (projectId && projectName) {
-      startTransition(() => {
-        switchProject({ projectId, projectName });
-      });
-    }
-  };
 
   return (
     <BAIButton
       type="link"
       size="small"
-      loading={isPending}
-      onClick={handleClick}
+      action={async () => {
+        if (projectId && projectName) {
+          switchProject({ projectId, projectName });
+        }
+      }}
       {...buttonProps}
     >
       {t('modelService.SwitchToProject', { projectName })}

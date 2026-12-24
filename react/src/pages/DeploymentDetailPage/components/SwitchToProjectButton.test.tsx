@@ -39,12 +39,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
     ...actual,
     BAIButton: ({
       children,
-      onClick,
+      action,
     }: {
       children?: React.ReactNode;
-      onClick?: () => void;
+      action?: () => Promise<void>;
     }) => (
-      <button type="button" onClick={onClick}>
+      <button type="button" onClick={() => void action?.()}>
         {children}
       </button>
     ),

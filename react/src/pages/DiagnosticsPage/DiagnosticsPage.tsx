@@ -25,7 +25,7 @@ import {
 } from 'backend.ai-ui';
 import { Download, EllipsisVertical, RotateCw } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { Suspense, useRef, useState, useTransition } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
@@ -38,7 +38,6 @@ const DiagnosticsPage = () => {
     parseAsStringLiteral(['diagnostics']).withDefault('diagnostics'),
   );
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const [isPending, startTransition] = useTransition();
   const [showOnlyFailed, setShowOnlyFailed] = useState(false);
   const [sectionsWithIssues, setSectionsWithIssues] = useState<
     Record<SectionKey, boolean>
@@ -64,17 +63,15 @@ const DiagnosticsPage = () => {
     appConfig: [],
   });
 
-  const handleRefresh = () => {
-    startTransition(() => {
-      updateFetchKey();
-      sectionResultsRef.current = {
-        csp: [],
-        storage: [],
-        endpoint: [],
-        config: [],
-        appConfig: [],
-      };
-    });
+  const handleRefresh = async () => {
+    updateFetchKey();
+    sectionResultsRef.current = {
+      csp: [],
+      storage: [],
+      endpoint: [],
+      config: [],
+      appConfig: [],
+    };
   };
 
   const createHasIssuesCallback = (key: SectionKey) => (hasIssues: boolean) => {
@@ -267,16 +264,7 @@ const DiagnosticsPage = () => {
           >
             {t('diagnostics.ShowOnlyFailedItems')}
           </BAISwitch>
-          <BAIButton
-            icon={
-              <RotateCw
-                className={isPending ? 'bai-icon-spin' : undefined}
-                size="1em"
-              />
-            }
-            onClick={handleRefresh}
-            loading={isPending}
-          >
+          <BAIButton icon={<RotateCw size="1em" />} action={handleRefresh}>
             {t('diagnostics.Refresh')}
           </BAIButton>
           {/* antd `Dropdown menu={{items}}` wrapping an icon-only child button

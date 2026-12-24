@@ -46,9 +46,7 @@ const ErrorLogList: React.FC<{
   const [checkedShowOnlyError, setCheckedShowOnlyError] = useState(false);
   const [logSearch, setLogSearch] = useState('');
   const [updateKey, checkUpdateKey] = useUpdatableState('first');
-  const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const [isPendingSearchTransition, startSearchTransition] = useTransition();
-  const [isPendingReset, startResetTransition] = useTransition();
 
   useSuspendedBackendaiClient(); // TODO: remove this after react routing is stable. This is for remove flickering when browser reload
   const columns: BAIColumnsType<LogType> = [
@@ -238,11 +236,8 @@ const ErrorLogList: React.FC<{
           <BAIFlex gap={'xs'}>
             <Button
               icon={<RotateCw size="1em" />}
-              isLoading={isPendingRefreshTransition}
               label={t('button.Refresh')}
-              onClick={() => {
-                startRefreshTransition(() => checkUpdateKey());
-              }}
+              clickAction={() => checkUpdateKey()}
             />
             <Button
               variant="destructive"
@@ -293,13 +288,10 @@ const ErrorLogList: React.FC<{
         title={t('dialog.warning.LogDeletion')}
         okText={t('button.Delete')}
         okButtonProps={{ danger: true }}
-        confirmLoading={isPendingReset}
         onOk={() => {
-          startResetTransition(() => {
-            localStorage.removeItem('backendaiwebui.logs');
-            checkUpdateKey();
-            setIsOpenClearLogsModal(false);
-          });
+          localStorage.removeItem('backendaiwebui.logs');
+          checkUpdateKey();
+          setIsOpenClearLogsModal(false);
         }}
         cancelText={t('button.Cancel')}
         onCancel={() => setIsOpenClearLogsModal(false)}

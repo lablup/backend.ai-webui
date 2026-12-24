@@ -1,0 +1,181 @@
+import { RuleTester } from "eslint";
+import { baiPlugin } from "eslint-config-bai";
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    ecmaVersion: "latest",
+    sourceType: "module",
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+const component = (body: string, jsx: string) =>
+  `const C = () => { ${body} return <>${jsx}</>; };`;
+const state = "const [busy, setBusy] = useState(false);";
+const transition = "const [busy, start] = useTransition();";
+const save =
+  "const save = async () => { setBusy(true); try { await post(); } finally { setBusy(false); } };";
+const button = (flag = "busy") => [{ messageId: "button", data: { flag } }];
+const modal = [{ messageId: "modal", data: { flag: "busy" } }];
+
+ruleTester.run(
+  "bai/no-manual-button-loading",
+  baiPlugin.rules["no-manual-button-loading"],
+  {
+    valid: [
+      {
+        name: "the pending state comes from the button",
+        code: component("", "<BAIButton action={async () => post()} />"),
+      },
+      {
+        name: "a mutation's in-flight flag",
+        code: component(
+          "const [commit, isInFlight] = useMutation(m);",
+          "<BAIButton loading={isInFlight} onClick={() => commit()} />",
+        ),
+      },
+      {
+        name: "a flag passed in as a prop",
+        code: "const C = ({ busy, setBusy }) => <Button isLoading={busy} onClick={() => setBusy(true)} />;",
+      },
+      {
+        name: "a refetch transition shared with a table",
+        code: component(
+          transition,
+          "<BAIButton loading={busy} onClick={() => start(() => refetch())} /><BAITable loading={busy} />",
+        ),
+      },
+      {
+        name: "a flag that also changes the label",
+        code: component(
+          state + save,
+          "<Button isLoading={busy} label={busy ? a : b} onClick={save} />",
+        ),
+      },
+      {
+        name: "a flag shared by two buttons",
+        code: component(
+          state + save,
+          "<BAIButton loading={busy} onClick={save} /><BAIButton loading={busy} onClick={save} />",
+        ),
+      },
+      {
+        name: "a handler another element also runs",
+        code: component(
+          state + save,
+          "<BAIButton loading={busy} onClick={save} /><Form onFinish={save} />",
+        ),
+      },
+      {
+        name: "a flag an effect also sets",
+        code: component(
+          state + save + "useEffect(() => { setBusy(true); }, []);",
+          "<BAIButton loading={busy} onClick={save} />",
+        ),
+      },
+      {
+        name: "a handler exposed through a ref",
+        code: component(
+          state + save + "useImperativeHandle(ref, () => ({ save }));",
+          "<BAIButton loading={busy} onClick={save} />",
+        ),
+      },
+      {
+        name: "work a confirm dialog runs after the click",
+        code: component(
+          state + save,
+          "<BAIButton loading={busy} onClick={() => modal.confirm({ onOk: save })} />",
+        ),
+      },
+      {
+        name: "a setter handed to a child",
+        code: component(
+          state,
+          "<BAIModal confirmLoading={busy} onOk={() => submit()}><Body onBusyChange={setBusy} /></BAIModal>",
+        ),
+      },
+      {
+        name: "a modal that must stay closable while its action runs",
+        code: component(
+          state + save,
+          "<BAIModal okButtonProps={{ loading: busy }} onOk={() => { void save(); }} />",
+        ),
+      },
+      {
+        name: "a loading prop of something other than a button",
+        code: component(
+          state + save,
+          "<BAISelect loading={busy} onClick={save} />",
+        ),
+      },
+      {
+        name: "a flag compared with a value",
+        code: component(
+          "const [busy, setBusy] = useState();",
+          "<Button isLoading={busy === 'a'} onClick={async () => { setBusy('a'); await post(); setBusy(); }} />",
+        ),
+      },
+    ],
+    invalid: [
+      {
+        name: "a state set around an inline handler",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={async () => { setBusy(true); await post(); setBusy(false); }} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a named handler, promise callbacks and a disabled prop",
+        code: component(
+          state +
+            "function save() { setBusy(true); post().finally(() => setBusy(false)); }",
+          "<Button isLoading={busy} isDisabled={busy || !valid} onClick={() => save()} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a handler split over local functions",
+        code: component(
+          state +
+            save +
+            "const submit = async () => { await validate(); await save(); };",
+          "<IconButton isLoading={busy} clickAction={submit} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a transition only the button starts and shows",
+        code: component(
+          "const [isPending, start] = React.useTransition();",
+          "<BAIButton loading={isPending} icon={<X className={isPending ? 'spin' : ''} />} onClick={() => start(() => refetch())} />",
+        ),
+        errors: button("isPending"),
+      },
+      {
+        name: "a flag beside another loading source",
+        code: component(
+          state + save,
+          "<BAIButton loading={isInFlight || busy} onClick={save} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a modal's own onOk",
+        code: component(
+          state + save,
+          "<BAIModal confirmLoading={busy} onOk={() => form.validateFields().then(save).catch(() => {})} />",
+        ),
+        errors: modal,
+      },
+      {
+        name: "a delete confirm modal's own onOk",
+        code: component(
+          state + save,
+          "<BAIDeleteConfirmModal confirmLoading={busy} onOk={save} />",
+        ),
+        errors: modal,
+      },
+    ],
+  },
+);

@@ -196,6 +196,178 @@ const noManualMemoization = {
   },
 };
 
+// `own` lists the props whose reads the pending state replaces.
+const asyncButtons = {
+  button: {
+    names: new Set(["BAIButton", "Button", "IconButton"]),
+    loading: new Set(["loading", "isLoading"]),
+    handlers: new Set(["onClick", "action", "clickAction"]),
+    own: new Set(["loading", "isLoading", "disabled", "isDisabled", "icon"]),
+  },
+  // Not `okButtonProps.loading`: it is how a modal stays closable while its action runs.
+  modal: {
+    names: new Set(["BAIModal", "BAIDeleteConfirmModal"]),
+    loading: new Set(["confirmLoading"]),
+    handlers: new Set(["onOk"]),
+    own: new Set(["confirmLoading", "okButtonProps"]),
+  },
+};
+
+const isPendingStateHook = (init) => {
+  if (init?.type !== "CallExpression") return false;
+  const { callee } = init;
+  const name =
+    callee.type === "MemberExpression"
+      ? keyName(callee.property, callee.computed)
+      : keyName(callee);
+  return name === "useState" || name === "useTransition";
+};
+
+// Reports a loading prop only when the pending state of the button's own handler can replace it (ADR 0067).
+const noManualButtonLoading = {
+  meta: {
+    type: "suggestion",
+    docs: {
+      description:
+        "Disallow a button loading prop bound to a local state that only tracks the button's own handler.",
+    },
+    schema: [],
+    messages: {
+      button:
+        "`{{flag}}` only tracks this button's own handler. Drop the state and pass the handler as `action` (BAIButton) or `clickAction` (Astryx), which shows the pending state itself (ADR 0067).",
+      modal:
+        "`{{flag}}` only tracks this modal's own `onOk`. Drop the state and return the promise from `onOk`, which keeps the OK button pending until it settles (ADR 0067).",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+
+    const resolve = (identifier) => {
+      let scope = sourceCode.getScope(identifier);
+      while (scope) {
+        const variable = scope.set.get(identifier.name);
+        if (variable) return variable;
+        scope = scope.upper;
+      }
+      return undefined;
+    };
+    const usesOf = (variable) =>
+      variable.references.filter((reference) => !reference.init);
+
+    const isInOwnProp = (node, element, props) => {
+      for (let current = node; current; current = current.parent) {
+        if (current.type === "JSXAttribute" && current.parent === element) {
+          return props.has(current.name.name);
+        }
+      }
+      return false;
+    };
+
+    // True when the node runs only as part of the element's handler: inside the
+    // handler prop, or inside a local function that only such code uses. A
+    // function in an object (`modal.confirm({ onOk })`) runs on its own.
+    const runsInHandler = (node, element, kind, component, seen) => {
+      for (
+        let current = node;
+        current && current !== component;
+        current = current.parent
+      ) {
+        const { parent } = current;
+        if (parent?.type === "Property" && parent.value === current) {
+          return false;
+        }
+        if (current.type === "JSXAttribute") {
+          if (current.parent === element) {
+            return kind.handlers.has(current.name.name);
+          }
+          return false;
+        }
+        if (!isFunction(current)) continue;
+        const owner =
+          current.type === "FunctionDeclaration"
+            ? current
+            : parent.type === "VariableDeclarator"
+              ? parent
+              : undefined;
+        if (!owner) continue;
+        if (seen.has(owner)) return true;
+        seen.add(owner);
+        const uses = sourceCode.getDeclaredVariables(owner)[0];
+        return (
+          uses !== undefined &&
+          usesOf(uses).length > 0 &&
+          usesOf(uses).every((reference) =>
+            runsInHandler(reference.identifier, element, kind, component, seen),
+          )
+        );
+      }
+      return false;
+    };
+
+    const operandsOf = (node) =>
+      node.type === "LogicalExpression" && node.operator === "||"
+        ? [...operandsOf(node.left), ...operandsOf(node.right)]
+        : [node];
+
+    return {
+      JSXAttribute(node) {
+        const element = node.parent;
+        const entry = Object.entries(asyncButtons).find(
+          ([, { names, loading }]) =>
+            names.has(element.name.name) && loading.has(node.name.name),
+        );
+        if (!entry || node.value?.type !== "JSXExpressionContainer") return;
+        const [messageId, kind] = entry;
+        for (const operand of operandsOf(node.value.expression)) {
+          if (operand.type !== "Identifier") continue;
+          const flag = resolve(operand);
+          const declarator = flag?.defs[0]?.node;
+          if (
+            declarator?.type !== "VariableDeclarator" ||
+            declarator.id.type !== "ArrayPattern" ||
+            !isPendingStateHook(declarator.init)
+          ) {
+            continue;
+          }
+          const [flagId, setterId] = declarator.id.elements;
+          if (
+            flagId?.name !== operand.name ||
+            setterId?.type !== "Identifier"
+          ) {
+            continue;
+          }
+          const setter = sourceCode
+            .getDeclaredVariables(declarator)
+            .find((variable) => variable.name === setterId.name);
+          const component = flag.scope.block;
+          const setterUses = usesOf(setter);
+          if (
+            setterUses.length > 0 &&
+            usesOf(flag).every((reference) =>
+              isInOwnProp(reference.identifier, element, kind.own),
+            ) &&
+            setterUses.every((reference) =>
+              runsInHandler(
+                reference.identifier,
+                element,
+                kind,
+                component,
+                new Set(),
+              ),
+            )
+          ) {
+            context.report({
+              node,
+              messageId,
+              data: { flag: operand.name },
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
 // lodash-es is imported as `import * as _ from 'lodash-es'` (ADR 0059).
 // no-restricted-imports cannot express this: any import-name option it takes
 // also reports the namespace import.
@@ -358,6 +530,7 @@ export const baiPlugin = {
       .slice(0, 12),
   },
   rules: {
+    "no-manual-button-loading": noManualButtonLoading,
     "lodash-namespace-import": lodashNamespaceImport,
     "no-manual-memoization": noManualMemoization,
     "no-nested-component": noNestedComponent,
