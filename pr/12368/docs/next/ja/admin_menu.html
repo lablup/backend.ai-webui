@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-24T15:19:39.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-24T15:34:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (35afbe5)">v26.11.0-alpha.0 (35afbe5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1226faa)">v26.11.0-alpha.0 (1226faa)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -870,7 +870,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <li data-bai-block="313">プリセットを作成、編集、削除します。</li>
 </ul>
 <p data-bai-block="314">既定では次の列が表示されます：<strong>名前</strong>（インラインの編集・削除アクション付き）、<strong>ランタイム</strong>、<strong>ランク</strong>（同じランタイムのプリセット間での表示順。値が小さいほど先に表示され、この列で並べ替えできます）、<strong>イメージ</strong>（<code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> 形式で表示され、コピー可能）、<strong>レプリカ数</strong>、<strong>作成日時</strong>、<strong>変更日時</strong>、<strong>ラベル</strong>（サーバーがデプロイメントプリセットのラベルに対応している場合のみ表示）。</p>
-<p data-bai-block="315">次の列は既定で非表示になっており、テーブルヘッダー右側の列表示設定（歯車）ボタン（⚙）で表示できます：<strong>説明</strong>、<strong>スタートアップコマンド</strong>、<strong>クラスター</strong>、<strong>戦略（Strategy）</strong>、<strong>一般公開</strong>（公開／非公開 タグで表示）、<strong>リビジョン履歴の上限</strong>。列の表示設定はブラウザごとに保存され、セッションをまたいで維持されます。</p>
+<p data-bai-block="315">次の列は既定で非表示になっており、テーブルヘッダー右側の列表示設定（歯車）ボタン（⚙）で表示できます：<strong>説明</strong>、<strong>スタートアップコマンド</strong>、<strong>クラスター</strong>、<strong>デプロイメント戦略（Strategy）</strong>、<strong>一般公開</strong>（公開／非公開 タグで表示）、<strong>リビジョン履歴の上限</strong>。列の表示設定はブラウザごとに保存され、セッションをまたいで維持されます。</p>
 <h4 data-bai-block="316" id="admin_menu-デプロイメントプリセットを作成する">デプロイメントプリセットを作成する<a class="hash-link" href="#admin_menu-デプロイメントプリセットを作成する" aria-label="Direct link to デプロイメントプリセットを作成する">#</a></h4>
 <ol>
 <li data-bai-block="317"><p>プリセット一覧の右上にある <strong>プリセットを作成</strong> ボタンをクリックします。<code>/admin/deployments/deployment-presets/new</code> のプリセット入力画面が開きます。</p>
