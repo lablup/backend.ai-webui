@@ -24,6 +24,7 @@ vi.mock('backend.ai-ui', async () => ({
   ...(await vi.importActual<
     typeof import('../../../packages/backend.ai-ui/src/helper/reactQueryAlias')
   >('../../../packages/backend.ai-ui/src/helper/reactQueryAlias')),
+  useBAILogger: () => ({ logger: { error: logError } }),
   useBAISignedRequestWithPromise: () => baiRequest,
   useErrorMessageResolver: () => ({
     getErrorMessage: (_err: unknown, fallback: string) => fallback,
@@ -37,6 +38,7 @@ vi.mock('../helper/csv-util', () => ({
 let currentUserRole: string | undefined;
 const baiRequest = vi.fn();
 const downloadCSVMock = vi.fn();
+const logError = vi.fn();
 
 const FALLBACK = 'suspended';
 
@@ -97,6 +99,7 @@ describe('useCSVExport', () => {
         : Promise.resolve('id,name\n1,a\n'),
     );
     downloadCSVMock.mockReset();
+    logError.mockReset();
   });
 
   it('posts a non-superadmin personal export to the my route and never issues the report GET', async () => {
@@ -190,38 +193,19 @@ describe('useCSVExport', () => {
     expect(baiRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('passes a failed report to the error boundary', async () => {
+  it('keeps the page and offers no fields when the report fails', async () => {
     currentUserRole = 'superadmin';
-    baiRequest.mockRejectedValue(new Error('report failed'));
-    const onCaught = vi.fn();
-    class Boundary extends React.Component<{ children: React.ReactNode }> {
-      state = { failed: false };
-      static getDerivedStateFromError() {
-        return { failed: true };
-      }
-      componentDidCatch(error: Error) {
-        onCaught(error.message);
-      }
-      render() {
-        return this.state.failed ? null : this.props.children;
-      }
-    }
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
-    renderHook(() => useCSVExport('projects'), {
-      wrapper: ({ children }: { children: React.ReactNode }) =>
-        React.createElement(
-          QueryClientProvider,
-          { client: queryClient },
-          React.createElement(Boundary, null, children),
-        ),
+    const report = Promise.withResolvers<unknown>();
+    baiRequest.mockReturnValue(report.promise);
+    const { result } = renderInApp(() => useCSVExport('projects'));
+    expect(result.current.supportedFields).toEqual([]);
+
+    const error = new Error('report failed');
+    await act(async () => {
+      report.reject(error);
     });
 
-    await waitFor(() => expect(onCaught).toHaveBeenCalledWith('report failed'));
-    consoleError.mockRestore();
+    await waitFor(() => expect(logError).toHaveBeenCalledWith(error));
+    expect(result.current.supportedFields).toEqual([]);
   });
 });

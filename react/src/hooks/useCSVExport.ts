@@ -3,6 +3,7 @@ import { useCurrentUserRole } from './backendai';
 import { queryOptions, usePrefetchQuery } from '@tanstack/react-query';
 import {
   ErrorResponse,
+  useBAILogger,
   useBAISignedRequestWithPromise,
   useErrorMessageResolver,
   useTanQuery,
@@ -104,14 +105,15 @@ type ReportResponse = {
 };
 
 /**
- * `supportedFields` is empty until the report arrives. The hook never suspends,
- * so the list query of the page calling it does not wait for the report.
+ * `supportedFields` is empty until the report arrives, and stays empty when it
+ * fails. The hook never suspends or throws, so the page works without a report.
  */
 export const useCSVExport = (
   nodeKey: SupportedNodeKeys,
   { scope = 'admin' }: { scope?: CSVExportScope } = {},
 ) => {
   const { t } = useTranslation();
+  const { logger } = useBAILogger();
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const { getErrorMessage } = useErrorMessageResolver();
   const userRole = useCurrentUserRole();
@@ -128,9 +130,14 @@ export const useCSVExport = (
       baiRequestWithPromise({
         method: 'GET',
         url: `/export/reports/${nodeKey}`,
-      }).then((res: ReportResponse) =>
-        _.map(res.report.fields, (field) => field.key),
-      ),
+      })
+        .then((res: ReportResponse) =>
+          _.map(res.report.fields, (field) => field.key),
+        )
+        .catch((error: unknown) => {
+          logger.error(error);
+          throw error;
+        }),
     // Only the admin route has a report to request.
     initialData: route === 'admin' ? undefined : STATIC_FIELDS[route],
     // The fields change only with the manager version.
@@ -139,10 +146,7 @@ export const useCSVExport = (
   // Starts the request during render: `useTanQuery` alone waits for the mount,
   // which a list query suspending the same component delays.
   usePrefetchQuery(reportFieldsOptions);
-  const { data: supportedFields = [] } = useTanQuery({
-    ...reportFieldsOptions,
-    throwOnError: (_error, query) => query.state.data === undefined,
-  });
+  const { data: supportedFields = [] } = useTanQuery(reportFieldsOptions);
 
   const exportCSV = async (
     selectedExportKeys: string[],
