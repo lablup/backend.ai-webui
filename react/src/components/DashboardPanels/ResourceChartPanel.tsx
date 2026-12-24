@@ -30,7 +30,7 @@ import {
   readCounts,
   type CountAlias,
 } from './countAliases';
-import { useRangeFetchPolicy } from './lastRange';
+import { useRangeQuery } from './lastRange';
 import { toDonutRows } from './memberCards/memberCardData';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
@@ -64,7 +64,7 @@ import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import type { GraphQLTaggedNode } from 'relay-runtime';
 
 // One statically compiled query per source, each with a count alias per group or bucket.
@@ -564,9 +564,8 @@ const useRankedAuditEntityTypes = (
     on: isEnabled,
   });
   // Off, every field is skipped, so neither query sends anything.
-  const rangeFetchPolicy = useRangeFetchPolicy();
-  const fetchPolicy = isEnabled ? rangeFetchPolicy : 'store-only';
-  const sampleData = useLazyLoadQuery<ResourceChartPanelAuditLogTypesQuery>(
+  const fetchPolicy = isEnabled ? 'store-and-network' : 'store-only';
+  const sampleData = useRangeQuery<ResourceChartPanelAuditLogTypesQuery>(
     isClusterAuditScope(auditScope)
       ? graphql`
           query ResourceChartPanelAuditLogTypesClusterQuery(
@@ -652,7 +651,7 @@ const useRankedAuditEntityTypes = (
         .filter((type) => listed.size === 0 || listed.has(type))
         .slice(0, MAX_ENTITY_TYPE_CANDIDATES)
     : [];
-  const countData = useLazyLoadQuery<ResourceChartPanelAuditLogTypeCountsQuery>(
+  const countData = useRangeQuery<ResourceChartPanelAuditLogTypeCountsQuery>(
     isClusterAuditScope(auditScope)
       ? graphql`
           query ResourceChartPanelAuditLogTypeCountsClusterQuery(
@@ -934,7 +933,6 @@ export const ResourceChartContent: React.FC<{
 }> = ({ descriptor, fetchKey, now, onSelectGroup }) => {
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
-  const rangeFetchPolicy = useRangeFetchPolicy();
   const source = descriptor.resourceType;
   const auditScope = useAuditLogQueryScope(source);
   const config = resourceRegistry[source];
@@ -999,13 +997,12 @@ export const ResourceChartContent: React.FC<{
   const deferredFetchKey = useDeferredValue(fetchKey);
   // A refresh updates in the background; a new chart shape shows a skeleton until its counts arrive.
   const isSwitching = shownKey !== requestKey;
-  const data = useLazyLoadQuery(
+  const data = useRangeQuery(
     source === 'auditLog' && isClusterAuditScope(auditScope)
       ? AUDIT_LOG_CLUSTER_CHART_QUERY
       : CHART_QUERIES[source],
     variables,
     {
-      fetchPolicy: rangeFetchPolicy,
       fetchKey: deferredFetchKey,
     },
   ) as Record<string, CountAlias>;

@@ -8,7 +8,7 @@ import type {
 } from '../../../__generated__/TopFailureCausesPanelQuery.graphql';
 import { DomainAuditScope, isClusterAuditScope } from '../cards/AuditLogPanel';
 import ScopedCard from '../cards/ScopedCard';
-import { useRangeFetchPolicy } from '../lastRange';
+import { useRangeQuery } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import type { DateTimeWindow } from '../timeRange';
@@ -34,7 +34,7 @@ import {
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 /** The causes the card lists; the rest are in the sampled total. */
 const MAX_CAUSES = 10;
@@ -52,8 +52,7 @@ const FailureCauses: React.FC<{
   const deferredVariables = useDeferredValue(variables);
   const [listed, setListed] = useState<FailureCause | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
-  const fetchPolicy = useRangeFetchPolicy();
-  const data = useLazyLoadQuery<TopFailureCausesPanelQuery>(
+  const data = useRangeQuery<TopFailureCausesPanelQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query TopFailureCausesPanelClusterQuery(
@@ -98,7 +97,7 @@ const FailureCauses: React.FC<{
           }
         `,
     deferredVariables,
-    { fetchPolicy, fetchKey },
+    { fetchKey },
   );
   const failures = readPrimary(data.failures);
   // A failed read must not look like a range with no failures.

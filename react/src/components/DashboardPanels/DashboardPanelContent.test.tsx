@@ -12,14 +12,15 @@ import {
   useDashboardLastRefreshAt,
 } from './DashboardRefreshContext';
 import { DashboardResourceGroupsContext } from './DashboardResourceGroups';
-import { useRangeFetchPolicy } from './lastRange';
+import { useRangeQuery } from './lastRange';
 import { DeniedPanelsContext, PermissionDeniedError } from './panelPermission';
 import { effectivePanelSettings } from './panelSettingOverrides';
 import type { PanelDefinition, PersistedPanelV2 } from './types';
 import { act, render, screen } from '@testing-library/react';
 import { Suspense, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { RelayEnvironmentProvider, useLazyLoadQuery } from 'react-relay';
+import { RelayEnvironmentProvider } from 'react-relay';
+import type { PayloadError, RecordSource } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -170,18 +171,14 @@ describe('a card opened again', () => {
     end,
     fetchKey,
   }) => {
-    const fetchPolicy = useRangeFetchPolicy();
-    const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
+    const data = useRangeQuery<NodeGpuUtilizationPanelResultQuery>(
       NodeGpuUtilizationPanelResultQueryNode,
       { id: 'preset', timeRange: { start: '', end, step: '1m' } },
-      { fetchPolicy, fetchKey },
+      { fetchKey },
     );
     const result = data.prometheusQueryPresetResult;
-    return (
-      <output>
-        {result.ok ? result.value?.result[0]?.values[0]?.value : ''}
-      </output>
-    );
+    if (!result.ok) throw new Error('field error');
+    return <output>{result.value?.result[0]?.values[0]?.value}</output>;
   };
 
   /** What the dashboard's refresh button shows. */
@@ -217,6 +214,14 @@ describe('a card opened again', () => {
   );
   const open = (settings?: PersistedPanelV2['settings']) =>
     render(card(settings));
+  /** A card that suspends through `use` needs the render itself inside an awaited act. */
+  const openInAct = async () => {
+    let view!: ReturnType<typeof open>;
+    await act(async () => {
+      view = open();
+    });
+    return view;
+  };
   const requestedEnds = () =>
     environment.mock
       .getAllOperations()
@@ -273,6 +278,54 @@ describe('a card opened again', () => {
     });
     expect(view.container.textContent).toBe('error');
     expect(button.isRefreshing).toBe(false);
+    view.unmount();
+  });
+
+  it('requests only the current range after a visit whose request failed', async () => {
+    vi.setSystemTime(REOPENED + 40_000);
+    const view = open();
+    expect(view.container.textContent).toBe('loading');
+    await act(async () => {});
+    expect(requestedEnds()).toEqual([
+      new Date(REOPENED + 40_000).toISOString(),
+    ]);
+    await answer('30');
+    expect(view.container.textContent).toBe('30');
+    view.unmount();
+  });
+
+  it('requests only the current range when its last result has left the store', async () => {
+    (environment.getStore().getSource() as RecordSource).clear();
+    vi.setSystemTime(REOPENED + 45_000);
+    const view = await openInAct();
+    expect(view.container.textContent).toBe('loading');
+    expect(requestedEnds()).toEqual([
+      new Date(REOPENED + 45_000).toISOString(),
+    ]);
+    await act(async () => {
+      environment.mock.resolveMostRecentOperation({
+        data: { prometheusQueryPresetResult: null },
+        errors: [
+          {
+            message: 'Prometheus is down',
+            path: ['prometheusQueryPresetResult'],
+          } as unknown as PayloadError,
+        ],
+      });
+    });
+    expect(view.container.textContent).toBe('error');
+    view.unmount();
+  });
+
+  it('does not show a field error of its last visit again', async () => {
+    vi.setSystemTime(REOPENED + 50_000);
+    const view = await openInAct();
+    expect(view.container.textContent).toBe('loading');
+    expect(requestedEnds()).toEqual([
+      new Date(REOPENED + 50_000).toISOString(),
+    ]);
+    await answer('40');
+    expect(view.container.textContent).toBe('40');
     view.unmount();
   });
 

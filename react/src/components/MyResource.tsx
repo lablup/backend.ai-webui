@@ -5,7 +5,7 @@
 import { MyResourceQuery } from '../__generated__/MyResourceQuery.graphql';
 import { MyResourceV2StatisticsFragment$key } from '../__generated__/MyResourceV2StatisticsFragment.graphql';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
-import { LastRangeContext } from './DashboardPanels/lastRange';
+import { LastRangeContext, useRangeQuery } from './DashboardPanels/lastRange';
 import ResourceUsageStatistics from './DashboardPanels/memberCards/ResourceUsageStatistics';
 import {
   offeredSlotsOf,
@@ -28,22 +28,10 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
-import {
-  ReactNode,
-  Suspense,
-  use,
-  useEffect,
-  useState,
-  useTransition,
-} from 'react';
+import { ReactNode, Suspense, useEffect, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
-import {
-  graphql,
-  useFragment,
-  useLazyLoadQuery,
-  useRelayEnvironment,
-} from 'react-relay';
+import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
 import { createOperationDescriptor, getRequest } from 'relay-runtime';
 
 interface MyResourceProps extends BAIFlexProps {
@@ -143,7 +131,12 @@ const MyResource: React.FC<MyResourceProps> = ({
       >
         {/* A transport failure escapes @catch; keep the title and let refresh retry. */}
         <ErrorBoundary
-          resetKeys={[fetchKey, internalFetchKey, currentProject.id]}
+          resetKeys={[
+            fetchKey,
+            internalFetchKey,
+            currentProject.id,
+            isLastResult,
+          ]}
           fallbackRender={() => (
             <ResourceStatistics
               resourceData={NO_RESOURCE_DATA}
@@ -154,7 +147,9 @@ const MyResource: React.FC<MyResourceProps> = ({
         >
           <Suspense fallback={<BAISkeleton />}>
             {currentProject.id ? (
-              <LastRangeContext value={isLastResult}>
+              <LastRangeContext
+                value={{ isLastRange: isLastResult, wasShown: () => true }}
+              >
                 <MyTotalResourceStatistics
                   projectId={currentProject.id}
                   fetchKey={`${fetchKey}${internalFetchKey}${openedAt}`}
@@ -193,14 +188,10 @@ export const MyTotalResourceStatistics: React.FC<{
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
-  const isLastResult = use(LastRangeContext);
-  const queryRef = useLazyLoadQuery<MyResourceQuery>(
+  const queryRef = useRangeQuery<MyResourceQuery>(
     myResourceQuery,
     { projectId },
-    {
-      fetchPolicy: isLastResult ? 'store-or-network' : 'network-only',
-      fetchKey,
-    },
+    { fetchPolicy: 'network-only', fetchKey },
   );
 
   return (
