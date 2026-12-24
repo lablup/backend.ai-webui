@@ -51,6 +51,10 @@ You can also chat with an OpenAI-compatible service that is not deployed on Back
 
 ![](../images/chat_custom_endpoint_form.webp)
 
+:::note
+The API key is kept only in memory for that chat card and is never saved, so you have to enter it again after reloading the page. Requests are sent directly from your browser, so the service must allow them (CORS). The **Base URL** usually ends with `/v1`.
+:::
+
 <a id="model-connection-settings"></a>
 
 ### Model connection settings
@@ -94,7 +98,7 @@ To add a new comparison chat card, click **Add comparison chat** in the chat car
 
 ![](../images/add_cards.webp)
 
-To remove a chat session, click on the `more` button located in the upper right corner of the chat card.
+When two or more chat cards are open, you can remove one: click on the `More` button located in the upper right corner of the chat card.
 Then a dropdown menu will appear, and users can select `Delete Chat` to remove a chat session.
 Please be cautious as this will delete all entered content.
 
@@ -104,7 +108,7 @@ Please be cautious as this will delete all entered content.
 
 ## Clear chat history
 
-Clicking the `more` button will reveal the `Clear Chat` option.
+Clicking the `More` button will reveal the `Clear Chat` option.
 By selecting this, users will erase all chat history associated with the card,
 although the card session itself will remain active.
 
@@ -114,12 +118,18 @@ although the card session itself will remain active.
 
 ## Synchronize input
 
-The `Sync chat input` button, located at the top right, enables the synchronization of input across chat cards where the option is enabled.
+The `Sync chat input` button, shown at the top right when two or more chat cards are open, enables the synchronization of input across chat cards where the option is enabled.
 Enabling 'Sync chat input' means that pressing `Enter` or clicking the `Send` button on
 any card will submit the input from the card users are currently working on.
 This functionality is beneficial for comparing the outputs of various models using identical input data.
 
 ![=775px](../images/synchronized_input.webp)
+
+<a id="chat-attachments"></a>
+
+## Attach files
+
+To send images or text files with a message, click the **Attachments** button in the message input and choose the files. You can attach several files at once, and you can send a message that has only attachments.
 
 <a id="parameter-adjustment"></a>
 
