@@ -43,7 +43,7 @@ sequenceDiagram
 ### 2. 모든 tab이 마지막 sToken login의 fingerprint를 공유한다
 
 - **Writer**: `STokenLoginBoundary`를 mount하는 route는 모두 `onSuccess`에서 `persistPostLoginState(client, sToken)`(`react/src/helper/loginSessionAuth.ts`)을 부르고, 이 함수가 `recordSTokenLogin(sToken)`을 부른다. http page에서 `recordSTokenLogin`은 ADR 0057 section 2가 정한 token의 fingerprint를 `localStorage`의 `backendaiwebui.login.stoken_fingerprint`에 쓴다.
-- **Logout**: `react/src/hooks/useLogout.ts`의 `clearLoginStorage()`는 `backendaiwebui.login.*` key를 모두 지운다. 그래서 한 tab에서 logout하면 모든 tab의 fingerprint가 사라진다.
+- **Logout**: `react/src/hooks/useLogout.ts`의 `clearLoginStorage()`는 `backendaiwebui.login.*` key를 모두 지운다. 그래서 한 tab에서 logout하면 모든 tab의 fingerprint가 사라진다. Login 화면의 logout은 `forgetSTokenLogin()`을 부른다(ADR 0057 section 3).
 - **Login with a password**: `client.login()`이 성공하면 `LoginView`가 부르는 `forgetSTokenLogin()`(ADR 0057 section 3)이 fingerprint와 자기 tab의 사본도 지운다.
 
 ### 3. reader가 두 fingerprint를 모두 확인한다

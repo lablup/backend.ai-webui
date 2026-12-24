@@ -129,7 +129,7 @@ const readSTokenCopy = () => {
   }
 };
 
-/** Called after a login with a password: the stored token belongs to an earlier login. */
+/** Called after a login with a password and on a logout: the stored token belongs to an earlier login. */
 export const forgetSTokenLogin = () => {
   // Same name and path as STokenLoginBoundary sets it with.
   document.cookie = 'sToken=; path=/; max-age=0';

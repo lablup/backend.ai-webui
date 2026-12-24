@@ -43,7 +43,7 @@ sequenceDiagram
 ### 2. All tabs share the fingerprint of the last sToken login
 
 - **Writer**: Every route that mounts `STokenLoginBoundary` calls `persistPostLoginState(client, sToken)` (`react/src/helper/loginSessionAuth.ts`) in its `onSuccess`, and that function calls `recordSTokenLogin(sToken)`. On an http page `recordSTokenLogin` writes the token's fingerprint, the one ADR 0057 section 2 defines, to `localStorage` under `backendaiwebui.login.stoken_fingerprint`.
-- **Logout**: `clearLoginStorage()` in `react/src/hooks/useLogout.ts` removes every `backendaiwebui.login.*` key, so a logout in one tab removes the fingerprint for all tabs.
+- **Logout**: `clearLoginStorage()` in `react/src/hooks/useLogout.ts` removes every `backendaiwebui.login.*` key, so a logout in one tab removes the fingerprint for all tabs. The login screen's own logout calls `forgetSTokenLogin()` (ADR 0057 section 3).
 - **Login with a password**: `forgetSTokenLogin()`, which `LoginView` calls after `client.login()` succeeds (ADR 0057 section 3), removes the fingerprint and the copy of its own tab as well.
 
 ### 3. The reader checks both fingerprints
