@@ -22,6 +22,12 @@ Boards, card settings, and the refresh control work the same way as on the user 
 
 ![](../images/admin_dashboard.webp)
 
+### Admin-only dashboard card
+
+The **GPU Utilization by Node** card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a [Prometheus query preset](#prometheus-query-presets) that queries GPU utilization. Only CUDA GPUs are currently supported.
+
+![=775px](../images/admin_dashboard_gpu_utilization_card.webp)
+
 <a id="create-and-update-users"></a>
 
 ## Browse and manage users
@@ -576,7 +582,7 @@ The same behavior applies to **bulk deletion** (the label becomes **Also delete 
 
 ## Prometheus query presets
 
-Backend.AI lets administrators define reusable **Prometheus query presets** that auto-scaling rules and other monitoring features can reference by name. A preset bundles a metric name, a PromQL query template, an optional time window, and optional filter / group labels so operators do not have to retype the same query for every rule.
+Backend.AI lets administrators define reusable **Prometheus query presets** that auto-scaling rules and other monitoring features can reference by name. A preset bundles a metric name, a PromQL query template, an optional time window, and optional filter / group labels so operators do not have to retype the same query for every rule. The **GPU Utilization by Node** card on the [Dashboard](#admin-dashboard) also charts its data from such a preset.
 
 The presets are managed from the **Prometheus Preset** tab on the Admin Deployments page (`/admin/deployments?tab=prometheus-preset`).
 
@@ -746,10 +752,6 @@ Additional columns are hidden by default and can be shown using the column-setti
 **Startup Command** (Model & Execution card) prepares the environment before the model framework starts — installing packages, fetching assets, writing config files (for example, `pip install vllm`). **Command** (**Command (argv)** in Exec mode, in the Service Configuration fields) starts the model serving process itself (for example, `vllm serve /models --tp 2`). The placeholder text on each field shows an example of the right kind of command.
 :::
 
-:::note[Older managers]
-On a manager that cannot store Service Configuration on its own, the **Service Configuration**, **Health Check**, and **Pre-Start Actions** fields appear inside the **Model Definition** card instead of on the Basic Info step, and are saved only when the model definition is turned on.
-:::
-
 :::tip
 If a required field is missing or invalid, the **Create** button on the Review step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
 :::
@@ -854,8 +856,6 @@ The modal contains the following fields, in the order they appear:
 
 :::note
 A parameter that was stored with a control and a value type that do not fit each other — for example one created through the API — opens with a warning that the saved value type cannot be rendered by the saved UI type, and the offending field is marked with **The selected UI type cannot render this value type.** Change either half to resolve it before saving.
-
-On a server that does not offer the **UI Type** field, the pairing is enforced from the other side: the control already stored on the parameter restricts which **Value Type** entries you can choose.
 :::
 
 Click `Create` (or `Save` when editing) to store the parameter. A notification confirms that the runtime parameter has been created or updated, and the list refreshes.
@@ -1123,11 +1123,6 @@ sessions with the checkboxes and click the **Settings** button above the list. E
 **Session Settings** dialog opens; set **Priority** to a value between 0 and 100 and click **Save**. A
 message confirms that the session priority has been successfully updated. Priority can only be changed
 while a session is in the `PENDING` status.
-
-:::note
-The **Priority** column and the priority editing actions are shown only when the Backend.AI Manager is
-version 26.4.0 or later.
-:::
 
 On the **Sessions** tab, you can use the property filter to narrow the list — by **Session ID** when
 needed, by the session's owner (email or full name), by its project, and by session
@@ -2049,9 +2044,9 @@ Open the editor in either of two ways:
 Enter a **Title** for the announcement — a short line of plain text that the banner always shows. The
 message below it is optional; readers see it when they expand the banner. You write it in two panes:
 
-- **Message**: A Markdown editor with a formatting toolbar. The toolbar provides Heading (H1–H3), Bold,
-  Italic, Strikethrough, Quote, Code, Link, Image, Bullet List, and Numbered List. Each button applies
-  to the current selection, or inserts a placeholder you can type over.
+- **Message**: A code editor where you type the message directly in Markdown syntax — for example,
+  `**bold**`, `# Heading`, or `- item`. Markdown syntax is highlighted and long lines wrap to fit the
+  pane.
 - **Preview**: A live rendering of the message exactly as users will see it, updated as you type.
 
 The footer holds four actions:

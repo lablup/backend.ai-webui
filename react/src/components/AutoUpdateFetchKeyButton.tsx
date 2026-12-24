@@ -14,7 +14,7 @@ import React, { ComponentProps } from 'react';
  * not enforced by the type system — two call sites can still pick the same id;
  * the union below is the manual guard against collisions.)
  */
-export type FetchKeyAutoUpdateSettingId =
+type FetchKeyAutoUpdateSettingId =
   // Compute session surfaces (user / admin / project-admin)
   | 'session-list'
   | 'admin-session-list'

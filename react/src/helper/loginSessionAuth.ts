@@ -496,7 +496,7 @@ export async function connectViaGQL(
  * object in that case — truthy, so the old `!loginSuccess` check passed
  * through and `connectViaGQL` ran against an unauthenticated client).
  */
-export class TokenLoginFailedError extends Error {
+class TokenLoginFailedError extends Error {
   readonly failReason: string | null;
   readonly failType: string | null;
   readonly raw: unknown;

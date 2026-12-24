@@ -123,6 +123,7 @@ const SessionIdleCheckItem: React.FC<{
   // as wall-clock time advances. `idle_checks` returns the remaining seconds
   // relative to fetch time, so the deadline is only recomputed when that value
   // changes (e.g. on refetch), not on every one-second interval tick.
+  // eslint-disable-next-line bai/no-manual-memoization -- reads the current time; must be recomputed only when `remaining` changes
   const deadline = useMemo(
     () => dayjs().add(remaining, 'second').toISOString(),
     [remaining],

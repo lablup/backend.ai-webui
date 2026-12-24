@@ -3,9 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-/** `domainConfig` path of the domain's system announcement (#10713). */
-export const DOMAIN_ANNOUNCEMENT_CONFIG_KEY = ['settings', 'announcement'];
-
 /** The announcement inside a `settings` document, when it is an object. */
 export const readDomainAnnouncement = (
   settings: Record<string, unknown> | undefined,

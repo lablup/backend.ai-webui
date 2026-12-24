@@ -23,7 +23,7 @@ type ExportDateRangeFilter = {
   before?: string;
 };
 
-export type SessionExportFilter = {
+type SessionExportFilter = {
   name?: ExportStringFilter;
   domain_name?: ExportStringFilter;
   access_key?: ExportStringFilter;

@@ -2,9 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { localeCompare } from '../../../helper';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
-import { BAISelect, type BAISelectProps } from 'backend.ai-ui';
+import { BAISelect, type BAISelectProps, localeCompare } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 interface ProjectNameSelectProps extends Omit<BAISelectProps, 'options'> {

@@ -7,7 +7,6 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { baiSignedRequestWithPromise } from '../helper';
 import { useAnonymousBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import BAIFormItem from './BAIFormItem';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
@@ -19,6 +18,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';

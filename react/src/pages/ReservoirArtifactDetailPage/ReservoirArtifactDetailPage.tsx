@@ -21,10 +21,10 @@ import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevi
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   ArtifactRevision,
   availableArtifactRevisionSorterValues,
   BAIArtifactRevisionDeleteButton,
@@ -43,9 +43,10 @@ import {
   BAIMetadataList,
   BAIPullingArtifactRevisionAlert,
   BAIText,
-  INITIAL_FETCH_KEY,
+  BAIUnmountAfterClose,
   convertToDecimalUnit,
   filterOutNullAndUndefined,
+  INITIAL_FETCH_KEY,
   useIsLabelableEntityType,
   useUpdatableState,
 } from 'backend.ai-ui';
@@ -373,21 +374,21 @@ const ReservoirArtifactDetailPage = () => {
             their own single-column list below it. That keeps them full width
             without a span mechanism, and keeps the short fields paired. */}
         <BAIMetadataList columns={2}>
-          <MetadataListItem label={t('reservoirPage.Name')}>
+          <BAIMetadataListItem label={t('reservoirPage.Name')}>
             {artifact?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Type')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Type')}>
             {artifact && <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Size')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Size')}>
             <BAIText monospace>
               {latestArtifact?.size
                 ? convertToDecimalUnit(latestArtifact.size, 'auto')
                     ?.displayValue
                 : 'N/A'}
             </BAIText>
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Source')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Source')}>
             {artifact?.source ? (
               // `Typography.Link` with an href -> Astryx `Link` (MAPPING §3.5
               // routes the href-carrying branch there). The explicit
@@ -399,22 +400,22 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Registry')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Registry')}>
             <Text>
               {artifact?.registry
                 ? `${artifact.registry.name} (${artifact.registry.url})`
                 : 'N/A'}
             </Text>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('reservoirPage.LastUpdated')}>
+          <BAIMetadataListItem label={t('reservoirPage.LastUpdated')}>
             {artifact?.updatedAt
               ? dayjs(artifact?.updatedAt).format('lll')
               : 'N/A'}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Description')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Description')}>
             {artifact?.description ? (
               // `Typography.Paragraph` -> `Text as="p" display="block"`.
               <Text as="p" display="block">
@@ -423,15 +424,15 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {isLabelable && artifact && (
-            <MetadataListItem label={t('entityLabel.Labels')}>
+            <BAIMetadataListItem label={t('entityLabel.Labels')}>
               <BAIEntityLabelTargetCell
                 entityType="artifact"
                 entityId={artifact.entityId}
                 name={artifact.name}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
@@ -717,76 +718,78 @@ const ReservoirArtifactDetailPage = () => {
         }}
         open={!!artifact && !_.isEmpty(selectedDeleteRevisions)}
       />
-      <ImportArtifactRevisionToFolderModal
-        selectedArtifactRevisionFrgmt={selectedImportRevisions}
-        // ADR-0001 (FR-3415): every model-store project is handed to the
-        // modal so it can pick the destination in-modal. It used to read the
-        // ambient project — and offer a confirmation that WROTE the global
-        // selection — which an admin surface must never do.
-        modelStoreProjectsFrgmt={filterOutNullAndUndefined(groups ?? [])}
-        onOk={(_e, tasks, vfolderId) => {
-          setSelectedImportRevisions([]);
-          updateFetchKey();
-          tasks.forEach((task) => {
-            upsertNotification({
-              message: t(
-                'importArtifactRevisionToFolderModal.ImportingArtifact',
-                {
-                  name: task.artifact.name,
-                  version: task.version,
-                },
-              ),
-              type: 'info',
-              open: true,
-              duration: 0,
-              backgroundTask: {
-                status: 'pending',
-                taskId: task.taskId,
-                promise: null,
-                percent: 0,
-                onChange: {
-                  resolved: (_data, _notification) => {
-                    return {
-                      type: 'success',
-                      message: t(
-                        'importArtifactRevisionToFolderModal.SuccessfullyImportedArtifact',
+      <BAIUnmountAfterClose>
+        <ImportArtifactRevisionToFolderModal
+          selectedArtifactRevisionFrgmt={selectedImportRevisions}
+          // ADR-0001 (FR-3415): every model-store project is handed to the
+          // modal so it can pick the destination in-modal. It used to read the
+          // ambient project — and offer a confirmation that WROTE the global
+          // selection — which an admin surface must never do.
+          modelStoreProjectsFrgmt={filterOutNullAndUndefined(groups ?? [])}
+          onOk={(_e, tasks, vfolderId) => {
+            setSelectedImportRevisions([]);
+            updateFetchKey();
+            tasks.forEach((task) => {
+              upsertNotification({
+                message: t(
+                  'importArtifactRevisionToFolderModal.ImportingArtifact',
+                  {
+                    name: task.artifact.name,
+                    version: task.version,
+                  },
+                ),
+                type: 'info',
+                open: true,
+                duration: 0,
+                backgroundTask: {
+                  status: 'pending',
+                  taskId: task.taskId,
+                  promise: null,
+                  percent: 0,
+                  onChange: {
+                    resolved: (_data, _notification) => {
+                      return {
+                        type: 'success',
+                        message: t(
+                          'importArtifactRevisionToFolderModal.SuccessfullyImportedArtifact',
+                          {
+                            name: task.artifact.name,
+                            version: task.version,
+                          },
+                        ),
+                        showIcon: true,
+                        toText: vfolderId
+                          ? t('data.folders.OpenAFolder')
+                          : t('reservoirPage.GoToArtifact'),
+                        to: vfolderId
+                          ? {
+                              search: new URLSearchParams({
+                                folder: vfolderId,
+                              }).toString(),
+                            }
+                          : `/reservoir/${task.artifact.id}`,
+                      };
+                    },
+                    rejected: (_data, _notification) => {
+                      return t(
+                        'importArtifactRevisionToFolderModal.FailedToImportArtifact',
                         {
                           name: task.artifact.name,
                           version: task.version,
                         },
-                      ),
-                      showIcon: true,
-                      toText: vfolderId
-                        ? t('data.folders.OpenAFolder')
-                        : t('reservoirPage.GoToArtifact'),
-                      to: vfolderId
-                        ? {
-                            search: new URLSearchParams({
-                              folder: vfolderId,
-                            }).toString(),
-                          }
-                        : `/reservoir/${task.artifact.id}`,
-                    };
-                  },
-                  rejected: (_data, _notification) => {
-                    return t(
-                      'importArtifactRevisionToFolderModal.FailedToImportArtifact',
-                      {
-                        name: task.artifact.name,
-                        version: task.version,
-                      },
-                    );
+                      );
+                    },
                   },
                 },
-              },
+              });
             });
-          });
-        }}
-        onCancel={() => {
-          setSelectedImportRevisions([]);
-        }}
-        open={!!artifact && !_.isEmpty(selectedImportRevisions)}
-      />
+          }}
+          onCancel={() => {
+            setSelectedImportRevisions([]);
+          }}
+          open={!!artifact && !_.isEmpty(selectedImportRevisions)}
+        />
+      </BAIUnmountAfterClose>
     </div>
   );
 };

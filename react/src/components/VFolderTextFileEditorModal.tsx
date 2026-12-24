@@ -10,22 +10,19 @@
  the same unsaved-changes confirmation instead of being disabled outright.
 */
 import { App } from '../app-shim';
-import { detectCodeLanguage } from '../helper/codeLanguage';
-import {
-  fetchJsonSchema,
-  validateTextAgainstSchema,
-  type SchemaIssue,
-} from '../helper/schemaValidator';
-import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
+import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import BAICodeEditor from './BAICodeEditor';
+import { useSchemaCheck } from '../hooks/useSchemaCheck';
+import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import type { RcFile } from './FileUploadManager';
 import { ValidationIssueList } from './ValidationIssueAlert';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ValidateFunction } from 'ajv';
 import {
+  BAIAlert,
   BAIFlex,
   BAISkeleton,
   BAIModal,
@@ -33,11 +30,14 @@ import {
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
-  useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  useTanQuery,
+  useTanMutation,
+  BAICodeEditor,
+  detectCodeLanguage,
 } from 'backend.ai-ui';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -73,21 +73,38 @@ interface VFolderTextFileEditorModalProps extends Omit<
 }
 
 type SchemaMapping = {
-  schemaUrl: string;
+  loadValidator: () => Promise<{ default: ValidateFunction }>;
   type: 'yaml' | 'toml';
 };
 
+const FORM_NAME = 'vfolderTextFile';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
+interface TextFileFormValues {
+  /** Unset until the first edit: the editor then shows the loaded file. */
+  text?: string;
+}
+
 const definitionSchemaMap: Record<string, SchemaMapping> = {
   'model-definition.yaml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'model-definition.yml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
+    type: 'yaml',
+  },
+  'deployment-config.yaml': {
+    loadValidator: () =>
+      import('../../../resources/deployment-config.schema.json?validator'),
     type: 'yaml',
   },
   'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/service-definition.schema.json?validator'),
     type: 'toml',
   },
 };
@@ -104,16 +121,19 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
 
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
-  const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
 
   const queryClient = useQueryClient();
-  // `undefined` until the first edit: the editor then shows the loaded file.
-  const [draft, setDraft] = useState<string>();
-  const isDirty = draft !== undefined;
+  const formRef = useRef<FormInstance<TextFileFormValues>>(null);
+  const { afterTypingPause, validateNow, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
+  const schemaCheck = useSchemaCheck();
+  const schemaMapping = fileInfo
+    ? definitionSchemaMap[fileInfo.name]
+    : undefined;
 
   const filePath =
     currentPath === '.'
@@ -153,7 +173,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     mutationFn: async () => {
       if (!fileInfo) return;
 
-      const contentToSave = draft ?? fileContent ?? '';
+      const contentToSave =
+        formRef.current?.getFieldValue('text') ?? fileContent ?? '';
       const { mimeType } = detectCodeLanguage(fileInfo.name);
       const blob = new Blob([contentToSave], { type: mimeType });
       const file = new File([blob], fileInfo.name, {
@@ -220,26 +241,19 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
 
   // A definition file with schema issues is saved only after a confirmation.
   const save = async () => {
-    const mapping = fileInfo ? definitionSchemaMap[fileInfo.name] : undefined;
-    let issues: SchemaIssue[] = [];
-    if (mapping) {
-      try {
-        const schema = await fetchJsonSchema(mapping.schemaUrl);
-        issues = await validateTextAgainstSchema(
-          draft ?? fileContent ?? '',
-          mapping.type,
-          schema,
-        );
-      } catch (error) {
-        logger.warn('Schema validation could not run', error);
-      }
+    try {
+      await validateNow();
+    } catch {
+      return; // the text changed while it was checked
     }
-    if (issues.length > 0) {
+    // The list the warning-only rule rejected with, as shown above the editor.
+    const issueLists = formRef.current?.getFieldWarning('text') ?? [];
+    if (issueLists.length > 0) {
       const isConfirmed = await modal.confirm({
         title: t('general.ValidationIssues'),
         content: (
           <BAIFlex direction="column" align="stretch" gap="sm">
-            <ValidationIssueList issues={issues} />
+            {issueLists}
             <BAIText>{t('dialog.ask.DoYouWantToProceed')}</BAIText>
           </BAIFlex>
         ),
@@ -248,11 +262,14 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       });
       if (!isConfirmed) return;
     }
+    if (schemaCheck.wasSkipped()) {
+      message.warning(t('general.SchemaValidationSkipped'));
+    }
     saveMutation.mutate();
   };
 
   const handleRequestClose = () => {
-    if (!isDirty) {
+    if (formRef.current?.getFieldValue('text') === undefined) {
       onRequestClose();
       return;
     }
@@ -327,7 +344,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       okText={t('button.Save')}
       cancelText={t('button.Cancel')}
       confirmLoading={saveMutation.isPending}
-      okButtonProps={{ disabled: !!loadError }}
+      // While loading, the editor's rule is not mounted and Save would skip it.
+      okButtonProps={{ disabled: !!loadError || isFetching }}
       onOk={save}
       isOpen={modalProps.open}
       onOpenChange={(next) => {
@@ -335,28 +353,82 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       }}
       {...modalProps}
     >
-      <VStack gap={5} align="stretch" style={{ height: 'calc(100vh - 220px)' }}>
-        {loadError ? (
-          <Banner
-            role="alert"
-            status="error"
-            title={t('data.explorer.FailedToLoadFile')}
-            description={t('data.explorer.FailedToLoadFileDescription')}
-          />
-        ) : isFetching ? (
-          skeletonWithPadding
-        ) : (
-          <BAICodeEditor
-            label={fileInfo?.name ?? t('data.explorer.EditFile')}
-            language={detectCodeLanguage(fileInfo?.name ?? '').language}
-            editable
-            height="100%"
-            style={{ flex: 1, minHeight: 0 }}
-            value={draft ?? fileContent ?? ''}
-            onChange={setDraft}
-          />
-        )}
-      </VStack>
+      <Form ref={formRef} name={FORM_NAME} component={false}>
+        <VStack
+          gap={5}
+          align="stretch"
+          style={{ height: 'calc(100vh - 220px)' }}
+        >
+          {loadError ? (
+            <Banner
+              role="alert"
+              status="error"
+              title={t('data.explorer.FailedToLoadFile')}
+              description={t('data.explorer.FailedToLoadFileDescription')}
+            />
+          ) : isFetching ? (
+            skeletonWithPadding
+          ) : (
+            <>
+              {/* A bare shouldUpdate re-reads the warning on every store change,
+              a finished validation included. */}
+              <BAIFormItem noStyle shouldUpdate>
+                {(form) => {
+                  const [issueList] = form.getFieldWarning('text');
+                  return issueList ? (
+                    <BAIAlert
+                      id={ISSUES_ID}
+                      role="none"
+                      type="warning"
+                      showIcon
+                      title={t('general.ValidationIssues')}
+                      description={issueList}
+                      style={{ flexShrink: 0 }}
+                    />
+                  ) : null;
+                }}
+              </BAIFormItem>
+              <BAIFormItem
+                noStyle
+                name="text"
+                getValueProps={(text?: string) => ({
+                  value: text ?? fileContent ?? '',
+                })}
+                rules={
+                  schemaMapping && [
+                    {
+                      warningOnly: true,
+                      validator: afterTypingPause(async (text) => {
+                        const issues = await schemaCheck.check(
+                          text ?? fileContent ?? '',
+                          schemaMapping.type,
+                          schemaMapping.loadValidator,
+                        );
+                        if (issues.length > 0) {
+                          return Promise.reject(
+                            <ValidationIssueList issues={issues} />,
+                          );
+                        }
+                      }),
+                    },
+                  ]
+                }
+              >
+                <BAICodeEditor
+                  // A warning adds no aria-describedby of the item's own.
+                  aria-describedby={ISSUES_ID}
+                  label={fileInfo?.name ?? t('data.explorer.EditFile')}
+                  language={detectCodeLanguage(fileInfo?.name ?? '').language}
+                  editable
+                  isLocked={isChecking}
+                  height="100%"
+                  style={{ flex: 1, minHeight: 0 }}
+                />
+              </BAIFormItem>
+            </>
+          )}
+        </VStack>
+      </Form>
       {unsavedConfirmDialog}
     </BAIModal>
   );

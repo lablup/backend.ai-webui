@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Αποτυχία ενεργοποίησης {{count}} τεχνουργημάτων",
     "SuccessfullyActivated": "Επιτυχώς ενεργοποιημένα αντικείμενα."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Επιλέξτε μητρώο εμπορευματοκιβωτίων"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Επιλέξτε πολιτική πόρων Keypair"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Προέκυψε απρόσμενο σφάλμα. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη εάν το πρόβλημα επιμένει."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Επιλέξτε μητρώο εμπορευματοκιβωτίων"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Είστε βέβαιοι ότι θέλετε να απενεργοποιήσετε {{name}};",
     "AreYouSureYouWantToDeactivateSome": "Είστε βέβαιοι ότι θέλετε να απενεργοποιήσετε {{count}} τεχνουργήματα;",
@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Πρόσκληση μέσω e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Προσκεκλημένος",
+    "MyProject": "Το έργο μου",
     "NoMountPermission": "Δεν έχετε δικαίωμα προσάρτησης αυτού του φακέλου.",
     "SelectFolder": "Επιλογή φακέλου"
   },

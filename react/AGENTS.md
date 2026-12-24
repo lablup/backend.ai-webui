@@ -3,7 +3,7 @@
 Project-specific guidance for AI coding agents.
 
 <!-- UI-COMMON:START -->
-@lablup/ui-common v0.2.2-canary-20261208010518-26752c021 · Astryx v0.7.17 · 174 components
+@lablup/ui-common v0.2.3-canary-20261216052320-4bd053ad3 · Astryx v0.7.17 · 174 components
 CLI: run every command as `pnpm exec ui-common <cmd>` (shown below as `ui-common ...`).
 
 SETUP (once, first in your entry stylesheet) — without these, components render unstyled:
@@ -37,11 +37,12 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `ui-common init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 
-UI-COMMON (@lablup/ui-common v0.2.2-canary-20261208010518-26752c021 wraps Astryx v0.7.17):
+UI-COMMON (@lablup/ui-common v0.2.3-canary-20261216052320-4bd053ad3 wraps Astryx v0.7.17):
 - Import only from @lablup/ui-common: the root, or the same subpath Astryx uses (@lablup/ui-common/Button, /theme/tokens.stylex, /lab). Never import @astryxdesign/* directly.
 - Layers: declare `@layer reset, theme, base, astryx-base, astryx-theme, ui-common, components, utilities;` once, first, in the entry stylesheet. ui-common's styles sit in `ui-common`; yours go in `components` / `utilities`.
 - Use AlertModal (@lablup/ui-common/AlertModal), not AlertDialog: ui-common hides AlertDialog.
 - Use Modal (@lablup/ui-common/Modal), not Dialog: ui-common hides Dialog.
+- CodeEditor (@lablup/ui-common/lab) comes from ui-common: Astryx's, wrapped, same API and import path. Keeps its own undo history (lab writes Tab, Enter and auto-closed brackets past the browser's), shows the empty line after a final newline, keeps indentation on Enter, types over a closing bracket or quote, leaves IME keys to the browser, keeps the first Escape in the editor, runs the caller's key handlers first, highlights Astryx's language values (TOML, GraphQL, Dockerfile, ...) by name, fills the height it is given, and adds isWrapped. Otherwise the API is lab's.
 - CommandPalette (@lablup/ui-common/CommandPalette) comes from ui-common: Astryx's, wrapped, same API and import path. The palette sits at a fixed offset from the top of the viewport instead of centred, so its input stays put while the result list shrinks or grows. The API is Astryx's.
 - ComplexSelector (@lablup/ui-common/ComplexSelector) comes from ui-common: its own copy of Astryx's, same API and import path. Adds hasClear and onClear, a clear button as Selector has (facebook/astryx#6362).
 - Drawer (@lablup/ui-common/Drawer) comes from ui-common: its own copy of Astryx's, same API and import path. A scrimless drawer stays out of the top layer (show() and a z-index), so ui-common's Modal and notification stack paint above it; a Modal inside a scrimmed drawer opens above it; aria-modal passes through. DrawerHeader is Astryx's, re-exported unchanged.

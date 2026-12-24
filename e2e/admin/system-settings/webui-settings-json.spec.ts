@@ -61,21 +61,26 @@ test.describe(
   'System Settings - JSON Config',
   { tag: ['@regression', '@config', '@webui-settings', '@functional'] },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await suppressAdminViewSwitchTour(page);
-      await loginAsAdmin(page, request);
-      await openWebUISettings(page);
-    });
-
-    test('Superadmin can view System Settings as JSON and cancel without changing the page', async ({
+    test('Superadmin can view System Settings as JSON, and neither Cancel nor an invalid Apply changes the page', async ({
       page,
+      request,
     }) => {
+      await suppressAdminViewSwitchTour(page);
+      await loginAsAdmin(page, request, { defer: true });
+      await openWebUISettings(page);
       const cpuRow = settingRow(page, 'maxCPUCoresPerContainer');
       const cpuBefore = await rowInput(cpuRow).inputValue();
       const changedBefore = await changedMarker(allSettingRows(page)).count();
       const writes = watchSettingsWrites(page);
+      const expectPageUnchanged = async () => {
+        await expect(rowInput(cpuRow)).toHaveValue(cpuBefore);
+        await expect(changedMarker(allSettingRows(page))).toHaveCount(
+          changedBefore,
+        );
+        expect(writes).toHaveLength(0);
+      };
 
-      const dialog = await openJsonConfig(page);
+      let dialog = await openJsonConfig(page);
 
       await test.step('the editor holds the public and domain documents', async () => {
         const json = JSON.parse(await readEditorText(page));
@@ -91,46 +96,33 @@ test.describe(
       await test.step('Cancel closes the dialog and leaves the page as it was', async () => {
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(dialog).toBeHidden();
-        await expect(rowInput(cpuRow)).toHaveValue(cpuBefore);
-        await expect(changedMarker(allSettingRows(page))).toHaveCount(
-          changedBefore,
-        );
-        expect(writes).toHaveLength(0);
+        await expectPageUnchanged();
       });
-    });
-
-    test('Superadmin cannot apply JSON Config with an unknown key or a wrong-typed value', async ({
-      page,
-    }) => {
-      const cpuRow = settingRow(page, 'maxCPUCoresPerContainer');
-      const cpuBefore = await rowInput(cpuRow).inputValue();
-      const changedBefore = await changedMarker(allSettingRows(page)).count();
-      const writes = watchSettingsWrites(page);
-
-      const dialog = await openJsonConfig(page);
-      await writeEditorText(
-        page,
-        JSON.stringify(
-          {
-            public: {},
-            domain: {
-              maxCPUCoresPerContainer: 'not-a-number',
-              e2eUnknownSetting: true,
-            },
-          },
-          null,
-          2,
-        ),
-      );
 
       await test.step('the dialog Apply lists the entries it cannot apply and stays open', async () => {
+        dialog = await openJsonConfig(page);
+        await writeEditorText(
+          page,
+          JSON.stringify(
+            {
+              public: {},
+              domain: {
+                maxCPUCoresPerContainer: 'not-a-number',
+                e2eUnknownSetting: true,
+              },
+            },
+            null,
+            2,
+          ),
+        );
         await dialog
           .getByRole('button', { name: 'Apply', exact: true })
           .click();
-        await expect(
-          dialog.getByText('There are validation issues'),
-        ).toBeVisible();
         const issues = dialog.getByTestId('webui-settings-json-issues');
+        // The dialog's live region repeats the title for screen readers.
+        await expect(
+          issues.getByText('There are validation issues'),
+        ).toBeVisible();
         await expect(issues).toContainText(
           'domain.maxCPUCoresPerContainer: wrong type or value',
         );
@@ -143,11 +135,7 @@ test.describe(
       await test.step('closing the dialog leaves the draft unchanged', async () => {
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(dialog).toBeHidden();
-        await expect(rowInput(cpuRow)).toHaveValue(cpuBefore);
-        await expect(changedMarker(allSettingRows(page))).toHaveCount(
-          changedBefore,
-        );
-        expect(writes).toHaveLength(0);
+        await expectPageUnchanged();
       });
     });
   },

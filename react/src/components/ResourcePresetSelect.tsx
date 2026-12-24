@@ -2,13 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { localeCompare } from '../helper';
 import {
   ResourceSlotName,
   useDeviceMetaData,
   useResourceSlots,
 } from '../hooks/backendai';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import type { ResourcePreset as CheckedResourcePreset } from '../hooks/useResourceLimitAndRemaining';
 import {
   type PresetAvailabilityV2,
@@ -26,6 +24,8 @@ import {
   useUpdatableState,
   BAISelect,
   type BAISelectOption,
+  localeCompare,
+  useControllableValue,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
@@ -33,7 +33,7 @@ import { Info, SquarePen } from 'lucide-react';
 import React, { useEffect, useTransition, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface SessionResourcePreset extends CheckedResourcePreset {
+interface SessionResourcePreset extends CheckedResourcePreset {
   /** `null` for a global preset. */
   resource_group_name: string | null;
 }
@@ -62,7 +62,7 @@ export const toSessionResourcePreset = (
  * directly, because the only consumer
  * (`SessionFormItems/ResourceAllocationFormItems`) reads nothing but the value.
  */
-export interface PresetOptionType extends SelectorOptionData {
+interface PresetOptionType extends SelectorOptionData {
   preset?: SessionResourcePreset;
 }
 
@@ -84,7 +84,7 @@ export const getUnavailableSlotNames = (
     ),
   );
 
-export type PresetUnavailableReason =
+type PresetUnavailableReason =
   | { kind: 'scoped'; resourceGroup: string }
   | { kind: 'missing-slots'; slots: string[] }
   | { kind: 'not-allocatable' };
@@ -153,7 +153,7 @@ export const presetUnavailableReasonText = (
   }
 };
 
-export interface ResourcePresetSelectProps {
+interface ResourcePresetSelectProps {
   /** Injected by `Form.Item`. */
   value?: string;
   onChange?: (value: string, options: PresetOptionType) => void;
@@ -192,8 +192,12 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   const { t } = useTranslation();
   const { token } = useTheme();
   const [isPendingUpdate, _startTransition] = useTransition();
-  const [controllableValue, setControllableValue] =
-    useControllableState_deprecated(selectProps);
+  // An undefined `value` leaves the select uncontrolled.
+  const [controllableValue, setControllableValue] = useControllableValue(
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
+  );
   const updateFetchKeyUnderTransition = () => {
     _startTransition(() => {
       updateFetchKeyThrottled();

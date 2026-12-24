@@ -1274,7 +1274,7 @@ export function isSendRequestErrorResponse(
 }
 
 /** `commit_status` of a session whose image commit is running. */
-export const COMMIT_STATUS_ONGOING = 'ongoing';
+const COMMIT_STATUS_ONGOING = 'ongoing';
 
 /**
  * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
@@ -1366,7 +1366,7 @@ const PROXY_REQUEST_TIMEOUT_ERROR_NAME = 'ProxyRequestTimeoutError';
  * @param request - Request configuration object
  * @returns Parsed response body or error object with status
  */
-export interface SendRequestConfig extends RequestInit {
+interface SendRequestConfig extends RequestInit {
   uri: string;
   method?: string;
 }
@@ -1408,15 +1408,22 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
+      // request.uri carries the proxy token and permit_key, so it is not
+      // repeated (#11956).
       const timeoutError = new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS / 1000} seconds.`,
+        { cause: e },
       );
       timeoutError.name = PROXY_REQUEST_TIMEOUT_ERROR_NAME;
       throw timeoutError;
     }
-    // Network errors or other exceptions
+    // fetch's TypeError can quote the request URL, which carries the proxy
+    // token and permit_key, so its message is not repeated (#11960).
     throw new Error(
-      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      e instanceof TypeError
+        ? 'Request failed: network error.'
+        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      { cause: e },
     );
   }
 }

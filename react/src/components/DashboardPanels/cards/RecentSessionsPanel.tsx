@@ -14,7 +14,8 @@ import { BAILink, BAISessionNodesV2 } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const PAGE_SIZE = 5;
+// Rows that fit, with the header and the pager, in the card's default three board rows (96px each).
+const PAGE_SIZE = 4;
 const ORDER_BY = [{ field: 'CREATED_AT' as const, direction: 'DESC' as const }];
 
 const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
@@ -51,6 +52,8 @@ const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
       {({ count, rows }) => (
         <BAISessionNodesV2
           sessionsFrgmt={rows}
+          // No `x`: the columns share the card's width and truncate instead of scrolling sideways.
+          scroll={{ x: undefined }}
           disableSorter
           loading={
             deferredPage.offset !== page.offset ||
@@ -78,6 +81,7 @@ const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
           }
           pagination={{
             pageSize: tablePaginationOption.pageSize,
+            showSizeChanger: false,
             current: tablePaginationOption.current,
             total: count,
             onChange: (current, pageSize) =>

@@ -72,9 +72,8 @@ vi.mock('../hooks/useAccessibleProjects', () => ({
   }),
 }));
 
-vi.mock('../hooks/reactQueryAlias', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../hooks/reactQueryAlias')>();
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
     useTanQuery: () => ({

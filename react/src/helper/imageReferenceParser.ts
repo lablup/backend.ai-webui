@@ -4,7 +4,7 @@
  */
 
 /** How the line was recognised. `blank` is a whitespace-only line. */
-export type ImageReferenceKind = 'ngc-url' | 'canonical' | 'blank';
+type ImageReferenceKind = 'ngc-url' | 'canonical' | 'blank';
 
 /** Machine code for why a line cannot be submitted. `null` means it can. */
 export type ImageReferenceReason =
@@ -20,7 +20,7 @@ export type ImageReferenceReason =
   | 'ngc_not_a_container'
   | 'ngc_url_unparseable';
 
-export interface ParsedReference {
+interface ParsedReference {
   kind: ImageReferenceKind;
   registryHost: string | null;
   /** Everything after the host. The project/name split happens on resolve. */

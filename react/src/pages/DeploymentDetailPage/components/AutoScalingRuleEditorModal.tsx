@@ -138,9 +138,8 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       { limit: CATALOG_FETCH_LIMIT },
     );
 
-  const presetNodes = React.useMemo(
-    () => _.compact(_.map(prometheusQueryPresets?.edges, (edge) => edge?.node)),
-    [prometheusQueryPresets],
+  const presetNodes = _.compact(
+    _.map(prometheusQueryPresets?.edges, (edge) => edge?.node),
   );
 
   const [conditionMode, setConditionMode] = useState<ConditionMode>(
@@ -163,9 +162,8 @@ const AutoScalingRuleEditorModalContent: React.FC<{
     ] || [],
   );
 
-  const selectedPreset = React.useMemo(
-    () => presetNodes.find((p) => p.entityId === selectedPresetId),
-    [presetNodes, selectedPresetId],
+  const selectedPreset = presetNodes.find(
+    (p) => p.entityId === selectedPresetId,
   );
 
   type PresetOption = {
@@ -175,26 +173,26 @@ const AutoScalingRuleEditorModalContent: React.FC<{
 
   // Group presets by category name for optgroup display.
   // Presets without a category are shown in a flat list at the end.
-  const presetOptions: BAISelectOption[] = React.useMemo(() => {
-    const sorted = _.orderBy(presetNodes, ['rank'], ['asc']);
-    const withCategory = sorted.filter((p) => p.category?.name);
-    const withoutCategory = sorted.filter((p) => !p.category?.name);
+  const sortedPresets = _.orderBy(presetNodes, ['rank'], ['asc']);
+  const withCategory = sortedPresets.filter((p) => p.category?.name);
+  const withoutCategory = sortedPresets.filter((p) => !p.category?.name);
 
-    const toOption = (preset: (typeof sorted)[number]): PresetOption => ({
-      label: preset.name,
-      value: preset.entityId,
-    });
+  const toOption = (preset: (typeof sortedPresets)[number]): PresetOption => ({
+    label: preset.name,
+    value: preset.entityId,
+  });
 
-    const grouped = _.groupBy(withCategory, (p) => p.category!.name);
-    const groupOptions = Object.entries(grouped).map(([catName, presets]) => ({
-      label: catName,
-      options: presets.map(toOption),
-    }));
+  const groupOptions = Object.entries(
+    _.groupBy(withCategory, (p) => p.category!.name),
+  ).map(([catName, presets]) => ({
+    label: catName,
+    options: presets.map(toOption),
+  }));
 
-    return withoutCategory.length > 0
+  const presetOptions: BAISelectOption[] =
+    withoutCategory.length > 0
       ? [...groupOptions, ...withoutCategory.map(toOption)]
       : groupOptions;
-  }, [presetNodes]);
 
   // Build initial form values from existing rule data
   const getInitialValues = (): Partial<AutoScalingRuleFormValues> => {

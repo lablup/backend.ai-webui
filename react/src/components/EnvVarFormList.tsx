@@ -8,6 +8,7 @@ import {
   FormItemProps,
   FormListProps,
 } from '../form-engine';
+import { isQuotedEnvValue } from '../helper/runtimeParameterArgs';
 import { usePopover } from '@lablup/ui-common/Popover';
 import {
   colorVars,
@@ -587,6 +588,18 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
                           'session.launcher.EnvironmentVariableValueRequired',
                         ),
                       },
+                      {
+                        warningOnly: true,
+                        validator: async (_rule, current) => {
+                          if (isQuotedEnvValue(String(current ?? ''))) {
+                            throw new Error(
+                              t(
+                                'session.launcher.EnvironmentVariableValueQuoted',
+                              ),
+                            );
+                          }
+                        },
+                      },
                     ]}
                     validateTrigger={['onChange', 'onBlur']}
                   >
@@ -631,7 +644,7 @@ const sensitivePatterns = [
   /OAUTH/i,
 ];
 
-export function isSensitiveEnv(key: string) {
+function isSensitiveEnv(key: string) {
   return _.some(sensitivePatterns, (pattern) => pattern.test(key));
 }
 

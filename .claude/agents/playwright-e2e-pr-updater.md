@@ -36,7 +36,7 @@ Check these before recording, and ask the user to fix them instead of running th
 Run the tests with video recording enabled:
 
 ```bash
-pnpm exec playwright test {testFile} --grep "{grep}" --project=chromium \
+pnpm exec playwright test {testFile} --grep "{grep}" --project='chromium*' \
   --video=on --reporter=list 2>&1
 ```
 

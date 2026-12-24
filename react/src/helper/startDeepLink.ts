@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-export interface StartDeepLinkData {
+interface StartDeepLinkData {
   url?: string;
   branch?: string;
 }

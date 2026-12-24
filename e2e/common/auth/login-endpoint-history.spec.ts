@@ -83,92 +83,73 @@ test.describe(
       await page.goto(webuiEndpoint);
     });
 
-    test('user can see the saved endpoints under the field when it is focused', async ({
+    test('user can browse, pick and delete saved endpoints under the endpoint field', async ({
       page,
     }) => {
       const input = await endpointField(page);
 
-      // Nothing is listed until the field takes focus.
-      await expect(deleteButton(page, SAVED_ENDPOINTS[0])).toBeHidden();
+      await test.step('open the list without moving the rest of the endpoint step', async () => {
+        // Nothing is listed until the field takes focus.
+        await expect(deleteButton(page, SAVED_ENDPOINTS[0])).toBeHidden();
+        const continueButton = page.getByTestId('login-endpoint-step-continue');
+        const before = {
+          login: await settledBoundingBox(continueButton),
+          input: await settledBoundingBox(input),
+        };
+        await input.focus();
+        // The list floats over the dialog, so opening it must not re-centre it.
+        // Reading the settled boxes also catches a shift that lands late.
+        await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
+        expect(await settledBoundingBox(continueButton)).toEqual(before.login);
+        expect(await settledBoundingBox(input)).toEqual(before.input);
+      });
 
-      await input.focus();
-      for (const endpoint of SAVED_ENDPOINTS) {
-        await expect(endpointRow(page, endpoint)).toBeVisible();
-        await expect(deleteButton(page, endpoint)).toBeVisible();
-      }
-    });
+      await test.step('see every saved endpoint with its delete button', async () => {
+        for (const endpoint of SAVED_ENDPOINTS) {
+          await expect(endpointRow(page, endpoint)).toBeVisible();
+          await expect(deleteButton(page, endpoint)).toBeVisible();
+        }
+      });
 
-    test('user can open the list without moving the rest of the endpoint step', async ({
-      page,
-    }) => {
-      const input = await endpointField(page);
-      const continueButton = page.getByTestId('login-endpoint-step-continue');
-      const before = {
-        login: await settledBoundingBox(continueButton),
-        input: await settledBoundingBox(input),
-      };
+      await test.step('move into the list with the arrow key and back with Escape', async () => {
+        await page.keyboard.press('ArrowDown');
+        await expect(input).not.toBeFocused();
+        await expect(
+          page.getByRole('listitem').getByRole('button').first(),
+        ).toBeFocused();
+        // Escape leaves the list for the field and closes it.
+        await page.keyboard.press('Escape');
+        await expect(input).toBeFocused();
+        await expect(deleteButton(page, SAVED_ENDPOINTS[0])).toBeHidden();
+      });
 
-      await input.focus();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
+      await test.step('fill the field by picking a saved endpoint', async () => {
+        await input.blur();
+        await input.focus();
+        await endpointRow(page, SAVED_ENDPOINTS[1]).click();
+        await expect(input).toHaveValue(SAVED_ENDPOINTS[1]);
+        // Picking a row closes the list.
+        await expect(deleteButton(page, SAVED_ENDPOINTS[1])).toBeHidden();
+      });
 
-      // The list floats over the dialog, so opening it must not re-centre it.
-      // Reading the settled boxes also catches a shift that lands late.
-      expect(await settledBoundingBox(continueButton)).toEqual(before.login);
-      expect(await settledBoundingBox(input)).toEqual(before.input);
-    });
+      await test.step('delete a saved endpoint without changing the field', async () => {
+        await input.fill('https://typed.example.com');
+        await input.blur();
+        await input.focus();
+        await deleteButton(page, SAVED_ENDPOINTS[1]).click();
+        await expect(endpointRow(page, SAVED_ENDPOINTS[1])).toBeHidden();
+        await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
+        await expect(endpointRow(page, SAVED_ENDPOINTS[2])).toBeVisible();
+        // The trash button must not also select its row.
+        await expect(input).toHaveValue('https://typed.example.com');
+      });
 
-    test('user can move from the field into the list with the arrow key', async ({
-      page,
-    }) => {
-      const input = await endpointField(page);
-      await input.focus();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
-
-      await page.keyboard.press('ArrowDown');
-      await expect(input).not.toBeFocused();
-      await expect(
-        page.getByRole('listitem').getByRole('button').first(),
-      ).toBeFocused();
-
-      // Escape leaves the list for the field and closes it.
-      await page.keyboard.press('Escape');
-      await expect(input).toBeFocused();
-      await expect(deleteButton(page, SAVED_ENDPOINTS[0])).toBeHidden();
-    });
-
-    test('user can fill the field by picking a saved endpoint', async ({
-      page,
-    }) => {
-      const input = await endpointField(page);
-      await input.focus();
-
-      await endpointRow(page, SAVED_ENDPOINTS[1]).click();
-
-      await expect(input).toHaveValue(SAVED_ENDPOINTS[1]);
-      // Picking a row closes the list.
-      await expect(deleteButton(page, SAVED_ENDPOINTS[1])).toBeHidden();
-    });
-
-    test('user can delete a saved endpoint without changing the field', async ({
-      page,
-    }) => {
-      const input = await endpointField(page);
-      await input.fill('https://typed.example.com');
-      await input.focus();
-
-      await deleteButton(page, SAVED_ENDPOINTS[1]).click();
-
-      await expect(endpointRow(page, SAVED_ENDPOINTS[1])).toBeHidden();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[2])).toBeVisible();
-      // The trash button must not also select its row.
-      await expect(input).toHaveValue('https://typed.example.com');
-
-      // The deletion is persisted, not just hidden.
-      await page.reload();
-      await (await endpointField(page)).focus();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
-      await expect(endpointRow(page, SAVED_ENDPOINTS[1])).toBeHidden();
+      await test.step('the deletion is persisted after a reload', async () => {
+        await page.reload();
+        await (await endpointField(page)).focus();
+        await expect(endpointRow(page, SAVED_ENDPOINTS[0])).toBeVisible();
+        await expect(endpointRow(page, SAVED_ENDPOINTS[1])).toBeHidden();
+      });
     });
   },
 );

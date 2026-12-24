@@ -1,35 +1,14 @@
 // spec: e2e/vfolder/file-upload.plan.md
-import { FolderExplorerModal } from '../../utils/classes/vfolder/FolderExplorerModal';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import {
-  loginAsUser,
-  navigateTo,
-  createVFolderAndVerify,
-  selectPropertyFilter,
-  clearAllFilters,
-} from '../../utils/test-util';
-import { test, expect, Page } from '@playwright/test';
+  createVFolderViaApi,
+  purgeFixtureVFoldersViaApi,
+} from '../../utils/api/vfolder';
+import { openFolderExplorerAsUser } from '../../utils/classes/vfolder/FolderExplorerModal';
+import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-const openFolderExplorer = async (
-  page: Page,
-  folderName: string,
-): Promise<FolderExplorerModal> => {
-  await navigateTo(page, 'data');
-  await clearAllFilters(page);
-  await selectPropertyFilter(page, 'Name', folderName);
-  const folderLink = page.getByRole('link', { name: folderName }).first();
-  await expect(folderLink).toBeVisible({ timeout: 15000 });
-  await folderLink.click();
-  const modal = new FolderExplorerModal(page);
-  await modal.waitForOpen();
-  await modal.verifyFileExplorerLoaded();
-  return modal;
-};
-
-// Not serial: single test — no ordering dependency.
 test.describe(
   'Drag-and-Drop File Upload',
   { tag: ['@critical', '@vfolder', '@functional'] },
@@ -39,6 +18,7 @@ test.describe(
     let tmpDir: string;
     let testFilePath: string;
     let uploadDir: string; // Directory to upload (contains the test file)
+    let folderId: string;
 
     test.beforeAll(async () => {
       // Create temporary directory and test file
@@ -53,44 +33,19 @@ test.describe(
         testFilePath,
         'This is a test file for drag and drop upload testing',
       );
+      folderId = await createVFolderViaApi(testFolderName, { project: true });
     });
 
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
-      await navigateTo(page, 'data');
+    test.afterAll(async () => {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      await purgeFixtureVFoldersViaApi([testFolderName]);
     });
 
-    test.afterAll(async ({ browser, request }) => {
-      test.setTimeout(180_000);
-      // Cleanup: delete VFolder
-      const context = await browser.newContext();
-      const page = await context.newPage();
-
-      await loginAsUser(page, request);
-
-      await cleanupVFolderSafely(page, testFolderName);
-
-      await context.close();
-
-      // Cleanup: delete temporary test files
-      try {
-        if (tmpDir && fs.existsSync(tmpDir)) {
-          fs.rmSync(tmpDir, { recursive: true, force: true });
-        }
-      } catch {
-        console.log(`Could not delete temporary directory ${tmpDir}`);
-      }
-    });
-
-    test('User can upload a file via drag and drop', async ({ page }) => {
-      // 1. Create a VFolder with Read & Write permissions
-      await createVFolderAndVerify(page, testFolderName);
-
-      // 2. Open the VFolder in FolderExplorerModal
-      const modal = await openFolderExplorer(page, testFolderName);
-
-      // 3. Verify file explorer loaded
-      await modal.verifyFileExplorerLoaded();
+    test('User can upload a file via drag and drop', async ({
+      page,
+      request,
+    }) => {
+      const modal = await openFolderExplorerAsUser(page, request, folderId);
 
       // 4. Drag a file onto the file explorer area.
       const fileName = path.basename(testFilePath);

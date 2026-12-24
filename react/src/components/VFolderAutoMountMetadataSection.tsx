@@ -33,7 +33,7 @@ type BuildActions = (
   disabledUnless: (permission: string) => BAINameActionCellAction['disabled'],
 ) => Array<BAINameActionCellAction>;
 
-export interface VFolderAutoMountMetadataSectionProps {
+interface VFolderAutoMountMetadataSectionProps {
   vfolderFrgmt: VFolderAutoMountMetadataSectionFragment$key;
 }
 

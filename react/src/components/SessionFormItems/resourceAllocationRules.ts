@@ -2,11 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  addNumberWithUnits,
-  compareNumberWithUnits,
-  convertToBinaryUnit,
-} from '../../helper';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
   MergedResourceLimits,
@@ -14,6 +9,11 @@ import type {
 } from '../../hooks/useResourceLimitAndRemaining';
 import type { Image } from '../ImageEnvironmentSelectFormItems';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
+import {
+  addNumberWithUnits,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export interface ResourceAllocationFormValue {
@@ -87,7 +87,7 @@ export const pickChangedResourceValues = <T extends Record<string, unknown>>(
 // minimum-required and the cpu / mem / accelerator items are visible.
 export type AllocationMode = 'free' | 'preset-only';
 
-export type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
+type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
 
 // The form as a handler sees it: the form engine has already written the
 // edited field when it calls the control's `onChange`.
@@ -195,7 +195,7 @@ export const resolveAcceleratorType = (
 const PSEUDO_PRESET_IDS = ['custom', 'minimum-required', 'auto-select'];
 
 /** D2 protects a preset's values; `custom`, `minimum-required`, `auto-select` and no label are not a preset. */
-export const isPresetId = (label: string | null | undefined): label is string =>
+const isPresetId = (label: string | null | undefined): label is string =>
   !!label && !PSEUDO_PRESET_IDS.includes(label);
 
 /** Free values follow the image and the group; a preset's values are its validator's (#10628). */
@@ -260,10 +260,7 @@ export const acceleratorTypeErrorTarget = (
 };
 
 /** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
-export const getPresetResourceFields = (
-  preset: ResourcePreset,
-  ctx: RuleContext,
-) => {
+const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
   const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
   const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
@@ -295,7 +292,7 @@ export const getPresetResourceFields = (
 };
 
 /** What `minimum-required` writes: the image minimum per slot; accelerator 0 when the image needs none. */
-export const getMinimumRequiredResourceFields = (
+const getMinimumRequiredResourceFields = (
   values: ResourceValues,
   ctx: RuleContext,
 ): ResourceFields => {
@@ -497,7 +494,7 @@ const findPresetOn = (
  * one the check-presets response lacks (scoped to another group), keeps its
  * label for the preset validator. Preset-only mode has no `custom`.
  */
-export const deriveAllocationPreset = (
+const deriveAllocationPreset = (
   values: ResourceValues,
   ctx: RuleContext,
   { valueEdited = false } = {},

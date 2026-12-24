@@ -1,545 +1,271 @@
 // spec: e2e/.agent-output/test-plan-start-dashboard.md
 // scenarios: 10 (Agent Stats Widget), 11 (Recently Created Sessions Widget), and the
 // admin dashboard entry. Split from e2e/project/dashboard/dashboard.spec.ts.
+// The admin dashboard boots slowly, so one test walks every card it can share.
 import { WIDGET_TIMEOUT, waitForGraphQL } from '../../utils/dashboard-util';
-import {
-  loginAsAdmin,
-  navigateTo,
-  webServerEndpoint,
-} from '../../utils/test-util';
+import { loginAsAdmin, webServerEndpoint } from '../../utils/test-util';
 import { test, expect, request, type Page } from '@playwright/test';
+
+type Card = { title: string; key: string };
+const SESSION_LAUNCHES: Card = {
+  title: 'Session Launches',
+  key: 'sessionLaunches',
+};
+const RECENT_SESSIONS: Card = {
+  title: 'Recently Created Sessions',
+  key: 'recentlyCreatedSession',
+};
+const TOP_FAILURE_CAUSES: Card = {
+  title: 'Audit Log: Top Failure Causes',
+  key: 'topFailureCauses',
+};
+const PROJECT_ALLOCATIONS: Card = {
+  title: 'Resource Allocation by Project',
+  key: 'projectAllocations',
+};
+
+// Whether a board write puts the card `key` on the admin page's active board.
+function writeShowsCard(value: unknown, key: string): boolean | undefined {
+  if (typeof value === 'string') {
+    try {
+      return writeShowsCard(JSON.parse(value), key);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!value || typeof value !== 'object') return undefined;
+  const page = (value as any).dashboard?.admin;
+  if (page && Array.isArray(page.boards)) {
+    const board =
+      page.boards.find((b: any) => b.id === page.active) ?? page.boards[0];
+    return (board?.panels ?? []).some((p: any) => p.key === key);
+  }
+  for (const child of Object.values(value)) {
+    const shows = writeShowsCard(child, key);
+    if (shows !== undefined) return shows;
+  }
+  return undefined;
+}
+
+/**
+ * Shows or hides `cards` from the edit sider (personal userConfig) in one
+ * board write, and returns the cards it toggled so a test can undo them.
+ */
+async function setCardsShown(
+  page: Page,
+  cards: Array<Card>,
+  shown: boolean,
+): Promise<Array<Card>> {
+  const dashboardBar = page.getByTestId('dashboard-filter-bar');
+  await dashboardBar.getByRole('button', { name: 'Edit' }).click();
+  const checkboxOf = (card: Card) =>
+    page.getByRole('checkbox', { name: card.title, exact: true });
+  const toggled: Array<Card> = [];
+  for (const card of cards) {
+    await expect(checkboxOf(card)).toBeVisible({ timeout: WIDGET_TIMEOUT });
+    if ((await checkboxOf(card).isChecked()) !== shown) toggled.push(card);
+  }
+  // The board write is debounced; wait for it so a restore is not lost.
+  const saved =
+    toggled.length > 0
+      ? waitForGraphQL(
+          page,
+          'useAppConfigMyUpsertMutation',
+          (variables) =>
+            toggled.every(
+              (card) => writeShowsCard(variables, card.key) === shown,
+            ),
+          10_000,
+        ).catch((error: Error) => {
+          if (error.name !== 'TimeoutError') throw error;
+        })
+      : undefined;
+  try {
+    for (const card of toggled) await checkboxOf(card).click();
+    await dashboardBar.getByRole('button', { name: 'Close' }).click();
+  } finally {
+    await saved;
+  }
+  return toggled;
+}
+
+const boardItem = (page: Page, title: string) =>
+  page.locator('.uic-board-item').filter({
+    has: page.getByRole('heading', { name: title, exact: true }),
+  });
+
+// A login with an unknown account is recorded as a failed `authorize`
+// ("Log in") entry, so the failure-causes card always has a cause to show.
+const FAILED_LOGIN_REASON =
+  'Credential/signature mismatch. (User credential mismatch.)';
+async function recordFailedLogin() {
+  const api = await request.newContext({ baseURL: webServerEndpoint });
+  try {
+    const res = await api.post('/server/login', {
+      data: {
+        username: `e2e-no-such-user-${Date.now()}@lablup.com`,
+        password: 'e2e-wrong-password',
+      },
+    });
+    expect(res.status()).toBe(401);
+  } finally {
+    await api.dispose();
+  }
+}
 
 test.describe(
   'Dashboard Page',
   { tag: ['@regression', '@dashboard', '@functional'] },
   () => {
-    // -----------------------------------------------------------------------
-    // 10. Agent Stats Widget (Admin Only)
-    // -----------------------------------------------------------------------
-    test.describe(
-      'Agent Stats Widget',
-      { tag: ['@requires-manager-v25.15'] },
-      () => {
-        test.beforeEach(async ({ page, request }) => {
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'admin/dashboard');
+    // Cards this test showed, hidden again afterwards; Session Launches is a
+    // superadmin default and stays shown, since hiding it races other runs.
+    let addedCards: Array<Card> = [];
+    test.afterEach(async ({ page }) => {
+      const cards = addedCards.splice(0);
+      if (cards.length > 0) await setCardsShown(page, cards, false);
+    });
+
+    test(
+      'Admin can reach the admin dashboard and use its Agent Stats, Session Launches, Recently Created Sessions and Audit Log cards',
+      { tag: ['@requires-manager-v26.3'] },
+      async ({ page, request }) => {
+        test.setTimeout(240_000);
+        // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
+        await page.addInitScript(() => {
+          for (const tour of ['back_to_user_view', 'back_to_admin_settings']) {
+            localStorage.setItem(
+              `backendaiwebui.settings.user.has_opened_tour_${tour}`,
+              'true',
+            );
+          }
+        });
+        await recordFailedLogin();
+        const widget = page
+          .locator('.uic-board-item')
+          .filter({ hasText: 'Agent Statistics' });
+        const sideNav = page.getByRole('navigation', {
+          name: 'Side navigation',
         });
 
-        test('Admin can view cluster-level resource statistics in the Agent Stats widget', async ({
-          page,
-        }) => {
-          // The widget ships with manager 25.15 (see the tag).
-          const widget = page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Agent Statistics' });
+        await test.step('the legacy admin dashboard URL redirects to the admin dashboard', async () => {
+          await loginAsAdmin(page, request, { path: 'admin-dashboard' });
+          await expect(page).toHaveURL(/\/admin\/dashboard\/?$/, {
+            timeout: WIDGET_TIMEOUT,
+          });
           await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        });
 
-          // 2. Verify a "Used" / "Free" segmented toggle is present.
-          // `AgentStats.tsx` renders Astryx `SegmentedControl`
-          // (`role="radiogroup"`, `label="Used/Free"`, composed from the two
-          // option labels).
+        await test.step('the admin sidebar Dashboard entry opens the admin dashboard', async () => {
+          await sideNav
+            .getByRole('link', { name: 'Users', exact: true })
+            .click();
+          await expect(page).toHaveURL(/\/admin\/users/);
+          await sideNav
+            .getByRole('link', { name: 'Dashboard', exact: true })
+            .click();
+          await expect(page).toHaveURL(/\/admin\/dashboard\/?$/);
+          await expect(page.getByTestId('dashboard-filter-bar')).toBeVisible({
+            timeout: WIDGET_TIMEOUT,
+          });
+          await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        });
+
+        await test.step('the Used/Free toggle switches the Agent Stats view', async () => {
+          // `AgentStats.tsx` renders Astryx `SegmentedControl` (`role="radiogroup"`).
           const segmentedControl = widget.getByRole('radiogroup', {
             name: 'Used/Free',
           });
           await expect(segmentedControl).toBeVisible();
-
-          // 3. Click the "Free" segment and verify it becomes selected
           await segmentedControl.getByRole('radio', { name: 'Free' }).click();
           await expect(
             segmentedControl.getByRole('radio', { name: 'Free' }),
           ).toBeChecked();
-
-          // 4. Click the "Used" segment and verify it becomes selected
           await segmentedControl.getByRole('radio', { name: 'Used' }).click();
           await expect(
             segmentedControl.getByRole('radio', { name: 'Used' }),
           ).toBeChecked();
         });
 
-        test('Admin can refresh the dashboard and the Agent Stats widget keeps rendering', async ({
-          page,
-        }) => {
-          const widget = page
-            .locator('.uic-board-item')
-            .filter({ hasText: 'Agent Statistics' });
-          await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-          // 2. Click the dashboard's refresh button (cards have none of their own)
-          const refreshButton = page
+        await test.step('the Agent Stats widget keeps rendering after the dashboard Refresh', async () => {
+          // Cards have no refresh of their own.
+          await page
             .getByTestId('dashboard-filter-bar')
-            .getByRole('button', { name: 'Refresh', exact: true });
-          await refreshButton.click();
-
-          // 3. Verify the widget still renders after refresh (no error state)
+            .getByRole('button', { name: 'Refresh', exact: true })
+            .click();
           await expect(widget).toBeVisible();
         });
-      },
-    );
 
-    // -----------------------------------------------------------------------
-    // Admin Dashboard Entry (sidebar menu and legacy /admin-dashboard URL)
-    // -----------------------------------------------------------------------
-    test.describe(
-      'Admin Dashboard Entry',
-      { tag: ['@requires-manager-v25.15'] },
-      () => {
-        test.beforeEach(async ({ page }) => {
-          // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
-          await page.addInitScript(() => {
-            for (const tour of [
-              'back_to_user_view',
-              'back_to_admin_settings',
-            ]) {
-              localStorage.setItem(
-                `backendaiwebui.settings.user.has_opened_tour_${tour}`,
-                'true',
-              );
-            }
-          });
-        });
-
-        test('Admin can open the admin dashboard from the admin sidebar menu', async ({
+        const toggled = await setCardsShown(
           page,
-          request,
-        }) => {
-          // 1. Login as admin and open another admin page
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'admin/users');
+          [SESSION_LAUNCHES, RECENT_SESSIONS, TOP_FAILURE_CAUSES],
+          true,
+        );
+        addedCards = toggled.filter((card) => card !== SESSION_LAUNCHES);
 
-          // 2. Click the "Dashboard" entry in the admin side navigation
-          const sideNav = page.getByRole('navigation', {
-            name: 'Side navigation',
+        await test.step('Session Launches shows the launch outcomes and queue waits', async () => {
+          // Scroll: a saved board puts the card last.
+          const launches = page.locator('.uic-board-item').filter({
+            has: page.getByText(SESSION_LAUNCHES.title, { exact: true }),
           });
-          await sideNav
-            .getByRole('link', { name: 'Dashboard', exact: true })
-            .click();
-
-          // 3. Verify the URL and the superadmin board
-          await expect(page).toHaveURL(/\/admin\/dashboard\/?$/);
-          await expect(page.getByTestId('dashboard-filter-bar')).toBeVisible({
-            timeout: WIDGET_TIMEOUT,
-          });
-          await expect(
-            page
-              .locator('.uic-board-item')
-              .filter({ hasText: 'Agent Statistics' }),
-          ).toBeVisible({ timeout: WIDGET_TIMEOUT });
-        });
-
-        test('Admin is redirected from the legacy admin dashboard URL to the admin dashboard', async ({
-          page,
-          request,
-        }) => {
-          // 1. Login as admin and open the legacy /admin-dashboard URL
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'admin-dashboard');
-
-          // 2. Verify the redirect and the superadmin board
-          await expect(page).toHaveURL(/\/admin\/dashboard\/?$/, {
-            timeout: WIDGET_TIMEOUT,
-          });
-          await expect(
-            page
-              .locator('.uic-board-item')
-              .filter({ hasText: 'Agent Statistics' }),
-          ).toBeVisible({ timeout: WIDGET_TIMEOUT });
-        });
-      },
-    );
-
-    // -----------------------------------------------------------------------
-    // Session Launches Widget (superadmin only)
-    // -----------------------------------------------------------------------
-    test.describe('Session Launches Widget', () => {
-      // A superadmin board shows the card by default, so show it if this
-      // account's board hides it and leave it shown: hiding it again would race
-      // with a concurrent copy of this test on the same personal board.
-      const showCard = async (page: Page) => {
-        const dashboardBar = page.getByTestId('dashboard-filter-bar');
-        await dashboardBar.getByRole('button', { name: 'Edit' }).click();
-        const checkbox = page.getByRole('checkbox', {
-          name: 'Session Launches',
-          exact: true,
-        });
-        await expect(checkbox).toBeVisible({ timeout: WIDGET_TIMEOUT });
-        if (!(await checkbox.isChecked())) {
-          // The board write is debounced; wait for the one that adds the card.
-          const saved = waitForGraphQL(
-            page,
-            'useAppConfigMyUpsertMutation',
-            (variables) =>
-              /\\?"key\\?":\\?"sessionLaunches\\?"/.test(
-                JSON.stringify(variables),
-              ),
-            10_000,
-          );
-          try {
-            await checkbox.click();
-            await dashboardBar.getByRole('button', { name: 'Close' }).click();
-          } catch (error) {
-            await saved.catch(() => {});
-            throw error;
-          }
-          await saved;
-        } else {
-          await dashboardBar.getByRole('button', { name: 'Close' }).click();
-        }
-      };
-
-      test.beforeEach(async ({ page, request }) => {
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'admin/dashboard');
-        await showCard(page);
-      });
-
-      test('Admin can view the Session Launches card on the superadmin dashboard', async ({
-        page,
-      }) => {
-        // 1. Locate the "Session Launches" card (scroll: a saved board puts it last)
-        const widget = page.locator('.uic-board-item').filter({
-          has: page.getByText('Session Launches', { exact: true }),
-        });
-        await widget.scrollIntoViewIfNeeded({ timeout: WIDGET_TIMEOUT });
-        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-        // 2. Verify the launch outcome counts and the queue wait stats
-        for (const label of [
-          'Started',
-          'Cancelled',
-          'Error',
-          'Pending',
-          'Mean queue wait (scheduled)',
-          'Median queue wait (scheduled)',
-        ]) {
-          await expect(widget.getByText(label, { exact: true })).toBeVisible({
-            timeout: WIDGET_TIMEOUT,
-          });
-        }
-      });
-    });
-
-    // -----------------------------------------------------------------------
-    // Resource Allocation by Project Widget (superadmin only)
-    // -----------------------------------------------------------------------
-    test.describe(
-      'Resource Allocation by Project Widget',
-      { tag: ['@requires-manager-v26.9'] },
-      () => {
-        const CARD_TITLE = 'Resource Allocation by Project';
-        const CARD_KEY = 'projectAllocations';
-        // Whether a board write puts the card on the admin page's active board.
-        const writeShowsCard = (value: unknown): boolean | undefined => {
-          if (typeof value === 'string') {
-            try {
-              return writeShowsCard(JSON.parse(value));
-            } catch {
-              return undefined;
-            }
-          }
-          if (!value || typeof value !== 'object') return undefined;
-          const page = (value as any).dashboard?.admin;
-          if (page && Array.isArray(page.boards)) {
-            const board =
-              page.boards.find((b: any) => b.id === page.active) ??
-              page.boards[0];
-            return (board?.panels ?? []).some((p: any) => p.key === CARD_KEY);
-          }
-          for (const child of Object.values(value)) {
-            const shows = writeShowsCard(child);
-            if (shows !== undefined) return shows;
-          }
-          return undefined;
-        };
-        // The card is hidden on a new superadmin board, so the test adds it from
-        // the edit sider (personal userConfig) and hides it again afterwards.
-        let addedCard = false;
-        const setCardShown = async (page: Page, shown: boolean) => {
-          const dashboardBar = page.getByTestId('dashboard-filter-bar');
-          await dashboardBar.getByRole('button', { name: 'Edit' }).click();
-          const checkbox = page.getByRole('checkbox', {
-            name: CARD_TITLE,
-            exact: true,
-          });
-          await expect(checkbox).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          const wasShown = await checkbox.isChecked();
-          // Wait for the board write so the afterEach restore is not lost.
-          const saved =
-            wasShown !== shown
-              ? waitForGraphQL(
-                  page,
-                  'useAppConfigMyUpsertMutation',
-                  (variables) => writeShowsCard(variables) === shown,
-                  10_000,
-                ).catch((error: Error) => {
-                  if (error.name !== 'TimeoutError') throw error;
-                })
-              : undefined;
-          try {
-            if (wasShown !== shown) await checkbox.click();
-            await dashboardBar.getByRole('button', { name: 'Close' }).click();
-          } finally {
-            await saved;
-          }
-          return wasShown;
-        };
-
-        test.beforeEach(async ({ page, request }) => {
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'admin/dashboard');
-        });
-
-        test.afterEach(async ({ page }) => {
-          if (addedCard) await setCardShown(page, false);
-          addedCard = false;
-        });
-
-        test('Admin can add the Resource Allocation by Project card and see each project used against its limit', async ({
-          page,
-        }) => {
-          // 1. Add the card from the edit sider
-          addedCard = !(await setCardShown(page, true));
-
-          // 2. Locate the card (scroll: a saved board may put it last)
-          const widget = page.locator('.uic-board-item').filter({
-            has: page.getByRole('heading', { name: CARD_TITLE, exact: true }),
-          });
-          await widget.scrollIntoViewIfNeeded({ timeout: WIDGET_TIMEOUT });
-          await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-          // 3. Verify the Project / CPU / RAM columns
-          const table = widget.getByRole('table');
-          await expect(table).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          for (const column of ['Project', 'CPU', 'RAM']) {
+          await launches.scrollIntoViewIfNeeded({ timeout: WIDGET_TIMEOUT });
+          await expect(launches).toBeVisible({ timeout: WIDGET_TIMEOUT });
+          for (const label of [
+            'Started',
+            'Cancelled',
+            'Error',
+            'Pending',
+            'Mean queue wait (scheduled)',
+            'Median queue wait (scheduled)',
+          ]) {
             await expect(
-              table.getByRole('columnheader', { name: column, exact: true }),
-            ).toBeVisible();
+              launches.getByText(label, { exact: true }),
+            ).toBeVisible({ timeout: WIDGET_TIMEOUT });
           }
-
-          // 4. Verify a project row shows "used / limit" (or "used / Unlimited")
-          // in both its CPU and memory cells
-          const usedOverLimit = /\S+ \/ (Unlimited|\S+)/;
-          const firstRow = table
-            .getByRole('row')
-            .filter({ has: page.getByRole('cell') })
-            .first();
-          await expect(firstRow).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          await expect(firstRow.getByRole('cell').first()).not.toBeEmpty();
-          await expect(firstRow.getByRole('cell').nth(1)).toContainText(
-            usedOverLimit,
-            { timeout: WIDGET_TIMEOUT },
-          );
-          await expect(firstRow.getByRole('cell').nth(2)).toContainText(
-            usedOverLimit,
-            { timeout: WIDGET_TIMEOUT },
-          );
         });
-      },
-    );
 
-    // -----------------------------------------------------------------------
-    // 11. Recently Created Sessions Widget
-    // -----------------------------------------------------------------------
-    test.describe('Recently Created Sessions Widget', () => {
-      // The card is hidden on a new superadmin board, so each test shows it
-      // from the edit sider and hides it again when it was not there before.
-      let addedCard = false;
-      const setCardShown = async (page: Page, shown: boolean) => {
-        const dashboardBar = page.getByTestId('dashboard-filter-bar');
-        await dashboardBar.getByRole('button', { name: 'Edit' }).click();
-        const checkbox = page.getByRole('checkbox', {
-          name: 'Recently Created Sessions',
-          exact: true,
-        });
-        await expect(checkbox).toBeVisible({ timeout: WIDGET_TIMEOUT });
-        const wasShown = await checkbox.isChecked();
-        if (wasShown !== shown) await checkbox.click();
-        await dashboardBar.getByRole('button', { name: 'Close' }).click();
-        return wasShown;
-      };
-
-      test.beforeEach(async ({ page, request }) => {
-        await loginAsAdmin(page, request);
-        await navigateTo(page, 'admin/dashboard');
-        addedCard = !(await setCardShown(page, true));
-      });
-
-      test.afterEach(async ({ page }) => {
-        if (addedCard) await setCardShown(page, false);
-      });
-
-      test('Admin can view the recently created sessions list on the superadmin dashboard', async ({
-        page,
-      }) => {
-        // 1. Locate the "Recently Created Sessions" widget
-        const widget = page
+        const recentWidget = page
           .locator('.uic-board-item')
-          .filter({ hasText: 'Recently Created Sessions' });
-        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-        // 2. Verify the sessions table is displayed. A card shown from the sider
-        // fetches its sessions only then, and the domain query can take seconds.
-        await expect(widget.getByRole('table')).toBeVisible({
-          timeout: WIDGET_TIMEOUT,
-        });
-      });
-
-      test('Admin can refresh the dashboard and the Recently Created Sessions widget keeps rendering', async ({
-        page,
-      }) => {
-        // 1. Locate the "Recently Created Sessions" widget
-        const widget = page
-          .locator('.uic-board-item')
-          .filter({ hasText: 'Recently Created Sessions' });
-        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-        // 2. Click the dashboard's refresh button (cards have none of their own)
-        const refreshButton = page
-          .getByTestId('dashboard-filter-bar')
-          .getByRole('button', { name: 'Refresh', exact: true });
-        await refreshButton.click();
-
-        // 3. Verify the widget still renders after refresh
-        await expect(widget.getByRole('table')).toBeVisible({
-          timeout: WIDGET_TIMEOUT,
-        });
-      });
-    });
-
-    // -----------------------------------------------------------------------
-    // Audit Log: Top Failure Causes Widget
-    // -----------------------------------------------------------------------
-    // The card reads adminAuditLogsV2 (manager 26.3.0).
-    test.describe(
-      'Audit Log Top Failure Causes Widget',
-      { tag: ['@requires-manager-v26.3'] },
-      () => {
-        // Both tests toggle the same card on the shared admin board.
-        test.describe.configure({ mode: 'serial' });
-        const CARD_TITLE = 'Audit Log: Top Failure Causes';
-        const CARD_KEY = 'topFailureCauses';
-        // Whether a board write puts the card on the admin page's active board.
-        const writeShowsCard = (value: unknown): boolean | undefined => {
-          if (typeof value === 'string') {
-            try {
-              return writeShowsCard(JSON.parse(value));
-            } catch {
-              return undefined;
-            }
-          }
-          if (!value || typeof value !== 'object') return undefined;
-          const page = (value as any).dashboard?.admin;
-          if (page && Array.isArray(page.boards)) {
-            const board =
-              page.boards.find((b: any) => b.id === page.active) ??
-              page.boards[0];
-            return (board?.panels ?? []).some((p: any) => p.key === CARD_KEY);
-          }
-          for (const child of Object.values(value)) {
-            const shows = writeShowsCard(child);
-            if (shows !== undefined) return shows;
-          }
-          return undefined;
-        };
-        // A stored board may hide the card, so each test shows it from the
-        // edit sider (personal userConfig) and hides it again afterwards.
-        let addedCard = false;
-        const setCardShown = async (page: Page, shown: boolean) => {
-          const dashboardBar = page.getByTestId('dashboard-filter-bar');
-          await dashboardBar.getByRole('button', { name: 'Edit' }).click();
-          const checkbox = page.getByRole('checkbox', {
-            name: CARD_TITLE,
-            exact: true,
+          .filter({ hasText: RECENT_SESSIONS.title });
+        await test.step('Recently Created Sessions lists sessions', async () => {
+          await expect(recentWidget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+          // A card shown from the sider fetches its sessions only then.
+          await expect(recentWidget.getByRole('table')).toBeVisible({
+            timeout: WIDGET_TIMEOUT,
           });
-          await expect(checkbox).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          const wasShown = await checkbox.isChecked();
-          // Wait for the board write so the afterEach restore is not lost.
-          const saved =
-            wasShown !== shown
-              ? waitForGraphQL(
-                  page,
-                  'useAppConfigMyUpsertMutation',
-                  (variables) => writeShowsCard(variables) === shown,
-                  10_000,
-                ).catch((error: Error) => {
-                  if (error.name !== 'TimeoutError') throw error;
-                })
-              : undefined;
-          try {
-            if (wasShown !== shown) await checkbox.click();
-            await dashboardBar.getByRole('button', { name: 'Close' }).click();
-          } finally {
-            await saved;
-          }
-          return wasShown;
-        };
-        const failureCausesWidget = (page: Page) =>
-          page.locator('.uic-board-item').filter({
-            has: page.getByRole('heading', { name: CARD_TITLE, exact: true }),
+        });
+
+        await test.step('Recently Created Sessions keeps rendering after the dashboard Refresh', async () => {
+          await page
+            .getByTestId('dashboard-filter-bar')
+            .getByRole('button', { name: 'Refresh', exact: true })
+            .click();
+          await expect(recentWidget.getByRole('table')).toBeVisible({
+            timeout: WIDGET_TIMEOUT,
           });
-        // A login with an unknown account is recorded as a failed `authorize`
-        // ("Log in") entry, so the card always has a cause to show.
-        const FAILED_LOGIN_REASON =
-          'Credential/signature mismatch. (User credential mismatch.)';
-        const recordFailedLogin = async () => {
-          const api = await request.newContext({ baseURL: webServerEndpoint });
-          try {
-            const res = await api.post('/server/login', {
-              data: {
-                username: `e2e-no-such-user-${Date.now()}@lablup.com`,
-                password: 'e2e-wrong-password',
-              },
-            });
-            expect(res.status()).toBe(401);
-          } finally {
-            await api.dispose();
-          }
-        };
-        const failedLoginRow = (page: Page) =>
-          failureCausesWidget(page)
-            .getByRole('row')
-            .filter({ has: page.getByRole('button', { name: 'Log in' }) })
-            .filter({ hasText: FAILED_LOGIN_REASON });
-
-        test.beforeEach(async ({ page, request }) => {
-          await recordFailedLogin();
-          await loginAsAdmin(page, request);
-          await navigateTo(page, 'admin/dashboard');
-          addedCard = !(await setCardShown(page, true));
         });
 
-        test.afterEach(async ({ page }) => {
-          if (addedCard) await setCardShown(page, false);
-        });
-
-        test('Admin can view the Audit Log Top Failure Causes card on the superadmin dashboard', async ({
-          page,
-        }) => {
-          // 1. Locate the card and its table
-          const widget = failureCausesWidget(page);
-          await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          const table = widget.getByRole('table');
+        const failureCauses = boardItem(page, TOP_FAILURE_CAUSES.title);
+        const failedLoginRow = failureCauses
+          .getByRole('row')
+          .filter({ has: page.getByRole('button', { name: 'Log in' }) })
+          .filter({ hasText: FAILED_LOGIN_REASON });
+        await test.step('the Audit Log Top Failure Causes card lists the recorded failed login', async () => {
+          await failureCauses.scrollIntoViewIfNeeded({
+            timeout: WIDGET_TIMEOUT,
+          });
+          await expect(failureCauses).toBeVisible({ timeout: WIDGET_TIMEOUT });
+          const table = failureCauses.getByRole('table');
           await expect(table).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-          // 2. Verify the Action / Reason / Count / Share columns
           for (const column of ['Action', 'Reason', 'Count', 'Share']) {
             await expect(
               table.getByRole('columnheader', { name: column, exact: true }),
             ).toBeVisible();
           }
-
-          // 3. Verify the failed login recorded before the test is listed
-          await expect(failedLoginRow(page)).toBeVisible({
-            timeout: WIDGET_TIMEOUT,
-          });
+          await expect(failedLoginRow).toBeVisible({ timeout: WIDGET_TIMEOUT });
         });
 
-        test('Admin can open and close the failed entries of an action from the Top Failure Causes card', async ({
-          page,
-        }) => {
-          // 1. Click the failed login cause and verify its failed entries modal
-          const row = failedLoginRow(page);
-          await expect(row).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          await row.getByRole('button', { name: 'Log in' }).click();
+        await test.step('the failure cause opens and closes its failed entries', async () => {
+          await failedLoginRow.getByRole('button', { name: 'Log in' }).click();
           const modal = page.getByRole('dialog', {
             name: 'Failed entries: Log in',
           });
@@ -550,11 +276,54 @@ test.describe(
               .filter({ hasText: FAILED_LOGIN_REASON })
               .first(),
           ).toBeVisible({ timeout: WIDGET_TIMEOUT });
-
-          // 2. Close the modal and verify it disappears
           await modal.getByRole('button', { name: 'Close' }).click();
           await expect(modal).toBeHidden();
         });
+      },
+    );
+
+    // -----------------------------------------------------------------------
+    // Resource Allocation by Project Widget (superadmin only)
+    // -----------------------------------------------------------------------
+    test(
+      'Admin can add the Resource Allocation by Project card and see each project used against its limit',
+      { tag: ['@requires-manager-v26.9'] },
+      async ({ page, request }) => {
+        await loginAsAdmin(page, request, { path: 'admin/dashboard' });
+        // 1. Add the card from the edit sider
+        addedCards = await setCardsShown(page, [PROJECT_ALLOCATIONS], true);
+
+        // 2. Locate the card (scroll: a saved board may put it last)
+        const widget = boardItem(page, PROJECT_ALLOCATIONS.title);
+        await widget.scrollIntoViewIfNeeded({ timeout: WIDGET_TIMEOUT });
+        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+
+        // 3. Verify the Project / CPU / RAM columns
+        const table = widget.getByRole('table');
+        await expect(table).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        for (const column of ['Project', 'CPU', 'RAM']) {
+          await expect(
+            table.getByRole('columnheader', { name: column, exact: true }),
+          ).toBeVisible();
+        }
+
+        // 4. Verify a project row shows "used / limit" (or "used / Unlimited")
+        // in both its CPU and memory cells
+        const usedOverLimit = /\S+ \/ (Unlimited|\S+)/;
+        const firstRow = table
+          .getByRole('row')
+          .filter({ has: page.getByRole('cell') })
+          .first();
+        await expect(firstRow).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        await expect(firstRow.getByRole('cell').first()).not.toBeEmpty();
+        await expect(firstRow.getByRole('cell').nth(1)).toContainText(
+          usedOverLimit,
+          { timeout: WIDGET_TIMEOUT },
+        );
+        await expect(firstRow.getByRole('cell').nth(2)).toContainText(
+          usedOverLimit,
+          { timeout: WIDGET_TIMEOUT },
+        );
       },
     );
   },

@@ -1,0 +1,23 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+*/
+
+/* `isLocked`: a film over the editor says its text takes no input. It shows
+   after 150 ms, so a check that ends at once does not flash it. */
+.bai-code-editor--locked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--color-background-surface);
+  opacity: 0.6;
+  cursor: progress;
+  animation: bai-code-editor-locked 120ms ease-out 150ms both;
+}
+
+@keyframes bai-code-editor-locked {
+  from {
+    opacity: 0;
+  }
+}

@@ -2,12 +2,7 @@
 // admin console half is in e2e/admin/session/admin-user-select-scope-by-role.spec.ts.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
 import { getE2EDomainName } from '../../utils/e2e-scope';
-import {
-  loginAsUser,
-  logout,
-  navigateTo,
-  userInfo,
-} from '../../utils/test-util';
+import { loginAsUser, userInfo } from '../../utils/test-util';
 import {
   recordUserSelectOperations,
   searchAndPickUser,
@@ -151,14 +146,11 @@ test.describe(
         request,
       }) => {
         const operations = recordUserSelectOperations(page);
-        await loginAsUser(page, request, { fresh: true });
-        // Seeded before a fresh login so the new project is in the user's
-        // project list.
+        // Seeded before the app boots, so the new project and role are loaded.
         await seedProject();
-        await logout(page);
-        await loginAsUser(page, request, { fresh: true });
-
-        await navigateTo(page, `project/${projectName}/admin/session`);
+        await loginAsUser(page, request, {
+          path: `project/${projectName}/admin/session`,
+        });
         await page.getByRole('combobox', { name: 'Search filters' }).click();
         await page.getByRole('option', { name: 'Owner', exact: true }).click();
 

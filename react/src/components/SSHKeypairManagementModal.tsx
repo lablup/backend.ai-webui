@@ -5,7 +5,6 @@
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation, useTanQuery } from '../hooks/reactQueryAlias';
 import BAIFormItem from './BAIFormItem';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,6 +12,8 @@ import {
   BAIModalProps,
   BAITextArea,
   useErrorMessageResolver,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';

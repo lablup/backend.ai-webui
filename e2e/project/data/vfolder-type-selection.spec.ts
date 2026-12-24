@@ -1,5 +1,9 @@
+import {
+  findVFolderIdViaApi,
+  listVFolderAutoMountsViaApi,
+  purgeFixtureVFoldersViaApi,
+} from '../../utils/api/vfolder';
 import { FolderCreationModal } from '../../utils/classes/vfolder/FolderCreationModal';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import {
   getVFolderRow,
   loginAsUser,
@@ -44,22 +48,19 @@ test.describe(
   'VFolder ownership by page context',
   { tag: ['@vfolder', '@functional'] },
   () => {
-    // #10501: Auto Mount folders are personal, so the Data page offers the
-    // mode only while the personal project is selected.
+    // A folder created in the personal project can auto-mount into every
+    // session of the user (USER scope); in a general project, PROJECT scope.
     test.describe(
-      'Auto Mount availability by project (Data page)',
+      'Auto-mount scope by project (Data page)',
       { tag: ['@regression', '@requires-manager-v26.9'] },
       () => {
         let folderName: string;
         let sharedProject: string;
-        let personalProjectSlug: string | undefined;
 
         test.beforeEach(async ({ page, request }, testInfo) => {
-          folderName = `.e2e-test-personal-automount-${Date.now()}-${testInfo.workerIndex}`;
-          personalProjectSlug = undefined;
+          folderName = `e2e-test-personal-automount-${Date.now()}-${testInfo.workerIndex}`;
           sharedProject = '';
-          await loginAsUser(page, request);
-          await navigateTo(page, 'data');
+          await loginAsUser(page, request, { path: 'data' });
           sharedProject = (
             await page
               .getByRole('button', { name: 'Select Project' })
@@ -68,54 +69,85 @@ test.describe(
         });
 
         test.afterEach(async ({ page }) => {
-          if (personalProjectSlug) {
-            await cleanupVFolderSafely(
-              page,
-              folderName,
-              `project/${personalProjectSlug}/data`,
-            );
-          }
-          // Leave the user on the shared project the other specs expect.
+          await purgeFixtureVFoldersViaApi([folderName]);
+          // The selected project is stored per user; restore the shared one.
           if (sharedProject) {
             await navigateTo(page, `project/${sharedProject}/data`);
           }
         });
 
-        test('User can create an Auto Mount folder only in the personal project', async ({
+        test('User is offered project auto-mount in a general project and can create an Auto Mount folder in the personal project', async ({
           page,
         }) => {
-          personalProjectSlug = await switchProject(page, 'Personal');
+          await test.step('a general project offers auto-mount at project scope', async () => {
+            const permissionCheck = page.waitForResponse((res) => {
+              const body = res.request().postDataJSON?.() ?? null;
+              return (
+                /query\s+FolderCreateModalAutoMountPermissionQuery\b/.test(
+                  body?.query ?? '',
+                ) && body?.variables?.scopeType === 'project'
+              );
+            });
+            await page
+              .getByRole('button', { name: 'Create Folder' })
+              .first()
+              .click();
+            const createDialog = page
+              .getByRole('dialog', { name: 'Create a new storage folder' })
+              .filter({ has: page.getByTestId('create-folder-button') });
+            await expect(createDialog).toBeVisible();
+            const permissions: string[] =
+              (await (await permissionCheck).json()).data?.myScopePermissions
+                ?.item?.permissions ?? [];
+            // Not checked: a project auto-mount would mount into other specs' sessions.
+            const autoMountSwitch = createDialog.getByRole('switch', {
+              name: 'Auto-mount settings',
+            });
+            await expect(autoMountSwitch).toBeVisible();
+            if (permissions.includes('CREATE')) {
+              await expect(autoMountSwitch).toBeEnabled({ timeout: 15000 });
+            } else {
+              await expect(autoMountSwitch).toBeDisabled();
+            }
+            await createDialog.getByRole('button', { name: 'Cancel' }).click();
+            await expect(createDialog).toBeHidden();
+          });
+
+          await switchProject(page, 'Personal');
           await page
             .getByRole('button', { name: 'Create Folder' })
             .first()
             .click();
           const modal = new FolderCreationModal(page);
           await modal.modalToBeVisible();
-          const autoMountRadio = await modal.getAutoMountUsageModeRadio();
-          await expect(autoMountRadio).toBeVisible();
-          await autoMountRadio.check();
-          await expect(autoMountRadio).toBeChecked();
           await modal.fillFolderName(folderName);
+          const createDialog = page
+            .getByRole('dialog', { name: 'Create a new storage folder' })
+            .filter({ has: page.getByTestId('create-folder-button') });
+          const autoMountSwitch = createDialog.getByRole('switch', {
+            name: 'Auto-mount settings',
+          });
+          await expect(autoMountSwitch).toBeEnabled({ timeout: 15000 });
+          await autoMountSwitch.check();
+          await expect(autoMountSwitch).toBeChecked();
+          const mountPath = `/home/work/${folderName}`;
+          await createDialog
+            .getByRole('textbox', { name: 'Mount path' })
+            .fill(mountPath);
           await modal.submit();
-          await expect(
-            page.getByRole('dialog', { name: 'Create a new storage folder' }),
-          ).toBeHidden({ timeout: 30000 });
+          await expect(createDialog).toBeHidden({ timeout: 30000 });
 
-          await page.getByRole('radio', { name: 'Auto Mount' }).check();
           await selectPropertyFilter(page, 'Name', folderName);
           await expect(getVFolderRow(page, folderName)).toBeVisible({
             timeout: 20000,
           });
-
-          await switchProject(page, 'General', sharedProject);
-          await page
-            .getByRole('button', { name: 'Create Folder' })
-            .first()
-            .click();
-          await modal.modalToBeVisible();
-          await expect(await modal.getGeneralUsageModeRadio()).toBeVisible();
-          await expect(await modal.getAutoMountUsageModeRadio()).toHaveCount(0);
-          await (await modal.getCancelButton()).click();
+          const folderId = await findVFolderIdViaApi(folderName);
+          expect(folderId).toBeTruthy();
+          await expect
+            .poll(() => listVFolderAutoMountsViaApi(folderId!), {
+              timeout: 30000,
+            })
+            .toEqual([{ scopeType: 'USER', mountDestination: mountPath }]);
         });
       },
     );

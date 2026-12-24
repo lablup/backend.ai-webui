@@ -136,7 +136,8 @@ agents:
 ```bash
 # PDF generation
 docs-toolkit pdf --lang <all|en|ko|...> --theme <name> \
-  --chapters <comma,separated,names> --note <cover-page note>
+  --chapters <comma,separated,names> --note <cover-page note> \
+  --min --min-max-mb <n>
 
 # PDF preview
 docs-toolkit preview --mode <sample|catalog|document> --lang <lang> --port <port>
@@ -163,6 +164,7 @@ Notes:
 
 - `pdf --chapters` limits the build to the listed chapter names (default: all chapters).
 - `pdf --note` prints a short note on the cover page (e.g. `"Draft — internal review"`).
+- `pdf --min` builds the low-size variant `<name>.min.pdf` for email attachments. Each raster image is re-encoded as a JPEG (quality 70) just wide enough for the width it is drawn at, starting at 120 dpi and stepping down to 110, 96 and 80 dpi until the file fits `--min-max-mb` (default 10 MiB). A language that does not fit even at 80 dpi fails and leaves no file. Layout, outline and tagged structure match the full PDF. Requires the optional `sharp` peer dependency.
 - `build:web --strict` (default) fails the build on broken links; `--no-strict` downgrades them to warnings.
 - `accept:images` stores a capture `foo.png` as `foo.webp` (lossless: identical pixels, about a third of the bytes), so pages reference `images/foo.webp`. `--format png` copies the capture unchanged. It refuses to write `foo.webp` next to an existing `foo.png`, and with `--format png` to write `foo.png` next to an existing `foo.webp`.
 - `build:web --optimize-images` generates `.webp` variants for PNGs over 50 KB and wraps them in `<picture>`; `--optimize-images-avif` adds `.avif` variants. Both require the optional `sharp` peer dependency.

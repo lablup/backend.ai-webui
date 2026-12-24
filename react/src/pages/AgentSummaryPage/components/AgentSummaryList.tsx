@@ -9,10 +9,6 @@ import {
 } from '../../../__generated__/AgentSummaryListQuery.graphql';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
 import {
-  convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
-import {
   ResourceSlotName,
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
@@ -39,11 +35,13 @@ import {
   type BAIColumnType,
   type BAIColumnsType,
   type BAITableProps,
+  convertToBinaryUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleMinus, RotateCw } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
-import React, { useDeferredValue, useMemo } from 'react';
+import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -95,23 +93,13 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
       ? `!(scaling_group in [${sftpResourceGroups.map((group) => `"${group}"`).join(', ')}])`
       : undefined;
 
-  const queryVariables: AgentSummaryListQuery$variables = useMemo(
-    () => ({
-      limit: baiPaginationOption.limit,
-      offset: baiPaginationOption.offset,
-      filter: mergeFilterValues([queryParams.filter, sftpExclusionFilter]),
-      order: queryParams.order,
-      status: queryParams.status,
-    }),
-    [
-      baiPaginationOption.limit,
-      baiPaginationOption.offset,
-      queryParams.filter,
-      queryParams.order,
-      queryParams.status,
-      sftpExclusionFilter,
-    ],
-  );
+  const queryVariables: AgentSummaryListQuery$variables = {
+    limit: baiPaginationOption.limit,
+    offset: baiPaginationOption.offset,
+    filter: mergeFilterValues([queryParams.filter, sftpExclusionFilter]),
+    order: queryParams.order,
+    status: queryParams.status,
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
 

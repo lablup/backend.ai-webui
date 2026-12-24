@@ -33,7 +33,6 @@ export const AGENT_STATUSES = [
   'RESTARTING',
   'TERMINATED',
 ] as const;
-export type AgentStatus = (typeof AGENT_STATUSES)[number];
 
 /**
  * Audit log entity types the failure card counts one by one (the ones the
@@ -112,7 +111,7 @@ export const LAUNCH_OUTCOME_STATUSES = {
   error: ['ERROR'],
   pending: ['PENDING', 'PREEMPTED', 'RESCHEDULING', 'RESERVED'],
 } as const;
-export type LaunchOutcome = keyof typeof LAUNCH_OUTCOME_STATUSES;
+type LaunchOutcome = keyof typeof LAUNCH_OUTCOME_STATUSES;
 export const LAUNCH_OUTCOMES: ReadonlyArray<LaunchOutcome> = [
   'started',
   'cancelled',

@@ -31,20 +31,25 @@ describe('ValidationIssueAlert', () => {
   });
 
   it('lists each issue, with its line number when it is known', () => {
-    render(<ValidationIssueAlert issues={issues} />);
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'general.ValidationIssues',
-    );
+    const { container } = render(<ValidationIssueAlert issues={issues} />);
+    expect(container).toHaveTextContent('general.ValidationIssues');
     expect(
       screen.getAllByRole('listitem').map((item) => item.textContent),
     ).toEqual(rowTexts);
   });
 
   it('shows the title it is given instead of the default one', () => {
-    render(<ValidationIssueAlert title="Not valid JSON" issues={issues} />);
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Not valid JSON');
-    expect(alert).not.toHaveTextContent('general.ValidationIssues');
+    const { container } = render(
+      <ValidationIssueAlert title="Not valid JSON" issues={issues} />,
+    );
+    expect(container).toHaveTextContent('Not valid JSON');
+    expect(container).not.toHaveTextContent('general.ValidationIssues');
+  });
+
+  it('is not a live region, so a typing pause does not interrupt', () => {
+    render(<ValidationIssueAlert issues={issues} />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
 
