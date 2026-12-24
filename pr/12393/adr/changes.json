@@ -1,0 +1,27 @@
+{
+  "base": "26.10",
+  "head": "fix/gh-12390-mask-recorded-addresses-26.10",
+  "baseSha": "1cc8244207628218b77d31d29e27758d07ce6f5d",
+  "headSha": "4e5e00e4fa75cf74fe764c821775a35faa1d7cd0",
+  "adrs": [
+    {
+      "id": "0039",
+      "status": "modified",
+      "title": "PostHog analytics behind the domain app config",
+      "files": {
+        "en": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
