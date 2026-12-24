@@ -1,8 +1,8 @@
 {
-  "base": "fix/gh-12254-panel-password-check",
+  "base": "main",
   "head": "fix/gh-12255-sign-in-role-check",
-  "baseSha": "f86a98828c15eb6cac81c2d7ca972c2b32d9871c",
-  "headSha": "296edbf6c6a49f688c7b8a4d32c3cc5e1970db14",
+  "baseSha": "ef0903d8c9635abd3b030093d70d98995f84e994",
+  "headSha": "cefeb5267054c76e5ae23094517d2daade8d81a8",
   "adrs": [
     {
       "id": "0022",
