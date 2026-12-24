@@ -71,7 +71,7 @@ export interface ToBAINotificationStackItemsOptions<
    */
   getActionText?: (notification: T) => string | undefined;
   /**
-   * The `node` body. It draws a complete notice of its own,
+   * The `nodeFrgmt` body. It draws a complete notice of its own,
    * so what it returns REPLACES title / description / progress.
    */
   renderContent?: (notification: T) => React.ReactNode;

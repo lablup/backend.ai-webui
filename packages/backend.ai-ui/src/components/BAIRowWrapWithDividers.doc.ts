@@ -123,7 +123,7 @@ export const docs = {
   dividerWidth={token.lineWidth}
 >
   <BAIPanelItem title={t('data.MyFolders')} value={createdCount} />
-  <BAIPanelItem title={t('data.ProjectFolders')} value={projectCount} />
+  <BAIPanelItem title={t('dashboard.card.ProjectFolders')} value={projectCount} />
 </BAIRowWrapWithDividers>`,
     },
     {
