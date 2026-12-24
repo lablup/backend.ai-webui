@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-12096-adr-0024-placement",
   "baseSha": "4449d14c40893def64bc5c30f2ed3af6dbf1dc37",
-  "headSha": "58829b7e7f6518e0fd09309c88f3ccb47ab9b6bf",
+  "headSha": "da77bf6ad97e65e764087c814273b23309c8df65",
   "adrs": [
     {
       "id": "0006",
