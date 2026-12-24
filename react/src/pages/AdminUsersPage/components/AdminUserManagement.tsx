@@ -212,138 +212,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const canActAs = isSuperAdmin;
 
-  const renderEmailWithActions = (__: unknown, record: UserV2InList) => {
-    const email = record.basicInfo?.email ?? '';
-    const isActive = record.status?.status === 'ACTIVE';
-    const userId = record.entityId;
-    return (
-      <BAINameActionCell
-        title={email}
-        showActions="always"
-        actions={filterOutEmpty([
-          {
-            key: 'info',
-            title: t('credential.UserDetail'),
-            icon: <Info size="1em" />,
-            onClick: () => {
-              setSelectedUserForInfoModal(findUserNode(record.id));
-            },
-          },
-          isSuperAdmin && {
-            key: 'edit',
-            title: t('button.Edit'),
-            icon: <SquarePenIcon />,
-            onClick: () => {
-              setSelectedUserForSettingModal(findUserNode(record.id));
-            },
-          },
-          isSuperAdmin && {
-            key: 'toggle-status',
-            title: isActive
-              ? t('credential.Deactivate')
-              : t('credential.Activate'),
-            icon: isActive ? <BanIcon /> : <UndoIcon />,
-            type: isActive ? ('danger' as const) : ('default' as const),
-            popConfirm: {
-              title: isActive
-                ? t('credential.DeactivateUser')
-                : t('credential.ActivateUser'),
-              description: email,
-              okText: isActive
-                ? t('credential.Deactivate')
-                : t('credential.Activate'),
-              cancelText: t('button.Cancel'),
-              okButtonProps: isActive ? { danger: true } : undefined,
-              onConfirm: () => {
-                const handleStatusUpdated = () => {
-                  message.success(t('credential.StatusUpdatedSuccessfully'));
-                  setSelectedUserList((prev) =>
-                    prev.filter((user) => user?.node?.id !== record?.id),
-                  );
-                  onReload(variables, { fetchPolicy: 'network-only' });
-                };
-
-                if (record?.id) {
-                  return new Promise<void>((resolve) => {
-                    commitUpdateUserV2({
-                      variables: {
-                        userId: record.entityId,
-                        input: { status: isActive ? 'INACTIVE' : 'ACTIVE' },
-                      },
-                      onCompleted: (_res, errors) => {
-                        if (errors?.[0]) {
-                          message.error(
-                            errors[0].message || t('error.UnknownError'),
-                          );
-                          logger.error(errors);
-                          resolve();
-                          return;
-                        }
-                        handleStatusUpdated();
-                        resolve();
-                      },
-                      onError: (error) => {
-                        message.error(error?.message);
-                        logger.error(error);
-                        resolve();
-                      },
-                    });
-                  });
-                }
-              },
-            },
-          },
-          canActAs &&
-            isActive &&
-            userId !== bailClient.user_uuid && {
-              key: 'act-as',
-              title: t('actAs.UseAsThisUser'),
-              icon: <UserRoundCheckIcon />,
-              showInMenu: 'always' as const,
-              onClick: () =>
-                setActAsTarget({
-                  userId,
-                  email,
-                  name:
-                    record.basicInfo?.fullName ||
-                    record.basicInfo?.username ||
-                    '',
-                }),
-            },
-          isSuperAdmin && {
-            key: 'unblock-login',
-            title: t('credential.UnblockLogin'),
-            icon: <LockOpen />,
-            showInMenu: 'always' as const,
-            popConfirm: {
-              title: t('credential.UnblockLoginConfirm'),
-              description: email,
-              okText: t('credential.UnblockLogin'),
-              cancelText: t('button.Cancel'),
-              onConfirm: () =>
-                unblockUserLogin({
-                  email,
-                  username: record.basicInfo?.username,
-                }),
-            },
-          },
-          isSuperAdmin &&
-            !isActive && {
-              key: 'purge',
-              title: t('credential.PermanentlyDelete'),
-              icon: <Trash2 size="1em" />,
-              type: 'danger' as const,
-              onClick: () => {
-                if (record?.id) {
-                  setPurgeTargetId(record.id);
-                }
-              },
-            },
-        ])}
-      />
-    );
-  };
-
   // Container UID/GID filters map to a raw GraphQL Int; reject non-integer
   // input before BAIGraphQLPropertyFilter coerces it via Number(...), which
   // would otherwise produce NaN / invalid Int variables.
@@ -657,7 +525,152 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           return [
             {
               ...columns[0],
-              render: renderEmailWithActions,
+              render: (__: unknown, record: UserV2InList) => {
+                const email = record.basicInfo?.email ?? '';
+                const isActive = record.status?.status === 'ACTIVE';
+                const userId = record.entityId;
+                return (
+                  <BAINameActionCell
+                    title={email}
+                    showActions="always"
+                    actions={filterOutEmpty([
+                      {
+                        key: 'info',
+                        title: t('credential.UserDetail'),
+                        icon: <Info size="1em" />,
+                        onClick: () => {
+                          setSelectedUserForInfoModal(findUserNode(record.id));
+                        },
+                      },
+                      isSuperAdmin && {
+                        key: 'edit',
+                        title: t('button.Edit'),
+                        icon: <SquarePenIcon />,
+                        onClick: () => {
+                          setSelectedUserForSettingModal(
+                            findUserNode(record.id),
+                          );
+                        },
+                      },
+                      isSuperAdmin && {
+                        key: 'toggle-status',
+                        title: isActive
+                          ? t('credential.Deactivate')
+                          : t('credential.Activate'),
+                        icon: isActive ? <BanIcon /> : <UndoIcon />,
+                        type: isActive
+                          ? ('danger' as const)
+                          : ('default' as const),
+                        popConfirm: {
+                          title: isActive
+                            ? t('credential.DeactivateUser')
+                            : t('credential.ActivateUser'),
+                          description: email,
+                          okText: isActive
+                            ? t('credential.Deactivate')
+                            : t('credential.Activate'),
+                          cancelText: t('button.Cancel'),
+                          okButtonProps: isActive
+                            ? { danger: true }
+                            : undefined,
+                          onConfirm: () => {
+                            const handleStatusUpdated = () => {
+                              message.success(
+                                t('credential.StatusUpdatedSuccessfully'),
+                              );
+                              setSelectedUserList((prev) =>
+                                prev.filter(
+                                  (user) => user?.node?.id !== record?.id,
+                                ),
+                              );
+                              onReload(variables, {
+                                fetchPolicy: 'network-only',
+                              });
+                            };
+
+                            if (record?.id) {
+                              return new Promise<void>((resolve) => {
+                                commitUpdateUserV2({
+                                  variables: {
+                                    userId: record.entityId,
+                                    input: {
+                                      status: isActive ? 'INACTIVE' : 'ACTIVE',
+                                    },
+                                  },
+                                  onCompleted: (_res, errors) => {
+                                    if (errors?.[0]) {
+                                      message.error(
+                                        errors[0].message ||
+                                          t('error.UnknownError'),
+                                      );
+                                      logger.error(errors);
+                                      resolve();
+                                      return;
+                                    }
+                                    handleStatusUpdated();
+                                    resolve();
+                                  },
+                                  onError: (error) => {
+                                    message.error(error?.message);
+                                    logger.error(error);
+                                    resolve();
+                                  },
+                                });
+                              });
+                            }
+                          },
+                        },
+                      },
+                      canActAs &&
+                        isActive &&
+                        userId !== bailClient.user_uuid && {
+                          key: 'act-as',
+                          title: t('actAs.UseAsThisUser'),
+                          icon: <UserRoundCheckIcon />,
+                          showInMenu: 'always' as const,
+                          onClick: () =>
+                            setActAsTarget({
+                              userId,
+                              email,
+                              name:
+                                record.basicInfo?.fullName ||
+                                record.basicInfo?.username ||
+                                '',
+                            }),
+                        },
+                      isSuperAdmin && {
+                        key: 'unblock-login',
+                        title: t('credential.UnblockLogin'),
+                        icon: <LockOpen />,
+                        showInMenu: 'always' as const,
+                        popConfirm: {
+                          title: t('credential.UnblockLoginConfirm'),
+                          description: email,
+                          okText: t('credential.UnblockLogin'),
+                          cancelText: t('button.Cancel'),
+                          onConfirm: () =>
+                            unblockUserLogin({
+                              email,
+                              username: record.basicInfo?.username,
+                            }),
+                        },
+                      },
+                      isSuperAdmin &&
+                        !isActive && {
+                          key: 'purge',
+                          title: t('credential.PermanentlyDelete'),
+                          icon: <Trash2 size="1em" />,
+                          type: 'danger' as const,
+                          onClick: () => {
+                            if (record?.id) {
+                              setPurgeTargetId(record.id);
+                            }
+                          },
+                        },
+                    ])}
+                  />
+                );
+              },
             },
             ...columns.slice(1),
           ];
