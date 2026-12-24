@@ -60,6 +60,7 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
     groupedGeneralMenu,
     groupedAdminMenu,
     blockList,
+    inactiveList,
   } = useWebUIMenuItems();
   const [recentSearchHits] = useRecentSearchHits();
   const { logger } = useBAILogger();
@@ -88,12 +89,13 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
     visibleMenuKeys: new Set(
       _.map([...generalMenu, ...adminMenu], (item) => item.key as string),
     ),
-    disabledMenuKeys: new Set(
-      _.map(
+    disabledMenuKeys: new Set([
+      ..._.map(
         _.filter([...generalMenu, ...adminMenu], 'disabled'),
         (item) => item.key as string,
       ),
-    ),
+      ...(inactiveList ?? []),
+    ]),
     blockedMenuKeys: new Set(blockList ?? []),
     t: translate,
     tEn: translateEn,
