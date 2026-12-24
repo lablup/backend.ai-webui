@@ -82,7 +82,8 @@ name ("this looks like it might…") is not a finding. If you cannot point at th
    do not post where it is, the condition, the effect or how to reproduce it: not in a comment, not
    in the summary, not in a follow-up issue. Post one line instead, in the summary and never on a
    line of the diff: "A maintainer should look at this change before merging; details are shared
-   privately." Give the details to a maintainer or to the person who ran the review, outside the
+   privately." The line takes the place of `nothing to fix` in the count, and the weakness is not
+   counted. Give the details to a maintainer or to the person who ran the review, outside the
    public pages. This wins over item 5 and the evidence rule. A weakness the PR itself introduces
    has not shipped anywhere yet: report it in full, as any other finding, unless the report would
    reveal one that is still unfixed on those branches.
