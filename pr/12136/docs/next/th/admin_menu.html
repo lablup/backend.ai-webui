@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-24T14:16:21.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-24T14:22:00.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -808,7 +808,7 @@ Backend.AI ได้ใน 15 นาที ตัวอย่างเช่น 
 <li data-bai-block="286"><strong>ผู้ใช้ทั่วไป</strong> เลือกพรีเซ็ตได้ขณะดีพลอยโมเดลจากหน้า Data ผ่านขั้นตอน <em>สร้าง Deployment ใหม่ด้วย Preset</em> โดยไม่ต้องกรอกฟิลด์ขั้นสูงด้วยตนเอง</li>
 <li data-bai-block="287"><strong>ผู้ดูแลการใช้งาน</strong> มั่นใจได้ว่า deployment ที่ใช้ในงานจริงทั่วทั้งองค์กรใช้การจัดสรรทรัพยากร, runtime และค่าเริ่มต้นด้านการเผยแพร่ที่สอดคล้องกัน</li>
 </ul>
-<p data-bai-block="288">เมื่อสร้าง deployment จากพรีเซ็ต ค่าของพรีเซ็ตจะถูกเติมในฟอร์ม deployment launcher โดยอัตโนมัติ ผู้ใช้สามารถตรวจสอบและแก้ไขค่าเหล่านี้ก่อนยืนยันการดีพลอย</p>
+<p data-bai-block="288">เมื่อปรับใช้โมเดลจากโฟลเดอร์จัดเก็บหรือการ์ดโมเดล ระบบจะสร้าง deployment ด้วยค่าของพรีเซ็ตที่เลือกตามที่กำหนดไว้ เมื่อเพิ่ม Revision ให้กับ deployment <strong>โหมดพรีเซต</strong> จะนำพรีเซ็ตไปใช้ตามที่กำหนดไว้เช่นกัน ส่วน <strong>โหมดขั้นสูง</strong> จะเติมค่าของพรีเซ็ตลงในฟอร์มเพื่อให้คุณตรวจสอบและปรับแก้ได้</p>
 <p data-bai-block="289">แต่ละพรีเซ็ตจะเก็บข้อมูลต่อไปนี้:</p>
 <ul>
 <li data-bai-block="290"><strong>ข้อมูลพื้นฐาน (Basic Info)</strong>: ชื่อ คำอธิบาย runtime, runtime parameters (สำหรับ runtime ที่ไม่ใช่ Custom) และอิมเมจ</li>
