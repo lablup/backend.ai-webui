@@ -17,6 +17,7 @@ import userEvent from '@testing-library/user-event';
 import * as _ from 'lodash-es';
 import { Suspense, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
+import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 const PANEL_ID = '/chat/panel';
@@ -138,6 +139,7 @@ const Panel = ({ provider }: { provider: ChatProviderData }) => {
   } as unknown as ChatData);
   return (
     <ChatCard
+      fetchOnClient
       project={null}
       chat={chat}
       // Merges like `useHistory().updateChatData`, which changes the chat in
@@ -156,7 +158,7 @@ const renderPanel = async (
   tokens: string[] = ['deployment-token'],
 ) => {
   const environment = createMockEnvironment();
-  environment.mock.queueOperationResolver((operation) =>
+  const resolveOperation = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
       ModelDeployment: () => ({
         entityId: 'deployment',
@@ -172,8 +174,10 @@ const renderPanel = async (
           })),
         },
       }),
-    }),
-  );
+    });
+  // A resolver answers one query: the first deployment and the next one.
+  environment.mock.queueOperationResolver(resolveOperation);
+  environment.mock.queueOperationResolver(resolveOperation);
   await act(async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -414,6 +418,34 @@ describe('ChatCard request keys', () => {
     expect(sentKeys(OTHER_CUSTOM_URL)).toEqual([['/v1/models', null]]);
     expect(JSON.stringify(sentKeys(CUSTOM_URL))).not.toContain('second-key');
     expect(mockMessageError).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls the deployment of an agent chosen while a custom endpoint is connected', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    setCustomEndpointApiKey(PANEL_ID, 'custom-key');
+    await renderPanel({ baseURL: CUSTOM_URL });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+
+    await userEvent.click(screen.getByText('choose agent'));
+    await sendMessageTo(DEPLOYMENT_URL);
+
+    expect(sentKeys(CUSTOM_URL)).toHaveLength(1);
+    expect(_.uniq(sentKeys(DEPLOYMENT_URL).map(([, key]) => key))).toEqual([
+      'Bearer agent-key',
+    ]);
+  });
+
+  it('keeps the custom endpoint for an agent without an address of its own', async () => {
+    setCustomEndpointApiKey(PANEL_ID, 'custom-key');
+    await renderPanel({ baseURL: CUSTOM_URL });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+
+    await userEvent.click(screen.getByText('choose agent'));
+    await sendMessageTo(CUSTOM_URL);
+
+    expect(_.uniq(sentKeys(CUSTOM_URL).map(([, key]) => key))).toEqual([
+      'Bearer custom-key',
+    ]);
   });
 
   it('leaves the key of an agent chosen in the header out of the chat record', async () => {
