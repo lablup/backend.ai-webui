@@ -12,7 +12,7 @@ this file is the short, testable checklist.
 From v1 of the multi-version docs site (Epic
 [FR-2729](https://lablup.atlassian.net/browse/FR-2729)) onward, every
 `vMAJOR.MINOR.PATCH` release updates the docs site by itself. Nothing below
-needs a person unless a workflow fails or a release lacks a PDF (step 2):
+needs a person unless a workflow fails or a release lacks a PDF (step 2).
 `docs-site-sync.yml` turns red when the site has not caught up with the
 repository.
 
@@ -73,8 +73,7 @@ on the release tag and uploads four PDFs as release assets:
 - `Backend.AI_WebUI_User_Guide_v<version>_th.pdf`
 
 Verify by opening the release page on GitHub and confirming all four PDFs
-are attached. The job can pass with a language missing, and the site then keeps
-showing the previous patch. There is **no manual upload step** — if any PDF is missing,
+are attached; the job can pass with a language missing. There is **no manual upload step** — if any PDF is missing,
 investigate the `build_docs` job logs for that workflow run and rerun the
 job once the underlying issue is fixed.
 
@@ -106,18 +105,18 @@ PDFs attached and fails the job; a PDF failure does not skip the bundle. Fix the
 `webui-docs-bundle` workflow artifact keeps the zip of every run, dry runs
 included.
 
-### 3. Versions, latest and PDF links (automatic, ADR 0070)
+### 3. Versions and latest (automatic, ADR 0070)
 
 The Amplify build runs `scripts/site-versions.mjs resolve`, which reads the
 release tags and the `docs-archive/<minor>` branches:
 
+- A release counts once `package.yml` has attached its web bundle
+  (`backend.ai-webui-bundle-<version>.zip`). A pushed tag alone changes nothing.
 - A new minor is added once it has an archive branch and a published stable
-  release with at least one PDF. A tag alone changes nothing.
-- The highest such release is the latest version,
-  whatever `latest: true` says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
-- Each minor shows, and links the PDFs of, its newest patch that has PDFs in
-  every language it was built in. A new patch therefore appears after `package.yml` has
-  attached them.
+  release.
+- The highest such release is the latest version, whatever `latest: true` says
+  in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
+- Each minor shows its newest published patch.
 
 `docs-site-sync.yml` runs after each release's `package.yml`, every six hours,
 and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`

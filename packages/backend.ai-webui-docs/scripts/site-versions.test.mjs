@@ -8,7 +8,6 @@ import {
   assetExists,
   describeSite,
   findDrift,
-  findPdfs,
   groupStableTags,
   readDrift,
   resolveVersions,
@@ -25,11 +24,10 @@ const latestOf = async (listed, tags, archives) =>
   (await resolveVersions(listed, remote({ tags, archives })))
     .filter((v) => v.latest)
     .map((v) => v.label);
-const remote = ({ tags, archives = ["26.4", "26.9"], withoutPdfs = [], partialPdfs = [] }) => ({
+const remote = ({ tags, archives = ["26.4", "26.9"], unreleased = [] }) => ({
   tags,
   archives: new Map(archives.map((label) => [label, `sha-${label}`])),
-  findPdfs: async (tag) =>
-    withoutPdfs.includes(tag) ? "none" : partialPdfs.includes(tag) ? "some" : "all",
+  isReleased: async (tag) => !unreleased.includes(tag),
 });
 
 test("orders patches by number and ignores prerelease and suffixed tags", () => {
@@ -49,36 +47,34 @@ test("moves each listed minor to its newest release", async () => {
   ]);
 });
 
-test("keeps the previous release until the PDFs of the new one exist", async () => {
+test("keeps the previous release until the new one is published", async () => {
   const resolved = await resolveVersions(
     LISTED,
     remote({
       tags: ["v26.9.0", "v26.9.1", "v26.9.2"],
-      withoutPdfs: ["v26.9.2"],
-      partialPdfs: ["v26.9.1"],
+      unreleased: ["v26.9.1", "v26.9.2"],
     }),
   );
   assert.equal(resolved[1].pdfTag, "v26.9.0");
   assert.equal("pdfTag" in resolved[2], false);
 });
 
-test("fails instead of going back a release when the PDF check cannot answer", async () => {
+test("fails instead of going back a release when the release check cannot answer", async () => {
   const answers = { "v26.9.1": 503, "v26.9.0": 302 };
   const fetch = async (url) => {
     if (url === "v26.4.1") throw new Error("socket hang up");
     return { status: answers[url] };
   };
-  const findPdfs = async (tag) =>
-    (await assetExists(tag, { fetch, retryMs: 0 })) ? "all" : "none";
+  const isReleased = (tag) => assetExists(tag, { fetch, retryMs: 0 });
   for (const [tags, reason] of [
     [["v26.9.0", "v26.9.1"], /v26\.9\.1: HTTP 503/],
     [["v26.4.1"], /v26\.4\.1: socket hang up/],
   ]) {
-    await assert.rejects(resolveVersions(LISTED, { ...remote({ tags }), findPdfs }), reason);
+    await assert.rejects(resolveVersions(LISTED, { ...remote({ tags }), isReleased }), reason);
   }
 });
 
-test("asks again after a failed answer, and only a 404 means the PDF is missing", async () => {
+test("asks again after a failed answer, and only a 404 means the asset is missing", async () => {
   const replies = [500, 302];
   const flaky = async () => ({ status: replies.shift() });
   assert.equal(await assetExists("flaky", { fetch: flaky, retryMs: 0 }), true);
@@ -94,14 +90,13 @@ test("adds newer minors below next, newest first, and moves latest", async () =>
     remote({
       tags: ["v26.9.0", "v26.10.0", "v26.11.0"],
       archives: ["26.4", "26.9", "26.10", "26.11"],
-      partialPdfs: ["v26.11.0"],
     }),
   );
   assert.deepEqual(
     resolved.map((v) => [v.label, v.latest, v.pdfTag]),
     [
       ["next", undefined, undefined],
-      ["26.11", true, undefined],
+      ["26.11", true, "v26.11.0"],
       ["26.10", undefined, "v26.10.0"],
       ["26.9", undefined, "v26.9.0"],
       ["26.4", undefined, undefined],
@@ -147,7 +142,7 @@ test("a stable tag without a published release adds nothing and moves nothing", 
     remote({
       tags: [...TAGS, "v26.11.0"],
       archives: [...ARCHIVES, "26.11"],
-      withoutPdfs: ["v26.11.0"],
+      unreleased: ["v26.11.0"],
     }),
   );
   assert.deepEqual(resolved.map((v) => [v.label, v.latest]), [
@@ -206,13 +201,6 @@ test("reports every difference between the site and the repository", () => {
 test("next is never latest, even when it is committed so", async () => {
   const listed = [{ ...next, latest: true }, minor("26.9"), minor("26.4")];
   assert.deepEqual(await latestOf(listed, TAGS, ARCHIVES.filter((a) => a !== "26.10")), ["26.9"]);
-});
-
-test("a release needs PDFs only in the languages it was built in", async () => {
-  const exists = async (url) => /_(en|ko)\.pdf$/.test(url);
-  assert.equal(await findPdfs("v26.9.0", ["en", "ko"], exists), "all");
-  assert.equal(await findPdfs("v26.9.0", ["en", "ko", "zh"], exists), "some");
-  assert.equal(await findPdfs("v26.9.0", ["zh"], exists), "none");
 });
 
 const state = (docs) => ({ trees: { docs }, versions: [] });

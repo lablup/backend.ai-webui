@@ -32,7 +32,7 @@ pdfMetadata:
 # A release needs no edit here. The site build runs
 # `scripts/site-versions.mjs resolve`, which adds the minors newer than the
 # ones listed below, puts `latest: true` on the highest released minor, and
-# sets each minor's `pdfTag` from the release tags and their PDFs. The `latest: true` below
+# sets each minor's `pdfTag` to its newest release. The `latest: true` below
 # only serves readers of this file as committed, such as a local build.
 #
 # Edit this list to retire a minor (delete its entry; the build adds the newest

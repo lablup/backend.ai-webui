@@ -24,10 +24,8 @@ const CONFIG_FILE = "docs-toolkit.config.yaml";
 const DOCS_PATH = "packages/backend.ai-webui-docs";
 const TOOLKIT_PATH = "packages/backend.ai-docs-toolkit";
 const PUBLISHED_FILE = "site-versions.json";
-// The same URL as `buildPdfReleaseUrl` in the toolkit's website-builder.ts.
-const PDF_RELEASE_BASE_URL =
+const RELEASE_BASE_URL =
   "https://github.com/lablup/backend.ai-webui/releases/download";
-const RAW_BASE_URL = "https://raw.githubusercontent.com/lablup/backend.ai-webui";
 
 const byNumber = (a, b) => {
   const x = a.split(".").map(Number);
@@ -54,20 +52,21 @@ export function groupStableTags(tags) {
 /**
  * The `versions:` list to publish.
  *
- * - A minor is released when one of its stable tags has a PDF: package.yml
- *   attaches PDFs only to a published release, and a tag alone can come first.
+ * - A stable tag is released once its web bundle can be downloaded:
+ *   package.yml attaches it only to a published GitHub Release.
  * - A minor newer than every listed one is added below `next` once it is
  *   released and has an archive branch.
  * - A listed minor without an archive branch is left out: it has no pages.
  * - Latest is the highest released minor, whatever `latest: true` the
  *   committed list carries.
- * - Every `pdfTag` is the newest stable tag of the minor that has all PDFs.
+ * - Every `pdfTag`, the patch version the pages show, is the newest released
+ *   tag of the minor. The name dates from when the pages linked PDFs.
  *
  * @param {object[]} listed `versions:` as committed
  * @param {{ tags: string[], archives: Map<string, string>,
- *   findPdfs: (tag: string) => Promise<"all" | "some" | "none"> }} remote
+ *   isReleased: (tag: string) => Promise<boolean> }} remote
  */
-export async function resolveVersions(listed, { tags, archives, findPdfs }) {
+export async function resolveVersions(listed, { tags, archives, isReleased }) {
   const stable = groupStableTags(tags);
   const byLabel = new Map(listed.map((v) => [v.label, v]));
   const newestListed = [...byLabel.keys()]
@@ -76,22 +75,19 @@ export async function resolveVersions(listed, { tags, archives, findPdfs }) {
     .at(-1);
   const isNew = (minor) => !newestListed || byNumber(minor, newestListed) > 0;
 
-  const inspect = async (label) => {
-    let isReleased = false;
+  const newestRelease = async (label) => {
     for (const tag of stable.get(label) ?? []) {
-      const pdfs = await findPdfs(tag);
-      if (pdfs !== "none") isReleased = true;
-      if (pdfs === "all") return { label, isReleased, pdfTag: tag };
+      if (await isReleased(tag)) return { label, pdfTag: tag };
     }
-    return { label, isReleased };
+    return { label };
   };
   const added = [...archives.keys()].filter(isNew).sort(byNumber).reverse();
   const kept = [...byLabel.keys()].filter((label) => archives.has(label));
-  const minors = (await Promise.all([...added, ...kept].map(inspect))).filter(
-    ({ label, isReleased }) => isReleased || byLabel.has(label),
+  const minors = (await Promise.all([...added, ...kept].map(newestRelease))).filter(
+    ({ label, pdfTag }) => pdfTag || byLabel.has(label),
   );
   const latest = minors
-    .filter((v) => v.isReleased)
+    .filter((v) => v.pdfTag)
     .map((v) => v.label)
     .sort(byNumber)
     .at(-1);
@@ -173,7 +169,8 @@ function readRemote() {
   return {
     tags,
     archives,
-    findPdfs: async (tag) => findPdfs(tag, await readLanguages(tag)),
+    isReleased: (tag) =>
+      assetExists(`${RELEASE_BASE_URL}/${tag}/backend.ai-webui-bundle-${tag.slice(1)}.zip`),
   };
 }
 
@@ -191,28 +188,6 @@ async function request(url, accepted, { fetch = globalThis.fetch, retryMs = 5_00
     }
   }
   throw new Error(`could not read ${url}: ${reason}`);
-}
-
-/** The languages a release was built in; its branch and `main` may have gained others. */
-async function readLanguages(tag) {
-  const url = `${RAW_BASE_URL}/${tag}/${DOCS_PATH}/src/book.config.yaml`;
-  const response = await request(url, [200]);
-  const { languages } = parseDocument(await response.text()).toJS();
-  if (!Array.isArray(languages) || languages.length === 0) {
-    throw new Error(`${tag} lists no languages`);
-  }
-  return languages;
-}
-
-/** Whether a release has its PDFs in "all", "some" or "none" of `languages`. */
-export async function findPdfs(tag, languages, exists = assetExists) {
-  const found = await Promise.all(
-    languages.map((lang) =>
-      exists(`${PDF_RELEASE_BASE_URL}/${tag}/Backend.AI_WebUI_User_Guide_${tag}_${lang}.pdf`),
-    ),
-  );
-  if (found.every(Boolean)) return "all";
-  return found.some(Boolean) ? "some" : "none";
 }
 
 const knownAssets = new Set();
@@ -249,7 +224,7 @@ async function resolveCommand() {
   const { doc, versions } = await resolveConfig(readFileSync(path, "utf8"));
   writeFileSync(path, doc.toString({ lineWidth: 0 }));
   for (const { label, latest, pdfTag } of versions) {
-    console.log(`${label}${latest ? " (latest)" : ""}: ${pdfTag ?? "no PDFs"}`);
+    console.log(`${label}${latest ? " (latest)" : ""}: ${pdfTag ?? "no release"}`);
   }
 }
 

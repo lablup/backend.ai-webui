@@ -1,14 +1,15 @@
 # Keeps https://webui.docs.backend.ai equal to the repository (ADR 0070).
 #
 # Pushes to `main` and docs-archive-orphan-branch.yml already start a build.
-# This covers what they cannot see: PDFs attached minutes after a release, a
+# This covers what they cannot see: a release whose files are attached
+# after it is published, a
 # webhook call that failed, and an Amplify build that failed. When the site
 # differs it requests one build and fails if the site has not caught up.
 name: docs-site-sync
 
 on:
   workflow_run:
-    # package.yml attaches the PDFs. `workflow_run` always runs main's copy of
+    # package.yml attaches the web bundle, which marks a release (ADR 0070). `workflow_run` always runs main's copy of
     # this file, so release branches need no copy.
     workflows: ["Build and Release Packages"]
     types: [completed]
