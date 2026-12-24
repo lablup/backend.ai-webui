@@ -11,7 +11,7 @@ import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { LinkIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type CustomEndpointFormValues = {
@@ -33,6 +33,11 @@ interface CustomEndpointFormProps {
 }
 
 type ProbeFailure = ModelsFetchError | { kind: 'no-models' };
+
+function getOrigin(baseURL?: string) {
+  const normalized = normalizeCustomEndpointURL(baseURL ?? '');
+  return normalized && new URL(normalized).origin;
+}
 
 function suggestV1(baseURL: string) {
   const url = new URL(baseURL);
@@ -58,10 +63,26 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   >(initialFailure && baseURL ? { error: initialFailure, baseURL } : undefined);
 
   const isBusy = !!loading || isProbing;
+  // The server that the key in the field was typed for or sent to.
+  const keyOriginRef = useRef(apiKey ? getOrigin(baseURL) : undefined);
+
+  const handleValuesChange = (changed: Partial<CustomEndpointFormValues>) => {
+    const origin = getOrigin(form.getFieldValue('baseURL'));
+    if ('apiKey' in changed) {
+      keyOriginRef.current = changed.apiKey ? origin : undefined;
+    }
+    if (!('baseURL' in changed)) return;
+    setFailure(undefined);
+    if (origin && keyOriginRef.current && origin !== keyOriginRef.current) {
+      keyOriginRef.current = undefined;
+      form.setFieldsValue({ apiKey: '' });
+    }
+  };
 
   const connect = async (values: CustomEndpointFormValues) => {
     const normalized = normalizeCustomEndpointURL(values.baseURL) ?? '';
     const key = values.apiKey?.trim() || undefined;
+    keyOriginRef.current = key ? getOrigin(normalized) : undefined;
     setIsProbing(true);
     setFailure(undefined);
     try {
@@ -165,6 +186,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
+        onValuesChange={handleValuesChange}
       >
         {failureView ? (
           <Banner
