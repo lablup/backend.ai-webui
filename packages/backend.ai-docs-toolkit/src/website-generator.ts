@@ -45,7 +45,7 @@ import type {
   PageVersionContext,
   WebsiteMetadata,
 } from "./website-builder.js";
-import { navSections, sectionTitleBySlug } from "./nav-sections.js";
+import { sectionTitleBySlug } from "./nav-sections.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -1228,13 +1228,14 @@ async function buildLanguage(args: {
   // resolution is O(1). Empty-string category (anonymous group) means
   // the breadcrumb omits the middle segment for that page.
   const navGroups: NavGroup[] = bookConfig.navigationGroups[lang] ?? [];
-  const pageAssets: PageAssets =
-    navSections(navGroups).length > 0
-      ? {
-          ...args.pageAssets,
-          sections: writeSectionsCss(args.assetsDir, args.assetManifest),
-        }
-      : args.pageAssets;
+  const pageAssets: PageAssets = navGroups.some(
+    (group) => group.section !== undefined || group.indexPath,
+  )
+    ? {
+        ...args.pageAssets,
+        sections: writeSectionsCss(args.assetsDir, args.assetManifest),
+      }
+    : args.pageAssets;
   const categoryByPath = new Map<string, string>();
   for (const group of navGroups) {
     for (const item of group.items) {
@@ -1738,14 +1739,10 @@ async function buildLanguage(args: {
   // Build search index — partitioned per (version × lang) so search
   // results never leak across versions.
   const bySection = config.website?.searchUnit === "section";
+  const sectionBySlug = sectionTitleBySlug(navGroups, pageUrls);
   const searchIndex = bySection
-    ? buildSectionSearchIndex(
-        chapters,
-        lang,
-        pageUrls,
-        sectionTitleBySlug(navGroups, pageUrls),
-      )
-    : buildSearchIndex(chapters, lang, pageUrls);
+    ? buildSectionSearchIndex(chapters, lang, pageUrls, sectionBySlug)
+    : buildSearchIndex(chapters, lang, pageUrls, sectionBySlug);
   const searchIndexJson = JSON.stringify(searchIndex);
   fs.writeFileSync(
     path.join(langDir, "search-index.json"),

@@ -13,6 +13,8 @@ export interface SearchDocument {
   url: string;
   headings: string[];
   body: string;
+  /** Top-level section of the page, shown under the title of a result. */
+  path?: string;
 }
 
 export interface SearchIndexEntry {
@@ -134,6 +136,7 @@ export function buildSearchIndex(
   chapters: Chapter[],
   lang: string,
   pageUrls: PageUrls = 'filename',
+  sectionBySlug: ReadonlyMap<string, string> = new Map(),
 ): SearchIndex {
   const documents: SearchDocument[] = [];
   const invertedIndex: Record<string, SearchIndexEntry[]> = {};
@@ -143,6 +146,7 @@ export function buildSearchIndex(
 
     const headingTexts = chapter.headings.map((h) => h.text);
     const bodyText = stripHtml(chapter.htmlContent).slice(0, MAX_BODY_LENGTH);
+    const section = sectionBySlug.get(chapter.slug);
 
     documents.push({
       slug: chapter.slug,
@@ -150,6 +154,7 @@ export function buildSearchIndex(
       url: `./${pageUrl(chapter.slug, pageUrls)}`,
       headings: headingTexts,
       body: bodyText,
+      ...(section !== undefined && { path: section }),
     });
 
     // Tokenize and index each field with weights
