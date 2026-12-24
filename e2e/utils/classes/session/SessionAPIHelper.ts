@@ -81,7 +81,18 @@ export class SessionAPIHelper {
 
         const [lang, architecture] = defaultImage.split('@');
 
+        // createIfNotExists adds no project to the request, so name the
+        // current project the way useStartSession does; without it the
+        // manager answers 404 "No ProjectRow matches the given key".
+        const projectParams = client.current_group
+          ? {
+              group_name: client.current_group,
+              domain: client._config?.domainName,
+            }
+          : {};
+
         const resources: Record<string, any> = {
+          ...projectParams,
           type: opts.sessionType,
           cluster_mode: 'single-node',
           cluster_size: 1,
