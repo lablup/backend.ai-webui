@@ -70,7 +70,7 @@ versions:
     source:
       kind: archive-branch
       ref: docs-archive/26.9
-    pdfTag: "v26.9.0"
+    pdfTag: "v26.9.10"
   - label: "26.8"
     source:
       kind: archive-branch
