@@ -17,7 +17,6 @@ import userEvent from '@testing-library/user-event';
 import * as _ from 'lodash-es';
 import { Suspense, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 const PANEL_ID = '/chat/panel';
@@ -158,7 +157,7 @@ const renderPanel = async (
   tokens: string[] = ['deployment-token'],
 ) => {
   const environment = createMockEnvironment();
-  const resolveOperation = (operation: OperationDescriptor) =>
+  environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       ModelDeployment: () => ({
         entityId: 'deployment',
@@ -174,10 +173,8 @@ const renderPanel = async (
           })),
         },
       }),
-    });
-  // A resolver answers one query: the first deployment and the next one.
-  environment.mock.queueOperationResolver(resolveOperation);
-  environment.mock.queueOperationResolver(resolveOperation);
+    }),
+  );
   await act(async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
