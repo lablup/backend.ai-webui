@@ -151,9 +151,9 @@ project: { id: string; name: string } | null
     Add-revision CTA를 더는 숨기지 않음), 그 밖에서는 좁힌 ambient 값이다.
   - `EditableVFolderNameV2`와 `VFolderNodeDescriptionV2`: 소유권·role gating이다.
     두 gate는 같은 조건이 아니다.
-    - **Rename**(`EditableVFolderNameV2`): folder 소유자나 `superadmin` role이
-      필요하다. project가 관여하지 않으므로 component가 `isSuperAdmin`을
-      `useCurrentUserProjectRoles()`에서 직접 읽는다.
+    - **Rename**(`EditableVFolderNameV2`): folder 자신의 `permissions`에 있는
+      `UPDATE`나 super admin(`baiClient.is_superadmin`)이 필요하다. project는
+      관여하지 않는다.
     - **Mount-permission editing**(`VFolderNodeDescriptionV2`): FOLDER를 소유한
       PROJECT의 admin도 추가로 허용한다. 이 검사는 page가 준 값이 아니라
       folder 자신의 `ownership.projectId`를 기준으로 한다. domain admin은
