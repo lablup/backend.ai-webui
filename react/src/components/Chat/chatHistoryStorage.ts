@@ -12,12 +12,23 @@ const ACCOUNT_KEY_PREFIX = `${SHARED_KEY}.`;
 
 type Entries = Array<[string, ChatHistoryData]>;
 
+/** What the chat page reads from a stored chat without a check of its own. */
+const isReadable = (entry: unknown) => {
+  const chats: unknown = _.get(entry, [1, 'chats']);
+  return (
+    Array.isArray(chats) &&
+    chats.every(
+      (panel) =>
+        _.isString(_.get(panel, 'id')) &&
+        _.isPlainObject(_.get(panel, 'provider')),
+    )
+  );
+};
+
 const parseEntries = (value: string | null): Entries => {
   try {
     const entries: unknown = JSON.parse(value ?? '[]');
-    return Array.isArray(entries)
-      ? entries.filter((entry) => Array.isArray(_.get(entry, [1, 'chats'])))
-      : [];
+    return Array.isArray(entries) ? entries.filter(isReadable) : [];
   } catch {
     return [];
   }

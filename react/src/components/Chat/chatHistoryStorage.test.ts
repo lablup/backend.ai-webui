@@ -110,7 +110,10 @@ describe('chat history storage', () => {
 
     expect(await historyOf(OWNER)).toEqual([]);
 
-    localStorage.setItem(keyOf(OWNER), '[1,null,["a",{}]]');
+    localStorage.setItem(
+      keyOf(OWNER),
+      '[1,null,["a",{}],["b",{"chats":[null]}],["c",{"chats":[{"id":"p"}]}]]',
+    );
     expect(await historyOf(OWNER)).toEqual([]);
   });
 
@@ -199,13 +202,17 @@ describe('chat history storage', () => {
     expect(cache.get('a')).toEqual(chatOf('a', 1));
   });
 
-  it('makes room again for a chat that is smaller than the refused one', async () => {
+  it('makes room again only for a history that is smaller than the refused one', async () => {
     const { getChatHistoryCache } = await reload();
     getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1, 'B'.repeat(400)));
     limitStorageTo(1_000);
     const cache = getChatHistoryCache(OWNER);
-    cache.set('large', chatOf('large', 2, 'A'.repeat(5_000)));
-    cache.delete('large');
+    const large = chatOf('a', 2, 'A'.repeat(5_000));
+    cache.set('a', large);
+
+    const removeItem = vi.spyOn(Storage.prototype, 'removeItem');
+    expect(cache.set('a', large)).toBeDefined();
+    expect(removeItem).not.toHaveBeenCalled();
 
     expect(cache.set('a', chatOf('a', 3, 'A'.repeat(400)))).toBeUndefined();
     expect(await historyOf(OWNER)).toEqual(['a']);
