@@ -63,7 +63,7 @@ sequenceDiagram
 - **Reader**: `react/src/hooks/useSToken.ts`의 `readSTokenCookieOnReload()`는 document의 `PerformanceNavigationTiming.type`이 `reload`나 `back_forward`이고 그 값의 fingerprint가 `history.state.baiSTokenFingerprint`와 같을 때만 `sToken` cookie를 decode한 값을 돌려준다. 그 밖에는 `null`을 돌려준다.
 - **Other launches**: browser 안의 모든 sToken login은 하나뿐인 `sToken` cookie를 덮어쓴다. 다른 token으로 launch한 tab을 새로고침하면 fingerprint가 달라 `null`을 받는다. 그래서 다른 launch의 token으로 login하거나 credential을 가져오는 일이 없다.
 - **Login with a password**: `client.login()`이 성공하면 `LoginView`가 `forgetSTokenLogin()`으로 cookie를 만료시킨다. 그래서 그 뒤에 launcher tab을 새로고침하면 token이 없다. 살아 있는 session으로 page를 열거나 sToken으로 login할 때는 만료시키지 않는다.
-- **Logout from the login screen**: 계정 오류 dialog와 auto-logout이 쓰는 `LoginView`의 `logoutSession()`도 server의 답과 관계없이 `forgetSTokenLogin()`을 부른다. 메뉴의 logout에서 `clearLoginStorage()`가 하는 것과 같다.
+- **Logout from the login screen**: 계정 오류 dialog와 auto-logout이 쓰는 `LoginView`의 `logoutSession()`도 server의 답과 관계없이 `forgetSTokenLogin()`을 부른다. 메뉴의 logout에서 `clearLoginStorage()`가 하는 것과 같다. 다른 계정으로 login하면서 앞 계정을 logout할 때도 마찬가지다.
 - **Entries without a token**: URL에 token이 한 번도 없었던 history 항목에는 marker가 없다. 그래서 그 항목을 새로고침해도 cookie를 읽지 않는다.
 - **URL wins**: route는 URL에 token이 있으면 항상 그것을 먼저 쓴다. cookie는 URL에 token이 없을 때만 읽는다.
 - **First visit**: link로 연 document(`navigate`)는 cookie를 읽지 않는다. 그래서 token 없는 launcher URL은 ADR 0022 section 1에 적힌 대로 동작한다.
