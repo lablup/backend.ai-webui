@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="관리자 기능" />
   <meta name="twitter:description" content="슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-24T15:34:02.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-24T15:48:11.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -312,7 +312,7 @@
 동일한 비밀번호 규칙이 적용됩니다 (8자 이상, 알파벳/특수문자/숫자 각 1개 이상 포함).</li>
 <li data-bai-block="49"><strong>비밀번호 변경 필요</strong>: 일괄 생성 시 기본값이 ON으로 설정됩니다. 활성화하면
 각 사용자가 첫 로그인 시 비밀번호를 변경하라는 안내를 받게 됩니다.</li>
-<li data-bai-block="50"><strong>상태</strong>, <strong>역할</strong>, <strong>sudo 세션 허용</strong>, <strong>자원 정책</strong>, <strong>프로젝트</strong>, <strong>허용된 클라이언트 IP</strong> 등 나머지 필드는 단일 사용자 생성과 동일합니다. <a href="#create-and-update-users">사용자 목록 조회 및 관리</a> 섹션을 참고하세요.</li>
+<li data-bai-block="50"><strong>사용자 상태</strong>, <strong>역할</strong>, <strong>sudo 세션 허용</strong>, <strong>자원 정책</strong>, <strong>프로젝트</strong>, <strong>허용된 클라이언트 IP</strong> 등 나머지 필드는 단일 사용자 생성과 동일합니다. <a href="#create-and-update-users">사용자 목록 조회 및 관리</a> 섹션을 참고하세요.</li>
 </ul>
 <p><figure data-bai-block="51" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1444" /><figcaption>그림 23.10</figcaption></figure>
 </p>
@@ -365,7 +365,7 @@
 
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h3 data-bai-block="62" id="admin_menu-csv-파일로-사용자-일괄-생성">CSV 파일로 사용자 일괄 생성<a class="hash-link" href="#admin_menu-csv-파일로-사용자-일괄-생성" aria-label="Direct link to CSV 파일로 사용자 일괄 생성">#</a></h3>
-<p data-bai-block="63">사용자를 직접 일괄 생성하는 대신, CSV 파일을 업로드하여 사용자를 생성할 수도 있습니다. <strong>사용자 생성</strong> 버튼 옆의 말줄임표(<code>...</code>) 드롭다운을 클릭하고 <strong>CSV 파일로 사용자 일괄 생성</strong>을 선택하면 CSV 업로드 대화 상자가 열립니다.</p>
+<p data-bai-block="63">사용자를 직접 일괄 생성하는 대신, CSV 파일을 업로드하여 사용자를 생성할 수도 있습니다. <strong>사용자 생성</strong> 버튼 옆의 말줄임표(<code>...</code>) 드롭다운을 클릭하고 <strong>CSV로 사용자 일괄 생성</strong>을 선택하면 CSV 업로드 대화 상자가 열립니다.</p>
 <p><figure data-bai-block="64" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="210" height="140" /><figcaption>그림 23.11</figcaption></figure>
 </p>
 <h4 data-bai-block="65" id="admin_menu-csv-파일-준비">CSV 파일 준비<a class="hash-link" href="#admin_menu-csv-파일-준비" aria-label="Direct link to CSV 파일 준비">#</a></h4>
