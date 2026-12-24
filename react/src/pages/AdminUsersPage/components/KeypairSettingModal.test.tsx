@@ -64,7 +64,7 @@ const Harness: React.FC<{
 }> = ({ mode, onRequestClose }) => {
   const { keypair } = useLazyLoadQuery<KeypairSettingModalTestQuery>(
     graphql`
-      query KeypairSettingModalTestQuery {
+      query KeypairSettingModalTestQuery @relay_test_operation {
         keypair {
           ...KeypairSettingModalFragment
         }

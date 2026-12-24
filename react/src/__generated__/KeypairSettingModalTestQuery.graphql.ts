@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<580b5ac52080341acba820bf688331dc>>
+ * @generated SignedSource<<3f44e356db7de215cdb5912a6cee05ae>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,7 +21,14 @@ export type KeypairSettingModalTestQuery = {
   variables: KeypairSettingModalTestQuery$variables;
 };
 
-const node: ConcreteRequest = {
+const node: ConcreteRequest = (function(){
+var v0 = {
+  "enumValues": null,
+  "nullable": true,
+  "plural": false,
+  "type": "String"
+};
+return {
   "fragment": {
     "argumentDefinitions": [],
     "kind": "Fragment",
@@ -98,13 +105,37 @@ const node: ConcreteRequest = {
   "params": {
     "cacheID": "85395a187924119ca2de0446d8acb28f",
     "id": null,
-    "metadata": {},
+    "metadata": {
+      "relayTestingSelectionTypeInfo": {
+        "keypair": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "KeyPair"
+        },
+        "keypair.access_key": (v0/*: any*/),
+        "keypair.id": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ID"
+        },
+        "keypair.rate_limit": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "Int"
+        },
+        "keypair.resource_policy": (v0/*: any*/)
+      }
+    },
     "name": "KeypairSettingModalTestQuery",
     "operationKind": "query",
     "text": "query KeypairSettingModalTestQuery {\n  keypair {\n    ...KeypairSettingModalFragment\n    id\n  }\n}\n\nfragment KeypairSettingModalFragment on KeyPair {\n  rate_limit\n  access_key\n  resource_policy\n}\n"
   }
 };
+})();
 
-(node as any).hash = "7a6e2679a610206082a66fe05e74f73e";
+(node as any).hash = "ddb6005594e6d3c6449948c457adeacd";
 
 export default node;
