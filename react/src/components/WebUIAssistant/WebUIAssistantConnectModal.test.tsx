@@ -156,5 +156,14 @@ describe('WebUIAssistantConnectModal', () => {
     expect(connectedURL).toBe(FIRST);
     expect(mockMessageError).toHaveBeenCalledTimes(1);
     expect(onRequestClose).not.toHaveBeenCalled();
+
+    // The form keeps what was entered, so the user can try again.
+    const input = screen.getByLabelText('chatui.customEndpoint.BaseURL');
+    expect(input).toHaveValue(SECOND);
+    await userEvent.type(input, '{Enter}');
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    expect(_.last(shown)).toEqual([SECOND, 'second-key']);
   });
 });
