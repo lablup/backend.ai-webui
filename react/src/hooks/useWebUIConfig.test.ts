@@ -442,32 +442,17 @@ login = "custom-login"
   });
 
   describe('on Electron after a pre-login webserver merge', () => {
+    let backendaiUtils: unknown;
+
+    beforeAll(async () => {
+      // global-stores reads the image metadata as soon as it is imported.
+      mockFetch(200, '{}');
+      ({ backendaiUtils } = await import('../global-stores'));
+    });
+
     beforeEach(() => {
       (globalThis as Record<string, unknown>).isElectron = true;
-      // The two backendaiUtils helpers mergeWebServerConfig relies on.
-      (globalThis as Record<string, unknown>).backendaiutils = {
-        deleteNestedKeyFromObject(obj: any, nestedKey: string) {
-          const keys = nestedKey.split('.');
-          const last = keys.pop()!;
-          const parent = keys.reduce((o: any, k) => o?.[k], obj);
-          if (parent) delete parent[last];
-          return obj;
-        },
-        mergeNestedObjects(a: any, b: any) {
-          const merge = (x: any, y: any): any =>
-            Object.entries(y).reduce(
-              (o: any, [k, v]) => {
-                o[k] =
-                  v && (v as object).constructor === Object
-                    ? merge({ ...(o[k] ?? {}) }, v)
-                    : v;
-                return o;
-              },
-              { ...x },
-            );
-          return merge(a, b);
-        },
-      };
+      (globalThis as Record<string, unknown>).backendaiutils = backendaiUtils;
     });
 
     afterEach(() => {
