@@ -22,10 +22,10 @@ vi.mock('../../hooks/useAIAgent', () => ({
 }));
 vi.mock('./ChatHeader', () => ({ default: () => null }));
 vi.mock('./ChatInput', () => ({
-  default: ({ onSendMessage, onStop }: any) => (
+  default: ({ onSendMessage, stop }: any) => (
     <>
       <button onClick={() => onSendMessage('question 2')}>send</button>
-      <button onClick={onStop}>stop</button>
+      <button onClick={stop}>stop</button>
     </>
   ),
 }));
@@ -73,6 +73,12 @@ const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
   }
   return Response.json({});
 });
+
+const stopRequest = async () => {
+  await userEvent.click(screen.getByText('stop'));
+  const [, init] = mockFetch.mock.lastCall as unknown as [string, RequestInit];
+  expect(init.signal?.aborted).toBe(true);
+};
 
 /** Stores messages like `useHistory`: only finished answers are saved. */
 const Panel = () => {
@@ -165,7 +171,7 @@ describe('ChatCard messages', () => {
     await waitFor(() => expect(answer).toBeDefined());
     expect(await settledMessages()).toEqual(['question 1', 'question 2']);
 
-    await userEvent.click(screen.getByText('stop'));
+    await stopRequest();
     await userEvent.click(screen.getByText('store late answer'));
 
     expect(await settledMessages()).toEqual([
@@ -178,7 +184,7 @@ describe('ChatCard messages', () => {
   it('keeps a stopped answer when a late answer is stored', async () => {
     await askAndReceive('partial');
 
-    await userEvent.click(screen.getByText('stop'));
+    await stopRequest();
     await userEvent.click(screen.getByText('store late answer'));
 
     expect(await settledMessages()).toEqual([
