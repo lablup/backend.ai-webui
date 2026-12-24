@@ -4,6 +4,7 @@
  */
 import { persistPostLoginState } from '../helper/loginSessionAuth';
 import {
+  forgetSTokenLogin,
   readSTokenOnReload,
   recordSTokenLogin,
   useLauncherSToken,
@@ -198,6 +199,12 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
       expect(readSTokenOnReload()).toBe('token-of-launch-a');
     });
 
+    it('keeps the copy of a launch that follows a login with a password', () => {
+      forgetSTokenLogin();
+      persistPostLoginState(null, 'token-of-launch-a');
+      expect(readSTokenOnReload()).toBe('token-of-launch-a');
+    });
+
     it.each<[string, () => void]>([
       ['on a first visit', () => setNavigationType('navigate')],
       [
@@ -208,6 +215,7 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
         'after another sToken login in any tab',
         () => persistPostLoginState(null, 'token-of-launch-b'),
       ],
+      ['after a login with a password in any tab', forgetSTokenLogin],
       // clearLoginStorage() removes every `backendaiwebui.login.*` key.
       ['after a logout in another tab', () => localStorage.clear()],
     ])('ignores it %s', (_, arrange) => {

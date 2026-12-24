@@ -68,7 +68,8 @@ export const useSToken = (): [
 
 const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
 // On http pages only (ADR 0065): this tab's copy of the token, and the
-// fingerprint of the browser's last sToken login, which a logout clears.
+// fingerprint of the browser's last sToken login, which a logout or a login with
+// a password clears.
 const TOKEN_COPY_KEY = 'backendaiwebui.launcher_stoken';
 const LAST_LOGIN_KEY = 'backendaiwebui.login.stoken_fingerprint';
 
@@ -125,6 +126,17 @@ const readSTokenCopy = () => {
       : null;
   } catch {
     return null;
+  }
+};
+
+/** Called after a login with a password: the stored token belongs to an earlier login. */
+export const forgetSTokenLogin = () => {
+  // Same name and path as STokenLoginBoundary sets it with.
+  document.cookie = 'sToken=; path=/; max-age=0';
+  try {
+    localStorage.removeItem(LAST_LOGIN_KEY);
+  } catch {
+    return;
   }
 };
 
