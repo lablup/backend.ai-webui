@@ -70,8 +70,9 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
   // The server that the key in the field was typed for or sent to.
   const keyOriginRef = useRef(apiKey ? getOrigin(baseURL) : undefined);
 
-  // Run when the address is complete: a half-typed one names other servers.
-  const clearKeyOfOtherServer = () => {
+  // Binds a key to its first server and empties it when the address names
+  // another one. Run on a complete address: a half-typed one names other servers.
+  const matchKeyToServer = () => {
     const origin = getOrigin(form.getFieldValue('baseURL'));
     if (!origin) return;
     if (keyOriginRef.current && origin !== keyOriginRef.current) {
@@ -115,7 +116,7 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
   };
 
   const submit = () => {
-    clearKeyOfOtherServer();
+    matchKeyToServer();
     return form.validateFields().then(connect, () => undefined);
   };
   useImperativeHandle(ref, () => ({ submit }));
@@ -238,7 +239,10 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
-            onBlur={clearKeyOfOtherServer}
+            onBlur={(event) => {
+              // Switching windows blurs the input too, but it stays the active element.
+              if (event.target !== document.activeElement) matchKeyToServer();
+            }}
             onEnter={() => void submit()}
           />
         </BAIFormItem>

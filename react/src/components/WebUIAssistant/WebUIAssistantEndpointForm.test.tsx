@@ -7,7 +7,13 @@ import WebUIAssistantEndpointForm, {
   type WebUIAssistantEndpointFormHandle,
 } from './WebUIAssistantEndpointForm';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 
@@ -62,6 +68,21 @@ describe('WebUIAssistantEndpointForm', () => {
     renderSaved();
 
     await setURL('https://first.example/openai/v1');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('first-key');
+  });
+
+  it('keeps the key while the user is in another window with a half-typed address', async () => {
+    renderSaved();
+    const input = screen.getByLabelText(URL_LABEL);
+    await userEvent.clear(input);
+    await userEvent.type(input, 'https://first.exam');
+
+    // A window switch blurs the input, which stays the active element.
+    fireEvent.blur(input);
+    expect(input).toHaveFocus();
+    await userEvent.type(input, 'ple/openai/v1');
+    await userEvent.tab();
 
     expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('first-key');
   });

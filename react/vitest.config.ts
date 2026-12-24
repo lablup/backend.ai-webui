@@ -33,6 +33,7 @@ const forkPoolTests = [
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/customEndpointKeyStore.test.ts',
   'src/components/GlobalSearchPalette/GlobalSearchPalette.test.tsx',
+  'src/components/WebUIAssistant/WebUIAssistantConnectModal.test.tsx',
   'src/components/WebUIAssistant/WebUIAssistantEndpointForm.test.tsx',
   'src/components/WebUIAssistant/assistantToolChat.test.ts',
   'src/helper/loadConfigFromWebServer.test.ts',
