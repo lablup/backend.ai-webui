@@ -1,10 +1,11 @@
 import { downloadCSV } from '../helper/csv-util';
 import { useCurrentUserRole } from './backendai';
+import { queryOptions, usePrefetchQuery } from '@tanstack/react-query';
 import {
   ErrorResponse,
   useBAISignedRequestWithPromise,
   useErrorMessageResolver,
-  useSuspenseTanQuery,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +84,11 @@ export const resolveCSVExportRoute = ({
   return 'none';
 };
 
+const STATIC_FIELDS: Record<Exclude<CSVExportRoute, 'admin'>, string[]> = {
+  my: MY_SESSION_EXPORT_FIELDS,
+  none: [],
+};
+
 type ReportResponse = {
   report: {
     report_key: string;
@@ -97,6 +103,10 @@ type ReportResponse = {
   };
 };
 
+/**
+ * `supportedFields` is empty until the report arrives. The hook never suspends,
+ * so the list query of the page calling it does not wait for the report.
+ */
 export const useCSVExport = (
   nodeKey: SupportedNodeKeys,
   { scope = 'admin' }: { scope?: CSVExportScope } = {},
@@ -112,18 +122,26 @@ export const useCSVExport = (
     userRole,
   });
 
-  const { data: supportedFields } = useSuspenseTanQuery<Array<string>>({
+  const reportFieldsOptions = queryOptions<Array<string>>({
     queryKey: ['CSVExport', 'supportedFields', nodeKey, route],
-    queryFn: () => {
-      if (route === 'none') return [];
-      if (route === 'my') return MY_SESSION_EXPORT_FIELDS;
-      return baiRequestWithPromise({
+    queryFn: () =>
+      baiRequestWithPromise({
         method: 'GET',
         url: `/export/reports/${nodeKey}`,
       }).then((res: ReportResponse) =>
         _.map(res.report.fields, (field) => field.key),
-      );
-    },
+      ),
+    // Only the admin route has a report to request.
+    initialData: route === 'admin' ? undefined : STATIC_FIELDS[route],
+    // The fields change only with the manager version.
+    staleTime: route === 'admin' ? 1000 * 60 * 5 : Infinity,
+  });
+  // Starts the request during render: `useTanQuery` alone waits for the mount,
+  // which a list query suspending the same component delays.
+  usePrefetchQuery(reportFieldsOptions);
+  const { data: supportedFields = [] } = useTanQuery({
+    ...reportFieldsOptions,
+    throwOnError: (_error, query) => query.state.data === undefined,
   });
 
   const exportCSV = async (
