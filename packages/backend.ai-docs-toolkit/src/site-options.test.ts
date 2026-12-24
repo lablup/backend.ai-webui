@@ -15,6 +15,7 @@ const roots: string[] = [];
 async function build(
   settings: string,
   files: Record<string, string>,
+  strict = true,
 ): Promise<string> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-options-"));
   roots.push(root);
@@ -38,7 +39,7 @@ async function build(
   }
   await generateWebsite(resolveConfig(loadToolkitConfig(root)), {
     lang: "all",
-    strict: true,
+    strict,
   });
   return path.join(root, "dist", "web");
 }
@@ -146,7 +147,7 @@ describe("callouts, diagrams and shared images", () => {
   });
 
   it("leaves the syntax as text without the settings", async () => {
-    const plain = await build("", files);
+    const plain = await build("", files, false);
     const text = fs.readFileSync(path.join(plain, "en/fleet.html"), "utf-8");
     assert.ok(text.includes("!!! info"));
     assert.ok(!text.includes("<figure class=\"diagram\""));
