@@ -24,6 +24,7 @@ import {
   BAISkeleton,
   useFetchKey,
   useIsInBAIBoardItem,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -154,16 +155,18 @@ export const MyTotalResourceStatistics: React.FC<{
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
   const [mountFetchKey] = useState(fetchKey);
+  const query = graphql`
+    query MyResourceQuery($projectId: UUID!) {
+      ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
+    }
+  `;
+  // Requests new numbers on opening; the read below waits for a later refresh.
+  useRefreshedLazyLoadQuery<MyResourceQuery>(query, { projectId });
   const queryRef = useLazyLoadQuery<MyResourceQuery>(
-    graphql`
-      query MyResourceQuery($projectId: UUID!) {
-        ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
-      }
-    `,
+    query,
     { projectId },
     {
-      fetchPolicy:
-        fetchKey === mountFetchKey ? 'store-and-network' : 'network-only',
+      fetchPolicy: fetchKey === mountFetchKey ? 'store-only' : 'network-only',
       fetchKey,
     },
   );
