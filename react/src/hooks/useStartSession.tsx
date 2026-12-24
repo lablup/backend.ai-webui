@@ -126,8 +126,6 @@ type StartSessionResults = {
 };
 
 export const useSessionCreationNotification = () => {
-  'use memo';
-
   const { upsertNotification } = useSetBAINotification();
   const relayEnv = useRelayEnvironment();
 
@@ -175,8 +173,6 @@ export const useSessionCreationNotification = () => {
 };
 
 export const useStartSession = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
   const { upsertSessionNotification } = useSessionCreationNotification();

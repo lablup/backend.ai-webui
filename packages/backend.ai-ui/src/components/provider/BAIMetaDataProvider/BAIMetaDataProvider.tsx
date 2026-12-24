@@ -33,7 +33,6 @@ const BAIMetaDataProvider = ({
   imagePath,
   children,
 }: BAIMetaDataProviderProps) => {
-  'use memo';
   return (
     <BAIDeviceMetaDataContext.Provider value={deviceMetaData}>
       <BAIImageMetaDataContext.Provider value={imageMetaData}>

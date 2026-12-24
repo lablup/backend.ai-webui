@@ -25,7 +25,6 @@ interface WebUISiderLogoProps {
  * (FR-3482 MAPPING §5).
  */
 const WebUISiderLogo: React.FC<WebUISiderLogoProps> = ({ collapsed }) => {
-  'use memo';
   const { rawThemeConfig } = useCustomThemeConfig();
   const { mode } = useTheme();
   const { defaultMenuPath, firstAvailableAdminMenuItem } = useWebUIMenuItems();

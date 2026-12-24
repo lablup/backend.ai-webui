@@ -40,7 +40,6 @@ const WEBUINotificationDrawer: React.FC<Props> = ({
   open = false,
   onClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const webuiNavigate = useWebUINavigate();

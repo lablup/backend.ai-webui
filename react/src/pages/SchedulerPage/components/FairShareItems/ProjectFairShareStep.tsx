@@ -42,8 +42,6 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
   loading,
   onClickProjectName,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [selectedRows, setSelectedRows] = useState<Array<ProjectFairShare>>([]);

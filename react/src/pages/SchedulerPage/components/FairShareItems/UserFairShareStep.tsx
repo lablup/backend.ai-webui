@@ -43,8 +43,6 @@ const UserFairShareStep: React.FC<UserFairShareStepProps> = ({
   projectId,
   loading,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [selectedRows, setSelectedRows] = useState<Array<UserFairShare>>([]);

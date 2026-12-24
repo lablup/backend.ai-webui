@@ -39,12 +39,12 @@ const noManualMemoization = {
     type: "suggestion",
     docs: {
       description:
-        "Disallow useMemo and useCallback from react; the React Compiler ('use memo') memoizes.",
+        "Disallow useMemo and useCallback from react; the React Compiler memoizes.",
     },
     schema: [],
     messages: {
       banned:
-        "Do not use {{name}}: add 'use memo' to the component or hook body and write a plain value or function (.claude/rules/react-compiler-memoization.md).",
+        "Do not use {{name}}: write a plain value or function, which the React Compiler memoizes (.claude/rules/react-compiler-memoization.md).",
       reexport:
         "Do not re-export {{name}} from react; it would let other modules import it past this rule.",
     },

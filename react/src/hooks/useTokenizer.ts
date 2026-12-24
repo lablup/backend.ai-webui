@@ -18,7 +18,6 @@ export const encodeAsync = async (str: string) => {
 export const tokenCounter = { encodeAsync };
 
 export const useTokenCount = (input: string = '') => {
-  'use memo';
   const [value, setNum] = useState(0);
 
   useEffect(() => {

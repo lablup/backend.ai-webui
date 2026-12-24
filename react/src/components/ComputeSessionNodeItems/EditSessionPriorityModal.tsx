@@ -40,8 +40,6 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);

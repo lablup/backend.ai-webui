@@ -96,8 +96,6 @@ const VFOLDER_STATUS_OPTIONS = [
 ] as const;
 
 const AdminVFolderNodeListPage: React.FC = (props) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { admin } = useWebUIThemes();
   const isLabelable = useIsLabelableEntityType('vfolder');

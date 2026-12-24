@@ -71,7 +71,6 @@ const EndpointHistoryField: React.FC<EndpointHistoryFieldProps> = ({
   children,
   style,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // Floating so the form never reflows. Focus decides when it closes: a text
   // input cannot be the layer's invoker, so light dismiss would shut it on

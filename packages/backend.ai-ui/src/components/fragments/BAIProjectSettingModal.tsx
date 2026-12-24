@@ -72,7 +72,6 @@ const BAIProjectSettingModal = ({
   projectFrgmt,
   ...modalProps
 }: BAIProjectSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { resourceSlots, deviceMetaData } = useBAIResourceSlots();
   const form = useRef<FormInstance<FormValues>>(null);

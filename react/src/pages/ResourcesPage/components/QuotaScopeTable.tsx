@@ -30,7 +30,6 @@ interface Props {
 }
 
 const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 

@@ -60,7 +60,6 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
   containerStyle,
   tableProps,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();

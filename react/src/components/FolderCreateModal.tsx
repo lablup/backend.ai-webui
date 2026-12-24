@@ -136,7 +136,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   autoMountUser,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { logger } = useBAILogger();
@@ -882,7 +881,6 @@ const AutoMountPermissionCheck: React.FC<{
   scopeId: string;
   onResolved: (canCreate: boolean) => void;
 }> = ({ scopeType, scopeId, onResolved }) => {
-  'use memo';
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalAutoMountPermissionQuery>(
       graphql`
@@ -922,8 +920,6 @@ const AutoMountPermissionCheck: React.FC<{
 const FolderCreatePermissionCheck: React.FC<
   FolderCreatePermissionCheckProps
 > = ({ projectId, onResolved }) => {
-  'use memo';
-
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalPermissionQuery>(
       graphql`

@@ -19,7 +19,6 @@ const SuccessFailureStats: React.FC<SuccessFailureStatsProps> = ({
   counts,
   buckets,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <StatRow

@@ -106,7 +106,7 @@ export default [
   // All three banned bindings (`useTranslation` hook, `withTranslation` HOC,
   // `<Translation>` render-prop) are different injection mechanisms for the
   // same thing — a Context-derived `t`. The project is fully function-
-  // component / hook-based (`'use memo'` directive), so `useBAIi18n()` is
+  // component / hook-based, so `useBAIi18n()` is
   // the single replacement for all three; we do not maintain a separate
   // BUI-instance-bound HOC or render-prop component.
   //

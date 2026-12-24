@@ -235,7 +235,6 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const openTerminateModal = false;
   const { t } = useTranslation();
   const sessions = useFragment(

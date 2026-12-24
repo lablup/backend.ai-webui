@@ -89,7 +89,6 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   onChangeOrder,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const userRole = useCurrentUserRole();
   const loginConfig = useEffectiveLoginConfig();

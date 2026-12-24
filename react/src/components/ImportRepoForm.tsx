@@ -103,7 +103,6 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
   initialBranch,
   ...formProps
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<ImportFromURLFormValues> | null>(null);
   const loginConfig = useEffectiveLoginConfig();

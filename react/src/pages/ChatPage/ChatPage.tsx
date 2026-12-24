@@ -52,8 +52,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
-  'use memo';
-
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
       query ChatPageQuery($filter: DeploymentFilter) {
@@ -129,8 +127,6 @@ const ChatHistoryPanel = ({
   onClickRemove,
   onClickHistory,
 }: ChatHistoryPanelProps) => {
-  'use memo';
-
   const { token } = useTheme();
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -263,7 +259,6 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   editable,
   onChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(label);
@@ -320,8 +315,6 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
 };
 
 const PureChatPage = ({ id }: { id: string }) => {
-  'use memo';
-
   const { t } = useTranslation();
   // The project comes from the URL only (ADR 0001); `/admin/chat` has none.
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
@@ -534,7 +527,6 @@ function isClonable(chatLength: number) {
 }
 
 const ChatPage: React.FC = () => {
-  'use memo';
   const { id } = useParams();
   const buildProjectPath = useProjectPath();
 

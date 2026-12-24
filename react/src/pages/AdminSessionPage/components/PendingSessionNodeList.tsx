@@ -42,7 +42,6 @@ type PendingSessionNode = NonNullableNodeOnEdges<
 >;
 
 const PendingSessionNodeList: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [fetchKey, updateFetchKey] = useFetchKey();

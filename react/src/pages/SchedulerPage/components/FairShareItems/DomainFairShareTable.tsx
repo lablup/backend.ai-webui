@@ -73,8 +73,6 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
   onClickDomainName,
   ...tableProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

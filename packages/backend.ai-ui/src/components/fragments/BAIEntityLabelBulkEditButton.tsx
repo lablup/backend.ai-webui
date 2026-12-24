@@ -29,7 +29,6 @@ const BAIEntityLabelBulkEditButton = ({
   className,
   ...iconButtonProps
 }: BAIEntityLabelBulkEditButtonProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const isLabelable = useIsLabelableEntityType(entityType);
   const [isOpen, setIsOpen] = useState(false);

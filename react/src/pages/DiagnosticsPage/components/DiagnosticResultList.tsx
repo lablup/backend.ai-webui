@@ -31,8 +31,6 @@ const DiagnosticResultList: React.FC<DiagnosticResultListProps> = ({
   loading = false,
   hidePassed = false,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const navigate = useWebUINavigate();

@@ -172,7 +172,6 @@ const AllowedClientIpInput: React.FC<{
   label: string;
   placeholder?: string;
 }> = ({ value, onChange, label, placeholder }) => {
-  'use memo';
   return (
     <BAITokenizer
       aria-label={label}
@@ -202,7 +201,6 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { modal, message } = App.useApp();

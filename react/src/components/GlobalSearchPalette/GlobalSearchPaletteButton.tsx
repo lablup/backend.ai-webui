@@ -32,8 +32,6 @@ type GlobalSearchPaletteButtonProps = Pick<
 const GlobalSearchPaletteButton: React.FC<GlobalSearchPaletteButtonProps> = ({
   ...props
 }) => {
-  'use memo';
-
   const { t, i18n } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const [isOpen, setIsOpen] = useState(false);

@@ -14,7 +14,6 @@ export interface BAISessionTypeTokenProps {
 const BAISessionTypeToken: React.FC<BAISessionTypeTokenProps> = ({
   sessionFrgmt,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`

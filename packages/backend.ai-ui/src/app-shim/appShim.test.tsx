@@ -385,6 +385,8 @@ describe('nested BAIApp', () => {
     const user = userEvent.setup();
     let handle: ModalShimReturn | undefined;
     const Harness = () => {
+      // Writes a variable of the test body; the compiler would move that callback out of its reach.
+      'use no memo';
       const [isNestedMounted, setIsNestedMounted] = useState(true);
       return (
         <BAIApp>

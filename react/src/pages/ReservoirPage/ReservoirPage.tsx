@@ -82,7 +82,6 @@ type ArtifactNode = NonNullable<
 >['node'];
 
 const ReservoirPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const navigate = useWebUINavigate();

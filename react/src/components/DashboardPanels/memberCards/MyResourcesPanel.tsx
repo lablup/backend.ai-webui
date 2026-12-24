@@ -23,7 +23,6 @@ export const MyResourcesInResourceGroup: React.FC<{
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ projectId, resourceGroupName, fetchKey }) => {
-  'use memo';
   const currentDomain = useCurrentDomain();
   const variables = {
     projectId,
@@ -131,7 +130,6 @@ const MyResourcesPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
   const resourceGroupName = vars.resourceGroup;

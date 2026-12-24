@@ -21,7 +21,6 @@ const SessionAccessKey: React.FC<SessionAccessKeyProps> = ({
   sessionFrgmt,
   copyable,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [userInfo] = useCurrentUserInfo();

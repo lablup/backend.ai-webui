@@ -23,7 +23,6 @@ const DashboardRefreshContext = createContext<RefreshScheduler | null>(null);
 export const DashboardRefreshProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  'use memo';
   const [scheduler] = useState(() => new RefreshScheduler());
   return (
     <DashboardRefreshContext value={scheduler}>
@@ -53,7 +52,6 @@ export const panelRefreshId = (panelId: string) => `panel:${panelId}`;
  * Outside a provider it stays at the initial key.
  */
 export const useDashboardFetchKey = (id: string): DashboardFetchState => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   const [isPending, startTransition] = useTransition();
   const [state, setState] = useState<Omit<DashboardFetchState, 'isPending'>>(
@@ -88,7 +86,6 @@ export const useDashboardFetchKey = (id: string): DashboardFetchState => {
 
 /** Refetches a TanStack query on the dashboard timer, like a card's fetch key. */
 export const useDashboardRefreshQuery = (queryKey: QueryKey) => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   const queryClient = useQueryClient();
   const id = `query:${JSON.stringify(queryKey)}`;
@@ -111,7 +108,6 @@ export const useDashboardRefreshQuery = (queryKey: QueryKey) => {
 export const useBoardItemVisibility = (
   containerRef: React.RefObject<HTMLElement | null>,
 ) => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   useEffect(() => {
     const container = containerRef.current;
@@ -152,7 +148,6 @@ const noopSubscribe = () => () => {};
 
 /** When the dashboard last refreshed, automatically or by hand. */
 export const useDashboardLastRefreshAt = (): number | null => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   return useSyncExternalStore(
     scheduler ? (listener) => scheduler.subscribe(listener) : noopSubscribe,
@@ -162,7 +157,6 @@ export const useDashboardLastRefreshAt = (): number | null => {
 
 /** Whether any card's refresh is still in flight. */
 export const useDashboardIsRefreshing = (): boolean => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   return useSyncExternalStore(
     scheduler ? (listener) => scheduler.subscribe(listener) : noopSubscribe,

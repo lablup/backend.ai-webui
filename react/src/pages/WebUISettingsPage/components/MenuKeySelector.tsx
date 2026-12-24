@@ -38,7 +38,6 @@ const MenuKeySelector: React.FC<MenuKeySelectorProps> = ({
   onChange,
   ...multiSelectorProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The lists cannot affect System Settings (`useWebUIMenuItems`).
   const catalog = useWebUIMenuCatalog().filter(
