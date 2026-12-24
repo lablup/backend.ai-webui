@@ -40,7 +40,8 @@ If no resource group that can run sessions or deployments is assigned to the
 current project (SFTP-only resource groups do not count), the buttons on the
 **Start Interactive Session**, **Start Batch Session**, **Start Session from
 Recent History**, **Start Deployment** and **Start From URL** cards are
-disabled. You can still use **Create New Storage Folder**. Ask your administrator to assign a resource group to the project.
+disabled. You can still use **Create New Storage Folder**. Ask your
+administrator to assign a resource group to the project.
 Administrators can do this by editing the project on the Projects page and
 selecting the resource group in **Allowed Resource Groups**. See
 [Manage projects](admin_menu.md#manage-projects).
