@@ -36,7 +36,6 @@ interface TourTargets {
 const SessionLauncherValidationTour: React.FC<
   SessionLauncherValidationTourProps
 > = ({ open, onClose }) => {
-  'use memo';
   const { t } = useTranslation();
   const [hasOpenedValidationTour, setHasOpenedValidationTour] =
     useBAISettingUserState('has_opened_tour_neo_session_validation');

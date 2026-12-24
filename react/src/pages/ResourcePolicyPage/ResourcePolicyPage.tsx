@@ -118,7 +118,6 @@ const snapshotOfVariables = (variables: TabVariables): TabSnapshot => {
 };
 
 const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const [queryParams, setQueryParams] = useQueryStates(
     {

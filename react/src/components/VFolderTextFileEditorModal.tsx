@@ -117,8 +117,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   uploadFiles,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const baiClient = useConnectedBAIClient();

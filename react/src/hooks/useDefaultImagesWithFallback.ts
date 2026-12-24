@@ -56,7 +56,6 @@ const systemSSHImageInfoAtom =
   atom<NonNullable<useDefaultImagesWithFallbackQuery$data['images']>[number]>();
 
 export const useDefaultFileBrowserImageWithFallback = () => {
-  'use memo';
   const configured = configuredImage(
     useEffectiveLoginConfig().defaultFileBrowserImage,
   );
@@ -106,7 +105,6 @@ export const useDefaultFileBrowserImageWithFallback = () => {
 };
 
 export const useDefaultSystemSSHImageWithFallback = () => {
-  'use memo';
   const configured = configuredImage(useEffectiveLoginConfig().systemSSHImage);
   const [fallback, setFallback] = useAtom(systemSSHImageFallbackAtom);
   const [systemSSHImageInfo, setSystemSSHImageInfo] = useAtom(
@@ -177,7 +175,6 @@ export const useDefaultSystemSSHImageWithFallback = () => {
  * misconfiguration exactly as before.
  */
 export const useResolveImageReference = () => {
-  'use memo';
   const relayEnv = useRelayEnvironment();
   const loginConfig = useEffectiveLoginConfig();
   const { logger } = useBAILogger();

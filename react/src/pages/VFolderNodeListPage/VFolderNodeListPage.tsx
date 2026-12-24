@@ -107,8 +107,6 @@ const VFOLDER_STATUSES_V2 = [
 const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   ...props
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('vfolder');
   const currentProject = useCurrentProjectValue();

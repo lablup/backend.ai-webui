@@ -20,7 +20,6 @@ import { useLocation } from 'react-router-dom';
 const MAX_SEGMENTS = 4;
 
 const Page404 = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const location = useLocation();

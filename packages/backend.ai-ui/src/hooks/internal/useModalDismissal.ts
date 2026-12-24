@@ -19,7 +19,6 @@ export function toModalPurpose(
  * get the press.
  */
 export function useBlockModalEscape(isActive: boolean): void {
-  'use memo';
   useLayerDismissal({
     isActive,
     escapeBehavior: 'block',

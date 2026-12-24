@@ -76,8 +76,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -346,8 +344,6 @@ const DeploymentEndpoint: React.FC<{
   deploymentId: string;
   onResolved: (endpointURL: string | null) => void;
 }> = ({ deploymentId, onResolved }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { deployment } =
     useLazyLoadQuery<WebUIAssistantConnectModalDeploymentQuery>(

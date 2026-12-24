@@ -26,7 +26,7 @@ export function useLatest<T>(value: T) {
  * Equivalent to ahooks' `useMemoizedFn` (MIT), which the ported hooks rely on
  * for their "the setter never changes identity" contract. Application code
  * must **not** use this — see `.claude/rules/use-effect-event.md`; use
- * `useEffectEvent` (effect-internal) or a plain function under `'use memo'`.
+ * `useEffectEvent` (effect-internal) or a plain function, which the React Compiler memoizes.
  */
 export function useLatestCallback<Args extends unknown[], Return>(
   fn: (...args: Args) => Return,

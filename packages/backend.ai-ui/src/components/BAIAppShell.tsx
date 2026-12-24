@@ -80,7 +80,6 @@ const BAIAppShell: React.FC<BAIAppShellProps> = ({
   contentPadding = 0,
   children,
 }) => {
-  'use memo';
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   // Same rule as a header band's right-side buttons: the brand band is a
   // REVERSED surface, so its content is on-dark in light mode and on-light in
@@ -171,7 +170,6 @@ const BAIAppShell: React.FC<BAIAppShellProps> = ({
 const MobileNavStateSync: React.FC<{ onLeaveMobile: () => void }> = ({
   onLeaveMobile,
 }) => {
-  'use memo';
   const { isMobile } = useAppShellMobile();
   const onLeave = useEffectEvent(onLeaveMobile);
   useEffect(() => {

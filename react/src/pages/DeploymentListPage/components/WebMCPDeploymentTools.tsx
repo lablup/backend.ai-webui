@@ -75,7 +75,6 @@ const DeploymentListToolsRegistrar: React.FC<
   viewParams,
   editingDeploymentId,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   const deployments = useFragment(
@@ -171,7 +170,6 @@ const DeploymentListToolsRegistrar: React.FC<
 const WebMCPDeploymentListTools: React.FC<WebMCPDeploymentListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <DeploymentListToolsRegistrar {...props} /> : null;
 };
@@ -194,7 +192,6 @@ interface ViewedDeployment {
 const DeploymentDetailToolsRegistrar: React.FC<{
   deployment: ViewedDeployment;
 }> = ({ deployment }) => {
-  'use memo';
   const { pathname } = useLocation();
   useWebMCPTool(
     createCurrentItemTool({
@@ -211,7 +208,6 @@ const DeploymentDetailToolsRegistrar: React.FC<{
 export const WebMCPDeploymentDetailTools: React.FC<{
   deployment: ViewedDeployment;
 }> = (props) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <DeploymentDetailToolsRegistrar {...props} /> : null;
 };

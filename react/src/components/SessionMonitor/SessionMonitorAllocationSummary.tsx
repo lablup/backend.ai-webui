@@ -17,7 +17,6 @@ const SessionMonitorAllocationSummary: React.FC<{
   allocated: Record<string, number>;
   separator?: React.ReactNode;
 }> = ({ allocated, separator }) => {
-  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const keys = _.sortBy(
     _.keys(_.pickBy(allocated, (value) => value > 0)),

@@ -177,8 +177,6 @@ const BAIDeleteConfirmModal: React.FC<BAIDeleteConfirmModalProps> = ({
   wrapProps: _wrapProps,
   ...modalProps
 }) => {
-  'use memo';
-
   const handleClose = async () => {
     if (confirmBeforeClose && onConfirmClose) {
       try {

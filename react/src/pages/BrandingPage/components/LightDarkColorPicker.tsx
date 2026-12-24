@@ -35,7 +35,6 @@ const LightDarkColorPicker: React.FC<LightDarkColorPickerProps> = ({
   light,
   dark,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

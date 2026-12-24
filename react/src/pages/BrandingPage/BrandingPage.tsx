@@ -10,8 +10,6 @@ import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const BrandingPage: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [curTabKey] = useQueryState(
     'tab',
