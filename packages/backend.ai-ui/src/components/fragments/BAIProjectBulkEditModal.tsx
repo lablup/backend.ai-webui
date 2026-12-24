@@ -10,18 +10,18 @@ import BAIModal, { BAIModalProps } from '../BAIModal';
 import BAISelect from '../BAISelect';
 import BAIProjectResourcePolicySelect from './BAIProjectResourcePolicySelect';
 import * as _ from 'lodash-es';
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
   selectedProjectFragments: BAIProjectBulkEditModalFragment$key;
-  /** Some projects were saved and others were not; the modal stays open. */
-  onPartialSave?: () => void;
+  /** Called after `onCancel` when some projects were saved, with their `row_id`s. */
+  onCancelAfterPartialSave?: (savedProjectIds: Array<string>) => void;
 }
 
 const BAIProjectBulkEditModal = ({
   selectedProjectFragments,
-  onPartialSave,
+  onCancelAfterPartialSave,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
@@ -29,6 +29,7 @@ const BAIProjectBulkEditModal = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);
+  const savedProjectIdsRef = useRef(new Set<string>());
   const mutateProjectWithPromise =
     useMutationWithPromise<BAIProjectBulkEditModalProjectMutation>(graphql`
       mutation BAIProjectBulkEditModalProjectMutation(
@@ -59,6 +60,14 @@ const BAIProjectBulkEditModal = ({
       confirmLoading={isSaving}
       title={t('comp:BAIProjectBulkEditModal.UpdateMultipleProjects')}
       okText={t('general.button.Save')}
+      onCancel={(e) => {
+        const savedProjectIds = [...savedProjectIdsRef.current];
+        savedProjectIdsRef.current.clear();
+        tableProps.onCancel?.(e);
+        if (savedProjectIds.length > 0) {
+          onCancelAfterPartialSave?.(savedProjectIds);
+        }
+      }}
       onOk={(e) => {
         setIsSaving(true);
         form
@@ -77,6 +86,7 @@ const BAIProjectBulkEditModal = ({
                   if (!modify_group?.ok) {
                     throw new Error(modify_group?.msg ?? '');
                   }
+                  savedProjectIdsRef.current.add(id);
                 },
               ),
             );
@@ -87,9 +97,9 @@ const BAIProjectBulkEditModal = ({
               _.uniq(
                 failures.map(({ reason }) => getErrorMessage(reason)),
               ).forEach((reason) => message.error(reason));
-              if (failures.length < results.length) onPartialSave?.();
               return;
             }
+            savedProjectIdsRef.current.clear();
             tableProps.onOk?.(e);
           })
           .finally(() => setIsSaving(false));
