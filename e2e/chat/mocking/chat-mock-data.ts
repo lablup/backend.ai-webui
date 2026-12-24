@@ -320,7 +320,9 @@ export async function setupChatPage(
   // Clear chat history so each test starts from a blank state.
   // loginAsAdmin has already navigated to webuiEndpoint, so localStorage is accessible here.
   await page.evaluate(() => {
-    localStorage.removeItem('backendaiwebui.cache.chat_history');
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+      .forEach((key) => localStorage.removeItem(key));
   });
 
   // GraphQL mocks — variable names must match the wire-format query variables
@@ -368,7 +370,9 @@ export async function setupChatPageWithTwoEndpoints(
   await loginAsAdmin(page, request);
 
   await page.evaluate(() => {
-    localStorage.removeItem('backendaiwebui.cache.chat_history');
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+      .forEach((key) => localStorage.removeItem(key));
   });
 
   await setupGraphQLMocks(page, {

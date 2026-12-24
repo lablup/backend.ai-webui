@@ -248,6 +248,21 @@ describe('performLogoutCleanup (via useLogout)', () => {
     backendaiUtils._deleteRecentProjectGroupInfo = originalFn;
   });
 
+  it('removes the chat tokens when the server does not confirm the logout', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('No connection'));
+    sessionStorage.setItem('backendaiwebui.cache.chat_tokens.a|b', '{}');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await expect(result.current.logout()).rejects.toThrow('No connection');
+    });
+
+    expect(
+      sessionStorage.getItem('backendaiwebui.cache.chat_tokens.a|b'),
+    ).toBeNull();
+  });
+
   it('sets INTENTIONAL_LOGOUT_FLAG in sessionStorage after logout', async () => {
     makeFakeClient();
 

@@ -8,6 +8,7 @@
  * Extracted from backend-ai-login.ts _connectViaGQL method.
  * Handles post-authentication GQL connection and client setup.
  */
+import { prepareChatHistoryFor } from '../components/Chat/chatHistoryStorage';
 import {
   fetchAndParseConfig,
   loginConfigState,
@@ -119,6 +120,7 @@ export async function connectViaGQL(
 
   (globalThis as any).backendaiclient.email = email;
   (globalThis as any).backendaiclient.user_uuid = userResponse['user'].uuid;
+  prepareChatHistoryFor(userResponse['user'].uuid);
   (globalThis as any).backendaiclient.full_name =
     userResponse['user'].full_name;
   (globalThis as any).backendaiclient.is_admin = false;

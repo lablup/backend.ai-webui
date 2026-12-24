@@ -478,6 +478,7 @@
     "DeploymentModels": "{{name}}의 모델",
     "DropFileHere": "파일을 여기에 놓아주세요.",
     "History": "히스토리",
+    "HistoryCannotBeStored": "이 브라우저에 채팅 기록을 저장할 수 없습니다. 이 채팅의 최근 변경 사항은 새로고침 후에 사라집니다.",
     "NewChat": "새 채팅",
     "NoDesiredReplicas": "이 배포의 목표 복제본 수가 0이라 응답할 수 없습니다. 목표 복제본 수를 1 이상으로 설정해 주세요.",
     "ScrollToBottom": "맨 아래로 스크롤",

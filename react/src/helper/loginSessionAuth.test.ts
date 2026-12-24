@@ -186,6 +186,32 @@ describe('connectViaGQL — post-login config re-fetch (#10912)', () => {
     });
   });
 
+  it('removes the chat history that names no account, with its stored apiKey', async () => {
+    (globalThis as Record<string, unknown>).backendaiutils = {
+      _readRecentProjectGroup: vi.fn().mockReturnValue(null),
+    };
+    (globalThis as Record<string, unknown>).backendaioptions = {
+      set: vi.fn(),
+    };
+    const key = 'backendaiwebui.cache.chat_history';
+    const provider = { deploymentId: 'd', apiKey: 'old-token' };
+    localStorage.setItem(
+      key,
+      JSON.stringify([
+        ['a', { id: 'a', chats: [{ id: '/chat/a', provider, messages: [] }] }],
+      ]),
+    );
+    localStorage.setItem(`${key}.account`, '[]');
+
+    await connectViaGQL(successClient(), cfg, []);
+
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(
+      JSON.stringify([{ ...localStorage }, { ...sessionStorage }]),
+    ).not.toContain('old-token');
+    expect(localStorage.getItem(`${key}.account`)).toBe('[]');
+  });
+
   it('re-applies the refreshed config to the client', async () => {
     (globalThis as Record<string, unknown>).backendaiutils = {
       _readRecentProjectGroup: vi.fn().mockReturnValue(null),

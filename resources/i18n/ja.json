@@ -478,6 +478,7 @@
     "DeploymentModels": "{{name}}のモデル",
     "DropFileHere": "ここにファイルをドロップします",
     "History": "歴史",
+    "HistoryCannotBeStored": "このブラウザにはチャット履歴を保存できません。このチャットの最近の変更は再読み込み後に失われます。",
     "NewChat": "新しいチャット",
     "NoDesiredReplicas": "このデプロイの目標レプリカ数が0のため、応答できません。目標レプリカ数を1以上に設定してください。",
     "ScrollToBottom": "一番下へスクロール",

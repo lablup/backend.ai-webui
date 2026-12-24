@@ -7,13 +7,14 @@ import ChatCard from '../components/Chat/ChatCard';
 import {
   type ChatHistoryData,
   generateChatId,
-  getChatById,
+  useChatHistoryCache,
   useHistory,
 } from '../components/Chat/ChatHistory';
 import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../components/Chat/ChatModel';
+import type { ChatHistoryCache } from '../components/Chat/chatHistoryStorage';
 import WebUINavigate from '../components/WebUINavigate';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
@@ -335,7 +336,12 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   );
 };
 
-const PureChatPage = ({ id }: { id: string }) => {
+interface PureChatPageProps {
+  chatHistoryCache: ChatHistoryCache;
+  id: string;
+}
+
+const PureChatPage = ({ chatHistoryCache, id }: PureChatPageProps) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -354,7 +360,7 @@ const PureChatPage = ({ id }: { id: string }) => {
     clearChatMessage,
     removeHistory,
     updateHistory,
-  } = useHistory(id, provider);
+  } = useHistory(chatHistoryCache, id, provider);
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const historyToggleRef = useRef<HTMLButtonElement>(null);
@@ -405,7 +411,7 @@ const PureChatPage = ({ id }: { id: string }) => {
             <HStack justify="between" align="center" wrap="wrap" gap={2}>
               <EditableChatTitle
                 label={chat.label}
-                editable={!!getChatById(chat.id)}
+                editable={!!chatHistoryCache.get(chat.id)}
                 onChange={(value) => {
                   updateHistory({ ...chat, label: value });
                 }}
@@ -539,13 +545,20 @@ function isClonable(chatLength: number) {
 const ChatPage: React.FC = () => {
   'use memo';
   const { id } = useParams();
+  const chatHistoryCache = useChatHistoryCache();
   const buildProjectPath = useProjectPath();
 
-  if (id && !getChatById(id)) {
+  if (id && !chatHistoryCache.get(id)) {
     return <WebUINavigate to={buildProjectPath('chat')} replace />;
   }
 
-  return <PureChatPage id={id || generateChatId()} />;
+  return (
+    <PureChatPage
+      key={chatHistoryCache.owner}
+      chatHistoryCache={chatHistoryCache}
+      id={id || generateChatId()}
+    />
+  );
 };
 
 export default ChatPage;
