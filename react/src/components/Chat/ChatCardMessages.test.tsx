@@ -104,7 +104,7 @@ const settledMessages = async () => {
   return shownMessages();
 };
 
-const askAndReceive = async (partialAnswer: string) => {
+const renderPanel = async () => {
   await act(async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -117,6 +117,10 @@ const askAndReceive = async (partialAnswer: string) => {
     );
   });
   await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+};
+
+const askAndReceive = async (partialAnswer: string) => {
+  await renderPanel();
   await userEvent.click(screen.getByText('send'));
   await waitFor(() => expect(answer).toBeDefined());
   streamAnswer(partialAnswer);
@@ -152,6 +156,22 @@ describe('ChatCard messages', () => {
       'question 2',
       'answer 1',
       'answer 2',
+    ]);
+  });
+
+  it('adds no empty answer when a request is stopped before its first word', async () => {
+    await renderPanel();
+    await userEvent.click(screen.getByText('send'));
+    await waitFor(() => expect(answer).toBeDefined());
+    expect(await settledMessages()).toEqual(['question 1', 'question 2']);
+
+    await userEvent.click(screen.getByText('stop'));
+    await userEvent.click(screen.getByText('store late answer'));
+
+    expect(await settledMessages()).toEqual([
+      'question 1',
+      'question 2',
+      'answer 1',
     ]);
   });
 

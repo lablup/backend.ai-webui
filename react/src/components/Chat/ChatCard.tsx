@@ -36,7 +36,6 @@ import {
   DefaultChatTransport,
   convertToModelMessages,
   extractReasoningMiddleware,
-  generateId,
   streamText,
   wrapLanguageModel,
 } from 'ai';
@@ -369,12 +368,17 @@ const PureChatCard: React.FC<ChatCardProps> = ({
 
   const [input, setInput] = useState('');
 
+  // Because there is an issue(https://github.com/vercel/ai/issues/8956) with useChat that does not run a new transport without an id change,
+  // we have to change the id and use fetch by utilizing useEventNotStable.
+  const useChatId = `chat-${baseURL}-${modelId}-${effectiveApiKey}`;
+  // An answer is stored when it is complete, so not while it streams and not
+  // when it was stopped.
+  const hasUnstoredAnswerRef = useRef(false);
+
   const { error, messages, stop, status, sendMessage, setMessages } = useChat({
     experimental_throttle: 100,
     messages: chat.messages,
-    // Because there is an issue(https://github.com/vercel/ai/issues/8956) with useChat that does not run a new transport without an id change,
-    // we have to change the id and use fetch by utilizing useEventNotStable.
-    id: `chat-${baseURL}-${modelId}-${effectiveApiKey}`,
+    id: useChatId,
     transport: new DefaultChatTransport({
       api: baseURL,
       body: {
@@ -384,6 +388,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         Authorization: effectiveApiKey ? `Bearer ${effectiveApiKey}` : '',
       },
       fetch: useEventNotStable(async (input, init) => {
+        hasUnstoredAnswerRef.current = true;
         // For custom models or client-side fetching, handle directly
         if (
           fetchOnClient ||
@@ -433,8 +438,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             }
 
             return result.toUIMessageStreamResponse({
-              // Gives the stored answer the id of the one on screen.
-              generateMessageId: generateId,
               // Surface the model-reported output token count on the final
               // message so ChatTokenCounter can use the exact usage value for
               // TPS instead of the gpt-tokenizer estimate. Only emitted on the
@@ -449,6 +452,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               },
               onFinish: (event) => {
                 if (!event.isAborted && event.responseMessage) {
+                  hasUnstoredAnswerRef.current = false;
                   onSaveMessage?.(event.responseMessage);
                 }
               },
@@ -546,12 +550,16 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   }, [modelsError, fetchKey, appMessage]);
 
   useEffect(() => {
+    // useChat starts over with the stored messages.
+    hasUnstoredAnswerRef.current = false;
+  }, [useChatId]);
+
+  useEffect(() => {
     if (chat.messages.length > 0) {
+      const hasUnstoredAnswer = hasUnstoredAnswerRef.current;
       setMessages((shownMessages) => {
-        // An answer still streaming, stopped or failed is not stored.
         const lastShown = shownMessages.at(-1);
-        return lastShown?.role === 'assistant' &&
-          !chat.messages.some(({ id }) => id === lastShown.id)
+        return hasUnstoredAnswer && lastShown?.role === 'assistant'
           ? [...chat.messages, lastShown]
           : chat.messages;
       });
