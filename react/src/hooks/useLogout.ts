@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUINavigate } from '.';
-import { removeStoredChatTokens } from '../components/Chat/chatHistoryStorage';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
@@ -87,8 +86,6 @@ async function performLogoutCleanup(notificationMessage: string) {
     typeof globalThis.backendaiclient !== 'undefined' &&
     globalThis.backendaiclient !== null
   ) {
-    // Before any request, so that it does not depend on the server's answer.
-    removeStoredChatTokens();
     // Show cleanup notification
     document.dispatchEvent(
       new CustomEvent('add-bai-notification', {
@@ -128,7 +125,6 @@ async function performAppCloseCleanup(
   serverLogoutFailedMessage: string,
 ) {
   if (backendaiOptions.get('preserve_login') === false) {
-    removeStoredChatTokens();
     document.dispatchEvent(
       new CustomEvent('add-bai-notification', {
         detail: {

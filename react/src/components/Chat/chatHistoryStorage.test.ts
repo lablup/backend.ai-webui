@@ -95,12 +95,13 @@ describe('chat history storage', () => {
     sessionStorage.clear();
   });
 
-  it('removes the entry from before accounts had their own, tokens included', async () => {
-    localStorage.setItem(SHARED_KEY, JSON.stringify([['a', chatOf('a', 1)]]));
+  it('stores a chat without its token, which stays in memory', async () => {
+    const { getChatHistoryCache } = await reload();
+    const cache = getChatHistoryCache(OWNER);
+    cache.set('a', chatOf('a', 1));
 
-    expect(await historyOf(OWNER)).toEqual([]);
-
-    expect(localStorage.getItem(SHARED_KEY)).toBeNull();
+    expect(cache.get('a')?.chats[0].provider.apiKey).toBe('token');
+    expect(await historyOf(OWNER)).toEqual(['a']);
     expect(JSON.stringify({ ...localStorage })).not.toContain('token');
   });
 
@@ -114,7 +115,7 @@ describe('chat history storage', () => {
     const { getChatHistoryCache } = await reload();
     getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 3));
     getChatHistoryCache(THIRD_OWNER).set('c', chatOf('c', 2));
-    limitStorageTo(1_000);
+    limitStorageTo(800);
 
     const error = getChatHistoryCache(OWNER).set(
       'a',
@@ -141,7 +142,7 @@ describe('chat history storage', () => {
   });
 
   it('goes on in memory when storage is blocked', async () => {
-    const { getChatHistoryCache, removeStoredChatTokens } = await reload();
+    const { getChatHistoryCache } = await reload();
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('Blocked.', 'SecurityError');
     });
@@ -152,23 +153,17 @@ describe('chat history storage', () => {
 
     expect(cache.set('a', chatOf('a', 1))).toBeDefined();
     expect(cache.get('a')).toEqual(chatOf('a', 1));
-    expect(removeStoredChatTokens).not.toThrow();
   });
 
-  it('keeps the chats without their tokens after a logout', async () => {
-    const { getChatHistoryCache, removeStoredChatTokens } = await reload();
+  it('makes room again for a chat that is smaller than the refused one', async () => {
+    const { getChatHistoryCache } = await reload();
+    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1, 'B'.repeat(400)));
+    limitStorageTo(1_000);
     const cache = getChatHistoryCache(OWNER);
-    cache.set('a', chatOf('a', 1));
-    getChatHistoryCache(OTHER_OWNER).set('b', chatOf('b', 1));
-    localStorage.setItem(SHARED_KEY, JSON.stringify([['c', chatOf('c', 1)]]));
-    localStorage.setItem(keyOf(THIRD_OWNER), '[["broken", {}]]');
+    cache.set('large', chatOf('large', 2, 'A'.repeat(5_000)));
+    cache.delete('large');
 
-    removeStoredChatTokens();
-    // An answer that finishes before the page reloads.
-    cache.set('a', chatOf('a', 2));
-
-    expect(JSON.stringify({ ...localStorage })).not.toContain('token');
+    expect(cache.set('a', chatOf('a', 3, 'A'.repeat(400)))).toBeUndefined();
     expect(await historyOf(OWNER)).toEqual(['a']);
-    expect(await historyOf(OTHER_OWNER)).toEqual(['b']);
   });
 });

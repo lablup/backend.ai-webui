@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../../app-shim';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import {
@@ -20,6 +21,7 @@ import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -65,6 +67,8 @@ export function useHistory(
   provider: ChatProviderData,
 ) {
   const { logger } = useBAILogger();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
   const webuiNavigate = useWebUINavigate();
@@ -78,16 +82,20 @@ export function useHistory(
   );
 
   // The chat goes on in memory when the browser does not store it.
-  const logStoreError = useCallback(
+  const reportStoreError = useCallback(
     (error: unknown) => {
-      if (error) logger.error('Chat history could not be stored', error);
+      if (!error) return;
+      logger.error('Chat history could not be stored', error);
+      if (chatHistoryCache.shouldNotify()) {
+        message.warning(t('chatui.HistoryCannotBeStored'));
+      }
     },
-    [logger],
+    [logger, chatHistoryCache, message, t],
   );
 
   const removeHistory = useCallback(
     (id: string) => {
-      logStoreError(chatHistoryCache.delete(id));
+      reportStoreError(chatHistoryCache.delete(id));
       if (activeChatIdRef.current === id) {
         activeChatIdRef.current = undefined;
       }
@@ -95,7 +103,7 @@ export function useHistory(
 
       return chatHistoryCache.size();
     },
-    [chatHistoryCache, logStoreError],
+    [chatHistoryCache, reportStoreError],
   );
 
   const updateHistory = useCallback(
@@ -104,14 +112,14 @@ export function useHistory(
         updatedAt: new Date().toISOString(),
       });
 
-      logStoreError(chatHistoryCache.set(data.id, mergedData));
+      reportStoreError(chatHistoryCache.set(data.id, mergedData));
       if (select) {
         activeChatIdRef.current = mergedData.id;
         setChat({ ...mergedData });
       }
       setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
     },
-    [chatHistoryCache, logStoreError],
+    [chatHistoryCache, reportStoreError],
   );
 
   const addChatData = useCallback(

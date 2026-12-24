@@ -115,24 +115,6 @@ describe('clearLoginStorage (via useLogout)', () => {
     expect(localStorage.getItem('backendaiwebui.settings.lang')).toBe('en');
   });
 
-  it('keeps the chat history without its tokens, also when the server does not answer', async () => {
-    const key = 'backendaiwebui.cache.chat_history.https://server.example|user';
-    const panel = { id: 'p', messages: [], provider: { apiKey: 'token' } };
-    localStorage.setItem(
-      key,
-      JSON.stringify([['a', { id: 'a', label: 'Chat', chats: [panel] }]]),
-    );
-    makeFakeClient().logoutFn.mockRejectedValue(new Error('No answer'));
-
-    const { result } = renderHook(() => useLogout(), { wrapper });
-    await act(async () => {
-      await result.current.logout().catch(() => {});
-    });
-
-    expect(localStorage.getItem(key)).toContain('Chat');
-    expect(localStorage.getItem(key)).not.toContain('token');
-  });
-
   it('clears sessionStorage on logout', async () => {
     sessionStorage.setItem('session-data', 'value');
 
