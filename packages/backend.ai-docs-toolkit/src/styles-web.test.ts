@@ -277,23 +277,33 @@ test("generateWebsiteStyles — without dark brand colors the light ones stay", 
   assert.match(dark["--bai-primary-soft"], /^color-mix\(/);
 });
 
-test("generateWebsiteStyles — text on a primary fill follows a dark primary color", () => {
-  // Without a dark primary color the fill is unchanged, so its white text stays.
-  assert.equal(tokens(styles(), EXPLICIT_DARK)["--bai-on-primary"], undefined);
-  const css = styles({ dark: { primaryColor: "#A8C7FA" } });
-  assert.equal(tokens(css, ":root")["--bai-on-primary"], "#FFFFFF");
-  const dark = tokens(css, EXPLICIT_DARK);
-  assert.equal(dark["--bai-on-primary"], "var(--bai-bg)");
-  assert.ok(contrast(dark["--bai-primary"], dark["--bai-bg"]) >= 7);
+test("generateWebsiteStyles — text on a primary fill follows the color of that fill", () => {
+  const light = tokens(styles(), ":root");
+  assert.equal(light["--bai-on-primary"], "#FFFFFF");
+  assert.equal(light["--bai-on-primary-hover"], "#FFFFFF");
 
-  for (const [, selector, body] of css.matchAll(/\n([^\n{}]+) \{([^}]*)\}/g)) {
-    if (!/background:\s*var\(--bai-primary(-hover|-active)?\)/.test(body)) {
-      continue;
-    }
-    assert.doesNotMatch(
-      body,
-      /[^-]color:\s*#/,
-      `${selector} puts a fixed text color on a primary fill`,
+  // A fill that keeps its light theme color keeps its white text.
+  const dark = (colors: StyleBrandingTokens["dark"]) => {
+    const t = tokens(styles({ dark: colors }), EXPLICIT_DARK);
+    return [t["--bai-on-primary"], t["--bai-on-primary-hover"]];
+  };
+  const page = "var(--bai-bg)";
+  assert.deepEqual(dark(undefined), [undefined, undefined]);
+  assert.deepEqual(dark({ primaryColor: "#A8C7FA" }), [page, undefined]);
+  assert.deepEqual(dark({ primaryColorHover: "#C2D7FB" }), [undefined, page]);
+
+  // Every rule filled with a primary color uses the text token of that fill.
+  const css = styles();
+  const fills = [
+    ...css.matchAll(
+      /\n([^\n{}]+) \{([^}]*background: var\(--bai-primary(-hover)?\);[^}]*)\}/g,
+    ),
+  ].filter(([, , body]) => /[^-]color:/.test(body));
+  assert.ok(fills.length >= 3, `found ${fills.length} filled rules`);
+  for (const [, selector, body, hover = ""] of fills) {
+    assert.ok(
+      body.includes(`\n  color: var(--bai-on-primary${hover});`),
+      `${selector} does not use --bai-on-primary${hover}`,
     );
   }
 });
