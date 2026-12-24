@@ -133,6 +133,17 @@ describe('launch failure without a server answer', () => {
         }),
       TIMED_OUT,
     ],
+    [
+      'start-service: a 408 the manager answered keeps its own message',
+      () =>
+        startService.mockRejectedValue({
+          statusCode: 408,
+          message: 'server responded failure: 408 - Session is busy.',
+          msg: 'Session is busy.',
+          response: { msg: 'Session is busy.' },
+        }),
+      'Session is busy.',
+    ],
     ['/add: gateway 504 page', () => stubProxy(html504), NO_ANSWER],
     ['/add: timeout', () => stubProxy(timeout), TIMED_OUT],
     ['/auth: gateway 504 page', () => stubProxy(added, html504), NO_ANSWER],

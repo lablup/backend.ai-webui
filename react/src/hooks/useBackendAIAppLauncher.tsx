@@ -1240,8 +1240,9 @@ export function resolveStartServiceErrorMessage(
  * statusCode/error_code/traceback) over the AppLaunchError wrapper stack.
  * `requestParameters` is omitted: it echoes the raw start-service request
  * body — login_session_token and possibly secret-bearing app envs/args.
- * A {@link sendRequest} error response keeps its `body` only when it is JSON:
- * a gateway's error page can quote the request URL and its proxy token.
+ * The server's answer (`body` of a {@link sendRequest} error response,
+ * `response` of a client rejection) stays only when it is JSON: a gateway's
+ * error page can quote the request URL and its proxy token.
  */
 export function buildAppLaunchFailureExtraDescription(
   error: unknown,
@@ -1254,11 +1255,14 @@ export function buildAppLaunchFailureExtraDescription(
     return original.stack;
   }
   if (original && typeof original === 'object') {
-    const omitted =
-      'body' in original && !_.isPlainObject(original.body)
-        ? ['requestParameters', 'body']
-        : ['requestParameters'];
-    return JSON.stringify(_.omit(original, omitted), null, 2);
+    const nonJsonAnswers = ['body', 'response'].filter(
+      (key) => !_.isPlainObject(_.get(original, key)),
+    );
+    return JSON.stringify(
+      _.omit(original, ['requestParameters', ...nonJsonAnswers]),
+      null,
+      2,
+    );
   }
   if (original) {
     return JSON.stringify(original, null, 2);
@@ -1314,7 +1318,7 @@ export function getNonJsonServerFailureStatus(
 /**
  * Whether a launch failure is one a server under an image commit produces:
  * a 5xx without a JSON body, a {@link sendRequest} timeout, or the client's
- * own timeout (408).
+ * own timeout (408 without a JSON body; with one, a server did answer).
  */
 export function isServerUnresponsiveFailure(failure: unknown): boolean {
   if (failure instanceof Error) {
@@ -1323,7 +1327,8 @@ export function isServerUnresponsiveFailure(failure: unknown): boolean {
   if (getNonJsonServerFailureStatus(failure) !== undefined) return true;
   return (
     _.isPlainObject(failure) &&
-    (failure as { statusCode?: unknown }).statusCode === 408
+    (failure as { statusCode?: unknown }).statusCode === 408 &&
+    !_.isPlainObject((failure as { response?: unknown }).response)
   );
 }
 

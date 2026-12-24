@@ -463,6 +463,11 @@ describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or 
     );
     expect(resolved).not.toContain('undefined');
     expect(resolved).not.toContain('<html');
+    const details = buildAppLaunchFailureExtraDescription(
+      new AppLaunchError(resolved, 'configuring', rejection),
+    );
+    expect(details).toContain('504');
+    expect(details).not.toContain('<html');
   });
 
   it('sendRequest path: the HTML body is never the message', async () => {
@@ -530,6 +535,16 @@ describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or 
       expect(details).not.toContain('secret');
     },
   );
+
+  it('keeps the JSON answer of a client rejection in the copyable details', () => {
+    const details = buildAppLaunchFailureExtraDescription(
+      new AppLaunchError('Session not found.', 'configuring', {
+        statusCode: 404,
+        response: { title: 'Session not found.', agent: 'agent-in-response' },
+      }),
+    );
+    expect(details).toContain('agent-in-response');
+  });
 
   it('keeps a JSON error body in the copyable details', () => {
     const details = buildAppLaunchFailureExtraDescription(
