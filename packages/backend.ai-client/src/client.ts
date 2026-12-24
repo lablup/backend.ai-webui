@@ -220,9 +220,8 @@ export function redactRequestUrl(url: string): string {
 }
 
 /** Applies the same masking to the entries already in the log. */
-function redactStoredLogs(
-  logs: Record<string, unknown>[],
-): Record<string, unknown>[] {
+function redactStoredLogs(logs: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(logs)) return [];
   return logs.map((log) =>
     typeof log?.requestUrl === 'string'
       ? {
@@ -245,6 +244,7 @@ export class Client {
   public _apiVersion: string | null;
   public _apiVersionMajor: string | null;
   public _loginSessionId: string | null;
+  private _storedLogsRedacted = false;
   public is_admin: boolean;
   public is_superadmin: boolean;
   public kernelPrefix: string;
@@ -682,10 +682,16 @@ export class Client {
     log_stack.push(current_log);
 
     if (previous_log) {
-      log_stack = log_stack.concat(redactStoredLogs(previous_log));
+      // Later entries are masked when written, so one pass per client is enough.
+      log_stack = log_stack.concat(
+        this._storedLogsRedacted
+          ? previous_log
+          : redactStoredLogs(previous_log),
+      );
     }
     try {
       safeStorage.setItem('backendaiwebui.logs', JSON.stringify(log_stack));
+      this._storedLogsRedacted = true;
     } catch (e) {
       // console.warn('Local storage is full. Clearing part of the logs.');
       // localStorage is full, we will keep the recent 2/3 of the logs.
