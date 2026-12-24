@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T16:11:26.160Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 4,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 4,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 7
+          },
+          "fingerprints": [
+            "1229675f88f9",
+            "d4bc9ac8af71",
+            "a3f51d1d6f1e",
+            "6fdf0172a941",
+            "e9b3d415ac21",
+            "1229675f88f9-2",
+            "8824aebe3928"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 4,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 4,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 7
+          },
+          "fingerprints": [
+            "f01269a566cb",
+            "8be1c22aaa32",
+            "ebc3cb4aa4e4",
+            "0b71ef56e756",
+            "8638640e57bd",
+            "f01269a566cb-2",
+            "35196a67be6e"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 4,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 4,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 7
+          },
+          "fingerprints": [
+            "1cb9bc9daf22",
+            "1d8102772641",
+            "e8cc33da3210",
+            "0130afeb1767",
+            "112623ad12e8",
+            "1cb9bc9daf22-2",
+            "3a81ca490d0f"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 4,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 4,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 7
+          },
+          "fingerprints": [
+            "d07801ca98f9",
+            "b3d1ca7e74f1",
+            "c1fd662bd41a",
+            "b85720921ae2",
+            "6a3642a0fafa",
+            "d07801ca98f9-2",
+            "43c2d06d10c4"
+          ]
+        }
+      ]
+    }
+  }
+}
