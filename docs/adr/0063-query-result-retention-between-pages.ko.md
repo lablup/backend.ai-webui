@@ -43,6 +43,7 @@ flowchart TD
 
 - **Failed refresh**: `store-and-network` query의 갱신이 실패하면 Relay는 다음 render에서 error를 던지므로, component와 그것을 둘러싼 form이 error로 바뀐다. `backend.ai-ui`의 `useRefreshedLazyLoadQuery`도 보관한 결과를 보여 주고 새로 요청하지만, 갱신이 실패하면 보관한 결과를 화면에 그대로 둔다.
 - **Default policy**: `fetchPolicy`가 없는 query는 `store-or-network`로 본다. 값이 이 tab에서 바뀔 수 있으면 policy를 적는다.
+- **Component that reads an atom**: jotai atom을 직접 또는 `useBAISettingUserState` 같은 hook으로 읽으면서 `useLazyLoadQuery`를 스스로 부르는 component는 5분 안에 다시 열면 정책과 관계없이 요청을 보내지 않는다. 이 결함은 이 결정보다 먼저 있었고, 설명과 해당 page 목록은 #12328에 있다. `useRefreshedLazyLoadQuery`는 이런 component에서도 요청을 보내고, atom을 읽지 않는 자식 component의 query도 그렇다.
 - **Mutations**: mutation이 바뀐 field를 돌려주는 값은 store에서 갱신되므로 `store-or-network`로 두어도 된다. list는 그렇지 않다. 만들거나 지운 항목이 list를 바꾸지 않기 때문이다. 여러 행이 저마다 작은 query를 보낼 때, 예를 들어 Scheduler 페이지의 project별 resource group 경고는, `store-or-network`로 두고 값을 바꾸는 mutation의 updater에서 `invalidateRecord()`를 호출해 바뀐 record만 다시 요청한다.
 - **Query that stays mounted**: 같은 query와 variable을 쓰는 두 번째 component는 mount되어 있는 쪽의 결과를 받는다. header와 menu가 계속 mount해 두는 project role과 접근 가능한 project는 전과 같이 page를 새로 읽거나 project selector가 갱신할 때만 새로워진다.
 - **Launch forms**: form은 마지막 한도로 바로 열리고 새 한도가 도착하면 그 값을 쓴다. 한도는 manager가 직접 강제한다. `network-only`를 쓰면 session launcher가 열리는 데 0.14초가 아니라 약 1.5초가 걸렸다.
