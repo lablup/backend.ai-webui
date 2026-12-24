@@ -16,7 +16,7 @@ interface FetchOptions {
 const useKeyPairLazyLoadQuery = (
   accessKey: string,
   options: FetchOptions = {
-    fetchPolicy: 'store-and-network',
+    fetchPolicy: 'network-only',
   },
 ) => {
   'use memo';
@@ -48,9 +48,10 @@ const useKeyPairLazyLoadQuery = (
   return [keypair, { refresh }] as const;
 };
 
+/** The launch forms enforce these limits, so an old result is never shown (ADR 0063). */
 export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
   options: FetchOptions = {
-    fetchPolicy: 'store-and-network',
+    fetchPolicy: 'network-only',
   },
 ) => {
   'use memo';

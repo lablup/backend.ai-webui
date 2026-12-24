@@ -279,7 +279,8 @@ const ResourceAllocationFormItems: React.FC<
         projectID: project.id,
       },
       {
-        fetchPolicy: 'store-and-network',
+        // Limits a launch is checked against: never an old result (ADR 0063).
+        fetchPolicy: 'network-only',
       },
     );
 
