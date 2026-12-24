@@ -43,7 +43,7 @@ const learnLoginSessionExpiryState = atom(
   },
 );
 
-/** One-way (djb2), so the record is no second copy of the id that signs requests. */
+/** One-way (djb2), so the record is no second copy of the session id. */
 export const getLoginSessionFingerprint = (sessionId?: string | null) => {
   if (!sessionId) return '';
   let hash = 5381;
