@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "กรุณากรอกทั้งรีจิสทรีและโปรเจกต์",
     "Project": "โครงการ",
     "ProjectCreated": "สร้างโครงการเรียบร้อยแล้ว",
+    "ProjectCreatedWithoutResourceGroups": "สร้างโปรเจกต์แล้ว แต่ไม่ได้บันทึกกลุ่มทรัพยากรของโปรเจกต์",
     "ProjectResourcePolicy": "นโยบายทรัพยากร",
     "ProjectUpdated": "โปรเจกต์ได้รับการอัปเดตแล้ว.",
     "Registry": "รีจิสทรี",

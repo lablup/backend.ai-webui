@@ -34,8 +34,8 @@ const storedPins = (): SetPin[] => {
 };
 const storedIds = () => storedPins().map((pin) => pin.id);
 
-/** `ANCHOR_TRIES` + a beat: the give-up sentence lands after the ladder. */
-const LADDER_TICKS = 22;
+/** `ANCHOR_TRIES` × 500 ms + a beat: the give-up sentence lands after the ladder. */
+const LADDER_MS = 11_000;
 
 const ticks = async (count: number, ms = 10) => {
   for (let i = 0; i < count; i++) {
@@ -152,6 +152,7 @@ afterEach(() => {
   // a 10 s retry driver; taking every pin down first keeps them from firing
   // into a torn-down jsdom.
   tearDownPins();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   document.querySelector('[data-bai-review-overlay]')?.remove();
   document.body.innerHTML = '';
@@ -470,13 +471,14 @@ describe('a set that spans pages', () => {
         }),
       ]);
 
+      vi.useFakeTimers({ shouldAdvanceTime: true });
       await bootOn('');
-      await ticks(LADDER_TICKS, 500);
+      await vi.advanceTimersByTimeAsync(LADDER_MS);
 
       expect(toast()).toBe(
         '1 pin is waiting for its element (it was inside gone)',
       );
-    }, 30_000);
+    });
 
     // Two different facts arrive at two different moments: the page a pin is
     // on is known at once, that its element never turned up is not.
@@ -494,15 +496,16 @@ describe('a set that spans pages', () => {
         }),
       ]);
 
+      vi.useFakeTimers({ shouldAdvanceTime: true });
       await bootOn('');
       expect(toast()).toBe('1 pin is on another page — open it from the list');
 
-      await ticks(LADDER_TICKS, 500);
+      await vi.advanceTimersByTimeAsync(LADDER_MS);
 
       expect(toast()).toBe(
         '2 pins are waiting for their elements — the list says where',
       );
-    }, 30_000);
+    });
   });
 
   /**
