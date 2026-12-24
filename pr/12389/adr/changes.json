@@ -2,7 +2,7 @@
   "base": "26.10",
   "head": "chore/cherry-pick-11883-26.10",
   "baseSha": "1cc8244207628218b77d31d29e27758d07ce6f5d",
-  "headSha": "d741eeaf698b160b4ab5ee07b0027c819f051c61",
+  "headSha": "c2f27cc6a6baef9c7eee5a2ebd2b5b89b586a8f9",
   "adrs": [
     {
       "id": "0010",
@@ -30,6 +30,21 @@
         },
         "ko": {
           "path": "adr/0011-manager-compatibility-policy-in-the-team-dev-catalog.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0036",
+      "status": "modified",
+      "title": "Component unit test conventions",
+      "files": {
+        "en": {
+          "path": "adr/0036-component-unit-test-conventions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0036-component-unit-test-conventions.ko.md",
           "status": "modified"
         }
       }
