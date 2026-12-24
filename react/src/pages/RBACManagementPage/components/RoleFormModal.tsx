@@ -26,6 +26,7 @@ import {
   BAIProjectResourcePolicySelect,
   BAISelect,
   BAIStorageHostSelect,
+  BAIUnmountAfterClose,
   BAIAdminUserV2Select,
   useBAILogger,
   BAICheckboxInput,
@@ -248,9 +249,14 @@ interface RoleFormModalProps extends BAIModalProps {
   onRequestClose: (success: boolean) => void;
 }
 
-const RoleFormModal: React.FC<RoleFormModalProps> = ({
+interface RoleFormModalContentProps extends RoleFormModalProps {
+  rbacPermissionMatrix: RoleFormModalPermissionMatrixQuery['response']['rbacPermissionMatrix'];
+}
+
+const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
   roleNodeFrgmt,
   onRequestClose,
+  rbacPermissionMatrix,
   ...baiModalProps
 }) => {
   'use memo';
@@ -260,19 +266,6 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const [form] = Form.useForm();
   const scopeType = Form.useWatch('scopeType', form) as string | undefined;
   const currentDomain = useCurrentDomain();
-
-  const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
-            scopeType
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
-    );
 
   // The scope types the manager reports, in its own spelling, that have a
   // scope-id picker.
@@ -546,6 +539,32 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
         )}
       </Form>
     </BAIModal>
+  );
+};
+
+// The query stays mounted with the caller so opening never waits; the form unmounts after each close.
+const RoleFormModal: React.FC<RoleFormModalProps> = (props) => {
+  'use memo';
+  const { rbacPermissionMatrix } =
+    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
+      graphql`
+        query RoleFormModalPermissionMatrixQuery {
+          rbacPermissionMatrix {
+            scopeType
+          }
+        }
+      `,
+      {},
+      { fetchPolicy: 'store-and-network' },
+    );
+
+  return (
+    <BAIUnmountAfterClose>
+      <RoleFormModalContent
+        {...props}
+        rbacPermissionMatrix={rbacPermissionMatrix}
+      />
+    </BAIUnmountAfterClose>
   );
 };
 

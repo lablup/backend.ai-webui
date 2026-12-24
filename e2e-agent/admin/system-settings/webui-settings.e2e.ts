@@ -208,7 +208,9 @@ test(
   async ({ app, agent }) => {
     await app.open("/admin/system-settings");
     await agent.act('Turn off "Enable model folders"');
-    await agent.act('Open the "Data" page and look for the Models tab');
+    await agent.act(
+      'Open the "Data" page, open the search filter above the folder list and look for "Models" among the values of the "Usage Mode" property',
+    );
   },
 );
 

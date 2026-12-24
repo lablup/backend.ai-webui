@@ -95,9 +95,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
 
   const windowLength = period === '1D' ? DAY_LENGTH : WEEK_LENGTH;
   // 1D: tick every 3 hours (12 * 15min) labeled as "HH:mm".
-  // 1W: tick every 24 hours (96 * 15min) labeled as "MMM DD".
+  // 1W: tick every 24 hours (96 * 15min) labeled with the localized month and day.
   const tickStep = period === '1D' ? 12 : 96;
-  const tickFormat = period === '1D' ? 'HH:mm' : 'MMM DD';
 
   const chartData = data
     .filter((_, i) => data.length - windowLength <= i)
@@ -105,8 +104,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
       const m = dayjs(d.date * 1000);
       return {
         index: i,
-        axisLabel: m.format(tickFormat),
-        tooltipLabel: m.format('MMM DD HH:mm'),
+        axisLabel: m.format(period === '1D' ? 'HH:mm' : 'MMM Do'),
+        tooltipLabel: m.format('MMM Do HH:mm'),
         value: formatValue(d[dataKey].value),
       };
     });
