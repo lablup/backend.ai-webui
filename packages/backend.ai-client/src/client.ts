@@ -136,7 +136,11 @@ export function redactRequestUrl(url: string): string {
   if (queryStart < 0) return url;
   const query = url
     .slice(queryStart + 1)
-    .replace(/([^&#=]+)=([^&#]*)/g, (pair, rawKey: string) => {
+    .split(/([&#])/)
+    .map((pair) => {
+      const keyEnd = pair.indexOf('=');
+      if (keyEnd < 1) return pair;
+      const rawKey = pair.slice(0, keyEnd);
       let key = rawKey;
       try {
         key = decodeURIComponent(rawKey);
@@ -146,7 +150,8 @@ export function redactRequestUrl(url: string): string {
       return isSensitiveLogKey(key)
         ? `${rawKey}=${REDACTED_PLACEHOLDER}`
         : pair;
-    });
+    })
+    .join('');
   return `${url.slice(0, queryStart)}?${query}`;
 }
 
