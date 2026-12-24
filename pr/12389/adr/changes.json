@@ -1,0 +1,72 @@
+{
+  "base": "26.10",
+  "head": "chore/cherry-pick-11883-26.10",
+  "baseSha": "1cc8244207628218b77d31d29e27758d07ce6f5d",
+  "headSha": "d741eeaf698b160b4ab5ee07b0027c819f051c61",
+  "adrs": [
+    {
+      "id": "0010",
+      "status": "modified",
+      "title": "Component-level manager version gates",
+      "files": {
+        "en": {
+          "path": "adr/0010-component-level-manager-version-gates.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0010-component-level-manager-version-gates.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0011",
+      "status": "modified",
+      "title": "Manager compatibility policy in the team dev catalog",
+      "files": {
+        "en": {
+          "path": "adr/0011-manager-compatibility-policy-in-the-team-dev-catalog.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0011-manager-compatibility-policy-in-the-team-dev-catalog.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0052",
+      "status": "added",
+      "title": "Sign-in block on an unsupported manager version",
+      "files": {
+        "en": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
