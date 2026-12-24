@@ -51,9 +51,10 @@ project's members mount the folder at its **Default mount permission**.
 
 ![=720px](../images/send_vfolder_invitation.webp)
 
-Switch back to User B's account and go to the Data page. When invitations are
-waiting for a response, a **Pending invitations** link appears at the top right
-of the folder list, showing the number of pending invitations.
+Switch back to User B's account, select **My Project** in the project selector,
+and go to the Data page. When invitations are waiting for a response, a
+**Pending invitations** link appears at the top right of the folder list,
+showing the number of pending invitations.
 
 ![](../images/vfolder_invitation_badge.webp)
 
@@ -63,9 +64,10 @@ invitations can be accepted or declined.
 ![=520px](../images/invitation_accept.webp)
 
 Go to the Data page and check that the `tests` folder is displayed in the list.
-If you don't see it on the list, try refreshing your browser page. A folder
-shared with you is listed under **All** and **My Project**, and a folder shared
-with the current project is listed under **All** and **Current Project**. The
+If you don't see it on the list, try refreshing your browser page. When you
+select another project in the project selector, a folder shared with you is
+listed under **All** and **My Project**, and a folder shared with the current
+project is listed under **All** and **Current Project**. The
 **Invited** label in the **Project** column marks a folder shared with you or
 with the current project. To see who owns the folder, click the share button
 next to its name and check **Owner** in the Shared Folder Permission modal.
