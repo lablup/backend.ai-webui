@@ -10,6 +10,7 @@ import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQuery
 import ScopedCard from '../cards/ScopedCard';
 import DonutChart from '../charts/DonutChart';
 import { readCounts } from '../countAliases';
+import { useRangeFetchPolicy } from '../lastRange';
 import { toDonutRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
@@ -86,6 +87,7 @@ const SchedulingFailures: React.FC<{
     offset: baiPaginationOption.offset,
   };
   const deferredVariables = useDeferredValue(variables);
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<SchedulingFailuresPanelQuery>(
     graphql`
       query SchedulingFailuresPanelQuery(
@@ -146,7 +148,7 @@ const SchedulingFailures: React.FC<{
       }
     `,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   const histories = readPrimary(data.histories);
   const counts = readCounts(data, [

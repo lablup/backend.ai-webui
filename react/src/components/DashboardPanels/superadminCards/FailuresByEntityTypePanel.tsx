@@ -18,6 +18,7 @@ import {
 import ScopedCard from '../cards/ScopedCard';
 import DonutChart from '../charts/DonutChart';
 import { readCounts } from '../countAliases';
+import { useRangeFetchPolicy } from '../lastRange';
 import { toDonutRows } from '../memberCards/memberCardData';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import type { DateTimeWindow } from '../timeRange';
@@ -91,6 +92,7 @@ const EntityTypeFailures: React.FC<{
     null,
   );
   const [isListOpen, setIsListOpen] = useState(false);
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<FailuresByEntityTypePanelQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -204,7 +206,7 @@ const EntityTypeFailures: React.FC<{
           }
         `,
     variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   const counts = readCounts(data, [
     ...AUDIT_ENTITY_TYPES.map((type) => ENTITY_TYPE_ALIASES[type]),

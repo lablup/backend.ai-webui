@@ -6,7 +6,7 @@ import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import MyResource from './MyResource';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -170,5 +170,37 @@ describe('MyResource', () => {
       memory: null,
       accelerators: [],
     });
+  });
+
+  it('shows the last numbers at once when it is opened again, and requests new ones', async () => {
+    const environment = createMockEnvironment();
+    const card = (
+      <RelayEnvironmentProvider environment={environment}>
+        <MyResource />
+      </RelayEnvironmentProvider>
+    );
+    const answer = (used: string) =>
+      act(async () => {
+        environment.mock.resolveMostRecentOperation({
+          data: {
+            myUserResourceAllocationV2: {
+              user: {
+                used: [{ resourceType: 'cpu', quantity: used }],
+                assignable: [],
+              },
+            },
+            projectResourceAllocationV2: null,
+            scopedResourceGroups: { edges: [] },
+          },
+        });
+      });
+    const first = render(card);
+    await answer('3');
+    first.unmount();
+
+    render(card);
+    expect((await readResourceData()).cpu.used.current).toBe(3);
+    await answer('5');
+    expect((await readResourceData()).cpu.used.current).toBe(5);
   });
 });

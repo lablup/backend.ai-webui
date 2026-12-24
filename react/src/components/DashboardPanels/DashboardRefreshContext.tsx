@@ -14,8 +14,16 @@ import React, {
   useSyncExternalStore,
   useTransition,
 } from 'react';
+import { useRelayEnvironment } from 'react-relay';
+import type { IEnvironment } from 'relay-runtime';
 
 let fetchKeySeq = 0;
+
+/**
+ * When each card last showed its data. A range ends at that time, so only the
+ * same time finds the card's last result in the store.
+ */
+const shownRefreshTimes = new WeakMap<IEnvironment, Map<string, number>>();
 
 const DashboardRefreshContext = createContext<RefreshScheduler | null>(null);
 
@@ -39,6 +47,8 @@ interface DashboardFetchState {
   manualFetchKey: string;
   /** When the key last changed; the stable `now` for range filters. */
   refreshedAt: number;
+  /** The card was opened again and shows its last range until the new one loads. */
+  isLastRange: boolean;
   /** A refresh is still rendering, its queries in flight. */
   isPending: boolean;
 }
@@ -49,18 +59,42 @@ export const panelRefreshId = (panelId: string) => `panel:${panelId}`;
 /**
  * A fetch key the scheduler bumps, in a transition, on every refresh of the
  * dashboard; `isPending` holds while that transition waits for its queries.
- * Outside a provider it stays at the initial key.
+ * Outside a provider it stays at the initial key. A card opened again starts at
+ * the time it last showed under `rememberAs`, then moves to now in a transition.
  */
-export const useDashboardFetchKey = (id: string): DashboardFetchState => {
+export const useDashboardFetchKey = (
+  id: string,
+  rememberAs: string,
+): DashboardFetchState => {
+  const environment = useRelayEnvironment();
   const scheduler = useDashboardRefreshScheduler();
   const [isPending, startTransition] = useTransition();
   const [state, setState] = useState<Omit<DashboardFetchState, 'isPending'>>(
-    () => ({
-      fetchKey: INITIAL_FETCH_KEY,
-      manualFetchKey: INITIAL_FETCH_KEY,
-      refreshedAt: Date.now(),
-    }),
+    () => {
+      const lastShownAt = shownRefreshTimes.get(environment)?.get(rememberAs);
+      return {
+        fetchKey: INITIAL_FETCH_KEY,
+        manualFetchKey: INITIAL_FETCH_KEY,
+        refreshedAt: lastShownAt ?? Date.now(),
+        isLastRange: lastShownAt !== undefined,
+      };
+    },
   );
+  const { refreshedAt, isLastRange } = state;
+  useEffect(() => {
+    if (isLastRange) {
+      startTransition(() =>
+        setState((previous) => ({
+          ...previous,
+          refreshedAt: Date.now(),
+          isLastRange: false,
+        })),
+      );
+      return;
+    }
+    const times = shownRefreshTimes.get(environment) ?? new Map();
+    shownRefreshTimes.set(environment, times.set(rememberAs, refreshedAt));
+  }, [environment, rememberAs, refreshedAt, isLastRange]);
   useEffect(() => {
     if (!scheduler) return;
     scheduler.setPending(id, isPending);
@@ -77,6 +111,7 @@ export const useDashboardFetchKey = (id: string): DashboardFetchState => {
             fetchKey,
             manualFetchKey: manual ? fetchKey : previous.manualFetchKey,
             refreshedAt: at,
+            isLastRange: false,
           }));
         }),
     });

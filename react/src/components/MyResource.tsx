@@ -27,7 +27,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
-import { ReactNode, Suspense, useTransition } from 'react';
+import { ReactNode, Suspense, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -153,6 +153,7 @@ export const MyTotalResourceStatistics: React.FC<{
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
+  const [mountFetchKey] = useState(fetchKey);
   const queryRef = useLazyLoadQuery<MyResourceQuery>(
     graphql`
       query MyResourceQuery($projectId: UUID!) {
@@ -160,7 +161,11 @@ export const MyTotalResourceStatistics: React.FC<{
       }
     `,
     { projectId },
-    { fetchPolicy: 'network-only', fetchKey },
+    {
+      fetchPolicy:
+        fetchKey === mountFetchKey ? 'store-and-network' : 'network-only',
+      fetchKey,
+    },
   );
 
   return (

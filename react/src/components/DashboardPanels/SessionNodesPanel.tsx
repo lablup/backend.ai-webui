@@ -8,6 +8,7 @@ import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOpt
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import SessionNodes from '../SessionNodes';
 import { chartTableFilter } from './chartSources';
+import { useRangeFetchPolicy } from './lastRange';
 import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
@@ -70,13 +71,14 @@ export const SessionNodesPanelContent: React.FC<{
     ...queryScope,
     resourceGroups: descriptor.resourceGroups,
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery<resourceRegistrySessionQuery>(
     config.query,
     deferredVariables,
     {
-      fetchPolicy: 'store-and-network',
+      fetchPolicy,
       fetchKey: deferredFetchKey,
     },
   );

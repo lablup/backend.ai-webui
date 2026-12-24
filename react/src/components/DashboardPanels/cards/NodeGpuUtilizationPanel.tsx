@@ -7,6 +7,7 @@ import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
 import { ChartBox } from '../ResourceChartPanel';
+import { useRangeFetchPolicy } from '../lastRange';
 import MemberCard from '../memberCards/MemberCard';
 import { readPrimary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
@@ -103,6 +104,7 @@ const GpuUtilizationChart: React.FC<{
       options: gpuUtilGroupOptions(allowedGroupLabels, source),
     },
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
     graphql`
       query NodeGpuUtilizationPanelResultQuery(
@@ -132,7 +134,7 @@ const GpuUtilizationChart: React.FC<{
       }
     `,
     deferred.variables,
-    { fetchPolicy: 'store-and-network', fetchKey: deferred.fetchKey },
+    { fetchPolicy, fetchKey: deferred.fetchKey },
   );
   const result = readOrThrow(
     data.prometheusQueryPresetResult,

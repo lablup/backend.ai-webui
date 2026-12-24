@@ -9,6 +9,7 @@ import type {
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
+import { useRangeFetchPolicy } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
@@ -52,6 +53,7 @@ const FailedLogins: React.FC<{
     offset: baiPaginationOption.offset,
   };
   const deferredVariables = useDeferredValue(variables);
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<FailedLoginsPanelQuery>(
     graphql`
       query FailedLoginsPanelQuery(
@@ -81,7 +83,7 @@ const FailedLogins: React.FC<{
       }
     `,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   const failedLogins = readPrimary(data.failedLogins);
   const failed = failedLogins?.count ?? 0;

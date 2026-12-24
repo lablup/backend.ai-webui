@@ -8,6 +8,7 @@ import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOpt
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { chartTableFilter } from './chartSources';
+import { useRangeFetchPolicy } from './lastRange';
 import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
@@ -80,12 +81,13 @@ export const DeploymentNodesPanelContent: React.FC<{
     ...queryScope,
     resourceGroups: descriptor.resourceGroups,
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery<resourceRegistryDeploymentQuery>(
     config.query,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey: deferredFetchKey },
+    { fetchPolicy, fetchKey: deferredFetchKey },
   );
   const connection = readPrimary(data.scopedDeployments);
   const deployments = filterOutNullAndUndefined(

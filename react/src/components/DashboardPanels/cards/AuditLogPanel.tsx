@@ -23,6 +23,7 @@ import {
   successFailureVariables,
   type Outcome,
 } from '../countAliases';
+import { useRangeFetchPolicy } from '../lastRange';
 import {
   AUDIT_FAILURE_STATUSES,
   FAILURES_ONLY_FILTER,
@@ -117,6 +118,7 @@ export const DomainAuditScope: React.FC<{
 const ScopedAuditLogHistory: React.FC<
   QueryProps<HistoryVariables, CountData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<AuditLogPanelScopedHistoryQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -387,7 +389,7 @@ const ScopedAuditLogHistory: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   return children(data);
 };
@@ -395,6 +397,7 @@ const ScopedAuditLogHistory: React.FC<
 const ScopedAuditLog: React.FC<
   QueryProps<LiveVariables, LiveData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<AuditLogPanelScopedQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -493,7 +496,7 @@ const ScopedAuditLog: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   return children(data);
 };
@@ -504,6 +507,7 @@ type ListData = AuditLogPanelScopedListQuery$data;
 export const ScopedAuditLogList: React.FC<
   QueryProps<ListVariables, ListData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<AuditLogPanelScopedListQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -551,7 +555,7 @@ export const ScopedAuditLogList: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   return children(data);
 };

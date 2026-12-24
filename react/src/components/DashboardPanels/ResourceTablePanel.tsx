@@ -8,6 +8,7 @@ import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelFrame from './PanelFrame';
 import { SessionNodesPanelContent } from './SessionNodesPanel';
 import { chartTableFilter } from './chartSources';
+import { useRangeFetchPolicy } from './lastRange';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
@@ -174,10 +175,11 @@ export const ResourceTableContent: React.FC<{
     ...queryScope,
     resourceGroups: descriptor.resourceGroups,
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery(config.query, deferredVariables, {
-    fetchPolicy: 'store-and-network',
+    fetchPolicy,
     fetchKey: deferredFetchKey,
   });
   const connection = config.selectConnection(data);

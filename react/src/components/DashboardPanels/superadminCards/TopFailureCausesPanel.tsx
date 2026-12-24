@@ -8,6 +8,7 @@ import type {
 } from '../../../__generated__/TopFailureCausesPanelQuery.graphql';
 import { DomainAuditScope, isClusterAuditScope } from '../cards/AuditLogPanel';
 import ScopedCard from '../cards/ScopedCard';
+import { useRangeFetchPolicy } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import type { DateTimeWindow } from '../timeRange';
@@ -51,6 +52,7 @@ const FailureCauses: React.FC<{
   const deferredVariables = useDeferredValue(variables);
   const [listed, setListed] = useState<FailureCause | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<TopFailureCausesPanelQuery>(
     isClusterAuditScope(scope)
       ? graphql`
@@ -96,7 +98,7 @@ const FailureCauses: React.FC<{
           }
         `,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   const failures = readPrimary(data.failures);
   // A failed read must not look like a range with no failures.
