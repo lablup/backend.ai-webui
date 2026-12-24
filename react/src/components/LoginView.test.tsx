@@ -8,10 +8,11 @@ import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
   connectViaGQL,
   createBackendAIClient,
+  LoginAttemptCancelledError,
   probeManager,
 } from '../helper/loginSessionAuth';
 import LoginView from './LoginView';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,18 +42,30 @@ vi.mock('./DefaultProviders', async () => ({
 }));
 // The panel only collects the input; its own queries are not part of this test.
 vi.mock('./LoginFormPanel', () => ({
-  default: (props: { form: FormInstance; onLogin: () => void }) => (
-    <button
-      onClick={() => {
-        props.form.setFieldsValue({
-          user_id: 'b@example.com',
-          password: 'password-of-b',
-        });
-        props.onLogin();
-      }}
-    >
-      Login
-    </button>
+  default: (props: {
+    form: FormInstance;
+    onLogin: () => void;
+    onConnectionModeChange: (mode: 'SESSION' | 'API') => void;
+  }) => (
+    <>
+      <button onClick={() => props.onConnectionModeChange('API')}>
+        Use API key
+      </button>
+      <button
+        onClick={() => {
+          props.form.setFieldsValue({
+            user_id: 'b@example.com',
+            password: 'password-of-b',
+            api_endpoint: 'https://manager.example',
+            api_key: 'access-key-of-b',
+            secret_key: 'secret-key-of-b',
+          });
+          props.onLogin();
+        }}
+      >
+        Login
+      </button>
+    </>
   ),
 }));
 vi.mock('../hooks/useWebUIConfig', async (importActual) => ({
@@ -76,10 +89,23 @@ vi.mock('../helper/loginBootstrap', async (importActual) => ({
 }));
 
 const loadConfig = async () => {};
+const pinnedServer = {
+  api_endpoint: 'https://manager.example',
+  change_signin_support: false,
+};
 const loginConfig = {
   ...getDefaultLoginConfig(),
-  api_endpoint: 'https://manager.example',
+  ...pinnedServer,
 };
+
+const openLoginView = () =>
+  render(
+    <MemoryRouter>
+      <NuqsTestingAdapter>
+        <LoginView waitForMainLayout={false} />
+      </NuqsTestingAdapter>
+    </MemoryRouter>,
+  );
 
 describe('the token of the last sToken login', () => {
   const login = vi.fn();
@@ -100,23 +126,18 @@ describe('the token of the last sToken login', () => {
       },
     } as unknown as ReturnType<typeof createBackendAIClient>);
     vi.mocked(probeManager).mockResolvedValue(undefined);
-    vi.mocked(connectViaGQL).mockResolvedValue([]);
+    vi.mocked(connectViaGQL).mockReset().mockResolvedValue([]);
     login.mockReset().mockResolvedValue(true);
     logout.mockReset();
     onConnected.mockReset();
     document.addEventListener('backend-ai-connected', onConnected);
     // As STokenLoginBoundary sets it.
     document.cookie = 'sToken=token-of-launch-a; path=/; Secure; SameSite=Lax';
-    render(
-      <MemoryRouter>
-        <NuqsTestingAdapter>
-          <LoginView waitForMainLayout={false} />
-        </NuqsTestingAdapter>
-      </MemoryRouter>,
-    );
+    openLoginView();
   });
   afterEach(() => {
     document.removeEventListener('backend-ai-connected', onConnected);
+    Object.assign(loginConfig, pinnedServer);
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -178,5 +199,41 @@ describe('the token of the last sToken login', () => {
     await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
     expect(logout).toHaveBeenCalledTimes(1);
     expect(document.cookie).not.toContain('sToken');
+  });
+
+  const signInWithAPIKey = async () => {
+    // The API key form is offered only when the config names no server.
+    cleanup();
+    Object.assign(loginConfig, {
+      api_endpoint: '',
+      change_signin_support: true,
+    });
+    openLoginView();
+    await userEvent.click(screen.getByRole('button', { name: 'Use API key' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+    await waitFor(() => expect(connectViaGQL).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createBackendAIClient).mock.lastCall).toEqual([
+      'access-key-of-b',
+      'secret-key-of-b',
+      'https://manager.example',
+      'API',
+    ]);
+  };
+
+  it('is forgotten after a login with an API key', async () => {
+    await signInWithAPIKey();
+    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+    expect(document.cookie).not.toContain('sToken');
+  });
+
+  it.each([
+    ['is refused', new Error('refused')],
+    ['is cancelled', new LoginAttemptCancelledError()],
+  ])('is kept when the login with an API key %s', async (_, error) => {
+    vi.mocked(connectViaGQL).mockRejectedValue(error);
+    await signInWithAPIKey();
+    await act(async () => {});
+    expect(onConnected).not.toHaveBeenCalled();
+    expect(document.cookie).toContain('sToken=token-of-launch-a');
   });
 });
