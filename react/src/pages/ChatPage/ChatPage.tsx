@@ -189,11 +189,11 @@ const ChatHistoryPanel = ({
               key: 'title',
               dataIndex: 'title',
               render: (title, record) => (
-                <BAIFlex direction="column" gap="xs" align="start">
+                <BAIFlex direction="column" gap="xs" align="stretch">
                   {/* PILOT-DECISION: antd `Badge dot` (selected-row marker) has
                       no Astryx overlay destination (MAPPING.md §3.8) —
                       self-built inline dot. */}
-                  <HStack gap={1} align="center">
+                  <HStack gap={1} align="center" style={{ minWidth: 0 }}>
                     {selectedHistoryId === record.id && (
                       <span
                         style={{
@@ -205,7 +205,9 @@ const ChatHistoryPanel = ({
                         }}
                       />
                     )}
-                    <Text weight="semibold">{title}</Text>
+                    <Text weight="semibold" maxLines={1}>
+                      {title}
+                    </Text>
                   </HStack>
                   <Text
                     color="secondary"
@@ -258,7 +260,7 @@ interface EditableChatTitleProps {
 // slot, so it matches every other card title (`BAICard` renders its own string
 // titles at the same level). It was `level={3}` while Astryx's own ramp put
 // 17px there; on the antd ramp heading-3 is 24px, which read as a page title.
-const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
+export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   label,
   editable,
   onChange,
@@ -267,18 +269,22 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(label);
+  // The label can change while the editor is open: the first reply sets it.
+  const [initialLabel, setInitialLabel] = useState(label);
 
   if (!editable) {
-    return <Heading level={5}>{label}</Heading>;
+    return (
+      <Heading level={5} maxLines={1}>
+        {label}
+      </Heading>
+    );
   }
 
   if (isEditing) {
     const commit = () => {
       setIsEditing(false);
-      if (draft.trim() && draft !== label) {
+      if (draft.trim() && draft !== initialLabel) {
         onChange(draft.trim());
-      } else {
-        setDraft(label);
       }
     };
     return (
@@ -292,7 +298,6 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
           if (e.key === 'Escape') {
             // Claims the press, so an open scrimless drawer stays open.
             e.preventDefault();
-            setDraft(label);
             setIsEditing(false);
           }
         }}
@@ -303,8 +308,10 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   }
 
   return (
-    <HStack gap={1} align="center">
-      <Heading level={5}>{label}</Heading>
+    <HStack gap={1} align="center" style={{ minWidth: 0 }}>
+      <Heading level={5} maxLines={1}>
+        {label}
+      </Heading>
       <IconButton
         variant="ghost"
         size="sm"
@@ -312,6 +319,7 @@ const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
         label={t('button.Edit')}
         onClick={() => {
           setDraft(label);
+          setInitialLabel(label);
           setIsEditing(true);
         }}
       />
@@ -403,7 +411,7 @@ const PureChatPage = ({ id }: { id: string }) => {
             align="stretch"
             style={{ overflow: 'hidden', minHeight: 0, flex: 1 }}
           >
-            <HStack justify="between" align="center" wrap="wrap" gap={2}>
+            <HStack justify="between" align="center" gap={2}>
               <EditableChatTitle
                 label={chat.label}
                 editable={!!getChatById(chat.id)}

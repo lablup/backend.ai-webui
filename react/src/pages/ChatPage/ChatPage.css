@@ -54,3 +54,10 @@
 .chat-history-panel__body table {
   width: 100%;
 }
+
+/* Same reason: without the column widths the two cells split the row evenly.
+   Icon button (32px) plus the cell's own inline padding (8px + 24px). */
+.chat-history-panel__body td:last-child {
+  width: calc(var(--spacing-12) + var(--spacing-4));
+  max-width: none;
+}
