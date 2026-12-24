@@ -6,7 +6,7 @@
 
 - `https://webui.docs.backend.ai`는 사람이 `main`의 `versions:`를 고치는 봇 PR을 merge한 뒤에야 release를 보여 주었다. 그 PR들이 열린 채로 남아서 site는 계속 옛 patch를 표시했다.
 - 이제 Amplify build가 version 목록, latest version, 각 `pdfTag`를 직접 정한다. build는 `origin`의 release tag와 `docs-archive/<minor>` branch를 읽고, 실제로 있는 PDF에만 링크한다.
-- latest version은 archive branch가 있는 [안정 release](#용어) 가운데 가장 높은 것이다. 높낮이는 숫자로 비교한다. 사람이 확인하는 단계는 없다.
+- latest version은 PDF가 하나라도 있고 archive branch가 있는, 게시된 [안정 release](#용어) 가운데 가장 높은 것이다. 높낮이는 숫자로 비교한다. 사람이 확인하는 단계는 없다.
 - `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다르면 build를 요청하고, site가 따라오지 않으면 실패한다.
 - [minor](0023-multi-version-docs-site-from-source-archive-branches.ko.md#용어)와 그 archive branch `docs-archive/<minor>`는 ADR 0023이 정의한 그대로다. 이 결정은 그 ADR의 **Release automation** 항목, **Missing archive** 항목, merge 단계를 대신한다. ADR 0023의 Amplify app, archive branch, redirect는 그대로다.
 

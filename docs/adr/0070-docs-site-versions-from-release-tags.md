@@ -6,7 +6,7 @@
 
 - `https://webui.docs.backend.ai` showed a release only after a person merged a bot PR that edited `versions:` on `main`. Those PRs stayed open, so the site kept naming old patches.
 - The Amplify build now sets the version list, the latest version, and each `pdfTag` itself. It reads the release tags and the `docs-archive/<minor>` branches on `origin`, and it links only to PDFs that exist.
-- The latest version is the highest [stable release](#glossary) that has an archive branch, compared as numbers. No person confirms it.
+- The latest version is the highest published [stable release](#glossary) that has at least one PDF and an archive branch, compared as numbers. No person confirms it.
 - `.github/workflows/docs-site-sync.yml` compares the published site with the repository, requests a build when they differ, and fails when the site does not catch up.
 - A [minor](0023-multi-version-docs-site-from-source-archive-branches.md#glossary) and its archive branch `docs-archive/<minor>` are as ADR 0023 defines them. This decision replaces the **Release automation** and **Missing archive** items and the merge step of that ADR. The Amplify app, the archive branches, and the redirects of ADR 0023 stay as they are.
 
