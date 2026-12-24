@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11947-ban-inner-render-functions",
+  "baseSha": "0572838717f729d85a31d95c672d563be8431e6f",
+  "headSha": "8f00d0fafd8be1e1e9fed1b48d2922f8ad2a0329",
+  "adrs": [
+    {
+      "id": "0062",
+      "status": "added",
+      "title": "Lint rule for nested components and render functions",
+      "files": {
+        "en": {
+          "path": "adr/0062-lint-rule-for-nested-components-and-render-functions.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0062-lint-rule-for-nested-components-and-render-functions.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
