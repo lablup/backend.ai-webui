@@ -24,6 +24,7 @@ import {
   tokenLogin,
 } from '../helper/loginSessionAuth';
 import { useResolvedApiEndpoint } from '../hooks/useResolvedApiEndpoint';
+import { writeSTokenCookie } from '../hooks/useSToken';
 import {
   initializeConfigOnce,
   loginConfigState,
@@ -326,12 +327,10 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
       return;
     }
 
-    // Defensive cookie set when a token is present. Primary auth reads
-    // the token from the JSON body, but manager-side hooks (e.g. OpenID)
-    // fall back to the cookie. Always encode — JWT-shaped tokens are
-    // `encodeURIComponent`-invariant in practice; see FR-2635.
+    // `token_login` sends the token in the JSON body; manager-side hooks
+    // (e.g. OpenID) read it from the cookie.
     if (sToken) {
-      document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; Secure; SameSite=Lax`;
+      writeSTokenCookie(sToken);
     }
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');

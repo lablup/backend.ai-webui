@@ -2,10 +2,23 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { readSTokenCookieOnReload, useLauncherSToken } from './useSToken';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  readSTokenCookieOnReload,
+  useLauncherSToken,
+  writeSTokenCookie,
+} from './useSToken';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
+import {
+  createBrowserRouter,
+  MemoryRouter,
+  RouterProvider,
+} from 'react-router-dom';
+
+// Exposed by Vitest's jsdom environment.
+declare const jsdom: { reconfigure: (settings: { url: string }) => void };
 
 const setNavigationType = (type: NavigationTimingType) => {
   // jsdom has no getEntriesByType, so vi.spyOn cannot wrap it.
@@ -25,9 +38,11 @@ const setCookie = (token: string) => {
 const launchAndClearUrl = async (token: string) => {
   const { result } = renderHook(() => useLauncherSToken(), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <NuqsTestingAdapter searchParams={{ sToken: token }}>
-        {children}
-      </NuqsTestingAdapter>
+      <MemoryRouter>
+        <NuqsTestingAdapter searchParams={{ sToken: token }}>
+          {children}
+        </NuqsTestingAdapter>
+      </MemoryRouter>
     ),
   });
   expect(result.current[0]).toBe(token);
@@ -35,6 +50,29 @@ const launchAndClearUrl = async (token: string) => {
   await waitFor(() => expect(window.history.state).not.toBeNull());
   expect(result.current[0]).toBe(token);
 };
+
+describe('writeSTokenCookie', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['https://webui.example/', 'sToken=a%2Fb; path=/; SameSite=Lax; Secure'],
+    ['http://webui.example/', 'sToken=a%2Fb; path=/; SameSite=Lax'],
+  ])('writes the encoded token on %s', (url, expected) => {
+    const originalUrl = window.location.href;
+    jsdom.reconfigure({ url });
+    const write = vi.spyOn(document, 'cookie', 'set');
+
+    writeSTokenCookie('a/b');
+
+    expect(write).toHaveBeenCalledWith(expected);
+    // The jar follows the browser's rule: no Secure cookie from an http page.
+    expect(document.cookie).toBe('sToken=a%2Fb');
+    document.cookie = 'sToken=; path=/; max-age=0';
+    jsdom.reconfigure({ url: originalUrl });
+  });
+});
 
 describe('useLauncherSToken and readSTokenCookieOnReload', () => {
   beforeEach(() => {
@@ -61,6 +99,35 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
       expect(readSTokenCookieOnReload()).toBe('a/b=c+d');
     },
   );
+
+  it('keeps the mark after the router replaces history.state', async () => {
+    window.history.replaceState(null, '', '/applauncher?sToken=a%2Fb&app=x');
+    let clear: ReturnType<typeof useLauncherSToken>[1] | undefined;
+    const Launcher = () => {
+      clear = useLauncherSToken()[1];
+      return null;
+    };
+    const router = createBrowserRouter([
+      { path: '/applauncher', element: <Launcher /> },
+    ]);
+    render(
+      <NuqsAdapter defaultOptions={{ shallow: false }}>
+        <RouterProvider router={router} />
+      </NuqsAdapter>,
+    );
+    // Not in act(): it would delay the effect until after the router's replace.
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+    await clear?.(null);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    vi.unstubAllGlobals();
+
+    expect(window.location.search).toBe('?app=x');
+    setCookie('a/b');
+    setNavigationType('reload');
+    expect(readSTokenCookieOnReload()).toBe('a/b');
+    router.dispose();
+    window.history.replaceState(null, '', '/');
+  });
 
   it('ignores a cookie another launch overwrote', async () => {
     await launchAndClearUrl('token-of-user-a');

@@ -5,6 +5,7 @@
 import { useBAILogger } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 /**
  * Read and clear the sToken URL query parameter using nuqs.
@@ -76,6 +77,13 @@ const fingerprint = (token: string) => {
   return (hash >>> 0).toString(16);
 };
 
+/** Write the login cookie (ADR 0022 section 5). */
+export const writeSTokenCookie = (token: string) => {
+  // `Secure` only over https: a browser drops a Secure cookie set from http.
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `sToken=${encodeURIComponent(token)}; path=/; SameSite=Lax${secure}`;
+};
+
 const readSTokenCookie = () => {
   const value = document.cookie
     .split('; ')
@@ -116,6 +124,8 @@ export const useLauncherSToken = (): [
   'use memo';
   const [urlSToken, setSToken] = useSToken();
   const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+  // Changes on every router navigation, each of which overwrites history.state.
+  const { key: locationKey } = useLocation();
 
   useEffect(() => {
     if (!sToken || urlSToken) return;
@@ -123,7 +133,7 @@ export const useLauncherSToken = (): [
       { ...window.history.state, [HISTORY_STATE_KEY]: fingerprint(sToken) },
       '',
     );
-  }, [sToken, urlSToken]);
+  }, [sToken, urlSToken, locationKey]);
 
   return [sToken, setSToken];
 };
