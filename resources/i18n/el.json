@@ -3069,6 +3069,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Επιτρεπόμενοι τύποι συνόδου",
     "AppProxyAddress": "Διεύθυνση διακομιστή App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "Δεν είναι δυνατή η δημιουργία συνεδριών επειδή δεν έχει εκχωρηθεί ομάδα πόρων σε αυτό το έργο.",
     "CreateResourceGroup": "Δημιουργία ομάδας πόρων",
     "Deactivate": "Απενεργοποιούμαι",
     "DeactivateResourceGroup": "Απενεργοποίηση ομάδας πόρων",

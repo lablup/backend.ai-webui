@@ -3070,6 +3070,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Зөвшөөрөгдсөн сессийн төрлүүд",
     "AppProxyAddress": "App Proxy серверийн хаяг",
+    "CannotCreateSessionWithoutResourceGroup": "Энэ төсөлд нөөцийн бүлэг оноогоогүй тул сесс үүсгэх боломжгүй.",
     "CreateResourceGroup": "Нөөцийн бүлэг үүсгэх",
     "Deactivate": "Идэвхгүй болгох",
     "DeactivateResourceGroup": "Нөөцийн бүлгийг идэвхгүй болгох",

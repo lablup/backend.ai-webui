@@ -3069,6 +3069,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Tipi di sessione consentiti",
     "AppProxyAddress": "Indirizzo del server App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "Impossibile creare sessioni perché a questo progetto non è assegnato alcun gruppo di risorse.",
     "CreateResourceGroup": "Crea gruppo di risorse",
     "Deactivate": "Disattivare",
     "DeactivateResourceGroup": "Disattiva il gruppo di risorse",

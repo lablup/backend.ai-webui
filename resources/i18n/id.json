@@ -3072,6 +3072,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Jenis sesi yang diizinkan",
     "AppProxyAddress": "Alamat Server App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "Sesi tidak dapat dibuat karena tidak ada grup sumber daya yang ditetapkan ke proyek ini.",
     "CreateResourceGroup": "Buat Grup Sumber Daya",
     "Deactivate": "Menonaktifkan",
     "DeactivateResourceGroup": "Nonaktifkan Grup Sumber Daya",
