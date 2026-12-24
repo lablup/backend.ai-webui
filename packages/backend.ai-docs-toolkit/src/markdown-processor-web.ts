@@ -29,6 +29,7 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
+import { mapOutsideCode } from "./code-fences.js";
 import type { ResolvedDocConfig } from "./config.js";
 import { DEFAULT_CODE_LIGHT_THEME } from "./config.js";
 import { highlight as shikiHighlight } from "./shiki-highlighter.js";
@@ -82,7 +83,7 @@ function rewriteImagePathsForWeb(
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
-  return markdown.replace(
+  return mapOutsideCode(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       // Skip already-absolute URLs
@@ -102,7 +103,7 @@ function rewriteImagePathsForWeb(
       const webPath = "/" + relToLang.split(path.sep).join("/");
       return `![${alt}](${webPath})`;
     },
-  );
+  ));
 }
 
 /**

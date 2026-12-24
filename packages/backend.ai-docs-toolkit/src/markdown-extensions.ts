@@ -5,6 +5,7 @@
  */
 
 import { parse as parseYamlBlock } from 'yaml';
+import { fencedCodeLines } from './code-fences.js';
 
 export const ADMONITION_TYPES = ['note', 'tip', 'info', 'warning', 'caution', 'danger'] as const;
 export type AdmonitionType = (typeof ADMONITION_TYPES)[number];
@@ -59,11 +60,12 @@ export function processAdmonitions(
   customAdmonitionTitles?: Record<string, Record<string, string>>,
 ): string {
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   let i = 0;
 
   while (i < lines.length) {
-    const openMatch = lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
+    const openMatch = !inCode[i] && lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
     if (openMatch) {
       const type = openMatch[1].toLowerCase() as string;
       const customTitle = openMatch[2] || null;
@@ -78,7 +80,9 @@ export function processAdmonitions(
         i++;
         let depth = 1;
         while (i < lines.length && depth > 0) {
-          if (/^:::(\w+)/.test(lines[i])) {
+          if (inCode[i]) {
+            contentLines.push(lines[i]);
+          } else if (/^:::(\w+)/.test(lines[i])) {
             depth++;
             contentLines.push(lines[i]);
           } else if (lines[i].trim() === ':::') {
@@ -114,8 +118,10 @@ export function processAdmonitions(
 
 /** Process code block metadata (title and line highlighting). */
 export function processCodeBlockMeta(markdown: string): string {
-  return markdown.replace(
-    /^```(\w+)[ \t]+(.+)$/gm,
+  const lines = markdown.split('\n');
+  const kinds = fencedCodeLines(lines);
+  return lines.map((line, i) => kinds[i] !== 'open' ? line : line.replace(
+    /^```(\w+)[ \t]+(.+)$/m,
     (_match, lang, meta) => {
       const titleMatch = meta.match(/title="([^"]+)"/);
       const highlightMatch = meta.match(/\{([\d,\s-]+)\}/);
@@ -128,7 +134,7 @@ export function processCodeBlockMeta(markdown: string): string {
       }
       return _match;
     },
-  );
+  )).join('\n');
 }
 
 /** Parse highlight line specification like "1,3-5,7" into a Set of line numbers. */

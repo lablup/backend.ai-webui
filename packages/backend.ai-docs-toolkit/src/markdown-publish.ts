@@ -7,6 +7,7 @@
  * template variables. Front matter, `<a id>` lines, directives, headings and
  * code are left alone — the WebUI splits the file on those markers.
  */
+import { mapOutsideCode } from "./code-fences.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
 
@@ -34,39 +35,12 @@ const FRAGMENT_LINK_RE = /\]\(#([^)\s]+)\)/g;
 // so a table cell such as `| col | version |` never matches.
 const TEMPLATE_VAR_RE =
   /(?<![|\w])\|(year|version_date|version|date)\|(?![|\w])/g;
-const FENCE_OPEN_RE = /^ {0,3}(`{3,}|~{3,})/;
 
 const splitLines = (text: string): string[] => text.split(/(?<=\n)/);
 
 /** Apply `rewrite` to everything outside fenced blocks and inline code spans. */
-function mapProse(text: string, rewrite: (prose: string) => string): string {
-  const lines = splitLines(text);
-  const out: string[] = [];
-  let prose = "";
-  for (let i = 0; i < lines.length; i++) {
-    const open = FENCE_OPEN_RE.exec(lines[i]);
-    // A backtick fence's info string may not contain a backtick (CommonMark).
-    const isFence =
-      open !== null &&
-      !(open[1][0] === "`" && lines[i].slice(open[0].length).includes("`"));
-    if (!isFence) {
-      prose += lines[i];
-      continue;
-    }
-    out.push(mapParagraphs(prose, rewrite));
-    prose = "";
-    const fence = open[1];
-    const closeRe = new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`);
-    let block = lines[i];
-    while (++i < lines.length) {
-      block += lines[i];
-      if (closeRe.test(lines[i])) break;
-    }
-    out.push(block);
-  }
-  out.push(mapParagraphs(prose, rewrite));
-  return out.join("");
-}
+const mapProse = (text: string, rewrite: (prose: string) => string): string =>
+  mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
 
 /** Code spans never cross a blank line, so match them paragraph by paragraph. */
 function mapParagraphs(
