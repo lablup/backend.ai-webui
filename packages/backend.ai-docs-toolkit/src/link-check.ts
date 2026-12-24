@@ -3,6 +3,7 @@
  * links to another page's `.md` source, and images that were not copied.
  */
 import path from "node:path";
+import { decodeHtmlEntities } from "./markdown-extensions.js";
 
 // The comment branch comes first, so tags inside a comment are not reported.
 const TAG_RE = /<!--[\s\S]*?(?:-->|$)|<(a|img)\b([^<>]*)>/gi;
@@ -18,7 +19,7 @@ function localUrls(html: string, tag: "a" | "img"): string[] {
   for (const [, name, attributes] of html.matchAll(TAG_RE)) {
     if (name?.toLowerCase() !== tag) continue;
     const match = attribute.exec(attributes);
-    const url = (match?.[1] ?? match?.[2] ?? "").trim();
+    const url = decodeHtmlEntities(match?.[1] ?? match?.[2] ?? "").trim();
     if (EXTERNAL_RE.test(url)) continue;
     const filePath = url.split(/[?#]/, 1)[0];
     if (filePath) urls.add(filePath);

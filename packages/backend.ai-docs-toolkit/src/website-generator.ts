@@ -1404,11 +1404,19 @@ async function buildLanguage(args: {
     console.log(`${labelPrefix} Copied ${totalImagesCopied} images`);
   }
 
-  // `../<other language>/images/…` works on the site too; the other language
-  // may not be built yet, so its source decides.
+  // `../<other language>/images/…` works on the site too. That language may not
+  // be built yet, so look in the source folders its build copies.
+  const peerImageDirs = new Set(
+    availableLanguages.flatMap((l) => [
+      `../${l}/images`,
+      ...(bookConfig.navigation[l] ?? []).map((n) =>
+        path.posix.join("..", l, path.posix.dirname(n.path), "images"),
+      ),
+    ]),
+  );
   const isServedImage = (relPath: string): boolean =>
     copiedImages.has(relPath) ||
-    (availableLanguages.some((l) => relPath.startsWith(`../${l}/`)) &&
+    (peerImageDirs.has(path.posix.dirname(relPath)) &&
       fs.existsSync(path.join(config.srcDir, lang, relPath)));
   const imageDiagnostics: LinkDiagnostic[] = [];
 

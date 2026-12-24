@@ -42,14 +42,18 @@ describe("findMarkdownFileLinks", () => {
 });
 
 describe("findMissingImages", () => {
-  const served = new Set(["images/a.png", "images/my shot.png"]);
+  const served = new Set([
+    "images/a.png",
+    "images/my shot.png",
+    "images/a&b.png",
+  ]);
   const missing = (html: string) =>
     findMissingImages(html, (p) => served.has(p));
 
   it("resolves relative and escaped URLs before looking them up", () => {
     assert.deepEqual(
       missing(
-        '<img src="./images/a.png" /><img alt="x" src="images/a.png?v=2"><img src="images/my%20shot.png">',
+        '<img src="./images/a.png" /><img alt="x" src="images/a.png?v=2"><img src="images/my%20shot.png"><img src="images/a&amp;b.png">',
       ),
       [],
     );
@@ -106,7 +110,8 @@ navigation:
       "# Sessions\n\n![Nested](images/nested.png)\n\n[Start](#start)\n",
     "en/sessions/images/nested.png": "png",
     // A translated page may reuse the English screenshots.
-    "ko/start.md": "# Start\n\n![Shot](../en/images/shot.png)\n",
+    "ko/start.md":
+      '# Start\n\n![Shot](../en/images/shot.png)\n\n<img src="../en/sessions/images/nested.png">\n',
     "ko/sessions/sessions.md": "# Sessions\n",
   };
   for (const [rel, content] of Object.entries({ ...defaults, ...files })) {
@@ -183,6 +188,18 @@ describe("generateWebsite — link and image checks", () => {
       assert.doesNotMatch(output.join("\n"), /build failed/);
     });
   }
+
+  it("an image in another language's folder that is not copied fails a strict build", async () => {
+    const config = makeProject({
+      "ko/start.md": "# Start\n\n![Logo](../en/assets/logo.png)\n",
+      "en/assets/logo.png": "png",
+    });
+    await assert.rejects(
+      generateWebsite(config, { lang: "all", strict: true }),
+      /exit 1/,
+    );
+    assert.ok(output.includes("  [start.md] ../en/assets/logo.png"));
+  });
 
   it("a Git LFS pointer is reported as a pointer, not as a missing image", async () => {
     const config = makeProject({
