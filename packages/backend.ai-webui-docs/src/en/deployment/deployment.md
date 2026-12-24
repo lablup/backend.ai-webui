@@ -30,6 +30,15 @@ At the top of the page, you can filter deployments by lifecycle stage:
 
 Click the `Create Deployment` button to open the **Create Deployment** modal.
 
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the `Create Deployment` button is
+disabled. Hovering over it shows "Unavailable because no resource group is
+assigned to this project." Ask your administrator to assign a resource group to
+the project. Administrators can find how to do this in
+[Manage resource group](#manage-resource-group).
+:::
+
 <a id="create-deployment"></a>
 
 ## Creating a deployment
@@ -864,4 +873,12 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 :::note
 If the selected model has no compatible presets for the current project, the drawer's
 **Deploy** button is disabled and deployment is blocked until a compatible preset is available.
+:::
+
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the drawer's **Deploy** button is
+disabled and shows "Unavailable because no resource group is assigned to this
+project." when you hover over it. Ask your administrator to assign a resource
+group to the project.
 :::
