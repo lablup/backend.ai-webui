@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-23T16:17:39.851Z",
+  "generatedAt": "2026-12-24T04:48:17.736Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 4,
+        "changes": 2,
+        "added": 2,
         "modified": 0,
         "removed": 0,
         "images": 1,
@@ -29,17 +29,15 @@
           "url": "next/en/sessions_all.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
           "counts": {
-            "added": 4,
+            "added": 2,
             "modified": 0,
             "removed": 0,
             "images": 1,
-            "total": 4
+            "total": 2
           },
           "fingerprints": [
-            "3619babb7622",
-            "851496cf0c57",
-            "1229675f88f9",
-            "026a256cbb3d"
+            "61d09fbc23eb",
+            "851496cf0c57"
           ]
         }
       ]
@@ -47,8 +45,8 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 4,
+        "changes": 2,
+        "added": 2,
         "modified": 0,
         "removed": 0,
         "images": 1,
@@ -63,17 +61,15 @@
           "url": "next/ja/sessions_all.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
           "counts": {
-            "added": 4,
+            "added": 2,
             "modified": 0,
             "removed": 0,
             "images": 1,
-            "total": 4
+            "total": 2
           },
           "fingerprints": [
-            "35c493c9b125",
-            "3c093c4377b5",
-            "f01269a566cb",
-            "f8683b06c4cb"
+            "c41ece4d8e31",
+            "3c093c4377b5"
           ]
         }
       ]
@@ -81,8 +77,8 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 4,
+        "changes": 2,
+        "added": 2,
         "modified": 0,
         "removed": 0,
         "images": 1,
@@ -97,17 +93,15 @@
           "url": "next/ko/sessions_all.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
           "counts": {
-            "added": 4,
+            "added": 2,
             "modified": 0,
             "removed": 0,
             "images": 1,
-            "total": 4
+            "total": 2
           },
           "fingerprints": [
-            "267d05f74b60",
-            "507b4a337d4b",
-            "1cb9bc9daf22",
-            "ea8e63e7a1af"
+            "1a065896f49e",
+            "507b4a337d4b"
           ]
         }
       ]
@@ -115,8 +109,8 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 4,
+        "changes": 2,
+        "added": 2,
         "modified": 0,
         "removed": 0,
         "images": 1,
@@ -131,17 +125,15 @@
           "url": "next/th/sessions_all.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
           "counts": {
-            "added": 4,
+            "added": 2,
             "modified": 0,
             "removed": 0,
             "images": 1,
-            "total": 4
+            "total": 2
           },
           "fingerprints": [
-            "65b36f62254e",
-            "a222e7b92baf",
-            "d07801ca98f9",
-            "f13559178347"
+            "d20bb8ac696f",
+            "a222e7b92baf"
           ]
         }
       ]
