@@ -54,19 +54,26 @@ sequenceDiagram
 - **Flat list**: loader는 `NavGroup.items`를 부모가 먼저 오는 평평한 목록으로 유지하고 하위 page에 `parentPath`를 표시한다. 이전/다음, 검색, sitemap, `llms.txt`, PDF는 이 목록을 읽으며 바뀌지 않는다. sidebar와 breadcrumb만 `parentPath`를 읽는다.
 - **Sidebar**: 어떤 version의 한 언어가 page를 하나라도 중첩하면, 그 언어의 모든 묶음과 page는 펼쳐져 있고 3단만 접힌다. 지금 page가 속한 가지는 펼쳐져 있다. 부모는 link이고, `aria-expanded`가 있는 별도 button이 page를 떠나지 않고 하위 page를 펼친다.
 
-### 4. footer는 모든 version에 적용되는 설정이다
+### 4. 1단을 header에 둘지는 각 version의 navigation이 정한다
+
+- **Rule**: 그 version의 `src/book.config.yaml`에 `section:`으로 쓴 항목은 header의 tab이고, `category:`로 쓴 항목은 sidebar의 묶음이다. 묶음을 section으로 바꾸는 설정은 없으므로, category만 있는 archive된 version은 모습을 유지한다.
+- **Empty tabs**: build된 page가 없는 section에는 tab이 없다.
+- **Unchanged**: section 이름은 주소에 들어가지 않는다. 평평한 목록이 그대로이므로 page 주소, 이전/다음의 순서, PDF도 그대로다.
+- **Welcome page**: 어느 section에도 속하지 않으며 tab이 없다. logo와 breadcrumb의 첫 항목이 이 page를 열고, section이 있는 sidebar에는 소개 항목이 없다.
+
+### 5. footer는 모든 version에 적용되는 설정이다
 
 - **Setting**: `website.footer.groups`가 link를 언어별 글과 함께 가진다. 이 묶음은 본문 끝의 저작권 줄을 대신하며 그 줄을 포함한다.
 - **Missing pages**: 어떤 version이나 언어에 없는 page로 가는 link는 뺀다. footer 하나가 모두에 쓰이기 때문이다.
 
-### 5. question panel은 endpoint가 있을 때만 있다
+### 6. question panel은 endpoint가 있을 때만 있다
 
 - **Setting**: `website.assistant.endpoint` 또는 환경 변수 `DOCS_ASSISTANT_ENDPOINT`이며, 환경 변수가 우선한다. 빈 환경 변수는 panel을 끈다. endpoint가 없으면 결과에 panel의 흔적이 없다.
 - **Address**: `https://`, 같은 server의 path, 또는 같은 컴퓨터의 `http://`다. 사용자 이름, `?` 부분, `#` 부분이 있으면 build가 멈춘다.
 - **Secrets**: `src/assistant.ts`는 `endpoint`와 `timeoutSeconds`만 받는다. key처럼 보이는 이름이나 값이 있으면 build가 멈추고, 오류 문구는 그 값을 되풀이하지 않는다.
 - **Offline copy**: standalone build에는 panel이 없고 footer에 다른 site로 가는 link가 없다.
 
-### 6. panel과 server는 작은 형식 하나로 주고받는다
+### 7. panel과 server는 작은 형식 하나로 주고받는다
 
 - **Request**: JSON을 담은 `POST`이며 cookie와 referrer를 보내지 않는다.
 
@@ -101,6 +108,7 @@ sequenceDiagram
 - **page에서 model API를 바로 호출**: server가 필요 없다. key가 공개 파일에 들어가므로 기각한다.
 - **HTML을 넣은 Markdown 파일로 만든 welcome page**: 새 형식이 필요 없다. 언어마다 markup을 되풀이해야 하고 깨진 link가 보고되지 않아서 기각한다.
 - **3단을 켜는 설정**: ADR 0071을 글자 그대로 따른다. archive된 version에는 중첩된 page가 없어서 navigation이 이미 표시 여부를 말해 주므로 기각한다.
+- **모든 묶음을 header의 section으로 바꾸는 설정**: 한 줄로 모든 version에 적용된다. tab으로 쓰려고 고른 묶음이 아닌 archive된 version의 모습까지 바꾸므로 기각한다.
 
 ## Consequences
 

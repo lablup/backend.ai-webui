@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { loadBookConfig } from "./book-config.js";
 import { loadToolkitConfig, resolveConfig } from "./config.js";
 import { ASSISTANT_ENDPOINT_ENV, resolveAssistant } from "./assistant.js";
 import { generateWebsite } from "./website-generator.js";
@@ -225,6 +226,63 @@ describe("third sidebar level", () => {
     assert.ok(fs.existsSync(path.join(deep, "en/folders.html")));
     assert.ok(!fs.existsSync(path.join(deep, "en/share.html")));
     assert.ok(warnings.some((w) => w.includes("one level below a page only")));
+  });
+});
+
+describe("the first level as header sections, with a third level", () => {
+  const GROUPS = `
+    - category: Guide
+      items:
+        - path: start.md
+        - path: folders.md
+        - path: share.md
+    - category: Admin
+      items:
+        - path: admin/roles.md
+`;
+  const SECTIONS = GROUPS.replaceAll("- category:", "- section:").replace(
+    "        - path: share.md\n",
+    "          items:\n            - path: share.md\n",
+  );
+
+  it("gives the PDF the same chapters in the same order", () => {
+    const chapters = (navigation: string) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "docs-parts-"));
+      roots.push(dir);
+      fs.writeFileSync(
+        path.join(dir, "book.config.yaml"),
+        `title: Fixture\nlanguages: [en]\nnavigation:\n  en:${navigation}`,
+      );
+      return loadBookConfig(dir).navigation.en.map((n) => [n.title, n.path]);
+    };
+    assert.equal(chapters(GROUPS).length, 4);
+    assert.deepEqual(chapters(SECTIONS), chapters(GROUPS));
+  });
+
+  it("keeps every address, Markdown copy and llms.txt", async () => {
+    const [before, after] = [
+      await build({ navigation: GROUPS }),
+      await build({ navigation: SECTIONS }),
+    ];
+    const pages = (dir: string) =>
+      allFiles(dir).filter((f) => !f.startsWith("assets/"));
+    assert.deepEqual(pages(after), pages(before));
+    for (const f of pages(before).filter((name) => /\.(md|txt)$/.test(name))) {
+      assert.equal(read(after, f), read(before, f), f);
+    }
+  });
+
+  it("lists the open section only, and names the next one in the pager", async () => {
+    const out = await build({ navigation: SECTIONS });
+    const html = read(out, "en/share.html");
+    const tabs = between(html, '<nav class="bai-sections"', "</nav>");
+    assert.match(tabs, /aria-current="true"[^>]*>(?:<[^>]+>)*Guide/);
+    assert.match(sidebar(html), /aria-expanded="true"/);
+    assert.doesNotMatch(sidebar(html), /class="doc-tree__link"[^>]*roles/);
+    assert.match(
+      between(html, '<nav class="pagination-nav', "</nav>"),
+      /&middot; Admin/,
+    );
   });
 });
 
