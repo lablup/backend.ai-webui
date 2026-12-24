@@ -123,7 +123,7 @@ Every revision mounts one model storage folder into each replica. The fields dir
 
 ![=780px](../images/add_revision_model_folder_mount.webp)
 
-- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). A folder owned by a user rather than a project shows no project. An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
+- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
 - **Mount Destination For Model Folder**: The path inside the container where the model storage folder is mounted (default: `/models`).
 - **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder's directory tree. Leave it unset to mount the folder root.
 
@@ -232,7 +232,7 @@ The **Cluster and Resources** section lets you specify the compute resources to 
 Expand the **Advanced Settings** collapse panel to point at the model definition file and to mount additional storage folders alongside the model storage folder.
 
 - **Model Definition File Path**: The path to the model definition file within the model storage folder (default: `model-definition.yaml`). Shown only for runtime variants that read their configuration from the model folder, such as `Custom`.
-- **Additional Mounts**: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher's [Data & Storage](#session-mounts) step. The folder list shows the owning project and the **Invited** label in the same way as **Model Folder**.
+- **Additional Mounts**: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher's [Data & Storage](#session-mounts) step.
 
 <a id="custom-runtime-config-files"></a>
 
@@ -394,7 +394,6 @@ instructions on how to create a folder.
 After creating the folder, set the **Usage Mode** property of the search filter
 on the Data page to **Models**, click the recently created model type folder
 icon to open the folder explorer, and upload the model definition file. The
-**Models** value is available only when model folders are enabled.
 For more information on how to use the folder explorer,
 please refer to the [Explore Folder](#explore-folder) section.
 
@@ -439,8 +438,6 @@ environ:
 resource_opts:
   shmem: "8g"
 ```
-
-When you edit `deployment-config.yaml` or `service-definition.toml` in the [folder explorer](#explore-folder), the text file editor checks the content. It expects only the top-level fields `image`, `architecture`, `resource_slots`, `resource_opts`, and `environ` (string values only), with `image` and `architecture` set together. Any other field, a value of the wrong type, or a syntax error shows the warning *"There are validation issues"*. **Save** then asks for confirmation, and you can still save the file. The deployment ignores fields that are not in this list, including sections named after a runtime variant such as `vllm`.
 
 **Field reference**
 
