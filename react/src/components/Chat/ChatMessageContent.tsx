@@ -278,13 +278,18 @@ const ChatMessageContent: React.FC<{
 }> = ({ children, isStreaming }) => {
   const blocks = parseMarkdownIntoBlocks(children ?? '');
 
-  return blocks.map((block, index) => (
-    <ChatMessageContentBlock
-      block={block}
-      key={`block_${index}`}
-      isStreaming={isStreaming}
-    />
-  ));
+  // A fragment, not the bare array, so the compiler selects this component.
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <ChatMessageContentBlock
+          block={block}
+          key={`block_${index}`}
+          isStreaming={isStreaming}
+        />
+      ))}
+    </>
+  );
 };
 
 ChatMessageContent.displayName = 'ChatMessageContent';

@@ -61,6 +61,7 @@ flowchart LR
 | `useBAIResourceSlots`          | `packages/backend.ai-ui/src/components/provider/BAIMetaDataProvider/hooks/useBAIResourceSlots.ts` | calls only `use`           |
 | `useBAIWebMCPActive`           | `packages/backend.ai-ui/src/components/provider/BAIWebMCPProvider/hooks/useWebMCPTool.ts`         | calls only `use`           |
 
+- **Made selectable**: Two functions that annotation mode compiled were changed so infer selects them. `ChatMessageContent` (`react/src/components/Chat/ChatMessageContent.tsx`) returns its blocks inside a fragment instead of as a bare array. `useMemoizedJSONParse` (`packages/backend.ai-ui/src/hooks/index.ts`) parses inside `useMemo`, behind a reasoned `bai/no-manual-memoization` disable (ADR 0060), because its callers need one parsed object per string.
 - **Stable setter**: `useGlobalStorageState` returns jotai's `setStored` as its setter, so the setter keeps one identity without the compiler.
 
 ### 3. Opt-out with `'use no memo'`

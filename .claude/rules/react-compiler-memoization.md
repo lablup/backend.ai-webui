@@ -17,7 +17,7 @@ This project runs **React 19** (the exact version is the `react` pin in `pnpm-wo
 
 ## Rules
 
-1. **Write no `'use memo'` directive.** The compiler picks a top-level function named like a component (PascalCase) or a hook (`use…`) that renders JSX or calls a hook. A new component or hook is such a named top-level function; an anonymous inline component or a hook defined inside a factory is not picked up, and does not get the directive either.
+1. **Write no `'use memo'` directive.** The compiler picks a top-level function named like a component (PascalCase) or a hook (`use…`) that renders JSX or calls a hook. A new component or hook is such a named top-level function; an anonymous inline component, a component that returns an array instead of JSX, a hook defined inside a factory, or a hook that calls no hook is not picked up, and does not get the directive either: return a fragment, or make the body call a hook (ADR 0061, Decision 2).
 2. **Do not introduce `useMemo` or `useCallback`** in new code. Replace existing usages with plain values and plain functions when you touch them. The lint rule `bai/no-manual-memoization` (ADR 0060) fails a new usage in `react/` and `packages/backend.ai-ui/`. #12066 emptied its suppressions baseline (ADR 0054); each usage left in the tree carries a disable comment with its reason (rule 6).
 3. **Callbacks passed to JSX** (`onClick`, `onChange`, `action`, `onSubmit`, …) must be plain inline or named functions. The compiler memoizes them.
 4. **Values derived from props / state** should be plain `const` declarations. If the derivation is expensive *and* measurably slow, consider extracting to a separate module or a hook — but still no `useMemo`.

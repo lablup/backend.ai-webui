@@ -61,6 +61,7 @@ flowchart LR
 | `useBAIResourceSlots`            | `packages/backend.ai-ui/src/components/provider/BAIMetaDataProvider/hooks/useBAIResourceSlots.ts` | `use`만 호출함             |
 | `useBAIWebMCPActive`             | `packages/backend.ai-ui/src/components/provider/BAIWebMCPProvider/hooks/useWebMCPTool.ts`         | `use`만 호출함             |
 
+- **Made selectable**: annotation mode가 compile하던 함수 두 개는 infer가 고르도록 고쳤다. `ChatMessageContent`(`react/src/components/Chat/ChatMessageContent.tsx`)는 block을 배열 그대로 반환하지 않고 fragment 안에 담아 반환한다. `useMemoizedJSONParse`(`packages/backend.ai-ui/src/hooks/index.ts`)는 호출처가 문자열마다 parse된 객체 하나를 필요로 하므로, 이유를 단 `bai/no-manual-memoization` disable(ADR 0060) 뒤에서 `useMemo` 안에서 parse한다.
 - **Stable setter**: `useGlobalStorageState`는 jotai의 `setStored`를 setter로 그대로 돌려주므로, compiler 없이도 setter의 identity가 하나로 유지된다.
 
 ### 3. Opt-out with `'use no memo'`

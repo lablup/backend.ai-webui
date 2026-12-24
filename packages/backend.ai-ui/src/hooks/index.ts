@@ -1,6 +1,7 @@
 import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useDateISOState } from './useUpdatableState';
+import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import {
   commitMutation,
@@ -30,13 +31,15 @@ export function useMemoizedJSONParse<T = any>(
 ): T {
   const { fallbackValue } = options || {};
 
-  if (typeof jsonString !== 'string') return fallbackValue as T;
-
-  try {
-    return JSON.parse(jsonString);
-  } catch {
-    return fallbackValue as T;
-  }
+  // eslint-disable-next-line bai/no-manual-memoization -- infer mode skips a hook that calls no hook; callers need one object per string
+  return useMemo(() => {
+    if (typeof jsonString !== 'string') return fallbackValue as T;
+    try {
+      return JSON.parse(jsonString);
+    } catch {
+      return fallbackValue as T;
+    }
+  }, [jsonString, fallbackValue]);
 }
 
 export { useDateISOState, useUpdatableState } from './useUpdatableState';
