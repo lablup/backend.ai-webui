@@ -545,9 +545,17 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               : !agentEndpointUrl &&
                 (!binding?.endpoint_id ||
                   normalizeDeploymentId(binding.endpoint_id) === deploymentId);
+            // An agent without an address of its own keeps the custom endpoint.
+            const leavesCustomEndpoint =
+              isCustomEndpoint && !!binding?.endpoint_id;
+            if (leavesCustomEndpoint) {
+              setIsCustomFormOpen(false);
+              setCustomEndpointApiKey(chat.id, undefined);
+            }
             onUpdateChat?.({
               provider: {
                 agentId: agent.id,
+                baseURL: leavesCustomEndpoint ? '' : undefined,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
                 basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
                 // The key of an agent is read from the binding, never stored.

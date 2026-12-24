@@ -420,6 +420,34 @@ describe('ChatCard request keys', () => {
     expect(mockMessageError).toHaveBeenCalledTimes(1);
   });
 
+  it('calls the deployment of an agent chosen while a custom endpoint is connected', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    setCustomEndpointApiKey(PANEL_ID, 'custom-key');
+    await renderPanel({ baseURL: CUSTOM_URL });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+
+    await userEvent.click(screen.getByText('choose agent'));
+    await sendMessageTo(DEPLOYMENT_URL);
+
+    expect(sentKeys(CUSTOM_URL)).toHaveLength(1);
+    expect(_.uniq(sentKeys(DEPLOYMENT_URL).map(([, key]) => key))).toEqual([
+      'Bearer agent-key',
+    ]);
+  });
+
+  it('keeps the custom endpoint for an agent without an address of its own', async () => {
+    setCustomEndpointApiKey(PANEL_ID, 'custom-key');
+    await renderPanel({ baseURL: CUSTOM_URL });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+
+    await userEvent.click(screen.getByText('choose agent'));
+    await sendMessageTo(CUSTOM_URL);
+
+    expect(_.uniq(sentKeys(CUSTOM_URL).map(([, key]) => key))).toEqual([
+      'Bearer custom-key',
+    ]);
+  });
+
   it('leaves the key of an agent chosen in the header out of the chat record', async () => {
     mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
     await renderPanel({ deploymentId: 'deployment' });
