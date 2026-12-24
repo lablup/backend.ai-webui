@@ -5,6 +5,7 @@ import {
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
+  suspenseWithPreloadedModalRestriction,
 } from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
 import storybookPlugin from "eslint-plugin-storybook";
@@ -231,6 +232,7 @@ export default [
         ...astryxDynamicImportBan,
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
+        suspenseWithPreloadedModalRestriction,
       ],
     },
   },
