@@ -59,7 +59,7 @@ flowchart LR
 | `attachments` | `[owner, chatId, attachmentId]` | the `data:` URL as a string; the id is made of the panel, the message, the position of the part and the length of the URL |
 
 - **Missing attachment**: A chat whose attachment record is gone is read with an empty `url`. The message list already shows that as an attachment that is not stored.
-- **Token**: `provider.apiKey` is left out of the record. The chat card looks a token of the deployment up when the chat opens.
+- **Token**: `provider.apiKey` is left out of the record. The chat card looks a token of the deployment up when the chat opens. When another tab has changed a chat, this tab keeps the token or key of a panel only if the agent, the deployment and the endpoint URL of the panel are the same.
 
 ### 3. Memory first
 
@@ -76,8 +76,8 @@ flowchart LR
 | all owners      | 500,000,000 characters | the same, over all owners                                                                        |
 | browser is full | the browser decides    | the same once, for the room the save needs, then the attachments of the chat that is being saved |
 
-- **Useless removal**: When removing older chats does not make a refused write succeed, the store stops removing them until the page is loaded again. No chat is removed when all removable chats together would not make enough room.
-- **Kept chats**: The chat that is being saved and the chats that are open on a page of the tab are not removed.
+- **Useless removal**: When removing older chats does not make a refused write succeed, the store stops removing them until the page is loaded again. Nothing is removed when all removable chats together would not make enough room.
+- **Kept chats**: The chat that is being saved, the chats that are open on a page of the tab, and the chats with a change that is not stored yet are not removed.
 - **Notice**: The user is told once per page load that attachments are not stored, and once that the oldest chats were removed.
 
 ### 5. The `idb` package

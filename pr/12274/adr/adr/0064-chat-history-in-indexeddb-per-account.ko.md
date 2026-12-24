@@ -59,7 +59,7 @@ flowchart LR
 | `attachments` | `[owner, chatId, attachmentId]` | `data:` URL 문자열. id는 panel, message, part의 위치, URL의 길이로 만든다     |
 
 - **Missing attachment**: 첨부 파일 record가 없는 채팅은 빈 `url`로 읽힌다. 메시지 목록은 이미 이를 저장되지 않은 첨부 파일로 보여 준다.
-- **Token**: `provider.apiKey`는 record에 넣지 않는다. 채팅을 열면 chat card가 deployment의 token을 조회한다.
+- **Token**: `provider.apiKey`는 record에 넣지 않는다. 채팅을 열면 chat card가 deployment의 token을 조회한다. 다른 tab이 chat을 바꾸면, 이 tab은 panel의 agent, deployment, endpoint URL이 모두 같을 때만 그 panel의 token이나 key를 유지한다.
 
 ### 3. 메모리 우선
 
@@ -76,8 +76,8 @@ flowchart LR
 | 모든 owner         | 500,000,000자   | 같은 순서로, 모든 owner에서                                              |
 | 브라우저가 가득 참 | 브라우저가 정함 | 저장에 필요한 만큼 같은 순서로 한 번, 그다음 저장하려는 채팅의 첨부 파일 |
 
-- **Useless removal**: 오래된 채팅을 지워도 거부된 쓰기가 성공하지 않으면, store는 page를 다시 load할 때까지 더 지우지 않는다. 지울 수 있는 채팅을 모두 지워도 공간이 모자라면 채팅은 하나도 지우지 않는다.
-- **Kept chats**: 저장하려는 채팅과 그 탭의 page에 열려 있는 채팅은 지우지 않는다.
+- **Useless removal**: 오래된 채팅을 지워도 거부된 쓰기가 성공하지 않으면, store는 page를 다시 load할 때까지 더 지우지 않는다. 지울 수 있는 채팅을 모두 지워도 공간이 모자라면 아무것도 지우지 않는다.
+- **Kept chats**: 저장하려는 채팅, 그 탭의 page에 열려 있는 채팅, 아직 저장되지 않은 변경이 있는 채팅은 지우지 않는다.
 - **Notice**: 첨부 파일이 저장되지 않는다는 것과 가장 오래된 채팅이 지워졌다는 것을 page load마다 각각 한 번 알린다.
 
 ### 5. `idb` package
