@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "로그인을 위한 이메일(또는 사용자 이름)과 비밀번호를 입력해 주세요.",
     "PleaseInputOTPCode": "이중 인증 코드를 입력해 주세요.",
     "PleaseWait": "로그인하고 있습니다. 잠시만 기다려주세요.",
+    "ReloadToContinue": "이미 로그인되어 있습니다. 계속하려면 페이지를 새로 고쳐 주세요.",
     "SecretKey": "비밀 키",
     "SendChangePasswordEmail": "비밀번호 재설정 이메일 보내기",
     "ServerMaintenance": "서버가 현재 점검 중입니다. 잠시 후 다시 시도해 주세요.",

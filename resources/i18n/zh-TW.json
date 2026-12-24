@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "請輸入用戶名和密碼進行登錄。",
     "PleaseInputOTPCode": "請輸入您的2FA代碼以進行登錄。",
     "PleaseWait": "請等待登錄。",
+    "ReloadToContinue": "您已登入。請重新載入頁面以繼續。",
     "SecretKey": "密鑰",
     "SendChangePasswordEmail": "發送修改密碼郵件",
     "ServerMaintenance": "伺服器目前正在維護中。請稍後再試。",

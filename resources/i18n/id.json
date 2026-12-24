@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "Silakan masukkan ID dan password untuk login.",
     "PleaseInputOTPCode": "Harap masukkan kode 2FA Anda untuk login.",
     "PleaseWait": "Harap tunggu untuk login.",
+    "ReloadToContinue": "Anda sudah masuk. Muat ulang halaman untuk melanjutkan.",
     "SecretKey": "Kunci Rahasia",
     "SendChangePasswordEmail": "Kirim email ubah kata sandi",
     "ServerMaintenance": "Server sedang dalam pemeliharaan. Silakan coba lagi nanti.",
