@@ -1,0 +1,27 @@
+{
+  "base": "feat/gh-12261-query-retention",
+  "head": "feat/gh-12398-failed-refresh-notice",
+  "baseSha": "e5f4718ed3781048ab2dcbb4c1bf28991eab305b",
+  "headSha": "7eb473b8c54c772b7328f9a45939cfad2020f3f3",
+  "adrs": [
+    {
+      "id": "0063",
+      "status": "modified",
+      "title": "Query result retention between pages",
+      "files": {
+        "en": {
+          "path": "adr/0063-query-result-retention-between-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0063-query-result-retention-between-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
