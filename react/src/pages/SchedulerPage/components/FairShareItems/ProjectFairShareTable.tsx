@@ -71,8 +71,6 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
   onClickProjectName,
   ...tableProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

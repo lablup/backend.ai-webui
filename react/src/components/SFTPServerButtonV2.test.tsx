@@ -189,7 +189,6 @@ const TestRenderer: React.FC<{
   noProjectTooltip?: string;
   disabledReason?: string;
 }> = ({ project, noProjectTooltip, disabledReason }) => {
-  'use memo';
   const data = useLazyLoadQuery<SFTPServerButtonV2TestQuery>(
     graphql`
       query SFTPServerButtonV2TestQuery($vfolderId: UUID!)

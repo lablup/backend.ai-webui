@@ -26,7 +26,6 @@ type TabKey = 'projectFolderPermissions' | 'userFolderPermissions' | 'capacity';
 const StorageHostDetailDrawerContent: React.FC<
   StorageHostDetailDrawerContentProps
 > = ({ storageVolumeFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   // This drawer is only reachable from the admin Resources page, so all tabs
   // are always shown without an in-component role check.

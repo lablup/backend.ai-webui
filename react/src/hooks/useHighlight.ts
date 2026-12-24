@@ -11,7 +11,6 @@ import { Md5 } from 'ts-md5';
 export const FALLBACK_LANG = 'txt';
 
 export const useHighlight = (text: string, lang: string) => {
-  'use memo';
   const { logger } = useBAILogger();
   const { isDarkMode } = useThemeMode();
   const language = lang.toLowerCase();

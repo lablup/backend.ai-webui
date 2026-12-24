@@ -33,7 +33,6 @@ export interface BAIImageTagFact {
  * collapses to 0; these are antd's metrics.
  */
 const MetaDivider: React.FC = () => {
-  'use memo';
   const { token } = useTheme();
   return (
     <Divider
@@ -68,7 +67,6 @@ const ImageNodeSimpleTag: React.FC<ImageNodeSimpleTagProps> = ({
   withoutTag = false,
   copyable = true,
 }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" wrap="wrap" gap="xxs">
       <BAIImageMetaIcon image={fullName} />

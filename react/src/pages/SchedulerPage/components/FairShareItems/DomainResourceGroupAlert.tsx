@@ -22,8 +22,6 @@ const DomainResourceGroupAlert: React.FC<DomainResourceGroupAlertProps> = ({
   isModalOpen,
   ...bannerProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const { domainName, resourceGroupName } = useFragment(

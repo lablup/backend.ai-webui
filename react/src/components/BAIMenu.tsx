@@ -92,7 +92,6 @@ const BAIMenu: React.FC<BAIMenuProps> = ({
   selectedKeys = [],
   hideGroupName = false,
 }) => {
-  'use memo';
   const paths = items
     .flatMap((entry) =>
       !entry ? [] : isGroup(entry) ? entry.children : [entry],

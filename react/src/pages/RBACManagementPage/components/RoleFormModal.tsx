@@ -26,7 +26,6 @@ import {
   BAIProjectResourcePolicySelect,
   BAISelect,
   BAIStorageHostSelect,
-  BAIUnmountAfterClose,
   BAIAdminUserV2Select,
   useBAILogger,
   BAICheckboxInput,
@@ -38,10 +37,20 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const RoleFormPermissionMatrixQuery = graphql`
+  query RoleFormModalPermissionMatrixQuery {
+    rbacPermissionMatrix {
+      scopeType
+    }
+  }
+`;
 
 // Scope types with a scope-id picker, in the uppercase spelling of the retired
 // `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
@@ -100,7 +109,6 @@ type ScopeIdBranchProps = Omit<ScopeIdSelectProps, 'scopeType'> & {
 };
 
 const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
-  'use memo';
   const queryRef = useLazyLoadQuery<RoleFormModalResourceGroupQuery>(
     graphql`
       query RoleFormModalResourceGroupQuery {
@@ -121,7 +129,6 @@ const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const scopeType = rawScopeType?.toUpperCase();
   const { id: domainId } = useCurrentDomain();
@@ -256,27 +263,29 @@ const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
 };
 
 interface RoleFormModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<RoleFormModalPermissionMatrixQuery>;
   roleNodeFrgmt?: RoleFormModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
-interface RoleFormModalContentProps extends RoleFormModalProps {
-  rbacPermissionMatrix: RoleFormModalPermissionMatrixQuery['response']['rbacPermissionMatrix'];
-}
-
-const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
+const RoleFormModal: React.FC<RoleFormModalProps> = ({
+  queryRef,
   roleNodeFrgmt,
   onRequestClose,
-  rbacPermissionMatrix,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [form] = Form.useForm();
   const scopeType = Form.useWatch('scopeType', form) as string | undefined;
   const currentDomain = useCurrentDomain();
+
+  const { rbacPermissionMatrix } =
+    usePreloadedQuery<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+      queryRef,
+    );
 
   // The scope types the manager reports, in its own spelling, that have a
   // scope-id picker.
@@ -550,32 +559,6 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
         )}
       </Form>
     </BAIModal>
-  );
-};
-
-// The query stays mounted with the caller so opening never waits; the form unmounts after each close.
-const RoleFormModal: React.FC<RoleFormModalProps> = (props) => {
-  'use memo';
-  const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
-            scopeType
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
-    );
-
-  return (
-    <BAIUnmountAfterClose>
-      <RoleFormModalContent
-        {...props}
-        rbacPermissionMatrix={rbacPermissionMatrix}
-      />
-    </BAIUnmountAfterClose>
   );
 };
 

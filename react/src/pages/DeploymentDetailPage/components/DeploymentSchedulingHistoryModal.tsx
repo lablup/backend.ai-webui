@@ -76,7 +76,6 @@ const DeploymentSchedulingHistoryModal = ({
   onCancel,
   ...modalProps
 }: DeploymentSchedulingHistoryModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [filter, setFilter] = useState<DeploymentHistoryFilter>();

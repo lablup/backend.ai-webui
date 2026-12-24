@@ -92,7 +92,6 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
   showLabelsByDefault = false,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const isEnableSorter = (key: string) =>

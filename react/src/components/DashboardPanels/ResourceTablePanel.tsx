@@ -52,7 +52,6 @@ const ResourceTablePanel: React.FC<ResourceTablePanelProps> = ({
   onRemove,
   panelId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (
@@ -74,7 +73,6 @@ const ResourceTablePanel: React.FC<ResourceTablePanelProps> = ({
 export const ResourceTableBody: React.FC<
   Pick<ResourceTablePanelProps, 'descriptor' | 'fetchKey' | 'panelId'>
 > = ({ descriptor, fetchKey, panelId }) => {
-  'use memo';
   const [boardSorts, setBoardSorts] = useAtom(boardSortsAtom);
   const sortKey = panelId ?? descriptor.resourceType;
   const boardSort = boardSorts[sortKey];
@@ -142,7 +140,6 @@ export const ResourceTableContent: React.FC<{
   /** Turns row links off, as in the panel modal's preview. */
   disableNavigation?: boolean;
 }> = ({ descriptor, fetchKey, onChangeOrder, disableNavigation }) => {
-  'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
   const config = resourceRegistry[descriptor.resourceType];

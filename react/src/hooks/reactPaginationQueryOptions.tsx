@@ -35,7 +35,6 @@ interface BAIPaginationOptionState {
 export const useBAIPaginationOptionState = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
-  'use memo';
   const [options, setOptions] =
     useState<AntdBasicPaginationOption>(initialOptions);
 
@@ -69,7 +68,6 @@ export const useBAIPaginationOptionState = (
 export const useBAIPaginationOptionStateOnSearchParam = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
-  'use memo';
   const [{ pageSize, current }, setQueryParams] = useQueryStates(
     {
       current: parseAsInteger.withDefault(initialOptions.current),

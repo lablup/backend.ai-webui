@@ -97,7 +97,6 @@ export const resourceTierFor = (
 };
 
 export const useSceneLabels = () => {
-  'use memo';
   const { t } = useBAIi18n();
   return {
     mood: (mood: BAICrowdFigureMood) => t(MOOD_LABEL_KEY[mood]),
@@ -121,7 +120,6 @@ export const useSceneFinder = ({
   BAISessionSceneBaseProps,
   'figures' | 'finders' | 'activeFinderKey' | 'onActiveFinderChange'
 >) => {
-  'use memo';
   const [localFinderKey, setLocalFinderKey] = useState<string | null>(null);
   const finderKey =
     activeFinderKey !== undefined ? activeFinderKey : localFinderKey;
@@ -144,7 +142,6 @@ export const SceneFinderBar: React.FC<{
   matches: Set<string> | null;
   onChange: (key: string | null) => void;
 }> = ({ className, figures, finders, finderKey, matches, onChange }) => {
-  'use memo';
   const { t } = useBAIi18n();
   if (finders.length === 0) return null;
   return (
@@ -188,7 +185,6 @@ export const SceneFinderBar: React.FC<{
 export const SceneFigureCard: React.FC<{ figure: BAICrowdFigure }> = ({
   figure,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const labels = useSceneLabels();
   return (

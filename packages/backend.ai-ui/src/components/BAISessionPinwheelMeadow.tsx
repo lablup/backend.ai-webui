@@ -44,7 +44,6 @@ const PinwheelGlyph: React.FC<{
   isHero: boolean;
   ticket?: string;
 }> = ({ mood, isHero, ticket }) => {
-  'use memo';
   const hasBlades = mood !== 'waiting';
   return (
     <svg
@@ -204,7 +203,6 @@ const BAISessionPinwheelMeadow: React.FC<BAISessionPinwheelMeadowProps> = ({
   className,
   ...divProps
 }) => {
-  'use memo';
   const labels = useSceneLabels();
   const { finderKey, setFinderKey, matches } = useSceneFinder({
     figures,

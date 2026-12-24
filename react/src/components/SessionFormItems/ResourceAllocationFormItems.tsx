@@ -193,7 +193,6 @@ const ClusterModeSegmented: React.FC<{
   /** Injected by `Form.Item`. */
   onChange?: (value: string) => void;
 }> = ({ label, onValueChange, items, value, onChange }) => {
-  'use memo';
   return (
     <BAISegmentedControl
       aria-label={label}

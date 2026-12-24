@@ -66,7 +66,6 @@ export const useDashboardBoards = (
   page: PanelPage,
   definitions: ReadonlyArray<PanelDefinition>,
 ): DashboardBoardsState => {
-  'use memo';
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const domainName = useCurrentDomainValue();

@@ -57,7 +57,6 @@ const EnvVarValueInput: React.FC<
   label,
   ...controlProps
 }) => {
-  'use memo';
   const variable = Form.useWatch(variableNamePath, form);
   return (
     <BAITextInput
@@ -161,7 +160,6 @@ const EnvVarNameInput: React.FC<EnvVarNameInputProps> = ({
   placeholder,
   suggestions,
 }) => {
-  'use memo';
   const listboxId = useId();
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [anchorWidth, setAnchorWidth] = useState<number | null>(null);
@@ -397,7 +395,6 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
   optionalEnvVars,
   ...props
 }) => {
-  'use memo';
   const { rules: externalRules, ...restFormItemProps } = formItemProps || {};
   const { t } = useTranslation();
   const form = Form.useFormInstance();

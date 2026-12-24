@@ -220,8 +220,6 @@ const ImageList: React.FC<ImageListProps> = ({
   onChangeProject,
   style,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -285,8 +283,6 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   projectSelect,
   style,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [selectedRows, setSelectedRows] = useState<EnvironmentImage[]>([]);

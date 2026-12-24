@@ -32,8 +32,6 @@ import { useTranslation } from 'react-i18next';
 type SectionKey = 'csp' | 'storage' | 'endpoint' | 'config' | 'appConfig';
 
 const DiagnosticsPage = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [curTabKey] = useQueryState(
     'tab',

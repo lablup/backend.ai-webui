@@ -28,7 +28,6 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   size,
   isIconOnly,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (
