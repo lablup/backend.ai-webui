@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-10390-custom-allocation-label",
+  "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
+  "headSha": "dd7cb733543622ee8fe7cc736275bf124a75ac0b",
+  "adrs": [
+    {
+      "id": "0016",
+      "status": "modified",
+      "title": "Rule module for the resource allocation form",
+      "files": {
+        "en": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
