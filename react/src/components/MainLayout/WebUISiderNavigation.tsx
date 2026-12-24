@@ -85,37 +85,6 @@ const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
     isSelectedAdminCategoryMenu &&
     !isCurrentPageUnauthorized;
 
-  // The row must occupy the same box a `side-nav-item` row does (40px height,
-  // 2px block margin, icon at 32–48px, label at 56px) or toggling between the
-  // general and the admin menu makes the top row appear to jump. Geometry
-  // rationale + measurements: FR-3482 ticket 24, POLISH-3 item 3.
-  const renderAdminHeader = (title: string) => (
-    <HStack
-      align="center"
-      gap={0}
-      height={40}
-      style={{
-        paddingInlineStart: collapsed ? undefined : 'var(--spacing-4)',
-        // `--spacing-0-5` = 2px = `SIDE_NAV_DENSITY`'s `side-nav-item`
-        // `marginBlock`.
-        marginBlock: 'var(--spacing-0-5)',
-      }}
-    >
-      <IconButton
-        variant="ghost"
-        label={t('webui.menu.GoBack')}
-        tooltip={t('webui.menu.GoBack')}
-        icon={<ArrowLeftIcon size="1em" />}
-        onClick={backToUserView}
-      />
-      {!collapsed && (
-        <Text type="large" weight="semibold">
-          {title}
-        </Text>
-      )}
-    </HStack>
-  );
-
   return (
     <>
       {!isProjectAdminView && !isSystemAdminView && (
@@ -142,8 +111,36 @@ const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
       {(isProjectAdminView || isSystemAdminView) && (
         <WebUIThemeProvider theme={admin}>
           {/* System admin pages are left from the user menu only. */}
-          {isProjectAdminView &&
-            renderAdminHeader(t('webui.menu.ProjectSettings'))}
+          {isProjectAdminView && (
+            // The row must occupy the same box a `side-nav-item` row does (40px height,
+            // 2px block margin, icon at 32–48px, label at 56px) or toggling between the
+            // general and the admin menu makes the top row appear to jump. Geometry
+            // rationale + measurements: FR-3482 ticket 24, POLISH-3 item 3.
+            <HStack
+              align="center"
+              gap={0}
+              height={40}
+              style={{
+                paddingInlineStart: collapsed ? undefined : 'var(--spacing-4)',
+                // `--spacing-0-5` = 2px = `SIDE_NAV_DENSITY`'s `side-nav-item`
+                // `marginBlock`.
+                marginBlock: 'var(--spacing-0-5)',
+              }}
+            >
+              <IconButton
+                variant="ghost"
+                label={t('webui.menu.GoBack')}
+                tooltip={t('webui.menu.GoBack')}
+                icon={<ArrowLeftIcon size="1em" />}
+                onClick={backToUserView}
+              />
+              {!collapsed && (
+                <Text type="large" weight="semibold">
+                  {t('webui.menu.ProjectSettings')}
+                </Text>
+              )}
+            </HStack>
+          )}
           <BAIMenu
             hideGroupName={collapsed}
             selectedKeys={currentMenuKey ? [currentMenuKey] : []}
