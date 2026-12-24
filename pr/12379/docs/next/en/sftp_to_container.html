@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="SFTP to Container" />
   <meta name="twitter:description" content="Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SFTP to Container","inLanguage":"en","description":"Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it.","dateModified":"2026-12-24T15:35:48.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SFTP to Container","inLanguage":"en","description":"Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it.","dateModified":"2026-12-24T15:43:59.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0aa4054)">v26.11.0-alpha.0 (0aa4054)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (32c6349)">v26.11.0-alpha.0 (32c6349)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -326,7 +326,9 @@ App Proxy, and the firewall.</li>
 <li data-bai-block="25"><strong>Proxy is not ready yet. Check proxy settings for detail.</strong>: The App Proxy
 responded, but did not return usable connection information. Click the SSH/SFTP
 icon again. If the message keeps appearing, ask your administrator to check the
-App Proxy of the resource group.</li>
+App Proxy of the resource group. In the WebUI desktop app, this message also
+appears when the local proxy built into the app has not started yet. In that
+case, wait a few seconds and click the icon again, or restart the app.</li>
 <li data-bai-block="26"><strong>Proxy direct TCP connection is not supported yet</strong>: The App Proxy answered,
 but it does not offer the direct TCP connection that SSH/SFTP requires.
 Web-based apps such as Jupyter Notebook and Terminal still work on the same

@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="연산 세션에 대한 SFTP 연결" />
   <meta name="twitter:description" content="Backend.AI는 생성된 연산 세션(컨테이너)에 SSH/SFTP 접속을 지원합니다. 이번 절에서는 그 방법을 알아봅니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"연산 세션에 대한 SFTP 연결","inLanguage":"ko","description":"Backend.AI는 생성된 연산 세션(컨테이너)에 SSH/SFTP 접속을 지원합니다. 이번 절에서는 그 방법을 알아봅니다.","dateModified":"2026-12-24T15:35:48.000Z","url":"https://webui.docs.backend.ai/next/ko/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"연산 세션에 대한 SFTP 연결","inLanguage":"ko","description":"Backend.AI는 생성된 연산 세션(컨테이너)에 SSH/SFTP 접속을 지원합니다. 이번 절에서는 그 방법을 알아봅니다.","dateModified":"2026-12-24T15:43:59.000Z","url":"https://webui.docs.backend.ai/next/ko/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0aa4054)">v26.11.0-alpha.0 (0aa4054)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (32c6349)">v26.11.0-alpha.0 (32c6349)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -269,7 +269,7 @@
 <li data-bai-block="22"><strong>앱에 연결하지 못했습니다. 네트워크 연결을 확인하세요.</strong>: 브라우저가 App Proxy에 접근하지 못했거나 App Proxy의 응답을 읽지 못한 경우입니다. App Proxy가 중단되었거나, 방화벽에 차단되었거나, WebUI는 HTTPS를 사용하는데 App Proxy는 HTTP로 서비스되고 있을 수 있습니다. 네트워크 연결을 확인한 후 다시 시도하세요. 메시지가 계속 표시되면 관리자에게 App Proxy가 실행 중인지, 해당 자원 그룹의 <strong>App Proxy 서버 주소</strong>가 올바른지 확인해 달라고 요청하세요.</li>
 <li data-bai-block="23"><strong>서버가 응답하지 않았습니다 (HTTP 504).</strong>: 게이트웨이 등 접속 경로에 있는 서버가 정상 응답 대신 오류 페이지를 반환한 경우입니다. 숫자는 HTTP 상태 코드이며 상황에 따라 다를 수 있습니다. 잠시 기다린 후 SSH/SFTP 아이콘을 다시 클릭하세요. 메시지가 계속 표시되면 이 숫자와 함께 관리자에게 알리세요.</li>
 <li data-bai-block="24"><strong>서버가 제시간에 응답하지 않았습니다.</strong>: 제한 시간 안에 응답이 오지 않은 경우입니다. 서버가 바쁘거나, 방화벽이 별도의 응답 없이 연결을 차단하고 있을 수 있습니다. 잠시 기다린 후 SSH/SFTP 아이콘을 다시 클릭하세요. 메시지가 계속 표시되면 관리자에게 Backend.AI 서버, App Proxy, 방화벽 확인을 요청하세요.</li>
-<li data-bai-block="25"><strong>프록시 서버가 아직 준비되지 않았습니다. 프록시 설정을 확인하세요.</strong>: App Proxy가 응답했지만, 사용할 수 있는 접속 정보를 반환하지 않은 경우입니다. SSH/SFTP 아이콘을 다시 클릭하세요. 메시지가 계속 표시되면 관리자에게 해당 자원 그룹의 App Proxy 확인을 요청하세요.</li>
+<li data-bai-block="25"><strong>프록시 서버가 아직 준비되지 않았습니다. 프록시 설정을 확인하세요.</strong>: App Proxy가 응답했지만, 사용할 수 있는 접속 정보를 반환하지 않은 경우입니다. SSH/SFTP 아이콘을 다시 클릭하세요. 메시지가 계속 표시되면 관리자에게 해당 자원 그룹의 App Proxy 확인을 요청하세요. WebUI 데스크톱 앱에서는 앱에 내장된 로컬 proxy가 아직 시작되지 않았을 때도 이 메시지가 표시됩니다. 이 경우 몇 초 기다린 후 아이콘을 다시 클릭하거나 앱을 다시 시작하세요.</li>
 <li data-bai-block="26"><strong>프록시 직접 TCP 연결은 아직 지원되지 않습니다.</strong>: App Proxy가 응답했지만, SSH/SFTP에 필요한 직접 TCP 연결을 제공하지 않는 경우입니다. 같은 세션에서 Jupyter Notebook, 터미널 등 웹 기반 앱은 정상적으로 사용할 수 있습니다. 관리자에게 해당 자원 그룹에서 TCP를 지원하는 App Proxy를 활성화하도록 요청하세요.</li>
 <li data-bai-block="27"><strong>유효하지 않은 URL로 인해 앱을 실행할 수 없습니다.</strong>: App Proxy가 WebUI에서 해석할 수 없는 주소를 반환한 경우입니다. SSH/SFTP 아이콘을 다시 클릭해 보고, 메시지가 계속 표시되면 세션이 속한 자원 그룹 이름과 함께 관리자에게 알리세요.</li>
 </ul>

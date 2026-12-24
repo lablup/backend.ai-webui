@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ" />
   <meta name="twitter:description" content="Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ","inLanguage":"th","description":"Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น","dateModified":"2026-12-24T15:35:48.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ","inLanguage":"th","description":"Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น","dateModified":"2026-12-24T15:43:59.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0aa4054)">v26.11.0-alpha.0 (0aa4054)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (32c6349)">v26.11.0-alpha.0 (32c6349)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -317,7 +317,9 @@ App Proxy อาจหยุดทำงาน ถูกไฟร์วอลล
 <li data-bai-block="25"><strong>พร็อกซียังไม่พร้อม ตรวจสอบการตั้งค่าพร็อกซีสำหรับรายละเอียด</strong>: App Proxy
 ตอบกลับแล้ว แต่ไม่ได้ส่งข้อมูลการเชื่อมต่อที่ใช้งานได้กลับมา
 ให้คลิกไอคอน SSH/SFTP อีกครั้ง หากข้อความยังคงปรากฏ
-โปรดขอให้ผู้ดูแลระบบตรวจสอบ App Proxy ของกลุ่มทรัพยากรนั้น</li>
+โปรดขอให้ผู้ดูแลระบบตรวจสอบ App Proxy ของกลุ่มทรัพยากรนั้น
+ในแอปเดสก์ท็อป WebUI ข้อความนี้จะปรากฏเมื่อพร็อกซีภายในเครื่องที่มาพร้อมกับแอปยังไม่เริ่มทำงานด้วย
+ในกรณีนี้ ให้รอสักครู่แล้วคลิกไอคอนอีกครั้ง หรือรีสตาร์ทแอป</li>
 <li data-bai-block="26"><strong>ยังไม่รองรับการเชื่อมต่อ TCP โดยตรงผ่านพร็อกซี</strong>: App Proxy ตอบกลับแล้ว
 แต่ไม่ได้ให้บริการการเชื่อมต่อ TCP โดยตรงที่ SSH/SFTP ต้องใช้
 แอปที่ทำงานบนเว็บ เช่น Jupyter Notebook และเทอร์มินัล ยังคงใช้งานได้ในเซสชันเดียวกัน

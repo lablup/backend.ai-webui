@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッションへのSFTP接続" />
   <meta name="twitter:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-24T15:35:48.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-24T15:43:59.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0aa4054)">v26.11.0-alpha.0 (0aa4054)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (32c6349)">v26.11.0-alpha.0 (32c6349)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -317,7 +317,9 @@ App Proxyが停止している、ファイアウォールによってブロッ�
 <li data-bai-block="25"><strong>プロキシはまだ準備ができていません。詳細については、プロキシ設定を確認してください。</strong>:
 App Proxyは応答しましたが、使用可能な接続情報を返さなかった場合です。
 SSH/SFTPアイコンを再度クリックしてください。
-メッセージが繰り返し表示される場合は、管理者に該当リソースグループのApp Proxyの確認を依頼してください。</li>
+メッセージが繰り返し表示される場合は、管理者に該当リソースグループのApp Proxyの確認を依頼してください。
+WebUIデスクトップアプリでは、アプリに内蔵されたローカルプロキシがまだ起動していない場合にも、このメッセージが表示されます。
+その場合は、数秒待ってからアイコンを再度クリックするか、アプリを再起動してください。</li>
 <li data-bai-block="26"><strong>プロキシ直接 TCP 接続はまだサポートされていません</strong>: App Proxyは応答しましたが、
 SSH/SFTPに必要な直接TCP接続を提供していない場合です。
 同じセッションでも、Jupyter Notebookやターミナルなどのウェブベースのアプリは引き続き利用できます。

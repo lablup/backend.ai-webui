@@ -121,7 +121,9 @@ notification reports the reason instead. The main messages are:
 - **Proxy is not ready yet. Check proxy settings for detail.**: The App Proxy
   responded, but did not return usable connection information. Click the SSH/SFTP
   icon again. If the message keeps appearing, ask your administrator to check the
-  App Proxy of the resource group.
+  App Proxy of the resource group. In the WebUI desktop app, this message also
+  appears when the local proxy built into the app has not started yet. In that
+  case, wait a few seconds and click the icon again, or restart the app.
 - **Proxy direct TCP connection is not supported yet**: The App Proxy answered,
   but it does not offer the direct TCP connection that SSH/SFTP requires.
   Web-based apps such as Jupyter Notebook and Terminal still work on the same
