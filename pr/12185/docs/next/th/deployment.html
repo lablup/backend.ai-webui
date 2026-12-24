@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-24T01:08:37.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-24T01:13:45.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (7f38172)">v26.11.0-alpha.0 (7f38172)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a8c406a)">v26.11.0-alpha.0 (a8c406a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -306,7 +306,7 @@
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>รูปที่ 11.5</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="62"><strong>โฟลเดอร์โมเดล</strong>: โฟลเดอร์จัดเก็บโมเดลที่จะเมาต์ในแต่ละเรพลิกา รายการโฟลเดอร์จะแสดงโปรเจกต์ที่เป็นเจ้าของแต่ละโฟลเดอร์ (<strong>โปรเจกต์ของฉัน</strong> สำหรับโปรเจกต์ส่วนตัวของคุณ) ป้าย <strong>ได้รับเชิญ</strong> ระบุโฟลเดอร์ที่แชร์มาจากโปรเจกต์อื่นที่ไม่ใช่โปรเจกต์ของการปรับใช้และโปรเจกต์ส่วนตัวของคุณ</li>
+<li data-bai-block="62"><strong>โฟลเดอร์โมเดล</strong>: โฟลเดอร์จัดเก็บโมเดลที่จะเมาต์ในแต่ละเรพลิกา รายการโฟลเดอร์จะแสดงโปรเจกต์ที่เป็นเจ้าของแต่ละโฟลเดอร์ (<strong>โปรเจกต์ของฉัน</strong> สำหรับโปรเจกต์ส่วนตัวของคุณ) โฟลเดอร์ที่ผู้ใช้เป็นเจ้าของแทนที่จะเป็นโปรเจกต์จะไม่แสดงโปรเจกต์ ป้าย <strong>ได้รับเชิญ</strong> ระบุโฟลเดอร์ที่แชร์มาจากโปรเจกต์อื่นที่ไม่ใช่โปรเจกต์ของการปรับใช้และโปรเจกต์ส่วนตัวของคุณ</li>
 <li data-bai-block="63"><strong>ปลายทางการเมาท์สำหรับโฟลเดอร์โมเดล</strong>: เส้นทางภายในคอนเทนเนอร์ที่โฟลเดอร์จัดเก็บโมเดลถูกเมาต์ (ค่าเริ่มต้น: <code>/models</code>)</li>
 <li data-bai-block="64"><strong>พาธย่อย</strong>: โฟลเดอร์ย่อยภายในโฟลเดอร์โมเดลที่จะเมาต์แทนรากของโฟลเดอร์ คลิกที่ฟิลด์นี้เพื่อเปิดตัวเลือกไดเรกทอรี แล้วเลือกโฟลเดอร์ย่อยจากโครงสร้างไดเรกทอรีของโฟลเดอร์โมเดลที่เลือกไว้ เว้นว่างไว้เพื่อเมาต์รากของโฟลเดอร์</li>
 </ul>

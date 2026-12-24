@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T01:10:34.181Z",
+  "generatedAt": "2026-12-24T01:15:12.161Z",
   "languages": [
     "en",
     "ja",
@@ -13,10 +13,10 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 21,
-        "added": 5,
-        "modified": 11,
-        "removed": 5,
+        "changes": 22,
+        "added": 6,
+        "modified": 10,
+        "removed": 6,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -29,14 +29,15 @@
           "url": "next/en/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
           "counts": {
-            "added": 5,
-            "modified": 11,
-            "removed": 5,
+            "added": 6,
+            "modified": 10,
+            "removed": 6,
             "images": 1,
-            "total": 21
+            "total": 22
           },
           "fingerprints": [
-            "02e7cc963bb1",
+            "a78411173b2c",
+            "08242220e3ef",
             "1edbe92f7bee",
             "a986680acec9",
             "cdb4d7d5c1e8",
@@ -88,7 +89,7 @@
           },
           "fingerprints": [
             "8e9ab3589395",
-            "cf3fdcf2b7a8",
+            "9ed4f2c4e5a7",
             "8dca9c46b6d4",
             "afeb9278ee2a",
             "2aa68131a77f",
@@ -116,10 +117,10 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 21,
-        "added": 5,
-        "modified": 11,
-        "removed": 5,
+        "changes": 22,
+        "added": 6,
+        "modified": 10,
+        "removed": 6,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -132,14 +133,15 @@
           "url": "next/ko/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
           "counts": {
-            "added": 5,
-            "modified": 11,
-            "removed": 5,
+            "added": 6,
+            "modified": 10,
+            "removed": 6,
             "images": 1,
-            "total": 21
+            "total": 22
           },
           "fingerprints": [
-            "eb92d900452e",
+            "dca2fd4d6382",
+            "6a15a471df63",
             "d22173c834fb",
             "1424d2508358",
             "2f3926423550",
@@ -191,7 +193,7 @@
           },
           "fingerprints": [
             "5b250f18f67a",
-            "9cd24b0350a6",
+            "baff134b3721",
             "7fe0c9d398f6",
             "36c634e3f240",
             "6474f29f2e28",
