@@ -121,9 +121,8 @@ export const RESOURCE_SLOTS_DETAILS_PATH = '/config/resource-slots/details';
  * own, and the presets a shared server offers differ (unavailable ones are
  * disabled). Returns the picked preset's name.
  *
- * Opening the select also refetches the group's resource slots; a pick made
- * before that answer lands is relabelled "Custom allocation" (the `test.fail`
- * in add-revision-command-shell.spec.ts), so by default the pick waits for it.
+ * Opening the select also refetches the group's resource slots; by default the
+ * pick waits for that answer. `waitForSlots: false` picks before it (#12228).
  */
 export async function selectResourcePresetOnce(
   page: Page,
