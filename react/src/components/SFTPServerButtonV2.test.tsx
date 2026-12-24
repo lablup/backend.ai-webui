@@ -424,7 +424,7 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     renderButton(
       { id: 'passed-project-id', name: 'passed-project-name' },
       undefined,
-      'resourceGroup.UnavailableWithoutResourceGroup',
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
     );
 
     const launchButton = await screen.findByRole('button', {
@@ -437,7 +437,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
 
     fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
     expect(
-      await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -457,7 +459,7 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     renderButton(
       { id: 'passed-project-id', name: 'passed-project-name' },
       undefined,
-      'resourceGroup.UnavailableWithoutResourceGroup',
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
     );
 
     const launchButton = await screen.findByRole('button', {
@@ -465,7 +467,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     });
     fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
     expect(
-      await screen.findByText('resourceGroup.UnavailableWithoutResourceGroup'),
+      await screen.findByText(
+        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+      ),
     ).toBeInTheDocument();
     expect(
       screen.queryByText('data.explorer.NoSFTPSupportingScalingGroup'),

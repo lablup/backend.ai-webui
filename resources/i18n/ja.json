@@ -3064,6 +3064,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "許可されたセッションタイプ",
     "AppProxyAddress": "App Proxy サーバアドレス",
+    "CannotCreateSessionWithoutResourceGroup": "プロジェクトに割り当てられたリソースグループがないため、セッションを作成できません。",
     "CreateResourceGroup": "リソースグループの作成",
     "Deactivate": "無効にします",
     "DeactivateResourceGroup": "リソースグループを無効にします",

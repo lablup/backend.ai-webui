@@ -265,13 +265,13 @@ const ProjectFolderExplorerHeader: React.FC<{
       project={project}
       fileBrowserDisabledReason={
         isMissing
-          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
           : undefined
       }
       // SFTP sessions run in SFTP resource groups, so those count here.
       sftpDisabledReason={
         isMissingIncludingSFTP
-          ? t('resourceGroup.UnavailableWithoutResourceGroup')
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
           : undefined
       }
     />

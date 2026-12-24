@@ -792,7 +792,7 @@ describe('FolderExplorerModalV2 without a resource group', () => {
       expect(await hoverGroup(button)).toHaveAttribute('aria-disabled', 'true');
       expect(
         await screen.findAllByText(
-          'resourceGroup.UnavailableWithoutResourceGroup',
+          'resourceGroup.CannotCreateSessionWithoutResourceGroup',
         ),
       ).toHaveLength(count);
     },

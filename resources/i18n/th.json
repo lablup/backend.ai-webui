@@ -3054,6 +3054,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "ประเภทเซสชันที่อนุญาต",
     "AppProxyAddress": "ที่อยู่เซิร์ฟเวอร์ App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "ไม่สามารถสร้างเซสชันได้เนื่องจากโปรเจกต์นี้ไม่ได้รับการกำหนดกลุ่มทรัพยากร",
     "CreateResourceGroup": "สร้างกลุ่มทรัพยากร",
     "Deactivate": "ปิดใช้งาน",
     "DeactivateResourceGroup": "ปิดการใช้งานกลุ่มทรัพยากร",

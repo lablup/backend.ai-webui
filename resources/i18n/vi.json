@@ -3064,6 +3064,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Các loại phiên được phép",
     "AppProxyAddress": "Địa chỉ máy chủ App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "Không thể tạo phiên vì dự án này chưa được gán nhóm tài nguyên nào.",
     "CreateResourceGroup": "Tạo nhóm tài nguyên",
     "Deactivate": "Vô hiệu hóa",
     "DeactivateResourceGroup": "Vô hiệu hóa nhóm tài nguyên",
