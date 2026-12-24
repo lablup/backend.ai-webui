@@ -1536,9 +1536,11 @@ async function buildLanguage(args: {
           {
             sourcePath: sourceFile,
             version,
-            resolveAnchorPage: anchorRegistry
-              ? anchorPageResolver(anchorRegistry, chapters[i].slug)
-              : () => undefined,
+            // With ids as written, `#id` means the page itself.
+            resolveAnchorPage:
+              anchorRegistry && config.markdown?.headingIds !== "source"
+                ? anchorPageResolver(anchorRegistry, chapters[i].slug)
+                : () => undefined,
             rootPrefix: markdownRoot(chapters[i].slug),
             resolveFileLink:
               config.markdown?.fileLinks && anchorRegistry

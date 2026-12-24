@@ -39,6 +39,11 @@ export function pageSlug(navPath: string, pageUrls: PageUrls): string {
   }
   if (segments.length > 1 && segments.at(-1) === RESERVED_HOME_SLUG) {
     segments.pop();
+    if (segments.length === 1 && segments[0] === RESERVED_HOME_SLUG) {
+      throw new Error(
+        `Cannot use navigation path "${navPath}" as a page address: "${RESERVED_HOME_SLUG}" is the home page, rename the folder.`,
+      );
+    }
   }
   return segments.join("/");
 }
@@ -121,4 +126,9 @@ export function parseFileLink(
     slug: slugByPath.get(target),
     hash: hashAt === -1 ? "" : href.slice(hashAt + 1),
   };
+}
+
+/** Id of the `<section>` around the page. */
+export function pageSectionId(slug: string): string {
+  return `chapter-${idPrefix(slug)}`;
 }

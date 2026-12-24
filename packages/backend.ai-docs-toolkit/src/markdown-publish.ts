@@ -40,7 +40,7 @@ const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi;
 const FRAGMENT_LINK_RE = /(\]\()(#[^)\s]+)(?=\))/g;
 // Also with a title, in `<…>`, as a reference definition and as an HTML link.
 const LINK_RE =
-  /(\]\([ \t]*<?|^ {0,3}\[[^\]\n]+\]:[ \t]*<?|<a\s[^<>]*?\bhref=")([^)\s<>"]+)/gim;
+  /(\]\([ \t]*<?|^ {0,3}\[[^\]\n]+\]:[ \t]*<?|<a\s[^<>]*?\bhref\s*=\s*["']?)([^)\s<>"']+)/gim;
 // No whitespace inside the bars and no neighbouring `|` or word character,
 // so a table cell such as `| col | version |` never matches.
 const TEMPLATE_VAR_RE =
