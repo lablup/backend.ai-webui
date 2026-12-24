@@ -89,7 +89,7 @@ flowchart LR
 - **Hosting redirects from old addresses**: toolkit을 바꾸지 않아도 된다. redirect 규칙은 `#id` 부분을 볼 수 없고, air-gapped network의 site에는 그런 hosting이 없으므로 기각했다.
 - **`<base href>` on each page**: link를 그대로 둘 수 있다. `<base>`는 page 안의 `#id` link도 바꾸어 그 link가 page를 떠나게 하므로 기각했다.
 - **A separate toolkit for other products**: 다른 제품의 관례를 기본값으로 삼을 수 있다. 검색, navigation, 접근성 수정을 매번 두 번 해야 하므로 기각했다.
-- **절마다 역색인을 만드는 방법**: 훑을 필요가 없다. 67 page짜리 manual의 한국어 색인이 단어 목록 때문에 압축 후에도 글만 담을 때의 두 배쯤 되고, 훑는 데는 몇 ms밖에 걸리지 않아 기각했다.
+- **절마다 역색인을 만드는 방법**: 훑을 필요가 없다. 67 page짜리 manual의 한국어 색인이 단어 목록 때문에 압축 후에도 글만 담을 때의 두 배쯤 되어 기각했다.
 
 ## Consequences
 
