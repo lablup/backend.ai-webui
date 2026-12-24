@@ -80,7 +80,7 @@ navTitle: 프로젝트 관리자 기능
 
 ![](../images/project_admin_dashboard.webp)
 
-보드, 카드 설정, 새로고침 컨트롤은 사용자 [대시보드](#dashboard)와 동일하게 동작합니다.
+보드, 카드 설정, 새로고침 컨트롤은 사용자 [대시보드](#user-dashboard)와 동일하게 동작합니다.
 
 <a id="users"></a>
 
