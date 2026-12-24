@@ -94,26 +94,36 @@ const readSTokenCookie = () => {
   }
 };
 
-// A full storage must not stop the login; only a reload then has no token.
-const writeQuietly = (storage: Storage, key: string, value: string) => {
+// A full or blocked storage must not stop the login; only a reload then has no
+// token. Opening a blocked storage throws too, so it happens inside the `try`.
+const writeQuietly = (
+  openStorage: () => Storage,
+  key: string,
+  value: string,
+) => {
   try {
-    storage.setItem(key, value);
-  } catch {
+    const storage = openStorage();
+    // First, so a write that fails leaves no older value.
     storage.removeItem(key);
-  }
+    storage.setItem(key, value);
+  } catch {}
 };
 
 /** Called by `STokenLoginBoundary` beside its cookie, which an http page cannot store. */
 export const recordSTokenLogin = (sToken: string) => {
   if (window.location.protocol !== 'http:') return;
-  writeQuietly(localStorage, LAST_LOGIN_KEY, fingerprint(sToken));
+  writeQuietly(() => localStorage, LAST_LOGIN_KEY, fingerprint(sToken));
 };
 
 const readSTokenCopy = () => {
-  const copy = sessionStorage.getItem(TOKEN_COPY_KEY);
-  return copy && fingerprint(copy) === localStorage.getItem(LAST_LOGIN_KEY)
-    ? copy
-    : null;
+  try {
+    const copy = sessionStorage.getItem(TOKEN_COPY_KEY);
+    return copy && fingerprint(copy) === localStorage.getItem(LAST_LOGIN_KEY)
+      ? copy
+      : null;
+  } catch {
+    return null;
+  }
 };
 
 /**
@@ -161,7 +171,7 @@ export const useLauncherSToken = (): [
     if (window.location.protocol !== 'http:') return;
     // Browsers store the boundary's `Secure` cookie on http://localhost.
     if (readSTokenCookie() === sToken) return;
-    writeQuietly(sessionStorage, TOKEN_COPY_KEY, sToken);
+    writeQuietly(() => sessionStorage, TOKEN_COPY_KEY, sToken);
   }, [sToken, urlSToken]);
 
   return [sToken, setSToken];

@@ -158,6 +158,27 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
     expect(readSTokenOnReload()).toBeNull();
   });
 
+  it('does not stop the login or a reload when the browser blocks the storage', async () => {
+    jsdom.reconfigure({ url: 'http://webui.example/' });
+    const block = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    const local = vi.spyOn(window, 'localStorage', 'get');
+    const session = vi.spyOn(window, 'sessionStorage', 'get');
+    local.mockImplementation(block);
+    session.mockImplementation(block);
+    expect(() => localStorage).toThrow();
+    expect(() => sessionStorage).toThrow();
+
+    expect(() => recordSTokenLogin('a/b')).not.toThrow();
+    await launchAndClearUrl('a/b');
+    setNavigationType('reload');
+    expect(readSTokenOnReload()).toBeNull();
+
+    local.mockRestore();
+    session.mockRestore();
+  });
+
   describe('with the sessionStorage copy of an http page', () => {
     beforeEach(async () => {
       jsdom.reconfigure({ url: 'http://webui.example/' });
