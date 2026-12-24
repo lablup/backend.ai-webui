@@ -38,6 +38,7 @@ const forkPoolTests = [
   'src/hooks/useBackendAIAppLauncher.errors.test.ts',
   'src/indexHtmlSplashBackspace.test.ts',
   'src/indexHtmlUnsupportedBrowser.test.ts',
+  'src/pages/ChatPage/ChatPage.test.tsx',
   'src/pages/CliLoginPage/CliLoginPage.test.tsx',
   'src/pages/InteractiveLoginPage/InteractiveLoginPage.test.tsx',
 ];
