@@ -86,8 +86,8 @@ export const startAccountUserSettingsSync = ({
       new Set([...store.get(sessionOpenedToursState), ...tours]),
     );
   };
+  if (!isConvertible) keepLocalToursClosed();
   if (!hasServerSettings && !isConvertible) {
-    keepLocalToursClosed();
     onError('Failed to convert local user settings', converted.issues[0].error);
   } else if (!hasServerSettings && !_.isEmpty(local)) {
     applyMyUserConfig(

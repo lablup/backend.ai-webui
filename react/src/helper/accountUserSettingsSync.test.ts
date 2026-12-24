@@ -129,22 +129,28 @@ describe('startAccountUserSettingsSync', () => {
     expect(localStorage.getItem(P + 'compact_sidebar')).toBe('true');
   });
 
-  it('keeps a local tour dismissal for the session when the values cannot be converted', () => {
-    APP_CONFIG_MIGRATIONS.userConfig = {
-      settings: [
-        () => {
-          throw new Error('unreadable');
-        },
-      ],
-    };
-    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
-    localStorage.setItem(P + 'compact_sidebar', 'true');
-    signIn({});
-    start(vi.fn().mockResolvedValue(undefined));
-    expect([...jotaiStore.get(sessionOpenedToursState)]).toEqual([
-      'has_opened_tour_back_to_user_view',
-    ]);
-  });
+  it.each([
+    ['has no settings', {}],
+    ['has settings', { settings: { schemaVersion: 2, sidebar: false } }],
+  ])(
+    'keeps a local tour dismissal for the session when the values cannot be converted and the account %s',
+    (_name, userConfig) => {
+      APP_CONFIG_MIGRATIONS.userConfig = {
+        settings: [
+          () => {
+            throw new Error('unreadable');
+          },
+        ],
+      };
+      localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+      localStorage.setItem(P + 'compact_sidebar', 'true');
+      signIn(userConfig);
+      start(vi.fn().mockResolvedValue(undefined));
+      expect([...jotaiStore.get(sessionOpenedToursState)]).toEqual([
+        'has_opened_tour_back_to_user_view',
+      ]);
+    },
+  );
 
   it('keeps the local copies when the copy fails, for the next sign-in', async () => {
     localStorage.setItem(P + 'compact_sidebar', 'true');
