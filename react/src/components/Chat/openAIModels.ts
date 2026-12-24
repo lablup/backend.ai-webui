@@ -33,9 +33,7 @@ export async function fetchOpenAIModels(
   let response: Response;
   try {
     response = await fetch(createModelsURL(baseURL), {
-      headers: {
-        Authorization: apiKey ? `Bearer ${apiKey}` : '',
-      },
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
       signal: AbortSignal.timeout(MODELS_FETCH_TIMEOUT_MS),
     });
   } catch (error) {

@@ -126,16 +126,13 @@ function useModels(
     data: Array<ChatModel>;
     error?: number;
   }>({
-    queryKey: ['models', fetchKey, baseURL, effectiveApiKey ?? provider.apiKey],
+    queryKey: ['models', fetchKey, baseURL, effectiveApiKey],
     queryFn: async () => {
       if (!baseURL) {
         return { data: [] };
       }
       try {
-        const result = await fetchOpenAIModels(
-          baseURL,
-          effectiveApiKey ?? provider.apiKey,
-        );
+        const result = await fetchOpenAIModels(baseURL, effectiveApiKey);
         return {
           data: result.data,
           error: result.error
@@ -300,13 +297,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const deploymentApiKey =
     validDeploymentTokens &&
     !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? // '' (not undefined) when none is valid: useModels falls back on
-        // `?? provider.apiKey` and would send the stale key.
-        (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
+      ? _.maxBy(validDeploymentTokens, 'createdAt')?.token
       : chat.provider.apiKey;
-  const effectiveApiKey =
-    agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint ? customApiKey : deploymentApiKey);
+  // The agent editor stores the ID as typed.
+  const isAgentDeployment =
+    !!deploymentId &&
+    agentEndpoint?.endpoint_id?.trim().toLowerCase() === deploymentId;
+  // Each address has its own key: the agent's URL or deployment the agent's
+  // key, a custom URL the key entered for it.
+  const effectiveApiKey = agentEndpointUrl
+    ? agentEndpoint.endpoint_token
+    : isCustomEndpoint
+      ? customApiKey
+      : (isAgentDeployment && agentEndpoint.endpoint_token) || deploymentApiKey;
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -359,9 +362,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       body: {
         modelId: modelId,
       },
-      headers: {
-        Authorization: effectiveApiKey ? `Bearer ${effectiveApiKey}` : '',
-      },
+      headers: effectiveApiKey
+        ? { Authorization: `Bearer ${effectiveApiKey}` }
+        : undefined,
       fetch: useEventNotStable(async (input, init) => {
         // For custom models or client-side fetching, handle directly
         if (
@@ -373,7 +376,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           const provider = createOpenAICompatible({
             name: 'backend-ai',
             baseURL: baseURL ?? '',
-            apiKey: effectiveApiKey || 'dummy',
+            apiKey: effectiveApiKey || (agentEndpointUrl ? undefined : 'dummy'),
           });
 
           try {
@@ -579,7 +582,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 agentId: agent.id,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
-                apiKey: binding?.endpoint_token || '',
+                // Read from the binding, never stored with the chat.
+                apiKey: '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
@@ -666,19 +670,29 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             }
             loading={isPendingUpdate || (isCustomEndpoint && isLoadingModels)}
             onSubmit={(values) => {
-              startUpdateTransition(() => {
-                setCustomEndpointApiKey(chat.id, values.apiKey);
-                setIsCustomFormOpen(false);
-                updateFetchKey();
-                onUpdateChat?.({
-                  provider: {
-                    deploymentId: '',
-                    agentId: '',
-                    baseURL: values.baseURL,
-                    modelId: '',
-                  },
-                });
-              });
+              // Not in a transition: the URL and its key change together.
+              // Storing the URL can throw, and no key is kept then.
+              setCustomEndpointApiKey(chat.id, undefined);
+              try {
+                if (onUpdateChat) {
+                  onUpdateChat({
+                    provider: {
+                      deploymentId: '',
+                      agentId: '',
+                      baseURL: values.baseURL,
+                      modelId: '',
+                      apiKey: '',
+                    },
+                  });
+                }
+              } catch (error) {
+                logger.error('Failed to store the custom endpoint', error);
+                appMessage.error(t('general.ErrorOccurred'));
+                return;
+              }
+              setCustomEndpointApiKey(chat.id, values.apiKey);
+              setIsCustomFormOpen(false);
+              updateFetchKey();
             }}
             onCancel={() => setIsCustomFormOpen(false)}
           />
@@ -689,7 +703,12 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
             }
             basePath={chat.provider.basePath}
-            token={effectiveApiKey}
+            token={agentEndpointUrl ? undefined : effectiveApiKey}
+            hasTokenField={!agentEndpointUrl}
+            isAgentKeyRejected={
+              !!agentEndpointUrl &&
+              (modelsErrorStatus === 401 || modelsErrorStatus === 403)
+            }
             deploymentId={deploymentId}
             currentProjectId={project?.id}
             loading={isPendingUpdate || isLoadingModels}
