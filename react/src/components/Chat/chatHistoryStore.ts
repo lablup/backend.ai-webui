@@ -14,6 +14,7 @@ import {
   type ChatSummary,
   type RemovedChat,
 } from './chatHistoryDB';
+import { setCustomEndpointApiKey } from './customEndpointKeyStore';
 import * as _ from 'lodash-es';
 
 // The history from before accounts had their own. Nothing says whose it is.
@@ -53,18 +54,31 @@ const toSummary = ({ id, label, updatedAt }: ChatSummary): ChatSummary => ({
 const markFulfilled = (promise: Promise<void>): Promise<void> =>
   Object.assign(promise, { status: 'fulfilled', value: undefined });
 
-/** Tokens are not stored, so a chat read again takes them from its old copy. */
-const withTokensOf = (
+type ChatPanel = ChatHistoryData['chats'][number];
+
+const hasSameAddress = (a?: ChatPanel, b?: ChatPanel) =>
+  (['agentId', 'deploymentId', 'baseURL'] as const).every(
+    (key) => (a?.provider[key] || '') === (b?.provider[key] || ''),
+  );
+
+/**
+ * Keys and tokens are not stored. A chat read again keeps the ones of this tab
+ * for each panel that still has the same address.
+ */
+const withKeysOf = (
   chat: ChatHistoryData,
   previous: ChatHistoryData,
 ): ChatHistoryData => ({
   ...chat,
   chats: chat.chats.map((panel) => {
-    const provider = previous.chats.find(({ id }) => id === panel.id)?.provider;
-    return provider?.apiKey &&
-      provider.deploymentId === panel.provider.deploymentId &&
-      provider.baseURL === panel.provider.baseURL
-      ? { ...panel, provider: { ...panel.provider, apiKey: provider.apiKey } }
+    const old = previous.chats.find(({ id }) => id === panel.id);
+    if (!hasSameAddress(old, panel)) {
+      setCustomEndpointApiKey(panel.id, undefined);
+      return panel;
+    }
+    const apiKey = old?.provider.apiKey;
+    return apiKey
+      ? { ...panel, provider: { ...panel.provider, apiKey } }
       : panel;
   }),
 });
@@ -108,11 +122,18 @@ export function createChatHistoryStore(
     return result;
   };
 
+  const dropFromMemory = (id: string) => {
+    chats.get(id)?.chats.forEach((panel) => {
+      setCustomEndpointApiKey(panel.id, undefined);
+    });
+    chats.delete(id);
+  };
+
   /** Forgets a chat that is no longer stored, unless a page still shows it. */
   const forget = (id: string) => {
     summaries.delete(id);
     loads.delete(id);
-    if (!isOpen(id)) chats.delete(id);
+    if (!isOpen(id)) dropFromMemory(id);
   };
 
   const save = async (chat: ChatHistoryData): Promise<SaveResult> => {
@@ -201,7 +222,7 @@ export function createChatHistoryStore(
       const stored = await loadChat(owner, id);
       // A change made here meanwhile is stored next and wins.
       if (!stored || unsavedIds.has(id) || chats.get(id) !== previous) return;
-      const chat = previous ? withTokensOf(stored, previous) : stored;
+      const chat = previous ? withKeysOf(stored, previous) : stored;
       chats.set(id, chat);
       notifyPages(chat);
     });
@@ -255,7 +276,7 @@ export function createChatHistoryStore(
       }).catch((error) => ({ status: 'failed', error }));
     },
     delete: (id: string): Promise<SaveResult> => {
-      chats.delete(id);
+      dropFromMemory(id);
       summaries.delete(id);
       loads.delete(id);
       return enqueue(async (): Promise<SaveResult> => {

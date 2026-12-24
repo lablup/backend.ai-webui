@@ -9,6 +9,10 @@ import {
   getChatHistoryOwner,
   getChatHistoryStore,
 } from './chatHistoryStore';
+import {
+  getCustomEndpointApiKey,
+  setCustomEndpointApiKey,
+} from './customEndpointKeyStore';
 import { waitFor } from '@testing-library/react';
 import 'fake-indexeddb/auto';
 import { deleteDB } from 'idb';
@@ -87,6 +91,7 @@ beforeEach(async () => {
   await deleteDB(DB_NAME);
 });
 afterEach(() => {
+  setCustomEndpointApiKey('/chat/a', undefined);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -427,6 +432,45 @@ describe('two tabs', () => {
     await waitFor(() => expect(tabB.get('a')).toEqual(tabA.get('a')));
     expect(onChange).toHaveBeenLastCalledWith(tabA.get('a'));
   });
+
+  it.each([
+    ['the same address', {}, 'token', 'custom-key'],
+    [
+      'another endpoint',
+      { baseURL: 'https://b.example' },
+      undefined,
+      undefined,
+    ],
+    ['another agent', { agentId: 'agent-b' }, undefined, undefined],
+    ['another deployment', { deploymentId: 'b' }, undefined, undefined],
+  ])(
+    'keep a key with its address when the other tab saves %s',
+    async (name, change, token, customKey) => {
+      // Stores of earlier tests still listen, so this account is its own.
+      const owner = `${OWNER} ${name}`;
+      const address = {
+        agentId: 'agent-a',
+        deploymentId: 'a',
+        baseURL: 'https://a.example',
+      };
+      const here = await reload(undefined, owner);
+      await here.set(chatOf('a', 1, [], { ...address, apiKey: 'token' }));
+      setCustomEndpointApiKey('/chat/a', 'custom-key');
+      const onChange = openPageOn(here, 'a');
+
+      const there = await reload('a', owner);
+      await there.set(chatOf('a', 2, [], { ...address, ...change }));
+      await waitFor(() =>
+        expect(onChange).toHaveBeenCalledWith(
+          expect.objectContaining({ id: 'a' }),
+        ),
+      );
+
+      expect(here.get('a')?.chats[0].provider).toMatchObject(change);
+      expect(here.get('a')?.chats[0].provider.apiKey).toBe(token);
+      expect(getCustomEndpointApiKey('/chat/a')).toBe(customKey);
+    },
+  );
 
   it('forget a chat the other tab removed, unless it is open here', async () => {
     const tabA = await reload();

@@ -59,7 +59,7 @@ flowchart LR
 | `attachments` | `[owner, chatId, attachmentId]` | `data:` URL 문자열. id는 panel, message, part의 위치, URL의 길이로 만든다     |
 
 - **Missing attachment**: 첨부 파일 record가 없는 채팅은 빈 `url`로 읽힌다. 메시지 목록은 이미 이를 저장되지 않은 첨부 파일로 보여 준다.
-- **Token**: `provider.apiKey`는 record에 넣지 않는다. 채팅을 열면 chat card가 deployment의 token을 조회한다.
+- **Token**: `provider.apiKey`는 record에 넣지 않는다. 채팅을 열면 chat card가 deployment의 token을 조회한다. 다른 tab이 chat을 바꾸면, 이 tab은 panel의 agent, deployment, endpoint URL이 모두 같을 때만 그 panel의 token이나 key를 유지한다.
 
 ### 3. 메모리 우선
 
