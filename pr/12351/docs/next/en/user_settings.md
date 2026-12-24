@@ -96,8 +96,9 @@ enabled in system settings.
 ### Set compact sidebar as default
 
 When this option is on, the left sidebar will be shown in a compact form
-(narrower width). The change is applied immediately. To switch the sidebar
-width at any time, press the `[` shortcut key.
+(narrower width). The change is applied immediately. The `[` shortcut key
+also switches the sidebar width while no dialog is open and no input field is
+focused.
 
 ### Language
 
