@@ -3,7 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { readSTokenCookieOnReload, useLauncherSToken } from './useSToken';
-import { act, render, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
@@ -48,10 +55,13 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
   beforeEach(() => {
     window.history.replaceState(null, '');
     setNavigationType('navigate');
+    // As on http://localhost; jsdom does not define it.
+    vi.stubGlobal('isSecureContext', true);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     Reflect.deleteProperty(performance, 'getEntriesByType');
   });
 
@@ -89,7 +99,7 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
     await clear?.(null);
     await new Promise((resolve) => setTimeout(resolve, 300));
-    vi.unstubAllGlobals();
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
     expect(window.location.search).toBe('?app=x');
     setCookie('a/b');
@@ -98,6 +108,47 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
     router.dispose();
     window.history.replaceState(null, '', '/');
   });
+
+  it.each(['sToken', 'stoken'])(
+    'continues the launch after a reload of an http page opened with %s',
+    async (key) => {
+      vi.stubGlobal('isSecureContext', false);
+      const search = `?${key}=a%2Fb&app=x`;
+      window.history.replaceState(null, '', `/applauncher${search}`);
+      let clear: ReturnType<typeof useLauncherSToken>[1] | undefined;
+      const Launcher = () => {
+        const [sToken, clearSToken] = useLauncherSToken();
+        clear = clearSToken;
+        return <p>token: {sToken ?? 'none'}</p>;
+      };
+      const loadPage = () => {
+        const router = createBrowserRouter([
+          { path: '/applauncher', element: <Launcher /> },
+        ]);
+        render(
+          <NuqsAdapter defaultOptions={{ shallow: false }}>
+            <RouterProvider router={router} />
+          </NuqsAdapter>,
+        );
+        return router;
+      };
+
+      const firstLoad = loadPage();
+      await act(async () => {
+        await clear?.(null);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      expect(window.location.search).toBe(search);
+      cleanup();
+      firstLoad.dispose();
+
+      setNavigationType('reload');
+      const secondLoad = loadPage();
+      expect(screen.getByText('token: a/b')).toBeInTheDocument();
+      secondLoad.dispose();
+      window.history.replaceState(null, '', '/');
+    },
+  );
 
   it('ignores a cookie another launch overwrote', async () => {
     await launchAndClearUrl('token-of-user-a');

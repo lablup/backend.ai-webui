@@ -17,7 +17,8 @@ const EduAppLauncherLazy = React.lazy(
  * sToken authentication is handled upstream at the route level in
  * `routes.tsx` by `STokenLoginBoundary`. The route captures `sToken` /
  * `extraParams` from the URL via nuqs and passes them down as props.
- * On successful login, the route strips the token from the URL and keeps
+ * On successful login, the route strips the token from the URL (an http page
+ * other than localhost keeps it) and keeps
  * passing the captured value (on a reload, read back from the login cookie;
  * ADR 0057 on main), which `_createEduSession` needs for
  * `eduApp.get_user_credential(sToken)`. This page is only responsible
