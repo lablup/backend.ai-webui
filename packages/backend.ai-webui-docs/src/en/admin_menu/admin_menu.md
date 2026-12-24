@@ -1151,7 +1151,7 @@ weights at each level of the hierarchy.
 
 :::note
 The Fair Share Scheduler is only available when a resource group's scheduler type is set
-to `FAIR_SHARE`. To configure the scheduler type for a resource group, refer to the
+to `Fair Share`. To configure the scheduler type for a resource group, refer to the
 [Manage resource group](#manage-resource-group) section.
 :::
 
@@ -1173,7 +1173,7 @@ to navigate back to that level.
 
 ![](../images/fair_share_step_indicator.webp)
 
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`, a
+If the selected resource group does not have its scheduler type set to `Fair Share`, a
 warning alert is displayed indicating that the Fair Share Scheduler is not enabled for that
 resource group.
 
@@ -1315,7 +1315,7 @@ tag list of all selected entities and a single weight input that will be applied
 ![=520px](../images/fair_share_weight_bulk_edit_modal.webp)
 
 :::note
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`,
+If the selected resource group does not have its scheduler type set to `Fair Share`,
 a warning alert is displayed in the modal.
 :::
 
