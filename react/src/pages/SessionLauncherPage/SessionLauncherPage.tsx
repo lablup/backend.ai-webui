@@ -358,6 +358,7 @@ const SessionLauncherPageContent: React.FC<{
     useRef<
       Parameters<NonNullable<DatePickerISOProps['onEntryErrorChange']>>[0]
     >(null);
+  const [scheduleFieldKey, setScheduleFieldKey] = useState(0);
 
   useEffect(() => {
     formHandleRef.current = { prefillId, form };
@@ -827,8 +828,8 @@ const SessionLauncherPageContent: React.FC<{
                                               ]}
                                             >
                                               <DatePickerISO
-                                                // Remount on toggle: the field keeps rejected text when disabled.
-                                                key={String(disabled)}
+                                                // The field keeps rejected text when disabled or given a new time on the same day.
+                                                key={`${scheduleFieldKey}-${disabled}`}
                                                 disabled={disabled}
                                                 showTime
                                                 localFormat
@@ -1526,6 +1527,8 @@ const SessionLauncherPageContent: React.FC<{
           if (formValue) {
             const fieldsValue = launcherValueFromHistory(formValue);
             form.setFieldsValue(fieldsValue as SessionLauncherFormData);
+            scheduleEntryErrorRef.current = null;
+            setScheduleFieldKey((prev) => prev + 1);
             setCurrentStep(steps.length - 1);
             form.validateFields().catch(() => {});
           }
