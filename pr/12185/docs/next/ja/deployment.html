@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-24T01:13:45.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-24T04:48:57.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a8c406a)">v26.11.0-alpha.0 (a8c406a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c55a5aa)">v26.11.0-alpha.0 (c55a5aa)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -307,7 +307,7 @@
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>図 11.5</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="62"><strong>モデルフォルダー</strong>: 各レプリカにマウントするモデルストレージフォルダーです。フォルダー一覧には、各フォルダーを所有するプロジェクトが表示されます（個人プロジェクトの場合は <strong>マイプロジェクト</strong>）。プロジェクトではなくユーザーが所有するフォルダーには、プロジェクトは表示されません。<strong>招待済み</strong> ラベルは、デプロイのプロジェクトと個人プロジェクト以外のプロジェクトから共有されたフォルダーを示します。</li>
+<li data-bai-block="62"><strong>モデルフォルダー</strong>: 各レプリカにマウントするモデルストレージフォルダーです。フォルダー一覧には、各フォルダーを所有するプロジェクトが表示されます（個人プロジェクトの場合は <strong>マイプロジェクト</strong>）。<strong>招待済み</strong> ラベルは、デプロイのプロジェクトと個人プロジェクト以外のプロジェクトから共有されたフォルダーを示します。</li>
 <li data-bai-block="63"><strong>モデルフォルダーのマウント先</strong>: コンテナ内でモデルストレージフォルダーがマウントされるパスです（デフォルト: <code>/models</code>）。</li>
 <li data-bai-block="64"><strong>サブパス</strong>: フォルダーのルートの代わりにマウントする、モデルフォルダー内のサブフォルダーです。フィールドをクリックするとディレクトリピッカーが開き、選択したモデルフォルダーのディレクトリツリーからサブフォルダーを選びます。未設定のままにするとフォルダーのルートがマウントされます。</li>
 </ul>
@@ -407,7 +407,7 @@
 <p data-bai-block="121"><strong>詳細設定</strong> 折りたたみパネルを展開すると、モデル定義ファイルを指定し、モデルストレージフォルダーに加えて追加のストレージフォルダーをマウントできます。</p>
 <ul>
 <li data-bai-block="122"><strong>モデル定義ファイルパス</strong>: モデルストレージフォルダー内のモデル定義ファイルへのパスです（デフォルト: <code>model-definition.yaml</code>）。<code>Custom</code> のように、モデルフォルダーから設定を読み込むランタイムバリアントでのみ表示されます。</li>
-<li data-bai-block="123"><strong>追加マウント</strong>: 推論サーバコンテナにマウントするストレージフォルダーです。フォルダセレクタでフォルダを選択すると、セッション起動の<a href="./sessions_all.html#session-mounts">データとストレージ</a>ステップと同様に、フォルダ内のパス (source) とコンテナのパス (destination) の入力欄を持つマウント行として追加されます。フォルダー一覧には、<strong>モデルフォルダー</strong> と同じように所有プロジェクトと <strong>招待済み</strong> ラベルが表示されます。</li>
+<li data-bai-block="123"><strong>追加マウント</strong>: 推論サーバコンテナにマウントするストレージフォルダーです。フォルダセレクタでフォルダを選択すると、セッション起動の<a href="./sessions_all.html#session-mounts">データとストレージ</a>ステップと同様に、フォルダ内のパス (source) とコンテナのパス (destination) の入力欄を持つマウント行として追加されます。</li>
 </ul>
 <p><a id="custom-runtime-config-files"></a></p>
 <h3 data-bai-block="124" id="deployment-custom-ランタイム構成ファイル">Custom ランタイム構成ファイル<a class="hash-link" href="#deployment-custom-ランタイム構成ファイル" aria-label="Direct link to Custom ランタイム構成ファイル">#</a></h3>
@@ -567,7 +567,7 @@
 </p>
 <p data-bai-block="179">フォルダーを作成した後、データページで検索フィルターの <strong>使用モード</strong> プロパティを <strong>モデル</strong> に設定し、
 最近作成したモデルタイプフォルダーアイコンをクリックしてフォルダーエクスプローラーを開き、
-モデル定義ファイルをアップロードします。<strong>モデル</strong> の値は、モデルフォルダーが有効な場合にのみ使用できます。
+モデル定義ファイルをアップロードします。
 フォルダーエクスプローラーの使用方法については、<a href="./vfolder.html#explore-folder">フォルダーの探索</a>セクションを参照してください。</p>
 <p><figure data-bai-block="180" class="doc-figure"><img src="./images/model_type_folder_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="648" /><figcaption>図 11.11</figcaption></figure>
 </p>
@@ -606,424 +606,423 @@
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
-<p data-bai-block="194"><a href="./vfolder.html#explore-folder">フォルダーエクスプローラー</a>で <code>deployment-config.yaml</code> または <code>service-definition.toml</code> を編集すると、テキストファイルエディターが内容をチェックします。最上位フィールドとして使用できるのは <code>image</code>、<code>architecture</code>、<code>resource_slots</code>、<code>resource_opts</code>、<code>environ</code>（文字列の値のみ）だけで、<code>image</code> と <code>architecture</code> は、一方を設定する場合はもう一方も設定する必要があります。それ以外のフィールド、誤った型の値、または構文エラーがあると、<em>「検証上の問題があります」</em> という警告が表示されます。その場合、<strong>保存</strong> をクリックすると確認を求められますが、そのままファイルを保存することもできます。この一覧にないフィールドは、<code>vllm</code> のようにランタイムバリアント名を付けたセクションも含めて、デプロイメントに適用されません。</p>
-<p data-bai-block="195"><strong>フィールドリファレンス</strong></p>
+<p data-bai-block="194"><strong>フィールドリファレンス</strong></p>
 <ul>
-<li data-bai-block="196"><code>image</code>: コンテナーイメージの完全なパスです（例: <code>example.com/model-server:latest</code>）。<code>architecture</code> も設定した場合にのみ適用されます。</li>
-<li data-bai-block="197"><code>architecture</code>: イメージの CPU アーキテクチャーです（例: <code>x86_64</code>、<code>aarch64</code>）。</li>
-<li data-bai-block="198"><code>resource_slots</code>: 各レプリカに割り当てられるコンピュートリソースです。<ul>
-<li data-bai-block="199"><code>cpu</code>: CPU コア数です（例: <code>4</code>、<code>8</code>）。</li>
-<li data-bai-block="200"><code>mem</code>: 単位サフィックス付きのメモリー量です（例: <code>&quot;16gb&quot;</code>）。</li>
-<li data-bai-block="201"><code>&quot;cuda.shares&quot;</code> / <code>&quot;cuda.device&quot;</code>: 分数または整数の GPU 割り当てです。ドットを含むキーはクォートしてください。</li>
+<li data-bai-block="195"><code>image</code>: コンテナーイメージの完全なパスです（例: <code>example.com/model-server:latest</code>）。<code>architecture</code> も設定した場合にのみ適用されます。</li>
+<li data-bai-block="196"><code>architecture</code>: イメージの CPU アーキテクチャーです（例: <code>x86_64</code>、<code>aarch64</code>）。</li>
+<li data-bai-block="197"><code>resource_slots</code>: 各レプリカに割り当てられるコンピュートリソースです。<ul>
+<li data-bai-block="198"><code>cpu</code>: CPU コア数です（例: <code>4</code>、<code>8</code>）。</li>
+<li data-bai-block="199"><code>mem</code>: 単位サフィックス付きのメモリー量です（例: <code>&quot;16gb&quot;</code>）。</li>
+<li data-bai-block="200"><code>&quot;cuda.shares&quot;</code> / <code>&quot;cuda.device&quot;</code>: 分数または整数の GPU 割り当てです。ドットを含むキーはクォートしてください。</li>
 </ul>
 </li>
-<li data-bai-block="202"><code>environ</code>: 推論サービスコンテナーに渡される環境変数です。</li>
-<li data-bai-block="203"><code>resource_opts</code>: <code>shmem</code>（共有メモリーサイズ）などの追加リソースオプションです。</li>
+<li data-bai-block="201"><code>environ</code>: 推論サービスコンテナーに渡される環境変数です。</li>
+<li data-bai-block="202"><code>resource_opts</code>: <code>shmem</code>（共有メモリーサイズ）などの追加リソースオプションです。</li>
 </ul>
 <p><a id="quick-deploy"></a></p>
-<h2 data-bai-block="204" id="deployment-クイックデプロイ">クイックデプロイ<a class="hash-link" href="#deployment-クイックデプロイ" aria-label="Direct link to クイックデプロイ">#</a></h2>
-<p data-bai-block="205">プリセットベースのクイックデプロイを使用すると、別途の設定ファイルなしでデプロイを作成できます。次の 2 つの入口からクイックデプロイを開始できます。</p>
+<h2 data-bai-block="203" id="deployment-クイックデプロイ">クイックデプロイ<a class="hash-link" href="#deployment-クイックデプロイ" aria-label="Direct link to クイックデプロイ">#</a></h2>
+<p data-bai-block="204">プリセットベースのクイックデプロイを使用すると、別途の設定ファイルなしでデプロイを作成できます。次の 2 つの入口からクイックデプロイを開始できます。</p>
 <ul>
-<li data-bai-block="206"><a href="#model-store">モデルストア</a>で事前構成されたモデルカードを閲覧し、<code>デプロイ</code> ボタンをクリックすると、プリセットベースですぐにデプロイできます。</li>
-<li data-bai-block="207">データページでモデルフォルダーの <code>サービスとしてデプロイ</code> ボタンをクリックすると、<strong>プリセットで新規デプロイメント作成</strong> モーダルが開きます。プリセットとリソースグループを選択すると、別途の設定なしですぐにデプロイされます。モデルフォルダーのみを表示するには、<strong>使用モード</strong> フィルターを <strong>モデル</strong> に設定します。現在のプロジェクトにデプロイを実行できるリソースグループがない場合（SFTP専用のリソースグループは対象外）、ボタンは無効化され、ツールチップに理由が表示されます。</li>
+<li data-bai-block="205"><a href="#model-store">モデルストア</a>で事前構成されたモデルカードを閲覧し、<code>デプロイ</code> ボタンをクリックすると、プリセットベースですぐにデプロイできます。</li>
+<li data-bai-block="206">データページでモデルフォルダーの <code>サービスとしてデプロイ</code> ボタンをクリックすると、<strong>プリセットで新規デプロイメント作成</strong> モーダルが開きます。プリセットとリソースグループを選択すると、別途の設定なしですぐにデプロイされます。モデルフォルダーのみを表示するには、<strong>使用モード</strong> フィルターを <strong>モデル</strong> に設定します。現在のプロジェクトにデプロイを実行できるリソースグループがない場合（SFTP専用のリソースグループは対象外）、ボタンは無効化され、ツールチップに理由が表示されます。</li>
 </ul>
-<p data-bai-block="208">モデルデプロイの全体的な流れについては、<a href="#model-store">モデルストア</a> セクションを参照してください。</p>
+<p data-bai-block="207">モデルデプロイの全体的な流れについては、<a href="#model-store">モデルストア</a> セクションを参照してください。</p>
 <p><a id="deployment-detail-page"></a></p>
-<h2 data-bai-block="209" id="deployment-デプロイ詳細ページ">デプロイ詳細ページ<a class="hash-link" href="#deployment-デプロイ詳細ページ" aria-label="Direct link to デプロイ詳細ページ">#</a></h2>
-<p data-bai-block="210">デプロイ一覧でデプロイ名をクリックすると、デプロイメントの詳細情報を表示できます。</p>
-<h3 data-bai-block="211" id="deployment-デプロイメントアラート">デプロイメントアラート<a class="hash-link" href="#deployment-デプロイメントアラート" aria-label="Direct link to デプロイメントアラート">#</a></h3>
-<p data-bai-block="212">デプロイ詳細ページでは、デプロイメントの現在の状態に応じて、ページ上部にコンテキスト対応のアラートバナーが表示されます。</p>
+<h2 data-bai-block="208" id="deployment-デプロイ詳細ページ">デプロイ詳細ページ<a class="hash-link" href="#deployment-デプロイ詳細ページ" aria-label="Direct link to デプロイ詳細ページ">#</a></h2>
+<p data-bai-block="209">デプロイ一覧でデプロイ名をクリックすると、デプロイメントの詳細情報を表示できます。</p>
+<h3 data-bai-block="210" id="deployment-デプロイメントアラート">デプロイメントアラート<a class="hash-link" href="#deployment-デプロイメントアラート" aria-label="Direct link to デプロイメントアラート">#</a></h3>
+<p data-bai-block="211">デプロイ詳細ページでは、デプロイメントの現在の状態に応じて、ページ上部にコンテキスト対応のアラートバナーが表示されます。</p>
 <ul>
-<li data-bai-block="213"><p><strong>デプロイの準備が完了しました</strong>: デプロイメントのステータスが <code>HEALTHY</code> の場合に表示されます。ページを離れずにモデルをテストできるよう、LLM チャットテストインターフェースへのショートカットとして <strong>チャットでテスト</strong> ボタンが含まれます。</p>
+<li data-bai-block="212"><p><strong>デプロイの準備が完了しました</strong>: デプロイメントのステータスが <code>HEALTHY</code> の場合に表示されます。ページを離れずにモデルをテストできるよう、LLM チャットテストインターフェースへのショートカットとして <strong>チャットでテスト</strong> ボタンが含まれます。</p>
 </li>
-<li data-bai-block="214"><p><strong>非公開デプロイメントです。エンドポイントの使用にはアクセストークンが必要です。</strong>: <strong>公開</strong> が無効で、エンドポイント URL が発行済みで、かつアクセストークンがまだ 1 つもない場合に表示されます。バナーから直接アクセストークン作成ダイアログを開く <strong>アクセストークンを追加</strong> ボタンが含まれ、最初のトークンを作成するとバナーは消えます。詳細は <a href="#generating-tokens">トークンの生成</a> を参照してください。</p>
+<li data-bai-block="213"><p><strong>非公開デプロイメントです。エンドポイントの使用にはアクセストークンが必要です。</strong>: <strong>公開</strong> が無効で、エンドポイント URL が発行済みで、かつアクセストークンがまだ 1 つもない場合に表示されます。バナーから直接アクセストークン作成ダイアログを開く <strong>アクセストークンを追加</strong> ボタンが含まれ、最初のトークンを作成するとバナーは消えます。詳細は <a href="#generating-tokens">トークンの生成</a> を参照してください。</p>
 </li>
-<li data-bai-block="215"><p><strong>デプロイされたリビジョンがありません。リビジョンを追加してこのサービスを有効化してください。</strong>: デプロイメントに現在の Revision が存在しない場合に表示されます。<code>Revision を追加</code> をクリックして最初の Revision を作成し、サービスを有効化します。</p>
+<li data-bai-block="214"><p><strong>デプロイされたリビジョンがありません。リビジョンを追加してこのサービスを有効化してください。</strong>: デプロイメントに現在の Revision が存在しない場合に表示されます。<code>Revision を追加</code> をクリックして最初の Revision を作成し、サービスを有効化します。</p>
 </li>
-<li data-bai-block="216"><p><strong>サービスを準備しています</strong>: デプロイメントが作成中、またはステータスが遷移中の場合に表示されます。サービスがまだリクエストを処理する準備ができていないことを示します。</p>
+<li data-bai-block="215"><p><strong>サービスを準備しています</strong>: デプロイメントが作成中、またはステータスが遷移中の場合に表示されます。サービスがまだリクエストを処理する準備ができていないことを示します。</p>
 </li>
-<li data-bai-block="217"><p><strong>このモデルサービスは別のプロジェクトに属しています</strong>: デプロイが現在選択されているプロジェクトとは異なるプロジェクトに属している場合に表示されます。このアラートが表示されている間は Edit ボタンが無効になります。アラート内の <strong>プロジェクトを切り替える</strong> ボタンをクリックして正しいプロジェクトに切り替えてください。</p>
+<li data-bai-block="216"><p><strong>このモデルサービスは別のプロジェクトに属しています</strong>: デプロイが現在選択されているプロジェクトとは異なるプロジェクトに属している場合に表示されます。このアラートが表示されている間は Edit ボタンが無効になります。アラート内の <strong>プロジェクトを切り替える</strong> ボタンをクリックして正しいプロジェクトに切り替えてください。</p>
 </li>
 </ul>
-<h3 data-bai-block="218" id="deployment-基本情報">基本情報<a class="hash-link" href="#deployment-基本情報" aria-label="Direct link to 基本情報">#</a></h3>
-<p data-bai-block="219"><strong>基本情報</strong> カードにはデプロイメントのメタデータが表示されます。</p>
+<h3 data-bai-block="217" id="deployment-基本情報">基本情報<a class="hash-link" href="#deployment-基本情報" aria-label="Direct link to 基本情報">#</a></h3>
+<p data-bai-block="218"><strong>基本情報</strong> カードにはデプロイメントのメタデータが表示されます。</p>
 <ul>
-<li data-bai-block="220"><strong>ライフサイクル</strong>: デプロイメントのステータスです。横にある <strong>スケジュール履歴</strong> ボタンをクリックすると、デプロイメントのスケジューリングイベントを確認できます。詳しくは <a href="#scheduling-history">スケジュール履歴</a> を参照してください。</li>
-<li data-bai-block="221"><strong>エンドポイントURL</strong>: デプロイメントを呼び出すための URL です。</li>
-<li data-bai-block="222"><strong>公開範囲</strong>: 公開 / 非公開 タグとして表示されます。<strong>公開</strong> はアクセストークンなしでエンドポイントにアクセスできることを意味し、<strong>非公開</strong> は呼び出し元が有効なアクセストークンを送信する必要があることを意味します。</li>
-<li data-bai-block="223"><strong>希望レプリカ数</strong>: デプロイメントが実行し続けるレプリカの数です。</li>
-<li data-bai-block="224"><strong>タグ</strong></li>
-<li data-bai-block="225"><strong>ラベル</strong>: デプロイメントに付与されたキーと値のラベルです。この行の <strong>ラベルを編集</strong> をクリックすると、ラベルを変更できます。</li>
-<li data-bai-block="226"><strong>デプロイID</strong></li>
-<li data-bai-block="227"><strong>リソースグループ</strong>: デプロイメントが実行されるリソースグループです。デプロイメント作成時に一度だけ設定され、Revision ごとには変わりません。</li>
-<li data-bai-block="228"><strong>プロジェクト</strong> と <strong>ドメイン</strong></li>
+<li data-bai-block="219"><strong>ライフサイクル</strong>: デプロイメントのステータスです。横にある <strong>スケジュール履歴</strong> ボタンをクリックすると、デプロイメントのスケジューリングイベントを確認できます。詳しくは <a href="#scheduling-history">スケジュール履歴</a> を参照してください。</li>
+<li data-bai-block="220"><strong>エンドポイントURL</strong>: デプロイメントを呼び出すための URL です。</li>
+<li data-bai-block="221"><strong>公開範囲</strong>: 公開 / 非公開 タグとして表示されます。<strong>公開</strong> はアクセストークンなしでエンドポイントにアクセスできることを意味し、<strong>非公開</strong> は呼び出し元が有効なアクセストークンを送信する必要があることを意味します。</li>
+<li data-bai-block="222"><strong>希望レプリカ数</strong>: デプロイメントが実行し続けるレプリカの数です。</li>
+<li data-bai-block="223"><strong>タグ</strong></li>
+<li data-bai-block="224"><strong>ラベル</strong>: デプロイメントに付与されたキーと値のラベルです。この行の <strong>ラベルを編集</strong> をクリックすると、ラベルを変更できます。</li>
+<li data-bai-block="225"><strong>デプロイID</strong></li>
+<li data-bai-block="226"><strong>リソースグループ</strong>: デプロイメントが実行されるリソースグループです。デプロイメント作成時に一度だけ設定され、Revision ごとには変わりません。</li>
+<li data-bai-block="227"><strong>プロジェクト</strong> と <strong>ドメイン</strong></li>
 </ul>
-<p data-bai-block="229">実行中の Revision のモデルフォルダー、リソース、イメージ、環境変数は <a href="#revisions-tab">現在の Revision タブ</a> に表示されます。</p>
-<p><figure data-bai-block="230" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>図 11.13</figcaption></figure>
+<p data-bai-block="228">実行中の Revision のモデルフォルダー、リソース、イメージ、環境変数は <a href="#revisions-tab">現在の Revision タブ</a> に表示されます。</p>
+<p><figure data-bai-block="229" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>図 11.13</figcaption></figure>
 </p>
-<h4 data-bai-block="231" id="deployment-その他メニュー編集と削除">その他メニュー（編集と削除）<a class="hash-link" href="#deployment-その他メニュー編集と削除" aria-label="Direct link to その他メニュー（編集と削除）">#</a></h4>
-<p data-bai-block="232"><strong>基本情報</strong> カードのヘッダーには、<strong>編集</strong> ボタンに加えて <strong>その他</strong> メニューが表示されます。<strong>編集</strong> ボタンをクリックすると、<a href="#create-deployment">デプロイメント作成モーダル</a> で説明した <strong>デプロイを編集</strong> モーダルが開きます。その他メニューには <strong>デプロイを削除</strong> があります。</p>
-<p><figure data-bai-block="233" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:164px" loading="lazy" decoding="async" width="328" height="182" /><figcaption>図 11.14</figcaption></figure>
+<h4 data-bai-block="230" id="deployment-その他メニュー編集と削除">その他メニュー（編集と削除）<a class="hash-link" href="#deployment-その他メニュー編集と削除" aria-label="Direct link to その他メニュー（編集と削除）">#</a></h4>
+<p data-bai-block="231"><strong>基本情報</strong> カードのヘッダーには、<strong>編集</strong> ボタンに加えて <strong>その他</strong> メニューが表示されます。<strong>編集</strong> ボタンをクリックすると、<a href="#create-deployment">デプロイメント作成モーダル</a> で説明した <strong>デプロイを編集</strong> モーダルが開きます。その他メニューには <strong>デプロイを削除</strong> があります。</p>
+<p><figure data-bai-block="232" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:164px" loading="lazy" decoding="async" width="328" height="182" /><figcaption>図 11.14</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h4 data-bai-block="234" id="deployment-スケジュール履歴">スケジュール履歴<a class="hash-link" href="#deployment-スケジュール履歴" aria-label="Direct link to スケジュール履歴">#</a></h4>
-<p data-bai-block="235"><strong>基本情報</strong> カードのライフサイクルステータスの横にある <strong>スケジュール履歴</strong> ボタンをクリックすると、<strong>デプロイメントのスケジュール履歴</strong> モーダルが開きます。このデプロイメントに記録されたスケジューリングイベントが新しい順に表示され、プロパティフィルターバー（ID、フェーズ、結果、変更前ステータス、変更後ステータス、エラーコード、メッセージ、作成日時、更新日時）と更新ボタンが用意されています。</p>
-<p><figure data-bai-block="236" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.15</figcaption></figure>
+<h4 data-bai-block="233" id="deployment-スケジュール履歴">スケジュール履歴<a class="hash-link" href="#deployment-スケジュール履歴" aria-label="Direct link to スケジュール履歴">#</a></h4>
+<p data-bai-block="234"><strong>基本情報</strong> カードのライフサイクルステータスの横にある <strong>スケジュール履歴</strong> ボタンをクリックすると、<strong>デプロイメントのスケジュール履歴</strong> モーダルが開きます。このデプロイメントに記録されたスケジューリングイベントが新しい順に表示され、プロパティフィルターバー（ID、フェーズ、結果、変更前ステータス、変更後ステータス、エラーコード、メッセージ、作成日時、更新日時）と更新ボタンが用意されています。</p>
+<p><figure data-bai-block="235" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.15</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="237">サブステップが記録されているイベントには、行の左側に展開用の矢印が表示されます。クリックすると、そのフェーズのサブステップを 1 行ずつ並べたコンパクトなインラインテーブルが開きます。テーブルの列は次のとおりです。</p>
+<p data-bai-block="236">サブステップが記録されているイベントには、行の左側に展開用の矢印が表示されます。クリックすると、そのフェーズのサブステップを 1 行ずつ並べたコンパクトなインラインテーブルが開きます。テーブルの列は次のとおりです。</p>
 <ul>
-<li data-bai-block="238"><strong>ステップ</strong>: サブステップの名前です。</li>
-<li data-bai-block="239"><strong>結果</strong>: サブステップの結果で、色分けされたマーカーとして表示されます。</li>
-<li data-bai-block="240"><strong>所要時間</strong>: サブステップにかかった時間です（例: <code>120 ms</code>、<code>1.35 s</code>）。</li>
-<li data-bai-block="241"><strong>時刻</strong>: サブステップが開始した時刻で、ミリ秒まで表示されます。</li>
-<li data-bai-block="242"><strong>エラーコード</strong>: サブステップに記録されたエラーコードです。ない場合は <code>-</code> と表示されます。</li>
-<li data-bai-block="243"><strong>メッセージ</strong>: サブステップの詳細やエラー文で、1 行に折りたたまれて表示されます。</li>
+<li data-bai-block="237"><strong>ステップ</strong>: サブステップの名前です。</li>
+<li data-bai-block="238"><strong>結果</strong>: サブステップの結果で、色分けされたマーカーとして表示されます。</li>
+<li data-bai-block="239"><strong>所要時間</strong>: サブステップにかかった時間です（例: <code>120 ms</code>、<code>1.35 s</code>）。</li>
+<li data-bai-block="240"><strong>時刻</strong>: サブステップが開始した時刻で、ミリ秒まで表示されます。</li>
+<li data-bai-block="241"><strong>エラーコード</strong>: サブステップに記録されたエラーコードです。ない場合は <code>-</code> と表示されます。</li>
+<li data-bai-block="242"><strong>メッセージ</strong>: サブステップの詳細やエラー文で、1 行に折りたたまれて表示されます。</li>
 </ul>
-<p data-bai-block="244">レプリカタブから開く <strong>レプリカのスケジュール履歴</strong> モーダルも、同じ表を使用します。<a href="#replicas-tab-history">レプリカ</a> を参照してください。</p>
+<p data-bai-block="243">レプリカタブから開く <strong>レプリカのスケジュール履歴</strong> モーダルも、同じ表を使用します。<a href="#replicas-tab-history">レプリカ</a> を参照してください。</p>
 <p><a id="revisions-tab"></a></p>
-<h3 data-bai-block="245" id="deployment-revisions-タブ">Revisions タブ<a class="hash-link" href="#deployment-revisions-タブ" aria-label="Direct link to Revisions タブ">#</a></h3>
-<p data-bai-block="246">デプロイ詳細ページの <strong>Revisions</strong> カードには、<strong>現在の Revision</strong>、<strong>Revision 履歴</strong>、<strong>監査ログ</strong> の 3 つのタブがあります。カード上部の <code>Revision を追加</code> ボタンはすべてのタブから使用でき、Revision 追加モーダルを開きます（<a href="#add-revision">Revision の追加</a> を参照）。</p>
-<h4 data-bai-block="247" id="deployment-現在の-revision-タブ">現在の Revision タブ<a class="hash-link" href="#deployment-現在の-revision-タブ" aria-label="Direct link to 現在の Revision タブ">#</a></h4>
-<p data-bai-block="248"><strong>現在の Revision</strong> タブは、現在アクティブでトラフィックを処理している Revision の完全な設定を表示します。</p>
-<p><figure data-bai-block="249" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>図 11.16</figcaption></figure>
+<h3 data-bai-block="244" id="deployment-revisions-タブ">Revisions タブ<a class="hash-link" href="#deployment-revisions-タブ" aria-label="Direct link to Revisions タブ">#</a></h3>
+<p data-bai-block="245">デプロイ詳細ページの <strong>Revisions</strong> カードには、<strong>現在の Revision</strong>、<strong>Revision 履歴</strong>、<strong>監査ログ</strong> の 3 つのタブがあります。カード上部の <code>Revision を追加</code> ボタンはすべてのタブから使用でき、Revision 追加モーダルを開きます（<a href="#add-revision">Revision の追加</a> を参照）。</p>
+<h4 data-bai-block="246" id="deployment-現在の-revision-タブ">現在の Revision タブ<a class="hash-link" href="#deployment-現在の-revision-タブ" aria-label="Direct link to 現在の Revision タブ">#</a></h4>
+<p data-bai-block="247"><strong>現在の Revision</strong> タブは、現在アクティブでトラフィックを処理している Revision の完全な設定を表示します。</p>
+<p><figure data-bai-block="248" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>図 11.16</figcaption></figure>
 </p>
-<p data-bai-block="250">次のフィールドが表示されます。</p>
+<p data-bai-block="249">次のフィールドが表示されます。</p>
 <ul>
-<li data-bai-block="251"><strong>Revision 番号</strong>: 自動割り当てされた連番です（例: <em>#3</em>）。</li>
-<li data-bai-block="252"><strong>Revision ID</strong>: この Revision の UUID です。</li>
-<li data-bai-block="253"><strong>作成日時</strong></li>
-<li data-bai-block="254"><strong>リソース配分</strong>: 各レプリカのリソース配分（CPU、メモリ、アクセラレータ）と <strong>共有メモリ (SHM)</strong> のサイズです。共有メモリは推論サーバが利用できる <code>/dev/shm</code> のサイズで、マルチ GPU やマルチプロセス推論のワークロードで重要です。</li>
-<li data-bai-block="255"><strong>モデルフォルダー</strong>: 各レプリカにマウントされたモデルフォルダーで、リンクと <strong>モデルフォルダーのマウント先</strong> とともに表示されます。サブフォルダーをマウントしている Revision では、<code>サブパス: &lt;値&gt;</code> の行も表示されます。</li>
-<li data-bai-block="256"><strong>モデル定義ファイルパス</strong>: モデルフォルダー内のモデル定義ファイルのパスです。</li>
-<li data-bai-block="257"><strong>追加マウント</strong>: 各レプリカにマウントされた追加のストレージフォルダーです。</li>
-<li data-bai-block="258"><strong>ランタイム</strong>: サービングランタイムです（例: <code>vLLM</code>、<code>SGLang</code>、<code>Custom</code>）。</li>
-<li data-bai-block="259"><strong>ランタイムパラメータ</strong>: この Revision に設定されたランタイムバリアントのプリセットパラメータ値です（例: DType: float32、Quantization: awq）。プリセットパラメータ値が設定されている <code>vLLM</code> または <code>SGLang</code> の Revision にのみ表示されます。<code>Custom</code> ランタイムまたはプリセット値のない Revision の場合はダッシュが表示されます。</li>
-<li data-bai-block="260"><strong>ランタイム設定</strong>: <code>vLLM</code> または <code>SGLang</code> ランタイムで追加設定が存在する場合に JSON 形式で表示されます。</li>
-<li data-bai-block="261"><strong>イメージ</strong>: レプリカの実行に使用されるコンテナイメージです。</li>
-<li data-bai-block="262"><strong>クラスターモード</strong>: 各レプリカのコンピューティングセッションのクラスタリングレイアウト（モード / サイズ）です。</li>
-<li data-bai-block="263"><strong>環境変数</strong>: コンテナに注入されるキーと値のペアで、1 行に 1 つずつ <code>KEY=VALUE</code> の形式で、保存された値のまま表示されます。</li>
+<li data-bai-block="250"><strong>Revision 番号</strong>: 自動割り当てされた連番です（例: <em>#3</em>）。</li>
+<li data-bai-block="251"><strong>Revision ID</strong>: この Revision の UUID です。</li>
+<li data-bai-block="252"><strong>作成日時</strong></li>
+<li data-bai-block="253"><strong>リソース配分</strong>: 各レプリカのリソース配分（CPU、メモリ、アクセラレータ）と <strong>共有メモリ (SHM)</strong> のサイズです。共有メモリは推論サーバが利用できる <code>/dev/shm</code> のサイズで、マルチ GPU やマルチプロセス推論のワークロードで重要です。</li>
+<li data-bai-block="254"><strong>モデルフォルダー</strong>: 各レプリカにマウントされたモデルフォルダーで、リンクと <strong>モデルフォルダーのマウント先</strong> とともに表示されます。サブフォルダーをマウントしている Revision では、<code>サブパス: &lt;値&gt;</code> の行も表示されます。</li>
+<li data-bai-block="255"><strong>モデル定義ファイルパス</strong>: モデルフォルダー内のモデル定義ファイルのパスです。</li>
+<li data-bai-block="256"><strong>追加マウント</strong>: 各レプリカにマウントされた追加のストレージフォルダーです。</li>
+<li data-bai-block="257"><strong>ランタイム</strong>: サービングランタイムです（例: <code>vLLM</code>、<code>SGLang</code>、<code>Custom</code>）。</li>
+<li data-bai-block="258"><strong>ランタイムパラメータ</strong>: この Revision に設定されたランタイムバリアントのプリセットパラメータ値です（例: DType: float32、Quantization: awq）。プリセットパラメータ値が設定されている <code>vLLM</code> または <code>SGLang</code> の Revision にのみ表示されます。<code>Custom</code> ランタイムまたはプリセット値のない Revision の場合はダッシュが表示されます。</li>
+<li data-bai-block="259"><strong>ランタイム設定</strong>: <code>vLLM</code> または <code>SGLang</code> ランタイムで追加設定が存在する場合に JSON 形式で表示されます。</li>
+<li data-bai-block="260"><strong>イメージ</strong>: レプリカの実行に使用されるコンテナイメージです。</li>
+<li data-bai-block="261"><strong>クラスターモード</strong>: 各レプリカのコンピューティングセッションのクラスタリングレイアウト（モード / サイズ）です。</li>
+<li data-bai-block="262"><strong>環境変数</strong>: コンテナに注入されるキーと値のペアで、1 行に 1 つずつ <code>KEY=VALUE</code> の形式で、保存された値のまま表示されます。</li>
 </ul>
-<p data-bai-block="264">モデル定義ファイルにモデルが定義されている場合、以下のフィールドも表示されます。</p>
+<p data-bai-block="263">モデル定義ファイルにモデルが定義されている場合、以下のフィールドも表示されます。</p>
 <ul>
-<li data-bai-block="265"><strong>モデル名</strong>、<strong>モデルパス</strong>、<strong>開始コマンド</strong>、<strong>ポート</strong>、<strong>シェル</strong>、<strong>事前起動アクション</strong>、<strong>ヘルスチェック URL</strong>、<strong>起動猶予期間</strong>、<strong>最大再試行回数</strong>、<strong>インターバル (s)</strong>、<strong>最大待機時間 (s)</strong>、<strong>想定ステータスコード</strong></li>
+<li data-bai-block="264"><strong>モデル名</strong>、<strong>モデルパス</strong>、<strong>開始コマンド</strong>、<strong>ポート</strong>、<strong>シェル</strong>、<strong>事前起動アクション</strong>、<strong>ヘルスチェック URL</strong>、<strong>起動猶予期間</strong>、<strong>最大再試行回数</strong>、<strong>インターバル (s)</strong>、<strong>最大待機時間 (s)</strong>、<strong>想定ステータスコード</strong></li>
 </ul>
-<p data-bai-block="266"><strong>デプロイ進行中の状態</strong></p>
-<p data-bai-block="267">別の Revision がデプロイ中の間、<strong>現在の Revision</strong> タブには <em>&quot;Revision N をデプロイしています。&quot;</em> というアラートが表示されます。アラートの <strong>Revision を表示</strong> ボタンをクリックすると、デプロイ中の Revision の詳細ドロワーが開きます。タブはデプロイが完了するまで5秒ごとに自動更新されます。</p>
-<p data-bai-block="268"><strong>空の状態</strong></p>
-<p data-bai-block="269">まだ Revision がデプロイされていない場合、タブには <em>&quot;デプロイされたリビジョンがありません。リビジョンを追加してこのサービスを有効化してください。&quot;</em> と表示されます。</p>
-<h4 data-bai-block="270" id="deployment-revision-履歴タブ">Revision 履歴タブ<a class="hash-link" href="#deployment-revision-履歴タブ" aria-label="Direct link to Revision 履歴タブ">#</a></h4>
-<p data-bai-block="271"><strong>Revision 履歴</strong> タブは、デプロイメントに追加されたすべての Revision を新しい順に表示します。</p>
-<p><figure data-bai-block="272" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 11.17</figcaption></figure>
+<p data-bai-block="265"><strong>デプロイ進行中の状態</strong></p>
+<p data-bai-block="266">別の Revision がデプロイ中の間、<strong>現在の Revision</strong> タブには <em>&quot;Revision N をデプロイしています。&quot;</em> というアラートが表示されます。アラートの <strong>Revision を表示</strong> ボタンをクリックすると、デプロイ中の Revision の詳細ドロワーが開きます。タブはデプロイが完了するまで5秒ごとに自動更新されます。</p>
+<p data-bai-block="267"><strong>空の状態</strong></p>
+<p data-bai-block="268">まだ Revision がデプロイされていない場合、タブには <em>&quot;デプロイされたリビジョンがありません。リビジョンを追加してこのサービスを有効化してください。&quot;</em> と表示されます。</p>
+<h4 data-bai-block="269" id="deployment-revision-履歴タブ">Revision 履歴タブ<a class="hash-link" href="#deployment-revision-履歴タブ" aria-label="Direct link to Revision 履歴タブ">#</a></h4>
+<p data-bai-block="270"><strong>Revision 履歴</strong> タブは、デプロイメントに追加されたすべての Revision を新しい順に表示します。</p>
+<p><figure data-bai-block="271" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 11.17</figcaption></figure>
 </p>
-<p data-bai-block="273">テーブルの上部には、プロパティフィルターバーと更新ボタンがあります。<strong>Revision 番号</strong>、<strong>作成日</strong>、<strong>クラスターモード</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong> で一覧を絞り込めます。<strong>イメージ</strong> と <strong>モデルフォルダー</strong> の値は識別子を入力するのではなくドロップダウンから選択し、適用されたフィルタータグには選択した名前が表示されます。<strong>モデルフォルダー</strong> のドロップダウンは、Revision 追加モーダルのフォルダー選択と同じ範囲から、削除済みを除くモデル用途のフォルダーのみを表示し、所有プロジェクトと <strong>招待済み</strong> ラベルも同じように表示します。</p>
-<p data-bai-block="274">テーブルには次のカラムが含まれます。</p>
+<p data-bai-block="272">テーブルの上部には、プロパティフィルターバーと更新ボタンがあります。<strong>Revision 番号</strong>、<strong>作成日</strong>、<strong>クラスターモード</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong> で一覧を絞り込めます。<strong>イメージ</strong> と <strong>モデルフォルダー</strong> の値は識別子を入力するのではなくドロップダウンから選択し、適用されたフィルタータグには選択した名前が表示されます。<strong>モデルフォルダー</strong> のドロップダウンは、Revision 追加モーダルのフォルダー選択と同じ範囲から、削除済みを除くモデル用途のフォルダーのみを表示し、所有プロジェクトと <strong>招待済み</strong> ラベルも同じように表示します。</p>
+<p data-bai-block="273">テーブルには次のカラムが含まれます。</p>
 <ul>
-<li data-bai-block="275"><strong>Revision (ID)</strong>: Revision 番号とその UUID です。Revision 番号は増加する整数で、数値が小さいほど古い Revision です。Revision 番号をクリックすると Revision 詳細ドロワーが開きます。</li>
-<li data-bai-block="276"><strong>作成日時</strong></li>
-<li data-bai-block="277"><strong>ランタイム</strong>: この Revision で使用されるサービングランタイムです（例: <code>vLLM</code>、<code>SGLang</code>、<code>Custom</code>）。</li>
-<li data-bai-block="278"><strong>クラスターモード</strong>: 「モード / サイズ」形式のクラスタリングレイアウトです。カラムヘッダーをホバーすると説明が表示されます。</li>
+<li data-bai-block="274"><strong>Revision (ID)</strong>: Revision 番号とその UUID です。Revision 番号は増加する整数で、数値が小さいほど古い Revision です。Revision 番号をクリックすると Revision 詳細ドロワーが開きます。</li>
+<li data-bai-block="275"><strong>作成日時</strong></li>
+<li data-bai-block="276"><strong>ランタイム</strong>: この Revision で使用されるサービングランタイムです（例: <code>vLLM</code>、<code>SGLang</code>、<code>Custom</code>）。</li>
+<li data-bai-block="277"><strong>クラスターモード</strong>: 「モード / サイズ」形式のクラスタリングレイアウトです。カラムヘッダーをホバーすると説明が表示されます。</li>
 </ul>
-<p data-bai-block="279">デフォルトでは非表示ですが、カラム設定から有効にできるカラム：</p>
+<p data-bai-block="278">デフォルトでは非表示ですが、カラム設定から有効にできるカラム：</p>
 <ul>
-<li data-bai-block="280"><strong>モデルバージョン</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong></li>
+<li data-bai-block="279"><strong>モデルバージョン</strong>、<strong>イメージ</strong>、<strong>モデルフォルダー</strong></li>
 </ul>
-<p data-bai-block="281"><strong>Revision のデプロイとその他の操作</strong></p>
-<p data-bai-block="282">各行には <strong>デプロイ</strong> ボタンとその他メニューがあります。</p>
+<p data-bai-block="280"><strong>Revision のデプロイとその他の操作</strong></p>
+<p data-bai-block="281">各行には <strong>デプロイ</strong> ボタンとその他メニューがあります。</p>
 <ul>
-<li data-bai-block="283"><strong>デプロイ</strong>: クリックすると確認ダイアログが開きます。確認後、選択した Revision が現在の Revision となり、デプロイメントは新しい設定でトラフィックの処理を開始します。以前の Revision は履歴に保持されます。</li>
-<li data-bai-block="284"><strong>この Revision を基に Revision を作成</strong>: その他メニューから選択できます。該当する Revision の設定が事前入力された状態で Revision 追加モーダルが開き、すばやく修正・再デプロイできます。</li>
-<li data-bai-block="285"><strong>このリビジョンからプリセットを作成</strong>: スーパー管理者の場合、その他メニューから選択できます。その Revision の値が事前入力された <a href="./admin_menu.html#deployment-presets">デプロイメントプリセット</a> の作成画面が開くので、必要な値だけ変更して新しいプリセットとして保存できます。</li>
+<li data-bai-block="282"><strong>デプロイ</strong>: クリックすると確認ダイアログが開きます。確認後、選択した Revision が現在の Revision となり、デプロイメントは新しい設定でトラフィックの処理を開始します。以前の Revision は履歴に保持されます。</li>
+<li data-bai-block="283"><strong>この Revision を基に Revision を作成</strong>: その他メニューから選択できます。該当する Revision の設定が事前入力された状態で Revision 追加モーダルが開き、すばやく修正・再デプロイできます。</li>
+<li data-bai-block="284"><strong>このリビジョンからプリセットを作成</strong>: スーパー管理者の場合、その他メニューから選択できます。その Revision の値が事前入力された <a href="./admin_menu.html#deployment-presets">デプロイメントプリセット</a> の作成画面が開くので、必要な値だけ変更して新しいプリセットとして保存できます。</li>
 </ul>
-<p data-bai-block="286">2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して <strong>比較</strong> をクリックするか、行のその他メニューから <strong>現在のリビジョンと比較</strong> を選択します。<strong>リビジョンの比較</strong> ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。<strong>変更なしを表示</strong> を有効にするとすべての設定が表示され、<strong>#N を適用</strong> は現在の Revision と比較している Revision を適用します。</p>
-<p><figure data-bai-block="287" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>図 11.18</figcaption></figure>
+<p data-bai-block="285">2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して <strong>比較</strong> をクリックするか、行のその他メニューから <strong>現在のリビジョンと比較</strong> を選択します。<strong>リビジョンの比較</strong> ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。<strong>変更なしを表示</strong> を有効にするとすべての設定が表示され、<strong>#N を適用</strong> は現在の Revision と比較している Revision を適用します。</p>
+<p><figure data-bai-block="286" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>図 11.18</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="288">緑色の <strong>現在</strong> タグは、現在アクティブな Revision を示します。</li>
-<li data-bai-block="289">黄色の <strong>デプロイ中</strong> タグ（ローディングスピナー付き）は、デプロイ中の Revision を示します。</li>
-<li data-bai-block="290"><strong>デプロイ</strong> ボタンは、現在アクティブな Revision およびデプロイ中の Revision に対して無効化されます。デプロイメントが停止している間や、適用またはロールバックがすでに進行中の間も使用できません。</li>
+<li data-bai-block="287">緑色の <strong>現在</strong> タグは、現在アクティブな Revision を示します。</li>
+<li data-bai-block="288">黄色の <strong>デプロイ中</strong> タグ（ローディングスピナー付き）は、デプロイ中の Revision を示します。</li>
+<li data-bai-block="289"><strong>デプロイ</strong> ボタンは、現在アクティブな Revision およびデプロイ中の Revision に対して無効化されます。デプロイメントが停止している間や、適用またはロールバックがすでに進行中の間も使用できません。</li>
 </ul>
-<p data-bai-block="291">行の Revision 番号をクリックすると、その Revision の完全な設定を示す詳細ドロワーが開きます。ドロワーにも <strong>デプロイ</strong> ボタンと <strong>この Revision を基に Revision を作成</strong> ボタンがあり、表と同じ条件で <strong>デプロイ</strong> ボタンが無効化されます。</p>
+<p data-bai-block="290">行の Revision 番号をクリックすると、その Revision の完全な設定を示す詳細ドロワーが開きます。ドロワーにも <strong>デプロイ</strong> ボタンと <strong>この Revision を基に Revision を作成</strong> ボタンがあり、表と同じ条件で <strong>デプロイ</strong> ボタンが無効化されます。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="292" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="291" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="293"><strong>ランタイムパラメータ</strong> フィールドは、<code>vLLM</code> および <code>SGLang</code> の Revision に対して Revision 詳細ドロワーにも表示され、現在の Revision タブと同じプリセットパラメータ値が確認できます。</p>
+<p data-bai-block="292"><strong>ランタイムパラメータ</strong> フィールドは、<code>vLLM</code> および <code>SGLang</code> の Revision に対して Revision 詳細ドロワーにも表示され、現在の Revision タブと同じプリセットパラメータ値が確認できます。</p>
 </div></div>
 
 
-<h4 data-bai-block="294" id="deployment-監査ログタブ">監査ログタブ<a class="hash-link" href="#deployment-監査ログタブ" aria-label="Direct link to 監査ログタブ">#</a></h4>
-<p data-bai-block="295"><strong>監査ログ</strong> タブは、このデプロイメントに対して行われたすべての操作の時系列記録を表示します。誰がいつデプロイメントを変更したかを追跡するために使用します。</p>
-<p><figure data-bai-block="296" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>図 11.19</figcaption></figure>
+<h4 data-bai-block="293" id="deployment-監査ログタブ">監査ログタブ<a class="hash-link" href="#deployment-監査ログタブ" aria-label="Direct link to 監査ログタブ">#</a></h4>
+<p data-bai-block="294"><strong>監査ログ</strong> タブは、このデプロイメントに対して行われたすべての操作の時系列記録を表示します。誰がいつデプロイメントを変更したかを追跡するために使用します。</p>
+<p><figure data-bai-block="295" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>図 11.19</figcaption></figure>
 </p>
-<h3 data-bai-block="297" id="deployment-レプリカ">レプリカ<a class="hash-link" href="#deployment-レプリカ" aria-label="Direct link to レプリカ">#</a></h3>
-<p data-bai-block="298">レプリカタブには、デプロイメントを構成するルーティングノードが表示されます。タブ上部の <strong>実行中 / 終了</strong> ラジオコントロールで項目をフィルタリングします。</p>
-<p><figure data-bai-block="299" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 11.20</figcaption></figure>
+<h3 data-bai-block="296" id="deployment-レプリカ">レプリカ<a class="hash-link" href="#deployment-レプリカ" aria-label="Direct link to レプリカ">#</a></h3>
+<p data-bai-block="297">レプリカタブには、デプロイメントを構成するルーティングノードが表示されます。タブ上部の <strong>実行中 / 終了</strong> ラジオコントロールで項目をフィルタリングします。</p>
+<p><figure data-bai-block="298" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 11.20</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="300"><strong>実行中</strong>: 現在プロビジョニング中、実行中、またはアクティブなレプリカを表示します。</li>
-<li data-bai-block="301"><strong>終了</strong>: ライフサイクルが終了したレプリカを表示します。</li>
+<li data-bai-block="299"><strong>実行中</strong>: 現在プロビジョニング中、実行中、またはアクティブなレプリカを表示します。</li>
+<li data-bai-block="300"><strong>終了</strong>: ライフサイクルが終了したレプリカを表示します。</li>
 </ul>
-<p data-bai-block="302">各レプリカ行には、互いに<strong>独立した</strong> 3 つのステータスフィールドが表示されます。これらは異なる軸を表すため、組み合わせて読む必要があります。たとえば、レプリカのライフサイクルが<em>実行中</em>でも、ヘルスステータスはまだ<em>未確認</em>の場合があります。</p>
+<p data-bai-block="301">各レプリカ行には、互いに<strong>独立した</strong> 3 つのステータスフィールドが表示されます。これらは異なる軸を表すため、組み合わせて読む必要があります。たとえば、レプリカのライフサイクルが<em>実行中</em>でも、ヘルスステータスはまだ<em>未確認</em>の場合があります。</p>
 <ul>
-<li data-bai-block="303"><strong>ライフサイクルステータス</strong>: レプリカがライフサイクルのどの段階にあるかを示します（例: <em>プロビジョニング中</em>、<em>ウォームアップ中</em>、<em>実行中</em>、<em>終了中</em>、<em>終了</em>）。<strong>ウォームアップ中</strong>の間、レプリカは起動猶予期間内にあります。つまり起動中で、最初のヘルスチェック成功を待機しています。この期間中はヘルスチェックの失敗が許容され、最初に成功すると<em>実行中</em>に移行し、期間が終わるまで一度も成功しなかった場合は終了します。列見出しには<strong>ライフサイクル</strong>と表示されます。</li>
-<li data-bai-block="304"><strong>ヘルスステータス</strong>: レプリカプロセスの現在の健全性です（<em>正常</em>、<em>異常</em>、<em>低下</em>、<em>未確認</em>）。<ul>
-<li data-bai-block="305"><strong>未確認</strong>は、最初のヘルスチェックがまだ完了していないことを意味します。レプリカは通常、<strong>ウォームアップ中</strong>の猶予期間内にあります。それ自体はエラーではありません。レプリカの現在の段階は<strong>ライフサイクルステータス</strong>で確認します。</li>
+<li data-bai-block="302"><strong>ライフサイクルステータス</strong>: レプリカがライフサイクルのどの段階にあるかを示します（例: <em>プロビジョニング中</em>、<em>ウォームアップ中</em>、<em>実行中</em>、<em>終了中</em>、<em>終了</em>）。<strong>ウォームアップ中</strong>の間、レプリカは起動猶予期間内にあります。つまり起動中で、最初のヘルスチェック成功を待機しています。この期間中はヘルスチェックの失敗が許容され、最初に成功すると<em>実行中</em>に移行し、期間が終わるまで一度も成功しなかった場合は終了します。列見出しには<strong>ライフサイクル</strong>と表示されます。</li>
+<li data-bai-block="303"><strong>ヘルスステータス</strong>: レプリカプロセスの現在の健全性です（<em>正常</em>、<em>異常</em>、<em>低下</em>、<em>未確認</em>）。<ul>
+<li data-bai-block="304"><strong>未確認</strong>は、最初のヘルスチェックがまだ完了していないことを意味します。レプリカは通常、<strong>ウォームアップ中</strong>の猶予期間内にあります。それ自体はエラーではありません。レプリカの現在の段階は<strong>ライフサイクルステータス</strong>で確認します。</li>
 </ul>
 </li>
-<li data-bai-block="306"><strong>トラフィックステータス</strong>: レプリカが現在リクエストを処理しているかどうかです。レプリカは健全性とは無関係にトラフィックから除外されることがある（例: 手動で無効化した場合）ため、トラフィックはヘルスステータスにまとめずに独立したステータスとして表示されます。</li>
+<li data-bai-block="305"><strong>トラフィックステータス</strong>: レプリカが現在リクエストを処理しているかどうかです。レプリカは健全性とは無関係にトラフィックから除外されることがある（例: 手動で無効化した場合）ため、トラフィックはヘルスステータスにまとめずに独立したステータスとして表示されます。</li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="307" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="306" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="308">3 つのステータスは互いに独立した軸です。<strong>ウォームアップ中</strong>のライフサイクル段階では、レプリカは起動猶予期間内にあり、最初のチェックが完了するまで<strong>ヘルスステータス</strong>は通常<em>未確認</em>と表示されます。これはそれ自体が問題を示すものではありません。</p>
+<p data-bai-block="307">3 つのステータスは互いに独立した軸です。<strong>ウォームアップ中</strong>のライフサイクル段階では、レプリカは起動猶予期間内にあり、最初のチェックが完了するまで<strong>ヘルスステータス</strong>は通常<em>未確認</em>と表示されます。これはそれ自体が問題を示すものではありません。</p>
 </div></div>
 
 
-<p data-bai-block="309"><strong>セッション</strong> 列のセッション名をクリックするとセッション詳細ドロワーが開き、<strong>リビジョン(ID)</strong> 列のリビジョン番号をクリックするとリビジョン詳細ドロワーが開きます。</p>
+<p data-bai-block="308"><strong>セッション</strong> 列のセッション名をクリックするとセッション詳細ドロワーが開き、<strong>リビジョン(ID)</strong> 列のリビジョン番号をクリックするとリビジョン詳細ドロワーが開きます。</p>
 <p><a id="replicas-tab-history"></a></p>
-<p data-bai-block="310"><strong>ライフサイクル</strong> 列のステータスタグの横には履歴アイコンボタンがあります。クリックすると該当レプリカの <strong>レプリカのスケジュール履歴</strong> モーダルが開き、レプリカのスケジューリングイベント履歴を日付範囲やステータスなどで絞り込んで確認できます。</p>
-<p><figure data-bai-block="311" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.21</figcaption></figure>
+<p data-bai-block="309"><strong>ライフサイクル</strong> 列のステータスタグの横には履歴アイコンボタンがあります。クリックすると該当レプリカの <strong>レプリカのスケジュール履歴</strong> モーダルが開き、レプリカのスケジューリングイベント履歴を日付範囲やステータスなどで絞り込んで確認できます。</p>
+<p><figure data-bai-block="310" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.21</figcaption></figure>
 </p>
-<p data-bai-block="312">レプリカでエラーが発生した場合、行のエラーインジケータをクリックすると JSON ビューアーモーダルが開き、生のエラーデータが表示されます。個別のレプリカの問題を診断する際に役立ちます。</p>
-<p><figure data-bai-block="313" class="doc-figure"><img src="./images/route_error_json_viewer.webp" alt="" class="doc-image" style="width:492px" loading="lazy" decoding="async" width="985" height="427" /><figcaption>図 11.22</figcaption></figure>
+<p data-bai-block="311">レプリカでエラーが発生した場合、行のエラーインジケータをクリックすると JSON ビューアーモーダルが開き、生のエラーデータが表示されます。個別のレプリカの問題を診断する際に役立ちます。</p>
+<p><figure data-bai-block="312" class="doc-figure"><img src="./images/route_error_json_viewer.webp" alt="" class="doc-image" style="width:492px" loading="lazy" decoding="async" width="985" height="427" /><figcaption>図 11.22</figcaption></figure>
 </p>
-<h3 data-bai-block="314" id="deployment-自動スケーリングルール">自動スケーリングルール<a class="hash-link" href="#deployment-自動スケーリングルール" aria-label="Direct link to 自動スケーリングルール">#</a></h3>
-<p data-bai-block="315">自動スケーリングルール（Auto Scaling Rules）は、ライブメトリックに基づいてモデルサービスのレプリカ数を自動的に増減します。これにより、使用率が低いときはリソースを節約し、使用率が高いときはリクエストの遅延や失敗を防ぎます。</p>
-<p><figure data-bai-block="316" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="592" /><figcaption>図 11.23</figcaption></figure>
+<h3 data-bai-block="313" id="deployment-自動スケーリングルール">自動スケーリングルール<a class="hash-link" href="#deployment-自動スケーリングルール" aria-label="Direct link to 自動スケーリングルール">#</a></h3>
+<p data-bai-block="314">自動スケーリングルール（Auto Scaling Rules）は、ライブメトリックに基づいてモデルサービスのレプリカ数を自動的に増減します。これにより、使用率が低いときはリソースを節約し、使用率が高いときはリクエストの遅延や失敗を防ぎます。</p>
+<p><figure data-bai-block="315" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="592" /><figcaption>図 11.23</figcaption></figure>
 </p>
-<p data-bai-block="317">ルール一覧には以下が含まれます：</p>
+<p data-bai-block="316">ルール一覧には以下が含まれます：</p>
 <ul>
-<li data-bai-block="318">作成された時間（Created At）および最後にトリガーされました（Last Triggered）の日時範囲でルールをフィルタリングできるプロパティフィルターバー。</li>
-<li data-bai-block="319">サーバーサイドのページネーション。</li>
-<li data-bai-block="320">メトリックソース（Metric Source）、コンディション（Condition）、クールダウン秒（Cooldown (s)）、ステップサイズ（Step Size）、min / max レプリカ（Min / Max Replicas）、作成された時間（Created At）、最後にトリガーされました（Last Triggered）の列。ステップサイズ列は、設定されたしきい値から導出される方向に基づいて <code>+</code>、<code>−</code>、<code>±</code> を自動的に表示します。</li>
-<li data-bai-block="321">各行のコンディションサマリーの横に表示される行ごとの編集および削除アイコン。</li>
+<li data-bai-block="317">作成された時間（Created At）および最後にトリガーされました（Last Triggered）の日時範囲でルールをフィルタリングできるプロパティフィルターバー。</li>
+<li data-bai-block="318">サーバーサイドのページネーション。</li>
+<li data-bai-block="319">メトリックソース（Metric Source）、コンディション（Condition）、クールダウン秒（Cooldown (s)）、ステップサイズ（Step Size）、min / max レプリカ（Min / Max Replicas）、作成された時間（Created At）、最後にトリガーされました（Last Triggered）の列。ステップサイズ列は、設定されたしきい値から導出される方向に基づいて <code>+</code>、<code>−</code>、<code>±</code> を自動的に表示します。</li>
+<li data-bai-block="320">各行のコンディションサマリーの横に表示される行ごとの編集および削除アイコン。</li>
 </ul>
-<p data-bai-block="322"><code>ルールを追加します</code> ボタンをクリックすると、<strong>自動スケーリングルールを追加します</strong> エディターが開きます。</p>
-<p data-bai-block="323">既存のルールを変更するには、その行の編集アイコンをクリックします。ルールの値が事前に入力された状態で <strong>自動スケーリングルールを編集します</strong> エディターが開きます。エディターには次のフィールドが順番に含まれます：</p>
+<p data-bai-block="321"><code>ルールを追加します</code> ボタンをクリックすると、<strong>自動スケーリングルールを追加します</strong> エディターが開きます。</p>
+<p data-bai-block="322">既存のルールを変更するには、その行の編集アイコンをクリックします。ルールの値が事前に入力された状態で <strong>自動スケーリングルールを編集します</strong> エディターが開きます。エディターには次のフィールドが順番に含まれます：</p>
 <ul>
-<li data-bai-block="324"><p><strong>メトリックソース（Metric Source）</strong>: <code>Kernel</code> または <code>Prometheus</code> を選択します。</p>
+<li data-bai-block="323"><p><strong>メトリックソース（Metric Source）</strong>: <code>Kernel</code> または <code>Prometheus</code> を選択します。</p>
 </li>
-<li data-bai-block="325"><p><strong>メトリック名（Metric Name）</strong>: <code>Kernel</code> の場合、メトリック名を入力します。<code>cpu_util</code>、<code>mem</code>、<code>net_rx</code>、<code>net_tx</code> などの一般的なメトリックがオートコンプリートの候補として提案され、カスタム名を自由に入力することもできます。</p>
+<li data-bai-block="324"><p><strong>メトリック名（Metric Name）</strong>: <code>Kernel</code> の場合、メトリック名を入力します。<code>cpu_util</code>、<code>mem</code>、<code>net_rx</code>、<code>net_tx</code> などの一般的なメトリックがオートコンプリートの候補として提案され、カスタム名を自由に入力することもできます。</p>
 </li>
-<li data-bai-block="326"><p><strong>メトリック名プリセット（Metric Name (Prometheus Preset)）</strong>: メトリックソースが <code>Prometheus</code> の場合のみ表示されます。ドロップダウンからプリセットを選択すると、プリセットのメトリック名、クエリテンプレート、および（定義されている場合）クールダウン秒（Cooldown (s)）が自動的に入力されます。</p>
+<li data-bai-block="325"><p><strong>メトリック名プリセット（Metric Name (Prometheus Preset)）</strong>: メトリックソースが <code>Prometheus</code> の場合のみ表示されます。ドロップダウンからプリセットを選択すると、プリセットのメトリック名、クエリテンプレート、および（定義されている場合）クールダウン秒（Cooldown (s)）が自動的に入力されます。</p>
 </li>
-<li data-bai-block="327"><p><strong>コンディション（Condition）</strong>: スケーリング方向を選択するセグメントコントロールです。3 つのオプションがあります。</p>
+<li data-bai-block="326"><p><strong>コンディション（Condition）</strong>: スケーリング方向を選択するセグメントコントロールです。3 つのオプションがあります。</p>
 <ul>
-<li data-bai-block="328"><strong>スケールイン</strong>: メトリックがしきい値を下回るとレプリカを減らします。<code>Metric &lt; [しきい値]</code> の条件を設定します。</li>
-<li data-bai-block="329"><strong>スケールアウト</strong>: メトリックがしきい値を上回るとレプリカを増やします。<code>Metric &gt; [しきい値]</code> の条件を設定します。</li>
-<li data-bai-block="330"><strong>スケールイン＆アウト</strong>: メトリックが設定した範囲のどちら側を超えたかに応じて、自動的に縮小または拡張します。<code>Metric &lt; Min Threshold</code> または <code>Metric &gt; Max Threshold</code> の条件を設定します。</li>
+<li data-bai-block="327"><strong>スケールイン</strong>: メトリックがしきい値を下回るとレプリカを減らします。<code>Metric &lt; [しきい値]</code> の条件を設定します。</li>
+<li data-bai-block="328"><strong>スケールアウト</strong>: メトリックがしきい値を上回るとレプリカを増やします。<code>Metric &gt; [しきい値]</code> の条件を設定します。</li>
+<li data-bai-block="329"><strong>スケールイン＆アウト</strong>: メトリックが設定した範囲のどちら側を超えたかに応じて、自動的に縮小または拡張します。<code>Metric &lt; Min Threshold</code> または <code>Metric &gt; Max Threshold</code> の条件を設定します。</li>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="331" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>図 11.24</figcaption></figure>
+<p><figure data-bai-block="330" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>図 11.24</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="332"><p><strong>ステップサイズ（Step Size）</strong>: スケーリングイベントごとに追加または削除するレプリカ数を指定する正の整数です。選択したコンディション（スケールイン / スケールアウト / スケールイン＆アウト）に応じて <code>-</code>、<code>+</code>、<code>±</code> の符号が自動的に表示されます。</p>
+<li data-bai-block="331"><p><strong>ステップサイズ（Step Size）</strong>: スケーリングイベントごとに追加または削除するレプリカ数を指定する正の整数です。選択したコンディション（スケールイン / スケールアウト / スケールイン＆アウト）に応じて <code>-</code>、<code>+</code>、<code>±</code> の符号が自動的に表示されます。</p>
 <ul>
-<li data-bai-block="333">最小しきい値のみ設定: <code>[metric] &lt; [minThreshold]</code> 条件になるとスケール<strong>イン</strong>（Scale In）されます（メトリックがしきい値を下回るとレプリカが減少します）。</li>
-<li data-bai-block="334">最大しきい値のみ設定: <code>[metric] &gt; [maxThreshold]</code> 条件になるとスケール<strong>アウト</strong>（Scale Out）されます（メトリックがしきい値を上回るとレプリカが増加します）。</li>
-<li data-bai-block="335">両方設定: <code>[metric] &lt; [minThreshold]</code> の場合はスケール <strong>イン</strong>、<code>[metric] &gt; [maxThreshold]</code> の場合はスケール <strong>アウト</strong> されます。</li>
+<li data-bai-block="332">最小しきい値のみ設定: <code>[metric] &lt; [minThreshold]</code> 条件になるとスケール<strong>イン</strong>（Scale In）されます（メトリックがしきい値を下回るとレプリカが減少します）。</li>
+<li data-bai-block="333">最大しきい値のみ設定: <code>[metric] &gt; [maxThreshold]</code> 条件になるとスケール<strong>アウト</strong>（Scale Out）されます（メトリックがしきい値を上回るとレプリカが増加します）。</li>
+<li data-bai-block="334">両方設定: <code>[metric] &lt; [minThreshold]</code> の場合はスケール <strong>イン</strong>、<code>[metric] &gt; [maxThreshold]</code> の場合はスケール <strong>アウト</strong> されます。</li>
 </ul>
 </li>
-<li data-bai-block="336"><p><strong>クールダウン秒（Cooldown (s)）</strong>: スケーリングイベント後、次の評価まで待機する時間（秒単位）です。</p>
+<li data-bai-block="335"><p><strong>クールダウン秒（Cooldown (s)）</strong>: スケーリングイベント後、次の評価まで待機する時間（秒単位）です。</p>
 </li>
-<li data-bai-block="337"><p><strong>最小レプリカ（Min Replicas）および最大レプリカ（Max Replicas）</strong>: 自動スケーリングがレプリカ数に対して強制する下限と上限です。自動スケーリングは、レプリカ数を最小レプリカより下げたり、最大レプリカより上げたりすることはありません。</p>
+<li data-bai-block="336"><p><strong>最小レプリカ（Min Replicas）および最大レプリカ（Max Replicas）</strong>: 自動スケーリングがレプリカ数に対して強制する下限と上限です。自動スケーリングは、レプリカ数を最小レプリカより下げたり、最大レプリカより上げたりすることはありません。</p>
 </li>
 </ul>
-<p><figure data-bai-block="338" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>図 11.25</figcaption></figure>
+<p><figure data-bai-block="337" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>図 11.25</figcaption></figure>
 </p>
 <p><a id="generating-tokens"></a></p>
-<h3 data-bai-block="339" id="deployment-トークンの生成">トークンの生成<a class="hash-link" href="#deployment-トークンの生成" aria-label="Direct link to トークンの生成">#</a></h3>
-<p data-bai-block="340">デプロイのステータスが <code>HEALTHY</code> になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。<strong>基本情報</strong> カードで <strong>エンドポイントURL</strong> を確認できます。<strong>公開</strong> が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。無効の場合は、以下の説明に従ってトークンを作成してください。</p>
-<p data-bai-block="341">アクセストークンは、デプロイ詳細ページ下部の <strong>アクセストークン</strong> カードで管理します。カードタイトル横の ⓘ アイコンにカーソルを合わせると、<em>「このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。」</em> という説明が表示されます。</p>
-<p><figure data-bai-block="342" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="458" /><figcaption>図 11.26</figcaption></figure>
+<h3 data-bai-block="338" id="deployment-トークンの生成">トークンの生成<a class="hash-link" href="#deployment-トークンの生成" aria-label="Direct link to トークンの生成">#</a></h3>
+<p data-bai-block="339">デプロイのステータスが <code>HEALTHY</code> になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。<strong>基本情報</strong> カードで <strong>エンドポイントURL</strong> を確認できます。<strong>公開</strong> が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。無効の場合は、以下の説明に従ってトークンを作成してください。</p>
+<p data-bai-block="340">アクセストークンは、デプロイ詳細ページ下部の <strong>アクセストークン</strong> カードで管理します。カードタイトル横の ⓘ アイコンにカーソルを合わせると、<em>「このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。」</em> という説明が表示されます。</p>
+<p><figure data-bai-block="341" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="458" /><figcaption>図 11.26</figcaption></figure>
 </p>
-<h4 data-bai-block="343" id="deployment-アクセストークンの作成">アクセストークンの作成<a class="hash-link" href="#deployment-アクセストークンの作成" aria-label="Direct link to アクセストークンの作成">#</a></h4>
+<h4 data-bai-block="342" id="deployment-アクセストークンの作成">アクセストークンの作成<a class="hash-link" href="#deployment-アクセストークンの作成" aria-label="Direct link to アクセストークンの作成">#</a></h4>
 <ol>
-<li data-bai-block="344">カードヘッダーの <code>アクセストークンを作成</code> ボタンをクリックします。ページ上部の <strong>非公開デプロイメント</strong> バナーにある <strong>アクセストークンを追加</strong> ボタンからも同じダイアログを開けます。</li>
-<li data-bai-block="345">トークンの <strong>有効期限</strong> を選択します。<ul>
-<li data-bai-block="346"><code>7日</code>、<code>30日</code>、<code>90日</code>: 現時点からその日数後に失効します。既定値は <code>7日</code> です。</li>
-<li data-bai-block="347"><strong>カスタム有効期限</strong>: 日時ピッカーが表示され、失効時点を直接指定できます。指定する時点は現在より未来である必要があります。</li>
-<li data-bai-block="348"><strong>有効期限なし</strong>: 有効期限を遠い未来の日付（<code>2099年12月31日</code>）に設定し、実質的に失効しないトークンを作成します。以降、トークンダイアログ、アクセストークン一覧、チャットのトークン選択欄には「有効期限なし」という文言ではなく、この日付が表示されます。</li>
+<li data-bai-block="343">カードヘッダーの <code>アクセストークンを作成</code> ボタンをクリックします。ページ上部の <strong>非公開デプロイメント</strong> バナーにある <strong>アクセストークンを追加</strong> ボタンからも同じダイアログを開けます。</li>
+<li data-bai-block="344">トークンの <strong>有効期限</strong> を選択します。<ul>
+<li data-bai-block="345"><code>7日</code>、<code>30日</code>、<code>90日</code>: 現時点からその日数後に失効します。既定値は <code>7日</code> です。</li>
+<li data-bai-block="346"><strong>カスタム有効期限</strong>: 日時ピッカーが表示され、失効時点を直接指定できます。指定する時点は現在より未来である必要があります。</li>
+<li data-bai-block="347"><strong>有効期限なし</strong>: 有効期限を遠い未来の日付（<code>2099年12月31日</code>）に設定し、実質的に失効しないトークンを作成します。以降、トークンダイアログ、アクセストークン一覧、チャットのトークン選択欄には「有効期限なし」という文言ではなく、この日付が表示されます。</li>
 </ul>
 </li>
-<li data-bai-block="349"><code>アクセストークンを作成</code> をクリックして発行します。</li>
+<li data-bai-block="348"><code>アクセストークンを作成</code> をクリックして発行します。</li>
 </ol>
-<p><figure data-bai-block="350" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>図 11.27</figcaption></figure>
+<p><figure data-bai-block="349" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>図 11.27</figcaption></figure>
 </p>
 <blockquote>
-<p data-bai-block="351">マネージャーがまだネットワークエンドポイントを発行していない間、<code>アクセストークンを作成</code> ボタンは無効になり、ツールチップに <em>「ネットワークエンドポイントはまだ発行されていません。」</em> と表示されます。自分が所有していないデプロイメントでは <em>「アクセストークンを管理できるのはデプロイのオーナーのみです。」</em>、停止中またはすでに稼働していないデプロイメントでは <em>「デプロイは停止中か、すでに稼働していません。」</em> と表示され、ボタンは無効になります。この 2 つの条件では、トークンの削除も無効になります。</p>
+<p data-bai-block="350">マネージャーがまだネットワークエンドポイントを発行していない間、<code>アクセストークンを作成</code> ボタンは無効になり、ツールチップに <em>「ネットワークエンドポイントはまだ発行されていません。」</em> と表示されます。自分が所有していないデプロイメントでは <em>「アクセストークンを管理できるのはデプロイのオーナーのみです。」</em>、停止中またはすでに稼働していないデプロイメントでは <em>「デプロイは停止中か、すでに稼働していません。」</em> と表示され、ボタンは無効になります。この 2 つの条件では、トークンの削除も無効になります。</p>
 </blockquote>
-<p data-bai-block="352">トークンが発行されると <strong>トークン</strong> ダイアログが開き、トークンの値とコピーボタン、選択した有効期限が一度だけ表示されます。このダイアログから、または後で一覧からトークンをコピーできます。</p>
-<h4 data-bai-block="353" id="deployment-アクセストークン一覧">アクセストークン一覧<a class="hash-link" href="#deployment-アクセストークン一覧" aria-label="Direct link to アクセストークン一覧">#</a></h4>
-<p data-bai-block="354">カードには、このデプロイメントに発行されたすべてのアクセストークンがデフォルトでは新しい順に表示されます。</p>
+<p data-bai-block="351">トークンが発行されると <strong>トークン</strong> ダイアログが開き、トークンの値とコピーボタン、選択した有効期限が一度だけ表示されます。このダイアログから、または後で一覧からトークンをコピーできます。</p>
+<h4 data-bai-block="352" id="deployment-アクセストークン一覧">アクセストークン一覧<a class="hash-link" href="#deployment-アクセストークン一覧" aria-label="Direct link to アクセストークン一覧">#</a></h4>
+<p data-bai-block="353">カードには、このデプロイメントに発行されたすべてのアクセストークンがデフォルトでは新しい順に表示されます。</p>
 <ul>
-<li data-bai-block="355"><strong>トークン</strong>: トークンの値です。省略表示され、コピーボタンが付いています。同じセルの削除アイコンからトークンを削除できます。</li>
-<li data-bai-block="356"><strong>作成日時</strong>: トークンが発行された日時です。</li>
-<li data-bai-block="357"><strong>有効期限</strong>: トークンが失効する日時です。<strong>有効期限なし</strong> で作成したトークンは <code>2099年12月31日</code> と表示されます。</li>
+<li data-bai-block="354"><strong>トークン</strong>: トークンの値です。省略表示され、コピーボタンが付いています。同じセルの削除アイコンからトークンを削除できます。</li>
+<li data-bai-block="355"><strong>作成日時</strong>: トークンが発行された日時です。</li>
+<li data-bai-block="356"><strong>有効期限</strong>: トークンが失効する日時です。<strong>有効期限なし</strong> で作成したトークンは <code>2099年12月31日</code> と表示されます。</li>
 </ul>
-<p><figure data-bai-block="358" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>図 11.28</figcaption></figure>
+<p><figure data-bai-block="357" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>図 11.28</figcaption></figure>
 </p>
-<p data-bai-block="359">トークンは <code>Authorization</code> リクエストヘッダーで送信します。</p>
+<p data-bai-block="358">トークンは <code>Authorization</code> リクエストヘッダーで送信します。</p>
 <table>
 <thead>
-<tr data-bai-block="360">
+<tr data-bai-block="359">
 <th>Key</th>
 <th>Value</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="361">
+<tbody><tr data-bai-block="360">
 <td>Content-Type</td>
 <td>application/json</td>
 </tr>
-<tr data-bai-block="362">
+<tr data-bai-block="361">
 <td>Authorization</td>
 <td>BackendAI <code>&lt;token&gt;</code></td>
 </tr>
 </tbody></table>
-<h4 data-bai-block="363" id="deployment-アクセストークンの削除">アクセストークンの削除<a class="hash-link" href="#deployment-アクセストークンの削除" aria-label="Direct link to アクセストークンの削除">#</a></h4>
-<p data-bai-block="364">トークン行の削除アイコンをクリックします。<strong>アクセストークンを削除</strong> ダイアログで確認のために <code>削除</code> と入力する必要があり、入力した値が一致するまで OK ボタンは無効のままです。</p>
+<h4 data-bai-block="362" id="deployment-アクセストークンの削除">アクセストークンの削除<a class="hash-link" href="#deployment-アクセストークンの削除" aria-label="Direct link to アクセストークンの削除">#</a></h4>
+<p data-bai-block="363">トークン行の削除アイコンをクリックします。<strong>アクセストークンを削除</strong> ダイアログで確認のために <code>削除</code> と入力する必要があり、入力した値が一致するまで OK ボタンは無効のままです。</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="365" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="364" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="366">アクセストークンの削除は <strong>元に戻せず</strong>、即座に反映されます。そのトークンを使い続けているクライアントは認証に失敗するようになります。</p>
+<p data-bai-block="365">アクセストークンの削除は <strong>元に戻せず</strong>、即座に反映されます。そのトークンを使い続けているクライアントは認証に失敗するようになります。</p>
 </div></div>
 
 
-<h3 data-bai-block="367" id="deployment-デプロイの終了">デプロイの終了<a class="hash-link" href="#deployment-デプロイの終了" aria-label="Direct link to デプロイの終了">#</a></h3>
-<p data-bai-block="368">デプロイが不要になった場合は、終了することを推奨します。デプロイを終了するには、<strong>基本情報</strong> カードの <strong>その他</strong> メニューを開き、<strong>デプロイを削除</strong> を選択します。入力確認モーダルが表示されるため、デプロイ名を入力すると <strong>完全に削除</strong> ボタンが有効になります。終了したデプロイは <strong>破壊された</strong> フィルタービューに表示されます。</p>
-<p><figure data-bai-block="369" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 11.29</figcaption></figure>
+<h3 data-bai-block="366" id="deployment-デプロイの終了">デプロイの終了<a class="hash-link" href="#deployment-デプロイの終了" aria-label="Direct link to デプロイの終了">#</a></h3>
+<p data-bai-block="367">デプロイが不要になった場合は、終了することを推奨します。デプロイを終了するには、<strong>基本情報</strong> カードの <strong>その他</strong> メニューを開き、<strong>デプロイを削除</strong> を選択します。入力確認モーダルが表示されるため、デプロイ名を入力すると <strong>完全に削除</strong> ボタンが有効になります。終了したデプロイは <strong>破壊された</strong> フィルタービューに表示されます。</p>
+<p><figure data-bai-block="368" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 11.29</figcaption></figure>
 </p>
-<h2 data-bai-block="370" id="deployment-デプロイへのアクセス">デプロイへのアクセス<a class="hash-link" href="#deployment-デプロイへのアクセス" aria-label="Direct link to デプロイへのアクセス">#</a></h2>
-<p data-bai-block="371">デプロイへのアクセスを可能にするため、デプロイ URL をエンドユーザーと共有します。<strong>公開</strong> が有効の場合、デプロイ詳細ページの <strong>エンドポイントURL</strong> をそのまま共有できます。非公開デプロイの場合は、URL とアクセストークンを併せて共有します。</p>
-<h3 data-bai-block="372" id="deployment-apiリクエストの送信">APIリクエストの送信<a class="hash-link" href="#deployment-apiリクエストの送信" aria-label="Direct link to APIリクエストの送信">#</a></h3>
-<p data-bai-block="373">以下は、デプロイへのリクエスト送信が正しく機能しているかどうかを確認する <code>curl</code> コマンドの簡単な例です：</p>
-<div data-bai-block="374" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
+<h2 data-bai-block="369" id="deployment-デプロイへのアクセス">デプロイへのアクセス<a class="hash-link" href="#deployment-デプロイへのアクセス" aria-label="Direct link to デプロイへのアクセス">#</a></h2>
+<p data-bai-block="370">デプロイへのアクセスを可能にするため、デプロイ URL をエンドユーザーと共有します。<strong>公開</strong> が有効の場合、デプロイ詳細ページの <strong>エンドポイントURL</strong> をそのまま共有できます。非公開デプロイの場合は、URL とアクセストークンを併せて共有します。</p>
+<h3 data-bai-block="371" id="deployment-apiリクエストの送信">APIリクエストの送信<a class="hash-link" href="#deployment-apiリクエストの送信" aria-label="Direct link to APIリクエストの送信">#</a></h3>
+<p data-bai-block="372">以下は、デプロイへのリクエスト送信が正しく機能しているかどうかを確認する <code>curl</code> コマンドの簡単な例です：</p>
+<div data-bai-block="373" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
 <span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;model-service-endpoint>"</span></span>
 <span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> GET</span><span style="color:#79B8FF">    -H</span><span style="color:#9ECBFF"> "Authorization: BackendAI </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#9ECBFF">    "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
 <div class="admonition admonition-warning">
-<div data-bai-block="375" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="374" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="376">デフォルトでは、エンドユーザーはエンドポイントにアクセスできるネットワーク上にいる必要があります。
+<p data-bai-block="375">デフォルトでは、エンドユーザーはエンドポイントにアクセスできるネットワーク上にいる必要があります。
 サービスがクローズドネットワークで作成された場合、そのクローズドネットワーク内にアクセスできる
 エンドユーザーのみがサービスにアクセスできます。</p>
 </div></div>
 
 
-<h3 data-bai-block="377" id="deployment-llmチャットテスト">LLMチャットテスト<a class="hash-link" href="#deployment-llmチャットテスト" aria-label="Direct link to LLMチャットテスト">#</a></h3>
-<p data-bai-block="378">大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。
+<h3 data-bai-block="376" id="deployment-llmチャットテスト">LLMチャットテスト<a class="hash-link" href="#deployment-llmチャットテスト" aria-label="Direct link to LLMチャットテスト">#</a></h3>
+<p data-bai-block="377">大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。
 デプロイの準備が完了すると、デプロイ詳細ページ上部の <strong>デプロイの準備が完了しました</strong> バナーに <code>チャットでテスト</code> ボタンが表示されます。このボタンをクリックしてテストを開始します。</p>
-<p><figure data-bai-block="379" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>図 11.30</figcaption></figure>
+<p><figure data-bai-block="378" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>図 11.30</figcaption></figure>
 </p>
-<p data-bai-block="380">作成したモデルが自動的に選択されたChatページにリダイレクトされます。
+<p data-bai-block="379">作成したモデルが自動的に選択されたChatページにリダイレクトされます。
 Chatページで提供されるチャットインターフェースを使用して、LLMモデルをテストできます。
 チャット機能の詳細については、<a href="./chat.html#chat-page">Chatページ</a>を参照してください。</p>
-<p><figure data-bai-block="381" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 11.31</figcaption></figure>
+<p><figure data-bai-block="380" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 11.31</figcaption></figure>
 </p>
-<h4 data-bai-block="382" id="deployment-chat-ページでのトークン選択">Chat ページでのトークン選択<a class="hash-link" href="#deployment-chat-ページでのトークン選択" aria-label="Direct link to Chat ページでのトークン選択">#</a></h4>
-<p data-bai-block="383">Chat ページが Backend.AI のデプロイメントに接続している場合、トークン欄は単なるテキスト入力ではなく、そのデプロイメントのアクセストークン一覧を表示するセレクタになります。</p>
+<h4 data-bai-block="381" id="deployment-chat-ページでのトークン選択">Chat ページでのトークン選択<a class="hash-link" href="#deployment-chat-ページでのトークン選択" aria-label="Direct link to Chat ページでのトークン選択">#</a></h4>
+<p data-bai-block="382">Chat ページが Backend.AI のデプロイメントに接続している場合、トークン欄は単なるテキスト入力ではなく、そのデプロイメントのアクセストークン一覧を表示するセレクタになります。</p>
 <ul>
-<li data-bai-block="384">各選択肢にはトークンの <strong>末尾 6 文字</strong> がコードチップとして表示され、その横に有効期限（例: <code>~ 2026年8月26日</code>、<strong>有効期限なし</strong> で作成したトークンは <code>~ 2099年12月31日</code>）が表示されます。すべてのトークンは同じ JWT ヘッダーで始まるため、実際に区別できるのは末尾の部分です。選択肢にカーソルを合わせると、発行日時 → 有効期限の全体を確認できます。</li>
-<li data-bai-block="385"><strong>期限切れのトークンは表示されません。</strong> 有効なトークンのみが一覧に表示されます。</li>
-<li data-bai-block="386">欄が空の場合は、<strong>最後に作成された有効なトークン</strong> が自動的に選択されます。利用者が意図的に選択を解除した場合は、再び自動選択されることはありません。</li>
-<li data-bai-block="387">欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、そのデプロイメントのアクセストークン領域が開き、作業を中断せずに新しいトークンを発行できます。戻ると一覧が再読み込みされるため、作成したばかりのトークンをすぐに選択できます。</li>
+<li data-bai-block="383">各選択肢にはトークンの <strong>末尾 6 文字</strong> がコードチップとして表示され、その横に有効期限（例: <code>~ 2026年8月26日</code>、<strong>有効期限なし</strong> で作成したトークンは <code>~ 2099年12月31日</code>）が表示されます。すべてのトークンは同じ JWT ヘッダーで始まるため、実際に区別できるのは末尾の部分です。選択肢にカーソルを合わせると、発行日時 → 有効期限の全体を確認できます。</li>
+<li data-bai-block="384"><strong>期限切れのトークンは表示されません。</strong> 有効なトークンのみが一覧に表示されます。</li>
+<li data-bai-block="385">欄が空の場合は、<strong>最後に作成された有効なトークン</strong> が自動的に選択されます。利用者が意図的に選択を解除した場合は、再び自動選択されることはありません。</li>
+<li data-bai-block="386">欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、そのデプロイメントのアクセストークン領域が開き、作業を中断せずに新しいトークンを発行できます。戻ると一覧が再読み込みされるため、作成したばかりのトークンをすぐに選択できます。</li>
 </ul>
-<p data-bai-block="388">デプロイメントに有効なトークンが 1 つもない場合、セレクタは空になります。<a href="#generating-tokens">トークンの生成</a> を参照して先にトークンを作成してください。</p>
-<p><figure data-bai-block="389" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>図 11.32</figcaption></figure>
+<p data-bai-block="387">デプロイメントに有効なトークンが 1 つもない場合、セレクタは空になります。<a href="#generating-tokens">トークンの生成</a> を参照して先にトークンを作成してください。</p>
+<p><figure data-bai-block="388" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>図 11.32</figcaption></figure>
 </p>
-<p data-bai-block="390">API接続に問題が発生した場合、Chatページにモデル設定を手動で構成できるオプションが表示されます。
+<p data-bai-block="389">API接続に問題が発生した場合、Chatページにモデル設定を手動で構成できるオプションが表示されます。
 モデルを使用するには、以下の情報が必要です：</p>
 <ul>
-<li data-bai-block="391"><strong>ベースパス</strong>（オプション）: モデルが配置されているサーバーのベースURLです。
+<li data-bai-block="390"><strong>ベースパス</strong>（オプション）: モデルが配置されているサーバーのベースURLです。
 バージョン情報を含めてください。
 例えば、OpenAI APIを使用する場合は、<a href="https://api.openai.com/v1">https://api.openai.com/v1</a> を入力してください。</li>
-<li data-bai-block="392"><strong>トークン</strong>（オプション）: モデルサービスにアクセスするための認証キーです。トークンは
+<li data-bai-block="391"><strong>トークン</strong>（オプション）: モデルサービスにアクセスするための認証キーです。トークンは
 Backend.AIだけでなく、さまざまなサービスから生成できます。形式と生成プロセスは
 サービスによって異なる場合があります。詳細については、常に特定のサービスのガイドを参照してください。
 例えば、Backend.AIで生成されたサービスを使用する場合は、
 トークンの生成方法については<a href="#generating-tokens">トークンの生成</a>セクションを参照してください。</li>
 </ul>
-<p><figure data-bai-block="393" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 11.33</figcaption></figure>
+<p><figure data-bai-block="392" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 11.33</figcaption></figure>
 </p>
 <p><a id="model-store"></a></p>
-<h2 data-bai-block="394" id="deployment-モデルストア">モデルストア<a class="hash-link" href="#deployment-モデルストア" aria-label="Direct link to モデルストア">#</a></h2>
-<p data-bai-block="395">モデルストア（Model Store）は、事前構成されたモデルを閲覧、検索、デプロイできるカードベースのギャラリーを提供します。サイドバーメニューからモデルストアにアクセスできます。</p>
-<p><figure data-bai-block="396" class="doc-figure"><img src="./images/model_store_page_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.34</figcaption></figure>
+<h2 data-bai-block="393" id="deployment-モデルストア">モデルストア<a class="hash-link" href="#deployment-モデルストア" aria-label="Direct link to モデルストア">#</a></h2>
+<p data-bai-block="394">モデルストア（Model Store）は、事前構成されたモデルを閲覧、検索、デプロイできるカードベースのギャラリーを提供します。サイドバーメニューからモデルストアにアクセスできます。</p>
+<p><figure data-bai-block="395" class="doc-figure"><img src="./images/model_store_page_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 11.34</figcaption></figure>
 </p>
-<h3 data-bai-block="397" id="deployment-モデルの閲覧と検索">モデルの閲覧と検索<a class="hash-link" href="#deployment-モデルの閲覧と検索" aria-label="Direct link to モデルの閲覧と検索">#</a></h3>
-<p data-bai-block="398">ページ上部にはフィルターと並べ替えのレイアウトが使用されています：</p>
+<h3 data-bai-block="396" id="deployment-モデルの閲覧と検索">モデルの閲覧と検索<a class="hash-link" href="#deployment-モデルの閲覧と検索" aria-label="Direct link to モデルの閲覧と検索">#</a></h3>
+<p data-bai-block="397">ページ上部にはフィルターと並べ替えのレイアウトが使用されています：</p>
 <ul>
-<li data-bai-block="399"><p><strong>プロパティフィルターバー</strong>: 条件を 1 つ以上追加してカード一覧を絞り込みます。使用できるプロパティは 2 つです。</p>
+<li data-bai-block="398"><p><strong>プロパティフィルターバー</strong>: 条件を 1 つ以上追加してカード一覧を絞り込みます。使用できるプロパティは 2 つです。</p>
 <ul>
-<li data-bai-block="400"><strong>モデル名</strong>: 名前でモデルカードを検索します。</li>
-<li data-bai-block="401"><strong>ストレージホスト</strong>: モデルフォルダーが置かれているストレージホストでカードを絞り込みます。ホスト名を入力する代わりに、サーバに登録されたストレージホストのドロップダウンから選択します。選択した時点でフィルター条件として確定します。そのホストだけを表示するには <code>equals</code>、そのホストを除外するには <code>not equals</code> 演算子を使用します。</li>
+<li data-bai-block="399"><strong>モデル名</strong>: 名前でモデルカードを検索します。</li>
+<li data-bai-block="400"><strong>ストレージホスト</strong>: モデルフォルダーが置かれているストレージホストでカードを絞り込みます。ホスト名を入力する代わりに、サーバに登録されたストレージホストのドロップダウンから選択します。選択した時点でフィルター条件として確定します。そのホストだけを表示するには <code>equals</code>、そのホストを除外するには <code>not equals</code> 演算子を使用します。</li>
 </ul>
 </li>
-<li data-bai-block="402"><p><strong>並べ替え（Sort）</strong>: 結果の並び順を選択します。使用可能なオプションは、<code>名前 (A→Z)</code>、<code>名前 (Z→A)</code>、<code>古い順</code>、<code>新しい順</code> です。</p>
+<li data-bai-block="401"><p><strong>並べ替え（Sort）</strong>: 結果の並び順を選択します。使用可能なオプションは、<code>名前 (A→Z)</code>、<code>名前 (Z→A)</code>、<code>古い順</code>、<code>新しい順</code> です。</p>
 </li>
-<li data-bai-block="403"><p><strong>更新（Refresh）</strong>: 更新ボタンをクリックしてカード一覧を再読み込みします。</p>
+<li data-bai-block="402"><p><strong>更新（Refresh）</strong>: 更新ボタンをクリックしてカード一覧を再読み込みします。</p>
 <p> ホスト名を入力せずに一覧から選択するため、ホスト名の打ち間違いによって結果が空になることがありません。条件は <code>AND</code> で結合されるので、名前の条件とストレージホストの条件を組み合わせられます。</p>
 </li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="404" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="403" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="405">モデル一覧は現在のドメインの MODEL_STORE プロジェクトに自動的にスコープされます。個別のドメインフィルターはありません。このページに表示されるすべてのカードは、すでにあなたのドメインに属しています。</p>
+<p data-bai-block="404">モデル一覧は現在のドメインの MODEL_STORE プロジェクトに自動的にスコープされます。個別のドメインフィルターはありません。このページに表示されるすべてのカードは、すでにあなたのドメインに属しています。</p>
 </div></div>
 
 
-<p data-bai-block="406">各カードには、モデルブランドのアイコン、タイトル（タイトルが設定されていない場合は名前）、タスクタグ、相対作成時刻、およびアイコン付きの著者（Author）が表示されます。現在のプロジェクトに<strong>互換性のあるプリセットがない</strong>カードは不透明度 50 % で表示されます。そのようなカードを開いて詳細を表示することは可能ですが、<code>デプロイ（Deploy）</code> ボタンは無効化され、ドロワーに <strong>互換性のあるプリセットがありません。このモデルはデプロイできません。</strong> というエラーアラートが表示されます。</p>
-<p data-bai-block="407">サーバーで <code>MODEL_STORE</code> プロジェクトが設定されていない場合、ページには管理者に問い合わせるようにとの案内とともに <em>モデルストアプロジェクトが見つかりません</em> というメッセージが表示されます。フィルターに一致するモデルカードがない場合は <em>モデルが見つかりません</em> と表示されます。</p>
-<p data-bai-block="408">一覧はページ下部でページネーションされます。ページサイズは <code>10</code>、<code>20</code>、<code>50</code> 件の中から変更できます。</p>
-<h3 data-bai-block="409" id="deployment-モデルカードの詳細">モデルカードの詳細<a class="hash-link" href="#deployment-モデルカードの詳細" aria-label="Direct link to モデルカードの詳細">#</a></h3>
-<p data-bai-block="410">カードをクリックすると、ページの右側にモデルカードのドロワーが開きます。ドロワーの上部にはモデルのタイトルと説明が表示され、次にタスク、カテゴリ、ラベル、ライセンスのタグが続き、その後に次の項目を含む詳細一覧が表示されます：</p>
+<p data-bai-block="405">各カードには、モデルブランドのアイコン、タイトル（タイトルが設定されていない場合は名前）、タスクタグ、相対作成時刻、およびアイコン付きの著者（Author）が表示されます。現在のプロジェクトに<strong>互換性のあるプリセットがない</strong>カードは不透明度 50 % で表示されます。そのようなカードを開いて詳細を表示することは可能ですが、<code>デプロイ（Deploy）</code> ボタンは無効化され、ドロワーに <strong>互換性のあるプリセットがありません。このモデルはデプロイできません。</strong> というエラーアラートが表示されます。</p>
+<p data-bai-block="406">サーバーで <code>MODEL_STORE</code> プロジェクトが設定されていない場合、ページには管理者に問い合わせるようにとの案内とともに <em>モデルストアプロジェクトが見つかりません</em> というメッセージが表示されます。フィルターに一致するモデルカードがない場合は <em>モデルが見つかりません</em> と表示されます。</p>
+<p data-bai-block="407">一覧はページ下部でページネーションされます。ページサイズは <code>10</code>、<code>20</code>、<code>50</code> 件の中から変更できます。</p>
+<h3 data-bai-block="408" id="deployment-モデルカードの詳細">モデルカードの詳細<a class="hash-link" href="#deployment-モデルカードの詳細" aria-label="Direct link to モデルカードの詳細">#</a></h3>
+<p data-bai-block="409">カードをクリックすると、ページの右側にモデルカードのドロワーが開きます。ドロワーの上部にはモデルのタイトルと説明が表示され、次にタスク、カテゴリ、ラベル、ライセンスのタグが続き、その後に次の項目を含む詳細一覧が表示されます：</p>
 <ul>
-<li data-bai-block="411"><strong>著者（Author）</strong></li>
-<li data-bai-block="412"><strong>アーキテクチャ（Architecture）</strong></li>
-<li data-bai-block="413"><strong>フレームワーク（Framework）</strong>（各フレームワークはアイコン付きで表示）</li>
-<li data-bai-block="414"><strong>バージョン（Version）</strong></li>
-<li data-bai-block="415"><strong>作成日時（Created）</strong> および <strong>最終更新日時（Last Modified）</strong> のタイムスタンプ</li>
-<li data-bai-block="416"><strong>モデルフォルダ（Model Folder）</strong>: モデルストレージフォルダのフォルダエクスプローラを開くクリック可能なリンク</li>
-<li data-bai-block="417"><strong>最小リソース（Min Resource）</strong>: 最小リソース要件（CPU、メモリ、GPU）</li>
+<li data-bai-block="410"><strong>著者（Author）</strong></li>
+<li data-bai-block="411"><strong>アーキテクチャ（Architecture）</strong></li>
+<li data-bai-block="412"><strong>フレームワーク（Framework）</strong>（各フレームワークはアイコン付きで表示）</li>
+<li data-bai-block="413"><strong>バージョン（Version）</strong></li>
+<li data-bai-block="414"><strong>作成日時（Created）</strong> および <strong>最終更新日時（Last Modified）</strong> のタイムスタンプ</li>
+<li data-bai-block="415"><strong>モデルフォルダ（Model Folder）</strong>: モデルストレージフォルダのフォルダエクスプローラを開くクリック可能なリンク</li>
+<li data-bai-block="416"><strong>最小リソース（Min Resource）</strong>: 最小リソース要件（CPU、メモリ、GPU）</li>
 </ul>
-<p data-bai-block="418">モデルカードに README が含まれている場合は、ドロワーの下部に <code>README.md</code> カードとしてレンダリングされます。</p>
-<p><figure data-bai-block="419" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 11.35</figcaption></figure>
+<p data-bai-block="417">モデルカードに README が含まれている場合は、ドロワーの下部に <code>README.md</code> カードとしてレンダリングされます。</p>
+<p><figure data-bai-block="418" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 11.35</figcaption></figure>
 </p>
-<h3 data-bai-block="420" id="deployment-モデルのデプロイ">モデルのデプロイ<a class="hash-link" href="#deployment-モデルのデプロイ" aria-label="Direct link to モデルのデプロイ">#</a></h3>
-<p data-bai-block="421">ドロワーヘッダーの <code>デプロイ（Deploy）</code> ボタンをクリックすると、モデルがサービスとしてデプロイされます。デプロイフローは次の 2 通りのいずれかで動作します：</p>
+<h3 data-bai-block="419" id="deployment-モデルのデプロイ">モデルのデプロイ<a class="hash-link" href="#deployment-モデルのデプロイ" aria-label="Direct link to モデルのデプロイ">#</a></h3>
+<p data-bai-block="420">ドロワーヘッダーの <code>デプロイ（Deploy）</code> ボタンをクリックすると、モデルがサービスとしてデプロイされます。デプロイフローは次の 2 通りのいずれかで動作します：</p>
 <ul>
-<li data-bai-block="422"><p><strong>自動デプロイ</strong>: モデルに使用可能なプリセットがちょうど 1 つあり、現在のプロジェクトにアクセス可能なリソースグループがちょうど 1 つある場合、モーダルを表示せずにデプロイが静かに作成されます。エンドポイントがクエリ可能になった後、そのデプロイ詳細ページに遷移します。</p>
+<li data-bai-block="421"><p><strong>自動デプロイ</strong>: モデルに使用可能なプリセットがちょうど 1 つあり、現在のプロジェクトにアクセス可能なリソースグループがちょうど 1 つある場合、モーダルを表示せずにデプロイが静かに作成されます。エンドポイントがクエリ可能になった後、そのデプロイ詳細ページに遷移します。</p>
 </li>
-<li data-bai-block="423"><p><strong>モデルのデプロイモーダル（Deploy Model）</strong>: それ以外の場合、モデルのデプロイモーダルが次の必須フィールドとともに開きます。</p>
+<li data-bai-block="422"><p><strong>モデルのデプロイモーダル（Deploy Model）</strong>: それ以外の場合、モデルのデプロイモーダルが次の必須フィールドとともに開きます。</p>
 <ul>
-<li data-bai-block="424"><strong>プリセット（Preset）</strong>: 使用可能なリソースプリセットのグループ化されたドロップダウンです。プリセットが複数のランタイムバリアントにまたがる場合、オプションはランタイムバリアント名ごとにグループ化されます。それ以外の場合は、フラットなリストとして表示されます。</li>
-<li data-bai-block="425"><strong>リソースグループ（Resource Group）</strong>: サービスが実行されるリソースグループです。</li>
+<li data-bai-block="423"><strong>プリセット（Preset）</strong>: 使用可能なリソースプリセットのグループ化されたドロップダウンです。プリセットが複数のランタイムバリアントにまたがる場合、オプションはランタイムバリアント名ごとにグループ化されます。それ以外の場合は、フラットなリストとして表示されます。</li>
+<li data-bai-block="424"><strong>リソースグループ（Resource Group）</strong>: サービスが実行されるリソースグループです。</li>
 </ul>
 <p> モーダルの <code>デプロイ（Deploy）</code> ボタンをクリックしてデプロイを開始します。モデルがデプロイされたことを確認する成功トーストが表示され、デプロイ詳細ページに遷移します。</p>
 </li>
 </ul>
-<p><figure data-bai-block="426" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 11.36</figcaption></figure>
+<p><figure data-bai-block="425" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 11.36</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="427" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="426" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="428">選択したモデルに現在のプロジェクトと互換性のあるプリセットがない場合、ドロワーの
+<p data-bai-block="427">選択したモデルに現在のプロジェクトと互換性のあるプリセットがない場合、ドロワーの
 <code>デプロイ（Deploy）</code> ボタンは無効化され、互換性のあるプリセットが利用可能になるまで
 デプロイはブロックされます。</p>
 </div></div>
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="429" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="428" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="430">現在のプロジェクトにデプロイを実行できるリソースグループが割り当てられていない
+<p data-bai-block="429">現在のプロジェクトにデプロイを実行できるリソースグループが割り当てられていない
 場合（SFTP専用のリソースグループは対象外）、ドロワーの <code>デプロイ（Deploy）</code> ボタンは
 無効化され、マウスを重ねると「このプロジェクトに割り当てられたリソースグループがない
 ため、使用できません。」と表示されます。管理者にプロジェクトへのリソースグループの
