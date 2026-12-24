@@ -14,7 +14,8 @@ trap 'rm -rf "$logs"' EXIT
 
 node_modules/.bin/tsc -p tsconfig.e2e.json > "$logs/types" 2>&1 &
 types=$!
-node_modules/.bin/playwright test --list > "$logs/playwright" 2>&1 &
+# The configured html reporter would empty playwright-report/ even here.
+node_modules/.bin/playwright test --list --reporter=list > "$logs/playwright" 2>&1 &
 playwright=$!
 node_modules/.bin/e2e list > "$logs/agent" 2>&1 &
 agent=$!
