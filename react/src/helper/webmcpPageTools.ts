@@ -248,7 +248,6 @@ export const createCurrentItemTool = ({
  * `bai_get_current_<noun>` while the caller is mounted.
  */
 export const usePageReadTools = (config: PageReadToolsConfig): void => {
-  'use memo';
   const { search } = useLocation();
 
   // After a `bai_navigate` the router's search can move first while nuqs state,

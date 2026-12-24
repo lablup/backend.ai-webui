@@ -26,7 +26,6 @@ export interface BAIDeploymentOwnerInfoProps {
 const BAIDeploymentOwnerInfo: React.FC<BAIDeploymentOwnerInfoProps> = ({
   deploymentFrgmt,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const deployment = useFragment(

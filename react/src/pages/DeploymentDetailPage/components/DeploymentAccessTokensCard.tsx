@@ -83,7 +83,6 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
   cardRef,
   ...controlledModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -318,7 +317,6 @@ const DeploymentAccessTokensTable: React.FC<
   deleteDisabled,
   onAfterDelete,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -560,7 +558,6 @@ const DayjsDateTimeInput: React.FC<{
   onChange?: (value: dayjs.Dayjs | undefined) => void;
   label: string;
 }> = ({ value, onChange, label }) => {
-  'use memo';
   return (
     <BAIDateTimeInput
       aria-label={label}
@@ -592,7 +589,6 @@ const CreateAccessTokenModal: React.FC<CreateAccessTokenModalProps> = ({
   afterOpenChange,
   afterClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [form] = Form.useForm<CreateAccessTokenFormValues>();
 

@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Vui lòng nhập cả registry và dự án.",
     "Project": "Dự án",
     "ProjectCreated": "Dự án đã được tạo.",
+    "ProjectCreatedWithoutResourceGroups": "Dự án đã được tạo nhưng các nhóm tài nguyên của dự án chưa được lưu.",
     "ProjectResourcePolicy": "Chính sách tài nguyên",
     "ProjectUpdated": "Dự án đã được cập nhật.",
     "Registry": "Kho lưu trữ",

@@ -28,7 +28,6 @@ const BAIDoubleToken: React.FC<BAIDoubleTokenProps> = ({
   highlightKeyword,
   ...props
 }) => {
-  'use memo';
   return (
     <DoubleToken
       {...props}

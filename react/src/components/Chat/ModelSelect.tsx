@@ -17,8 +17,6 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
   deploymentName,
   ...selectProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const modelOptions = _.map(models, ({ name }) => ({

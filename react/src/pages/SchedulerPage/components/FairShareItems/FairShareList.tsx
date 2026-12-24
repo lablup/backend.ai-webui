@@ -43,8 +43,6 @@ type StepItem = {
 };
 
 const FairShareList: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [stepQueryParams, setStepQueryParams] = useQueryStates(

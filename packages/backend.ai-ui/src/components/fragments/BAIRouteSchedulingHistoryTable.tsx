@@ -33,7 +33,6 @@ const BAIRouteSchedulingHistoryTable = ({
   onExpandModeChange,
   ...rest
 }: BAIRouteSchedulingHistoryTableProps) => {
-  'use memo';
   const histories = useFragment(
     graphql`
       fragment BAIRouteSchedulingHistoryTableFragment on RouteHistory

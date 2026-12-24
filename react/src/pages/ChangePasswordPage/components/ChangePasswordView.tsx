@@ -41,8 +41,6 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
   apiEndpoint,
   active,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { token } = useTheme();

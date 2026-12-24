@@ -49,7 +49,6 @@ const BAIEntityLabelTokens: React.FC<BAIEntityLabelTokensProps> = ({
   stopRowClick = false,
   fallback = null,
 }) => {
-  'use memo';
   const entityLabels = useFragment(
     graphql`
       fragment BAIEntityLabelTokensFragment on EntityLabelConnection {

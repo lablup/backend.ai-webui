@@ -26,7 +26,6 @@ interface Props {
 }
 
 const UserResourcePolicySelect: React.FC<Props> = (selectProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { user_resource_policies } =
     useLazyLoadQuery<UserResourcePolicySelectQuery>(

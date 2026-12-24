@@ -44,7 +44,6 @@ const FailureCauses: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ scope, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const actionLabel = useAuditLogActionLabel();
   const filter = failuresWithin(timeRange);
@@ -200,7 +199,6 @@ const TopFailureCausesPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.TopFailureCauses'),

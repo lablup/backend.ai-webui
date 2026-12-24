@@ -36,7 +36,6 @@ const ResourceCountPanel: React.FC<ResourceTablePanelProps> = ({
   onEdit,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const title = resolvePanelTitle(descriptor, t);
@@ -63,7 +62,6 @@ export const ResourceCountContent: React.FC<{
   descriptor: PanelDescriptor;
   fetchKey?: string;
 }> = ({ descriptor, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
   const auditScope = useAuditLogQueryScope(descriptor.resourceType);

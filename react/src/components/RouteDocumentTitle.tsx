@@ -13,7 +13,6 @@ import { useEffect } from 'react';
  * or for the error screen shown in its place.
  */
 const RouteDocumentTitle: React.FC = () => {
-  'use memo';
   const routeLabel = useCurrentRouteLabel();
   const routeErrorScreen = useAtomValue(routeErrorScreenAtom);
   const label = routeErrorScreen?.label ?? routeLabel;

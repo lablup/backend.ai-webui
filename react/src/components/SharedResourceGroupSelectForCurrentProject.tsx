@@ -28,7 +28,6 @@ interface SharedResourceGroupSelectForCurrentProjectProps {
 const SharedResourceGroupSelectForCurrentProject: React.FC<
   SharedResourceGroupSelectForCurrentProjectProps
 > = ({ isLoading, onChangeInTransition }) => {
-  'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
   const [currentResourceGroup, setCurrentResourceGroup] =

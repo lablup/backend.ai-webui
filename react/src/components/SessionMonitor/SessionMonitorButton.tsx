@@ -34,7 +34,6 @@ interface SessionMonitorButtonProps {
 }
 
 const Separator: React.FC = () => {
-  'use memo';
   return (
     <span
       aria-hidden
@@ -50,7 +49,6 @@ const Separator: React.FC = () => {
 
 /** A chip item and its leading separator, kept together when the line wraps. */
 const ChipItem: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="center" gap="xs">
       <Separator />
@@ -66,7 +64,6 @@ const ChipItem: React.FC<{ children: React.ReactNode }> = ({ children }) => {
  * thing here, a deadline under 30 minutes, so the chip carries no status dot.
  */
 const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
-  'use memo';
   const { t } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const [chipItems] = useBAISettingUserState('session_monitor_chip_items');

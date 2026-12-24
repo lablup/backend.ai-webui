@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 
 /** The popover's "my usage against my limit" bars, one per resource slot. */
 const SessionMonitorResourceUsage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const fetchKey = useAtomValue(sessionMonitorFetchKeyAtom);

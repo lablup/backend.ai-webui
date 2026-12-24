@@ -71,7 +71,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   total,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 

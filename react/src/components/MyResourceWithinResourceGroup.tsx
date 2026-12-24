@@ -38,7 +38,6 @@ interface MyResourceWithinResourceGroupProps extends BAIFlexProps {
 const MyResourceWithinResourceGroup: React.FC<
   MyResourceWithinResourceGroupProps
 > = ({ fetchKey, refetching, hideRefreshButton, extra, ...props }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
@@ -141,7 +140,6 @@ const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
 const MyResourceWithinResourceGroupStatistics: React.FC<{
   fetchKey: string;
 }> = ({ fetchKey }) => {
-  'use memo';
   const currentProject = useCurrentProjectValue();
   const currentResourceGroup = useCurrentResourceGroupValue();
   if (!currentProject.id) {

@@ -26,7 +26,6 @@ const migratingKeys = new Set<SessionHistoryKey>();
  * act-as tab uses only the target's `userConfig`: that localStorage is the super admin's.
  */
 const useSessionHistoryStore = (key: SessionHistoryKey) => {
-  'use memo';
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const [serverValue, setServerValue, , userConfigStatus] = useMyAppConfig<
@@ -87,7 +86,6 @@ const useSessionHistoryStore = (key: SessionHistoryKey) => {
 };
 
 export const useRecentSessionHistory = () => {
-  'use memo';
   const [recentSessions, setRecentSessionHistory] = useSessionHistoryStore(
     'recentSessionHistory',
   );
@@ -146,7 +144,6 @@ export const useRecentSessionHistory = () => {
 };
 
 export const usePinnedSessionHistory = () => {
-  'use memo';
   const [pinnedSessionHistory, setPinnedSessionHistory] =
     useSessionHistoryStore('pinnedSessionHistory');
   const [recentSessionHistory] = useSessionHistoryStore('recentSessionHistory');

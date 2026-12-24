@@ -59,7 +59,6 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (project === null) {
@@ -118,8 +117,6 @@ const SFTPServerButtonWithProject: React.FC<
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
-
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { message, modal } = App.useApp();

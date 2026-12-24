@@ -44,7 +44,6 @@ const InputNumberWithUnit: React.FC<InputNumberWithUnitProps> = ({
   precision,
   ...props
 }) => {
-  'use memo';
   return (
     <BAINumberInput
       width="100%"
@@ -66,7 +65,6 @@ export const ResourceSlotRow: React.FC<{
   resourceSlotTypes: ReadonlyArray<ResourceSlotTypeInfo>;
   onRemove: () => void;
 }> = ({ listItemName, restField, resourceSlotTypes, onRemove }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const selectedSlotName = Form.useWatch([
@@ -143,7 +141,6 @@ export const FixedResourceSlotField: React.FC<{
   resourceSlotTypes: ReadonlyArray<ResourceSlotTypeInfo>;
   required?: boolean;
 }> = ({ slotName, resourceSlotTypes, required = true }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const slotType = resourceSlotTypes.find((s) => s.slotName === slotName);
@@ -171,6 +168,7 @@ export const FixedResourceSlotField: React.FC<{
           rules={[{ required, message: '' }]}
         >
           <BAIDynamicUnitInputNumber
+            aria-label={slotType?.displayName ?? slotName.toUpperCase()}
             defaultUnit="g"
             style={{ width: '100%' }}
           />

@@ -33,7 +33,6 @@ interface DeploymentCurrentRevisionTabProps {
 const DeploymentCurrentRevisionTab: React.FC<
   DeploymentCurrentRevisionTabProps
 > = ({ deploymentFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

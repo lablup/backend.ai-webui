@@ -231,7 +231,6 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
 // use. `isMissingIncludingSFTP`: it has no SFTP one either (a regular user's list
 // leaves private groups out). All flags stay false after a failed request.
 export const useResourceGroupStatusForCurrentProject = () => {
-  'use memo';
   useSuspendedBackendaiClient();
   const currentProject = useCurrentProjectValue();
   const resourceGroups = useAtomValue(
@@ -253,7 +252,6 @@ export const useResourceGroupStatusForCurrentProject = () => {
 };
 
 export const useSetCurrentProject = () => {
-  'use memo';
   const set = useSetAtom(currentProjectAtom);
   const baiClient = useSuspendedBackendaiClient();
   const { writeRecentProjectGroup } = useRecentProjectGroup();

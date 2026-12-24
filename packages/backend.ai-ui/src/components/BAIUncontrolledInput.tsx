@@ -30,7 +30,6 @@ const BAIUncontrolledInput: React.FC<BAIUncontrolledInputProps> = ({
   status,
   ...uncontrolledInputProps
 }) => {
-  'use memo';
   return (
     <UncontrolledInput
       {...uncontrolledInputProps}

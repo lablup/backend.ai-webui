@@ -41,8 +41,6 @@ import { VALID_MENU_KEYS } from './useWebUIMenuItems';
 export function useWebServerConfigDiagnostics(
   _fetchKey?: string,
 ): DiagnosticResult[] {
-  'use memo';
-
   const baiClient = useSuspendedBackendaiClient();
   const rawConfig = useRawConfig();
   const fileConfig = rawConfig

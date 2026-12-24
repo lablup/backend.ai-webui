@@ -120,7 +120,6 @@ const OfficeSlot: React.FC<{ figure: BAICrowdFigure; s: number }> = ({
   figure,
   s,
 }) => {
-  'use memo';
   const tier = resourceTierFor(figure.resourceShare);
   const sized: SizedTier = tier === 'unknown' ? 'small' : tier;
   const [fpW, fpH] = FOOTPRINT[sized];
@@ -222,7 +221,6 @@ const QueueSlot: React.FC<{
   position: number;
   s: number;
 }> = ({ figure, position, s }) => {
-  'use memo';
   const char: Point = {
     left: QUEUE_SLOT.w / 2 - CHAR_FOOT[0],
     top: QUEUE_SLOT.h - 4 - CHAR_FOOT[1],
@@ -272,7 +270,6 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
   style,
   ...divProps
 }) => {
-  'use memo';
   const labels = useSceneLabels();
   const s = pixelScale;
   const { finderKey, setFinderKey, matches } = useSceneFinder({

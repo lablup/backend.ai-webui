@@ -36,7 +36,6 @@ interface ResourceGroupDefaultDeploymentOptionsModalProps extends Omit<
 const ResourceGroupDefaultDeploymentOptionsModal: React.FC<
   ResourceGroupDefaultDeploymentOptionsModalProps
 > = ({ queryRef, resourceGroupFrgmt, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<FormValues>>(null);

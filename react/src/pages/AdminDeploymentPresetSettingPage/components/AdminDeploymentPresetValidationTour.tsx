@@ -32,7 +32,6 @@ const PresetValidationTour: React.FC<PresetValidationTourProps> = ({
   open,
   onClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [hasOpened, setHasOpened] = useBAISettingUserState(
     'has_opened_tour_deployment_preset_validation',

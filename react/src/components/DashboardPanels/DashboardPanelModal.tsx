@@ -119,7 +119,6 @@ const AuditLogConditionFilter: React.FC<ConditionFilterProps> = ({
   source,
   ...filterProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const data = useLazyLoadQuery<DashboardPanelModalEntityTypesQuery>(
     graphql`
@@ -151,7 +150,6 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
   source,
   ...filterProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return source === 'auditLog' ? (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
@@ -184,7 +182,6 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
   onSubmit,
   afterClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<PanelFormValues>();

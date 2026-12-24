@@ -87,7 +87,6 @@ const BAITabs: React.FC<BAITabsProps> = ({
   type = 'card',
   tabBarExtraContent,
 }) => {
-  'use memo';
   // antd supports BOTH controlled (`activeKey`) and uncontrolled
   // (`defaultActiveKey`) usage; Astryx's TabList is controlled-only.
   const [uncontrolledKey, setUncontrolledKey] = React.useState(

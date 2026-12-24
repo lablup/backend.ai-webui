@@ -47,7 +47,6 @@ const ResourceUsageStatistics: React.FC<{
   /** A line under a slot's statistic, keyed by its resource type (`mem`, `cuda.device`, …). */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ rows, notesOf }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   if (rows.length === 0) {

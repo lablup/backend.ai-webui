@@ -19,7 +19,6 @@ import { Outlet } from 'react-router-dom';
  * `ProjectScopeLayout` can show the merged "not found or no access" state.
  */
 const RouteAccessGuard = () => {
-  'use memo';
   const decision = useRouteAccessDecision();
 
   if (decision === 'unauthorized') {

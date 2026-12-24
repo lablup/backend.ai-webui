@@ -21,7 +21,6 @@ interface ResourceGroupOptionsSectionProps {
 const ResourceGroupOptionsSection: React.FC<
   ResourceGroupOptionsSectionProps
 > = ({ title, onEdit, children }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIFlex

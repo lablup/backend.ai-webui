@@ -101,8 +101,6 @@ export const useCSVExport = (
   nodeKey: SupportedNodeKeys,
   { scope = 'admin' }: { scope?: CSVExportScope } = {},
 ) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const { getErrorMessage } = useErrorMessageResolver();

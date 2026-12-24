@@ -33,16 +33,15 @@ interface GeneratedKeypairListModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
-  keypairFragment: GeneratedKeypairListModalFragment$key;
+  keypairsFrgmt: GeneratedKeypairListModalFragment$key;
   onRequestClose: () => void;
 }
 
 const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
-  keypairFragment,
+  keypairsFrgmt,
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const keypairData = useFragment(
     graphql`
@@ -59,7 +58,7 @@ const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
         }
       }
     `,
-    keypairFragment,
+    keypairsFrgmt,
   );
 
   const handleDownload = () => {

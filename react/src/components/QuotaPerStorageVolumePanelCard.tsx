@@ -53,7 +53,6 @@ interface QuotaScopeContentProps {
 const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
   selectedVolumeInfo,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const currentProject = useCurrentProjectValue();
@@ -226,7 +225,6 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
 const QuotaPerStorageVolumePanelCard: React.FC<
   QuotaPerStorageVolumePanelCardProps
 > = ({ defaultVolumeInfo }) => {
-  'use memo';
   const [selectedVolumeInfo, setSelectedVolumeInfo] = useState<
     VolumeInfo | undefined
   >(defaultVolumeInfo);

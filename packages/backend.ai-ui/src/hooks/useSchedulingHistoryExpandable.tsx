@@ -101,7 +101,6 @@ export const useSchedulingHistoryExpandable = <
     isExpandable?: (record: T) => boolean;
   },
 ): UseSchedulingHistoryExpandableResult => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const mode = options?.mode ?? DEFAULT_SCHEDULING_HISTORY_EXPAND_MODE;

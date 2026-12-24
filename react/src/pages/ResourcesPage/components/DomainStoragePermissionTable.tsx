@@ -61,7 +61,6 @@ const DomainStoragePermissionTable: React.FC<
   onSaved,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [isEditing, setIsEditing] = useState<boolean>(false);

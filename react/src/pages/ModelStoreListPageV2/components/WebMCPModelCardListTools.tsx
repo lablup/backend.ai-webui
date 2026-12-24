@@ -39,7 +39,6 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
   pending,
   viewParams,
 }) => {
-  'use memo';
   const { pathname, search } = useLocation();
 
   const modelCards = useFragment(
@@ -100,7 +99,6 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
 const WebMCPModelCardListTools: React.FC<WebMCPModelCardListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <ModelCardListToolsRegistrar {...props} /> : null;
 };

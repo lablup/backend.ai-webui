@@ -54,7 +54,6 @@ export interface WebUIMenuCatalogEntry {
  * lists all of it. Ordered as the sidebar.
  */
 export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const user = { color: token('--color-accent') };

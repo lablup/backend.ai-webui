@@ -172,8 +172,6 @@ const migrateLegacy = (
 };
 
 export const useAIAgent = () => {
-  'use memo';
-
   const [key, checkUpdate] = useUpdatableState('first');
 
   const [extraAgents, setExtraAgents] =

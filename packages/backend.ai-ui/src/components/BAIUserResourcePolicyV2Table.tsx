@@ -71,7 +71,6 @@ const BAIUserResourcePolicyV2Table = ({
   onChangeOrder,
   ...tableProps
 }: BAIUserResourcePolicyV2TableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const userResourcePolicies =

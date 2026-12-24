@@ -78,7 +78,6 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
   unitType,
   height = 200,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
 
@@ -176,7 +175,6 @@ interface AllocationHistoryStatisticsProps {
 const AllocationHistoryStatistics: React.FC<
   AllocationHistoryStatisticsProps
 > = ({ period, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const { data } = useUserUsageStats({
     fetchKey,

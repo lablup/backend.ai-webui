@@ -33,7 +33,6 @@ vi.mock('react-i18next', () => ({
 }));
 
 const TestRenderer: React.FC<{ showTooltip?: boolean }> = ({ showTooltip }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionStatusBadgeTestQuery>(
     graphql`
       query SessionStatusBadgeTestQuery($id: GlobalIDField!)

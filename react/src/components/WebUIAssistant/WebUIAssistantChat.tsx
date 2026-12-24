@@ -242,7 +242,6 @@ const ToolCallDetail: React.FC<{
   input?: unknown;
   output?: unknown;
 }> = ({ summary, input, output }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
@@ -274,7 +273,6 @@ const ToolCallDetail: React.FC<{
 };
 
 const CopyMessageButton: React.FC<{ text: string }> = ({ text }) => {
-  'use memo';
   const { t } = useTranslation();
   const { copy, isCopied } = useClipboard({
     announce: t('webuiAssistant.MessageCopied'),
@@ -329,8 +327,6 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   parameters,
   composerActions,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const location = useWebUILocation();
   // Set while a dashboard page is open: requests that change the board go to its agent.

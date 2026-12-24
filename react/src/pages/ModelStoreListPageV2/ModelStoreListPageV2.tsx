@@ -100,8 +100,6 @@ const ModelCardV2Card: React.FC<{
   searchKeyword?: string;
   onClick?: () => void;
 }> = ({ modelCardV2Frgmt, searchKeyword, onClick }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -224,8 +222,6 @@ const ModelCardV2Grid: React.FC<{
   pending,
   viewParams,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   // The store lists public cards only, whoever is looking; private ones live
@@ -331,8 +327,6 @@ const ModelCardV2Grid: React.FC<{
 };
 
 const ModelStoreListPageV2: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const modelStoreProject = useModelStoreProject();
 

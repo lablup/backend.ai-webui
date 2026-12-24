@@ -128,7 +128,6 @@ interface SessionReclamationStatusPopoverProps {
 const SessionReclamationStatusPopover: React.FC<
   SessionReclamationStatusPopoverProps
 > = ({ sessionFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const colorMap = useReclamationColorMap();

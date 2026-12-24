@@ -38,7 +38,6 @@ const DefaultIcon: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ size, style, className }) => {
-  'use memo';
   const { token } = useTheme();
   return (
     <Bot
@@ -64,7 +63,6 @@ const ResolvedIcon: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ icon: Icon, size, style, className }) => {
-  'use memo';
   return (
     <Icon
       className={className}
@@ -85,7 +83,6 @@ const SuspendingIcon: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ modelName, size, style, className }) => {
-  'use memo';
   const resolvedIcon = use(getIconPromise(modelName));
 
   if (!resolvedIcon) {
@@ -113,7 +110,6 @@ const ModelBrandIcon: React.FC<ModelBrandIconProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   return (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense

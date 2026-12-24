@@ -23,7 +23,6 @@ const BAINotificationStack: React.FC<BAINotificationStackProps> = ({
   'data-testid': testId = 'bai-notification-stack',
   ...props
 }) => {
-  'use memo';
   return (
     <NotificationStack
       {...props}

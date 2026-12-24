@@ -20,7 +20,6 @@ const StatisticsWithMemoryInUse: React.FC<{
   fetchKey: string;
   refreshedAt: number;
 }> = ({ projectId, fetchKey, refreshedAt }) => {
-  'use memo';
   const [userInfo] = useCurrentUserInfo();
   const reported = useReportedMemoryMetrics();
   const metricOf = (resourceType: string) =>
@@ -57,7 +56,6 @@ const MyTotalResourcePanel: React.FC<PanelComponentProps> = ({
   fetchKey,
   vars,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
   return (

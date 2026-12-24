@@ -103,8 +103,6 @@ const BAISkeleton: React.FC<BAISkeletonProps> = ({
   startIndex = 0,
   ...skeletonProps
 }) => {
-  'use memo';
-
   if (variant === 'block') {
     return (
       <Skeleton

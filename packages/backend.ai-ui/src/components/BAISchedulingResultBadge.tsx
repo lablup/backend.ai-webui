@@ -37,7 +37,6 @@ const BAISchedulingResultBadge = ({
   result,
   ...badgeProps
 }: BAISchedulingResultBadgeProps) => {
-  'use memo';
   const semanticColor = result
     ? _.get(resultSemanticColorMap, result)
     : undefined;

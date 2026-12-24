@@ -22,7 +22,6 @@ import { useLocation } from 'react-router-dom';
  *    so the React side must stay empty.
  */
 const UnknownRoutePage = () => {
-  'use memo';
   const location = useLocation();
   const plugins = useWebUIPluginValue();
   const isPluginLoaded = useWebUIPluginLoadedValue();

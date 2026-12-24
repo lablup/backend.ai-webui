@@ -35,7 +35,6 @@ export const useSToken = (): [
   string | null,
   (next: string | null) => Promise<URLSearchParams>,
 ] => {
-  'use memo';
   const { logger } = useBAILogger();
   const [sToken, setSToken] = useQueryState('sToken', parseAsString);
   const [stoken, setStoken] = useQueryState('stoken', parseAsString);
@@ -54,7 +53,7 @@ export const useSToken = (): [
     logDeprecationIfNeeded();
   }, [sToken, stoken]);
 
-  // React Compiler ('use memo') memoizes the returned tuple; no manual
+  // The React Compiler memoizes the returned tuple; no manual
   // useCallback wrapper is required. Callers typically pass `null` after a
   // successful login to strip the token from the URL.
   const clear = async (next: string | null) => {
@@ -120,7 +119,6 @@ export const useLauncherSToken = (): [
   string | null,
   (next: string | null) => Promise<URLSearchParams>,
 ] => {
-  'use memo';
   const [urlSToken, setSToken] = useSToken();
   const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
   // Changes on every router navigation, each of which overwrites history.state.

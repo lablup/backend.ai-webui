@@ -85,7 +85,6 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [drawerStorageHostId, setDrawerStorageHostId] = useState<string | null>(

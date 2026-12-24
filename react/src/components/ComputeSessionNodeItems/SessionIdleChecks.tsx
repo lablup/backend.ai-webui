@@ -95,7 +95,6 @@ const SessionIdleCheckItem: React.FC<{
   value: IdleCheckItem;
   sessionFrgmt: SessionReclamationStatusCellFragment$key | null | undefined;
 }> = ({ checkKey, value, sessionFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const remaining = value.remaining ?? 0;

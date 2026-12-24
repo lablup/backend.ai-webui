@@ -133,7 +133,6 @@ interface FolderExplorerProps extends Omit<
 const OwnershipProjectBanner: React.FC<{
   vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
 }> = ({ vfolderNodeFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   // Read in a fragment of its own: a share recipient can read the folder but
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
@@ -197,7 +196,6 @@ const toVFolderUuid = (vfolderID: string) =>
 // field error that nulled the node (FR-3997) apart from a folder the caller
 // cannot see, which comes back as a plain `null`.
 const useFolderExplorerQuery = (vfolderID: string) => {
-  'use memo';
   const { vfolderNode } = useLazyLoadQuery<FolderExplorerModalV2Query>(
     graphql`
       query FolderExplorerModalV2Query($vfolderId: UUID!) {
@@ -235,7 +233,6 @@ const useFolderExplorerQuery = (vfolderID: string) => {
 // context; elsewhere it narrows the ambient current project (interim state
 // until a page-owned opener exists).
 const usePageProject = () => {
-  'use memo';
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
   return {
@@ -254,7 +251,6 @@ const ProjectFolderExplorerHeader: React.FC<{
   >['vfolderNodeFrgmt'];
   project: ProjectContext;
 }> = ({ vfolderNodeFrgmt, project }) => {
-  'use memo';
   const { t } = useTranslation();
   const { isMissing, isMissingIncludingSFTP } =
     useResourceGroupStatusForCurrentProject();
@@ -281,7 +277,6 @@ const ProjectFolderExplorerHeader: React.FC<{
 const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   vfolderID,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
@@ -314,8 +309,6 @@ const FolderExplorerBody: React.FC<{
   /** The modal body element, used as the file drag-and-drop container. */
   bodyRef: React.RefObject<HTMLDivElement | null>;
 }> = ({ vfolderID, bodyRef }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { xl } = useBAIBreakpoint();
 
@@ -785,7 +778,6 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const bodyRef = useRef<HTMLDivElement | null>(null);
 

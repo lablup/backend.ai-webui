@@ -23,7 +23,6 @@ const AccountThemeFamilyGate = ({
 }: {
   children: React.ReactNode;
 }) => {
-  'use memo';
   // Sign-in fills `userConfig` before the client becomes ready.
   useSuspendedBackendaiClient();
   const [userConfigFamily, , , userConfigStatus] = useMyAppConfig(

@@ -40,7 +40,6 @@ import { useLocation, useParams } from 'react-router-dom';
 const useDetailSuffix = (
   paramName?: string,
 ): { suffix: string; missing: boolean } => {
-  'use memo';
   const params = useParams();
   if (!paramName) {
     return { suffix: '', missing: false };
@@ -72,7 +71,6 @@ export const AdminRedirect: React.FC<{
   featureKey: FeatureKey;
   options?: LegacyRedirectOptions;
 }> = ({ featureKey, options }) => {
-  'use memo';
   const location = useLocation();
   const { suffix } = useDetailSuffix(options?.param);
   const tail = options?.subPath ? `/${options.subPath}` : suffix;
@@ -86,7 +84,6 @@ export const AdminRedirect: React.FC<{
  * are kept: the import deep links (`?type=url&data=`, `/github?…`) ride on them.
  */
 export const ProjectStartRedirect: React.FC = () => {
-  'use memo';
   const { projectName } = useParams();
   const location = useLocation();
   return (
@@ -112,7 +109,6 @@ export const ProjectScopedRedirect: React.FC<{
   featureKey: FeatureKey;
   options?: LegacyRedirectOptions;
 }> = ({ scope, featureKey, options }) => {
-  'use memo';
   const { t } = useTranslation();
   const location = useLocation();
   const projectName = useActiveProjectName();

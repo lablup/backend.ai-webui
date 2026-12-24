@@ -94,7 +94,6 @@ export const HandlerOptionsFormFields: React.FC<{
   handlerNameOptions: ReadonlyArray<HandlerNameOption>;
   defaultIsOpen?: boolean;
 }> = ({ name, handlerNameOptions, defaultIsOpen }) => {
-  'use memo';
   const { t } = useTranslation();
   const form = useFormInstance();
   const byHandler = useWatch([name, 'byHandler'], form) as
@@ -324,7 +323,6 @@ const HandlerOverridesTable: React.FC<{
   byHandler: HandlerOptionsInfo['byHandler'] | null | undefined;
   fallback: HandlerOptionsInfo['default'] | null | undefined;
 }> = ({ byHandler, fallback }) => {
-  'use memo';
   const { t } = useTranslation();
   const unlimited = t('resourcePolicy.Unlimited');
   const seconds = t('resourceGroup.TimeoutSeconds');
@@ -381,7 +379,6 @@ const HandlerOverridesTable: React.FC<{
 export const HandlerOptionsDescription: React.FC<{
   handlerOptions: HandlerOptionsInfo | null | undefined;
 }> = ({ handlerOptions }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const unlimited = t('resourcePolicy.Unlimited');

@@ -22,7 +22,6 @@ const WebUIThemeProvider: React.FC<WebUIThemeProviderProps> = ({
   mode,
   ...themeProps
 }) => {
-  'use memo';
   const hasParentTheme = use(ThemeContext) != null;
   const { mode: parentMode } = useTheme();
   const resolvedMode =

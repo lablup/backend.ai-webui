@@ -252,5 +252,3 @@ export function makeDraggable(options: DraggableOptions) {
     },
   };
 }
-
-export type Draggable = ReturnType<typeof makeDraggable>;

@@ -73,7 +73,6 @@ const isEnableSorter = (key: string) => {
 const CellErrorBoundary: React.FC<
   Omit<ErrorBoundaryPropsWithRender, 'fallbackRender'>
 > = ({ children, ...errorBoundaryProps }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { logger } = useBAILogger();
   return (
@@ -99,7 +98,6 @@ const CellErrorBoundary: React.FC<
 };
 
 const AllocationCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
-  'use memo';
   const { token } = useTheme();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const parsedOccupiedSlots: {
@@ -262,7 +260,6 @@ const UtilizationCell: React.FC<{
   record: AgentNodeInList;
   hiddenLiveStatKeys?: ReadonlyArray<string>;
 }> = ({ value, record, hiddenLiveStatKeys }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const parsedValue = JSON.parse(value || '{}');
@@ -516,7 +513,6 @@ const UtilizationCell: React.FC<{
 };
 
 const DiskPctCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
-  'use memo';
   const { token } = useTheme();
   const parsedDisk = JSON.parse(record?.live_stat || '{}')?.node?.disk ?? {};
   const pctValue = _.toFinite(parsedDisk.pct) || 0;
@@ -547,7 +543,6 @@ const StatusCell: React.FC<{
   value: string | null | undefined;
   record: AgentNodeInList;
 }> = ({ value, record }) => {
-  'use memo';
   const parsedComputePlugins = JSON.parse(record?.compute_plugins || '{}');
   const parsedAvailableSlots = JSON.parse(record?.available_slots || '{}');
   return (
@@ -601,7 +596,7 @@ export interface BAIAgentTableProps extends Omit<
   BAITableProps<any>,
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
-  agentsFragment: BAIAgentTableFragment$key;
+  agentsFrgmt: BAIAgentTableFragment$key;
   onClickAgentName?: (agent: AgentNodeInList) => void;
   onChangeOrder?: (
     order: (typeof availableAgentSorterValues)[number] | undefined,
@@ -614,14 +609,13 @@ export interface BAIAgentTableProps extends Omit<
 }
 
 const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
-  agentsFragment,
+  agentsFrgmt,
   onClickAgentName,
   onChangeOrder,
   customizeColumns,
   hiddenLiveStatKeys,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const baiClient = useConnectedBAIClient();
@@ -646,7 +640,7 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
         lost_at
       }
     `,
-    agentsFragment,
+    agentsFrgmt,
   );
 
   const columns: BAIColumnsType<AgentNodeInList> = [

@@ -42,7 +42,6 @@ interface ProjectAdminUsersContentProps {
 const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
   projectId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('user');
 
@@ -241,7 +240,6 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
 };
 
 const ProjectAdminUsersPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
 

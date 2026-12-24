@@ -23,7 +23,6 @@ interface DeploymentRevisionDetailDrawerProps extends Omit<
 const DeploymentRevisionDetailDrawer: React.FC<
   DeploymentRevisionDetailDrawerProps
 > = ({ revisionFrgmt, status, title, ...drawerProps }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const heading = title ?? t('deployment.RevisionDetail');

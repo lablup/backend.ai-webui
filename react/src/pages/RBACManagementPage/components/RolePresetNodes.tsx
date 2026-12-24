@@ -67,7 +67,6 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role_preset');
   const [hiddenColumnKeys, setHiddenColumnKeys] =

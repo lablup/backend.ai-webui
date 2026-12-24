@@ -50,7 +50,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

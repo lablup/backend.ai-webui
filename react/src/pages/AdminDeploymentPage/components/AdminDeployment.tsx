@@ -119,7 +119,6 @@ const AdminDeployment = ({
   onReload,
   tableSettings,
 }: AdminDeploymentProps) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

@@ -19,7 +19,6 @@ interface PrivacyPolicyModalProps extends BAIModalProps {
 }
 
 const RenderPrivacyPolicyHtml = () => {
-  'use memo';
   const [selectedLanguage] = useBAISettingUserState('selected_language');
   const defaultLanguage =
     globalThis.navigator.language &&

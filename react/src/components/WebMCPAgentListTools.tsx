@@ -75,7 +75,6 @@ const AgentListToolsRegistrar: React.FC<WebMCPAgentListToolsProps> = ({
   viewParams,
   openedAgentId,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   const agents = useFragment(
@@ -154,7 +153,6 @@ const AgentListToolsRegistrar: React.FC<WebMCPAgentListToolsProps> = ({
  * `bai_get_current_agent` for the agent list (ADR 0025).
  */
 const WebMCPAgentListTools: React.FC<WebMCPAgentListToolsProps> = (props) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <AgentListToolsRegistrar {...props} /> : null;
 };

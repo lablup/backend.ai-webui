@@ -140,7 +140,6 @@ const useRemainingAgents = ({
     'limit' | 'offset'
   >;
 }) => {
-  'use memo';
   const relayEnv = useRelayEnvironment();
   const [remaining, setRemaining] = useState<{
     key: object | null | undefined;
@@ -224,7 +223,6 @@ const TotalResourceWithinResourceGroup: React.FC<
   asSection,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const headerResourceGroup = useCurrentResourceGroupValue();
