@@ -8,8 +8,8 @@ const ignore = () => {};
 
 /**
  * Starts the authenticated shell, the first page and the root openers in
- * parallel. Call it when a sign-in starts (submitted form, a found session,
- * an sToken), not on the idle login page, whose own paint it would slow down.
+ * parallel. Call it only from `connectViaGQL`'s `onManagerSupported`: no code
+ * of the signed-in app loads before the manager version check (ADR 0052).
  */
 export function preloadAfterSignIn() {
   preloadMainLayout().catch(ignore);

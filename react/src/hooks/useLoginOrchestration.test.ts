@@ -101,7 +101,7 @@ function makeOptions(
     onOpen: vi.fn(),
     onBlock: vi.fn(),
     onCheckLogin: vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
       .mockResolvedValue(false),
     onServerUnreachable: vi.fn(),
     onLogoutSession: vi.fn().mockResolvedValue(undefined),
@@ -473,7 +473,7 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     const now = Date.now() / 1000;
     backendaiOptions.set('last_window_close_time', now - 10);
     const onCheckLogin = vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
       .mockResolvedValueOnce('unreachable')
       .mockResolvedValueOnce(true);
 
@@ -494,6 +494,20 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(onCheckLogin).toHaveBeenCalledTimes(2);
     expect(options.onLogoutSession).toHaveBeenCalled();
     expect(options.onOpen).toHaveBeenCalled();
+  });
+
+  it('leaves the unsupported-manager notice alone instead of logging out a stale session (#11879)', async () => {
+    backendaiOptions.set('last_window_close_time', Date.now() / 1000 - 10);
+    const { options } = await renderOrchestrationHook(true, true, {
+      onCheckLogin: vi
+        .fn<() => Promise<boolean | 'unreachable' | 'unsupported'>>()
+        .mockResolvedValue('unsupported'),
+    });
+
+    expect(options.onCheckLogin).toHaveBeenCalledTimes(1);
+    expect(options.onLogoutSession).not.toHaveBeenCalled();
+    expect(options.onOpen).not.toHaveBeenCalled();
+    expect(options.onLogin).not.toHaveBeenCalled();
   });
 });
 

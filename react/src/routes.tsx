@@ -1526,21 +1526,19 @@ const AfterSignIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
  */
 const STokenGuard: React.FC<{
   children: React.ReactNode;
-  /** Starts the shell download alongside the token login. */
+  /** Starts the shell download once the token login passed the manager version check. */
   preloadShell?: boolean;
 }> = ({ children, preloadShell = false }) => {
   'use memo';
   const [sToken, clearSToken] = useSToken();
   const setPluginApiEndpoint = useSetAtom(pluginApiEndpointState);
-  useEffect(() => {
-    if (sToken && preloadShell) preloadAfterSignIn();
-  }, [sToken, preloadShell]);
   if (!sToken) {
     return <>{children}</>;
   }
   return (
     <STokenLoginBoundary
       sToken={sToken}
+      onManagerSupported={preloadShell ? preloadAfterSignIn : undefined}
       onSuccess={(client) => {
         persistPostLoginState(client);
         // Mirror LoginView's postConnectSetup so `PluginLoader` (which gates

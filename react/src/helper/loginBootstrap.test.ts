@@ -5,6 +5,7 @@
 import type { BackendAIClient } from '../hooks';
 import {
   LoginBootstrapIncompleteError,
+  UnsupportedManagerVersionError,
   isSessionAuthFailure,
   refusalDetail,
   probeLoginSession,
@@ -83,6 +84,8 @@ function makeClient(overrides: Record<string, unknown> = {}) {
     },
     adoptLoginSession: vi.fn().mockReturnValue(true),
     check_login: vi.fn().mockResolvedValue(true),
+    get_manager_version: vi.fn().mockResolvedValue('26.10.0'),
+    logout: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
   return client as typeof client & BackendAIClient;
@@ -176,6 +179,38 @@ describe('probeLoginSession', () => {
     );
     await expect(probeLoginSession(client)).rejects.toThrow('bad gateway');
     expect(client.check_login).not.toHaveBeenCalled();
+  });
+
+  it('ends the session of a manager below the supported line that fails the bootstrap (#11879)', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockResolvedValue({
+        data: null,
+        errors: [{ message: 'Cannot query field "myUserV2"' }],
+      }),
+      get_manager_version: vi.fn().mockResolvedValue('25.15.2'),
+    });
+    const probe = probeLoginSession(client);
+    await expect(probe).rejects.toBeInstanceOf(UnsupportedManagerVersionError);
+    await expect(probe).rejects.toMatchObject({
+      managerVersion: '25.15.2',
+      minManagerLine: '26.10',
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the shared login cookie of an act-as tab on a manager below the line', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockResolvedValue({
+        data: null,
+        errors: [{ message: 'Cannot query field "myUserV2"' }],
+      }),
+      get_manager_version: vi.fn().mockResolvedValue('25.15.2'),
+      actAsUserId: 'uuid-2',
+    });
+    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
+    expect(client.logout).not.toHaveBeenCalled();
   });
 
   it('reports a router-wrapped manager 5xx as incomplete', async () => {

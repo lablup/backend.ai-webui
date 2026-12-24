@@ -12,6 +12,7 @@ import { getDefaultLoginConfig } from './loginConfig';
 import {
   LoginAttemptCancelledError,
   LoginProbeCancelledError,
+  UnsupportedManagerVersionError,
   connectViaGQL,
   escapeLoginProbe,
   probeManager,
@@ -128,8 +129,12 @@ const fakeUtils = (remembered: string | null) => ({
 
 const makeClient = () => ({
   logout: vi.fn().mockResolvedValue(undefined),
-  get_manager_version: vi.fn().mockResolvedValue('26.9.0'),
-  _config: { endpoint: 'https://api.example.com', endpointHost: 'api' },
+  get_manager_version: vi.fn().mockResolvedValue('26.10.0'),
+  _config: {
+    endpoint: 'https://api.example.com',
+    endpointHost: 'api',
+    connectionMode: 'SESSION',
+  },
 });
 
 describe('connectViaGQL', () => {
@@ -520,6 +525,100 @@ describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {
     await expect(
       connectViaGQL(client, cfg, [], undefined, () => cancelled),
     ).rejects.toBeInstanceOf(LoginAttemptCancelledError);
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('connectViaGQL — manager below the supported line (#11879)', () => {
+  const g = globalThis as any;
+  const cfg = getDefaultLoginConfig();
+  const clientOn = (version: string) => ({
+    ...makeClient(),
+    get_manager_version: vi.fn().mockResolvedValue(version),
+  });
+
+  beforeEach(() => {
+    g.backendaiutils = fakeUtils(null);
+    g.backendaioptions = { get: vi.fn(() => null), set: vi.fn() };
+  });
+
+  afterEach(() => {
+    delete g.backendaiclient;
+    delete g.backendaiutils;
+    delete g.backendaioptions;
+  });
+
+  it('ends the session and never reads the user', async () => {
+    const previous = { ready: true };
+    g.backendaiclient = previous;
+    const operationsBefore = environment.mock.getAllOperations().length;
+    const client = clientOn('26.9.12');
+    const onManagerSupported = vi.fn();
+
+    const failure = await connectViaGQL(
+      client,
+      cfg,
+      [],
+      undefined,
+      undefined,
+      onManagerSupported,
+    ).catch((err: unknown) => err);
+
+    expect(failure).toBeInstanceOf(UnsupportedManagerVersionError);
+    expect(failure).toMatchObject({
+      managerVersion: '26.9.12',
+      minManagerLine: '26.10',
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(g.backendaiclient).toBe(previous);
+    expect(environment.mock.getAllOperations()).toHaveLength(operationsBefore);
+    expect(onManagerSupported).not.toHaveBeenCalled();
+  });
+
+  it('lets a pre-release of the floor line in', async () => {
+    queueResponses([meWith({ default: [[PROJECT_A, 'default']] })]);
+    const client = clientOn('26.10.0rc1');
+
+    await connectViaGQL(client, cfg, []);
+
+    expect(client.logout).not.toHaveBeenCalled();
+    expect(g.backendaiclient).toBe(client);
+  });
+
+  it('reports a supported manager before the user query', async () => {
+    const onManagerSupported = vi.fn();
+    environment.mock.queueOperationResolver(() => {
+      expect(onManagerSupported).toHaveBeenCalledTimes(1);
+      return { data: meWith() } as any;
+    });
+
+    await connectViaGQL(
+      clientOn('26.11.0'),
+      cfg,
+      [],
+      undefined,
+      undefined,
+      onManagerSupported,
+    );
+    expect(onManagerSupported).toHaveBeenCalledTimes(1);
+  });
+
+  it('never logs out the session an act-as tab shares', async () => {
+    const client = { ...clientOn('26.4.3'), actAsUserId: 'target-uuid' };
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+
+  it('sends no logout for an API keypair sign-in, which has no session', async () => {
+    const client = clientOn('26.4.3');
+    client._config.connectionMode = 'API';
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
     expect(client.logout).not.toHaveBeenCalled();
   });
 });

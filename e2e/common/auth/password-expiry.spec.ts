@@ -11,6 +11,7 @@
 //   - POST /server/update-password-no-auth → success response (mocked per-test when needed)
 //   - GET /func/health and /func/ → mocked reachability probe / version
 //   - All other requests (the bootstrap POST /func/admin/gql) hit the real cluster.
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import { createAdminApiContext, purgeUserViaApi } from '../../utils/admin-api';
 import {
   fillLoginEndpoint,
@@ -32,11 +33,14 @@ const EXPIRED_PASSWORD_RESPONSE = {
   },
 };
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 /** Answer for the mocked reachability probe and version read. */
 const MOCK_SERVER_VERSION_RESPONSE = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /** Credentials used in tests. The password drives the "same as current" validation check. */

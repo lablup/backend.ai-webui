@@ -22,6 +22,7 @@
  *   - sticky retries fold both `otp` and `force: true` into the same
  *     body when the user satisfies both challenges in sequence.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
   fillLoginEndpoint,
   loginAsUser,
@@ -31,15 +32,18 @@ import {
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 /**
  * Mock answer for the boundary's `probeServer()` ping (and the version read).
  * Needed so the ping step passes and the sequence actually reaches
  * `token_login` where the test-specific response is fulfilled.
  */
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /** Not-logged-in envelope for the fast-path session probe. */
