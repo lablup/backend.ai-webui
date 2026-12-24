@@ -14,11 +14,13 @@
  * in `helper/projectAgnosticRoutes.test.tsx`; here we only assert that the
  * hook honours it, imperatively (no router context is mounted).
  */
+import { useSuspendedBackendaiClient } from '.';
 import {
   useCurrentProjectValue,
   useResourceGroupStatusForCurrentProject,
+  useSetCurrentProject,
 } from './useCurrentProject';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -73,8 +75,10 @@ describe('useResourceGroupStatusForCurrentProject', () => {
     vi.unstubAllGlobals();
   });
 
-  const renderStatus = (listResourceGroups: () => Promise<unknown>) => {
-    vi.stubGlobal('backendaiclient', {
+  const renderStatus = (
+    listResourceGroups: (projectName: string) => Promise<unknown>,
+  ) => {
+    const client = {
       current_group: 'default',
       current_group_id: () => 'project-id',
       scalingGroup: { list: listResourceGroups },
@@ -83,12 +87,22 @@ describe('useResourceGroupStatusForCurrentProject', () => {
           volume_info: { 'local:volume1': { sftp_scaling_groups: ['upload'] } },
         }),
       },
-    });
+    };
+    vi.stubGlobal('backendaiclient', client);
+    vi.mocked(useSuspendedBackendaiClient).mockReturnValue(
+      client as unknown as ReturnType<typeof useSuspendedBackendaiClient>,
+    );
     const store = createStore();
-    return renderHook(() => useResourceGroupStatusForCurrentProject(), {
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(Provider, { store }, children),
-    });
+    return renderHook(
+      () => ({
+        status: useResourceGroupStatusForCurrentProject(),
+        setProject: useSetCurrentProject(),
+      }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(Provider, { store }, children),
+      },
+    );
   };
 
   it.each([
@@ -99,14 +113,14 @@ describe('useResourceGroupStatusForCurrentProject', () => {
     'loads, then reports a project with %s',
     async (_case, scaling_groups, isMissing, isMissingIncludingSFTP) => {
       const { result } = renderStatus(async () => ({ scaling_groups }));
-      expect(result.current).toEqual({
+      expect(result.current.status).toEqual({
         isLoading: true,
         isMissing: false,
         isMissingIncludingSFTP: false,
       });
 
       await waitFor(() =>
-        expect(result.current).toEqual({
+        expect(result.current.status).toEqual({
           isLoading: false,
           isMissing,
           isMissingIncludingSFTP,
@@ -127,7 +141,40 @@ describe('useResourceGroupStatusForCurrentProject', () => {
     const { result } = renderStatus(list);
 
     await waitFor(() =>
-      expect(result.current).toEqual({
+      expect(result.current.status).toEqual({
+        isLoading: false,
+        isMissing: false,
+        isMissingIncludingSFTP: false,
+      }),
+    );
+  });
+
+  it('goes back to loading while another project is loaded', async () => {
+    const groupsOfOther = Promise.withResolvers<unknown>();
+    const { result } = renderStatus((projectName) =>
+      projectName === 'default'
+        ? Promise.resolve({ scaling_groups: [] })
+        : groupsOfOther.promise,
+    );
+    await waitFor(() => expect(result.current.status.isMissing).toBe(true));
+
+    act(() => {
+      result.current.setProject({
+        projectName: 'other',
+        projectId: 'other-id',
+      });
+    });
+    expect(result.current.status).toEqual({
+      isLoading: true,
+      isMissing: false,
+      isMissingIncludingSFTP: false,
+    });
+
+    await act(async () => {
+      groupsOfOther.resolve({ scaling_groups: [{ name: 'gpu' }] });
+    });
+    await waitFor(() =>
+      expect(result.current.status).toEqual({
         isLoading: false,
         isMissing: false,
         isMissingIncludingSFTP: false,
