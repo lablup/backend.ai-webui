@@ -1017,7 +1017,14 @@ const LoginView: React.FC<{
       if (getActAsTarget()) {
         open();
         setIsLoading(false);
-        notification(t('login.ReloadToContinue'));
+        // A page load does not continue an unconfirmed logout's session.
+        notification(
+          t(
+            isLogoutUnconfirmed(ep)
+              ? 'webui.ServerLogoutFailed'
+              : 'login.ReloadToContinue',
+          ),
+        );
         return;
       }
       try {

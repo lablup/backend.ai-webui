@@ -12,7 +12,10 @@ import {
   MonitorRoleLoginForbiddenError,
   connectViaGQL,
 } from '../helper/loginSessionAuth';
-import { isLogoutUnconfirmed } from '../helper/unconfirmedLogout';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import LoginView from './LoginView';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -231,6 +234,26 @@ describe('LoginView session sign-in', () => {
       expect(onConnected).not.toHaveBeenCalled();
     },
   );
+
+  it('does not promise a reload in an act-as tab after an unconfirmed logout', async () => {
+    sessionStorage.setItem(
+      'backendaiwebui.actAs',
+      JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'u' }),
+    );
+    markLogoutUnconfirmed(ENDPOINT);
+    server.session = 'a@example.com';
+    renderLoginView();
+    await signIn('a@example.com', PASSWORDS['a@example.com']);
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'webui.ServerLogoutFailed',
+      ),
+    );
+    expect(server.requests).toEqual([]);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+    expect(connectViaGQL).not.toHaveBeenCalled();
+  });
 
   it('continues the session on a page load without a sign-in', async () => {
     server.session = 'a@example.com';
