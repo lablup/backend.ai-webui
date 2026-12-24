@@ -28,7 +28,7 @@ type CustomModelFormProps = {
   token?: string;
   /** `false` when the key is part of the agent. */
   hasTokenField?: boolean;
-  /** The agent's external URL answered 401 or 403. */
+  /** The address answered 401 or 403 to the agent's key. */
   isAgentKeyRejected?: boolean;
   deploymentId?: string | null;
   currentProjectId?: string | null;

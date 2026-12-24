@@ -8,7 +8,7 @@ import { Banner, type BannerProps } from '@lablup/ui-common/Banner';
 import { BAILink } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 
-/** The external URL of an agent answered 401 or 403. */
+/** The address of an agent answered 401 or 403 to the agent's key. */
 const AgentKeyRejectedBanner: React.FC<
   Pick<BannerProps, 'status' | 'style'>
 > = (props) => {

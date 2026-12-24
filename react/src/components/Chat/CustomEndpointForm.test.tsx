@@ -69,6 +69,40 @@ describe('CustomEndpointForm', () => {
     expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('new-key');
   });
 
+  it('asks for the key again when the address changes before the key is used', async () => {
+    render(
+      <CustomEndpointForm
+        baseURL="https://first.example/v1"
+        isApiKeyMissing
+        onSubmit={vi.fn()}
+      />,
+    );
+    await userEvent.type(screen.getByLabelText(KEY_LABEL), 'first-key');
+
+    await setURL('https://second.example/v1');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('');
+  });
+
+  it('drops the result of the previous address when the address changes', async () => {
+    render(
+      <CustomEndpointForm
+        baseURL="https://first.example"
+        initialFailure={{ kind: 'http', status: 404 }}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText('chatui.customEndpoint.error.RetryWithV1'),
+    ).toBeInTheDocument();
+
+    await setURL('https://second.example/v1');
+
+    expect(
+      screen.queryByText('chatui.customEndpoint.error.RetryWithV1'),
+    ).not.toBeInTheDocument();
+  });
+
   it('asks for the key again after a failed connection to another server', async () => {
     render(<CustomEndpointForm onSubmit={vi.fn()} />);
     await setURL('https://first.example/v1');

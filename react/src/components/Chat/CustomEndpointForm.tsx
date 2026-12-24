@@ -63,16 +63,20 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   >(initialFailure && baseURL ? { error: initialFailure, baseURL } : undefined);
 
   const isBusy = !!loading || isProbing;
-  // Where the key in the field was used last.
+  // The server that the key in the field was typed for or sent to.
   const keyOriginRef = useRef(apiKey ? getOrigin(baseURL) : undefined);
 
-  const clearKeyOfOtherOrigin = (nextBaseURL: string) => {
-    const origin = getOrigin(nextBaseURL);
-    if (!origin || !keyOriginRef.current || origin === keyOriginRef.current) {
-      return;
+  const handleValuesChange = (changed: Partial<CustomEndpointFormValues>) => {
+    const origin = getOrigin(form.getFieldValue('baseURL'));
+    if ('apiKey' in changed) {
+      keyOriginRef.current = changed.apiKey ? origin : undefined;
     }
-    keyOriginRef.current = undefined;
-    form.setFieldsValue({ apiKey: '' });
+    if (!('baseURL' in changed)) return;
+    setFailure(undefined);
+    if (origin && keyOriginRef.current && origin !== keyOriginRef.current) {
+      keyOriginRef.current = undefined;
+      form.setFieldsValue({ apiKey: '' });
+    }
   };
 
   const connect = async (values: CustomEndpointFormValues) => {
@@ -182,9 +186,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
-        onValuesChange={(changed) => {
-          if (changed.baseURL) clearKeyOfOtherOrigin(changed.baseURL);
-        }}
+        onValuesChange={handleValuesChange}
       >
         {failureView ? (
           <Banner

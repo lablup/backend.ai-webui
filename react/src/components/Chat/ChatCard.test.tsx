@@ -334,6 +334,41 @@ describe('ChatCard request keys', () => {
     },
   );
 
+  it('points to the agent when the rejected chat request has no message', async () => {
+    mockBinding = { endpoint_url: AGENT_URL };
+    await renderPanel({ agentId: 'agent' });
+    await waitFor(() => expect(sentKeys(AGENT_URL)).toHaveLength(1));
+    mockFetch.mockImplementation(
+      async () => new Response(null, { status: 401 }),
+    );
+    await userEvent.click(screen.getByText('send'));
+
+    expect(await screen.findByText('agent key rejected')).toBeVisible();
+  });
+
+  it('points to the agent when a deployment rejects the key of its agent', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    mockFetch.mockImplementation(
+      async () => new Response(null, { status: 401 }),
+    );
+    await renderPanel({ agentId: 'agent', deploymentId: 'deployment' });
+
+    expect(
+      await screen.findByRole('button', { name: 'refresh, key rejected' }),
+    ).toBeVisible();
+  });
+
+  it('leaves a fragment in the URL of an agent out of the requests', async () => {
+    mockBinding = { endpoint_url: `${AGENT_URL}/#/docs` };
+    await renderPanel({ agentId: 'agent' });
+    await sendMessageTo(AGENT_URL);
+
+    expect(sentKeys(AGENT_URL).map(([path]) => path)).toEqual([
+      '/v1/models',
+      '/v1/chat/completions',
+    ]);
+  });
+
   it.each([
     ['an external agent', { endpoint_url: AGENT_URL }],
     ['an agent bound to a deployment', { endpoint_id: 'deployment' }],
@@ -349,6 +384,19 @@ describe('ChatCard request keys', () => {
     expect(JSON.stringify(mockOnUpdateChat.mock.calls)).not.toContain(
       'agent-key',
     );
+  });
+
+  it('shows only the custom endpoint form when a custom endpoint has no models', async () => {
+    mockBinding = { endpoint_id: 'deployment' };
+    mockFetch.mockImplementation(async () => Response.json({ data: [] }));
+    await renderPanel({
+      agentId: 'agent',
+      deploymentId: 'deployment',
+      baseURL: CUSTOM_URL,
+    });
+
+    expect(await screen.findByText('connect')).toBeVisible();
+    expect(screen.queryByText('refresh')).not.toBeInTheDocument();
   });
 
   it('shows an error and keeps no key when a custom endpoint cannot be stored', async () => {
@@ -402,6 +450,12 @@ describe('ChatCard request keys', () => {
       'v1',
     ],
     ['an agent without an address', 'choose agent', undefined, 'openai/v2'],
+    [
+      'an agent of the same deployment, typed loosely',
+      'choose agent',
+      { endpoint_id: ' Deployment ' },
+      'openai/v2',
+    ],
     ['another deployment', 'choose deployment', undefined, 'v1'],
   ])(
     'sets the base path when %s is chosen',
