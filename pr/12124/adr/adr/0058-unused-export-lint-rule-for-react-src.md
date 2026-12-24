@@ -7,7 +7,7 @@
 - `react/src` held 496 exports that no other file imported. TypeScript and ESLint passed with them in the tree.
 - The ESLint rule `import-x/no-unused-modules` is an error in `react/eslint.config.js`. It reports an [unused export](#glossary), type exports included.
 - The rule comes from `eslint-plugin-import-x`, which replaces `eslint-plugin-import` in every package of the workspace. `eslint-plugin-import` has no release for ESLint 10, and its rule of the same name throws there.
-- The 496 existing violations are recorded in the [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.md#glossary), `react/eslint-suppressions.json` (ADR 0054). #12055 removes them.
+- The 496 violations that existed when the rule was turned on were recorded in the [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.md#glossary), `react/eslint-suppressions.json` (ADR 0054). #12055 removed them, so the baseline holds no entry for the rule.
 - An import written in a test counts as a use of an export, so the rule does not report a module that only tests import.
 
 ## Context
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 4. Baseline
 
-- **Recorded violations**: `react/eslint-suppressions.json` holds 496 violations in 249 files.
+- **Recorded violations**: `react/eslint-suppressions.json` held 496 violations in 249 files when the rule was turned on. #12055 removed them, and the file holds no entry for the rule.
 - **Rules**: ADR 0054 applies. The total does not grow, a fixed file is pruned with `pnpm --prefix react run lint:prune`, and no `eslint-disable` comment excuses a violation.
 - **Fix**: The author deletes the `export` keyword when the file itself uses the name, and the declaration when nothing does. The author does not add an import to make the rule pass.
 - **File loaded without an import**: A file whose exports something reads without an import, such as a second entry file or a build input, is added to the `ignores` of the rule's block in `react/eslint.config.js`, as `src/index.tsx` is.
@@ -107,7 +107,7 @@ flowchart LR
 ## Sources
 
 - #11941 — the issue under which the rule was turned on.
-- #12055 — removes the exports recorded in the baseline.
+- #12055 — removed the exports recorded in the baseline.
 - [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) — the plugin; its `no-unused-modules` rule.
 - `.claude/rules/no-unused-exports.md` — the working procedure.
 - Decided 2026-12-21.

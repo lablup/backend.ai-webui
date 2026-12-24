@@ -52,7 +52,7 @@ flowchart LR
 
 - **Override scope**: The `### High` and `### Low` lists in `REVIEW.md` replace the gate's default lists entirely. A glob from the default lists that should stay must be written again in `REVIEW.md`.
 - **Dropped defaults**: The `REVIEW.md` lists deliberately drop or narrow some of the gate's default globs. `**/auth*` was dropped because it matches unrelated files such as `AuthorIcon.tsx`. The repository-wide `*credential*`, `*purge*`, and `*delete*` were narrowed to `react/src` and the BUI `src`, because they matched manual screenshots. `**/electron*/**` was changed to the real path, `electron-app/**`. `packages/backend.ai-client/**` was narrowed to `src/**`, so the client package's docs and tests fall to Low.
-- **Filename stems**: A stem glob on the High list matches the files it names a risk for. The scope stem matches a module that works out a scope (`*scope.{ts,tsx}`, for example `useRouteScope.ts`) and the scope layouts (`*scopelayout*`), and it does not match every `Scoped*` select. The e2e globs match the sign-in helpers (`utils/*login*`, `auth.setup*`), and the login specs are Low like other tests.
+- **Filename stems**: The scope stem matches a module that works out a scope (`*scope.{ts,tsx}`, for example `useRouteScope.ts`) and the scope layouts (`*scopelayout*`), and it does not match every `Scoped*` select. The e2e globs match the sign-in helpers (`utils/*login*`, `auth.setup*`), and the login specs are Low like other tests.
 - **Decision records**: `docs/**`, which holds the ADRs and `docs/ARCHITECTURE.md`, is on neither list. `.claude/rules/adr.md` puts an ADR in the same PR as its code, so that PR takes the tier of its code, and a PR that changes only ADRs is Medium. The Low list names the Markdown it covers by location (`*.md` at the root, and `**/*.md` under `changes`, `packages`, `react`, and `resources`) so that it does not match `docs/**`.
 
 ### 3. Every finding carries a tag and gets an answer
@@ -69,7 +69,7 @@ flowchart LR
 
 - **Steering files are High**: `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, the verification harness, and the lint, build, and test configuration are High even though some are Markdown. High takes precedence over Low.
 - **Measured split**: Over the last 200 first-parent commits on `main` (2026-12-02 to 2026-12-22), the lists rated 82 High, 61 Medium, and 57 Low. Before the filename stems were tightened and `docs/**` left the High list, the same commits rated 90 High, 53 Medium, and 57 Low.
-- **Stem limit**: A glob cannot exclude a path, so a test, a generated file, or an unrelated file whose name carries a High stem (`LoginView.test.tsx`, `KeypairResourcePolicySelect.tsx`) is High.
+- **Stem limit**: The other stems (`*login*`, `*keypair*`, `*role*`, `*delete*`, `*terminate*`, and the rest) match by name alone, and a glob cannot exclude a path. A test, a generated file, or an unrelated file whose name carries one of them (`LoginView.test.tsx`, `KeypairResourcePolicySelect.tsx`, `resolveRoleTheme.ts`) is High.
 - **Path-based limit**: The tier looks only at paths, so a PR that changes risky code in a path not on the High list is reviewed as Medium. The Medium tier reviewer checks the security items in `REVIEW.md` directly.
 - **Plugin dependency**: A gate that ships `skills/pr-ready-gate/scripts/risk-tier.sh` runs this policy; that started at fw 29.0.0, and fw has since moved to calendar versions (26.11.x), so a session checks for the script, not the version number. A gate without it does not read `REVIEW.md`.
 
