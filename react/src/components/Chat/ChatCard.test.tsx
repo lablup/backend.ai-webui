@@ -140,6 +140,7 @@ const Panel = ({ provider }: { provider: ChatProviderData }) => {
   } as unknown as ChatData);
   return (
     <ChatCard
+      fetchOnClient
       chat={chat}
       // Merges like `useHistory().updateChatData`, which changes the chat in
       // memory before it stores it.
