@@ -4,8 +4,9 @@
  */
 import FolderCreateModal from './FolderCreateModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { BackgroundRefreshProvider } from 'backend.ai-ui';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -529,5 +530,91 @@ describe('FolderCreateModal auto-mount', () => {
       vfolderId: VFOLDER_UUID,
       mountDestination: '/home/work/data',
     });
+  });
+});
+
+describe('FolderCreateModal after a failed permission refresh', () => {
+  /** A mock environment whose refreshes can be marked as failed. */
+  const renderWithRefreshState = () => {
+    const listeners = new Set<() => void>();
+    let isFailed = false;
+    const environment = Object.assign(createMockEnvironment(), {
+      subscribeToFailures: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      hasFailedRefresh: () => isFailed,
+      isRefreshFailed: () => isFailed,
+    });
+    render(
+      <BackgroundRefreshProvider
+        environment={
+          environment as unknown as React.ComponentProps<
+            typeof BackgroundRefreshProvider
+          >['environment']
+        }
+      >
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          onRequestClose={vi.fn()}
+        />
+      </BackgroundRefreshProvider>,
+    );
+    const allowAll = async () => {
+      for (const operation of [...environment.mock.getAllOperations()]) {
+        await act(async () =>
+          environment.mock.resolve(operation, {
+            data: { myScopePermissions: { item: { permissions: ['CREATE'] } } },
+          }),
+        );
+      }
+    };
+    const failRefresh = () =>
+      act(async () => {
+        isFailed = true;
+        listeners.forEach((listener) => listener());
+      });
+    return { environment, allowAll, failRefresh };
+  };
+
+  it('still holds Create for the shared folder confirm', async () => {
+    clientState.isSuperadmin = false;
+    clientState.skipSharedConfirm = false;
+    try {
+      const user = userEvent.setup();
+      const { environment, allowAll, failRefresh } = renderWithRefreshState();
+      await waitFor(() =>
+        expect(environment.mock.getAllOperations()).toHaveLength(2),
+      );
+      await allowAll();
+      await failRefresh();
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(folderOperations(environment)).toHaveLength(0);
+    } finally {
+      clientState.isSuperadmin = true;
+      clientState.skipSharedConfirm = true;
+    }
+  });
+
+  it('keeps the auto-mount the user turned on', async () => {
+    const user = userEvent.setup();
+    const { environment, allowAll, failRefresh } = renderWithRefreshState();
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    await allowAll();
+    const autoMountSwitch = screen.getByRole('switch', {
+      name: 'autoMount.AutoMountSettings',
+    });
+    await waitFor(() =>
+      expect(autoMountSwitch).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await user.click(autoMountSwitch);
+    await failRefresh();
+    expect(
+      screen.getByRole('textbox', { name: 'autoMount.MountDestination' }),
+    ).toBeVisible();
   });
 });

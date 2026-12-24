@@ -1013,6 +1013,7 @@
     "User": "用戶",
     "explorer": {
       "Actions": "行動",
+      "CouldNotCheckPermission": "無法確認您的權限。請稍後再試。",
       "EditFile": "編輯檔案",
       "EditFileUnsavedChangesDescription": "如果您不儲存，您的變更將會遺失。",
       "EditFileUnsavedChangesTitle": "您要儲存對 {{fileName}} 所做的變更嗎？",

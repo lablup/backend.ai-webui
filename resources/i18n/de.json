@@ -1013,6 +1013,7 @@
     "User": "Benutzer",
     "explorer": {
       "Actions": "Aktionen",
+      "CouldNotCheckPermission": "Ihre Berechtigung konnte nicht geprüft werden. Versuchen Sie es später erneut.",
       "EditFile": "Datei bearbeiten",
       "EditFileUnsavedChangesDescription": "Ihre Änderungen gehen verloren, wenn Sie sie nicht speichern.",
       "EditFileUnsavedChangesTitle": "Möchten Sie die Änderungen speichern, die Sie an {{fileName}} vorgenommen haben?",

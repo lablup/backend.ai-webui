@@ -20,7 +20,6 @@ import {
   BAISkeleton,
   useFetchKey,
   useIsInBAIBoardItem,
-  BAIRefreshRegion,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -157,13 +156,11 @@ const MyResourceWithinResourceGroupStatistics: React.FC<{
   }
 
   return (
-    <BAIRefreshRegion hidesOldContent>
-      <MyResourcesInResourceGroup
-        projectId={currentProject.id}
-        resourceGroupName={currentResourceGroup}
-        fetchKey={fetchKey}
-      />
-    </BAIRefreshRegion>
+    <MyResourcesInResourceGroup
+      projectId={currentProject.id}
+      resourceGroupName={currentResourceGroup}
+      fetchKey={fetchKey}
+    />
   );
 };
 

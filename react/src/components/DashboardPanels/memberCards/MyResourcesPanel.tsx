@@ -10,10 +10,62 @@ import MemberCard, { NoProjectText, mineProjectId } from './MemberCard';
 import ResourceUsageStatistics from './ResourceUsageStatistics';
 import { freeAsLimits, offeredSlotsOf, toUsageRows } from './memberCardData';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIRefreshRegion } from 'backend.ai-ui';
+import { BAIRefreshFailureNotice, useIsRefreshFailed } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+const myResourcesPanelQuery = graphql`
+  query MyResourcesPanelQuery(
+    $projectId: UUID!
+    $scope: ResourceGroupScope!
+    $resourceGroupFilter: ResourceGroupFilter!
+  ) {
+    myUserResourceAllocationV2 @catch(to: RESULT) {
+      user {
+        used {
+          resourceType
+          quantity
+        }
+        assignable {
+          resourceType
+          quantity
+          unlimited
+        }
+      }
+    }
+    projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
+      project {
+        assignable {
+          resourceType
+          quantity
+          unlimited
+        }
+      }
+    }
+    scopedResourceGroups(scope: $scope, filter: $resourceGroupFilter, limit: 1)
+      @catch(to: RESULT) {
+      edges {
+        node {
+          resourceInfo {
+            capacity {
+              entries {
+                resourceType
+                quantity
+              }
+            }
+            free {
+              entries {
+                resourceType
+                quantity
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
 
 /**
  * The viewer's used-vs-limit per slot in one resource group; the dashboard
@@ -39,63 +91,18 @@ export const MyResourcesInResourceGroup: React.FC<{
   // Fields a plain project member can read; `effectiveResourceAllocationV2`
   // needs session READ on the project, which members lack (ADR 0027).
   const data = useLazyLoadQuery<MyResourcesPanelQuery>(
-    graphql`
-      query MyResourcesPanelQuery(
-        $projectId: UUID!
-        $scope: ResourceGroupScope!
-        $resourceGroupFilter: ResourceGroupFilter!
-      ) {
-        myUserResourceAllocationV2 @catch(to: RESULT) {
-          user {
-            used {
-              resourceType
-              quantity
-            }
-            assignable {
-              resourceType
-              quantity
-              unlimited
-            }
-          }
-        }
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            assignable {
-              resourceType
-              quantity
-              unlimited
-            }
-          }
-        }
-        scopedResourceGroups(
-          scope: $scope
-          filter: $resourceGroupFilter
-          limit: 1
-        ) @catch(to: RESULT) {
-          edges {
-            node {
-              resourceInfo {
-                capacity {
-                  entries {
-                    resourceType
-                    quantity
-                  }
-                }
-                free {
-                  entries {
-                    resourceType
-                    quantity
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    `,
+    myResourcesPanelQuery,
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<MyResourcesPanelQuery>(
+      myResourcesPanelQuery,
+      deferredVariables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   const user = readPrimary(data.myUserResourceAllocationV2)?.user;
   const project = readSecondary(data.projectResourceAllocationV2).value
     ?.project;
@@ -149,13 +156,11 @@ const MyResourcesPanel: React.FC<PanelComponentProps> = ({
         ) : !resourceGroupName ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
-          <BAIRefreshRegion hidesOldContent>
-            <MyResourcesInResourceGroup
-              projectId={projectId}
-              resourceGroupName={resourceGroupName}
-              fetchKey={key}
-            />
-          </BAIRefreshRegion>
+          <MyResourcesInResourceGroup
+            projectId={projectId}
+            resourceGroupName={resourceGroupName}
+            fetchKey={key}
+          />
         )
       }
     </MemberCard>

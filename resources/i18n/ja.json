@@ -1013,6 +1013,7 @@
     "User": "ユーザー",
     "explorer": {
       "Actions": "操作",
+      "CouldNotCheckPermission": "権限を確認できませんでした。しばらくしてからもう一度お試しください。",
       "EditFile": "ファイルを編集",
       "EditFileUnsavedChangesDescription": "保存しないと変更が失われます。",
       "EditFileUnsavedChangesTitle": "{{fileName}} に加えた変更を保存しますか？",

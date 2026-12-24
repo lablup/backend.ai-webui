@@ -1013,6 +1013,7 @@
     "User": "Pengguna",
     "explorer": {
       "Actions": "Tindakan",
+      "CouldNotCheckPermission": "Tidak dapat memeriksa izin Anda. Coba lagi nanti.",
       "EditFile": "Edit file",
       "EditFileUnsavedChangesDescription": "Perubahan Anda akan hilang jika tidak disimpan.",
       "EditFileUnsavedChangesTitle": "Apakah Anda ingin menyimpan perubahan yang Anda buat pada {{fileName}}?",

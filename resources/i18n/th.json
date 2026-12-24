@@ -1010,6 +1010,7 @@
     "User": "ผู้ใช้",
     "explorer": {
       "Actions": "การดำเนินการ",
+      "CouldNotCheckPermission": "ไม่สามารถตรวจสอบสิทธิ์ของคุณได้ โปรดลองอีกครั้งในภายหลัง",
       "EditFile": "แก้ไขไฟล์",
       "EditFileUnsavedChangesDescription": "การเปลี่ยนแปลงของคุณจะสูญหายหากคุณไม่บันทึก",
       "EditFileUnsavedChangesTitle": "คุณต้องการบันทึกการเปลี่ยนแปลงที่คุณทำใน {{fileName}} หรือไม่?",

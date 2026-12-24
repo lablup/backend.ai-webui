@@ -140,9 +140,8 @@ export const useMergedAllowedStorageHostPermission = (
     StorageHostPermissionByGroup: allowedPermissionForGroupsByVolume,
     StorageHostPermissionByResourcePolicy:
       allowedPermissionForResourcePolicyByVolume,
-    // An old answer must not allow anything: none is allowed until a refresh succeeds.
-    unitedAllowedPermissionByVolume: isRefreshFailed
-      ? {}
-      : unitedAllowedPermissionByVolume,
+    unitedAllowedPermissionByVolume,
+    /** The permissions are old: do not let an action rely on them. */
+    isRefreshFailed,
   };
 };

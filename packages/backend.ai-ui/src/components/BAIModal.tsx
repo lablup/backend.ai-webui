@@ -41,7 +41,6 @@ import {
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import '../styles/zIndexLadder';
 import './BAIModal.css';
-import BAIRefreshRegion from './BAIRefreshRegion';
 import BAISkeleton from './BAISkeleton';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -755,18 +754,14 @@ const BAIModal: React.FC<BAIModalProps> = ({
         content={
           isMinimized ? undefined : (
             <LayoutContent>
-              <BAIRefreshRegion
-                noticeStyle={{ marginBottom: 'var(--spacing-4)' }}
+              <div
+                {...bodyProps}
+                ref={bodyRef ?? bodyProps?.ref}
+                className={classNames?.body ?? bodyProps?.className}
+                style={{ ...styles?.body, ...bodyProps?.style }}
               >
-                <div
-                  {...bodyProps}
-                  ref={bodyRef ?? bodyProps?.ref}
-                  className={classNames?.body ?? bodyProps?.className}
-                  style={{ ...styles?.body, ...bodyProps?.style }}
-                >
-                  {loading ? <BAISkeleton /> : children}
-                </div>
-              </BAIRefreshRegion>
+                {loading ? <BAISkeleton /> : children}
+              </div>
             </LayoutContent>
           )
         }

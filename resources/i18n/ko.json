@@ -1013,6 +1013,7 @@
     "User": "사용자",
     "explorer": {
       "Actions": "작업",
+      "CouldNotCheckPermission": "권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "EditFile": "파일 편집",
       "EditFileUnsavedChangesDescription": "저장하지 않으면 변경 사항이 손실됩니다.",
       "EditFileUnsavedChangesTitle": "{{fileName}}의 변경 사항을 저장하시겠습니까?",

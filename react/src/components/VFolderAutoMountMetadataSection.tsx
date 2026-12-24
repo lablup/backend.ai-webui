@@ -295,8 +295,9 @@ const PermissionCheckedHeader: React.FC<{
       variables,
     );
   const permissions = myScopePermissions?.item.permissions ?? [];
-  const reason =
-    scope.scopeType === 'PROJECT'
+  const reason = isRefreshFailed
+    ? t('data.explorer.CouldNotCheckPermission')
+    : scope.scopeType === 'PROJECT'
       ? t('autoMount.NoPermissionToSetProjectAutoMount')
       : t('autoMount.NoPermissionToSetAutoMount');
 
@@ -304,13 +305,11 @@ const PermissionCheckedHeader: React.FC<{
     <BAINameActionCell
       title={title}
       showActions="always"
-      actions={
-        isRefreshFailed
-          ? []
-          : buildActions((permission) =>
-              _.includes(permissions, permission) ? undefined : { reason },
-            )
-      }
+      actions={buildActions((permission) =>
+        !isRefreshFailed && _.includes(permissions, permission)
+          ? undefined
+          : { reason },
+      )}
     />
   );
 };

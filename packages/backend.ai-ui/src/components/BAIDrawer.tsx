@@ -5,7 +5,6 @@
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import './BAIDrawer.css';
 import BAIDrawerPortal from './BAIDrawerPortal';
-import BAIRefreshRegion from './BAIRefreshRegion';
 import { Drawer } from '@lablup/ui-common/Drawer';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -166,9 +165,7 @@ const BAIDrawer: React.FC<BAIDrawerProps> = ({
             bodyClassName,
           )}
         >
-          <BAIRefreshRegion noticeStyle={{ marginBottom: 'var(--spacing-4)' }}>
-            {children}
-          </BAIRefreshRegion>
+          {children}
         </div>
       </StackItem>
     </VStack>

@@ -5,7 +5,7 @@
  A Relay environment that keeps a result on the screen when its background
  refresh fails, and reports the failure (ADR 0063).
  */
-import { createContext, use } from 'react';
+import { createContext } from 'react';
 import {
   Environment,
   fetchQuery,
@@ -14,10 +14,6 @@ import {
   type OperationDescriptor,
 } from 'relay-runtime';
 
-/** The part of the screen that reports a failure. `null` is the page itself. */
-export type RefreshRegion = object | null;
-export const RefreshRegionContext = createContext<RefreshRegion>(null);
-
 type EnvironmentConfig = ConstructorParameters<typeof Environment>[0];
 type LogEvent = Parameters<NonNullable<EnvironmentConfig['log']>>[0];
 type FetchEvent = Extract<LogEvent, { name: 'queryresource.fetch' }>;
@@ -25,17 +21,10 @@ type Subscribe = Environment['subscribe'];
 type Selector = Parameters<Environment['lookup']>[0];
 
 interface RunningRequest {
-  /** The region of a hook that shows a kept result; undefined without one. */
-  region?: RefreshRegion;
+  /** A hook shows a kept result while this request runs. */
+  hasKeptResult: boolean;
   /** A component waits for this request with nothing to show. */
   isAwaited: boolean;
-}
-
-interface FailedRefresh {
-  operation: OperationDescriptor;
-  region: RefreshRegion;
-  /** Set when a retry was answered with a denial. */
-  denial?: unknown;
 }
 
 const DENIED_CODES = ['permission_access_forbidden', 'user_auth_forbidden'];
@@ -68,14 +57,9 @@ const isAborted = (error: unknown) =>
 // QueryResource ignores the payload and shows the store, which still holds the kept result.
 const KEPT_RESULT = { data: {} } as GraphQLResponse;
 
-/** Runs while a query hook renders, so the context is the one around that component. */
-const readRegion = (): RefreshRegion =>
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- called by Relay during render
-  use(RefreshRegionContext);
-
 export class BackgroundRefreshEnvironment extends Environment {
   readonly #running = new Map<string, RunningRequest>();
-  readonly #failed = new Map<string, FailedRefresh>();
+  readonly #failed = new Map<string, OperationDescriptor>();
   readonly #subscriptions = new Map<string, Set<() => void>>();
   readonly #hookSelectors = new WeakSet<object>();
   readonly #listeners = new Set<() => void>();
@@ -101,7 +85,7 @@ export class BackgroundRefreshEnvironment extends Environment {
       queryAvailability?.status === 'available'
     ) {
       this.#hookSelectors.add(operation.fragment);
-      if (request.region === undefined) request.region = readRegion();
+      request.hasKeptResult = true;
     } else {
       request.isAwaited = true;
     }
@@ -127,7 +111,10 @@ export class BackgroundRefreshEnvironment extends Environment {
   ): Observable<GraphQLResponse> {
     const { identifier } = operation.request;
     return Observable.create((sink) => {
-      const request: RunningRequest = { isAwaited: false };
+      const request: RunningRequest = {
+        hasKeptResult: false,
+        isAwaited: false,
+      };
       this.#running.set(identifier, request);
       // Left by a component that never got on the screen.
       if (!this.#subscriptions.has(identifier)) this.#clear(identifier);
@@ -147,21 +134,18 @@ export class BackgroundRefreshEnvironment extends Environment {
         },
         error: (error: Error) => {
           end();
-          const { region, isAwaited } = request;
-          if (region === undefined) {
+          if (!request.hasKeptResult) {
             sink.error(error);
             return;
           }
-          if (isAwaited || isAccessDenied(error)) {
+          if (request.isAwaited || isAccessDenied(error)) {
             this.#clear(identifier);
             sink.error(error);
             // Relay keeps the error for the next render; make that render now.
             this.#subscriptions.get(identifier)?.forEach((render) => render());
             return;
           }
-          if (!isAborted(error)) {
-            this.reportFailedRefresh(operation, region);
-          }
+          if (!isAborted(error)) this.reportFailedRefresh(operation);
           this.#delivering = { error };
           try {
             sink.next(KEPT_RESULT);
@@ -213,8 +197,8 @@ export class BackgroundRefreshEnvironment extends Environment {
     };
   }
 
-  reportFailedRefresh(operation: OperationDescriptor, region: RefreshRegion) {
-    this.#failed.set(operation.request.identifier, { operation, region });
+  reportFailedRefresh(operation: OperationDescriptor) {
+    this.#failed.set(operation.request.identifier, operation);
     this.#notify();
   }
 
@@ -238,41 +222,34 @@ export class BackgroundRefreshEnvironment extends Environment {
     return this.#failed.has(identifier);
   }
 
-  /** Whether the region shows a kept result whose refresh failed. */
-  hasFailedRefresh(region: RefreshRegion) {
-    return this.#shownFailures(region).length > 0;
-  }
+  /** Whether a component on the screen shows a kept result whose refresh failed. */
+  readonly hasFailedRefresh = () => this.#shownFailures().length > 0;
 
-  /** The denial a retry in the region was answered with. */
-  getDenial(region: RefreshRegion): unknown {
-    return this.#shownFailures(region).find(({ denial }) => denial)?.denial;
-  }
-
-  #shownFailures(region: RefreshRegion) {
-    return [...this.#failed.values()].filter(
-      ({ operation, region: failedRegion }) =>
-        failedRegion === region &&
-        this.#subscriptions.has(operation.request.identifier),
+  #shownFailures() {
+    return [...this.#failed.values()].filter(({ request }) =>
+      this.#subscriptions.has(request.identifier),
     );
   }
 
-  /** Requests the failed results of the region once more. A success clears each. */
-  async retryFailedRefreshes(region: RefreshRegion) {
-    await Promise.all(
-      this.#shownFailures(region).map(async ({ operation }) => {
-        const { node, variables, cacheConfig, identifier } = operation.request;
+  /**
+   * Requests the failed results once more; a success clears each. Resolves with
+   * the error of a denied one, whose old content must not stay.
+   */
+  async retryFailedRefreshes(): Promise<Error | undefined> {
+    const denials = await Promise.all(
+      this.#shownFailures().map(async ({ request }) => {
         try {
-          await fetchQuery(this, node, variables, {
-            networkCacheConfig: cacheConfig,
+          await fetchQuery(this, request.node, request.variables, {
+            networkCacheConfig: request.cacheConfig,
           }).toPromise();
         } catch (error) {
-          const failure = this.#failed.get(identifier);
-          if (!failure || !isAccessDenied(error)) return;
-          this.#failed.set(identifier, { ...failure, denial: error });
-          this.#notify();
+          if (!isAccessDenied(error)) return;
+          this.#clear(request.identifier);
+          return error as Error;
         }
       }),
     );
+    return denials.find((denial) => denial);
   }
 }
 

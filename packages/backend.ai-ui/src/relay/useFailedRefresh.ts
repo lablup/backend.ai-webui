@@ -2,10 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  BackgroundRefreshContext,
-  type RefreshRegion,
-} from './BackgroundRefreshEnvironment';
+import { BackgroundRefreshContext } from './BackgroundRefreshEnvironment';
 import { use, useSyncExternalStore } from 'react';
 import {
   createOperationDescriptor,
@@ -21,19 +18,11 @@ const subscribeToNothing = () => () => {};
 export const useBackgroundRefreshEnvironment = () =>
   use(BackgroundRefreshContext);
 
-export const useHasFailedRefreshInRegion = (region: RefreshRegion) => {
+export const useHasFailedRefresh = () => {
   const environment = useBackgroundRefreshEnvironment();
   return useSyncExternalStore(
     environment?.subscribeToFailures ?? subscribeToNothing,
-    () => environment?.hasFailedRefresh(region) ?? false,
-  );
-};
-
-export const useRefreshDenial = (region: RefreshRegion) => {
-  const environment = useBackgroundRefreshEnvironment();
-  return useSyncExternalStore(
-    environment?.subscribeToFailures ?? subscribeToNothing,
-    () => environment?.getDenial(region),
+    environment?.hasFailedRefresh ?? (() => false),
   );
 };
 

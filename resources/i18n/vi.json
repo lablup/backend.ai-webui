@@ -1013,6 +1013,7 @@
     "User": "Người dùng",
     "explorer": {
       "Actions": "Hành động",
+      "CouldNotCheckPermission": "Không thể kiểm tra quyền của bạn. Vui lòng thử lại sau.",
       "EditFile": "Chỉnh sửa tệp",
       "EditFileUnsavedChangesDescription": "Các thay đổi của bạn sẽ bị mất nếu bạn không lưu chúng.",
       "EditFileUnsavedChangesTitle": "Bạn có muốn lưu các thay đổi bạn đã thực hiện đối với {{fileName}} không?",

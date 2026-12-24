@@ -217,6 +217,11 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
+  // Its refresh failed: the shared-folder confirmation is still asked for.
+  const isCreatePermissionUnknown =
+    shouldCheckCreatePermission &&
+    createPermission?.projectId === effectiveProject?.id &&
+    createPermission?.canCreate === undefined;
   // With a target choice, the choice's form item explains visibility instead of the banner.
   const showsSharedBanner =
     canCreateInSharedProject !== undefined && !hasProjectOptions;
@@ -453,7 +458,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         }}
         confirmLoading={isCreating}
         onOk={async () => {
-          if (canCreateInSharedProject && !skipSharedFolderConfirm) {
+          if (
+            (canCreateInSharedProject || isCreatePermissionUnknown) &&
+            !skipSharedFolderConfirm
+          ) {
             // Ask only once the form is valid; inline errors show otherwise.
             const isValid = await formRef.current
               ?.validateFields()
@@ -487,7 +495,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   key: autoMountTargetKey,
                   canCreate,
                 });
-                if (!canCreate) {
+                if (canCreate === false) {
                   formRef.current?.setFieldValue('auto_mount_enabled', false);
                 }
               }}

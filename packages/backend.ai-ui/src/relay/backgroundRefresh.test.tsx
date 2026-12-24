@@ -6,7 +6,6 @@ import PolicyQuery, {
   type BAIProjectResourcePolicySelectQuery,
 } from '../__generated__/BAIProjectResourcePolicySelectQuery.graphql';
 import BAIRefreshFailureNotice from '../components/BAIRefreshFailureNotice';
-import BAIRefreshRegion from '../components/BAIRefreshRegion';
 import useRefreshedLazyLoadQuery from '../hooks/useRefreshedLazyLoadQuery';
 import { BackgroundRefreshEnvironment } from './BackgroundRefreshEnvironment';
 import { BackgroundRefreshProvider } from './BackgroundRefreshProvider';
@@ -257,6 +256,31 @@ describe('errors that stay as they were', () => {
     await user.click(retryButton());
     await fail(Object.assign(new Error(), { name: 'AuthorizationError' }));
     expect(screen.getByText('page error')).toBeVisible();
+    expect(environment.hasFailedRefresh()).toBe(false);
+  });
+
+  it('shows the page again once its error boundary is reset', async () => {
+    const { environment, user, fail } = setup({ kept: 'old' });
+    // A header query: it stays mounted next to the page that is replaced.
+    render(
+      <BackgroundRefreshProvider environment={environment}>
+        <Policy />
+        <ErrorBoundary
+          fallbackRender={({ resetErrorBoundary }) => (
+            <button onClick={resetErrorBoundary}>Reset</button>
+          )}
+        >
+          <BAIRefreshFailureNotice />
+          page content
+        </ErrorBoundary>
+      </BackgroundRefreshProvider>,
+    );
+    await fail();
+    await user.click(retryButton());
+    await fail(Object.assign(new Error('denied'), { statusCode: 403 }));
+    expect(screen.queryByText('page content')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText('page content')).toBeVisible();
   });
 });
 
@@ -311,43 +335,74 @@ describe('a request shared with a hook', () => {
   });
 });
 
-describe('BAIRefreshRegion', () => {
-  it('shows one notice of its own for several failures', async () => {
+describe('content that must not be shown old', () => {
+  const Card: React.FC<{ fetchKey?: number }> = ({ fetchKey }) => {
+    const { project_resource_policies } = useLazyLoadQuery<PolicyQueryType>(
+      PolicyQuery,
+      {},
+      { fetchPolicy: 'store-and-network', fetchKey },
+    );
+    if (useIsRefreshFailed<PolicyQueryType>(PolicyQuery, {})) {
+      return <BAIRefreshFailureNotice isContentHidden />;
+    }
+    return <p>card: {project_resource_policies?.[0]?.name}</p>;
+  };
+
+  it('is hidden, and comes back with the next success', async () => {
+    const { environment, fail, answer } = setup({ kept: 'old' });
+    const view = render(page(environment, <Card fetchKey={1} />));
+    expect(screen.getByText('card: old')).toBeVisible();
+    await fail();
+    expect(screen.queryByText('card: old')).toBeNull();
+    expect(notices()[1]).toHaveTextContent("Couldn't refresh this content.");
+    view.rerender(page(environment, <Card fetchKey={2} />));
+    await answer('new');
+    expect(screen.getByText('card: new')).toBeVisible();
+    expect(notices()).toHaveLength(0);
+  });
+
+  it('is hidden also where another component shows the same query', async () => {
     const { environment, fail } = setup({ kept: 'old' });
     render(
       page(
         environment,
-        <section aria-label="region">
-          <BAIRefreshRegion>
-            <Policy />
-            <Policy />
-          </BAIRefreshRegion>
-        </section>,
+        <>
+          <Policy />
+          <Card />
+        </>,
       ),
     );
     await fail();
-    expect(notices()).toHaveLength(1);
-    expect(screen.getByRole('region')).toContainElement(notices()[0]);
+    expect(screen.getByRole('button', { name: 'old' })).toBeVisible();
+    expect(screen.queryByText('card: old')).toBeNull();
   });
 
-  it('hides content that must not be shown old, and brings the new one', async () => {
-    const { environment, fail, answer } = setup({ kept: 'old' });
-    const card = (fetchKey: number) =>
-      page(
-        environment,
-        <BAIRefreshRegion hidesOldContent>
-          <Policy fetchKey={fetchKey} />
-        </BAIRefreshRegion>,
-      );
-    const view = render(card(1));
-    expect(screen.getByText('old')).toBeVisible();
+  it('is not shown as current when its request failed while the page was left', async () => {
+    const { environment, count, fail } = setup({ kept: 'old' });
+    const view = render(page(environment, <Card />));
+    await act(async () => view.rerender(page(environment, 'another page')));
     await fail();
-    expect(screen.getByText('old')).not.toBeVisible();
-    expect(notices()[0]).toHaveTextContent("Couldn't refresh this content.");
-    view.rerender(card(2));
-    await answer('new');
-    expect(screen.getByText('new')).toBeVisible();
-    expect(notices()).toHaveLength(0);
+    await act(async () => view.rerender(page(environment, <Card />)));
+    if (count() > 1) await fail();
+    expect(screen.queryByText('card: old')).toBeNull();
+    expect(notices()).not.toHaveLength(0);
+  });
+
+  it('is hidden when useRefreshedLazyLoadQuery is denied', async () => {
+    const { environment, answer, fail } = setup();
+    const Refreshed = () => {
+      const data = useRefreshedLazyLoadQuery<PolicyQueryType>(PolicyQuery, {});
+      return useIsRefreshFailed<PolicyQueryType>(PolicyQuery, {})
+        ? 'unknown'
+        : data.project_resource_policies?.[0]?.name;
+    };
+    const first = render(page(environment, <Refreshed />));
+    await answer('old');
+    first.unmount();
+    render(page(environment, <Refreshed />));
+    expect(screen.getByText('old')).toBeVisible();
+    await fail(Object.assign(new Error('denied'), { statusCode: 403 }));
+    expect(screen.getByText('unknown')).toBeVisible();
   });
 });
 

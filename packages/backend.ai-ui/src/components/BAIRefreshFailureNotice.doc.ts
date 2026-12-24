@@ -8,32 +8,30 @@ export const docs = {
   keywords: ['refresh', 'stale', 'error', 'retry', 'banner', 'relay'],
   usage: {
     description:
-      'Says that a background refresh failed and that the previous content is shown, with a button that requests it again. It renders nothing while no refresh is failed. The main layout renders one for the page; BAIModal, BAIDrawer and BAIRefreshRegion render their own.',
+      'Says that a background refresh failed and that the previous content is shown, with a button that requests every failed query again. It renders nothing while no refresh is failed. The main layout renders one for the page.',
     bestPractices: [
       {
         guidance: true,
+        description: 'Leave the notice of the page to the main layout.',
+      },
+      {
+        guidance: true,
         description:
-          'Leave it to the main layout, BAIModal and BAIDrawer. Use BAIRefreshRegion when a part of a page needs its own notice.',
+          'Render it with `isContentHidden` in place of a remaining amount or a limit while `useIsRefreshFailed` is true for its query.',
       },
       {
         guidance: false,
         description:
-          'Render a second one without `region` on a page: both would show the same failures.',
+          'Render one per card: a failed server would then fill the page with notices.',
       },
     ],
   },
   props: [
     {
-      name: 'region',
-      type: 'object | null',
-      description:
-        'The region it speaks for. Omitted, it speaks for every query outside a region.',
-    },
-    {
       name: 'isContentHidden',
       type: 'boolean',
       description:
-        'Set when the region hides its old content, so the text does not mention previous content.',
+        'Set where the notice stands in place of hidden content, so the text does not mention previous content.',
     },
     {
       name: 'style',

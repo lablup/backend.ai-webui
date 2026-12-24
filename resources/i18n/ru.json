@@ -1013,6 +1013,7 @@
     "User": "Пользователь",
     "explorer": {
       "Actions": "Действия",
+      "CouldNotCheckPermission": "Не удалось проверить ваши права. Повторите попытку позже.",
       "EditFile": "Редактировать файл",
       "EditFileUnsavedChangesDescription": "Ваши изменения будут потеряны, если вы не сохраните их.",
       "EditFileUnsavedChangesTitle": "Вы хотите сохранить изменения, внесённые в {{fileName}}?",

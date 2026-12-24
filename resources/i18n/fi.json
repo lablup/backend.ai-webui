@@ -1013,6 +1013,7 @@
     "User": "Käyttäjä",
     "explorer": {
       "Actions": "Toimet",
+      "CouldNotCheckPermission": "Oikeuttasi ei voitu tarkistaa. Yritä myöhemmin uudelleen.",
       "EditFile": "Muokkaa tiedostoa",
       "EditFileUnsavedChangesDescription": "Muutoksesi menetetään, jos et tallenna niitä.",
       "EditFileUnsavedChangesTitle": "Haluatko tallentaa tiedostoon {{fileName}} tekemäsi muutokset?",

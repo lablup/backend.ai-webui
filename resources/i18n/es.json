@@ -1013,6 +1013,7 @@
     "User": "Usuario",
     "explorer": {
       "Actions": "Acciones",
+      "CouldNotCheckPermission": "No se pudo comprobar su permiso. Inténtelo de nuevo más tarde.",
       "EditFile": "Editar archivo",
       "EditFileUnsavedChangesDescription": "Los cambios se perderán si no los guarda.",
       "EditFileUnsavedChangesTitle": "¿Desea guardar los cambios realizados en {{fileName}}?",
