@@ -5,15 +5,15 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - `https://webui.docs.backend.ai` showed a release only after a person merged a bot PR that edited `versions:` on `main`. Those PRs stayed open, so the site kept naming old patches.
-- The Amplify build now sets the version list, the latest version, and each `pdfTag` itself. It reads the release tags and the `docs-archive/<minor>` branches on `origin`, and it links only to PDFs that exist.
-- The latest version is the highest published [stable release](#glossary) that has at least one PDF and an archive branch, compared as numbers. No person confirms it.
+- The Amplify build now sets the version list, the latest version, and each `pdfTag` itself. It reads the release tags and the `docs-archive/<minor>` branches on `origin`, and it counts a release only once its web bundle can be downloaded.
+- The latest version is the highest published [stable release](#glossary) that has an archive branch, compared as numbers. No person confirms it.
 - `.github/workflows/docs-site-sync.yml` compares the published site with the repository, requests a build when they differ, and fails when the site does not catch up.
 - A [minor](0023-multi-version-docs-site-from-source-archive-branches.md#glossary) and its archive branch `docs-archive/<minor>` are as ADR 0023 defines them. This decision replaces the **Release automation** and **Missing archive** items and the merge step of that ADR. The Amplify app, the archive branches, and the redirects of ADR 0023 stay as they are.
 
 ## Context
 
 - **Bot PR**: `docs-version-pdftag-pr.yml` opened a PR against `main` on each stable release. Three such PRs were open on 2026-12-24, and the site named v26.10.0, v26.9.0, and v26.8.1 while v26.10.5, v26.9.10, and v26.8.2 were released.
-- **Missing PDFs**: `package.yml` attaches the PDFs minutes after a release is published, and a failed run attaches none. The 26.7 pages linked to PDFs of v26.7.3 that do not exist.
+- **Tag before release**: A stable tag can be pushed before its GitHub Release is published. `package.yml` runs on publication and then attaches the web bundle `backend.ai-webui-bundle-<version>.zip`.
 - **Unreported failures**: `docs-archive-orphan-branch.yml` logs only a warning when its webhook call fails, and nothing in the repository learns that an Amplify build failed. One build renders every version, so a failed build stops the updates of all of them.
 - **Workflow copies**: A push or release event runs the workflow file of the branch or tag it happened on. A rule kept in such a workflow has to be copied to every release branch.
 
@@ -25,7 +25,7 @@ flowchart LR
     tags["stable tags vX.Y.Z"]
     arch["docs-archive/MINOR branches"]
     main["main<br/>versions: + toolkit + next docs"]
-    pdf["release PDFs"]
+    bundle["release web bundles"]
   end
   subgraph amp["Amplify build (amplify.yml)"]
     resolve["site-versions.mjs resolve"]
@@ -39,7 +39,7 @@ flowchart LR
   tags -- "git ls-remote" --> resolve
   arch -- "git ls-remote" --> resolve
   main -- "committed versions:" --> resolve
-  pdf -- "HEAD request per language" --> resolve
+  bundle -- "HEAD request per tag" --> resolve
   resolve -- "rewritten versions:" --> render
   render -- "dist/web" --> record
   record -- "deployed files" --> site
@@ -55,13 +55,13 @@ flowchart LR
 
 `amplify.yml` runs `node scripts/site-versions.mjs resolve` in `packages/backend.ai-webui-docs` before it fetches the archives. The command rewrites `versions:` in that checkout's `docs-toolkit.config.yaml` and commits nothing.
 
-| value          | rule                                                                                                                                                                                                                                                                        |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| stable tag     | A tag that matches `^v(\d+\.\d+)\.(\d+)$`. Tags with `-alpha`, `-beta`, `-rc`, or `+` suffixes are ignored. Minors and patches are compared as numbers, so 26.9 is lower than 26.10.                                                                                        |
-| stable release | A stable tag whose GitHub Release has a PDF in at least one language. `package.yml` attaches PDFs only after a release is published, so a tag without a published release does not count. The prerelease flag of a GitHub Release is not read; the form of the tag decides. |
-| added minor    | A minor that is newer than every listed one and has both a stable release and an archive branch. The command inserts it below `next`, newest first.                                                                                                                         |
-| `latest`       | The highest minor in the list that has both a stable release and an archive branch. A `latest: true` committed on `main` does not change the result, and `next` is never latest.                                                                                            |
-| `pdfTag`       | The newest stable tag of the minor whose PDFs exist in every language that the `book.config.yaml` of that tag lists. A minor without such a tag gets no `pdfTag` and renders no PDF card.                                                                                   |
+| value          | rule                                                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| stable tag     | A tag that matches `^v(\d+\.\d+)\.(\d+)$`. Tags with `-alpha`, `-beta`, `-rc`, or `+` suffixes are ignored. Minors and patches are compared as numbers, so 26.9 is lower than 26.10. |
+| stable release | A stable tag whose GitHub Release has the web bundle. A tag without a published release has none. The prerelease flag of a GitHub Release is not read; the form of the tag decides.  |
+| added minor    | A minor that is newer than every listed one and has both a stable release and an archive branch. The command inserts it below `next`, newest first.                                  |
+| `latest`       | The highest minor in the list that has both a stable release and an archive branch. A `latest: true` committed on `main` does not change the result, and `next` is never latest.     |
+| `pdfTag`       | The newest stable release of the minor. The pages show it as the patch version and link its release page. A minor without a stable release gets no `pdfTag`.                         |
 
 ### 2. The committed list holds no release data
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ### 3. An unreadable answer fails the build
 
-- **PDF check**: Only HTTP 404 means that a PDF is missing. The command asks up to three times, and any other answer ends the build, so an outage never moves a minor back to an older patch.
+- **Release check**: Only HTTP 404 means that a web bundle is missing. The command asks up to three times, and any other answer ends the build, so an outage never moves a minor back to an older patch.
 - **Git access**: An empty or failed `git ls-remote`, or a failed fetch of an archive branch, ends the build as well. Amplify keeps serving the last successful deployment (ADR 0023).
 
 ### 4. One workflow compares the site with the repository
@@ -92,16 +92,15 @@ flowchart LR
 
 - **Auto-merge of the bot PR**: This keeps the version history in git. It is rejected because a PR opened with `GITHUB_TOKEN` starts no checks, so the required check `ci-gate` never passes without a bypass right.
 - **Direct push to `main` by the workflow**: This needs no PR. It is rejected because it also needs a bypass of the branch protection.
-- **Release tag stored in the archive branch**: `docs-archive-orphan-branch.yml` would write the tag next to `src/`. This needs no tag lookup in the build. It is rejected because each release branch runs its own copy of that workflow, and because the archive is written before the PDFs exist.
+- **Release tag stored in the archive branch**: `docs-archive-orphan-branch.yml` would write the tag next to `src/`. This needs no tag lookup in the build. It is rejected because each release branch runs its own copy of that workflow, and because the archive is written before the release is published.
 - **GitHub REST API in the build**: The API reports releases and assets directly. It is rejected because unauthenticated calls are rate limited per address and a token would be a new secret in Amplify.
 
 ## Consequences
 
-- **Release steps**: A stable release changes the live site without a merge. The PDFs of the new patch appear once the whole `package.yml` run, desktop builds included, has ended and the next build has run.
-- **PDFs as the signal**: A release counts from its first attached PDF, a few minutes after it is published. When every PDF of a new minor fails to build, that minor is not added and the previous latest version stays. The `package.yml` run is red in that case.
-- **Version shown**: `pdfTag` is also the patch version the pages show. A patch without PDFs is not shown, although its docs are: 26.7 shows v26.7.0 because v26.7.1 to v26.7.3 have no PDFs. `package.yml` can pass with one language missing, and no workflow reports that the site then stays on the previous patch.
+- **Release steps**: A stable release changes the live site without a merge. The new patch version appears once the whole `package.yml` run, desktop builds included, has ended and the next build has run.
+- **Web bundle as the signal**: A release counts once its web bundle is attached. When the bundle upload fails, the previous patch and the previous latest version stay, and the `package.yml` run is red.
 - **Delay**: A lost webhook call or a failed build is retried within six hours.
-- **Local builds**: A build that skips `resolve` renders the committed list without PDF cards.
+- **Local builds**: A build that skips `resolve` renders the committed list, and the pages show the minor instead of the patch version.
 
 ## Sources
 
