@@ -2,7 +2,7 @@
   "base": "26.10",
   "head": "chore/cherry-pick-12225-26.10",
   "baseSha": "1cc8244207628218b77d31d29e27758d07ce6f5d",
-  "headSha": "1e9da3f543357d4ef8ce048be05718772fee33bf",
+  "headSha": "b473b0dc072b323ab86f15eab50a76dfb320e87b",
   "adrs": [
     {
       "id": "0022",
