@@ -533,7 +533,7 @@
     "SessionIdMasked": "Gizli - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI'de oturum açın",
     "VerificationCode": "Doğrulama kodu",
-    "VerificationCodeUnavailable": "Tarayıcı doğrulama kodunu yalnızca HTTPS veya localhost üzerinde hesaplar, bu nedenle bu sayfa oturumu aktaramaz. WebUI'yi HTTPS üzerinden açıp oturum açmayı yeniden başlatın veya oturum kimliğini aşağıda gösterildiği gibi CLI'ye yapıştırın."
+    "VerificationCodeUnavailable": "Tarayıcı doğrulama kodunu yalnızca HTTPS veya localhost üzerinde hesaplar, bu nedenle bu sayfa oturumu aktaramaz. WebUI'yi HTTPS üzerinden açıp oturum açmayı yeniden başlatın (bai-agent login --webui https://…) veya oturum kimliğini aşağıda gösterildiği gibi CLI'ye yapıştırın."
   },
   "clientIpMasking": {
     "ClientIpMasking": "İstemci IP Maskeleme",

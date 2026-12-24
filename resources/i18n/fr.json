@@ -533,7 +533,7 @@
     "SessionIdMasked": "Masqué - {{masked}}",
     "Title": "Connecter la Backend.AI WebUI Agent CLI",
     "VerificationCode": "Code de vérification",
-    "VerificationCodeUnavailable": "Le navigateur ne calcule le code de vérification que sur HTTPS ou localhost ; cette page ne peut donc pas transmettre la session. Ouvrez la WebUI en HTTPS et recommencez la connexion, ou collez l'identifiant de session dans la CLI comme indiqué ci-dessous."
+    "VerificationCodeUnavailable": "Le navigateur ne calcule le code de vérification que sur HTTPS ou localhost ; cette page ne peut donc pas transmettre la session. Ouvrez la WebUI en HTTPS et recommencez la connexion (bai-agent login --webui https://…), ou collez l'identifiant de session dans la CLI comme indiqué ci-dessous."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Masquage de l'IP client",

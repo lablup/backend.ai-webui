@@ -533,7 +533,7 @@
     "SessionIdMasked": "已隐藏 - {{masked}}",
     "Title": "登录 Backend.AI WebUI Agent CLI",
     "VerificationCode": "验证码",
-    "VerificationCodeUnavailable": "浏览器仅在 HTTPS 或 localhost 上计算验证码，因此无法从此页面移交会话。请通过 HTTPS 打开 WebUI 并重新开始登录，或按下方说明将会话 ID 粘贴到 CLI。"
+    "VerificationCodeUnavailable": "浏览器仅在 HTTPS 或 localhost 上计算验证码，因此无法从此页面移交会话。请通过 HTTPS 打开 WebUI 并重新开始登录（bai-agent login --webui https://…），或按下方说明将会话 ID 粘贴到 CLI。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "客户端 IP 掩码",
