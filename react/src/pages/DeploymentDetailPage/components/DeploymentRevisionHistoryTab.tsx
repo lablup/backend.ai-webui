@@ -737,7 +737,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         const vfolderId = record.modelMountConfig?.vfolderId;
         if (!vfolder && !vfolderId) return '-';
         if (vfolder) {
-          return <FolderLink vfolderNodeFragment={vfolder} />;
+          return <FolderLink vfolderNodeFrgmt={vfolder} />;
         }
         return <Text color="secondary">{vfolderId}</Text>;
       },

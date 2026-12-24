@@ -52,7 +52,7 @@ const Rows: React.FC<{ queryRef?: SettingQueryRef }> = ({ queryRef }) => {
       <BAIProjectSettingModal
         open
         queryRef={queryRef}
-        projectFragment={data.group_node ?? null}
+        projectFrgmt={data.group_node ?? null}
       />
     );
   return data.adminProjectFairShare ? (
