@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Mulakan hanya apabila aplikasi sudah berjalan",
       "AppMustBeRunDialog": "Aplikasi ini hanya dapat diakses dan digunakan jika sudah berjalan melalui terminal. Sekiranya tidak, anda akan diarahkan ke halaman ralat yang berlaku semasa aplikasi tidak berjalan.",
       "ConfirmAndRun": "Saya periksa dan saya akan mulakan",
+      "CouldNotConnectToApp": "Tidak dapat menyambung ke aplikasi. Semak sambungan rangkaian anda. Jika commit imej untuk sesi ini sedang berjalan, cuba lagi selepas ia selesai.",
       "FailedToStartAppService": "Gagal memulakan perkhidmatan aplikasi.",
       "LaunchingApp": "Menjalankan aplikasi {{appName}}.",
       "OpenVSCodeRemote": "Buka Kod Visual Studio tempatan",
       "Prepared": "Bersedia",
+      "ServerDidNotRespond": "Pelayan tidak bertindak balas (HTTP {{status}}). Jika commit imej untuk sesi ini sedang berjalan, cuba lagi selepas ia selesai.",
+      "ServerDidNotRespondInTime": "Pelayan tidak bertindak balas dalam masa yang ditetapkan. Jika commit imej untuk sesi ini sedang berjalan, cuba lagi selepas ia selesai.",
       "SessionNotAccessible": "Sesi ini tidak boleh dicapai dengan access key semasa. Ia mungkin telah ditamatkan atau dicipta dengan access key yang berbeza. Tukar kepada access key yang memiliki sesi tersebut, atau cipta sesi baharu.",
       "TCPConnection": "Sambungan TCP"
     },

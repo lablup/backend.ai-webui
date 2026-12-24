@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "僅在應用程序已運行時啟動",
       "AppMustBeRunDialog": "此應用程序只有在已通過終端運行時才能訪問和使用。如果沒有，您將被定向到應用未運行時出現的錯誤頁面。",
       "ConfirmAndRun": "我檢查過，我會開始",
+      "CouldNotConnectToApp": "無法連線到應用程式。請檢查您的網路連線。如果此工作階段的映像提交正在進行中，請在完成後重試。",
       "FailedToStartAppService": "啟動應用程式服務失敗。",
       "LaunchingApp": "正在啟動 {{appName}} 應用程式。",
       "OpenVSCodeRemote": "打开本地 Visual Studio 代码",
       "Prepared": "準備好了",
+      "ServerDidNotRespond": "伺服器沒有回應 (HTTP {{status}})。如果此工作階段的映像提交正在進行中，請在完成後重試。",
+      "ServerDidNotRespondInTime": "伺服器未及時回應。如果此工作階段的映像提交正在進行中，請在完成後重試。",
       "SessionNotAccessible": "目前的存取金鑰無法存取此工作階段。該工作階段可能已被終止，或是使用其他存取金鑰建立的。請切換到擁有該工作階段的存取金鑰，或建立新的工作階段。",
       "TCPConnection": "TCP連接"
     },

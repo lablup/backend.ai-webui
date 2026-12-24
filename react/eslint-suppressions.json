@@ -1,2 +1,102 @@
 {
+  "src/components/Chat/ChatMessageContent.tsx": {
+    "bai/no-nested-component": {
+      "count": 12
+    }
+  },
+  "src/components/Chat/DeploymentTokenSelect.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/DashboardPanels/DashboardPanelModal.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/DashboardPanels/cards/AuditLogPanel.tsx": {
+    "bai/no-nested-component": {
+      "count": 2
+    }
+  },
+  "src/components/FolderInvitationResponseModal.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/ImageEnvironmentSelectFormItems.tsx": {
+    "bai/no-nested-component": {
+      "count": 2
+    }
+  },
+  "src/components/ImportImageModal.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/MainLayout/WebUISiderNavigation.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/ResourcePresetSelect.tsx": {
+    "bai/no-nested-component": {
+      "count": 2
+    }
+  },
+  "src/components/RuntimeParameterAddInput.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/RuntimeParameterFormSection.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/SessionResourceGrid.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/AdminUsersPage/components/AdminUserManagement.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/ComputeSessionListPage/components/ConfigurableResourceCard.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/DeploymentDetailPage/components/DeploymentRevisionCompareDrawer.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/MaintenancePage/components/AdminClientIpMaskingPolicyList.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/RBACManagementPage/components/RBACPermissionGrid.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/ResourcesPage/components/ResourceGroupDetailDrawer.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/ResourcesPage/components/ResourceGroupList.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/pages/SchedulerPage/components/FairShareItems/UsageBucketChartContent.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  }
 }

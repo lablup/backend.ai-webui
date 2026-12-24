@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Démarrer uniquement lorsque l'application est déjà en cours d'exécution",
       "AppMustBeRunDialog": "Cette application n'est accessible et utilisée que si elle est déjà en cours d'exécution via le terminal. Sinon, vous serez dirigé vers une page d'erreur qui se produit lorsque l'application n'est pas en cours d'exécution.",
       "ConfirmAndRun": "j'ai vérifié et je vais commencer",
+      "CouldNotConnectToApp": "Impossible de se connecter à l'application. Vérifiez votre connexion réseau. Si un commit d'image est en cours pour cette session, réessayez une fois terminé.",
       "FailedToStartAppService": "Échec du démarrage du service d'application.",
       "LaunchingApp": "Lancement de l'application {{appName}}.",
       "OpenVSCodeRemote": "Ouvrir le code local de Visual Studio",
       "Prepared": "Préparé",
+      "ServerDidNotRespond": "Le serveur n'a pas répondu (HTTP {{status}}). Si un commit d'image est en cours pour cette session, réessayez une fois terminé.",
+      "ServerDidNotRespondInTime": "Le serveur n'a pas répondu à temps. Si un commit d'image est en cours pour cette session, réessayez une fois terminé.",
       "SessionNotAccessible": "Cette session n'est pas accessible avec la clé d'accès actuelle. Elle a peut-être été terminée ou a été créée avec une clé d'accès différente. Passez à la clé d'accès qui possède la session, ou créez une nouvelle session.",
       "TCPConnection": "Connexion TCP"
     },

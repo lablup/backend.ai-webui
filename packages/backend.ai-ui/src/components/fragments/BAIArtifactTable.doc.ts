@@ -52,7 +52,7 @@ export const docs = {
   },
   props: [
     {
-      name: 'artifactFragment',
+      name: 'artifactFrgmt',
       type: 'BAIArtifactTableArtifactFragment$key',
       description:
         'Plural Relay fragment reference — an array of `Artifact` nodes. Nulls are filtered out before rendering, so an empty array renders the table with its empty state.',
@@ -98,7 +98,7 @@ export const docs = {
     {
       label: 'Reservoir artifact list',
       code: `<BAIArtifactTable
-  artifactFragment={filterOutEmpty(artifacts?.edges.map((e) => e?.node) ?? [])}
+  artifactFrgmt={filterOutEmpty(artifacts?.edges.map((e) => e?.node) ?? [])}
   loading={deferredQueryVariables !== queryVariables}
   order={queryParams.order}
   onChangeOrder={(order) => {

@@ -1,5 +1,6 @@
 import { RuleTester } from "eslint";
 import { baiPlugin } from "eslint-config-bai";
+import tseslint from "typescript-eslint";
 
 const rule = baiPlugin.rules["no-manual-memoization"];
 const ruleTester = new RuleTester({
@@ -98,3 +99,81 @@ ruleTester.run("bai/no-manual-memoization", rule, {
     },
   ],
 });
+
+const nested = (
+  messageId: "component" | "render",
+  name: string,
+  outer: string,
+) => ({ messageId, data: { name, outer } });
+const jsxTester = new RuleTester({
+  languageOptions: {
+    ecmaVersion: "latest",
+    sourceType: "module",
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+jsxTester.run(
+  "bai/no-nested-component",
+  baiPlugin.rules["no-nested-component"],
+  {
+    valid: [
+      "const Foo = () => { const columns = [{ render: () => <a/> }]; return columns; };",
+      "const createIcon = () => { const Icon = () => <a/>; return Icon; };",
+      "const Foo = () => { const Rows = _.map(items, () => <a/>); return Rows; };",
+      "const renderRow = () => <a/>; const Foo = () => renderRow();",
+      "const Foo = () => { const MAX_ROWS = 3; const rendered = () => 1; return MAX_ROWS; };",
+      "const Page = () => { useEffect(function SyncFilters() {}, []); };",
+      "const useFoo = () => { const renderRow = () => <a/>; return renderRow; };",
+    ],
+    invalid: [
+      {
+        code: "const Foo = () => { const renderRow = () => <a/>; return renderRow(); };",
+        errors: [nested("render", "renderRow", "Foo")],
+      },
+      {
+        code: "const Foo = () => { const render = () => <a/>; return render(); };",
+        errors: [nested("render", "render", "Foo")],
+      },
+      {
+        code: "function BAIFoo() { function Row() { return <a/>; } return <Row/>; }",
+        errors: [nested("component", "Row", "BAIFoo")],
+      },
+      {
+        code: "const Foo = memo(() => { const renderRow = useCallback(() => <a/>, []); return renderRow(); });",
+        errors: [nested("render", "renderRow", "Foo")],
+      },
+      {
+        code: "const Foo = React.forwardRef(() => { const Row = React.memo(() => <a/>); return <Row/>; });",
+        errors: [nested("component", "Row", "Foo")],
+      },
+      {
+        code: "export default forwardRef(function Foo() { const renderRow = () => <a/>; return renderRow(); });",
+        errors: [nested("render", "renderRow", "Foo")],
+      },
+      {
+        code: "const Foo = () => items.map(() => { const Row = () => <a/>; return <Row/>; });",
+        errors: [nested("component", "Row", "Foo")],
+      },
+    ],
+  },
+);
+
+new RuleTester({ languageOptions: { parser: tseslint.parser } }).run(
+  "bai/no-nested-component (TypeScript casts)",
+  baiPlugin.rules["no-nested-component"],
+  {
+    valid: [
+      "const make = () => { const Row = (() => null) as FC; return Row; };",
+    ],
+    invalid: [
+      "(() => null) as FC",
+      "(() => null) satisfies FC",
+      "(() => null)!",
+      "<FC>(() => null)",
+    ].map((row) => ({
+      code: `const Foo = (() => { const Row = ${row}; return Row; }) as FC;`,
+      errors: [nested("component", "Row", "Foo")],
+    })),
+  },
+);
