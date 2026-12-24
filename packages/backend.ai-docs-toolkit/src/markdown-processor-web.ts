@@ -28,6 +28,7 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
+import { convertCallouts, convertDiagrams, imageFolder } from "./site-syntax.js";
 import { mapOutsideCode } from "./code-fences.js";
 import {
   createHeadingIds,
@@ -826,6 +827,9 @@ export async function processMarkdownFilesForWeb(
   const shikiTheme = config?.code?.lightTheme ?? DEFAULT_CODE_LIGHT_THEME;
 
   const pageUrls = resolvePageUrls(config);
+  const diagrams =
+    config?.markdown?.diagrams &&
+    imageFolder("markdown.diagrams", config.markdown.diagrams);
   const headingIds = config?.markdown?.headingIds ?? "prefixed";
   if (headingIds !== "prefixed" && headingIds !== "source") {
     throw new Error(
@@ -860,6 +864,12 @@ export async function processMarkdownFilesForWeb(
 
     // Pre-processing pipeline (reused from PDF processor)
     markdown = deduplicateH1(markdown);
+    if (config?.markdown?.callouts) {
+      markdown = convertCallouts(markdown, lang, admonitionTitles);
+    }
+    if (diagrams) {
+      markdown = convertDiagrams(markdown, { folder: diagrams, srcDir, lang });
+    }
     markdown = substituteTemplateVars(markdown, version);
     markdown = rewriteImagePathsForWeb(markdown, mdPath, lang, srcDir);
     markdown = normalizeRstTables(markdown);

@@ -1936,6 +1936,9 @@ export function buildWebPage(context: WebPageContext): string {
       ? [`data-lang-root="${langRoot(chapter.slug, pageUrls)}"`]
       : []),
     ...(sectionLinks.length > 0 ? ["data-sections"] : []),
+    ...(config.website?.searchUnit === "section"
+      ? ['data-search-unit="section"']
+      : []),
   ].join(" ");
 
   return `<!DOCTYPE html>
@@ -2588,6 +2591,8 @@ function redirectPageSeoBlock(
  * `./<lang>/index.html` shape is used.
  */
 export interface RootRedirectIndexPageOptions {
+  /** With `folder`, the redirect goes to `<lang>/`, not `<lang>/index.html`. */
+  pageUrls?: PageUrls;
   title: string;
   productName: string;
   languages: Array<{ lang: string; label: string }>;
@@ -2677,6 +2682,7 @@ export function buildRootRedirectIndexPage(
   // Mounted pages (`dist/web/<basePath>/index.html`) sit one level below
   // the site root, so their version-dir targets climb one level.
   const hrefBase = basePath ? "../" : "./";
+  const indexFile = opts.pageUrls === "folder" ? "" : "index.html";
   const safeTitle = escapeHtml(title);
   const safeProduct = escapeHtml(productName);
   // BCP-47 tags are case-insensitive (`zh-CN` ≡ `zh-cn`). The redirect
@@ -2718,7 +2724,7 @@ export function buildRootRedirectIndexPage(
   const noscriptItems = languages
     .map(
       (l) =>
-        `      <li><a hreflang="${escapeHtml(l.lang)}" lang="${escapeHtml(l.lang)}" href="${hrefBase}${versionHrefSegment}${escapeHtml(l.lang)}/index.html">${escapeHtml(l.label)}</a></li>`,
+        `      <li><a hreflang="${escapeHtml(l.lang)}" lang="${escapeHtml(l.lang)}" href="${hrefBase}${versionHrefSegment}${escapeHtml(l.lang)}/${indexFile}">${escapeHtml(l.label)}</a></li>`,
     )
     .join("\n");
   // Loop-safety guard regex source (see comment inside the script).
@@ -2782,7 +2788,7 @@ export function buildRootRedirectIndexPage(
   // Map the matched (lower-cased) tag back to its original config
   // casing so the URL hits the actual on-disk directory name.
   var dir=Object.prototype.hasOwnProperty.call(HREFS,picked)?HREFS[picked]:HREFS[FALLBACK];
-  window.location.replace(HREF_BASE+VERSION_PREFIX+dir+"/index.html");
+  window.location.replace(HREF_BASE+VERSION_PREFIX+dir+"/${indexFile}");
 })();`;
 
   return `<!DOCTYPE html>

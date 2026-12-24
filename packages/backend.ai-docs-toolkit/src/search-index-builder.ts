@@ -5,7 +5,7 @@
 
 import type { Chapter } from './markdown-processor.js';
 import { pageUrl, type PageUrls } from './page-address.js';
-import { stripHtmlTags } from './markdown-extensions.js';
+import { decodeHtmlEntities, stripHtmlTags } from './markdown-extensions.js';
 
 export interface SearchDocument {
   slug: string;
@@ -179,4 +179,56 @@ export function buildSearchIndex(
   }
 
   return { documents, index: invertedIndex, lang };
+}
+
+/** Index for `website.searchUnit: section`; the browser scans the text itself. */
+export interface SectionSearchIndex {
+  lang: string;
+  /** Title, address from the language folder, and top-level section or "". */
+  pages: Array<[title: string, url: string, section: string]>;
+  /** Page number, heading id ("" before the first heading), heading and text. */
+  sections: Array<[page: number, id: string, heading: string, text: string]>;
+}
+
+const HEADING_RE = /<h([1-6])\b[^>]*?\sid="([^"]*)"[^>]*>[\s\S]*?<\/h\1>/g;
+
+// Tags become spaces, so words of neighbouring cells and lines stay apart.
+const plainText = (html: string): string =>
+  decodeHtmlEntities(html.replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<\/?(?:a|b|code|del|em|i|kbd|mark|span|strong|sub|sup)\b[^>]*>/g, '').replace(/<[^>]*>/g, ' '))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export function buildSectionSearchIndex(
+  chapters: Chapter[],
+  lang: string,
+  pageUrls: PageUrls,
+  sectionTitles: ReadonlyMap<string, string>,
+): SectionSearchIndex {
+  const index: SectionSearchIndex = { lang, pages: [], sections: [] };
+  chapters.forEach((chapter, page) => {
+    index.pages.push([
+      chapter.title,
+      `./${pageUrl(chapter.slug, pageUrls)}`,
+      sectionTitles.get(chapter.slug) ?? '',
+    ]);
+    const headings = new Map(chapter.headings.map((h) => [h.id, h.text]));
+    const html = chapter.htmlContent;
+    let id = '';
+    let start = 0;
+    const push = (end: number) => {
+      const text = plainText(html.slice(start, end));
+      const heading = headings.get(id) ?? '';
+      if (text || heading) index.sections.push([page, id, heading, text]);
+    };
+    for (const match of html.matchAll(HEADING_RE)) {
+      if (!headings.has(match[2])) continue;
+      push(match.index);
+      id = match[2];
+      start = match.index + match[0].length;
+    }
+    push(html.length);
+  });
+  return index;
 }

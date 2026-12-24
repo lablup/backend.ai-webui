@@ -8,6 +8,7 @@
  * code are left alone — the WebUI splits the file on those markers.
  */
 import { mapOutsideCode } from "./code-fences.js";
+import { diagramsToImages } from "./site-syntax.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
 import { safeDecode } from "./page-address.js";
@@ -25,6 +26,8 @@ export interface PublishMarkdownOptions {
   resolveFileLink?: (
     href: string,
   ) => { slug: string | undefined; hash: string } | null;
+  /** `markdown.diagrams`: show diagram blocks as images of this folder. */
+  diagramFolder?: string;
   /** Clock for `|year|` / `|date|` / `|version_date|`; tests pin it. */
   now?: Date;
 }
@@ -161,6 +164,10 @@ export function rewriteMarkdownForPublish(
         return `${lead}${rootPrefix}${target.slug}.md${hash}`;
       }),
   );
+
+  if (opts.diagramFolder) {
+    body = diagramsToImages(body, `${rootPrefix}${opts.diagramFolder}`);
+  }
 
   return { markdown: frontmatter + body, crossPageLinks };
 }

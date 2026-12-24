@@ -31,7 +31,7 @@ flowchart LR
   out["dist/web/lang/<br/>page, .md 파일, sitemap, 검색 index"]
 
   cfg -- "pageUrls" --> addr
-  cfg -- "headingIds, fileLinks" --> md
+  cfg -- "headingIds, fileLinks, callouts, diagrams" --> md
   nav -- "navigation path" --> addr
   addr -- "page에서 page로 가는 href" --> md
   addr -- "page에서 page로 가는 href" --> builder
@@ -71,12 +71,26 @@ flowchart LR
 - **Ids of the page frame**: `src/heading-ids.ts`의 `FRAME_IDS`에는 `search-results`처럼 page 틀이 직접 찾는 id가 있다. 제목에서 만든 id는 이 값을 쓰지 않고, source에 이 값을 id로 쓰면 build를 멈춘다. page 틀에 추가한 script가 찾는 id는 이 목록에 넣는다.
 - **File links**: `fileLinks: true`이면 `[x](../api/admin.md#keys)`는 그 파일의 page로 가는 link가 된다. 그 언어의 page가 아닌 파일이나 page에 없는 anchor는 `broken-link` diagnostic이고, strict build를 실패시킨다.
 
+### 4. 절 단위 검색은 브라우저에서 글을 그대로 훑는다
+
+- **색인**: `website.searchUnit: section`이면 `<lang>/search-index.json`에 `pages`와 `sections`가 들어간다. `sections`는 heading마다 하나이고 그 절의 글 전체를 담는다. 단어 목록은 넣지 않는다.
+- **검색**: `search.js`는 검색창에 focus가 갈 때 파일을 받고, 검색어마다 모든 절을 훑는다. 검색어의 단어를 모두 가진 절이 먼저 나온다.
+- **기본값**: `searchUnit: page`이면 파일과 검색이 전과 같다.
+
+### 5. 다른 생성기의 문법은 parsing 전에 바꾼다
+
+- **위치**: `src/site-syntax.ts`가 `!!!` callout(`markdown.callouts`)과 diagram block(`markdown.diagrams`)을 다른 Markdown 단계보다 먼저 바꾼다. fenced code 안은 건드리지 않는다.
+- **Callout**: `:::type[Title]`과 같은 HTML이 나오므로 따로 style이 필요 없다.
+- **Diagram**: diagram은 `<img>`로 넣고 inline SVG로 넣지 않는다. SVG 안의 style과 id가 page 전체에 적용되기 때문이다.
+
 ## 대안과 기각 사유
 
 - **Folder addresses for every site**: 구조가 하나라 관리하기 쉽다. WebUI 매뉴얼의 모든 version에서 게시된 주소가 전부 바뀌므로 기각했다.
 - **Hosting redirects from old addresses**: toolkit을 바꾸지 않아도 된다. redirect 규칙은 `#id` 부분을 볼 수 없고, air-gapped network의 site에는 그런 hosting이 없으므로 기각했다.
 - **`<base href>` on each page**: link를 그대로 둘 수 있다. `<base>`는 page 안의 `#id` link도 바꾸어 그 link가 page를 떠나게 하므로 기각했다.
 - **A separate toolkit for other products**: 다른 제품의 관례를 기본값으로 삼을 수 있다. 검색, navigation, 접근성 수정을 매번 두 번 해야 하므로 기각했다.
+
+- **절마다 역색인을 만드는 방법**: 훑을 필요가 없다. 67 page짜리 manual의 한국어 색인이 단어 목록 때문에 압축 후에도 글만 담을 때의 두 배쯤 되고, 훑는 데는 몇 ms밖에 걸리지 않아 기각했다.
 
 ## Consequences
 
@@ -87,7 +101,7 @@ flowchart LR
 
 ## 출처
 
-- #12332, 2026-12-24에 결정했다.
+- #12332와 #12334, 2026-12-24에 결정했다.
 - [Python-Markdown `toc` extension](https://python-markdown.github.io/extensions/toc/). 결정 3의 중복 id 규칙이 이 확장을 따른다.
 
 관련: [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.ko.md)
