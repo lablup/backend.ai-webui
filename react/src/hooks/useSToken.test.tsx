@@ -2,7 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { readSTokenOnReload, useLauncherSToken } from './useSToken';
+import {
+  readSTokenOnReload,
+  recordSTokenLogin,
+  useLauncherSToken,
+} from './useSToken';
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -133,22 +137,42 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
     },
   );
 
-  it('reads the sessionStorage copy only on a reload of the entry marked with the same token', async () => {
-    jsdom.reconfigure({ url: 'http://webui.example/' });
-    await launchAndClearUrl('token-of-launch-a');
-    expect(readSTokenOnReload()).toBeNull();
-    setNavigationType('reload');
-    expect(readSTokenOnReload()).toBe('token-of-launch-a');
+  it('stores no copy on an http page whose browser kept the login cookie', async () => {
+    jsdom.reconfigure({ url: 'http://localhost/' });
+    setCookie('a/b');
+    await launchAndClearUrl('a/b');
+    expect(sessionStorage).toHaveLength(0);
+  });
 
-    // A later launch in the same tab replaces the copy; Back returns to entry A.
-    const entryA = window.history.state;
-    await launchAndClearUrl('token-of-launch-b');
-    window.history.replaceState(entryA, '');
-    setNavigationType('back_forward');
-    expect(readSTokenOnReload()).toBeNull();
+  describe('with the sessionStorage copy of an http page', () => {
+    beforeEach(async () => {
+      jsdom.reconfigure({ url: 'http://webui.example/' });
+      recordSTokenLogin('token-of-launch-a');
+      await launchAndClearUrl('token-of-launch-a');
+      setNavigationType('reload');
+    });
+    afterEach(() => localStorage.clear());
 
-    window.history.replaceState(null, '');
-    expect(readSTokenOnReload()).toBeNull();
+    it('reads it back on a reload', () => {
+      expect(readSTokenOnReload()).toBe('token-of-launch-a');
+    });
+
+    it.each<[string, () => void]>([
+      ['on a first visit', () => setNavigationType('navigate')],
+      [
+        'on an entry without the mark',
+        () => window.history.replaceState(null, ''),
+      ],
+      [
+        'after another sToken login in any tab',
+        () => recordSTokenLogin('token-of-launch-b'),
+      ],
+      // clearLoginStorage() removes every `backendaiwebui.login.*` key.
+      ['after a logout in another tab', () => localStorage.clear()],
+    ])('ignores it %s', (_, arrange) => {
+      arrange();
+      expect(readSTokenOnReload()).toBeNull();
+    });
   });
 
   it('ignores a cookie another launch overwrote', async () => {

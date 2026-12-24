@@ -67,7 +67,10 @@ export const useSToken = (): [
 };
 
 const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
-const HTTP_STORAGE_KEY = 'backendaiwebui.launcher_stoken';
+// On http pages only (ADR 0061): this tab's copy of the token, and the
+// fingerprint of the browser's last sToken login, which a logout clears.
+const TOKEN_COPY_KEY = 'backendaiwebui.launcher_stoken';
+const LAST_LOGIN_KEY = 'backendaiwebui.login.stoken_fingerprint';
 
 // FNV-1a: a short fingerprint, so history.state never holds the token itself.
 const fingerprint = (token: string) => {
@@ -91,6 +94,19 @@ const readSTokenCookie = () => {
   }
 };
 
+/** Called by `STokenLoginBoundary` beside its cookie, which an http page cannot store. */
+export const recordSTokenLogin = (sToken: string) => {
+  if (window.location.protocol !== 'http:') return;
+  localStorage.setItem(LAST_LOGIN_KEY, fingerprint(sToken));
+};
+
+const readSTokenCopy = () => {
+  const copy = sessionStorage.getItem(TOKEN_COPY_KEY);
+  return copy && fingerprint(copy) === localStorage.getItem(LAST_LOGIN_KEY)
+    ? copy
+    : null;
+};
+
 /**
  * The stored sToken (sessionStorage on http, else the cookie), but only on a
  * reload or Back/Forward of a history entry whose URL carried that same token
@@ -103,7 +119,7 @@ export const readSTokenOnReload = (): string | null => {
     return null;
   }
   const marked = window.history.state?.[HISTORY_STATE_KEY];
-  const token = sessionStorage.getItem(HTTP_STORAGE_KEY) ?? readSTokenCookie();
+  const token = readSTokenCopy() ?? readSTokenCookie();
   return marked && token && fingerprint(token) === marked ? token : null;
 };
 
@@ -133,9 +149,10 @@ export const useLauncherSToken = (): [
 
   useEffect(() => {
     if (!sToken || urlSToken) return;
-    // A browser drops the boundary's `Secure` cookie on an http page (ADR 0057).
     if (window.location.protocol !== 'http:') return;
-    sessionStorage.setItem(HTTP_STORAGE_KEY, sToken);
+    // Browsers store the boundary's `Secure` cookie on http://localhost.
+    if (readSTokenCookie() === sToken) return;
+    sessionStorage.setItem(TOKEN_COPY_KEY, sToken);
   }, [sToken, urlSToken]);
 
   return [sToken, setSToken];
