@@ -80,6 +80,29 @@ test("generateWebsiteStyles — the TOC mirrors the rail's separator", () => {
   assert.match(toc, /border-left:\s*1px solid var\(--bai-border\);/);
 });
 
+test("generateWebsiteStyles — the active TOC bar stays on the list's line at every level", () => {
+  const css = styles();
+
+  // Indenting the <li> would move the link's left border, which is the
+  // active bar, off the line. The indent has to be inside the link.
+  assert.ok(
+    !/\n\.doc-toc__item--h[23] \{/.test(css),
+    "a level must not style its list item box",
+  );
+  const h3 = ruleBody(css, ".doc-toc__item--h3 > .doc-toc__link");
+  assert.match(h3, /padding-left:\s*26px;/);
+  assert.ok(!/margin|border/.test(h3), "a level must not move the bar");
+
+  // Equal specificity: hover and active win only by coming later.
+  const order = [
+    ".doc-toc__item--h2 > .doc-toc__link {",
+    ".doc-toc__link:hover {",
+    ".doc-toc__link.is-active {",
+  ].map((selector) => css.indexOf(`\n${selector}`));
+  assert.ok(!order.includes(-1));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
 test("generateWebsiteStyles — the version row is separated by an inset rule", () => {
   const css = styles();
 

@@ -3018,10 +3018,6 @@ details > :last-child {
   margin: 0;
 }
 
-.doc-toc__item--h3 {
-  padding-left: 12px;
-}
-
 .doc-toc__link {
   display: block;
   padding: 4px 12px;
@@ -3031,6 +3027,18 @@ details > :last-child {
   text-decoration: none;
   line-height: 1.45;
   transition: color 120ms ease, border-color 120ms ease;
+}
+
+/* The level shows in the text only. The link box starts on the list's
+   line at every level, so the active bar always sits on that line. */
+.doc-toc__item--h2 > .doc-toc__link {
+  color: var(--bai-text-2);
+  font-weight: 500;
+}
+
+.doc-toc__item--h3 > .doc-toc__link {
+  padding-left: 26px;
+  font-size: 12.5px;
 }
 
 .doc-toc__link:hover {
