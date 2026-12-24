@@ -41,7 +41,7 @@ flowchart TD
 | `store-or-network`          | Only values that do not change in this tab, for example permission names, entity types, or the name of a selected item looked up by its ID                                                                                                               |
 | `network-only`              | Values a confirm modal shows, and checks where an old answer tells the user something wrong, for example "no preset exists", and a list a form fills its fields from, because a list that changes after the first render would reset what the user typed |
 
-- **Failed refresh**: When the refresh of a `store-and-network` query fails, Relay throws the error in the next render, so the component and the form around it are replaced by an error. `useRefreshedLazyLoadQuery` in `backend.ai-ui` also shows the kept result and requests a new one, but a failed refresh leaves the kept result on the screen.
+- **Failed refresh**: When the refresh of a `store-and-network` query fails, Relay records the error but does not render the component again. The kept result stays on the screen without an error sign until the component renders for another reason, such as a selected row. That render throws the error, and an error replaces the component and the form around it. `useRefreshedLazyLoadQuery` in `backend.ai-ui` also shows the kept result and requests a new one, but a failed refresh leaves the kept result on the screen.
 - **Default policy**: A query without `fetchPolicy` counts as `store-or-network`. Name the policy when the value can change in this tab.
 - **Last result of a card**: While a dashboard card, or the resource card of the Sessions page, shows the result of its last visit, its refresh button spins, and the time the dashboard gives as its last update is that result's time. When the request for the current result fails, the card shows its error or empty state instead of the last result.
 - **Component that reads an atom**: A component that reads a jotai atom, directly or through a hook such as `useBAISettingUserState`, and calls `useLazyLoadQuery` itself sends no request when it is opened again within five minutes, whatever the policy is. #12328 describes this defect, which is older than this decision, and lists the pages. `useRefreshedLazyLoadQuery` sends its request there too, and so does a query in a child component that reads no atom.
@@ -67,7 +67,7 @@ flowchart TD
 
 - A launch form opened again shows its last limits until the new ones arrive.
 - Queries that moved from `store-or-network` to `useRefreshedLazyLoadQuery` send one more request each time their component mounts again.
-- The queries that already used `store-and-network` keep it, so a failed refresh still replaces them with an error.
+- The queries that already used `store-and-network` keep it. After a failed refresh they show the kept result without an error sign until the next render, which replaces it with an error. A page whose result was not kept shows the error at once, so keeping more results makes this happen on more pages.
 - The page uses more memory. #12261 holds the comparison between 20 and 200 results.
 - A new query that reads a changing value with the default policy shows an old value until the tab is reloaded. No lint rule reports it; review checks it.
 
