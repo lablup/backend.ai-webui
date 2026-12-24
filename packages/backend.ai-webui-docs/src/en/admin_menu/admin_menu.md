@@ -714,9 +714,9 @@ The list view shows each preset with its key fields. From this list, administrat
 - Click a label in the **Labels** column to filter the list to presets that carry the same label.
 - Create, edit, or delete a preset.
 
-The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Rank** (display ordering among presets of the same runtime; lower values appear first, and the column is sortable), **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replicas**, **Created At**, **Modified At**, and **Labels** (shown only when the server supports labels on deployment presets).
+The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Rank** (display ordering among presets of the same runtime; lower values appear first, and the column is sortable), **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replica Count**, **Created At**, **Modified At**, and **Labels** (shown only when the server supports labels on deployment presets).
 
-Additional columns are hidden by default and can be shown using the column-settings gear button (⚙) at the right of the table header: **Description**, **Startup Command**, **Cluster**, **Strategy**, **Open to Public** (shown as a Public/Private tag), and **Revision History Limit**. Your column choices are persisted per browser across sessions.
+Additional columns are hidden by default and can be shown using the column-settings gear button (⚙) at the right of the table header: **Description**, **Startup Command**, **Cluster**, **Deployment Strategy**, **Open to Public** (shown as a Public/Private tag), and **Revision History Limit**. Your column choices are persisted per browser across sessions.
 
 #### Create a deployment preset
 
