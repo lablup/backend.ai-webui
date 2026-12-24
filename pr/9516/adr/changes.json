@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/FR-3664-cross-tab-login-session-expiry",
+  "baseSha": "609d5ca216a607f9fd53f6c458318aa19f7e612d",
+  "headSha": "b0a0b89c48b01d7954a32c37ec7d31175409cd84",
+  "adrs": [
+    {
+      "id": "0066",
+      "status": "added",
+      "title": "Login session expiry shared between tabs",
+      "files": {
+        "en": {
+          "path": "adr/0066-login-session-expiry-shared-between-tabs.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0066-login-session-expiry-shared-between-tabs.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
