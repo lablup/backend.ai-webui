@@ -107,11 +107,14 @@ function isContentField(owner: Record<string, unknown>, key: string): boolean {
   );
 }
 
-/** Applies the rules to JSON kept as text; any other text is unchanged. */
-function redactJsonText(text: string, key: string): string {
+/** Applies the rules to JSON or a URL query kept as text; other text stays. */
+function redactText(text: string, key: string): string {
+  if (text.startsWith('?')) return redactRequestUrl(text);
   if (!/^\s*[{[]/.test(text)) return text;
   try {
-    return JSON.stringify(redactSensitiveValues(JSON.parse(text)));
+    const parsed = JSON.parse(text);
+    const redacted = JSON.stringify(redactSensitiveValues(parsed));
+    return redacted === JSON.stringify(parsed) ? text : redacted;
   } catch {
     // A GraphQL document may start with a brace and is not JSON.
     return key === 'query' ? text : REDACTED_PLACEHOLDER;
@@ -129,7 +132,7 @@ function redactField(
   if (isEnvironKey(key) || (key === 'args' && 'action' in owner)) {
     return redactEveryValue(value);
   }
-  if (typeof value === 'string') return redactJsonText(value, key);
+  if (typeof value === 'string') return redactText(value, key);
   return redactSensitiveValues(value);
 }
 
@@ -143,7 +146,7 @@ function redactSensitiveValues(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map((item) =>
       typeof item === 'string'
-        ? redactJsonText(item, '')
+        ? redactText(item, '')
         : redactSensitiveValues(item),
     );
   }
@@ -182,11 +185,19 @@ export function redactRequestParameters(params: unknown): unknown {
   return redactSensitiveValues(params);
 }
 
+const decodeQueryPart = (part: string) => {
+  try {
+    return decodeURIComponent(part.replace(/\+/g, ' '));
+  } catch {
+    return part;
+  }
+};
+
 /**
  * Masks the values of sensitive query parameters in a request URL before it is
- * written to the persisted debug log. Works on the text, not on `URL`, so a
- * relative or malformed URL never throws and every other character is kept.
- * A URL nested inside another parameter's value is not looked into.
+ * written to the persisted debug log, and applies the body rules to a value
+ * that is JSON. Works on the text, not on `URL`, so a relative or malformed URL
+ * never throws and every other character is kept.
  */
 export function redactRequestUrl(url: string): string {
   if (typeof url !== 'string') return url;
@@ -199,15 +210,17 @@ export function redactRequestUrl(url: string): string {
       const keyEnd = pair.indexOf('=');
       if (keyEnd < 1) return pair;
       const rawKey = pair.slice(0, keyEnd);
-      let key = rawKey;
-      try {
-        key = decodeURIComponent(rawKey);
-      } catch {
-        // Malformed escape: judge the key as written.
+      const key = decodeQueryPart(rawKey);
+      if (isSensitiveLogKey(key)) return `${rawKey}=${REDACTED_PLACEHOLDER}`;
+      const value = decodeQueryPart(pair.slice(keyEnd + 1));
+      // A bracket that is still encoded: the value could not be decoded.
+      if (/^%(25)*[57]B/i.test(value)) {
+        return `${rawKey}=${REDACTED_PLACEHOLDER}`;
       }
-      return isSensitiveLogKey(key)
-        ? `${rawKey}=${REDACTED_PLACEHOLDER}`
-        : pair;
+      const redacted = redactText(value, key);
+      return redacted === value
+        ? pair
+        : `${rawKey}=${encodeURIComponent(redacted)}`;
     })
     .join('');
   return `${url.slice(0, queryStart)}?${query}`;

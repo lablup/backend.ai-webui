@@ -97,6 +97,58 @@ describe('values stored for a request body', () => {
     expect(stored(params)).toEqual(params);
   });
 
+  describe('text that looks like an address', () => {
+    const address = (form: unknown) =>
+      `?form=${encodeURIComponent(JSON.stringify(form))}&step=4`;
+    const form = (value: string) =>
+      address({ name: 'a b&c', envvars: [{ variable: 'A', value }] });
+
+    it('gets the same rules', () => {
+      expect(stored({ items: [{ params: form('v') }] })).toEqual({
+        items: [{ params: form(MASK) }],
+      });
+      expect(stored({ params: '?a=1&token=v' })).toEqual({
+        params: `?a=1&token=${MASK}`,
+      });
+      expect(stored({ list: [form('v')] })).toEqual({ list: [form(MASK)] });
+    });
+
+    it('reads a value whose punctuation is not encoded', () => {
+      const params = stored({
+        params:
+          '?form={%22name%22:%22a+b%22,%22envs%22:{%22A%22:%22v%22}}&step=4',
+      }).params;
+      expect(
+        JSON.parse(new URLSearchParams(params).get('form') as string),
+      ).toEqual({ name: 'a b', envs: { A: MASK } });
+      expect(params).toMatch(/&step=4$/);
+    });
+
+    it.each(['?form={%22a%22:', '?form=%7B%ZZ', '?form=%257B%2522a%2522%257D'])(
+      'stores a placeholder for the value of %s, which cannot be read',
+      (params) => {
+        expect(stored({ params })).toEqual({ params: `?form=${MASK}` });
+      },
+    );
+
+    it.each([
+      address({ name: 'a b&c', size: 1 }),
+      '?form={%22name%22:%22a+b%22,%22size%22:1.50}',
+      '?a=1&b=a%20b#c',
+      '?',
+      'a?b={c}',
+    ])('keeps %s as it is', (params) => {
+      expect(stored({ params })).toEqual({ params });
+    });
+
+    it('gives the same result when applied again', () => {
+      const once = redactRequestParameters(
+        JSON.stringify({ params: form('v') }),
+      );
+      expect(redactRequestParameters(once)).toBe(once);
+    });
+  });
+
   it('gives the same result when applied again', () => {
     const once = redactRequestParameters(
       JSON.stringify({
@@ -173,16 +225,26 @@ describe('request log with a private body', () => {
   it('applies the rules to the entries already stored', async () => {
     const { rqst } = send(true);
     store[LOG_KEY] = JSON.stringify(
-      [rqst.body, '{"script":"v"}', 'plain text', ''].map(
-        (requestParameters) => ({ requestUrl: '/a', requestParameters }),
-      ),
+      [
+        rqst.body,
+        '{"script":"v"}',
+        '{"params":"?a=1&token=v"}',
+        'plain text',
+        '',
+      ].map((requestParameters) => ({ requestUrl: '/a', requestParameters })),
     );
     await send(false).result;
 
     expect(
       logs()
-        .slice(-4)
+        .slice(-5)
         .map((log: Record<string, unknown>) => log.requestParameters),
-    ).toEqual([MASK, `{"script":"${MASK}"}`, 'plain text', '']);
+    ).toEqual([
+      MASK,
+      `{"script":"${MASK}"}`,
+      `{"params":"?a=1&token=${MASK}"}`,
+      'plain text',
+      '',
+    ]);
   });
 });
