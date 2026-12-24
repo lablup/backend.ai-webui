@@ -11,6 +11,10 @@ import {
 } from '../Chat/customEndpointKeyStore';
 import WebUIAssistantConnectModal from './WebUIAssistantConnectModal';
 import {
+  setCustomConnectionThisLoad,
+  useCustomConnectionThisLoad,
+} from './customConnectionThisLoad';
+import {
   WEBUI_ASSISTANT_CONFIG_KEY,
   getAssistantKeyId,
   type WebUIAssistantConnection,
@@ -28,6 +32,19 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+const mockMessageError = vi.fn();
+vi.mock('../../app-shim', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../../app-shim')>();
+  return {
+    ...original,
+    App: {
+      ...original.App,
+      useApp: () => ({
+        message: { error: mockMessageError, success: vi.fn() },
+      }),
+    },
+  };
+});
 vi.mock('../../hooks', () => ({ useWebUINavigate: () => vi.fn() }));
 vi.mock('../../hooks/useRouteScope', () => ({
   useProjectPath: () => (path: string) => path,
@@ -41,6 +58,7 @@ const SECOND = 'https://second.example/v1';
 describe('WebUIAssistantConnectModal', () => {
   /** Every address and key that were on screen together, as the chat gets them. */
   let shown: Array<[string | undefined, string | undefined]>;
+  let connectedURL: string | undefined;
   const Connection = () => {
     const [connection] = useMyAppConfig<WebUIAssistantConnection>(
       'userConfig',
@@ -50,6 +68,7 @@ describe('WebUIAssistantConnectModal', () => {
       getAssistantKeyId(connection?.baseURL),
     );
     const baseURL = connection?.baseURL;
+    connectedURL = useCustomConnectionThisLoad();
     useEffect(() => {
       shown.push([baseURL, apiKey]);
     }, [baseURL, apiKey]);
@@ -92,6 +111,8 @@ describe('WebUIAssistantConnectModal', () => {
 
   beforeEach(() => {
     shown = [];
+    setCustomConnectionThisLoad(FIRST);
+    mockMessageError.mockClear();
     setCustomEndpointApiKey(getAssistantKeyId(FIRST), 'first-key');
     vi.stubGlobal(
       'fetch',
@@ -117,7 +138,7 @@ describe('WebUIAssistantConnectModal', () => {
       [FIRST, 'first-key'],
       [SECOND, 'second-key'],
     ]);
-    expect(getCustomEndpointApiKey(getAssistantKeyId(FIRST))).toBeUndefined();
+    expect(connectedURL).toBe(SECOND);
   });
 
   it('goes back to the previous address and its key when the change is not stored', async () => {
@@ -132,6 +153,8 @@ describe('WebUIAssistantConnectModal', () => {
       [SECOND, 'second-key'],
     ]);
     expect(getCustomEndpointApiKey(getAssistantKeyId(SECOND))).toBeUndefined();
+    expect(connectedURL).toBe(FIRST);
+    expect(mockMessageError).toHaveBeenCalledTimes(1);
     expect(onRequestClose).not.toHaveBeenCalled();
   });
 });

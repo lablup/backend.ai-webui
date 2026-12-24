@@ -19,7 +19,10 @@ import { fetchOpenAIModels } from '../Chat/openAIModels';
 import WebUIAssistantEndpointForm, {
   type WebUIAssistantEndpointFormHandle,
 } from './WebUIAssistantEndpointForm';
-import { setCustomConnectionThisLoad } from './customConnectionThisLoad';
+import {
+  setCustomConnectionThisLoad,
+  useCustomConnectionThisLoad,
+} from './customConnectionThisLoad';
 import {
   WEBUI_ASSISTANT_CONFIG_KEY,
   getAssistantKeyId,
@@ -89,6 +92,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   const savedApiKey = useCustomEndpointApiKey(
     getAssistantKeyId(saved?.baseURL),
   );
+  const customBaseURLThisLoad = useCustomConnectionThisLoad();
 
   const [isCustom, setIsCustom] = useState(
     !!saved?.baseURL && !saved.deploymentId,
@@ -129,9 +133,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     } catch (error) {
       setCustomEndpointApiKey(keyId, previousKey);
       throw error;
-    }
-    if (saved && saved.baseURL !== connection.baseURL) {
-      setCustomEndpointApiKey(getAssistantKeyId(saved.baseURL), undefined);
     }
     message.success(t('webuiAssistant.Connected'));
     onRequestClose();
@@ -177,8 +178,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     setIsConnecting(true);
     try {
       await endpointFormRef.current?.submit();
-    } catch (error) {
-      message.error(getErrorMessage(error));
     } finally {
       setIsConnecting(false);
     }
@@ -342,8 +341,8 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
               try {
                 await save({ baseURL: values.baseURL, apiKey: values.apiKey });
               } catch (error) {
-                setCustomConnectionThisLoad(undefined);
-                throw error;
+                setCustomConnectionThisLoad(customBaseURLThisLoad);
+                message.error(getErrorMessage(error));
               }
             }}
           />
