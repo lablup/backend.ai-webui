@@ -390,7 +390,8 @@ function buildWebsiteSidebar(
   for (const group of navGroups) {
     for (const item of group.items) {
       indexByPath.set(item.path, counter);
-      counter++;
+      // A category's own page is its name, not a numbered entry.
+      if (item.path !== group.indexPath) counter++;
     }
   }
 
