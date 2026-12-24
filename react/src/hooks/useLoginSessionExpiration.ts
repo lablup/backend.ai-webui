@@ -149,9 +149,8 @@ export const useLoginSessionExpiration = () => {
         throw error;
       }
     },
-    staleTime: 1000,
     // A refetch would extend the session without the user asking for it.
-    refetchOnReconnect: false,
+    staleTime: Infinity,
   });
 
   const [sessionChangeCount, setSessionChangeCount] = useState(0);

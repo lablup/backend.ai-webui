@@ -85,24 +85,25 @@ const openTab = async (tab: string, sessionId: string) => {
   });
   // Where `useSuspendedBackendaiClient` reads the signed-in client.
   queryClient.setQueryData(['backendai-client-for-suspense'], client);
-  await act(async () => {
-    render(
-      <div data-testid={tab}>
-        <QueryClientProvider client={queryClient}>
-          <Provider store={createStore()}>
-            <ErrorBoundary
-              fallbackRender={({ error }) => <p>{(error as Error).name}</p>}
-            >
-              <Suspense fallback="loading">
-                <LoginSessionExtendButton isCompact />
-              </Suspense>
-            </ErrorBoundary>
-          </Provider>
-        </QueryClientProvider>
-      </div>,
-    );
-  });
+  const store = createStore();
+  const page = (key: string) => (
+    <div data-testid={tab}>
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>
+          <ErrorBoundary
+            fallbackRender={({ error }) => <p>{(error as Error).name}</p>}
+          >
+            <Suspense fallback="loading">
+              <LoginSessionExtendButton key={key} isCompact />
+            </Suspense>
+          </ErrorBoundary>
+        </Provider>
+      </QueryClientProvider>
+    </div>
+  );
+  const { rerender } = await act(async () => render(page('first')));
   await advance(200);
+  return { remount: () => act(async () => rerender(page('second'))) };
 };
 
 const inTab = (tab: string) => within(screen.getByTestId(tab));
@@ -359,6 +360,19 @@ describe('useLoginSessionExpiration', () => {
       expect(remaining('one')).toMatch(/^00:(09:5|10:0)/);
       await openTab('two', 'session-a');
       expect(requestsOf('two', EXTEND)).toBe(1);
+    });
+
+    it('does not extend the session when the button mounts again', async () => {
+      vi.mocked(Storage.prototype.setItem).mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+      const { remount } = await openTab('one', 'session-a');
+      await advance(5_000);
+      await remount();
+      await advance(200);
+
+      expect(requestsOf('one', EXTEND)).toBe(1);
+      expect(remaining('one')).toMatch(/^00:09:5/);
     });
 
     it('ignores a shared value it cannot read', async () => {
