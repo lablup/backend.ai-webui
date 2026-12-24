@@ -1,5 +1,7 @@
 # 0031 — Visual regression tests for backend.ai-ui stories
 
+> **Storybook-only Vite config** 항목의 compiler mode는 [ADR 0061](0061-react-compiler-in-infer-mode.ko.md)이 대신한다. `.storybook/vite.config.ts`는 React Compiler를 기본값인 infer mode로 실행한다. 나머지 결정은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.

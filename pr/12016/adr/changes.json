@@ -1,20 +1,50 @@
 {
   "base": "main",
   "head": "chore/gh-11945-use-memo-lint-rule",
-  "baseSha": "84dbc77d128f99a9e94ab14731ad78559a7f1ed9",
-  "headSha": "1a74d6b8775d3bfcbe9285b3862d08acf69438db",
+  "baseSha": "f6ab3106f73522edf3daca7c9d2c6fae12ffeefc",
+  "headSha": "ac416e169431b3ada97011a8d209c786fa8cf9ac",
   "adrs": [
     {
-      "id": "0056",
-      "status": "added",
-      "title": "'use memo' directive required by a lint rule",
+      "id": "0031",
+      "status": "modified",
+      "title": "Visual regression tests for backend.ai-ui stories",
       "files": {
         "en": {
-          "path": "adr/0056-use-memo-directive-required-by-lint.md",
+          "path": "adr/0031-visual-regression-tests-for-backend-ai-ui-stories.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0031-visual-regression-tests-for-backend-ai-ui-stories.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0060",
+      "status": "modified",
+      "title": "Lint rule for manual memoization hooks",
+      "files": {
+        "en": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "added",
+      "title": "React Compiler in infer mode",
+      "files": {
+        "en": {
+          "path": "adr/0061-react-compiler-in-infer-mode.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0056-use-memo-directive-required-by-lint.ko.md",
+          "path": "adr/0061-react-compiler-in-infer-mode.ko.md",
           "status": "added"
         }
       }
