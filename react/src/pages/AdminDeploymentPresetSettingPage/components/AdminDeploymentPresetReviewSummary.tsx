@@ -74,7 +74,6 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
   errorFieldNames,
   runtimeParamRows = [],
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // `true` includes untouched fields and arrays (e.g. modelDefinition.models)
   // that getFieldsValue() omits; its overload returns `any`, so annotate here.

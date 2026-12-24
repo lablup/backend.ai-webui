@@ -1631,5 +1631,6 @@ const invokedPath = (() => {
   }
 })();
 if (invokedPath === __filename) {
-  process.exit(main());
+  // Not process.exit(): it drops output a pipe has not taken yet (#11784).
+  process.exitCode = main();
 }

@@ -16,7 +16,6 @@ interface AgentSummaryPageProps {}
 // — so the hand-rolled copy drifted visually from every other tabbed card.
 // Folded back onto the real prop, which is also what this page used on `main`.
 const AgentSummaryPage: React.FC<AgentSummaryPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const [curTabKey, setCurTabKey] = useQueryState(
     'tab',

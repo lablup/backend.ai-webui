@@ -105,7 +105,6 @@ function useModels(
   baseURL?: string,
   effectiveApiKey?: string,
 ) {
-  'use memo';
   const { t } = useTranslation();
   const getModelsErrorMessage = (status?: number) => {
     switch (status) {
@@ -206,8 +205,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   onClearMessage,
   style,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message: appMessage } = App.useApp();
@@ -699,9 +696,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 startUpdateTransition(() => {
                   updateFetchKey();
                   onUpdateChat?.({
-                    ...chat,
                     provider: {
-                      ...chat.provider,
                       basePath: data.basePath,
                       apiKey: data.token,
                     },

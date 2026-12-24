@@ -27,7 +27,6 @@ const FormControlStoryFrame: React.FC<FormControlStoryFrameProps> = ({
   variant = 'basic',
   children,
 }) => {
-  'use memo';
   return (
     <Form
       layout="vertical"

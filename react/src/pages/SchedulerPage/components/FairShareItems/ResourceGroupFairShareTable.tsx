@@ -65,8 +65,6 @@ interface ResourceGroupFairShareTableProps extends BAITableProps<ResourceGroup> 
 const ResourceGroupFairShareTable: React.FC<
   ResourceGroupFairShareTableProps
 > = ({ resourceGroupNodeFragment, onClickGroupName, ...tableProps }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

@@ -75,7 +75,6 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const isLabelable = useIsLabelableEntityType('user');
 

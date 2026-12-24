@@ -2,12 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import BAIProjectSettingModal from './BAIProjectSettingModal';
+import type { BAIProjectSettingModalQuery } from '../../__generated__/BAIProjectSettingModalQuery.graphql';
+import BAIProjectSettingModal, {
+  BAIProjectSettingQuery,
+} from './BAIProjectSettingModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { loadQuery, RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
 
 const { message } = vi.hoisted(() => ({
@@ -54,11 +57,17 @@ const setup = async ({ withResourceGroup = true } = {}) => {
   environment.mock.queueOperationResolver(() => ({
     data: { vfolder_host_permissions: { vfolder_host_permission_list: [] } },
   }));
+  const queryRef = loadQuery<BAIProjectSettingModalQuery>(
+    environment,
+    BAIProjectSettingQuery,
+    {},
+  );
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback="loading">
         <BAIProjectSettingModal
           open
+          queryRef={queryRef}
           projectFragment={null}
           onOk={onOk}
           onCancel={onCancel}
@@ -108,7 +117,7 @@ describe('BAIProjectSettingModal create', () => {
     expect(message.success).not.toHaveBeenCalled();
     expect(onOk).not.toHaveBeenCalled();
 
-    // The caller toggles its open state, so a close now would reopen it later.
+    // Closing now would let `onOk` fire later on a dismissed modal.
     await user.click(
       screen.getByRole('button', { name: 'general.button.Cancel' }),
     );

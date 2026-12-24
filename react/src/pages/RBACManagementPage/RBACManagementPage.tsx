@@ -11,6 +11,7 @@ import {
   RoleOrderBy,
 } from '../../__generated__/RBACManagementPageQuery.graphql';
 import { RBACManagementPageScopeTypesQuery } from '../../__generated__/RBACManagementPageScopeTypesQuery.graphql';
+import type { RoleFormModalPermissionMatrixQuery } from '../../__generated__/RoleFormModalPermissionMatrixQuery.graphql';
 import {
   RolePresetFilter,
   RolePresetListTabQuery as RolePresetListTabQueryType,
@@ -21,7 +22,9 @@ import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
 import { useEventWhileMounted, useLoadOnNavigation } from '../../hooks';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
-import RoleFormModal from './components/RoleFormModal';
+import RoleFormModal, {
+  RoleFormPermissionMatrixQuery,
+} from './components/RoleFormModal';
 import RoleNodes, {
   type RoleNodeInList,
   availableRoleSorterValues,
@@ -84,7 +87,6 @@ const tabValues = ['roles', 'presets'] as const;
 // Since 26.9.0 scope types are lowercase names the manager lists, not an enum
 // the client could enumerate.
 const ScopeTypeSelect: React.FC<Omit<BAISelectProps, 'options'>> = (props) => {
-  'use memo';
   const { t } = useTranslation();
   const { rbacScopeEntityCombinations } =
     useLazyLoadQuery<RBACManagementPageScopeTypesQuery>(
@@ -149,8 +151,6 @@ interface RoleListTabProps {
 }
 
 const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
   const variables = queryRef.variables;
@@ -217,6 +217,10 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
     `);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [roleFormQueryRef, loadRoleFormQuery, disposeRoleFormQuery] =
+    useQueryLoader<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+    );
   const [purgingRole, setPurgingRole] = useState<RoleNodeInList | null>(null);
   const [{ roleDetail: selectedRoleId }, setRoleDetailParam] = useQueryStates(
     {
@@ -412,7 +416,10 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              onClick={() => setIsCreateModalOpen(true)}
+              action={async () => {
+                loadRoleFormQuery({}, { fetchPolicy: 'network-only' });
+                setIsCreateModalOpen(true);
+              }}
             >
               {t('rbac.CreateRole')}
             </BAIButton>
@@ -528,15 +535,19 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
           }}
         />
       </BAIFlex>
-      <RoleFormModal
-        open={isCreateModalOpen}
-        onRequestClose={(success) => {
-          setIsCreateModalOpen(false);
-          if (success) {
-            refreshList();
-          }
-        }}
-      />
+      {roleFormQueryRef != null && (
+        <RoleFormModal
+          queryRef={roleFormQueryRef}
+          open={isCreateModalOpen}
+          onRequestClose={(success) => {
+            setIsCreateModalOpen(false);
+            disposeRoleFormQuery();
+            if (success) {
+              refreshList();
+            }
+          }}
+        />
+      )}
       <BAIUnmountAfterClose>
         <RoleDetailDrawerV2
           open={!!selectedRole}
@@ -613,8 +624,6 @@ const paginationVariablesOf = ({ current, pageSize }: ListState) => ({
 });
 
 const RBACManagementPage: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [queryParams, setQueryParams] = useQueryStates(queryParsers, {
     history: 'replace',

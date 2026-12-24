@@ -12,7 +12,6 @@ import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__
 import { App } from '../../../app-shim';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
-import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -26,20 +25,43 @@ import {
   BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAISkeleton,
   useBAILogger,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const AutoScalingRuleEditorPresetsQuery = graphql`
+  query AutoScalingRuleEditorModalPresetsQuery($limit: Int!) {
+    prometheusQueryPresets(limit: $limit) {
+      edges {
+        node {
+          id
+          entityId
+          name
+          description
+          rank
+          categoryId
+          metricName
+          queryTemplate
+          timeWindow
+          category {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+`;
 
 type ConditionMode = 'scale_in' | 'scale_out' | 'scale_in_out';
 
@@ -47,6 +69,7 @@ interface AutoScalingRuleEditorModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onClose' | 'onCancel'
 > {
+  queryRef: PreloadedQuery<AutoScalingRuleEditorModalPresetsQuery>;
   modelDeploymentId: string; // raw UUID for create mutation
   autoScalingRuleFrgmt?: AutoScalingRuleEditorModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
@@ -96,46 +119,19 @@ const getInitialConditionMode = (
   return 'scale_in';
 };
 
-/**
- * Inner form content — contains the presetsQuery (which may suspend on first load)
- * and all form UI. Wrapped in a Suspense boundary by the outer modal component
- * so Suspense does not bubble up to the page-level boundary.
- */
 const AutoScalingRuleEditorModalContent: React.FC<{
+  queryRef: PreloadedQuery<AutoScalingRuleEditorModalPresetsQuery>;
   autoScalingRule: AutoScalingRuleEditorModalFragment$data | null;
   formRef: RefObject<FormInstance<AutoScalingRuleFormValues>>;
-}> = ({ autoScalingRule, formRef }) => {
-  'use memo';
+}> = ({ queryRef, autoScalingRule, formRef }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
   const currentUserRole = useCurrentUserRole();
 
   const { prometheusQueryPresets } =
-    useLazyLoadQuery<AutoScalingRuleEditorModalPresetsQuery>(
-      graphql`
-        query AutoScalingRuleEditorModalPresetsQuery($limit: Int!) {
-          prometheusQueryPresets(limit: $limit) {
-            edges {
-              node {
-                id
-                entityId
-                name
-                description
-                rank
-                categoryId
-                metricName
-                queryTemplate
-                timeWindow
-                category {
-                  id
-                  name
-                }
-              }
-            }
-          }
-        }
-      `,
-      { limit: CATALOG_FETCH_LIMIT },
+    usePreloadedQuery<AutoScalingRuleEditorModalPresetsQuery>(
+      AutoScalingRuleEditorPresetsQuery,
+      queryRef,
     );
 
   const presetNodes = _.compact(
@@ -684,13 +680,13 @@ const AutoScalingRuleEditorModalContent: React.FC<{
 };
 
 const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
+  queryRef,
   onRequestClose,
   onComplete,
   modelDeploymentId,
   autoScalingRuleFrgmt,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -887,19 +883,11 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <ErrorBoundary
-        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-        fallback={null}
-      >
-        <React.Suspense fallback={<BAISkeleton rows={6} />}>
-          <AutoScalingRuleEditorModalContent
-            autoScalingRule={autoScalingRule ?? null}
-            formRef={
-              formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>
-            }
-          />
-        </React.Suspense>
-      </ErrorBoundary>
+      <AutoScalingRuleEditorModalContent
+        queryRef={queryRef}
+        autoScalingRule={autoScalingRule ?? null}
+        formRef={formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>}
+      />
     </BAIModal>
   );
 };

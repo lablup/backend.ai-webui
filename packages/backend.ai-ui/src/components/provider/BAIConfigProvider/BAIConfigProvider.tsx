@@ -56,7 +56,6 @@ const BAIConfigProvider = ({
   clientPromise,
   anonymousClientFactory,
 }: BAIConfigProviderProps) => {
-  'use memo';
   // No `<I18nextProvider i18n={buiI18n}>` here: it would shadow the host's
   // i18n Context (FR-2987). BUI binds explicitly through `useBAIi18n()`.
   useEffect(() => {

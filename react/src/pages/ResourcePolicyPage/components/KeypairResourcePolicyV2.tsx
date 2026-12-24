@@ -143,7 +143,6 @@ const KeypairResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: KeypairResourcePolicyV2Props) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

@@ -18,23 +18,56 @@ import {
 import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  PreloadedQuery,
+  usePreloadedQuery,
+  UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
+
+export const SessionSchedulingHistoryQuery = graphql`
+  query SessionSchedulingHistoryModalQuery(
+    $scope: SessionScope!
+    $filter: SessionSchedulingHistoryFilter
+    $orderBy: [SessionSchedulingHistoryOrderBy!]
+    $limit: Int
+    $offset: Int
+  ) {
+    sessionScopedSchedulingHistories(
+      scope: $scope
+      filter: $filter
+      orderBy: $orderBy
+      limit: $limit
+      offset: $offset
+    ) {
+      count
+      edges {
+        node {
+          ...BAISchedulingHistoryTableFragment
+        }
+      }
+    }
+  }
+`;
 
 interface SessionSchedulingHistoryModalProps extends Omit<
   BAIModalProps,
   'children' | 'title'
 > {
-  sessionId: string;
+  queryRef: PreloadedQuery<SessionSchedulingHistoryModalQuery>;
+  onReload: (
+    variables: SessionSchedulingHistoryModalQuery['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
 }
 
 const SessionSchedulingHistoryModal = ({
   open,
-  loading,
-  sessionId,
+  queryRef,
+  onReload,
   onCancel,
   ...modalProps
 }: SessionSchedulingHistoryModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [filter, setFilter] = useState<SessionSchedulingHistoryFilter>();
@@ -45,63 +78,20 @@ const SessionSchedulingHistoryModal = ({
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.SessionSchedulingHistory',
   );
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
+  const { tablePaginationOption, setTablePaginationOption } =
+    useBAIPaginationOptionState({ current: 1, pageSize: 10 });
 
-  const deferredOpenValue = useDeferredValue(open);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-  const deferredFilter = useDeferredValue(filter);
-  const deferredOrder = useDeferredValue(order);
-  const deferredOffset = useDeferredValue(baiPaginationOption.offset);
-  const deferredLimit = useDeferredValue(baiPaginationOption.limit);
-  const queryRef = useLazyLoadQuery<SessionSchedulingHistoryModalQuery>(
-    graphql`
-      query SessionSchedulingHistoryModalQuery(
-        $scope: SessionScope!
-        $filter: SessionSchedulingHistoryFilter
-        $orderBy: [SessionSchedulingHistoryOrderBy!]
-        $limit: Int
-        $offset: Int
-      ) {
-        sessionScopedSchedulingHistories(
-          scope: $scope
-          filter: $filter
-          orderBy: $orderBy
-          limit: $limit
-          offset: $offset
-        ) {
-          count
-          edges {
-            node {
-              ...BAISchedulingHistoryTableFragment
-            }
-          }
-        }
-      }
-    `,
-    {
-      scope: {
-        sessionId: sessionId,
-      },
-      filter: deferredFilter ?? undefined,
-      orderBy: convertToOrderBy<SessionSchedulingHistoryOrderBy>(
-        deferredOrder,
-      ) ?? [{ field: 'UPDATED_AT', direction: 'DESC' }],
-      limit: deferredLimit,
-      offset: deferredOffset,
-    },
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy: deferredOpenValue ? 'network-only' : 'store-only',
-    },
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isRefetching = deferredQueryRef !== queryRef;
+
+  const data = usePreloadedQuery<SessionSchedulingHistoryModalQuery>(
+    SessionSchedulingHistoryQuery,
+    deferredQueryRef,
   );
+
   return (
     <BAIModal
       title={t('session.SessionSchedulingHistory')}
-      loading={loading || deferredOpenValue !== open}
       open={open}
       variant="fullscreen"
       footer={null}
@@ -115,6 +105,10 @@ const SessionSchedulingHistoryModal = ({
             onChange={(next) => {
               setFilter(next);
               setTablePaginationOption({ current: 1 });
+              onReload(
+                { ...queryRef.variables, filter: next, offset: 0 },
+                { fetchPolicy: 'network-only' },
+              );
             }}
             filterProperties={[
               {
@@ -185,25 +179,32 @@ const SessionSchedulingHistoryModal = ({
           <BAIFlex>
             <BAIFetchKeyButton
               value={fetchKey}
-              onChange={updateFetchKey}
-              loading={deferredFetchKey !== fetchKey}
+              onChange={(key) => {
+                updateFetchKey(key);
+                onReload(queryRef.variables, { fetchPolicy: 'network-only' });
+              }}
+              loading={isRefetching}
               autoUpdateDelay={null}
             />
           </BAIFlex>
         </BAIFlex>
         <BAISchedulingHistoryTable
           resizable
-          loading={
-            deferredFetchKey !== fetchKey ||
-            deferredFilter !== filter ||
-            deferredOrder !== order ||
-            deferredOffset !== baiPaginationOption.offset ||
-            deferredLimit !== baiPaginationOption.limit
-          }
+          loading={isRefetching}
           order={order}
           onChangeOrder={(nextOrder) => {
             setOrder(nextOrder);
             setTablePaginationOption({ current: 1 });
+            onReload(
+              {
+                ...queryRef.variables,
+                orderBy: convertToOrderBy<SessionSchedulingHistoryOrderBy>(
+                  nextOrder,
+                ) ?? [{ field: 'UPDATED_AT', direction: 'DESC' }],
+                offset: 0,
+              },
+              { fetchPolicy: 'network-only' },
+            );
           }}
           expandMode={expandMode ?? undefined}
           onExpandModeChange={setExpandMode}
@@ -214,13 +215,21 @@ const SessionSchedulingHistoryModal = ({
           pagination={{
             pageSize: tablePaginationOption.pageSize,
             current: tablePaginationOption.current,
-            total: queryRef.sessionScopedSchedulingHistories?.count ?? 0,
+            total: data.sessionScopedSchedulingHistories?.count ?? 0,
             onChange: (current, pageSize) => {
               setTablePaginationOption({ current, pageSize });
+              onReload(
+                {
+                  ...queryRef.variables,
+                  limit: pageSize,
+                  offset: current > 1 ? (current - 1) * pageSize : 0,
+                },
+                { fetchPolicy: 'network-only' },
+              );
             },
           }}
           schedulingHistoryFrgmt={_.map(
-            queryRef.sessionScopedSchedulingHistories?.edges,
+            data.sessionScopedSchedulingHistories?.edges,
             'node',
           )}
         />

@@ -69,11 +69,10 @@ const BATCH_TIMEOUT_UNIT_LABEL_KEYS: Record<string, string> = {
  * `Image` form value with no fragment, so the row is drawn here (ADR 0005).
  */
 const SessionLauncherImageRow: React.FC = () => {
-  'use memo';
   const form = Form.useFormInstance<SessionLauncherFormValue>();
   const [, { tagAlias }] = useBackendAIImageMetaData();
 
-  const environments = form.getFieldValue('environments');
+  const environments = Form.useWatch('environments', { form, preserve: true });
   const image = environments?.image;
 
   if (environments?.manual) {
@@ -113,6 +112,8 @@ const SessionLauncherPreview: React.FC<{
   onClickEditStep: (stepKey: SessionLauncherStepKey) => void;
   currentProjectId: string;
 }> = ({ onClickEditStep, currentProjectId }) => {
+  // Reads form values and errors during render, which the compiler would cache.
+  'use no memo';
   const app = App.useApp();
   const { t } = useTranslation();
   const form = Form.useFormInstance<SessionLauncherFormValue>();

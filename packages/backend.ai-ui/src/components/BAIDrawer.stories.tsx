@@ -33,7 +33,6 @@ const options: Array<BAIComplexSelectOption> = [
 ];
 
 const OwnerSelect = () => {
-  'use memo';
   const [value, setValue] = useState<BAIComplexSelectValue>(options[1]);
   return (
     <BAIComplexSelect

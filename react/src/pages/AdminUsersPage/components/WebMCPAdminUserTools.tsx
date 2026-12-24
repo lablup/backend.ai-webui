@@ -62,7 +62,6 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
   viewParams,
   openedUserId,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   const users = useFragment(
@@ -150,7 +149,6 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
 export const WebMCPAdminUserTools: React.FC<WebMCPAdminUserToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <AdminUserToolsRegistrar {...props} /> : null;
 };
@@ -191,7 +189,6 @@ const AdminKeypairToolsRegistrar: React.FC<WebMCPAdminKeypairToolsProps> = ({
   viewParams,
   openedAccessKey,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   // The Credentials table has no column settings: every column is shown.
@@ -240,7 +237,6 @@ const AdminKeypairToolsRegistrar: React.FC<WebMCPAdminKeypairToolsProps> = ({
 export const WebMCPAdminKeypairTools: React.FC<WebMCPAdminKeypairToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <AdminKeypairToolsRegistrar {...props} /> : null;
 };

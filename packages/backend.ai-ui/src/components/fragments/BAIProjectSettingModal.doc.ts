@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The create-and-edit form for a project, in one modal. `projectFragment` decides the mode: null means create (`create_group`, followed by `associate_scaling_groups_with_user_group` when resource groups were picked), a fragment reference means edit (`modify_group`, with the disassociate and associate steps skipped when the old and new resource-group lists are respectively empty). It reads `BAIProjectSettingModalFragment` on `GroupNode` for the initial values, so the caller spreads that fragment on the project nodes in its list query, and it runs its own `BAIProjectSettingModalQuery` for the vfolder host permission list — fetched from the network only while the modal is open, and served from the store otherwise. The resource-slot fields are generated from `useBAIResourceSlots`, so it needs the resource-slot provider above it. `title` and `loading` are Omitted from BAIModalProps because the modal owns both; everything else passes through to BAIModal, though `onOk` and `confirmLoading` are re-applied after the spread.',
+      'The create-and-edit form for a project, in one modal. `projectFragment` decides the mode: null means create (`create_group`, followed by `associate_scaling_groups_with_user_group` when resource groups were picked), a fragment reference means edit (`modify_group`, with the disassociate and associate steps skipped when the old and new resource-group lists are respectively empty). It reads `BAIProjectSettingModalFragment` on `GroupNode` for the initial values, so the caller spreads that fragment on the project nodes in its list query, and it reads the vfolder host permission list from `queryRef`, a preloaded `BAIProjectSettingQuery` the opener loads in the click that opens the modal. The resource-slot fields are generated from `useBAIResourceSlots`, so it needs the resource-slot provider above it. `title` and `loading` are Omitted from BAIModalProps: the modal sets its own title, and it has no loading state because the opener hands it a query that is already loaded; everything else passes through to BAIModal, though `onOk` and `confirmLoading` are re-applied after the spread.',
     bestPractices: [
       {
         guidance: true,
@@ -31,12 +31,12 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Keep `open` controlled — the deferred copy of it drives both the skeleton loading state and whether the permission query hits the network.',
+          'Load `BAIProjectSettingQuery` in the opener: in the button action call `loadQuery` from `useQueryLoader<BAIProjectSettingModalQuery>` with `network-only` and set `open`, awaiting nothing before them, and render the modal once the query reference exists.',
       },
       {
         guidance: false,
         description:
-          'Pass `title` or `loading`; both are Omitted from the props type, since the modal picks the create/update title and derives loading from the deferred open state.',
+          'Pass `title` or `loading`; both are Omitted from the props type, since the modal picks the create/update title and opens with its data already loaded.',
       },
       {
         guidance: false,
@@ -47,17 +47,18 @@ export const docs = {
   },
   props: [
     {
+      name: 'queryRef',
+      type: 'PreloadedQuery<BAIProjectSettingModalQuery>',
+      description:
+        'Preloaded reference to `BAIProjectSettingQuery`, produced by the opener with `useQueryLoader`. It carries the vfolder host permission list the form writes into the allowed folder hosts.',
+      required: true,
+    },
+    {
       name: 'projectFragment',
       type: 'BAIProjectSettingModalFragment$key | null',
       description:
         'Fragment reference for the project being edited, or null to create a new one. It seeds every initial value, including the JSON-encoded resource slots, allowed folder hosts and container registry, and its `row_id` becomes the `gid` of the modify mutation.',
       required: true,
-    },
-    {
-      name: 'open',
-      type: 'boolean',
-      description:
-        'Modal visibility. A deferred copy also gates the vfolder-permission query between `network-only` and `store-only`, and the modal shows its loading state while the two disagree.',
     },
     {
       name: 'onOk',
@@ -77,6 +78,7 @@ export const docs = {
       label: 'One modal for both create and edit',
       code: `<BAIProjectSettingModal
   open={openSettingModal}
+  queryRef={settingQueryRef}
   projectFragment={selectedProject}
   onOk={() => {
     updateFetchKey();

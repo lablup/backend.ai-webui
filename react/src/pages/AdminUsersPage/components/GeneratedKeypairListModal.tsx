@@ -42,7 +42,6 @@ const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const keypairData = useFragment(
     graphql`

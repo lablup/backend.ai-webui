@@ -28,7 +28,6 @@ type ManagerPayloadError = PayloadError & {
  * transport error as the client raised it.
  */
 export const useScanImage = () => {
-  'use memo';
   const [commitScanImage] = useMutation<useScanImageMutation>(graphql`
     mutation useScanImageMutation($input: ScanImageInput!) {
       adminScanImage(input: $input) {
@@ -75,7 +74,6 @@ interface ScanImageErrorMessages {
  * not-found and 403 copy.
  */
 export const useDescribeScanImageError = () => {
-  'use memo';
   const { t } = useTranslation();
   const painKiller = usePainKiller();
 
