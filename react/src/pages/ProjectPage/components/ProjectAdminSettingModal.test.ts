@@ -130,6 +130,7 @@ describe('classifyProjectAdminGrants', () => {
       classifyProjectAdminGrants(
         [granted(['u1', 'u2'], ['u1', 'u2'])],
         ['u1', 'u2'],
+        'grant refused',
       ),
     ).toEqual({ hasAssigned: true, skippedUserIds: [], failures: [] });
   });
@@ -142,6 +143,7 @@ describe('classifyProjectAdminGrants', () => {
           granted(['u1', 'u2'], [], [already('u1'), already('u2')]),
         ],
         ['u1', 'u2'],
+        'grant refused',
       ),
     ).toEqual({ hasAssigned: true, skippedUserIds: ['u1'], failures: [] });
   });
@@ -158,6 +160,7 @@ describe('classifyProjectAdminGrants', () => {
           granted(['u1'], ['u1']),
         ],
         ['u1', 'u2'],
+        'grant refused',
       ),
     ).toEqual({
       hasAssigned: true,
@@ -177,6 +180,7 @@ describe('classifyProjectAdminGrants', () => {
           },
         ],
         ['u1', 'u2'],
+        'grant refused',
       ),
     ).toEqual({
       hasAssigned: true,
@@ -190,6 +194,7 @@ describe('classifyProjectAdminGrants', () => {
       classifyProjectAdminGrants(
         [granted(['u1'], [], [{ userId: 'U1', message: 'database refused' }])],
         ['u1'],
+        'grant refused',
       ).failures,
     ).toEqual([{ userId: 'U1', message: 'database refused' }]);
   });
@@ -200,6 +205,7 @@ describe('classifyProjectAdminGrants', () => {
       classifyProjectAdminGrants(
         [granted(['u1'], [], [refused]), granted(['u1'], [], [refused])],
         ['u1'],
+        'grant refused',
       ).failures,
     ).toEqual([{ userId: 'u1', message: 'database refused' }]);
   });

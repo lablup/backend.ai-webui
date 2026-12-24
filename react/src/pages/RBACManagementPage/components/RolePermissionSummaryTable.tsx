@@ -182,7 +182,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         failures.push({
           entityType,
           bit,
-          message: reasonMessage(grantResult.reason),
+          message: reasonMessage(
+            grantResult.reason,
+            t('general.ErrorOccurred'),
+          ),
         }),
       );
     }
@@ -205,7 +208,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         failures.push({
           entityType,
           bit,
-          message: reasonMessage(revokeResult.reason),
+          message: reasonMessage(
+            revokeResult.reason,
+            t('general.ErrorOccurred'),
+          ),
         }),
       );
     }

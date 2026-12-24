@@ -19,6 +19,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
+import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 /** Without a limit the manager answers only the first 10 entries. */
@@ -37,6 +38,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   rolePresetFrgmt,
 }) => {
   'use memo';
+  const { t } = useTranslation();
   const { logger } = useBAILogger();
 
   const rolePreset = useFragment(
@@ -170,7 +172,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
       return toRevoke.map(({ entityType, bit }): RBACPermissionSaveFailure => ({
         entityType,
         bit,
-        message: reasonMessage(error),
+        message: reasonMessage(error, t('general.ErrorOccurred')),
       }));
     }
   };

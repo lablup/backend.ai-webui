@@ -177,6 +177,7 @@ interface ProjectAdminGrantOutcome {
 export const classifyProjectAdminGrants = (
   grants: Array<ProjectAdminGrant>,
   userIds: Array<string>,
+  fallbackMessage: string,
 ): ProjectAdminGrantOutcome => {
   const messagesByUser = new Map<string, Array<string>>();
   const grantCountByUser = new Map<string, number>();
@@ -192,7 +193,7 @@ export const classifyProjectAdminGrants = (
       grantCountByUser.set(userId, (grantCountByUser.get(userId) ?? 0) + 1),
     );
     if (result.status === 'rejected') {
-      const message = reasonMessage(result.reason);
+      const message = reasonMessage(result.reason, fallbackMessage);
       requested.forEach((userId) => addFailure(userId, message));
       return;
     }
@@ -366,7 +367,11 @@ const ProjectAdminSettingModal = ({
           otherRoles.map((role) => grant(role.entityId, joinedUserIds, false)),
         );
     const { hasAssigned, skippedUserIds, failures } =
-      classifyProjectAdminGrants([first, ...others], values.userIds);
+      classifyProjectAdminGrants(
+        [first, ...others],
+        values.userIds,
+        t('general.ErrorOccurred'),
+      );
     if (!_.isEmpty(skippedUserIds)) {
       const labels = skippedUserIds.map(userLabelOf);
       const shown = labels.slice(0, MAX_SKIPPED_NAMES).join(', ');

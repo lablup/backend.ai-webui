@@ -129,27 +129,53 @@ describe('RBACPermissionGrid permission type filter', () => {
   });
 });
 
+// What a refused mutation rejects with: Relay's wrapper around the server's
+// errors, or the plain object of a failed HTTP request.
+const relayError = (errors?: Array<{ message: string }>) =>
+  Object.assign(
+    new Error(
+      'No data returned for operation `RolePresetPermissionTableAddMutation`, got error(s):\n(No errors)\n\nSee the error `source` property for more information.',
+    ),
+    { source: { errors } },
+  );
+
 describe('RBACPermissionGrid save', () => {
-  it("shows the server's reason when the save is refused, not Relay's wrapper", async () => {
-    renderGrid(() =>
-      Promise.reject(
-        Object.assign(
-          new Error(
-            'No data returned for operation `RolePresetPermissionTableAddMutation`, got error(s):\nThe preset is locked.\n\nSee the error `source` property for more information.',
-          ),
-          { source: { errors: [{ message: 'The preset is locked.' }] } },
-        ),
-      ),
-    );
+  it.each([
+    {
+      name: "the server's reason inside Relay's error",
+      reason: relayError([{ message: 'The preset is locked.' }]),
+      shown: 'The preset is locked.',
+    },
+    {
+      name: 'the reason of a refused HTTP request',
+      reason: { isError: true, statusCode: 403, message: 'Not allowed' },
+      shown: 'Not allowed',
+    },
+    {
+      name: 'a general message when the reason is empty',
+      reason: relayError([{ message: '' }]),
+      shown: 'general.ErrorOccurred',
+    },
+    {
+      name: 'a general message when the server gives no error',
+      reason: relayError(),
+      shown: 'general.ErrorOccurred',
+    },
+    {
+      name: 'a general message instead of a Python stack',
+      reason: relayError([{ message: 'Traceback (most recent call last):' }]),
+      shown: 'general.ErrorOccurred',
+    },
+  ])('shows $name and keeps the change', async ({ reason, shown }) => {
+    message.error.mockClear();
+    renderGrid(() => Promise.reject(reason));
 
     fireEvent.click(
       screen.getAllByRole('checkbox', { name: /READ/, checked: false })[0],
     );
     fireEvent.click(await screen.findByRole('button', { name: /button.Save/ }));
 
-    await waitFor(() =>
-      expect(message.error).toHaveBeenCalledWith('The preset is locked.'),
-    );
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith(shown));
     expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
   });
 });
