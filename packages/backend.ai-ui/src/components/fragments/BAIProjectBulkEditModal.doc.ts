@@ -15,12 +15,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'Modal that applies one project resource policy to several projects at once. It reads the plural fragment `BAIProjectBulkEditModalFragment` on `GroupNode` (`name`, `row_id`), so the caller spreads that fragment on the project nodes in its list query and passes the selected array as `selectedProjectFragments`. The body lists the affected project names in an info alert and offers a single field, backed by BAIProjectResourcePolicySelect inside a Suspense boundary. Confirming validates the form and fires one `modify_group` mutation per selected `row_id`, calling `onOk` only when every mutation has SUCCEEDED — the mutations run through `Promise.all`, and `useMutationWithPromise` rejects on a GraphQL or network error, so one failure skips `onOk` and leaves the modal open. Remaining props go to BAIModal, but `title`, `okText` and `confirmLoading` are applied after the spread and cannot be overridden.',
+      'Modal that applies one project resource policy to several projects at once. It reads the plural fragment `BAIProjectBulkEditModalFragment` on `GroupNode` (`name`, `row_id`), so the caller spreads that fragment on the project nodes in its list query and passes the selected array as `selectedProjectsFrgmt`. The body lists the affected project names in an info alert and offers a single field, backed by BAIProjectResourcePolicySelect inside a Suspense boundary. Confirming validates the form and fires one `modify_group` mutation per selected `row_id`, calling `onOk` only when every mutation has SUCCEEDED — the mutations run through `Promise.all`, and `useMutationWithPromise` rejects on a GraphQL or network error, so one failure skips `onOk` and leaves the modal open. Remaining props go to BAIModal, but `title`, `okText` and `confirmLoading` are applied after the spread and cannot be overridden.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Spread `...BAIProjectBulkEditModalFragment` on the `GroupNode` in the list query and keep the selected rows in state, passing that array straight to `selectedProjectFragments`.',
+          'Spread `...BAIProjectBulkEditModalFragment` on the `GroupNode` in the list query and keep the selected rows in state, passing that array straight to `selectedProjectsFrgmt`.',
       },
       {
         guidance: true,
@@ -46,7 +46,7 @@ export const docs = {
   },
   props: [
     {
-      name: 'selectedProjectFragments',
+      name: 'selectedProjectsFrgmt',
       type: 'BAIProjectBulkEditModalFragment$key',
       description:
         'Plural fragment reference for the projects to update. Their `name` drives the info alert and their `row_id` becomes the `gid` of each mutation; entries without a `row_id` are skipped.',
@@ -82,7 +82,7 @@ export const docs = {
       label: 'Bulk edit from a project table selection',
       code: `<BAIProjectBulkEditModal
   open={openBulkEditModal}
-  selectedProjectFragments={selectedProjectList}
+  selectedProjectsFrgmt={selectedProjectList}
   onOk={() => {
     updateFetchKey();
     toggleBulkEditModal();
