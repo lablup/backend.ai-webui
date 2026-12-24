@@ -1244,6 +1244,7 @@
       "EmailInviteUsesSharedMountPermission": "И-мэйл урилгад хавтасны хуваалцсан холболтын эрх ({{permission}}) хамаарна. Хэрэглэгч зөвшөөрсний дараа өөрчилж болно.",
       "ErrorMessage": "Алдааны зурвас",
       "ExcludedFolders": "Устгах эрхгүй дараах хавтаснууд хасагдана.",
+      "FailedToCheckPermission": "Таны эрхийг шалгаж чадсангүй. Дахин оролдоно уу.",
       "FailedToDeleteFolders": "Фолдеруудыг устгаж чадаагүй: {{folderNames}}",
       "FileDeleted": "Файлыг устгасан",
       "FileRenamed": "Файлын нэрийг өөрчилсөн",

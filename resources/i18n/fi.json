@@ -1244,6 +1244,7 @@
       "EmailInviteUsesSharedMountPermission": "Sähköpostikutsu saa kansion jaetun kiinnitysluvan ({{permission}}). Sitä voi muuttaa, kun käyttäjä on hyväksynyt kutsun.",
       "ErrorMessage": "Virheilmoitus",
       "ExcludedFolders": "Seuraavat kansiot ilman poistooikeutta jätetään pois.",
+      "FailedToCheckPermission": "Käyttöoikeuttasi ei voitu tarkistaa. Yritä uudelleen.",
       "FailedToDeleteFolders": "Kansioiden poistaminen epäonnistui: {{folderNames}}",
       "FileDeleted": "Tiedosto poistettu",
       "FileRenamed": "Tiedosto nimetty uudelleen",
