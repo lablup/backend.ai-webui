@@ -44,7 +44,7 @@ sequenceDiagram
 
 - **Writer**: `STokenLoginBoundary`를 mount하는 route는 모두 `onSuccess`에서 `persistPostLoginState(client, sToken)`(`react/src/helper/loginSessionAuth.ts`)을 부르고, 이 함수가 `recordSTokenLogin(sToken)`을 부른다. http page에서 `recordSTokenLogin`은 ADR 0057 section 2가 정한 token의 fingerprint를 `localStorage`의 `backendaiwebui.login.stoken_fingerprint`에 쓴다.
 - **Logout**: `react/src/hooks/useLogout.ts`의 `clearLoginStorage()`는 `backendaiwebui.login.*` key를 모두 지운다. 그래서 한 tab에서 logout하면 모든 tab의 fingerprint가 사라진다.
-- **Login with a password**: `client.login()`이 성공하면 `LoginView`가 부르는 `forgetSTokenLogin()`(ADR 0057 section 3)이 fingerprint도 지운다.
+- **Login with a password**: `client.login()`이 성공하면 `LoginView`가 부르는 `forgetSTokenLogin()`(ADR 0057 section 3)이 fingerprint와 자기 tab의 사본도 지운다.
 
 ### 3. reader가 두 fingerprint를 모두 확인한다
 
@@ -60,7 +60,7 @@ sequenceDiagram
 ## Consequences
 
 - **Reload on http**: http page의 launcher를 새로고침하거나 Back/Forward로 열어도 https처럼 token이 유지된다.
-- **Lifetime**: 사본은 그 tab의 `sessionStorage`가 유지되는 동안, 또는 사용자가 그 tab에서 logout할 때까지 남는다. 다른 tab에서 logout하거나 비밀번호로 login하면 사본은 `sessionStorage`에 남지만 reader가 쓰지 않는다.
+- **Lifetime**: 사본은 그 tab의 `sessionStorage`가 유지되는 동안, 또는 사용자가 그 tab에서 logout하거나 비밀번호로 login할 때까지 남는다. 다른 tab에서 그렇게 하면 사본은 `sessionStorage`에 남지만 reader가 쓰지 않는다.
 - **App tab**: launcher는 app을 `noopener`로 연다. 그래서 app의 tab에는 사본이 생기지 않는다.
 - **Fingerprint in `localStorage`**: fingerprint는 32-bit hash다. browser를 닫아도 남고, 다음 logout, 비밀번호 login 또는 sToken login 때까지 유지된다.
 

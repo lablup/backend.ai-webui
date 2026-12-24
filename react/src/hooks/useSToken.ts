@@ -135,6 +135,7 @@ export const forgetSTokenLogin = () => {
   document.cookie = 'sToken=; path=/; max-age=0';
   try {
     localStorage.removeItem(LAST_LOGIN_KEY);
+    sessionStorage.removeItem(TOKEN_COPY_KEY);
   } catch {
     return;
   }

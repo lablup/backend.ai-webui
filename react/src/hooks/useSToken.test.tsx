@@ -199,10 +199,16 @@ describe('useLauncherSToken and readSTokenOnReload', () => {
       expect(readSTokenOnReload()).toBe('token-of-launch-a');
     });
 
-    it('keeps the copy of a launch that follows a login with a password', () => {
+    it('stores a launch that follows a login with a password', async () => {
       forgetSTokenLogin();
-      persistPostLoginState(null, 'token-of-launch-a');
-      expect(readSTokenOnReload()).toBe('token-of-launch-a');
+      persistPostLoginState(null, 'token-of-launch-b');
+      await launchAndClearUrl('token-of-launch-b');
+      expect(readSTokenOnReload()).toBe('token-of-launch-b');
+    });
+
+    it('removes the copy of the tab in which the login with a password happens', () => {
+      forgetSTokenLogin();
+      expect(Object.values(sessionStorage)).not.toContain('token-of-launch-a');
     });
 
     it.each<[string, () => void]>([
