@@ -145,4 +145,22 @@ describe('CliLoginConsent', () => {
       screen.queryByRole('button', { name: 'cliLogin.Confirm' }),
     ).not.toBeInTheDocument();
   });
+
+  // Plain HTTP: the browser offers no `crypto.subtle`, so there is no code.
+  it('explains a missing verification code and offers only the paste fallback', async () => {
+    vi.stubGlobal('crypto', { subtle: undefined });
+    renderConsent('?port=1234&state=abc');
+
+    await screen.findByText('cliLogin.VerificationCodeUnavailable');
+    expect(
+      screen.getByText('cliLogin.PasteFallbackDescription'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'cliLogin.RevealSessionId' }),
+    ).toBeInTheDocument();
+    for (const name of ['cliLogin.Confirm', 'cliLogin.Retry']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+    expect(callbackCalls()).toEqual([]);
+  });
 });

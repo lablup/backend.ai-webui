@@ -532,7 +532,8 @@
     "RevealSessionId": "Εμφάνιση αναγνωριστικού συνεδρίας",
     "SessionIdMasked": "Κρυμμένο - {{masked}}",
     "Title": "Σύνδεση του Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Κωδικός επαλήθευσης"
+    "VerificationCode": "Κωδικός επαλήθευσης",
+    "VerificationCodeUnavailable": "Το πρόγραμμα περιήγησης υπολογίζει τον κωδικό επαλήθευσης μόνο μέσω HTTPS ή στο localhost, επομένως αυτή η σελίδα δεν μπορεί να παραδώσει τη συνεδρία. Ανοίξτε το WebUI μέσω HTTPS και ξεκινήστε ξανά τη σύνδεση ή επικολλήστε το αναγνωριστικό συνεδρίας στο CLI όπως φαίνεται παρακάτω."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Απόκρυψη IP πελάτη",

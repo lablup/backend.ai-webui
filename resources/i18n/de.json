@@ -532,7 +532,8 @@
     "RevealSessionId": "Sitzungs-ID anzeigen",
     "SessionIdMasked": "Verborgen - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI anmelden",
-    "VerificationCode": "Bestätigungscode"
+    "VerificationCode": "Bestätigungscode",
+    "VerificationCodeUnavailable": "Der Browser berechnet den Bestätigungscode nur über HTTPS oder auf localhost, daher kann diese Seite die Sitzung nicht übergeben. Öffnen Sie die WebUI über HTTPS und starten Sie die Anmeldung erneut, oder fügen Sie die Sitzungs-ID wie unten gezeigt in die CLI ein."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Client-IP-Maskierung",

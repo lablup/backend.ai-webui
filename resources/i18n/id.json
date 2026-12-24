@@ -532,7 +532,8 @@
     "RevealSessionId": "Tampilkan ID sesi",
     "SessionIdMasked": "Tersembunyi - {{masked}}",
     "Title": "Masuk ke Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Kode verifikasi"
+    "VerificationCode": "Kode verifikasi",
+    "VerificationCodeUnavailable": "Peramban hanya menghitung kode verifikasi di HTTPS atau localhost, sehingga halaman ini tidak dapat menyerahkan sesi. Buka WebUI melalui HTTPS dan mulai login lagi, atau tempel ID sesi ke CLI seperti yang ditunjukkan di bawah."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Penyamaran IP Klien",

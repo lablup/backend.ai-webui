@@ -532,7 +532,8 @@
     "RevealSessionId": "Näytä istunnon tunnus",
     "SessionIdMasked": "Piilotettu - {{masked}}",
     "Title": "Kirjaa Backend.AI WebUI Agent CLI sisään",
-    "VerificationCode": "Vahvistuskoodi"
+    "VerificationCode": "Vahvistuskoodi",
+    "VerificationCodeUnavailable": "Selain laskee vahvistuskoodin vain HTTPS-yhteydellä tai localhostissa, joten tämä sivu ei voi luovuttaa istuntoa. Avaa WebUI HTTPS-yhteydellä ja aloita kirjautuminen uudelleen tai liitä istunnon tunnus CLI:hin alla olevan ohjeen mukaan."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Asiakkaan IP-osoitteen peittäminen",

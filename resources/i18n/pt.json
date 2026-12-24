@@ -532,7 +532,8 @@
     "RevealSessionId": "Mostrar o ID de sessão",
     "SessionIdMasked": "Oculto - {{masked}}",
     "Title": "Iniciar sessão na Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Código de verificação"
+    "VerificationCode": "Código de verificação",
+    "VerificationCodeUnavailable": "O navegador só calcula o código de verificação em HTTPS ou localhost, pelo que esta página não pode transferir a sessão. Abra a WebUI por HTTPS e inicie novamente a sessão a partir da CLI, ou cole o ID de sessão na CLI como indicado abaixo."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Mascaramento de IP do cliente",
