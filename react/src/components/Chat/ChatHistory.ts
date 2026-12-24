@@ -61,14 +61,28 @@ export function useChatHistoryCache() {
   );
 }
 
+/** The chat goes on in memory when the browser does not store it. */
+function useReportStoreError(chatHistoryCache: ChatHistoryCache) {
+  'use memo';
+  const { logger } = useBAILogger();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+
+  return (error: unknown) => {
+    if (!error) return;
+    logger.error('Chat history could not be stored', error);
+    if (chatHistoryCache.shouldNotify()) {
+      message.warning(t('chatui.HistoryCannotBeStored'));
+    }
+  };
+}
+
 export function useHistory(
   chatHistoryCache: ChatHistoryCache,
   id: string,
   provider: ChatProviderData,
 ) {
   const { logger } = useBAILogger();
-  const { message } = App.useApp();
-  const { t } = useTranslation();
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
   const webuiNavigate = useWebUINavigate();
@@ -81,17 +95,7 @@ export function useHistory(
     [],
   );
 
-  // The chat goes on in memory when the browser does not store it.
-  const reportStoreError = useCallback(
-    (error: unknown) => {
-      if (!error) return;
-      logger.error('Chat history could not be stored', error);
-      if (chatHistoryCache.shouldNotify()) {
-        message.warning(t('chatui.HistoryCannotBeStored'));
-      }
-    },
-    [logger, chatHistoryCache, message, t],
-  );
+  const reportStoreError = useReportStoreError(chatHistoryCache);
 
   const removeHistory = useCallback(
     (id: string) => {
