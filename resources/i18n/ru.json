@@ -3050,6 +3050,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Разрешенные типы сессий",
     "AppProxyAddress": "Адрес сервера App Proxy",
+    "CannotCreateSessionWithoutResourceGroup": "Невозможно создать сеансы, так как этому проекту не назначена группа ресурсов.",
     "CreateResourceGroup": "Создать группу ресурсов",
     "Deactivate": "Деактивировать",
     "DeactivateResourceGroup": "Деактивировать ресурсную группу",

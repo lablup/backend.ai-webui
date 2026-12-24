@@ -3052,6 +3052,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "허용된 세션 타입",
     "AppProxyAddress": "App Proxy 서버 주소",
+    "CannotCreateSessionWithoutResourceGroup": "프로젝트에 할당된 자원 그룹이 없어 세션을 생성할 수 없습니다.",
     "CreateResourceGroup": "자원 그룹 추가",
     "Deactivate": "비활성화",
     "DeactivateResourceGroup": "자원 그룹 비활성화",

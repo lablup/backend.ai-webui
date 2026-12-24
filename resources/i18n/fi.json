@@ -3050,6 +3050,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Sallitut istuntotyypit",
     "AppProxyAddress": "App Proxy-palvelimen osoite",
+    "CannotCreateSessionWithoutResourceGroup": "Istuntoja ei voi luoda, koska tälle projektille ei ole määritetty resurssiryhmää.",
     "CreateResourceGroup": "Luo resurssiryhmä",
     "Deactivate": "Deaktivoida",
     "DeactivateResourceGroup": "Deaktivoi resurssiryhmä",

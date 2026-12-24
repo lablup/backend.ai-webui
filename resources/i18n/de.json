@@ -3052,6 +3052,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "Erlaubte Sitzungstypen",
     "AppProxyAddress": "App-Proxy-Serveradresse",
+    "CannotCreateSessionWithoutResourceGroup": "Es können keine Sitzungen erstellt werden, da diesem Projekt keine Ressourcengruppe zugewiesen ist.",
     "CreateResourceGroup": "Ressourcengruppe erstellen",
     "Deactivate": "Deaktivieren",
     "DeactivateResourceGroup": "Deaktivierung der Ressourcengruppe",

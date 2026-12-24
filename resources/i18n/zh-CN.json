@@ -3052,6 +3052,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "允许的会话类型",
     "AppProxyAddress": "App Proxy 服务器地址",
+    "CannotCreateSessionWithoutResourceGroup": "此项目未分配资源组，因此无法创建会话。",
     "CreateResourceGroup": "创建资源组",
     "Deactivate": "停用",
     "DeactivateResourceGroup": "停用资源组",

@@ -3050,6 +3050,7 @@
     "AgentSelectionStrict": "Strict",
     "AllowedSessionTypes": "İzin verilen oturum türleri",
     "AppProxyAddress": "App Proxy Sunucu Adresi",
+    "CannotCreateSessionWithoutResourceGroup": "Bu projeye atanmış bir kaynak grubu olmadığından oturum oluşturulamıyor.",
     "CreateResourceGroup": "Kaynak Grubu Oluştur",
     "Deactivate": "Devre dışı bırakmak",
     "DeactivateResourceGroup": "Kaynak grubunu devre dışı bırak",
