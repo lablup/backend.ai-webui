@@ -1014,16 +1014,20 @@ const LoginView: React.FC<{
     // one (#10667).
     if (!continuesSession && isSessionLive) {
       // An act-as tab shares the super admin's cookie; never log it out.
-      if (!getActAsTarget()) {
-        try {
-          await client.logout();
-          clearUnconfirmedLogout(ep);
-        } catch (err) {
-          // The sign-in below then reports the failure.
-          logger.error('[LoginView] logout before sign-in failed', err);
-        }
-        if (isCancelled()) return;
+      if (getActAsTarget()) {
+        open();
+        setIsLoading(false);
+        notification(t('login.ReloadToContinue'));
+        return;
       }
+      try {
+        await client.logout();
+        clearUnconfirmedLogout(ep);
+      } catch (err) {
+        // The sign-in below then reports the failure.
+        logger.error('[LoginView] logout before sign-in failed', err);
+      }
+      if (isCancelled()) return;
       client = createBackendAIClient(userId, password, ep, 'SESSION').client;
       clientRef.current = client;
       bootstrap = null;

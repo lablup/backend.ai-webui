@@ -209,21 +209,28 @@ describe('LoginView session sign-in', () => {
     expect(connectViaGQL).not.toHaveBeenCalled();
   });
 
-  it('never logs the shared session out from an act-as tab', async () => {
-    sessionStorage.setItem(
-      'backendaiwebui.actAs',
-      JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'u' }),
-    );
-    server.session = 'a@example.com';
-    renderLoginView();
-    await signIn('a@example.com', 'mistyped');
+  it.each([PASSWORDS['a@example.com'], 'mistyped'])(
+    'asks for a reload in an act-as tab whose session is live (password %s)',
+    async (password) => {
+      sessionStorage.setItem(
+        'backendaiwebui.actAs',
+        JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'u' }),
+      );
+      server.session = 'a@example.com';
+      renderLoginView();
+      await signIn('a@example.com', password);
 
-    await waitFor(() =>
-      expect(server.requests).toEqual(['login a@example.com']),
-    );
-    expect(server.session).toBe('a@example.com');
-    expect(connectViaGQL).not.toHaveBeenCalled();
-  });
+      await waitFor(() =>
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          'login.ReloadToContinue',
+        ),
+      );
+      expect(server.requests).toEqual([]);
+      expect(server.session).toBe('a@example.com');
+      expect(connectViaGQL).not.toHaveBeenCalled();
+      expect(onConnected).not.toHaveBeenCalled();
+    },
+  );
 
   it('continues the session on a page load without a sign-in', async () => {
     server.session = 'a@example.com';
