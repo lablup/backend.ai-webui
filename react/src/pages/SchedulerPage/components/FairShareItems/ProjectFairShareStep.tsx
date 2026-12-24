@@ -176,7 +176,7 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
         }}
       />
       <ProjectFairShareTable
-        projectFairShareNodeFragment={
+        projectFairShareNodeFrgmt={
           projectFairShares?.edges?.map((edge) => edge?.node) || null
         }
         loading={

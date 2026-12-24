@@ -9,7 +9,7 @@ import {
   type To,
 } from 'react-router-dom';
 
-/** What a route's `handle` declares about loading its code early (ADR 0062). */
+/** What a route's `handle` declares about loading its code early (ADR 0069). */
 interface PreloadRouteHandle {
   /** Downloads the page's code. It never requests data. */
   preload?: () => Promise<unknown>;

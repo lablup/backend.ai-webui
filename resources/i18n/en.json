@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Start only when the app is already running",
       "AppMustBeRunDialog": "This app can only be accessed and used if it is already running through the terminal. If not, you will be directed to an error page that occurs when the app is not running.",
       "ConfirmAndRun": "I checked and I'll start",
+      "CouldNotConnectToApp": "Could not connect to the app. Check your network connection. If an image commit is in progress for this session, try again after it finishes.",
       "FailedToStartAppService": "Failed to start the app service.",
       "LaunchingApp": "Starting {{appName}} app.",
       "OpenVSCodeRemote": "Open local Visual Studio Code",
       "Prepared": "Prepared",
+      "ServerDidNotRespond": "The server did not respond (HTTP {{status}}). If an image commit is in progress for this session, try again after it finishes.",
+      "ServerDidNotRespondInTime": "The server did not respond in time. If an image commit is in progress for this session, try again after it finishes.",
       "SessionNotAccessible": "This session is not accessible under the current access key. It may have been terminated, or it may have been created with a different access key. Switch to the access key that owns the session, or create a new session.",
       "TCPConnection": "TCP connection"
     },

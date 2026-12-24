@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Nur starten, wenn die App bereits läuft",
       "AppMustBeRunDialog": "Diese App kann nur aufgerufen und verwendet werden, wenn sie bereits über das Terminal läuft. Wenn nicht, werden Sie zu einer Fehlerseite geleitet, die auftritt, wenn die App nicht ausgeführt wird.",
       "ConfirmAndRun": "Ich habe nachgesehen und ich fange an",
+      "CouldNotConnectToApp": "Es konnte keine Verbindung zur App hergestellt werden. Prüfen Sie Ihre Netzwerkverbindung. Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
       "FailedToStartAppService": "Der App-Dienst konnte nicht gestartet werden.",
       "LaunchingApp": "Die App {{appName}} wird gestartet.",
       "OpenVSCodeRemote": "Lokalen Visual Studio Code öffnen",
       "Prepared": "Bereit",
+      "ServerDidNotRespond": "Der Server hat nicht geantwortet (HTTP {{status}}). Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
+      "ServerDidNotRespondInTime": "Der Server hat nicht rechtzeitig geantwortet. Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
       "SessionNotAccessible": "Diese Sitzung ist mit dem aktuellen Zugriffsschlüssel nicht erreichbar. Sie wurde möglicherweise beendet oder mit einem anderen Zugriffsschlüssel erstellt. Wechseln Sie zum Zugriffsschlüssel, der die Sitzung besitzt, oder erstellen Sie eine neue Sitzung.",
       "TCPConnection": "TCP -Verbindung"
     },

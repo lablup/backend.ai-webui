@@ -234,3 +234,21 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
     );
   });
 });
+
+describe('cluster mode', () => {
+  it('names each segment by its label and describes it with the help text', async () => {
+    renderFormItems();
+
+    expect(
+      await screen.findByRole('radiogroup', {
+        name: 'session.launcher.ClusterMode',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: 'session.launcher.MultiNode' }),
+    ).toHaveAccessibleDescription('session.launcher.DescMultiNode');
+    expect(
+      screen.getByRole('radio', { name: 'session.launcher.SingleNode' }),
+    ).toHaveAccessibleDescription('session.launcher.DescSingleNode');
+  });
+});
