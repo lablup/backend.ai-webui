@@ -80,7 +80,7 @@ flowchart LR
 ### 5. 다른 생성기의 문법은 parsing 전에 바꾼다
 
 - **위치**: `src/site-syntax.ts`가 `!!!` callout(`markdown.callouts`)과 diagram block(`markdown.diagrams`)을 다른 Markdown 단계보다 먼저 바꾼다. fenced code 안은 건드리지 않는다.
-- **Callout**: `:::type[Title]`과 같은 HTML이 나오므로 따로 style이 필요 없다.
+- **Callout**: `:::type[Title]`과 같은 HTML이 나오므로 따로 stylesheet가 필요 없다. 작성자가 쓴 제목이 대문자로 바뀌지 않도록 inline style 하나만 더한다.
 - **Diagram**: diagram은 `<img>`로 넣고 inline SVG로 넣지 않는다. SVG 안의 style과 id가 page 전체에 적용되기 때문이다.
 
 ## 대안과 기각 사유
@@ -89,7 +89,6 @@ flowchart LR
 - **Hosting redirects from old addresses**: toolkit을 바꾸지 않아도 된다. redirect 규칙은 `#id` 부분을 볼 수 없고, air-gapped network의 site에는 그런 hosting이 없으므로 기각했다.
 - **`<base href>` on each page**: link를 그대로 둘 수 있다. `<base>`는 page 안의 `#id` link도 바꾸어 그 link가 page를 떠나게 하므로 기각했다.
 - **A separate toolkit for other products**: 다른 제품의 관례를 기본값으로 삼을 수 있다. 검색, navigation, 접근성 수정을 매번 두 번 해야 하므로 기각했다.
-
 - **절마다 역색인을 만드는 방법**: 훑을 필요가 없다. 67 page짜리 manual의 한국어 색인이 단어 목록 때문에 압축 후에도 글만 담을 때의 두 배쯤 되고, 훑는 데는 몇 ms밖에 걸리지 않아 기각했다.
 
 ## Consequences
