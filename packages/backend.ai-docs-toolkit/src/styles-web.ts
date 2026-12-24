@@ -59,6 +59,12 @@ function buildDarkTokens(brand: DarkBrandingColors | undefined): string {
     ? validateCssColor(brand.primaryColorSoft, "branding.dark.primaryColorSoft")
     : "color-mix(in srgb, var(--bai-primary) 12%, transparent)";
 
+  // A primary color that reads as a link on the dark page has the same contrast
+  // the other way round, as a fill under text in the page color.
+  if (brand?.primaryColor) {
+    brandTokens.push("  --bai-on-primary: var(--bai-bg);");
+  }
+
   return [
     ...brandTokens,
     `  --bai-primary-soft: ${soft};
@@ -139,6 +145,8 @@ export function generateWebStyles(
   --bai-primary-active: ${primaryActive};
   --bai-primary-soft: ${primarySoft};
   --bai-inline-code: var(--bai-primary-active);
+  /* Text on a surface filled with the primary color. */
+  --bai-on-primary: #FFFFFF;
 
   /* Semantic */
   --bai-success: #00BD9B;
@@ -2646,7 +2654,7 @@ details > :last-child {
 
 .lang-switcher__item--current {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 /* ==========================================================================
@@ -2749,12 +2757,12 @@ details > :last-child {
 
 .home-cta--primary {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 .home-cta--primary:hover {
   background: var(--bai-primary-hover);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 .home-cta--primary:hover .home-cta__arrow {

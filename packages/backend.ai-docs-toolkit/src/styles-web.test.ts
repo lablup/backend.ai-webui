@@ -277,6 +277,27 @@ test("generateWebsiteStyles — without dark brand colors the light ones stay", 
   assert.match(dark["--bai-primary-soft"], /^color-mix\(/);
 });
 
+test("generateWebsiteStyles — text on a primary fill follows a dark primary color", () => {
+  // Without a dark primary color the fill is unchanged, so its white text stays.
+  assert.equal(tokens(styles(), EXPLICIT_DARK)["--bai-on-primary"], undefined);
+  const css = styles({ dark: { primaryColor: "#A8C7FA" } });
+  assert.equal(tokens(css, ":root")["--bai-on-primary"], "#FFFFFF");
+  const dark = tokens(css, EXPLICIT_DARK);
+  assert.equal(dark["--bai-on-primary"], "var(--bai-bg)");
+  assert.ok(contrast(dark["--bai-primary"], dark["--bai-bg"]) >= 7);
+
+  for (const [, selector, body] of css.matchAll(/\n([^\n{}]+) \{([^}]*)\}/g)) {
+    if (!/background:\s*var\(--bai-primary(-hover|-active)?\)/.test(body)) {
+      continue;
+    }
+    assert.doesNotMatch(
+      body,
+      /[^-]color:\s*#/,
+      `${selector} puts a fixed text color on a primary fill`,
+    );
+  }
+});
+
 test("generateWebsiteStyles — branding.dark applies to the dark theme only", () => {
   const css = styles({
     primaryColor: "#0B57D0",

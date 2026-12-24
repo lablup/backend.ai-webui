@@ -217,7 +217,10 @@ export interface VersionEntry {
 
 /** The primary color fields of `BrandingConfig`, for the dark theme. */
 export interface DarkBrandingColors {
-  /** Links and other accents. */
+  /**
+   * Links and other accents. Text on a surface filled with it takes the dark
+   * page color instead of white.
+   */
   primaryColor?: string;
   /** Hover variant; also the color of inline code in the dark theme. */
   primaryColorHover?: string;

@@ -111,7 +111,7 @@ branding:
   primaryColorActive: "#0842A0"
   primaryColorSoft: "#E8F0FE"
   dark:
-    primaryColor: "#A8C7FA" # links
+    primaryColor: "#A8C7FA" # links; also the fill of the home page button
     primaryColorHover: "#C2D7FB" # inline code
     primaryColorActive: "#7CACF8" # hovered links
 
