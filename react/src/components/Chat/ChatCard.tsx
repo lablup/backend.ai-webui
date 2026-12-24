@@ -279,7 +279,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
   const isAgentKeyInUse =
     !!agentEndpointUrl ||
-    (isAgentDeployment && !!agentEndpoint?.endpoint_token);
+    (!isCustomEndpoint && isAgentDeployment && !!agentEndpoint?.endpoint_token);
   // Each address has its own key: the agent's URL or deployment the agent's
   // key, a custom URL the key entered for it.
   const effectiveApiKey = agentEndpointUrl
@@ -550,24 +550,28 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 agentId: agent.id,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
                 basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
-                // Read from the binding, never stored with the chat.
-                apiKey: '',
+                // The key of an agent is read from the binding, never stored.
+                apiKey: keepsAddress ? undefined : '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
           }}
           // deployment
           deploymentFrgmt={deployment}
-          onChangeDeployment={(deploymentId) => {
+          onChangeDeployment={(nextDeploymentId) => {
+            const keepsAddress =
+              !isCustomEndpoint &&
+              !agentEndpointUrl &&
+              nextDeploymentId === deploymentId;
             setIsCustomFormOpen(false);
             setCustomEndpointApiKey(chat.id, undefined);
             onUpdateChat?.({
               provider: {
-                deploymentId,
+                deploymentId: nextDeploymentId,
                 baseURL: '',
-                basePath: DEFAULT_BASE_PATH,
+                basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
                 // '' rather than undefined: the chat update merges, which skips undefined.
-                apiKey: '',
+                apiKey: keepsAddress ? undefined : '',
               },
             });
           }}

@@ -64,6 +64,9 @@ vi.mock('./ChatHeader', () => ({
       <button onClick={() => onChangeDeployment('other-deployment')}>
         choose deployment
       </button>
+      <button onClick={() => onChangeDeployment('deployment')}>
+        choose the deployment in use
+      </button>
     </>
   ),
 }));
@@ -446,33 +449,58 @@ describe('ChatCard request keys', () => {
   );
 
   it.each([
-    ['an external agent', 'choose agent', { endpoint_url: AGENT_URL }, 'v1'],
+    ['an external agent', 'choose agent', { endpoint_url: AGENT_URL }, false],
     [
       'an agent of another deployment',
       'choose agent',
       { endpoint_id: 'other-deployment' },
-      'v1',
+      false,
     ],
-    ['an agent without an address', 'choose agent', undefined, 'openai/v2'],
+    ['an agent without an address', 'choose agent', undefined, true],
     [
       'an agent of the same deployment, typed loosely',
       'choose agent',
       { endpoint_id: ' Deployment ' },
-      'openai/v2',
+      true,
     ],
-    ['another deployment', 'choose deployment', undefined, 'v1'],
+    ['another deployment', 'choose deployment', undefined, false],
+    ['the deployment in use', 'choose the deployment in use', undefined, true],
   ])(
-    'sets the base path when %s is chosen',
-    async (_name, button, binding, expected) => {
+    'keeps the base path and the chosen token only for the same address: %s',
+    async (_name, button, binding, isKept) => {
       mockBinding = binding;
-      await renderPanel({ deploymentId: 'deployment', basePath: 'openai/v2' });
+      await renderPanel({
+        deploymentId: 'deployment',
+        basePath: 'openai/v2',
+        apiKey: 'deployment-token',
+      });
 
       await userEvent.click(screen.getByText(button));
 
       const [{ provider }] = mockOnUpdateChat.mock.calls[0];
-      expect(provider.basePath ?? 'openai/v2').toBe(expected);
+      // The chat update merges, which skips undefined.
+      expect([provider.basePath, provider.apiKey]).toEqual(
+        isKept ? [undefined, undefined] : ['v1', ''],
+      );
     },
   );
+
+  it('shows the answer of a custom endpoint that rejects its own key', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    await renderPanel({
+      agentId: 'agent',
+      deploymentId: 'deployment',
+      baseURL: CUSTOM_URL,
+    });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+    mockFetch.mockImplementation(async () =>
+      Response.json({ message: 'answer of the server' }, { status: 401 }),
+    );
+    await userEvent.click(screen.getByText('send'));
+
+    expect(await screen.findByText('answer of the server')).toBeVisible();
+    expect(screen.queryByText('agent key rejected')).not.toBeInTheDocument();
+  });
 
   it('gives each custom endpoint its own key when one replaces another', async () => {
     setCustomEndpointApiKey(PANEL_ID, 'first-key');
