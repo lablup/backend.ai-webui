@@ -48,6 +48,7 @@ import {
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
+  MonitorRoleLoginForbiddenError,
   UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
@@ -857,7 +858,9 @@ const LoginView: React.FC<{
       return;
     }
     setIsBlockPanelOpen(false);
-    if (showError) {
+    if (err instanceof MonitorRoleLoginForbiddenError) {
+      notification(t('login.MonitorRoleLoginForbidden'));
+    } else if (showError) {
       const e = err as {
         title?: string;
         message?: string;

@@ -8,7 +8,10 @@
  */
 import { Form, type FormInstance } from '../form-engine';
 import { LoginBootstrapIncompleteError } from '../helper/loginBootstrap';
-import { connectViaGQL } from '../helper/loginSessionAuth';
+import {
+  MonitorRoleLoginForbiddenError,
+  connectViaGQL,
+} from '../helper/loginSessionAuth';
 import { isLogoutUnconfirmed } from '../helper/unconfirmedLogout';
 import LoginView from './LoginView';
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -278,5 +281,21 @@ describe('LoginView session sign-in', () => {
     await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
     expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
     expect(server.requests).toEqual(['logout']);
+  });
+
+  it('says why a page load does not continue a monitor session', async () => {
+    server.session = 'a@example.com';
+    vi.mocked(connectViaGQL).mockRejectedValue(
+      new MonitorRoleLoginForbiddenError(),
+    );
+    renderLoginView();
+    await act(async () => orchestration.onLogin(false));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'login.MonitorRoleLoginForbidden',
+      ),
+    );
+    expect(onConnected).not.toHaveBeenCalled();
   });
 });

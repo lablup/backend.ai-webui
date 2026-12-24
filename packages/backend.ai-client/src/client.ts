@@ -832,7 +832,7 @@ export class Client {
 
     if (result.authenticated === true) {
       if (result.data.role === 'monitor') {
-        await this.logout();
+        await this.logout().catch(() => {});
         throw {
           isLoginError: true,
           data: {

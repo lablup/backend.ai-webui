@@ -142,7 +142,7 @@ sequenceDiagram
 ### 8. error union과 slot
 
 - **Closed union**: `STokenLoginError`의 kind는 아래와 같다. 새 실패는 새 kind가 된다.
-- **Card copy**: `kindToI18nKey`는 kind를 PascalCase 접미사로 바꾸고, 기본 card는 `sTokenLoginBoundary.Error<Suffix>Title`과 `sTokenLoginBoundary.Error<Suffix>Description`을 읽는다. `account-unavailable`만 예외다. 이 kind는 `LoginView`가 같은 실패에 보여 주는 문구인 `login.AccountInfoLoadFailed`와 `login.AccountInfoLoadFailedDesc`를 읽는다.
+- **Card copy**: `kindToI18nKey`는 kind를 PascalCase 접미사로 바꾸고, 기본 card는 `sTokenLoginBoundary.Error<Suffix>Title`과 `sTokenLoginBoundary.Error<Suffix>Description`을 읽는다. `account-unavailable`만 예외다. 이 kind는 `LoginView`가 같은 실패에 보여 주는 문구인 `login.AccountInfoLoadFailed`와 `login.AccountInfoLoadFailedDesc`를 읽는다. `role-forbidden`도 같은 방식으로 `error.LoginFailed`와 `login.MonitorRoleLoginForbidden`을 읽는다.
 - **Card actions**: `totp-required`를 뺀 모든 card는 Copy error details도 제공한다. 표는 그 밖의 action을 적는다.
 
 | `kind`                | boundary가 보고하는 경우                                                                                                                                                                                                                             | 기본 card action                                               |
@@ -154,6 +154,7 @@ sequenceDiagram
 | `totp-required`       | `failType`이 `require-totp-authentication` 또는 `require-totp-registration`, 이유에 잘못된 OTP가 적힌 `rejected-by-hook` 실패, 또는 그에 맞는 legacy 이유 문자열; 코드를 제출했거나 server가 코드를 거부했으면 `invalidOtp`는 언제나 true다          | inline OTP form; 코드는 다음 시도에 `otp`로 더해진다           |
 | `concurrent-session`  | server가 `active-login-session-exists`를 보고함                                                                                                                                                                                                      | Login confirm; 같은 mount의 이후 시도는 `force: true`를 보낸다 |
 | `account-unavailable` | `probeLoginSession`이 찾은 session의 사용자를 manager가 돌려주지 않음, 또는 거부가 아닌 HTTP 오류를 받았는데 `probeServer()`는 응답함, 또는 `tokenLogin`이나 `connectViaGQL`이 `LoginBootstrapIncompleteError`를 throw함(로그인한 뒤 manager가 실패) | Retry                                                          |
+| `role-forbidden`      | 계정의 role이 WebUI를 쓸 수 없음: `connectViaGQL`이 직접 또는 `tokenLogin`을 거쳐 `MonitorRoleLoginForbiddenError`를 throw함                                                                                                                         | Retry                                                          |
 | `unknown`             | union에 선언되어 있음; 지금은 boundary의 어느 분기도 이 kind를 만들지 않음                                                                                                                                                                           | Retry                                                          |
 
 - **Classification**: `classifyTokenLoginFailure`는 구조화된 `failType`을 먼저 읽고, type을 빼고 보내는 webserver에 대해서는 `failReason`의 부분 문자열로 판정한다.

@@ -289,6 +289,19 @@ export class LoginAttemptCancelledError extends Error {
 export { UnsupportedManagerVersionError };
 
 /**
+ * The account's role may not use the WebUI. Carries the envelope
+ * `client.login()` throws for the same refusal, so callers show one message.
+ */
+export class MonitorRoleLoginForbiddenError extends Error {
+  readonly isLoginError = true;
+  readonly data = { type: 'monitor-role-login-forbidden' };
+  constructor() {
+    super('Monitor role users are not allowed to log in.');
+    this.name = 'MonitorRoleLoginForbiddenError';
+  }
+}
+
+/**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, projects, and config.
  * Pass the `bootstrap` a `probeLoginSession` call already fetched to reuse
@@ -382,6 +395,16 @@ export async function connectViaGQL(
     throw new LoginBootstrapIncompleteError(response);
   }
   const me = response.myUserV2;
+  const role = (me.organization.role ?? '').toLowerCase();
+  if (
+    role === 'monitor' &&
+    !isActingAs &&
+    client._config.connectionMode === 'SESSION'
+  ) {
+    (globalThis as any).backendaiclient = previousClient;
+    await client.logout().catch(() => {});
+    throw new MonitorRoleLoginForbiddenError();
+  }
   const projects = _.uniqBy(
     _.map(
       [
@@ -405,7 +428,6 @@ export async function connectViaGQL(
     }
   }
 
-  const role = (me.organization.role ?? '').toLowerCase();
   const domainName =
     me.organization.domainName ?? me.domain?.basicInfo.name ?? '';
 

@@ -26,6 +26,7 @@ import {
   probeLoginSession,
 } from '../helper/loginBootstrap';
 import {
+  MonitorRoleLoginForbiddenError,
   UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
@@ -42,6 +43,7 @@ import {
   type STokenLoginError,
 } from './STokenLoginBoundary';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import fs from 'fs';
 import { Provider as JotaiProvider, createStore } from 'jotai';
 import path from 'path';
@@ -82,6 +84,7 @@ vi.mock('../helper/loginSessionAuth', () => ({
   createBackendAIClient: vi.fn(),
   tokenLogin: vi.fn(),
   connectViaGQL: vi.fn(),
+  MonitorRoleLoginForbiddenError: class MonitorRoleLoginForbiddenError extends Error {},
   UnsupportedManagerVersionError: class UnsupportedManagerVersionError extends Error {
     constructor(
       readonly managerVersion: string,
@@ -495,6 +498,42 @@ describe('STokenLoginBoundary', () => {
     expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
     expect(await screen.findByText('26.9.3')).toBeInTheDocument();
     expect(screen.getByText('26.10')).toBeInTheDocument();
+  });
+
+  test.each([
+    ['an existing session', true],
+    ['a token login', false],
+  ])('stops with the role message on %s', async (_, hasSession) => {
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient(),
+      clientConfig: {},
+    }));
+    if (hasSession) {
+      mockedProbeLoginSession.mockResolvedValueOnce({
+        myKeypairs: null,
+        myUserV2: null,
+        groups: null,
+      });
+    }
+    (hasSession ? mockedConnectViaGQL : mockedTokenLogin).mockRejectedValueOnce(
+      new MonitorRoleLoginForbiddenError(),
+    );
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({ kind: 'role-forbidden' });
+    });
+    expect(connectedEventCount).toBe(0);
+    expect(screen.queryByText('children-rendered')).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/MonitorRoleLoginForbidden|Monitor role users/),
+    ).toBeInTheDocument();
+
+    // The refused session is gone, so a retry goes on with the URL's token.
+    mockedTokenLogin.mockResolvedValueOnce([]);
+    await userEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(await screen.findByText('children-rendered')).toBeInTheDocument();
   });
 
   test('hands the after-version-check callback to the token login', async () => {

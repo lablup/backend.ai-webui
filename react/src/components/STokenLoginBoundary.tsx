@@ -19,6 +19,7 @@ import {
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
   UnsupportedManagerVersionError,
+  MonitorRoleLoginForbiddenError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
@@ -87,6 +88,8 @@ export type STokenLoginError =
   | { kind: 'concurrent-session'; cause: unknown }
   /** A live session whose user the manager could not return; retry may help. */
   | { kind: 'account-unavailable'; cause: unknown }
+  /** The account's role may not use the WebUI; its session has been ended. */
+  | { kind: 'role-forbidden' }
   /** The manager is below the supported line (ADR 0052); a retry cannot help. */
   | {
       kind: 'unsupported-manager';
@@ -472,9 +475,11 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
               managerVersion: cause.managerVersion,
               minManagerLine: cause.minManagerLine,
             }
-          : cause instanceof LoginBootstrapIncompleteError
-            ? { kind: 'account-unavailable', cause }
-            : classifyTokenLoginFailure(cause, submittedOtp),
+          : cause instanceof MonitorRoleLoginForbiddenError
+            ? { kind: 'role-forbidden' }
+            : cause instanceof LoginBootstrapIncompleteError
+              ? { kind: 'account-unavailable', cause }
+              : classifyTokenLoginFailure(cause, submittedOtp),
       );
       return;
     }
@@ -649,7 +654,9 @@ const DefaultErrorCard: React.FC<{
       ? t('login.AccountInfoLoadFailed')
       : error.kind === 'unsupported-manager'
         ? t('login.UnsupportedManagerVersion')
-        : t(`sTokenLoginBoundary.Error${kindKey}Title`);
+        : error.kind === 'role-forbidden'
+          ? t('error.LoginFailed')
+          : t(`sTokenLoginBoundary.Error${kindKey}Title`);
   const description =
     error.kind === 'account-unavailable'
       ? t('login.AccountInfoLoadFailedDesc')
@@ -657,7 +664,9 @@ const DefaultErrorCard: React.FC<{
         ? t('login.UnsupportedManagerVersionDesc', {
             minVersion: error.minManagerLine,
           })
-        : t(`sTokenLoginBoundary.Error${kindKey}Description`);
+        : error.kind === 'role-forbidden'
+          ? t('login.MonitorRoleLoginForbidden')
+          : t(`sTokenLoginBoundary.Error${kindKey}Description`);
   const causeDetail =
     'cause' in error && error.cause
       ? String((error.cause as Error)?.message ?? error.cause)

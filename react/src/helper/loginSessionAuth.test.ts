@@ -13,6 +13,7 @@ import { getDefaultLoginConfig } from './loginConfig';
 import {
   LoginAttemptCancelledError,
   LoginProbeCancelledError,
+  MonitorRoleLoginForbiddenError,
   UnsupportedManagerVersionError,
   connectViaGQL,
   escapeLoginProbe,
@@ -275,7 +276,6 @@ describe('connectViaGQL', () => {
     ['SUPERADMIN', true, true],
     ['ADMIN', true, false],
     ['USER', false, false],
-    ['MONITOR', false, false],
     [null, false, false],
   ])(
     'maps role %s to is_admin=%s / is_superadmin=%s',
@@ -845,5 +845,68 @@ describe('connectViaGQL — act-as tab (FR-4111)', () => {
     await connectViaGQL(client, cfg, []);
     expect(variables[0].needsAccessKey).toBe(false);
     expect(client.query).not.toHaveBeenCalled();
+  });
+});
+
+describe('connectViaGQL — role check', () => {
+  const g = globalThis as any;
+  const cfg = getDefaultLoginConfig();
+
+  beforeEach(() => {
+    g.backendaiutils = fakeUtils(null);
+    g.backendaioptions = { set: vi.fn() };
+    g.backendaiclient = undefined;
+  });
+
+  afterEach(() => {
+    delete g.backendaiclient;
+    delete g.backendaiutils;
+    delete g.backendaioptions;
+  });
+
+  const signedInAs = (role: string) =>
+    meWith({ default: [[PROJECT_A, 'alpha']] }, { role });
+
+  it.each([
+    ['confirmed', () => Promise.resolve()],
+    ['not confirmed', () => Promise.reject(new Error('logout failed'))],
+  ])('refuses a monitor session (logout %s)', async (_, logout) => {
+    queueResponses([signedInAs('MONITOR')]);
+    const client = { ...makeClient(), logout: vi.fn(logout) };
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      MonitorRoleLoginForbiddenError,
+    );
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(g.backendaiclient).toBeUndefined();
+  });
+
+  it.each(['SUPERADMIN', 'ADMIN', 'USER'])(
+    'lets a session with the %s role in',
+    async (role) => {
+      queueResponses([signedInAs(role)]);
+      const client = makeClient();
+
+      await expect(connectViaGQL(client, cfg, [])).resolves.toBeDefined();
+      expect(client.logout).not.toHaveBeenCalled();
+    },
+  );
+
+  it('lets a super admin act as a monitor account', async () => {
+    queueResponses([{ ...signedInAs('MONITOR'), myKeypairs: { edges: [] } }]);
+    const client = { ...makeClient(), actAsUserId: USER_UUID };
+
+    await expect(connectViaGQL(client, cfg, [])).resolves.toBeDefined();
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+
+  it('leaves an API keypair sign-in as it is', async () => {
+    queueResponses([signedInAs('MONITOR')]);
+    const client = makeClient();
+    client._config.connectionMode = 'API';
+
+    await expect(connectViaGQL(client, cfg, [])).resolves.toBeDefined();
+    expect(g.backendaiclient.is_admin).toBe(false);
+    expect(g.backendaiclient.is_superadmin).toBe(false);
   });
 });
