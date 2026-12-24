@@ -684,6 +684,7 @@ const ProjectPage = () => {
               setOpenBulkEditModal(false);
               setSelectedProjectList([]);
             }}
+            onPartialSave={() => updateFetchKey()}
             onCancel={() => {
               setOpenBulkEditModal(false);
             }}

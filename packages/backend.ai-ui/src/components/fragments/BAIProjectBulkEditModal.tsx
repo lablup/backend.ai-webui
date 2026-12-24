@@ -15,10 +15,13 @@ import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
   selectedProjectFragments: BAIProjectBulkEditModalFragment$key;
+  /** Some projects were saved and others were not; the modal stays open. */
+  onPartialSave?: () => void;
 }
 
 const BAIProjectBulkEditModal = ({
   selectedProjectFragments,
+  onPartialSave,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
@@ -84,6 +87,7 @@ const BAIProjectBulkEditModal = ({
               _.uniq(
                 failures.map(({ reason }) => getErrorMessage(reason)),
               ).forEach((reason) => message.error(reason));
+              if (failures.length < results.length) onPartialSave?.();
               return;
             }
             tableProps.onOk?.(e);

@@ -43,9 +43,11 @@ vi.mock('./BAIProjectResourcePolicySelect', () => ({
 
 const Harness = ({
   onOk,
+  onPartialSave,
   onCancel,
 }: {
   onOk: () => void;
+  onPartialSave: () => void;
   onCancel: () => void;
 }) => {
   const { group_nodes } = useLazyLoadQuery<BAIProjectBulkEditModalTestQuery>(
@@ -69,6 +71,7 @@ const Harness = ({
         edge?.node ? [edge.node] : [],
       )}
       onOk={onOk}
+      onPartialSave={onPartialSave}
       onCancel={onCancel}
     />
   );
@@ -78,6 +81,7 @@ const submit = async () => {
   const environment = createMockEnvironment();
   const user = userEvent.setup();
   const onOk = vi.fn();
+  const onPartialSave = vi.fn();
   const onCancel = vi.fn();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
@@ -91,7 +95,11 @@ const submit = async () => {
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
-        <Harness onOk={onOk} onCancel={onCancel} />
+        <Harness
+          onOk={onOk}
+          onPartialSave={onPartialSave}
+          onCancel={onCancel}
+        />
       </Suspense>
     </RelayEnvironmentProvider>,
   );
@@ -108,7 +116,16 @@ const submit = async () => {
     act(async () =>
       environment.mock.resolve(operation, { data: { modify_group } }),
     );
-  return { environment, user, onOk, onCancel, first, second, answer };
+  return {
+    environment,
+    user,
+    onOk,
+    onPartialSave,
+    onCancel,
+    first,
+    second,
+    answer,
+  };
 };
 
 describe('BAIProjectBulkEditModal save', () => {
@@ -117,7 +134,8 @@ describe('BAIProjectBulkEditModal save', () => {
   });
 
   it('calls onOk once every project is saved, and cannot be cancelled before', async () => {
-    const { user, onOk, onCancel, first, second, answer } = await submit();
+    const { user, onOk, onPartialSave, onCancel, first, second, answer } =
+      await submit();
     await answer(first, { ok: true, msg: '' });
     await user.click(
       screen.getByRole('button', { name: 'general.button.Cancel' }),
@@ -127,13 +145,15 @@ describe('BAIProjectBulkEditModal save', () => {
 
     await answer(second, { ok: true, msg: '' });
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
+    expect(onPartialSave).not.toHaveBeenCalled();
     expect(message.error).not.toHaveBeenCalled();
   });
 
   it.each(['is refused', 'fails'])(
     'keeps the input and shows the reason when one project %s',
     async (kind) => {
-      const { environment, onOk, first, second, answer } = await submit();
+      const { environment, onOk, onPartialSave, first, second, answer } =
+        await submit();
       if (kind === 'fails') {
         await act(async () =>
           environment.mock.reject(first, new Error('policy not allowed')),
@@ -147,9 +167,23 @@ describe('BAIProjectBulkEditModal save', () => {
         expect(message.error.mock.calls).toEqual([['policy not allowed']]),
       );
       expect(onOk).not.toHaveBeenCalled();
+      // The caller refetches here, so the saved project is up to date in the list.
+      expect(onPartialSave).toHaveBeenCalledTimes(1);
       expect(
         screen.getByRole('button', { name: 'policy: gpu-policy' }),
       ).toBeInTheDocument();
     },
   );
+
+  it('reports no partial save when every project is refused', async () => {
+    const { onOk, onPartialSave, first, second, answer } = await submit();
+    await answer(first, { ok: false, msg: 'policy not allowed' });
+    await answer(second, { ok: false, msg: 'policy not allowed' });
+
+    await waitFor(() =>
+      expect(message.error.mock.calls).toEqual([['policy not allowed']]),
+    );
+    expect(onPartialSave).not.toHaveBeenCalled();
+    expect(onOk).not.toHaveBeenCalled();
+  });
 });
