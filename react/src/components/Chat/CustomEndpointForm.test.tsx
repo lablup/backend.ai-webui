@@ -1,0 +1,83 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../../__test__/matchMedia.mock.js';
+import CustomEndpointForm from './CustomEndpointForm';
+import '@testing-library/jest-dom';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+const URL_LABEL = 'chatui.customEndpoint.BaseURL';
+const KEY_LABEL = 'chatui.customEndpoint.ApiKey';
+
+const setURL = async (url: string) => {
+  await userEvent.clear(screen.getByLabelText(URL_LABEL));
+  await userEvent.type(screen.getByLabelText(URL_LABEL), url);
+};
+
+describe('CustomEndpointForm', () => {
+  const mockFetch = vi.fn(async () => new Response(null, { status: 500 }));
+  beforeEach(() => {
+    mockFetch.mockClear();
+    vi.stubGlobal('fetch', mockFetch);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('asks for the key again when the address changes to another server', async () => {
+    render(
+      <CustomEndpointForm
+        baseURL="https://first.example/v1"
+        apiKey="first-key"
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('first-key');
+
+    await setURL('https://second.example/v1');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('');
+  });
+
+  it('keeps the key when only the path of the address changes', async () => {
+    render(
+      <CustomEndpointForm
+        baseURL="https://first.example/v1"
+        apiKey="first-key"
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    await userEvent.type(screen.getByLabelText(URL_LABEL), '/openai');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('first-key');
+  });
+
+  it('keeps a key that is typed before the address', async () => {
+    render(<CustomEndpointForm onSubmit={vi.fn()} />);
+
+    await userEvent.type(screen.getByLabelText(KEY_LABEL), 'new-key');
+    await setURL('https://second.example/v1');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('new-key');
+  });
+
+  it('asks for the key again after a failed connection to another server', async () => {
+    render(<CustomEndpointForm onSubmit={vi.fn()} />);
+    await setURL('https://first.example/v1');
+    await userEvent.type(screen.getByLabelText(KEY_LABEL), 'first-key');
+    await userEvent.click(screen.getByText('chatui.customEndpoint.Connect'));
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+
+    await setURL('https://second.example/v1');
+
+    expect(screen.getByLabelText(KEY_LABEL)).toHaveValue('');
+  });
+});

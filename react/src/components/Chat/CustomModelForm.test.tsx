@@ -17,7 +17,10 @@ vi.mock('../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [mockHasAgentsPage, vi.fn()],
 }));
 vi.mock('../../hooks/useRouteScope', () => ({
-  useProjectPath: () => (path: string) => `/project/default/${path}`,
+  useProjectPath: () => (path: string, options?: { scope?: string }) =>
+    options?.scope === 'project'
+      ? `/project/default/${path}`
+      : `/admin/${path}`,
 }));
 vi.mock('@react-hook/resize-observer', () => ({ default: () => {} }));
 vi.mock('./DeploymentTokenSelect', () => ({ default: () => null }));
