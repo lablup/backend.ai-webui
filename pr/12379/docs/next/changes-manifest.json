@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T15:42:53.222Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "sftp_to_container",
+          "title": "SFTP to Container",
+          "status": "modified",
+          "url": "next/en/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "ca3b6161da5d",
+            "6e22f16dafdc",
+            "feb90475f7e5",
+            "075115c1fea4",
+            "f85384531e49",
+            "a70e8b477f06"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "sftp_to_container",
+          "title": "コンピュートセッションへのSFTP接続",
+          "status": "modified",
+          "url": "next/ja/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "5950f7dc377c",
+            "7406e3bc0b5a",
+            "f1055afc76ce",
+            "4ded2a9cbd32",
+            "b5efa93e1871",
+            "3d1b0abd4111"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "sftp_to_container",
+          "title": "연산 세션에 대한 SFTP 연결",
+          "status": "modified",
+          "url": "next/ko/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "9f932e19b50b",
+            "9157ae27c5c3",
+            "b0ee2b86ca5a",
+            "2a03b3937568",
+            "122b6654f50d",
+            "853ef825f77b"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "sftp_to_container",
+          "title": "การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "13f243462d47",
+            "d2494d3a271b",
+            "7c1c42797863",
+            "b5077b9cb86f",
+            "8399231d03d0",
+            "5fba50cf9b7d"
+          ]
+        }
+      ]
+    }
+  }
+}
