@@ -13,7 +13,6 @@
 - **Remount**: React compares element types by identity. A component defined inside another component's body can be a new type on a render of the outer component, and React then unmounts the old subtree and loses its state.
 - **Hidden JSX**: A `renderX()` function inside a component body moves JSX away from the place it renders, so the reader opens the function to learn what the component shows.
 - **Rule without a check**: `.claude/rules/extracting-functions-and-hooks.md` and `REVIEW.md` forbid both, and no lint rule checked them (#11947).
-- **Rule id**: ADR 0054 gives a restriction with a baseline a rule id of its own.
 
 ## Diagram
 
@@ -43,26 +42,27 @@ The rule takes a function's name from these forms:
 - a variable the function is assigned to in its declaration: `const Row = () => …`;
 - the same variable through a first argument of `memo`, `forwardRef` or `useCallback`, called directly or as a member such as `React.memo`;
 - the same variable through a TypeScript `as`, `satisfies`, `!` or angle-bracket cast;
-- the function expression's own name when it is the first argument of one of those three calls: `forwardRef(function Foo() {})`.
+- the function expression's own name when it is the first argument of one of those three calls and no variable receives the result: `export default forwardRef(function Foo() {})`.
 
 ### 2. What the rule reports
 
 - **Report**: A function with a render name or a component name is an error when any function around it has a component name. The error is on the inner function.
 - **Object properties**: A function that is a property value, such as a column's `render:`, has no name for this rule and is not reported.
-- **Factories and hooks**: A function whose enclosing functions all have lowercase names, such as `createBrandIcon` or `useFoo`, is not reported.
-- **Unreported forms**: The rule does not see a class component's `render()` method as an outer component, or a component that `useMemo` returns.
-- **Tests**: `scripts/eslint-plugin-bai.test.ts` runs ESLint's `RuleTester` over the forms above.
+- **Factories and hooks**: A function whose enclosing functions all have lowercase names, such as `createBrandIcon` or `useFoo`, is not reported. A lowercase helper inside a component does not exempt what it defines, because the component still encloses it.
+- **Unnamed outer components**: `export default () => …` and `export default memo(() => …)` have no name, so nothing inside them is reported. A class component's `render()` method is not an outer component either.
+- **Unnamed inner components**: The rule does not report a class component, a function assigned after its declaration (`let Row; Row = () => …`), a function that `useMemo` returns without naming it, or one wrapped in a call other than the three in section 1, such as `lazy`.
+- **Tests**: `scripts/eslint-plugin-bai.test.ts` runs ESLint's `RuleTester` over the main reported and unreported forms.
 
 ### 3. Files it runs on
 
-`react/eslint.config.js` and `packages/backend.ai-ui/eslint.config.js` set `'bai/no-nested-component': 'error'` in the block for UI source that also holds `suspenseRootRestriction`. That block excludes tests and stories. The shared config `packages/eslint-config-bai` does not turn the rule on.
+`react/eslint.config.js` and `packages/backend.ai-ui/eslint.config.js` set `'bai/no-nested-component': 'error'` in the block for UI source that also holds `suspenseRootRestriction`. That block excludes tests, stories, `*.doc.ts` files and generated files. The shared config `packages/eslint-config-bai` does not turn the rule on.
 
 ### 4. Fixing a report
 
 1. Write the JSX where it renders.
 2. When the piece has a job of its own, make it a component outside the body, with its own props.
 
-A new violation is fixed and not added to the baseline (ADR 0054).
+A new violation is fixed and not added to the baseline (ADR 0054). When neither fix works, the last resort is `// eslint-disable-next-line bai/no-nested-component -- <reason>` on that line, and the reviewer reads the reason.
 
 ## Rejected alternatives
 
@@ -73,7 +73,7 @@ A new violation is fixed and not added to the baseline (ADR 0054).
 ## Consequences
 
 - **New violations**: From the PR that turns the rule on, a new nested component or `renderX()` function in UI source fails lint-staged, `verify.sh` and CI.
-- **Name-based match**: A function with a component name that is not a component, such as a constructor inside a component body, is reported too. The author renames it or moves it out.
+- **Name-based match**: A function with a component name that is not a component, such as a constructor function `function Point() {}` inside a component body, is reported too. The author renames it or moves it out.
 - **Lowercase names**: A function that returns JSX under another name, such as `getRow`, is not reported. Review covers it.
 
 ## Sources
@@ -90,5 +90,4 @@ Related: [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md) (th
 
 | Term      | Meaning                                                                                              |
 | --------- | ---------------------------------------------------------------------------------------------------- |
-| BUI       | `backend.ai-ui`, the component package in `packages/backend.ai-ui/`.                                 |
 | UI source | The files of `react/src` and `packages/backend.ai-ui/src` that the lint block in Decision 3 matches. |

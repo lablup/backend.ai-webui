@@ -12,8 +12,7 @@
 
 - **Remount**: React는 element type을 identity로 비교한다. 다른 component의 본문 안에서 정의한 component는 바깥 component가 render될 때 새 type이 될 수 있고, 그러면 React는 이전 subtree를 unmount하고 그 state를 잃는다.
 - **Hidden JSX**: component 본문 안의 `renderX()` 함수는 JSX를 render되는 자리에서 떼어 놓는다. 그래서 독자는 component가 무엇을 보여 주는지 알려고 그 함수를 열어 본다.
-- **Rule without a check**: `.claude/rules/extracting-functions-and-hooks.md`와 `REVIEW.md`는 둘 다 금지하지만, 이를 검사하는 lint 규칙은 없었다(#11947).
-- **Rule id**: ADR 0054는 baseline이 있는 제한에 자체 rule id를 준다.
+- **Rule without a check**: `.claude/rules/extracting-functions-and-hooks.md`와 `REVIEW.md`는 본문 안의 component와 `renderX()` 함수를 모두 금지하지만, 이를 검사하는 lint 규칙은 없었다(#11947).
 
 ## 설계도
 
@@ -43,26 +42,27 @@ flowchart LR
 - 선언에서 함수를 대입받는 변수: `const Row = () => …`
 - 함수가 `memo`, `forwardRef`, `useCallback`의 첫 번째 인자일 때 그 결과를 받는 같은 변수. 직접 호출과 `React.memo` 같은 member 호출을 모두 포함한다.
 - TypeScript의 `as`, `satisfies`, `!`, 꺾쇠 cast를 거친 같은 변수
-- 위 세 호출의 첫 번째 인자인 함수 표현식 자신의 이름: `forwardRef(function Foo() {})`
+- 함수 표현식이 위 세 호출의 첫 번째 인자이고 그 결과를 받는 변수가 없을 때, 함수 표현식 자신의 이름: `export default forwardRef(function Foo() {})`
 
 ### 2. 규칙이 보고하는 것
 
 - **Report**: render name이나 component name을 가진 함수는, 그 함수를 둘러싼 함수 중 하나라도 component name을 가지면 오류다. 오류는 안쪽 함수에 표시된다.
 - **Object properties**: column의 `render:`처럼 property 값인 함수는 이 규칙에서 이름이 없으므로 보고하지 않는다.
-- **Factories and hooks**: `createBrandIcon`이나 `useFoo`처럼 둘러싼 함수의 이름이 모두 소문자로 시작하면 보고하지 않는다.
-- **Unreported forms**: 규칙은 class component의 `render()` method를 바깥 component로 보지 않고, `useMemo`가 반환하는 component도 보지 않는다.
-- **Tests**: `scripts/eslint-plugin-bai.test.ts`가 위 형태에 ESLint의 `RuleTester`를 실행한다.
+- **Factories and hooks**: `createBrandIcon`이나 `useFoo`처럼 둘러싼 함수의 이름이 모두 소문자로 시작하면 보고하지 않는다. component 안의 소문자 helper가 정의한 것은 예외가 아니다. component가 여전히 그것을 둘러싸기 때문이다.
+- **Unnamed outer components**: `export default () => …`와 `export default memo(() => …)`에는 이름이 없으므로 그 안의 것은 보고하지 않는다. class component의 `render()` method도 바깥 component로 보지 않는다.
+- **Unnamed inner components**: 규칙은 class component, 선언 뒤에 대입한 함수(`let Row; Row = () => …`), `useMemo`가 이름 없이 반환하는 함수, `lazy`처럼 1절의 세 호출이 아닌 호출로 감싼 함수를 보고하지 않는다.
+- **Tests**: `scripts/eslint-plugin-bai.test.ts`가 보고하는 주요 형태와 보고하지 않는 주요 형태에 ESLint의 `RuleTester`를 실행한다.
 
 ### 3. 규칙이 실행되는 파일
 
-`react/eslint.config.js`와 `packages/backend.ai-ui/eslint.config.js`는 `suspenseRootRestriction`도 담고 있는 UI source block에서 `'bai/no-nested-component': 'error'`를 설정한다. 그 block은 test와 story를 제외한다. 공유 config인 `packages/eslint-config-bai`는 이 규칙을 켜지 않는다.
+`react/eslint.config.js`와 `packages/backend.ai-ui/eslint.config.js`는 `suspenseRootRestriction`도 담고 있는 UI source block에서 `'bai/no-nested-component': 'error'`를 설정한다. 그 block은 test, story, `*.doc.ts` 파일, 생성된 파일을 제외한다. 공유 config인 `packages/eslint-config-bai`는 이 규칙을 켜지 않는다.
 
 ### 4. 보고된 위반 고치기
 
 1. JSX를 render되는 자리에 직접 쓴다.
 2. 그 조각에 자체 역할이 있으면 본문 밖에 자체 props를 받는 component로 만든다.
 
-새 위반은 고치고, baseline에 추가하지 않는다(ADR 0054).
+새 위반은 고치고, baseline에 추가하지 않는다(ADR 0054). 두 방법이 모두 맞지 않을 때의 마지막 수단은 그 줄에 다는 `// eslint-disable-next-line bai/no-nested-component -- <reason>`이고, reviewer가 그 이유를 읽는다.
 
 ## 대안과 기각 사유
 
@@ -73,7 +73,7 @@ flowchart LR
 ## Consequences
 
 - **New violations**: 규칙을 켜는 PR부터 UI source의 새 nested component나 `renderX()` 함수는 lint-staged, `verify.sh`, CI에서 실패한다.
-- **Name-based match**: component 본문 안의 constructor처럼 component name을 가졌지만 component가 아닌 함수도 보고한다. 작성자가 이름을 바꾸거나 밖으로 옮긴다.
+- **Name-based match**: component 본문 안의 constructor 함수 `function Point() {}`처럼 component name을 가졌지만 component가 아닌 함수도 보고한다. 작성자가 이름을 바꾸거나 밖으로 옮긴다.
 - **Lowercase names**: `getRow`처럼 다른 이름으로 JSX를 반환하는 함수는 보고하지 않는다. 이런 함수는 review가 확인한다.
 
 ## 출처
@@ -90,5 +90,4 @@ flowchart LR
 
 | 용어      | 의미                                                                                                  |
 | --------- | ----------------------------------------------------------------------------------------------------- |
-| BUI       | `packages/backend.ai-ui/`에 있는 component package `backend.ai-ui`다.                                 |
 | UI source | `react/src`와 `packages/backend.ai-ui/src`의 파일 가운데 Decision 3의 lint block이 적용되는 파일이다. |
