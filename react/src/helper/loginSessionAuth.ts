@@ -10,6 +10,7 @@
  */
 import { RelayEnvironment } from '../RelayEnvironment';
 import { loginSessionAuthMyUserQuery } from '../__generated__/loginSessionAuthMyUserQuery.graphql';
+import { removeSharedChatHistory } from '../components/Chat/chatHistoryStorage';
 import {
   fetchAndParseConfig,
   fetchAppConfigOnce,
@@ -366,6 +367,7 @@ export async function connectViaGQL(
 
   (globalThis as any).backendaiclient.email = me.basicInfo.email;
   (globalThis as any).backendaiclient.user_uuid = me.entityId;
+  removeSharedChatHistory();
   (globalThis as any).backendaiclient.full_name = me.basicInfo.fullName;
   (globalThis as any).backendaiclient.is_admin = [
     'superadmin',
