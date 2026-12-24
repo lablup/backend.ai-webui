@@ -203,6 +203,57 @@ describe('applyRule — user events', () => {
     ).toEqual({});
   });
 
+  it('a value edit with no label counts as custom, then follows the custom rules', () => {
+    // Add Revision prefills `resource` and starts with no label.
+    for (const allocationPreset of [undefined, null]) {
+      const values = makeValues({
+        resource: { ...makeValues().resource, cpu: 3 },
+        allocationPreset,
+      });
+      const cpuEdit = {
+        type: 'user.setResource',
+        field: 'cpu',
+        value: 3,
+      } as const;
+      expect(applyRule(values, cpuEdit, makeCtx())).toEqual({
+        allocationPreset: 'custom',
+      });
+      expect(
+        applyRule(
+          values,
+          {
+            type: 'user.setAcceleratorType',
+            next: 'cuda.device',
+            prev: 'cuda.shares',
+          },
+          makeCtx(),
+        ),
+      ).toEqual({ allocationPreset: 'custom' });
+      // Landing on an allocatable preset reads that preset, as from `custom`.
+      expect(
+        applyRule(
+          onGpuPreset({ allocationPreset }),
+          { type: 'user.setResource', field: 'cpu', value: 4 },
+          makeCtx(),
+        ),
+      ).toEqual({ allocationPreset: 'p-gpu' });
+
+      // No value edit, no label to give, or no preset select: stays empty.
+      expect(applyRule(values, dataChanged, makeCtx())).toEqual({});
+      expect(
+        applyRule(
+          values,
+          { type: 'user.setResource', field: 'shmem', value: '64m' },
+          makeCtx(),
+        ),
+      ).toEqual({});
+      expect(applyRule(values, cpuEdit, presetOnly())).toEqual({});
+      expect(
+        applyRule(values, cpuEdit, makeCtx({ enableResourcePresets: false })),
+      ).toEqual({});
+    }
+  });
+
   it('a value edit off the image minimum relabels minimum-required custom', () => {
     const values = makeValues({
       resource: { ...gpuImageMinimum, shmem: '64m', cpu: 2 },
@@ -376,6 +427,36 @@ describe('applyRule — user events', () => {
       resource: { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 },
       enabledAutomaticShmem: true,
     });
+  });
+
+  it('a preset picked before the slots load writes its values and keeps its label once they do', () => {
+    const slotsLoading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
+    for (const mode of ['free', 'preset-only'] as const) {
+      for (const [id, expected] of [
+        ['p-gpu', onGpuPreset().resource],
+        ['p-cpu', { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 }],
+      ] as const) {
+        const values = makeValues({
+          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+          allocationPreset: id,
+        });
+        const picked = written(
+          values,
+          applyRule(
+            values,
+            { type: 'user.selectPreset', id },
+            makeCtx({ mode, image: cpuImage, ...slotsLoading }),
+          ),
+        );
+        expect(picked.resource).toEqual(expected);
+        const settled = written(
+          picked,
+          applyRule(picked, dataChanged, makeCtx({ mode, image: cpuImage })),
+        );
+        expect(settled.allocationPreset).toBe(id);
+        expect(settled.resource).toMatchObject({ ...expected });
+      }
+    }
   });
 
   it('selecting an id the check-presets response lacks writes only the label', () => {
