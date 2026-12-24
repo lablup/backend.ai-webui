@@ -30,19 +30,35 @@ vi.mock('react-relay', async (importOriginal) => ({
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   BAITable: ({
+    columns,
     dataSource,
   }: {
+    columns: ReadonlyArray<{
+      key: string;
+      render: (value: unknown, row: unknown) => React.ReactNode;
+    }>;
     dataSource: ReadonlyArray<{ entityType: string }>;
   }) => {
     tableRender();
     return (
       <ul>
         {dataSource.map((row) => (
-          <li key={row.entityType}>{row.entityType}</li>
+          <li key={row.entityType}>
+            <span>{row.entityType}</span>
+            {columns.map((column) => (
+              <div key={column.key}>{column.render(undefined, row)}</div>
+            ))}
+          </li>
         ))}
       </ul>
     );
   },
+}));
+
+const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('../../../app-shim', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../app-shim')>()),
+  App: { useApp: () => ({ message }) },
 }));
 
 // `t` keeps its identity across renders, as the real one does; a new function
@@ -55,9 +71,9 @@ vi.mock('react-i18next', async (importOriginal) => ({
 
 const GRANTS: ReadonlyArray<never> = [];
 const noop = () => {};
-const save = async () => [];
+const save = async (): Promise<never[]> => [];
 
-const renderGrid = () => {
+const renderGrid = (onSave = save) => {
   render(
     <RBACPermissionGrid
       scopeType="DOMAIN"
@@ -65,7 +81,7 @@ const renderGrid = () => {
       grantsVersion={0}
       fetchKey=""
       onRefresh={noop}
-      onSave={save}
+      onSave={onSave}
     />,
   );
   return screen.getByRole('textbox', { name: 'rbac.FilterByPermissionType' });
@@ -110,5 +126,30 @@ describe('RBACPermissionGrid permission type filter', () => {
     expect(input).toHaveValue('');
     expect(await screen.findByText('agent')).toBeInTheDocument();
     expect(screen.getByText('session')).toBeInTheDocument();
+  });
+});
+
+describe('RBACPermissionGrid save', () => {
+  it("shows the server's reason when the save is refused, not Relay's wrapper", async () => {
+    renderGrid(() =>
+      Promise.reject(
+        Object.assign(
+          new Error(
+            'No data returned for operation `RolePresetPermissionTableAddMutation`, got error(s):\nThe preset is locked.\n\nSee the error `source` property for more information.',
+          ),
+          { source: { errors: [{ message: 'The preset is locked.' }] } },
+        ),
+      ),
+    );
+
+    fireEvent.click(
+      screen.getAllByRole('checkbox', { name: /READ/, checked: false })[0],
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() =>
+      expect(message.error).toHaveBeenCalledWith('The preset is locked.'),
+    );
+    expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
   });
 });

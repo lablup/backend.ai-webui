@@ -10,7 +10,11 @@
  */
 export const reasonMessage = (reason: unknown): string => {
   if (reason instanceof Error) {
-    return reason.message;
+    // Relay keeps the server's own errors on `source` when data is null.
+    const { source } = reason as Error & { source?: { errors?: unknown[] } };
+    return source?.errors?.length
+      ? reasonMessage(source.errors)
+      : reason.message;
   }
   if (Array.isArray(reason)) {
     const messages = reason

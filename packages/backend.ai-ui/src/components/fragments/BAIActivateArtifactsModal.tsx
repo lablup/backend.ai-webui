@@ -1,6 +1,7 @@
 import { BAIActivateArtifactsModalArtifactsFragment$key } from '../../__generated__/BAIActivateArtifactsModalArtifactsFragment.graphql';
 import { BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation } from '../../__generated__/BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation.graphql';
 import { App } from '../../app-shim';
+import { useErrorMessageResolver } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIBulkErrorModal from '../BAIBulkErrorModal';
 import BAIModal, { type BAIModalProps } from '../BAIModal';
@@ -38,6 +39,7 @@ const BAIActivateArtifactsModal = ({
 }: BAIActivateArtifactsModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [failures, setFailures] = useState<ArtifactActivationFailure[]>([]);
 
   const selectedArtifacts =
@@ -148,11 +150,12 @@ const BAIActivateArtifactsModal = ({
                   selectedArtifacts.map((a) => ({
                     key: a.id,
                     name: a.name,
-                    error:
-                      err.message ??
+                    error: getErrorMessage(
+                      err,
                       t(
                         'comp:BAIActivateArtifactsModal.FailedToActivateArtifacts',
                       ),
+                    ),
                   })),
                 );
               },

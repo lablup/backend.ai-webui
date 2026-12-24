@@ -32,6 +32,7 @@ import {
   BAICheckboxInput,
   BAITextArea,
   BAITextInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
@@ -273,6 +274,7 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const [form] = Form.useForm();
   const scopeType = Form.useWatch('scopeType', form) as string | undefined;
@@ -399,14 +401,17 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              const errorMessage = error?.message || '';
+              const errorMessage = getErrorMessage(
+                error,
+                t('general.ErrorOccurred'),
+              );
               if (isDuplicateError(errorMessage)) {
                 form.setFields([
                   { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
                 ]);
               } else {
                 logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                message.error(errorMessage);
               }
             },
           });
@@ -443,14 +448,17 @@ const RoleFormModalContent: React.FC<RoleFormModalContentProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              const errorMessage = error?.message || '';
+              const errorMessage = getErrorMessage(
+                error,
+                t('general.ErrorOccurred'),
+              );
               if (isDuplicateError(errorMessage)) {
                 form.setFields([
                   { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
                 ]);
               } else {
                 logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                message.error(errorMessage);
               }
             },
           });

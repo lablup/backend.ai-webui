@@ -19,6 +19,7 @@ import {
   BAISelect,
   BAISwitch,
   useBAILogger,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, useState } from 'react';
@@ -68,6 +69,7 @@ const RetentionPolicySettingModal: React.FC<
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const relayEnv = useRelayEnvironment();
   const formRef = useRef<FormInstance<RetentionPolicyFormValues>>(null);
@@ -191,7 +193,7 @@ const RetentionPolicySettingModal: React.FC<
               onRequestClose(true);
             },
             onError: (error) => {
-              message.error(error?.message || t('general.ErrorOccurred'));
+              message.error(getErrorMessage(error, t('general.ErrorOccurred')));
             },
           });
           return;
@@ -213,7 +215,7 @@ const RetentionPolicySettingModal: React.FC<
             onRequestClose(true);
           },
           onError: (error) => {
-            message.error(error?.message || t('general.ErrorOccurred'));
+            message.error(getErrorMessage(error, t('general.ErrorOccurred')));
           },
         });
       })

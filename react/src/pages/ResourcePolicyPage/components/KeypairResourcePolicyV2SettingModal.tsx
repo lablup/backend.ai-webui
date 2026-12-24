@@ -39,6 +39,7 @@ import {
   BAITextInput,
   SIGNED_32BIT_MAX_INT,
   convertToBinaryUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -83,6 +84,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance>(null);
   const [resourceSlots] = useResourceSlots();
   const { mergedResourceSlots } = useResourceSlotsDetails();
@@ -285,8 +287,10 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotCreateResourcePolicy'),
+                ),
               );
             },
           });
@@ -308,8 +312,10 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotUpdateResourcePolicy'),
+                ),
               );
             },
           });

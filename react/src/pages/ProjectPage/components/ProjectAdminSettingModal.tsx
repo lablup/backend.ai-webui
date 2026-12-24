@@ -26,6 +26,7 @@ import {
   useBAILogger,
   useMutationWithPromise,
   type BAIColumnsType,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ShieldCheckIcon, XIcon } from 'lucide-react';
@@ -258,6 +259,7 @@ const ProjectAdminSettingModal = ({
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const webuiNavigate = useWebUINavigate();
   const formRef = useRef<FormInstance<{ userIds: string[] }>>(null);
@@ -312,14 +314,6 @@ const ProjectAdminSettingModal = ({
         }
       }
     `);
-
-  const resolveErrorMessage = (error: unknown) => {
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : _.get(_.castArray(error)[0], 'message');
-    return errorMessage || t('general.ErrorOccurred');
-  };
 
   const handleAssign = async () => {
     if (_.isEmpty(roles)) {
@@ -436,7 +430,9 @@ const ProjectAdminSettingModal = ({
     const rejected = settled.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
       _.forEach(rejected, (result) => logger.error(result.reason));
-      message.error(resolveErrorMessage(rejected[0].reason));
+      message.error(
+        getErrorMessage(rejected[0].reason, t('general.ErrorOccurred')),
+      );
     } else {
       message.success(t('rbac.UserRevoked'));
     }

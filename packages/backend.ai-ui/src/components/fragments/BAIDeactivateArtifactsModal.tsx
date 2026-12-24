@@ -1,6 +1,7 @@
 import { BAIDeactivateArtifactsModalArtifactsFragment$key } from '../../__generated__/BAIDeactivateArtifactsModalArtifactsFragment.graphql';
 import { BAIDeactivateArtifactsModalDeleteArtifactsMutation } from '../../__generated__/BAIDeactivateArtifactsModalDeleteArtifactsMutation.graphql';
 import { App } from '../../app-shim';
+import { useErrorMessageResolver } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIBulkErrorModal from '../BAIBulkErrorModal';
 import BAIModal, { type BAIModalProps } from '../BAIModal';
@@ -38,6 +39,7 @@ const BAIDeactivateArtifactsModal = ({
 }: BAIDeactivateArtifactsModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const selectedArtifacts =
     useFragment<BAIDeactivateArtifactsModalArtifactsFragment$key>(
       graphql`
@@ -147,11 +149,12 @@ const BAIDeactivateArtifactsModal = ({
                   selectedArtifacts.map((a) => ({
                     key: a.id,
                     name: a.name,
-                    error:
-                      err.message ??
+                    error: getErrorMessage(
+                      err,
                       t(
                         'comp:BAIDeactivateArtifactsModal.FailedToDeactivateArtifacts',
                       ),
+                    ),
                   })),
                 );
               },
