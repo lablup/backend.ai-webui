@@ -4,13 +4,15 @@
  */
 // `Form`/`FormInstance` state engine stays (SHIM); visuals are BAIFormItem.
 import { Form, type FormInstance } from '../../form-engine';
+import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import BAIFormItem from '../BAIFormItem';
 import DeploymentTokenSelect from './DeploymentTokenSelect';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import useResizeObserver from '@react-hook/resize-observer';
-import { BAIFlex, BAITextInput } from 'backend.ai-ui';
+import { BAIFlex, BAILink, BAITextInput } from 'backend.ai-ui';
 import { RotateCw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +27,10 @@ type CustomModelFormProps = {
   deploymentUrl?: string;
   basePath?: string;
   token?: string;
+  /** `false` for an agent's external URL, whose key is part of the agent. */
+  hasTokenField?: boolean;
+  /** The agent's external URL answered 401 or 403. */
+  isAgentKeyRejected?: boolean;
   deploymentId?: string | null;
   currentProjectId?: string | null;
   loading: boolean;
@@ -36,6 +42,8 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   deploymentUrl,
   basePath,
   token,
+  hasTokenField = true,
+  isAgentKeyRejected = false,
   deploymentId,
   currentProjectId,
   loading,
@@ -44,6 +52,10 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const buildProjectPath = useProjectPath();
+  const [experimentalAIAgents] = useBAISettingUserState(
+    'experimental_ai_agents',
+  );
   const { token: themeToken } = useTheme();
   const formRef = useRef<FormInstance>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -84,12 +96,29 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             style={{ marginBottom: themeToken('--spacing-4') }}
           />
         ) : null}
-        <Banner
-          role="alert"
-          status="warning"
-          title={t('chatui.CannotFindModel')}
-          style={{ marginBottom: themeToken('--spacing-4') }}
-        />
+        {isAgentKeyRejected ? (
+          <Banner
+            role="alert"
+            status="warning"
+            title={t('chatui.customEndpoint.error.Unauthorized')}
+            description={t('chatui.customEndpoint.error.UnauthorizedHint')}
+            endContent={
+              experimentalAIAgents ? (
+                <BAILink to={buildProjectPath('ai-agent')}>
+                  {t('webui.menu.AIAgents')}
+                </BAILink>
+              ) : undefined
+            }
+            style={{ marginBottom: themeToken('--spacing-4') }}
+          />
+        ) : (
+          <Banner
+            role="alert"
+            status="warning"
+            title={t('chatui.CannotFindModel')}
+            style={{ marginBottom: themeToken('--spacing-4') }}
+          />
+        )}
         <BAIFormItem label={t('modelService.BasePath')} name="basePath">
           <BAITextInput
             aria-label={t('modelService.BasePath')}
@@ -97,19 +126,21 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             disabled={loading}
           />
         </BAIFormItem>
-        <BAIFormItem label={t('modelService.Token')} name="token">
-          <DeploymentTokenSelect
-            loading={loading}
-            disabled={loading}
-            deploymentId={deploymentId}
-            currentProjectId={currentProjectId}
-            style={
-              deploymentId
-                ? { width: 'fit-content' }
-                : { width: shrinkControlSize ? '100%' : '200px' }
-            }
-          />
-        </BAIFormItem>
+        {hasTokenField ? (
+          <BAIFormItem label={t('modelService.Token')} name="token">
+            <DeploymentTokenSelect
+              loading={loading}
+              disabled={loading}
+              deploymentId={deploymentId}
+              currentProjectId={currentProjectId}
+              style={
+                deploymentId
+                  ? { width: 'fit-content' }
+                  : { width: shrinkControlSize ? '100%' : '200px' }
+              }
+            />
+          </BAIFormItem>
+        ) : null}
         <Button
           icon={<RotateCw size="1em" />}
           isLoading={loading}
