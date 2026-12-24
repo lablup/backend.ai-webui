@@ -694,7 +694,6 @@ Only administrators can create, edit, or delete deployment presets. Administrato
 The list view shows each preset with its key fields. From this list, administrators can:
 
 - Filter presets by name or runtime.
-- Open a preset's detail view to inspect its full configuration.
 - Create, edit, or delete a preset.
 
 The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replicas**, **Created At**, and **Modified At**.
@@ -704,7 +703,7 @@ Additional columns are hidden by default and can be shown using the column-setti
 #### Create a deployment preset
 
 1. Click the **Create Preset** button at the top right of the preset list.
-2. Fill in the fields in the *Create Preset* dialog. The dialog is organized into the following cards, presented across two steps:
+2. Fill in the fields of the preset form. The form has three steps — **Basic Info**, **Model & Execution**, and **Review** — and is organized into the following cards:
 
    - **Basic Info**:
       * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`).
@@ -727,17 +726,17 @@ Additional columns are hidden by default and can be shown using the column-setti
 
    ![=800px](images/deployment_preset_create_modal.webp)
 
-3. Click **Create Preset** to save. A success notification confirms the preset has been created.
+3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
 
 :::tip
-If a required field is missing or invalid, the **Create Preset** button stays disabled until the error is resolved. Required fields show inline validation messages as you type.
+If a required field is missing or invalid, the `Create` button on the **Review** step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
 :::
 
 #### Edit a deployment preset
 
-1. From the preset list, open the action menu on the preset row (or open the preset's detail view) and select **Edit Preset**.
-2. The *Edit Preset* dialog opens with the preset's current values pre-filled. The available sections are identical to the *Create Preset* dialog. Custom arguments saved in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` appear as **Custom** rows under **Runtime Parameters** rather than in the environment variable list.
-3. Adjust the fields as needed, then click **Edit Preset** to save your changes.
+1. From the preset list, click the **Edit** button on the preset row.
+2. The preset form opens with the preset's current values pre-filled. The steps and sections are identical to the create flow. Custom arguments saved in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` appear as **Custom** rows under **Runtime Parameters** rather than in the environment variable list.
+3. Adjust the fields as needed, then click `Save` on the **Review** step to save your changes.
 
 ![](images/deployment_preset_edit_wizard.webp)
 
@@ -745,9 +744,9 @@ Editing a preset only changes the defaults for **future** deployments. Existing 
 
 #### Delete a deployment preset
 
-1. From the preset list (or the preset's detail view), open the action menu on the preset and select **Delete Preset**.
-2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **OK** button stays disabled until the typed value matches the preset name exactly.
-3. Type the preset's name, then click **OK** to confirm.
+1. From the preset list, click the **Delete** button on the preset row.
+2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **Delete** button stays disabled until the typed value matches the preset name exactly.
+3. Type the preset's name, then click **Delete** to confirm.
 
 :::danger
 Deleting a deployment preset is **irreversible**. The preset itself is removed, but deployments that were already created from it continue to run unaffected. Future deployments can no longer reference this preset.
@@ -760,10 +759,10 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 End users apply a deployment preset through the **Create New Deployment with Preset** modal, which opens when you deploy a model from a storage folder on the Data page.
 
 1. From the Data page, locate the model folder you want to deploy.
-2. Click the **Deploy** button on the folder row.
-3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group.
+2. Click **Deploy as Service** on the folder row.
+3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group. If only one preset and one resource group are available, the deployment is created right away without the modal.
 4. To inspect the preset's configuration before deploying, click the **ⓘ** (Info) button next to the preset selector to open the **Deployment Preset Detail** view.
-5. Click **OK** to create the deployment using the selected preset's values.
+5. Click **Deploy** to create the deployment using the selected preset's values.
 
 ![](images/vfolder_deploy_preset_detail.webp)
 

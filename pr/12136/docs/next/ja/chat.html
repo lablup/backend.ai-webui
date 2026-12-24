@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="チャット" />
   <meta name="twitter:description" content="チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-12-08T00:15:57.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-12-24T05:18:46.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.4" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.4">v26.10.4</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.5" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.5">v26.10.5</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -247,15 +247,15 @@
 </p>
 <p><a id="model-connection-settings"></a></p>
 <h3 data-bai-block="17" id="chat-モデル接続設定">モデル接続設定<a class="hash-link" href="#chat-モデル接続設定" aria-label="Direct link to モデル接続設定">#</a></h3>
-<p data-bai-block="18">チャットカードにまだモデル一覧がない場合、メッセージ領域の上に設定パネルが表示されます。これはデプロイメントからモデル一覧を取得している最中と、取得に失敗した後の両方で表示されます。</p>
+<p data-bai-block="18">デプロイメントからのモデル一覧の取得が終わってもモデルが 1 つもない場合、メッセージ領域の上に設定パネルが表示されます。このパネルで接続設定を修正し、一覧を取得し直すことができます。</p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.4</figcaption></figure>
 </p>
-<p data-bai-block="20">デプロイメント、モデル、同期のコントロールを含むチャットカードのヘッダーはモデル一覧を待たずにすぐ表示されるため、取得中でもこのパネルを操作できます。取得中は <strong>モデル情報の更新</strong> ボタンにローディング表示が出て、<strong>ベースパス</strong> と <strong>トークン</strong> の入力欄、およびカード下部のメッセージ入力欄が無効になります。取得が完了すると、いずれも再び使用できます。応答しないデプロイメントは一定時間後にタイムアウトして取得失敗として扱われるため、いつまでも待たされることなく設定を修正して再試行できます。</p>
+<p data-bai-block="20">モデル一覧の取得中、および取得に失敗した後は、メッセージを送信できません。パネルで設定を修正し、<strong>モデル情報の更新</strong> ボタンをクリックして再試行してください。再取得が終わるまで、設定は無効になります。応答しないデプロイメントは一定時間後にタイムアウトして取得失敗として扱われるため、いつまでも待たされることなく設定を修正して再試行できます。</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/chat_model_loading.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.5</figcaption></figure>
 </p>
 <p data-bai-block="22">このパネルには以下の警告が表示される場合があります。</p>
 <ul>
-<li data-bai-block="23"><strong>LLMモデルが見つかりません</strong>（警告）：デプロイメントのエンドポイントからモデル一覧を取得できませんでした。パネルでベースパスまたはトークンを確認し、<strong>モデル情報の更新</strong> ボタンをクリックして再試行してください。この警告はパネルの一部であるため、最初の取得中にも表示されます。<strong>モデル情報の更新</strong> ボタンのローディングが終わってから対処してください。</li>
+<li data-bai-block="23"><strong>LLMモデルが見つかりません</strong>（警告）：デプロイメントのエンドポイントからモデル一覧を取得できませんでした。パネルでベースパスまたはトークンを確認し、<strong>モデル情報の更新</strong> ボタンをクリックして再試行してください。</li>
 <li data-bai-block="24"><strong>希望レプリカ数が0</strong>（警告）：選択したデプロイメントの希望レプリカ数が0に設定されており、応答できません。デプロイメント設定で希望レプリカ数を1以上に設定してください。</li>
 </ul>
 <p data-bai-block="25">以下のアラートがチャットカードに表示される場合があります。</p>
@@ -271,7 +271,7 @@
 <li data-bai-block="30"><strong>トークン</strong>（任意）：モデルサービスにアクセスするための認証キーです。デプロイメントを選択している場合、この項目はそのデプロイメントのアクセストークンを一覧表示する「トークンを選択」ドロップダウンになります。デプロイメントを選択していない場合は、トークンを直接貼り付けられる入力欄になります。トークンは Backend.AI だけでなくさまざまなサービスで生成でき、形式と生成プロセスはサービスによって異なるため、詳細については各サービスのガイドを参照してください。<ul>
 <li data-bai-block="31">各項目には、トークンの末尾 6 文字と有効期限の日付が表示されます。有効期限のないトークンには、日付の代わりに <strong>有効期限なし</strong> と表示されます。</li>
 <li data-bai-block="32">項目にポインタを合わせると、発行日時と有効期限の全体を確認できます。</li>
-<li data-bai-block="33">期限切れのトークンは一覧に表示されません。値が空の場合は、最後に作成された有効なトークンが自動的に選択されます。</li>
+<li data-bai-block="33">期限切れのトークンは一覧に表示されません。トークンを選択していない場合や、選択したトークンが期限切れになったか削除された場合は、最後に作成された有効なトークンが自動的に使用されるため、事前に <strong>モデル情報の更新</strong> ボタンをクリックする必要はありません。別のデプロイメントを選択すると、選択していたトークンは解除されます。</li>
 <li data-bai-block="34">入力欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、デプロイ詳細ページのアクセストークンセクションが開き、新しいトークンを発行できます。戻ると一覧が読み直されるため、作成したばかりのトークンをすぐに選択できます。手順については<a href="./deployment.html#generating-tokens">トークンの生成</a>セクションを参照してください。</li>
 </ul>
 </li>
@@ -322,7 +322,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/chat/chat.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月8日</span>
+  <span class="last-updated">最終更新日 2026年12月24日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment.html">

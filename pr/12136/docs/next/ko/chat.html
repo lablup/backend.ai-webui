@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="채팅" />
   <meta name="twitter:description" content="채팅 페이지에서는 다양한 LLM 모델을 한 곳에서 편리하게 비교하고 상호작용할 수 있습니다. 이를 통해 사용자는 Backend.AI가 제공하는 서비스와 다양한 대규모 언어 모델(LLM)을 경험할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"채팅","inLanguage":"ko","description":"채팅 페이지에서는 다양한 LLM 모델을 한 곳에서 편리하게 비교하고 상호작용할 수 있습니다. 이를 통해 사용자는 Backend.AI가 제공하는 서비스와 다양한 대규모 언어 모델(LLM)을 경험할 수 있습니다.","dateModified":"2026-12-08T00:15:57.000Z","url":"https://webui.docs.backend.ai/next/ko/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"채팅","inLanguage":"ko","description":"채팅 페이지에서는 다양한 LLM 모델을 한 곳에서 편리하게 비교하고 상호작용할 수 있습니다. 이를 통해 사용자는 Backend.AI가 제공하는 서비스와 다양한 대규모 언어 모델(LLM)을 경험할 수 있습니다.","dateModified":"2026-12-24T05:18:46.000Z","url":"https://webui.docs.backend.ai/next/ko/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.4" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.4">v26.10.4</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.5" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.5">v26.10.5</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -247,15 +247,15 @@
 </p>
 <p><a id="model-connection-settings"></a></p>
 <h3 data-bai-block="17" id="chat-모델-연결-설정">모델 연결 설정<a class="hash-link" href="#chat-모델-연결-설정" aria-label="Direct link to 모델 연결 설정">#</a></h3>
-<p data-bai-block="18">채팅 카드에 모델 목록이 아직 없는 경우, 메시지 영역 위에 설정 패널이 표시됩니다. 이는 배포에서 모델 목록을 가져오는 중일 때와 가져오기에 실패한 후 모두 해당됩니다.</p>
+<p data-bai-block="18">배포에서 모델 목록 가져오기가 끝났을 때 사용할 수 있는 모델이 없으면 메시지 영역 위에 설정 패널이 표시됩니다. 이 패널에서 연결 설정을 수정하고 목록을 다시 가져올 수 있습니다.</p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>그림 12.4</figcaption></figure>
 </p>
-<p data-bai-block="20">배포, 모델, 동기화 컨트롤이 있는 채팅 카드 헤더는 모델 목록을 기다리지 않고 곧바로 표시되므로, 가져오기가 진행 중인 동안에도 이 패널을 사용할 수 있습니다. 가져오는 동안에는 <strong>모델 정보 새로고침</strong> 버튼에 로딩 표시가 나타나고, <strong>기본 경로</strong>와 <strong>토큰</strong> 입력란 및 카드 하단의 메시지 입력란이 비활성화됩니다. 가져오기가 끝나면 모두 다시 사용할 수 있습니다. 응답하지 않는 배포는 일정 시간이 지나면 시간 초과되어 가져오기 실패로 처리되므로, 무한정 기다리지 않고 설정을 수정한 뒤 다시 시도할 수 있습니다.</p>
+<p data-bai-block="20">모델 목록을 가져오는 동안이나 가져오기에 실패한 후에는 메시지를 보낼 수 없습니다. 패널에서 설정을 수정한 후 <strong>모델 정보 새로고침</strong> 버튼을 클릭하여 다시 시도하세요. 다시 가져오기가 끝날 때까지 설정은 비활성화됩니다. 응답하지 않는 배포는 일정 시간이 지나면 시간 초과되어 가져오기 실패로 처리되므로, 무한정 기다리지 않고 설정을 수정한 뒤 다시 시도할 수 있습니다.</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/chat_model_loading.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>그림 12.5</figcaption></figure>
 </p>
 <p data-bai-block="22">이 패널에는 다음 경고가 표시될 수 있습니다.</p>
 <ul>
-<li data-bai-block="23"><strong>LLM 모델을 찾을 수 없음</strong> (경고): 배포의 엔드포인트에서 모델 목록을 가져오지 못했습니다. 패널에서 기본 경로나 토큰을 확인한 후 <strong>모델 정보 새로고침</strong> 버튼을 클릭하여 다시 시도하세요. 이 경고는 패널의 일부이므로 최초 가져오기가 진행되는 동안에도 함께 표시됩니다. <strong>모델 정보 새로고침</strong> 버튼의 로딩이 끝난 뒤에 조치하세요.</li>
+<li data-bai-block="23"><strong>LLM 모델을 찾을 수 없음</strong> (경고): 배포의 엔드포인트에서 모델 목록을 가져오지 못했습니다. 패널에서 기본 경로나 토큰을 확인한 후 <strong>모델 정보 새로고침</strong> 버튼을 클릭하여 다시 시도하세요.</li>
 <li data-bai-block="24"><strong>목표 복제본 수가 0</strong> (경고): 선택한 배포의 목표 복제본 수가 0으로 설정되어 있어 응답할 수 없습니다. 배포 설정에서 목표 복제본 수를 1 이상으로 설정하세요.</li>
 </ul>
 <p data-bai-block="25">다음 알림이 채팅 카드에 표시될 수도 있습니다.</p>
@@ -271,7 +271,7 @@
 <li data-bai-block="30"><strong>토큰</strong> (선택 사항): 모델 서비스에 접근하기 위한 인증 키입니다. 배포를 선택한 경우 이 항목은 해당 배포의 액세스 토큰 목록을 보여주는 <strong>토큰 선택</strong> 드롭다운이 됩니다. 배포를 선택하지 않은 경우에는 토큰을 직접 붙여 넣을 수 있는 입력란으로 표시됩니다. 토큰은 Backend.AI뿐만 아니라 다양한 서비스에서 생성할 수 있으며 형식과 생성 과정이 서비스에 따라 다르므로, 해당 서비스의 가이드를 참조하세요.<ul>
 <li data-bai-block="31">각 항목에는 토큰의 마지막 여섯 글자와 만료 날짜가 함께 표시됩니다. 만료되지 않는 토큰에는 날짜 대신 <strong>만료 없음</strong>이 표시됩니다.</li>
 <li data-bai-block="32">항목 위에 마우스를 올리면 전체 발급 시각과 만료 시각을 확인할 수 있습니다.</li>
-<li data-bai-block="33">이미 만료된 토큰은 목록에 표시되지 않습니다. 값이 비어 있는 경우 가장 최근에 생성된 유효한 토큰이 자동으로 선택됩니다.</li>
+<li data-bai-block="33">이미 만료된 토큰은 목록에 표시되지 않습니다. 토큰을 선택하지 않았거나 선택한 토큰이 만료 또는 삭제된 경우에는 가장 최근에 생성된 유효한 토큰이 자동으로 사용되므로, 먼저 <strong>모델 정보 새로고침</strong> 버튼을 클릭할 필요가 없습니다. 다른 배포를 선택하면 기존에 선택한 토큰은 해제됩니다.</li>
 <li data-bai-block="34">입력란 옆의 톱니바퀴 아이콘(<strong>액세스 토큰 설정</strong>)을 클릭하면 배포 상세 페이지의 액세스 토큰 섹션이 열리며, 여기에서 새 토큰을 발급할 수 있습니다. 돌아오면 목록을 다시 읽어오므로 방금 만든 토큰을 바로 선택할 수 있습니다. 자세한 방법은 <a href="./deployment.html#generating-tokens">토큰 생성</a> 섹션을 참조하세요.</li>
 </ul>
 </li>
@@ -314,7 +314,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/chat/chat.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 8일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 24일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment.html">

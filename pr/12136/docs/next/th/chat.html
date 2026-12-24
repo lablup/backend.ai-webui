@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="แชท" />
   <meta name="twitter:description" content="หน้า Chat ช่วยให้ผู้ใช้สามารถเปรียบเทียบและโต้ตอบกับโมเดล LLM ที่แตกต่างกันได้อย่างสะดวกในที่เดียว ซึ่งช่วยให้ผู้ใช้สามารถสัมผัสประสบการณ์บริการที่…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"หน้า Chat ช่วยให้ผู้ใช้สามารถเปรียบเทียบและโต้ตอบกับโมเดล LLM ที่แตกต่างกันได้อย่างสะดวกในที่เดียว ซึ่งช่วยให้ผู้ใช้สามารถสัมผัสประสบการณ์บริการที่…","dateModified":"2026-12-08T00:15:57.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"หน้า Chat ช่วยให้ผู้ใช้สามารถเปรียบเทียบและโต้ตอบกับโมเดล LLM ที่แตกต่างกันได้อย่างสะดวกในที่เดียว ซึ่งช่วยให้ผู้ใช้สามารถสัมผัสประสบการณ์บริการที่…","dateModified":"2026-12-24T05:18:46.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.4" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.4">v26.10.4</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui/releases/tag/v26.10.5" target="_blank" rel="noopener noreferrer" aria-label="Release notes for v26.10.5">v26.10.5</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -247,15 +247,15 @@
 </p>
 <p><a id="model-connection-settings"></a></p>
 <h3 data-bai-block="17" id="chat-การตงคาการเชอมตอโมเดล">การตั้งค่าการเชื่อมต่อโมเดล<a class="hash-link" href="#chat-การตงคาการเชอมตอโมเดล" aria-label="Direct link to การตั้งค่าการเชื่อมต่อโมเดล">#</a></h3>
-<p data-bai-block="18">เมื่อการ์ดแชทยังไม่มีรายการโมเดล แผงการตั้งค่าจะปรากฏเหนือพื้นที่ข้อความ ซึ่งเกิดขึ้นทั้งในระหว่างที่กำลังดึงรายการโมเดลจาก deployment และหลังจากการดึงข้อมูลล้มเหลว</p>
+<p data-bai-block="18">หากการดึงรายการโมเดลจาก deployment สิ้นสุดลงโดยไม่มีโมเดลใดเลย แผงการตั้งค่าจะปรากฏเหนือพื้นที่ข้อความ ใช้แผงนี้เพื่อแก้ไขการตั้งค่าการเชื่อมต่อและดึงรายการอีกครั้ง</p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>รูปที่ 12.4</figcaption></figure>
 </p>
-<p data-bai-block="20">ส่วนหัวของการ์ดแชท ซึ่งประกอบด้วยตัวเลือก deployment, โมเดล และการซิงค์ จะแสดงขึ้นทันทีโดยไม่รอรายการโมเดล คุณจึงเข้าถึงแผงนี้ได้แม้ในขณะที่ยังดึงข้อมูลอยู่ ระหว่างการดึงข้อมูล ปุ่ม <strong>รีเฟรชข้อมูลโมเดล</strong> จะแสดงตัวบ่งชี้การโหลด และช่อง <strong>Base Path</strong> กับ <strong>Token</strong> รวมถึงช่องพิมพ์ข้อความที่ด้านล่างของการ์ดจะถูกปิดใช้งาน ทั้งหมดจะกลับมาใช้งานได้อีกครั้งเมื่อการดึงข้อมูลเสร็จสิ้น deployment ที่ไม่ตอบสนองจะหมดเวลาในที่สุดและถูกรายงานว่าดึงข้อมูลล้มเหลว คุณจึงแก้ไขการตั้งค่าและลองใหม่ได้โดยไม่ต้องรออย่างไม่มีกำหนด</p>
+<p data-bai-block="20">คุณไม่สามารถส่งข้อความได้ในระหว่างที่กำลังดึงรายการโมเดลหรือหลังจากการดึงข้อมูลล้มเหลว ปรับการตั้งค่าในแผงนี้ แล้วคลิก <strong>รีเฟรชข้อมูลโมเดล</strong> เพื่อลองใหม่ การตั้งค่าจะถูกปิดใช้งานจนกว่าการดึงข้อมูลครั้งใหม่จะสิ้นสุด ทั้งนี้ deployment ที่ไม่ตอบสนองจะหมดเวลาในที่สุดและถูกรายงานว่าดึงข้อมูลล้มเหลว คุณจึงแก้ไขการตั้งค่าและลองใหม่ได้โดยไม่ต้องรออย่างไม่มีกำหนด</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/chat_model_loading.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>รูปที่ 12.5</figcaption></figure>
 </p>
 <p data-bai-block="22">แผงนี้อาจแสดงคำเตือนต่อไปนี้:</p>
 <ul>
-<li data-bai-block="23"><strong>ไม่พบโมเดล LLM</strong> (คำเตือน): ไม่สามารถดึงรายการโมเดลจาก endpoint ของ deployment ได้ ตรวจสอบ base path หรือโทเค็นในแผงนี้ แล้วคลิก <strong>รีเฟรชข้อมูลโมเดล</strong> เพื่อลองใหม่ คำเตือนนี้เป็นส่วนหนึ่งของแผง จึงแสดงอยู่ในระหว่างการดึงข้อมูลครั้งแรกด้วย โปรดรอจนกว่าปุ่ม <strong>รีเฟรชข้อมูลโมเดล</strong> จะโหลดเสร็จก่อนดำเนินการ</li>
+<li data-bai-block="23"><strong>ไม่พบโมเดล LLM</strong> (คำเตือน): ไม่สามารถดึงรายการโมเดลจาก endpoint ของ deployment ได้ ตรวจสอบ base path หรือโทเค็นในแผงนี้ แล้วคลิก <strong>รีเฟรชข้อมูลโมเดล</strong> เพื่อลองใหม่</li>
 <li data-bai-block="24"><strong>จำนวนเรพลิกาที่ต้องการเป็น 0</strong> (คำเตือน): deployment ที่เลือกมีจำนวนเรพลิกาที่ต้องการตั้งค่าเป็น 0 จึงไม่สามารถตอบสนองได้ ตั้งค่าจำนวนเรพลิกาที่ต้องการเป็น 1 หรือมากกว่าในการตั้งค่า Deployment</li>
 </ul>
 <p data-bai-block="25">การแจ้งเตือนต่อไปนี้อาจปรากฏในการ์ดแชทด้วย:</p>
@@ -271,7 +271,7 @@
 <li data-bai-block="30"><strong>Token</strong> (ไม่บังคับ): คีย์การพิสูจน์ตัวตนเพื่อเข้าถึงบริการโมเดล เมื่อเลือก deployment ไว้ ช่องนี้จะเป็นเมนูดร็อปดาวน์ <strong>เลือกโทเค็น</strong> ที่แสดงรายการโทเค็นการเข้าถึงของ deployment นั้น หากยังไม่ได้เลือก deployment ช่องนี้จะเป็นช่องข้อความธรรมดาที่คุณวางโทเค็นลงไปได้ โทเค็นสามารถสร้างได้จากบริการต่าง ๆ ไม่เพียงแต่ Backend.AI เท่านั้น และรูปแบบกับกระบวนการสร้างอาจแตกต่างกันไปตามบริการ โปรดดูคู่มือของบริการนั้น ๆ สำหรับรายละเอียด<ul>
 <li data-bai-block="31">แต่ละตัวเลือกจะแสดงอักขระหกตัวสุดท้ายของโทเค็นพร้อมวันหมดอายุ โทเค็นที่ไม่มีวันหมดอายุจะแสดงเป็น <strong>ไม่มีวันหมดอายุ</strong> แทนวันที่</li>
 <li data-bai-block="32">ชี้เมาส์ที่ตัวเลือกเพื่อดูเวลาที่ออกโทเค็นและเวลาหมดอายุแบบเต็ม</li>
-<li data-bai-block="33">โทเค็นที่หมดอายุแล้วจะไม่แสดงในรายการ และเมื่อช่องนี้ว่าง ระบบจะเลือกโทเค็นที่ยังใช้ได้ซึ่งสร้างล่าสุดให้โดยอัตโนมัติ</li>
+<li data-bai-block="33">โทเค็นที่หมดอายุแล้วจะไม่แสดงในรายการ หากคุณยังไม่ได้เลือกโทเค็น หรือโทเค็นที่เลือกไว้หมดอายุหรือถูกลบไปแล้ว ระบบจะใช้โทเค็นที่ยังใช้ได้ซึ่งสร้างล่าสุดโดยอัตโนมัติ คุณจึงไม่จำเป็นต้องคลิก <strong>รีเฟรชข้อมูลโมเดล</strong> ก่อน เมื่อเลือก deployment อื่น โทเค็นที่คุณเลือกไว้จะถูกล้าง</li>
 <li data-bai-block="34">ไอคอนรูปเฟืองข้างช่องนี้ (<strong>การตั้งค่าโทเค็นการเข้าถึง</strong>) จะเปิดส่วนโทเค็นการเข้าถึงในหน้ารายละเอียดของ deployment ซึ่งคุณสามารถออกโทเค็นใหม่ได้ เมื่อกลับมา ระบบจะอ่านรายการใหม่อีกครั้ง โทเค็นที่เพิ่งสร้างจึงเลือกใช้ได้ทันที ดูคำแนะนำได้ที่ส่วน <a href="./deployment.html#generating-tokens">การสร้างโทเค็น</a></li>
 </ul>
 </li>
@@ -322,7 +322,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/chat/chat.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
-  <span class="last-updated">อัปเดตล่าสุด 8 ธ.ค. 2569</span>
+  <span class="last-updated">อัปเดตล่าสุด 24 ธ.ค. 2569</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment.html">
