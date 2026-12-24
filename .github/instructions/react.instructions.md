@@ -131,9 +131,11 @@ comments follow `.claude/rules/comment-density.md`; the file headers are not a t
 
   - Await nothing before the two calls; no `fetchQuery`, no standalone `startTransition`.
     Open with `network-only`, and set the open state, never toggle it.
-  - No `<Suspense>` inside the `queryRef != null &&` condition (lint:
-    `suspenseWithPreloadedModalRestriction`). One that stays mounted around the condition
-    is allowed.
+  - No `<Suspense>` inside the `queryRef != null &&` condition. One that stays mounted
+    around the condition is allowed, and needed when a child of the modal can suspend after
+    the modal is open. #11905 adds a lint selector
+    (`suspenseWithPreloadedModalRestriction`) that reports a `<Suspense>` directly under a
+    `queryRef` / `…QueryRef` condition.
   - Do not catch a failed request, and put no `null`-fallback error boundary in the modal
     (ADR 0049). A modal that edits one record never renders a `null` record as "create".
   - A modal that reloads takes `onReload` (the opener's `loadQuery`), calls it from an event
@@ -287,3 +289,9 @@ reports it.
 `fw:i18n-patterns` · `fw:storybook-patterns`. For component-authoring patterns, follow existing code:
 sibling `*Nodes` tables, `*Select` selects, and `*Modal` components are the
 templates — copy the nearest one and adapt.
+
+## Review checklist (project-specific)
+
+- [ ] Forms (ADR 0040): `<Form ref={formRef}>` by default. Every new `Form.useForm()` is one
+      of the rule 2 cases in `.claude/rules/form-store-ownership.md` (render-time read outside the `<Form>`, or input that
+      must survive a brief unmount).
