@@ -1221,6 +1221,8 @@ const LoginView: React.FC<{
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
+    // Whatever the server answers, as the menu's logout does.
+    forgetSTokenLogin();
     if (clientRef.current) {
       await clientRef.current.logout();
     }

@@ -21,6 +21,7 @@ declare const jsdom: { reconfigure: (settings: { url: string }) => void };
 const orchestration = vi.hoisted(() => ({
   current: null as {
     onLogin: (showError?: boolean) => Promise<void>;
+    onLogoutSession: () => Promise<void>;
   } | null,
 }));
 
@@ -77,6 +78,7 @@ const loginConfig = {
 
 describe('the token of the last sToken login', () => {
   const login = vi.fn();
+  const logout = vi.fn();
   const onConnected = vi.fn();
 
   beforeEach(() => {
@@ -86,10 +88,15 @@ describe('the token of the last sToken login', () => {
       set: vi.fn(),
     });
     vi.mocked(createBackendAIClient).mockReturnValue({
-      client: { login, _config: { endpoint: 'https://manager.example' } },
+      client: {
+        login,
+        logout,
+        _config: { endpoint: 'https://manager.example' },
+      },
     } as unknown as ReturnType<typeof createBackendAIClient>);
     vi.mocked(connectViaGQL).mockResolvedValue([]);
     login.mockReset().mockResolvedValue(true);
+    logout.mockReset();
     onConnected.mockReset();
     document.addEventListener('backend-ai-connected', onConnected);
     // As STokenLoginBoundary sets it.
@@ -135,4 +142,23 @@ describe('the token of the last sToken login', () => {
     expect(login).not.toHaveBeenCalled();
     expect(document.cookie).toContain('sToken=token-of-launch-a');
   });
+
+  it.each([
+    ['answers', () => logout.mockResolvedValue(undefined)],
+    ['fails', () => logout.mockRejectedValue(new Error('unreachable'))],
+  ])(
+    'is forgotten after a logout from the login screen when the server %s',
+    async (_, arrange) => {
+      arrange();
+      vi.mocked(probeLoginSessionForLogin).mockResolvedValue(
+        {} as Awaited<ReturnType<typeof probeLoginSessionForLogin>>,
+      );
+      await act(async () => orchestration.current?.onLogin(false));
+      await act(async () => {
+        await orchestration.current?.onLogoutSession().catch(() => {});
+      });
+      expect(logout).toHaveBeenCalledTimes(1);
+      expect(document.cookie).not.toContain('sToken');
+    },
+  );
 });
