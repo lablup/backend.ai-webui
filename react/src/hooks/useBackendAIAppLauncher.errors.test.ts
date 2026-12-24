@@ -367,6 +367,22 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
     expect(error.stack ?? '').not.toContain('secret-key');
   });
 
+  it('sendRequest path: a timeout does not expose the request URL', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('timeout', 'TimeoutError')),
+    );
+
+    const rejection = await sendRequest({
+      uri: 'https://proxy.example/v2/proxy/secret-token/add?permit_key=secret-key',
+      method: 'GET',
+    }).catch((e: unknown) => e);
+
+    expect((rejection as Error).message).toMatch(
+      /^Request timed out after \d+ms$/,
+    );
+  });
+
   it('sendRequest path: a malformed JSON body keeps its parse error in the message', async () => {
     vi.stubGlobal(
       'fetch',

@@ -1321,9 +1321,7 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
-      throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
-      );
+      throw new Error(`Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms`);
     }
     // fetch's TypeError can quote the request URL, which carries the proxy
     // token and permit_key, so its message is not repeated (#11960).
