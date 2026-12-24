@@ -2,10 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import PolicyQuery, {
+  type BAIProjectResourcePolicySelectQuery,
+} from '../__generated__/BAIProjectResourcePolicySelectQuery.graphql';
 import BAIProjectResourcePolicySelect from '../components/fragments/BAIProjectResourcePolicySelect';
+import useRefreshedLazyLoadQuery from './useRefreshedLazyLoadQuery';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useReducer } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
@@ -79,5 +83,43 @@ describe('useRefreshedLazyLoadQuery, in a resource policy select', () => {
     expect(
       await screen.findByRole('option', { name: 'default' }),
     ).toBeInTheDocument();
+  });
+});
+
+/** Renders again after the mount for an unchanged value, as jotai's `useAtomValue` does. */
+const PoliciesOfAtomReader = () => {
+  const [, readAgain] = useReducer((value: number) => value, 0);
+  useEffect(() => readAgain(), []);
+  const { project_resource_policies } =
+    useRefreshedLazyLoadQuery<BAIProjectResourcePolicySelectQuery>(
+      PolicyQuery,
+      {},
+    );
+  return project_resource_policies?.map((policy) => policy?.name).join();
+};
+
+describe('useRefreshedLazyLoadQuery, in a component that reads an atom', () => {
+  it('requests once each time it is opened', async () => {
+    const { environment, answer, pending } = setup();
+    const open = () =>
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback="loading">
+            <PoliciesOfAtomReader />
+          </Suspense>
+        </RelayEnvironmentProvider>,
+      );
+    const first = open();
+    expect(pending()).toBe(1);
+    await answer('default');
+    expect(pending()).toBe(0);
+    first.unmount();
+
+    open();
+    expect(screen.getByText('default')).toBeInTheDocument();
+    expect(pending()).toBe(1);
+    await answer('default', 'just-created');
+    expect(screen.getByText('default,just-created')).toBeInTheDocument();
+    expect(pending()).toBe(0);
   });
 });
