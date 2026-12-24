@@ -5,7 +5,7 @@
 ## Summary
 
 - On an http page, `/edu-applauncher` and `/applauncher` keep the [sToken](0022-stoken-login-boundary-for-token-url-entry-points.md#glossary) in the tab's `sessionStorage` after a successful login, so a reloaded launcher can read it back.
-- `STokenLoginBoundary` records a fingerprint of the last sToken login in `localStorage` on http pages. A tab uses its copy only while that fingerprint matches, so a logout or another sToken login in any tab ends the copy.
+- After a successful sToken login on an http page, the route records a fingerprint of the token in `localStorage`. A tab uses its copy only while that fingerprint matches, so a logout or another sToken login in any tab ends the copy.
 - https pages do not change. They read the login cookie, as ADR 0057 decides.
 
 ## Context
@@ -21,8 +21,8 @@ sequenceDiagram
   participant Route as launcher route on http
   participant Tab as sessionStorage of the tab
   participant Shared as localStorage of all tabs
-  Boundary->>Shared: fingerprint(T)
   Boundary-->>Route: onSuccess(client)
+  Route->>Shared: fingerprint(T)
   Route->>Route: clearSToken(null) removes T from the URL
   Route->>Tab: T
   Note over Route: the user reloads
@@ -42,7 +42,7 @@ sequenceDiagram
 
 ### 2. All tabs share the fingerprint of the last sToken login
 
-- **Writer**: `STokenLoginBoundary` calls `recordSTokenLogin(sToken)` where it writes its cookie. On an http page the function writes the token's fingerprint, the one ADR 0057 section 2 defines, to `localStorage` under `backendaiwebui.login.stoken_fingerprint`.
+- **Writer**: Every route that mounts `STokenLoginBoundary` calls `persistPostLoginState(client, sToken)` (`react/src/helper/loginSessionAuth.ts`) in its `onSuccess`, and that function calls `recordSTokenLogin(sToken)`. On an http page `recordSTokenLogin` writes the token's fingerprint, the one ADR 0057 section 2 defines, to `localStorage` under `backendaiwebui.login.stoken_fingerprint`.
 - **Logout**: `clearLoginStorage()` in `react/src/hooks/useLogout.ts` removes every `backendaiwebui.login.*` key, so a logout in one tab removes the fingerprint for all tabs.
 
 ### 3. The reader checks both fingerprints
@@ -66,5 +66,5 @@ sequenceDiagram
 ## Sources
 
 - #12227, decided 2026-12-24.
-- Code: `react/src/hooks/useSToken.ts`, `react/src/components/STokenLoginBoundary.tsx`, `react/src/hooks/useLogout.ts`.
+- Code: `react/src/hooks/useSToken.ts`, `react/src/helper/loginSessionAuth.ts`, `react/src/routes.tsx`, `react/src/hooks/useLogout.ts`.
 - Related: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) (sToken login boundary), [ADR 0057](0057-launcher-route-token-removal-from-the-url.md) (launcher route token removal).
