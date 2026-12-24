@@ -20,10 +20,20 @@ located (Location).
 There are two types of storage folders: `User` and `Project`. You can
 distinguish between them in the 'Type' column.
 
-The Data page lists the folders of the project selected with the project
-selector in the top bar: your personal project shows the `User` folders you
-own, and any other project shows its own folders and the folders shared with
-it.
+Your personal project appears as **My Project** in the project selector in the
+top bar. On the Data page, a switch sets which folders are listed. It has the
+following options:
+
+- **All** (default): Folders of the current project and of your personal project, including folders shared with either of them.
+- **Current Project**: Only folders of the project selected in the top bar and folders shared with that project.
+- **My Project**: Only folders of your personal project and folders others shared with you.
+
+The switch is not shown when your personal project is selected in the top bar or
+when you have no personal project. In that case, only the folders of the current
+project and the folders shared with it are listed.
+
+The **Project** column shows the project each folder belongs to. An **Invited**
+label next to the project name marks a folder shared from another project.
 
 ## Pending invitations
 
@@ -54,6 +64,7 @@ the creation dialog as follows:
 
 The meaning of each field in the creation dialog is as follows.
 
+- **Target Project**: Select the project to create the folder in: **Current Project** (shown with the project name) or **My Project**. Other members of the project can see a folder created in the current project, while a folder in **My Project** is visible only to you and the people you share it with.
 - **Folder name**: The name of the folder (up to 64 characters). It cannot start with a dot (`.`).
 - **Usage Mode**: Set the purpose of the folder.
 
@@ -62,12 +73,14 @@ The meaning of each field in the creation dialog is as follows.
 
 - **Location**: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.
 - **Cloneable**: Shown only when you select usage mode to "Model". Select whether the vfolder you are creating should be cloneable.
-- **Auto-mount settings**: Turn this on to mount the folder into every session created in the project — or, for a folder in your personal project, into every session you create in any project. Set the **Mount path** where the folder is mounted in the session container (for example `/home/work/datasets`), the **Subpath** inside the folder to mount, and the **Mount permission**.
+- **Auto-mount settings**: Turn this on to mount the folder into every session created in the project — or, for a folder created in **My Project**, into every session you create in any project. Set the **Mount path** where the folder is mounted in the session container (for example `/home/work/datasets`), the **Subpath** inside the folder to mount, and the **Mount permission**.
 
 A new folder's **Default mount permission** is **Read only**. To change it, click **Edit** in the **Folder Info** section of the folder's Share Folder modal (see [Adjust permission for shared folders](#adjust-permission-for-shared-folders)).
 
 :::note
-A folder created from the Data page belongs to the currently selected project, so the project's other members can see it. To create a folder for yourself only, select **My Project** from the project selector in the header first.
+To create a folder for yourself only, select **My Project** as the **Target Project**. If the field is not shown, the folder is created in the project selected in the top bar.
+
+If you do not have permission to create folders in the current project, a warning appears and **Create** is disabled. If the **Target Project** field is shown, select **My Project** to create the folder there instead.
 :::
 
 The folders created here can be [mounted](#session-mounts) when creating a compute session. Folders are mounted
@@ -255,6 +268,9 @@ storage folder. Click the folder name to open the file explorer.
 
 Click `Execute filebrowser` button in the upper-right corner of the explorer.
 
+If the current project has no resource group that sessions can use, the button is
+disabled. Resource groups used only for SFTP do not count.
+
 ![](../images/folder_explorer.webp)
 
 You can see the FileBrowser is opened in a new window. You can also see that the
@@ -386,6 +402,9 @@ Click the folder button or the folder name to open the file explorer.
 
 Click `Run SFTP server` button in the upper-right corner of the explorer.
 
+The button is disabled if no resource group is available to you in the current
+project, or if the folder's storage host has no SFTP resource group.
+
 ![](../images/folder_explorer.webp)
 
 You can see the SSH / SFTP connection dialog. And a new SFTP session will be created
@@ -408,9 +427,10 @@ refer to [managing user's SSH keypair](#user-ssh-keypair-management).
 
 ## Pipeline folders
 
-This tab shows the list of folders that are automatically created when executing a
-pipeline in FastTrack. When a pipeline is created, a new folder is created and mounted
-under `/pipeline` for each instance of work (computing session).
+Pipeline folders are created automatically when you run a pipeline in FastTrack.
+When a pipeline is created, a new folder is created and mounted under `/pipeline`
+for each instance of work (computing session). To list these folders, set the
+**Usage Mode** filter on the Data page to **Pipeline**.
 
 <a id="automount-folder"></a>
 
@@ -438,7 +458,11 @@ For more detailed information on the usage of auto-mounted folders, refer to
 ## Models
 
 
-The Models tab facilitates straightforward model serving.
-You can store the necessary data, including input data for [model serving](#model-serving) and training data, in the model folder.
+Model folders hold the data needed for [model serving](#model-serving), including input data and training data.
+To list them, set the **Usage Mode** filter on the Data page to **Models**. This value is available when model folders are enabled.
 
 ![](../images/models.webp)
+
+Click the `Deploy as Service` button of a model folder to deploy it with a deployment preset, without a separate configuration file. For details, see [Quick deployment](#quick-deploy).
+
+If the current project has no resource group that sessions or deployments can use, the button is disabled. Resource groups used only for SFTP do not count.
