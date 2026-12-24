@@ -485,6 +485,19 @@ describe('ChatCard request keys', () => {
     },
   );
 
+  it('starts without a stored token when the agent before had its own key', async () => {
+    mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
+    await renderPanel({
+      agentId: 'agent',
+      deploymentId: 'deployment',
+      apiKey: 'stored-token',
+    });
+
+    await userEvent.click(screen.getByText('choose agent'));
+
+    expect(mockOnUpdateChat.mock.calls[0][0].provider.apiKey).toBe('');
+  });
+
   it('shows the answer of a custom endpoint that rejects its own key', async () => {
     mockBinding = { endpoint_id: 'deployment', endpoint_token: 'agent-key' };
     await renderPanel({

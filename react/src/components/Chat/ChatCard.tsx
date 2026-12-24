@@ -551,7 +551,10 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
                 basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
                 // The key of an agent is read from the binding, never stored.
-                apiKey: keepsAddress ? undefined : '',
+                apiKey:
+                  keepsAddress && !agentEndpoint?.endpoint_token
+                    ? undefined
+                    : '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
