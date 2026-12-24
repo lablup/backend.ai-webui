@@ -102,7 +102,7 @@ export const resolveRegistrableDomain = (
     write(value, `domain=${candidate}; `);
     if (!has(value)) return false;
     // On a host that is itself a public suffix the browser stores a host-only
-    // cookie instead (RFC 6265, 5.3 step 5), which a host-only write replaces.
+    // cookie instead (RFC 6265bis), which only a host-only write replaces.
     write(`${value}h`, '');
     const isDomainCookie = has(value);
     write('', 'max-age=0; ');
