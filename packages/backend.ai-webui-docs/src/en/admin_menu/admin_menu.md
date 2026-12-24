@@ -1628,6 +1628,9 @@ service without stopping it. In this case, you can disable the Schedulable
 status of the Agent from the **Settings** button in the Agent Info drawer. Then, you can block the
 creation of a new session while preserving the existing sessions on the Agent.
 
+The **Settings** button opens the **Agent Settings** dialog. In the same dialog, you can also move the agent
+to another resource group by changing the **Resource Group** field.
+
 ![](../images/agent_settings.webp)
 
 <a id="manage-resource-group"></a>
@@ -1640,16 +1643,14 @@ want to expose two types of GPUs to users separately, then you can group three
 V100 agents into one resource group, and the remaining two P100 agents into
 another resource group.
 
-Adding a specific agent to a specific resource group is not currently handled in
-the WebUI, and it can be done by editing agent config file from the installation
-location and restart the agent daemon. Management of the resource groups is
-possible in Resource Group tab of the Resource page.
+To change the resource group of an agent, see
+[Set schedulable status of agent nodes](#set-schedulable-status-of-agent-nodes). You can manage the
+resource groups themselves in the Resource Group tab of the Resource page.
 
 ![](../images/resource_group_page.webp)
 
 The **Active** and **Inactive** buttons above the list choose which resource groups are listed, and the
 property filter next to them narrows the list by **Name**, **Description**, **Public**, or **Default**.
-On managers that do not support combined filter conditions, only one condition can be applied at a time.
 
 The **Default** column marks the default resource group. At most one resource group carries the marker,
 and an agent that registers without a resolvable resource group name falls back to it.
@@ -1662,10 +1663,10 @@ action to change them, or select several resource groups and click **Add labels*
 Click a resource group's name to open its [detail drawer](#resource-group-detail-drawer), then use the
 **Edit Resource Group** action there to open the edit dialog. In the **Scheduler** field, you can choose
 the scheduling method for creating a compute session. Currently, there are four types: `FIFO`, `LIFO`,
-`DRF`, and `FAIR_SHARE`. `FIFO` and `LIFO` are scheduling methods creating the first- or the
+`DRF`, and `Fair Share`. `FIFO` and `LIFO` are scheduling methods creating the first- or the
 last-enqueued compute session in the job queue. `DRF` stands for Dominant Resource
 Fairness, and it aims to provide resources as fair as possible for each user.
-`FAIR_SHARE` allocates compute resources based on historical usage patterns. For
+`Fair Share` allocates compute resources based on historical usage patterns. For
 more details, refer to the [Fair Share Scheduler](#fair-share-scheduler) section.
 You can deactivate a resource group by turning off **Active**. Click **Save** to apply your changes.
 
@@ -1688,9 +1689,9 @@ The resource group edit dialog contains the following additional fields:
   but it stays visible to administrators. Enabling it does not widen access by itself — which domains,
   projects, and keypairs can use the resource group is decided by their respective association
   settings.
-- **Pending timeout**:
+- **Pending Timeout**:
   A compute session will be canceled if it stays `PENDING` status for longer
-  than the Pending timeout. When you wish to prevent a session from remaining
+  than the Pending Timeout. When you wish to prevent a session from remaining
   PENDING indefinitely, set this time. Set this value to zero (0) if you do not
   want to apply the pending timeout feature.
 - **Retries to skip pending session**:
@@ -1705,6 +1706,22 @@ Likewise other creating options, you cannot create a resource group with the nam
 that already exists, since name is the key value.
 
 ![=520px](../images/create_resource_group.webp)
+
+<a id="delete-resource-group"></a>
+
+### Delete a resource group
+
+Only an inactive resource group can be deleted.
+
+1. Click the **Deactivate** action in the row of the resource group and confirm. You can undo this with the
+   **Activate** action in the **Inactive** list.
+2. Click the **Inactive** button above the list.
+3. Click the **Delete** action in the row of the resource group.
+4. Type the name of the resource group to confirm, then click **Delete**.
+
+:::danger
+Deleting a resource group is irreversible.
+:::
 
 <a id="resource-group-detail-drawer"></a>
 
@@ -1732,7 +1749,7 @@ The **Default Deployment Options** tab holds **Handler Options** only.
 Settings that apply the same way to a set of resource groups can be changed in one pass:
 
 1. Select the resource groups with the row checkboxes. (The checkboxes are available to superadmins.)
-2. A selection count appears in the toolbar. Click the **Bulk Edit** (gear) button next to it.
+2. A selection count appears in the toolbar. Click the **Bulk Edit** (pencil) button next to it.
 3. The **Bulk Edit Resource Groups** dialog opens.
 
 ![=520px](../images/bulk_edit_resource_groups_modal.webp)
@@ -1751,7 +1768,7 @@ Resource groups you did not select keep their existing proxy assignments in eith
 
 ## Storages
 
-On STORAGES tab, you can see what kind of mount volumes (usually NFS) exist.
+On the Storages tab, you can see what kind of mount volumes (usually NFS) exist.
 Backend.AI provides per-user/per-project quota setting on storage that supports quota management.
 By using this feature, admin can easily manage and monitor the exact amount of storage usage for each user and project based folder.
 
@@ -1778,8 +1795,8 @@ The drawer contains the following tabs:
 - **User Folder Permissions**: View and manage the permissions that apply to user
   folders on the host. User folder permissions are determined by the keypair
   resource policy linked to a user's main access key.
-- **Capacity**: Configure per-user and per-project storage quotas, and view the
-  host's usage and capabilities. This tab is unavailable for storage hosts that do not support quota configuration.
+- **Capacity**: Configure per-user and per-project storage quotas. For a storage host that does not
+  support quotas, this tab only shows a message that says so.
 
 <a id="project-folder-permission"></a>
 
@@ -1794,7 +1811,9 @@ Project folder permissions consist of permissions for the current domain and per
 
 In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain's permissions by default.
 
-You can select multiple rows (using the row checkboxes) in the Domains, Projects, or User Folder Permissions tables to compare their permission sets side by side. With rows selected, click **Edit Permissions** to open the bulk edit modal, which applies the chosen permission set to all selected entities at once. The modal opens with all permissions selected by default, and saving overwrites the selected entities' permissions with exactly the set you choose.
+To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
+
+In the Projects table, you can also edit several projects at once: select them with the row checkboxes and click **Edit Permissions**. When more than one project is selected, the modal opens with all permissions selected, and saving overwrites the permissions of every selected project with exactly the set you choose.
 
 <a id="user-folder-permission"></a>
 
@@ -1804,8 +1823,8 @@ User folder permissions are the permissions configured in the keypair resource p
 to one person, add a **User** condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
-resulting filter tag displays the user's email address. The **Assigned Keypairs** column shows the user's
-main access key; it is only shown while a user is selected. Picking another user replaces the existing
+resulting filter tag displays the user's email address. The **Assigned Keypairs** column then lists the
+user's keypairs that use each policy, with the main access key marked at the top. Picking another user replaces the existing
 condition instead of adding a second one.
 
 ![](../images/user_folder_permission_tab.webp)
@@ -1815,10 +1834,9 @@ condition instead of adding a second one.
 
 #### Quota settings
 
-Please remind that quota setting is only available in storage that provides quota setting
-(e.g. XFS, CephFS, NetApp, Purestorage, etc.). Although you can see the usage of storage
-in the Capacity tab regardless of storage, you cannot configure the quota which doesn't
-support quota configuration internally.
+Please note that quota setting is only available in storage that provides quota setting
+(e.g. XFS, CephFS, NetApp, Purestorage, etc.). The usage of the storage host is shown at the top
+of the drawer, whether or not the host supports quotas.
 
 <a id="set-user-quota"></a>
 
@@ -1853,20 +1871,32 @@ the picture below. The rest are the same.
 
 #### Unset quota
 
-We also provides the feature to unset the quota. Please remind that after removing the quota setting, quota will automatically follows
-user or project default quota, which cannot be set in WebUI. If you want to change the default quota setting, you may need to access to admin-only page.
-By Clicking `Unset` button in the Quota Scope ID column, the small snackbar message will show up and confirm whether you really want to delete the current quota setting.
-If you click `OK` button in the snackbar message, then it will delete the quota setting and automatically reset the quota follows to corresponding quota,
-which depends on the quota type(user / project).
+You can also unset the quota. Click the `Unset` button in the Quota Scope ID column and confirm. The quota
+setting is deleted, and the user or project uses the default quota again. The default quota is the
+**Max Folder Size** of the [user resource policy](#user-resource-policy) or the
+[project resource policy](#project-resource-policy).
 
 ![](../images/unset_quota.webp)
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
-If there's no config per user/project, then corresponding values in the user/project resource policy will be set as
-a default value. For example, If no hard limit value for quota is set, `max_vfolder_size` value in the resource policy
+If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
 is used as the default value.
 :::
+
+<a id="admin-storage-folders"></a>
+
+## Manage storage folders of all projects
+
+Select **Data** from the admin sidebar menu to see the storage folders of every user and project in the cluster.
+The Data page of the user console lists only the folders you can access in your projects.
+
+The folders are listed in the **Active**, **Trash**, and **Permanently Deleted** tabs. To find a folder, use the
+property filter, for example with **Name**, **Location**, or **Status**. You can move folders to the trash,
+and restore or permanently delete the folders in the trash. For what each action does, refer to the
+[Data page](#vfolders) chapter.
+
+You cannot create a deployment from this page. Use the Data page of the project instead.
 
 <a id="system-settings"></a>
 
@@ -1976,7 +2006,7 @@ The values in the scheduler setting are the defaults to use when there is no sch
 setting in each [resource group](#scheduling-methods). If there is a resource
 group-specific setting, this value will be ignored.
 
-Currently supported scheduling methods include `FIFO`, `LIFO`, and `DRF`.
+Currently supported scheduling methods include `FIFO`, `LIFO`, `DRF`, and `Fair Share`.
 Each method of scheduling is exactly the same as the [scheduling methods](#scheduling-methods) above.
 Scheduler options include session creation retries. Session creation retries refers to the number
 of retries to create a session if it fails. If the session cannot be created within the trials,
@@ -2051,7 +2081,8 @@ message below it is optional; readers see it when they expand the banner. You wr
 
 The footer holds four actions:
 
-- **Publish**: Saves the announcement and makes the banner visible to every user.
+- **Publish**: Saves the announcement and makes the banner visible to every user. Other users see the
+  change after they reload the page.
 - **Save as Draft**: An option in the **Publish** menu. It saves the announcement without showing it to
   users, and the dialog marks a saved draft as a **Draft**.
 - **Cancel**: Closes the dialog without saving.
@@ -2099,9 +2130,13 @@ addresses are stored as observed.
 
 ## Detailed information
 
-In Information page, you can see several detailed information and status of each feature.
-To see Manager version and API version, check the Core panel. To see whether each component
-for Backend.AI is compatible or not, check the Component panel.
+The Information page shows the details of the Backend.AI installation:
+
+- **Core**: The Manager version and the API version.
+- **Security**: Whether the default administrator account has been changed, and whether the connection
+  uses SSL.
+- **Component**: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.
+- **License**: Whether the license is valid, with its type, licensee, key, and expiration date.
 
 :::note
 This page is only for showing current information.
@@ -2128,6 +2163,41 @@ filter next to them narrows the list by **Name**, **Resource Policy**, **Project
 The **Modified At** and **Status** columns are hidden by default and can be shown using the
 column-settings gear button (⚙) below the table, next to the pagination controls. **Status** shows whether a project is
 **Active** or **Inactive**. Your column choices are persisted per browser across sessions.
+
+<a id="create-and-edit-projects"></a>
+
+### Create and edit projects
+
+Click **Create Project** to create a project, or the **Edit** action in a project's row to change it. The dialog
+contains the following fields:
+
+- **Name** and **Description**: The name and an optional description of the project.
+- **Resource Policy**: The [project resource policy](#project-resource-policy) applied to the project.
+- **Allowed Resource Groups**: The resource groups in which the project's members can create sessions.
+- **Allowed Folder Hosts**: The storage hosts the project can use for its folders.
+- **Max allowed** resources: The maximum amount of each resource type the project can use.
+- **Container Registry for Image Commit**: The registry and the registry project in which the images that
+  users commit from their sessions are stored.
+- **Is Active?**: Whether the project is active.
+
+To change the resource policy of several projects at once, select them with the row checkboxes and click
+**Bulk Edit**.
+
+<a id="purge-projects"></a>
+
+### Deactivate and purge projects
+
+Click the **Deactivate** action in a project's row to deactivate the project. You can activate it again with the
+**Activate** action in the **Inactive** list.
+
+To remove a project permanently, deactivate it first. Then click **Inactive** above the list, click the
+**Purge** action in the project's row, and type the project name to confirm.
+
+:::danger
+Purging a project is irreversible.
+:::
+
+Model Store projects cannot be edited, deactivated, or purged from this page.
 
 <a id="set-project-admin"></a>
 
@@ -2214,7 +2284,7 @@ The **Branding** page lets superadmins customize the visual identity of the WebU
 
 ![](../images/branding_page.webp)
 
-Your edits on this page are a draft: use `Preview` to check them, then click `Apply` to save the theme and apply it to every user.
+Your edits on this page are a draft: use `Preview` to check them, then click `Apply` to save the theme and apply it to every user in the domain.
 
 The toolbar provides:
 
