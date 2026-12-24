@@ -533,7 +533,7 @@
     "SessionIdMasked": "숨김 - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI 로그인",
     "VerificationCode": "확인 코드",
-    "VerificationCodeUnavailable": "브라우저는 HTTPS 또는 localhost에서만 확인 코드를 계산할 수 있어, 이 페이지에서는 세션을 전달할 수 없습니다. HTTPS로 WebUI를 열어 로그인을 다시 시작하거나(bai-agent login --webui https://…), 아래 안내대로 세션 ID를 CLI에 붙여넣으세요."
+    "VerificationCodeUnavailable": "브라우저는 HTTPS 또는 localhost에서만 확인 코드를 계산할 수 있어, 이 페이지에서는 세션을 전달할 수 없습니다. HTTPS로 WebUI를 열어 로그인을 다시 시작하거나(bai-agent login --endpoint … --webui https://…), 아래 안내대로 세션 ID를 CLI에 붙여넣으세요."
   },
   "clientIpMasking": {
     "ClientIpMasking": "클라이언트 IP 마스킹",

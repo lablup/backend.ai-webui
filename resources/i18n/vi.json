@@ -533,7 +533,7 @@
     "SessionIdMasked": "Đã ẩn - {{masked}}",
     "Title": "Đăng nhập Backend.AI WebUI Agent CLI",
     "VerificationCode": "Mã xác minh",
-    "VerificationCodeUnavailable": "Trình duyệt chỉ tính mã xác minh trên HTTPS hoặc localhost, nên trang này không thể chuyển giao phiên. Hãy mở WebUI qua HTTPS và bắt đầu đăng nhập lại (bai-agent login --webui https://…), hoặc dán ID phiên vào CLI như hướng dẫn bên dưới."
+    "VerificationCodeUnavailable": "Trình duyệt chỉ tính mã xác minh trên HTTPS hoặc localhost, nên trang này không thể chuyển giao phiên. Hãy mở WebUI qua HTTPS và bắt đầu đăng nhập lại (bai-agent login --endpoint … --webui https://…), hoặc dán ID phiên vào CLI như hướng dẫn bên dưới."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Che IP máy khách",

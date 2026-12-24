@@ -533,7 +533,7 @@
     "SessionIdMasked": "Tersembunyi - {{masked}}",
     "Title": "Log masuk Backend.AI WebUI Agent CLI",
     "VerificationCode": "Kod pengesahan",
-    "VerificationCodeUnavailable": "Pelayar hanya mengira kod pengesahan pada HTTPS atau localhost, jadi halaman ini tidak dapat menyerahkan sesi. Buka WebUI melalui HTTPS dan mulakan log masuk semula (bai-agent login --webui https://…), atau tampal ID sesi ke dalam CLI seperti yang ditunjukkan di bawah."
+    "VerificationCodeUnavailable": "Pelayar hanya mengira kod pengesahan pada HTTPS atau localhost, jadi halaman ini tidak dapat menyerahkan sesi. Buka WebUI melalui HTTPS dan mulakan log masuk semula (bai-agent login --endpoint … --webui https://…), atau tampal ID sesi ke dalam CLI seperti yang ditunjukkan di bawah."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Penyamaran IP Klien",

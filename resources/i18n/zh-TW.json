@@ -533,7 +533,7 @@
     "SessionIdMasked": "已隱藏 - {{masked}}",
     "Title": "登入 Backend.AI WebUI Agent CLI",
     "VerificationCode": "驗證碼",
-    "VerificationCodeUnavailable": "瀏覽器僅在 HTTPS 或 localhost 上計算驗證碼，因此無法從此頁面移交工作階段。請透過 HTTPS 開啟 WebUI 並重新開始登入（bai-agent login --webui https://…），或依照下方說明將工作階段 ID 貼到 CLI。"
+    "VerificationCodeUnavailable": "瀏覽器僅在 HTTPS 或 localhost 上計算驗證碼，因此無法從此頁面移交工作階段。請透過 HTTPS 開啟 WebUI 並重新開始登入（bai-agent login --endpoint … --webui https://…），或依照下方說明將工作階段 ID 貼到 CLI。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "用戶端 IP 遮罩",
