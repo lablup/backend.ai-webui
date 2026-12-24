@@ -158,17 +158,26 @@ export const MOCK_MODEL_CARD_SINGLE_PRESET = {
 // ModelStoreListPageV2Query mock factory functions
 // ─────────────────────────────────────────────────────────────────────────────
 
+const modelStoreProjectWithCard = (node: Record<string, any>) => ({
+  scopedProjectsV2: {
+    edges: [
+      {
+        node: {
+          __typename: 'ProjectV2',
+          id: btoa('ProjectV2:00000000-0000-0000-0000-0000000000aa'),
+          modelCards: { count: 1, edges: [{ node }] },
+        },
+      },
+    ],
+  },
+});
+
 /**
  * Returns a model card list with a single model card that has multiple presets
  * (2 presets across 2 runtime variants). Used for Groups A and C scenarios.
  */
 export function modelStoreListWithMultiPresetsMock() {
-  return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_WITH_MULTI_PRESETS }],
-    },
-  });
+  return () => modelStoreProjectWithCard(MOCK_MODEL_CARD_WITH_MULTI_PRESETS);
 }
 
 /**
@@ -176,12 +185,7 @@ export function modelStoreListWithMultiPresetsMock() {
  * Used for Group B (no presets) scenarios.
  */
 export function modelStoreListWithNoPresetsMock() {
-  return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_NO_PRESETS }],
-    },
-  });
+  return () => modelStoreProjectWithCard(MOCK_MODEL_CARD_NO_PRESETS);
 }
 
 /**
@@ -189,12 +193,7 @@ export function modelStoreListWithNoPresetsMock() {
  * Used for Group D (auto-deploy) scenarios.
  */
 export function modelStoreListWithSinglePresetMock() {
-  return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_SINGLE_PRESET }],
-    },
-  });
+  return () => modelStoreProjectWithCard(MOCK_MODEL_CARD_SINGLE_PRESET);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
