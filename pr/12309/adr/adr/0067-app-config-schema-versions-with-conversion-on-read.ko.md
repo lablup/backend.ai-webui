@@ -69,15 +69,16 @@ flowchart LR
 
 - **Read points**: `readAppConfigDocument`는 `useMyAppConfig`와 account settings가 읽는 `readableAppConfigState`, `useScopedAppConfig`, login page가 쓰는 `fetchPublicDomainConfigOnce`, 로그인 때의 `readDomainWebUISettings`에서 실행된다. 다른 방법으로 app config 문서를 읽는 코드도 이 함수를 부른다.
 - **Stored copy**: `myAppConfigState`와 Relay store는 문서를 저장된 그대로 가지며, 쓰기는 그 위에서 만들어진다.
-- **Rollback and replay**: version이 바뀐 sub-key는 통째로 rollback하거나 다시 적용한다(`changedPaths`). 그래서 두 모양의 key가 섞이지 않는다. 그 사이 더 새로운 WebUI가 저장한 sub-key에 대한 보내지 않은 변경은 reload가 버린다.
-- **Write**: `updateAppConfigDocument`는 변경이 속한 sub-key를 변환하고, 변경을 적용하고, version을 기록한다. 나머지 sub-key는 저장된 그대로 돌려보낸다.
+- **Rollback and replay**: version이 바뀐 sub-key와 서버가 다른 version으로 가진 sub-key는 통째로 rollback하거나 다시 적용한다(`changedPaths`, `replayPaths`). 그래서 두 모양의 key가 섞이지 않는다. 그 사이 더 새로운 WebUI가 저장한 sub-key에 대한 보내지 않은 변경은 reload가 버리고, 대기 중이던 그 sub-key의 저장은 reject한다.
+- **Write**: `updateAppConfigDocument`는 변경이 속한 sub-key를 변환하고, 변경을 적용하고, version을 기록한다. sub-key 전체를 바꾸는 updater는 `schemaVersion`이 없는 값을 받으므로, 남길 것이 없으면 sub-key를 지운다. 나머지 sub-key는 저장된 그대로 돌려보낸다.
 - **No write without a save**: 읽기는 mutation을 보내지 않는다. 그래서 scope를 쓸 수 없는 사용자는 아무것도 보내지 않고, act-as 탭은 page를 여는 것만으로 대상의 문서를 변환하지 않는다.
 
 ### 4. 변환할 수 없는 sub-key
 
 - **Cause**: migration이 throw했거나 객체를 돌려주지 않았거나, `schemaVersion`이 양의 정수가 아니다.
 - **Result**: 읽는 코드는 `undefined`를 받고, 아무것도 저장하지 않은 계정에 보여 주는 기본값을 보여 준다. 그 sub-key의 다음 저장은 빈 값에서 시작해 저장된 값을 교체한다.
-- **Automatic writes**: `useSessionHistoryStore`는 이 브라우저의 옛 세션 기록을 스스로 올린다. 이런 sub-key에 migration을 더할 때는 그 쓰는 코드가 먼저 `readableAppConfigState.issues`를 검사하게 해서, 사용자의 저장만 저장된 값을 교체하게 한다.
+- **Automatic writes**: `useSessionHistoryStore`는 이 브라우저의 옛 세션 기록을 스스로 올린다. 이런 sub-key에 migration을 더할 때는 그 쓰는 코드가 먼저 `readableAppConfigState.issues`를 검사하게 해서, 사용자의 저장만 저장된 값을 교체하게 한다. `startAccountUserSettingsSync`는 계정에 설정이 없을 때만 이 브라우저의 옛 설정(version 1)을 올린다. 먼저 변환하고, 변환에 실패하면 아무것도 저장하지 않고 local 값을 남긴다.
+- **Tours**: tour를 닫는 것은 `settings`의 저장이 아니다. `settings`를 변환할 수 없거나 더 새로운 WebUI가 저장했으면 모든 tour를 이미 연 것으로 읽고, tour를 닫아도 아무것도 쓰지 않는다.
 - **Notice**: `AppConfigReadIssueNotifier`가 page load마다 sub-key 이름을 담은 경고를 하나 보여 주고 error를 log에 남긴다. `userConfig`는 모든 사용자에게 알린다. 나머지 두 문서는 저장하는 page가 superadmin에게만 있으므로 superadmin에게만 알린다.
 
 ### 5. 더 새로운 WebUI가 저장한 sub-key
