@@ -10,6 +10,7 @@
  */
 import { RelayEnvironment } from '../RelayEnvironment';
 import { loginSessionAuthMyUserQuery } from '../__generated__/loginSessionAuthMyUserQuery.graphql';
+import { recordSTokenLogin } from '../hooks/useSToken';
 import {
   fetchAndParseConfig,
   fetchAppConfigOnce,
@@ -536,6 +537,7 @@ export async function tokenLogin(
  *     signed-out sessions on this device
  *   - persist the resolved API endpoint into `localStorage` so the next
  *     cold start can re-use it
+ *   - on an http page, record which sToken logged in last (ADR 0065)
  *   - mark the client `ready` so `useLoginOrchestration` short-circuits on
  *     subsequent mounts within the same page load
  *
@@ -548,7 +550,11 @@ export async function tokenLogin(
  * non-authenticated paths (e.g. an already-logged-in session refresh) where
  * the credential-cleanup side effect would be incorrect.
  */
-export function persistPostLoginState(client: any): void {
+export function persistPostLoginState(
+  client: any,
+  sToken: string | null,
+): void {
+  if (sToken) recordSTokenLogin(sToken);
   localStorage.removeItem('backendaiwebui.login.api_key');
   localStorage.removeItem('backendaiwebui.login.secret_key');
   localStorage.removeItem('backendaiwebui.login.user_id');

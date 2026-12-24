@@ -2,6 +2,8 @@
 
 > [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) section 1의 launcher route 행과 section 4의 "Launcher routes" 항목을 대체한다. ADR 0022의 나머지는 그대로 유효하다.
 
+> [ADR 0065](0065-launcher-token-storage-on-http-pages.ko.md)이 http page에서 token을 저장하는 곳(section 3과 대안과 기각 사유의 sessionStorage 항목)을 대체하며, 그 reader는 `readSTokenOnReload()`다. https page는 이 ADR을 따른다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.

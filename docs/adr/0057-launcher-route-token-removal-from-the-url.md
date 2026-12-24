@@ -2,6 +2,8 @@
 
 > Replaces the launcher-route rows of [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) section 1 and its section 4 "Launcher routes" bullet. The rest of ADR 0022 stays in force.
 
+> [ADR 0065](0065-launcher-token-storage-on-http-pages.md) replaces where the token is stored on an http page (section 3, and the sessionStorage row of Rejected alternatives); its reader is `readSTokenOnReload()`. https pages follow this ADR.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.

@@ -67,6 +67,10 @@ export const useSToken = (): [
 };
 
 const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
+// On http pages only (ADR 0065): this tab's copy of the token, and the
+// fingerprint of the browser's last sToken login, which a logout clears.
+const TOKEN_COPY_KEY = 'backendaiwebui.launcher_stoken';
+const LAST_LOGIN_KEY = 'backendaiwebui.login.stoken_fingerprint';
 
 // FNV-1a: a short fingerprint, so history.state never holds the token itself.
 const fingerprint = (token: string) => {
@@ -90,25 +94,61 @@ const readSTokenCookie = () => {
   }
 };
 
+// A full or blocked storage must not stop the login; only a reload then has no
+// token. Opening a blocked storage throws too, so it happens inside the `try`.
+const writeQuietly = (
+  openStorage: () => Storage,
+  key: string,
+  value: string,
+) => {
+  try {
+    const storage = openStorage();
+    // First, so a write that fails leaves no older value.
+    storage.removeItem(key);
+    storage.setItem(key, value);
+  } catch {
+    return;
+  }
+};
+
+/** Called after a successful sToken login; an http page cannot store the login cookie. */
+export const recordSTokenLogin = (sToken: string) => {
+  if (window.location.protocol !== 'http:') return;
+  writeQuietly(() => localStorage, LAST_LOGIN_KEY, fingerprint(sToken));
+};
+
+const readSTokenCopy = () => {
+  try {
+    const copy = sessionStorage.getItem(TOKEN_COPY_KEY);
+    return copy && fingerprint(copy) === localStorage.getItem(LAST_LOGIN_KEY)
+      ? copy
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
- * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
- * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.
+ * The stored sToken (sessionStorage on http, else the cookie), but only on a
+ * reload or Back/Forward of a history entry whose URL carried that same token
+ * (marked by `useLauncherSToken`); `null` otherwise.
  */
-export const readSTokenCookieOnReload = (): string | null => {
+export const readSTokenOnReload = (): string | null => {
   const navigation = performance.getEntriesByType('navigation')[0] as
     PerformanceNavigationTiming | undefined;
   if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
     return null;
   }
   const marked = window.history.state?.[HISTORY_STATE_KEY];
-  const token = readSTokenCookie();
+  const token = readSTokenCopy() ?? readSTokenCookie();
   return marked && token && fingerprint(token) === marked ? token : null;
 };
 
 /**
  * The launcher routes' token (ADR 0057): read once from the URL, or on a reload
- * from the login cookie. Once the URL no longer carries it, the history entry
- * is marked with its fingerprint so a reload of this entry can read it back.
+ * from the login cookie (sessionStorage on http). Once the URL no longer carries
+ * it, the history entry is marked with its fingerprint so a reload of this entry
+ * can read it back.
  */
 export const useLauncherSToken = (): [
   string | null,
@@ -116,7 +156,7 @@ export const useLauncherSToken = (): [
 ] => {
   'use memo';
   const [urlSToken, setSToken] = useSToken();
-  const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+  const [sToken] = useState(() => urlSToken ?? readSTokenOnReload());
   // Changes on every router navigation, each of which overwrites history.state.
   const { key: locationKey } = useLocation();
 
@@ -127,6 +167,14 @@ export const useLauncherSToken = (): [
       '',
     );
   }, [sToken, urlSToken, locationKey]);
+
+  useEffect(() => {
+    if (!sToken || urlSToken) return;
+    if (window.location.protocol !== 'http:') return;
+    // Browsers store the boundary's `Secure` cookie on http://localhost.
+    if (readSTokenCookie() === sToken) return;
+    writeQuietly(() => sessionStorage, TOKEN_COPY_KEY, sToken);
+  }, [sToken, urlSToken]);
 
   return [sToken, setSToken];
 };
