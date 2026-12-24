@@ -245,7 +245,7 @@ const AIAgentPage: React.FC = () => {
                   };
                   const binding = getEndpointBinding(agent.id);
                   if (binding?.endpoint_id) {
-                    searchParams.endpointId = binding.endpoint_id;
+                    searchParams.deploymentId = binding.endpoint_id;
                   }
                   webuiNavigate({
                     pathname: buildProjectPath('chat'),
