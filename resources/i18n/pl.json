@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Zacznij tylko wtedy, gdy aplikacja jest już uruchomiona",
       "AppMustBeRunDialog": "Ta aplikacja jest dostępna i używana tylko wtedy, gdy jest już uruchomiona przez terminal. Jeśli nie, zostaniesz przekierowany na stronę błędu, która pojawia się, gdy aplikacja nie jest uruchomiona.",
       "ConfirmAndRun": "Sprawdziłem i zacznę",
+      "CouldNotConnectToApp": "Nie udało się połączyć z aplikacją. Sprawdź połączenie sieciowe. Jeśli trwa commit obrazu dla tej sesji, spróbuj ponownie po jego zakończeniu.",
       "FailedToStartAppService": "Nie udało się uruchomić usługi aplikacji.",
       "LaunchingApp": "Uruchamianie aplikacji {{appName}}.",
       "OpenVSCodeRemote": "Otwórz lokalny kod Visual Studio",
       "Prepared": "Przygotowany",
+      "ServerDidNotRespond": "Serwer nie odpowiedział (HTTP {{status}}). Jeśli trwa commit obrazu dla tej sesji, spróbuj ponownie po jego zakończeniu.",
+      "ServerDidNotRespondInTime": "Serwer nie odpowiedział na czas. Jeśli trwa commit obrazu dla tej sesji, spróbuj ponownie po jego zakończeniu.",
       "SessionNotAccessible": "Ta sesja jest niedostępna przy obecnym access key. Mogła zostać zakończona lub utworzona przy użyciu innego access key. Przełącz się na access key będący właścicielem sesji albo utwórz nową sesję.",
       "TCPConnection": "Połączenie TCP"
     },
