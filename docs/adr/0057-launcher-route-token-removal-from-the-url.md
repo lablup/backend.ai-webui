@@ -1,6 +1,6 @@
 # 0057 — Launcher route token removal from the URL
 
-> Replaces the launcher-route rows of [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) section 1 and its section 4 "Launcher routes" bullet. The rest of ADR 0022 stays in force.
+> Replaces the launcher-route rows of [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) section 1 and its section 4 "Launcher routes" bullet. Section 3 below also ends the cookie of ADR 0022 section 5 earlier than the browser session. The rest of ADR 0022 stays in force.
 
 ## Summary
 

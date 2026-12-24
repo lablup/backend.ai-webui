@@ -1,6 +1,6 @@
 # 0057 — Launcher route token removal from the URL
 
-> [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) section 1의 launcher route 행과 section 4의 "Launcher routes" 항목을 대체한다. ADR 0022의 나머지는 그대로 유효하다.
+> [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) section 1의 launcher route 행과 section 4의 "Launcher routes" 항목을 대체한다. 또 아래 section 3은 ADR 0022 section 5의 cookie를 browser session보다 먼저 끝낸다. ADR 0022의 나머지는 그대로 유효하다.
 
 ## Summary
 
