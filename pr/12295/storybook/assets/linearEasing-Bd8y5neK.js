@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){return Math.max(2,Math.ceil(e/1e3*r)+1)}function n(e,n){let r=t(e),i=[];for(let t=0;t<r;t++){let a=n(t/(r-1)*e);i.push(String(Math.round(a*1e4)/1e4))}return`linear(${i.join(`, `)})`}var r;function i(){return(i=e((()=>{r=60})))()}export{n,t as r,i as t};
