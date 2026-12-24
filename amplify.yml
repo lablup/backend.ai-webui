@@ -167,18 +167,19 @@ applications:
             # so the worktree path is simply
             # `.docs-archive/<sanitized-ref>`.
             #
-            # ARCHIVE_REFS is derived DIRECTLY from the config's
-            # `versions:` block (FR-3255) — every `ref: docs-archive/X.Y`
-            # line — so adding a minor to `docs-toolkit.config.yaml`
-            # (which the `docs-version-pdftag-pr.yml` release automation
-            # now does automatically) is picked up here with ZERO
-            # lockstep edits. The `^\s*ref:` anchor matches only real
+            # `site-versions.mjs resolve` first rewrites that block in this
+            # checkout from the release tags and the docs-archive branches
+            # (ADR 0070); a failure there fails the build, and Amplify keeps
+            # serving the previous one. ARCHIVE_REFS is then derived DIRECTLY
+            # from the block (FR-3255) — every `ref: docs-archive/X.Y` line —
+            # so a new minor needs no edit here. The `^\s*ref:` anchor matches only real
             # archive-branch refs, never the `docs-archive/…` mentions
             # in the surrounding config comments. The
             # `${ARR[@]+"${ARR[@]}"}` expansion is empty-array-safe under
             # `set -u` (older bash errors on a bare `"${ARR[@]}"`).
             - |
               set -euo pipefail
+              node scripts/site-versions.mjs resolve
               mapfile -t ARCHIVE_REFS < <(
                 grep -oE '^[[:space:]]*ref:[[:space:]]*docs-archive/[0-9]+\.[0-9]+[[:space:]]*$' \
                   docs-toolkit.config.yaml \
@@ -217,10 +218,10 @@ applications:
                 # `git` operates on the enclosing repo regardless of
                 # cwd — this works even though cwd is a subdirectory
                 # of the workspace root.
-                git fetch --depth=1 origin "${ref}:${ref}" || {
-                  echo "WARNING: ${ref} not found on origin — skipping (toolkit will warn)"
-                  continue
-                }
+                # `resolve` listed only refs it saw on origin, so a failure
+                # here is an outage: fail rather than publish a site without
+                # this version.
+                git fetch --depth=1 origin "${ref}:${ref}"
                 git worktree add --detach "${worktree}" "${ref}"
                 bash "$PULL_IMAGES" "${worktree}"
               done
@@ -237,6 +238,8 @@ applications:
             # still run with strict default-on; only the Amplify overlay
             # path relaxes it.
             - pnpm --filter backend.ai-webui-docs exec docs-toolkit build:web --lang all --no-strict
+            # What this build was made from; docs-site-sync.yml reads it from the site.
+            - node scripts/site-versions.mjs record
       artifacts:
         # Path is relative to appRoot (this package). The toolkit
         # emits `dist/web/` under this package directory.

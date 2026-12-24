@@ -1,0 +1,62 @@
+# Keeps https://webui.docs.backend.ai equal to the repository (ADR 0070).
+#
+# Pushes to `main` and docs-archive-orphan-branch.yml already start a build.
+# This covers what they cannot see: a release whose files are attached
+# after it is published, a
+# webhook call that failed, and an Amplify build that failed. When the site
+# differs it requests one build and fails if the site has not caught up.
+name: docs-site-sync
+
+on:
+  workflow_run:
+    # package.yml attaches the web bundle, which marks a release (ADR 0070). `workflow_run` always runs main's copy of
+    # this file, so release branches need no copy.
+    workflows: ["Build and Release Packages"]
+    types: [completed]
+  schedule:
+    - cron: "43 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-site-sync:
+    # package.yml also runs by hand, as a dry run that attaches nothing.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'release' }}
+    # On the job, so that a skipped run never replaces a pending one.
+    concurrency:
+      group: docs-site-sync
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          install-args: "--filter backend.ai-webui-docs"
+
+      - name: Compare the site with the repository
+        id: check
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
+
+      - name: Request an Amplify build
+        if: ${{ steps.check.outputs.stale == 'true' }}
+        env:
+          WEBHOOK: ${{ secrets.AMPLIFY_DOCS_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::error::The AMPLIFY_DOCS_WEBHOOK_URL secret is not set."
+            exit 1
+          fi
+          # No retry: a request that timed out may have started a build.
+          curl -fsS -o /dev/null --max-time 30 \
+            -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'
+
+      - name: Wait until the site is current
+        if: ${{ steps.check.outputs.stale == 'true' }}
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check --wait-minutes 30
