@@ -61,6 +61,7 @@ sequenceDiagram
 ### 3. A reloaded document reads the login cookie
 
 - **Reader**: `react/src/hooks/useSToken.ts`의 `readSTokenCookieOnReload()`는 document의 `PerformanceNavigationTiming.type`이 `reload`나 `back_forward`이고 그 값의 fingerprint가 `history.state.baiSTokenFingerprint`와 같을 때만 `sToken` cookie를 decode한 값을 돌려준다. 그 밖에는 `null`을 돌려준다.
+- **http pages**: browser는 http page에서 boundary의 `Secure` cookie를 저장하지 않는다. `window.location.protocol`이 `http:`이면 `useLauncherSToken()`의 effect가 URL에서 token이 사라진 뒤, 곧 login이 성공한 뒤에 `sToken=<encodeURIComponent(sToken)>; path=/; SameSite=Lax`를 쓴다.
 - **Other launches**: browser 안의 모든 sToken login은 하나뿐인 `sToken` cookie를 덮어쓴다. 다른 token으로 launch한 tab을 새로고침하면 fingerprint가 달라 `null`을 받는다. 그래서 다른 launch의 token으로 login하거나 credential을 가져오는 일이 없다.
 - **Entries without a token**: URL에 token이 한 번도 없었던 history 항목에는 marker가 없다. 그래서 그 항목을 새로고침해도 cookie를 읽지 않는다.
 - **URL wins**: route는 URL에 token이 있으면 항상 그것을 먼저 쓴다. cookie는 URL에 token이 없을 때만 읽는다.
@@ -77,14 +78,14 @@ sequenceDiagram
 ## Consequences
 
 - **History exposure**: login이 성공한 뒤에는 launcher tab의 주소창과 history에 token이 남지 않는다.
-- **No new storage**: token은 이전과 같은 cookie에 있다. cookie를 읽을 수 있는 script는 이전에도 token을 읽을 수 있었다. `history.state`에는 32-bit fingerprint만 들어 있다.
+- **No new storage on https**: https page에서 token은 이전과 같은 cookie에 있다. http page에서는 browser가 전에 저장하지 않던 session cookie를 launcher route가 남긴다. cookie를 읽을 수 있는 script는 이전에도 token을 읽을 수 있었다. `history.state`에는 32-bit fingerprint만 들어 있다.
 - **Overwritten cookie**: 다른 launch가 cookie를 덮어쓴 뒤에는 이전 tab을 새로고침해도 token이 없다. 이때는 token 없는 launcher URL처럼 동작한다.
 - **Blocked cookie**: browser가 cookie를 저장하지 않으면 새로고침할 때 token이 없다. 예를 들어 cross-site iframe 안의 launcher에서 third-party cookie가 막힌 경우다. 이때 새로고침은 token 없는 launcher URL처럼 동작한다.
 - **Single-use tokens**: 새로고침은 token이 URL에 남아 있던 때와 마찬가지로 같은 token을 다시 보낸다. 발급처가 한 번만 받아 주는 token이라면 어느 쪽이든 새로고침에서 실패한다.
 
 ## 출처
 
-- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록).
+- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록), #12227(http page의 cookie).
 - 코드: `react/src/routes.tsx`(`/edu-applauncher`와 `/applauncher` route), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) (sToken login boundary).
 

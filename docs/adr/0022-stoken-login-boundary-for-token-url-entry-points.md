@@ -120,6 +120,7 @@ sequenceDiagram
 ### 5. Cookie format
 
 - **Cookie**: When `sToken` is non-empty, the boundary writes `sToken=<encodeURIComponent(sToken)>; path=/; Secure; SameSite=Lax` to `document.cookie` before it contacts the server. The cookie has no `Expires` or `Max-Age`, so it is a session cookie, and it is not `HttpOnly` because script writes it.
+- **http pages**: A browser does not store a `Secure` cookie that an http page writes. On the launcher routes `useLauncherSToken()` therefore writes the same cookie without `Secure` once the login has succeeded ([ADR 0057](0057-launcher-route-token-removal-from-the-url.md) section 3). The other sToken routes never read the cookie back, so on an http page they leave none.
 - **Purpose**: `token_login` sends the token in the request body. The cookie exists for manager-side hooks that read the token from a cookie.
 - **No removal**: The boundary does not delete the cookie after success or failure.
 
@@ -174,7 +175,7 @@ sequenceDiagram
 
 ## Sources
 
-- GitHub: #10802 (absorbed into this ADR, 2026-11-03).
+- GitHub: #10802 (absorbed into this ADR, 2026-11-03), #12227 (cookie on http pages).
 - Jira: FR-2616 (epic), FR-2618 (spec, PR #6828), FR-2628 (PR #6850), FR-2629 (PR #6851), FR-2630 (PR #6852), FR-2631 (PR #6853), FR-2632 (PR #6855), FR-2633 (PR #6856), FR-2626 (PR #6861), FR-2627 (PR #6864), FR-2639 (PR #6865), PR #6897 (TOTP and concurrent-session handling), FR-3128 (PR #7873, config bootstrap), FR-3763 (PR #9249, `/cli-login`).
 - Decided 2026-04-23.
 - Design record: formerly `.specs/draft-stoken-login-boundary/` (removed in #10802; see git history).

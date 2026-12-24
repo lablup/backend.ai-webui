@@ -120,6 +120,7 @@ sequenceDiagram
 ### 5. cookie 형식
 
 - **Cookie**: `sToken`이 비어 있지 않으면 boundary는 server에 접속하기 전에 `document.cookie`에 `sToken=<encodeURIComponent(sToken)>; path=/; Secure; SameSite=Lax`를 쓴다. 이 cookie에는 `Expires`도 `Max-Age`도 없으므로 session cookie다. script가 쓰는 cookie라서 `HttpOnly`도 아니다.
+- **http pages**: browser는 http page가 쓴 `Secure` cookie를 저장하지 않는다. 그래서 launcher route에서는 login이 성공한 뒤 `useLauncherSToken()`이 같은 cookie를 `Secure` 없이 쓴다([ADR 0057](0057-launcher-route-token-removal-from-the-url.ko.md) section 3). 다른 sToken route는 cookie를 다시 읽지 않으므로 http page에 cookie를 남기지 않는다.
 - **Purpose**: `token_login`은 token을 request body로 보낸다. cookie는 token을 cookie에서 읽는 manager 쪽 hook을 위해 있다.
 - **No removal**: boundary는 성공한 뒤에도 실패한 뒤에도 cookie를 지우지 않는다.
 
@@ -174,7 +175,7 @@ sequenceDiagram
 
 ## 출처
 
-- GitHub: #10802 (이 ADR로 흡수, 2026-11-03).
+- GitHub: #10802 (이 ADR로 흡수, 2026-11-03), #12227(http page의 cookie).
 - Jira: FR-2616 (epic), FR-2618 (spec, PR #6828), FR-2628 (PR #6850), FR-2629 (PR #6851), FR-2630 (PR #6852), FR-2631 (PR #6853), FR-2632 (PR #6855), FR-2633 (PR #6856), FR-2626 (PR #6861), FR-2627 (PR #6864), FR-2639 (PR #6865), PR #6897 (TOTP와 concurrent-session 처리), FR-3128 (PR #7873, config bootstrap), FR-3763 (PR #9249, `/cli-login`).
 - 결정일 2026-04-23.
 - 설계 기록: 예전 `.specs/draft-stoken-login-boundary/` (#10802에서 삭제, git history 참고).

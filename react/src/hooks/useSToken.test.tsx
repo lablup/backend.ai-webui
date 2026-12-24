@@ -13,6 +13,9 @@ import {
   RouterProvider,
 } from 'react-router-dom';
 
+// Exposed by Vitest's jsdom environment.
+declare const jsdom: { reconfigure: (settings: { url: string }) => void };
+
 const setNavigationType = (type: NavigationTimingType) => {
   // jsdom has no getEntriesByType, so vi.spyOn cannot wrap it.
   Object.defineProperty(performance, 'getEntriesByType', {
@@ -98,6 +101,37 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
     router.dispose();
     window.history.replaceState(null, '', '/');
   });
+
+  it.each([
+    ['http://webui.example/', ['sToken=a%2Fb; path=/; SameSite=Lax']],
+    ['https://webui.example/', []],
+  ])(
+    'after the login on %s, writes the cookies %j',
+    async (url, expectedWrites) => {
+      const originalUrl = window.location.href;
+      jsdom.reconfigure({ url });
+      const write = vi.spyOn(document, 'cookie', 'set');
+
+      const { result } = renderHook(() => useLauncherSToken(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <MemoryRouter>
+            <NuqsTestingAdapter searchParams={{ sToken: 'a/b' }}>
+              {children}
+            </NuqsTestingAdapter>
+          </MemoryRouter>
+        ),
+      });
+      expect(write).not.toHaveBeenCalled();
+      await act(() => result.current[1](null));
+      await waitFor(() => expect(window.history.state).not.toBeNull());
+
+      expect(write.mock.calls.map(([cookie]) => cookie)).toEqual(
+        expectedWrites,
+      );
+      document.cookie = 'sToken=; path=/; max-age=0';
+      jsdom.reconfigure({ url: originalUrl });
+    },
+  );
 
   it('ignores a cookie another launch overwrote', async () => {
     await launchAndClearUrl('token-of-user-a');

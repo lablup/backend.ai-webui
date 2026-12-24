@@ -61,6 +61,7 @@ sequenceDiagram
 ### 3. A reloaded document reads the login cookie
 
 - **Reader**: `readSTokenCookieOnReload()` in `react/src/hooks/useSToken.ts` returns the decoded value of the `sToken` cookie only when the document's `PerformanceNavigationTiming.type` is `reload` or `back_forward` and the fingerprint of that value equals `history.state.baiSTokenFingerprint`. It returns `null` otherwise.
+- **http pages**: On an http page the browser does not store the boundary's `Secure` cookie. When `window.location.protocol` is `http:`, an effect in `useLauncherSToken()` writes `sToken=<encodeURIComponent(sToken)>; path=/; SameSite=Lax` once the URL no longer carries the token, which is after a successful login.
 - **Other launches**: Every sToken login in the browser overwrites the single `sToken` cookie. A reload in a tab whose launch used another token finds a different fingerprint and gets `null`, so it never logs in or fetches credentials with another launch's token.
 - **Entries without a token**: A history entry whose URL never carried a token has no marker, so a reload of it never reads the cookie.
 - **URL wins**: A token in the URL is always used first. The cookie is read only when the URL has none.
@@ -77,14 +78,14 @@ sequenceDiagram
 ## Consequences
 
 - **History exposure**: The launcher tab's address bar and history no longer carry the token after a successful login.
-- **No new storage**: The token lives in the same cookie as before. A script that can read the cookie could already read the token. `history.state` holds only the 32-bit fingerprint.
+- **No new storage on https**: On an https page the token lives in the same cookie as before. On an http page the launcher routes now keep a session cookie that the browser did not store before. A script that can read the cookie could already read the token. `history.state` holds only the 32-bit fingerprint.
 - **Overwritten cookie**: When another launch has overwritten the cookie, a reload in the earlier tab has no token and behaves as a launcher URL without one.
 - **Blocked cookie**: When the browser does not store the cookie, for example a launcher in a cross-site iframe with third-party cookies blocked, a reload has no token and behaves as a launcher URL without one.
 - **Single-use tokens**: A reload sends the same token again, as it did when the token stayed in the URL. A token the issuer accepts only once fails on the reload either way.
 
 ## Sources
 
-- #12025, decided 2026-12-21; #12222 (marker written after each navigation).
+- #12025, decided 2026-12-21; #12222 (marker written after each navigation); #12227 (cookie on http pages).
 - Code: `react/src/routes.tsx` (the `/edu-applauncher` and `/applauncher` routes), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - Related: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) (sToken login boundary).
 

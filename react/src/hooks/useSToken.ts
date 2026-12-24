@@ -128,5 +128,12 @@ export const useLauncherSToken = (): [
     );
   }, [sToken, urlSToken, locationKey]);
 
+  useEffect(() => {
+    if (!sToken || urlSToken) return;
+    // A browser drops the boundary's `Secure` cookie on an http page (ADR 0022).
+    if (window.location.protocol !== 'http:') return;
+    document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; SameSite=Lax`;
+  }, [sToken, urlSToken]);
+
   return [sToken, setSToken];
 };
