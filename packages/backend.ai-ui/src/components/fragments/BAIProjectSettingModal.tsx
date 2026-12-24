@@ -319,7 +319,8 @@ const BAIProjectSettingModal = ({
               // skip association if no resource groups are provided
               isResourceGroupsEmpty: _.isEmpty(values.scaling_groups),
             },
-            // `modify_group` answers with the resource groups from before the association.
+            // `modify_group` answers with the resource groups from before the association,
+            // and writes them to a `Group`, whose id is the raw UUID (`row_id` here).
             updater: (store) =>
               store
                 .get(project?.row_id || project?.id || '')
