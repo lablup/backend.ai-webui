@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "请同时输入镜像仓库和项目。",
     "Project": "项目",
     "ProjectCreated": "项目已创建",
+    "ProjectCreatedWithoutResourceGroups": "项目已创建，但其资源组未保存。",
     "ProjectResourcePolicy": "资源策略",
     "ProjectUpdated": "项目已更新。",
     "Registry": "镜像仓库",
