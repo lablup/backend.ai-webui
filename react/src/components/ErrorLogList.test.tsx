@@ -18,8 +18,12 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
-vi.mock('../hooks', () => ({ useSuspendedBackendaiClient: () => ({}) }));
-vi.mock('../hooks/useBAISetting', () => ({
+vi.mock('../hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks')>()),
+  useSuspendedBackendaiClient: () => ({}),
+}));
+vi.mock('../hooks/useBAISetting', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useBAISetting')>()),
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));
 
