@@ -29,6 +29,7 @@ const fsModuleCachePath = (project: string) =>
 const runsOnOneWorker =
   process.env.VITEST_MAX_WORKERS === '1' || availableParallelism() < 4;
 const forkPoolTests = [
+  'src/components/Chat/ChatCard.refresh.test.tsx',
   'src/components/Chat/ChatHistory.test.ts',
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/customEndpointKeyStore.test.ts',
@@ -38,6 +39,7 @@ const forkPoolTests = [
   'src/hooks/useBackendAIAppLauncher.errors.test.ts',
   'src/indexHtmlSplashBackspace.test.ts',
   'src/indexHtmlUnsupportedBrowser.test.ts',
+  'src/pages/ChatPage/ChatPage.refresh.test.tsx',
   'src/pages/CliLoginPage/CliLoginPage.test.tsx',
   'src/pages/InteractiveLoginPage/InteractiveLoginPage.test.tsx',
 ];

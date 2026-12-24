@@ -35,6 +35,7 @@ import {
   BAISkeleton,
   BAITable,
   BAITextInput,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -48,11 +49,11 @@ import {
 import { parseAsString, useQueryStates } from 'nuqs';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
-  const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
+  const { myDeployments } = useRefreshedLazyLoadQuery<ChatPageQuery>(
     graphql`
       query ChatPageQuery($filter: DeploymentFilter) {
         myDeployments(filter: $filter, limit: 1, offset: 0) {

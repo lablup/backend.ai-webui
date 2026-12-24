@@ -26,6 +26,8 @@ const shownFetchTimes = new WeakMap<IEnvironment, Map<string, number>>();
 export interface UseRefreshedLazyLoadQueryOptions {
   /** Requests a new result whenever it changes. */
   fetchKey?: string | number;
+  /** Requests nothing: a required variable has no value yet. */
+  isSkipped?: boolean;
 }
 
 /**
@@ -36,12 +38,12 @@ export interface UseRefreshedLazyLoadQueryOptions {
 const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
   query: GraphQLTaggedNode,
   variables: VariablesOf<TQuery>,
-  { fetchKey }: UseRefreshedLazyLoadQueryOptions = {},
+  { fetchKey, isSkipped = false }: UseRefreshedLazyLoadQueryOptions = {},
 ): TQuery['response'] => {
   const { logger } = useBAILogger();
   const environment = useRelayEnvironment();
   const data = useLazyLoadQuery<TQuery>(query, variables, {
-    fetchPolicy: 'store-or-network',
+    fetchPolicy: isSkipped ? 'store-only' : 'store-or-network',
   });
 
   const getOperation = useEffectEvent(() =>
@@ -52,6 +54,7 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
   });
   const variablesKey = JSON.stringify(variables);
   useEffect(() => {
+    if (isSkipped) return;
     const operation = getOperation();
     const { identifier, node } = operation.request;
     const shown = shownFetchTimes.get(environment) ?? new Map();
@@ -77,7 +80,7 @@ const useRefreshedLazyLoadQuery = <TQuery extends OperationType>(
       const lastFetchTime = fetchTimeOf();
       if (lastFetchTime != null) shown.set(identifier, lastFetchTime);
     };
-  }, [environment, variablesKey, fetchKey]);
+  }, [environment, variablesKey, fetchKey, isSkipped]);
 
   return data;
 };

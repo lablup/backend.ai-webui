@@ -45,6 +45,7 @@ flowchart TD
 - **Mutations**: A value whose mutation returns the changed fields is updated in the store and may stay `store-or-network`. A list is not: a created or deleted item does not change it. When many rows each send the same small query, for example the resource group warning of each project on the Scheduler page, keep them `store-or-network` and call `invalidateRecord()` in the updater of the mutation that changes the value, so only the changed record is requested again.
 - **Query that stays mounted**: A second component with the same query and variables gets the result of the mounted one. The project roles and the accessible projects, which the header and the menu keep mounted, are refreshed only by a reload or by the project selector, as before.
 - **Launch forms**: The form opens at once with the last limits and takes the new ones when they arrive. The manager enforces the limits itself. `network-only` made the session launcher open in about 1.5 s instead of 0.14 s.
+- **Chat**: The default deployment and the access tokens of a chat use `useRefreshedLazyLoadQuery`. A refreshed result does not disturb a chat in progress: only a new chat that is not stored yet takes a changed default deployment, and the token in use stays while it is valid. Without a deployment the query is skipped (`isSkipped`).
 - **Access token lists**: The two lists of deployment access tokens keep `store-and-network`, so a deleted token can be listed until the refresh answers.
 
 ### 3. One store per signed-in client
