@@ -303,7 +303,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               enableDownload={!isDirectoryPicker && enableDownload}
               enableDelete={enableDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
-              disabledReason={isDirectoryPicker ? undefined : disabledReason}
+              disabledReason={disabledReason}
+              isDirectoryPicker={isDirectoryPicker}
               isPendingDelete={isPendingDelete}
             />
           </Suspense>

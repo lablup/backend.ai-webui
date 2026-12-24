@@ -34,6 +34,8 @@ interface FileNameCellProps {
   enableDelete?: boolean;
   enableEdit?: boolean;
   disabledReason?: string;
+  /** Downloads and edits are never offered there, whatever the permission. */
+  isDirectoryPicker?: boolean;
   isPendingDelete?: boolean;
 }
 
@@ -49,6 +51,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
   enableDelete = false,
   enableEdit = false,
   disabledReason,
+  isDirectoryPicker = false,
   isPendingDelete = false,
 }) => {
   const { t } = useBAIi18n();
@@ -105,7 +108,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       key: 'download',
       title: t('comp:FileExplorer.Download'),
       icon: <DownloadIcon size="1em" />,
-      disabled: enableDownload ? false : disabledState,
+      disabled: enableDownload ? false : isDirectoryPicker || disabledState,
       action: async () => {
         // onError already toasted; an escaping rejection would hit the
         // page's error boundary and unmount the modal.
@@ -130,7 +133,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
     },
     // Only offered for files where editing is permitted at all — a permanently
     // disabled row would be the whole menu otherwise.
-    ...((enableEdit || disabledReason) && !isDirectory
+    ...((enableEdit || disabledReason) && !isDirectory && !isDirectoryPicker
       ? [
           {
             key: 'edit',

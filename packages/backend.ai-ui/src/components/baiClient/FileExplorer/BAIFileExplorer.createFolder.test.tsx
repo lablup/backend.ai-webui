@@ -87,4 +87,29 @@ describe('BAIFileExplorer disabledReason', () => {
     expect((await screen.findAllByText('could not check')).length).toBeTruthy();
     expect(screen.queryByText(/upload permission/)).toBeNull();
   });
+
+  it('is the reason of a row action in the directory picker, except download', async () => {
+    mockClient = createMockVFolderFileClient(createTrees());
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BAIFileExplorer
+          mode="directoryPicker"
+          targetVFolderId={VFOLDER_ID}
+          targetVFolderName="my-workspace"
+          disabledReason="could not check"
+        />
+      </QueryClientProvider>,
+    );
+    const row = within(
+      (await screen.findByText('models')).closest('tr') as HTMLElement,
+    );
+    // Every tooltip is in the document, open or not.
+    const reasons = () => screen.queryAllByText('could not check').length;
+    const reasonsBefore = reasons();
+    await user.click(row.getByRole('button', { name: 'More actions' }));
+    // Edit is left out, and only Delete is off because of the permission.
+    expect(await screen.findAllByRole('menuitem')).toHaveLength(2);
+    expect(reasons()).toBe(reasonsBefore + 1);
+  });
 });
