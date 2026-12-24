@@ -16,7 +16,7 @@ export interface BAIActivateArtifactsModalProps extends Omit<
   BAIModalProps,
   'onOk'
 > {
-  selectedArtifactsFragment: BAIActivateArtifactsModalArtifactsFragmentKey;
+  selectedArtifactsFrgmt: BAIActivateArtifactsModalArtifactsFragmentKey;
   /** Called once the request settles; `failedArtifactIds` are the Relay ids of the artifacts that were not activated. */
   onOk?: (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -31,7 +31,7 @@ interface ArtifactActivationFailure {
 }
 
 const BAIActivateArtifactsModal = ({
-  selectedArtifactsFragment,
+  selectedArtifactsFrgmt,
   onOk,
   onCancel,
   ...props
@@ -50,7 +50,7 @@ const BAIActivateArtifactsModal = ({
           name
         }
       `,
-      selectedArtifactsFragment,
+      selectedArtifactsFrgmt,
     );
 
   const [restoreArtifacts, isInflightRestoreArtifacts] =

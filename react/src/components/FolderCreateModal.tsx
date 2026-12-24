@@ -373,7 +373,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       upsertNotification({
         key: `folder-create-success-${vfolderResults.entityId}`,
         icon: 'folder',
-        node: vfolderResults.notificationFrgmt,
+        nodeFrgmt: vfolderResults.notificationFrgmt,
         ...(autoMountError !== undefined
           ? {
               type: 'warning' as const,

@@ -100,7 +100,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
   to?: To;
   open?: boolean;
   icon?: 'folder';
-  node?: BAINodeNotificationItemFragment$key;
+  nodeFrgmt?: BAINodeNotificationItemFragment$key;
   backgroundTask?: BackgroundTaskConfig<T>;
   extraDescription?: ReactNode | null;
   onCancel?: (() => void) | null;
@@ -215,13 +215,13 @@ export const BAINotificationStackHost: React.FC = () => {
         : t('notification.SeeDetail')),
     cancelText: t('button.Cancel'),
     retryText: t('button.Retry'),
-    // `node` and `multiStep` render a complete notice of their own (folder /
+    // `nodeFrgmt` and `multiStep` render a complete notice of their own (folder /
     // session link, status tag, step list), so they take the body outright.
     renderContent: (notification) =>
-      notification.node ? (
+      notification.nodeFrgmt ? (
         <BAINodeNotificationItem
           notification={notification}
-          nodeFrgmt={notification.node}
+          nodeFrgmt={notification.nodeFrgmt}
         />
       ) : notification.multiStep ? (
         <Suspense fallback={null}>
@@ -235,7 +235,7 @@ export const BAINotificationStackHost: React.FC = () => {
     // Only the general notice needs the disclosure wired here — the two
     // renderers above draw their own `extraDescription`.
     renderExtra: (notification) =>
-      notification.node || notification.multiStep
+      notification.nodeFrgmt || notification.multiStep
         ? null
         : notification.extraDescription,
   });

@@ -45,7 +45,7 @@ export interface BAIProjectSettingModalProps extends Omit<
   'title' | 'loading'
 > {
   queryRef: PreloadedQuery<BAIProjectSettingModalQuery>;
-  projectFragment: BAIProjectSettingModalFragment$key | null;
+  projectFrgmt: BAIProjectSettingModalFragment$key | null;
 }
 
 interface FormValues {
@@ -69,7 +69,7 @@ export type BAIProjectSettingModalFragmentKey =
 
 const BAIProjectSettingModal = ({
   queryRef,
-  projectFragment,
+  projectFrgmt,
   ...modalProps
 }: BAIProjectSettingModalProps) => {
   const { t } = useBAIi18n();
@@ -96,7 +96,7 @@ const BAIProjectSettingModal = ({
         scaling_groups
       }
     `,
-    projectFragment,
+    projectFrgmt,
   );
 
   const { vfolder_host_permissions } =
@@ -206,7 +206,7 @@ const BAIProjectSettingModal = ({
         // an absent key removes that limit.
         totalResourceSlots = _.omitBy(totalResourceSlots, _.isNil);
 
-        if (!projectFragment) {
+        if (!projectFrgmt) {
           commitCreateProject({
             variables: {
               name: values.name,
@@ -369,7 +369,7 @@ const BAIProjectSettingModal = ({
   return (
     <BAIModal
       title={
-        !projectFragment
+        !projectFrgmt
           ? t('comp:BAIProjectSettingModal.CreateProject')
           : t('comp:BAIProjectSettingModal.UpdateProject')
       }
@@ -412,7 +412,7 @@ const BAIProjectSettingModal = ({
           description: project?.description,
           resource_policy: project?.resource_policy,
           scaling_groups: project?.scaling_groups,
-          is_active: projectFragment ? project?.is_active : true,
+          is_active: projectFrgmt ? project?.is_active : true,
         }}
       >
         <Form.Item

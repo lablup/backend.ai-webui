@@ -490,13 +490,13 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         </BAIUnmountAfterClose>
       </Suspense>
       <TerminateSessionModal
-        sessionFrgmts={terminateTarget ? [terminateTarget] : []}
+        sessionsFrgmt={terminateTarget ? [terminateTarget] : []}
         open={!!terminateTarget}
         onRequestClose={() => setTerminateTarget(null)}
       />
       <BAIUnmountAfterClose>
         <EditSessionPriorityModal
-          sessionFrgmts={editPriorityTarget ? [editPriorityTarget] : null}
+          sessionsFrgmt={editPriorityTarget ? [editPriorityTarget] : null}
           open={!!editPriorityTarget}
           onRequestClose={() => setEditPriorityTarget(null)}
         />

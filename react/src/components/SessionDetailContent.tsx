@@ -662,7 +662,7 @@ const SessionDetailContent: React.FC<{
               kernelsFrgmt={filterOutNullAndUndefined(
                 session.kernel_nodes?.edges.map((e) => e?.node),
               )}
-              sessionFrgmtForLogModal={session}
+              logModalSessionFrgmt={session}
             />
           </Suspense>
         )}

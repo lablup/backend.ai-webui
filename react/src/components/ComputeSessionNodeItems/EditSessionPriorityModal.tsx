@@ -31,12 +31,12 @@ const SESSION_PRIORITY_DEFAULT = 10;
 const MUTATION_CONCURRENCY = 10;
 
 interface EditSessionPriorityModalProps extends BAIModalProps {
-  sessionFrgmts: EditSessionPriorityModalFragment$key | null;
+  sessionsFrgmt: EditSessionPriorityModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
 }
 
 const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
-  sessionFrgmts,
+  sessionsFrgmt,
   onRequestClose,
   ...modalProps
 }) => {
@@ -53,7 +53,7 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
         priority
       }
     `,
-    sessionFrgmts,
+    sessionsFrgmt,
   );
   const filteredSessions = filterOutNullAndUndefined(sessions ?? []);
   const isBulkEdit = filteredSessions.length > 1;

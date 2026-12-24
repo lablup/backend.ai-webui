@@ -29,13 +29,13 @@ interface DeleteForeverVFolderModalV2Props extends Omit<
 > {
   /** App-level contract, kept: consumers outside this area use it. */
   open?: boolean;
-  vfolderFrgmts?: DeleteForeverVFolderModalV2Fragment$key;
+  vfolderNodesFrgmt?: DeleteForeverVFolderModalV2Fragment$key;
   onRequestClose?: (success: boolean) => void;
 }
 
 const DeleteForeverVFolderModalV2: React.FC<
   DeleteForeverVFolderModalV2Props
-> = ({ vfolderFrgmts, onRequestClose, open, ...modalProps }) => {
+> = ({ vfolderNodesFrgmt, onRequestClose, open, ...modalProps }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -57,7 +57,7 @@ const DeleteForeverVFolderModalV2: React.FC<
         }
       }
     `,
-    vfolderFrgmts,
+    vfolderNodesFrgmt,
   );
 
   const [commitBulkPurgeMutation, isInFlightBulkPurge] =

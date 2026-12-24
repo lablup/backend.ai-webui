@@ -136,7 +136,7 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
         }}
       />
       <ResourceGroupFairShareTable
-        resourceGroupNodeFragment={
+        resourceGroupNodeFrgmt={
           resourceGroups?.edges?.map((edge) => edge?.node) || null
         }
         onClickGroupName={(name) => {

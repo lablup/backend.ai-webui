@@ -45,7 +45,7 @@ const meta: Meta<typeof BAIProjectTable> = {
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| \`projectFragment\` | \`BAIProjectTableFragment$key\` | - | GraphQL fragment reference (required) |
+| \`projectFrgmt\` | \`BAIProjectTableFragment$key\` | - | GraphQL fragment reference (required) |
 | \`onChangeOrder\` | \`(order: ProjectSorterValue \\| null) => void\` | - | Callback when sort order changes |
 | \`customizeColumns\` | \`(columns) => columns\` | - | Customize base columns (insert, filter, reorder, or override a column's \`render\`). The page composes the per-row action list (edit / deactivate / activate / purge) by overriding the \`name\` column here so action logic stays in the app layer |
 
@@ -70,7 +70,7 @@ For other props (loading, pagination, etc.), refer to [BAITable](?path=/docs/tab
     },
   },
   argTypes: {
-    projectFragment: {
+    projectFrgmt: {
       control: false,
       description: 'GraphQL fragment reference for project data',
       table: {
@@ -157,7 +157,7 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 
   return (
     <BAIProjectTable
-      projectFragment={projectNodes}
+      projectFrgmt={projectNodes}
       customizeColumns={customizeColumns}
       onChangeOrder={onChangeOrder}
       loading={loading}

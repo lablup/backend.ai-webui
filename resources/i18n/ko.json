@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "이미 앱이 실행 중일 때만 시작하세요",
       "AppMustBeRunDialog": "이 앱은 터미널을 통해 미리 실행되고 있는 경우에만 접근 및 사용할 수 있습니다. 그렇지 않은 경우, 앱이 실행 중이 아닐때 발생하는 오류 페이지에 접속될 것입니다.",
       "ConfirmAndRun": "확인했으며 시작하겠습니다",
+      "CouldNotConnectToApp": "앱에 연결하지 못했습니다. 네트워크 연결을 확인하세요. 이 세션의 이미지 커밋이 진행 중이면 커밋이 끝난 뒤 다시 시도하세요.",
       "FailedToStartAppService": "앱 서비스를 시작하지 못했습니다.",
       "LaunchingApp": "{{appName}} 앱을 실행합니다.",
       "OpenVSCodeRemote": "로컬 Visual Studio Code 열기",
       "Prepared": "준비되었습니다",
+      "ServerDidNotRespond": "서버가 응답하지 않았습니다 (HTTP {{status}}). 이 세션의 이미지 커밋이 진행 중이면 커밋이 끝난 뒤 다시 시도하세요.",
+      "ServerDidNotRespondInTime": "서버가 제시간에 응답하지 않았습니다. 이 세션의 이미지 커밋이 진행 중이면 커밋이 끝난 뒤 다시 시도하세요.",
       "SessionNotAccessible": "현재 액세스 키로는 이 세션에 접근할 수 없습니다. 세션이 종료되었거나 다른 액세스 키로 생성되었을 수 있습니다. 세션을 소유한 액세스 키로 전환하거나 새 세션을 생성하세요.",
       "TCPConnection": "TCP 연결"
     },

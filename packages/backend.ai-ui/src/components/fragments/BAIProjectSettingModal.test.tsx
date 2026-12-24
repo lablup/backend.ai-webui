@@ -69,7 +69,7 @@ const setup = async ({ withResourceGroup = true } = {}) => {
         <BAIProjectSettingModal
           open
           queryRef={queryRef}
-          projectFragment={null}
+          projectFrgmt={null}
           onOk={onOk}
           onCancel={onCancel}
         />

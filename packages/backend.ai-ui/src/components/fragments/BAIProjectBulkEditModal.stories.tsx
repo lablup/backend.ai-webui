@@ -34,7 +34,7 @@ const meta: Meta<typeof BAIProjectBulkEditModal> = {
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| \`selectedProjectFragments\` | \`BAIProjectBulkEditModalFragment$key\` | - | GraphQL fragment reference for selected projects (required) |
+| \`selectedProjectsFrgmt\` | \`BAIProjectBulkEditModalFragment$key\` | - | GraphQL fragment reference for selected projects (required) |
 | \`onOk\` | \`(e: React.MouseEvent) => void\` | - | Called after all mutations complete successfully |
 | \`onCancel\` | \`(e: React.MouseEvent) => void\` | - | Called when modal is cancelled |
 
@@ -55,7 +55,7 @@ Mutation is mocked and will execute successfully, closing the modal on completio
     },
   },
   argTypes: {
-    selectedProjectFragments: {
+    selectedProjectsFrgmt: {
       control: false,
       description: 'GraphQL fragment reference for selected projects',
       table: {
@@ -117,7 +117,7 @@ const QueryResolver = () => {
       <BAIFlex direction="column" gap="md">
         <BAIButton onClick={() => setOpen(true)}>Open Modal</BAIButton>
         <BAIProjectBulkEditModal
-          selectedProjectFragments={projectNodes}
+          selectedProjectsFrgmt={projectNodes}
           open={open}
           onOk={() => setOpen(false)}
           onCancel={() => setOpen(false)}

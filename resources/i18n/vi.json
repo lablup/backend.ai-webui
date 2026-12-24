@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Chỉ bắt đầu khi ứng dụng đã chạy",
       "AppMustBeRunDialog": "Ứng dụng này chỉ có thể được truy cập và sử dụng nếu nó đã chạy qua thiết bị đầu cuối. Nếu không, bạn sẽ được dẫn đến trang lỗi xảy ra khi ứng dụng không chạy.",
       "ConfirmAndRun": "Tôi đã kiểm tra và tôi sẽ bắt đầu",
+      "CouldNotConnectToApp": "Không thể kết nối với ứng dụng. Hãy kiểm tra kết nối mạng của bạn. Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
       "FailedToStartAppService": "Không thể khởi động dịch vụ ứng dụng.",
       "LaunchingApp": "Đang khởi chạy ứng dụng {{appName}}.",
       "OpenVSCodeRemote": "Mở mã Visual Studio cục bộ",
       "Prepared": "Chuẩn bị",
+      "ServerDidNotRespond": "Máy chủ không phản hồi (HTTP {{status}}). Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
+      "ServerDidNotRespondInTime": "Máy chủ không phản hồi kịp thời. Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
       "SessionNotAccessible": "Không thể truy cập phiên này bằng access key hiện tại. Phiên có thể đã bị kết thúc hoặc được tạo bằng access key khác. Hãy chuyển sang access key sở hữu phiên này, hoặc tạo một phiên mới.",
       "TCPConnection": "Kết nối TCP"
     },

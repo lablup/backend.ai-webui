@@ -285,6 +285,27 @@ export const workerErrors = {
 } satisfies Record<string, MockedErrorResponse>;
 
 // ─────────────────────────────────────────────────────────────
+// Gateway level: a proxy in front of the manager or appproxy answers with its
+// own HTML error page instead of a Backend.AI body, e.g. nginx's 504 while an
+// image commit holds the session's container.
+// ─────────────────────────────────────────────────────────────
+export interface MockedTextErrorResponse {
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+  body: string;
+}
+
+export const gatewayErrors = {
+  gatewayTimeoutHtml: {
+    status: 504,
+    statusText: 'Gateway Time-out',
+    headers: { 'Content-Type': 'text/html' },
+    body: '<html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n',
+  },
+} satisfies Record<string, MockedTextErrorResponse>;
+
+// ─────────────────────────────────────────────────────────────
 // Stage 0: network level — cases with no HTTP response at all.
 // fetch itself rejects, so mock these as network errors instead of a
 // Response (e.g. msw: http.get(url, () => HttpResponse.error());

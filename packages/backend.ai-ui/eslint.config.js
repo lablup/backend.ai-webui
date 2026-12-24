@@ -234,6 +234,7 @@ export default [
         suspenseRootRestriction,
         suspenseWithPreloadedModalRestriction,
       ],
+      "bai/no-nested-component": "error",
     },
   },
 

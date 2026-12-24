@@ -93,7 +93,7 @@ const renderModal = (...names: Array<string>) => {
     <RelayEnvironmentProvider environment={environment}>
       <TerminateSessionModal
         open
-        sessionFrgmts={
+        sessionsFrgmt={
           names.map(sessionOf) as unknown as TerminateSessionModalFragment$key
         }
         onRequestClose={onRequestClose}
