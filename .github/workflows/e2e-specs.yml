@@ -1,0 +1,41 @@
+# Loads every e2e spec without running it and type-checks the suites
+# (scripts/check-e2e-specs.sh). No browser, cluster or secret. The nightly run
+# is otherwise the first to notice a spec that cannot load (#11467) or calls
+# something undefined (#11372).
+name: E2E specs
+
+on:
+  pull_request:
+    paths:
+      - e2e/**
+      - e2e-agent/**
+      - playwright.config.ts
+      - e2e.config.ts
+      - tsconfig.e2e.json
+      # Playwright reads the root tsconfig.json when it transpiles the specs.
+      - tsconfig.json
+      # App modules the specs import.
+      - react/src/helper/**
+      - packages/backend.ai-client/src/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - scripts/check-e2e-specs.sh
+      - .github/workflows/e2e-specs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-specs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Load and type-check every e2e spec
+        run: ./scripts/check-e2e-specs.sh

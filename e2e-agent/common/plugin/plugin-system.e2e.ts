@@ -363,6 +363,7 @@ test(
     // A marker on this document; a reload drops it.
     await browser.evaluate(() => {
       (window as any).__e2eAgentBeforeReload = true;
+      return null;
     });
     await agent.act(
       "Reload the page by navigating to the current address, and wait until the side menu shows again",
