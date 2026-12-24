@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12227-http-launcher-stoken",
   "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
-  "headSha": "c92d2adb8155bde564a9343069fc0f814334d222",
+  "headSha": "7db91c382cd41a5d39e2342ee713fdf336a5d574",
   "adrs": [
     {
       "id": "0057",
