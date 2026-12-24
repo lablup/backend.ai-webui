@@ -116,6 +116,24 @@ test("the label stays inside a narrow viewport", async ({ page }) => {
   ).toBeLessThanOrEqual(500);
 });
 
+test("a hidden label does not widen the page when the window narrows", async ({
+  page,
+}) => {
+  await recordWrites(page, "resolve");
+  await page.goto(PAGE);
+  await headingOf(page).evaluate((el) => {
+    el.style.paddingLeft = "400px";
+  });
+  await linkOf(page).click();
+  await expect(statusOf(page)).toHaveText(COPIED);
+  await expect(statusOf(page)).toBeEmpty();
+  await headingOf(page).evaluate((el) => el.removeAttribute("style"));
+  await page.setViewportSize({ width: 500, height: 800 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(500);
+});
+
 test("Tab shows the # and Enter copies like a click", async ({ page }) => {
   await recordWrites(page, "resolve");
   await page.goto(PAGE);

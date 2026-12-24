@@ -259,6 +259,9 @@
     function hide() {
       clearTimeout(timer);
       status.textContent = "";
+      /* Back to the corner: a hidden box still counts in the page's width. */
+      status.style.left = "";
+      status.style.top = "";
       if (current) current.removeAttribute("data-copied");
       current = null;
     }
