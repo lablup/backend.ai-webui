@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-24T16:51:36.474Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 0,
+        "modified": 6,
+        "removed": 0,
+        "images": 4,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "share_vfolder",
+          "title": "Share Storage Folders",
+          "status": "modified",
+          "url": "next/en/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 4,
+            "total": 6
+          },
+          "fingerprints": [
+            "ba8667662bc5",
+            "47e07a559885",
+            "5682a24ada90",
+            "424ce9836877",
+            "b5a8ade4f33f",
+            "1262f3a23c06"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 0,
+        "modified": 6,
+        "removed": 0,
+        "images": 4,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "share_vfolder",
+          "title": "ストレージフォルダの共有",
+          "status": "modified",
+          "url": "next/ja/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 4,
+            "total": 6
+          },
+          "fingerprints": [
+            "4ef8d1769abe",
+            "4b34fc34b252",
+            "c72728296bf3",
+            "bf02ddf270c9",
+            "e93b1221b5be",
+            "5eca92e8ac0b"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 6,
+        "added": 1,
+        "modified": 4,
+        "removed": 1,
+        "images": 4,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "share_vfolder",
+          "title": "스토리지 폴더 공유",
+          "status": "modified",
+          "url": "next/ko/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 1,
+            "images": 4,
+            "total": 6
+          },
+          "fingerprints": [
+            "a563b45ee2fd",
+            "85dfca8c9c54",
+            "78967cca9710",
+            "af9e79c16f0b",
+            "913e34754f67",
+            "1421c81e6075"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 1,
+        "modified": 5,
+        "removed": 1,
+        "images": 4,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "share_vfolder",
+          "title": "การแชร์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 5,
+            "removed": 1,
+            "images": 4,
+            "total": 7
+          },
+          "fingerprints": [
+            "0695238f750a",
+            "e0c8e65ab4a7",
+            "59ce452e447b",
+            "d6b1618ddeb9",
+            "b23f5afe23fc",
+            "ba685a8af8a3",
+            "4b49ffbb44ad"
+          ]
+        }
+      ]
+    }
+  }
+}
