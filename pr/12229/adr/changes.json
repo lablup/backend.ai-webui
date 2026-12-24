@@ -1,8 +1,8 @@
 {
-  "base": "fix/gh-10390-custom-allocation-label",
+  "base": "main",
   "head": "fix/gh-12228-preset-before-slots",
-  "baseSha": "6bddd5adf8c984b9361befc55941483ef259f9a7",
-  "headSha": "4cf3ee15ed62c5b3042f07c98da0392473c72541",
+  "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
+  "headSha": "46972da949e1643949356d263fdd295a8e801f9a",
   "adrs": [
     {
       "id": "0016",
