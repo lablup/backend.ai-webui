@@ -90,7 +90,6 @@ const SessionStatusView: React.FC<{
   isMine: boolean;
   fetchKey: string;
 }> = ({ data, isMine, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const sessionTypeLabel = useSessionTypeLabel();
   const counts = readCounts(data, COUNT_KEYS);
@@ -179,7 +178,6 @@ const MineSessionCounts: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue(
     sessionCountFilters({ projectId: { equals: projectId } }),
   );
@@ -234,7 +232,6 @@ const ProjectSessionCounts: React.FC<{
   projectId: string;
   fetchKey: string;
 }> = ({ projectId, fetchKey }) => {
-  'use memo';
   const variables = useDeferredValue({ projectId, ...sessionCountFilters() });
   const data = useLazyLoadQuery<SessionStatusPanelProjectQuery>(
     graphql`
@@ -317,7 +314,6 @@ const DomainSessionCounts: React.FC<{ domainId: string; fetchKey: string }> = ({
   domainId,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ domainId, ...sessionCountFilters() });
   const data = useLazyLoadQuery<SessionStatusPanelDomainQuery>(
     graphql`
@@ -400,7 +396,6 @@ const SessionCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return (
@@ -421,7 +416,6 @@ const SessionStatusPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

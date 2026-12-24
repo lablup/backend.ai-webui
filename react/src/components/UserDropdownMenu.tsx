@@ -85,7 +85,6 @@ const UserDropdownMenu: React.FC<{
   /** Adds the theme toggle and help, which the header hides on mobile. */
   includesHeaderActions?: boolean;
 }> = ({ style, includesHeaderActions }) => {
-  'use memo';
   const { t } = useTranslation();
   const [userInfo] = useCurrentUserInfo();
   const screens = useBAIBreakpoint();

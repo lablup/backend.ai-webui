@@ -70,7 +70,6 @@ export function createBrandIcon(spec: BrandIconSpec): BrandIconType {
     className,
     title,
   }) => {
-    'use memo';
     const accessibleName = title === undefined ? spec.title : title;
     return (
       <svg

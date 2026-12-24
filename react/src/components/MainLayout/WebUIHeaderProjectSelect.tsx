@@ -49,7 +49,6 @@ import { useMatches } from 'react-router-dom';
  * untouched selection.
  */
 const WebUIHeaderProjectSelect: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { isDarkMode } = useThemeMode();
   // The band is a REVERSED surface: its content polarity is the opposite of

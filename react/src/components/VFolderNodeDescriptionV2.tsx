@@ -54,7 +54,6 @@ import {
 const MountPermissionText: React.FC<{
   permission: string | null | undefined;
 }> = ({ permission }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIText>
@@ -75,7 +74,6 @@ const MyMountPermission: React.FC<{
   vfolderId: string;
   defaultPermission: string;
 }> = ({ vfolderId, defaultPermission }) => {
-  'use memo';
   const [currentUser] = useCurrentUserInfo();
   const { vfolderMountPolicies } =
     useLazyLoadQuery<VFolderNodeDescriptionV2MountPolicyQuery>(
@@ -109,7 +107,6 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
   vfolderNodeFrgmt,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
   const vfolderNode = useFragment(

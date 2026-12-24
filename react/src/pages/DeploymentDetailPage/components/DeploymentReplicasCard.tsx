@@ -114,7 +114,6 @@ const DeploymentReplicasCard: React.FC<DeploymentReplicasCardProps> = ({
   replicaFetchKey,
   project,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (
@@ -149,7 +148,6 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
   replicaFetchKey,
   project,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isPending, startTransition] = useTransition();
 

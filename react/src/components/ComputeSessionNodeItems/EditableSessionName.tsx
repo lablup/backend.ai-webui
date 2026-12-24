@@ -50,7 +50,6 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
   editable: editableOfProps = false,
   dimmed = false,
 }) => {
-  'use memo';
   const relayEvn = useRelayEnvironment();
 
   const session = useFragment(

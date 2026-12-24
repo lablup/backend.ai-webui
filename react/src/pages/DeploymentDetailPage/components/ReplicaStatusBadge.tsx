@@ -53,7 +53,6 @@ const ReplicaStatusBadge: React.FC<ReplicaStatusBadgeProps> = ({
   status,
   showTooltip = true,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const i18nKey = replicaStatusI18nKey[status];

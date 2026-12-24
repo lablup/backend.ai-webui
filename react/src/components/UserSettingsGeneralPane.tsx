@@ -39,8 +39,6 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useQueryLoader } from 'react-relay';
 
 const UserSettingsGeneralPane = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

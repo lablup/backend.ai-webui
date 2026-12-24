@@ -171,6 +171,8 @@ describe('AccountThemeFamilyGate', () => {
     };
     const onFallbackMount = vi.fn();
     const Fallback = () => {
+      // Calls a variable of the test body; the compiler would move that effect out of its reach.
+      'use no memo';
       useEffect(() => {
         onFallbackMount();
       }, []);

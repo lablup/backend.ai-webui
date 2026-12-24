@@ -19,7 +19,6 @@ import { useLocation } from 'react-router-dom';
  * links, which `/start` forwards to the dashboard, then drops them from the URL.
  */
 const StartFromURLDeepLinkOpener: React.FC = () => {
-  'use memo';
   const location = useLocation();
   const webuiNavigate = useWebUINavigate();
   const resourceGroupStatus = useResourceGroupStatusForCurrentProject();

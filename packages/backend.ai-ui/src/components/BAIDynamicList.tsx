@@ -53,7 +53,6 @@ const BAIDynamicList = <T extends { key: React.Key }>({
   className,
   ...divProps
 }: BAIDynamicListProps<T>) => {
-  'use memo';
   const { t } = useBAIi18n();
   const removeLabel = t('general.button.Remove');
   const gridTemplateColumns = `${_.map(columns, (c) => toTrack(c.width)).join(' ')} auto`;

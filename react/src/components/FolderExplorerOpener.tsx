@@ -14,7 +14,6 @@ import { useLocation } from 'react-router-dom';
 const FolderExplorerModal = React.lazy(() => import('./FolderExplorerModalV2'));
 
 const FolderExplorerOpener = () => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

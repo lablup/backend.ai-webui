@@ -79,7 +79,6 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   onEditStart,
   style,
 }) => {
-  'use memo';
   const vfolderNode = useFragment(
     graphql`
       fragment EditableVFolderNameV2Fragment on VFolder {
