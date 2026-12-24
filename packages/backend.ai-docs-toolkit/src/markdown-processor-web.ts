@@ -152,13 +152,42 @@ interface RenderedChapter {
 const ELEMENT_ID_RE =
   /<[a-z][a-z0-9-]*\s(?:[^<>]*?\s)?id=(?:"([^"<>]+)"|'([^'<>]+)'|([^\s"'<>=`]+))/gi;
 
-function elementIds(html: string): Set<string> {
-  return new Set(
-    Array.from(
-      html.matchAll(ELEMENT_ID_RE),
-      ([, double, single, bare]) => double ?? single ?? bare,
-    ),
+function elementIds(html: string): string[] {
+  return Array.from(
+    html.matchAll(ELEMENT_ID_RE),
+    ([, double, single, bare]) => double ?? single ?? bare,
   );
+}
+
+const URL_ATTR_RE =
+  /(\s(?:href|src)=)(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+))/gi;
+
+/** Rewrite `href` and `src` in tags; null leaves one as written. */
+function mapUrls(
+  html: string,
+  tagRe: RegExp,
+  rewrite: (url: string) => string | null,
+): string {
+  return html.replace(tagRe, (tag) =>
+    tag.replace(URL_ATTR_RE, (match, lead, double, single, bare) => {
+      const url = rewrite(double ?? single ?? bare);
+      return url === null ? match : `${lead}"${url}"`;
+    }),
+  );
+}
+
+/**
+ * Make relative image addresses in HTML tags and links start at the language
+ * folder, as `rewriteImagePathsForWeb` does for `![](…)`. Folder addresses put
+ * the page deeper than its source, so the written path would not work.
+ */
+function rewriteHtmlImagePaths(html: string, sourcePath: string): string {
+  return mapUrls(html, /<(?:a|img|source)\s[^<>]*>/gi, (url) => {
+    if (!/^(?![a-z][a-z0-9+.-]*:|\/)[^?#]+\.(?:png|jpe?g|gif|svg|webp)$/i.test(url))
+      return null;
+    const target = path.posix.join(path.posix.dirname(sourcePath), url);
+    return target.startsWith("../") ? null : `/${target}`;
+  });
 }
 
 /**
@@ -169,6 +198,7 @@ function elementIds(html: string): Set<string> {
 function buildAnchorRegistryFromRendered(
   rendered: RenderedChapter[],
   sourceIds: boolean,
+  diagnostics: LinkDiagnostic[],
 ): AnchorRegistry {
   const anchors = new Map<string, AnchorEntry[]>();
   const resolvedIds = new Set<string>();
@@ -209,7 +239,18 @@ function buildAnchorRegistryFromRendered(
     if (sourceIds) {
       // Ids belong to their page here, so every page registers its own.
       const headingIds = new Set(chapter.headings.map((h) => h.id));
+      const seen = new Set<string>();
       for (const id of elementIds(chapter.htmlContent)) {
+        if (seen.has(id)) {
+          diagnostics.push({
+            type: "duplicate-anchor",
+            anchorId: id,
+            sourceFile: filePath,
+            message: `The id "${id}" is used more than once in ${filePath}; links open the first one`,
+          });
+          continue;
+        }
+        seen.add(id);
         if (FRAME_IDS.has(id)) {
           throw new Error(
             `${filePath}: the id "${id}" is used by the page itself, choose another one.`,
@@ -412,26 +453,25 @@ function rewriteFileLinks(
       message,
     });
   };
-  const linkRe = /(<a\s[^<>]*?\bhref=")([^"]+)"/g;
-  return chapter.htmlContent.replace(linkRe, (match, lead, href) => {
+  return mapUrls(chapter.htmlContent, /<a\s[^<>]*>/gi, (href) => {
     const target = parseFileLink(href, sourcePath, registry.slugByPath);
-    if (!target) return match;
+    if (!target) return null;
     if (target.slug === undefined) {
       report(href, `No page of this site for ${href}`);
-      return match;
+      return null;
     }
     const page = pageHref(chapter.slug, target.slug, pageUrls);
-    if (!target.hash) return `${lead}${page}"`;
+    if (!target.hash) return page || "./";
     const anchorId = safeDecode(target.hash);
     if (idsBySlug.get(target.slug)?.has(anchorId)) {
-      return `${lead}${page}#${target.hash}"`;
+      return `${page}#${target.hash}`;
     }
     // With prefixed ids, a heading is also found by its title alone.
     const heading = registry.anchors
       .get(anchorId)
       ?.find((e) => e.chapterSlug === target.slug);
     if (!heading) report(href, `No anchor #${anchorId} for ${href}`);
-    return `${lead}${page}#${heading?.resolvedId ?? target.hash}"`;
+    return `${page}#${heading?.resolvedId ?? target.hash}`;
   });
 }
 
@@ -838,8 +878,10 @@ export async function processMarkdownFilesForWeb(
     const headings: Heading[] = [];
     const marked = new Marked();
     const explicitIds: Array<string | undefined> = [];
+    const htmlIds: string[] = [];
     if (headingIds === "source") {
       marked.walkTokens(marked.lexer(markdown), (token) => {
+        if (token.type === "html") htmlIds.push(...elementIds(token.text));
         if (token.type !== "heading") return;
         explicitIds.push(splitExplicitId(token.text).id);
       });
@@ -848,7 +890,10 @@ export async function processMarkdownFilesForWeb(
       renderer: buildWebRenderer(chapterSlug, headings, {
         explicitIds,
         sourceHeadingId: sourceIds
-          ? createHeadingIds(explicitIds.filter((id) => id !== undefined))
+          ? createHeadingIds([
+              ...htmlIds,
+              ...explicitIds.filter((id) => id !== undefined),
+            ])
           : undefined,
         chapterIndex,
         lang,
@@ -857,7 +902,14 @@ export async function processMarkdownFilesForWeb(
       }),
     });
 
-    const htmlContent = await marked.parse(markdown);
+    const sourcePath = path
+      .relative(path.join(srcDir, lang), mdPath)
+      .split(path.sep)
+      .join("/");
+    let htmlContent = await marked.parse(markdown);
+    if (multiPage && pageUrls === "folder") {
+      htmlContent = rewriteHtmlImagePaths(htmlContent, sourcePath);
+    }
 
     // Sidebar label precedence (FR-3277): frontmatter `navTitle` →
     // book.config `title` → page H1 → nav path. Config titles remain
@@ -871,15 +923,16 @@ export async function processMarkdownFilesForWeb(
     rendered.push({
       chapter: { title: chapterTitle, slug: chapterSlug, htmlContent, headings },
       filePath: nav.path,
-      sourcePath: path
-        .relative(path.join(srcDir, lang), mdPath)
-        .split(path.sep)
-        .join("/"),
+      sourcePath,
     });
   }
 
   // ── Build anchor registry from rendered HTML (accurate IDs) ──
-  const registry = buildAnchorRegistryFromRendered(rendered, sourceIds);
+  const registry = buildAnchorRegistryFromRendered(
+    rendered,
+    sourceIds,
+    diagnostics,
+  );
   if (!sourceIds) detectDuplicateAnchors(registry, diagnostics);
   detectDuplicatePages(
     rendered.map((r) => ({ slug: r.chapter.slug, filePath: r.filePath })),
@@ -894,7 +947,7 @@ export async function processMarkdownFilesForWeb(
       ? new Map(
           rendered.map(({ chapter }) => [
             chapter.slug,
-            elementIds(chapter.htmlContent),
+            new Set(elementIds(chapter.htmlContent)),
           ]),
         )
       : undefined;

@@ -27,6 +27,7 @@ import {
 import { buildSearchIndex } from "./search-index-builder.js";
 import {
   langRoot,
+  markdownRoot,
   pageFile,
   pageSlug,
   pageUrl,
@@ -1514,8 +1515,7 @@ async function buildLanguage(args: {
             resolveAnchorPage: anchorRegistry
               ? anchorPageResolver(anchorRegistry, chapters[i].slug)
               : () => undefined,
-            // The `.md` of `a/b` sits in `a/`, one folder above its page.
-            rootPrefix: "../".repeat(chapters[i].slug.split("/").length - 1),
+            rootPrefix: markdownRoot(chapters[i].slug),
             resolveFileLink:
               config.markdown?.fileLinks && anchorRegistry
                 ? (href) =>

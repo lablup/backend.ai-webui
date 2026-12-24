@@ -11,19 +11,22 @@ export const FRAME_IDS: ReadonlySet<string> = new Set([
   "version-switcher",
 ]);
 
-/** Split a trailing `{#id}` (also `{: #id }`) off a heading's Markdown source. */
+/**
+ * Split a trailing ` {#id}` (also ` {: #id }`) off a heading's Markdown source.
+ * The space is required: `${#list}` and `{{#if}}` belong to the title.
+ */
 export function splitExplicitId(text: string): { text: string; id?: string } {
   const trimmed = text.trimEnd();
   if (!trimmed.endsWith("}")) return { text };
   const open = trimmed.lastIndexOf("{");
-  if (open === -1) return { text };
+  if (!/\s/.test(trimmed[open - 1] ?? "")) return { text };
   const id = trimmed
     .slice(open + 1, -1)
     .replace(/^:/, "")
     .split(/\s+/)
     .find((attr) => attr.startsWith("#") && attr.length > 1);
   // Quotes and brackets would end the attribute the id is written into.
-  if (!id || /["'<>&]/.test(id)) return { text };
+  if (!id || /["'<>&}]/.test(id)) return { text };
   return {
     text: trimmed.slice(0, open).trimEnd(),
     id: id.slice(1).replace(/\\(?=[!-/:-@[-`{-~])/g, ""),

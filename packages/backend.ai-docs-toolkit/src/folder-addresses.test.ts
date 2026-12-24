@@ -175,7 +175,15 @@ describe("heading ids", () => {
       id: "a",
     });
     assert.equal(splitExplicitId("New {#__init\\_\\_}").id, "__init__");
-    for (const text of ["Plain", "Set {a, b}", "Use {#}", 'Bad {#a"b}']) {
+    for (const text of [
+      "Plain",
+      "Set {a, b}",
+      "Use {#}",
+      'Bad {#a"b}',
+      "Use {{#if}}",
+      "Length of ${#arr}",
+      "Title{#a}",
+    ]) {
       assert.deepEqual(splitExplicitId(text), { text });
     }
   });
@@ -425,6 +433,53 @@ describe("file links and ids in unusual places", () => {
     const html = read(web, "en/a/index.html");
     assert.match(html, /<h2 id="__init__">New<a /);
     assert.match(html, /<h2 id="cov-100%">All<a /);
+  });
+
+  it("keeps ids of a page apart and reports one written twice", async () => {
+    output = [];
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "a.md":
+          '# A\n\n<span id="rules"></span>\n\n## Rules\n\n## One {#dup}\n\n## Two {#dup}\n',
+      },
+    });
+    assert.match(read(web, "en/a/index.html"), /<h2 id="rules_1">Rules/);
+    assert.ok(
+      output.some((l) => /"dup" is used more than once in a\.md/.test(l)),
+    );
+    assert.ok(!output.some((l) => /"rules" is used/.test(l)));
+  });
+
+  it("finds images of HTML tags and links from a deeper page", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: {
+        "g/a.md":
+          "# A\n\n<img src='../images/pools.png'>\n\n[full size](../images/pools.png) [other](https://x.io/a.png)\n",
+      },
+    });
+    const html = read(web, "en/g/a/index.html");
+    assert.match(html, /<img src="\.\.\/\.\.\/images\/pools\.png"/);
+    assert.ok(html.includes('<a href="../../images/pools.png">full size'));
+    assert.ok(html.includes('href="https://x.io/a.png"'));
+  });
+
+  it("reports file links in any form", async () => {
+    output = [];
+    await assert.rejects(
+      build({
+        settings: FOLDER,
+        pages: {
+          "a.md":
+            "# A\n\n<a href='g1.md'>1</a> <a href=g2.md>2</a> <A HREF=\"g3.md\">3</A> [4](g4.md?x=1)\n",
+        },
+      }),
+      /exit 1/,
+    );
+    for (const href of ["g1.md", "g2.md", "g3.md", "g4.md?x=1"]) {
+      assert.ok(output.includes(`  [a.md] ${href}`), href);
+    }
   });
 
   it("fails on an id the page frame uses", async () => {

@@ -68,6 +68,11 @@ export function langRoot(slug: string, pageUrls: PageUrls): string {
   return "../".repeat(pageDepth(slug, pageUrls)) || "./";
 }
 
+/** Prefix from the published `<slug>.md`, which sits beside the page's folder. */
+export function markdownRoot(slug: string): string {
+  return "../".repeat(slug.split("/").length - 1);
+}
+
 /** Link from one page to another of the same language. */
 export function pageHref(
   fromSlug: string,
@@ -102,12 +107,15 @@ export function parseFileLink(
 ): { slug: string | undefined; hash: string } | null {
   const hashAt = href.indexOf("#");
   const file = hashAt === -1 ? href : href.slice(0, hashAt);
-  if (!/\.md$/i.test(file) || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(file)) {
+  if (
+    !/\.md(?:\?.*)?$/i.test(file) ||
+    /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(file)
+  ) {
     return null;
   }
   const target = path.posix.join(
     path.posix.dirname(sourceFile),
-    safeDecode(file),
+    safeDecode(file.replace(/\?.*$/, "")),
   );
   return {
     slug: slugByPath.get(target),

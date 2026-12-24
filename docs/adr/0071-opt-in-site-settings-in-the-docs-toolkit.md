@@ -8,7 +8,7 @@
 - A site that sets none of these settings gets the same output as before. A PR that adds a setting proves this by building the WebUI manual and the example site with both toolkits and comparing every file.
 - `website.pageUrls: folder` gives each page the address `<lang>/user-guide/fleet/`, taken from its source path. The default `filename` keeps `<lang>/fleet.html`.
 - `markdown.headingIds: source` keeps heading ids as the author wrote them, and `markdown.fileLinks: true` turns links to other Markdown files into links to their pages.
-- All address arithmetic is in `packages/backend.ai-docs-toolkit/src/page-address.ts`. No other module joins a [slug](#glossary) with `.html` or counts `../`.
+- All address arithmetic is in `packages/backend.ai-docs-toolkit/src/page-address.ts`. No other step of the website build joins a [slug](#glossary) with `.html` or counts `../`. The exported `buildIndexPage`, which the build does not call, knows the default addresses only.
 - Out of scope: the PDF pipeline, and the PR preview marks of `diff:web`, which read `filename` addresses only.
 
 ## Context
@@ -66,7 +66,7 @@ flowchart LR
 ### 3. Heading ids and file links as written
 
 - **Explicit ids**: with `headingIds: source`, `## Title {#id}` gives the heading the id `id`, underscores included. The `{#id}` does not show in the title, the sidebar, or the table of contents.
-- **Derived ids**: a heading without an explicit id uses its title alone. A second heading with the same id on a page gets `_1`, then `_2`.
+- **Derived ids**: a heading without an explicit id uses its title alone. An id that the page already has, from a heading or an HTML element, gets `_1`, then `_2`. An id written twice on a page is reported and stays, because a link opens the first one.
 - **Other anchors**: with `headingIds: source`, the `id` of any element can be linked to, `<span id="pools">` included.
 - **Ids of the page frame**: `FRAME_IDS` in `src/heading-ids.ts` lists the ids that the page frame looks up itself, such as `search-results`. A derived id never takes one, and an id written in the source that equals one stops the build. An element with an id that a script added to the frame looks up goes on that list.
 - **File links**: with `fileLinks: true`, `[x](../api/admin.md#keys)` becomes a link to the page of that file. A file that is not a page in that language, or an anchor that the page does not have, is a `broken-link` diagnostic, which fails a strict build.
