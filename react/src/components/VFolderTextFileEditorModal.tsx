@@ -97,6 +97,11 @@ const definitionSchemaMap: Record<string, SchemaMapping> = {
       import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
+  'deployment-config.yaml': {
+    loadValidator: () =>
+      import('../../../resources/deployment-config.schema.json?validator'),
+    type: 'yaml',
+  },
   'service-definition.toml': {
     loadValidator: () =>
       import('../../../resources/service-definition.schema.json?validator'),

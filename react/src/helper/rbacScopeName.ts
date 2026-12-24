@@ -8,7 +8,7 @@
  * `scope` entity — plain (`name`, `email`) or aliased per type. Every field is
  * optional so any Relay-generated selection of them is accepted.
  */
-export interface RBACScopeNameSource {
+interface RBACScopeNameSource {
   scopeType?: string | null;
   scope?: {
     basicInfo?: {

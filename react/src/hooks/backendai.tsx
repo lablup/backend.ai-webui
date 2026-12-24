@@ -25,21 +25,7 @@ export {
   baseResourceSlotNames,
   knownAcceleratorResourceSlotNames,
 } from 'backend.ai-ui';
-export type {
-  BaseResourceSlotName,
-  KnownAcceleratorResourceSlotName,
-  ResourceSlotName,
-} from 'backend.ai-ui';
-export interface QuotaScope {
-  id: string;
-  quota_scope_id: string;
-  storage_host_name: string;
-  details: {
-    hard_limit_bytes: number | null;
-    usage_bytes: number | null;
-    usage_count: number | null;
-  };
-}
+export type { ResourceSlotName } from 'backend.ai-ui';
 
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
@@ -275,19 +261,6 @@ export const useSuspendedTOTPSupported = () => {
 
   return isTOTPSupported;
 };
-
-export interface InvitationItem {
-  id: string;
-  vfolder_id: string;
-  vfolder_name: string;
-  invitee_user_email: string;
-  inviter_user_email: string;
-  mount_permission: string;
-  created_at: string;
-  modified_at: string | null;
-  status: string;
-  perm: string;
-}
 
 /**
  * Hook to manage recent project group setting

@@ -33,7 +33,7 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
  */
 const PERMISSION_FETCH_LIMIT = 500;
 
-export interface RolePermissionSummaryTableProps {
+interface RolePermissionSummaryTableProps {
   roleNodeFrgmt: RolePermissionSummaryTableFragment$key;
   /** The role's scope, resolved by the drawer content (it selects `scope`
    *  once for both; a second selection would ride the role list query). */

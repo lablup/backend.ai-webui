@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Пригласить по электронной почте"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Приглашён",
+    "MyProject": "Мой проект",
     "NoMountPermission": "У вас нет прав на монтирование этой папки.",
     "SelectFolder": "Выбрать папку"
   },

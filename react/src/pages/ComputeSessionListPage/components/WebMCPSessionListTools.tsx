@@ -25,10 +25,10 @@ import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
-export const SESSION_DETAIL_PARAM = 'sessionDetail';
+const SESSION_DETAIL_PARAM = 'sessionDetail';
 
 /** `SessionNodes` columns that render a reported field, with their defaults. */
-export const sessionToolColumns = ({
+const sessionToolColumns = ({
   showAgents,
   showOwner,
 }: {
@@ -49,7 +49,7 @@ export const sessionToolColumns = ({
   { key: 'owner', fields: ['ownerEmail'], absent: !showOwner },
 ];
 
-export interface WebMCPSessionListToolsProps {
+interface WebMCPSessionListToolsProps {
   sessionsFrgmt: WebMCPSessionListToolsFragment$key;
   /** The table's effective overrides: its `defaultColumnOverrides` merged under the user's. */
   columnOverrides?: BAITableColumnOverrideRecord | null;

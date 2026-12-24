@@ -24,14 +24,14 @@ export interface PanelDetailLinkContext {
 }
 
 /** A resolved link the shared card header renders as its "View in" button. */
-export interface ResolvedDetailLink {
+interface ResolvedDetailLink {
   scope: RouteScope;
   feature: string;
   search: string;
   labelKey: string;
 }
 
-export const PAGE_ROUTE_SCOPE: Record<PanelPage, RouteScope> = {
+const PAGE_ROUTE_SCOPE: Record<PanelPage, RouteScope> = {
   project: 'project',
   projectAdmin: 'projectAdmin',
   admin: 'admin',

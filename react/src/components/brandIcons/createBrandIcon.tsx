@@ -36,7 +36,7 @@
 */
 import React from 'react';
 
-export interface BrandIconProps {
+interface BrandIconProps {
   /** Rendered `width`/`height`. `'1em'` tracks the surrounding font size. */
   size?: number | string;
   style?: React.CSSProperties;

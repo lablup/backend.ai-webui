@@ -139,7 +139,7 @@ const styles = stylex.create({
   value: { wordBreak: 'break-all', whiteSpace: 'pre-wrap' },
 });
 
-export interface DeploymentRevisionCompareDrawerProps extends Omit<
+interface DeploymentRevisionCompareDrawerProps extends Omit<
   BAIDrawerProps,
   'title' | 'children' | 'extra'
 > {

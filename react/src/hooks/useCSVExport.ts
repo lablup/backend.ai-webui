@@ -12,10 +12,10 @@ import { useTranslation } from 'react-i18next';
 type SupportedNodeKeys = 'sessions' | 'users' | 'projects' | 'audit-logs';
 
 /** Export route the caller asks for; `my` is only available for `sessions`. */
-export type CSVExportScope = 'admin' | 'my';
+type CSVExportScope = 'admin' | 'my';
 
 /** Route the hook resolved to, or `none` when the user can reach neither. */
-export type CSVExportRoute = CSVExportScope | 'none';
+type CSVExportRoute = CSVExportScope | 'none';
 
 /**
  * Field keys of the manager's `sessions` export report. `GET /export/reports/*`

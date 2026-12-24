@@ -20,7 +20,6 @@ import { useSetBAINotification } from '../../hooks/useBAINotification';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import ScanArtifactModelsFromHuggingFaceModal from './components/ScanArtifactModelsFromHuggingFaceModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -58,7 +57,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import React, { useMemo, useDeferredValue, useState } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -136,29 +135,20 @@ const ReservoirPage: React.FC = () => {
   );
   const jsonStringFilter = JSON.stringify(queryParams.filter);
 
-  const queryVariables: ReservoirPageQuery$variables = useMemo(
-    () => ({
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-      order:
-        convertToOrderBy<ArtifactOrderBy>(
-          queryParams.order,
-          artifactOrderFieldMap,
-        ) ?? DEFAULT_ARTIFACT_ORDER,
-      filter: _.merge(
-        {},
-        JSON.parse(jsonStringFilter || '{}'),
-        getStatusFilter(queryParams.mode),
-      ),
-    }),
-    [
-      baiPaginationOption.offset,
-      baiPaginationOption.limit,
-      jsonStringFilter,
-      queryParams.mode,
-      queryParams.order,
-    ],
-  );
+  const queryVariables: ReservoirPageQuery$variables = {
+    offset: baiPaginationOption.offset,
+    limit: baiPaginationOption.limit,
+    order:
+      convertToOrderBy<ArtifactOrderBy>(
+        queryParams.order,
+        artifactOrderFieldMap,
+      ) ?? DEFAULT_ARTIFACT_ORDER,
+    filter: _.merge(
+      {},
+      JSON.parse(jsonStringFilter || '{}'),
+      getStatusFilter(queryParams.mode),
+    ),
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
@@ -278,7 +268,7 @@ const ReservoirPage: React.FC = () => {
             justified them (`handleStatisticCardClick`) is commented out, so
             the affordance was promising an interaction the card does not
             have. */}
-        <Card style={{ minWidth: 0 }}>
+        <BAICard padding={3} style={{ minWidth: 0 }}>
           <Stat
             label="MODEL"
             value={
@@ -288,7 +278,7 @@ const ReservoirPage: React.FC = () => {
               </HStack>
             }
           />
-        </Card>
+        </BAICard>
       </Grid>
       <BAICard
         activeTabKey={'artifacts'}

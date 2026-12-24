@@ -5,20 +5,19 @@
 import { useRuntimeParameterSchemaPresetsQuery } from '../__generated__/useRuntimeParameterSchemaPresetsQuery.graphql';
 import { useRuntimeParameterSchemaVariantsQuery } from '../__generated__/useRuntimeParameterSchemaVariantsQuery.graphql';
 import { stripOuterQuotes } from '../helper/runtimeParameterArgs';
-import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /** Target for how the preset value is applied to the inference container. */
-export type PresetTarget = 'ENV' | 'ARGS';
+type PresetTarget = 'ENV' | 'ARGS';
 
 /** Data type for preset value validation. */
-export type PresetValueType = 'STR' | 'INT' | 'FLOAT' | 'BOOL' | 'FLAG';
+type PresetValueType = 'STR' | 'INT' | 'FLOAT' | 'BOOL' | 'FLAG';
 
 /** UI rendering type for the preset control. */
 export type PresetUIType =
   'slider' | 'number_input' | 'select' | 'checkbox' | 'text_input';
 
-export interface SelectOption {
+interface SelectOption {
   value: string;
   label: string;
 }
@@ -83,6 +82,7 @@ export interface RuntimeParameterGroup {
 export function useRuntimeParameterSchema(
   runtimeVariant: string | undefined,
 ): RuntimeParameterGroup[] | null {
+  'use memo';
   // Step 1: Resolve variant name → UUID
   const variantData = useLazyLoadQuery<useRuntimeParameterSchemaVariantsQuery>(
     graphql`
@@ -179,74 +179,72 @@ export function useRuntimeParameterSchema(
     { fetchPolicy: 'store-or-network' },
   );
 
-  return useMemo(() => {
-    if (!runtimeVariant || !variantId) return null;
+  if (!runtimeVariant || !variantId) return null;
 
-    const edges =
-      presetsData.runtimeVariantPresetsResult?.ok === true
-        ? (presetsData.runtimeVariantPresetsResult.value?.edges ?? [])
-        : [];
+  const edges =
+    presetsData.runtimeVariantPresetsResult?.ok === true
+      ? (presetsData.runtimeVariantPresetsResult.value?.edges ?? [])
+      : [];
 
-    if (edges.length === 0) return null;
+  if (edges.length === 0) return null;
 
-    // Map edges to preset definitions
-    const presets: RuntimeVariantPresetDef[] = edges
-      .map((edge) => edge?.node)
-      .filter(Boolean)
-      .map((node) => ({
-        entityId: node.entityId,
-        name: node.name,
-        description: node.description ?? null,
-        rank: node.rank,
-        category: node.category ?? null,
-        displayName: node.displayName ?? null,
-        required: node.required,
-        presetTarget: node.targetSpec.presetTarget as PresetTarget,
-        valueType: node.targetSpec.valueType as PresetValueType,
-        defaultValue: node.targetSpec.defaultValue ?? null,
-        key: node.targetSpec.key,
-        uiType: (node.uiOption?.uiType as PresetUIType) ?? null,
-        slider: node.uiOption?.slider
-          ? {
-              min: node.uiOption.slider.min,
-              max: node.uiOption.slider.max,
-              step: node.uiOption.slider.step,
-            }
-          : null,
-        number: node.uiOption?.number
-          ? {
-              min: node.uiOption.number.min ?? null,
-              max: node.uiOption.number.max ?? null,
-            }
-          : null,
-        choices: node.uiOption?.choices
-          ? {
-              items: node.uiOption.choices.items.map((item) => ({
-                value: item.value,
-                label: item.label,
-              })),
-            }
-          : null,
-        text: node.uiOption?.text
-          ? { placeholder: node.uiOption.text.placeholder ?? null }
-          : null,
-      }));
-
-    // Group by category, maintaining rank order (already sorted by API)
-    const grouped = new Map<string, RuntimeVariantPresetDef[]>();
-    for (const preset of presets) {
-      const cat = preset.category ?? 'general';
-      const group = grouped.get(cat) ?? [];
-      group.push(preset);
-      grouped.set(cat, group);
-    }
-
-    // Convert to array preserving insertion order (which follows rank due to API ordering)
-    return Array.from(grouped.entries()).map(([category, params]) => ({
-      category,
-      params,
+  // Map edges to preset definitions
+  const presets: RuntimeVariantPresetDef[] = edges
+    .map((edge) => edge?.node)
+    .filter(Boolean)
+    .map((node) => ({
+      entityId: node.entityId,
+      name: node.name,
+      description: node.description ?? null,
+      rank: node.rank,
+      category: node.category ?? null,
+      displayName: node.displayName ?? null,
+      required: node.required,
+      presetTarget: node.targetSpec.presetTarget as PresetTarget,
+      valueType: node.targetSpec.valueType as PresetValueType,
+      defaultValue: node.targetSpec.defaultValue ?? null,
+      key: node.targetSpec.key,
+      uiType: (node.uiOption?.uiType as PresetUIType) ?? null,
+      slider: node.uiOption?.slider
+        ? {
+            min: node.uiOption.slider.min,
+            max: node.uiOption.slider.max,
+            step: node.uiOption.slider.step,
+          }
+        : null,
+      number: node.uiOption?.number
+        ? {
+            min: node.uiOption.number.min ?? null,
+            max: node.uiOption.number.max ?? null,
+          }
+        : null,
+      choices: node.uiOption?.choices
+        ? {
+            items: node.uiOption.choices.items.map((item) => ({
+              value: item.value,
+              label: item.label,
+            })),
+          }
+        : null,
+      text: node.uiOption?.text
+        ? { placeholder: node.uiOption.text.placeholder ?? null }
+        : null,
     }));
-  }, [runtimeVariant, variantId, presetsData]);
+
+  // Group by category, maintaining rank order (already sorted by API)
+  const grouped = new Map<string, RuntimeVariantPresetDef[]>();
+  for (const preset of presets) {
+    const cat = preset.category ?? 'general';
+    const group = grouped.get(cat) ?? [];
+    group.push(preset);
+    grouped.set(cat, group);
+  }
+
+  // Convert to array preserving insertion order (which follows rank due to API ordering)
+  return Array.from(grouped.entries()).map(([category, params]) => ({
+    category,
+    params,
+  }));
 }
 
 /**

@@ -192,7 +192,7 @@ const fetchAllRegistries = async (
   return { nodes };
 };
 
-export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
+interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
   onRequestClose: () => void;
   /** Canonicals the manager accepted, in submission order. */
   onAdded?: (added: Array<string>) => void;

@@ -14,10 +14,10 @@ import type { ProjectContextOrNull } from '../types/projectContext';
 import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIDeleteConfirmModal,
   BAIPopconfirm,
   filterOutNullAndUndefined,
@@ -210,6 +210,7 @@ interface SharedFolderPermissionInfoModalV2Props extends Omit<
   vfolderFrgmt: SharedFolderPermissionInfoModalV2Fragment$key | null;
   /** The page's project (ADR-0001): its share is the one shown and left; the caller's own on their personal project or with `null`. */
   project: ProjectContextOrNull;
+  fallsBackToOwnShare?: boolean;
   onLeaveFolder?: (folderId: string) => void;
   onRequestClose: (success?: boolean) => void;
 }
@@ -219,6 +220,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
 > = ({
   vfolderFrgmt,
   project,
+  fallsBackToOwnShare = false,
   onRequestClose,
   onLeaveFolder,
   ...modalProps
@@ -283,19 +285,26 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       folderId,
       userId,
       recipientProject?.id ?? null,
+      fallsBackToOwnShare,
     ],
-    queryFn: () =>
-      findLeavableShare(
+    queryFn: async () => {
+      const found = await findLeavableShare(
         relayEnvironment,
         folderId ?? '',
         userId,
         recipientProject,
-      ),
+      );
+      return found || !recipientProject || !fallsBackToOwnShare
+        ? found
+        : findLeavableShare(relayEnvironment, folderId ?? '', userId, null);
+    },
     enabled: !!modalProps.open && !!folderId && !!userId,
     staleTime: 0,
     gcTime: 0,
   });
   const share = leavableShare.data;
+  const shownProject =
+    share?.isProjectShare === false ? null : recipientProject;
   const cannotLeave = !share;
 
   const leaveFolder = useTanMutation({
@@ -368,10 +377,10 @@ const SharedFolderPermissionInfoModalV2: React.FC<
             }
           />
           <BAIMetadataList title={t('data.FolderInfo')} columns={2}>
-            <MetadataListItem label={t('data.folders.Name')}>
+            <BAIMetadataListItem label={t('data.folders.Name')}>
               <BAIText copyable>{vfolder?.metadata?.name ?? ''}</BAIText>
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Type')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Type')}>
               {isUserOwned ? (
                 <HStack gap={2} align="center">
                   <Text>{t('data.User')}</Text>
@@ -383,11 +392,11 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                   <UsersIcon size="1em" />
                 </HStack>
               )}
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Owner')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Owner')}>
               {vfolder?.ownership?.creatorEmail ||
                 vfolder?.ownership?.user?.basicInfo?.email}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
 
           <VStack align="stretch" gap={4}>
@@ -402,15 +411,13 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                   key: 'shareType',
                   title: t('data.folders.ShareType'),
                   render: () =>
-                    recipientProject ? t('general.Project') : t('general.User'),
+                    shownProject ? t('general.Project') : t('general.User'),
                 },
                 {
                   key: 'recipient',
                   title: t('data.folders.Recipient'),
                   render: () =>
-                    recipientProject
-                      ? recipientProject.name
-                      : currentUser.email,
+                    shownProject ? shownProject.name : currentUser.email,
                 },
                 {
                   key: 'permissions',

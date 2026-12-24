@@ -69,6 +69,7 @@ import {
   splitExtraArgsEnv,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
@@ -147,7 +148,7 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 
-export type FormValues = ImageEnvironmentFormInput &
+type FormValues = ImageEnvironmentFormInput &
   ResourceAllocationFormValue & {
     runtimeVariantId: string;
     /** The additional folders mounted next to the model folder. */
@@ -187,9 +188,9 @@ const PRESET_MODE_MODAL_WIDTH = 800;
 const CUSTOM_MODE_MODAL_WIDTH = 1100;
 const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
-export type PresetModelSource = 'folder' | 'card';
+type PresetModelSource = 'folder' | 'card';
 
-export type PresetFormValues = {
+type PresetFormValues = {
   /** Which model source drives this preset revision. */
   presetModelSource: PresetModelSource;
   revisionPresetId: string;
@@ -434,6 +435,7 @@ const ExtraVFolderMountsFormItem: React.FC<{
   const { generateFolderPath } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
+  const { personalProject } = useAccessibleProjects();
   const scope = mountableVFolderScope(baiClient.user_uuid, project?.id);
   const mountableHosts = useMountableStorageHosts(project?.id ?? null);
   // Shares the query the input reads, so the rule sees what the input lists.
@@ -454,6 +456,7 @@ const ExtraVFolderMountsFormItem: React.FC<{
     >
       <BAIVFolderMountConfigInput
         scope={scope}
+        personalProjectId={personalProject?.id}
         mountableHosts={mountableHosts}
         isDirectorySizeVisible={isDirectorySizeVisible}
         folderExplorerPath={generateFolderPath}
@@ -658,6 +661,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const modelFolderScope = mountableVFolderScope(
     baiClient.user_uuid,
     deploymentProject?.id,
@@ -2260,6 +2264,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                             label={t('deployment.ModelFolder')}
                             isLabelHidden
                             scope={modelFolderScope}
+                            personalProjectId={personalProject?.id}
                             isDisabled={!deploymentProject}
                             filter={modelFolderFilter}
                           />
@@ -2463,6 +2468,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                     label={t('deployment.ModelFolder')}
                     isLabelHidden
                     scope={modelFolderScope}
+                    personalProjectId={personalProject?.id}
                     isDisabled={!deploymentProject}
                     filter={modelFolderFilter}
                     onChange={() => {

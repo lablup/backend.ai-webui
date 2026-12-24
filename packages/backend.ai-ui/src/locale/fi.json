@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Kutsu sähköpostilla"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Kutsuttu",
+    "MyProject": "Oma projekti",
     "NoMountPermission": "Sinulla ei ole oikeutta liittää tätä kansiota.",
     "SelectFolder": "Valitse kansio"
   },

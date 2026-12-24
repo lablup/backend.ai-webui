@@ -11,7 +11,7 @@ import {
   wrapLanguageModel,
 } from 'ai';
 
-export interface StreamChatCompletionOptions {
+interface StreamChatCompletionOptions {
   baseURL: string;
   apiKey?: string;
   modelId: string;

@@ -45,7 +45,7 @@ export interface PanelSourceSpec {
 }
 
 /** The modal fields a request fills in. */
-export interface PanelDraft {
+interface PanelDraft {
   resourceType: ResourceKey;
   panelType: PanelType;
   title?: string;

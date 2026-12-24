@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Jemput melalui e-mel"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Dijemput",
+    "MyProject": "Projek Saya",
     "NoMountPermission": "Anda tidak mempunyai kebenaran untuk melekapkan folder ini.",
     "SelectFolder": "Pilih Folder"
   },

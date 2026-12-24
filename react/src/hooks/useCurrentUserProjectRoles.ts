@@ -10,7 +10,7 @@ import { useUrlProjectValidity } from './useUrlProjectValidity';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface CurrentUserProjectRolesResult {
+interface CurrentUserProjectRolesResult {
   /** `true` when the authenticated user is a super-admin (derived from baiClient). */
   isSuperAdmin: boolean;
   /**

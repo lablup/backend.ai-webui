@@ -4,7 +4,7 @@
  */
 import type { ManualSection } from './manualSection';
 
-export interface ManualIndex {
+interface ManualIndex {
   sections: ManualSection[];
   /** term -> (section index -> weighted term frequency) */
   postings: Map<string, Map<number, number>>;
@@ -12,7 +12,7 @@ export interface ManualIndex {
   averageLength: number;
 }
 
-export interface ManualHit {
+interface ManualHit {
   section: ManualSection;
   score: number;
 }

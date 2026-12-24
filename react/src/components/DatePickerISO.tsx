@@ -34,7 +34,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';
 
-export interface DatePickerISOProps {
+interface DatePickerISOProps {
   /** ISO string in, ISO string out — the reason this wrapper exists. */
   value?: string | undefined | null;
   onChange?: (value: string | undefined) => void;

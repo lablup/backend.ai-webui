@@ -22,7 +22,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import {
@@ -63,18 +63,17 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   } = props;
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
-  const resourceSlotKey = useMemo(() => {
-    const parts = _.split(metricName, '_');
-    const devicePrefix =
-      parts.length > 1 ? parts.slice(0, -1).join('-') : parts[0];
-    return (
-      _.find(
-        _.keys(mergedResourceSlots),
-        (slotKey) =>
-          _.startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
-      ) ?? ''
-    );
-  }, [mergedResourceSlots, metricName]);
+  const metricNameParts = _.split(metricName, '_');
+  const devicePrefix =
+    metricNameParts.length > 1
+      ? metricNameParts.slice(0, -1).join('-')
+      : metricNameParts[0];
+  const resourceSlotKey =
+    _.find(
+      _.keys(mergedResourceSlots),
+      (slotKey) =>
+        _.startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
+    ) ?? '';
   const deviceDescription = mergedResourceSlots[resourceSlotKey]?.description;
 
   const getMetricTitle = () => {

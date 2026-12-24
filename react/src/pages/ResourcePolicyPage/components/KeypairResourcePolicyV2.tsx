@@ -120,7 +120,7 @@ const formatResourceSlots = (
           `${entry.resourceType}: ${entry.unlimited ? '∞' : (entry.quantity ?? '-')}`,
       ).join(', ');
 
-export interface KeypairResourcePolicyV2Props extends Omit<
+interface KeypairResourcePolicyV2Props extends Omit<
   BAIKeypairResourcePolicyV2TableProps,
   | 'keypairResourcePoliciesFrgmt'
   | 'loading'

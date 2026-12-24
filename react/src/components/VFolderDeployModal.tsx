@@ -69,7 +69,7 @@ export const VFolderDeployQuery = graphql`
   }
 `;
 
-export interface VFolderDeployModalProps extends Omit<
+interface VFolderDeployModalProps extends Omit<
   BAIModalProps,
   'children' | 'onCancel'
 > {

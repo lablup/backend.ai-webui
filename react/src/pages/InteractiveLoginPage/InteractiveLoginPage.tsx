@@ -6,13 +6,13 @@ import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAI_Z_INDEX,
   BAIAlert,
   BAICard,
   BAIFlex,
   BAIMetadataList,
+  BAIMetadataListItem,
   BAIText,
   getDocumentSite,
   resolveCallbackUrl,
@@ -80,16 +80,18 @@ const Children = () => {
             email: userInfo.email,
           })}
           <BAIMetadataList columns="single">
-            <MetadataListItem label={t('interactiveLogin.ServiceName')}>
+            <BAIMetadataListItem label={t('interactiveLogin.ServiceName')}>
               {name}
-            </MetadataListItem>
-            <MetadataListItem label={t('interactiveLogin.RedirectDestination')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('interactiveLogin.RedirectDestination')}
+            >
               {resolvedCallback ? (
                 <BAIText code>{new URL(resolvedCallback).origin}</BAIText>
               ) : (
                 '-'
               )}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
           {hasCallback && !resolvedCallback && (
             <BAIAlert

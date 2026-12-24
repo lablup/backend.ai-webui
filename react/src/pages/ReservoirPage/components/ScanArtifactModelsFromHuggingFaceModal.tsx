@@ -18,7 +18,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 
-export interface ScanArtifactModelsFromHuggingFaceModalProps extends BAIModalProps {
+interface ScanArtifactModelsFromHuggingFaceModalProps extends BAIModalProps {
   onRequestClose?: (
     e: React.MouseEvent<HTMLElement>,
     artifactId: string,

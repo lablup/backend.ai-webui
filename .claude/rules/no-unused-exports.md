@@ -25,9 +25,10 @@ rule found 496 more exports in modules that are in use.
    tags that went with the module.
 4. **Do not import a name only to make the rule pass.** Import it where it is
    used, or delete it.
-5. **The existing violations are in `react/eslint-suppressions.json`.** That
-   baseline only shrinks (`eslint-bulk-suppressions.md`): fix a new violation,
-   do not record it and do not add an `eslint-disable` comment.
+5. **The baseline holds no entry for this rule** (#12055 removed the last
+   one), and it does not get one again (`eslint-bulk-suppressions.md`): fix a
+   new violation, do not record it in `react/eslint-suppressions.json` and do
+   not add an `eslint-disable` comment.
 6. **A file whose exports something reads without an import** (an entry
    file, a build input) goes in the `ignores` of the rule's block in
    `react/eslint.config.js`, not in the baseline.
@@ -44,8 +45,6 @@ src/hooks/useFoo.ts
 - The file itself uses the name: delete the `export` keyword.
 - Nothing uses the name: delete the declaration and the code only it used.
 - Another file should use it: import it there.
-- The file had an entry in the baseline and the count went down: run
-  `pnpm --prefix react run lint:prune`.
 
 ## What the rule does not report
 
@@ -58,8 +57,7 @@ src/hooks/useFoo.ts
 ## Verification
 
 - `bash scripts/verify.sh` passes, including the `Lint` lane.
-- The diff of `react/eslint-suppressions.json` against `main` raises no file's
-  count for `import-x/no-unused-modules`.
+- `react/eslint-suppressions.json` holds no `import-x/no-unused-modules` entry.
 - A PR that deletes a module shows the deleted `__generated__` files of its
   `graphql` tags (`review-ignored-paths.md`, rule 3).
 
@@ -68,4 +66,4 @@ src/hooks/useFoo.ts
 - ADR 0058 — the decision: what is reported, which imports count, the
   baseline.
 - ADR 0054 and `eslint-bulk-suppressions.md` — the baseline.
-- #12055 — removes the exports recorded in the baseline.
+- #12055 — removed the exports the baseline held.

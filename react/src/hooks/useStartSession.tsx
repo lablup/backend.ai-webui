@@ -49,7 +49,7 @@ interface CreateSessionInfo {
   resources: SessionResources;
 }
 
-export const SESSION_LAUNCHER_NOTI_PREFIX = 'session-launcher:';
+const SESSION_LAUNCHER_NOTI_PREFIX = 'session-launcher:';
 
 // Field names that have default values in SessionLauncherFormValue
 type SessionLauncherDefaultFields =
@@ -87,7 +87,7 @@ type StartSessionEnvironments = {
 };
 
 // Type that makes certain fields optional while keeping others required
-export type StartSessionValue =
+type StartSessionValue =
   // Required fields (environments with only version required)
   StartSessionEnvironments &
     // Optional fields from SessionLauncherFormValue
@@ -120,7 +120,7 @@ export type StartSessionWithDefaultValue = Omit<
     dependencies?: string[];
   };
 
-export type StartSessionResults = {
+type StartSessionResults = {
   fulfilled?: PromiseFulfilledResult<SessionCreationSuccess>[];
   rejected?: PromiseRejectedResult[];
 };
