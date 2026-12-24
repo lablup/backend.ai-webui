@@ -152,10 +152,11 @@ export interface UseDashboardBoardResult {
   resetLayout: () => void;
   /** A panel on the board whose card takes settings; null otherwise. */
   settingsTargetOf: (id: string) => PanelSettingsTarget | null;
+  /** False when a preview refused the save. */
   updatePanelSettings: (
     id: string,
     settings: PanelSettings | undefined,
-  ) => void;
+  ) => boolean;
   boards: DashboardBoardsState;
   /** The previewed board's cards, on-board ones first in board order. */
   assistantCards: Array<DashboardAssistantCard>;
@@ -668,7 +669,7 @@ export const useDashboardBoard = ({
     },
     // The modal edits resource group and range; the table's column picks stay.
     updatePanelSettings: (id, settings) => {
-      if (blockedByPreview()) return;
+      if (blockedByPreview()) return false;
       const current = board.panels.find((item) => item.id === id)?.settings;
       save(
         updatePanel(board, id, {
@@ -678,6 +679,7 @@ export const useDashboardBoard = ({
         }),
       );
       setOverride(id, undefined);
+      return true;
     },
     resetLayout: () => {
       if (blockedByPreview()) return;

@@ -46,6 +46,8 @@ interface FileBrowserButtonV2Props extends BAIButtonProps {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the button is disabled and shows this as its reason. */
+  disabledReason?: string;
 }
 
 const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
@@ -53,6 +55,7 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
   vfolderNodeFrgmt,
   project,
   noProjectTooltip,
+  disabledReason,
   ...buttonProps
 }) => {
   'use memo';
@@ -94,6 +97,7 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
       showTitle={showTitle}
       vfolderNodeFrgmt={vfolderNodeFrgmt}
       project={project}
+      disabledReason={disabledReason}
       {...buttonProps}
     />
   );
@@ -103,11 +107,18 @@ interface FileBrowserButtonWithProjectProps extends BAIButtonProps {
   showTitle: boolean;
   vfolderNodeFrgmt: FileBrowserButtonV2Fragment$key;
   project: ProjectContext;
+  disabledReason?: string;
 }
 
 const FileBrowserButtonWithProject: React.FC<
   FileBrowserButtonWithProjectProps
-> = ({ showTitle, vfolderNodeFrgmt, project, ...buttonProps }) => {
+> = ({
+  showTitle,
+  vfolderNodeFrgmt,
+  project,
+  disabledReason,
+  ...buttonProps
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
@@ -152,7 +163,9 @@ const FileBrowserButtonWithProject: React.FC<
   );
 
   const getTooltipTitle = () => {
-    if (!hasAccessPermission) {
+    if (disabledReason) {
+      return disabledReason;
+    } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (filebrowserImage === null) {
       return t('data.explorer.NoImagesSupportingFileBrowser');
@@ -208,7 +221,9 @@ const FileBrowserButtonWithProject: React.FC<
               }
             />
           }
-          disabled={!filebrowserImage || !hasAccessPermission}
+          disabled={
+            !filebrowserImage || !hasAccessPermission || !!disabledReason
+          }
           action={async () => {
             if (!filebrowserImage) {
               return;
@@ -260,7 +275,8 @@ const FileBrowserButtonWithProject: React.FC<
             label: t('import.StartWithOptions'),
             icon: <Ellipsis size="1em" />,
             isIconOnly: true,
-            isDisabled: !filebrowserImage || !hasAccessPermission,
+            isDisabled:
+              !filebrowserImage || !hasAccessPermission || !!disabledReason,
           }}
           hasChevron={false}
           items={[

@@ -44,6 +44,7 @@ import {
   BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIFlex,
   BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
@@ -529,6 +530,9 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
+  personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -539,6 +543,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
   'use memo';
@@ -860,6 +866,28 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 : vfolder?.ownership?.project?.basicInfo?.name,
           },
           {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
+            },
+          },
+          {
             key: 'auto_mount',
             title: t('autoMount.AutoMount'),
             render: (__, vfolder) => (
@@ -870,7 +898,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {
@@ -993,7 +1020,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       </BAIUnmountAfterClose>
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
-        project={project}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);

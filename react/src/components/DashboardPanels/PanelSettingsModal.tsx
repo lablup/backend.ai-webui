@@ -14,6 +14,7 @@ import {
   BAIModal,
   BAIScopedResourceGroupSelect,
   BAISelect,
+  useDateISOState,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
@@ -30,7 +31,8 @@ export interface PanelSettingsModalProps {
   title: string;
   definition: Pick<PanelDefinition, 'settings' | 'kind' | 'maxRangeDays'>;
   settings?: PanelSettings;
-  onSubmit: (settings: PanelSettings | undefined) => void;
+  /** Returns false when the save was refused; the modal then stays open. */
+  onSubmit: (settings: PanelSettings | undefined) => boolean;
   onRequestClose: () => void;
   afterClose?: () => void;
 }
@@ -50,6 +52,8 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
   const [form] = Form.useForm<SettingsFormValues>();
   // The page's allowed groups, never the header's (ADR 0027).
   const resourceGroups = useDashboardResourceGroups();
+  // The modal mounts per open, so each open fetches the picker's list again.
+  const [resourceGroupFetchKey] = useDateISOState();
   // A custom panel reads every resource group by default; a built-in card the page's default group.
   const resourceGroupDefault =
     definition.kind === 'preset'
@@ -80,8 +84,7 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
             ? { range }
             : {}),
         };
-        onSubmit(_.isEmpty(next) ? undefined : next);
-        onRequestClose();
+        if (onSubmit(_.isEmpty(next) ? undefined : next)) onRequestClose();
       }}
     >
       <BAIFlex direction="column" align="stretch" gap="md">
@@ -97,7 +100,9 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
             range: settings?.range ?? DEFAULT_RANGE,
           }}
         >
-          {hasSetting(definition, 'resourceGroup') ? (
+          {/* The board always mounts the modal under the page's lookup; outside it there is no scope to pick from. */}
+          {hasSetting(definition, 'resourceGroup') && resourceGroups ? (
+            // No boundary here (ADR 0049): a failed load reaches the page's boundary.
             // Form.Item binds value/onChange to its direct child, so Suspense stays outside it.
             <Suspense
               fallback={
@@ -114,8 +119,9 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
                 <BAIScopedResourceGroupSelect
                   label={t('dashboard.settings.DefaultResourceGroup')}
                   placeholder={resourceGroupDefault}
-                  scope={resourceGroups?.scope ?? { project: [] }}
-                  filter={resourceGroups?.filter}
+                  scope={resourceGroups.scope}
+                  filter={resourceGroups.filter}
+                  fetchKey={resourceGroupFetchKey}
                   allowClear
                 />
               </BAIFormItem>

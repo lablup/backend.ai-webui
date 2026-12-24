@@ -18,6 +18,8 @@ interface StartItemContentProps {
   buttonText: string;
   onClick?: () => void;
   to?: To;
+  isDisabled?: boolean;
+  disabledReason?: string;
   themeColor?: string;
   type?: 'simple' | 'default';
   style?: React.CSSProperties;
@@ -30,10 +32,13 @@ const ActionItemContent: React.FC<StartItemContentProps> = ({
   buttonText,
   onClick,
   to,
+  isDisabled,
+  disabledReason,
   themeColor,
   type = 'default',
   style,
 }) => {
+  'use memo';
   const { token } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const accentColor = themeColor ?? token('--color-accent');
@@ -59,6 +64,8 @@ const ActionItemContent: React.FC<StartItemContentProps> = ({
       width="100%"
       onClick={onClick}
       label={buttonText}
+      isDisabled={isDisabled}
+      tooltip={isDisabled ? disabledReason : undefined}
     />
   );
   return (
@@ -140,7 +147,11 @@ const ActionItemContent: React.FC<StartItemContentProps> = ({
         {description && (
           <Divider style={{ marginBottom: token('--spacing-5') }} />
         )}
-        {to ? <WebUILink to={to}>{actionButton}</WebUILink> : actionButton}
+        {to && !isDisabled ? (
+          <WebUILink to={to}>{actionButton}</WebUILink>
+        ) : (
+          actionButton
+        )}
       </BAIFlex>
     </BAIFlex>
   );

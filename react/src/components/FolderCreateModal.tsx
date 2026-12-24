@@ -102,6 +102,8 @@ export interface FolderCreateModalProps extends Omit<
   showProjectSelect?: boolean;
   /** Help text on the project selector's label; ignored while it is hidden. */
   projectSelectTooltip?: React.ReactNode;
+  /** Targets the user may pick instead of `project`, which stays the default. */
+  projectOptions?: Array<ProjectContext & { label: string }>;
   initialValidate?: boolean;
   initialValues?: Partial<FolderCreateFormItemsType>;
   /**
@@ -125,6 +127,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   project,
   showProjectSelect = false,
   projectSelectTooltip,
+  projectOptions,
   initialValidate = false,
   initialValues: initialValuesFromProps = {},
   folderType,
@@ -147,7 +150,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   const [selectedProject, setSelectedProject] = useState<ProjectContext | null>(
     null,
   );
-  const effectiveProject = project ?? selectedProject;
+  const [pickedProjectId, setPickedProjectId] = useState<string | null>(null);
+  const pickedProject = _.find(projectOptions, { id: pickedProjectId ?? '' });
+  const hasProjectOptions = (projectOptions?.length ?? 0) > 1;
+  const effectiveProject = pickedProject ?? project ?? selectedProject;
   const isProjectSelectVisible = project === null || showProjectSelect;
 
   const { personalProject } = useAccessibleProjects();
@@ -172,7 +178,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
-  const hasNotices = canCreateInSharedProject !== undefined || !!alertMessage;
+  // With a target choice, the choice's form item explains visibility instead of the banner.
+  const showsSharedBanner =
+    canCreateInSharedProject !== undefined && !hasProjectOptions;
+  const hasNotices = showsSharedBanner || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -197,7 +206,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   };
 
   const isFolderTypeLocked = folderType === 'model_project';
-  const isPersonalTarget = autoMountScopeType === 'USER';
+  // A picked target decides the auto-mount scope; otherwise the caller does.
+  const isPersonalTarget = pickedProject
+    ? pickedProject.id === personalProject?.id
+    : autoMountScopeType === 'USER';
   const autoMountTarget = effectiveProject
     ? isPersonalTarget
       ? { scopeType: 'user', scopeId: autoMountUser?.id ?? baiClient.user_uuid }
@@ -433,6 +445,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           // The modal is destroyed on close, which clears the form; keep the
           // tracked in-modal project selection in sync with it.
           setSelectedProject(null);
+          setPickedProjectId(null);
           if (initialValidate) {
             formRef.current?.validateFields();
           }
@@ -471,7 +484,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         <VStack align="stretch" gap={5}>
           {hasNotices ? (
             <VStack align="stretch" gap={5}>
-              {canCreateInSharedProject !== undefined ? (
+              {showsSharedBanner ? (
                 <Banner
                   role="status"
                   status={canCreateInSharedProject ? 'info' : 'warning'}
@@ -515,6 +528,44 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
           >
+            {hasProjectOptions && !isProjectSelectVisible && (
+              <>
+                <BAIFormItem
+                  label={t('data.folders.TargetProject')}
+                  layout="horizontal"
+                  required
+                  validateStatus={
+                    canCreateInSharedProject === false ? 'warning' : undefined
+                  }
+                  help={
+                    canCreateInSharedProject === false
+                      ? t('data.folders.NoPermissionToCreateFolderPickPersonal')
+                      : isSharedTarget
+                        ? t('data.folders.ProjectFolderVisibleToMembers', {
+                            projectName: effectiveProject?.name,
+                          })
+                        : t('data.folders.PersonalProjectFolderVisibility')
+                  }
+                >
+                  <BAIRadioList
+                    data-testid="folder-create-target-project"
+                    aria-label={t('data.folders.TargetProject')}
+                    orientation="horizontal"
+                    value={effectiveProject?.id}
+                    onChange={setPickedProjectId}
+                  >
+                    {_.map(projectOptions, (option) => (
+                      <BAIRadioListItem
+                        key={option.id}
+                        value={option.id}
+                        label={option.label}
+                      />
+                    ))}
+                  </BAIRadioList>
+                </BAIFormItem>
+                <Divider style={{ marginBottom: token('--spacing-6') }} />
+              </>
+            )}
             {isProjectSelectVisible && (
               <>
                 <BAIFormItem

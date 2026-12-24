@@ -33,7 +33,7 @@ const DashboardPage: React.FC = () => {
       />
       {/* The session cards and the custom session panels open the drawer through `sessionDetail`. */}
       <SessionDetailAndContainerLogOpenerLegacy project={project} />
-      <StartFromURLDeepLinkOpener />
+      <StartFromURLDeepLinkOpener key={project?.id} />
       <ErrorBoundary
         // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
         fallback={null}

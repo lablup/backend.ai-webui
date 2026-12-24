@@ -32,6 +32,9 @@ interface FolderExplorerHeaderV2Props {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the matching button is disabled and shows this as its reason. */
+  fileBrowserDisabledReason?: string;
+  sftpDisabledReason?: string;
 }
 
 const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
@@ -39,6 +42,8 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   titleStyle,
   project,
   noProjectTooltip,
+  fileBrowserDisabledReason,
+  sftpDisabledReason,
 }) => {
   'use memo';
 
@@ -135,6 +140,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={fileBrowserDisabledReason}
               />
             </ErrorBoundary>
             <ErrorBoundary
@@ -146,6 +152,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={sftpDisabledReason}
               />
             </ErrorBoundary>
           </Suspense>

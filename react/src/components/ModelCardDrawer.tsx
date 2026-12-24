@@ -36,19 +36,20 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: props no longer extend antd `DrawerProps` (same tactic as
-// `DeploymentRevisionDetailDrawer.tsx`, ticket 18) — grepped call site
-// (ModelStoreListPageV2) only ever passes `modelCardId`/`open`/`onClose`.
+// Standalone props: callers pass only these, none of the drawer's own.
 interface ModelCardDrawerProps {
   modelCardId: string | undefined;
   open?: boolean;
   onClose?: () => void;
+  /** When set, the Deploy button is disabled and shows this as its reason. */
+  deployDisabledReason?: string;
 }
 
 const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   modelCardId,
   open,
   onClose,
+  deployDisabledReason,
 }) => {
   'use memo';
 
@@ -159,7 +160,8 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
           <Button
             variant="primary"
             label={t('modelStore.Deploy')}
-            isDisabled={!modelCard?.id}
+            isDisabled={!modelCard?.id || !!deployDisabledReason}
+            tooltip={deployDisabledReason}
             // `clickAction` (not `onClick`) so the state update that mounts
             // `<ModelCardDeployModal>` (which suspends while its Relay
             // query loads) runs inside a transition — the drawer stays

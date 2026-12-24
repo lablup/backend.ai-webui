@@ -404,11 +404,13 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           </BAIUnmountAfterClose>
         )}
         {isVisible('containerCommit') && (
-          <ContainerCommitModal
-            sessionFrgmt={session}
-            open={openContainerCommitModal}
-            onRequestClose={() => setOpenContainerCommitModal(false)}
-          />
+          <BAIUnmountAfterClose>
+            <ContainerCommitModal
+              sessionFrgmt={session}
+              open={openContainerCommitModal}
+              onRequestClose={() => setOpenContainerCommitModal(false)}
+            />
+          </BAIUnmountAfterClose>
         )}
         {isVisible('sftp') && (
           <BAIUnmountAfterClose>

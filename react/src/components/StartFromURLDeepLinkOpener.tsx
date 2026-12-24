@@ -8,6 +8,7 @@ import {
   type StartDeepLink,
 } from '../helper/startDeepLink';
 import { useWebUINavigate } from '../hooks';
+import { useResourceGroupStatusForCurrentProject } from '../hooks/useCurrentProject';
 import StartFromURLModal from './StartFromURLModal';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent, useState } from 'react';
@@ -21,6 +22,7 @@ const StartFromURLDeepLinkOpener: React.FC = () => {
   'use memo';
   const location = useLocation();
   const webuiNavigate = useWebUINavigate();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
   const [deepLink, setDeepLink] = useState<StartDeepLink | null>(() =>
     parseStartDeepLink(location.search),
   );
@@ -44,7 +46,11 @@ const StartFromURLDeepLinkOpener: React.FC = () => {
   return (
     <BAIUnmountAfterClose>
       <StartFromURLModal
-        open={!!deepLink}
+        open={
+          !!deepLink &&
+          !resourceGroupStatus.isLoading &&
+          !resourceGroupStatus.isMissing
+        }
         initialTab="notebook"
         initialData={deepLink?.data}
         onCancel={() => setDeepLink(null)}

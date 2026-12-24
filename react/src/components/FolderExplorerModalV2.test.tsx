@@ -87,6 +87,14 @@ vi.mock('../hooks', async (importOriginal) => {
   };
 });
 
+const { mockResourceGroupStatus } = vi.hoisted(() => ({
+  mockResourceGroupStatus: vi.fn(() => ({
+    isLoading: false,
+    isMissing: false,
+    isMissingIncludingSFTP: false,
+  })),
+}));
+
 // Decoy ambient project: on project-agnostic routes nothing rendered by the modal
 // may key off it — the permission-query and button assertions below would
 // surface `ambient-project-id` if it leaked through.
@@ -100,6 +108,7 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
       name: 'ambient-project-name',
     }),
     useCurrentResourceGroupState: () => [null, vi.fn()] as const,
+    useResourceGroupStatusForCurrentProject: mockResourceGroupStatus,
   };
 });
 
@@ -748,5 +757,70 @@ describe('FolderExplorerModalV2 unreadable folder', () => {
     expect(
       screen.queryByText('explorer.FolderDetailUnavailable'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('FolderExplorerModalV2 without a resource group', () => {
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = false;
+    mockResourceGroupStatus.mockClear();
+  });
+
+  const hoverGroup = async (name: string) => {
+    const button = await screen.findByRole('button', { name });
+    fireEvent.mouseEnter(button.closest('[role="group"]')!);
+    return button;
+  };
+
+  it.each([
+    { button: 'File Browser', isMissingIncludingSFTP: false, count: 1 },
+    // Both buttons carry the reason, one tooltip each.
+    { button: 'SSH / SFTP', isMissingIncludingSFTP: true, count: 2 },
+  ])(
+    'disables $button with the resource group reason',
+    async ({ button, isMissingIncludingSFTP, count }) => {
+      mockResourceGroupStatus.mockReturnValue({
+        isLoading: false,
+        isMissing: true,
+        isMissingIncludingSFTP,
+      });
+      renderModal({
+        ownershipProjectId: null,
+        hostPermissions: ['mount-in-session'],
+      });
+
+      expect(await hoverGroup(button)).toHaveAttribute('aria-disabled', 'true');
+      expect(
+        await screen.findAllByText(
+          'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+        ),
+      ).toHaveLength(count);
+    },
+  );
+
+  it('does not give SFTP the reason when the project has only SFTP resource groups', async () => {
+    mockResourceGroupStatus.mockReturnValue({
+      isLoading: false,
+      isMissing: true,
+      isMissingIncludingSFTP: false,
+    });
+    renderModal({
+      ownershipProjectId: null,
+      hostPermissions: ['mount-in-session'],
+    });
+
+    await hoverGroup('SSH / SFTP');
+    // The mocked host lists no SFTP resource group.
+    expect(
+      await screen.findByText('data.explorer.NoSFTPSupportingScalingGroup'),
+    ).toBeInTheDocument();
+  });
+
+  it('does not read the ambient resource groups on a project-agnostic page', async () => {
+    mockIsProjectAgnosticPage = true;
+    renderModal({ ownershipProjectId: null });
+
+    await screen.findByRole('button', { name: 'File Browser' });
+    expect(mockResourceGroupStatus).not.toHaveBeenCalled();
   });
 });

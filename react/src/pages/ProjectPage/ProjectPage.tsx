@@ -672,18 +672,20 @@ const ProjectPage = () => {
           }}
           projectFragment={selectedProject}
         />
-        <BAIProjectBulkEditModal
-          open={openBulkEditModal}
-          selectedProjectFragments={selectedProjectList}
-          onOk={() => {
-            updateFetchKey();
-            toggleBulkEditModal();
-            setSelectedProjectList([]);
-          }}
-          onCancel={() => {
-            toggleBulkEditModal();
-          }}
-        />
+        <BAIUnmountAfterClose>
+          <BAIProjectBulkEditModal
+            open={openBulkEditModal}
+            selectedProjectFragments={selectedProjectList}
+            onOk={() => {
+              updateFetchKey();
+              toggleBulkEditModal();
+              setSelectedProjectList([]);
+            }}
+            onCancel={() => {
+              toggleBulkEditModal();
+            }}
+          />
+        </BAIUnmountAfterClose>
         {projectAdminQueryRef != null && (
           <BAIUnmountAfterClose>
             <ProjectAdminSettingModal

@@ -54,8 +54,10 @@ const projectIdOf = (scope: DashboardScope): string | null =>
  */
 export const DashboardResourceGroupsProvider: React.FC<{
   scope: DashboardScope;
+  /** A new value fetches again instead of reusing a failed result. */
+  fetchKey?: string;
   children: React.ReactNode;
-}> = ({ scope, children }) => {
+}> = ({ scope, fetchKey, children }) => {
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const projectId = projectIdOf(scope);
@@ -120,7 +122,7 @@ export const DashboardResourceGroupsProvider: React.FC<{
       limit: PAGE_SIZE,
       hasScope,
     },
-    { fetchPolicy: 'store-or-network' },
+    { fetchPolicy: 'store-or-network', fetchKey },
   );
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value
