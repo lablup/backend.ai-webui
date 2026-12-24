@@ -30,6 +30,15 @@ At the top of the page, you can filter deployments by lifecycle stage:
 
 Click the `Create Deployment` button to open the **Create Deployment** modal.
 
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the `Create Deployment` button is
+disabled. Hovering over it shows "Unavailable because no resource group is
+assigned to this project." Ask your administrator to assign a resource group to
+the project. Administrators can find how to do this in
+[Manage resource group](#manage-resource-group).
+:::
+
 <a id="create-deployment"></a>
 
 ## Creating a deployment
@@ -114,7 +123,7 @@ Every revision mounts one model storage folder into each replica. The fields dir
 
 ![=780px](../images/add_revision_model_folder_mount.webp)
 
-- **Model Folder**: The model storage folder to mount on each replica.
+- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
 - **Mount Destination For Model Folder**: The path inside the container where the model storage folder is mounted (default: `/models`).
 - **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder's directory tree. Leave it unset to mount the folder root.
 
@@ -168,6 +177,14 @@ The section starts out empty, and parameters you do not add keep the runtime's d
 
 For `vLLM` and `SGLang`, a name the server does not define is added as a **Custom** argument and passed to the runtime as typed.
 
+Values are read the way a terminal reads them, so quote a value that contains spaces or JSON — for example, `--default-chat-template-kwargs '{"thinking": true}'`.
+
+- A **Custom** argument is passed in `VLLM_EXTRA_ARGS` / `SGLANG_EXTRA_ARGS` exactly as you typed it, quotes included, and the runtime splits it as a terminal would: `--lora-modules a=b c=d` passes two values.
+- For a parameter the server defines, only one pair of surrounding quotes is removed before the value is sent.
+- When a value has to be split like a terminal command line (several values, or escapes), it is added as a **Custom** argument instead of filling the defined parameter's row.
+
+For `vLLM`, each parameter row and each option in the **Add parameter** list links to the vLLM documentation for that parameter. These links are not shown when an administrator turns on **Hide links to external sites** in the **Menu** group of [System Settings](#system-settings), for example on an installation without internet access.
+
 :::note[Required parameters]
 Administrators can mark individual parameters as required. A required parameter is added to the section for you, and the revision cannot be created until you give it a value.
 :::
@@ -191,7 +208,7 @@ The **Environments** section is present for all runtime variants.
 
 - **Environment / Version**: The container image used for the inference server. Selecting a runtime variant filters this list to images that are compatible with that runtime.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
-- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
+- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`. Each value is passed exactly as you type it. When the whole value is wrapped in quotation marks, the field warns *"The quotation marks are part of the value."* — remove them unless the program reading the variable expects them.
 
 ##### Entering an image name manually
 
@@ -374,9 +391,9 @@ instructions on how to create a folder.
 
 ![=650px](../images/model_type_folder_creation.webp)
 
-After creating the folder, select the `MODELS` tab in the Data
-page, click on the recently created model type folder icon to open the
-folder explorer, and upload the model definition file.
+After creating the folder, set the **Usage Mode** property of the search filter
+on the Data page to **Models**, click the recently created model type folder
+icon to open the folder explorer, and upload the model definition file. The
 For more information on how to use the folder explorer,
 please refer to the [Explore Folder](#explore-folder) section.
 
@@ -394,19 +411,21 @@ You can place a `deployment-config.yaml` file in a model folder to pre-configure
 A `service-definition.toml` file (TOML format) in the same folder is still read as a fallback, but it is **deprecated** — use `deployment-config.yaml` for your model folders.
 :::
 
-`deployment-config.yaml` is **optional** and does not gate deployment. You can deploy a model whether or not the file is present — a missing or malformed file is simply skipped. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
+The file is read only for runtime variants that read their configuration from the model folder, such as **Custom**. Other variants, such as `vLLM` and `SGLang`, ignore it.
 
-Values are resolved through a **three-level override hierarchy**, from lowest to highest priority:
+`deployment-config.yaml` is **optional**: you can deploy a model without it. If the file is present but has a syntax error or a value of the wrong type, the revision cannot be created. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
 
-1. **Root-level defaults** — apply to every runtime variant.
-2. **Runtime-variant section** (for example `vllm`, `sglang`, `tgi`) — overrides individual fields for that variant only.
+Values are resolved in the following order, from lowest to highest priority:
+
+1. **Deployment preset** — the values of the preset, if you use one.
+2. **`deployment-config.yaml`** — overrides the preset.
 3. **Deployment-time input** (Add Revision form / API request) — overrides everything.
 
+`resource_slots`, `resource_opts`, and `environ` are merged key by key, so a key that you do not override keeps its value.
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -418,31 +437,18 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
 **Field reference**
 
-- `environment`: Container image and architecture for the inference service.
-   - `image`: Full path of the container image (e.g., `example.com/model-server:latest`).
-   - `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
+- `image`: Full path of the container image (e.g., `example.com/model-server:latest`). Takes effect only when `architecture` is also set.
+- `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
 - `resource_slots`: Compute resources allocated to each replica.
    - `cpu`: Number of CPU cores (e.g., `4`, `8`).
    - `mem`: Memory amount with a unit suffix (e.g., `"16gb"`).
    - `"cuda.shares"` / `"cuda.device"`: Fractional or whole GPU allocation. Quote keys that contain a dot.
-- `environ`: Environment variables passed to the inference service container. Root and variant values are merged.
+- `environ`: Environment variables passed to the inference service container.
 - `resource_opts`: Additional resource options such as `shmem` (shared memory size).
-
-:::note
-For a vLLM deployment, the root defaults are merged with the `vllm` section (variant fields win), and your deployment-time input then overrides both. Only the fields listed in a variant section are overridden; everything else falls back to the root level.
-:::
 
 <a id="quick-deploy"></a>
 
@@ -451,7 +457,7 @@ For a vLLM deployment, the root defaults are merged with the `vllm` section (var
 Preset-based quick deploy lets you create a deployment without a separate configuration file. You can start a quick deploy from two entry points:
 
 - Browse a pre-configured model card in the [Model Store](#model-store) and click the `Deploy` button to deploy it immediately using a preset.
-- On the **Models** tab of the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration.
+- On the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration. To list only model folders, set the **Usage Mode** filter to **Models**. The button is disabled, with a tooltip that gives the reason, if the current project has no resource group that can run deployments (SFTP-only resource groups do not count).
 
 For the full model deployment flow, see [Model Store](#model-store).
 
@@ -544,7 +550,7 @@ The following fields are displayed:
 - **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.
 - **Image**: The container image used to run the replica.
 - **Cluster Mode**: The clustering layout of each replica's compute session (mode / size).
-- **Environment Variables**: Key-value pairs injected into the container, displayed as a shell script block.
+- **Environment Variables**: Key-value pairs injected into the container, shown one per line as `KEY=VALUE` with each value exactly as it was saved.
 
 When the model definition file defines a model, the following fields are also shown:
 
@@ -565,7 +571,7 @@ The **Revision History** tab lists all revisions added to the deployment, sorted
 
 ![](../images/revision_history_tab.webp)
 
-Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown is scoped to the deployment's own project and lists only model-usage folders, excluding deleted ones — the same scope as the folder picker in the Add Revision modal.
+Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the **Invited** label in the same way.
 
 The table includes the following columns:
 
@@ -856,4 +862,12 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 :::note
 If the selected model has no compatible presets for the current project, the drawer's
 **Deploy** button is disabled and deployment is blocked until a compatible preset is available.
+:::
+
+:::note
+If no resource group that can run deployments is assigned to the current project
+(SFTP-only resource groups do not count), the drawer's **Deploy** button is
+disabled and shows "Unavailable because no resource group is assigned to this
+project." when you hover over it. Ask your administrator to assign a resource
+group to the project.
 :::

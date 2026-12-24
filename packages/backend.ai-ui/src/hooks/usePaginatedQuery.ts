@@ -49,6 +49,7 @@ export function useLazyPaginatedQuery<
     options,
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- reads and resets a ref; must run only when `result` changes
   const data = useMemo(() => {
     const items = getItem(result);
     if (isNewQuery) {

@@ -45,8 +45,8 @@ export const CLIENT_IP_MASKING_MODES: ReadonlyArray<ClientIPMaskingMode> = [
 ];
 
 // Upper bounds and built-in widths the manager applies to a TRUNCATE policy.
-export const MAX_IPV4_PREFIX = 32;
-export const MAX_IPV6_PREFIX = 128;
+const MAX_IPV4_PREFIX = 32;
+const MAX_IPV6_PREFIX = 128;
 export const DEFAULT_IPV4_PREFIX = 24;
 export const DEFAULT_IPV6_PREFIX = 48;
 

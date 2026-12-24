@@ -5,6 +5,8 @@
 import { startTransition, useEffect, useState } from 'react';
 
 export const encodeAsync = async (str: string) => {
+  if (!str) return 0;
+
   const { encode } = await import('gpt-tokenizer');
 
   return encode(str).length;

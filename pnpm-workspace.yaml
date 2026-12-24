@@ -48,7 +48,7 @@ catalog:
   dayjs: ^1.11.21
   dompurify: ^3.5.0
   eslint: ^10.16.0
-  eslint-plugin-import: ^2.32.0
+  eslint-plugin-import-x: ^4.20.1
   eslint-plugin-json-schema-validator: ^6.3.2
   eslint-plugin-react-hooks: ^7.1.1
   globals: ^16.5.0
@@ -77,9 +77,7 @@ catalog:
   relay-compiler: ^20.1.1
   relay-runtime: ^20.1.1
   relay-test-utils: ^20.1.1
-  # Hold below 1.9 until #11185: 1.9.0 returns null-prototype tables, which the
-  # webserver config merge helpers (react/src/global-stores.ts) do not handle.
-  smol-toml: ^1.9.0
+  smol-toml: ^1.9.1
   ts-jest: ^29.4.9
   tus-js-client: ^4.3.1
   typescript-eslint: ^8.66.0
@@ -146,6 +144,11 @@ overrides:
   mermaid: ^11.15.0 # HTML/CSS injection + DoS (alerts #379–382)
   serialize-javascript: ^7.1.3 # RCE via RegExp.flags, CPU DoS (#279, #386); XSS via unescaped </script (#540)
   dompurify: ^3.5.0 # SAFE_FOR_TEMPLATES / IN_PLACE bypasses (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr; GHSA-hrxw-jjj6-2g2j high, <3.5.0)
+  # #12131. parse5 <8.1.1 throws on two low surrogates (GHSA-wp8c-jm64-5g84, high,
+  # alert #586). rehype-katex reaches it through hast-util-from-html, whose 2.0.x
+  # ranges parse5 ^7 and 2.1.0 ^8; jsdom ranges ^8.0.1.
+  hast-util-from-html: ^2.1.0
+  "parse5@^8": ^8.1.1
   # FR-4149. fast-uri ships in the bundle via `ajv` (latest 8.20.0 still
   # ranges ^3.0.1). Was ^3.1.2 under the dev-only block (FR-3014).
   "fast-uri@^3": ^3.1.9 # GHSA-qw65-cvwx-89v3 et al. (high, <3.1.7); host confusion, scheme spoofing (#535–538)
@@ -184,6 +187,9 @@ overrides:
   # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
   # loads it on every run but only calls extract({ file }), which 8.x keeps.
   "@yao-pkg/pkg>tar": ^8.0.5 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553)
+  # linkedom (via @astryxdesign/cli) reaches domutils through htmlparser2 10.x,
+  # which ranges ^3.2.2, and css-select 7, which locks 4.0.2; no 3.x is patched.
+  domutils: ^4.1.0 # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (#592, #593 high)
   unzipper: ^0.12.4 # Zip Slip arbitrary file write, sibling-prefix bypass (GHSA-2756-j7rr-9464, #577 high); @yao-pkg/pkg ranges ^0.12.3
   "brace-expansion@^1": ^1.1.21 # exponential / recursive expansion DoS (#523)
   "brace-expansion@^2": ^2.1.7 # same (#420, #516, #519 high, #522)

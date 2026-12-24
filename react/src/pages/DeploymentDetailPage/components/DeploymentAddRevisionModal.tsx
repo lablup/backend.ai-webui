@@ -52,7 +52,6 @@ import ResourceAllocationFormItems, {
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance, type NamePath } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -70,6 +69,7 @@ import {
   splitExtraArgsEnv,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
@@ -125,6 +125,7 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderFilter,
   type VFolderMountConfigValue,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
@@ -140,14 +141,17 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
+  PreloadedQuery,
   graphql,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
+  useQueryLoader,
   useRelayEnvironment,
 } from 'react-relay';
 
-export type FormValues = ImageEnvironmentFormInput &
+type FormValues = ImageEnvironmentFormInput &
   ResourceAllocationFormValue & {
     runtimeVariantId: string;
     /** The additional folders mounted next to the model folder. */
@@ -187,9 +191,9 @@ const PRESET_MODE_MODAL_WIDTH = 800;
 const CUSTOM_MODE_MODAL_WIDTH = 1100;
 const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
-export type PresetModelSource = 'folder' | 'card';
+type PresetModelSource = 'folder' | 'card';
 
-export type PresetFormValues = {
+type PresetFormValues = {
   /** Which model source drives this preset revision. */
   presetModelSource: PresetModelSource;
   revisionPresetId: string;
@@ -341,26 +345,24 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   return <Divider label={children} />;
 };
 
-// Loader for the preset-detail modal in this paginated context. The Preset
-// selector here (`BAIAvailablePresetSelect`) paginates independently of the
-// modal's main query, so we cannot spread `DeploymentPresetDetailModalFragment`
-// on a list edge. Instead, when the user opens the detail view, fire a tiny
-// singular query keyed by the selected presetId and hand the fragment ref
-// directly to `DeploymentPresetDetailModal`.
+const PresetDetailQuery = graphql`
+  query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
+    deploymentRevisionPreset(id: $id) {
+      ...DeploymentPresetDetailModalFragment
+    }
+  }
+`;
+
+// The preset selector (`BAIAvailablePresetSelect`) paginates on its own, so
+// the detail modal's fragment comes from a query keyed by the selected preset.
 const PresetDetailLoader: React.FC<{
-  presetId: string;
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetDetailQuery>;
   onCancel: () => void;
-}> = ({ presetId, onCancel }) => {
+}> = ({ queryRef, onCancel }) => {
   'use memo';
-  const data = useLazyLoadQuery<DeploymentAddRevisionModalPresetDetailQuery>(
-    graphql`
-      query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
-        deploymentRevisionPreset(id: $id) {
-          ...DeploymentPresetDetailModalFragment
-        }
-      }
-    `,
-    { id: presetId },
+  const data = usePreloadedQuery<DeploymentAddRevisionModalPresetDetailQuery>(
+    PresetDetailQuery,
+    queryRef,
   );
   return (
     <DeploymentPresetDetailModal
@@ -434,6 +436,7 @@ const ExtraVFolderMountsFormItem: React.FC<{
   const { generateFolderPath } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
+  const { personalProject } = useAccessibleProjects();
   const scope = mountableVFolderScope(baiClient.user_uuid, project?.id);
   const mountableHosts = useMountableStorageHosts(project?.id ?? null);
   // Shares the query the input reads, so the rule sees what the input lists.
@@ -454,6 +457,7 @@ const ExtraVFolderMountsFormItem: React.FC<{
     >
       <BAIVFolderMountConfigInput
         scope={scope}
+        personalProjectId={personalProject?.id}
         mountableHosts={mountableHosts}
         isDirectorySizeVisible={isDirectorySizeVisible}
         folderExplorerPath={generateFolderPath}
@@ -658,6 +662,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const modelFolderScope = mountableVFolderScope(
     baiClient.user_uuid,
     deploymentProject?.id,
@@ -728,13 +733,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [customTransferPrefill, setCustomTransferPrefill] =
     useState<Partial<PresetFormValues> | null>(null);
 
-  // Preset detail modal target — opens DeploymentPresetDetailModal when the
-  // user clicks the (i) button next to the preset selector. The modal owns
-  // its own Relay query keyed by this id.
-  const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
-  // Drives the (i) button's loading spinner while the preset-detail prefetch
-  // query is in flight (see the persistent Suspense boundary below).
-  const [isPresetDetailPending, startPresetDetailTransition] = useTransition();
+  const [
+    presetDetailQueryRef,
+    loadPresetDetailQuery,
+    disposePresetDetailQuery,
+  ] =
+    useQueryLoader<DeploymentAddRevisionModalPresetDetailQuery>(
+      PresetDetailQuery,
+    );
   // Model card detail drawer target — opens ModelCardDrawer when the user
   // clicks the (i) button next to the model-card selector.
   const [modelCardDetailId, setModelCardDetailId] = useState<string | null>(
@@ -1419,6 +1425,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       groups,
       stringValues,
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
 
@@ -2259,6 +2266,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                             label={t('deployment.ModelFolder')}
                             isLabelHidden
                             scope={modelFolderScope}
+                            personalProjectId={personalProject?.id}
                             isDisabled={!deploymentProject}
                             filter={modelFolderFilter}
                           />
@@ -2391,13 +2399,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                               icon={<Info size="1em" />}
                               label={t('modelService.DeploymentPresetDetail')}
                               tooltip={t('modelService.DeploymentPresetDetail')}
-                              isLoading={isPresetDetailPending}
                               isDisabled={!selectedId}
-                              onClick={() => {
+                              clickAction={async () => {
                                 if (!selectedId) return;
-                                startPresetDetailTransition(() => {
-                                  setPresetDetailId(selectedId);
-                                });
+                                loadPresetDetailQuery(
+                                  { id: selectedId },
+                                  { fetchPolicy: 'network-only' },
+                                );
                               }}
                             />
                           );
@@ -2462,6 +2470,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                     label={t('deployment.ModelFolder')}
                     isLabelHidden
                     scope={modelFolderScope}
+                    personalProjectId={personalProject?.id}
                     isDisabled={!deploymentProject}
                     filter={modelFolderFilter}
                     onChange={() => {
@@ -2739,21 +2748,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </Collapsible>
         </Form>
       )}
-      {/*
-        Kept mounted (not gated by `presetDetailId`) for the same reason as the
-        model-card boundary below: revealing the preset modal recedes an
-        already-resolved boundary, so the `startPresetDetailTransition` update
-        holds `isPresetDetailPending` true and spins the (i) button while the
-        detail prefetch loads instead of committing the null fallback.
-      */}
-      <Suspense fallback={null}>
-        {presetDetailId && (
-          <PresetDetailLoader
-            presetId={presetDetailId}
-            onCancel={() => setPresetDetailId(null)}
-          />
-        )}
-      </Suspense>
+      {presetDetailQueryRef != null && (
+        <PresetDetailLoader
+          queryRef={presetDetailQueryRef}
+          onCancel={disposePresetDetailQuery}
+        />
+      )}
       {/*
         The boundary stays mounted (not gated by `modelCardDetailId`) so opening
         the drawer recedes an already-resolved boundary. Inside the

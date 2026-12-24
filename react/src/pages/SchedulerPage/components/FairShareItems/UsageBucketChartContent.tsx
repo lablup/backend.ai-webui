@@ -16,9 +16,10 @@ import { useResourceSlotsDetails } from '../../../../hooks/backendai';
 import './UsageBucketChartContent.css';
 import { ChartTooltipSurface } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAITabList,
   BAIFlex,
   BAIText,
   INITIAL_FETCH_KEY,
@@ -605,7 +606,11 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
-      <TabList value={activeKey} onChange={setActiveResourceType}>
+      <BAITabList
+        hasDivider={false}
+        value={activeKey}
+        onChange={setActiveResourceType}
+      >
         {resourceTypes.map((resourceType) => (
           <Tab
             key={resourceType}
@@ -613,7 +618,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
             label={getResourceDisplayName(resourceType)}
           />
         ))}
-      </TabList>
+      </BAITabList>
       {activeKey ? renderChart(activeKey) : null}
     </BAIFlex>
   );

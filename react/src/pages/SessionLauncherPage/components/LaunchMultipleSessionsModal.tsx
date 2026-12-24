@@ -8,10 +8,10 @@ import { Form, FormInstance } from '../../../form-engine';
 import { useCurrentKeyPairResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useResourceLimitAndRemaining } from '../../../hooks/useResourceLimitAndRemaining';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -242,18 +242,20 @@ const LaunchMultipleSessionsModal: React.FC<
                   columns="single"
                   label={{ position: 'start', width: 160 }}
                 >
-                  <MetadataListItem label={t('general.ResourceGroup')}>
+                  <BAIMetadataListItem label={t('general.ResourceGroup')}>
                     {resourceGroup || (
                       <Text color="secondary">{t('general.None')}</Text>
                     )}
-                  </MetadataListItem>
-                  <MetadataListItem label={t('session.launcher.ClusterMode')}>
+                  </BAIMetadataListItem>
+                  <BAIMetadataListItem
+                    label={t('session.launcher.ClusterMode')}
+                  >
                     <ClusterModeSummary
                       clusterMode={clusterMode}
                       clusterSize={safeClusterSize}
                     />
-                  </MetadataListItem>
-                  <MetadataListItem
+                  </BAIMetadataListItem>
+                  <BAIMetadataListItem
                     label={t(
                       'session.launcher.LaunchMultipleSessionsPerSession',
                     )}
@@ -269,8 +271,8 @@ const LaunchMultipleSessionsModal: React.FC<
                         containerCount={safeClusterSize}
                       />
                     </BAIFlex>
-                  </MetadataListItem>
-                  <MetadataListItem
+                  </BAIMetadataListItem>
+                  <BAIMetadataListItem
                     label={t('session.launcher.LaunchMultipleSessionsTotal')}
                   >
                     <BAIFlex
@@ -284,7 +286,7 @@ const LaunchMultipleSessionsModal: React.FC<
                         containerCount={totalContainers}
                       />
                     </BAIFlex>
-                  </MetadataListItem>
+                  </BAIMetadataListItem>
                 </BAIMetadataList>
               );
             }}

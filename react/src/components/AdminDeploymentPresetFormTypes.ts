@@ -25,7 +25,7 @@ export type ModelHealthCheckFormValue = {
   initialDelay?: number;
 };
 
-export type ModelServiceFormValue = {
+type ModelServiceFormValue = {
   // `service` itself is optional on a model, and so are `port` /
   // `startCommand` within it — neither carries a `required` rule on either
   // form (BA-6613, enforced in the shared `ServiceConfigurationFormItems`).
@@ -60,7 +60,7 @@ export type ModelServiceFormValue = {
   healthCheck?: ModelHealthCheckFormValue;
 };
 
-export type ModelMetadataFormValue = {
+type ModelMetadataFormValue = {
   author?: string;
   title?: string;
   version?: string;

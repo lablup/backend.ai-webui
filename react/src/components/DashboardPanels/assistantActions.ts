@@ -267,7 +267,7 @@ const moveTo = (
   };
 };
 
-export interface ApplyAssistantActionsContext {
+interface ApplyAssistantActionsContext {
   definitionByKey: ReadonlyMap<string, PanelDefinition>;
   catalog: ReadonlyArray<PanelDefinition>;
   page: PanelPage;

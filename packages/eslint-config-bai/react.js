@@ -1,6 +1,6 @@
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
-import importPlugin from "eslint-plugin-import";
+import { importX } from "eslint-plugin-import-x";
 
 // Without `to`, or with `type="disabled"`, BAILink renders a <button> whose text
 // sits in an inner Text, so root `textOverflow` never reaches it (FR-3686).
@@ -50,6 +50,18 @@ export const suspenseRootRestriction = {
   ].join(", "),
   message:
     "A component must not wrap its own output in <Suspense>, in any return shape, through another component in its file, or under a renamed Suspense import. Export the component that suspends and let each caller place the boundary (ADR 0051).",
+};
+
+const queryRefName = "/^queryRef$|QueryRef$/";
+const queryRefCondition = (field) =>
+  `:matches([${field}.name=${queryRefName}], [${field}.type='BinaryExpression'][${field}.operator=/^!==?$/][${field}.left.name=${queryRefName}])`;
+export const suspenseWithPreloadedModalRestriction = {
+  selector: [
+    `LogicalExpression[operator='&&']${queryRefCondition("left")} > ${suspenseRoot}.right`,
+    `ConditionalExpression[alternate.raw='null']${queryRefCondition("test")} > ${suspenseRoot}.consequent`,
+  ].join(", "),
+  message:
+    "A <Suspense> that mounts with a preloaded query reference shows its fallback at once, so the modal opens with a skeleton. Keep the boundary mounted outside the queryRef condition (ADR 0053, docs/adr/0053-preloaded-queries-for-click-opened-modals.md).",
 };
 
 const nullFallbackMessage =
@@ -135,10 +147,10 @@ export const react = [
 
   {
     plugins: {
-      import: importPlugin,
+      "import-x": importX,
     },
     rules: {
-      "import/no-duplicates": "error",
+      "import-x/no-duplicates": "error",
     },
   },
 

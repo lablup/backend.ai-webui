@@ -21,7 +21,7 @@ const TP_NAME_RE = /tensor[-_. ]?parallel/i;
 /** Short-key fallback: the key is exactly `tp` / `--tp` / `tp-size` / `TP_SIZE`. */
 const TP_SHORT_KEY_RE = /^(--)?tp([-_]?size)?$/i;
 
-export type TensorParallelFgpuWarningKind = 'mismatch' | 'nonInteger';
+type TensorParallelFgpuWarningKind = 'mismatch' | 'nonInteger';
 
 /** Flattened params of all runtime parameter groups. */
 const flattenParams = (

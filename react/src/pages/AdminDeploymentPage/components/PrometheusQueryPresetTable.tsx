@@ -33,7 +33,7 @@ const availablePrometheusQueryPresetSorterKeys = [
   'updatedAt',
 ] as const;
 
-export const availablePrometheusQueryPresetSorterValues = [
+const availablePrometheusQueryPresetSorterValues = [
   ...availablePrometheusQueryPresetSorterKeys,
   ...availablePrometheusQueryPresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;

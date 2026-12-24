@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionMonitorItemFragment$key } from '../../__generated__/SessionMonitorItemFragment.graphql';
-import { convertToBinaryUnit, formatDurationAsDays } from '../../helper';
+import { formatDurationAsDays } from '../../helper';
 import {
   ATTENTION_THRESHOLD_SEC,
   isRunningStatus,
@@ -16,7 +16,13 @@ import SessionMonitorUtilizationBars from './SessionMonitorUtilizationBars';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAIIntervalView, BAILink, toLocalId } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAIIntervalView,
+  BAILink,
+  toLocalId,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';

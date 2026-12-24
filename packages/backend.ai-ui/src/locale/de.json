@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} Artefakt(e) konnten nicht aktiviert werden",
     "SuccessfullyActivated": "Erfolgreich aktivierte Artefakte."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Container-Registry auswählen"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Keypair-Ressourcenrichtlinie auswählen"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut oder kontaktieren Sie den Support, wenn das Problem weiterhin besteht."
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Container-Registry auswählen"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Sind Sie sicher, dass Sie {{name}} deaktivieren möchten?",
     "AreYouSureYouWantToDeactivateSome": "Sind Sie sicher, dass Sie {{count}} Artefakte deaktivieren möchten?",
@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Per E-Mail einladen"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Eingeladen",
+    "MyProject": "Mein Projekt",
     "NoMountPermission": "Sie haben keine Berechtigung, diesen Ordner einzuhängen.",
     "SelectFolder": "Ordner auswählen"
   },

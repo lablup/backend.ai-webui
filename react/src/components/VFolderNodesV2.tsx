@@ -7,6 +7,7 @@
  `BAINameActionCell`, `Badge` + the ticket-13 status lookup, `Text`,
  `BAIText copyable`, `BAIModal` (host-quota modal), `BAISkeleton`.
 */
+import type { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
@@ -16,18 +17,18 @@ import {
 } from '../__generated__/VFolderNodesV2Fragment.graphql';
 import { VFolderNodesV2RestoreMutation } from '../__generated__/VFolderNodesV2RestoreMutation.graphql';
 import { App } from '../app-shim';
-import { convertToDecimalUnit } from '../helper';
 import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useSuspenseTanQuery, useTanQuery } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContextOrNull } from '../types/projectContext';
 import DeleteForeverVFolderModalV2 from './DeleteForeverVFolderModalV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import InviteFolderSettingModal from './InviteFolderSettingModal';
+import InviteFolderSettingModal, {
+  InviteFolderSettingQuery,
+} from './InviteFolderSettingModal';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
@@ -44,6 +45,7 @@ import {
   BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIFlex,
   BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
@@ -61,6 +63,9 @@ import {
   useIsLabelableEntityType,
   type BAIEntityLabel,
   type BAINameActionCellAction,
+  convertToDecimalUnit,
+  useSuspenseTanQuery,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -71,8 +76,6 @@ import {
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,7 +91,7 @@ export const formatBinarySizeInfo = (
 ) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
 
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, max_files, max_size)
+// (last_used, cloneable, quota_scope_id, max_files, max_size)
 // are intentionally omitted and kept as unsortable columns. See FR-2573 for the
 // V2 migration scope.
 const availableVFolderSorterKeys = [
@@ -110,7 +113,7 @@ const isEnableSorter = (key: string) => {
 
 interface VFolderNameCellProps {
   vfolder: VFolderNodeInList;
-  onShare: () => void;
+  onShare: () => Promise<void>;
   onDelete: () => void;
   onRestore: () => void;
   onDeleteForever: () => void;
@@ -179,7 +182,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           key: 'share',
           title: t('button.Share'),
           icon: <Share2Icon />,
-          onClick: onShare,
+          action: onShare,
         }
       : null,
     // Move to trash (active folders only)
@@ -530,6 +533,9 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
+  personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -540,6 +546,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
   'use memo';
@@ -550,6 +558,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [inviteVFolder, setInviteVFolder] = useState<VFolderNodeInList | null>(
     null,
   );
+  const [inviteQueryRef, loadInviteQuery, disposeInviteQuery] =
+    useQueryLoader<InviteFolderSettingModalQuery>(InviteFolderSettingQuery);
   const { getErrorMessage } = useErrorMessageResolver();
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -720,7 +730,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 <VFolderNameCell
                   vfolder={vfolder}
                   noDeployTooltip={noDeployTooltip}
-                  onShare={() => {
+                  onShare={async () => {
                     // Whoever may edit the folder's sharing (its owner, a
                     // superadmin, an admin of its project) gets the share
                     // modal; a recipient sees their own share.
@@ -730,9 +740,26 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                       isSuperAdmin ||
                       (!!ownership?.projectId &&
                         projectAdminIds.includes(ownership.projectId));
-                    canManageShares
-                      ? setInviteVFolder(vfolder)
-                      : setCurrentSharedVFolder(vfolder);
+                    if (!canManageShares) {
+                      setCurrentSharedVFolder(vfolder);
+                      return;
+                    }
+                    const variables: InviteFolderSettingModalQuery['variables'] =
+                      {
+                        vfolderId: vfolder.entityId,
+                        scope: {
+                          target: [
+                            {
+                              entityType: 'vfolder',
+                              entityId: vfolder.entityId,
+                            },
+                          ],
+                        },
+                      };
+                    loadInviteQuery(variables, {
+                      fetchPolicy: 'network-only',
+                    });
+                    setInviteVFolder(vfolder);
                   }}
                   onDelete={() => {
                     const folderId = vfolder?.id;
@@ -832,33 +859,34 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             sorter: isEnableSorter('host'),
           },
           {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            dataIndex: ['accessControl', 'ownershipType'],
-            render: (type: string) => {
-              return type === 'USER' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              );
-            },
-            // V2 `VFolderOrderField` does not expose ownership_type.
-            sorter: isEnableSorter('ownership_type'),
-          },
-
-          {
             key: 'owner',
             title: t('data.folders.Owner'),
             render: (__, vfolder) =>
               vfolder.accessControl?.ownershipType === 'USER'
                 ? vfolder?.ownership?.user?.basicInfo?.email
                 : vfolder?.ownership?.project?.basicInfo?.name,
+          },
+          {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
+            },
           },
           {
             key: 'auto_mount',
@@ -871,7 +899,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {
@@ -981,20 +1008,24 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           setPurgingVFolders([]);
         }}
       />
-      <BAIUnmountAfterClose>
+      {inviteQueryRef != null && (
         <InviteFolderSettingModal
+          queryRef={inviteQueryRef}
+          onReload={loadInviteQuery}
           onRequestClose={(sharingStopped) => {
             // The folder may have left the list this page shows, and its selection with it.
             if (sharingStopped) onRemoveRow?.(inviteVFolder?.id);
             setInviteVFolder(null);
+            disposeInviteQuery();
           }}
           vfolderFrgmt={inviteVFolder}
           open={!!inviteVFolder}
         />
-      </BAIUnmountAfterClose>
+      )}
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
-        project={project}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);

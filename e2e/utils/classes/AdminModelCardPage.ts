@@ -1,30 +1,49 @@
-// e2e/utils/classes/AdminModelCardPage.ts
-import { webuiEndpoint } from '../test-util';
+import { navigateTo, webuiEndpoint } from '../test-util';
 import { expect, Locator, Page } from '@playwright/test';
 
-/**
- * Page Object Model for the Admin Model Card Management page.
- * Route: /admin-deployments?tab=model-store-management
- * Requires: superadmin login
- */
+/** App path of the Admin Model Card tab (the non-redirecting admin route). */
+export const ADMIN_MODEL_CARD_PATH =
+  'admin/deployments?tab=model-store-management';
+
+/** Page Object Model for the Admin Model Card tab; requires a superadmin. */
 export class AdminModelCardPage {
   readonly page: Page;
   readonly url: string;
 
   constructor(page: Page) {
     this.page = page;
-    this.url = `${webuiEndpoint}/admin-deployments?tab=model-store-management`;
+    this.url = new URL(ADMIN_MODEL_CARD_PATH, webuiEndpoint).toString();
   }
 
-  // ── Navigation ──────────────────────────────────────────────────────────
-
+  /** Opens the tab; also completes a deferred `loginAs*` on the way. */
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
+    await navigateTo(this.page, ADMIN_MODEL_CARD_PATH);
     await this.waitForTableLoad();
   }
 
   async waitForTableLoad(): Promise<void> {
     await this.getCreateModelCardButton().waitFor({ state: 'visible' });
+  }
+
+  /** Opens the tab through the legacy `/admin-deployments` index URL and checks the redirect keeps `?tab=`. */
+  async gotoViaLegacyUrl(): Promise<void> {
+    await navigateTo(this.page, 'admin-deployments?tab=model-store-management');
+    await expect(this.page).toHaveURL(
+      /\/admin\/deployments\?tab=model-store-management/,
+    );
+    await this.waitForTableLoad();
+  }
+
+  /** Whether the list spans more than one page (10 rows), read once rows show. */
+  async spansSeveralPages(): Promise<boolean> {
+    await expect(this.getDataRows().first()).toBeVisible({ timeout: 15000 });
+    if ((await this.getPaginationInfo().count()) === 0) return false;
+    const total = Number(
+      (await this.getPaginationInfo().textContent())?.match(
+        /of (\d+) items/,
+      )?.[1] ?? 0,
+    );
+    return total > 10;
   }
 
   // ── Table locators ───────────────────────────────────────────────────────
@@ -157,7 +176,8 @@ export class AdminModelCardPage {
   }
 
   getSelectionLabel(): Locator {
-    return this.page.getByText(/\d+ selected/);
+    // Anchored: a closed bulk dialog stays in the DOM with "… 2 selected …".
+    return this.page.getByText(/^\d+ selected$/);
   }
 
   getBulkDeleteButton(): Locator {
@@ -166,7 +186,7 @@ export class AdminModelCardPage {
     // name is the generic "Action" placeholder (`BAIButton.tsx`), not
     // "delete" — key on the trash icon, as `bulk-user-creation.spec.ts` does.
     return this.page
-      .getByText(/\d+ selected/)
+      .getByText(/^\d+ selected$/)
       .locator('..')
       .locator('..')
       .getByRole('button', { name: 'Action', exact: true })
@@ -413,6 +433,11 @@ export class AdminModelCardPage {
         timeout: 10000,
       });
       if (fields.vfolderTitle) {
+        // The list is paged; narrow it so the folder is on the first page.
+        const search = dropdown.getByRole('combobox', {
+          name: 'Search options',
+        });
+        if ((await search.count()) > 0) await search.fill(fields.vfolderTitle);
         // Same trailing-id accessible-name shape as createNewFolderViaPlus —
         // anchor on the title as a prefix rather than an exact match.
         await dropdown

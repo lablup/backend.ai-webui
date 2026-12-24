@@ -10,7 +10,7 @@ export type BoardLayoutEntry = Omit<
   'data' | 'title' | 'description'
 >;
 
-export interface ReconcileBoardLayoutInput {
+interface ReconcileBoardLayoutInput {
   /** The layout as persisted (may be empty). */
   persistedLayout: ReadonlyArray<BoardLayoutEntry>;
   /** Seed layout for every renderable id, in seed order (built-in then custom). */

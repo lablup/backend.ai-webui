@@ -30,7 +30,7 @@ import { useTranslation } from 'react-i18next';
 // still guides fractional entry).
 // ---------------------------------------------------------------------------
 
-export interface InputNumberWithUnitProps extends Omit<
+interface InputNumberWithUnitProps extends Omit<
   BAINumberInputProps,
   'units' | 'isIntegerOnly'
 > {
@@ -39,7 +39,7 @@ export interface InputNumberWithUnitProps extends Omit<
   precision?: number;
 }
 
-export const InputNumberWithUnit: React.FC<InputNumberWithUnitProps> = ({
+const InputNumberWithUnit: React.FC<InputNumberWithUnitProps> = ({
   unit,
   precision,
   ...props

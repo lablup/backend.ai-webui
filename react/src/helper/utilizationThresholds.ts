@@ -8,7 +8,7 @@
 export const UTILIZATION_WARNING_PERCENT = 50;
 export const UTILIZATION_ERROR_PERCENT = 80;
 
-export type UtilizationBin = 0 | 1 | 2 | 3 | 4;
+type UtilizationBin = 0 | 1 | 2 | 3 | 4;
 
 /**
  * 5-step fill bin for a clamped 0–100 percent: 0 below the warning

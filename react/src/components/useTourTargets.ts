@@ -16,7 +16,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
  * `resolve` must return `null` while the DOM is not ready yet; anything
  * non-null ends the search.
  */
-export const useTourTargets = <T>(
+const useTourTargets = <T>(
   isActive: boolean,
   resolve: () => T | null,
 ): T | null => {

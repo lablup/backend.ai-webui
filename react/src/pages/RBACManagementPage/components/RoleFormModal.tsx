@@ -32,19 +32,29 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const RoleFormPermissionMatrixQuery = graphql`
+  query RoleFormModalPermissionMatrixQuery {
+    rbacPermissionMatrix {
+      scopeType
+    }
+  }
+`;
 
 // Scope types with a scope-id picker, in the uppercase spelling of the retired
 // `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
-export const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
+const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
   // Scope ID select implemented
   'DOMAIN',
   'PROJECT',
@@ -113,10 +123,10 @@ const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
 };
 
 /** True for the DOMAIN scope, whose id is the signed-in domain and is never shown. */
-export const isDomainScopeType = (scopeType?: string) =>
+const isDomainScopeType = (scopeType?: string) =>
   scopeType?.toUpperCase() === 'DOMAIN';
 
-export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
+const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {
@@ -255,11 +265,13 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
 };
 
 interface RoleFormModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<RoleFormModalPermissionMatrixQuery>;
   roleNodeFrgmt?: RoleFormModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const RoleFormModal: React.FC<RoleFormModalProps> = ({
+  queryRef,
   roleNodeFrgmt,
   onRequestClose,
   ...baiModalProps
@@ -273,16 +285,9 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const currentDomain = useCurrentDomain();
 
   const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
-            scopeType
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
+    usePreloadedQuery<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+      queryRef,
     );
 
   // The scope types the manager reports, in its own spelling, that have a

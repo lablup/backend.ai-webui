@@ -4,7 +4,6 @@
  */
 import type { DashboardResourceGroupsQuery } from '../../__generated__/DashboardResourceGroupsQuery.graphql';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useSuspenseTanQuery } from '../../hooks/reactQueryAlias';
 import {
   type AllowedResourceGroups,
   defaultResourceGroupOf,
@@ -16,11 +15,12 @@ import type {
   BAIScopedResourceGroupSelectFilter,
   BAIScopedResourceGroupSelectProps,
 } from 'backend.ai-ui';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { createContext, use } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface DashboardResourceGroups extends AllowedResourceGroups {
+interface DashboardResourceGroups extends AllowedResourceGroups {
   /** What a card without a saved resource group reads. */
   defaultResourceGroup: string | null;
   /** The pickers' scope: the page's project, else the current domain. */

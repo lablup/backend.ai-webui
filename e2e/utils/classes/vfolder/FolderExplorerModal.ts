@@ -1,12 +1,24 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { loginAsUser } from '../../test-util';
+import { APIRequestContext, expect, Locator, Page } from '@playwright/test';
+
+/** Signs the regular user in straight into the explorer of folder `folderId`. */
+export async function openFolderExplorerAsUser(
+  page: Page,
+  request: APIRequestContext,
+  folderId: string,
+): Promise<FolderExplorerModal> {
+  await loginAsUser(page, request, { path: `data?folder=${folderId}` });
+  const modal = new FolderExplorerModal(page);
+  await modal.waitForOpen();
+  await modal.verifyFileExplorerLoaded();
+  return modal;
+}
 
 export class FolderExplorerModal {
   private readonly modal: Locator;
-  private readonly page: Page;
 
   constructor(page: Page) {
     this.modal = page.getByRole('dialog').first();
-    this.page = page;
   }
 
   async waitForOpen(): Promise<void> {
@@ -32,7 +44,7 @@ export class FolderExplorerModal {
   async verifyFileExplorerLoaded(): Promise<void> {
     await expect(
       this.modal.getByRole('columnheader', { name: 'Name' }),
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible({ timeout: 30000 });
   }
 
   async verifyFileExplorerNotLoaded(): Promise<void> {
@@ -50,9 +62,6 @@ export class FolderExplorerModal {
       exact: true,
     });
     await expect(uploadButton).toBeVisible({ timeout: 10000 });
-    // Give the modal toolbar a moment to settle so click() doesn't fail with
-    // "element is not stable" under heavy parallel load.
-    await this.page.waitForTimeout(300);
     return uploadButton;
   }
 
@@ -63,7 +72,6 @@ export class FolderExplorerModal {
       exact: true,
     });
     await expect(createButton).toBeVisible();
-    await this.page.waitForTimeout(300);
     return createButton;
   }
 
@@ -73,7 +81,6 @@ export class FolderExplorerModal {
       exact: true,
     });
     await expect(createFileButton).toBeVisible();
-    await this.page.waitForTimeout(300);
     return createFileButton;
   }
 

@@ -64,7 +64,7 @@ type DeploymentSettingModalProjectProps =
       project: ProjectContext;
     };
 
-export type DeploymentSettingModalProps = BAIModalProps & {
+type DeploymentSettingModalProps = BAIModalProps & {
   onRequestClose: (success: boolean) => void;
 } & DeploymentSettingModalProjectProps;
 

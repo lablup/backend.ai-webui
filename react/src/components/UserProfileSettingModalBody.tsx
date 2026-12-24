@@ -11,7 +11,6 @@ import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { isIpIncludedInList, isValidIPOrCidr } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import TOTPActivateModal from './TOTPActivateModalLazy';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -20,7 +19,9 @@ import {
   useToggle,
   BAISwitch,
   BAITagsInput,
+  BAIPasswordInput,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import { CircleAlert } from 'lucide-react';
 import React, { useEffect, useEffectEvent, useRef } from 'react';
@@ -41,6 +42,7 @@ interface Props {
 
 type UserProfileFormValues = {
   full_name: string;
+  old_password?: string;
   password?: string;
   passwordConfirm?: string;
   totp_activated: boolean;
@@ -140,10 +142,19 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
   const onSubmit = () => {
     formRef.current
       ?.validateFields()
-      .then((values) => {
+      .then(async (values) => {
         if (!formRef.current?.isFieldsTouched()) {
           message.info(t('webui.menu.NoChangesToUpdate'));
           return;
+        }
+        if (values.password) {
+          const isConfirmed = await modal.confirm({
+            title: t('webui.menu.ChangePassword'),
+            content: t('webui.menu.PasswordChangeLogoutConfirm'),
+            okText: t('button.Confirm'),
+            closable: true,
+          });
+          if (!isConfirmed) return;
         }
 
         commitUpdateUser({
@@ -151,6 +162,7 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             input: {
               fullName: values.full_name,
               password: values.password || undefined,
+              oldPassword: values.password ? values.old_password : undefined,
               allowedClientIp: values.allowed_client_ip?.length
                 ? values.allowed_client_ip
                 : null,
@@ -159,6 +171,12 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           onCompleted: (_res, errors) => {
             if (errors?.[0]) {
               message.error(errors[0].message || t('error.UnknownError'));
+              return;
+            }
+            if (values.password) {
+              // The manager ended every login session of the user with the
+              // password change, this one included.
+              document.dispatchEvent(new CustomEvent('backend-ai-logout'));
               return;
             }
             message.success(t('webui.menu.ProfileUpdated'));
@@ -215,6 +233,17 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             : [],
         }}
         preserve={false}
+        // Not `dependencies`: the engine clears a dependent's error and
+        // re-validates it a frame later, so the message blinks on every key.
+        onValuesChange={(changed) => {
+          if (!('password' in changed)) return;
+          const form = formRef.current;
+          const shown = (['old_password', 'passwordConfirm'] as const).filter(
+            (name) =>
+              form?.isFieldTouched(name) || form?.getFieldError(name).length,
+          );
+          if (shown.length) form?.validateFields(shown).catch(() => {});
+        }}
       >
         <Form.Item
           name="full_name"
@@ -232,14 +261,30 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             }),
           ]}
         >
-          {/* `TextInputProps` has no raw-attribute passthrough, so
-                `autoComplete` is dropped and the password reveal toggle is
-                gone — both password fields are write-only here, so nothing
-                the user cannot re-type is hidden. The labels render
-                invisible on the dark dialog surface: measured live, and
-                pre-existing (FR-3482's nested-Theme hazard); the fix belongs
-                to the modal/theme layer. */}
+          {/* The labels render invisible on the dark dialog surface (FR-3482's
+              nested-Theme hazard); the fix belongs to the modal/theme layer. */}
           <BAITextInput aria-label={t('webui.menu.FullName')} />
+        </Form.Item>
+        <Form.Item
+          name="old_password"
+          label={t('webui.menu.OriginalPassword')}
+          rules={[
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                if (!getFieldValue('password') || value) {
+                  return Promise.resolve();
+                }
+                return Promise.reject(
+                  new Error(t('webui.menu.InputOriginalPassword')),
+                );
+              },
+            }),
+          ]}
+        >
+          <BAIPasswordInput
+            aria-label={t('webui.menu.OriginalPassword')}
+            autoComplete="current-password"
+          />
         </Form.Item>
         <Form.Item
           name="password"
@@ -251,12 +296,14 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             },
           ]}
         >
-          <BAITextInput aria-label={t('general.NewPassword')} type="password" />
+          <BAIPasswordInput
+            aria-label={t('general.NewPassword')}
+            autoComplete="new-password"
+          />
         </Form.Item>
         <Form.Item
           name="passwordConfirm"
           label={t('webui.menu.NewPasswordAgain')}
-          dependencies={['password']}
           rules={[
             ({ getFieldValue }) => ({
               validator(_, value) {
@@ -279,9 +326,9 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             }),
           ]}
         >
-          <BAITextInput
+          <BAIPasswordInput
             aria-label={t('webui.menu.NewPasswordAgain')}
-            type="password"
+            autoComplete="new-password"
           />
         </Form.Item>
         <Form.Item

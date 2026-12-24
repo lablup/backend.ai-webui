@@ -32,7 +32,7 @@ import { MenuIcon } from 'lucide-react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface WebUIHeaderProps extends BAIFlexProps {}
+interface WebUIHeaderProps extends BAIFlexProps {}
 
 const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
   'use memo';

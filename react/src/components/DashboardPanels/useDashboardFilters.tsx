@@ -56,7 +56,7 @@ export const useDashboardFilters = (
   };
 };
 
-export interface DashboardFilterContextValue {
+interface DashboardFilterContextValue {
   scope: DashboardScope;
   project: ProjectContextOrNull;
   currentProjectId: string | null;

@@ -2,10 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { fetchJsonSchema, validateTextAgainstSchema } from './schemaValidator';
+import deploymentConfigValidator from '../../../resources/deployment-config.schema.json?validator';
+import modelDefinitionValidator from '../../../resources/model-definition.schema.json?validator';
+import serviceDefinitionValidator from '../../../resources/service-definition.schema.json?validator';
+import themeValidator from '../../../resources/theme.schema.json?validator';
+import {
+  loadSchemaValidator,
+  validateTextAgainstSchema,
+} from './schemaValidator';
+import Ajv from 'ajv';
 import Ajv2020 from 'ajv/dist/2020';
 
-const schema = {
+const compile = (schema: object) =>
+  new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+
+const schema = compile({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   type: 'object',
   required: ['name'],
@@ -13,7 +24,7 @@ const schema = {
     name: { type: 'string' },
     port: { type: 'integer' },
   },
-};
+});
 
 describe('validateTextAgainstSchema', () => {
   it('returns no issue for text that matches the schema', async () => {
@@ -87,23 +98,23 @@ describe('validateTextAgainstSchema', () => {
     expect(jsonIssue.kind).toBe('syntax');
   });
 
-  it('checks a draft-07 schema too', async () => {
-    const draft07 = {
+  it('checks with a draft-07 validator too', async () => {
+    const draft07 = new Ajv({ allErrors: true, strict: false }).compile({
       $schema: 'http://json-schema.org/draft-07/schema#',
       type: 'object',
       properties: { schemaVersion: { const: 2 } },
-    };
+    });
     expect(
       await validateTextAgainstSchema('{"schemaVersion":1}', 'json', draft07),
     ).toHaveLength(1);
   });
 
   it('gives every issue under one top-level key the line of that key', async () => {
-    const listSchema = {
+    const listSchema = compile({
       $schema: 'https://json-schema.org/draft/2020-12/schema',
       type: 'object',
       properties: { ports: { type: 'array', items: { type: 'integer' } } },
-    };
+    });
     expect(
       await validateTextAgainstSchema(
         'name: a\nports:\n  - x\n  - y\n',
@@ -115,69 +126,19 @@ describe('validateTextAgainstSchema', () => {
       { kind: 'schema', message: 'ports.1: must be integer', line: 2 },
     ]);
   });
-
-  it('compiles a schema once, however often a text is checked against it', async () => {
-    const compile = vi.spyOn(Ajv2020.prototype, 'compile');
-    const onceSchema = { ...schema };
-    await validateTextAgainstSchema('name: a\n', 'yaml', onceSchema);
-    await validateTextAgainstSchema('name: b\n', 'yaml', onceSchema);
-    await validateTextAgainstSchema('port: 1\n', 'yaml', onceSchema);
-    expect(compile).toHaveBeenCalledTimes(1);
-    compile.mockRestore();
-  });
 });
 
-describe('fetchJsonSchema', () => {
-  const response = (body: object, ok = true) => ({
-    ok,
-    status: ok ? 200 : 503,
-    statusText: ok ? 'OK' : 'Service Unavailable',
-    json: async () => body,
+describe('loadSchemaValidator', () => {
+  it('resolves to the default export of the loaded module', async () => {
+    expect(await loadSchemaValidator(async () => ({ default: schema }))).toBe(
+      schema,
+    );
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('fetches a URL once and resolves every call to the same schema', async () => {
-    const fetchMock = vi.fn(async () => response(schema));
-    vi.stubGlobal('fetch', fetchMock);
-    const first = await fetchJsonSchema('/resources/once.schema.json');
-    const second = await fetchJsonSchema('/resources/once.schema.json');
-    expect(second).toBe(first);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('tries again after a fetch that failed', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(response({}, false))
-      .mockResolvedValueOnce(response(schema));
-    vi.stubGlobal('fetch', fetchMock);
-    await expect(
-      fetchJsonSchema('/resources/retry.schema.json'),
-    ).rejects.toThrow('503');
-    await expect(
-      fetchJsonSchema('/resources/retry.schema.json'),
-    ).resolves.toEqual(schema);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('fails a fetch that stalls for 10 s, and tries again after it', async () => {
+  it('fails a load that stalls for 10 s', async () => {
     vi.useFakeTimers();
     try {
-      const fetchMock = vi
-        .fn()
-        .mockImplementationOnce(
-          (_url: string, { signal }: { signal: AbortSignal }) =>
-            new Promise((_resolve, reject) => {
-              signal.addEventListener('abort', () => reject(signal.reason));
-            }),
-        )
-        .mockResolvedValueOnce(response(schema));
-      vi.stubGlobal('fetch', fetchMock);
-      const stalled = fetchJsonSchema('/resources/stalled.schema.json');
-      const outcome = stalled.then(
+      const outcome = loadSchemaValidator(() => new Promise(() => {})).then(
         () => 'resolved',
         (error: Error) => error.message,
       );
@@ -189,11 +150,135 @@ describe('fetchJsonSchema', () => {
       expect(isSettled).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       expect(await outcome).toMatch('Timed out');
-      await expect(
-        fetchJsonSchema('/resources/stalled.schema.json'),
-      ).resolves.toEqual(schema);
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('build-time schema validators', () => {
+  it('validates without generating code at runtime', async () => {
+    const newFunction = vi
+      .spyOn(globalThis, 'Function')
+      .mockImplementation(() => {
+        throw new EvalError('blocked by CSP');
+      });
+    try {
+      expect(
+        await validateTextAgainstSchema(
+          'models: 1\n',
+          'yaml',
+          modelDefinitionValidator,
+        ),
+      ).not.toEqual([]);
+      expect(
+        await validateTextAgainstSchema(
+          '{"schemaVersion":"x"}',
+          'json',
+          themeValidator,
+        ),
+      ).not.toEqual([]);
+      expect(newFunction).not.toHaveBeenCalled();
+    } finally {
+      newFunction.mockRestore();
+    }
+  });
+});
+
+// The fields of the manager's `DeploymentConfigInput`.
+describe.each([
+  {
+    file: 'service-definition.toml',
+    format: 'toml' as const,
+    validator: serviceDefinitionValidator,
+    valid:
+      'image = "python:3.12"\narchitecture = "x86_64"\n\n[resource_slots]\ncpu = 1\nmem = "512m"\n\n[resource_opts]\nshmem = "64m"\n\n[environ]\nMODEL = "a"\n',
+    broken: 'image = \n',
+    nonStringEnviron: '[environ]\nWORKERS = 4\n',
+    sectioned:
+      '[resource_slots]\ncpu = 1\n\n[custom.environment]\nimage = "a"\n',
+    sectionLine: 4,
+    imageOnly: 'image = "a"\n',
+    architectureOnly: 'architecture = "x86_64"\n',
+    nestedTwin: '[environ]\nmem = "a"\n\n[mem.sub]\nx = 1\n',
+  },
+  {
+    file: 'deployment-config.yaml',
+    format: 'yaml' as const,
+    validator: deploymentConfigValidator,
+    valid:
+      'image: python:3.12\narchitecture: x86_64\nresource_slots:\n  cpu: 1\n  mem: 512m\nresource_opts:\n  shmem: 64m\nenviron:\n  MODEL: a\n',
+    broken: 'image: [a\n',
+    nonStringEnviron: 'environ:\n  WORKERS: 4\n',
+    sectioned:
+      'resource_slots:\n  cpu: 1\ncustom:\n  environment:\n    image: a\n',
+    sectionLine: 3,
+    imageOnly: 'image: a\n',
+    architectureOnly: 'architecture: x86_64\n',
+    nestedTwin: 'environ:\n  mem: a\n\nmem: 2g\n',
+  },
+])('$file schema', (c) => {
+  const check = (text: string) =>
+    validateTextAgainstSchema(text, c.format, c.validator);
+
+  it('accepts the fields the manager reads', async () => {
+    expect(await check(c.valid)).toEqual([]);
+  });
+
+  it('reports a syntax error', async () => {
+    expect(await check(c.broken)).toMatchObject([{ kind: 'syntax' }]);
+  });
+
+  it('reports an environ value that is not a string', async () => {
+    expect(await check(c.nonStringEnviron)).toEqual([
+      { kind: 'schema', message: 'environ.WORKERS: must be string', line: 1 },
+    ]);
+  });
+
+  it('names a section the manager ignores', async () => {
+    expect(await check(c.sectioned)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must NOT have additional properties ('custom')",
+        line: c.sectionLine,
+      },
+    ]);
+  });
+
+  it('reports an unknown field at its own line, not at a nested key of the same name', async () => {
+    expect(await check(c.nestedTwin)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must NOT have additional properties ('mem')",
+        line: 4,
+      },
+    ]);
+  });
+
+  it('reports image and architecture given without each other', async () => {
+    expect(await check(c.imageOnly)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must have required property 'architecture'",
+      },
+    ]);
+    expect(await check(c.architectureOnly)).toEqual([
+      { kind: 'schema', message: "root: must have required property 'image'" },
+    ]);
+  });
+});
+
+describe('deployment-config.yaml blank keys', () => {
+  const check = (text: string) =>
+    validateTextAgainstSchema(text, 'yaml', deploymentConfigValidator);
+
+  it('reports an image whose architecture is blank', async () => {
+    expect(await check('image: a\narchitecture:\n')).toEqual([
+      { kind: 'schema', message: 'architecture: must be string', line: 2 },
+    ]);
+  });
+
+  it('accepts a blank image alone', async () => {
+    expect(await check('image:\n')).toEqual([]);
   });
 });

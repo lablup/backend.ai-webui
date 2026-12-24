@@ -98,64 +98,62 @@ test.describe(
   { tag: ['@regression', '@session', '@functional'] },
   () => {
     test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
+      await loginAsUser(page, request, { defer: true });
     });
 
-    test('User can see the per-kernel status breakdown when hovering a creating multi-node session badge', async ({
+    test('User can see the kernel breakdown on a creating multi-node badge and only the status reason on a single-node one', async ({
       page,
     }) => {
       await openSessionListWithMockedSessions(page);
-
-      const badge = statusBadgeOf(page, MULTI_NODE_SESSION_NAME, 'CREATING');
-      await expect(badge).toBeVisible({ timeout: 15000 });
-      await badge.hover();
-
       const breakdown = page.getByRole('group', {
         name: 'Kernel startup progress',
       });
-      await expect(breakdown).toBeVisible();
-      await expect(breakdown.getByText('1 / 3', { exact: true })).toBeVisible();
 
-      // The bar draws only non-empty buckets; the legend lists every bucket
-      // of the creating phase, PENDING at zero.
-      for (const status of ['RUNNING', 'CREATING', 'PULLING']) {
+      await test.step('multi-node badge shows the per-kernel breakdown', async () => {
+        const badge = statusBadgeOf(page, MULTI_NODE_SESSION_NAME, 'CREATING');
+        await expect(badge).toBeVisible({ timeout: 15000 });
+        await badge.hover();
+
+        await expect(breakdown).toBeVisible();
         await expect(
-          breakdown.getByTestId(`kernel-progress-segment-${status}`),
+          breakdown.getByText('1 / 3', { exact: true }),
         ).toBeVisible();
-      }
-      await expect(
-        breakdown.getByTestId('kernel-progress-segment-PENDING'),
-      ).toHaveCount(0);
-      for (const [status, count] of [
-        ['RUNNING', '1'],
-        ['CREATING', '1'],
-        ['PULLING', '1'],
-        ['PENDING', '0'],
-      ]) {
-        const legendRow = breakdown
-          .getByText(status, { exact: true })
-          .locator('xpath=../..');
-        await expect(legendRow).toHaveText(
-          new RegExp(`^${status}\\s*${count}$`),
-        );
-      }
-    });
 
-    test('User can see the status reason tooltip but no kernel breakdown when hovering a creating single-node session badge', async ({
-      page,
-    }) => {
-      await openSessionListWithMockedSessions(page);
+        // The bar draws only non-empty buckets; the legend lists every bucket
+        // of the creating phase, PENDING at zero.
+        for (const status of ['RUNNING', 'CREATING', 'PULLING']) {
+          await expect(
+            breakdown.getByTestId(`kernel-progress-segment-${status}`),
+          ).toBeVisible();
+        }
+        await expect(
+          breakdown.getByTestId('kernel-progress-segment-PENDING'),
+        ).toHaveCount(0);
+        for (const [status, count] of [
+          ['RUNNING', '1'],
+          ['CREATING', '1'],
+          ['PULLING', '1'],
+          ['PENDING', '0'],
+        ]) {
+          const legendRow = breakdown
+            .getByText(status, { exact: true })
+            .locator('xpath=../..');
+          await expect(legendRow).toHaveText(
+            new RegExp(`^${status}\\s*${count}$`),
+          );
+        }
+        await page.mouse.move(0, 0);
+        await expect(breakdown).toHaveCount(0);
+      });
 
-      const badge = statusBadgeOf(page, SINGLE_NODE_SESSION_NAME, 'CREATING');
-      await expect(badge).toBeVisible({ timeout: 15000 });
-      await badge.hover();
-
-      await expect(
-        page.getByRole('tooltip').getByText(RESCHEDULED_REASON),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('group', { name: 'Kernel startup progress' }),
-      ).toHaveCount(0);
+      await test.step('single-node badge shows the reason tooltip and no breakdown', async () => {
+        const badge = statusBadgeOf(page, SINGLE_NODE_SESSION_NAME, 'CREATING');
+        await badge.hover();
+        await expect(
+          page.getByRole('tooltip').getByText(RESCHEDULED_REASON),
+        ).toBeVisible();
+        await expect(breakdown).toHaveCount(0);
+      });
     });
   },
 );

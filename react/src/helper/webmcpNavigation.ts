@@ -5,7 +5,7 @@
 import { buildPath, MENU_KEY_TO_SCOPE_FEATURE } from './pathBuilder';
 import { AGENT_PREFILL_PARAM, DASHBOARD_DRAFT_PARAM } from './webmcpConstants';
 
-export type NavigationTarget =
+type NavigationTarget =
   { ok: true; to: string } | { ok: false; code: string; message: string };
 
 /** Menu keys that are routes. `pipeline` opens an external window instead. */

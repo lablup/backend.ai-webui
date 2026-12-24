@@ -6,34 +6,39 @@ import {
   deleteResourceGroupViaApi,
   sweepStaleResourceGroupsViaApi,
 } from '../../utils/admin-api';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, { expect, type Page } from '@playwright/test';
 
 // A dedicated, agent-less group: editing its defaults cannot change how
 // sessions other specs launch are scheduled.
 const RESOURCE_GROUP_PREFIX = 'e2e-rg-detail-';
 
+// The drawer and each options panel suspend on their own query; under load
+// that answer is the signal, not a fixed assertion timeout.
+function gqlAnswered(page: Page, operation: string) {
+  return page.waitForResponse(
+    (response) =>
+      (response.request().postData() ?? '').includes(`query ${operation}(`) &&
+      response.ok(),
+  );
+}
+
 async function openResourceGroupDrawer(page: Page, name: string) {
-  // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'backendaiwebui.settings.user.has_opened_tour_back_to_user_view',
-      'true',
-    );
-    localStorage.setItem(
-      'backendaiwebui.settings.user.has_opened_tour_back_to_admin_settings',
-      'true',
-    );
-  });
-  await navigateTo(page, 'agent?tab=resourceGroup');
   // The list pages at 10 groups; a bare search term filters it by name.
   const searchFilter = page.getByRole('combobox', { name: 'Search filters' });
   await searchFilter.fill(name);
   await searchFilter.press('Enter');
+  const drawerAnswered = gqlAnswered(page, 'ResourceGroupDetailDrawerQuery');
+  const panelAnswered = gqlAnswered(
+    page,
+    'ResourceGroupDefaultSessionOptionsPanelQuery',
+  );
   await page.getByRole('button', { name, exact: true }).click();
   const drawer = page.getByRole('dialog', { name: 'Resource Group Info' });
   await expect(drawer).toBeVisible();
+  await drawerAnswered;
   await expect(drawer.getByText(name, { exact: true })).toBeVisible();
+  await panelAnswered;
   return drawer;
 }
 
@@ -89,13 +94,21 @@ test.describe(
       }
     });
 
-    test('Superadmin can open the resource group detail drawer and see the default option tabs', async ({
+    test('Superadmin can switch the option tabs of the resource group detail drawer and edit its default session options', async ({
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request);
+      // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
+      await page.addInitScript(() => {
+        for (const tour of ['back_to_user_view', 'back_to_admin_settings']) {
+          localStorage.setItem(
+            `backendaiwebui.settings.user.has_opened_tour_${tour}`,
+            'true',
+          );
+        }
+      });
+      await loginAsAdmin(page, request, { path: 'agent?tab=resourceGroup' });
       const drawer = await openResourceGroupDrawer(page, resourceGroupName);
-
       const tabs = drawer.getByRole('navigation', { name: 'Tabs' });
       const sessionTab = tabs.getByRole('button', {
         name: /^Default Session Options/,
@@ -103,68 +116,69 @@ test.describe(
       const deploymentTab = tabs.getByRole('button', {
         name: /^Default Deployment Options/,
       });
-      await expect(sessionTab).toBeVisible();
-      await expect(deploymentTab).toBeVisible();
 
-      // The session tab is active on open.
-      await expect(sessionTab).toHaveAttribute('aria-current', 'true');
-      await expect(
-        drawer.getByRole('heading', { name: 'Session Execution Options' }),
-      ).toBeVisible();
-      await expect(
-        drawer.getByRole('heading', { name: 'Scheduler Options' }),
-      ).toBeVisible();
+      await test.step('the drawer opens on the session options and switches to the deployment ones', async () => {
+        await expect(sessionTab).toBeVisible();
+        await expect(deploymentTab).toBeVisible();
+        await expect(sessionTab).toHaveAttribute('aria-current', 'true');
+        await expect(
+          drawer.getByRole('heading', { name: 'Session Execution Options' }),
+        ).toBeVisible();
+        await expect(
+          drawer.getByRole('heading', { name: 'Scheduler Options' }),
+        ).toBeVisible();
 
-      await deploymentTab.click();
-      await expect(deploymentTab).toHaveAttribute('aria-current', 'true');
-      await expect(
-        drawer.getByRole('heading', { name: 'Session Execution Options' }),
-      ).toBeHidden();
-      await expect(
-        drawer.getByRole('heading', { name: 'Handler Options' }),
-      ).toBeVisible();
-    });
-
-    test('Superadmin can edit the default session options of a resource group', async ({
-      page,
-      request,
-    }) => {
-      await loginAsAdmin(page, request);
-      const drawer = await openResourceGroupDrawer(page, resourceGroupName);
-
-      const schedulerSection = drawer
-        .locator('.bai-rg-options-section')
-        .filter({
-          has: page.getByRole('heading', { name: 'Scheduler Options' }),
-        });
-      // 10 is the manager's default priority for a new resource group.
-      await expect(
-        schedulerSection.getByText('10', { exact: true }),
-      ).toBeVisible();
-      // The edit button is revealed on hover.
-      await schedulerSection.hover();
-      await schedulerSection.getByRole('button', { name: 'Edit' }).click();
-
-      const modal = page.getByRole('dialog', {
-        name: 'Edit Default Session Options',
+        const deploymentAnswered = gqlAnswered(
+          page,
+          'ResourceGroupDefaultDeploymentOptionsPanelQuery',
+        );
+        await deploymentTab.click();
+        await deploymentAnswered;
+        await expect(deploymentTab).toHaveAttribute('aria-current', 'true');
+        await expect(
+          drawer.getByRole('heading', { name: 'Session Execution Options' }),
+        ).toBeHidden();
+        await expect(
+          drawer.getByRole('heading', { name: 'Handler Options' }),
+        ).toBeVisible();
       });
-      await expect(modal).toBeVisible();
-      // Every option is replaced on save; an image would be required as soon
-      // as any session execution value is set, so edit a scheduler option.
-      const priority = modal.getByRole('spinbutton', { name: 'Priority' });
-      await expect(priority).toHaveValue('10');
-      await priority.fill('42');
-      await modal.getByRole('button', { name: 'Save' }).click();
 
-      await expect(modal).toBeHidden();
-      await expect(
-        page
-          .getByRole('region', { name: 'Notifications' })
-          .getByText('Default options saved.'),
-      ).toBeVisible();
-      await expect(
-        schedulerSection.getByText('42', { exact: true }),
-      ).toBeVisible();
+      await test.step('Superadmin can edit the default session options of a resource group', async () => {
+        await sessionTab.click();
+        await expect(sessionTab).toHaveAttribute('aria-current', 'true');
+        const schedulerSection = drawer
+          .locator('.bai-rg-options-section')
+          .filter({
+            has: page.getByRole('heading', { name: 'Scheduler Options' }),
+          });
+        // 10 is the manager's default priority for a new resource group.
+        await expect(
+          schedulerSection.getByText('10', { exact: true }),
+        ).toBeVisible();
+        // The edit button is revealed on hover.
+        await schedulerSection.hover();
+        await schedulerSection.getByRole('button', { name: 'Edit' }).click();
+
+        const modal = page.getByRole('dialog', {
+          name: 'Edit Default Session Options',
+        });
+        await expect(modal).toBeVisible();
+        // Any session execution value would require an image; edit a scheduler option.
+        const priority = modal.getByRole('spinbutton', { name: 'Priority' });
+        await expect(priority).toHaveValue('10');
+        await priority.fill('42');
+        await modal.getByRole('button', { name: 'Save' }).click();
+
+        await expect(modal).toBeHidden({ timeout: 30000 });
+        await expect(
+          page
+            .getByRole('region', { name: 'Notifications' })
+            .getByText('Default options saved.'),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(
+          schedulerSection.getByText('42', { exact: true }),
+        ).toBeVisible();
+      });
     });
   },
 );

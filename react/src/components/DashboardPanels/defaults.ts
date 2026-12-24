@@ -54,7 +54,7 @@ export const VIZ_TO_PANEL_TYPE: Record<Viz, PanelType> = {
   chart: 'resourceChart',
 };
 
-export const PANEL_TYPE_TO_VIZ: Record<PanelType, Viz> = {
+const PANEL_TYPE_TO_VIZ: Record<PanelType, Viz> = {
   resourceTable: 'table',
   resourceCount: 'stat',
   sessionResourceGrid: 'grid',
@@ -65,7 +65,7 @@ export const PANEL_TYPE_TO_VIZ: Record<PanelType, Viz> = {
 export const presetKey = (source: ResourceKey) => `resource.${source}`;
 
 /** The size a panel of `panelType` takes when it first lands on the board. */
-export const defaultSizeOf = (panelType: PanelType) => ({
+const defaultSizeOf = (panelType: PanelType) => ({
   columnSpan: DEFAULT_PANEL_LAYOUTS[panelType].columnSpan ?? 2,
   rowSpan: DEFAULT_PANEL_LAYOUTS[panelType].rowSpan ?? 2,
 });

@@ -1,18 +1,19 @@
 // spec: e2e/.agent-output/test-plan-user-profile-allowed-client-ip.md
 import {
   createAdminApiContext,
+  createUserViaApi,
   gqlAdmin,
   purgeUserViaApi,
   sweepProfileTestUsersViaApi,
 } from '../../utils/admin-api';
-import { loginAsAdmin, loginAsCreatedAccount } from '../../utils/test-util';
+import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
+import { loginAsCreatedAccount } from '../../utils/test-util';
 import {
   openProfileModal,
   getCurrentClientIp,
   getAllowedClientIpFormItem,
   addIpTags,
   removeAllIpTags,
-  createDisposableUser,
   profileModal,
 } from '../../utils/user-profile-util';
 import test, { expect, type Page } from '@playwright/test';
@@ -23,64 +24,55 @@ function toastRegion(page: Page) {
   return page.getByRole('region', { name: 'Notifications' });
 }
 
-// These tests edit the logged-in account's own profile — full name, password,
-// and the **Allowed Client IP** allowlist. Running them as the shared
-// `admin@lablup.com` account is dangerous: an interrupted run can leave admin
-// IP-restricted and lock everyone out of the shared backend (FR-3138).
-//
-// Instead we create a single disposable user for the whole file, run every
-// profile test as that user, and purge it in an `afterAll` that runs even when
-// a test fails — so no shared account is ever mutated and nothing is left
-// behind.
+const UPDATED = 'Profile has been successfully updated.';
+
+// A save closes the modal; toasts of earlier saves in the test may still be up.
+async function update(page: Page) {
+  await profileModal(page).getByRole('button', { name: 'Update' }).click();
+  await expect(profileModal(page)).toBeHidden({ timeout: 10000 });
+  await expect(toastRegion(page).getByText(UPDATED).first()).toBeVisible();
+}
+
+/** Cancels the open modal and opens it again with the saved values. */
+async function reopen(page: Page) {
+  await profileModal(page).getByRole('button', { name: 'Cancel' }).click();
+  await expect(profileModal(page)).toBeHidden();
+  await openProfileModal(page);
+}
+
+// These tests edit the signed-in account's own profile, including the Allowed
+// Client IP allowlist, so they run as a disposable user: an interrupted run on
+// a shared account could IP-lock everyone out of the backend (FR-3138).
 const TEST_RUN_ID = Date.now().toString(36);
 const EMAIL = `e2e-profile-${TEST_RUN_ID}@lablup.com`;
-const USERNAME = `e2e-profile-${TEST_RUN_ID}`;
 const PASSWORD = 'testing@123';
 
 test.describe(
   'User Profile Setting Modal',
   { tag: ['@functional', '@regression', '@user-profile'] },
   () => {
-    test.describe.configure({ mode: 'serial' });
+    // In order in one worker, so a run creates one fixture user; unlike
+    // 'serial', a failure does not skip the other tests.
+    test.describe.configure({ mode: 'default' });
 
-    test.beforeAll(async ({ browser }) => {
-      // The UI account-creation flow drives several full page navigations
-      // against a possibly-remote backend, which can outlast the default
-      // per-test timeout. Give the hook its own generous budget.
-      test.setTimeout(300_000);
-
-      // Catch-all: purge any disposable user leaked by a previously
-      // hard-killed run (where afterAll could not fire) before creating ours.
-      // Done over the admin GraphQL API — the credential UI is paginated
-      // (100 rows/page) and silently misses off-page leftovers, which is the
-      // bug that motivated FR-3138. The API user list is pagination-immune.
+    test.beforeAll(async () => {
+      // Also reclaims users a hard-killed run left behind.
       const api = await createAdminApiContext();
       try {
         await sweepProfileTestUsersViaApi(api);
+        await createUserViaApi(api, {
+          email: EMAIL,
+          password: PASSWORD,
+          domainName: await getE2EDomainName(api),
+          projectName: await getE2EProjectName(api),
+        });
       } finally {
         await api.dispose();
       }
-
-      const adminContext = await browser.newContext();
-      const adminPage = await adminContext.newPage();
-      try {
-        await loginAsAdmin(adminPage, adminContext.request);
-        await createDisposableUser(adminPage, EMAIL, USERNAME, PASSWORD);
-      } finally {
-        await adminContext.close();
-      }
     });
 
+    // Never masks the test result; the next run's sweep reclaims leftovers.
     test.afterAll(async () => {
-      // Guaranteed teardown: purge the disposable user over the admin GraphQL
-      // API, then sweep anything else matching the pattern. The API path is
-      // fast, deterministic, and pagination-immune, so the created account is
-      // always removed regardless of how the tests above ended (FR-3138).
-      //
-      // Teardown must never mask the real test result: a transient
-      // GraphQL/network error here (or in the admin login) is logged and
-      // swallowed instead of being allowed to fail an otherwise-green spec.
-      // The next run's beforeAll sweep is the safety net for anything left.
       try {
         const api = await createAdminApiContext();
         try {
@@ -98,531 +90,232 @@ test.describe(
       }
     });
 
-    // =========================================================================
-    // Allowed Client IP
-    // =========================================================================
-    test.describe('Allowed Client IP', () => {
-      test('User can open profile modal and see Allowed Client IP field', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        // The test's contract is that the field is PRESENT, so assert the
-        // control, not just its label — both the FormItem label and the inner
-        // field label render the same text, so a text-only check passes even
-        // when the combobox is missing.
-        await expect(
-          getAllowedClientIpFormItem(modal).getByRole('combobox'),
-        ).toBeVisible();
-
-        // Verify hint text
-        await expect(
-          modal.getByText('CIDR address (e.g., 10.20.30.40, 10.20.30.0/24)'),
-        ).toBeVisible();
-
-        // Verify current client IP is displayed
-        await expect(modal.getByText(/Current client IP:/)).toBeVisible();
-
-        await modal.getByRole('button', { name: 'Cancel' }).click();
-      });
-
-      test('User can add valid IP addresses as tags', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-
-        await addIpTags(profileModal(page), ['192.168.1.1', '10.0.0.1']);
-
-        // Verify tags are created (each renders as a "Remove {ip}" button)
-        await expect(
-          formItem.getByRole('button', { name: 'Remove 192.168.1.1' }),
-        ).toBeVisible();
-        await expect(
-          formItem.getByRole('button', { name: 'Remove 10.0.0.1' }),
-        ).toBeVisible();
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
-
-      test('User can add valid CIDR ranges as tags', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-
-        await addIpTags(profileModal(page), [
-          '10.20.30.0/24',
-          '192.168.0.0/16',
-        ]);
-
-        // Each tag renders as a "Remove {cidr}" button
-        await expect(
-          formItem.getByRole('button', { name: 'Remove 10.20.30.0/24' }),
-        ).toBeVisible();
-        await expect(
-          formItem.getByRole('button', { name: 'Remove 192.168.0.0/16' }),
-        ).toBeVisible();
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
-
-      test('Invalid IP/CIDR entries are flagged with a validation error', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-
-        await addIpTags(profileModal(page), ['not-an-ip']);
-
-        // The tokenizer keeps the entry; the field's validator names it.
-        await expect(
-          formItem.getByRole('button', { name: 'Remove not-an-ip' }),
-        ).toBeVisible();
-        await expect(formItem.getByText('Invalid IP: not-an-ip')).toBeVisible();
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
-
-      test('Mixed valid and invalid IPs flag only the invalid entry', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-
-        await addIpTags(profileModal(page), [
-          '192.168.1.1',
-          'invalid-ip',
-          '10.0.0.0/8',
-        ]);
-
-        for (const ip of ['192.168.1.1', 'invalid-ip', '10.0.0.0/8']) {
-          await expect(
-            formItem.getByRole('button', { name: `Remove ${ip}` }),
-          ).toBeVisible();
-        }
-
-        const error = formItem.getByText(/^Invalid IP:/);
-        await expect(error).toBeVisible();
-        await expect(error).toHaveText('Invalid IP: invalid-ip');
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
-
-      test('User can remove an IP tag', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-
-        await addIpTags(profileModal(page), ['192.168.1.1']);
-
-        // Each token carries a remove button named "Remove {ip}"
-        const removeButton = formItem.getByRole('button', {
-          name: 'Remove 192.168.1.1',
+    test.describe('Profile fields', () => {
+      test.beforeEach(async ({ page, request }) => {
+        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD, {
+          fresh: false,
         });
-        await expect(removeButton).toBeVisible();
-
-        await removeButton.click();
-
-        await expect(removeButton).toBeHidden();
-        await expect(formItem.getByText('192.168.1.1')).toBeHidden();
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
+        await openProfileModal(page);
       });
 
-      test('Validation error when current client IP is not in the allowed list', async ({
+      test('User can enter allowed client IPs and CIDR ranges and see invalid entries flagged', async ({
         page,
-        request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
         const modal = profileModal(page);
-        const currentIp = await getCurrentClientIp(page);
+        const formItem = getAllowedClientIpFormItem(modal);
+        const tag = (ip: string) =>
+          formItem.getByRole('button', { name: `Remove ${ip}` });
 
-        const fakeIp = currentIp === '10.0.0.1' ? '10.0.0.2' : '10.0.0.1';
-        await addIpTags(profileModal(page), [fakeIp]);
+        await test.step('the field, its hint and the current client IP are shown', async () => {
+          // Assert the control: the FormItem label and the field label share the text.
+          await expect(formItem.getByRole('combobox')).toBeVisible();
+          await expect(
+            modal.getByText('CIDR address (e.g., 10.20.30.40, 10.20.30.0/24)'),
+          ).toBeVisible();
+          await expect(modal.getByText(/Current client IP:/)).toBeVisible();
+        });
 
-        await modal.getByRole('button', { name: 'Update' }).click();
+        await test.step('valid IP addresses become tags', async () => {
+          await addIpTags(modal, ['192.168.1.1', '10.0.0.1']);
+          await expect(tag('192.168.1.1')).toBeVisible();
+          await expect(tag('10.0.0.1')).toBeVisible();
+        });
 
-        await expect(
-          modal.getByText(/is not in the allowed list/),
-        ).toBeVisible();
+        await test.step('a tag can be removed', async () => {
+          await tag('192.168.1.1').click();
+          await expect(tag('192.168.1.1')).toBeHidden();
+          await expect(formItem.getByText('192.168.1.1')).toBeHidden();
+        });
+
+        await test.step('valid CIDR ranges become tags', async () => {
+          await reopen(page);
+          await addIpTags(modal, ['10.20.30.0/24', '192.168.0.0/16']);
+          await expect(tag('10.20.30.0/24')).toBeVisible();
+          await expect(tag('192.168.0.0/16')).toBeVisible();
+        });
+
+        await test.step('an invalid entry is kept and named by the validator', async () => {
+          await reopen(page);
+          await addIpTags(modal, ['not-an-ip']);
+          await expect(tag('not-an-ip')).toBeVisible();
+          await expect(
+            formItem.getByText('Invalid IP: not-an-ip'),
+          ).toBeVisible();
+        });
+
+        await test.step('mixed entries flag only the invalid one', async () => {
+          await reopen(page);
+          const ips = ['192.168.1.1', 'invalid-ip', '10.0.0.0/8'];
+          await addIpTags(modal, ips);
+          for (const ip of ips) await expect(tag(ip)).toBeVisible();
+          const error = formItem.getByText(/^Invalid IP:/);
+          await expect(error).toBeVisible();
+          await expect(error).toHaveText('Invalid IP: invalid-ip');
+        });
 
         await modal.getByRole('button', { name: 'Cancel' }).click();
       });
 
-      test('Validation passes when current client IP is included', async ({
+      test('User can save allowed client IPs only when they include the current client IP', async ({
         page,
-        request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
         const modal = profileModal(page);
         const currentIp = await getCurrentClientIp(page);
 
-        await addIpTags(profileModal(page), [currentIp]);
+        await test.step('a list without the current IP is rejected', async () => {
+          const fakeIp = currentIp === '10.0.0.1' ? '10.0.0.2' : '10.0.0.1';
+          await addIpTags(modal, [fakeIp]);
+          await modal.getByRole('button', { name: 'Update' }).click();
+          await expect(
+            modal.getByText(/is not in the allowed list/),
+          ).toBeVisible();
+        });
 
-        await modal.getByRole('button', { name: 'Update' }).click();
+        await test.step('a CIDR range covering the current IP is saved', async () => {
+          await reopen(page);
+          const [a, b, c] = currentIp.split('.');
+          await addIpTags(modal, [`${a}.${b}.${c}.0/24`]);
+          await update(page);
+        });
 
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
+        await test.step('the current IP itself is saved', async () => {
+          await openProfileModal(page);
+          await removeAllIpTags(modal);
+          await addIpTags(modal, [currentIp]);
+          await update(page);
+        });
 
-        // Cleanup: clear allowed IPs
-        await openProfileModal(page);
-        await removeAllIpTags(profileModal(page));
-        await profileModal(page)
-          .getByRole('button', { name: 'Update' })
-          .click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-      });
-
-      test('Validation passes when current client IP is within a CIDR range', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-        const currentIp = await getCurrentClientIp(page);
-
-        const ipParts = currentIp.split('.');
-        const cidrRange = `${ipParts[0]}.${ipParts[1]}.${ipParts[2]}.0/24`;
-
-        await addIpTags(profileModal(page), [cidrRange]);
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-
-        // Cleanup: clear allowed IPs
-        await openProfileModal(page);
-        await removeAllIpTags(profileModal(page));
-        await profileModal(page)
-          .getByRole('button', { name: 'Update' })
-          .click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-      });
-
-      test('User can clear all allowed client IPs (remove restriction)', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-        const currentIp = await getCurrentClientIp(page);
-
-        // First, set an IP
-        await addIpTags(profileModal(page), [currentIp]);
-        await modal.getByRole('button', { name: 'Update' }).click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-
-        // Reopen and remove all IPs
-        await openProfileModal(page);
-        await removeAllIpTags(profileModal(page));
-        await profileModal(page)
-          .getByRole('button', { name: 'Update' })
-          .click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-
-        // Verify IPs are cleared
-        await openProfileModal(page);
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-        await expect(
-          formItem.getByRole('button', { name: /^Remove / }),
-        ).toHaveCount(0);
-
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
-      });
-    });
-
-    // =========================================================================
-    // Full Name
-    // =========================================================================
-    test.describe('Full Name', () => {
-      test('User can update full name successfully', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        const fullNameInput = modal.getByRole('textbox', { name: 'Full Name' });
-        const originalName = await fullNameInput.inputValue();
-
-        const testName = `E2E Test User ${Date.now().toString(36)}`;
-        await fullNameInput.clear();
-        await fullNameInput.fill(testName);
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-
-        // Reopen and verify the name was saved
-        await openProfileModal(page);
-        const updatedName = await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .inputValue();
-        expect(updatedName).toBe(testName);
-
-        // Cleanup: restore original name
-        await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .clear();
-        await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .fill(originalName);
-        await profileModal(page)
-          .getByRole('button', { name: 'Update' })
-          .click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
+        await test.step('clearing every IP removes the restriction', async () => {
+          await openProfileModal(page);
+          // The previous step's save persisted the current IP.
+          await expect(
+            getAllowedClientIpFormItem(modal).getByRole('button', {
+              name: `Remove ${currentIp}`,
+            }),
+          ).toBeVisible();
+          await removeAllIpTags(modal);
+          await update(page);
+          await openProfileModal(page);
+          await expect(
+            getAllowedClientIpFormItem(modal).getByRole('button', {
+              name: /^Remove /,
+            }),
+          ).toHaveCount(0);
+          await modal.getByRole('button', { name: 'Cancel' }).click();
+        });
       });
 
       test('User can update full name and allowed client IP together', async ({
         page,
-        request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
         const modal = profileModal(page);
         const currentIp = await getCurrentClientIp(page);
-
         const fullNameInput = modal.getByRole('textbox', { name: 'Full Name' });
         const originalName = await fullNameInput.inputValue();
         const testName = `E2E Combined ${Date.now().toString(36)}`;
 
         await fullNameInput.clear();
         await fullNameInput.fill(testName);
+        await addIpTags(modal, [currentIp]);
+        await update(page);
 
-        await addIpTags(profileModal(page), [currentIp]);
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-
-        // Reopen and verify both changes were saved
         await openProfileModal(page);
-        const savedName = await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .inputValue();
-        expect(savedName).toBe(testName);
-
-        const savedFormItem = getAllowedClientIpFormItem(profileModal(page));
+        expect(await fullNameInput.inputValue()).toBe(testName);
         await expect(
-          savedFormItem.getByRole('button', { name: `Remove ${currentIp}` }),
+          getAllowedClientIpFormItem(modal).getByRole('button', {
+            name: `Remove ${currentIp}`,
+          }),
         ).toBeVisible();
 
-        // Cleanup: restore original name and clear IPs
-        await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .clear();
-        await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .fill(originalName);
-        await removeAllIpTags(profileModal(page));
-        await profileModal(page)
-          .getByRole('button', { name: 'Update' })
-          .click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
-      });
-    });
-
-    // =========================================================================
-    // Password
-    // =========================================================================
-    test.describe('Password', () => {
-      test('Password fields are present without original password field', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        await expect(
-          modal.getByRole('textbox', { name: 'New Password', exact: true }),
-        ).toBeVisible();
-        await expect(
-          modal.getByRole('textbox', { name: 'New password (again)' }),
-        ).toBeVisible();
-
-        // "Original password" field should NOT be present
-        await expect(
-          modal.getByRole('textbox', { name: /original password/i }),
-        ).toHaveCount(0);
-
-        await modal.getByRole('button', { name: 'Cancel' }).click();
-      });
-
-      test('Weak password is rejected', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill('123');
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(modal.getByText(/At least 1 alphabet/)).toBeVisible();
-
-        await modal.getByRole('button', { name: 'Cancel' }).click();
-      });
-
-      test('Mismatch passwords are rejected', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill('NewPass1!');
-        await modal
-          .getByRole('textbox', { name: 'New password (again)' })
-          .fill('DifferentPass2!');
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          modal.getByText('Two new passwords do not match.'),
-        ).toBeVisible();
-
-        await modal.getByRole('button', { name: 'Cancel' }).click();
-      });
-
-      test('Password confirm is required when password is entered', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill('NewPass1!');
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          modal.getByText('Two new passwords do not match.'),
-        ).toBeVisible();
-
-        await modal.getByRole('button', { name: 'Cancel' }).click();
-      });
-    });
-
-    // =========================================================================
-    // General
-    // =========================================================================
-    test.describe('General', () => {
-      test('No-change submission shows info message', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        await modal.getByRole('button', { name: 'Update' }).click();
-
-        await expect(
-          toastRegion(page).getByText('There are no changes to update.'),
-        ).toBeVisible({ timeout: 5000 });
-      });
-
-      test('Modal cancel does not save changes', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
-        await openProfileModal(page);
-
-        const modal = profileModal(page);
-
-        const fullNameInput = modal.getByRole('textbox', { name: 'Full Name' });
-        const originalName = await fullNameInput.inputValue();
-
+        // Restore the original name and clear the IPs.
         await fullNameInput.clear();
-        await fullNameInput.fill('Should Not Be Saved');
-        await addIpTags(profileModal(page), ['10.0.0.1']);
+        await fullNameInput.fill(originalName);
+        await removeAllIpTags(modal);
+        await update(page);
+      });
+
+      test('User sees the password fields and their validation errors', async ({
+        page,
+      }) => {
+        const modal = profileModal(page);
+        const newPassword = modal.getByRole('textbox', {
+          name: 'New Password',
+          exact: true,
+        });
+        const confirmPassword = modal.getByRole('textbox', {
+          name: 'New password (again)',
+        });
+        const mismatch = modal.getByText('Two new passwords do not match.');
+
+        await test.step('original, new and confirm fields are present', async () => {
+          // Changing the password requires the current one (#12017).
+          await expect(
+            modal.getByRole('textbox', { name: /original password/i }),
+          ).toHaveCount(1);
+          await expect(
+            modal.getByRole('textbox', {
+              name: 'Original password',
+              exact: true,
+            }),
+          ).toBeVisible();
+          await expect(newPassword).toBeVisible();
+          await expect(confirmPassword).toBeVisible();
+        });
+
+        await test.step('a weak password is rejected', async () => {
+          await newPassword.fill('123');
+          await modal.getByRole('button', { name: 'Update' }).click();
+          await expect(modal.getByText(/At least 1 alphabet/)).toBeVisible();
+        });
+
+        await test.step('mismatched passwords are rejected', async () => {
+          await reopen(page);
+          await newPassword.fill('NewPass1!');
+          await confirmPassword.fill('DifferentPass2!');
+          await modal.getByRole('button', { name: 'Update' }).click();
+          await expect(mismatch).toBeVisible();
+        });
+
+        await test.step('the confirmation is required once a password is entered', async () => {
+          await reopen(page);
+          await newPassword.fill('NewPass1!');
+          await modal.getByRole('button', { name: 'Update' }).click();
+          await expect(mismatch).toBeVisible();
+        });
 
         await modal.getByRole('button', { name: 'Cancel' }).click();
-        await profileModal(page).waitFor({ state: 'hidden' });
+      });
 
-        // Reopen and verify nothing changed
-        await openProfileModal(page);
-        const restoredName = await profileModal(page)
-          .getByRole('textbox', { name: 'Full Name' })
-          .inputValue();
-        expect(restoredName).toBe(originalName);
+      test('User sees no-change info on Update and nothing saved on Cancel', async ({
+        page,
+      }) => {
+        const modal = profileModal(page);
 
-        const formItem = getAllowedClientIpFormItem(profileModal(page));
-        await expect(
-          formItem.getByRole('button', { name: 'Remove 10.0.0.1' }),
-        ).toHaveCount(0);
+        await test.step('Update without changes shows an info message', async () => {
+          await modal.getByRole('button', { name: 'Update' }).click();
+          await expect(
+            toastRegion(page).getByText('There are no changes to update.'),
+          ).toBeVisible({ timeout: 5000 });
+        });
 
-        await profileModal(page)
-          .getByRole('button', { name: 'Cancel' })
-          .click();
+        await test.step('Cancel discards edited name and IPs', async () => {
+          if (!(await modal.isVisible())) await openProfileModal(page);
+          const fullNameInput = modal.getByRole('textbox', {
+            name: 'Full Name',
+          });
+          const originalName = await fullNameInput.inputValue();
+          await fullNameInput.clear();
+          await fullNameInput.fill('Should Not Be Saved');
+          await addIpTags(modal, ['10.0.0.1']);
+          await reopen(page);
+          expect(await fullNameInput.inputValue()).toBe(originalName);
+          await expect(
+            getAllowedClientIpFormItem(modal).getByRole('button', {
+              name: 'Remove 10.0.0.1',
+            }),
+          ).toHaveCount(0);
+          await modal.getByRole('button', { name: 'Cancel' }).click();
+        });
       });
     });
 
@@ -633,26 +326,17 @@ test.describe(
       // Its own user: this test changes the password, which the shared
       // EMAIL account must keep for the other tests.
       const PW_EMAIL = `e2e-profile-pw${TEST_RUN_ID}@lablup.com`;
-      const PW_USERNAME = `e2e-profile-pw${TEST_RUN_ID}`;
       const NEW_PASSWORD = 'changed@456';
 
-      test.beforeAll(async ({ browser }) => {
-        test.setTimeout(300_000);
-        const adminContext = await browser.newContext();
-        const adminPage = await adminContext.newPage();
-        try {
-          await loginAsAdmin(adminPage, adminContext.request);
-          await createDisposableUser(
-            adminPage,
-            PW_EMAIL,
-            PW_USERNAME,
-            PASSWORD,
-          );
-        } finally {
-          await adminContext.close();
-        }
+      test.beforeAll(async () => {
         const api = await createAdminApiContext();
         try {
+          await createUserViaApi(api, {
+            email: PW_EMAIL,
+            password: PASSWORD,
+            domainName: await getE2EDomainName(api),
+            projectName: await getE2EProjectName(api),
+          });
           const result = await gqlAdmin<{
             modify_user?: { ok?: boolean; msg?: string };
           }>(
@@ -685,54 +369,68 @@ test.describe(
         }
       });
 
-      test('Changing own password clears the password-change banner', async ({
-        page,
-        request,
-      }) => {
-        // Until the manager clears need_password_change on a self password
-        // change (backend issue BA-8671), this is an expected failure.
-        // Remove this line once the fixed manager is deployed.
-        test.fail();
+      test(
+        'Changing own password clears the password-change banner',
+        { tag: ['@requires-manager-v26.10'] },
+        async ({ page, request }) => {
+          await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
+          const banner = page.getByText('Please change your password.');
+          await expect(banner).toBeVisible({ timeout: 20000 });
 
-        await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
-        const banner = page.getByText('Please change your password.');
-        await expect(banner).toBeVisible({ timeout: 20000 });
+          await openProfileModal(page);
+          const modal = profileModal(page);
+          await modal
+            .getByRole('textbox', { name: 'Original password', exact: true })
+            .fill(PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New Password', exact: true })
+            .fill(NEW_PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New password (again)' })
+            .fill(NEW_PASSWORD);
+          await modal.getByRole('button', { name: 'Update' }).click();
 
-        await openProfileModal(page);
-        const modal = profileModal(page);
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill(NEW_PASSWORD);
-        await modal
-          .getByRole('textbox', { name: 'New password (again)' })
-          .fill(NEW_PASSWORD);
-        await modal.getByRole('button', { name: 'Update' }).click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
+          // A password change logs the user out once it is confirmed (#12017).
+          await expect(
+            page.getByText(/Changing your password logs you out/),
+          ).toBeVisible();
+          const updated = page.waitForResponse(
+            (response) =>
+              (response.request().postData() ?? '').includes(
+                'mutation UserProfileSettingModalBodyUpdateUserMutation',
+              ),
+            { timeout: 30_000 },
+          );
+          await page.getByRole('button', { name: 'Confirm' }).click();
+          await updated;
+          // The logout reboots the app; the login helpers allow a boot 60 s.
+          await expect(
+            page.getByRole('button', { name: 'Login', exact: true }),
+          ).toBeVisible({ timeout: 60_000 });
 
-        const api = await createAdminApiContext();
-        try {
-          const data = await gqlAdmin<{
-            user?: { need_password_change?: boolean | null };
-          }>(
-            api,
-            `query($email: String) {
+          const api = await createAdminApiContext();
+          try {
+            const data = await gqlAdmin<{
+              user?: { need_password_change?: boolean | null };
+            }>(
+              api,
+              `query($email: String) {
               user(email: $email) { need_password_change }
             }`,
-            { email: PW_EMAIL },
-          );
-          expect(data.user?.need_password_change).toBe(false);
-        } finally {
-          await api.dispose();
-        }
+              { email: PW_EMAIL },
+            );
+            expect(data.user?.need_password_change).toBe(false);
+          } finally {
+            await api.dispose();
+          }
 
-        await page.reload();
-        await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
-          timeout: 20000,
-        });
-        await expect(banner).toBeHidden();
-      });
+          await loginAsCreatedAccount(page, request, PW_EMAIL, NEW_PASSWORD);
+          await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+            timeout: 20000,
+          });
+          await expect(banner).toBeHidden();
+        },
+      );
     });
   },
 );

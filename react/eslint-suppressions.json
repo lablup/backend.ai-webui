@@ -54,11 +54,6 @@
       "count": 1
     }
   },
-  "src/components/SessionCountDashboardItem.tsx": {
-    "bai/no-nested-component": {
-      "count": 1
-    }
-  },
   "src/components/SessionResourceGrid.tsx": {
     "bai/no-nested-component": {
       "count": 1

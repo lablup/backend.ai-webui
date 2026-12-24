@@ -25,7 +25,7 @@ interface ResourceSlotSource {
 }
 
 /** Shape shared by a preset's and a revision's `modelDefinition.models[]`. */
-export interface ModelConfigSource {
+interface ModelConfigSource {
   readonly name?: Maybe<string>;
   readonly modelPath?: Maybe<string>;
   readonly service?: Maybe<{
