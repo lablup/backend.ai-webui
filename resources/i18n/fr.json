@@ -3527,6 +3527,7 @@
       "Prepared": "Préparé",
       "SSHConnectionExampleClipboardCopy": "L'exemple de connexion SSH a été copié dans le presse-papiers.",
       "ServerDidNotRespond": "Le serveur n'a pas répondu (HTTP {{status}}). Si un commit d'image est en cours pour cette session, réessayez une fois terminé.",
+      "ServerDidNotRespondInTime": "Le serveur n'a pas répondu à temps. Si un commit d'image est en cours pour cette session, réessayez une fois terminé.",
       "SessionNotAccessible": "Cette session n'est pas accessible avec la clé d'accès actuelle. Elle a peut-être été terminée ou a été créée avec une clé d'accès différente. Passez à la clé d'accès qui possède la session, ou créez une nouvelle session.",
       "TCPConnection": "Connexion TCP"
     },

@@ -3511,6 +3511,7 @@
       "Prepared": "Prepared",
       "SSHConnectionExampleClipboardCopy": "SSH Connection Example has been copied to the clipboard.",
       "ServerDidNotRespond": "The server did not respond (HTTP {{status}}). If an image commit is in progress for this session, try again after it finishes.",
+      "ServerDidNotRespondInTime": "The server did not respond in time. If an image commit is in progress for this session, try again after it finishes.",
       "SessionNotAccessible": "This session is not accessible under the current access key. It may have been terminated, or it may have been created with a different access key. Switch to the access key that owns the session, or create a new session.",
       "TCPConnection": "TCP connection"
     },

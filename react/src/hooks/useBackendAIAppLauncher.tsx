@@ -80,6 +80,22 @@ export const useBackendAIAppLauncher = (
     );
   };
 
+  /**
+   * Message for a failure where no server answered, or `undefined` for a
+   * failure that carries its own message.
+   */
+  const getUnresponsiveServerMessage = (
+    failure: unknown,
+  ): string | undefined => {
+    const status = getNonJsonServerFailureStatus(failure);
+    if (status !== undefined) {
+      return t('session.appLauncher.ServerDidNotRespond', { status });
+    }
+    return isServerUnresponsiveFailure(failure)
+      ? t('session.appLauncher.ServerDidNotRespondInTime')
+      : undefined;
+  };
+
   const getWSProxyVersion = async (): Promise<'v1' | 'v2'> => {
     logger.info('[wsproxy] getWSProxyVersion() called', {
       scaling_group: session?.scaling_group,
@@ -283,27 +299,18 @@ export const useBackendAIAppLauncher = (
           err,
         );
       }
-      const nonJsonStatus = getNonJsonServerFailureStatus(err);
-      if (nonJsonStatus !== undefined) {
-        throw new AppLaunchError(
-          t('session.appLauncher.ServerDidNotRespond', {
-            status: nonJsonStatus,
-          }),
-          'configuring',
-          err,
-        );
-      }
       // The Backend.AI client rejects with a plain object
       // (`{ statusCode, title, msg, error_code, ... }`), never an Error, so
       // resolve the manager's own message instead of pattern-matching on
       // `instanceof Error` — that check made every start-service failure
       // surface as "Proxy configurator is not responding." (FR-3478).
       throw new AppLaunchError(
-        resolveStartServiceErrorMessage(
-          err,
-          getErrorMessage,
-          t('session.appLauncher.FailedToStartAppService'),
-        ),
+        getUnresponsiveServerMessage(err) ??
+          resolveStartServiceErrorMessage(
+            err,
+            getErrorMessage,
+            t('session.appLauncher.FailedToStartAppService'),
+          ),
         'configuring',
         err,
       );
@@ -451,7 +458,8 @@ export const useBackendAIAppLauncher = (
       return await sendRequest(rqst_proxy);
     } catch (err) {
       throw new AppLaunchError(
-        getErrorMessage(err, 'Failed to connect to coordinator'),
+        getUnresponsiveServerMessage(err) ??
+          getErrorMessage(err, 'Failed to connect to coordinator'),
         'requesting',
         err,
       );
@@ -535,13 +543,9 @@ export const useBackendAIAppLauncher = (
     });
 
     if (isSendRequestErrorResponse(response)) {
-      const nonJsonStatus = getNonJsonServerFailureStatus(response);
       throw new AppLaunchError(
-        nonJsonStatus !== undefined
-          ? t('session.appLauncher.ServerDidNotRespond', {
-              status: nonJsonStatus,
-            })
-          : getAppProxyErrorMessage(response, 'Failed to configure proxy'),
+        getUnresponsiveServerMessage(response) ??
+          getAppProxyErrorMessage(response, 'Failed to configure proxy'),
         'connecting',
         response,
       );
@@ -562,7 +566,13 @@ export const useBackendAIAppLauncher = (
       response.url,
       '',
       !TCP_APPS.includes(app) || globalThis.isElectron, // Enable direct TCP for non-TCP apps, or when running in Electron
-    );
+    ).catch((err: unknown) => {
+      // A timed-out request rejects with sendRequest's own error.
+      const message = getUnresponsiveServerMessage(err);
+      throw message === undefined
+        ? err
+        : new AppLaunchError(message, 'connecting', err);
+    });
     logger.info('[_launchApp] _connectToProxyWorker returned:', {
       appConnectUrl: appConnectUrl?.href,
       reused,
@@ -956,21 +966,12 @@ export const useBackendAIAppLauncher = (
     // a bogus `127.0.0.1` connection dialog instead of the error. Surface the
     // backend message instead. (FR-3027)
     if (isSendRequestErrorResponse(response)) {
-      const nonJsonStatus = getNonJsonServerFailureStatus(response);
-      if (nonJsonStatus !== undefined) {
-        throw new AppLaunchError(
-          t('session.appLauncher.ServerDidNotRespond', {
-            status: nonJsonStatus,
-          }),
-          'connecting',
-          response,
-        );
-      }
       throw new AppLaunchError(
-        getAppProxyErrorMessage(
-          response,
-          'Failed to allocate an app proxy worker.',
-        ),
+        getUnresponsiveServerMessage(response) ??
+          getAppProxyErrorMessage(
+            response,
+            'Failed to allocate an app proxy worker.',
+          ),
         'connecting',
         response,
       );

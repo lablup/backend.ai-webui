@@ -3526,6 +3526,7 @@
       "Prepared": "Chuẩn bị",
       "SSHConnectionExampleClipboardCopy": "Ví dụ về kết nối SSH đã được sao chép vào bảng nhớ tạm.",
       "ServerDidNotRespond": "Máy chủ không phản hồi (HTTP {{status}}). Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
+      "ServerDidNotRespondInTime": "Máy chủ không phản hồi kịp thời. Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
       "SessionNotAccessible": "Không thể truy cập phiên này bằng access key hiện tại. Phiên có thể đã bị kết thúc hoặc được tạo bằng access key khác. Hãy chuyển sang access key sở hữu phiên này, hoặc tạo một phiên mới.",
       "TCPConnection": "Kết nối TCP"
     },

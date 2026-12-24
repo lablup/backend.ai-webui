@@ -3527,6 +3527,7 @@
       "Prepared": "Siap",
       "SSHConnectionExampleClipboardCopy": "Contoh Koneksi SSH telah disalin ke clipboard.",
       "ServerDidNotRespond": "Server tidak merespons (HTTP {{status}}). Jika commit image untuk sesi ini sedang berlangsung, coba lagi setelah selesai.",
+      "ServerDidNotRespondInTime": "Server tidak merespons tepat waktu. Jika commit image untuk sesi ini sedang berlangsung, coba lagi setelah selesai.",
       "SessionNotAccessible": "Sesi ini tidak dapat diakses dengan access key saat ini. Sesi mungkin telah dihentikan atau dibuat dengan access key yang berbeda. Beralihlah ke access key yang memiliki sesi tersebut, atau buat sesi baru.",
       "TCPConnection": "Koneksi TCP"
     },

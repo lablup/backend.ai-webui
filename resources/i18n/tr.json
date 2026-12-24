@@ -3524,6 +3524,7 @@
       "Prepared": "Hazırlanmış",
       "SSHConnectionExampleClipboardCopy": "SSH Bağlantı Örneği panoya kopyalandı.",
       "ServerDidNotRespond": "Sunucu yanıt vermedi (HTTP {{status}}). Bu oturum için bir imaj commit işlemi sürüyorsa tamamlandıktan sonra tekrar deneyin.",
+      "ServerDidNotRespondInTime": "Sunucu zamanında yanıt vermedi. Bu oturum için bir imaj commit işlemi sürüyorsa tamamlandıktan sonra tekrar deneyin.",
       "SessionNotAccessible": "Bu oturuma mevcut access key ile erişilemiyor. Oturum sonlandırılmış veya farklı bir access key ile oluşturulmuş olabilir. Oturumun sahibi olan access key'e geçin ya da yeni bir oturum oluşturun.",
       "TCPConnection": "TCP bağlantısı"
     },

@@ -3526,6 +3526,7 @@
       "Prepared": "準備",
       "SSHConnectionExampleClipboardCopy": "SSH接続例がクリップボードにコピーされました。",
       "ServerDidNotRespond": "サーバーが応答しませんでした (HTTP {{status}})。このセッションのイメージコミットが進行中の場合は、完了してから再度お試しください。",
+      "ServerDidNotRespondInTime": "サーバーが時間内に応答しませんでした。このセッションのイメージコミットが進行中の場合は、完了してから再度お試しください。",
       "SessionNotAccessible": "現在のアクセスキーではこのセッションにアクセスできません。セッションが終了したか、別のアクセスキーで作成された可能性があります。セッションを所有するアクセスキーに切り替えるか、新しいセッションを作成してください。",
       "TCPConnection": "TCP接続"
     },
