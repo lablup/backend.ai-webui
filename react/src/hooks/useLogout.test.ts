@@ -248,19 +248,21 @@ describe('performLogoutCleanup (via useLogout)', () => {
     backendaiUtils._deleteRecentProjectGroupInfo = originalFn;
   });
 
-  it('removes the chat tokens when the server does not confirm the logout', async () => {
+  it('removes the chat tokens before it asks the server to log out', async () => {
+    const key = 'backendaiwebui.cache.chat_tokens.a|b';
     const { logoutFn } = makeFakeClient();
-    logoutFn.mockRejectedValue(new Error('No connection'));
-    sessionStorage.setItem('backendaiwebui.cache.chat_tokens.a|b', '{}');
+    let tokensAtRequest: string | null | undefined;
+    logoutFn.mockImplementation(async () => {
+      tokensAtRequest = sessionStorage.getItem(key);
+    });
+    sessionStorage.setItem(key, '{}');
 
     const { result } = renderHook(() => useLogout(), { wrapper });
     await act(async () => {
-      await expect(result.current.logout()).rejects.toThrow('No connection');
+      await result.current.logout();
     });
 
-    expect(
-      sessionStorage.getItem('backendaiwebui.cache.chat_tokens.a|b'),
-    ).toBeNull();
+    expect(tokensAtRequest).toBeNull();
   });
 
   it('sets INTENTIONAL_LOGOUT_FLAG in sessionStorage after logout', async () => {
