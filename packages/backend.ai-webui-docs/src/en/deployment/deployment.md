@@ -123,7 +123,7 @@ Every revision mounts one model storage folder into each replica. The fields dir
 
 ![=780px](../images/add_revision_model_folder_mount.webp)
 
-- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
+- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). A folder owned by a user rather than a project shows no project. An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
 - **Mount Destination For Model Folder**: The path inside the container where the model storage folder is mounted (default: `/models`).
 - **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder's directory tree. Leave it unset to mount the folder root.
 
