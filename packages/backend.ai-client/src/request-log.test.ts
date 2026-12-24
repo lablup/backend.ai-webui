@@ -127,6 +127,30 @@ describe('request log', () => {
     ]);
   });
 
+  it('masks the stored entries once per client', async () => {
+    const client = makeClient();
+    await client.eduApp.get_user_credential('stoken-value');
+    const entry = { requestUrl: '/func/a?sToken=x' };
+    stored[LOG_KEY] = JSON.stringify([entry]);
+    await client.eduApp.get_user_credential('stoken-value');
+
+    expect(logs()[1]).toEqual(entry);
+    await makeClient().eduApp.get_user_credential('stoken-value');
+    expect(logs()[2]).toEqual({ requestUrl: `/func/a?sToken=${MASK}` });
+  });
+
+  it.each(['{"x":1}', '"text"', '1'])(
+    'answers when the stored log is %s',
+    async (value) => {
+      stored[LOG_KEY] = value;
+      await expect(
+        makeClient().eduApp.get_user_credential('stoken-value'),
+      ).resolves.toEqual({});
+
+      expect(logs()).toHaveLength(1);
+    },
+  );
+
   it('stores an email verification without its code', async () => {
     await makeClient().cloud.verify_email('code-value');
 
