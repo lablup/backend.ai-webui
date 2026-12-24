@@ -222,6 +222,7 @@ test.describe(
       await loginAsAdmin(page, request, { path: 'deployments' });
 
       const image = await resolveDefaultImage(page);
+      const [, architecture = 'x86_64'] = image.split('@');
       const api = await createAdminApiContext();
       try {
         await uploadFilesViaApi(api, VFOLDER_NAME, [
@@ -230,7 +231,7 @@ test.describe(
             content: [
               '[custom.environment]',
               `image = "${image}"`,
-              'architecture = "x86_64"',
+              `architecture = "${architecture}"`,
               '',
               '[custom.resource_slots]',
               'cpu = 1',
