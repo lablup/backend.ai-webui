@@ -432,6 +432,19 @@ describe('ChatCard request keys', () => {
     ]);
   });
 
+  it('forgets the custom endpoint for an agent with an external URL', async () => {
+    mockBinding = { endpoint_url: AGENT_URL, endpoint_token: 'agent-key' };
+    setCustomEndpointApiKey(PANEL_ID, 'custom-key');
+    await renderPanel({ baseURL: CUSTOM_URL });
+    await waitFor(() => expect(sentKeys(CUSTOM_URL)).toHaveLength(1));
+
+    await userEvent.click(screen.getByText('choose agent'));
+    await sendMessageTo(AGENT_URL);
+
+    expect(mockOnUpdateChat.mock.lastCall?.[0].provider.baseURL).toBe('');
+    expect(getCustomEndpointApiKey(PANEL_ID)).toBeUndefined();
+  });
+
   it('keeps the custom endpoint for an agent without an address of its own', async () => {
     setCustomEndpointApiKey(PANEL_ID, 'custom-key');
     await renderPanel({ baseURL: CUSTOM_URL });
