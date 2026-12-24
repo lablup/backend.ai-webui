@@ -121,11 +121,8 @@ export function getLatestUserMessage(messages: Array<ChatMessage>) {
 }
 
 /**
- * Drops the attachment placeholders that ChatHistory's `persist()` leaves
- * behind (a `file` part whose inlined payload was stripped to `url: ''` to fit
- * the localStorage quota). They stay in the stored history so the message
- * list can render "attachment not stored", but must never reach a model: an
- * empty `url` becomes an empty image payload the provider rejects.
+ * Drops the `file` parts whose attachment is no longer stored (`url: ''`). The
+ * message list shows them, but a provider rejects an empty image.
  */
 export function withoutStorageDroppedAttachments(
   messages: Array<ChatMessage>,

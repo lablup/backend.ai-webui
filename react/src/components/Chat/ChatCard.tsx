@@ -28,6 +28,7 @@ import {
   useCustomEndpointApiKey,
 } from './customEndpointKeyStore';
 import { fetchOpenAIModels } from './openAIModels';
+import { useRefreshedLazyLoadQuery } from './useRefreshedLazyLoadQuery';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { useChat } from '@ai-sdk/react';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -54,7 +55,7 @@ import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
@@ -231,7 +232,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message: appMessage } = App.useApp();
-  const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
+  const deploymentResult = useRefreshedLazyLoadQuery<ChatCardQuery>(
     graphql`
       query ChatCardQuery($deploymentId: ID!, $tokenLimit: Int!) {
         deployment(id: $deploymentId) @catch {
@@ -264,17 +265,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       // `chat.provider.deploymentId` holds the deployment's local UUID (it also
       // travels through the `deploymentId` URL param), while the Strawberry
       // `deployment(id:)` field takes the global Relay ID. The empty string
-      // keeps the store-only branch below from issuing a network request.
+      // goes with `isSkipped` below, which sends no request.
       deploymentId: chat.provider.deploymentId
         ? toGlobalId('ModelDeployment', chat.provider.deploymentId)
         : '',
       tokenLimit: CATALOG_FETCH_LIMIT,
     },
-    {
-      fetchPolicy: chat.provider.deploymentId
-        ? 'store-or-network'
-        : 'store-only',
-    },
+    { isSkipped: !chat.provider.deploymentId },
   );
   const deployment = deploymentResult.deployment.ok
     ? deploymentResult.deployment.value
@@ -317,13 +314,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
       )
     : undefined;
+  // The token in use stays while it is valid: another one starts `useChat` over.
+  const [tokenInUse, setTokenInUse] = useState(chat.provider.apiKey);
+  const isValidToken = (token?: string) =>
+    !!validDeploymentTokens?.some((node) => node.token === token);
   const deploymentApiKey =
-    validDeploymentTokens &&
-    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? // '' (not undefined) when none is valid: useModels falls back on
-        // `?? provider.apiKey` and would send the stale key.
-        (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
-      : chat.provider.apiKey;
+    !validDeploymentTokens || isValidToken(chat.provider.apiKey)
+      ? chat.provider.apiKey
+      : isValidToken(tokenInUse)
+        ? tokenInUse
+        : // '' (not undefined) when none is valid: useModels falls back on
+          // `?? provider.apiKey` and would send the stale key.
+          (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '');
+  if (deploymentApiKey !== tokenInUse) setTokenInUse(deploymentApiKey);
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
     (isCustomEndpoint ? customApiKey : deploymentApiKey);
@@ -554,8 +557,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     hasUnstoredAnswerRef.current = false;
   }, [useChatId]);
 
+  const hadMessagesRef = useRef(false);
   useEffect(() => {
-    if (chat.messages.length > 0) {
+    // Another tab can have cleared the chat. A new chat starts empty as well,
+    // and its first question is shown before it is stored.
+    const isCleared = hadMessagesRef.current && chat.messages.length === 0;
+    hadMessagesRef.current = chat.messages.length > 0;
+    if (chat.messages.length > 0 || isCleared) {
       const hasUnstoredAnswer = hasUnstoredAnswerRef.current;
       setMessages((shownMessages) => {
         const lastShown = shownMessages.at(-1);
