@@ -46,7 +46,6 @@ The list view shows each preset with key fields. From this list, administrators 
 
 - Filter presets by name, runtime, or tag.
 - Click a tag chip on any row to filter the list to presets sharing that tag.
-- Open a preset's detail view to inspect its full configuration.
 - Create, edit, or delete a preset.
 
 The following columns are visible by default: **Name**, **Runtime**, **Image** (displayed as `<canonicalName>@<architecture>`, copyable), **Replicas**, **Created**, and **Modified** (shows when the preset was last updated).
@@ -155,7 +154,7 @@ The **Enable Health Check** toggle also applies to the vLLM/SGLang Advanced Mode
 
 ### Edit a deployment preset
 
-1. From the preset list, open the action menu on the preset row (or open the preset's detail view) and select **Edit Preset**.
+1. From the preset list, click the **Edit** button on the preset row.
 2. The preset form opens at `/admin/deployments/deployment-presets/{presetId}/edit` with the preset's current values pre-filled. The steps and sections are identical to the create flow, including the **Runtime Parameters** section for vLLM and SGLang runtimes. Custom arguments saved in the preset's `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` variable are shown as **Custom** rows in the **Runtime Parameters** section, and that variable is left out of the **Environment Variables** list. The same applies when you create a preset from a revision with the **Create preset from this** action on a row of the **Revision History** tab.
 3. Adjust the fields as needed. On the **Review** step, confirm the summary — including the **Runtime** row — and click `Save` to store your changes.
 
@@ -165,9 +164,9 @@ Editing a preset only changes the defaults for **future** deployments. Existing 
 
 ### Delete a deployment preset
 
-1. From the preset list (or the preset's detail view), open the action menu on the preset and select **Delete Preset**.
-2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **OK** button stays disabled until the typed value matches the preset name exactly.
-3. Type the preset's name, then click **OK** to confirm.
+1. From the preset list, click the **Delete** button on the preset row.
+2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **Delete** button stays disabled until the typed value matches the preset name exactly.
+3. Type the preset's name, then click **Delete** to confirm.
 
 :::danger
 Deleting a deployment preset is **irreversible**. The preset itself is removed, but deployments that were already created from it continue to run unaffected. Future deployments can no longer reference this preset.
@@ -206,7 +205,7 @@ The modal contains the following fields, in the order they appear:
 
 - **Runtime Variant**: The runtime this parameter belongs to. Required.
 - **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
-- **Description**: What the parameter controls and how it affects inference behavior. Shown as the field's tooltip in the deployment form.
+- **Description**: What the parameter controls and how it affects inference behavior. Shown with the parameter in the deployment form.
 - **Category**: The UI category used to organize related parameters together. The category is shown next to each parameter in the list of the **Add parameter** input. The field is free text; categories already in use are listed in its placeholder as a hint.
 - **Display Name**: The human-readable label shown in place of the parameter name in the deployment form.
 - **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
