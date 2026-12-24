@@ -60,6 +60,11 @@ import {
 } from '../helper/loginSessionAuth';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import {
@@ -583,6 +588,7 @@ const LoginView: React.FC<{
       });
     }
     forceLoginApprovedRef.current = false;
+    clearUnconfirmedLogout();
     clearSavedLoginInfo();
     // Read the endpoint from the connected client to avoid stale closure
     // values. When handleLogin calls setApiEndpoint(ep) then immediately
@@ -1219,7 +1225,9 @@ const LoginView: React.FC<{
   const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
     if (clientRef.current) {
+      markLogoutUnconfirmed();
       await clientRef.current.logout();
+      clearUnconfirmedLogout();
     }
   };
 
@@ -1349,15 +1357,31 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = () => {
+  // An SSO sign-in comes back as a page load, which an unconfirmed logout would
+  // stop at the login panel.
+  const retryUnconfirmedLogout = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ) => {
+    if (!isLogoutUnconfirmed()) return;
+    try {
+      await client.logout();
+      clearUnconfirmedLogout();
+    } catch (err) {
+      logger.warn('[LoginView] logout before the SSO sign-in failed', err);
+    }
+  };
+
+  const handleSAMLLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    await retryUnconfirmedLogout(client);
     loginWithSAML(client);
   };
 
-  const handleOpenIDLogin = () => {
+  const handleOpenIDLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    await retryUnconfirmedLogout(client);
     loginWithOpenID(client);
   };
 

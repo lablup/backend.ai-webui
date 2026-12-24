@@ -18,9 +18,12 @@
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
+import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
-  SERVER_LOGOUT_FAILED_FLAG,
   useLogout,
   useLogoutEventListeners,
 } from './useLogout';
@@ -300,15 +303,16 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
   });
 
-  it('does NOT set SERVER_LOGOUT_FAILED_FLAG when the server logout succeeds', async () => {
+  it('leaves no unconfirmed logout when the server logout succeeds', async () => {
     makeFakeClient();
+    markLogoutUnconfirmed();
 
     const { result } = renderHook(() => useLogout(), { wrapper });
     await act(async () => {
       await result.current.logout();
     });
 
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
+    expect(isLogoutUnconfirmed()).toBe(false);
   });
 
   it('finishes the logout locally when the server logout fails', async () => {
@@ -328,7 +332,44 @@ describe('performLogoutCleanup (via useLogout)', () => {
     ).toBeNull();
     expect((globalThis as any).backendaiclient).toBeNull();
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBe('1');
+    expect(isLogoutUnconfirmed()).toBe(true);
+  });
+
+  it('still asks the server to log out when localStorage is full', async () => {
+    const { logoutFn } = makeFakeClient();
+    const original = Storage.prototype.setItem;
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(function (this: Storage, key, value) {
+        if (this === localStorage) {
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        original.call(this, key, value);
+      });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+    setItem.mockRestore();
+
+    expect(logoutFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts the logout as unconfirmed while the request is still running', async () => {
+    const { logoutFn } = makeFakeClient();
+    let unconfirmedDuringRequest = false;
+    logoutFn.mockImplementation(async () => {
+      unconfirmedDuringRequest = isLogoutUnconfirmed();
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(unconfirmedDuringRequest).toBe(true);
+    expect(isLogoutUnconfirmed()).toBe(false);
   });
 });
 
