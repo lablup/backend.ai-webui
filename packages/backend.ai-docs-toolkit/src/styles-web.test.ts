@@ -140,6 +140,24 @@ test("generateWebsiteStyles — the version row is separated by an inset rule", 
   assert.match(tocDivider, /background:\s*var\(--bai-border-soft\);/);
 });
 
+test("generateWebsiteStyles — images keep the light page color in the dark theme", () => {
+  const css = styles();
+
+  // One declaration in the whole sheet: neither dark block redefines it, and
+  // the light page color reads it, so the two cannot drift apart.
+  assert.equal(css.match(/--bai-bg-light:/g)?.length, 1);
+  assert.match(css, /--bai-bg:\s*var\(--bai-bg-light\);/);
+
+  assert.match(
+    css,
+    /\.doc-image,\s*\.chapter img \{\s*background:\s*var\(--bai-bg-light\);\s*\}/,
+  );
+  assert.ok(
+    !/background/.test(ruleBody(css, "figure .doc-image")),
+    "no later image rule may put the theme's page color back",
+  );
+});
+
 test("generateWebsiteStyles — defines the ultrawide shell cap token", () => {
   const css = styles();
   assert.match(

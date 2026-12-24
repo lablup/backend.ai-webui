@@ -166,7 +166,10 @@ export function generateWebStyles(
   --bai-type-scale: 1;
 
   /* Neutral surface */
-  --bai-bg: #FFFFFF;
+  /* The light page color. Not redefined by the dark theme: images keep it,
+     so that a transparent one stays readable (see .doc-image). */
+  --bai-bg-light: #FFFFFF;
+  --bai-bg: var(--bai-bg-light);
   --bai-bg-muted: #FAFAFA;
   --bai-bg-subtle: #F5F5F5;
   --bai-bg-sider: #FCFCFC;
@@ -2193,7 +2196,13 @@ li > ul, li > ol {
   border: 1px solid var(--bai-border);
   border-radius: var(--bai-radius-lg);
   box-shadow: var(--bai-shadow-sm);
-  background: var(--bai-bg);
+}
+
+/* Diagrams with a transparent background are drawn for a light page.
+   Covers raw <img> tags in a chapter too, not only .doc-image. */
+.doc-image,
+.chapter img {
+  background: var(--bai-bg-light);
 }
 
 figure {
