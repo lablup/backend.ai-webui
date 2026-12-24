@@ -109,6 +109,78 @@ ruleTester.run(
         ),
       },
       {
+        name: "a button rendered per row whose flag locks every row",
+        code: component(
+          state + save,
+          "{items.map((item) => <BAIButton loading={busy} onClick={save} />)}",
+        ),
+      },
+      {
+        name: "a button a table column renders",
+        code: component(
+          state +
+            save +
+            "const columns = [{ render: () => <BAIButton loading={busy} onClick={save} /> }];",
+          "<BAITable columns={columns} />",
+        ),
+      },
+      {
+        name: "a list child function that renders each item",
+        code: component(
+          state + save,
+          "<List>{(item) => <BAIButton loading={busy} onClick={save} />}</List>",
+        ),
+      },
+      {
+        name: "a modal rendered per row",
+        code: component(
+          state + save,
+          "{items.map((item) => <BAIModal confirmLoading={busy} onOk={save} />)}",
+        ),
+      },
+      {
+        name: "a flag a timer clears",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); send(); setTimeout(() => setBusy(false), 3000); }} />",
+        ),
+      },
+      {
+        name: "a flag a timer clears through a named function or the setter itself",
+        code: component(
+          state + "const stop = () => setBusy(false);",
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); setTimeout(stop, 3000); setTimeout(setBusy, 3000, false); }} />",
+        ),
+      },
+      {
+        name: "a flag an event listener clears",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); source.addEventListener('done', () => setBusy(false)); }} />",
+        ),
+      },
+      {
+        name: "a flag an assigned callback clears",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); request.onload = () => setBusy(false); }} />",
+        ),
+      },
+      {
+        name: "a flag a subscription clears",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); source.subscribe(() => setBusy(false)); }} />",
+        ),
+      },
+      {
+        name: "a flag nothing clears because the page navigates away",
+        code: component(
+          state,
+          "<BAIButton loading={busy} onClick={() => { setBusy(true); location.assign(url); }} />",
+        ),
+      },
+      {
         name: "a flag compared with a value",
         code: component(
           "const [busy, setBusy] = useState();",
@@ -157,6 +229,14 @@ ruleTester.run(
         code: component(
           state + save,
           "<BAIButton loading={isInFlight || busy} onClick={save} />",
+        ),
+        errors: button(),
+      },
+      {
+        name: "a button in the child function of a form item",
+        code: component(
+          transition,
+          "<Form.Item>{(form) => <BAIFormItem>{() => <IconButton isLoading={busy} onClick={() => start(() => open())} />}</BAIFormItem>}</Form.Item>",
         ),
         errors: button(),
       },

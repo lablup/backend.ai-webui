@@ -213,14 +213,33 @@ const asyncButtons = {
   },
 };
 
-const isPendingStateHook = (init) => {
-  if (init?.type !== "CallExpression") return false;
+// `useState` or `useTransition` when the initializer calls one of them.
+const pendingStateHook = (init) => {
+  if (init?.type !== "CallExpression") return undefined;
   const { callee } = init;
   const name =
     callee.type === "MemberExpression"
       ? keyName(callee.property, callee.computed)
       : keyName(callee);
-  return name === "useState" || name === "useTransition";
+  return name === "useState" || name === "useTransition" ? name : undefined;
+};
+
+const promiseMethods = new Set(["then", "catch", "finally"]);
+// Their function child renders its content once; other functions may render it per row.
+const formItems = new Set(["Form.Item", "BAIFormItem"]);
+
+// `setBusy(false)`, `setBusy()`, `setBusy(undefined)` or `setBusy(null)`.
+const isClearingCall = (identifier) => {
+  const { parent } = identifier;
+  if (parent.type !== "CallExpression" || parent.callee !== identifier) {
+    return false;
+  }
+  const [value] = parent.arguments;
+  return (
+    value === undefined ||
+    (value.type === "Literal" && !value.value) ||
+    (value.type === "Identifier" && value.name === "undefined")
+  );
 };
 
 // Reports a loading prop only when the pending state of the button's own handler can replace it (ADR 0068).
@@ -234,7 +253,7 @@ const noManualButtonLoading = {
     schema: [],
     messages: {
       button:
-        "`{{flag}}` only tracks this button's own handler. Drop the state and pass the handler as `action` (BAIButton) or `clickAction` (Astryx), which shows the pending state itself (ADR 0068).",
+        "`{{flag}}` only tracks this button's own handler. Drop the state and pass the handler as `action` (BAIButton) or `clickAction` (Astryx), returning or awaiting its promise, which shows the pending state itself (ADR 0068).",
       modal:
         "`{{flag}}` only tracks this modal's own `onOk`. Drop the state and return the promise from `onOk`, which keeps the OK button pending until it settles (ADR 0068).",
     },
@@ -263,19 +282,51 @@ const noManualButtonLoading = {
       return false;
     };
 
+    const rendersOnce = (element, component) => {
+      for (
+        let current = element;
+        current && current !== component;
+        current = current.parent
+      ) {
+        if (!isFunction(current)) continue;
+        const { parent } = current;
+        if (
+          parent.type !== "JSXExpressionContainer" ||
+          parent.parent.type !== "JSXElement" ||
+          !formItems.has(sourceCode.getText(parent.parent.openingElement.name))
+        ) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    // False for a function or a function name that something else may call after
+    // the handler settles: a timer, a listener, an object property, a ref.
+    const runsWithCaller = (node, setter) => {
+      const { parent } = node;
+      if (parent.type === "JSXExpressionContainer") return true;
+      if (parent.type !== "CallExpression") return false;
+      const { callee } = parent;
+      return (
+        callee === node ||
+        (callee.type === "MemberExpression" &&
+          promiseMethods.has(keyName(callee.property, callee.computed))) ||
+        // `startTransition(() => …)`
+        (callee.type === "Identifier" && resolve(callee) === setter)
+      );
+    };
+
     // True when the node runs only as part of the element's handler: inside the
-    // handler prop, or inside a local function that only such code uses. A
-    // function in an object (`modal.confirm({ onOk })`) runs on its own.
-    const runsInHandler = (node, element, kind, component, seen) => {
+    // handler prop, or inside a local function that only such code uses.
+    const runsInHandler = (node, element, kind, component, setter, seen) => {
+      if (!runsWithCaller(node, setter)) return false;
       for (
         let current = node;
         current && current !== component;
         current = current.parent
       ) {
         const { parent } = current;
-        if (parent?.type === "Property" && parent.value === current) {
-          return false;
-        }
         if (current.type === "JSXAttribute") {
           if (current.parent === element) {
             return kind.handlers.has(current.name.name);
@@ -289,7 +340,10 @@ const noManualButtonLoading = {
             : parent.type === "VariableDeclarator"
               ? parent
               : undefined;
-        if (!owner) continue;
+        if (!owner) {
+          if (!runsWithCaller(current, setter)) return false;
+          continue;
+        }
         if (seen.has(owner)) return true;
         seen.add(owner);
         const uses = sourceCode.getDeclaredVariables(owner)[0];
@@ -297,7 +351,14 @@ const noManualButtonLoading = {
           uses !== undefined &&
           usesOf(uses).length > 0 &&
           usesOf(uses).every((reference) =>
-            runsInHandler(reference.identifier, element, kind, component, seen),
+            runsInHandler(
+              reference.identifier,
+              element,
+              kind,
+              component,
+              setter,
+              seen,
+            ),
           )
         );
       }
@@ -325,7 +386,7 @@ const noManualButtonLoading = {
           if (
             declarator?.type !== "VariableDeclarator" ||
             declarator.id.type !== "ArrayPattern" ||
-            !isPendingStateHook(declarator.init)
+            !pendingStateHook(declarator.init)
           ) {
             continue;
           }
@@ -343,6 +404,12 @@ const noManualButtonLoading = {
           const setterUses = usesOf(setter);
           if (
             setterUses.length > 0 &&
+            // A transition clears its own flag.
+            (pendingStateHook(declarator.init) === "useTransition" ||
+              setterUses.some(({ identifier }) =>
+                isClearingCall(identifier),
+              )) &&
+            rendersOnce(element, component) &&
             usesOf(flag).every((reference) =>
               isInOwnProp(reference.identifier, element, kind.own),
             ) &&
@@ -352,6 +419,7 @@ const noManualButtonLoading = {
                 element,
                 kind,
                 component,
+                setter,
                 new Set(),
               ),
             )
