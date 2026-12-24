@@ -625,9 +625,9 @@ describe('app config migrations', () => {
     const ctx = await setup();
     const { APP_CONFIG_MIGRATIONS } =
       await import('../helper/appConfigMigrations');
-    const migration = ({ size }: any) => {
+    const migration = ({ size, ...rest }: any) => {
       if (size === undefined) throw new Error('no size');
-      return { width: size };
+      return { ...rest, width: size };
     };
     APP_CONFIG_MIGRATIONS.userConfig = { board: [migration] };
     APP_CONFIG_MIGRATIONS.domainConfig = { settings: [migration] };
@@ -730,19 +730,77 @@ describe('app config migrations', () => {
     });
   });
 
-  it('replays an unsent change whole on a sub-key the server holds in another shape', async () => {
+  // The unsent change is `width: 5`; `color` was not touched here.
+  const V1 = { size: 4, color: 'red' };
+  const V2 = { schemaVersion: 2, width: 4, color: 'red' };
+  it.each([
+    ['an older copy', V2, { size: 9, color: 'blue' }, 'blue'],
+    [
+      'an older copy, over an older base',
+      V1,
+      { size: 4, color: 'blue' },
+      'blue',
+    ],
+    [
+      'a converted copy, over an older base',
+      V1,
+      { ...V2, color: 'blue' },
+      'blue',
+    ],
+    ['no copy', V2, undefined, undefined],
+    ['no copy, over an older base', V1, undefined, undefined],
+    ['a copy that cannot be converted', V2, { color: 'blue' }, 'red'],
+  ])(
+    'replays an unsent change when the server holds %s',
+    async (_name, confirmed, server, color) => {
+      const ctx = await setupWithMigration();
+      const { hooks, store } = ctx;
+      mountBoard(ctx, { board: confirmed });
+      hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+      act(() =>
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: server, other: V1 } },
+        ]),
+      );
+      expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
+        board: { schemaVersion: 2, width: 5, color },
+        other: V1,
+      });
+    },
+  );
+
+  it.each([
+    ['converted', V1],
+    ['not converted', { broken: true }],
+  ])(
+    'replays an unsent removal of a sub-key that was %s',
+    async (_name, stored) => {
+      const ctx = await setupWithMigration();
+      const { hooks, store } = ctx;
+      mountBoard(ctx, { board: stored });
+      hooks.applyMyUserConfig(store, 'board', undefined);
+      act(() =>
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: stored } },
+        ]),
+      );
+      expect(
+        store.get(hooks.myAppConfigState).configs.userConfig,
+      ).toStrictEqual({});
+    },
+  );
+
+  it('creates nothing when an unsent removal of one key meets a removed sub-key', async () => {
     const ctx = await setupWithMigration();
     const { hooks, store } = ctx;
-    mountBoard(ctx, { board: { schemaVersion: 2, width: 4 } });
-    hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+    mountBoard(ctx, { board: V2 });
+    hooks.applyMyUserConfig(store, ['board', 'color'], undefined);
     act(() =>
-      hooks.setMyAppConfigs(store, [
-        { configName: 'userConfig', config: { board: { size: 4 } } },
-      ]),
+      hooks.setMyAppConfigs(store, [{ configName: 'userConfig', config: {} }]),
     );
-    expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
-      board: { schemaVersion: 2, width: 5 },
-    });
+    expect(store.get(hooks.myAppConfigState).configs.userConfig).toStrictEqual(
+      {},
+    );
   });
 
   it.each([

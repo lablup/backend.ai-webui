@@ -62,25 +62,34 @@ export const startAccountUserSettingsSync = ({
   const hasServerSettings = _.isPlainObject(
     configs.userConfig?.[USER_SETTINGS_CONFIG_KEY],
   );
-  if (hasServerSettings && !isActingAs) {
-    // The account holds them already; on a shared browser they would reach the next account.
-    removeLocalAccountUserSettings(localStorage);
-  }
-  startUserSettingsSync(send, (error) =>
-    reportError('Failed to save user settings', error),
-  );
-  const local =
-    hasServerSettings || isActingAs
-      ? {}
-      : readLocalAccountUserSettings(localStorage);
+  const local = isActingAs ? {} : readLocalAccountUserSettings(localStorage);
   // The local values are version 1; storing them stamps the current version.
   const converted = readAppConfigDocument(
     'userConfig',
     _.isEmpty(local) ? {} : { [USER_SETTINGS_CONFIG_KEY]: local },
   );
-  if (converted.issues.length > 0) {
+  const isConvertible = converted.issues.length === 0;
+  if (hasServerSettings && !isActingAs && isConvertible) {
+    // The account holds them already; on a shared browser they would reach the next account.
+    // Values that cannot be converted were never copied, so they stay.
+    removeLocalAccountUserSettings(localStorage);
+  }
+  startUserSettingsSync(send, (error) =>
+    reportError('Failed to save user settings', error),
+  );
+  const keepLocalToursClosed = () => {
+    const tours = Object.keys(local).filter(
+      (name) => name.startsWith(TOUR_FLAG_PREFIX) && local[name] === true,
+    );
+    store.set(
+      sessionOpenedToursState,
+      new Set([...store.get(sessionOpenedToursState), ...tours]),
+    );
+  };
+  if (!hasServerSettings && !isConvertible) {
+    keepLocalToursClosed();
     onError('Failed to convert local user settings', converted.issues[0].error);
-  } else if (!_.isEmpty(local)) {
+  } else if (!hasServerSettings && !_.isEmpty(local)) {
     applyMyUserConfig(
       store,
       [USER_SETTINGS_CONFIG_KEY],
@@ -92,13 +101,7 @@ export const startAccountUserSettingsSync = ({
       .catch((error) => {
         // A later sign-in owns the session state now.
         if (!isCurrent) return;
-        const tours = Object.keys(local).filter(
-          (name) => name.startsWith(TOUR_FLAG_PREFIX) && local[name] === true,
-        );
-        store.set(
-          sessionOpenedToursState,
-          new Set([...store.get(sessionOpenedToursState), ...tours]),
-        );
+        keepLocalToursClosed();
         reportError('Failed to copy user settings to userConfig', error);
       });
   }

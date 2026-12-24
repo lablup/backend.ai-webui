@@ -243,26 +243,40 @@ const withPaths = (
 };
 
 /**
- * Where to replay the changes from `confirmed` to `current` on the `server`
- * document: a sub-key the server holds in another shape is replaced whole, and
- * one a newer WebUI saved keeps the server's value.
+ * The changes from `confirmed` to `current` applied on the `server` document.
+ * Each changed sub-key is compared and replayed in the current shape; one a
+ * newer WebUI saved keeps the server's value.
  */
-const replayPaths = (
+const replayChanges = (
   confirmed: AppConfigDocument,
   current: AppConfigDocument,
   server: AppConfigDocument,
-): Array<Array<string>> =>
-  _.uniqWith(
-    changedPaths(confirmed, current)
-      .filter(([name]) => !isNewerSubKey('userConfig', name, server[name]))
-      .map((path) =>
-        _.get(server, [path[0], SCHEMA_VERSION_KEY]) ===
-        _.get(current, [path[0], SCHEMA_VERSION_KEY])
-          ? path
-          : path.slice(0, 1),
-      ),
-    _.isEqual,
-  );
+): AppConfigDocument => {
+  const base = readAppConfigDocument('userConfig', confirmed).doc;
+  const { doc, issues } = readAppConfigDocument('userConfig', server);
+  const names = _.uniq(changedPaths(confirmed, current).map(([name]) => name));
+  let next = server;
+  for (const name of names) {
+    const status = issues.find(({ path }) => path[0] === name)?.status;
+    if (status === 'newer') continue;
+    // With no readable copy on either side there are no single keys to compare.
+    const paths =
+      status === 'failed' || base[name] === undefined
+        ? [[name]]
+        : changedPaths(base[name], current[name], [name]);
+    if (paths.length === 0) continue;
+    next = withPaths(
+      doc[name] === undefined ? next : { ...next, [name]: doc[name] },
+      current,
+      paths,
+    );
+    const version = _.get(current, [name, SCHEMA_VERSION_KEY]);
+    if (version !== undefined && _.isPlainObject(next[name])) {
+      _.set(next, [name, SCHEMA_VERSION_KEY], version);
+    }
+  }
+  return next;
+};
 
 /**
  * Stores a `myAppConfigs` answer (the sign-in query's or `loadMyAppConfig`'s).
@@ -282,11 +296,7 @@ export const setMyAppConfigs = (
     const confirmed = confirmedUserConfigs.get(store);
     const current = store.get(myAppConfigState).configs.userConfig;
     if (confirmed && current) {
-      configs.userConfig = withPaths(
-        server,
-        current,
-        replayPaths(confirmed, current, server),
-      );
+      configs.userConfig = replayChanges(confirmed, current, server);
     }
     confirmedUserConfigs.set(store, server);
     store.set(myAppConfigState, { status: 'loaded', configs });

@@ -111,6 +111,41 @@ describe('startAccountUserSettingsSync', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps local values it cannot convert after the account got settings of its own', () => {
+    APP_CONFIG_MIGRATIONS.userConfig = {
+      settings: [
+        () => {
+          throw new Error('unreadable');
+        },
+      ],
+    };
+    localStorage.setItem(P + 'compact_sidebar', 'true');
+    signIn({});
+    start(vi.fn().mockResolvedValue(undefined));
+    stop();
+    // The first setting change created `settings`; this is the next sign-in.
+    signIn({ settings: { schemaVersion: 2, sidebar: false } });
+    start(vi.fn().mockResolvedValue(undefined));
+    expect(localStorage.getItem(P + 'compact_sidebar')).toBe('true');
+  });
+
+  it('keeps a local tour dismissal for the session when the values cannot be converted', () => {
+    APP_CONFIG_MIGRATIONS.userConfig = {
+      settings: [
+        () => {
+          throw new Error('unreadable');
+        },
+      ],
+    };
+    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+    localStorage.setItem(P + 'compact_sidebar', 'true');
+    signIn({});
+    start(vi.fn().mockResolvedValue(undefined));
+    expect([...jotaiStore.get(sessionOpenedToursState)]).toEqual([
+      'has_opened_tour_back_to_user_view',
+    ]);
+  });
+
   it('keeps the local copies when the copy fails, for the next sign-in', async () => {
     localStorage.setItem(P + 'compact_sidebar', 'true');
     signIn({});
