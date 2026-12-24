@@ -2917,10 +2917,13 @@
       "AppMustBeRun": "Käynnistä vain, kun sovellus on jo käynnissä",
       "AppMustBeRunDialog": "Tätä sovellusta voi käyttää vain, jos se on jo käynnissä päätelaitteen kautta. Jos näin ei ole, sinut ohjataan virhesivulle, joka ilmestyy, kun sovellus ei ole käynnissä.",
       "ConfirmAndRun": "Tarkistin ja aloitan",
+      "CouldNotConnectToApp": "Sovellukseen ei saatu yhteyttä. Tarkista verkkoyhteytesi. Jos tämän istunnon kuvan commit on käynnissä, yritä uudelleen sen valmistuttua.",
       "FailedToStartAppService": "Sovelluspalvelun käynnistäminen epäonnistui.",
       "LaunchingApp": "Käynnistetään {{appName}}-sovellusta.",
       "OpenVSCodeRemote": "Avaa paikallinen Visual Studio Code",
       "Prepared": "Valmisteltu",
+      "ServerDidNotRespond": "Palvelin ei vastannut (HTTP {{status}}). Jos tämän istunnon kuvan commit on käynnissä, yritä uudelleen sen valmistuttua.",
+      "ServerDidNotRespondInTime": "Palvelin ei vastannut ajoissa. Jos tämän istunnon kuvan commit on käynnissä, yritä uudelleen sen valmistuttua.",
       "SessionNotAccessible": "Tähän istuntoon ei pääse nykyisellä access keylla. Se on saatettu lopettaa tai se on voitu luoda eri access keylla. Vaihda istunnon omistavaan access keyhin tai luo uusi istunto.",
       "TCPConnection": "TCP -yhteys"
     },
