@@ -4,8 +4,7 @@
 
  Row shell for the notification-drawer items (to-astryx phase 3, wave 2 A).
 
- antd `List.Item` supplied two things to `BAIGeneralNotificationItem` /
- `BAIMultiStepNotificationItem`: a 16px vertical padding and a hairline between
+ antd `List.Item` supplied two things to `BAIGeneralNotificationItem`: a 16px vertical padding and a hairline between
  consecutive rows (`ant-list-item` + `:last-child` reset). Astryx `ListItem`
  cannot stand in — it is a fixed label/description/start/end row and these
  notifications are multi-row blocks — so the two metrics move here, imported by

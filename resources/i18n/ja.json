@@ -2239,16 +2239,11 @@
     "Version": "バージョン"
   },
   "notification": {
-    "AllStepsCompleted": "すべてのステップが完了しました",
-    "Cancelled": "キャンセルされました",
     "ClearNotifications": "通知をクリアする",
     "NoNotification": "通知はありません。",
     "Notifications": "通知",
     "SeeDetail": "詳細を見る",
     "SeeSummary": "詳細を隠す",
-    "StepFailed": "ステップが失敗しました",
-    "StepProgress": "ステップ {{current}}/{{total}}: {{label}}",
-    "StepWarning": "対応が必要です",
     "SuccessfullyUpdated": "正常に更新されました"
   },
   "project": {

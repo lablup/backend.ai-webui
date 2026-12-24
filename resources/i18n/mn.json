@@ -2239,16 +2239,11 @@
     "Version": "Хувилбар"
   },
   "notification": {
-    "AllStepsCompleted": "Бүх алхам дууссан",
-    "Cancelled": "Цуцлагдсан",
     "ClearNotifications": "Мэдэгдлийг арилгах",
     "NoNotification": "Мэдэгдэл байхгүй.",
     "Notifications": "Мэдэгдэл",
     "SeeDetail": "Дэлгэрэнгүйг үзэх",
     "SeeSummary": "Дэлгэрэнгүйг нуух",
-    "StepFailed": "Алхам амжилтгүй",
-    "StepProgress": "Алхам {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Үйлдэл шаардлагатай",
     "SuccessfullyUpdated": "Амжилттай шинэчлэгдсэн"
   },
   "project": {

@@ -147,7 +147,6 @@ describe('badgeVariantForStatus', () => {
     expect(badgeVariantForStatus('sessionType', 'INFERENCE')).toBe('purple');
     expect(badgeVariantForStatus('cloudPlatform', 'aws')).toBe('orange');
     expect(badgeVariantForStatus('storageBackend', 'weka')).toBe('purple');
-    expect(badgeVariantForStatus('vfolderPermission', 'w')).toBe('blue');
   });
 });
 
@@ -164,7 +163,6 @@ describe('tokenColorForStatus', () => {
       'orange',
     );
     expect(tokenColorForStatus('role', 'ACTIVE')).toBe('green');
-    expect(tokenColorForStatus('vfolderPermission', 'r')).toBe('green');
   });
 });
 

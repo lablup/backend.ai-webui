@@ -319,13 +319,6 @@ export const STATUS_BADGE_VARIANT = {
     spectrumscale: 'green',
     weka: 'purple',
   },
-  /** VFolder permission letters (VFolderPermissionToken, SummaryItemInvitation). */
-  vfolderPermission: {
-    r: 'green',
-    w: 'blue',
-    d: 'red',
-    o: 'orange',
-  },
 } as const satisfies Record<string, Record<string, AstryxBadgeVariant>>;
 
 export type StatusDomain = keyof typeof STATUS_BADGE_VARIANT;

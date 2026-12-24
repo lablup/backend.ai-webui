@@ -2239,16 +2239,11 @@
     "Version": "Wersja"
   },
   "notification": {
-    "AllStepsCompleted": "Wszystkie kroki zakończone",
-    "Cancelled": "Anulowano",
     "ClearNotifications": "Wyczyść powiadomienia",
     "NoNotification": "Brak powiadomienia.",
     "Notifications": "Powiadomienia",
     "SeeDetail": "Zobacz szczegóły",
     "SeeSummary": "Ukryj szczegóły",
-    "StepFailed": "Krok nie powiódł się",
-    "StepProgress": "Krok {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Wymagane działanie",
     "SuccessfullyUpdated": "Pomyślnie zaktualizowano"
   },
   "project": {

@@ -2239,16 +2239,11 @@
     "Version": "Phiên bản"
   },
   "notification": {
-    "AllStepsCompleted": "Tất cả các bước đã hoàn thành",
-    "Cancelled": "Đã hủy",
     "ClearNotifications": "Xóa thông báo",
     "NoNotification": "Không có thông báo.",
     "Notifications": "Thông báo",
     "SeeDetail": "Xem chi tiết",
     "SeeSummary": "Ẩn chi tiết",
-    "StepFailed": "Bước thất bại",
-    "StepProgress": "Bước {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Cần thực hiện hành động",
     "SuccessfullyUpdated": "Cập nhật thành công"
   },
   "project": {

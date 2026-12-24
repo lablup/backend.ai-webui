@@ -2239,16 +2239,11 @@
     "Version": "Εκδοχή"
   },
   "notification": {
-    "AllStepsCompleted": "Όλα τα βήματα ολοκληρώθηκαν",
-    "Cancelled": "Ακυρώθηκε",
     "ClearNotifications": "Εκκαθάριση ειδοποιήσεων",
     "NoNotification": "Καμία ειδοποίηση.",
     "Notifications": "Ειδοποιήσεις",
     "SeeDetail": "Εμφάνιση λεπτομερειών",
     "SeeSummary": "Απόκρυψη λεπτομερειών",
-    "StepFailed": "Το βήμα απέτυχε",
-    "StepProgress": "Βήμα {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Απαιτείται ενέργεια",
     "SuccessfullyUpdated": "Ενημερώθηκε με επιτυχία"
   },
   "project": {

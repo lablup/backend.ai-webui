@@ -2239,16 +2239,11 @@
     "Version": "Версия"
   },
   "notification": {
-    "AllStepsCompleted": "Все шаги завершены",
-    "Cancelled": "Отменено",
     "ClearNotifications": "Очистить уведомления",
     "NoNotification": "Нет уведомлений.",
     "Notifications": "Уведомления",
     "SeeDetail": "Подробнее",
     "SeeSummary": "Скрыть подробности",
-    "StepFailed": "Шаг не выполнен",
-    "StepProgress": "Шаг {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Требуется действие",
     "SuccessfullyUpdated": "Успешно обновлено"
   },
   "project": {

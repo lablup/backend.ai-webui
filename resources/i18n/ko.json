@@ -2239,16 +2239,11 @@
     "Version": "버전"
   },
   "notification": {
-    "AllStepsCompleted": "모든 단계 완료",
-    "Cancelled": "취소됨",
     "ClearNotifications": "모든 알림 삭제",
     "NoNotification": "알림이 없습니다.",
     "Notifications": "알림",
     "SeeDetail": "상세보기",
     "SeeSummary": "접기",
-    "StepFailed": "단계 실패",
-    "StepProgress": "{{current}}/{{total}} 단계: {{label}}",
-    "StepWarning": "조치 필요",
     "SuccessfullyUpdated": "수정되었습니다."
   },
   "project": {

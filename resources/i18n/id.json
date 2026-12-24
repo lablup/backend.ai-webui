@@ -2239,16 +2239,11 @@
     "Version": "Versi: kapan"
   },
   "notification": {
-    "AllStepsCompleted": "Semua langkah selesai",
-    "Cancelled": "Dibatalkan",
     "ClearNotifications": "Hapus Notifikasi",
     "NoNotification": "Tidak Ada Pemberitahuan.",
     "Notifications": "Pemberitahuan",
     "SeeDetail": "Lihat Detail",
     "SeeSummary": "Sembunyikan Detail",
-    "StepFailed": "Langkah gagal",
-    "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Tindakan diperlukan",
     "SuccessfullyUpdated": "Berhasil Diperbarui"
   },
   "project": {

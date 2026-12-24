@@ -2239,16 +2239,11 @@
     "Version": "Sürüm"
   },
   "notification": {
-    "AllStepsCompleted": "Tüm adımlar tamamlandı",
-    "Cancelled": "İptal edildi",
     "ClearNotifications": "Bildirimleri Temizle",
     "NoNotification": "Bildirim yok.",
     "Notifications": "Bildirimler",
     "SeeDetail": "Ayrıntıları gör",
     "SeeSummary": "Ayrıntıları gizle",
-    "StepFailed": "Adım başarısız oldu",
-    "StepProgress": "Adım {{current}}/{{total}}: {{label}}",
-    "StepWarning": "İşlem gerekli",
     "SuccessfullyUpdated": "Başarıyla güncellendi"
   },
   "project": {

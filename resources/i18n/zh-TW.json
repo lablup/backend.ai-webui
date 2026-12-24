@@ -2239,16 +2239,11 @@
     "Version": "版本"
   },
   "notification": {
-    "AllStepsCompleted": "所有步驟已完成",
-    "Cancelled": "已取消",
     "ClearNotifications": "清除通知",
     "NoNotification": "無通知。",
     "Notifications": "通知",
     "SeeDetail": "查看詳情",
     "SeeSummary": "隱藏詳情",
-    "StepFailed": "步驟失敗",
-    "StepProgress": "步驟 {{current}}/{{total}}: {{label}}",
-    "StepWarning": "需要操作",
     "SuccessfullyUpdated": "成功更新"
   },
   "project": {

@@ -2239,16 +2239,11 @@
     "Version": "Versio"
   },
   "notification": {
-    "AllStepsCompleted": "Kaikki vaiheet suoritettu",
-    "Cancelled": "Peruutettu",
     "ClearNotifications": "Tyhjennä ilmoitukset",
     "NoNotification": "Ei ilmoitusta.",
     "Notifications": "Ilmoitukset",
     "SeeDetail": "Näytä tiedot",
     "SeeSummary": "Piilota tiedot",
-    "StepFailed": "Vaihe epäonnistui",
-    "StepProgress": "Vaihe {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Toimenpide vaaditaan",
     "SuccessfullyUpdated": "Päivitetty onnistuneesti"
   },
   "project": {

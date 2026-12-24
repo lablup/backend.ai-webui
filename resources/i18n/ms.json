@@ -2239,16 +2239,11 @@
     "Version": "Versi"
   },
   "notification": {
-    "AllStepsCompleted": "Semua langkah selesai",
-    "Cancelled": "Dibatalkan",
     "ClearNotifications": "Kosongkan Pemberitahuan",
     "NoNotification": "Tiada Pemberitahuan.",
     "Notifications": "Pemberitahuan",
     "SeeDetail": "Lihat Perincian",
     "SeeSummary": "Sembunyikan Perincian",
-    "StepFailed": "Langkah gagal",
-    "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Tindakan diperlukan",
     "SuccessfullyUpdated": "Berjaya Dikemas kini"
   },
   "project": {
