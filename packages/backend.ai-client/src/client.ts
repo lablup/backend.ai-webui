@@ -72,6 +72,63 @@ const isSensitiveLogKey = (key: string) => {
   return SENSITIVE_LOG_KEY_STEMS.some((stem) => lowerKey.includes(stem));
 };
 
+/** Body `getEncodedPayload()` makes: 16 characters, a colon, base64. */
+const ENCODED_BODY = /^[A-Za-z0-9]{16}:[A-Za-z0-9+/]+={0,2}$/;
+
+const isEnvironKey = (key: string) =>
+  key === 'env' || key === 'envs' || /environ$/i.test(key);
+
+const PAIR_NAME_KEYS = ['name', 'key', 'variable'];
+
+/** Replaces every value of a map, a list or a list of pairs; names stay. */
+function redactEveryValue(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (typeof value !== 'object') return REDACTED_PLACEHOLDER;
+  if (Array.isArray(value)) return value.map(redactEveryValue);
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      'value' in value && PAIR_NAME_KEYS.includes(key)
+        ? item
+        : redactEveryValue(item),
+    ]),
+  );
+}
+
+/** Whether the whole value of `key` is content that the log does not need. */
+function isContentField(owner: Record<string, unknown>, key: string): boolean {
+  if (/script$/i.test(key)) return true;
+  if (key === 'data') return typeof owner.path === 'string';
+  return (
+    key === 'value' &&
+    PAIR_NAME_KEYS.some((name) => typeof owner[name] === 'string')
+  );
+}
+
+/** Applies the rules to JSON kept as text; any other text is unchanged. */
+function redactJsonText(text: string, key: string): string {
+  if (!/^\s*[{[]/.test(text)) return text;
+  try {
+    return JSON.stringify(redactSensitiveValues(JSON.parse(text)));
+  } catch {
+    // A GraphQL document may start with a brace and is not JSON.
+    return key === 'query' ? text : REDACTED_PLACEHOLDER;
+  }
+}
+
+function redactField(
+  owner: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): unknown {
+  if (isSensitiveLogKey(key)) return REDACTED_PLACEHOLDER;
+  if (value === null || value === undefined) return value;
+  if (isContentField(owner, key)) return REDACTED_PLACEHOLDER;
+  if (isEnvironKey(key)) return redactEveryValue(value);
+  if (typeof value === 'string') return redactJsonText(value, key);
+  return redactSensitiveValues(value);
+}
+
 /**
  * Recursively replaces the values of sensitive keys with a placeholder.
  * Accepts a parsed object/array and returns a redacted deep copy; primitives
@@ -80,7 +137,11 @@ const isSensitiveLogKey = (key: string) => {
  */
 function redactSensitiveValues(value: unknown): unknown {
   if (Array.isArray(value)) {
-    return value.map((item) => redactSensitiveValues(item));
+    return value.map((item) =>
+      typeof item === 'string'
+        ? redactJsonText(item, '')
+        : redactSensitiveValues(item),
+    );
   }
   if (value !== null && typeof value === 'object') {
     const redacted: Record<string, unknown> = {};
@@ -88,9 +149,7 @@ function redactSensitiveValues(value: unknown): unknown {
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
         continue;
       }
-      redacted[key] = isSensitiveLogKey(key)
-        ? REDACTED_PLACEHOLDER
-        : redactSensitiveValues(val);
+      redacted[key] = redactField(value as Record<string, unknown>, key, val);
     }
     return redacted;
   }
@@ -101,7 +160,8 @@ function redactSensitiveValues(value: unknown): unknown {
  * Masks sensitive fields in a request-parameter payload before it is written
  * to the persisted debug log. Handles both already-parsed objects and JSON
  * string bodies (the common case, since signed requests stringify the body).
- * Non-JSON strings and primitives are returned unchanged.
+ * An encoded body becomes the placeholder; other non-JSON strings and
+ * primitives are returned unchanged.
  */
 export function redactRequestParameters(params: unknown): unknown {
   if (typeof params === 'string') {
@@ -113,7 +173,7 @@ export function redactRequestParameters(params: unknown): unknown {
     } catch {
       // Not JSON (e.g. a query string or opaque body) — leave as-is.
     }
-    return params;
+    return ENCODED_BODY.test(params) ? REDACTED_PLACEHOLDER : params;
   }
   return redactSensitiveValues(params);
 }
@@ -536,7 +596,9 @@ export class Client {
         // Re-thrown to consumers that may log it, so redact like the debug log.
         requestUrl: redactRequestUrl(rqst.uri),
         requestMethod: rqst.method,
-        requestParameters: redactRequestParameters(rqst.body),
+        requestParameters: redactRequestParameters(
+          rqst.loggedBody ?? rqst.body,
+        ),
         statusCode: respOverlay.status,
         statusText: respOverlay.statusText,
         title: errorTitle,
@@ -591,7 +653,7 @@ export class Client {
       type: '',
       requestUrl: redactRequestUrl(rqst.uri),
       requestMethod: rqst.method,
-      requestParameters: rqst.body,
+      requestParameters: rqst.loggedBody ?? rqst.body,
       statusCode: respView.status,
       statusText: respView.statusText,
       title: body?.title,
@@ -2168,6 +2230,7 @@ export class Client {
       headers: hdrs,
       cache: 'default',
       body: requestBody,
+      ...(secure && { loggedBody: REDACTED_PLACEHOLDER }),
       uri: uri,
     };
     // return requestInfo;
