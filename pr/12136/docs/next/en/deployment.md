@@ -749,7 +749,7 @@ Deleting an access token is **irreversible** and takes effect immediately. Any c
 
 ### Terminating a deployment
 
-When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Terminated** filter view.
+When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Delete** button. The terminated deployment then appears in the **Terminated** filter view.
 
 ![=520px](images/terminate_model_service_dialog.webp)
 
