@@ -54,16 +54,24 @@ import {
   PlusIcon,
   SquarePenIcon,
 } from 'lucide-react';
-import React, { Suspense, useState, useDeferredValue } from 'react';
+import React, { useState, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
-  useLazyLoadQuery,
   useMutation,
   usePreloadedQuery,
+  useQueryLoader,
   type PreloadedQuery,
   type UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
+
+const EditingRegistryQuery = graphql`
+  query ContainerRegistryListEditingRegistryQuery($id: String!) {
+    container_registry_node(id: $id) {
+      ...ContainerRegistryEditorModalFragment
+    }
+  }
+`;
 
 /** How many allowed projects a row shows before the "and N more" indicator; also the `first:` on `projects`. */
 export const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
@@ -83,19 +91,14 @@ type EditorModalProps = Omit<
 
 /** The editor still saves through the legacy node, so it loads that node for the V2 row being edited. */
 const EditingRegistryModal: React.FC<
-  EditorModalProps & { entityId: string }
-> = ({ entityId, ...modalProps }) => {
+  EditorModalProps & {
+    queryRef: PreloadedQuery<ContainerRegistryListEditingRegistryQuery>;
+  }
+> = ({ queryRef, ...modalProps }) => {
   const { container_registry_node } =
-    useLazyLoadQuery<ContainerRegistryListEditingRegistryQuery>(
-      graphql`
-        query ContainerRegistryListEditingRegistryQuery($id: String!) {
-          container_registry_node(id: $id) {
-            ...ContainerRegistryEditorModalFragment
-          }
-        }
-      `,
-      { id: toGlobalId('ContainerRegistryNode', entityId) },
-      { fetchPolicy: 'network-only' },
+    usePreloadedQuery<ContainerRegistryListEditingRegistryQuery>(
+      EditingRegistryQuery,
+      queryRef,
     );
   return (
     <ContainerRegistryEditorModal
@@ -257,6 +260,14 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
   const { t } = useTranslation();
   const [editingRegistry, setEditingRegistry] =
     useState<ContainerRegistry | null>();
+  const [
+    editingRegistryQueryRef,
+    loadEditingRegistryQuery,
+    disposeEditingRegistryQuery,
+  ] =
+    useQueryLoader<ContainerRegistryListEditingRegistryQuery>(
+      EditingRegistryQuery,
+    );
   const [deletingRegistry, setDeletingRegistry] =
     useState<ContainerRegistry | null>();
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
@@ -277,10 +288,12 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
       refreshList();
       setEditingRegistry(null);
       setIsNewModalOpen(false);
+      disposeEditingRegistryQuery();
     },
     onCancel: () => {
       setEditingRegistry(null);
       setIsNewModalOpen(false);
+      disposeEditingRegistryQuery();
     },
     centered: false,
   };
@@ -430,7 +443,13 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
               key: 'edit',
               title: t('button.Edit'),
               icon: <SquarePenIcon />,
-              onClick: () => {
+              action: async () => {
+                const variables = {
+                  id: toGlobalId('ContainerRegistryNode', record.entityId),
+                };
+                loadEditingRegistryQuery(variables, {
+                  fetchPolicy: 'network-only',
+                });
                 setEditingRegistry(record);
               },
             },
@@ -602,13 +621,11 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
           ) as BAIColumnType<ContainerRegistry>[]
         }
       />
-      {editingRegistry ? (
-        <Suspense fallback={null}>
-          <EditingRegistryModal
-            entityId={editingRegistry.entityId}
-            {...editorModalProps}
-          />
-        </Suspense>
+      {editingRegistry && editingRegistryQueryRef ? (
+        <EditingRegistryModal
+          queryRef={editingRegistryQueryRef}
+          {...editorModalProps}
+        />
       ) : (
         <BAIUnmountAfterClose>
           <ContainerRegistryEditorModal {...editorModalProps} />

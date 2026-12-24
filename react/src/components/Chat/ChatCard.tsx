@@ -696,9 +696,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 startUpdateTransition(() => {
                   updateFetchKey();
                   onUpdateChat?.({
-                    ...chat,
                     provider: {
-                      ...chat.provider,
                       basePath: data.basePath,
                       apiKey: data.token,
                     },
