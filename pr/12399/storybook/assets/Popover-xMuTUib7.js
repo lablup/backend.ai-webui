@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./jsx-runtime-MKhVqBIO.js";import{n,t as r}from"./Popover-fiZCbcpg.js";import{i,u as a}from"./context-CGhBtiJP.js";function o({content:e,...t}){return(0,s.jsx)(r,{...t,content:(0,s.jsx)(a,{children:e})})}var s;function c(){return(c=e((()=>{n(),i(),s=t()})))()}export{o as n,c as t};

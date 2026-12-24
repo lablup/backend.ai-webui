@@ -2,7 +2,7 @@
   "base": "feat/gh-12261-query-retention",
   "head": "feat/gh-12398-failed-refresh-notice",
   "baseSha": "e5f4718ed3781048ab2dcbb4c1bf28991eab305b",
-  "headSha": "7eb473b8c54c772b7328f9a45939cfad2020f3f3",
+  "headSha": "d060e177665e62e280af401de4ccae3257feadad",
   "adrs": [
     {
       "id": "0063",
