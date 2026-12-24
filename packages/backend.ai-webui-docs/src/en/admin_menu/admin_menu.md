@@ -24,7 +24,7 @@ Boards, card settings, and the refresh control work the same way as on the user 
 
 ### Admin-only dashboard card
 
-The **GPU Utilization by Node** card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a [Prometheus query preset](#prometheus-query-presets) that queries GPU utilization. Only CUDA GPUs are currently supported.
+The **GPU Utilization by Node** card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a [Prometheus query preset](#prometheus-query-presets) that queries GPU utilization. If there is no such preset, click **Create Preset** on the card to open the preset creation dialog with a working query filled in. Only CUDA GPUs are currently supported.
 
 ![=775px](../images/admin_dashboard_gpu_utilization_card.webp)
 
@@ -34,13 +34,20 @@ The **GPU Utilization by Node** card displays one line per node showing the actu
 
 A user can be created by clicking the `+Create User` button. Note that the password
 must be longer or equal to 8 characters and at least 1 alphabet/special
-character/number should be included. The maximum length allowed for E-Mail, User Name, and Full Name is 64 characters.
+character/number should be included. The maximum length allowed for User Name and Full Name is 64 characters.
 
 If a user with the same email or username already exists, it is not possible to
 create a user account. Please try other email and username.
 
 ![](../images/create_user_dialog.webp)
 
+
+After the user is created, the **Keypair for new users** dialog shows the user's access key and secret key.
+Click **Download** to save them, and hand them over to the user.
+
+:::warning
+The secret key is displayed only once. Copy or download it before you close the dialog.
+:::
 
 Check if the user is created.
 
@@ -62,24 +69,23 @@ Click **Save** to apply your changes.
 
 The user create/edit dialog contains the following fields:
 
-- **E-Mail**: The user's email address, used as the login ID. Cannot be changed after creation.
-- **Username**: A unique identifier for the user (up to 64 characters).
+- **Email**: The user's email address, used as the login ID. Cannot be changed after creation.
+- **User Name**: A unique identifier for the user (up to 64 characters).
 - **Full Name**: The user's display name (up to 64 characters).
 - **Password**: Must be at least 8 characters and include at least 1 alphabet, 1 special character, and 1 number.
-- **Require password change?**: If the admin has chosen random passwords while
-  creating users in batches, this field can be set to ON to indicate that
-  password change is required. The users will see the top bar that notify user
-  to update their password, but this is a kind of descriptive flag which has no
-  effect on actual use.
+- **Password change required**: When enabled, the user sees a banner at the top of
+  the page that asks them to change their password. This is useful when you create
+  the user with a temporary password.
 - **Description**: An optional description for the user (up to 500 characters).
-- **User Status**: Indicates the user's status. Inactive users cannot log
+- **User Status**: The user's status: **Active**, **Inactive**, **Inactive (include keypair)**,
+  or **Before Verification**. Inactive users cannot log
   in. Before Verification is a status that indicates a user needs an additional
   step to activate the account such as email verification or an approval from an
   admin. Note that the inactive users are listed in the Inactive tab separately.
 
   ![](../images/active_user_selection.webp)
 
-- **Role**: The user's role (user, admin, superadmin). Available options depend on the current user's permissions.
+- **Role**: The user's role, `user` or `superadmin`. Available options depend on the current user's permissions.
 - **Enable sudo session**: Allow the user to use sudo in the compute session.
   This is useful when the user needs to install packages or run commands that
   require root privileges. However, it is not recommended to enable this option
@@ -200,7 +206,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 - **role**: The user's role (`user`, `admin`, or `superadmin`). Defaults to `user` if omitted.
 - **status**: The user's initial status (`active` or `inactive`). Defaults to `active` if omitted.
 - **description**: An optional description for the user.
-- **need_password_change**: Whether the user must change their password on first login (`true` or `false`). Defaults to `true` if omitted.
+- **need_password_change**: Whether the user must change their password on first login (`true` or `false`). If the file has no such column, the **Password change required** value of the **Defaults** panel applies, which is off by default. An empty cell means `false`.
 - **resource_policy**: The name of the resource policy to assign.
 - **project**: The name of the project to add the user to.
 
@@ -307,9 +313,7 @@ deactivated. Purging is available **only** for users in the **Inactive** tab —
 active users must be deactivated first. Unlike deactivation, purging is
 irreversible and also removes the user's associated data.
 
-In the Users page, switch to the **Inactive** tab (the status selector reads
-**Inactive (include keypair)** to indicate that purging also affects the user's
-keypairs). You can purge users in two ways:
+In the Users page, switch to the **Inactive** tab. You can purge users in two ways:
 
 - **Per-user purge**: Click the trash-bin (permanently delete) icon in a single inactive user's **Email** column row.
 - **Bulk purge**: Select one or more inactive users with the row checkboxes, then
@@ -376,7 +380,7 @@ be blocked.
 ![=500px](../images/keypair_update_dialog.webp)
 
 You can also deactivate or reactivate the keypair by clicking the `Deactivate` button or `Activate` button in the keypair's row.
-Unlike the User tab, the Inactive tab allows permanent deletion of keypairs.
+On the Inactive tab, you can also permanently delete a keypair: click the `Delete` button in the keypair's row and type the access key to confirm.
 However, you cannot permanently delete a keypair if it is currently being used as a user's main access key.
 
 ![](../images/keypair_delete_button.webp)
@@ -443,7 +447,7 @@ its members.
 Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-Click `Create Folder` to open the folder creation dialog, choose the project that
+On the Data page of the user console, click `Create Folder` to open the folder creation dialog, choose the project that
 will own the folder in the **Target Project** field, then enter the folder name.
 A new folder is created read-only; its default mount permission is changed
 afterwards from the folder's **Share Folder** modal, under **Folder Info** →
@@ -556,7 +560,7 @@ Click the `Create Model Card` button to open the creation modal. Fill in the fol
 - **Model Storage Folder** (required): The storage folder containing the model files.
 - **Access Level**: Controls who can see the model card in the user-facing Model Store.
 
-   * `Internal`: Visible only to administrators of the owning project. Regular users cannot see internal cards in their Model Store.
+   * `Private`: Visible only to administrators of the owning project. Regular users cannot see private cards in their Model Store.
    * `Public`: Visible to all users who have access to the owning project.
 
 ![=520px](../images/model_card_create_modal.webp)
@@ -567,7 +571,7 @@ Click the edit icon next to the model card name to modify an existing model card
 
 #### Deleting model cards
 
-You can delete an individual model card by clicking the delete icon next to its name, or perform bulk deletion by selecting multiple model cards with the row checkboxes and clicking the red trash-bin button next to the selection count.
+You can delete an individual model card by clicking the delete icon next to its name and typing the confirmation text shown in the dialog, or perform bulk deletion by selecting multiple model cards with the row checkboxes and clicking the red trash-bin button next to the selection count.
 
 ![=520px](../images/model_card_delete_with_folder.webp)
 
@@ -576,7 +580,7 @@ The deletion confirmation dialog includes an **Also delete the associated model 
 - When this option is checked, the storage folder (vfolder) linked to the model card is moved to the trash at the same time the model card is removed. A trash notification appears so superadmins can confirm that the linked folder was sent to the trash, and the folder can be restored (or permanently deleted) from **Data > Trash** if needed. Note that deleting the associated folder also removes every other model card that references the same folder.
 - When this option is unchecked, only the model card record is removed; the linked storage folder remains untouched and can be reused for another model card.
 
-The same behavior applies to **bulk deletion** (the label becomes **Also delete all associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
+The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
 
 <a id="prometheus-query-presets"></a>
 
@@ -596,16 +600,16 @@ When a superadmin opens the Auto Scaling Rule editor for a deployment, sets **Me
 
 ### List & filter
 
-The preset table lists all Prometheus query presets across the cluster. Each row shows:
+The preset table lists all Prometheus query presets across the cluster. The main columns are:
 
 - **Name**: A unique, human-readable identifier for the preset. The cell also exposes inline **Edit** and **Delete** actions.
-- **ID**: The preset's internal identifier.
 - **Metric Name**: The metric this preset reports (used as the display label by consumers such as auto-scaling rules).
 - **Query Template**: The PromQL expression that will be executed. The cell is **copyable** — hover over the value and click the copy icon to copy the full template to the clipboard. This is useful when you want to paste the template into a Prometheus UI to verify the result.
 - **Time Window**: The default look-back window (for example, `5m`) used when the query references a range vector.
-- **Category**: The optional category the preset belongs to (with the resolved category name and the category ID).
-- **Options**: The optional **Filter Labels** and **Group Labels** that consumers can apply on top of the preset.
-- **Created At** / **Updated At**: Timestamps maintained automatically by the server.
+- **Category Name**: The optional category the preset belongs to.
+- **Filter Labels** / **Group Labels**: The optional labels that consumers can apply on top of the preset.
+
+Other columns, such as **ID**, **Description**, and **Created At**, are hidden by default. Turn them on in the column settings.
 
 You can search and narrow the list with the property filter above the table, and click any column header to change the sort order. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
 
@@ -619,7 +623,7 @@ The table includes a column-settings control that lets you hide columns you do n
 
 ### Create a preset
 
-Click **Add Preset** at the top right of the table to open the **Create Preset** modal.
+Click **Create Preset** above the table to open the **Create Preset** modal.
 
 ![=520px](../images/admin_prometheus_preset_create_modal.webp)
 
@@ -708,7 +712,6 @@ The list view shows each preset with its key fields. From this list, administrat
 
 - Filter presets by name or runtime.
 - Click a label in the **Labels** column to filter the list to presets that carry the same label.
-- Open a preset's detail view to inspect its full configuration.
 - Create, edit, or delete a preset.
 
 The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Rank** (display ordering among presets of the same runtime; lower values appear first, and the column is sortable), **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replicas**, **Created At**, **Modified At**, and **Labels** (shown only when the server supports labels on deployment presets).
@@ -777,8 +780,8 @@ Editing a preset only changes the defaults for **future** deployments. Existing 
 #### Delete a deployment preset
 
 1. From the preset list, click the delete button in the preset's **Name** cell.
-2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **OK** button stays disabled until the typed value matches the preset name exactly.
-3. Type the preset's name, then click **OK** to confirm.
+2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **Delete** button stays disabled until the typed value matches the preset name exactly.
+3. Type the preset's name, then click **Delete** to confirm.
 
 :::danger
 Deleting a deployment preset is **irreversible**. The preset itself is removed, but deployments that were already created from it continue to run unaffected. Future deployments can no longer reference this preset.
@@ -791,10 +794,10 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 End users apply a deployment preset through the **Create New Deployment with Preset** modal, which opens when you deploy a model from a storage folder on the Data page.
 
 1. From the Data page, locate the model folder you want to deploy.
-2. Click the **Deploy** button on the folder row.
-3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group.
+2. Click the **Deploy as Service** button on the folder row. The button appears only for folders whose usage mode is Model.
+3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group. If only one preset and one resource group are available, the model is deployed right away without this modal.
 4. To inspect the preset's configuration before deploying, click the **ⓘ** (Info) button next to the preset selector to open the **Deployment Preset Detail** view.
-5. Click **OK** to create the deployment using the selected preset's values.
+5. Click **Deploy** to create the deployment using the selected preset's values.
 
 ![](../images/vfolder_deploy_preset_detail.webp)
 
