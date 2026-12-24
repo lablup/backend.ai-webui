@@ -23,7 +23,7 @@
     "vitest": "vitest run",
     "vitest:watch": "vitest",
     "wsproxy": "node ./src/wsproxy/local_proxy.js",
-    "build": "rm -rf build/web && mkdir -p build/web && pnpm run copyindex && pnpm run copyresource && pnpm run copyconfig && pnpm --prefix ./react run build",
+    "build": "rm -rf build/web dist && mkdir -p build/web && pnpm run copyindex && pnpm run copyresource && pnpm run copyconfig && tsc && pnpm --prefix ./react run build",
     "build:react-only": "pnpm run --prefix ./react build:only",
     "server:p": "serve build/web",
     "adr": "serve docs",

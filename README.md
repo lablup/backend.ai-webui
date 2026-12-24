@@ -226,7 +226,7 @@ commands that rewrite the commit; every other push goes through, with or without
 On a terminal:
 
 ```console
-$ pnpm run dev   # Starts Relay watch + React dev server
+$ pnpm run dev   # Starts TypeScript watch + Relay watch + React dev server
 ```
 
 On another terminal:
@@ -251,7 +251,7 @@ If your branch name contains an `FR-XXXX` issue number, the URL is `https://fr-X
 
 | Command                     | Description                                                    |
 | --------------------------- | -------------------------------------------------------------- |
-| `pnpm run dev`              | Relay watch + React dev server (concurrent)                    |
+| `pnpm run dev`              | TypeScript watch + Relay watch + React dev server (concurrent) |
 | `pnpm run wsproxy`          | WebSocket proxy (required for dev)                             |
 | `pnpm run build`            | Full production build                                          |
 | `pnpm run build:react-only` | Build only React app                                           |

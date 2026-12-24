@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Spawns concurrently with two children (Relay watch, Vite via Portless).
+// Spawns concurrently with three children (tsc watch, Relay watch, Vite via Portless).
 // The dev-time header color override is exposed to the React app via
 // VITE_THEME_HEADER_COLOR — set it in `.env.development.local` or the shell
 // and Vite's loadEnv() picks it up natively (no bridge needed).
@@ -26,7 +26,8 @@ import { resolveAppName } from './portless-app-name.mjs';
 const env = { ...process.env };
 
 // The watch program vite-plugin-checker runs inside the Vite process (the
-// TypeScript 6 API) defaults to TS's `UseFsEvents` watch strategy, which
+// TypeScript 6 API; the root `tsc --watch` child is TypeScript 7, which does not
+// read this variable) defaults to TS's `UseFsEvents` watch strategy, which
 // installs ONE watcher per file in the program. On macOS that is one open file
 // descriptor per file, so a GUI/IDE-launched dev server (launchd soft
 // `maxfiles` = 256) hits EMFILE.
@@ -250,7 +251,8 @@ const portlessSpec = appName
 const args = [
   '--kill-others',
   '-c', 'auto',
-  '--names', 'react-relay,react',
+  '--names', 'tsc,react-relay,react',
+  'tsc --watch --preserveWatchOutput',
   'pnpm run relay:watch',
   `${portlessSpec}-- pnpm --prefix ./react run start`,
 ];
