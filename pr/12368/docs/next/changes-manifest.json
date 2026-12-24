@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-24T15:49:28.016Z",
+  "generatedAt": "2026-12-24T16:01:25.190Z",
   "languages": [
     "en",
     "ja",
@@ -13,9 +13,9 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 33,
+        "changes": 34,
         "added": 5,
-        "modified": 24,
+        "modified": 25,
         "removed": 4,
         "images": 0,
         "newPages": 0,
@@ -30,10 +30,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
           "counts": {
             "added": 5,
-            "modified": 24,
+            "modified": 25,
             "removed": 4,
             "images": 0,
-            "total": 33
+            "total": 34
           },
           "fingerprints": [
             "1980dc9bcd96",
@@ -68,7 +68,8 @@
             "c259a60f872a",
             "952a10d8476f",
             "8de9b06d56eb",
-            "3abae063c985"
+            "3abae063c985",
+            "b83d9979c71e"
           ]
         }
       ]
@@ -157,7 +158,7 @@
             "af4959b60c77",
             "8a68d20a1c40",
             "98554819af44",
-            "b17e5e3dc72e",
+            "5c9429759a34",
             "22456029b21d"
           ]
         }
@@ -259,7 +260,7 @@
             "16eec89331b0",
             "70cd06e796b4",
             "18edffed92c0",
-            "a5e752440316"
+            "192210e077ac"
           ]
         }
       ]
@@ -362,7 +363,7 @@
             "063e2ff912c2",
             "756b7450da7d",
             "762d99d13f07",
-            "94cbecbcc4cc",
+            "ce8efbd056cc",
             "624e95826760"
           ]
         }
