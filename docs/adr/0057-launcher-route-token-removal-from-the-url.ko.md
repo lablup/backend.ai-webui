@@ -56,7 +56,7 @@ sequenceDiagram
 
 - **Hook**: 두 launcher route는 `useSToken()` 대신 `react/src/hooks/useSToken.ts`의 `useLauncherSToken()`을 부른다. 이 hook은 token과 `useSToken`의 setter를 돌려준다.
 - **Captured once**: hook은 `useState(() => urlSToken ?? readSTokenCookieOnReload())`로 token을 한 번만 정한다. route는 그 값을 `STokenLoginBoundary`와 `EduAppLauncherPage`에 넘긴다. URL을 지워도 이 값은 바뀌지 않는다.
-- **History entry marker**: hook이 token을 가지고 있고 URL에는 token이 없으면, hook 안의 effect가 기존 state field를 유지한 채 `history.replaceState`로 `history.state`에 `baiSTokenFingerprint`를 쓴다. 값은 token이 아니라 token의 32-bit FNV-1a hash를 hex로 쓴 것이다. 이 effect는 router가 URL 변경을 commit한 뒤에 실행되므로, router 자신의 `replace`가 이 값을 덮어쓰지 않는다.
+- **History entry marker**: hook이 token을 가지고 있고 URL에는 token이 없으면, hook 안의 effect가 기존 state field를 유지한 채 `history.replaceState`로 `history.state`에 `baiSTokenFingerprint`를 쓴다. 값은 token이 아니라 token의 32-bit FNV-1a hash를 hex로 쓴 것이다. router는 token을 지우는 navigation을 포함해 navigation마다 `history.state`를 바꾼다. 그래서 이 effect는 `useLocation().key`에도 의존하고, navigation이 끝날 때마다 marker를 다시 쓴다.
 
 ### 3. A reloaded document reads the login cookie
 
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ## 출처
 
-- #12025, 2026-12-21 결정.
+- #12025, 2026-12-21 결정. #12222(navigation마다 marker 기록).
 - 코드: `react/src/routes.tsx`(`/edu-applauncher`와 `/applauncher` route), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) (sToken login boundary).
 
