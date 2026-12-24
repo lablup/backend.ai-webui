@@ -2,13 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import NodeGpuUtilizationPanelResultQueryNode, {
+  type NodeGpuUtilizationPanelResultQuery,
+} from '../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import DashboardPanelContent from './DashboardPanelContent';
+import { DashboardRefreshProvider } from './DashboardRefreshContext';
 import { DashboardResourceGroupsContext } from './DashboardResourceGroups';
+import { useRangeFetchPolicy } from './lastRange';
 import { DeniedPanelsContext, PermissionDeniedError } from './panelPermission';
 import { effectivePanelSettings } from './panelSettingOverrides';
 import type { PanelDefinition, PersistedPanelV2 } from './types';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { Suspense } from 'react';
+import { RelayEnvironmentProvider, useLazyLoadQuery } from 'react-relay';
+import { createMockEnvironment } from 'relay-test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -33,15 +41,17 @@ const renderCard = (panel: PersistedPanelV2, isUserPanel = false) => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const report = vi.fn();
   render(
-    <DeniedPanelsContext value={report}>
-      <DashboardPanelContent
-        panel={panel}
-        isPageRefetching={false}
-        isUserPanel={isUserPanel}
-      >
-        {() => <Denied />}
-      </DashboardPanelContent>
-    </DeniedPanelsContext>,
+    <RelayEnvironmentProvider environment={createMockEnvironment()}>
+      <DeniedPanelsContext value={report}>
+        <DashboardPanelContent
+          panel={panel}
+          isPageRefetching={false}
+          isUserPanel={isUserPanel}
+        >
+          {() => <Denied />}
+        </DashboardPanelContent>
+      </DeniedPanelsContext>
+    </RelayEnvironmentProvider>,
   );
   return report;
 };
@@ -108,17 +118,19 @@ describe("a card's resource group in DashboardPanelContent", () => {
   const resourceGroupOf = (settings: PersistedPanelV2['settings']) => {
     let read: string | null = 'unread';
     render(
-      <DashboardResourceGroupsContext value={allowed}>
-        <DashboardPanelContent
-          panel={{ ...panel, settings }}
-          isPageRefetching={false}
-        >
-          {({ vars }) => {
-            read = vars.resourceGroup;
-            return null;
-          }}
-        </DashboardPanelContent>
-      </DashboardResourceGroupsContext>,
+      <RelayEnvironmentProvider environment={createMockEnvironment()}>
+        <DashboardResourceGroupsContext value={allowed}>
+          <DashboardPanelContent
+            panel={{ ...panel, settings }}
+            isPageRefetching={false}
+          >
+            {({ vars }) => {
+              read = vars.resourceGroup;
+              return null;
+            }}
+          </DashboardPanelContent>
+        </DashboardResourceGroupsContext>
+      </RelayEnvironmentProvider>,
     );
     return read;
   };
@@ -142,5 +154,95 @@ describe("a card's resource group in DashboardPanelContent", () => {
 
   it('falls back to the default for a group the project can no longer use', () => {
     expect(resourceGroupOf({ resourceGroups: ['header-rg'] })).toBe('cuda-ent');
+  });
+});
+
+describe('a card opened again', () => {
+  const OPENED = new Date('2026-12-24T09:00:00Z').getTime();
+  const REOPENED = OPENED + 60 * 60_000;
+
+  const Usage: React.FC<{ end: string; fetchKey: string }> = ({
+    end,
+    fetchKey,
+  }) => {
+    const fetchPolicy = useRangeFetchPolicy();
+    const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
+      NodeGpuUtilizationPanelResultQueryNode,
+      { id: 'preset', timeRange: { start: '', end, step: '1m' } },
+      { fetchPolicy, fetchKey },
+    );
+    const result = data.prometheusQueryPresetResult;
+    return (
+      <output>
+        {result.ok ? result.value?.result[0]?.values[0]?.value : ''}
+      </output>
+    );
+  };
+
+  const environment = createMockEnvironment();
+  const open = (settings?: PersistedPanelV2['settings']) =>
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <DashboardRefreshProvider>
+          <DashboardPanelContent
+            panel={{ ...panel, settings }}
+            isPageRefetching={false}
+          >
+            {({ vars, fetchKey }) => (
+              <Suspense fallback="loading">
+                <Usage end={vars.timeRange.before} fetchKey={fetchKey} />
+              </Suspense>
+            )}
+          </DashboardPanelContent>
+        </DashboardRefreshProvider>
+      </RelayEnvironmentProvider>,
+    );
+  const requestedEnds = () =>
+    environment.mock
+      .getAllOperations()
+      .map((operation) => operation.request.variables.timeRange.end);
+  const answer = (value: string) =>
+    act(async () => {
+      environment.mock.resolveMostRecentOperation({
+        data: {
+          prometheusQueryPresetResult: {
+            status: 'success',
+            result: [{ metric: [], values: [{ timestamp: 0, value }] }],
+          },
+        },
+      });
+    });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(OPENED);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows its last result while it requests only the current range', async () => {
+    const first = open();
+    expect(first.container.textContent).toBe('loading');
+    await answer('10');
+    first.unmount();
+
+    vi.setSystemTime(REOPENED);
+    const again = open();
+    await act(async () => {});
+    expect(again.container.textContent).toBe('10');
+    expect(requestedEnds()).toEqual([new Date(REOPENED).toISOString()]);
+    await answer('20');
+    expect(again.container.textContent).toBe('20');
+    again.unmount();
+  });
+
+  it('starts with the current range when its settings changed', async () => {
+    vi.setSystemTime(REOPENED + 60_000);
+    const view = open({ range: 'now-7d' });
+    expect(view.container.textContent).toBe('loading');
+    expect(requestedEnds()).toEqual([
+      new Date(REOPENED + 60_000).toISOString(),
+    ]);
   });
 });

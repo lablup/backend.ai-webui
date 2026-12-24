@@ -7,6 +7,7 @@ import { rbacTypeLabel } from '../../helper/rbacElementTypes';
 import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOptions';
 import { isClusterAuditScope } from './cards/AuditLogPanel';
 import { chartTableFilter } from './chartSources';
+import { useRangeFetchPolicy } from './lastRange';
 import { readPrimary } from './panelPermission';
 import { auditLogClusterQuery, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
@@ -60,12 +61,13 @@ export const AuditLogNodesPanelContent: React.FC<{
     ...queryScope,
     auditScope,
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery<resourceRegistryAuditLogQuery>(
     isClusterAuditScope(auditScope) ? auditLogClusterQuery : config.query,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey: deferredFetchKey },
+    { fetchPolicy, fetchKey: deferredFetchKey },
   );
   const connection = readPrimary(data.scopedAuditLogsV2);
   const logs = filterOutNullAndUndefined(connection?.edges.map((e) => e?.node));

@@ -30,6 +30,7 @@ import {
   readCounts,
   type CountAlias,
 } from './countAliases';
+import { useRangeFetchPolicy } from './lastRange';
 import { toDonutRows } from './memberCards/memberCardData';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
@@ -563,7 +564,8 @@ const useRankedAuditEntityTypes = (
     on: isEnabled,
   });
   // Off, every field is skipped, so neither query sends anything.
-  const fetchPolicy = isEnabled ? 'store-and-network' : 'store-only';
+  const rangeFetchPolicy = useRangeFetchPolicy();
+  const fetchPolicy = isEnabled ? rangeFetchPolicy : 'store-only';
   const sampleData = useLazyLoadQuery<ResourceChartPanelAuditLogTypesQuery>(
     isClusterAuditScope(auditScope)
       ? graphql`
@@ -932,6 +934,7 @@ export const ResourceChartContent: React.FC<{
 }> = ({ descriptor, fetchKey, now, onSelectGroup }) => {
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
+  const rangeFetchPolicy = useRangeFetchPolicy();
   const source = descriptor.resourceType;
   const auditScope = useAuditLogQueryScope(source);
   const config = resourceRegistry[source];
@@ -1002,7 +1005,7 @@ export const ResourceChartContent: React.FC<{
       : CHART_QUERIES[source],
     variables,
     {
-      fetchPolicy: 'store-and-network',
+      fetchPolicy: rangeFetchPolicy,
       fetchKey: deferredFetchKey,
     },
   ) as Record<string, CountAlias>;

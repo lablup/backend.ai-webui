@@ -7,6 +7,7 @@ import { legacyScopeId } from '../cardScope';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
 import { countText, readCounts } from '../countAliases';
+import { useRangeFetchPolicy } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
@@ -43,6 +44,7 @@ const SessionLaunches: React.FC<{
     pending: launchOutcomeFilter(timeRange, 'pending'),
     sampleSize: WAIT_SAMPLE_SIZE,
   });
+  const fetchPolicy = useRangeFetchPolicy();
   const data = useLazyLoadQuery<SessionLaunchesPanelQuery>(
     graphql`
       query SessionLaunchesPanelQuery(
@@ -95,7 +97,7 @@ const SessionLaunches: React.FC<{
       }
     `,
     variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy, fetchKey },
   );
   const counts = readCounts(data, LAUNCH_OUTCOMES);
   const sampled = filterOutNullAndUndefined(

@@ -4,9 +4,10 @@
  */
 import type { MemoryInUseNoteMetricNamesQuery } from '../../../__generated__/MemoryInUseNoteMetricNamesQuery.graphql';
 import type { MemoryInUseNoteQuery } from '../../../__generated__/MemoryInUseNoteQuery.graphql';
+import { LastRangeContext } from '../lastRange';
 import { Text } from '@lablup/ui-common/Text';
 import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React, { Suspense, use } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -95,6 +96,7 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
     step: '5m',
     value_type: valueType,
   });
+  const isLastRange = use(LastRangeContext);
   const data = useLazyLoadQuery<MemoryInUseNoteQuery>(
     graphql`
       query MemoryInUseNoteQuery(
@@ -129,7 +131,10 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
       capacityProps: windowOf('capacity'),
       currentProps: windowOf('current'),
     },
-    { fetchPolicy: 'network-only', fetchKey },
+    {
+      fetchPolicy: isLastRange ? 'store-or-network' : 'network-only',
+      fetchKey,
+    },
   );
   const allocated = lastValue(data.capacity);
   const used = lastValue(data.current);
