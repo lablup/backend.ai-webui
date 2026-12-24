@@ -360,7 +360,7 @@ const PureChatPage = ({ chatHistoryCache, id }: PureChatPageProps) => {
     saveChatMessage,
     clearChatMessage,
     removeHistory,
-    updateHistory,
+    renameChat,
   } = useHistory(chatHistoryCache, id, provider);
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -413,9 +413,7 @@ const PureChatPage = ({ chatHistoryCache, id }: PureChatPageProps) => {
               <EditableChatTitle
                 label={chat.label}
                 editable={!!chatHistoryCache.get(chat.id)}
-                onChange={(value) => {
-                  updateHistory({ ...chat, label: value });
-                }}
+                onChange={renameChat}
               />
               <BAIFlex>
                 <Tooltip content={t('chatui.NewChat')}>
@@ -483,7 +481,7 @@ const PureChatPage = ({ chatHistoryCache, id }: PureChatPageProps) => {
                           removeChatData(chatData.id);
                         }}
                         onAddChat={() => {
-                          addChatData(chatData);
+                          addChatData(chatData.id);
                         }}
                         onSaveMessage={(message) => {
                           saveChatMessage(chatData.id, message);
