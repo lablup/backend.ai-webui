@@ -99,8 +99,14 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
-    await logoutBackendAIClient();
+    const config = globalThis.backendaiclient._config;
+    const serverLoggedOut = await logoutBackendAIClient();
     clearLoginStorage();
+    // Again: the clear removes a record kept in sessionStorage, and may have
+    // made room for it in localStorage.
+    if (!serverLoggedOut && config?.connectionMode === 'SESSION') {
+      markLogoutUnconfirmed(config.endpoint);
+    }
 
     // Set the flag AFTER clearLoginStorage() so its sessionStorage.clear()
     // does not erase it; useLoginOrchestration consumes it after the reload.

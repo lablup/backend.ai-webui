@@ -14,6 +14,7 @@ describe('unconfirmedLogout', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('records a logout per server, with or without a trailing slash', () => {
@@ -25,10 +26,24 @@ describe('unconfirmedLogout', () => {
     expect(isLogoutUnconfirmed(`${ENDPOINT}/`)).toBe(false);
   });
 
-  it('throws nowhere when the browser blocks the storage', () => {
+  it('keeps the record in sessionStorage when localStorage is blocked', () => {
     vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
+
+    markLogoutUnconfirmed(ENDPOINT);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+
+    clearUnconfirmedLogout(ENDPOINT);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('throws nowhere when the browser blocks both storages', () => {
+    const block = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(block);
+    vi.spyOn(globalThis, 'sessionStorage', 'get').mockImplementation(block);
 
     expect(() => localStorage).toThrow();
     expect(() => markLogoutUnconfirmed(ENDPOINT)).not.toThrow();
