@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-10390-custom-allocation-label",
   "baseSha": "006c0658e188bdc48dc4cb7d1ea5cb9bf48651a1",
-  "headSha": "dd7cb733543622ee8fe7cc736275bf124a75ac0b",
+  "headSha": "a0465401cd572ec5e6a4d41608d52f580d42f813",
   "adrs": [
     {
       "id": "0016",
