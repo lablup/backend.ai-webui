@@ -142,9 +142,8 @@ async function openPresetCreatePage(page: Page): Promise<void> {
   await resourcesCard
     .getByRole('spinbutton', { name: 'CPU', exact: true })
     .fill('4');
-  // The mem input has no label of its own; BUI's fallback name is "Select Select".
   await resourcesCard
-    .getByRole('spinbutton', { name: 'Select Select', exact: true })
+    .getByRole('spinbutton', { name: 'Memory', exact: true })
     .fill('16');
   await selectComplexSelectOption(
     page,

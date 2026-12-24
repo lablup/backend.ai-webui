@@ -30,10 +30,10 @@ const getResourcePresetSelect = (page: Page) =>
 /** What the resource step shows: memory amount + unit and the SHMEM figure. */
 const readVisibleResourceValues = async (page: Page) => ({
   memory: await page
-    .getByRole('spinbutton', { name: 'Select Select' })
+    .getByRole('spinbutton', { name: 'Memory', exact: true })
     .inputValue(),
   memoryUnit: await page
-    .getByRole('combobox', { name: 'Select Unit' })
+    .getByRole('combobox', { name: 'Memory Unit' })
     .textContent(),
   shmem: await page
     .getByRole('img', { name: /Shared Memory \(SHMEM\)/ })
@@ -216,17 +216,17 @@ test.describe(
               ResourceFormValues | undefined
           )?.mem;
         await expect(
-          page.getByRole('spinbutton', { name: 'Select Select' }),
+          page.getByRole('spinbutton', { name: 'Memory', exact: true }),
         ).toBeVisible({ timeout: LAUNCHER_RENDER_TIMEOUT });
         await expect.poll(memOfUrl, { timeout: 10000 }).toBeDefined();
         await sampleOverTime(async () => {
           expect(memOfUrl()).toBe(memInMiB);
         });
         await expect(
-          page.getByRole('spinbutton', { name: 'Select Select' }),
+          page.getByRole('spinbutton', { name: 'Memory', exact: true }),
         ).toHaveValue(String(mebibytes));
         await expect(
-          page.getByRole('combobox', { name: 'Select Unit' }),
+          page.getByRole('combobox', { name: 'Memory Unit' }),
         ).toHaveText('MiB');
       });
     });

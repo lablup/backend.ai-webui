@@ -490,7 +490,12 @@ const ProjectAdminSettingModal = ({
           <BAIFlex gap="xs" align="start">
             <Suspense
               fallback={
-                <BAISelect mode="multiple" loading style={{ flex: 1 }} />
+                <BAISelect
+                  mode="multiple"
+                  loading
+                  disabled
+                  style={{ flex: 1 }}
+                />
               }
             >
               <Form.Item

@@ -146,7 +146,7 @@ export const docs = {
       name: 'label',
       type: 'string',
       description:
-        'Accessible name for the group. Falls back to `placeholder`, then to the generic select string.',
+        'Accessible name for the group. Falls back to `aria-label`, the enclosing Form.Item label, `placeholder`, then the generic select string.',
     },
     {
       name: 'isLabelHidden',
