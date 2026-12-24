@@ -230,6 +230,13 @@ describe('resolveRegistrableDomain', () => {
     const jar = fakeJar([], '', 'dyndns.example');
     expect(resolveRegistrableDomain('dyndns.example', jar)).toBeNull();
     expect(jar.cookie).toBe('');
+    // Also when the suffix sits under a domain that accepts a cookie.
+    expect(
+      resolveRegistrableDomain(
+        'zone.cloud.example',
+        fakeJar(['cloud.example'], '', 'zone.cloud.example'),
+      ),
+    ).toBeNull();
     // A host registered under that suffix has a site of its own.
     expect(
       resolveRegistrableDomain(

@@ -98,20 +98,24 @@ export const resolveRegistrableDomain = (
     cookieJar.cookie
       .split(';')
       .some((entry) => entry.trim() === `${SITE_PROBE_COOKIE}=${probeValue}`);
-  for (let i = labels.length - 2; i >= 0; i--) {
-    const candidate = labels.slice(i).join('.');
-    const scope = `domain=${candidate}; `;
-    write(value, scope);
-    if (!has(value)) continue;
-    // A host that is itself a public suffix gets a host-only cookie instead of
-    // a refusal (RFC 6265, 5.3 step 5), and a second host-only write replaces it.
+  const acceptsDomainCookie = (candidate: string) => {
+    write(value, `domain=${candidate}; `);
+    if (!has(value)) return false;
+    // On a host that is itself a public suffix the browser stores a host-only
+    // cookie instead (RFC 6265, 5.3 step 5), which a host-only write replaces.
     write(`${value}h`, '');
     const isDomainCookie = has(value);
     write('', 'max-age=0; ');
-    write('', `${scope}max-age=0; `);
-    return isDomainCookie ? candidate : null;
+    write('', `domain=${candidate}; max-age=0; `);
+    return isDomainCookie;
+  };
+  // The host first: a public suffix can sit under an ordinary domain.
+  if (!acceptsDomainCookie(host)) return null;
+  for (let i = labels.length - 2; i > 0; i--) {
+    const candidate = labels.slice(i).join('.');
+    if (acceptsDomainCookie(candidate)) return candidate;
   }
-  return null;
+  return host;
 };
 
 /** The site of the current document, for `resolveCallbackUrl`'s `allowedSite`. */
