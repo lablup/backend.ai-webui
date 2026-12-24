@@ -269,8 +269,9 @@ export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(label);
-  // The label can change while the editor is open: the first reply sets it.
-  const [initialLabel, setInitialLabel] = useState(label);
+  // The label can change while the editor is open (the first reply sets it), so
+  // a draft that differs from it is not proof that the user typed something.
+  const [isDraftTouched, setIsDraftTouched] = useState(false);
 
   if (!editable) {
     return (
@@ -283,15 +284,19 @@ export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   if (isEditing) {
     const commit = () => {
       setIsEditing(false);
-      if (draft.trim() && draft !== initialLabel) {
-        onChange(draft.trim());
+      const nextLabel = draft.trim();
+      if (isDraftTouched && nextLabel && nextLabel !== label) {
+        onChange(nextLabel);
       }
     };
     return (
       <BAITextInput
         aria-label={t('chatui.ChatTitle')}
         value={draft}
-        onChange={setDraft}
+        onChange={(value) => {
+          setDraft(value);
+          setIsDraftTouched(true);
+        }}
         hasAutoFocus
         onEnter={commit}
         onKeyDown={(e) => {
@@ -319,7 +324,7 @@ export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
         label={t('button.Edit')}
         onClick={() => {
           setDraft(label);
-          setInitialLabel(label);
+          setIsDraftTouched(false);
           setIsEditing(true);
         }}
       />

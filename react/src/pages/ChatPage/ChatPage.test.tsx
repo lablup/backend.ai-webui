@@ -61,4 +61,14 @@ describe('EditableChatTitle', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith('My chat');
   });
+
+  it('saves the starting title when it is typed again after the first reply set another', async () => {
+    const { user, onChange, input, setLabel } = await startEditing('Chat');
+
+    setLabel('Review this file');
+    await user.clear(input);
+    await user.type(input, 'Chat{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith('Chat');
+  });
 });
