@@ -226,6 +226,23 @@ describe('ChatPage', () => {
     expect(await screen.findByText('Title of second')).toBeVisible();
   });
 
+  it('keeps a new chat on screen while the chosen one is read', async () => {
+    mockClient.user_uuid = 'leaving-new';
+    const store = accountStore('leaving-new');
+    const router = await renderPage('/chat');
+    const input = await screen.findByRole('textbox');
+    await userEvent.type(input, 'draft');
+    const load = store.load;
+    vi.spyOn(store, 'load').mockImplementation((id) =>
+      id === 'slow' ? new Promise(() => {}) : load(id),
+    );
+
+    await act(() => router.navigate('/chat/slow'));
+
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(input).toHaveValue('draft');
+  });
+
   it('reads a stored chat that is not in memory yet', async () => {
     mockClient.user_uuid = 'returning';
     // Written by another store, as before a reload.

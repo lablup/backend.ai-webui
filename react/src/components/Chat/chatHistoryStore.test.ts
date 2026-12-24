@@ -131,6 +131,16 @@ describe('storing a chat', () => {
     expect(urlsOf((await reload('a')).get('a'))).toEqual([image(90)]);
   });
 
+  it('stores an attachment that replaces another of the same length', async () => {
+    const store = await reload();
+    await store.set(chatOf('a', 1, [question('m1', 'look', [image(100)])]));
+    await store.set(
+      chatOf('a', 2, [question('m1', 'look', [image(100, 'B')])]),
+    );
+
+    expect(urlsOf((await reload('a')).get('a'))).toEqual([image(100, 'B')]);
+  });
+
   it('stores no deployment token and keeps it for the open chat', async () => {
     const store = await reload();
     await store.set(
@@ -228,6 +238,33 @@ describe('storing a chat', () => {
     const reloaded = await reload('a');
     expect(listedIds(reloaded)).toEqual([]);
     expect(reloaded.get('a')).toBeUndefined();
+  });
+});
+
+describe('removing a chat', () => {
+  it('does not bring it back when it was being read', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    const store = await reload();
+
+    const loading = store.load('a');
+    const removing = store.delete('a');
+    await Promise.all([loading, removing]);
+
+    expect(store.get('a')).toBeUndefined();
+    expect(listedIds(store)).toEqual([]);
+  });
+
+  it('works while localStorage is blocked', async () => {
+    await (await reload()).set(chatOf('a', 1));
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked.', 'SecurityError');
+    });
+
+    const store = await reload();
+
+    expect(store.getLoadError()).toBeUndefined();
+    expect(listedIds(store)).toEqual(['a']);
+    expect(await store.delete('a')).toEqual({ status: 'ok' });
   });
 });
 
@@ -343,16 +380,16 @@ describe('limits', () => {
   it('removes attachments of the oldest chats before any chat', async () => {
     const store = createChatHistoryStore(OWNER, limits);
     await store.load();
-    await store.set(withImage('old', 1, 2_000));
-    await store.set(withImage('mid', 2, 2_000));
+    await store.set(withImage('old', 1, 1_900));
+    await store.set(withImage('mid', 2, 1_900));
 
-    expect(await store.set(withImage('new', 3, 2_000))).toEqual({
+    expect(await store.set(withImage('new', 3, 1_900))).toEqual({
       status: 'attachments-removed',
     });
 
     expect(listedIds(await reload())).toEqual(['new', 'mid', 'old']);
     expect(urlsOf((await reload('old')).get('old'))).toEqual(['']);
-    expect(urlsOf((await reload('mid')).get('mid'))).toEqual([image(2_000)]);
+    expect(urlsOf((await reload('mid')).get('mid'))).toEqual([image(1_900)]);
   });
 
   it('removes the oldest chats next, but not one that is open', async () => {
@@ -701,6 +738,41 @@ describe('two tabs', () => {
 
     expect(here.get('a')).toEqual(unsaved);
     expect(onChange).not.toHaveBeenCalledWith(expect.anything());
+  });
+
+  it('keep a removed chat out of the list when an earlier change arrives late', async () => {
+    const owner = `${OWNER} removed before the message`;
+    const here = await reload(undefined, owner);
+    await here.set(chatOf('b', 1));
+    const onChange = openPageOn(here, 'b');
+    await here.delete('a');
+    const late = chatOf('a', 2);
+
+    const channel = new BroadcastChannel('backendaiwebui.chat_history');
+    channel.postMessage({
+      owner,
+      id: 'a',
+      summary: { id: 'a', label: late.label, updatedAt: late.updatedAt },
+    });
+    channel.close();
+    // A later change of another tab shows that the first one has arrived.
+    await (await reload(undefined, owner)).set(chatOf('c', 3));
+    await waitFor(() => expect(listedIds(here)).toContain('c'));
+
+    expect(onChange).toHaveBeenCalled();
+    expect(listedIds(here)).toEqual(['c', 'b']);
+  });
+
+  it('list a removed chat again when the other tab stores it again', async () => {
+    const owner = `${OWNER} stored again`;
+    const here = await reload(undefined, owner);
+    await here.set(chatOf('a', 1));
+    const there = await reload('a', owner);
+    await here.delete('a');
+
+    await there.set(chatOf('a', 2));
+
+    await waitFor(() => expect(listedIds(here)).toEqual(['a']));
   });
 
   it('keep a change that could not be stored when the other tab removes the chat', async () => {

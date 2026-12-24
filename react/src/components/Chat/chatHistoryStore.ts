@@ -97,6 +97,8 @@ export function createChatHistoryStore(
   let isListLoaded = false;
   let isListFailed = false;
   const failedIds = new Set<string>();
+  /** Removed by this tab. A change from before the removal can arrive later. */
+  const removedIds = new Set<string>();
   let loadError: unknown;
   /** False once removing older chats did not help: then no more are removed. */
   let canMakeRoom = true;
@@ -178,8 +180,14 @@ export function createChatHistoryStore(
   };
 
   const accountStorageKey = ACCOUNT_STORAGE_KEY_PREFIX + owner;
-  const readAccountStorage = (): Array<[string, ChatHistoryData]> =>
-    JSON.parse(localStorage.getItem(accountStorageKey) ?? '[]');
+  const readAccountStorage = (): Array<[string, ChatHistoryData]> => {
+    try {
+      return JSON.parse(localStorage.getItem(accountStorageKey) ?? '[]');
+    } catch {
+      // Blocked or unreadable: there is nothing to move over.
+      return [];
+    }
+  };
   const writeAccountStorage = (
     entries: ReturnType<typeof readAccountStorage>,
   ) => {
@@ -196,8 +204,10 @@ export function createChatHistoryStore(
   };
 
   const importAccountStorage = async () => {
-    const failed: ReturnType<typeof readAccountStorage> = [];
-    for (const [id, chat] of readAccountStorage()) {
+    const waiting = readAccountStorage();
+    if (!waiting.length) return;
+    const failed: typeof waiting = [];
+    for (const [id, chat] of waiting) {
       const known = summaries.get(id);
       if (known && known.updatedAt >= chat.updatedAt) continue;
       summaries.set(id, toSummary(chat));
@@ -246,6 +256,11 @@ export function createChatHistoryStore(
       notifyPages();
       return;
     }
+    if (removedIds.has(id)) {
+      const stored = await enqueue(() => loadSummaries(owner));
+      if (!stored.some((item) => item.id === id)) return;
+      removedIds.delete(id);
+    }
     loads.delete(id);
     summaries.set(id, summary);
     if (!chats.has(id)) {
@@ -291,7 +306,10 @@ export function createChatHistoryStore(
               .then(async () => {
                 if (chats.has(id)) return;
                 const chat = await loadChat(owner, id);
-                if (chat && !chats.has(id)) chats.set(id, chat);
+                // Another entry in `loads`: the chat was removed or changed.
+                if (chat && !chats.has(id) && loads.get(id) === load) {
+                  chats.set(id, chat);
+                }
               })
               .catch((error) => {
                 loadError = error;
@@ -329,6 +347,7 @@ export function createChatHistoryStore(
       dropFromMemory(id);
       summaries.delete(id);
       unsavedIds.delete(id);
+      removedIds.add(id);
       // The page can still ask for it once, and must neither wait nor find it.
       loads.set(id, markFulfilled(Promise.resolve()));
       return enqueue(async (): Promise<SaveResult> => {

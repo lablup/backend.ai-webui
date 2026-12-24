@@ -169,6 +169,11 @@ const mapFileURLs = (
     ),
   }));
 
+/** Tells a replaced attachment from the stored one without reading all of it. */
+const fingerprintOf = (url: string) =>
+  url.length +
+  _.times(32, (index) => url[Math.floor((index * url.length) / 32)]).join('');
+
 /** Splits a chat into the record to store and its inlined attachments. */
 const splitChat = (chat: ChatHistoryData) => {
   const attachments = new Map<string, string>();
@@ -178,8 +183,7 @@ const splitChat = (chat: ChatHistoryData) => {
     provider: _.omit(panel.provider, 'apiKey'),
     messages: mapFileURLs(panel, (url, partId) => {
       if (!url.startsWith('data:')) return url;
-      // The length tells a replaced attachment from the stored one.
-      const attachmentId = `${partId}/${url.length}`;
+      const attachmentId = `${partId}/${fingerprintOf(url)}`;
       attachments.set(attachmentId, url);
       return ATTACHMENT_REF_PREFIX + attachmentId;
     }),

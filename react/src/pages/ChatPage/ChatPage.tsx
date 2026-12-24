@@ -566,6 +566,8 @@ const ChatPage: React.FC = () => {
   const store = useChatHistoryStore(shownId);
   const buildProjectPath = useProjectPath();
   const isLoadingNext = shownId !== id;
+  // Stands for a chat that is not stored: `createChat` gives it its own id.
+  const [newChatId] = useState(generateChatId);
 
   if (shownId && !isLoadingNext && !store.get(shownId)) {
     return <WebUINavigate to={buildProjectPath('chat')} replace />;
@@ -575,7 +577,7 @@ const ChatPage: React.FC = () => {
     <PureChatPage
       key={store.owner}
       store={store}
-      id={shownId || generateChatId()}
+      id={shownId || newChatId}
       isLoadingNext={isLoadingNext}
     />
   );
