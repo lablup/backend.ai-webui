@@ -766,6 +766,7 @@ const LoginView: React.FC<{
       // End the current session first, so every sign-in from the panel is a new
       // one (#10667).
       if (showError && isLogon) {
+        markLogoutUnconfirmed(ep);
         try {
           await client.logout();
           clearUnconfirmedLogout(ep);

@@ -8,6 +8,7 @@
  */
 import { Form, type FormInstance } from '../form-engine';
 import { connectViaGQL } from '../helper/loginSessionAuth';
+import { isLogoutUnconfirmed } from '../helper/unconfirmedLogout';
 import LoginView from './LoginView';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -89,6 +90,7 @@ vi.mock('../preload', () => ({ preloadPostLoginChunks: () => {} }));
 
 vi.mock('./LoginFormPanel', () => ({
   default: (props: {
+    isOpen: boolean;
     form: FormInstance;
     loginError: { message: string } | null;
     onLogin: () => void;
@@ -102,6 +104,7 @@ vi.mock('./LoginFormPanel', () => ({
       </Form.Item>
       <button onClick={props.onLogin}>Login</button>
       <p role="alert">{props.loginError?.message}</p>
+      <p>{props.isOpen ? 'panel open' : 'panel closed'}</p>
     </Form>
   ),
 }));
@@ -166,6 +169,42 @@ describe('LoginView session sign-in', () => {
     );
     expect(connectViaGQL).not.toHaveBeenCalled();
     expect(onConnected).not.toHaveBeenCalled();
+  });
+
+  it('opens the panel on the next page load until the session is confirmed ended', async () => {
+    server.session = 'a@example.com';
+    server.isLogoutFailing = true;
+    const { unmount } = renderLoginView();
+    await signIn('b@example.com', 'mistyped');
+    await waitFor(() =>
+      expect(server.requests).toEqual(['logout', 'login b@example.com']),
+    );
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+
+    unmount();
+    const onNotification = vi.fn();
+    document.addEventListener('add-bai-notification', onNotification);
+    renderLoginView();
+    await act(async () => orchestration.onLogin(false));
+    document.removeEventListener('add-bai-notification', onNotification);
+
+    expect(screen.getByText('panel open')).toBeInTheDocument();
+    expect(onNotification.mock.calls[0]?.[0].detail).toMatchObject({
+      type: 'warning',
+      message: 'webui.ServerLogoutFailed',
+    });
+    expect(onConnected).not.toHaveBeenCalled();
+  });
+
+  it('leaves no record once the server confirms that the session ended', async () => {
+    server.session = 'a@example.com';
+    renderLoginView();
+    await signIn('a@example.com', 'mistyped');
+
+    await waitFor(() =>
+      expect(server.requests).toEqual(['logout', 'login a@example.com']),
+    );
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 
   it('stays at the panel when the current session cannot be ended', async () => {
