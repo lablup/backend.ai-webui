@@ -10,7 +10,7 @@ import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQuery
 import ScopedCard from '../cards/ScopedCard';
 import DonutChart from '../charts/DonutChart';
 import { readCounts } from '../countAliases';
-import { useRangeFetchPolicy } from '../lastRange';
+import { useRangeQuery } from '../lastRange';
 import { toDonutRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
@@ -33,7 +33,7 @@ import {
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 const ALIAS: Record<
   SchedulingFailureResult,
@@ -87,8 +87,7 @@ const SchedulingFailures: React.FC<{
     offset: baiPaginationOption.offset,
   };
   const deferredVariables = useDeferredValue(variables);
-  const fetchPolicy = useRangeFetchPolicy();
-  const data = useLazyLoadQuery<SchedulingFailuresPanelQuery>(
+  const data = useRangeQuery<SchedulingFailuresPanelQuery>(
     graphql`
       query SchedulingFailuresPanelQuery(
         $filter: SessionSchedulingHistoryFilter!
@@ -148,7 +147,7 @@ const SchedulingFailures: React.FC<{
       }
     `,
     deferredVariables,
-    { fetchPolicy, fetchKey },
+    { fetchKey },
   );
   const histories = readPrimary(data.histories);
   const counts = readCounts(data, [

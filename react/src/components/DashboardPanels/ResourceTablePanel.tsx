@@ -8,7 +8,7 @@ import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelFrame from './PanelFrame';
 import { SessionNodesPanelContent } from './SessionNodesPanel';
 import { chartTableFilter } from './chartSources';
-import { useRangeFetchPolicy } from './lastRange';
+import { useRangeQuery } from './lastRange';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
@@ -17,7 +17,7 @@ import { BAISkeleton, BAITable } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLazyLoadQuery } from 'react-relay';
+import 'react-relay';
 
 export interface ResourceTablePanelProps {
   descriptor: PanelDescriptor;
@@ -175,11 +175,9 @@ export const ResourceTableContent: React.FC<{
     ...queryScope,
     resourceGroups: descriptor.resourceGroups,
   });
-  const fetchPolicy = useRangeFetchPolicy();
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const data = useLazyLoadQuery(config.query, deferredVariables, {
-    fetchPolicy,
+  const data = useRangeQuery(config.query, deferredVariables, {
     fetchKey: deferredFetchKey,
   });
   const connection = config.selectConnection(data);

@@ -76,11 +76,18 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
   const resourceGroup = allowedResourceGroups
     ? cardResourceGroup(panel.settings?.resourceGroups, allowedResourceGroups)
     : (panel.settings?.resourceGroups?.[0] ?? null);
-  const { fetchKey, manualFetchKey, refreshedAt, isLastRange, isPending } =
-    useDashboardFetchKey(
-      panelRefreshId(panel.id),
-      JSON.stringify([panel.id, scope, panel.settings ?? null, resourceGroup]),
-    );
+  const {
+    fetchKey,
+    manualFetchKey,
+    refreshedAt,
+    isPending,
+    isLastRange,
+    wasShown,
+    markShown,
+  } = useDashboardFetchKey(
+    panelRefreshId(panel.id),
+    JSON.stringify([panel.id, scope, panel.settings ?? null, resourceGroup]),
+  );
   // Deferred so a refresh suspends in the background instead of flashing the skeleton.
   const deferredFetchKey = useDeferredValue(fetchKey);
   const deferredManualFetchKey = useDeferredValue(manualFetchKey);
@@ -110,7 +117,9 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
           resourceGroup,
         ]}
       >
-        <LastRangeContext value={isLastRange}>{content}</LastRangeContext>
+        <LastRangeContext value={{ isLastRange, wasShown, markShown }}>
+          {content}
+        </LastRangeContext>
       </PanelPermissionBoundary>
     </PanelPermissionContext>
   );

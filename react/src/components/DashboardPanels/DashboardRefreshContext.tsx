@@ -20,10 +20,17 @@ import type { IEnvironment } from 'relay-runtime';
 let fetchKeySeq = 0;
 
 /**
- * When each card last showed its data. A range ends at that time, so only the
- * same time finds the card's last result in the store.
+ * The requests each card last showed, and the time their ranges end at: only
+ * the same time finds the card's last results in the store.
  */
-const shownRefreshTimes = new WeakMap<IEnvironment, Map<string, number>>();
+type ShownRanges = Map<string, { at: number; requests: Set<string> }>;
+const shownRanges = new WeakMap<IEnvironment, ShownRanges>();
+
+const shownRangesOf = (environment: IEnvironment): ShownRanges => {
+  const ranges: ShownRanges = shownRanges.get(environment) ?? new Map();
+  shownRanges.set(environment, ranges);
+  return ranges;
+};
 
 const DashboardRefreshContext = createContext<RefreshScheduler | null>(null);
 
@@ -49,6 +56,10 @@ interface DashboardFetchState {
   refreshedAt: number;
   /** The card was opened again and shows its last range until the new one loads. */
   isLastRange: boolean;
+  /** Whether the card showed this request's result on its last visit. */
+  wasShown: (request: string) => boolean;
+  /** Remembers that the card shows this request's result. */
+  markShown: (request: string) => void;
   /** A refresh is still rendering, its queries in flight. */
   isPending: boolean;
 }
@@ -69,17 +80,20 @@ export const useDashboardFetchKey = (
   const environment = useRelayEnvironment();
   const scheduler = useDashboardRefreshScheduler();
   const [isPending, startTransition] = useTransition();
-  const [state, setState] = useState<Omit<DashboardFetchState, 'isPending'>>(
-    () => {
-      const lastShownAt = shownRefreshTimes.get(environment)?.get(rememberAs);
-      return {
-        fetchKey: INITIAL_FETCH_KEY,
-        manualFetchKey: INITIAL_FETCH_KEY,
-        refreshedAt: lastShownAt ?? Date.now(),
-        isLastRange: lastShownAt !== undefined,
-      };
-    },
-  );
+  const [state, setState] = useState<
+    Pick<
+      DashboardFetchState,
+      'fetchKey' | 'manualFetchKey' | 'refreshedAt' | 'isLastRange'
+    >
+  >(() => {
+    const lastShownAt = shownRangesOf(environment).get(rememberAs)?.at;
+    return {
+      fetchKey: INITIAL_FETCH_KEY,
+      manualFetchKey: INITIAL_FETCH_KEY,
+      refreshedAt: lastShownAt ?? Date.now(),
+      isLastRange: lastShownAt !== undefined,
+    };
+  });
   const { refreshedAt, isLastRange } = state;
   useEffect(() => {
     if (isLastRange) {
@@ -94,8 +108,9 @@ export const useDashboardFetchKey = (
       );
       return;
     }
-    const times = shownRefreshTimes.get(environment) ?? new Map();
-    shownRefreshTimes.set(environment, times.set(rememberAs, refreshedAt));
+    // A refresh that failed or was denied must not bring back the result before it.
+    const ranges = shownRangesOf(environment);
+    if (ranges.get(rememberAs)?.at !== refreshedAt) ranges.delete(rememberAs);
   }, [environment, rememberAs, refreshedAt, isLastRange]);
   useEffect(() => {
     if (!scheduler || !isLastRange) return;
@@ -123,7 +138,22 @@ export const useDashboardFetchKey = (
         }),
     });
   }, [scheduler, id]);
-  return { ...state, isPending };
+  return {
+    ...state,
+    isPending,
+    wasShown: (request) =>
+      !!shownRangesOf(environment).get(rememberAs)?.requests.has(request),
+    markShown: (request) => {
+      const ranges = shownRangesOf(environment);
+      const shown = ranges.get(rememberAs);
+      if (shown?.at === refreshedAt) shown.requests.add(request);
+      else
+        ranges.set(rememberAs, {
+          at: refreshedAt,
+          requests: new Set([request]),
+        });
+    },
+  };
 };
 
 /** Refetches a TanStack query on the dashboard timer, like a card's fetch key. */
