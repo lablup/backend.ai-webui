@@ -703,7 +703,7 @@ Additional columns are hidden by default and can be shown using the column-setti
 #### Create a deployment preset
 
 1. Click the **Create Preset** button at the top right of the preset list.
-2. Fill in the fields in the *Create Preset* dialog. The dialog is organized into the following cards, presented across two steps:
+2. Fill in the fields of the preset form. The form has three steps — **Basic Info**, **Model & Execution**, and **Review** — and is organized into the following cards:
 
    - **Basic Info**:
       * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`).
@@ -726,17 +726,17 @@ Additional columns are hidden by default and can be shown using the column-setti
 
    ![=800px](../images/deployment_preset_create_modal.webp)
 
-3. Click **Create Preset** to save. A success notification confirms the preset has been created.
+3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
 
 :::tip
-If a required field is missing or invalid, the **Create Preset** button stays disabled until the error is resolved. Required fields show inline validation messages as you type.
+If a required field is missing or invalid, the `Create` button on the **Review** step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
 :::
 
 #### Edit a deployment preset
 
 1. From the preset list, click the **Edit** button on the preset row.
-2. The *Edit Preset* dialog opens with the preset's current values pre-filled. The available sections are identical to the *Create Preset* dialog. Custom arguments saved in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` appear as **Custom** rows under **Runtime Parameters** rather than in the environment variable list.
-3. Adjust the fields as needed, then click **Edit Preset** to save your changes.
+2. The preset form opens with the preset's current values pre-filled. The steps and sections are identical to the create flow. Custom arguments saved in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` appear as **Custom** rows under **Runtime Parameters** rather than in the environment variable list.
+3. Adjust the fields as needed, then click `Save` on the **Review** step to save your changes.
 
 ![](../images/deployment_preset_edit_wizard.webp)
 

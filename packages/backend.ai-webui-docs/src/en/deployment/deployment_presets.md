@@ -239,37 +239,15 @@ Deleting a runtime parameter is **irreversible**. The parameter disappears from 
 
 ## Using a preset when deploying a model
 
-End users apply a deployment preset through the **VFolder Deploy** modal, which opens when you deploy a model from a storage folder on the Data page.
+End users apply a deployment preset through the **Create New Deployment with Preset** modal, which opens when you deploy a model from a storage folder on the Data page.
 
 1. From the Data page, locate the model folder you want to deploy and click **Deploy as Service**.
-2. The VFolder Deploy modal opens, listing the deployment presets available for your project.
-3. Click a preset row to open its **Deployment Preset Detail** view. The detail view shows every field that the preset will apply when used — image, runtime, resources, cluster mode, replica count, visibility, and so on. The detail view also includes a **Health Check** card:
-   - When health check is enabled in the preset: the card shows **Enabled** along with the configured Path, Interval, Max Retries, Max Wait Time, Expected Status Code, and Startup Grace Period.
-   - When health check is disabled: the card shows **Disabled**.
+2. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group. If only one preset and one resource group are available, the deployment is created right away without the modal.
+3. To inspect the preset's configuration before deploying, click the **ⓘ** (Info) button next to the preset selector to open the **Deployment Preset Detail** view. It shows every field that the preset applies — image, runtime, resources, cluster mode, replica count, visibility, and health check settings.
 
    ![](../images/vfolder_deploy_preset_detail.webp)
 
-4. From the detail view, choose how to proceed:
-
-   - **Auto-deploy**: Create the deployment immediately using the preset's values as-is. This is the fastest path; the deployment is created in one click with no further input required.
-   - **Manual deploy** (*Create New Deployment with Preset*): Open the deployment launcher with all fields pre-populated from the preset, so you can review and adjust before confirming.
-
-## Pre-populated launcher fields
-
-When you choose the manual-deploy path, the deployment launcher opens with every field pre-filled from the selected preset:
-
-- Image, runtime variant, and resource group.
-- Resource slots, shared memory, and resource options.
-- Cluster mode and cluster size.
-- Startup command and environment variables.
-- Replica count, revision history limit, and **Open to Public** visibility.
-- Auto-selected resource preset, which is preserved across the launcher's initial-value resolution.
-
-You can edit any pre-populated field before deploying. Editing a field does **not** modify the underlying preset — it only changes the values used for this one deployment. The preset's defaults remain unchanged for future deployments.
-
-:::tip
-If the auto-selected resource preset is the right one for your workload, leave it as-is. The launcher preserves the auto-selection across the initial-values pass, so you do not need to re-select it after switching presets.
-:::
+4. Click `Deploy` to create the deployment using the selected preset's values.
 
 ## Filtering by tags
 
