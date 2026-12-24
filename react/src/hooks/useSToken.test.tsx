@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { readSTokenCookieOnReload, useLauncherSToken } from './useSToken';
+import { readSTokenOnReload, useLauncherSToken } from './useSToken';
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -47,14 +47,19 @@ const launchAndClearUrl = async (token: string) => {
   expect(result.current[0]).toBe(token);
 };
 
-describe('useLauncherSToken and readSTokenCookieOnReload', () => {
+describe('useLauncherSToken and readSTokenOnReload', () => {
+  const originalUrl = window.location.href;
+
   beforeEach(() => {
+    jsdom.reconfigure({ url: 'https://webui.example/' });
     window.history.replaceState(null, '');
     setNavigationType('navigate');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    sessionStorage.clear();
+    jsdom.reconfigure({ url: originalUrl });
     Reflect.deleteProperty(performance, 'getEntriesByType');
   });
 
@@ -69,7 +74,7 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
       await launchAndClearUrl('a/b=c+d');
       setCookie('a/b=c+d');
       setNavigationType(type);
-      expect(readSTokenCookieOnReload()).toBe('a/b=c+d');
+      expect(readSTokenOnReload()).toBe('a/b=c+d');
     },
   );
 
@@ -97,21 +102,19 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
     expect(window.location.search).toBe('?app=x');
     setCookie('a/b');
     setNavigationType('reload');
-    expect(readSTokenCookieOnReload()).toBe('a/b');
+    expect(readSTokenOnReload()).toBe('a/b');
     router.dispose();
     window.history.replaceState(null, '', '/');
   });
 
   it.each([
-    ['http://webui.example/', ['sToken=a%2Fb; path=/; SameSite=Lax']],
+    ['http://webui.example/', ['a/b']],
     ['https://webui.example/', []],
   ])(
-    'after the login on %s, writes the cookies %j',
-    async (url, expectedWrites) => {
-      const originalUrl = window.location.href;
+    'on %s, holds %j in sessionStorage once the login has cleared the URL',
+    async (url, stored) => {
       jsdom.reconfigure({ url });
-      const write = vi.spyOn(document, 'cookie', 'set');
-
+      const writeCookie = vi.spyOn(document, 'cookie', 'set');
       const { result } = renderHook(() => useLauncherSToken(), {
         wrapper: ({ children }: { children: ReactNode }) => (
           <MemoryRouter>
@@ -121,35 +124,50 @@ describe('useLauncherSToken and readSTokenCookieOnReload', () => {
           </MemoryRouter>
         ),
       });
-      expect(write).not.toHaveBeenCalled();
+      expect(sessionStorage).toHaveLength(0);
+
       await act(() => result.current[1](null));
       await waitFor(() => expect(window.history.state).not.toBeNull());
-
-      expect(write.mock.calls.map(([cookie]) => cookie)).toEqual(
-        expectedWrites,
-      );
-      document.cookie = 'sToken=; path=/; max-age=0';
-      jsdom.reconfigure({ url: originalUrl });
+      expect(Object.values(sessionStorage)).toEqual(stored);
+      expect(writeCookie).not.toHaveBeenCalled();
     },
   );
+
+  it('reads the sessionStorage copy only on a reload of the entry marked with the same token', async () => {
+    jsdom.reconfigure({ url: 'http://webui.example/' });
+    await launchAndClearUrl('token-of-launch-a');
+    expect(readSTokenOnReload()).toBeNull();
+    setNavigationType('reload');
+    expect(readSTokenOnReload()).toBe('token-of-launch-a');
+
+    // A later launch in the same tab replaces the copy; Back returns to entry A.
+    const entryA = window.history.state;
+    await launchAndClearUrl('token-of-launch-b');
+    window.history.replaceState(entryA, '');
+    setNavigationType('back_forward');
+    expect(readSTokenOnReload()).toBeNull();
+
+    window.history.replaceState(null, '');
+    expect(readSTokenOnReload()).toBeNull();
+  });
 
   it('ignores a cookie another launch overwrote', async () => {
     await launchAndClearUrl('token-of-user-a');
     setCookie('token-of-user-b');
     setNavigationType('reload');
-    expect(readSTokenCookieOnReload()).toBeNull();
+    expect(readSTokenOnReload()).toBeNull();
   });
 
   it('ignores the cookie on a reload of an entry that never had a token', () => {
     setCookie('leftover');
     setNavigationType('reload');
-    expect(readSTokenCookieOnReload()).toBeNull();
+    expect(readSTokenOnReload()).toBeNull();
   });
 
   it('ignores the cookie on a first visit from a link', async () => {
     await launchAndClearUrl('a/b=c+d');
     setCookie('a/b=c+d');
     setNavigationType('navigate');
-    expect(readSTokenCookieOnReload()).toBeNull();
+    expect(readSTokenOnReload()).toBeNull();
   });
 });

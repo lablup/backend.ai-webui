@@ -67,6 +67,7 @@ export const useSToken = (): [
 };
 
 const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
+const HTTP_STORAGE_KEY = 'backendaiwebui.launcher_stoken';
 
 // FNV-1a: a short fingerprint, so history.state never holds the token itself.
 const fingerprint = (token: string) => {
@@ -91,24 +92,26 @@ const readSTokenCookie = () => {
 };
 
 /**
- * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
- * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.
+ * The stored sToken (sessionStorage on http, else the cookie), but only on a
+ * reload or Back/Forward of a history entry whose URL carried that same token
+ * (marked by `useLauncherSToken`); `null` otherwise.
  */
-export const readSTokenCookieOnReload = (): string | null => {
+export const readSTokenOnReload = (): string | null => {
   const navigation = performance.getEntriesByType('navigation')[0] as
     PerformanceNavigationTiming | undefined;
   if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
     return null;
   }
   const marked = window.history.state?.[HISTORY_STATE_KEY];
-  const token = readSTokenCookie();
+  const token = sessionStorage.getItem(HTTP_STORAGE_KEY) ?? readSTokenCookie();
   return marked && token && fingerprint(token) === marked ? token : null;
 };
 
 /**
  * The launcher routes' token (ADR 0057): read once from the URL, or on a reload
- * from the login cookie. Once the URL no longer carries it, the history entry
- * is marked with its fingerprint so a reload of this entry can read it back.
+ * from the login cookie (sessionStorage on http). Once the URL no longer carries
+ * it, the history entry is marked with its fingerprint so a reload of this entry
+ * can read it back.
  */
 export const useLauncherSToken = (): [
   string | null,
@@ -116,7 +119,7 @@ export const useLauncherSToken = (): [
 ] => {
   'use memo';
   const [urlSToken, setSToken] = useSToken();
-  const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+  const [sToken] = useState(() => urlSToken ?? readSTokenOnReload());
   // Changes on every router navigation, each of which overwrites history.state.
   const { key: locationKey } = useLocation();
 
@@ -130,9 +133,9 @@ export const useLauncherSToken = (): [
 
   useEffect(() => {
     if (!sToken || urlSToken) return;
-    // A browser drops the boundary's `Secure` cookie on an http page (ADR 0022).
+    // A browser drops the boundary's `Secure` cookie on an http page (ADR 0057).
     if (window.location.protocol !== 'http:') return;
-    document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; SameSite=Lax`;
+    sessionStorage.setItem(HTTP_STORAGE_KEY, sToken);
   }, [sToken, urlSToken]);
 
   return [sToken, setSToken];
