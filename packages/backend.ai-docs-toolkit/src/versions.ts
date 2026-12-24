@@ -22,6 +22,7 @@
 
 import fs from "fs";
 import path from "path";
+import { pageUrl, type PageUrls } from "./page-address.js";
 import type {
   ResolvedDocConfig,
   VersionEntry,
@@ -396,17 +397,19 @@ export interface PageEnumerationRow {
  * uses this to populate `<link rel="canonical">` on every page so that
  * non-latest versions point readers at the live latest version.
  *
- * In flat mode, the canonical is simply `<lang>/<slug>.html`.
+ * In flat mode, the canonical is simply `<lang>/<slug>.html`, or
+ * `<lang>/<slug>/` with `website.pageUrls: folder`.
  */
 export function canonicalPathFor(
   loaded: LoadedVersions,
   lang: string,
   slug: string,
+  pageUrls: PageUrls = "filename",
 ): string {
-  if (!loaded.enabled || !loaded.latest) {
-    return `${lang}/${slug}.html`;
-  }
-  return `${loaded.latest.label}/${lang}/${slug}.html`;
+  const page = `${lang}/${pageUrl(slug, pageUrls)}`;
+  return loaded.enabled && loaded.latest
+    ? `${loaded.latest.label}/${page}`
+    : page;
 }
 
 /**

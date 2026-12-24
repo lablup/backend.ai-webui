@@ -115,6 +115,31 @@ agents:
   imagesPullCommand: "pnpm run images:pull" # images in Git LFS: the screenshot agent runs this first
 ```
 
+### Page addresses, heading ids and links
+
+By default a page is `<lang>/<file name>.html` and a heading id starts with the
+page name. A site that has to keep other addresses, for example after a move
+from MkDocs, turns on what it needs. A site without these settings is built
+exactly as before (ADR 0071).
+
+```yaml
+website:
+  # user-guide/fleet.md → /en/user-guide/fleet/ , api/index.md → /en/api/
+  # A root index.md becomes the home page instead of the generated one.
+  pageUrls: folder # default: filename
+markdown:
+  # "## Pools {#pools}" → id "pools"; other headings use their title alone.
+  # Any element's id can be linked to, <span id="pools"> included.
+  headingIds: source # default: prefixed
+  # [Pools](fleet.md#pools) → a link to that page. A missing file or anchor
+  # is reported as a broken link and fails a strict build.
+  fileLinks: true # default: false
+```
+
+Folder addresses need a web server that serves `index.html` for a folder, as
+`docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
+the PDF ignores all three settings.
+
 ## CLI Commands
 
 | Command | Description |

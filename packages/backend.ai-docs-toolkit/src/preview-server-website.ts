@@ -238,6 +238,25 @@ export async function startWebsitePreviewServer(
       return;
     }
 
+    // A folder address: serve its index page, adding the slash its links need.
+    try {
+      if (
+        fs.statSync(filePath, { throwIfNoEntry: false })?.isDirectory() &&
+        fs.existsSync(path.join(filePath, "index.html"))
+      ) {
+        if (!url.pathname.endsWith("/")) {
+          res.writeHead(302, {
+            Location: `./${encodeURIComponent(path.basename(filePath))}/`,
+          });
+          res.end();
+          return;
+        }
+        filePath = path.join(filePath, "index.html");
+      }
+    } catch {
+      // Left to the checks below.
+    }
+
     // Check if file exists. Wrap the sync fs probes in try/catch as
     // defense-in-depth — even though the `\0` filter above blocks the
     // canonical NUL-crash path, any future code path that builds a

@@ -1,0 +1,373 @@
+/**
+ * `website.pageUrls: folder`, `markdown.headingIds: source` and
+ * `markdown.fileLinks` (ADR 0071), checked on the files a build writes.
+ */
+import { after, before, describe, it, mock } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { loadToolkitConfig, resolveConfig } from "./config.js";
+import { createHeadingIds, splitExplicitId } from "./heading-ids.js";
+import {
+  langRoot,
+  pageFile,
+  pageHref,
+  pageSlug,
+  parseFileLink,
+} from "./page-address.js";
+import { generateWebsite } from "./website-generator.js";
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const PAGES: Record<string, string> = {
+  "index.md":
+    "# Start here {#start}\n\nRead [the pools](user-guide/fleet.md#pools).\n",
+  "user-guide/fleet.md": [
+    "# Fleet {#fleet}",
+    "",
+    "![Pools](../images/pools.png)",
+    "",
+    "## Pools {#pools}",
+    "",
+    "## Backend sync {#backend_sync}",
+    "",
+    "## Rules",
+    "",
+    "## Rules",
+    "",
+    '<span id="fallback-configuration"></span>',
+    "",
+    "[API](../api/index.md) [Admin](../api/admin.md#keys) [Here](#pools) [Home](../index.md)",
+    "",
+    "[Site](https://example.com/a.md)",
+    "",
+    "```md",
+    "[x](../api/index.md)",
+    "```",
+    "",
+  ].join("\n"),
+  "api/index.md":
+    "# API\n\n[Fallback](../user-guide/fleet.md#fallback-configuration)\n",
+  "api/admin.md": "# Admin\n\n## Keys {#keys}\n",
+  "guide/admin.md": "# Another admin\n",
+};
+
+const roots: string[] = [];
+
+async function build(options: {
+  settings: string;
+  pages?: Record<string, string>;
+  strict?: boolean;
+}): Promise<string> {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-folder-addresses-"));
+  roots.push(root);
+  const write = (rel: string, content: string | Buffer) => {
+    const file = path.join(root, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  const pages = options.pages ?? PAGES;
+  write("package.json", '{"name":"fixture","version":"1.2.3"}');
+  write(
+    "docs-toolkit.config.yaml",
+    `title: Fixture\ncompany: Fixture Inc.\nversionSource: ./package.json\nog:\n  baseUrl: https://docs.example.com\n${options.settings}`,
+  );
+  const nav = Object.keys(pages)
+    .map((p) => `    - { path: ${p} }\n`)
+    .join("");
+  write(
+    "src/book.config.yaml",
+    `title: Fixture\nlanguages: [en, ko]\nnavigation:\n  en:\n${nav}  ko:\n${nav}`,
+  );
+  for (const lang of ["en", "ko"]) {
+    for (const [file, text] of Object.entries(pages)) {
+      write(`src/${lang}/${file}`, text);
+    }
+    write(`src/${lang}/images/pools.png`, PNG);
+  }
+  await generateWebsite(resolveConfig(loadToolkitConfig(root)), {
+    lang: "all",
+    strict: options.strict ?? true,
+  });
+  return path.join(root, "dist", "web");
+}
+
+const FOLDER =
+  "website:\n  pageUrls: folder\nmarkdown:\n  headingIds: source\n  fileLinks: true\n";
+
+let output: string[] = [];
+before(() => {
+  for (const method of ["log", "warn", "error"] as const) {
+    mock.method(console, method, (...args: unknown[]) => {
+      output.push(args.join(" "));
+    });
+  }
+  mock.method(process, "exit", (code: number) => {
+    throw new Error(`exit ${code}`);
+  });
+});
+after(() => {
+  mock.restoreAll();
+  for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
+});
+
+describe("page addresses", () => {
+  it("keeps the source path in folder mode and the file name otherwise", () => {
+    assert.equal(pageSlug("user-guide/fleet.md", "filename"), "fleet");
+    assert.equal(pageSlug("user-guide/fleet.md", "folder"), "user-guide/fleet");
+    assert.equal(pageSlug("api/index.md", "folder"), "api");
+    assert.equal(pageSlug("index.md", "folder"), "index");
+    assert.equal(pageSlug("v1.2/notes.md", "folder"), "v1-2/notes");
+    assert.equal(pageFile("api", "folder"), "api/index.html");
+    assert.equal(pageFile("index", "folder"), "index.html");
+  });
+
+  it("links pages relative to their own depth", () => {
+    assert.equal(pageHref("a", "b", "filename"), "./b.html");
+    assert.equal(
+      pageHref("api/admin", "user-guide/fleet", "folder"),
+      "../../user-guide/fleet/",
+    );
+    assert.equal(pageHref("api", "index", "folder"), "../");
+    assert.equal(pageHref("index", "api", "folder"), "./api/");
+    assert.equal(langRoot("index", "folder"), "./");
+  });
+
+  it("reads only relative links to Markdown files", () => {
+    const slugs = new Map([["api/index.md", "api"]]);
+    const parse = (href: string) => parseFileLink(href, "guide/a.md", slugs);
+    assert.deepEqual(parse("../api/index.md#keys"), {
+      slug: "api",
+      hash: "keys",
+    });
+    assert.deepEqual(parse("b.md"), { slug: undefined, hash: "" });
+    for (const href of [
+      "https://x.io/a.md",
+      "/a.md",
+      "#a",
+      "a.png",
+      "mailto:a@b.md",
+    ]) {
+      assert.equal(parse(href), null, href);
+    }
+  });
+});
+
+describe("heading ids", () => {
+  it("splits an explicit id off the title", () => {
+    assert.deepEqual(splitExplicitId("Sync {#backend_sync}"), {
+      text: "Sync",
+      id: "backend_sync",
+    });
+    assert.deepEqual(splitExplicitId("Sync {: #a .wide }"), {
+      text: "Sync",
+      id: "a",
+    });
+    for (const text of ["Plain", "Set {a, b}", "Use {#}", 'Bad {#a"b}']) {
+      assert.deepEqual(splitExplicitId(text), { text });
+    }
+  });
+
+  it("numbers repeated titles and leaves explicit ids alone", () => {
+    const next = createHeadingIds(["rules"]);
+    assert.deepEqual(
+      ["Rules", "Rules", "Log_ingest & more", "한글 제목", "!!"].map(next),
+      ["rules_1", "rules_2", "log_ingest-more", "한글-제목", "_1"],
+    );
+  });
+});
+
+describe("a site with folder addresses", () => {
+  let web: string;
+  const read = (rel: string) => fs.readFileSync(path.join(web, rel), "utf-8");
+  before(async () => {
+    web = await build({ settings: FOLDER });
+  });
+
+  it("writes one folder per page, also for pages with the same file name", () => {
+    for (const file of [
+      "en/index.html",
+      "en/user-guide/fleet/index.html",
+      "en/api/index.html",
+      "en/api/admin/index.html",
+      "en/guide/admin/index.html",
+      "en/user-guide/fleet.md",
+      "en/api.md",
+    ]) {
+      assert.ok(fs.existsSync(path.join(web, file)), file);
+    }
+  });
+
+  it("points every link, script and image of every page at a file that exists", () => {
+    const pages = fs
+      .readdirSync(web, { recursive: true, encoding: "utf-8" })
+      .filter((f) => /^(en|ko)\/.*\.html$/.test(f));
+    assert.equal(pages.length, 10);
+    let checked = 0;
+    for (const page of pages) {
+      const base = new URL(`http://x/${page.replace(/index\.html$/, "")}`);
+      const html = read(page).replace(/<pre[\s\S]*?<\/pre>/g, "");
+      for (const [, href] of html.matchAll(/\s(?:href|src|value)="([^"]+)"/g)) {
+        const url = new URL(href, base);
+        if (url.host !== "x") continue;
+        const target = decodeURIComponent(url.pathname);
+        const file = path.join(
+          web,
+          target.endsWith("/") ? `${target}index.html` : target,
+        );
+        assert.ok(fs.existsSync(file), `${page}: ${href}`);
+        if (url.hash && file.endsWith(".html")) {
+          const id = decodeURIComponent(url.hash.slice(1));
+          assert.ok(
+            fs.readFileSync(file, "utf-8").includes(` id="${id}"`),
+            `${page}: ${href}`,
+          );
+        }
+        checked++;
+      }
+    }
+    assert.ok(checked > 200, `${checked} links`);
+  });
+
+  it("uses heading ids as written and numbers repeated titles", () => {
+    const html = read("en/user-guide/fleet/index.html");
+    for (const id of ["fleet", "pools", "backend_sync", "rules", "rules_1"]) {
+      assert.match(html, new RegExp(`<h[12] id="${id}">`));
+    }
+    assert.ok(!html.includes("{#"));
+  });
+
+  it("rewrites file links, but not in code or to other sites", () => {
+    const html = read("en/user-guide/fleet/index.html");
+    assert.ok(html.includes('href="../../api/"'));
+    assert.ok(html.includes('href="../../api/admin/#keys"'));
+    assert.ok(html.includes('href="https://example.com/a.md"'));
+    assert.match(html.replace(/<[^>]+>/g, ""), /\[x\]\(\.\.\/api\/index\.md\)/);
+    assert.ok(
+      read("en/api/index.html").includes(
+        'href="../user-guide/fleet/#fallback-configuration"',
+      ),
+    );
+  });
+
+  it("makes the root index.md the home page", () => {
+    const html = read("en/index.html");
+    assert.match(html, /<h1 id="start">Start here/);
+    assert.ok(!html.includes("home-hero"));
+    assert.ok(!html.includes("doc-sidebar-intro"));
+    assert.ok(!html.includes('class="breadcrumb"'));
+  });
+
+  it("loads the search index from the language folder", () => {
+    assert.ok(
+      read("en/user-guide/fleet/index.html").includes(
+        'data-lang-root="../../"',
+      ),
+    );
+    const urls = JSON.parse(read("en/search-index.json")).documents.map(
+      (d: { url: string }) => d.url,
+    );
+    assert.deepEqual(urls, [
+      "./",
+      "./user-guide/fleet/",
+      "./api/",
+      "./api/admin/",
+      "./guide/admin/",
+    ]);
+  });
+
+  it("lists folder addresses in the sitemap and as canonical", () => {
+    assert.ok(
+      read("sitemap.xml").includes(
+        "https://docs.example.com/en/user-guide/fleet/<",
+      ),
+    );
+    assert.ok(
+      read("en/api/index.html").includes(
+        'rel="canonical" href="https://docs.example.com/en/api/"',
+      ),
+    );
+  });
+
+  it("publishes Markdown whose links and images work from its own folder", () => {
+    const md = read("en/user-guide/fleet.md");
+    assert.ok(md.includes("![Pools](../images/pools.png)"));
+    assert.ok(md.includes("[API](../api.md) [Admin](../api/admin.md#keys)"));
+    assert.ok(md.includes("```md\n[x](../api/index.md)\n```"));
+  });
+});
+
+describe("folder addresses with versions", () => {
+  it("links versions, languages and assets from any depth", async () => {
+    const web = await build({
+      settings: `${FOLDER}versions:\n  - { label: next, source: { kind: workspace } }\n  - { label: "1.0", source: { kind: workspace }, latest: true }\n`,
+    });
+    const html = fs.readFileSync(
+      path.join(web, "next/en/user-guide/fleet/index.html"),
+      "utf-8",
+    );
+    assert.match(html, /href="\.\.\/\.\.\/\.\.\/\.\.\/assets\/styles\./);
+    assert.ok(html.includes('data-root-depth="5"'));
+    assert.ok(
+      html.includes(
+        'class="docs-banner__link" href="../../../../1.0/en/user-guide/fleet/"',
+      ),
+    );
+    assert.ok(html.includes('value="../../../ko/user-guide/fleet/"'));
+    assert.ok(
+      fs
+        .readFileSync(path.join(web, "latest/en/index.html"), "utf-8")
+        .includes("../../1.0/en/"),
+    );
+  });
+});
+
+describe("broken file links", () => {
+  it("fails a strict build on a missing file or anchor", async () => {
+    output = [];
+    await assert.rejects(
+      build({
+        settings: FOLDER,
+        pages: {
+          "a.md": "# A\n\n[x](gone.md) [y](b.md#gone)\n",
+          "b.md": "# B\n",
+        },
+      }),
+      /exit 1/,
+    );
+    assert.ok(output.includes("  [a.md] gone.md"), output.join("\n"));
+    assert.ok(output.includes("  [a.md] b.md#gone"));
+  });
+
+  it("finds a heading by its title with prefixed ids and .html addresses", async () => {
+    const web = await build({
+      settings: "markdown:\n  fileLinks: true\n",
+      pages: {
+        "a.md": "# A\n\n[x](guide/b.md#keys)\n",
+        "guide/b.md": "# B\n\n## Keys\n",
+      },
+    });
+    assert.ok(
+      fs
+        .readFileSync(path.join(web, "en/a.html"), "utf-8")
+        .includes('href="./b.html#b-keys"'),
+    );
+  });
+});
+
+describe("settings", () => {
+  it("rejects unknown values", async () => {
+    await assert.rejects(
+      build({ settings: "website:\n  pageUrls: folders\n" }),
+      /website\.pageUrls/,
+    );
+    await assert.rejects(
+      build({ settings: "markdown:\n  headingIds: raw\n" }),
+      /markdown\.headingIds/,
+    );
+  });
+});

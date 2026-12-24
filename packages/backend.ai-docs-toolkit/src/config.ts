@@ -140,6 +140,24 @@ export interface WebsiteConfig {
    * pill stays a plain non-link span.
    */
   releaseNotesUrl?: string;
+  /**
+   * `filename` (default): a page is `<lang>/<file name>.html`.
+   * `folder`: a page keeps its source path, `<lang>/user-guide/fleet/`; an
+   * `index.md` is its folder's page and the root one replaces the home page.
+   */
+  pageUrls?: "filename" | "folder";
+}
+
+/** How the website build reads Markdown. PDF builds ignore it. */
+export interface MarkdownConfig {
+  /**
+   * `prefixed` (default): heading ids start with the page name.
+   * `source`: `## Title {#id}` sets the id as written, other headings use the
+   * title alone, and any element's `id` can be linked to.
+   */
+  headingIds?: "prefixed" | "source";
+  /** Rewrite links to other Markdown files (`fleet.md#pools`) to their pages. Default: false. */
+  fileLinks?: boolean;
 }
 
 // ── SEO / Open Graph schema (F2 / FR-2714) ────────────────────────
@@ -295,6 +313,7 @@ export interface CodeConfig {
 export interface ToolkitConfig extends DocConfig {
   agents?: AgentConfig;
   website?: WebsiteConfig;
+  markdown?: MarkdownConfig;
   /**
    * Optional minor-grained version list. When omitted, the build emits
    * the legacy single-version flat layout. See `versions.ts` for the
@@ -649,6 +668,7 @@ export interface ResolvedDocConfig {
 
   agents?: AgentConfig;
   website?: WebsiteConfig;
+  markdown?: MarkdownConfig;
   /**
    * Raw `versions` from `docs-toolkit.config.yaml`. Left unnormalized
    * here so the website generator can apply F6's eligibility rules
@@ -932,6 +952,7 @@ export function resolveConfig(config: ToolkitConfig): ResolvedDocConfig {
 
     agents: config.agents,
     website: config.website,
+    markdown: config.markdown,
     versions: config.versions,
     legacyDocsUrl: resolveLegacyDocsUrl(config.legacyDocsUrl),
     og: config.og,

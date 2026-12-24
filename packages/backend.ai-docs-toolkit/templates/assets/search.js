@@ -22,6 +22,8 @@
   var inp = document.getElementById('search-input');
   var res = document.getElementById('search-results');
   if (!inp || !res) return;
+  // Set only on pages below the language folder, where the index lives.
+  var langRoot = document.body.getAttribute('data-lang-root') || './';
   var noResultsText =
     (inp.getAttribute('data-no-results') || 'No results found');
 
@@ -224,7 +226,7 @@
       var snippet = buildSnippet(d.body, toks);
       var a = document.createElement('a');
       a.className = 'search-result-item';
-      a.href = d.url;
+      a.href = d.url.replace(/^\.\//, langRoot);
       var t = document.createElement('div');
       t.className = 'search-result-title';
       appendHighlighted(t, d.title, toks);
@@ -282,7 +284,7 @@
       }
     });
   }
-  fetch('./search-index.json')
+  fetch(langRoot + 'search-index.json')
     .then(function (r) {
       return r.json();
     })
