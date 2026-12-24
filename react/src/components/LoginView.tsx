@@ -1067,6 +1067,7 @@ const LoginView: React.FC<{
       try {
         await probeManager(client);
         await doGQLConnect(client, undefined, attempt);
+        forgetSTokenLogin();
       } catch (err: unknown) {
         if (attempt !== loginAttemptRef.current) return;
         if (!(err instanceof LoginProbeCancelledError)) {
