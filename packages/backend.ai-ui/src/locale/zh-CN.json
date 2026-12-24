@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} 个制品激活失败",
     "SuccessfullyActivated": "成功激活的工件。"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "选择容器镜像仓库"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "选择密钥对资源策略"
   },
@@ -980,9 +983,6 @@
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "发生意外错误。请稍后重试，若问题仍然存在，请联系支持。"
   },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "选择容器镜像仓库"
-  },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "您确定要停用{{name}}吗？",
     "AreYouSureYouWantToDeactivateSome": "您确定要停用{{count}}文物吗？",
@@ -1468,6 +1468,8 @@
     "InviteByEmail": "通过电子邮件邀请"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "已受邀",
+    "MyProject": "我的项目",
     "NoMountPermission": "您没有挂载此文件夹的权限。",
     "SelectFolder": "选择文件夹"
   },

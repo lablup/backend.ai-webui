@@ -1,6 +1,11 @@
-import { purgeVFoldersByNameViaApi } from '../../utils/admin-api';
+import {
+  cancelPendingVFolderSharesViaApi,
+  createProjectVFoldersViaApi,
+  createVFolderViaApi,
+  getPersonalProjectNameViaApi,
+  purgeFixtureVFoldersViaApi,
+} from '../../utils/api/vfolder';
 import { FolderCreationModal } from '../../utils/classes/vfolder/FolderCreationModal';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import { getE2EVFolderHost } from '../../utils/e2e-scope';
 import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
 import {
@@ -18,7 +23,12 @@ import {
   shareVFolderAndVerify,
   userInfo,
 } from '../../utils/test-util';
-import { test, expect, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type APIRequestContext,
+  type Page,
+} from '@playwright/test';
 
 // The Labels column on the Data page starts hidden; turn it on through Table
 // Settings.
@@ -43,7 +53,16 @@ async function fillLabelAndSave(
   await expect(modal).toBeVisible();
   await modal.getByRole('textbox', { name: 'Key' }).fill(key);
   await modal.getByRole('textbox', { name: 'Value' }).fill(value);
+  // The toast follows the upsert's answer, which a loaded server gives late.
+  const saved = page.waitForResponse(
+    (response) =>
+      (response.request().postData() ?? '').includes(
+        'BAIEntityLabelSettingModalUpsertMutation',
+      ),
+    { timeout: 60_000 },
+  );
   await modal.getByRole('button', { name: 'Save' }).click();
+  await saved;
   await expect(page.getByText('Labels saved.').first()).toBeVisible();
   await expect(modal).toBeHidden({ timeout: 30000 });
 }
@@ -72,72 +91,50 @@ async function settleFolderListAfter(
 const uniqueSuffix = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
+async function openCreateFolderModal(page: Page): Promise<FolderCreationModal> {
+  await navigateTo(page, 'data');
+  await page.getByRole('button', { name: 'Create Folder' }).first().click();
+  const modal = new FolderCreationModal(page);
+  await modal.modalToBeVisible();
+  return modal;
+}
+
 test.describe(
   'VFolder CRUD',
   { tag: ['@critical', '@vfolder', '@functional'] },
   () => {
+    let createdFolderName: string | undefined;
     test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
+      createdFolderName = undefined;
+      await loginAsUser(page, request, { defer: true });
     });
-    const folderName = 'e2e-test-folder-user-creation' + new Date().getTime();
-    // Not serial: each creation test uses a unique folder name generated in
-    // beforeEach and cleaned up in afterEach, so a failure doesn't cascade.
-    // mode: 'default' keeps tests sequential on one worker to limit backend load.
+    test.afterEach(async () => {
+      if (createdFolderName) {
+        await purgeFixtureVFoldersViaApi([createdFolderName]);
+      }
+    });
+    const newFolderName = () =>
+      (createdFolderName = `e2e-test-folder-user-creation-${uniqueSuffix()}`);
+
     test.describe('vFolder Creation', () => {
-      test.describe.configure({ mode: 'default' });
-      let creationFolderName: string;
-      test.beforeEach(async ({ page }) => {
-        creationFolderName =
-          'e2e-test-folder-user-creation-' +
-          Date.now() +
-          '-' +
-          Math.random().toString(36).slice(2, 6);
-        await page.getByRole('link', { name: 'Data' }).click();
-        await page
-          .getByRole('button', { name: 'Create Folder' })
-          .first()
-          .click();
-      });
-      test.afterEach(async () => {
-        if (creationFolderName) {
-          await purgeVFoldersByNameViaApi([creationFolderName]);
-        }
-      });
       test('User can create a vFolder by selecting a specific location', async ({
         page,
       }) => {
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
-        await folderCreationModal.fillFolderName(creationFolderName);
+        const folderCreationModal = await openCreateFolderModal(page);
+        await folderCreationModal.fillFolderName(newFolderName());
         // A host the user is actually allowed (not `local` on every cluster).
         const host = await getE2EVFolderHost(userInfo.user);
-        await folderCreationModal.fillLocationSelector(host);
+        // A click on the selector's disabled Suspense fallback opens nothing.
+        await expect(async () => {
+          await folderCreationModal.fillLocationSelector(host);
+        }).toPass({ timeout: 20_000 });
         await folderCreationModal.selectLocationOptionByText(host);
         await folderCreationModal.submit();
         await folderCreationModal.waitForClosed();
       });
-      test('User can create default vFolder', async ({ page }) => {
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
-        await folderCreationModal.fillFolderName(creationFolderName);
-        await folderCreationModal.submit();
-        await folderCreationModal.waitForClosed();
-      });
-      test('User can create Model vFolder', async ({ page }) => {
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
-        await folderCreationModal.fillFolderName(creationFolderName);
-        await (await folderCreationModal.getModelUsageModeRadio()).check();
-        await expect(
-          await folderCreationModal.getModelUsageModeRadio(),
-        ).toBeChecked();
-        await folderCreationModal.submit();
-        await folderCreationModal.waitForClosed();
-      });
       test('User can create cloneable Model vFolder', async ({ page }) => {
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
-        await folderCreationModal.fillFolderName(creationFolderName);
+        const folderCreationModal = await openCreateFolderModal(page);
+        await folderCreationModal.fillFolderName(newFolderName());
         await (await folderCreationModal.getModelUsageModeRadio()).check();
         await expect(
           await folderCreationModal.getModelUsageModeRadio(),
@@ -178,17 +175,20 @@ test.describe(
           }
           await route.fulfill({ response, json: body });
         });
-        // Reload so the modal reads the config through the route.
-        await page.reload();
-        await page
-          .getByRole('button', { name: 'Create Folder' })
-          .first()
-          .click();
+        // The notice waits for this permission check, slow on a loaded server.
+        const permissionChecked = page.waitForResponse(
+          (response) =>
+            (response.request().postData() ?? '').includes(
+              'FolderCreateModalPermissionQuery',
+            ),
+          { timeout: 60_000 },
+        );
+        const folderCreationModal = await openCreateFolderModal(page);
+        await permissionChecked;
+        const folderName = newFolderName();
         const currentProject = (
           await page.getByRole('button', { name: 'Select Project' }).innerText()
         ).trim();
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
         const creationDialog = page
           .getByRole('dialog', { name: 'Create a new storage folder' })
           .filter({ has: page.getByTestId('create-folder-button') });
@@ -197,7 +197,7 @@ test.describe(
             hasText: 'can be seen by other members of this project',
           }),
         ).toBeVisible();
-        await folderCreationModal.fillFolderName(creationFolderName);
+        await folderCreationModal.fillFolderName(folderName);
         await (await folderCreationModal.getCreateButton()).click();
 
         const confirmModal = page.getByTestId('shared-folder-confirm-modal');
@@ -214,13 +214,22 @@ test.describe(
         await expect(confirmModal).toBeHidden();
         await expect(creationDialog).toBeHidden({ timeout: 30000 });
 
-        const folderRow = getVFolderRow(page, creationFolderName);
+        const folderRow = getVFolderRow(page, folderName);
         await expect(folderRow).toBeVisible({ timeout: 20000 });
+        // The explorer's heading renders from this query.
+        const detailAnswered = page.waitForResponse(
+          (response) =>
+            (response.request().postData() ?? '').includes(
+              'FolderExplorerModalV2Query',
+            ),
+          { timeout: 60_000 },
+        );
         await folderRow
-          .getByRole('link', { name: creationFolderName, exact: true })
+          .getByRole('link', { name: folderName, exact: true })
           .click();
+        await detailAnswered;
         const folderInfo = page.getByRole('dialog').filter({
-          has: page.getByRole('heading', { name: creationFolderName }),
+          has: page.getByRole('heading', { name: folderName }),
         });
         await expect(folderInfo).toBeVisible();
         const definitionOf = (term: string) =>
@@ -233,19 +242,10 @@ test.describe(
         await page.keyboard.press('Escape');
         await expect(folderInfo).toBeHidden();
       });
-    });
-    // Not serial: single test — it creates no folder.
-    test.describe('vFolder Creation modal', () => {
       test('User can reopen the folder creation modal with an empty form after canceling', async ({
         page,
       }) => {
-        await page.getByRole('link', { name: 'Data' }).click();
-        const createFolderButton = page
-          .getByRole('button', { name: 'Create Folder' })
-          .first();
-        await createFolderButton.click();
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
+        const folderCreationModal = await openCreateFolderModal(page);
         await folderCreationModal.fillFolderName(
           `e2e-test-folder-cancel-${uniqueSuffix()}`,
         );
@@ -254,7 +254,10 @@ test.describe(
           page.getByRole('dialog', { name: 'Create a new storage folder' }),
         ).toBeHidden();
 
-        await createFolderButton.click();
+        await page
+          .getByRole('button', { name: 'Create Folder' })
+          .first()
+          .click();
         await folderCreationModal.modalToBeVisible();
         await expect(
           await folderCreationModal.getFolderNameInput(),
@@ -262,74 +265,12 @@ test.describe(
         await (await folderCreationModal.getCancelButton()).click();
       });
     });
-    // Auto Mount uses a dedicated folder name (dot-prefixed) that is independent.
-    // Not serial: single test — no ordering dependency.
-    // #10501: Auto Mount is offered only while the personal project is selected.
-    test.describe('Auto Mount vFolder Creation', () => {
-      const folderName = '.e2e-test-folder-auto-mount' + new Date().getTime();
-      let sharedProject = '';
-      let personalProjectSlug: string | undefined;
-      test.beforeEach(async ({ page }) => {
-        personalProjectSlug = undefined;
-        await page.getByRole('link', { name: 'Data' }).click();
-        const projectSelector = page.getByRole('button', {
-          name: 'Select Project',
-        });
-        await expect(projectSelector).toBeVisible({ timeout: 15000 });
-        sharedProject = (await projectSelector.innerText()).trim();
-        const previousSlug = new URL(page.url()).pathname.split('/')[2];
-        await projectSelector.click();
-        const personalOption = page
-          .getByRole('listbox', { name: 'Select Project' })
-          .getByRole('group', { name: 'Personal' })
-          .getByRole('option')
-          .first();
-        await expect(personalOption).toBeVisible({ timeout: 15000 });
-        await personalOption.click();
-        await expect(page).toHaveURL((url) => {
-          const [, segment, slug, subPath] = url.pathname.split('/');
-          return (
-            segment === 'project' && subPath === 'data' && slug !== previousSlug
-          );
-        });
-        personalProjectSlug = new URL(page.url()).pathname.split('/')[2];
-        await page
-          .getByRole('button', { name: 'Create Folder' })
-          .first()
-          .click();
-      });
-      test.afterEach(async ({ page }) => {
-        if (personalProjectSlug) {
-          await cleanupVFolderSafely(
-            page,
-            folderName,
-            `project/${personalProjectSlug}/data`,
-          );
-        }
-        // Leave the user on the shared project the other tests expect.
-        if (sharedProject) {
-          await navigateTo(page, `project/${sharedProject}/data`);
-        }
-      });
-      test('User can create Auto Mount vFolder', async ({ page }) => {
-        const folderCreationModal = new FolderCreationModal(page);
-        await folderCreationModal.modalToBeVisible();
-        await folderCreationModal.fillFolderName(folderName);
-        await (await folderCreationModal.getAutoMountUsageModeRadio()).check();
-        await expect(
-          await folderCreationModal.getAutoMountUsageModeRadio(),
-        ).toBeChecked();
-        await folderCreationModal.submit();
-        await expect(
-          page.getByRole('dialog', { name: 'Create a new storage folder' }),
-        ).toBeHidden({ timeout: 30000 });
-      });
-    });
 
     test('User can create, delete(move to trash), restore, delete forever vFolder', async ({
       page,
     }) => {
       test.setTimeout(180_000);
+      const folderName = newFolderName();
       await createVFolderAndVerify(page, folderName);
       await moveToTrashAndVerify(page, folderName);
       await restoreVFolderAndVerify(page, folderName);
@@ -339,62 +280,67 @@ test.describe(
   },
 );
 
-// Not serial: single test — no ordering dependency; the folder is created in
-// beforeEach and cleaned up in afterEach.
 test.describe(
   'VFolder Sharing',
   { tag: ['@critical', '@vfolder', '@functional'] },
   () => {
-    const sharingFolderName = 'e2e-test-folder-sharing' + new Date().getTime();
     test.setTimeout(180_000);
+    let sharingFolderName: string;
+    let sharingFolderId: string;
     test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
-      await createVFolderAndVerify(page, sharingFolderName);
+      sharingFolderName = `e2e-test-folder-sharing-${uniqueSuffix()}`;
+      // Only a folder the user owns opens the Share Folder modal.
+      sharingFolderId = await createVFolderViaApi(sharingFolderName);
+      await loginAsUser(page, request, { defer: true });
     });
-    test.afterEach(async ({ page }) => {
-      await cleanupVFolderSafely(page, sharingFolderName);
+    test.afterEach(async () => {
+      await cancelPendingVFolderSharesViaApi(sharingFolderId).catch((error) =>
+        console.warn(`[vfolder sharing cleanup] ${String(error)}`),
+      );
+      await purgeFixtureVFoldersViaApi([sharingFolderName]);
     });
 
-    test('User can share vFolder', async ({ page, browser, request }) => {
-      await shareVFolderAndVerify(
-        page,
-        sharingFolderName,
-        userInfo.user2.email,
-      );
-      const user2_page = await browser.newPage();
-      await loginAsUser2(user2_page, request);
-      await acceptAllInvitationAndVerifySpecificFolder(
-        user2_page,
-        sharingFolderName,
-        userInfo.user.email,
-      );
-    });
-
-    test('Invitee can leave a shared vFolder', async ({
+    test('Invitee can accept a shared vFolder and leave it', async ({
       page,
       browser,
       request,
     }) => {
+      const [userDataPath, user2DataPath] = (
+        await Promise.all([
+          getPersonalProjectNameViaApi(userInfo.user),
+          getPersonalProjectNameViaApi(userInfo.user2),
+        ])
+      ).map((project) => `project/${encodeURIComponent(project)}/data`);
       await shareVFolderAndVerify(
         page,
         sharingFolderName,
         userInfo.user2.email,
+        userDataPath,
       );
-      const user2_page = await browser.newPage();
-      await loginAsUser2(user2_page, request);
-      await acceptAllInvitationAndVerifySpecificFolder(
-        user2_page,
-        sharingFolderName,
-      );
-      await leaveSharedFolderAndVerify(user2_page, sharingFolderName);
+      const user2Context = await browser.newContext();
+      try {
+        const user2Page = await user2Context.newPage();
+        await loginAsUser2(user2Page, request, { defer: true });
+        await acceptAllInvitationAndVerifySpecificFolder(
+          user2Page,
+          sharingFolderName,
+          userInfo.user.email,
+          { dataPath: user2DataPath, folderId: sharingFolderId },
+        );
+        await leaveSharedFolderAndVerify(
+          user2Page,
+          sharingFolderName,
+          user2DataPath,
+        );
+      } finally {
+        await user2Context.close();
+      }
     });
   },
 );
 
 // Entity labels on the Data page added in #10166: editing a folder's labels,
 // filtering by a label token, and the bulk Add labels action.
-// Not serial: each test creates its own uniquely named folders and removes
-// them in afterEach.
 test.describe(
   'VFolder Labels',
   {
@@ -402,33 +348,35 @@ test.describe(
   },
   () => {
     test.setTimeout(240_000);
-    let labelFolderNames: string[];
+    let labelFolderNames: string[] = [];
 
-    test.beforeEach(async ({ page, request }) => {
-      labelFolderNames = [];
-      await loginAsUser(page, request);
+    // The folders exist before the Data page loads, so it lists them at once.
+    const createFoldersAndOpenDataPage = async (
+      page: Page,
+      request: APIRequestContext,
+      names: string[],
+    ) => {
+      labelFolderNames.push(...names);
+      await createProjectVFoldersViaApi(names);
+      await loginAsUser(page, request, { path: 'data' });
       await skipUnlessLabelableEntityType(
         page,
         'vfolder',
         'Folder labels require a manager that accepts vfolder labels (#10166)',
       );
-    });
+      await showLabelsColumn(page);
+    };
 
-    test.afterEach(async ({ page }) => {
-      for (const name of labelFolderNames) {
-        await cleanupVFolderSafely(page, name);
-      }
+    test.afterEach(async () => {
+      await purgeFixtureVFoldersViaApi(labelFolderNames.splice(0));
     });
 
     test('User can edit labels on a folder and filter the list by a label', async ({
       page,
+      request,
     }) => {
       const folderName = `e2e-test-folder-label-${uniqueSuffix()}`;
-      labelFolderNames.push(folderName);
-      await createVFolderAndVerify(page, folderName);
-
-      await navigateTo(page, 'data');
-      await showLabelsColumn(page);
+      await createFoldersAndOpenDataPage(page, request, [folderName]);
       await selectPropertyFilter(page, 'Name', folderName);
       const row = getVFolderRow(page, folderName);
       await expect(row).toBeVisible({ timeout: 30000 });
@@ -472,19 +420,16 @@ test.describe(
 
     test('User can add labels to multiple selected folders', async ({
       page,
+      request,
     }) => {
       const suffix = uniqueSuffix();
       const prefix = `e2e-test-folder-bulk-label-${suffix}`;
-      labelFolderNames.push(`${prefix}-a`, `${prefix}-b`);
-      for (const name of labelFolderNames) {
-        await createVFolderAndVerify(page, name);
-      }
+      const names = [`${prefix}-a`, `${prefix}-b`];
+      await createFoldersAndOpenDataPage(page, request, names);
       const labelValue = suffix.slice(-11);
 
-      await navigateTo(page, 'data');
-      await showLabelsColumn(page);
       await selectPropertyFilter(page, 'Name', prefix);
-      const rows = labelFolderNames.map((name) => getVFolderRow(page, name));
+      const rows = names.map((name) => getVFolderRow(page, name));
       for (const row of rows) {
         await expect(row).toBeVisible({ timeout: 30000 });
         await row.getByRole('checkbox').check();

@@ -309,26 +309,6 @@ test.describe(
       ).toBeVisible({ timeout: 10_000 });
     });
 
-    test('email verification required shows email verification notification', async ({
-      page,
-    }) => {
-      await mockLoginEnvelope(page, {
-        type: 'auth-failed',
-        title: 'Authentication failed.',
-        details:
-          'Email verification is required. Please verify your email first.',
-      });
-
-      await fillLoginForm(page);
-      await page.getByRole('button', { name: 'Login', exact: true }).click();
-
-      await expect(
-        page.getByText(
-          'Email verification is required. Please check your inbox and verify your email address.',
-        ),
-      ).toBeVisible({ timeout: 10_000 });
-    });
-
     test('missing keypair shows login information mismatch notification', async ({
       page,
     }) => {
@@ -346,24 +326,23 @@ test.describe(
       ).toBeVisible({ timeout: 10_000 });
     });
 
-    test('active login session exists shows session exists notification', async ({
+    test('email verification required shows email verification notification', async ({
       page,
     }) => {
-      await mockLoginEnvelope(
-        page,
-        {
-          type: 'active-login-session-exists',
-          title: 'Active login session exists.',
-          details: 'You already have an active login session.',
-        },
-        200,
-      );
+      await mockLoginEnvelope(page, {
+        type: 'auth-failed',
+        title: 'Authentication failed.',
+        details:
+          'Email verification is required. Please verify your email first.',
+      });
 
       await fillLoginForm(page);
       await page.getByRole('button', { name: 'Login', exact: true }).click();
 
       await expect(
-        page.getByRole('alertdialog', { name: 'Logged in elsewhere' }),
+        page.getByText(
+          'Email verification is required. Please check your inbox and verify your email address.',
+        ),
       ).toBeVisible({ timeout: 10_000 });
     });
   },

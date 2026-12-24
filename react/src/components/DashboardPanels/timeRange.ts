@@ -14,7 +14,7 @@ export interface DateTimeWindow {
   before: string;
 }
 
-export type ParsedTimeRange =
+type ParsedTimeRange =
   | { kind: 'relative'; durationMs: number }
   | { kind: 'custom'; start: string; end: string }
   | { kind: 'window'; from: number; to: number };
@@ -95,7 +95,7 @@ export const parseTimeRange = (
 };
 
 /** A fixed window a card may store: ends after it starts, never later than `now`, at most `maxDays` long. */
-export type WindowProblem = 'endBeforeStart' | 'tooLong';
+type WindowProblem = 'endBeforeStart' | 'tooLong';
 
 /**
  * Checks a picked window and clamps an end past `now` to `now`. Returns the
@@ -142,7 +142,7 @@ export const fixedWindowOf = (
     : null;
 };
 
-export const isValidTimeRange = (range: string | null | undefined) =>
+const isValidTimeRange = (range: string | null | undefined) =>
   parseTimeRange(range) !== null;
 
 const windowMs = (
@@ -186,7 +186,7 @@ const bucketCountFor = (durationMs: number) => {
 };
 
 /** `settled` buckets keep the same window and count across refreshes; `future` ones have not started. */
-export type BucketState = 'settled' | 'live' | 'future';
+type BucketState = 'settled' | 'live' | 'future';
 
 export interface BucketPlan {
   /** The range the buckets partition exactly, as of `now`. */

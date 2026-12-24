@@ -20,14 +20,14 @@
     "@typescript/native": "npm:typescript@~7.0.2",
     "eslint": "catalog:",
     "eslint-config-bai": "workspace:*",
-    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
     "globals": "catalog:",
     "jsdom": "^29.1.1",
     "lucide-react": "catalog:",
     "react-grab": "^0.1.50",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
     "typescript-eslint": "catalog:",
-    "vite": "^8.3.4",
+    "vite": "^8.3.7",
     "vitest": "^4.1.12"
   }
 }

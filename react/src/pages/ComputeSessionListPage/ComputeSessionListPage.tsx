@@ -23,7 +23,10 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import ConfigurableResourceCard from './components/ConfigurableResourceCard';
 import WebMCPSessionListTools from './components/WebMCPSessionListTools';
@@ -101,6 +104,10 @@ const ComputeSessionListPage = () => {
   const { logger } = useBAILogger();
   const webUINavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isCreateBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   const location = useLocation();
   const [selectedSessionList, setSelectedSessionList] = useState<
     Array<SessionNode>
@@ -345,6 +352,12 @@ const ComputeSessionListPage = () => {
                 icon={<BAISessionsIcon />}
                 type="simple"
                 to={buildProjectPath('session/start')}
+                isDisabled={isCreateBlocked}
+                disabledReason={
+                  isResourceGroupMissing
+                    ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                    : undefined
+                }
                 style={{
                   height: '100%',
                 }}
@@ -397,9 +410,25 @@ const ComputeSessionListPage = () => {
         variant="borderless"
         title={t('webui.menu.Sessions')}
         extra={
-          <BAILink to={buildProjectPath('session/start')}>
-            <Button variant="primary" label={t('start.button.StartSession')} />
-          </BAILink>
+          isCreateBlocked ? (
+            <Button
+              variant="primary"
+              label={t('start.button.StartSession')}
+              isDisabled
+              tooltip={
+                isResourceGroupMissing
+                  ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                  : undefined
+              }
+            />
+          ) : (
+            <BAILink to={buildProjectPath('session/start')}>
+              <Button
+                variant="primary"
+                label={t('start.button.StartSession')}
+              />
+            </BAILink>
+          )
         }
         styles={{
           header: {

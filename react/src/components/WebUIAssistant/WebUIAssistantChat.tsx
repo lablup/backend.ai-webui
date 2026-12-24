@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUILocation } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useHelpURL, useManualBaseURL } from '../../hooks/useHelpURL';
 import ChatMessageContent from '../Chat/ChatMessageContent';
 import {
@@ -90,7 +89,7 @@ import {
   isToolUIPart,
   type ModelMessage,
 } from 'ai';
-import { BAIFlex, useEventNotStable } from 'backend.ai-ui';
+import { BAIFlex, useEventNotStable, useTanQuery } from 'backend.ai-ui';
 import { useAtomValue } from 'jotai';
 import {
   Check,

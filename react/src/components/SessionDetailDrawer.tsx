@@ -63,6 +63,7 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
     sessionFrgmtFromLocation,
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the value of the first render only; compares with the current time
   const cachedSessionFrgmt = useMemo(() => {
     // If createdAt is within 1 minute, use sessionDetailDrawerFrgmt; otherwise return null to fetch fresh data in SessionDetailContent.
     if (createdAt && dayjs().diff(dayjs(createdAt), 'second') < 60) {

@@ -125,14 +125,14 @@ const AUTHOR_ICON_MAPPINGS: Array<{
  * Find the matching author icon loader for an organization/author name.
  * Returns undefined if no match is found.
  */
-export function findAuthorIconLoader(author: string) {
+function findAuthorIconLoader(author: string) {
   const authorLower = author.toLowerCase();
   return AUTHOR_ICON_MAPPINGS.find((mapping) =>
     mapping.keywords.some((keyword) => authorLower.includes(keyword)),
   )?.loader;
 }
 
-export interface AuthorIconProps {
+interface AuthorIconProps {
   author: string;
   size?: number | string;
   style?: React.CSSProperties;

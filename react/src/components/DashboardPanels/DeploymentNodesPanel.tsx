@@ -133,5 +133,3 @@ export const DeploymentNodesPanelContent: React.FC<{
     />
   );
 };
-
-export default DeploymentNodesPanelContent;

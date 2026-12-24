@@ -18,7 +18,7 @@ import {
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface ServiceConfigurationFormItemsProps {
+interface ServiceConfigurationFormItemsProps {
   namePrefix: Array<string | number>;
   /** Per-field placeholder text, grouped to match ModelServiceHealthCheckFormItems. */
   placeholders?: Partial<{

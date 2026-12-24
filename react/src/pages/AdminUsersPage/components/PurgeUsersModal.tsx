@@ -33,7 +33,7 @@ interface PurgeFailure {
   message: string;
 }
 
-export interface PurgeUsersModalProps extends Pick<
+interface PurgeUsersModalProps extends Pick<
   BAIDeleteConfirmModalProps,
   'afterOpenChange' | 'afterClose'
 > {

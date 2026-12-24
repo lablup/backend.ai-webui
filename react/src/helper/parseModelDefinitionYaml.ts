@@ -100,7 +100,7 @@ export function parseModelDefinitionYamlPartial(
  * (all fields nullable) so it structurally accepts the Relay-generated
  * response type without importing it here.
  */
-export interface GraphQLModelDefinitionNode {
+interface GraphQLModelDefinitionNode {
   models?: ReadonlyArray<{
     name?: string | null;
     modelPath?: string | null;

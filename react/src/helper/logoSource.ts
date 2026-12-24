@@ -4,20 +4,20 @@
  */
 import type { LogoConfig } from './customThemeConfig';
 
-export type DetailLogoArea = 'login' | 'about';
-export type ThemeScheme = 'light' | 'dark';
+type DetailLogoArea = 'login' | 'about';
+type ThemeScheme = 'light' | 'dark';
 
 /** Which rung of the fallback chain produced the image. */
-export type LogoSourceKind = 'own' | 'inherited' | 'default';
+type LogoSourceKind = 'own' | 'inherited' | 'default';
 
-export type ResolvedLogoSrc = {
+type ResolvedLogoSrc = {
   src: string;
   source: LogoSourceKind;
   /** The sider key the image is borrowed from; only set for `'inherited'`. */
   inheritedFrom?: 'src' | 'srcDark';
 };
 
-export const DETAIL_LOGO_KEYS = {
+const DETAIL_LOGO_KEYS = {
   login: { light: 'loginLogoSrc', dark: 'loginLogoSrcDark' },
   about: { light: 'aboutLogoSrc', dark: 'aboutLogoSrcDark' },
 } as const satisfies Record<

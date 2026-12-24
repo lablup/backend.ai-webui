@@ -5,7 +5,7 @@
 import type { WebUISettingGroup } from '../../../helper/webuiSettings';
 import { useTranslation } from 'react-i18next';
 
-export interface WebUISettingLabel {
+interface WebUISettingLabel {
   title: string;
   description: string;
   /** Shown under the description while a checkbox is on. */
@@ -219,6 +219,10 @@ export const useWebUISettingLabels = (): {
         notice: t('webuiSettings.ManualUrlFixedAssistantNotice', {
           assistant: t('userSettings.WebUIAssistant'),
         }),
+      },
+      hideExternalLinks: {
+        title: t('webuiSettings.HideExternalLinks'),
+        description: t('webuiSettings.DescHideExternalLinks'),
       },
       allowAppDownloadPanel: {
         title: t('webuiSettings.AllowAppDownloadPanel'),

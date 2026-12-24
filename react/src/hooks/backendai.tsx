@@ -5,20 +5,18 @@
 import { useSuspendedBackendaiClient } from '.';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-  useTanQuery,
-} from './reactQueryAlias';
+import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
-  ImageMetaData,
   ResourceSlotDetail,
   type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
+  useSuspenseTanQuery,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
@@ -27,21 +25,7 @@ export {
   baseResourceSlotNames,
   knownAcceleratorResourceSlotNames,
 } from 'backend.ai-ui';
-export type {
-  BaseResourceSlotName,
-  KnownAcceleratorResourceSlotName,
-  ResourceSlotName,
-} from 'backend.ai-ui';
-export interface QuotaScope {
-  id: string;
-  quota_scope_id: string;
-  storage_host_name: string;
-  details: {
-    hard_limit_bytes: number | null;
-    usage_bytes: number | null;
-    usage_count: number | null;
-  };
-}
+export type { ResourceSlotName } from 'backend.ai-ui';
 
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
@@ -76,19 +60,8 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
-  return useTanQuery<ImageMetaData>({
-    // Share the cache entry with the legacy `useBackendAIImageMetaData`
-    // (react/src/hooks/index.tsx) so `image_metadata.json` is fetched only
-    // once while both hooks coexist. Keep queryKey/retry in sync with it.
-    queryKey: ['backendai-metadata-for-suspense'],
-    queryFn: () => {
-      return fetch('resources/image_metadata.json').then((response) =>
-        response.json(),
-      );
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 60 * 24,
-  });
+  'use memo';
+  return useTanQuery(imageMetadataQueryOptions());
 };
 
 /**
@@ -288,19 +261,6 @@ export const useSuspendedTOTPSupported = () => {
 
   return isTOTPSupported;
 };
-
-export interface InvitationItem {
-  id: string;
-  vfolder_id: string;
-  vfolder_name: string;
-  invitee_user_email: string;
-  inviter_user_email: string;
-  mount_permission: string;
-  created_at: string;
-  modified_at: string | null;
-  status: string;
-  perm: string;
-}
 
 /**
  * Hook to manage recent project group setting

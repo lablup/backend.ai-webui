@@ -112,5 +112,3 @@ export const AuditLogNodesPanelContent: React.FC<{
     />
   );
 };
-
-export default AuditLogNodesPanelContent;

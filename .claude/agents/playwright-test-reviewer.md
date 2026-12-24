@@ -33,7 +33,7 @@ Read each target test file fully.
 ### Step 2: Run the tests to see current state
 
 ```bash
-pnpm exec playwright test <file> --project=chromium 2>&1 | tail -30
+pnpm exec playwright test <file> --project='chromium*' 2>&1 | tail -30
 ```
 
 Note which tests pass, fail, or are skipped.
@@ -228,7 +228,7 @@ Do NOT:
 ### Step 6: Re-run tests to verify fixes didn't break anything
 
 ```bash
-pnpm exec playwright test <file> --project=chromium 2>&1 | tail -20
+pnpm exec playwright test <file> --project='chromium*' 2>&1 | tail -20
 ```
 
 If any previously passing tests now fail, revert the relevant fix and mark it as a warning instead.

@@ -7,7 +7,6 @@ import { App } from '../app-shim';
 import { Form, FormInstance } from '../form-engine';
 import { getTotpActivationErrorMessageKey } from '../helper/totpErrorType';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation, useTanQuery } from '../hooks/reactQueryAlias';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -16,6 +15,8 @@ import {
   BAIFlex,
   BAIText,
   BAITextInput,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 // PILOT-DECISION (p3-w3b): antd `QRCode` was the last antd RENDER in this
 // file. MAPPING.md §2 grades it **NONE** — neither Astryx core nor lab ships

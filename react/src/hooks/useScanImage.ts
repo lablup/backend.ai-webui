@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 import type { PayloadError } from 'relay-runtime';
 
-export interface ScanImageVariables {
+interface ScanImageVariables {
   canonical: string;
   architecture: string;
 }
@@ -62,7 +62,7 @@ export const useScanImage = () => {
 };
 
 /** The copy only this caller can word: the same failure means different things. */
-export interface ScanImageErrorMessages {
+interface ScanImageErrorMessages {
   /** `image_read_not-found`: the registry has no such tag for the architecture. */
   notFound: string;
   /** 403 — naming the operation the caller was actually attempting. */

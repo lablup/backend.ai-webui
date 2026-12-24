@@ -11,7 +11,6 @@ import {
 } from '../helper/announcement';
 import { useCurrentDomain } from '../hooks';
 import { useScopedAppConfig } from '../hooks/useAppConfig';
-import BAICodeEditor from './BAICodeEditor';
 import BAIFormItem from './BAIFormItem';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -28,6 +27,7 @@ import {
   useBAILogger,
   useErrorMessageResolver,
   BAITextInput,
+  BAICodeEditor,
 } from 'backend.ai-ui';
 import { Ellipsis } from 'lucide-react';
 import { Suspense, useRef, useState } from 'react';

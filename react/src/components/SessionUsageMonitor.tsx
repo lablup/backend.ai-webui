@@ -3,15 +3,18 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionUsageMonitorFragment$key } from '../__generated__/SessionUsageMonitorFragment.graphql';
-import { convertToBinaryUnit, convertToDecimalUnit } from '../helper';
 import { ResourceSlotName, useResourceSlotsDetails } from '../hooks/backendai';
 import { useSessionLiveStat } from '../hooks/useSessionNodeLiveStat';
 import SimpleProgressWithLabel from './SimpleProgressWithLabel';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
-import { filterOutEmpty, BAIFlex } from 'backend.ai-ui';
+import {
+  filterOutEmpty,
+  BAIFlex,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 // PILOT-DECISION (ticket 17): the interface no longer extends antd
@@ -28,6 +31,7 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
   size = 'default',
   displayTarget = 'current',
 }) => {
+  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
   const sessionNode = useFragment(
@@ -48,28 +52,24 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
   const resourceSlotNames = _.keysIn(occupiedSlots);
 
   // to display util first, mem second
-  const sortedLiveStat = useMemo(
-    () =>
-      Object.keys(liveStat)
-        .sort((a, b) => {
-          const aUtil = a.includes('_util');
-          const bUtil = b.includes('_util');
-          const aMem = a.includes('_mem');
-          const bMem = b.includes('_mem');
+  const sortedLiveStat = Object.keys(liveStat)
+    .sort((a, b) => {
+      const aUtil = a.includes('_util');
+      const bUtil = b.includes('_util');
+      const aMem = a.includes('_mem');
+      const bMem = b.includes('_mem');
 
-          if (aUtil && !bUtil) return -1;
-          if (!aUtil && bUtil) return 1;
-          if (aMem && !bMem) return -1;
-          if (!aMem && bMem) return 1;
+      if (aUtil && !bUtil) return -1;
+      if (!aUtil && bUtil) return 1;
+      if (aMem && !bMem) return -1;
+      if (!aMem && bMem) return 1;
 
-          return 0;
-        })
-        .reduce((acc: { [key: string]: any }, key) => {
-          acc[key] = liveStat[key];
-          return acc;
-        }, {}),
-    [liveStat],
-  );
+      return 0;
+    })
+    .reduce((acc: { [key: string]: any }, key) => {
+      acc[key] = liveStat[key];
+      return acc;
+    }, {});
 
   const displayTargetName =
     displayTarget === 'current'

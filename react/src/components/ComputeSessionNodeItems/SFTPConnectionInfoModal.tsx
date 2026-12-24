@@ -4,16 +4,16 @@
  */
 import { SFTPConnectionInfoModalFragment$key } from '../../__generated__/SFTPConnectionInfoModalFragment.graphql';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Heading } from '@lablup/ui-common/Heading';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation, Trans } from 'react-i18next';
@@ -110,13 +110,15 @@ const SFTPConnectionInfoModal: React.FC<SFTPConnectionInfoModalProps> = ({
           columns="single"
           label={{ position: 'start', width: 60 }}
         >
-          <MetadataListItem label={t('session.User')}>work</MetadataListItem>
-          <MetadataListItem label={t('session.Host')}>
+          <BAIMetadataListItem label={t('session.User')}>
+            work
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.Host')}>
             {displayHost}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.Port')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.Port')}>
             {displayPorts}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIFlex
           direction="column"

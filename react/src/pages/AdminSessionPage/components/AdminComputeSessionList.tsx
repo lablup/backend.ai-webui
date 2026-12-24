@@ -3,9 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  AdminComputeSessionListQuery,
+  AdminComputeSessionListQuery as AdminComputeSessionListQueryType,
   AdminComputeSessionListQuery$data,
-  AdminComputeSessionListQuery$variables,
 } from '../../../__generated__/AdminComputeSessionListQuery.graphql';
 import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
@@ -21,7 +20,6 @@ import { ExtractResultValue } from '../../../helper/resultTypes';
 import { buildSessionExportFilter } from '../../../helper/sessionExportFilter';
 import { useWebUINavigate } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
 import WebMCPSessionListTools from '../../ComputeSessionListPage/components/WebMCPSessionListTools';
@@ -37,7 +35,6 @@ import {
   BAITabCountBadge,
   filterOutEmpty,
   filterOutNullAndUndefined,
-  INITIAL_FETCH_KEY,
   mergeFilterValues,
   useBAILogger,
   useFetchKey,
@@ -46,10 +43,19 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { LayoutGridIcon, PowerOffIcon, TableIcon } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import {
+  parseAsString,
+  parseAsStringLiteral,
+  type inferParserType,
+} from 'nuqs';
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 const typeFilterValues = [
@@ -83,7 +89,138 @@ const COUNT_FILTERS = {
   system: `${NOT_FINISHED_FILTER} & type == "system"`,
 };
 
-const AdminComputeSessionList = () => {
+export const AdminComputeSessionListQuery = graphql`
+  query AdminComputeSessionListQuery(
+    $first: Int = 20
+    $offset: Int = 0
+    $filter: String
+    $order: String
+    $filterForAllCount: String
+    $filterForInteractiveCount: String
+    $filterForInferenceCount: String
+    $filterForBatchCount: String
+    $filterForSystemCount: String
+  ) {
+    computeSessionNodeResult: compute_session_nodes(
+      first: $first
+      offset: $offset
+      filter: $filter
+      order: $order
+    ) @catch(to: RESULT) {
+      edges @required(action: THROW) {
+        node @required(action: THROW) {
+          id @required(action: THROW)
+          name @required(action: THROW)
+          ...SessionNodesFragment
+          ...TerminateSessionModalFragment
+          ...WebMCPSessionListToolsFragment
+        }
+      }
+      count
+    }
+    all: compute_session_nodes(
+      first: 0
+      offset: 0
+      filter: $filterForAllCount
+    ) {
+      count
+    }
+    interactive: compute_session_nodes(
+      first: 0
+      offset: 0
+      filter: $filterForInteractiveCount
+    ) {
+      count
+    }
+    inference: compute_session_nodes(
+      first: 0
+      offset: 0
+      filter: $filterForInferenceCount
+    ) {
+      count
+    }
+    batch: compute_session_nodes(
+      first: 0
+      offset: 0
+      filter: $filterForBatchCount
+    ) {
+      count
+    }
+    system: compute_session_nodes(
+      first: 0
+      offset: 0
+      filter: $filterForSystemCount
+    ) {
+      count
+    }
+  }
+`;
+
+export const ADMIN_SESSION_LIST_DEFAULT_PAGE_SIZE = 10;
+
+export const adminSessionListParsers = {
+  order: parseAsStringLiteral(availableSessionSorterValues),
+  filter: parseAsString.withDefault(''),
+  type: parseAsStringLiteral(typeFilterValues).withDefault('all'),
+  statusCategory: parseAsStringLiteral(['running', 'finished']).withDefault(
+    'running',
+  ),
+  view: parseAsStringLiteral(['table', 'grid']).withDefault('table'),
+};
+
+export type AdminComputeSessionListState = {
+  queryParams: inferParserType<typeof adminSessionListParsers>;
+  tablePaginationOption: { current: number; pageSize: number };
+};
+
+const statusFilterOf = (
+  statusCategory: AdminComputeSessionListState['queryParams']['statusCategory'],
+) =>
+  statusCategory === 'running'
+    ? NOT_FINISHED_FILTER
+    : 'status == "TERMINATED" | status == "CANCELLED"';
+
+const typeFilterOf = (type: TypeFilterType) =>
+  type === 'all' ? undefined : `type == "${type}"`;
+
+// scopeId is intentionally omitted so superadmin sees all sessions across all projects/domains
+export const adminComputeSessionListVariablesOf = ({
+  queryParams,
+  tablePaginationOption: { current, pageSize },
+}: AdminComputeSessionListState): AdminComputeSessionListQueryType['variables'] => ({
+  offset: current > 1 ? (current - 1) * pageSize : 0,
+  first: pageSize,
+  filter: mergeFilterValues([
+    statusFilterOf(queryParams.statusCategory),
+    queryParams.filter,
+    typeFilterOf(queryParams.type),
+  ]),
+  order: queryParams.order || '-created_at',
+  filterForAllCount: COUNT_FILTERS.all,
+  filterForInteractiveCount: COUNT_FILTERS.interactive,
+  filterForInferenceCount: COUNT_FILTERS.inference,
+  filterForBatchCount: COUNT_FILTERS.batch,
+  filterForSystemCount: COUNT_FILTERS.system,
+});
+
+interface AdminComputeSessionListProps {
+  queryRef: PreloadedQuery<AdminComputeSessionListQueryType>;
+  listState: AdminComputeSessionListState;
+  onReload: (
+    listState: AdminComputeSessionListState,
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
+  onChangeView: (
+    view: AdminComputeSessionListState['queryParams']['view'],
+  ) => void;
+}
+
+const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
+  queryRef,
+  listState,
+  onReload,
+  onChangeView,
+}) => {
   'use memo';
 
   const userRole = useCurrentUserRole();
@@ -107,33 +244,19 @@ const AdminComputeSessionList = () => {
 
   const { supportedFields, exportCSV } = useCSVExport('sessions');
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableSessionSorterValues),
-      filter: parseAsString.withDefault(''),
-      type: parseAsStringLiteral(typeFilterValues).withDefault('all'),
-      statusCategory: parseAsStringLiteral(['running', 'finished']).withDefault(
-        'running',
-      ),
-      view: parseAsStringLiteral(['table', 'grid']).withDefault('table'),
-    },
-    {
-      history: 'replace',
-    },
-  );
+  const { queryParams, tablePaginationOption } = listState;
 
   // `view` is page-level state, not per-tab — excluded from the snapshots
   // and re-applied on tab change so switching tabs cannot flip the mode.
-  const queryMapRef = useRef({
+  const queryMapRef = useRef<
+    Record<
+      string,
+      {
+        queryParams: Omit<AdminComputeSessionListState['queryParams'], 'view'>;
+        tablePaginationOption: AdminComputeSessionListState['tablePaginationOption'];
+      }
+    >
+  >({
     [queryParams.type]: {
       queryParams: _.omit(queryParams, ['view']),
       tablePaginationOption,
@@ -147,35 +270,11 @@ const AdminComputeSessionList = () => {
     };
   }, [queryParams, tablePaginationOption]);
 
-  const typeFilter =
-    queryParams.type === 'all' || queryParams.type === undefined
-      ? undefined
-      : `type == "${queryParams.type}"`;
-
-  const statusFilter =
-    queryParams.statusCategory === 'running' ||
-    queryParams.statusCategory === undefined
-      ? NOT_FINISHED_FILTER
-      : 'status == "TERMINATED" | status == "CANCELLED"';
-
   const isNotRunningCategory = (status?: string | null) => {
     return status === 'TERMINATED' || status === 'CANCELLED';
   };
 
   const [fetchKey, updateFetchKey] = useFetchKey();
-
-  // scopeId is intentionally omitted so superadmin sees all sessions across all projects/domains
-  const queryVariables: AdminComputeSessionListQuery$variables = {
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.first,
-    filter: mergeFilterValues([statusFilter, queryParams.filter, typeFilter]),
-    order: queryParams.order || '-created_at',
-    filterForAllCount: COUNT_FILTERS.all,
-    filterForInteractiveCount: COUNT_FILTERS.interactive,
-    filterForInferenceCount: COUNT_FILTERS.inference,
-    filterForBatchCount: COUNT_FILTERS.batch,
-    filterForSystemCount: COUNT_FILTERS.system,
-  };
 
   // The grid's legacy compute_session_list has no `project_id` queryfilter
   // field — lift the filter UI's project condition to the query's group_id
@@ -185,92 +284,21 @@ const AdminComputeSessionList = () => {
   const { projectId: gridProjectId, remainder: gridUserFilter } =
     liftProjectPredicate(queryParams.filter ?? '');
   const gridFilter = mergeFilterValues([
-    statusFilter,
+    statusFilterOf(queryParams.statusCategory),
     gridUserFilter,
-    typeFilter,
+    typeFilterOf(queryParams.type),
   ]);
 
-  const deferredQueryVariables = useDeferredValue(queryVariables);
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const queryRef = useLazyLoadQuery<AdminComputeSessionListQuery>(
-    graphql`
-      query AdminComputeSessionListQuery(
-        $first: Int = 20
-        $offset: Int = 0
-        $filter: String
-        $order: String
-        $filterForAllCount: String
-        $filterForInteractiveCount: String
-        $filterForInferenceCount: String
-        $filterForBatchCount: String
-        $filterForSystemCount: String
-      ) {
-        computeSessionNodeResult: compute_session_nodes(
-          first: $first
-          offset: $offset
-          filter: $filter
-          order: $order
-        ) @catch(to: RESULT) {
-          edges @required(action: THROW) {
-            node @required(action: THROW) {
-              id @required(action: THROW)
-              name @required(action: THROW)
-              ...SessionNodesFragment
-              ...TerminateSessionModalFragment
-              ...WebMCPSessionListToolsFragment
-            }
-          }
-          count
-        }
-        all: compute_session_nodes(
-          first: 0
-          offset: 0
-          filter: $filterForAllCount
-        ) {
-          count
-        }
-        interactive: compute_session_nodes(
-          first: 0
-          offset: 0
-          filter: $filterForInteractiveCount
-        ) {
-          count
-        }
-        inference: compute_session_nodes(
-          first: 0
-          offset: 0
-          filter: $filterForInferenceCount
-        ) {
-          count
-        }
-        batch: compute_session_nodes(
-          first: 0
-          offset: 0
-          filter: $filterForBatchCount
-        ) {
-          count
-        }
-        system: compute_session_nodes(
-          first: 0
-          offset: 0
-          filter: $filterForSystemCount
-        ) {
-          count
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+  const data = usePreloadedQuery<AdminComputeSessionListQueryType>(
+    AdminComputeSessionListQuery,
+    deferredQueryRef,
   );
 
-  const { computeSessionNodeResult, ...sessionCounts } = queryRef;
+  const { computeSessionNodeResult, ...sessionCounts } = data;
   const compute_session_nodes = computeSessionNodeResult.ok
     ? computeSessionNodeResult.value
     : null;
@@ -296,21 +324,18 @@ const AdminComputeSessionList = () => {
       <BAITabs
         activeKey={queryParams.type}
         onChange={(key) => {
-          const storedQuery = queryMapRef.current[key] || {
-            queryParams: {
-              statusCategory: 'running',
-            },
+          const storedQuery = queryMapRef.current[key] ?? {
+            queryParams: { order: null, filter: '', statusCategory: 'running' },
+            tablePaginationOption: { ...tablePaginationOption, current: 1 },
           };
-          // Set to null first to reset to default values
-          setQueryParams(null);
-          setQueryParams({
-            ...storedQuery.queryParams,
-            type: key as TypeFilterType,
-            view: queryParams.view,
+          onReload({
+            queryParams: {
+              ...storedQuery.queryParams,
+              type: key as TypeFilterType,
+              view: queryParams.view,
+            },
+            tablePaginationOption: storedQuery.tablePaginationOption,
           });
-          setTablePaginationOption(
-            storedQuery.tablePaginationOption || { current: 1 },
-          );
           setSelectedSessionList([]);
         }}
         items={_.map(
@@ -350,10 +375,16 @@ const AdminComputeSessionList = () => {
             <BAISegmentedControl
               value={queryParams.statusCategory}
               onChange={(value) => {
-                setQueryParams({
-                  statusCategory: value as typeof queryParams.statusCategory,
+                onReload({
+                  queryParams: {
+                    ...queryParams,
+                    statusCategory: value as typeof queryParams.statusCategory,
+                  },
+                  tablePaginationOption: {
+                    ...tablePaginationOption,
+                    current: 1,
+                  },
                 });
-                setTablePaginationOption({ current: 1 });
                 setSelectedSessionList([]);
               }}
             >
@@ -494,8 +525,13 @@ const AdminComputeSessionList = () => {
               ])}
               value={queryParams.filter || undefined}
               onChange={(value) => {
-                setQueryParams({ filter: value || '' });
-                setTablePaginationOption({ current: 1 });
+                onReload({
+                  queryParams: { ...queryParams, filter: value || '' },
+                  tablePaginationOption: {
+                    ...tablePaginationOption,
+                    current: 1,
+                  },
+                });
                 setSelectedSessionList([]);
               }}
             />
@@ -521,9 +557,7 @@ const AdminComputeSessionList = () => {
               <BAISegmentedControl
                 aria-label={t('session.resourceGrid.ViewMode')}
                 value={queryParams.view}
-                onChange={(value) =>
-                  setQueryParams({ view: value as 'table' | 'grid' })
-                }
+                onChange={(value) => onChangeView(value as 'table' | 'grid')}
               >
                 <Tooltip content={t('session.resourceGrid.TableView')}>
                   <BAISegmentedControlItem
@@ -546,13 +580,11 @@ const AdminComputeSessionList = () => {
             <AutoUpdateFetchKeyButton
               settingId="admin-session-list"
               defaultAutoUpdateDelay={15_000}
-              loading={
-                deferredQueryVariables !== queryVariables ||
-                deferredFetchKey !== fetchKey
-              }
+              loading={isPending || deferredFetchKey !== fetchKey}
               value={fetchKey}
               onChange={(newFetchKey) => {
                 updateFetchKey(newFetchKey);
+                onReload(listState, { fetchPolicy: 'network-only' });
               }}
             />
           </BAIFlex>
@@ -563,13 +595,13 @@ const AdminComputeSessionList = () => {
           // refetch being held hidden until the next poll commit. The
           // fetchKey stays deferred so poll refreshes never flash.
           <Suspense
-            key={`${gridFilter ?? ''}:${gridProjectId ?? ''}:${queryVariables.order ?? ''}`}
+            key={`${gridFilter ?? ''}:${gridProjectId ?? ''}:${queryRef.variables.order ?? ''}`}
             fallback={<BAIResourceUnitGridSkeleton />}
           >
             <SessionResourceGrid
               filter={gridFilter}
               projectId={gridProjectId}
-              order={queryVariables.order ?? undefined}
+              order={queryRef.variables.order ?? undefined}
               fetchKey={deferredFetchKey}
               onClickSession={(sessionId) => {
                 const newSearchParams = new URLSearchParams(location.search);
@@ -593,7 +625,7 @@ const AdminComputeSessionList = () => {
               page={tablePaginationOption.current}
               pageSize={tablePaginationOption.pageSize}
               total={compute_session_nodes?.count}
-              pending={deferredQueryVariables !== queryVariables}
+              pending={isPending}
               viewParams={_.omit(queryParams, 'view')}
             />
             <SessionNodes
@@ -615,7 +647,7 @@ const AdminComputeSessionList = () => {
                   },
                 );
               }}
-              loading={deferredQueryVariables !== queryVariables}
+              loading={isPending}
               rowSelection={{
                 type: 'checkbox',
                 preserveSelectedRowKeys: true,
@@ -640,12 +672,18 @@ const AdminComputeSessionList = () => {
                 total: compute_session_nodes?.count ?? 0,
                 onChange: (current, pageSize) => {
                   if (_.isNumber(current) && _.isNumber(pageSize)) {
-                    setTablePaginationOption({ current, pageSize });
+                    onReload({
+                      queryParams,
+                      tablePaginationOption: { current, pageSize },
+                    });
                   }
                 },
               }}
               onChangeOrder={(order) => {
-                setQueryParams({ order });
+                onReload({
+                  queryParams: { ...queryParams, order: order ?? null },
+                  tablePaginationOption,
+                });
               }}
               tableSettings={{
                 columnOverrides: columnOverrides,

@@ -68,7 +68,7 @@ import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface DashboardPanelModalProps {
+interface DashboardPanelModalProps {
   open: boolean;
   onRequestClose: () => void;
   /** When set, the modal edits this panel instead of creating a new one. */

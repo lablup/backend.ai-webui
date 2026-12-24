@@ -73,6 +73,7 @@ const StoryProvider = ({
   scalingGroups?: Array<{ name: string }>;
   volumeInfo?: typeof sampleVolumeInfo;
 }) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- a new promise each render suspends again
   const clientPromise = useMemo(
     () => createMockClient(scalingGroups, volumeInfo),
     [scalingGroups, volumeInfo],
