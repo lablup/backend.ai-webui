@@ -114,15 +114,24 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           // affordances (leading icon, file name, `href` to the attachment)
           // in a smaller, list-friendly shape. The redundant `description`
           // (it repeated the file name) is dropped.
-          <Token
+          <BAIFlex
             key={`${message?.id}-${index}`}
-            label={filename}
-            description={
-              isDroppedForStorage ? t('chatui.AttachmentNotStored') : filename
-            }
-            icon={<PaperclipIcon size="1em" />}
-            href={hasPayload ? part?.url : undefined}
-          />
+            direction="column"
+            align={placement?.right ? 'end' : 'start'}
+            gap="xxs"
+          >
+            <Token
+              label={filename}
+              description={isDroppedForStorage ? undefined : filename}
+              icon={<PaperclipIcon size="1em" />}
+              href={hasPayload ? part?.url : undefined}
+            />
+            {isDroppedForStorage && (
+              <Text type="supporting" color="secondary">
+                {t('chatui.AttachmentNotStored')}
+              </Text>
+            )}
+          </BAIFlex>
         );
       })}
       <BAIFlex

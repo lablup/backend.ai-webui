@@ -527,7 +527,7 @@
     "DeploymentModels": "Modelli di {{name}}",
     "DropFileHere": "Rilascia il file qui",
     "History": "La storia",
-    "HistoryAttachmentsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Gli allegati non vengono più salvati nella cronologia delle chat.",
+    "HistoryAttachmentsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Alcuni allegati non vengono salvati nella cronologia delle chat.",
     "HistoryNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Le modifiche recenti a questa chat andranno perse dopo il ricaricamento.",
     "HistoryOlderChatsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Le chat meno recenti non vengono più salvate e andranno perse dopo il ricaricamento.",
     "NewChat": "Nuova chiacchierata",

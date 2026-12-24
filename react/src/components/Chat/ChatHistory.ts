@@ -80,87 +80,87 @@ function withoutInlinedAttachments(_key: string, value: unknown) {
 
 export function createLocalStorageCache<T>(
   cacheName: string,
-  // Ascending by recency (oldest first) — the eviction order once the quota is
-  // hit. Without it entries are evicted in Map insertion order.
+  // Ascending by recency (oldest first); Map insertion order without it.
   compareRecency?: (a: T, b: T) => number,
 ) {
   const cache = new Map<string, T>(
     JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
   );
-  // Sticky: once the quota has forced attachments out, retrying the full
-  // payload on every later write would only fail again.
-  let dropsAttachments = false;
-  // Entries that no longer fit the stored copy. They stay in the Map — the
-  // history sidebar must not lose conversations mid-session — and are only
-  // absent from the next reload.
-  const unpersistedKeys = new Set<string>();
 
-  const resetDegradation = () => {
-    unpersistedKeys.clear();
-    dropsAttachments = false;
-  };
-
-  const persistableEntries = () =>
-    Array.from(cache.entries()).filter(([key]) => !unpersistedKeys.has(key));
-
-  const write = (entries: Array<[string, T]>, stripAttachments: boolean) => {
-    const serialized = JSON.stringify(
-      entries,
-      stripAttachments ? withoutInlinedAttachments : undefined,
-    );
-    if (serialized.length > MAX_PERSISTED_CHARS) {
-      return false;
-    }
+  const write = (serialized: string) => {
+    if (serialized.length > MAX_PERSISTED_CHARS) return false;
     try {
       localStorage.setItem(cacheName, serialized);
       return true;
     } catch {
-      // QuotaExceededError (or a browser refusing storage entirely): the
-      // in-memory Map stays authoritative for the open conversation.
+      // QuotaExceededError, or a browser refusing storage entirely.
       return false;
     }
   };
 
-  // Degrades the persisted copy instead of throwing: full payload -> without
-  // inlined attachments -> leaving the least recently updated histories out.
+  // Degrades the stored copy instead of throwing. Text comes before
+  // attachments, and both are kept from the newest entry on, skipping the ones
+  // that do not fit. Every call starts over, so freed space is used again.
   const persist = (): CachePersistResult => {
-    const entries = persistableEntries();
+    const entries = Array.from(cache.entries());
+    const serialized = JSON.stringify(entries);
+    if (write(serialized)) return { status: 'ok', unpersistedKeys: [] };
 
-    if (!dropsAttachments && write(entries, false)) {
-      return { status: 'ok', unpersistedKeys: [] };
-    }
-
-    if (write(entries, true)) {
-      const status: CachePersistStatus = dropsAttachments
-        ? 'ok'
-        : 'attachments-dropped';
-      dropsAttachments = true;
-      return { status, unpersistedKeys: [] };
-    }
-    const wasDroppingAttachments = dropsAttachments;
-    dropsAttachments = true;
-
-    const dropOrder = entries.slice();
+    const newestFirst = entries
+      .map((entry) => ({
+        key: entry[0],
+        value: entry[1],
+        full: JSON.stringify(entry),
+        stripped: JSON.stringify(entry, withoutInlinedAttachments),
+      }))
+      .reverse();
     if (compareRecency) {
-      dropOrder.sort(([, a], [, b]) => compareRecency(a, b));
-    }
-    const dropped: string[] = [];
-    // Never drop the last entry — that is the conversation the user is in.
-    while (dropOrder.length > 1) {
-      const [key] = dropOrder.shift() as [string, T];
-      unpersistedKeys.add(key);
-      dropped.push(key);
-      if (write(persistableEntries(), true)) {
-        return { status: 'entries-unpersisted', unpersistedKeys: dropped };
-      }
+      newestFirst.sort((a, b) => compareRecency(b.value, a.value));
     }
 
-    // Nothing fits: keep the previously stored copy rather than wiping a still
-    // valid one, and take back the exclusions that bought nothing. Stripping
-    // only becomes sticky once a stripped write actually succeeded, or a later
-    // write that could hold the full payload would silently drop attachments.
-    dropped.forEach((key) => unpersistedKeys.delete(key));
-    dropsAttachments = wasDroppingAttachments;
+    // The newest entry is the conversation the user is in: without it the
+    // previously stored copy is worth more than a new one.
+    const minBudget = (newestFirst[0]?.stripped.length ?? 0) + 2;
+    let budget = MAX_PERSISTED_CHARS;
+    while (minBudget <= budget) {
+      const stored = new Map<string, string>();
+      let size = 1;
+      for (const { key, stripped } of newestFirst) {
+        if (size + stripped.length + 1 > budget) continue;
+        stored.set(key, stripped);
+        size += stripped.length + 1;
+      }
+      let isAttachmentDropped = false;
+      for (const { key, full, stripped } of newestFirst) {
+        const attachmentSize = full.length - stripped.length;
+        if (!stored.has(key) || attachmentSize === 0) continue;
+        if (size + attachmentSize > budget) {
+          isAttachmentDropped = true;
+          continue;
+        }
+        stored.set(key, full);
+        size += attachmentSize;
+      }
+
+      const keptEntries = entries.filter(([key]) => stored.has(key));
+      if (write(`[${keptEntries.map(([key]) => stored.get(key)).join(',')}]`)) {
+        const unpersistedKeys = entries
+          .map(([key]) => key)
+          .filter((key) => !stored.has(key));
+        return {
+          status: unpersistedKeys.length
+            ? 'entries-unpersisted'
+            : isAttachmentDropped
+              ? 'attachments-dropped'
+              : 'ok',
+          unpersistedKeys,
+        };
+      }
+      if (size <= minBudget) break;
+      // The browser has less room than the budget; how much is not readable.
+      budget = Math.max(minBudget, Math.floor(size * 0.75));
+    }
+
     return { status: 'failed', unpersistedKeys: [] };
   };
 
@@ -168,9 +168,6 @@ export function createLocalStorageCache<T>(
     cache,
     set(key: string, value: T) {
       cache.set(key, value);
-      // A resumed conversation must be able to re-enter the stored copy;
-      // eviction is by recency, so persist() drops an older one instead.
-      unpersistedKeys.delete(key);
 
       return persist();
     },
@@ -182,18 +179,11 @@ export function createLocalStorageCache<T>(
     },
     delete(key: string) {
       cache.delete(key);
-      unpersistedKeys.delete(key);
-      // Removing the last chat leaves nothing to degrade for, and `clear()` is
-      // not what the UI calls.
-      if (cache.size === 0) {
-        resetDegradation();
-      }
 
       return persist();
     },
     clear: () => {
       cache.clear();
-      resetDegradation();
       localStorage.removeItem(cacheName);
     },
     getAll() {
@@ -228,15 +218,15 @@ interface PersistReportContext {
   logger: BAILogger;
   message: MessageApi;
   t: TFunction;
-  // `logger` is silent in a production build, so the toast is the only signal
-  // the user gets — but persist() runs on every saved message, hence one toast
-  // per status transition.
-  lastReportedStatus: { current: CachePersistStatus };
 }
+
+// Every saved message reports, so the toast is raised only when the status
+// changes. It outlives the page, like the cache it describes.
+let lastReportedStatus: CachePersistStatus = 'ok';
 
 function reportPersistResult(
   result: CachePersistResult,
-  { logger, message, t, lastReportedStatus }: PersistReportContext,
+  { logger, message, t }: PersistReportContext,
 ) {
   switch (result.status) {
     case 'attachments-dropped':
@@ -258,10 +248,10 @@ function reportPersistResult(
   }
 
   const noticeKey = PERSIST_NOTICE_I18N_KEYS[result.status];
-  if (noticeKey && lastReportedStatus.current !== result.status) {
+  if (noticeKey && lastReportedStatus !== result.status) {
     message.warning(t(noticeKey));
   }
-  lastReportedStatus.current = result.status;
+  lastReportedStatus = result.status;
 }
 
 export function useHistory(id: string, provider: ChatProviderData) {
@@ -269,7 +259,6 @@ export function useHistory(id: string, provider: ChatProviderData) {
   const { logger } = useBAILogger();
   const { message } = App.useApp();
   const { t } = useTranslation();
-  const lastReportedStatus = useRef<CachePersistStatus>('ok');
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
   const webuiNavigate = useWebUINavigate();
@@ -287,7 +276,6 @@ export function useHistory(id: string, provider: ChatProviderData) {
       logger,
       message,
       t,
-      lastReportedStatus,
     });
     if (activeChatIdRef.current === id) {
       activeChatIdRef.current = undefined;
@@ -309,7 +297,6 @@ export function useHistory(id: string, provider: ChatProviderData) {
       logger,
       message,
       t,
-      lastReportedStatus,
     });
     if (select) {
       activeChatIdRef.current = mergedData.id;

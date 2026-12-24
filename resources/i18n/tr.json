@@ -527,7 +527,7 @@
     "DeploymentModels": "{{name}}'nin Modelleri",
     "DropFileHere": "Dosyayı buraya bırakın",
     "History": "Tarih",
-    "HistoryAttachmentsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Ekler artık sohbet geçmişine kaydedilmiyor.",
+    "HistoryAttachmentsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bazı ekler sohbet geçmişine kaydedilmiyor.",
     "HistoryNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bu sohbetteki son değişiklikler yeniden yüklendikten sonra kaybolacak.",
     "HistoryOlderChatsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Eski sohbetler artık kaydedilmiyor ve yeniden yüklendikten sonra kaybolacak.",
     "NewChat": "Yeni sohbet",

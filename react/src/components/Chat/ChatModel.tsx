@@ -5,6 +5,7 @@
 import type { AIAgent } from '../../hooks/useAIAgent';
 import { APICallError } from 'ai';
 import type { UIMessage } from 'ai';
+import * as _ from 'lodash-es';
 
 export interface ChatProviderData {
   basePath?: string;
@@ -129,14 +130,19 @@ export function getLatestUserMessage(messages: Array<ChatMessage>) {
 export function withoutStorageDroppedAttachments(
   messages: Array<ChatMessage>,
 ): Array<ChatMessage> {
-  return messages.map((message) =>
-    message.parts.some((part) => part.type === 'file' && part.url === '')
-      ? {
-          ...message,
-          parts: message.parts.filter(
-            (part) => !(part.type === 'file' && part.url === ''),
-          ),
-        }
-      : message,
-  );
+  return messages.map((message) => {
+    const [dropped, parts] = _.partition(
+      message.parts,
+      (part) => part.type === 'file' && part.url === '',
+    );
+    if (dropped.length === 0) return message;
+    return {
+      ...message,
+      // A provider can reject a message without content, and many reject two
+      // turns of the same role in a row, so the message is not left out.
+      parts: parts.length
+        ? parts
+        : [{ type: 'text', text: '[Attachment no longer available]' }],
+    };
+  });
 }

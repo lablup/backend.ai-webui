@@ -527,7 +527,7 @@
     "DeploymentModels": "Modelos de {{name}}",
     "DropFileHere": "Solte o arquivo aqui",
     "History": "História",
-    "HistoryAttachmentsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. Os anexos não são mais salvos no histórico de conversas.",
+    "HistoryAttachmentsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. Alguns anexos não são salvos no histórico de conversas.",
     "HistoryNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. As alterações recentes desta conversa serão perdidas após recarregar.",
     "HistoryOlderChatsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. As conversas mais antigas não são mais salvas e serão perdidas após recarregar.",
     "NewChat": "Novo chat",

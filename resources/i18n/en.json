@@ -514,7 +514,7 @@
     "DeploymentModels": "{{name}}'s Models",
     "DropFileHere": "Drop file here",
     "History": "History",
-    "HistoryAttachmentsNotStored": "The browser storage for chat history is full. Attachments are no longer saved with your chat history.",
+    "HistoryAttachmentsNotStored": "The browser storage for chat history is full. Some attachments are not saved with your chat history.",
     "HistoryNotStored": "The browser storage for chat history is full. Recent changes to this chat will be gone after a reload.",
     "HistoryOlderChatsNotStored": "The browser storage for chat history is full. Older chats are no longer saved and will be gone after a reload.",
     "NewChat": "New Chat",

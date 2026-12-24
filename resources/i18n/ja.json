@@ -527,7 +527,7 @@
     "DeploymentModels": "{{name}}のモデル",
     "DropFileHere": "ここにファイルをドロップします",
     "History": "歴史",
-    "HistoryAttachmentsNotStored": "チャット履歴用のブラウザストレージがいっぱいです。添付ファイルはチャット履歴に保存されなくなります。",
+    "HistoryAttachmentsNotStored": "チャット履歴用のブラウザストレージがいっぱいです。一部の添付ファイルはチャット履歴に保存されません。",
     "HistoryNotStored": "チャット履歴用のブラウザストレージがいっぱいです。このチャットの最近の変更は再読み込み後に失われます。",
     "HistoryOlderChatsNotStored": "チャット履歴用のブラウザストレージがいっぱいです。古いチャットは保存されなくなり、再読み込み後に失われます。",
     "NewChat": "新しいチャット",

@@ -87,6 +87,22 @@ describe('withoutStorageDroppedAttachments', () => {
     expect(messages[0].parts).toHaveLength(3);
   });
 
+  it('keeps an attachment-only message with a text in place of the attachment', () => {
+    const [result] = withoutStorageDroppedAttachments([
+      {
+        id: 'm1',
+        role: 'user',
+        parts: [
+          { type: 'file', mediaType: 'image/png', filename: 'a.png', url: '' },
+        ],
+      },
+    ]);
+
+    expect(result.parts).toEqual([
+      { type: 'text', text: '[Attachment no longer available]' },
+    ]);
+  });
+
   it('returns messages without placeholders unchanged', () => {
     const message: ChatMessage = {
       id: 'm2',

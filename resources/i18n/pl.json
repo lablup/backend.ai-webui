@@ -527,7 +527,7 @@
     "DeploymentModels": "Modele użytkownika {{name}}",
     "DropFileHere": "Upuść plik tutaj",
     "History": "Historia",
-    "HistoryAttachmentsNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Załączniki nie są już zapisywane w historii czatu.",
+    "HistoryAttachmentsNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Niektóre załączniki nie są zapisywane w historii czatu.",
     "HistoryNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Ostatnie zmiany w tym czacie znikną po ponownym załadowaniu.",
     "HistoryOlderChatsNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Starsze czaty nie są już zapisywane i znikną po ponownym załadowaniu.",
     "NewChat": "Nowy czat",

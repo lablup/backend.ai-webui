@@ -527,7 +527,7 @@
     "DeploymentModels": "Modelle von {{name}}",
     "DropFileHere": "Datei hier ablegen",
     "History": "Geschichte",
-    "HistoryAttachmentsNotStored": "Der Browser-Speicher für den Chat-Verlauf ist voll. Anhänge werden nicht mehr im Chat-Verlauf gespeichert.",
+    "HistoryAttachmentsNotStored": "Der Browser-Speicher für den Chat-Verlauf ist voll. Einige Anhänge werden nicht im Chat-Verlauf gespeichert.",
     "HistoryNotStored": "Der Browser-Speicher für den Chat-Verlauf ist voll. Die letzten Änderungen an diesem Chat sind nach dem Neuladen verschwunden.",
     "HistoryOlderChatsNotStored": "Der Browser-Speicher für den Chat-Verlauf ist voll. Ältere Chats werden nicht mehr gespeichert und sind nach dem Neuladen verschwunden.",
     "NewChat": "Neuer Chat",

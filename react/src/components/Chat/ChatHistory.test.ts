@@ -290,6 +290,66 @@ describe('createLocalStorageCache persistence', () => {
     expect(cache.getAll().map(({ id }) => id)).toEqual(['old', 'mid', 'new']);
   });
 
+  it('leaves out only the attachment that does not fit', () => {
+    const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
+    cache.set('old', entry('2026-01-01T00:00:00.000Z'));
+
+    const result = cache.set(
+      'new',
+      entry('2026-01-02T00:00:00.000Z', 2_100_000),
+    );
+
+    expect(result.status).toBe('attachments-dropped');
+    const stored = new Map<string, Entry>(
+      JSON.parse(lastWrittenValue(setItem)),
+    );
+    expect(stored.get('old')?.parts[1].url).toContain('data:image/png');
+    expect(stored.get('new')?.parts[1].url).toBe('');
+  });
+
+  it('leaves out an oversized entry rather than the smaller ones around it', () => {
+    const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
+    const oversized: Entry = {
+      updatedAt: '2026-01-02T00:00:00.000Z',
+      parts: [{ type: 'text', text: 'A'.repeat(2_100_000) }],
+    };
+    cache.set('small', entry('2026-01-01T00:00:00.000Z'));
+    expect(cache.set('oversized', oversized).status).toBe('failed');
+
+    expect(cache.set('new', entry('2026-01-03T00:00:00.000Z'))).toEqual({
+      status: 'entries-unpersisted',
+      unpersistedKeys: ['oversized'],
+    });
+    expect(
+      JSON.parse(lastWrittenValue(setItem)).map(([key]: [string]) => key),
+    ).toEqual(['small', 'new']);
+  });
+
+  it('stores left-out entries and attachments again once a delete makes room', () => {
+    const cache = createLocalStorageCache<Entry>('test.cache', oldestFirst);
+    const text = (updatedAt: string): Entry => ({
+      updatedAt,
+      parts: [{ type: 'text', text: 'A'.repeat(900_000) }],
+    });
+    cache.set('image', entry('2026-01-01T00:00:00.000Z', 300_000));
+    cache.set('b', text('2026-01-02T00:00:00.000Z'));
+    expect(cache.set('c', text('2026-01-03T00:00:00.000Z')).status).toBe(
+      'attachments-dropped',
+    );
+    expect(cache.set('d', text('2026-01-04T00:00:00.000Z'))).toEqual({
+      status: 'entries-unpersisted',
+      unpersistedKeys: ['b'],
+    });
+
+    cache.delete('d');
+    expect(cache.delete('c')).toEqual({ status: 'ok', unpersistedKeys: [] });
+    const stored = new Map<string, Entry>(
+      JSON.parse(lastWrittenValue(setItem)),
+    );
+    expect(Array.from(stored.keys())).toEqual(['image', 'b']);
+    expect(stored.get('image')?.parts[1].url).toContain('data:image/png');
+  });
+
   it('never throws out of set(), and keeps the stored copy when nothing fits', () => {
     setItem.mockImplementation(() => {
       throw quotaError();

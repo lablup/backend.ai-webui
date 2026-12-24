@@ -527,7 +527,7 @@
     "DeploymentModels": "{{name}}的模型",
     "DropFileHere": "將文件拖放到此處",
     "History": "历史",
-    "HistoryAttachmentsNotStored": "聊天記錄的瀏覽器儲存空間已滿。附件將不再儲存至聊天記錄中。",
+    "HistoryAttachmentsNotStored": "聊天記錄的瀏覽器儲存空間已滿。部分附件不會儲存至聊天記錄中。",
     "HistoryNotStored": "聊天記錄的瀏覽器儲存空間已滿。此聊天的最近變更將在重新載入後遺失。",
     "HistoryOlderChatsNotStored": "聊天記錄的瀏覽器儲存空間已滿。較早的聊天將不再儲存，重新載入後會遺失。",
     "NewChat": "新聊天",
