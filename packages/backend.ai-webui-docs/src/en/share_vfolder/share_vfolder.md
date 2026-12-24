@@ -62,17 +62,11 @@ invitations can be accepted or declined.
 
 ![=520px](../images/invitation_accept.webp)
 
-Go to the Data page and check that the `tests` folder is displayed in
-the list. The switch on the Data page has three options: **All** (default),
-**Current Project**, and **My Project**. A folder shared with you is listed
-under **All** and **My Project**, not under **Current Project**. A folder shared
-with the current project is listed under **All** and **Current Project**. If you
-don't see the `tests` folder on the list, try refreshing your browser page.
-Since you have accepted the invitation, you can now view the contents of User
-A's `tests` folder in User B account. The **Invited** label in the **Project**
-column marks a folder shared from another project. To see User A's email
-address, click the share button next to the folder and check **Owner** in the
-**Shared Folder Permission** modal.
+Go to the Data page and check that `tests` appears in the list. The Data page
+list is divided into **All**, **Current Project**, and **My Project**.
+Project-shared folders appear under **Current Project**, and folders shared
+with an individual user appear under **My Project**. Since User B accepted the
+invitation, the shared `tests` folder appears on the Data page.
 
 ![](../images/test_vfolder_listed_in_B.webp)
 
@@ -143,11 +137,6 @@ If access to a shared folder is no longer needed as an invitee, click the share
 button next to the folder in the folder list to open the Shared Folder
 Permission modal. In the permission table, click the leave icon in the
 **Controls** column to leave the shared folder. A confirmation dialog will
-appear before the action is completed. If the folder is also shared with the
-current project, you leave your own share under **My Project** and the project's
-share under **Current Project**; under **All**, you leave the project's share if
-you have permission to, and otherwise your own. Leaving the project's share
-requires permission and removes the folder for all members of the project. To
-give up only your own access, select **My Project** first.
+appear before the action is completed.
 
 ![=650px](../images/leave_shared_folder.webp)
