@@ -170,15 +170,10 @@ function readRemote() {
   if (tags.length === 0 || archives.size === 0) {
     throw new Error("origin returned no release tags or no docs-archive branches");
   }
-  const languages = new Map();
   return {
     tags,
     archives,
-    findPdfs: async (tag) => {
-      const sha = archives.get(/^v(\d+\.\d+)/.exec(tag)[1]);
-      if (!languages.has(sha)) languages.set(sha, readLanguages(sha));
-      return findPdfs(tag, await languages.get(sha));
-    },
+    findPdfs: async (tag) => findPdfs(tag, await readLanguages(tag)),
   };
 }
 
@@ -198,12 +193,13 @@ async function request(url, accepted, { fetch = globalThis.fetch, retryMs = 5_00
   throw new Error(`could not read ${url}: ${reason}`);
 }
 
-/** The languages an archive was written in; `main` may have gained others. */
-async function readLanguages(sha) {
-  const response = await request(`${RAW_BASE_URL}/${sha}/src/book.config.yaml`, [200]);
+/** The languages a release was built in; its branch and `main` may have gained others. */
+async function readLanguages(tag) {
+  const url = `${RAW_BASE_URL}/${tag}/${DOCS_PATH}/src/book.config.yaml`;
+  const response = await request(url, [200]);
   const { languages } = parseDocument(await response.text()).toJS();
   if (!Array.isArray(languages) || languages.length === 0) {
-    throw new Error(`the archive at ${sha} lists no languages`);
+    throw new Error(`${tag} lists no languages`);
   }
   return languages;
 }

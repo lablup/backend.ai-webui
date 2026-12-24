@@ -116,7 +116,7 @@ release tags and the `docs-archive/<minor>` branches:
 - The highest such release is the latest version,
   whatever `latest: true` says in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows, and links the PDFs of, its newest patch that has PDFs in
-  every language of its archive. A new patch therefore appears after `package.yml` has
+  every language it was built in. A new patch therefore appears after `package.yml` has
   attached them.
 
 `docs-site-sync.yml` runs after each release's `package.yml`, every six hours,

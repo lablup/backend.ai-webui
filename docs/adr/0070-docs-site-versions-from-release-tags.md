@@ -61,7 +61,7 @@ flowchart LR
 | stable release | A stable tag whose GitHub Release has a PDF in at least one language. `package.yml` attaches PDFs only after a release is published, so a tag without a published release does not count. The prerelease flag of a GitHub Release is not read; the form of the tag decides. |
 | added minor    | A minor that is newer than every listed one and has both a stable release and an archive branch. The command inserts it below `next`, newest first.                                                                                                                         |
 | `latest`       | The highest minor in the list that has both a stable release and an archive branch. A `latest: true` committed on `main` does not change the result, and `next` is never latest.                                                                                            |
-| `pdfTag`       | The newest stable tag of the minor whose PDFs exist in every language that its archive's `book.config.yaml` lists. A minor without such a tag gets no `pdfTag` and renders no PDF card.                                                                                     |
+| `pdfTag`       | The newest stable tag of the minor whose PDFs exist in every language that the `book.config.yaml` of that tag lists. A minor without such a tag gets no `pdfTag` and renders no PDF card.                                                                                   |
 
 ### 2. The committed list holds no release data
 

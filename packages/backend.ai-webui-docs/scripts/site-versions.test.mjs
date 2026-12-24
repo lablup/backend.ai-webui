@@ -208,7 +208,7 @@ test("next is never latest, even when it is committed so", async () => {
   assert.deepEqual(await latestOf(listed, TAGS, ARCHIVES.filter((a) => a !== "26.10")), ["26.9"]);
 });
 
-test("a release needs PDFs only in the languages of its archive", async () => {
+test("a release needs PDFs only in the languages it was built in", async () => {
   const exists = async (url) => /_(en|ko)\.pdf$/.test(url);
   assert.equal(await findPdfs("v26.9.0", ["en", "ko"], exists), "all");
   assert.equal(await findPdfs("v26.9.0", ["en", "ko", "zh"], exists), "some");

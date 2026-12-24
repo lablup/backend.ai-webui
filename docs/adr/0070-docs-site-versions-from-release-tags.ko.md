@@ -61,7 +61,7 @@ flowchart LR
 | 안정 release   | GitHub Release에 적어도 한 언어의 PDF가 있는 안정 tag다. `package.yml`은 release가 게시된 뒤에만 PDF를 붙이므로, 게시된 release가 없는 tag는 세지 않는다. GitHub Release의 prerelease 표시는 읽지 않으며, tag의 모양이 정한다. |
 | 추가되는 minor | 나열된 모든 minor보다 새것이고 안정 release와 archive branch가 둘 다 있는 minor다. 명령은 이것을 `next` 아래에 최신 순으로 넣는다.                                                                                             |
 | `latest`       | 목록에서 안정 release와 archive branch가 둘 다 있는 가장 높은 minor다. `main`에 commit된 `latest: true`는 결과를 바꾸지 않으며, `next`는 latest가 되지 않는다.                                                                 |
-| `pdfTag`       | 그 minor의 안정 tag 가운데 그 archive의 `book.config.yaml`에 적힌 모든 언어로 PDF가 있는 가장 새 tag다. 그런 tag가 없는 minor는 `pdfTag`를 받지 않고 PDF card를 렌더하지 않는다.                                               |
+| `pdfTag`       | 그 minor의 안정 tag 가운데 그 tag의 `book.config.yaml`에 적힌 모든 언어로 PDF가 있는 가장 새 tag다. 그런 tag가 없는 minor는 `pdfTag`를 받지 않고 PDF card를 렌더하지 않는다.                                                   |
 
 ### 2. commit된 목록은 release 정보를 담지 않는다
 
