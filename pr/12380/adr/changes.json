@@ -1,0 +1,42 @@
+{
+  "base": "chore/cherry-pick-12225-26.10",
+  "head": "fix/gh-12227-http-launcher-stoken-26.10",
+  "baseSha": "498b52cf1bdaf9bfa4aed5422a25ca1a4569170e",
+  "headSha": "0565347580ae98334f66d426cff4e23ee3444cde",
+  "adrs": [
+    {
+      "id": "0057",
+      "status": "modified",
+      "title": "Launcher route token removal from the URL",
+      "files": {
+        "en": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0057-launcher-route-token-removal-from-the-url.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0065",
+      "status": "added",
+      "title": "Launcher token storage on http pages",
+      "files": {
+        "en": {
+          "path": "adr/0065-launcher-token-storage-on-http-pages.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0065-launcher-token-storage-on-http-pages.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
