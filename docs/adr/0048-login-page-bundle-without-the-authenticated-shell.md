@@ -2,7 +2,7 @@
 
 > [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) replaces the trigger table of Decision section 2: `preloadAfterSignIn` runs only from `connectViaGQL`'s `onManagerSupported`, after the manager version check of a sign-in passes, and no longer at a keystroke, a submit, a live session or an sToken. The **Preload set**, **Login routes without the shell** and **Handoff** items stay in force.
 >
-> [ADR 0069](0069-route-code-preloading.md) changes the **Preload set** item of Decision section 2: the page the URL asks for is preloaded, and `DashboardPage` only when the URL names no page with a `preload`.
+> [ADR 0069](0069-route-code-preloading.md) changes the **Preload set** item of Decision section 2: the page the URL asks for is preloaded, and `DashboardPage` only when the URL is the dashboard or redirects to it.
 
 ## Summary
 

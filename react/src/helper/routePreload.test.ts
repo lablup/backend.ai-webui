@@ -60,7 +60,7 @@ afterEach(() => {
 
 describe('preloadRoute', () => {
   it('loads the code of the matched page only', () => {
-    expect(preloadRoute('/project/default/session?type=batch')).toBe(true);
+    preloadRoute('/project/default/session?type=batch');
     expect(loaded).toEqual(['session']);
   });
 
@@ -69,15 +69,16 @@ describe('preloadRoute', () => {
     expect(loaded).toEqual(['data']);
   });
 
-  it('reports a route without a preload and an unknown path', () => {
-    expect(preloadRoute('/project/default/plain')).toBe(false);
-    expect(preloadRoute('/nowhere')).toBe(false);
+  it('loads nothing for a route without a preload and an unknown path', () => {
+    preloadRoute('/project/default/plain');
+    preloadRoute('/nowhere');
     expect(loaded).toEqual([]);
   });
 
   it('does not raise a failed download', async () => {
-    expect(preloadRoute('/project/default/broken')).toBe(true);
+    preloadRoute('/project/default/broken');
     await vi.runAllTimersAsync();
+    expect(loaded).toEqual(['broken']);
   });
 });
 

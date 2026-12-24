@@ -38,14 +38,9 @@ const runPreload = async (handle: PreloadRouteHandle): Promise<boolean> => {
   }
 };
 
-/**
- * Starts downloading the code of the page at `to`. Returns whether the route
- * declares a preload.
- */
-export const preloadRoute = (to: To): boolean => {
-  const handles = preloadHandlesOf(to);
-  handles.forEach(runPreload);
-  return handles.length > 0;
+/** Starts downloading the code of the page at `to`, if its route declares a preload. */
+export const preloadRoute = (to: To) => {
+  preloadHandlesOf(to).forEach(runPreload);
 };
 
 const isOffline = () => navigator.onLine === false;

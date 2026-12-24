@@ -252,16 +252,19 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     // Redirect to first available menu when accessing root path
     index: true,
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   {
     //for electron dev mode
     path: '/build/electron-app/app/index.html',
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   {
     //for electron prod mode
     path: '/app/index.html',
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   // --- New scope-aware subtrees ---
   // Project scope subtree: `/project/:projectName/*` (general user menu) plus
@@ -274,7 +277,11 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     children: [
       // Bare `/project/:name` -> first available general menu item within
       // this project (same behavior as the root `/` index).
-      { index: true, Component: DefaultMenuRedirect },
+      {
+        index: true,
+        Component: DefaultMenuRedirect,
+        handle: { preload: preloadDashboardPage },
+      },
       // Router-owned 404: any URL unmatched within this scope falls here
       // (plugin-aware — see UnknownRoutePage).
       {
@@ -297,7 +304,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         // The Start page is retired; its actions are dashboard cards.
         path: 'start',
         Component: ProjectStartRedirect,
-        handle: { scope: 'project' },
+        handle: { scope: 'project', preload: preloadDashboardPage },
       },
       {
         path: 'dashboard',
@@ -1102,14 +1109,20 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Dashboard' },
+    handle: {
+      labelKey: 'webui.menu.Dashboard',
+      preload: preloadDashboardPage,
+    },
   },
   {
     path: '/dashboard',
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Dashboard' },
+    handle: {
+      labelKey: 'webui.menu.Dashboard',
+      preload: preloadDashboardPage,
+    },
   },
   {
     // alias -> dashboard
@@ -1117,7 +1130,10 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Summary' },
+    handle: {
+      labelKey: 'webui.menu.Summary',
+      preload: preloadDashboardPage,
+    },
   },
   {
     path: '/session',
@@ -1278,12 +1294,14 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
+    handle: { preload: preloadDashboardPage },
   },
   {
     path: '/github',
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
+    handle: { preload: preloadDashboardPage },
   },
   // --- Class B: project-admin scope ---
   {
