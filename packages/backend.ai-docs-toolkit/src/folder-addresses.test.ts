@@ -126,6 +126,8 @@ describe("page addresses", () => {
     assert.equal(pageSlug("api/index.md", "folder"), "api");
     assert.equal(pageSlug("index.md", "folder"), "index");
     assert.equal(pageSlug("API/v24.09_.md", "folder"), "API/v24.09_");
+    assert.throws(() => pageSlug("index/index.md", "folder"), /home page/);
+    assert.equal(pageSlug("index/a.md", "folder"), "index/a");
     for (const file of ["a b.md", "../a.md", "a/.b.md", "한글.md"]) {
       assert.throws(() => pageSlug(file, "folder"), /navigation path/, file);
     }
@@ -482,6 +484,32 @@ describe("file links and ids in unusual places", () => {
     }
   });
 
+  it("reports a link to an id that only another page has", async () => {
+    output = [];
+    const web = await build({
+      settings: FOLDER,
+      strict: false,
+      pages: {
+        "a.md": "# A\n\n[x](#install)\n",
+        "b.md": "# B\n\n## Install\n",
+      },
+    });
+    assert.match(read(web, "en/a/index.html"), /<a href="#install">x</);
+    assert.ok(read(web, "en/a.md").includes("[x](#install)"));
+    assert.ok(output.includes("  [a.md] #install"));
+  });
+
+  it("keeps heading ids apart from the id of the page section", async () => {
+    const web = await build({
+      settings: FOLDER,
+      pages: { "overview.md": "# Overview\n\n## Chapter overview\n" },
+    });
+    assert.match(
+      read(web, "en/overview/index.html"),
+      /<h2 id="chapter-overview_1">/,
+    );
+  });
+
   it("fails on an id the page frame uses", async () => {
     await assert.rejects(
       build({
@@ -542,9 +570,11 @@ describe("file links and ids in unusual places", () => {
         "api/index.md": [
           "# API",
           "",
-          '[a](#limits) [b](overview.md "Title") [c](<overview.md>) [d][ref]',
+          '[a](../overview.md#limits) [b](overview.md "Title") [c](<overview.md>) [d][ref]',
           "",
           '<a href="../overview.md#limits">e</a>',
+          "",
+          "<a href='../overview.md'>f</a> <a href=../overview.md>g</a>",
           "",
           "[ref]: ../overview.md",
           "",
@@ -556,6 +586,8 @@ describe("file links and ids in unusual places", () => {
     assert.ok(md.includes('[b](api/overview.md "Title")'));
     assert.ok(md.includes("[c](<api/overview.md>)"));
     assert.ok(md.includes('<a href="overview.md#limits">'));
+    assert.ok(md.includes("<a href='overview.md'>f</a>"));
+    assert.ok(md.includes("<a href=overview.md>g</a>"));
     assert.ok(md.includes("[ref]: overview.md"));
   });
 

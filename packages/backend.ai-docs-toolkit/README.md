@@ -138,9 +138,11 @@ markdown:
 
 With `pageUrls: folder` file and folder names are used as written, capitals and dots
 included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
-any other name. With `headingIds: source` four ids belong to the page itself:
-`search-results`, `search-input`, `version-switcher` and `doc-toc-heading`. A title
-that would give one of them gets `_1`; writing one as `{#id}` stops the build.
+any other name. With `headingIds: source` some ids belong to the page itself:
+`search-results`, `search-input`, `version-switcher`, `doc-toc-heading` and
+`chapter-<page>`. A title that would give one of them gets `_1`; writing one as `{#id}`
+stops the build. `[x](#pools)` then means the page it is written on, and is reported
+when that page has no such id; use `[x](fleet.md#pools)` for another page.
 `preview:html` shows all pages as one document and keeps the page name in front.
 
 Folder addresses need a web server that serves `index.html` for a folder, as

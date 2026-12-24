@@ -29,7 +29,7 @@ import {
 } from "./config.js";
 import { escapeHtml } from "./markdown-extensions.js";
 import {
-  idPrefix,
+  pageSectionId,
   langRoot,
   pageDepth,
   pageHref,
@@ -697,7 +697,7 @@ function getHelpLabel(lang: string): string {
  * Build the main content HTML for a single chapter.
  */
 function buildPageContent(chapter: Chapter): string {
-  return `<section class="chapter" id="chapter-${idPrefix(chapter.slug)}">
+  return `<section class="chapter" id="${pageSectionId(chapter.slug)}">
 ${chapter.htmlContent}
 </section>`;
 }
