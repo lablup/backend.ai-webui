@@ -1,6 +1,6 @@
 # 0069 — Route code preloading
 
-> 이 ADR은 [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md) 2절의 **Preload set** 항목을 바꾼다. 로그인 뒤 shell은 URL이 가리키는 page를 load하고, URL이 `preload`가 있는 page를 가리키지 않을 때만 `DashboardPage`를 load한다.
+> 이 ADR은 [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md) 2절의 **Preload set** 항목을 바꾼다. 로그인 뒤 shell은 URL이 가리키는 page를 load하고, URL이 대시보드이거나 대시보드로 redirect할 때만 `DashboardPage`를 load한다.
 
 ## Summary
 
@@ -32,15 +32,16 @@ flowchart LR
 
 - **Declaration**: 메뉴 page를 render하는 route는 `const [Page, preloadPage] = lazyWithPreload(() => import('…'))`로 page를 만들고 `handle`에 `preload: preloadPage`를 넣는다. lazy component를 여러 개 함께 render하는 route는 `Promise.all`로 모두 preload한다.
 - **New pages**: 새 메뉴 page는 `preload`를 선언한다. 앱 안의 어떤 link도 가리키지 않는 route는 `React.lazy`를 그대로 쓴다.
+- **Redirects to the dashboard**: `/dashboard`처럼 대시보드로 redirect하는 route는 대시보드의 `preload`를 선언한다. superadmin을 admin page로 보내는 `/`도 이를 선언한다. `/session`처럼 다른 옛 주소의 redirect는 선언하지 않으므로, 그 주소에서 로그인하면 page를 preload하지 않는다.
 - **Search index**: `react/scripts/build-search-index.mjs`는 `React.lazy`와 `lazyWithPreload` 쌍을 모두 읽으므로 page가 search palette에 그대로 남는다.
 
 ### 2. preload를 시작하는 것
 
-| Trigger                                                   | 호출하는 곳                                   | 대상 page                                   |
-| --------------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
-| pointer가 앱 안의 link에 들어오거나 link가 focus를 받는다 | `MainLayout`이 실행하는 `preloadOnLinkIntent` | link의 대상                                 |
-| 메뉴가 mount되고 3초 이상 지난 뒤 browser가 한가하다      | `preloadRoutesWhenIdle`을 쓰는 `BAIMenu`      | 화면에 있는 메뉴의 page, 하나씩             |
-| 로그인이 매니저 버전 검사를 통과한다                      | `preloadAfterSignIn`                          | URL이 가리키는 page, 없으면 `DashboardPage` |
+| Trigger                                                   | 호출하는 곳                                   | 대상 page                       |
+| --------------------------------------------------------- | --------------------------------------------- | ------------------------------- |
+| pointer가 앱 안의 link에 들어오거나 link가 focus를 받는다 | `MainLayout`이 실행하는 `preloadOnLinkIntent` | link의 대상                     |
+| 메뉴가 mount되고 3초 이상 지난 뒤 browser가 한가하다      | `preloadRoutesWhenIdle`을 쓰는 `BAIMenu`      | 화면에 있는 메뉴의 page, 하나씩 |
+| 로그인이 매니저 버전 검사를 통과한다                      | `preloadAfterSignIn`                          | URL이 가리키는 page             |
 
 - **Menu on screen**: 메뉴에는 사용자의 role이 열 수 있는 page만 있으므로, idle preload는 사용자가 갈 수 없는 page를 내려받지 않는다.
 - **Slow connection**: `navigator.connection`이 `saveData`나 `4g`가 아닌 `effectiveType`을 알리면 idle preload는 다음 page로 넘어가지 않고 멈춘다. 이 API가 없는 browser는 빠른 것으로 본다.

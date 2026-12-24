@@ -1,6 +1,6 @@
 # 0069 — Route code preloading
 
-> This ADR changes the **Preload set** item of section 2 of [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md): after sign-in the shell loads the page the URL asks for, and `DashboardPage` only when the URL names no page with a `preload`.
+> This ADR changes the **Preload set** item of section 2 of [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md): after sign-in the shell loads the page the URL asks for, and `DashboardPage` only when the URL is the dashboard or redirects to it.
 
 ## Summary
 
@@ -32,15 +32,16 @@ flowchart LR
 
 - **Declaration**: A route that renders a menu page creates the page with `const [Page, preloadPage] = lazyWithPreload(() => import('…'))` and sets `preload: preloadPage` in its `handle`. A route that renders several lazy components at once preloads all of them with `Promise.all`.
 - **New pages**: A new menu page declares a `preload`. A route no in-app link leads to keeps `React.lazy`.
+- **Redirects to the dashboard**: A route that redirects to the dashboard, such as `/dashboard`, declares the dashboard's `preload`. So does `/`, although it sends a superadmin to the admin pages. The redirects from other old flat URLs, such as `/session`, declare none, so signing in there preloads no page.
 - **Search index**: `react/scripts/build-search-index.mjs` reads both `React.lazy` and the `lazyWithPreload` pair, so the page stays in the search palette.
 
 ### 2. What starts a preload
 
-| Trigger                                                | Caller                                         | Pages                                           |
-| ------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------- |
-| Pointer enters an in-app link, or it takes focus       | `preloadOnLinkIntent`, which `MainLayout` runs | the link's target                               |
-| The browser is idle, 3 s or more after the menu mounts | `BAIMenu` through `preloadRoutesWhenIdle`      | the pages of the menu on screen, one at a time  |
-| A sign-in passes the manager version check             | `preloadAfterSignIn`                           | the page the URL asks for, else `DashboardPage` |
+| Trigger                                                | Caller                                         | Pages                                          |
+| ------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------- |
+| Pointer enters an in-app link, or it takes focus       | `preloadOnLinkIntent`, which `MainLayout` runs | the link's target                              |
+| The browser is idle, 3 s or more after the menu mounts | `BAIMenu` through `preloadRoutesWhenIdle`      | the pages of the menu on screen, one at a time |
+| A sign-in passes the manager version check             | `preloadAfterSignIn`                           | the page the URL asks for                      |
 
 - **Menu on screen**: The menu lists only pages the user's role can open, so the idle preload never downloads a page the user cannot reach.
 - **Slow connection**: The idle preload stops before the next page when `navigator.connection` reports `saveData` or an `effectiveType` other than `4g`. A browser without that API counts as fast.
