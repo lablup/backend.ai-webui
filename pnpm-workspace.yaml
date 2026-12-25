@@ -6,9 +6,9 @@ catalog:
   # Astryx pins are exact and move as one set with @lablup/ui-common, which
   # pins the same versions (ADR 0009): a mismatch installs a second core, and
   # scripts/migration-gates/single-astryx-core-gate.mjs fails.
-  "@astryxdesign/cli": 0.7.17
-  "@astryxdesign/core": 0.7.17
-  "@astryxdesign/lab": 0.7.17-canary.g4493a3c
+  "@astryxdesign/cli": 0.7.26
+  "@astryxdesign/core": 0.7.26
+  "@astryxdesign/lab": 0.7.26-canary.g7dfb1fb
   # StyleX moves with them: keep it on the version @astryxdesign/cli's
   # @stylexjs/babel-plugin range resolves to, or core and lab resolve against
   # two StyleX copies and install twice.
@@ -18,8 +18,8 @@ catalog:
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
   # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
   # (`scripts/ui-common-pin.mjs --check --release`, create-release).
-  "@lablup/ui-common": 0.2.3-canary-20261216052320-4bd053ad3
-  "@lablup/ui-common-cli": 0.2.3-canary-20261216052320-4bd053ad3
+  "@lablup/ui-common": 0.3.2
+  "@lablup/ui-common-cli": 0.3.2
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint-react/eslint-plugin": ^5.30.8
@@ -103,7 +103,7 @@ minimumReleaseAgeExclude:
   # canary adoption with an exact pin; canary releases never age past the
   # quarantine window by design, so the exclusion is permanent while the
   # pin exists. Tarball-verified build (MAPPING.md header).
-  - "@astryxdesign/lab@0.7.17-canary.g4493a3c"
+  - "@astryxdesign/lab@0.7.26-canary.g7dfb1fb"
   # ui-common is Lablup's own package, pinned exactly and moved on purpose:
   # its canaries and PR previews are installed the day they are published
   # (scripts/ui-common-pin.mjs), so it is excluded by name, permanently.
@@ -136,7 +136,7 @@ overrides:
   "@typescript/typescript6>@typescript/old": npm:typescript@~6.0.3
   # The lab canary peers on the core canary it was cut from; run it on the
   # pinned stable core instead of a second copy (ui-common upgrade adds this).
-  "@astryxdesign/lab>@astryxdesign/core": "0.7.17"
+  "@astryxdesign/lab>@astryxdesign/core": "0.7.26"
   tar-fs@2: 2.1.4
   # Runtime security overrides — FR-3014. Pin transitive deps that end up in
   # the production bundle to the first Dependabot-recommended patched

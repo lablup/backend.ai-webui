@@ -5,7 +5,6 @@
 import BAITour from '../../../components/BAITour';
 import useTourTargets from '../../../components/useTourTargets';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { TourStep } from '@lablup/ui-common/lab';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,12 +38,9 @@ const PresetValidationTour: React.FC<PresetValidationTourProps> = ({
   );
 
   // PILOT-DECISION: antd Tour took lazy function targets
-  // (`target: () => HTMLElement`); lab `TourStep` anchors through a
-  // `targetRef` whose element must already exist when the step renders, so the
-  // DOM queries run in an effect and the resolved elements are handed to the
-  // steps as literal ref objects. Each target contains a real `<button>` (the
-  // review card's Modify link / the footer nav buttons), satisfying the
-  // Popover anchor contract.
+  // (`target: () => HTMLElement`); a lab `Tour` step reads `anchorRef.current`
+  // when it starts, so the DOM queries run in an effect and the resolved
+  // elements are handed to the steps as literal ref objects.
   // The action-slot anchor is `.bai-card__extra` — `BAICard` emits a
   // BAI-namespaced class for exactly this purpose (see the comment on its
   // header row).
@@ -74,38 +70,40 @@ const PresetValidationTour: React.FC<PresetValidationTourProps> = ({
 
   return (
     <BAITour
-      isActive
       hasBackdrop
-      isStepCountShown
-      onDismiss={handleDismiss}
-      // One entry per rendered step, in step order (nulls are skipped below).
-      scrollTargets={[targets.card, targets.extra, targets.nav].filter(
-        (el): el is HTMLElement => el != null,
-      )}
-    >
-      <TourStep
-        targetRef={{ current: targets.card }}
-        heading={t('tourGuide.deploymentPreset.ValidationErrorTitle')}
-      >
-        {t('tourGuide.deploymentPreset.ValidationErrorText')}
-      </TourStep>
-      {targets.extra ? (
-        <TourStep
-          targetRef={{ current: targets.extra }}
-          heading={t('tourGuide.deploymentPreset.ValidationErrorTitle')}
-        >
-          {t('tourGuide.deploymentPreset.FixErrorFieldByModifyButton')}
-        </TourStep>
-      ) : null}
-      {targets.nav ? (
-        <TourStep
-          targetRef={{ current: targets.nav }}
-          heading={t('tourGuide.deploymentPreset.ValidationErrorTitle')}
-        >
-          {t('tourGuide.deploymentPreset.FixErrorAndTryAgainText')}
-        </TourStep>
-      ) : null}
-    </BAITour>
+      hasStepCount
+      onEnd={handleDismiss}
+      steps={[
+        {
+          id: 'card',
+          anchorRef: { current: targets.card },
+          title: t('tourGuide.deploymentPreset.ValidationErrorTitle'),
+          body: t('tourGuide.deploymentPreset.ValidationErrorText'),
+        },
+        ...(targets.extra
+          ? [
+              {
+                id: 'extra',
+                anchorRef: { current: targets.extra },
+                title: t('tourGuide.deploymentPreset.ValidationErrorTitle'),
+                body: t(
+                  'tourGuide.deploymentPreset.FixErrorFieldByModifyButton',
+                ),
+              },
+            ]
+          : []),
+        ...(targets.nav
+          ? [
+              {
+                id: 'nav',
+                anchorRef: { current: targets.nav },
+                title: t('tourGuide.deploymentPreset.ValidationErrorTitle'),
+                body: t('tourGuide.deploymentPreset.FixErrorAndTryAgainText'),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 };
 
