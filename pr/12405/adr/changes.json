@@ -1,0 +1,27 @@
+{
+  "base": "feat/gh-12334-docs-section-search",
+  "head": "feat/gh-12404-docs-site-parts",
+  "baseSha": "7ff723d752df702d76652234c667aef2418b79ca",
+  "headSha": "d8997bc86359abed421ccce4a9fcb5fc490cae1c",
+  "adrs": [
+    {
+      "id": "0072",
+      "status": "added",
+      "title": "Optional page parts in the docs toolkit",
+      "files": {
+        "en": {
+          "path": "adr/0072-optional-page-parts-in-the-docs-toolkit.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0072-optional-page-parts-in-the-docs-toolkit.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
