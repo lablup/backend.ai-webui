@@ -24,6 +24,8 @@ const hoverTrigger = (name: string) => {
     screen.getAllByRole('button', { name: new RegExp(name) })[0];
   fireEvent.pointerEnter(trigger);
   fireEvent.mouseEnter(trigger);
+  // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+  fireEvent.pointerMove(trigger);
   fireEvent.focus(trigger);
   act(() => {
     vi.runAllTimers();

@@ -231,9 +231,11 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     // `role="group"` with the group label as its accessible name. The
     // tooltip stays on the GROUP because a disabled button swallows hover.
     fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText('data.CannotLaunchSessionInAdminMenu'),
-    ).toBeInTheDocument();
+    // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+    fireEvent.pointerMove(launchButton.closest('[role="group"]')!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'data.CannotLaunchSessionInAdminMenu',
+    );
   });
 
   it('creates the FileBrowser session in exactly the passed project', async () => {

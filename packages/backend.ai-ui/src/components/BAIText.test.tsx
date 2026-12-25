@@ -233,6 +233,8 @@ describe('BAIText ellipsis', () => {
       screen.getByText(text, { selector: '.bai-text-content' });
     const hover = (node: HTMLElement) => {
       fireEvent.mouseEnter(node);
+      // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+      fireEvent.pointerMove(node);
       act(() => {
         vi.runAllTimers();
       });
