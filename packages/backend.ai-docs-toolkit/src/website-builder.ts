@@ -785,7 +785,8 @@ function breadcrumbParents(
     (item) => pageSlug(item.path, pageUrls) === chapter.slug,
   )?.parentPath;
   const parentPage =
-    parentPath === undefined
+    // The category already links to its own page.
+    parentPath === undefined || parentPath === group?.indexPath
       ? undefined
       : chapters.find((c) => c.slug === pageSlug(parentPath, pageUrls));
   if (!section && !indexSlug && !parentPage) return [{ title: category }];
