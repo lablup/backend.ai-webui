@@ -133,6 +133,8 @@ const LABELS = {
     empty:
       "There was no answer to this question. Try other words, or use the search.",
     cutOff: "The connection ended before the answer was complete.",
+    tooLong:
+      "The answer is too long, so only its beginning is shown. Ask a narrower question.",
     newTab: "opens in a new tab",
   },
   ko: {
@@ -164,6 +166,8 @@ const LABELS = {
     empty:
       "이 질문에 대한 답변이 없습니다. 다른 말로 묻거나 검색을 이용하세요.",
     cutOff: "답변이 끝나기 전에 연결이 끊어졌습니다.",
+    tooLong:
+      "답변이 너무 길어 앞부분만 표시합니다. 질문의 범위를 좁혀 다시 입력하세요.",
     newTab: "새 탭에서 열림",
   },
   ja: {
@@ -196,12 +200,15 @@ const LABELS = {
     empty:
       "この質問への回答がありません。別の言葉で質問するか、検索をご利用ください。",
     cutOff: "回答が完了する前に接続が切れました。",
+    tooLong:
+      "回答が長すぎるため、最初の部分だけを表示しています。質問の範囲を絞って入力してください。",
     newTab: "新しいタブで開く",
   },
   th: {
     open: "ถาม AI",
     title: "ถามเกี่ยวกับคู่มือนี้",
-    intro: "พิมพ์คำถามเกี่ยวกับคู่มือนี้ คำตอบจะมาพร้อมลิงก์ไปยังหน้าที่ใช้อ้างอิง",
+    intro:
+      "พิมพ์คำถามเกี่ยวกับคู่มือนี้ คำตอบจะมาพร้อมลิงก์ไปยังหน้าที่ใช้อ้างอิง",
     mistakes: "คำตอบเขียนโดย AI และอาจผิดพลาดได้ โปรดตรวจสอบกับหน้าที่ลิงก์ไว้",
     sentTo:
       "คำถาม ที่อยู่ของหน้านี้ และภาษาจะถูกส่งไปยัง {host} อย่ากรอกรหัสผ่านหรือข้อมูลส่วนบุคคล",
@@ -224,6 +231,7 @@ const LABELS = {
     timeout: "คำตอบใช้เวลานานเกินไป",
     empty: "ไม่มีคำตอบสำหรับคำถามนี้ ลองใช้คำอื่นหรือใช้การค้นหา",
     cutOff: "การเชื่อมต่อสิ้นสุดก่อนที่คำตอบจะเสร็จสมบูรณ์",
+    tooLong: "คำตอบยาวเกินไปจึงแสดงเฉพาะส่วนต้น โปรดถามให้แคบลง",
     newTab: "เปิดในแท็บใหม่",
   },
 } satisfies Record<string, Record<string, string>>;

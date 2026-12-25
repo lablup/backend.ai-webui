@@ -2,21 +2,36 @@
 import type { LocalizedText } from "./config.js";
 import { WEBSITE_LABELS } from "./config.js";
 import { escapeHtml } from "./markdown-extensions.js";
-import { pageHref, pageSlug, type PageUrls } from "./page-address.js";
+import { RESERVED_HOME_SLUG } from "./markdown-processor.js";
+import {
+  idPrefix,
+  pageHref,
+  pageSlug,
+  safeDecode,
+  type PageUrls,
+} from "./page-address.js";
 
-/** Whether this language has the page and, when one is given, the anchor on it. */
-export type HasPage = (slug: string, anchor?: string) => boolean;
+/**
+ * The `#id` to add to the address of a page, "" without an anchor. Undefined
+ * when this language does not have the page or the anchor on it.
+ */
+export type FindPage = (slug: string, anchor?: string) => string | undefined;
 
 export function pageLookup(
   chapters: ReadonlyArray<{ slug: string; htmlContent: string }>,
-): HasPage {
+  headingIds: "prefixed" | "source" = "prefixed",
+): FindPage {
   const bySlug = new Map(chapters.map((c) => [c.slug, c.htmlContent]));
   return (slug, anchor) => {
     const html = bySlug.get(slug);
-    return (
-      html !== undefined &&
-      (!anchor || html.includes(`id="${escapeHtml(anchor)}"`))
-    );
+    // Every language has a home page, made from a file or not.
+    if (!anchor) {
+      return html !== undefined || slug === RESERVED_HOME_SLUG ? "" : undefined;
+    }
+    const ids = [anchor];
+    if (headingIds === "prefixed") ids.push(`${idPrefix(slug)}-${anchor}`);
+    const id = ids.find((each) => html?.includes(`id="${escapeHtml(each)}"`));
+    return id && `#${id}`;
   };
 }
 
@@ -35,7 +50,7 @@ export function resolveSiteLink(
   link: unknown,
   where: string,
   fromSlug: string,
-  hasPage: HasPage,
+  findPage: FindPage,
   pageUrls: PageUrls,
 ): SiteLink | null {
   if (typeof link === "string") {
@@ -46,9 +61,19 @@ export function resolveSiteLink(
     if (page) {
       const [, navPath, anchor] = page;
       const slug = pageSlug(navPath, pageUrls);
-      if (!hasPage(slug, anchor)) return null;
-      const href = pageHref(fromSlug, slug, pageUrls);
-      return { href: anchor ? `${href}#${anchor}` : href, external: false };
+      // Only the root index.md is the home page.
+      if (
+        slug === RESERVED_HOME_SLUG &&
+        !/^(?:\.\/)?index\.md$/i.test(navPath)
+      ) {
+        return null;
+      }
+      const hash = findPage(slug, anchor && safeDecode(anchor));
+      if (hash === undefined) return null;
+      return {
+        href: pageHref(fromSlug, slug, pageUrls) + hash,
+        external: false,
+      };
     }
   }
   throw new Error(

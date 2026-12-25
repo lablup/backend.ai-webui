@@ -158,6 +158,20 @@ for (const [name, respond, message] of [
     stream([["delta", { text: "Half" }]]),
     "ended before the answer was complete",
   ],
+  [
+    "a streamed answer over the limit",
+    stream([
+      ["delta", { text: "word ".repeat(9000) }],
+      ["done", {}],
+    ]),
+    "too long",
+  ],
+  [
+    "a whole answer over the limit",
+    (r: Route) =>
+      r.fulfill({ headers: cors, json: { answer: "word ".repeat(9000) } }),
+    "too long",
+  ],
   ["no connection", (r: Route) => r.abort(), "could not be loaded"],
 ] as const) {
   test(`says so on ${name}, and can ask again`, async ({ page }) => {

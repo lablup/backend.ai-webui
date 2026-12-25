@@ -329,6 +329,7 @@
         turn.sources = cleanSources(body && body.sources);
       }
       if (!turn.note && !turn.answer.trim()) turn.note = "empty";
+      if (!turn.note && turn.answer.length > MAX_ANSWER) turn.note = "tooLong";
     } catch (e) {
       turn.note = controller.signal.aborted ? reason : "failed";
     }
