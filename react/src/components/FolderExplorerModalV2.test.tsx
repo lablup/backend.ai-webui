@@ -486,12 +486,11 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
     // antd `Space.Compact` -> Astryx `ButtonGroup` (`role="group"`). The
     // tooltip stays on the GROUP because a disabled button swallows hover.
     fireEvent.mouseEnter(fileBrowserButton.closest('[role="group"]')!);
-    // Both launch buttons carry the same page-provided reason, so the text
-    // appears twice — one tooltip per ButtonGroup.
-    expect(
-      (await screen.findAllByText('data.CannotLaunchSessionInAdminMenu'))
-        .length,
-    ).toBeGreaterThan(0);
+    // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+    fireEvent.pointerMove(fileBrowserButton.closest('[role="group"]')!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'data.CannotLaunchSessionInAdminMenu',
+    );
 
     // Ownership-mismatch alert is suppressed even though the ambient decoy
     // differs from the folder's project.
