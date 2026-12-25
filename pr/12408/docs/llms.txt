@@ -1,7 +1,0 @@
-# Backend.AI WebUI User Guide
-
-> How to use the Backend.AI WebUI to run compute sessions, manage storage folders, and administer a Backend.AI cluster.
-
-## 26.10
-
-- [English](26.10/en/llms.txt)
