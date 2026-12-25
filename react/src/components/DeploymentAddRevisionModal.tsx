@@ -144,6 +144,7 @@ import {
   type VFolderFilter,
   type VFolderMountConfigValue,
 } from 'backend.ai-ui';
+import Big from 'big.js';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
 import React, {
@@ -285,6 +286,16 @@ const normalizeSubpath = (subpath?: string | null): string =>
       return segments;
     }, [])
     .join('/');
+
+// The server takes only a whole number of bytes, so a prefill must not round:
+// GiB when two decimals hold the size, MiB with every decimal otherwise.
+const toExactSizeInput = (size: string): string => {
+  const bytes = new Big(convertToBinaryUnit(size, '')?.number ?? 0);
+  const gib = bytes.div(1024 ** 3);
+  return gib.eq(gib.round(2))
+    ? `${gib.toFixed()}g`
+    : `${bytes.div(1024 ** 2).toFixed()}m`;
+};
 
 // Full image name (`registry/namespace:tag@architecture`); the architecture
 // suffix is required so `ImageEnvironmentSelectFormItems` exact-matches the
@@ -978,15 +989,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       allocationPreset: 'custom',
       resource: {
         cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem:
-          convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
-            ?.value ?? '0g',
-        shmem:
-          convertToBinaryUnit(
-            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-            'g',
-            2,
-          )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+        mem: toExactSizeInput(String(memSlot?.quantity ?? '0')),
+        shmem: toExactSizeInput(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
@@ -1181,15 +1185,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       allocationPreset: 'custom',
       resource: {
         cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem:
-          convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
-            ?.value ?? '0g',
-        shmem:
-          convertToBinaryUnit(
-            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-            'g',
-            2,
-          )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+        mem: toExactSizeInput(String(memSlot?.quantity ?? '0')),
+        shmem: toExactSizeInput(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,

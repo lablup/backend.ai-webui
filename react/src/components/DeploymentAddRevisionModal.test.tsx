@@ -76,17 +76,17 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   };
 });
 
-// Mode is user-persisted; tests pin it per scenario.
+// Mode is user-persisted; tests pin the starting one per scenario.
 let mockMode: 'preset' | 'custom' = 'preset';
 vi.mock('../hooks/useBAISetting', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useBAISetting')>();
+  const React = await import('react');
   return {
     ...originalModule,
     useBAISettingUserState: (key: string) => {
-      if (key === 'deploymentRevisionCreationMode') {
-        return [mockMode, vi.fn()];
-      }
+      const state = React.useState(mockMode);
+      if (key === 'deploymentRevisionCreationMode') return state;
       throw new Error(`Unexpected setting key in test: ${key}`);
     },
   };
@@ -115,7 +115,7 @@ vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
           'data-project-name': props.project?.name ?? '',
         },
         'resource-allocation-form',
-        ['cpu', 'mem'].map((key) =>
+        ['cpu', 'mem', 'shmem'].map((key) =>
           React.createElement(
             BAIFormItem,
             {
@@ -228,6 +228,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
           'data-description': props.description ?? '',
           'data-mount-id': String(mountId.current),
           disabled: props.isDisabled ?? false,
+          onClick: () => props.onChange?.('preset-id'),
           type: 'button',
         },
         'select-preset',
@@ -996,6 +997,140 @@ describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
           ['data', shown],
         ]),
       );
+    },
+  );
+});
+
+describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () => {
+  const MiB = 1024 ** 2;
+
+  beforeEach(() => {
+    // jsdom has none; the form scrolls to a flagged field.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+  afterEach(() => {
+    mockMode = 'preset';
+  });
+
+  const submitSizes = async (
+    source: 'revision' | 'preset',
+    memBytes: number,
+    shmem: string | undefined,
+  ) => {
+    mockMode = source === 'revision' ? 'custom' : 'preset';
+    const user = userEvent.setup();
+    const loaded = {
+      clusterMode: 'SINGLE_NODE',
+      clusterSize: 1,
+      resourceSlots: [{ slotName: 'mem', quantity: String(memBytes) }],
+      resourceOpts: shmem === undefined ? {} : { shmem },
+    };
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        JSON: () => ({}),
+        Deployment: () => ({
+          ...DEPLOYMENT_METADATA,
+          currentRevision:
+            source === 'revision'
+              ? { ...loaded, presetValues: [], mounts: [] }
+              : null,
+        }),
+        DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback={null}>
+            <TestRenderer />
+          </Suspense>
+        </RelayEnvironmentProvider>
+      </QueryClientProvider>,
+    );
+    const findOperation = (name: string) =>
+      environment.mock
+        .getAllOperations()
+        .find((operation) => operation.request.node.params.name === name);
+    const resolve = async (name: string, resolvers: object) => {
+      const lookup = await waitFor(() => {
+        const operation = findOperation(name);
+        expect(operation).toBeDefined();
+        return operation!;
+      });
+      await act(async () => {
+        environment.mock.resolve(
+          lookup,
+          MockPayloadGenerator.generate(lookup, resolvers),
+        );
+      });
+    };
+
+    await user.click(await screen.findByTestId('mock-vfolder-select'));
+    if (source === 'revision') {
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.LoadCurrentRevision' }),
+      );
+    } else {
+      await user.click(screen.getByTestId('mock-runtime-variant-select'));
+      await user.click(screen.getByTestId('mock-preset-select'));
+      await user.click(
+        screen.getByRole('radio', { name: 'deployment.CustomMode' }),
+      );
+      await resolve('DeploymentAddRevisionModalSelectedPresetQuery', {
+        JSON: () => ({}),
+        DeploymentRevisionPreset: () => ({
+          ...loaded,
+          environ: {},
+          image: null,
+        }),
+      });
+    }
+    await user.click(await screen.findByTestId('mock-runtime-variant-select'));
+    await user.type(
+      screen.getByLabelText('manual-image-name'),
+      'cr.backend.ai/stable/python:3.9@aarch64',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+    await resolve('DeploymentAddRevisionModalManualImageQuery', {
+      ImagePage: () => ({
+        items: [
+          {
+            id: 'image-node-id',
+            entityId: '11111111-2222-3333-4444-555555555555',
+          },
+        ],
+      }),
+    });
+    const mutation = await waitFor(() => {
+      const operation = findOperation('DeploymentAddRevisionModalAddMutation');
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    return mutation.request.variables.input;
+  };
+
+  it.each([
+    ['revision', 100 * MiB, '64m', '64m'],
+    ['revision', 8 * 1024 * MiB, '1.5g', '1.5g'],
+    ['revision', 512 * MiB, undefined, '64m'],
+    // Not a whole number of MiB, and longer than a double prints exactly.
+    ['revision', 100000001, '100000001', '95.36743259429931640625m'],
+    ['preset', 100 * MiB, '64m', '64m'],
+    ['preset', 8 * 1024 * MiB, '1.5g', '1.5g'],
+    ['preset', 512 * MiB, undefined, '64m'],
+  ] as const)(
+    'sends the sizes of a %s unrounded (mem %s, shmem %s)',
+    async (source, memBytes, shmem, sentShmem) => {
+      const input = await submitSizes(source, memBytes, shmem);
+
+      expect(input.resourceSlots).toContainEqual({
+        slotName: 'mem',
+        quantity: String(memBytes),
+      });
+      expect(input.resourceOpts).toEqual({ shmem: sentShmem });
     },
   );
 });
