@@ -1,0 +1,28 @@
+title: Sections Example Guide
+description: This page is the welcome.yaml of each language folder.
+tasksTitle: Common tasks
+tasks:
+  - { title: Install, note: Get started, link: start/install.md }
+  - { title: Make a backup, note: Operations, link: operations/backup.md }
+sections:
+  - type: steps
+    half: true
+    title: First steps
+    items:
+      - { title: Install, link: start/install.md }
+      - { title: Run it, description: Check that it starts, link: start/first-run.md }
+  - type: links
+    half: true
+    title: Read next
+    items:
+      - { icon: book, title: Release notes, description: What changed, link: release-notes.md }
+      - { icon: code, title: Source code, link: "https://github.com/lablup/backend.ai-webui" }
+  - type: cards
+    title: Operations
+    items:
+      - { icon: server, title: Deployment, description: Put it on a server., action: Read, link: operations/deployment.md }
+      - { icon: folder, title: Runbooks, description: What to do when something fails., action: Read, link: operations/runbooks/index.md }
+  - type: goals
+    title: Guides by task
+    items:
+      - { title: Free up a full disk, note: Full disk, link: operations/runbooks/full-disk.md }

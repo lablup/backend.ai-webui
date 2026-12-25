@@ -42,3 +42,10 @@ export function sectionTitleBySlug(
     ),
   );
 }
+
+/** Whether some page lies below another page, which gives the sidebar its third level. */
+export function hasSubpages(navGroups: readonly NavGroup[]): boolean {
+  return navGroups.some((group) =>
+    group.items.some((item) => item.parentPath !== undefined),
+  );
+}
