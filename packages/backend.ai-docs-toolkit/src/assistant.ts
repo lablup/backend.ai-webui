@@ -108,14 +108,14 @@ const LABELS = {
     open: "Ask AI",
     title: "Ask about this manual",
     intro:
-      "Ask in your own words. The answer comes with links to the pages it is based on.",
+      "Enter a question about this manual. The answer includes links to the pages it is based on.",
     mistakes:
       "Answers are written by AI and can be wrong. Check them against the linked pages.",
     sentTo:
       "Your question, the address of this page and its language are sent to {host}. Do not enter passwords or personal data.",
     thisSite: "this site's server",
     input: "Your question",
-    placeholder: "Ask a question",
+    placeholder: "Enter a question",
     send: "Send",
     stop: "Stop",
     close: "Close",
@@ -139,7 +139,7 @@ const LABELS = {
     open: "AI에게 묻기",
     title: "매뉴얼에 대해 묻기",
     intro:
-      "궁금한 것을 편하게 적어 주세요. 답과 함께 근거가 된 페이지의 링크를 보여 드립니다.",
+      "매뉴얼에 대한 질문을 입력하면 답변과 근거 페이지의 링크를 표시합니다.",
     mistakes:
       "답변은 AI가 작성하며 틀릴 수 있습니다. 링크된 페이지에서 확인하세요.",
     sentTo:
@@ -170,7 +170,7 @@ const LABELS = {
     open: "AI に質問",
     title: "マニュアルについて質問",
     intro:
-      "知りたいことを自由に入力してください。回答とともに、根拠となるページへのリンクを表示します。",
+      "マニュアルに関する質問を入力すると、回答と根拠となるページへのリンクを表示します。",
     mistakes:
       "回答は AI が作成するため、誤りを含むことがあります。リンク先のページで確認してください。",
     sentTo:
@@ -201,7 +201,7 @@ const LABELS = {
   th: {
     open: "ถาม AI",
     title: "ถามเกี่ยวกับคู่มือนี้",
-    intro: "ถามด้วยคำของคุณเอง คำตอบจะมาพร้อมลิงก์ไปยังหน้าที่ใช้อ้างอิง",
+    intro: "พิมพ์คำถามเกี่ยวกับคู่มือนี้ คำตอบจะมาพร้อมลิงก์ไปยังหน้าที่ใช้อ้างอิง",
     mistakes: "คำตอบเขียนโดย AI และอาจผิดพลาดได้ โปรดตรวจสอบกับหน้าที่ลิงก์ไว้",
     sentTo:
       "คำถาม ที่อยู่ของหน้านี้ และภาษาจะถูกส่งไปยัง {host} อย่ากรอกรหัสผ่านหรือข้อมูลส่วนบุคคล",

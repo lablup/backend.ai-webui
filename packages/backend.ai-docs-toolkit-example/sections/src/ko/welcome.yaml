@@ -1,6 +1,6 @@
-title: 무엇을 하려고 하시나요?
+title: Sections 예제 안내서
 description: 이 페이지는 언어 폴더마다 있는 welcome.yaml입니다.
-eyebrow: Sections 예제
+tasksTitle: 자주 하는 작업
 tasks:
   - { title: 설치하기, note: 시작하기, link: start/install.md }
   - { title: 백업하기, note: 운영, link: operations/backup.md }
