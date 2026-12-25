@@ -105,6 +105,33 @@ productName: "Backend.AI WebUI Docs"
 website:
   editBaseUrl: "https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src"
   repoUrl: "https://github.com/lablup/backend.ai-webui"
+  # The first page of each language: src/<lang>/welcome.yaml. An archived version
+  # without that file keeps the generated home page.
+  welcomePage: welcome.yaml
+  # The question panel is off. A deployment turns it on with the environment
+  # variable DOCS_ASSISTANT_ENDPOINT (ADR 0072); never put a key in this file.
+  footer:
+    groups:
+      - title: { en: Manual, ko: 매뉴얼, ja: マニュアル, th: คู่มือ }
+        links:
+          - { label: { en: Quickstart, ko: 빠른 시작, ja: クイックスタート, th: เริ่มต้นอย่างรวดเร็ว }, link: quickstart.md }
+          - { label: { en: Overview, ko: 개요, ja: 概要, th: ภาพรวม }, link: overview/overview.md }
+          - { label: { en: Troubleshooting, ko: FAQ 및 문제 해결, ja: FAQ＆トラブルシューティング, th: FAQ และการแก้ไขปัญหา }, link: trouble_shooting/trouble_shooting.md }
+      - title: { en: Documentation, ko: 다른 문서, ja: その他のドキュメント, th: เอกสารอื่น }
+        links:
+          - { label: { en: Backend.AI documentation, ko: Backend.AI 문서, ja: Backend.AI ドキュメント, th: เอกสาร Backend.AI }, link: "https://docs.backend.ai/en/latest/" }
+          - { label: { en: Python client SDK, ko: Python 클라이언트 SDK, ja: Python クライアント SDK, th: Python client SDK }, link: "https://client-py.docs.backend.ai/en/latest/" }
+          - { label: { en: Previous manuals, ko: 이전 매뉴얼, ja: 以前のマニュアル, th: คู่มือรุ่นก่อน }, link: "https://webui.docs-archive.backend.ai/" }
+      - title: { en: Community, ko: 커뮤니티, ja: コミュニティ, th: ชุมชน }
+        links:
+          - { label: { en: WebUI on GitHub, ko: WebUI GitHub, ja: WebUI の GitHub, th: WebUI บน GitHub }, link: "https://github.com/lablup/backend.ai-webui" }
+          - { label: { en: Releases, ko: 릴리스, ja: リリース, th: Releases }, link: "https://github.com/lablup/backend.ai-webui/releases" }
+          - { label: { en: Report an issue, ko: 문제 신고, ja: 問題を報告, th: แจ้งปัญหา }, link: "https://github.com/lablup/backend.ai-webui/issues" }
+      - title: { default: Lablup }
+        links:
+          - { label: Backend.AI, link: "https://www.backend.ai/" }
+          - { label: { en: Blog, ko: 블로그, ja: ブログ, th: บล็อก }, link: "https://www.backend.ai/blog" }
+          - { label: { en: Company, ko: 회사 소개, ja: 会社情報, th: เกี่ยวกับบริษัท }, link: "https://www.lablup.com/" }
 
 # Branding overrides for the web build (FR-2726).
 # Lets consumers tune the topbar logo, sub-label, and primary color

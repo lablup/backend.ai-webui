@@ -74,8 +74,9 @@ function firstH1(markdown) {
 function flattenNav(entries) {
   const out = [];
   for (const e of entries ?? []) {
-    if (e && Array.isArray(e.items)) out.push(...flattenNav(e.items));
-    else if (e && e.path) out.push({ title: e.title, path: e.path });
+    // A category's label is not the title of its index page, so only a page counts.
+    if (e?.path && !e.category) out.push({ title: e.title, path: e.path });
+    if (Array.isArray(e?.items)) out.push(...flattenNav(e.items));
   }
   return out;
 }
