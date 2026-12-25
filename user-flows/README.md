@@ -253,7 +253,7 @@ Each script can be run again. They share `setup-common.sh`, accept only a loopba
 | Script                  | What it does                                                                                                                                                         | Run before                                                                                        | Other variables                                                              |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `setup-local.sh`        | creates the flow accounts and the `flow-one-login` resource policy, clears the admin's dismissed first visit tour, leaves one login session of the limited user open | every flow (accounts); again before every run of `login`                                          | the `FLOW_*` pairs of user, project admin, domain admin, expired and limited |
-| `setup-serving.sh`      | creates the runtime variant `flow-serving-runtime`                                                                                                                   | `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets`, `runtime-presets` | -                                                                            |
+| `setup-serving.sh`      | checks that the runtime variant `huggingface-tgi` that `manager seed apply` loads is there and has a port; creates nothing                                           | `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets`, `runtime-presets` | -                                                                            |
 | `setup-user-screens.sh` | creates the screens user and the project `flow-screens-project`, and adds the user to it                                                                             | `dashboard`, `header`, `ai-agent`                                                                 | `FLOW_SCREENS_EMAIL`, `FLOW_SCREENS_PASSWORD`                                |
 | `setup-people.sh`       | turns off the audit log panel's failed-only filter that a stopped run left on                                                                                        | `admin-dashboard`, `project-dashboard`                                                            | `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD`                    |
 | `setup-accounts.sh`     | deletes resources a stopped run left, by exact name, and waits up to 60 seconds for each purge; prints `purge still in progress` for what remains                    | `users`, `projects`, `admin-data`, `rbac`                                                         | -                                                                            |
@@ -262,7 +262,12 @@ Each script can be run again. They share `setup-common.sh`, accept only a loopba
 
 - The accounts and the `flow-one-login` policy
 - The project `flow-screens-project`: `dashboard` switches to it
-- The runtime variant `flow-serving-runtime`: `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets` and `runtime-presets` pick it
+
+### Runtime variant
+
+`deployment`, `admin-deployments`, `project-deployments`, `deployment-presets` and `runtime-presets` pick `huggingface-tgi`, a runtime variant of backend.ai's `seeds/manager` with a port.
+A new model deployment does not offer `cmd` and `custom`.
+`up` of the local stack loads it with `manager seed apply`.
 
 ### Image
 

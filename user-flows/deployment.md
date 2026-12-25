@@ -91,7 +91,7 @@
 - 실행: click "text=flow-deployment-model"
 - 실행: wait 1000
 - 실행: click "#runtimeVariantId"
-- 실행: click "text=flow-serving-runtime"
+- 실행: click "text=huggingface-tgi"
 - 실행: wait "text=선택한 인퍼런스 런타임에"
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
@@ -237,7 +237,7 @@
 - 실행: click "text=flow-deployment-model"
 - 실행: wait 1000
 - 실행: click "#runtimeVariantId"
-- 실행: click "text=flow-serving-runtime"
+- 실행: click "text=huggingface-tgi"
 - 실행: wait "text=선택한 인퍼런스 런타임에"
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
