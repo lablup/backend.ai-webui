@@ -37,9 +37,6 @@ test.describe(
       await expect(
         page.getByRole('columnheader', { name: 'Allocation' }),
       ).toBeVisible();
-      // "Resource Group" is sortable — its columnheader's accessible name is
-      // overridden by the sort button's aria-label ("Sort by scaling_group"),
-      // so match the visible text instead (see getSortableColumnHeader).
       await expect(
         getSortableColumnHeader(page, 'Resource Group'),
       ).toBeVisible();

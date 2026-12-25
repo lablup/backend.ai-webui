@@ -5,7 +5,6 @@
 import BAITour from '../../../components/BAITour';
 import useTourTargets from '../../../components/useTourTargets';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { TourStep } from '@lablup/ui-common/lab';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,14 +15,13 @@ import { useTranslation } from 'react-i18next';
  * surface is entirely different, so the blanket antd-prop passthrough
  * (`{...otherProps}`) had nothing left to carry. `onClose` loses antd's mouse
  * event — the consumer ignores it. antd's `scrollIntoViewOptions` (passed as a
- * bare boolean at the call site) is handled per step by `BAITour`
- * (FR-3526), matching the preset tour.
+ * bare boolean at the call site) is what lab `Tour` does by default.
  */
 interface SessionLauncherValidationTourProps {
   open?: boolean;
   onClose?: () => void;
-  /** Accepted for source compatibility with the existing call site; the
-   *  scroll behaviour is unconditional, per step, via `BAITour`. */
+  /** Accepted for source compatibility with the existing call site; lab
+   *  `Tour` always scrolls the step's anchor into view. */
   scrollIntoViewOptions?: boolean;
 }
 
@@ -41,9 +39,9 @@ const SessionLauncherValidationTour: React.FC<
   const [hasOpenedValidationTour, setHasOpenedValidationTour] =
     useBAISettingUserState('has_opened_tour_neo_session_validation');
 
-  // lab `TourStep` anchors through a `targetRef` whose element must already
-  // exist when the step renders, so the DOM queries run in an effect and the
-  // resolved elements are handed to the steps as literal ref objects.
+  // A lab `Tour` step reads `anchorRef.current` when it starts, so the DOM
+  // queries run in an effect and the resolved elements are handed to the
+  // steps as literal ref objects.
   // The header anchor is `.bai-card__head` — `BAICard` emits a BAI-namespaced
   // class for exactly this purpose (see the comment on its header row).
   const isActive = !!open && !hasOpenedValidationTour;
@@ -72,38 +70,40 @@ const SessionLauncherValidationTour: React.FC<
 
   return (
     <BAITour
-      isActive
       hasBackdrop
-      isStepCountShown
-      onDismiss={handleDismiss}
-      // One entry per rendered step, in step order (nulls are skipped below).
-      scrollTargets={[targets.card, targets.head, targets.nav].filter(
-        (el): el is HTMLElement => el != null,
-      )}
-    >
-      <TourStep
-        targetRef={{ current: targets.card }}
-        heading={t('tourGuide.neoSessionLauncher.ValidationErrorTitle')}
-      >
-        {t('tourGuide.neoSessionLauncher.ValidationErrorText')}
-      </TourStep>
-      {targets.head ? (
-        <TourStep
-          targetRef={{ current: targets.head }}
-          heading={t('tourGuide.neoSessionLauncher.ValidationErrorTitle')}
-        >
-          {t('tourGuide.neoSessionLauncher.FixErrorFieldByModifyButton')}
-        </TourStep>
-      ) : null}
-      {targets.nav ? (
-        <TourStep
-          targetRef={{ current: targets.nav }}
-          heading={t('tourGuide.neoSessionLauncher.ValidationErrorTitle')}
-        >
-          {t('tourGuide.neoSessionLauncher.FixErrorAndTryAgainText')}
-        </TourStep>
-      ) : null}
-    </BAITour>
+      hasStepCount
+      onEnd={handleDismiss}
+      steps={[
+        {
+          id: 'card',
+          anchorRef: { current: targets.card },
+          title: t('tourGuide.neoSessionLauncher.ValidationErrorTitle'),
+          body: t('tourGuide.neoSessionLauncher.ValidationErrorText'),
+        },
+        ...(targets.head
+          ? [
+              {
+                id: 'head',
+                anchorRef: { current: targets.head },
+                title: t('tourGuide.neoSessionLauncher.ValidationErrorTitle'),
+                body: t(
+                  'tourGuide.neoSessionLauncher.FixErrorFieldByModifyButton',
+                ),
+              },
+            ]
+          : []),
+        ...(targets.nav
+          ? [
+              {
+                id: 'nav',
+                anchorRef: { current: targets.nav },
+                title: t('tourGuide.neoSessionLauncher.ValidationErrorTitle'),
+                body: t('tourGuide.neoSessionLauncher.FixErrorAndTryAgainText'),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 };
 

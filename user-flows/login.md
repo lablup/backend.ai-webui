@@ -83,7 +83,7 @@
 - 하는 동작: 안내 창의 다음을 누른다
 - 기대 결과: 사용자 메뉴를 가리키는 말풍선이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
-- 실행: wait "[data-testid=tour-highlight]"
+- 실행: wait ".astryx-tour-highlight"
 - 실행: wait 1000
 
 ## 관리자 화면 안내 닫기

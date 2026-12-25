@@ -1,11 +1,7 @@
 // Covers the Rank column added to Admin Settings > Deployments > Deployment
 // Presets in #9639 (FR-3914), which made the existing RANK ordering reachable.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
-import {
-  getSortableColumnHeader,
-  loginAsAdmin,
-  webuiEndpoint,
-} from '../../utils/test-util';
+import { loginAsAdmin, webuiEndpoint } from '../../utils/test-util';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
 const PRESETS_URL = `${webuiEndpoint}/admin/deployments?tab=deployment-presets`;
@@ -115,7 +111,8 @@ test.describe(
       await page.goto(PRESETS_URL);
 
       // The Rank column carries the "lower first" tooltip.
-      const rankHeader = getSortableColumnHeader(page, 'Rank');
+      // The header's name holds the tooltip text after "Rank".
+      const rankHeader = page.getByRole('columnheader', { name: /^Rank / });
       await expect(rankHeader).toBeVisible({ timeout: 30000 });
       await expect(
         rankHeader.getByRole('button', {
