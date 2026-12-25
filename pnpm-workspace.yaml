@@ -165,6 +165,9 @@ overrides:
   qs: ~6.16.1 # crash on null in comma-format arrays (#388); comma-format DoS, parse mutating its input (#541)
   "pbkdf2@^3": ^3.1.7 # rehashes long passwords on every iteration (#527); in the bundle via vite-plugin-node-polyfills
   "@dicebear/initials@^9": ^9.4.3 # SVG injection via unescaped options (#482); @dicebear/collection pins 9.4.2
+  # domutils <4.1.0: CPU DoS (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). Ships via
+  # `@astryxdesign/cli` > linkedom, whose htmlparser2 10.x still ranges ^3.
+  domutils: ^4.1.0
   # Dev-only transitive security overrides — FR-3014. These ship only in
   # dev/build tooling (not the production bundle), but Dependabot still
   # surfaces them. Remove an entry when every upstream consumer ranges to
