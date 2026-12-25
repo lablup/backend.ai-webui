@@ -26,6 +26,7 @@ const WELCOME = `
 title: What do <you> need?
 description: Plain & simple.
 eyebrow: Fixture manual
+tasksTitle: Common <tasks>
 tasks:
   - { title: Start here, note: Menu, link: start.md#first }
 sections:
@@ -313,6 +314,30 @@ describe("welcome page", () => {
     assert.match(ko, /doc-page--home/);
     assert.doesNotMatch(ko, /welcome\./);
     assert.doesNotMatch(read(out, "en/start.html"), /welcome\./);
+  });
+
+  it("heads the tasks, and puts the version switcher beside the title when there is no eyebrow", async () => {
+    const page = async (content: string) =>
+      read(
+        await build({ website, files: { "src/en/welcome.yaml": content } }),
+        "en/index.html",
+      );
+    const full = await page(WELCOME);
+    assert.match(
+      full,
+      /<h2 [^>]*id="welcome-tasks-title">Common &lt;tasks&gt;<\/h2>\s*<ul class="welcome-tasks" aria-labelledby="welcome-tasks-title">/,
+    );
+    assert.doesNotMatch(full, /welcome-hero__top--title/);
+
+    const short = await page(
+      WELCOME.replace(/eyebrow: .*\n/, "").replace(/tasksTitle: .*\n/, ""),
+    );
+    assert.doesNotMatch(short, /welcome-tasks-title|welcome-hero__eyebrow/);
+    assert.match(short, /<ul class="welcome-tasks">/);
+    assert.match(
+      between(short, "welcome-hero__top--title", "</div>\n"),
+      /<h1 class="welcome-hero__title">/,
+    );
   });
 
   it("reports a link to a missing page or anchor and leaves the item out", async () => {

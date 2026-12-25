@@ -2,14 +2,15 @@
  * The welcome page: `src/<lang>/<website.welcomePage>`, a YAML file that takes
  * the place of the generated home page of that language.
  *
- *   title: What do you want to do?
+ *   title: Example User Guide
  *   description: One or two sentences.
- *   eyebrow: User manual              # optional line above the title
- *   tasks:                            # pills under the title
+ *   eyebrow: User manual              # optional line above the title; leave out what the title says
+ *   tasksTitle: Common tasks          # optional heading above the tasks
+ *   tasks:                            # boxes under the title
  *     - { title: Start a session, note: Compute Sessions, link: sessions.md }
  *   sections:
  *     - type: cards                   # icon, title, description, action
- *       title: Browse by feature
+ *       title: Guides by feature
  *       items: [{ title, description, link, icon?, action? }]
  *     - type: goals                   # a sentence on the left, its page on the right
  *     - type: steps                   # numbered; items: [{ title, description?, link? }]
@@ -97,11 +98,19 @@ export interface WelcomePage {
   title: string;
   description?: string;
   eyebrow?: string;
+  tasksTitle?: string;
   tasks: WelcomeItem[];
   sections: WelcomeSection[];
 }
 
-const PAGE_KEYS = ["title", "description", "eyebrow", "tasks", "sections"];
+const PAGE_KEYS = [
+  "title",
+  "description",
+  "eyebrow",
+  "tasksTitle",
+  "tasks",
+  "sections",
+];
 const SECTION_KEYS = ["type", "title", "description", "half", "items"];
 const ITEM_KEYS = ["title", "description", "note", "action", "icon", "link"];
 
@@ -206,6 +215,7 @@ export function loadWelcomePage(
     title: text(page.title, `${name}: title`),
     description: optionalText(page.description, `${name}: description`),
     eyebrow: optionalText(page.eyebrow, `${name}: eyebrow`),
+    tasksTitle: optionalText(page.tasksTitle, `${name}: tasksTitle`),
     tasks:
       page.tasks === undefined ? [] : items(page.tasks, `${name}: tasks`, true),
     sections: (page.sections === undefined
@@ -303,12 +313,21 @@ export function renderWelcomePage(
         `<li><a class="welcome-task" ${siteLinkAttrs(task.link!)}><span class="welcome-task__title">${escapeHtml(task.title)}${externalMark(task.link!, lang)}</span>${span("welcome-task__note", task.note)}</a></li>`,
     )
     .join("\n          ");
+  const tasksTitle =
+    tasks && page.tasksTitle
+      ? `<h2 class="welcome-tasks__title" id="welcome-tasks-title">${escapeHtml(page.tasksTitle)}</h2>\n        `
+      : "";
+  const title = `<h1 class="welcome-hero__title">${escapeHtml(page.title)}</h1>`;
+  // Without an eyebrow the version switcher stands beside the title.
+  const top = page.eyebrow
+    ? `<div class="welcome-hero__top">${p("welcome-hero__eyebrow", page.eyebrow)}${versionHtml}</div>
+        ${title}`
+    : `<div class="welcome-hero__top welcome-hero__top--title">${versionHtml}${title}</div>`;
   return `<div class="welcome-hero">
       <div class="welcome-hero__inner">
-        <div class="welcome-hero__top">${p("welcome-hero__eyebrow", page.eyebrow)}${versionHtml}</div>
-        <h1 class="welcome-hero__title">${escapeHtml(page.title)}</h1>
+        ${top}
         ${p("welcome-hero__text", page.description)}
-        ${tasks ? `<ul class="welcome-tasks">\n          ${tasks}\n        </ul>` : ""}
+        ${tasks ? `${tasksTitle}<ul class="welcome-tasks"${tasksTitle ? ' aria-labelledby="welcome-tasks-title"' : ""}>\n          ${tasks}\n        </ul>` : ""}
       </div>
     </div>
     ${bands.join("\n    ")}`;

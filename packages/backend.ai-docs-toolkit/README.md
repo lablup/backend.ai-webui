@@ -239,7 +239,8 @@ website:
           - { label: GitHub, link: "https://github.com/lablup/backend.ai-webui" }
 ```
 
-**Welcome page.** `src/welcome-page.ts` describes the file: a title, a list of `tasks`,
+**Welcome page.** `src/welcome-page.ts` describes the file: a title, a list of `tasks`
+with an optional heading (`tasksTitle`), an optional line above the title (`eyebrow`),
 and `sections` of the types `cards`, `goals`, `steps` and `links`. An unknown key, type
 or icon stops the build. A link to a page or an anchor that the language does not have
 is reported as a broken link, and the item is left out.
