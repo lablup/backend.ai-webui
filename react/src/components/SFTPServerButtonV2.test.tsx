@@ -96,9 +96,11 @@ describe('SFTPServerButtonV2 blocked button', () => {
 
     // The tooltip stays on the group because a disabled button swallows hover.
     fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText('data.explorer.SFTPServerNotSupported'),
-    ).toBeInTheDocument();
+    // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+    fireEvent.pointerMove(launchButton.closest('[role="group"]')!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'data.explorer.SFTPServerNotSupported',
+    );
   });
 
   it('shows the caller-provided tooltip when project is null', async () => {
@@ -110,8 +112,10 @@ describe('SFTPServerButtonV2 blocked button', () => {
     expect(launchButton).toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText('data.CannotLaunchSessionInAdminMenu'),
-    ).toBeInTheDocument();
+    // Astryx opens a tooltip on a move over the trigger, not on entry alone.
+    fireEvent.pointerMove(launchButton.closest('[role="group"]')!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'data.CannotLaunchSessionInAdminMenu',
+    );
   });
 });
