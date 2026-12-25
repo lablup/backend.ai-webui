@@ -24,7 +24,7 @@ Backend.AI WebUI는 웹 또는 앱 형태의 GUI 클라이언트로, Backend.AI 
 - [스토리지 폴더 공유](share_vfolder/share_vfolder.md)
 - [배포](deployment/deployment.md)
 - [채팅](chat/chat.md)
-- [내 환경](my_environments/my_environments.md)
+- [나의 실행 환경](my_environments/my_environments.md)
 - [에이전트 요약](agent_summary/agent_summary.md)
 - [통계](statistics/statistics.md)
 - [연산 세션에 대한 SFTP 연결](sftp_to_container/sftp_to_container.md)
