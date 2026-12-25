@@ -15,13 +15,13 @@ test(
   { session: "admin", timeout: 300_000 },
   async ({ app, agent, browser, screen }) => {
     const intro = screen.getByRole("dialog", "The superadmin view has changed");
-    // A tour step is a labelled section (ui-common TourStep), not a dialog.
+    // A tour callout is a dialog named by the step's title (lab Tour).
     const userViewTour = screen.getByRole(
-      "region",
+      "dialog",
       "Switching to the user view",
     );
     const adminSettingsTour = screen.getByRole(
-      "region",
+      "dialog",
       "Returning to the admin settings",
     );
     const switchToUser = screen.getByRole("menuitem", "Switch to User Console");

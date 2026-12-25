@@ -22,16 +22,8 @@ function prometheusPresetTab(page: Page) {
     .getByRole('button', { name: 'Prometheus Preset' });
 }
 
-// A BAITable column header's accessible NAME is overridden by its sort
-// button's aria-label ("Sort by name") for the sortable "Name" column;
-// match the header's visible TEXT instead (see resource-policy.spec.ts /
-// registry.spec.ts for the identical pattern). Anchored exactly, since
-// "Name" would otherwise also substring-match the "Metric Name" header.
 function presetColumnHeader(page: Page, label: string) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return page
-    .getByRole('columnheader')
-    .filter({ hasText: new RegExp(`^${escaped}$`) });
+  return page.getByRole('columnheader', { name: label, exact: true });
 }
 
 // Astryx's ToastViewport renders every toast twice: once in the visible
