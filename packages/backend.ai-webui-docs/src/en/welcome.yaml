@@ -1,6 +1,6 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
 eyebrow: Backend.AI WebUI manual
-title: Backend.AI WebUI User Guide
+title: From your first session to model serving
 description: This manual explains how to run compute sessions, keep your files in storage folders, and deploy AI models with Backend.AI WebUI.
 tasks:
   - { title: Start a compute session, note: Sessions menu, link: sessions_all/sessions_all.md#start-a-new-session }

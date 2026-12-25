@@ -1,6 +1,6 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
 eyebrow: Backend.AI WebUI 매뉴얼
-title: Backend.AI WebUI 사용자 매뉴얼
+title: 세션 실행부터 모델 배포까지
 description: Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다.
 tasks:
   - { title: 연산 세션 시작하기, note: 세션 메뉴, link: sessions_all/sessions_all.md#start-a-new-session }

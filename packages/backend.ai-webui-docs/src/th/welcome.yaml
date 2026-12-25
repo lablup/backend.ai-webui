@@ -1,6 +1,6 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
 eyebrow: คู่มือ Backend.AI WebUI
-title: คู่มือผู้ใช้ Backend.AI WebUI
+title: ตั้งแต่การรันเซสชันไปจนถึงการปรับใช้โมเดล
 description: คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI
 tasks:
   - { title: เริ่มเซสชันการคำนวณ, note: เมนูเซสชัน, link: sessions_all/sessions_all.md#start-a-new-session }

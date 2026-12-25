@@ -1,6 +1,6 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
 eyebrow: Backend.AI WebUI マニュアル
-title: Backend.AI WebUI ユーザーガイド
+title: セッションの実行からモデルのデプロイまで
 description: Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。
 tasks:
   - { title: コンピュートセッションを開始する, note: セッションメニュー, link: sessions_all/sessions_all.md#start-a-new-session }
