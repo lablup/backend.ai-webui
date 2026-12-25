@@ -2602,7 +2602,9 @@ export function buildHomePage(context: HomePageContext): string {
     metadata,
     langLabel,
     pageTitle,
-    welcome?.title ?? labels.homeWelcome ?? metadata.title,
+    welcome
+      ? `${welcome.title} - ${metadata.title}`
+      : (labels.homeWelcome ?? metadata.title),
     `<p>${escapeHtml((welcome ? welcome.description : labels.homeIntro) ?? "")}</p>`,
     assets,
     prefix,
