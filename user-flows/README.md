@@ -267,7 +267,6 @@ Each script can be run again. They share `setup-common.sh`, accept only a loopba
 
 `deployment`, `admin-deployments`, `project-deployments`, `deployment-presets` and `runtime-presets` pick `nim`, a runtime variant of backend.ai's `seeds/manager` with a port and no start command.
 With no start command the kernel image of the local stack keeps running, so the replicas of a deployment run.
-A new model deployment does not offer `cmd` and `custom`.
 `up` of the local stack loads it with `manager seed apply`.
 
 ### Image
