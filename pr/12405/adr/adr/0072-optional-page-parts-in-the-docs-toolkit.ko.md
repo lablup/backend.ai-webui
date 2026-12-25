@@ -45,7 +45,7 @@ sequenceDiagram
 ### 2. welcome page는 언어 폴더의 파일이다
 
 - **Setting**: `website.welcomePage: welcome.yaml`은 `src/<lang>/`에 있는 파일의 이름이다. 파일이 없는 언어나 version은 생성된 home page를 얻는다.
-- **Content**: 형식은 `src/welcome-page.ts`가 정의한다: 제목, 할 일, 그리고 `cards`, `goals`, `steps`, `links` 유형의 section이다. 모르는 key, 유형, icon이 있으면 build가 멈춘다.
+- **Content**: 형식은 `src/welcome-page.ts`가 정의한다: 제목, heading을 붙일 수 있는 할 일, 그리고 `cards`, `goals`, `steps`, `links` 유형의 section이다. 모르는 key, 유형, icon이 있으면 build가 멈춘다.
 - **Links**: link는 `#anchor`를 붙일 수 있는 navigation path이거나 `https://` 주소다. 그 언어에 없는 page나 anchor는 `broken-link` diagnostic이다.
 
 ### 3. navigation의 page는 한 단계 아래에 page를 가질 수 있다
