@@ -213,11 +213,9 @@ describe("third sidebar level", () => {
     }
   });
 
-  it("lists the pages under a category's own page, whose link is the category name", async () => {
-    const html = sidebar(
-      read(
-        await build({
-          navigation: `
+  it("names a category's own page once, with the pages under it in the sidebar", async () => {
+    const out = await build({
+      navigation: `
     - category: Guide
       path: folders.md
       items:
@@ -227,13 +225,15 @@ describe("third sidebar level", () => {
             - path: share.md
             - path: admin/roles.md
 `,
-        }),
-        "en/start.html",
-      ),
-    );
+    });
+    const html = read(out, "en/share.html");
     for (const page of ["folders", "start", "share", "roles"]) {
-      assert.equal(html.split(`href="./${page}.html"`).length, 2, page);
+      const links = sidebar(html).split(`href="./${page}.html"`).length - 1;
+      assert.equal(links, 1, page);
     }
+    const crumbs = between(html, 'class="breadcrumb"', "</nav>");
+    assert.match(crumbs, /href="\.\/folders\.html">Guide</);
+    assert.equal(crumbs.split('href="./folders.html"').length - 1, 1);
   });
 
   it("drops what goes below the third level, with a warning", async () => {
