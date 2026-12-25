@@ -1,7 +1,7 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
-eyebrow: Backend.AI WebUI マニュアル
-title: 何をしたいですか？
+title: Backend.AI WebUI ユーザーガイド
 description: Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。
+tasksTitle: よく行う作業
 tasks:
   - { title: コンピュートセッションを開始する, note: セッションメニュー, link: sessions_all/sessions_all.md#start-a-new-session }
   - { title: ストレージフォルダを作成する, note: データメニュー, link: vfolder/vfolder.md#create-storage-folder }
@@ -11,7 +11,7 @@ sections:
   - type: steps
     half: true
     title: 最初のセッションを実行する
-    description: ログインから後片付けまで、実際の順番で案内します。
+    description: ログインからセッション終了までの手順です。
     items:
       - { title: ログイン, description: アカウントがない場合は先にサインアップします, link: login/login.md }
       - { title: ストレージフォルダを作成, description: セッションが終わってもフォルダのファイルは残ります, link: vfolder/vfolder.md#create-storage-folder }
@@ -21,31 +21,31 @@ sections:
   - type: links
     half: true
     title: はじめる前に
-    description: Backend.AI が初めての方は一度お読みください。
+    description: 初めて使用する際に必要な基本情報です。
     items:
       - { icon: play, title: クイックスタート, description: 基本ガイドと応用ガイドの一覧, link: quickstart.md }
       - { icon: book, title: 主な概念, description: ユーザー、プロジェクト、ドメイン、セッション、フォルダ, link: overview/overview.md#key-concepts }
       - { icon: terminal, title: インストール, description: WebUI を開く方法, link: installation/installation.md }
       - { icon: settings, title: トップバー, description: プロジェクトの選択、通知、ユーザーメニュー, link: header/header.md }
   - type: cards
-    title: 機能から探す
-    description: カードを選ぶと、その機能を説明するページが開きます。
+    title: 機能別ガイド
+    description: WebUI の主な機能と使い方です。
     items:
-      - { icon: terminal, title: セッション, description: 必要な CPU と GPU を選び、隔離された環境でコードを実行します。, action: セッションについて, link: session_page/session_page.md }
-      - { icon: folder, title: ストレージフォルダ, description: セッションが終わっても残るファイルをアップロード、編集、共有します。, action: ストレージフォルダについて, link: vfolder/vfolder.md }
-      - { icon: server, title: デプロイ, description: 他のプログラムから呼び出せるアドレスでモデルを提供します。, action: デプロイについて, link: deployment/deployment.md }
-      - { icon: chat, title: チャット, description: デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。, action: チャットについて, link: chat/chat.md }
-      - { icon: box, title: マイ環境, description: 自分のセッションから作ったイメージを管理します。, action: マイ環境について, link: my_environments/my_environments.md }
-      - { icon: chart, title: ダッシュボード, description: 使用中のリソースと最近のセッションを一か所で確認します。, action: ダッシュボードについて, link: dashboard/dashboard.md }
+      - { icon: terminal, title: セッション, description: 必要な CPU と GPU を選び、隔離された環境でコードを実行します。, action: セッションのガイド, link: session_page/session_page.md }
+      - { icon: folder, title: ストレージフォルダ, description: セッションが終わっても残るファイルをアップロード、編集、共有します。, action: ストレージフォルダのガイド, link: vfolder/vfolder.md }
+      - { icon: server, title: デプロイ, description: 他のプログラムから呼び出せるアドレスでモデルを提供します。, action: デプロイのガイド, link: deployment/deployment.md }
+      - { icon: chat, title: チャット, description: デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。, action: チャットのガイド, link: chat/chat.md }
+      - { icon: box, title: マイ環境, description: セッションから作成したイメージを管理します。, action: マイ環境のガイド, link: my_environments/my_environments.md }
+      - { icon: chart, title: ダッシュボード, description: 使用中のリソースと最近のセッションを一か所で確認します。, action: ダッシュボードのガイド, link: dashboard/dashboard.md }
   - type: goals
-    title: やりたいことから探す
+    title: 作業別ガイド
     items:
-      - { title: 自分のパソコンからセッションに接続したい, note: コンピュートセッションへのSFTP接続, description: SSH、SFTP、Visual Studio Code, link: sftp_to_container/sftp_to_container.md }
-      - { title: 一つの作業に複数のコンテナを使いたい, note: クラスターセッション, link: cluster_session/cluster_session.md }
-      - { title: インストールしたパッケージを次のセッションでも使いたい, note: ストレージフォルダのマウント, link: mount_vfolder/mount_vfolder.md }
-      - { title: チームメンバーとフォルダを共有したい, note: ストレージフォルダの共有, link: share_vfolder/share_vfolder.md }
-      - { title: SSH キーとスクリプトを設定したい, note: ユーザー設定, link: user_settings/user_settings.md }
-      - { title: 問題を解決したい, note: FAQ＆トラブルシューティング, link: trouble_shooting/trouble_shooting.md }
+      - { title: 自分のパソコンからセッションに接続する, note: コンピュートセッションへのSFTP接続, description: SSH、SFTP、Visual Studio Code, link: sftp_to_container/sftp_to_container.md }
+      - { title: 一つの作業に複数のコンテナを使用する, note: クラスターセッション, link: cluster_session/cluster_session.md }
+      - { title: インストールしたパッケージを次のセッションでも使用する, note: ストレージフォルダのマウント, link: mount_vfolder/mount_vfolder.md }
+      - { title: チームメンバーとフォルダを共有する, note: ストレージフォルダの共有, link: share_vfolder/share_vfolder.md }
+      - { title: SSH キーとスクリプトを設定する, note: ユーザー設定, link: user_settings/user_settings.md }
+      - { title: 問題を解決する, note: FAQ＆トラブルシューティング, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true
     title: 管理者向け

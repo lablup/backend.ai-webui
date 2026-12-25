@@ -1,7 +1,7 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
-eyebrow: Backend.AI WebUI manual
-title: What do you want to do?
-description: This manual explains how to run compute sessions, keep your files in storage folders, and deploy AI models with Backend.AI WebUI.
+title: Backend.AI WebUI User Guide
+description: This guide explains how to run compute sessions, keep your files in storage folders, and deploy AI models with Backend.AI WebUI.
+tasksTitle: Common tasks
 tasks:
   - { title: Start a compute session, note: Sessions menu, link: sessions_all/sessions_all.md#start-a-new-session }
   - { title: Create a storage folder, note: Data menu, link: vfolder/vfolder.md#create-storage-folder }
@@ -10,41 +10,41 @@ tasks:
 sections:
   - type: steps
     half: true
-    title: Your first session
-    description: From logging in to cleaning up, in the order you do it.
+    title: Run a first session
+    description: The steps from logging in to terminating the session.
     items:
       - { title: Log in, description: Sign up if you need an account, link: login/login.md }
       - { title: Create a storage folder, description: Files in it stay after the session ends, link: vfolder/vfolder.md#create-storage-folder }
       - { title: Start a session, description: Choose an environment and resources and mount your folder, link: sessions_all/sessions_all.md#start-a-new-session }
       - { title: Work in the session, description: Open an app such as Jupyter Notebook or the terminal, link: sessions_all/sessions_all.md#use_session }
-      - { title: Terminate the session, description: This gives its resources back, link: sessions_all/sessions_all.md#delete_session }
+      - { title: Terminate the session, description: Its resources are returned, link: sessions_all/sessions_all.md#delete_session }
   - type: links
     half: true
     title: Before you begin
-    description: Read these once if Backend.AI is new to you.
+    description: Basic information for first-time users.
     items:
       - { icon: play, title: Quickstart, description: A list of the basic and advanced guides, link: quickstart.md }
       - { icon: book, title: Key concepts, description: "Users, projects, domains, sessions and folders", link: overview/overview.md#key-concepts }
       - { icon: terminal, title: Installation, description: Ways to open the WebUI, link: installation/installation.md }
       - { icon: settings, title: Top Bar, description: "Project selector, notifications and the user menu", link: header/header.md }
   - type: cards
-    title: Browse by feature
-    description: Each card opens the page about one part of the WebUI.
+    title: Guides by feature
+    description: The main features of the WebUI and how to use them.
     items:
-      - { icon: terminal, title: Sessions, description: Run code in an isolated environment with the CPU and GPU you choose., action: Learn about sessions, link: session_page/session_page.md }
-      - { icon: folder, title: Storage folders, description: "Upload, edit and share files that stay after a session ends.", action: Learn about storage folders, link: vfolder/vfolder.md }
-      - { icon: server, title: Deployments, description: Serve a model at an address that other programs can call., action: Learn about deployments, link: deployment/deployment.md }
-      - { icon: chat, title: Chat, description: Talk to deployed models and compare their answers side by side., action: Learn about chat, link: chat/chat.md }
-      - { icon: box, title: My Environments, description: Manage the images you made from your own sessions., action: Learn about environments, link: my_environments/my_environments.md }
-      - { icon: chart, title: Dashboard, description: See your resources and recent sessions in one place., action: Learn about the dashboard, link: dashboard/dashboard.md }
+      - { icon: terminal, title: Sessions, description: Run code in an isolated environment with the CPU and GPU you choose., action: Sessions guide, link: session_page/session_page.md }
+      - { icon: folder, title: Storage folders, description: "Upload, edit and share files that stay after a session ends.", action: Storage folders guide, link: vfolder/vfolder.md }
+      - { icon: server, title: Deployments, description: Serve a model at an address that other programs can call., action: Deployments guide, link: deployment/deployment.md }
+      - { icon: chat, title: Chat, description: Chat with deployed models and compare their answers side by side., action: Chat guide, link: chat/chat.md }
+      - { icon: box, title: My Environments, description: Manage the images made from your sessions., action: My Environments guide, link: my_environments/my_environments.md }
+      - { icon: chart, title: Dashboard, description: See your resources and recent sessions in one place., action: Dashboard guide, link: dashboard/dashboard.md }
   - type: goals
-    title: Find a page by what you need
+    title: Guides by task
     items:
-      - { title: Connect to a session from my own computer, note: SFTP to Container, description: "SSH, SFTP and Visual Studio Code", link: sftp_to_container/sftp_to_container.md }
+      - { title: Connect to a session from a local computer, note: SFTP to Container, description: "SSH, SFTP and Visual Studio Code", link: sftp_to_container/sftp_to_container.md }
       - { title: Use several containers for one job, note: Cluster Session, link: cluster_session/cluster_session.md }
       - { title: Keep installed packages for the next session, note: Mount Storage Folders, link: mount_vfolder/mount_vfolder.md }
-      - { title: Let a teammate use my folder, note: Share Storage Folders, link: share_vfolder/share_vfolder.md }
-      - { title: Set my SSH keys and scripts, note: User Settings, link: user_settings/user_settings.md }
+      - { title: Share a folder with a teammate, note: Share Storage Folders, link: share_vfolder/share_vfolder.md }
+      - { title: Set up SSH keys and scripts, note: User Settings, link: user_settings/user_settings.md }
       - { title: Solve a problem, note: Troubleshooting, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true
@@ -52,11 +52,11 @@ sections:
     items:
       - { icon: users, title: Project Admin Features, description: "Users, folders, sessions and deployments of one project", link: project_admin/project_admin.md }
       - { icon: settings, title: Admin Features, description: "Users, resources, images and system settings", link: admin_menu/admin_menu.md }
-      - { icon: book, title: RBAC Management, description: Roles and what each of them may do, link: rbac_management/rbac_management.md }
+      - { icon: book, title: RBAC Management, description: Roles and their permissions, link: rbac_management/rbac_management.md }
   - type: links
     half: true
     title: Other documents
     items:
       - { icon: server, title: Backend.AI documentation, description: Installing and running the server, link: "https://docs.backend.ai/en/latest/" }
       - { icon: code, title: Python client SDK, description: Using Backend.AI from Python and the command line, link: "https://client-py.docs.backend.ai/en/latest/" }
-      - { icon: globe, title: WebUI releases, description: What changed in each version, link: "https://github.com/lablup/backend.ai-webui/releases" }
+      - { icon: globe, title: WebUI releases, description: Changes in each version, link: "https://github.com/lablup/backend.ai-webui/releases" }
