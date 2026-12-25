@@ -2,62 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Tour, type TourProps, useTour } from '@lablup/ui-common/lab';
-import React, { useEffect, useEffectEvent } from 'react';
+import { Tour, type TourProps } from '@lablup/ui-common/lab';
+import React, { useState } from 'react';
 
-export interface BAITourProps extends TourProps {
-  /**
-   * Ordered scroll targets, one per RENDERED `TourStep` (skip steps that are
-   * not rendered). When a step activates and its target sits outside the
-   * viewport, it is scrolled into view — antd Tour `scrollIntoViewOptions`
-   * parity (FR-3526).
-   */
-  scrollTargets?: Array<HTMLElement | null | undefined>;
-}
+export type BAITourProps = Omit<TourProps, 'activeId' | 'onActiveIdChange'>;
 
-// lab TourStep spotlights the target at its current box but never scrolls it
-// on screen, so an off-viewport step points at nothing (FR-3526).
-const ActiveTargetScroller: React.FC<{
-  targets: Array<HTMLElement | null | undefined>;
-}> = ({ targets }) => {
+// lab `Tour` is controlled; every WebUI tour starts at its first step.
+const BAITour: React.FC<BAITourProps> = ({ steps, ...tourProps }) => {
   'use memo';
-  const tour = useTour();
-  const activeStepIndex = tour?.activeStepIndex ?? -1;
-
-  const scrollActiveTargetIntoView = useEffectEvent(() => {
-    const el = activeStepIndex >= 0 ? targets[activeStepIndex] : null;
-    if (!el) {
-      return;
-    }
-    const box = el.getBoundingClientRect();
-    const isInViewport =
-      box.top >= 0 &&
-      box.left >= 0 &&
-      box.bottom <= window.innerHeight &&
-      box.right <= window.innerWidth;
-    if (!isInViewport) {
-      el.scrollIntoView({ block: 'center' });
-    }
-  });
-
-  useEffect(() => {
-    scrollActiveTargetIntoView();
-  }, [activeStepIndex]);
-
-  return null;
-};
-
-const BAITour: React.FC<BAITourProps> = ({
-  scrollTargets,
-  children,
-  ...tourProps
-}) => {
-  'use memo';
+  const [activeId, setActiveId] = useState<string | null>(steps[0]?.id ?? null);
   return (
-    <Tour {...tourProps}>
-      {scrollTargets ? <ActiveTargetScroller targets={scrollTargets} /> : null}
-      {children}
-    </Tour>
+    <Tour
+      {...tourProps}
+      steps={steps}
+      activeId={activeId}
+      onActiveIdChange={setActiveId}
+    />
   );
 };
 

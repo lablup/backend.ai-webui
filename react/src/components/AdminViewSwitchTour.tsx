@@ -9,7 +9,6 @@ import BAITour from './BAITour';
 import useTourTargets from './useTourTargets';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
-import { TourStep } from '@lablup/ui-common/lab';
 import { BAIModal } from 'backend.ai-ui';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import React, { useState } from 'react';
@@ -28,8 +27,7 @@ const AdminViewSwitchTour: React.FC = () => {
     useBAISettingUserState('has_opened_tour_back_to_user_view');
   const [hasOpenedBackToAdminSettings, setHasOpenedBackToAdminSettings] =
     useBAISettingUserState('has_opened_tour_back_to_admin_settings');
-  // The admin tour opens with a target-less intro, which a TourStep cannot
-  // render (it anchors a Popover), so that step is a modal.
+  // The admin tour opens with a target-less intro, which is a modal.
   const [isIntroDone, setIsIntroDone] = useState(false);
 
   const isAdminTour =
@@ -103,27 +101,24 @@ const AdminViewSwitchTour: React.FC = () => {
     <BAITour
       // Remount when the tour switches, so each starts at its own first step.
       key={isAdminTour ? 'admin' : 'user'}
-      isActive
       hasBackdrop
-      // A backdrop click must not end the tour. An outside click still does,
-      // via the step popover's light dismiss, which TourStep does not expose.
-      onDismiss={(source) => {
-        if (source !== 'backdrop') dismiss();
+      // A backdrop click must not end the tour.
+      onEnd={(reason) => {
+        if (reason !== 'backdrop') dismiss();
       }}
-    >
-      <TourStep
-        targetRef={{ current: target }}
-        heading={
-          isAdminTour
+      steps={[
+        {
+          id: 'user-menu',
+          anchorRef: { current: target },
+          title: isAdminTour
             ? t('tourGuide.adminViewSwitch.BackToUserViewTitle')
-            : t('tourGuide.adminViewSwitch.BackToAdminSettingsTitle')
-        }
-      >
-        {isAdminTour
-          ? t('tourGuide.adminViewSwitch.BackToUserViewText')
-          : t('tourGuide.adminViewSwitch.BackToAdminSettingsText')}
-      </TourStep>
-    </BAITour>
+            : t('tourGuide.adminViewSwitch.BackToAdminSettingsTitle'),
+          body: isAdminTour
+            ? t('tourGuide.adminViewSwitch.BackToUserViewText')
+            : t('tourGuide.adminViewSwitch.BackToAdminSettingsText'),
+        },
+      ]}
+    />
   );
 };
 

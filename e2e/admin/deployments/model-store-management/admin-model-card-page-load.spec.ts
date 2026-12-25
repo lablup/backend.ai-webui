@@ -66,12 +66,6 @@ test.describe(
       await expect(adminModelCardPage.getRefreshButton()).toBeVisible();
 
       // Verify the table is rendered with the correct column headers.
-      // A columnheader's accessible name is "<label> Resize column <raw
-      // column key>" (e.g. "Project Resize column projectId") or, for
-      // sortable columns, "Sort by <raw key>" instead of the label — both
-      // forms can substring-match an unrelated label. Match the header's
-      // visible TEXT instead (see
-      // getSortableColumnHeader).
       await expect(getSortableColumnHeader(page, 'Name')).toBeVisible();
       await expect(getSortableColumnHeader(page, 'Title')).toBeVisible();
       await expect(getSortableColumnHeader(page, 'Category')).toBeVisible();

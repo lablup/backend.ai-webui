@@ -27,11 +27,7 @@ test.describe(
       await expect(imagesTab).toBeVisible();
       await expect(imagesTab).toHaveAttribute('aria-current', 'true');
 
-      // Verify table columns. "Full image path" and "Base image name" are
-      // sortable — their columnheaders' accessible names are overridden by
-      // the sort button's aria-label (the raw field key, e.g. "Sort by
-      // fullImagePath"/"Sort by base_image_name") rather than the display
-      // label, so match the visible text instead (see getSortableColumnHeader).
+      // Verify table columns
       await expect(
         getSortableColumnHeader(page, 'Full image path'),
       ).toBeVisible();
@@ -67,9 +63,7 @@ test.describe(
       await loginAsAdmin(page, request);
       await navigateTo(page, 'my-environment');
 
-      // Scope to the images table. "Full image path" is sortable, so match its
-      // visible text rather than its accessible name (see
-      // getSortableColumnHeader).
+      // Scope to the images table
       const imagesTable = page.locator('table').filter({
         has: getSortableColumnHeader(page, 'Full image path'),
       });
