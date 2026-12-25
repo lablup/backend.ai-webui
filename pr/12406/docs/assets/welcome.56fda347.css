@@ -45,6 +45,12 @@ body {
   min-height: 30px;
   margin-bottom: clamp(20px, 3vw, 40px);
 }
+.welcome-hero__top--title {
+  flex-direction: row-reverse;
+  gap: 16px 32px;
+  margin-bottom: 0;
+  padding-top: clamp(0px, 1.5vw, 20px);
+}
 .welcome-hero__eyebrow {
   margin: 0;
   font-size: 14px;
@@ -103,6 +109,17 @@ body {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 12px;
   margin-top: clamp(24px, 3vw, 40px);
+}
+.welcome .welcome-tasks__title {
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.welcome-tasks__title + .welcome-tasks {
+  margin-top: 12px;
 }
 .welcome-task {
   display: flex;

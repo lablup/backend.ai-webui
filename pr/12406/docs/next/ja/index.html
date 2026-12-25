@@ -7,7 +7,7 @@
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
-  <link rel="stylesheet" href="../../assets/welcome.e06f31dc.css" />
+  <link rel="stylesheet" href="../../assets/welcome.56fda347.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
@@ -16,17 +16,17 @@
   <meta name="description" content="Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/index.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="何をしたいですか？" />
+  <meta property="og:title" content="Backend.AI WebUI ユーザーガイド" />
   <meta property="og:description" content="Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/index.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="何をしたいですか？" />
+  <meta name="twitter:title" content="Backend.AI WebUI ユーザーガイド" />
   <meta name="twitter:description" content="Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"何をしたいですか？","inLanguage":"ja","description":"Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。","url":"https://webui.docs.backend.ai/next/ja/index.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backend.AI WebUI ユーザーガイド","inLanguage":"ja","description":"Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。","url":"https://webui.docs.backend.ai/next/ja/index.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/index.html" />
   <link rel="alternate" hreflang="en" href="../en/index.html" />
   <link rel="alternate" hreflang="ja" href="../ja/index.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (893f09e)">v26.11.0-alpha.0 (893f09e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (cbf0c95)">v26.11.0-alpha.0 (cbf0c95)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -86,7 +86,7 @@
 </div>
     <div class="welcome-hero">
       <div class="welcome-hero__inner">
-        <div class="welcome-hero__top"><p class="welcome-hero__eyebrow">Backend.AI WebUI マニュアル</p><div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">バージョン</span><select
+        <div class="welcome-hero__top welcome-hero__top--title"><div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">バージョン</span><select
       id="version-switcher"
       class="version-switcher"
       aria-label="Version switcher"
@@ -129,10 +129,10 @@
       : prefix + target + '/' + lang + '/index.html';
     window.location.assign(dest);
   });
-})();</script></div></div>
-        <h1 class="welcome-hero__title">何をしたいですか？</h1>
+})();</script></div><h1 class="welcome-hero__title">Backend.AI WebUI ユーザーガイド</h1></div>
         <p class="welcome-hero__text">Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。</p>
-        <ul class="welcome-tasks">
+        <h2 class="welcome-tasks__title" id="welcome-tasks-title">よく行う作業</h2>
+        <ul class="welcome-tasks" aria-labelledby="welcome-tasks-title">
           <li><a class="welcome-task" href="./sessions_all.html#start-a-new-session"><span class="welcome-task__title">コンピュートセッションを開始する</span><span class="welcome-task__note">セッションメニュー</span></a></li>
           <li><a class="welcome-task" href="./vfolder.html#create-storage-folder"><span class="welcome-task__title">ストレージフォルダを作成する</span><span class="welcome-task__note">データメニュー</span></a></li>
           <li><a class="welcome-task" href="./deployment.html#create-deployment"><span class="welcome-task__title">モデルをデプロイする</span><span class="welcome-task__note">デプロイメニュー</span></a></li>
@@ -143,7 +143,7 @@
     <div class="welcome-band welcome-band--halves">
       <section class="welcome-section" aria-labelledby="welcome-section-0">
         <h2 class="welcome-section__title" id="welcome-section-0">最初のセッションを実行する</h2>
-        <p class="welcome-section__text">ログインから後片付けまで、実際の順番で案内します。</p>
+        <p class="welcome-section__text">ログインからセッション終了までの手順です。</p>
         <ol class="welcome-list welcome-list--steps">
           <li><span class="welcome-step__body"><a href="./login.html">ログイン</a><span class="welcome-step__text">アカウントがない場合は先にサインアップします</span></span></li>
           <li><span class="welcome-step__body"><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成</a><span class="welcome-step__text">セッションが終わってもフォルダのファイルは残ります</span></span></li>
@@ -154,7 +154,7 @@
       </section>
       <section class="welcome-section" aria-labelledby="welcome-section-1">
         <h2 class="welcome-section__title" id="welcome-section-1">はじめる前に</h2>
-        <p class="welcome-section__text">Backend.AI が初めての方は一度お読みください。</p>
+        <p class="welcome-section__text">初めて使用する際に必要な基本情報です。</p>
         <ul class="welcome-list welcome-list--links">
           <li><a class="welcome-row" href="./quickstart.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">クイックスタート</span><span class="welcome-row__text">基本ガイドと応用ガイドの一覧</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
           <li><a class="welcome-row" href="./overview.html#key-concepts"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">主な概念</span><span class="welcome-row__text">ユーザー、プロジェクト、ドメイン、セッション、フォルダ</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
@@ -165,29 +165,29 @@
     </div>
     <div class="welcome-band">
       <section class="welcome-section" aria-labelledby="welcome-section-2">
-        <h2 class="welcome-section__title" id="welcome-section-2">機能から探す</h2>
-        <p class="welcome-section__text">カードを選ぶと、その機能を説明するページが開きます。</p>
+        <h2 class="welcome-section__title" id="welcome-section-2">機能別ガイド</h2>
+        <p class="welcome-section__text">WebUI の主な機能と使い方です。</p>
         <ul class="welcome-list welcome-list--cards">
-          <li><a class="welcome-card" href="./session_page.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-card__title">セッション</span><span class="welcome-card__text">必要な CPU と GPU を選び、隔離された環境でコードを実行します。</span><span class="welcome-card__action">セッションについて<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./vfolder.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3V6Z"/></svg></span><span class="welcome-card__title">ストレージフォルダ</span><span class="welcome-card__text">セッションが終わっても残るファイルをアップロード、編集、共有します。</span><span class="welcome-card__action">ストレージフォルダについて<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./deployment.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-card__title">デプロイ</span><span class="welcome-card__text">他のプログラムから呼び出せるアドレスでモデルを提供します。</span><span class="welcome-card__action">デプロイについて<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./chat.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="welcome-card__title">チャット</span><span class="welcome-card__text">デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。</span><span class="welcome-card__action">チャットについて<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./my_environments.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="welcome-card__title">マイ環境</span><span class="welcome-card__text">自分のセッションから作ったイメージを管理します。</span><span class="welcome-card__action">マイ環境について<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./dashboard.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span><span class="welcome-card__title">ダッシュボード</span><span class="welcome-card__text">使用中のリソースと最近のセッションを一か所で確認します。</span><span class="welcome-card__action">ダッシュボードについて<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./session_page.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-card__title">セッション</span><span class="welcome-card__text">必要な CPU と GPU を選び、隔離された環境でコードを実行します。</span><span class="welcome-card__action">セッションのガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./vfolder.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3V6Z"/></svg></span><span class="welcome-card__title">ストレージフォルダ</span><span class="welcome-card__text">セッションが終わっても残るファイルをアップロード、編集、共有します。</span><span class="welcome-card__action">ストレージフォルダのガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./deployment.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-card__title">デプロイ</span><span class="welcome-card__text">他のプログラムから呼び出せるアドレスでモデルを提供します。</span><span class="welcome-card__action">デプロイのガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./chat.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="welcome-card__title">チャット</span><span class="welcome-card__text">デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。</span><span class="welcome-card__action">チャットのガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./my_environments.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="welcome-card__title">マイ環境</span><span class="welcome-card__text">セッションから作成したイメージを管理します。</span><span class="welcome-card__action">マイ環境のガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./dashboard.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span><span class="welcome-card__title">ダッシュボード</span><span class="welcome-card__text">使用中のリソースと最近のセッションを一か所で確認します。</span><span class="welcome-card__action">ダッシュボードのガイド<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
         </ul>
       </section>
     </div>
     <div class="welcome-band">
       <section class="welcome-section" aria-labelledby="welcome-section-3">
-        <h2 class="welcome-section__title" id="welcome-section-3">やりたいことから探す</h2>
+        <h2 class="welcome-section__title" id="welcome-section-3">作業別ガイド</h2>
         
         <ul class="welcome-list welcome-list--goals">
-          <li><a class="welcome-goal" href="./sftp_to_container.html"><span class="welcome-goal__want">自分のパソコンからセッションに接続したい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">コンピュートセッションへのSFTP接続</span><span class="welcome-goal__text">SSH、SFTP、Visual Studio Code</span></span></a></li>
-          <li><a class="welcome-goal" href="./cluster_session.html"><span class="welcome-goal__want">一つの作業に複数のコンテナを使いたい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">クラスターセッション</span></span></a></li>
-          <li><a class="welcome-goal" href="./mount_vfolder.html"><span class="welcome-goal__want">インストールしたパッケージを次のセッションでも使いたい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ストレージフォルダのマウント</span></span></a></li>
-          <li><a class="welcome-goal" href="./share_vfolder.html"><span class="welcome-goal__want">チームメンバーとフォルダを共有したい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ストレージフォルダの共有</span></span></a></li>
-          <li><a class="welcome-goal" href="./user_settings.html"><span class="welcome-goal__want">SSH キーとスクリプトを設定したい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ユーザー設定</span></span></a></li>
-          <li><a class="welcome-goal" href="./trouble_shooting.html"><span class="welcome-goal__want">問題を解決したい</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">FAQ＆トラブルシューティング</span></span></a></li>
+          <li><a class="welcome-goal" href="./sftp_to_container.html"><span class="welcome-goal__want">自分のパソコンからセッションに接続する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">コンピュートセッションへのSFTP接続</span><span class="welcome-goal__text">SSH、SFTP、Visual Studio Code</span></span></a></li>
+          <li><a class="welcome-goal" href="./cluster_session.html"><span class="welcome-goal__want">一つの作業に複数のコンテナを使用する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">クラスターセッション</span></span></a></li>
+          <li><a class="welcome-goal" href="./mount_vfolder.html"><span class="welcome-goal__want">インストールしたパッケージを次のセッションでも使用する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ストレージフォルダのマウント</span></span></a></li>
+          <li><a class="welcome-goal" href="./share_vfolder.html"><span class="welcome-goal__want">チームメンバーとフォルダを共有する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ストレージフォルダの共有</span></span></a></li>
+          <li><a class="welcome-goal" href="./user_settings.html"><span class="welcome-goal__want">SSH キーとスクリプトを設定する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ユーザー設定</span></span></a></li>
+          <li><a class="welcome-goal" href="./trouble_shooting.html"><span class="welcome-goal__want">問題を解決する</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">FAQ＆トラブルシューティング</span></span></a></li>
         </ul>
       </section>
     </div>

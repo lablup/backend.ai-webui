@@ -7,7 +7,7 @@
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
-  <link rel="stylesheet" href="../../assets/welcome.e06f31dc.css" />
+  <link rel="stylesheet" href="../../assets/welcome.56fda347.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
@@ -16,17 +16,17 @@
   <meta name="description" content="Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/index.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="무엇을 하려고 하시나요?" />
+  <meta property="og:title" content="Backend.AI WebUI 사용자 매뉴얼" />
   <meta property="og:description" content="Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/index.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="무엇을 하려고 하시나요?" />
+  <meta name="twitter:title" content="Backend.AI WebUI 사용자 매뉴얼" />
   <meta name="twitter:description" content="Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"무엇을 하려고 하시나요?","inLanguage":"ko","description":"Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다.","url":"https://webui.docs.backend.ai/next/ko/index.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backend.AI WebUI 사용자 매뉴얼","inLanguage":"ko","description":"Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다.","url":"https://webui.docs.backend.ai/next/ko/index.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/index.html" />
   <link rel="alternate" hreflang="en" href="../en/index.html" />
   <link rel="alternate" hreflang="ja" href="../ja/index.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (893f09e)">v26.11.0-alpha.0 (893f09e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (cbf0c95)">v26.11.0-alpha.0 (cbf0c95)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -86,7 +86,7 @@
 </div>
     <div class="welcome-hero">
       <div class="welcome-hero__inner">
-        <div class="welcome-hero__top"><p class="welcome-hero__eyebrow">Backend.AI WebUI 매뉴얼</p><div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">버전</span><select
+        <div class="welcome-hero__top welcome-hero__top--title"><div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">버전</span><select
       id="version-switcher"
       class="version-switcher"
       aria-label="Version switcher"
@@ -129,10 +129,10 @@
       : prefix + target + '/' + lang + '/index.html';
     window.location.assign(dest);
   });
-})();</script></div></div>
-        <h1 class="welcome-hero__title">무엇을 하려고 하시나요?</h1>
+})();</script></div><h1 class="welcome-hero__title">Backend.AI WebUI 사용자 매뉴얼</h1></div>
         <p class="welcome-hero__text">Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더에 파일을 보관하고, AI 모델을 배포하는 방법을 설명합니다.</p>
-        <ul class="welcome-tasks">
+        <h2 class="welcome-tasks__title" id="welcome-tasks-title">자주 하는 작업</h2>
+        <ul class="welcome-tasks" aria-labelledby="welcome-tasks-title">
           <li><a class="welcome-task" href="./sessions_all.html#start-a-new-session"><span class="welcome-task__title">연산 세션 시작하기</span><span class="welcome-task__note">세션 메뉴</span></a></li>
           <li><a class="welcome-task" href="./vfolder.html#create-storage-folder"><span class="welcome-task__title">스토리지 폴더 만들기</span><span class="welcome-task__note">데이터 메뉴</span></a></li>
           <li><a class="welcome-task" href="./deployment.html#create-deployment"><span class="welcome-task__title">모델 배포하기</span><span class="welcome-task__note">배포 메뉴</span></a></li>
@@ -143,7 +143,7 @@
     <div class="welcome-band welcome-band--halves">
       <section class="welcome-section" aria-labelledby="welcome-section-0">
         <h2 class="welcome-section__title" id="welcome-section-0">첫 세션 실행하기</h2>
-        <p class="welcome-section__text">로그인부터 정리까지 실제로 하는 순서대로 안내합니다.</p>
+        <p class="welcome-section__text">로그인부터 세션 종료까지의 순서입니다.</p>
         <ol class="welcome-list welcome-list--steps">
           <li><span class="welcome-step__body"><a href="./login.html">로그인</a><span class="welcome-step__text">계정이 없으면 먼저 가입합니다</span></span></li>
           <li><span class="welcome-step__body"><a href="./vfolder.html#create-storage-folder">스토리지 폴더 만들기</a><span class="welcome-step__text">세션이 끝나도 폴더의 파일은 남습니다</span></span></li>
@@ -154,7 +154,7 @@
       </section>
       <section class="welcome-section" aria-labelledby="welcome-section-1">
         <h2 class="welcome-section__title" id="welcome-section-1">시작하기 전에</h2>
-        <p class="welcome-section__text">Backend.AI가 처음이라면 한 번 읽어 보세요.</p>
+        <p class="welcome-section__text">처음 사용할 때 필요한 기본 정보입니다.</p>
         <ul class="welcome-list welcome-list--links">
           <li><a class="welcome-row" href="./quickstart.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">빠른 시작</span><span class="welcome-row__text">기본 안내와 고급 안내의 목록</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
           <li><a class="welcome-row" href="./overview.html#key-concepts"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">주요 개념</span><span class="welcome-row__text">사용자, 프로젝트, 도메인, 세션, 폴더</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
@@ -165,29 +165,29 @@
     </div>
     <div class="welcome-band">
       <section class="welcome-section" aria-labelledby="welcome-section-2">
-        <h2 class="welcome-section__title" id="welcome-section-2">기능별로 찾기</h2>
-        <p class="welcome-section__text">카드를 누르면 해당 기능을 설명하는 페이지가 열립니다.</p>
+        <h2 class="welcome-section__title" id="welcome-section-2">기능별 안내</h2>
+        <p class="welcome-section__text">WebUI의 주요 기능과 사용 방법입니다.</p>
         <ul class="welcome-list welcome-list--cards">
-          <li><a class="welcome-card" href="./session_page.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-card__title">세션</span><span class="welcome-card__text">원하는 만큼의 CPU와 GPU로 격리된 환경에서 코드를 실행합니다.</span><span class="welcome-card__action">세션 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./vfolder.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3V6Z"/></svg></span><span class="welcome-card__title">스토리지 폴더</span><span class="welcome-card__text">세션이 끝나도 남는 파일을 올리고, 편집하고, 공유합니다.</span><span class="welcome-card__action">스토리지 폴더 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./deployment.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-card__title">배포</span><span class="welcome-card__text">다른 프로그램이 호출할 수 있는 주소로 모델을 제공합니다.</span><span class="welcome-card__action">배포 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./chat.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="welcome-card__title">채팅</span><span class="welcome-card__text">배포한 모델과 대화하고 여러 모델의 답을 나란히 비교합니다.</span><span class="welcome-card__action">채팅 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./my_environments.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="welcome-card__title">나의 실행 환경</span><span class="welcome-card__text">내 세션으로 만든 이미지를 관리합니다.</span><span class="welcome-card__action">실행 환경 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
-          <li><a class="welcome-card" href="./dashboard.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span><span class="welcome-card__title">대시보드</span><span class="welcome-card__text">사용 중인 자원과 최근 세션을 한곳에서 봅니다.</span><span class="welcome-card__action">대시보드 알아보기<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./session_page.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-card__title">세션</span><span class="welcome-card__text">CPU와 GPU를 지정해 격리된 환경에서 코드를 실행합니다.</span><span class="welcome-card__action">세션 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./vfolder.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3V6Z"/></svg></span><span class="welcome-card__title">스토리지 폴더</span><span class="welcome-card__text">세션이 끝나도 남는 파일을 올리고, 편집하고, 공유합니다.</span><span class="welcome-card__action">스토리지 폴더 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./deployment.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-card__title">배포</span><span class="welcome-card__text">다른 프로그램이 호출할 수 있는 주소로 모델을 제공합니다.</span><span class="welcome-card__action">배포 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./chat.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="welcome-card__title">채팅</span><span class="welcome-card__text">배포한 모델과 대화하고 여러 모델의 답을 나란히 비교합니다.</span><span class="welcome-card__action">채팅 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./my_environments.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="welcome-card__title">나의 실행 환경</span><span class="welcome-card__text">세션에서 만든 이미지를 관리합니다.</span><span class="welcome-card__action">나의 실행 환경 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./dashboard.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span><span class="welcome-card__title">대시보드</span><span class="welcome-card__text">사용 중인 자원과 최근 세션을 한곳에서 봅니다.</span><span class="welcome-card__action">대시보드 안내<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
         </ul>
       </section>
     </div>
     <div class="welcome-band">
       <section class="welcome-section" aria-labelledby="welcome-section-3">
-        <h2 class="welcome-section__title" id="welcome-section-3">하고 싶은 일로 찾기</h2>
+        <h2 class="welcome-section__title" id="welcome-section-3">작업별 안내</h2>
         
         <ul class="welcome-list welcome-list--goals">
-          <li><a class="welcome-goal" href="./sftp_to_container.html"><span class="welcome-goal__want">내 컴퓨터에서 세션에 접속하고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">연산 세션에 대한 SFTP 연결</span><span class="welcome-goal__text">SSH, SFTP, Visual Studio Code</span></span></a></li>
-          <li><a class="welcome-goal" href="./cluster_session.html"><span class="welcome-goal__want">한 작업에 여러 컨테이너를 쓰고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">클러스터 세션</span></span></a></li>
-          <li><a class="welcome-goal" href="./mount_vfolder.html"><span class="welcome-goal__want">설치한 패키지를 다음 세션에서도 쓰고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">스토리지 폴더 마운트</span></span></a></li>
-          <li><a class="welcome-goal" href="./share_vfolder.html"><span class="welcome-goal__want">동료와 폴더를 함께 쓰고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">스토리지 폴더 공유</span></span></a></li>
-          <li><a class="welcome-goal" href="./user_settings.html"><span class="welcome-goal__want">SSH 키와 스크립트를 설정하고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">사용자 설정</span></span></a></li>
-          <li><a class="welcome-goal" href="./trouble_shooting.html"><span class="welcome-goal__want">문제를 해결하고 싶어요</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">FAQ 및 문제 해결</span></span></a></li>
+          <li><a class="welcome-goal" href="./sftp_to_container.html"><span class="welcome-goal__want">내 컴퓨터에서 세션에 접속하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">연산 세션에 대한 SFTP 연결</span><span class="welcome-goal__text">SSH, SFTP, Visual Studio Code</span></span></a></li>
+          <li><a class="welcome-goal" href="./cluster_session.html"><span class="welcome-goal__want">한 작업에 여러 컨테이너 사용하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">클러스터 세션</span></span></a></li>
+          <li><a class="welcome-goal" href="./mount_vfolder.html"><span class="welcome-goal__want">설치한 패키지를 다음 세션에서도 사용하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">스토리지 폴더 마운트</span></span></a></li>
+          <li><a class="welcome-goal" href="./share_vfolder.html"><span class="welcome-goal__want">동료와 폴더 공유하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">스토리지 폴더 공유</span></span></a></li>
+          <li><a class="welcome-goal" href="./user_settings.html"><span class="welcome-goal__want">SSH 키와 스크립트 설정하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">사용자 설정</span></span></a></li>
+          <li><a class="welcome-goal" href="./trouble_shooting.html"><span class="welcome-goal__want">문제 해결하기</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">FAQ 및 문제 해결</span></span></a></li>
         </ul>
       </section>
     </div>
