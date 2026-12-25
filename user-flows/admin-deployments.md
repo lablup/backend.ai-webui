@@ -81,7 +81,10 @@
 - 실행: click "text=flow-admin-deployments-model"
 - 실행: wait 1000
 - 실행: click "#runtimeVariantId"
-- 실행: click "text=huggingface-tgi"
+- 실행: fill ":popover-open input[role=combobox]" "huggingface-tgi"
+- 실행: wait ":popover-open .uic-paged-selector__option"
+- 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: click ":popover-open .uic-paged-selector__option"
 - 실행: wait "text=선택한 인퍼런스 런타임에"
 - 실행: click "[role=dialog] button[aria-label='자원 프리셋']"
 - 실행: click "text=최소 요구사항 할당"
