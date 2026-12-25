@@ -2,7 +2,7 @@
   "base": "feat/gh-12334-docs-section-search",
   "head": "feat/gh-12404-docs-site-parts",
   "baseSha": "7ff723d752df702d76652234c667aef2418b79ca",
-  "headSha": "85594c32b85b79d223c003d320b598629799916b",
+  "headSha": "14bd573811d6eb00553c6b446e29b030a29e335b",
   "adrs": [
     {
       "id": "0072",
