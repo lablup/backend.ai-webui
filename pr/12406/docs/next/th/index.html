@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/welcome.e06f31dc.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/index.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="คุณต้องการทำอะไร" />
+  <meta property="og:description" content="คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/index.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="คุณต้องการทำอะไร" />
+  <meta name="twitter:description" content="คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"คุณต้องการทำอะไร","inLanguage":"th","description":"คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI","url":"https://webui.docs.backend.ai/next/th/index.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/index.html" />
+  <link rel="alternate" hreflang="en" href="../en/index.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/index.html" />
+  <link rel="alternate" hreflang="th" href="../th/index.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/index.html" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="index"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections data-page="home">
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (893f09e)">v26.11.0-alpha.0 (893f09e)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/index.html" lang="ko">한국어</option><option value="../en/index.html" lang="en">English</option><option value="../ja/index.html" lang="ja">日本語</option><option value="../th/index.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./session_page.html">เวิร์กโหลด</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./user_settings.html">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page doc-page--welcome">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar__scroll">
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-sidebar-nav"><li><a class="doc-sidebar-section" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-section" href="./session_page.html">เวิร์กโหลด</a></li><li><a class="doc-sidebar-section" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-section" href="./user_settings.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-section" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="welcome">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <div class="welcome-hero">
+      <div class="welcome-hero__inner">
+        <div class="welcome-hero__top"><p class="welcome-hero__eyebrow">คู่มือ Backend.AI WebUI</p><div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">เวอร์ชัน</span><select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="index"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script></div></div>
+        <h1 class="welcome-hero__title">คุณต้องการทำอะไร</h1>
+        <p class="welcome-hero__text">คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI</p>
+        <ul class="welcome-tasks">
+          <li><a class="welcome-task" href="./sessions_all.html#start-a-new-session"><span class="welcome-task__title">เริ่มเซสชันการคำนวณ</span><span class="welcome-task__note">เมนูเซสชัน</span></a></li>
+          <li><a class="welcome-task" href="./vfolder.html#create-storage-folder"><span class="welcome-task__title">สร้างโฟลเดอร์จัดเก็บ</span><span class="welcome-task__note">เมนูข้อมูล</span></a></li>
+          <li><a class="welcome-task" href="./deployment.html#create-deployment"><span class="welcome-task__title">ปรับใช้โมเดล</span><span class="welcome-task__note">เมนูการปรับใช้</span></a></li>
+          <li><a class="welcome-task" href="./chat.html"><span class="welcome-task__title">แชทกับโมเดล</span><span class="welcome-task__note">เมนูแชท</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="welcome-band welcome-band--halves">
+      <section class="welcome-section" aria-labelledby="welcome-section-0">
+        <h2 class="welcome-section__title" id="welcome-section-0">เซสชันแรกของคุณ</h2>
+        <p class="welcome-section__text">ตั้งแต่เข้าสู่ระบบจนถึงการคืนทรัพยากร ตามลำดับการใช้งานจริง</p>
+        <ol class="welcome-list welcome-list--steps">
+          <li><span class="welcome-step__body"><a href="./login.html">เข้าสู่ระบบ</a><span class="welcome-step__text">สมัครก่อนหากยังไม่มีบัญชี</span></span></li>
+          <li><span class="welcome-step__body"><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a><span class="welcome-step__text">ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันสิ้นสุด</span></span></li>
+          <li><span class="welcome-step__body"><a href="./sessions_all.html#start-a-new-session">เริ่มเซสชัน</a><span class="welcome-step__text">เลือกสภาพแวดล้อมและทรัพยากร แล้วเมาท์โฟลเดอร์</span></span></li>
+          <li><span class="welcome-step__body"><a href="./sessions_all.html#use_session">ทำงานในเซสชัน</a><span class="welcome-step__text">เปิดแอป เช่น Jupyter Notebook หรือเทอร์มินัล</span></span></li>
+          <li><span class="welcome-step__body"><a href="./sessions_all.html#delete_session">ยุติเซสชัน</a><span class="welcome-step__text">คืนทรัพยากรที่ใช้อยู่</span></span></li>
+        </ol>
+      </section>
+      <section class="welcome-section" aria-labelledby="welcome-section-1">
+        <h2 class="welcome-section__title" id="welcome-section-1">ก่อนเริ่มต้น</h2>
+        <p class="welcome-section__text">อ่านสักครั้งหากคุณเพิ่งเริ่มใช้ Backend.AI</p>
+        <ul class="welcome-list welcome-list--links">
+          <li><a class="welcome-row" href="./quickstart.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">เริ่มต้นอย่างรวดเร็ว</span><span class="welcome-row__text">รายการคู่มือพื้นฐานและขั้นสูง</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a class="welcome-row" href="./overview.html#key-concepts"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">แนวคิดหลัก</span><span class="welcome-row__text">ผู้ใช้ โปรเจกต์ โดเมน เซสชัน และโฟลเดอร์</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a class="welcome-row" href="./installation.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">การติดตั้ง</span><span class="welcome-row__text">วิธีเปิด WebUI</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a class="welcome-row" href="./header.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">แถบด้านบน</span><span class="welcome-row__text">การเลือกโปรเจกต์ การแจ้งเตือน และเมนูผู้ใช้</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul>
+      </section>
+    </div>
+    <div class="welcome-band">
+      <section class="welcome-section" aria-labelledby="welcome-section-2">
+        <h2 class="welcome-section__title" id="welcome-section-2">ค้นหาตามฟีเจอร์</h2>
+        <p class="welcome-section__text">แต่ละการ์ดเปิดหน้าที่อธิบายส่วนหนึ่งของ WebUI</p>
+        <ul class="welcome-list welcome-list--cards">
+          <li><a class="welcome-card" href="./session_page.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="welcome-card__title">เซสชัน</span><span class="welcome-card__text">รันโค้ดในสภาพแวดล้อมที่แยกออกมาด้วย CPU และ GPU ที่คุณเลือก</span><span class="welcome-card__action">เกี่ยวกับเซสชัน<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./vfolder.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3V6Z"/></svg></span><span class="welcome-card__title">โฟลเดอร์จัดเก็บ</span><span class="welcome-card__text">อัปโหลด แก้ไข และแชร์ไฟล์ที่ยังอยู่หลังเซสชันสิ้นสุด</span><span class="welcome-card__action">เกี่ยวกับโฟลเดอร์จัดเก็บ<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./deployment.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-card__title">การปรับใช้</span><span class="welcome-card__text">ให้บริการโมเดลผ่านที่อยู่ที่โปรแกรมอื่นเรียกใช้ได้</span><span class="welcome-card__action">เกี่ยวกับการปรับใช้<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./chat.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="welcome-card__title">แชท</span><span class="welcome-card__text">พูดคุยกับโมเดลที่ปรับใช้แล้ว และเปรียบเทียบคำตอบเคียงข้างกัน</span><span class="welcome-card__action">เกี่ยวกับแชท<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./my_environments.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="welcome-card__title">สภาพแวดล้อมของฉัน</span><span class="welcome-card__text">จัดการอิมเมจที่คุณสร้างจากเซสชันของตัวเอง</span><span class="welcome-card__action">เกี่ยวกับสภาพแวดล้อม<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          <li><a class="welcome-card" href="./dashboard.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span><span class="welcome-card__title">แดชบอร์ด</span><span class="welcome-card__text">ดูทรัพยากรที่ใช้อยู่และเซสชันล่าสุดในที่เดียว</span><span class="welcome-card__action">เกี่ยวกับแดชบอร์ด<svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+        </ul>
+      </section>
+    </div>
+    <div class="welcome-band">
+      <section class="welcome-section" aria-labelledby="welcome-section-3">
+        <h2 class="welcome-section__title" id="welcome-section-3">ค้นหาตามสิ่งที่ต้องการทำ</h2>
+        
+        <ul class="welcome-list welcome-list--goals">
+          <li><a class="welcome-goal" href="./sftp_to_container.html"><span class="welcome-goal__want">เชื่อมต่อเซสชันจากคอมพิวเตอร์ของฉัน</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</span><span class="welcome-goal__text">SSH SFTP และ Visual Studio Code</span></span></a></li>
+          <li><a class="welcome-goal" href="./cluster_session.html"><span class="welcome-goal__want">ใช้หลายคอนเทนเนอร์กับงานเดียว</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">เซสชันคลัสเตอร์</span></span></a></li>
+          <li><a class="welcome-goal" href="./mount_vfolder.html"><span class="welcome-goal__want">ใช้แพ็กเกจที่ติดตั้งไว้ในเซสชันถัดไป</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">การเมาท์โฟลเดอร์จัดเก็บ</span></span></a></li>
+          <li><a class="welcome-goal" href="./share_vfolder.html"><span class="welcome-goal__want">ให้เพื่อนร่วมทีมใช้โฟลเดอร์ของฉัน</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">การแชร์โฟลเดอร์จัดเก็บ</span></span></a></li>
+          <li><a class="welcome-goal" href="./user_settings.html"><span class="welcome-goal__want">ตั้งค่าคีย์ SSH และสคริปต์</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">ตั้งค่าผู้ใช้</span></span></a></li>
+          <li><a class="welcome-goal" href="./trouble_shooting.html"><span class="welcome-goal__want">แก้ปัญหา</span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-goal__page"><span class="welcome-goal__name">FAQ และการแก้ไขปัญหา</span></span></a></li>
+        </ul>
+      </section>
+    </div>
+    <div class="welcome-band welcome-band--halves">
+      <section class="welcome-section" aria-labelledby="welcome-section-4">
+        <h2 class="welcome-section__title" id="welcome-section-4">สำหรับผู้ดูแลระบบ</h2>
+        
+        <ul class="welcome-list welcome-list--links">
+          <li><a class="welcome-row" href="./project_admin.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2.3.7 3.5 2.5 3.5 5"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">ฟีเจอร์ผู้ดูแลโปรเจกต์</span><span class="welcome-row__text">ผู้ใช้ โฟลเดอร์ เซสชัน และการปรับใช้ของหนึ่งโปรเจกต์</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a class="welcome-row" href="./admin_menu.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">ฟีเจอร์ผู้ดูแลระบบ</span><span class="welcome-row__text">ผู้ใช้ ทรัพยากร อิมเมจ และการตั้งค่าระบบ</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a class="welcome-row" href="./rbac_management.html"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2Z"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">การจัดการ RBAC</span><span class="welcome-row__text">บทบาทและสิทธิ์ของแต่ละบทบาท</span></span><svg class="welcome-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul>
+      </section>
+      <section class="welcome-section" aria-labelledby="welcome-section-5">
+        <h2 class="welcome-section__title" id="welcome-section-5">เอกสารอื่น</h2>
+        
+        <ul class="welcome-list welcome-list--links">
+          <li><a class="welcome-row" href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></span><span class="welcome-row__text">การติดตั้งและดูแลเซิร์ฟเวอร์ (ภาษาอังกฤษ)</span></span></a></li>
+          <li><a class="welcome-row" href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></span><span class="welcome-row__text">ใช้ Backend.AI จาก Python และบรรทัดคำสั่ง (ภาษาอังกฤษ)</span></span></a></li>
+          <li><a class="welcome-row" href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer"><span class="welcome-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg></span><span class="welcome-row__body"><span class="welcome-row__title">WebUI releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></span><span class="welcome-row__text">สิ่งที่เปลี่ยนแปลงในแต่ละเวอร์ชัน (ภาษาอังกฤษ)</span></span></a></li>
+        </ul>
+      </section>
+    </div>
+    
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>
