@@ -7,7 +7,7 @@ import {
   localizedText,
   resolveSiteLink,
   siteLinkAttrs,
-  type HasPage,
+  type FindPage,
 } from "./site-links.js";
 
 /**
@@ -18,7 +18,7 @@ export function buildSiteFooter(
   config: ResolvedDocConfig,
   lang: string,
   fromSlug: string,
-  hasPage: HasPage,
+  findPage: FindPage,
   copyrightHtml: string,
 ): string {
   const footer = config.website?.footer;
@@ -36,7 +36,13 @@ export function buildSiteFooter(
     const links = group.links.flatMap((entry, j) => {
       const at = `${where}.links[${j}]`;
       const label = localizedText(entry?.label, lang, `${at}.label`);
-      const link = resolveSiteLink(entry.link, at, fromSlug, hasPage, pageUrls);
+      const link = resolveSiteLink(
+        entry.link,
+        at,
+        fromSlug,
+        findPage,
+        pageUrls,
+      );
       if (!link) return [];
       return [
         `<li><a ${siteLinkAttrs(link)}>${escapeHtml(label)}${externalMark(link, lang)}</a></li>`,

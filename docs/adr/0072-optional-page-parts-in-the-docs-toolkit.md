@@ -46,7 +46,7 @@ sequenceDiagram
 
 - **Setting**: `website.welcomePage: welcome.yaml` names a file in `src/<lang>/`. A language or version without the file gets the generated home page.
 - **Content**: `src/welcome-page.ts` defines the format: a title, tasks with an optional heading, and sections of the types `cards`, `goals`, `steps` and `links`. An unknown key, type or icon stops the build.
-- **Links**: a link is a navigation path with an optional `#anchor`, or an `https://` address. A page or anchor that the language does not have is a `broken-link` diagnostic.
+- **Links**: a link is a navigation path with an optional `#anchor`, or an `https://` address. The anchor is the one a Markdown link uses, and `index.md` is the home page of the language. A page or anchor that the language does not have is a `broken-link` diagnostic.
 
 ### 3. A page can hold pages in the navigation, one level deep
 
@@ -88,7 +88,7 @@ sequenceDiagram
   }
   ```
 
-- **Streamed answer**: `Content-Type: text/event-stream`. An answer without `done` is shown as cut off.
+- **Streamed answer**: `Content-Type: text/event-stream`. An answer without `done` is shown as cut off, and so is any answer over 40,000 characters, after its first 40,000.
 
   | event     | data                                      |
   | --------- | ----------------------------------------- |

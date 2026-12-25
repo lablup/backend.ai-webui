@@ -406,7 +406,12 @@ function renderNavTree(groups: NavGroup[], ctx: TreeContext): string {
           (item) =>
             item.path !== group.indexPath &&
             // Without its parent here, a page stays reachable one level up.
-            !(item.parentPath && paths.has(item.parentPath)),
+            // So does a page under the category's own page, which is the heading.
+            !(
+              item.parentPath &&
+              item.parentPath !== group.indexPath &&
+              paths.has(item.parentPath)
+            ),
         )
         .map((item) => {
           const subpages = group.items.filter(
@@ -1018,7 +1023,7 @@ function buildPageSiteFooter(
     config,
     lang,
     fromSlug,
-    pageLookup(chapters),
+    pageLookup(chapters, config.markdown?.headingIds),
     copyrightLine(config),
   );
 }

@@ -213,6 +213,29 @@ describe("third sidebar level", () => {
     }
   });
 
+  it("lists the pages under a category's own page, whose link is the category name", async () => {
+    const html = sidebar(
+      read(
+        await build({
+          navigation: `
+    - category: Guide
+      path: folders.md
+      items:
+        - path: start.md
+        - path: folders.md
+          items:
+            - path: share.md
+            - path: admin/roles.md
+`,
+        }),
+        "en/start.html",
+      ),
+    );
+    for (const page of ["folders", "start", "share", "roles"]) {
+      assert.equal(html.split(`href="./${page}.html"`).length, 2, page);
+    }
+  });
+
   it("drops what goes below the third level, with a warning", async () => {
     warnings.length = 0;
     const deep = await build({
@@ -338,6 +361,62 @@ describe("welcome page", () => {
       between(short, "welcome-hero__top--title", "</div>\n"),
       /<h1 class="welcome-hero__title">/,
     );
+  });
+
+  it("finds a heading by its own id, whatever the page adds in front of it", async () => {
+    const heading = "# The start page\n\n## Set up\n\n## 첫 단계\n\nText.\n";
+    const links = `
+title: Fixture
+tasks:
+  - { title: A, link: start.md#set-up }
+  - { title: B, link: "start.md#%EC%B2%AB-%EB%8B%A8%EA%B3%84" }
+`;
+    for (const [mode, prefix] of [
+      ["prefixed", "start-"],
+      ["source", ""],
+    ]) {
+      const out = await build({
+        website: `${website}  footer:\n    groups:\n      - { title: T, links: [{ label: L, link: start.md#set-up }] }\nmarkdown:\n  headingIds: ${mode}\n`,
+        files: { "src/en/start.md": heading, "src/en/welcome.yaml": links },
+        strict: false,
+      });
+      const html = read(out, "en/index.html");
+      const page = read(out, "en/start.html");
+      for (const id of [`${prefix}set-up`, `${prefix}첫-단계`]) {
+        assert.ok(page.includes(`id="${id}"`), `${mode}: ${id} on the page`);
+        assert.ok(html.includes(`href="./start.html#${id}"`), `${mode}: ${id}`);
+      }
+      assert.match(
+        between(html, '<footer class="site-footer">', "</footer>"),
+        new RegExp(`href="\\./start\\.html#${prefix}set-up"`),
+      );
+    }
+  });
+
+  it("links index.md to the home page, made from a file or not", async () => {
+    const out = await build({
+      website: `${website}  footer:\n    groups:\n      - { title: T, links: [{ label: Home, link: index.md }] }\n`,
+      files: {
+        "src/en/welcome.yaml":
+          "title: Fixture\ntasks:\n  - { title: Home, link: index.md }\n",
+      },
+      strict: false,
+    });
+    assert.match(
+      between(read(out, "en/index.html"), 'class="welcome-tasks"', "</ul>"),
+      /href="\.\/index\.html"/,
+    );
+    for (const page of ["en/start", "ko/start", "ko/index"]) {
+      assert.match(
+        between(
+          read(out, `${page}.html`),
+          '<footer class="site-footer">',
+          "</footer>",
+        ),
+        /href="\.\/index\.html">Home</,
+        page,
+      );
+    }
   });
 
   it("reports a link to a missing page or anchor and leaves the item out", async () => {

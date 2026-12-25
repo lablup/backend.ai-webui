@@ -1740,7 +1740,7 @@ async function buildLanguage(args: {
           path.join(config.srcDir, lang),
           config.website.welcomePage,
           {
-            hasPage: pageLookup(chapters),
+            findPage: pageLookup(chapters, config.markdown?.headingIds),
             pageUrls,
             offline: args.standalone,
             onMissingPage: (link, where) => {

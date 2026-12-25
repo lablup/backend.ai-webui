@@ -30,7 +30,7 @@ import {
   isExternalLink,
   resolveSiteLink,
   siteLinkAttrs,
-  type HasPage,
+  type FindPage,
   type SiteLink,
 } from "./site-links.js";
 
@@ -147,7 +147,7 @@ function list(value: unknown, where: string): unknown[] {
 
 export interface LoadWelcomeOptions {
   /** Pages of this language. */
-  hasPage: HasPage;
+  findPage: FindPage;
   pageUrls: PageUrls;
   /** Called for a link to a page or anchor that this language does not have; the item is left out. */
   onMissingPage: (link: string, where: string) => void;
@@ -196,7 +196,7 @@ export function loadWelcomePage(
         f.link,
         at,
         RESERVED_HOME_SLUG,
-        options.hasPage,
+        options.findPage,
         options.pageUrls,
       );
       if (!link) {
