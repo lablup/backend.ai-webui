@@ -91,7 +91,7 @@
 - 실행: click "text=flow-deployment-model"
 - 실행: wait 1000
 - 실행: click "#runtimeVariantId"
-- 실행: fill ":popover-open input[role=combobox]" "huggingface-tgi"
+- 실행: fill ":popover-open input[role=combobox]" "nim"
 - 실행: wait ":popover-open .uic-paged-selector__option"
 - 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
 - 실행: click ":popover-open .uic-paged-selector__option"
@@ -240,7 +240,7 @@
 - 실행: click "text=flow-deployment-model"
 - 실행: wait 1000
 - 실행: click "#runtimeVariantId"
-- 실행: fill ":popover-open input[role=combobox]" "huggingface-tgi"
+- 실행: fill ":popover-open input[role=combobox]" "nim"
 - 실행: wait ":popover-open .uic-paged-selector__option"
 - 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
 - 실행: click ":popover-open .uic-paged-selector__option"

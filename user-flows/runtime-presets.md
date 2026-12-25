@@ -100,9 +100,17 @@
 - 하는 동작: 런타임 목록에서 변형을 고른다
 - 기대 결과: 창의 런타임 칸에 고른 변형이 보인다
 - 실행: click "[role=dialog] #runtimeVariantId"
-- 실행: click "text=huggingface-tgi"
+- 실행: fill ":popover-open input[role=combobox]" "nim"
+- 실행: wait ":popover-open .uic-paged-selector__option"
+- 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: click ":popover-open .uic-paged-selector__option"
 - 실행: wait "[role=dialog] #runtimeVariantId[aria-expanded=false]"
-- 실행: wait "text=huggingface-tgi"
+- 실행: click "[role=dialog] #runtimeVariantId"
+- 실행: fill ":popover-open input[role=combobox]" "nim"
+- 실행: wait ":popover-open .uic-paged-selector__option"
+- 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: wait ":popover-open .uic-paged-selector__option[aria-selected=true]"
+- 실행: press "Escape"
 - 실행: wait 1000
 
 ## 런타임 파라미터 만들기

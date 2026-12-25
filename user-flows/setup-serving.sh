@@ -14,7 +14,7 @@ set -euo pipefail
 
 # shellcheck source=setup-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/setup-common.sh"
-variant=huggingface-tgi
+variant=nim
 require_env FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
 
 login FLOW_ADMIN_EMAIL FLOW_ADMIN_PASSWORD
