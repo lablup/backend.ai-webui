@@ -1391,12 +1391,15 @@ function buildBaiTopbar(
   let brandLogoHtml: string;
   if (lightSrc) {
     const altText = escapeHtml(metadata.title);
+    // Lazy loading or async decoding would paint the header without the logo
+    // on every page move (#12407).
+    const loadAttrs = 'loading="eager" decoding="sync"';
     if (darkSrc && darkSrc !== lightSrc) {
       brandLogoHtml =
-        `<img class="bai-brand-logo bai-brand-logo--light" src="${lightSrc}" alt="${altText}" />` +
-        `<img class="bai-brand-logo bai-brand-logo--dark" src="${darkSrc}" alt="${altText}" />`;
+        `<img class="bai-brand-logo bai-brand-logo--light" src="${lightSrc}" alt="${altText}" ${loadAttrs} />` +
+        `<img class="bai-brand-logo bai-brand-logo--dark" src="${darkSrc}" alt="${altText}" ${loadAttrs} />`;
     } else {
-      brandLogoHtml = `<img class="bai-brand-logo" src="${lightSrc}" alt="${altText}" />`;
+      brandLogoHtml = `<img class="bai-brand-logo" src="${lightSrc}" alt="${altText}" ${loadAttrs} />`;
     }
   } else {
     brandLogoHtml = `<span class="bai-brand-fallback">${escapeHtml(metadata.title)}</span>`;
