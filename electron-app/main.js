@@ -562,11 +562,12 @@ function createWindow() {
   });
   // and load the index.html of the app.
   if (process.env.LIVE_DEBUG === '1') {
-    const endpoint = process.env.LIVE_DEBUG_ENDPOINT || 'http://127.0.0.1:9081';
+    // The es6:// handler lets only the origin of mainURL read app/ files.
+    mainURL = process.env.LIVE_DEBUG_ENDPOINT || 'http://127.0.0.1:9081';
 
     // Load HTML into new Window (dynamic serving for develop)
-    console.log(`Running on live debug(${endpoint}) mode...`);
-    mainWindow.loadURL(endpoint);
+    console.log(`Running on live debug(${mainURL}) mode...`);
+    mainWindow.loadURL(mainURL);
   } else {
     // Load HTML into new Window (file-based serving)
     const loadFallbackIndex = () => {
