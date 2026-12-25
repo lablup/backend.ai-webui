@@ -330,6 +330,14 @@ describe("welcome page", () => {
     assert.equal(html.match(/welcome-band--halves/g)?.length, 1);
     assert.equal(html.match(/<h1/g)?.length, 1);
     assert.match(html, /assets\/welcome\.[\w-]+\.css/);
+    // The browser tab, share cards and search engines name the document too.
+    const doc = /<title>(.*) - English<\/title>/.exec(html)?.[1];
+    assert.ok(doc);
+    assert.ok(
+      html.includes(
+        `<meta property="og:title" content="What do &lt;you&gt; need? - ${doc}" />`,
+      ),
+    );
     // The narrow-screen drawer still lists the pages.
     assert.match(sidebar(html), /folders\.html/);
 

@@ -247,6 +247,7 @@ with an optional heading (`tasksTitle`), an optional line above the title (`eyeb
 and `sections` of the types `cards`, `goals`, `steps` and `links`. An unknown key, type
 or icon stops the build. A link to a page or an anchor that the language does not have
 is reported as a broken link, and the item is left out. `index.md` is the home page.
+The browser tab shows the document title, and share cards show it after the page title.
 
 **Third level.** A page in `src/book.config.yaml` may have `items`, the pages under it:
 
