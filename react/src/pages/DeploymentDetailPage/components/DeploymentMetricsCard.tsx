@@ -29,7 +29,6 @@ interface DeploymentMetricsCardProps {
 const DeploymentMetricsCard: React.FC<DeploymentMetricsCardProps> = ({
   deploymentId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // `mt*` keys: the page's tab snapshot (ADR 0021) restores them when the user
   // comes back to this tab.

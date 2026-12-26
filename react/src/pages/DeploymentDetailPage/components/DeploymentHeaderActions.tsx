@@ -37,7 +37,6 @@ const DeploymentHeaderActions: React.FC<DeploymentHeaderActionsProps> = ({
   onRefetch,
   autoUpdateDelay = null,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
