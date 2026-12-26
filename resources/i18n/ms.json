@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Tambah parameter",
     "RuntimeParamAddPlaceholder": "Cari, atau taip --flag value",
     "RuntimeParamAdded": "Ditambah",
-    "RuntimeParamApplied": "{{added}} ditambah, {{updated}} dikemas kini.",
     "RuntimeParamApply": "Guna",
     "RuntimeParamBatchTitle": "Argumen untuk digunakan: {{count}}",
     "RuntimeParamCannotUseControl": "Kawalan input tidak dapat memaparkan nilai semasa.",

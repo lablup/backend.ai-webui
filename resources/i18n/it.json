@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Aggiungi parametro",
     "RuntimeParamAddPlaceholder": "Cerca o digita --flag value",
     "RuntimeParamAdded": "Aggiunto",
-    "RuntimeParamApplied": "{{added}} aggiunti, {{updated}} aggiornati.",
     "RuntimeParamApply": "Applica",
     "RuntimeParamBatchTitle": "Argomenti da applicare: {{count}}",
     "RuntimeParamCannotUseControl": "Il controllo di input non può mostrare il valore corrente.",

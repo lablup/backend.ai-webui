@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Προσθήκη παραμέτρου",
     "RuntimeParamAddPlaceholder": "Αναζητήστε ή πληκτρολογήστε --flag value",
     "RuntimeParamAdded": "Προστέθηκε",
-    "RuntimeParamApplied": "Προστέθηκαν {{added}}, ενημερώθηκαν {{updated}}.",
     "RuntimeParamApply": "Εφαρμογή",
     "RuntimeParamBatchTitle": "Ορίσματα προς εφαρμογή: {{count}}",
     "RuntimeParamCannotUseControl": "Το στοιχείο ελέγχου εισαγωγής δεν μπορεί να εμφανίσει την τρέχουσα τιμή.",

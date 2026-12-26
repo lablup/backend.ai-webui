@@ -2138,7 +2138,6 @@
     "RuntimeParamAddLabel": "เพิ่มพารามิเตอร์",
     "RuntimeParamAddPlaceholder": "ค้นหา หรือพิมพ์ --flag value",
     "RuntimeParamAdded": "เพิ่มแล้ว",
-    "RuntimeParamApplied": "เพิ่ม {{added}} รายการ อัปเดต {{updated}} รายการ",
     "RuntimeParamApply": "นำไปใช้",
     "RuntimeParamBatchTitle": "อาร์กิวเมนต์ที่จะนำไปใช้: {{count}}",
     "RuntimeParamCannotUseControl": "ตัวควบคุมอินพุตไม่สามารถแสดงค่าปัจจุบันได้",

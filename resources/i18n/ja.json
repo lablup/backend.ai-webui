@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "パラメータを追加",
     "RuntimeParamAddPlaceholder": "検索するか、--flag value の形式で入力",
     "RuntimeParamAdded": "追加済み",
-    "RuntimeParamApplied": "{{added}}件を追加、{{updated}}件を変更しました。",
     "RuntimeParamApply": "適用",
     "RuntimeParamBatchTitle": "適用する引数: {{count}}件",
     "RuntimeParamCannotUseControl": "現在の値は入力コントロールで表示できません。",

@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "新增參數",
     "RuntimeParamAddPlaceholder": "搜尋，或輸入 --flag value",
     "RuntimeParamAdded": "已新增",
-    "RuntimeParamApplied": "已新增 {{added}} 個，已更新 {{updated}} 個。",
     "RuntimeParamApply": "套用",
     "RuntimeParamBatchTitle": "要套用的引數：{{count}} 個",
     "RuntimeParamCannotUseControl": "輸入控制項無法顯示目前的值。",

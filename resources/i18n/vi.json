@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Thêm tham số",
     "RuntimeParamAddPlaceholder": "Tìm kiếm hoặc nhập --flag value",
     "RuntimeParamAdded": "Đã thêm",
-    "RuntimeParamApplied": "Đã thêm {{added}}, đã cập nhật {{updated}}.",
     "RuntimeParamApply": "Áp dụng",
     "RuntimeParamBatchTitle": "Đối số sẽ áp dụng: {{count}}",
     "RuntimeParamCannotUseControl": "Điều khiển nhập không thể hiển thị giá trị hiện tại.",

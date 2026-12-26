@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Добавить параметр",
     "RuntimeParamAddPlaceholder": "Найдите или введите --flag value",
     "RuntimeParamAdded": "Добавлено",
-    "RuntimeParamApplied": "Добавлено: {{added}}, обновлено: {{updated}}.",
     "RuntimeParamApply": "Применить",
     "RuntimeParamBatchTitle": "Аргументы для применения: {{count}}",
     "RuntimeParamCannotUseControl": "Элемент ввода не может отобразить текущее значение.",

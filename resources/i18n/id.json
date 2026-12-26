@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Tambah parameter",
     "RuntimeParamAddPlaceholder": "Cari, atau ketik --flag value",
     "RuntimeParamAdded": "Ditambahkan",
-    "RuntimeParamApplied": "{{added}} ditambahkan, {{updated}} diperbarui.",
     "RuntimeParamApply": "Terapkan",
     "RuntimeParamBatchTitle": "Argumen yang akan diterapkan: {{count}}",
     "RuntimeParamCannotUseControl": "Kontrol input tidak dapat menampilkan nilai saat ini.",

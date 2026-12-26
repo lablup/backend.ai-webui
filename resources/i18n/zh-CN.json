@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "添加参数",
     "RuntimeParamAddPlaceholder": "搜索，或输入 --flag value",
     "RuntimeParamAdded": "已添加",
-    "RuntimeParamApplied": "已添加 {{added}} 个，已更新 {{updated}} 个。",
     "RuntimeParamApply": "应用",
     "RuntimeParamBatchTitle": "要应用的参数：{{count}} 个",
     "RuntimeParamCannotUseControl": "输入控件无法显示当前值。",

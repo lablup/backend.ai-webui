@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Параметр нэмэх",
     "RuntimeParamAddPlaceholder": "Хайх эсвэл --flag value хэлбэрээр бичих",
     "RuntimeParamAdded": "Нэмэгдсэн",
-    "RuntimeParamApplied": "{{added}} нэмэгдэж, {{updated}} шинэчлэгдлээ.",
     "RuntimeParamApply": "Хэрэглэх",
     "RuntimeParamBatchTitle": "Хэрэглэх аргумент: {{count}}",
     "RuntimeParamCannotUseControl": "Оруулах хэрэгсэл одоогийн утгыг харуулах боломжгүй.",

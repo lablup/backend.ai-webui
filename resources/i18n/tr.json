@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Parametre ekle",
     "RuntimeParamAddPlaceholder": "Arayın veya --flag value yazın",
     "RuntimeParamAdded": "Eklendi",
-    "RuntimeParamApplied": "{{added}} eklendi, {{updated}} güncellendi.",
     "RuntimeParamApply": "Uygula",
     "RuntimeParamBatchTitle": "Uygulanacak argümanlar: {{count}}",
     "RuntimeParamCannotUseControl": "Giriş denetimi geçerli değeri gösteremiyor.",

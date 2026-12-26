@@ -2147,7 +2147,6 @@
     "RuntimeParamAddLabel": "Parameter hinzufügen",
     "RuntimeParamAddPlaceholder": "Suchen oder --flag value eingeben",
     "RuntimeParamAdded": "Hinzugefügt",
-    "RuntimeParamApplied": "{{added}} hinzugefügt, {{updated}} aktualisiert.",
     "RuntimeParamApply": "Anwenden",
     "RuntimeParamBatchTitle": "Anzuwendende Argumente: {{count}}",
     "RuntimeParamCannotUseControl": "Das Eingabeelement kann den aktuellen Wert nicht anzeigen.",
