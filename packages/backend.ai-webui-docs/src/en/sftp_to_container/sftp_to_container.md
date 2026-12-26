@@ -97,18 +97,33 @@ permission of your private key file to 600. (`chmod 600 "<private key path>"`)
 
 ### Connection Errors
 
-The SSH/SFTP connection information is resolved through the App Proxy of the
-resource group that runs the session. When that step fails, no connection dialog
-opens and a notification reports the reason instead. The message tells you which
-part of the path failed:
+To open an SSH/SFTP connection, the WebUI starts the SSH/SFTP service in the
+session and gets the connection information through the App Proxy of the
+session's resource group. If either step fails, no connection dialog opens and a
+notification reports the reason instead. The main messages are:
 
-- **Proxy is not ready yet. Check proxy settings for detail.**: The WebUI could
-  not reach the App Proxy, or the proxy did not return any connection
-  information. The proxy may still be starting up, so wait a few seconds and
-  click the SSH/SFTP icon again. If the message keeps appearing, the App Proxy
-  is not reachable from your machine — for example it is blocked by a firewall,
-  or it is served over a different protocol than the WebUI itself. Ask your
-  administrator to check the **App Proxy Server Address** of the resource group.
+- **Could not connect to the app. Check your network connection.**: Your browser
+  could not reach the App Proxy, or could not read its response. The App Proxy
+  may be down, blocked by a firewall, or served over HTTP while the WebUI uses
+  HTTPS. Check your network connection and try again. If the message keeps
+  appearing, ask your administrator to check that the App Proxy is running and
+  that the **App Proxy Server Address** of the resource group is correct.
+- **The server did not respond (HTTP 504).**: A server on the connection path,
+  such as a gateway, returned an error page instead of a normal response. The
+  number is the HTTP status code and can differ. Wait a moment and click the
+  SSH/SFTP icon again. If the message keeps appearing, report it to your
+  administrator together with the number.
+- **The server did not respond in time.**: No response arrived within the time
+  limit. The server may be busy, or a firewall may be silently dropping the
+  connection. Wait a moment and click the SSH/SFTP icon again. If the message
+  keeps appearing, ask your administrator to check the Backend.AI server, the
+  App Proxy, and the firewall.
+- **Proxy is not ready yet. Check proxy settings for detail.**: The App Proxy
+  responded, but did not return usable connection information. Click the SSH/SFTP
+  icon again. If the message keeps appearing, ask your administrator to check the
+  App Proxy of the resource group. In the WebUI desktop app, this message also
+  appears when the local proxy built into the app has not started yet. In that
+  case, wait a few seconds and click the icon again, or restart the app.
 - **Proxy direct TCP connection is not supported yet**: The App Proxy answered,
   but it does not offer the direct TCP connection that SSH/SFTP requires.
   Web-based apps such as Jupyter Notebook and Terminal still work on the same
@@ -118,6 +133,12 @@ part of the path failed:
   an address that the WebUI cannot interpret. Click the SSH/SFTP icon again, and
   if the message persists, report it to your administrator together with the
   name of the session's resource group.
+
+The first three messages also ask you to try again later if an image commit is in
+progress. They say so whether or not one is running, so this is only a possible
+cause. If you are [saving the session as an image](#save-session-commit), wait
+until it finishes and then click the SSH/SFTP icon again. Otherwise, follow the
+advice for the message above.
 
 <a id="for-windows-filezilla"></a>
 
