@@ -75,9 +75,14 @@ import {
   useDashboardBoards,
   type DashboardBoardsState,
 } from './useDashboardBoards';
-import { BAIBoardItemErrorBoundary, type BAIBoardItem } from 'backend.ai-ui';
+import {
+  BAIBoardItemErrorBoundary,
+  BAISkeleton,
+  type BAIBoardItem,
+} from 'backend.ai-ui';
 import { useAtom } from 'jotai';
 import * as _ from 'lodash-es';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** Where a board is kept. The next storage backend replaces `useBoardStore`, nothing else. */
@@ -394,21 +399,31 @@ export const useDashboardBoard = ({
                     settings: effective,
                   })}
                 >
-                  <Component
-                    panel={viewPanel}
-                    queryRefs={queryRefs}
-                    onChangeFilter={(filter) =>
-                      save(updatePanel(board, panel.id, { filter }))
+                  <Suspense
+                    fallback={
+                      <PanelFrame
+                        title={t(panelTitleKey(definition, role, page))}
+                      >
+                        <BAISkeleton />
+                      </PanelFrame>
                     }
-                    onChangeSettings={(patch) =>
-                      save(
-                        updatePanel(board, panel.id, {
-                          settings: mergeSettings(panel.settings, patch),
-                        }),
-                      )
-                    }
-                    {...state}
-                  />
+                  >
+                    <Component
+                      panel={viewPanel}
+                      queryRefs={queryRefs}
+                      onChangeFilter={(filter) =>
+                        save(updatePanel(board, panel.id, { filter }))
+                      }
+                      onChangeSettings={(patch) =>
+                        save(
+                          updatePanel(board, panel.id, {
+                            settings: mergeSettings(panel.settings, patch),
+                          }),
+                        )
+                      }
+                      {...state}
+                    />
+                  </Suspense>
                 </DetailLinkContext.Provider>
               )}
             </DashboardPanelContent>,
