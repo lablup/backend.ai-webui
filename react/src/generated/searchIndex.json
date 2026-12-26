@@ -6133,6 +6133,7 @@
         "button.Previous",
         "button.Remove",
         "button.Reset",
+        "credential.ErrorInvalidValue",
         "data.AllowsLettersNumbersAnd-_Dot",
         "data.AutomountFolders",
         "data.BelongsToDifferentProject",
