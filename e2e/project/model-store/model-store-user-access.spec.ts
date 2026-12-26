@@ -28,7 +28,7 @@ test.describe(
         if (
           response.url().includes('/gql') &&
           (response.request().postData() ?? '').includes(
-            'useModelStoreProjectQuery',
+            'ModelStoreListPageV2Query',
           )
         ) {
           response.json().then(

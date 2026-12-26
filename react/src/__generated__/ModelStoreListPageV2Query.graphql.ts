@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1e068e6b0952dcee61e2a11f16d70121>>
+ * @generated SignedSource<<448bb0db73a3101ea153cd4f25a09ab7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,6 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ModelCardV2OrderField = "ACCESS_LEVEL" | "ARCHITECTURE" | "AUTHOR" | "CATEGORY" | "CREATED_AT" | "CREATOR_ID" | "DOMAIN_NAME" | "ENTITY_ID" | "LICENSE" | "MODEL_VERSION" | "NAME" | "PROJECT_ID" | "TASK" | "TITLE" | "UPDATED_AT" | "VFOLDER_ID" | "%future added value";
-export type ProjectModelCardV2Scope = {
-  projectId: string;
-};
 export type ModelCardV2Filter = {
   AND?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
   NOT?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
@@ -105,16 +102,23 @@ export type ModelStoreListPageV2Query$variables = {
   limit: number;
   offset: number;
   orderBy?: ReadonlyArray<ModelCardV2OrderBy> | null | undefined;
-  scope: ProjectModelCardV2Scope;
+  userId: string;
 };
 export type ModelStoreListPageV2Query$data = {
-  readonly projectModelCardsV2: {
-    readonly count: number;
+  readonly scopedProjectsV2: {
     readonly edges: ReadonlyArray<{
       readonly node: {
-        readonly entityId: string;
         readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"ModelStoreListPageV2_ModelCardV2Fragment" | "WebMCPModelCardListToolsFragment">;
+        readonly modelCards: {
+          readonly count: number;
+          readonly edges: ReadonlyArray<{
+            readonly node: {
+              readonly entityId: string;
+              readonly id: string;
+              readonly " $fragmentSpreads": FragmentRefs<"ModelStoreListPageV2_ModelCardV2Fragment" | "WebMCPModelCardListToolsFragment">;
+            };
+          }>;
+        } | null | undefined;
       };
     }>;
   } | null | undefined;
@@ -148,9 +152,56 @@ v3 = {
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "userId"
 },
 v5 = [
+  {
+    "kind": "Literal",
+    "name": "filter",
+    "value": {
+      "isActive": true,
+      "type": {
+        "equals": "MODEL_STORE"
+      }
+    }
+  },
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 1
+  },
+  {
+    "fields": [
+      {
+        "items": [
+          {
+            "fields": [
+              {
+                "kind": "Variable",
+                "name": "value",
+                "variableName": "userId"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "user.0"
+          }
+        ],
+        "kind": "ListValue",
+        "name": "user"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "scope"
+  }
+],
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v7 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -170,28 +221,16 @@ v5 = [
     "kind": "Variable",
     "name": "orderBy",
     "variableName": "orderBy"
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
   }
 ],
-v6 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "count",
   "storageKey": null
 },
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -214,16 +253,15 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "ModelCardV2Connection",
+        "concreteType": "ProjectV2Connection",
         "kind": "LinkedField",
-        "name": "projectModelCardsV2",
+        "name": "scopedProjectsV2",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelCardV2Edge",
+            "concreteType": "ProjectV2Edge",
             "kind": "LinkedField",
             "name": "edges",
             "plural": true,
@@ -231,22 +269,57 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelCardV2",
+                "concreteType": "ProjectV2",
                 "kind": "LinkedField",
                 "name": "node",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
-                  (v8/*: any*/),
+                  (v6/*: any*/),
                   {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "ModelStoreListPageV2_ModelCardV2Fragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "WebMCPModelCardListToolsFragment"
+                    "alias": null,
+                    "args": (v7/*: any*/),
+                    "concreteType": "ModelCardV2Connection",
+                    "kind": "LinkedField",
+                    "name": "modelCards",
+                    "plural": false,
+                    "selections": [
+                      (v8/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ModelCardV2Edge",
+                        "kind": "LinkedField",
+                        "name": "edges",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ModelCardV2",
+                            "kind": "LinkedField",
+                            "name": "node",
+                            "plural": false,
+                            "selections": [
+                              (v6/*: any*/),
+                              (v9/*: any*/),
+                              {
+                                "args": null,
+                                "kind": "FragmentSpread",
+                                "name": "ModelStoreListPageV2_ModelCardV2Fragment"
+                              },
+                              {
+                                "args": null,
+                                "kind": "FragmentSpread",
+                                "name": "WebMCPModelCardListToolsFragment"
+                              }
+                            ],
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
                   }
                 ],
                 "storageKey": null
@@ -276,16 +349,15 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "ModelCardV2Connection",
+        "concreteType": "ProjectV2Connection",
         "kind": "LinkedField",
-        "name": "projectModelCardsV2",
+        "name": "scopedProjectsV2",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelCardV2Edge",
+            "concreteType": "ProjectV2Edge",
             "kind": "LinkedField",
             "name": "edges",
             "plural": true,
@@ -293,88 +365,123 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelCardV2",
+                "concreteType": "ProjectV2",
                 "kind": "LinkedField",
                 "name": "node",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
-                  (v8/*: any*/),
+                  (v6/*: any*/),
                   {
                     "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ModelCardV2Metadata",
+                    "args": (v7/*: any*/),
+                    "concreteType": "ModelCardV2Connection",
                     "kind": "LinkedField",
-                    "name": "metadata",
+                    "name": "modelCards",
                     "plural": false,
                     "selections": [
+                      (v8/*: any*/),
                       {
                         "alias": null,
                         "args": null,
-                        "kind": "ScalarField",
-                        "name": "title",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "task",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "author",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": [
-                      {
-                        "kind": "Literal",
-                        "name": "orderBy",
-                        "value": [
+                        "concreteType": "ModelCardV2Edge",
+                        "kind": "LinkedField",
+                        "name": "edges",
+                        "plural": true,
+                        "selections": [
                           {
-                            "direction": "ASC",
-                            "field": "RANK"
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ModelCardV2",
+                            "kind": "LinkedField",
+                            "name": "node",
+                            "plural": false,
+                            "selections": [
+                              (v6/*: any*/),
+                              (v9/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "name",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "concreteType": "ModelCardV2Metadata",
+                                "kind": "LinkedField",
+                                "name": "metadata",
+                                "plural": false,
+                                "selections": [
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "kind": "ScalarField",
+                                    "name": "title",
+                                    "storageKey": null
+                                  },
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "kind": "ScalarField",
+                                    "name": "task",
+                                    "storageKey": null
+                                  },
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "kind": "ScalarField",
+                                    "name": "author",
+                                    "storageKey": null
+                                  }
+                                ],
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "updatedAt",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "createdAt",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": [
+                                  {
+                                    "kind": "Literal",
+                                    "name": "orderBy",
+                                    "value": [
+                                      {
+                                        "direction": "ASC",
+                                        "field": "RANK"
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "concreteType": "DeploymentRevisionPresetConnection",
+                                "kind": "LinkedField",
+                                "name": "availablePresets",
+                                "plural": false,
+                                "selections": [
+                                  (v8/*: any*/)
+                                ],
+                                "storageKey": "availablePresets(orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+                              }
+                            ],
+                            "storageKey": null
                           }
-                        ]
+                        ],
+                        "storageKey": null
                       }
                     ],
-                    "concreteType": "DeploymentRevisionPresetConnection",
-                    "kind": "LinkedField",
-                    "name": "availablePresets",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/)
-                    ],
-                    "storageKey": "availablePresets(orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+                    "storageKey": null
                   }
                 ],
                 "storageKey": null
@@ -388,16 +495,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1f0cc930e8ec02616b6162daf22d5803",
+    "cacheID": "be80c7e75ca775b6e94e94717c7b9b61",
     "id": null,
     "metadata": {},
     "name": "ModelStoreListPageV2Query",
     "operationKind": "query",
-    "text": "query ModelStoreListPageV2Query(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $orderBy: [ModelCardV2OrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        ...ModelStoreListPageV2_ModelCardV2Fragment\n        ...WebMCPModelCardListToolsFragment\n      }\n    }\n  }\n}\n\nfragment ModelStoreListPageV2_ModelCardV2Fragment on ModelCardV2 {\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  updatedAt\n  createdAt\n  availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n  }\n}\n\nfragment WebMCPModelCardListToolsFragment on ModelCardV2 {\n  entityId\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  createdAt\n  updatedAt\n}\n"
+    "text": "query ModelStoreListPageV2Query(\n  $userId: UUID!\n  $filter: ModelCardV2Filter\n  $orderBy: [ModelCardV2OrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedProjectsV2(scope: {user: [{value: $userId}]}, filter: {type: {equals: MODEL_STORE}, isActive: true}, limit: 1) {\n    edges {\n      node {\n        id\n        modelCards(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n          count\n          edges {\n            node {\n              id\n              entityId\n              ...ModelStoreListPageV2_ModelCardV2Fragment\n              ...WebMCPModelCardListToolsFragment\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment ModelStoreListPageV2_ModelCardV2Fragment on ModelCardV2 {\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  updatedAt\n  createdAt\n  availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n  }\n}\n\nfragment WebMCPModelCardListToolsFragment on ModelCardV2 {\n  entityId\n  name\n  metadata {\n    title\n    task\n    author\n  }\n  createdAt\n  updatedAt\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7410ae52d643ee43d1a1f3f2e0291f3b";
+(node as any).hash = "dc4d7dc134a65963cef17e0c27bb0fcc";
 
 export default node;
