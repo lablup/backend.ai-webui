@@ -17,6 +17,7 @@ import {
   BAISelect,
   BAIScopedUserSelect,
   BAINumberInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,7 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance<KeypairSettingModalFormInput>>(null);
 
   const keypair = useFragment(
@@ -106,16 +108,16 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
                   },
                   onCompleted: (res, errors) => {
                     if (!res.adminUpdateKeypairV2 || errors?.length) {
-                      message.error(errors?.[0]?.message);
-                      onRequestClose(false);
+                      message.error(
+                        errors?.[0]?.message ?? t('general.ErrorOccurred'),
+                      );
                       return;
                     }
                     message.success(t('notification.SuccessfullyUpdated'));
                     onRequestClose(true);
                   },
                   onError: (error) => {
-                    message.error(error.message);
-                    onRequestClose(false);
+                    message.error(getErrorMessage(error));
                   },
                 })
               : commitCreateKeypair({
@@ -131,15 +133,13 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
                       message.error(
                         errors?.[0]?.message ?? t('general.ErrorOccurred'),
                       );
-                      onRequestClose(false);
                       return;
                     }
                     message.success(t('credential.KeypairCreated'));
                     onRequestClose(true);
                   },
                   onError: (error) => {
-                    message.error(error.message);
-                    onRequestClose(false);
+                    message.error(getErrorMessage(error));
                   },
                 });
           })
