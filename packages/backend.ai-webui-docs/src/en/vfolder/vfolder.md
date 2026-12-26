@@ -11,8 +11,8 @@ Backend.AI supports dedicated storage to preserve user's files. Since the files
 and directories of a compute session are deleted upon session termination, it is
 recommended to save them in a storage folder. List of storage folders can be
 found by selecting the Data page on the sidebar. You can see the information
-such as the folder name and ID and the storage host name where the folder is
-located (Location).
+such as the folder name and the storage host where the folder is located
+(**Host**).
 
 
 ![](../images/data_page.webp)
@@ -35,6 +35,11 @@ project and the folders shared with it are listed.
 
 The **Project** column shows the project each folder belongs to. An **Invited**
 label next to the name marks a folder shared from another project.
+
+When a storage host supports quotas, click the icon in the **Host** column title
+to open **Quota per storage volume** and check the quota of a storage host. The
+limits of a single folder are shown as **Max Size** and **Max Files** in the
+**Metadata** tab of the folder explorer.
 
 ## Pending invitations
 
@@ -66,7 +71,7 @@ the creation dialog as follows:
 The meaning of each field in the creation dialog is as follows.
 
 - **Target Project**: Select the project to create the folder in: **Current Project** (shown with the project name) or **My Project**. Other members of the project can see a folder created in the current project, while a folder in **My Project** is visible only to you and the people you share it with.
-- **Folder name**: The name of the folder (up to 64 characters). It cannot start with a dot (`.`).
+- **Folder name**: The name of the folder (up to 64 characters). Only letters, numbers, hyphens (`-`), underscores (`_`), and dots (`.`) are allowed, and it cannot start with a dot (`.`).
 - **Usage Mode**: Set the purpose of the folder.
 
    * General: Defines a folder for storing various data in a general-purpose manner.
@@ -75,6 +80,8 @@ The meaning of each field in the creation dialog is as follows.
 - **Location**: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.
 - **Cloneable**: Shown only when you select usage mode to "Model". Select whether the vfolder you are creating should be cloneable.
 - **Auto-mount settings**: Turn this on to mount the folder into every session created in the project — or, for a folder created in **My Project**, into every session you create in any project. Set the **Mount path** where the folder is mounted in the session container (for example `/home/work/datasets`), the **Subpath** inside the folder to mount, and the **Mount permission**.
+
+When you create a folder in the current project, a confirmation asks whether to create it there, because other members of the project can see it. Check **Don't ask again** to skip this confirmation next time.
 
 A new folder's **Default mount permission** is **Read only**. To change it, click **Edit** in the **Folder Info** section of the folder's Share Folder modal (see [Adjust permission for shared folders](#adjust-permission-for-shared-folders)).
 
@@ -115,7 +122,7 @@ On wide (xl) screens a draggable divider separates the two panels so you can res
 
 Inside the left panel you can see all directories and files in the folder. Click a directory name in the **Name** column to navigate into it. The actions for each row sit in the **Name** column, next to the item's name: click **Download** to download a file or directory, **Delete** to delete it, or the pencil (**Rename**) button beside the name to rename it in place. When the column is too narrow to show every button, the remaining actions move into the **More actions** (⋮) menu on the same row. For more detailed file operations, you can mount this folder when creating a compute session and then use a service like Terminal or Jupyter Notebook.
 
-You can create a new folder on the current path with the **Create Folder** button, or upload a local file or folder with the **Upload** button. All of these file operations can also be performed using the above-described method of mounting folders into a compute session.
+You can create a new folder on the current path with the **Create Folder** button, or upload a local file or folder with the **Upload** button. The **Create File** button creates an empty file on the current path. To delete or download several items at once, select their checkboxes; the selected items are downloaded as a single zip file. All of these file operations can also be performed using the above-described method of mounting folders into a compute session.
 
 :::warning
 The **Upload** button (and drag-and-drop upload) is **disabled** unless you have
@@ -129,8 +136,8 @@ permissions, project-level permissions, or your keypair resource policy — you
 receive it if **any one** of these grants it for the storage host. If the button
 is disabled, ask your administrator to grant you `upload-file` permission for
 the host that stores this folder. You can identify which host the folder lives
-on from the **Location** column in the folder list or from the folder detail
-drawer.
+on from the **Host** column in the folder list or from the **Metadata** tab of
+the folder explorer.
 :::
 
 ![](../images/vfolder_upload_disabled.webp)
@@ -157,7 +164,7 @@ The text file editor opens in a modal with a code editor interface. The editor a
 The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to discard changes.
 
 :::note
-Saving from the editor uploads the modified file, so the **Edit File** action requires **both** the `write_content` permission on this storage folder (granted via folder sharing permission or your role on the folder) **and** the `upload-file` permission on the storage host that hosts it. If either grant is missing, the action is unavailable. If the file fails to load, an error message will be displayed.
+Saving from the editor uploads the modified file, so the **Edit File** action requires **both** permission to create and update content in this storage folder (granted via folder sharing permission or your role on the folder) **and** the upload and modify permissions on the storage host that hosts it. If either grant is missing, the action is unavailable. Files larger than 1 MB cannot be edited. If the file fails to load, an error message will be displayed.
 :::
 
 ### Audit log tab
@@ -183,9 +190,9 @@ You can filter the log by **Time**, **Action**, **Operation**, **Result**, and *
 ## Rename folder
 
 
-If you have permission to rename the storage folder, open the folder's detail
-drawer and click the edit button next to the folder name. Renaming is performed
-inside the detail drawer.
+If you have permission to rename the storage folder, click the folder name to
+open the folder explorer and click the **Edit** button next to the folder name
+at the top of the explorer.
 
 ![](../images/rename_vfolder.webp)
 
@@ -195,6 +202,7 @@ inside the detail drawer.
 
 If you have permission to delete the storage folder, you can send the folder to the `Trash`
 tab by clicking the `trash bin` button. When you move a folder to the Trash tab, it is marked as delete-pending.
+The button is unavailable and reports *"No delete permission"* when you do not have delete permission on that folder — for example, a shared or project folder you are not allowed to delete.
 
 ![](../images/move_to_trash.webp)
 
@@ -220,11 +228,13 @@ folder that failed with the reason in the **Error Message** column.
 ### Restore or permanently delete
 
 In this status, you can restore the folder by clicking the restore button on the folder's row in the **Name** column. If you want to permanently delete the folder,
-please click the `trash bin` button on the same row. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."* The `trash bin` button on a row is also unavailable when you do not have delete permission on that folder — for example, a shared or project folder you are not allowed to delete — and reports *"No delete permission"* instead.
+please click the `trash bin` button on the same row. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
 
 ![](../images/vfolder_trash_list.webp)
 
 A confirmation modal will appear asking you to type the folder name. Once you enter the folder name correctly, the **Delete forever** button becomes active. Click it to permanently delete the folder.
+
+You can also select several folders in the Trash tab and restore or permanently delete them at once. When you permanently delete several folders, type `Delete` instead of a folder name to confirm.
 
 ![=520px](../images/vfolder_delete_dialog.webp)
 
@@ -271,18 +281,18 @@ Click `Execute filebrowser` button in the upper-right corner of the explorer.
 
 ![](../images/folder_explorer.webp)
 
-You can see the FileBrowser is opened in a new window. You can also see that the
-storage folder you opened the explorer dialog becomes the root directory. From the
+Backend.AI creates a dedicated compute session for the app and shows a
+notification for it. When the session is ready, click the **Launch File browser**
+button in the notification to open FileBrowser in a new window. The storage
+folder you opened the explorer dialog from becomes the root directory. From the
 FileBrowser window, you can freely upload, modify, and delete any directories
 and files.
 
 ![](../images/filebrowser_with_new_window.webp)
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
-When user clicks `Execute filebrowser` button, Backend.AI automatically creates a
-dedicated compute session for the app. So, in the Sessions page, you should see
-FileBrowser compute session. It is user's responsibility to delete this compute
-session.
+The dedicated compute session is listed in the Sessions page. It is user's
+responsibility to delete this compute session.
 
 ![](../images/filebrowser_in_session_page.webp)
 
@@ -293,10 +303,6 @@ go to Sessions page and click the FileBrowser application button of the
 FileBrowser compute session.
 
 ![=450px](../images/app_dialog_with_filebrowser.webp)
-
-When you click `Execute filebrowser` button again in the storage folder
-explorer, a new compute session will be created and a total of two
-FileBrowser sessions will appear.
 :::
 
 ### Create a compute session with FileBrowser image
@@ -402,8 +408,9 @@ Click `Run SFTP server` button in the upper-right corner of the explorer.
 
 ![](../images/folder_explorer.webp)
 
-You can see the SSH / SFTP connection dialog. And a new SFTP session will be created
-automatically. (This session will not affect resource occupancy.)
+A new SFTP session is created automatically and a notification for it appears.
+(This session will not affect resource occupancy.) Click the `Run SFTP server`
+button in the notification to open the SSH / SFTP connection dialog.
 
 ![=800px](../images/SSH_SFTP_connection.webp)
 
