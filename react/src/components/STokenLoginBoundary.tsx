@@ -23,6 +23,10 @@ import {
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useResolvedApiEndpoint } from '../hooks/useResolvedApiEndpoint';
 import {
   initializeConfigOnce,
@@ -333,6 +337,18 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     }
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
+
+    // End a session whose logout was not confirmed instead of continuing it.
+    if (isLogoutUnconfirmed(apiEndpoint)) {
+      try {
+        await client.logout();
+        clearUnconfirmedLogout(apiEndpoint);
+      } catch (cause) {
+        logger.error('[STokenLoginBoundary] logout not confirmed', cause);
+        surfaceError({ kind: 'server-unreachable', cause });
+        return;
+      }
+    }
 
     // A browser the webserver already knows skips `token_login` (also
     // without a URL token).
