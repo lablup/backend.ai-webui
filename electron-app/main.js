@@ -562,11 +562,12 @@ function createWindow() {
   });
   // and load the index.html of the app.
   if (process.env.LIVE_DEBUG === '1') {
-    const endpoint = process.env.LIVE_DEBUG_ENDPOINT || 'http://127.0.0.1:9081';
+    // The es6:// handler lets only the origin of mainURL read app/ files.
+    mainURL = process.env.LIVE_DEBUG_ENDPOINT || 'http://127.0.0.1:9081';
 
     // Load HTML into new Window (dynamic serving for develop)
-    console.log(`Running on live debug(${endpoint}) mode...`);
-    mainWindow.loadURL(endpoint);
+    console.log(`Running on live debug(${mainURL}) mode...`);
+    mainWindow.loadURL(mainURL);
   } else {
     // Load HTML into new Window (file-based serving)
     const loadFallbackIndex = () => {
@@ -796,12 +797,45 @@ function setSameSitePolicy() {
   );
 }
 
+function isInside(base, targetPath) {
+  const resolvedBase = path.resolve(base);
+  const resolvedTarget = path.resolve(targetPath);
+  const rel = path.relative(resolvedBase, resolvedTarget);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function isAppOrigin(origin, referer) {
+  if (!origin) return true;
+  if (origin === 'null') {
+    return (
+      typeof referer === 'string' &&
+      (referer.startsWith('file://') || referer.startsWith('es6://'))
+    );
+  }
+  if (origin.startsWith('file://') || origin.startsWith('es6://')) {
+    return true;
+  }
+  if (typeof mainURL === 'string' && mainURL) {
+    try {
+      return origin === new URL(mainURL).origin;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 app.on('ready', () => {
   getTrustedCerts(); // hands the pins to the wsproxy before any session starts
   // Registering the 'file' protocol
   protocol.handle('file', async (request) => {
     // strip 'file://' and the query (the act-as hand-off rides on index.html)
     let url = request.url.substr(7).split(/[?#]/)[0];
+    try {
+      url = decodeURIComponent(url);
+    } catch {
+      return new Response(null, { status: 400 });
+    }
 
     // file:/// URLs have a leading slash - remove it for path resolution
     if (url.startsWith('/')) {
@@ -818,35 +852,52 @@ app.on('ready', () => {
       url = path.join('app', url);
     }
 
-    const normalizedPath = path.normalize(`${BASE_DIR}/${url}`);
+    const resolvedBase = path.resolve(BASE_DIR);
+    const normalizedPath = path.resolve(resolvedBase, url);
+    if (!isInside(resolvedBase, normalizedPath)) {
+      return new Response(null, { status: 403 });
+    }
     try {
       const data = await fs.readFile(normalizedPath);
-      const mimeType = mime.lookup(normalizedPath);
+      const mimeType =
+        mime.lookup(normalizedPath) || 'application/octet-stream';
       return new Response(data, { headers: { 'content-type': mimeType } });
     } catch (err) {
       console.error('Error reading file:', err);
-      return { error: -2 }; // -2 corresponds to net::ERR_FAILED in Chromium
+      return new Response(null, { status: 404 });
     }
   });
   // Registering the 'es6' protocol
   protocol.handle('es6', async (request) => {
-    // Remove trailing slash that browsers may add
-    const filePath = request.url.replace('es6://', '').replace(/\/$/, '');
+    // Remove query/fragment and trailing slash that browsers may add
+    let filePath = request.url
+      .replace('es6://', '')
+      .split(/[?#]/)[0]
+      .replace(/\/$/, '');
+    try {
+      filePath = decodeURIComponent(filePath);
+    } catch {
+      return new Response(null, { status: 400 });
+    }
     const fullPath = npjoin(es6Path, filePath);
-    // `path.join` collapses `..`, so confine the result to app/.
-    if (!fullPath.startsWith(es6Path + path.sep)) {
+    // Confine the resolved path to app/.
+    if (!isInside(es6Path, fullPath)) {
       return new Response(null, { status: 403 });
     }
     try {
       const data = await fs.readFile(fullPath);
       const mimeType = mime.lookup(filePath) || 'application/octet-stream';
+      const origin = request.headers.get('origin');
+      const referer = request.headers.get('referer') || request.referrer || '';
+      const headers = {
+        'content-type': mimeType,
+        vary: 'Origin',
+      };
+      if (isAppOrigin(origin, referer)) {
+        headers['access-control-allow-origin'] = origin || '*';
+      }
 
-      return new Response(data, {
-        headers: {
-          'content-type': mimeType,
-          'access-control-allow-origin': '*',
-        },
-      });
+      return new Response(data, { headers });
     } catch (err) {
       console.error('Error reading file:', err);
       return new Response(null, { status: 404 });
