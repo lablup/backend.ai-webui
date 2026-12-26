@@ -7,7 +7,7 @@
 - `react/src`에는 다른 어떤 파일도 import하지 않는 export가 496개 있었다. TypeScript와 ESLint는 이 export들이 tree에 있어도 통과했다.
 - ESLint 규칙 `import-x/no-unused-modules`는 `react/eslint.config.js`에서 error다. 이 규칙은 type export를 포함해 [unused export](#용어)를 보고한다.
 - 이 규칙은 `eslint-plugin-import-x`에 들어 있고, 이 plugin이 workspace의 모든 package에서 `eslint-plugin-import`를 대체한다. `eslint-plugin-import`에는 ESLint 10용 release가 없고, 같은 이름의 규칙이 ESLint 10에서 throw한다.
-- 기존 위반 496건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록한다(ADR 0054). #12055가 이 위반들을 제거한다.
+- 규칙을 켤 때 있던 위반 496건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록했다(ADR 0054). #12055가 이 위반들을 제거해 baseline에는 이 규칙의 항목이 없다.
 - test에 적힌 import는 export의 사용으로 세므로, 규칙은 test만 import하는 module을 보고하지 않는다.
 
 ## Context
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 4. Baseline
 
-- **Recorded violations**: `react/eslint-suppressions.json`은 249개 파일의 위반 496건을 담는다.
+- **Recorded violations**: 규칙을 켤 때 `react/eslint-suppressions.json`은 249개 파일의 위반 496건을 담았다. #12055가 이 위반들을 제거해 이 파일에는 이 규칙의 항목이 없다.
 - **Rules**: ADR 0054를 따른다. 합계는 늘지 않고, 고친 파일은 `pnpm --prefix react run lint:prune`으로 prune하며, `eslint-disable` 주석으로 위반을 넘기지 않는다.
 - **Fix**: 작성자는 그 파일이 이름을 쓰면 `export` keyword를 지우고, 아무도 쓰지 않으면 선언을 지운다. 작성자는 규칙을 통과시키려고 import를 추가하지 않는다.
 - **File loaded without an import**: 두 번째 entry 파일이나 build input처럼 무언가가 import 없이 export를 읽는 파일은, `src/index.tsx`와 같이 `react/eslint.config.js`에 있는 이 규칙 block의 `ignores`에 추가한다.
@@ -78,7 +78,8 @@ flowchart LR
 
 - **Cached result**: 규칙은 export가 있는 파일에 보고하고, cache를 쓰는 실행은 바뀌지 않은 파일을 건너뛴다. export가 있는 파일을 바꾸지 않고 그 export의 마지막 import를 지우는 PR은 위의 모든 곳을 통과한다. 위반은 그 파일을 다음에 lint할 때 보고된다.
 - **Workflow paths**: CI workflow는 `react/src/**`, `react/vite-plugins/**`, `react/package.json`, `react/eslint-suppressions.json`을 바꾸는 PR에 실행된다. `react/eslint.config.js`, `packages/eslint-config-bai/`, e2e tree만 바꾸는 PR은 CI에서 이 lint를 실행하지 않는다.
-- **Cost**: 규칙은 ESLint worker마다 모든 importer file을 한 번 읽는다. 개발 box에서 `react` 전체 lint는 규칙이 있을 때 45초, 없을 때 32초였고, 파일 세 개의 lint는 17초와 4.5초였다.
+- **Cost**: 규칙은 ESLint worker마다 모든 importer file을 한 번 읽는다. 개발 box에서 `react` 전체 lint는 규칙이 있을 때 45초, 없을 때 32초였고, 파일 세 개의 lint는 17초와 4.5초였다. 아래의 parse cache를 쓰면 파일 한 개의 lint가 약 4초에서 약 1초로 줄어든다.
+- **Parse cache**: plugin은 import와 export를 읽으려고 모든 importer file을 TypeScript parser로 전부 parse한다. `import-x/parsers-next` 설정은 `.ts`, `.tsx`, `.jsx` 파일에 대해 그 parser 대신 `react/scripts/eslint-import-surface-parser.mjs`를 plugin에 넘긴다. 이 parser는 tree에서 plugin이 읽는 field만 남기고, 그 결과를 content hash별로 `react/node_modules/.cache/import-x-surface/`에 저장한다. 그래서 한 번의 실행은 바뀐 파일만 parse한다. `@deprecated` 표시나 `export =`가 있는 파일은 전체 parse를 받는다. `CI`가 설정되어 있으면 cache를 끄므로, CI는 plugin 자체의 parse로 실행한다. `scripts/eslint-import-surface-parser.test.ts`는 어느 importer file에서든 plugin이 cache된 tree에서 읽은 사실이 전체 parse에서 읽은 사실과 다르면 실패한다. plugin을 올렸을 때 새 field를 읽게 된 경우를 이 test가 잡는다.
 
 ## 대안과 기각 사유
 
@@ -106,7 +107,7 @@ flowchart LR
 ## 출처
 
 - #11941 — 이 규칙을 켠 issue.
-- #12055 — baseline에 기록된 export를 제거한다.
+- #12055 — baseline에 기록된 export를 제거했다.
 - [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) — plugin과 그 `no-unused-modules` 규칙.
 - `.claude/rules/no-unused-exports.md` — 작업 절차.
 - 2026-12-21 결정.
