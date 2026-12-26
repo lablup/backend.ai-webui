@@ -6,7 +6,8 @@ import { useSuspendedBackendaiClient } from '.';
 import { useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery } from '../__generated__/useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery.graphql';
 import { useMergedAllowedStorageHostPermission_KeypairQuery } from '../__generated__/useMergedAllowedStorageHostPermission_KeypairQuery.graphql';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useRefreshedLazyLoadQuery } from 'backend.ai-ui';
+import { graphql } from 'react-relay';
 
 // Placeholder UUID sent for the (validated, non-null) `$projectId` variable
 // when the project-scope lookup is skipped. The `group` field is `@skip`ped in
@@ -26,7 +27,7 @@ export const useMergedAllowedStorageHostPermission = (
 ) => {
   const baiClient = useSuspendedBackendaiClient();
   const { myKeypairs } =
-    useLazyLoadQuery<useMergedAllowedStorageHostPermission_KeypairQuery>(
+    useRefreshedLazyLoadQuery<useMergedAllowedStorageHostPermission_KeypairQuery>(
       graphql`
         query useMergedAllowedStorageHostPermission_KeypairQuery(
           $accessKey: String!
@@ -45,16 +46,13 @@ export const useMergedAllowedStorageHostPermission = (
       {
         accessKey: userAccessKey,
       },
-      {
-        fetchPolicy: 'store-or-network',
-      },
     );
   const keypair = myKeypairs.edges[0]?.node;
   if (!keypair) {
     throw new Error(`No keypair holds the access key ${userAccessKey}.`);
   }
   const mergedAllowedVFolderHosts =
-    useLazyLoadQuery<useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery>(
+    useRefreshedLazyLoadQuery<useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery>(
       graphql`
         query useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery(
           $domainName: String
@@ -79,9 +77,6 @@ export const useMergedAllowedStorageHostPermission = (
         projectId: projectId ?? NIL_UUID,
         resourcePolicyName: keypair.resourcePolicy,
         skipProjectScope: projectId === null,
-      },
-      {
-        fetchPolicy: 'store-or-network',
       },
     );
 

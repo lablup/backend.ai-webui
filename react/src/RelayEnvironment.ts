@@ -144,7 +144,14 @@ export function createFetchFn(
   };
 }
 
-const fetchFn = createFetchFn(waitForBAIClient);
+// Clients whose results are in the current app environment's store.
+const servedClients = new Set<BackendAIClient>();
+
+const fetchFn = createFetchFn(async () => {
+  const client: BackendAIClient | null | undefined = await waitForBAIClient();
+  if (client) servedClients.add(client);
+  return client;
+});
 
 // Created on the first subscription; the login page never needs it.
 let subscriptionsClient: Promise<SSEClient> | undefined;
@@ -215,15 +222,17 @@ function fetchForSubscribe(
   });
 }
 
+const RELEASED_QUERY_LIMIT = 200;
+
 export function createRelayEnvironment(
   fetch: FetchFunction = fetchFn,
   subscribe: SubscribeFunction | null = fetchForSubscribe,
 ) {
   return new Environment({
     network: Network.create(fetch, subscribe ?? undefined),
+    // Results kept after their component unmounts, without an age limit (ADR 0063).
     store: new Store(new RecordSource(), {
-      // FR-3430: retains step queries released during FairShare step navigation (default 10)
-      gcReleaseBufferSize: 20,
+      gcReleaseBufferSize: RELEASED_QUERY_LIMIT,
     }),
     // fetchFn strips version-gated fields (@since etc.); store them as null, not
     // missing, so availability checks can serve the cache instead of refetching.
@@ -231,4 +240,25 @@ export function createRelayEnvironment(
   });
 }
 
-export const RelayEnvironment = createRelayEnvironment();
+/** Read it when you use it: a second sign-in in the same page replaces it. */
+export let RelayEnvironment = createRelayEnvironment();
+
+const environmentListeners = new Set<() => void>();
+export const subscribeRelayEnvironment = (listener: () => void) => {
+  environmentListeners.add(listener);
+  return () => {
+    environmentListeners.delete(listener);
+  };
+};
+
+// Each sign-in makes a new client. A store that another client filled must not
+// serve this one, even when that client's sign-in failed half way.
+document.addEventListener('backend-ai-connected', () => {
+  const hasOtherClient = [...servedClients].some(
+    (client) => client !== globalThis.backendaiclient,
+  );
+  if (!hasOtherClient) return;
+  servedClients.clear();
+  RelayEnvironment = createRelayEnvironment();
+  environmentListeners.forEach((listener) => listener());
+});

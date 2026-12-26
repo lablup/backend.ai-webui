@@ -14,7 +14,13 @@ import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -275,6 +281,28 @@ export function useHistory(id: string, provider: ChatProviderData) {
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Only a new chat that is not stored yet takes a changed default deployment.
+  const applyDefaultProvider = useEffectEvent(() => {
+    startTransition(() =>
+      setChat((shownChat) => {
+        if (
+          !shownChat ||
+          getChatById(shownChat.id) ||
+          shownChat.chats[0]?.provider.deploymentId === provider.deploymentId
+        ) {
+          return shownChat;
+        }
+        return {
+          ...shownChat,
+          chats: shownChat.chats.map((item) => ({ ...item, provider })),
+        };
+      }),
+    );
+  });
+  useEffect(() => {
+    applyDefaultProvider();
+  }, [provider.deploymentId]);
 
   return {
     chat,

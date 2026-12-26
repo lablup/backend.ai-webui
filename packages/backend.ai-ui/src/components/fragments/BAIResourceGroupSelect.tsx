@@ -3,9 +3,10 @@ import {
   ResourceGroupFilter,
 } from '../../__generated__/BAIResourceGroupSelectQuery.graphql';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useRefreshedLazyLoadQuery from '../../hooks/useRefreshedLazyLoadQuery';
 import BAISelect, { BAISelectProps } from '../BAISelect';
 import * as _ from 'lodash-es';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 export type BAIResourceGroupFilter = Pick<
   ResourceGroupFilter,
@@ -21,24 +22,25 @@ export type BAIResourceGroupFilter = Pick<
 export const useResourceGroupNames = (
   filter?: BAIResourceGroupFilter | null,
 ) => {
-  const { adminResourceGroups } = useLazyLoadQuery<BAIResourceGroupSelectQuery>(
-    graphql`
-      query BAIResourceGroupSelectQuery($filter: ResourceGroupFilter) {
-        adminResourceGroups(
-          filter: $filter
-          orderBy: [{ field: NAME, direction: ASC }]
-          limit: 100
-        ) {
-          edges {
-            node {
-              name
+  const { adminResourceGroups } =
+    useRefreshedLazyLoadQuery<BAIResourceGroupSelectQuery>(
+      graphql`
+        query BAIResourceGroupSelectQuery($filter: ResourceGroupFilter) {
+          adminResourceGroups(
+            filter: $filter
+            orderBy: [{ field: NAME, direction: ASC }]
+            limit: 100
+          ) {
+            edges {
+              node {
+                name
+              }
             }
           }
         }
-      }
-    `,
-    { filter: filter ?? null },
-  );
+      `,
+      { filter: filter ?? null },
+    );
   return _.compact(
     _.map(adminResourceGroups?.edges, (edge) => edge?.node?.name),
   );

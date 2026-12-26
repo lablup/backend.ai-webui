@@ -2,7 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { RelayEnvironment } from '../RelayEnvironment';
+import {
+  RelayEnvironment,
+  subscribeRelayEnvironment,
+} from '../RelayEnvironment';
 import { BAIApp } from '../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
@@ -22,6 +25,7 @@ import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
 import NotificationHost from './NotificationHost';
+import ResetQueriesOnClientChange from './ResetQueriesOnClientChange';
 import { pageToolRegistry } from './WebUIAssistant/pageToolRegistry';
 import { useTheme } from '@lablup/ui-common/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -50,6 +54,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { useTranslation, initReactI18next } from 'react-i18next';
 import { RelayEnvironmentProvider } from 'react-relay/hooks';
@@ -275,11 +280,15 @@ export const DefaultProvidersForReactRoot: React.FC<{
   const currentLocale = useBuiLocale(lang);
   const { brand } = useWebUIThemes();
   const { isDarkMode } = useThemeMode();
+  const relayEnvironment = useSyncExternalStore(
+    subscribeRelayEnvironment,
+    () => RelayEnvironment,
+  );
 
   return (
     <>
-      {RelayEnvironment && (
-        <RelayEnvironmentProvider environment={RelayEnvironment}>
+      {relayEnvironment && (
+        <RelayEnvironmentProvider environment={relayEnvironment}>
           <QueryClientProvider client={queryClient}>
             <WebUIThemeProvider
               theme={brand}
@@ -343,6 +352,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                             the Suspense below so toasts work on every route and
                             in both anonymous and authenticated states. */}
                       <NotificationHost />
+                      <ResetQueriesOnClientChange />
                       {process.env.NODE_ENV === 'development' && (
                         <I18nKeyMarkers />
                       )}

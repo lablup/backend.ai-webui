@@ -1,7 +1,8 @@
 import { BAIProjectResourcePolicySelectQuery } from '../../__generated__/BAIProjectResourcePolicySelectQuery.graphql';
+import useRefreshedLazyLoadQuery from '../../hooks/useRefreshedLazyLoadQuery';
 import BAISelect, { BAISelectProps } from '../BAISelect';
 import * as _ from 'lodash-es';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 export interface BAIProjectResourcePolicySelectProps extends Omit<
   BAISelectProps,
@@ -12,7 +13,7 @@ const BAIProjectResourcePolicySelect = ({
   ...selectProps
 }: BAIProjectResourcePolicySelectProps) => {
   const { project_resource_policies } =
-    useLazyLoadQuery<BAIProjectResourcePolicySelectQuery>(
+    useRefreshedLazyLoadQuery<BAIProjectResourcePolicySelectQuery>(
       graphql`
         query BAIProjectResourcePolicySelectQuery {
           project_resource_policies {
@@ -21,7 +22,6 @@ const BAIProjectResourcePolicySelect = ({
           }
         }
       `,
-      {},
       {},
     );
 
