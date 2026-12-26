@@ -5,6 +5,7 @@
  */
 
 import { parse as parseYamlBlock } from 'yaml';
+import { fencedCodeLines } from './code-fences.js';
 
 export const ADMONITION_TYPES = ['note', 'tip', 'info', 'warning', 'caution', 'danger'] as const;
 export type AdmonitionType = (typeof ADMONITION_TYPES)[number];
@@ -59,11 +60,12 @@ export function processAdmonitions(
   customAdmonitionTitles?: Record<string, Record<string, string>>,
 ): string {
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   let i = 0;
 
   while (i < lines.length) {
-    const openMatch = lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
+    const openMatch = !inCode[i] && lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
     if (openMatch) {
       const type = openMatch[1].toLowerCase() as string;
       const customTitle = openMatch[2] || null;
@@ -78,7 +80,9 @@ export function processAdmonitions(
         i++;
         let depth = 1;
         while (i < lines.length && depth > 0) {
-          if (/^:::(\w+)/.test(lines[i])) {
+          if (inCode[i]) {
+            contentLines.push(lines[i]);
+          } else if (/^:::(\w+)/.test(lines[i])) {
             depth++;
             contentLines.push(lines[i]);
           } else if (lines[i].trim() === ':::') {
@@ -114,8 +118,10 @@ export function processAdmonitions(
 
 /** Process code block metadata (title and line highlighting). */
 export function processCodeBlockMeta(markdown: string): string {
-  return markdown.replace(
-    /^```(\w+)[ \t]+(.+)$/gm,
+  const lines = markdown.split('\n');
+  const kinds = fencedCodeLines(lines);
+  return lines.map((line, i) => kinds[i] !== 'open' ? line : line.replace(
+    /^```(\w+)[ \t]+([^ \t].*)$/m,
     (_match, lang, meta) => {
       const titleMatch = meta.match(/title="([^"]+)"/);
       const highlightMatch = meta.match(/\{([\d,\s-]+)\}/);
@@ -128,7 +134,7 @@ export function processCodeBlockMeta(markdown: string): string {
       }
       return _match;
     },
-  );
+  )).join('\n');
 }
 
 /** Parse highlight line specification like "1,3-5,7" into a Set of line numbers. */
@@ -183,8 +189,9 @@ export function parseImageSizeHint(alt: string): {
  * One row inside a `shellsession` (a.k.a. `console`) fenced block.
  * `cmd` rows had a `$` or `#` prompt at column 0 (followed by a space or
  * tab) — the prompt has been stripped from `text`, leaving the bare
- * command. `output` rows are everything else (program output, blank
- * separator lines, etc.).
+ * command. A row after a `cmd` row that ends with `\` continues the command
+ * and is a `cmd` row without a prompt. `output` rows are everything else
+ * (program output, blank separator lines, etc.).
  *
  * The renderer emits `cmd` rows as `<span class="line cmd-line"
  * data-prompt="$">…</span>` so the prompt is restored visually via a CSS
@@ -193,7 +200,7 @@ export function parseImageSizeHint(alt: string): {
  */
 export interface ShellSessionLine {
   type: 'cmd' | 'output';
-  /** `$` or `#` — only set when type === 'cmd'. */
+  /** `$` or `#` — unset for output and for a continued command. */
   prompt?: '$' | '#';
   /** Line text with the prompt+space stripped (for cmd) or as-authored (for output). */
   text: string;
@@ -216,8 +223,12 @@ export function parseShellSessionLines(code: string): ShellSessionLine[] {
   const trimmed = code.replace(/\n$/, '');
   if (trimmed === '') return [];
   const promptRe = /^([$#])[ \t]+(.*)$/;
+  let continues = false;
   return trimmed.split('\n').map((line) => {
     const m = line.match(promptRe);
+    const isContinuation = continues;
+    continues = (isContinuation || m !== null) && line.endsWith('\\');
+    if (isContinuation) return { type: 'cmd', text: line };
     if (m) return { type: 'cmd', prompt: m[1] as '$' | '#', text: m[2] };
     return { type: 'output', text: line };
   });
