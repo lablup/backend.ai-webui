@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Секунд тутмын амжилттай хүсэлт",
       "Waiting": "Хүлээгдэж буй"
     },
+    "nav": {
+      "Next": "Дараах",
+      "Previous": "Өмнөх",
+      "SkipToReview": "Шалгах хэсэг рүү алгасах"
+    },
     "revisionSettings": {
       "BasedOnPreset": "‘{{name}}’ урьдчилсан тохиргоонд үндэслэсэн",
       "BasedOnUnnamedPreset": "Урьдчилсан тохиргоонд үндэслэсэн",

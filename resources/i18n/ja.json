@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "毎秒の成功リクエスト数",
       "Waiting": "待機中"
     },
+    "nav": {
+      "Next": "次へ",
+      "Previous": "前へ",
+      "SkipToReview": "レビューへスキップ"
+    },
     "revisionSettings": {
       "BasedOnPreset": "プリセット ‘{{name}}’ に基づく",
       "BasedOnUnnamedPreset": "プリセットに基づく",

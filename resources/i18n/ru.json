@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Успешных запросов в секунду",
       "Waiting": "Ожидают"
     },
+    "nav": {
+      "Next": "Далее",
+      "Previous": "Назад",
+      "SkipToReview": "Перейти к проверке"
+    },
     "revisionSettings": {
       "BasedOnPreset": "На основе пресета ‘{{name}}’",
       "BasedOnUnnamedPreset": "На основе пресета",

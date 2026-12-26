@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Saniye başına başarılı istek",
       "Waiting": "Bekleyen"
     },
+    "nav": {
+      "Next": "İleri",
+      "Previous": "Geri",
+      "SkipToReview": "İncelemeye Atla"
+    },
     "revisionSettings": {
       "BasedOnPreset": "‘{{name}}’ ön ayarına dayalı",
       "BasedOnUnnamedPreset": "Bir ön ayara dayalı",

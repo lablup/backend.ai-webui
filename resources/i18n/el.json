@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Επιτυχή αιτήματα ανά δευτερόλεπτο",
       "Waiting": "Σε αναμονή"
     },
+    "nav": {
+      "Next": "Επόμενο",
+      "Previous": "Προηγούμενο",
+      "SkipToReview": "Μετάβαση στην αναθεώρηση"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Βάσει του προκαθορισμένου ‘{{name}}’",
       "BasedOnUnnamedPreset": "Βάσει προκαθορισμένου",

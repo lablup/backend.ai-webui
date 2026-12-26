@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "每秒成功请求数",
       "Waiting": "等待中"
     },
+    "nav": {
+      "Next": "下一步",
+      "Previous": "上一步",
+      "SkipToReview": "跳至审查"
+    },
     "revisionSettings": {
       "BasedOnPreset": "基于预设 ‘{{name}}’",
       "BasedOnUnnamedPreset": "基于预设",

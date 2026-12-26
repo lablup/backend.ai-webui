@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Onnistuneet pyynnöt sekunnissa",
       "Waiting": "Jonossa"
     },
+    "nav": {
+      "Next": "Seuraava",
+      "Previous": "Edellinen",
+      "SkipToReview": "Siirry tarkistukseen"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Perustuu esiasetukseen ‘{{name}}’",
       "BasedOnUnnamedPreset": "Perustuu esiasetukseen",

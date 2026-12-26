@@ -1368,6 +1368,11 @@
       "SuccessfulRequestsPerSecond": "คำขอที่สำเร็จต่อวินาที",
       "Waiting": "รออยู่"
     },
+    "nav": {
+      "Next": "ถัดไป",
+      "Previous": "ก่อนหน้า",
+      "SkipToReview": "ข้ามไปยังการตรวจสอบ"
+    },
     "revisionSettings": {
       "BasedOnPreset": "อิงจากพรีเซต ‘{{name}}’",
       "BasedOnUnnamedPreset": "อิงจากพรีเซต",

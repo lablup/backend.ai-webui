@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Số yêu cầu thành công mỗi giây",
       "Waiting": "Đang chờ"
     },
+    "nav": {
+      "Next": "Tiếp theo",
+      "Previous": "Trước đó",
+      "SkipToReview": "Chuyển đến xem lại"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Dựa trên preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Dựa trên một preset",

@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Solicitudes correctas por segundo",
       "Waiting": "En espera"
     },
+    "nav": {
+      "Next": "Siguiente",
+      "Previous": "Anterior",
+      "SkipToReview": "Ir a revisión"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Basada en el preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Basada en un preset",

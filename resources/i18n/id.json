@@ -1371,6 +1371,11 @@
       "SuccessfulRequestsPerSecond": "Permintaan berhasil per detik",
       "Waiting": "Menunggu"
     },
+    "nav": {
+      "Next": "Berikutnya",
+      "Previous": "Sebelumnya",
+      "SkipToReview": "Lewati ke Tinjauan"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Berdasarkan preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Berdasarkan preset",
