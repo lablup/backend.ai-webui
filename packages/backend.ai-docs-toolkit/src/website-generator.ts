@@ -8,7 +8,11 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
-import { processMarkdownFilesForWeb } from "./markdown-processor-web.js";
+import {
+  processMarkdownFilesForWeb,
+  reportLinkDiagnostics,
+} from "./markdown-processor-web.js";
+import { findMissingImages } from "./link-check.js";
 import type {
   AnchorRegistry,
   LinkDiagnostic,
@@ -83,8 +87,9 @@ import {
 export interface GenerateWebsiteOptions {
   lang: string;
   /**
-   * When true (the default for production `build:web`), broken links and
-   * pages with the same address cause the build to exit with a non-zero
+   * When true (the default for production `build:web`), broken links, links
+   * to `.md` files, missing images and pages with the same address cause the
+   * build to exit with a non-zero
    * status. When false, diagnostics are still printed but the build
    * succeeds — used by preview / dev paths to preserve the legacy
    * warning-only behavior.
@@ -340,7 +345,7 @@ export async function generateWebsite(
   console.log(`Version: ${version}`);
   console.log(`Languages: ${languages.join(", ")}`);
   console.log(
-    `Strict: ${strict ? "on (broken links and duplicate pages fail the build)" : "off (warnings only)"}`,
+    `Strict: ${strict ? "on (broken links, missing images and duplicate pages fail the build)" : "off (warnings only)"}`,
   );
   if (optimizeImages) {
     console.log(
@@ -879,9 +884,9 @@ export async function generateWebsite(
   if (strict && broken.length > 0) {
     console.error("");
     console.error(
-      `Strict mode: build failed — ${broken.length} broken / ambiguous link or duplicate page diagnostic(s).`,
+      `Strict mode: build failed — ${broken.length} link / image problem(s) or duplicate page(s), listed above.`,
     );
-    console.error("Re-run without --strict to allow warnings to pass.");
+    console.error("Re-run with --no-strict to only warn about them.");
     process.exit(1);
   }
 
@@ -1314,6 +1319,8 @@ async function buildLanguage(args: {
   // Empty when --optimize-images is off; the rewrite is a no-op in that case.
   const variantAvailability = new Map<string, ImageVariantInfo>();
   let totalImagesCopied = 0;
+  // Paths relative to the language root.
+  const copiedImages = new Set<string>();
 
   // Helper that copies a single `images/` directory to its mirror under
   // `langDir`, optionally optimizing PNGs inline. The `urlPrefix` parameter
@@ -1333,6 +1340,7 @@ async function buildLanguage(args: {
       const srcPath = path.join(srcDirAbs, file);
       if (!fs.statSync(srcPath).isFile()) continue;
       fs.copyFileSync(srcPath, path.join(destDirAbs, file));
+      copiedImages.add(path.posix.normalize(`${urlPrefix}${file}`));
       count++;
 
       if (optimizeImages && /\.png$/i.test(file)) {
@@ -1396,6 +1404,22 @@ async function buildLanguage(args: {
   if (totalImagesCopied > 0) {
     console.log(`${labelPrefix} Copied ${totalImagesCopied} images`);
   }
+
+  // `../<other language>/images/…` works on the site too. That language may not
+  // be built yet, so look in the source folders its build copies.
+  const peerImageDirs = new Set(
+    availableLanguages.flatMap((l) => [
+      `../${l}/images`,
+      ...(bookConfig.navigation[l] ?? []).map((n) =>
+        path.posix.join("..", l, path.posix.dirname(n.path), "images"),
+      ),
+    ]),
+  );
+  const isServedImage = (relPath: string): boolean =>
+    copiedImages.has(relPath) ||
+    (peerImageDirs.has(path.posix.dirname(relPath)) &&
+      fs.existsSync(path.join(config.srcDir, lang, relPath)));
+  const imageDiagnostics: LinkDiagnostic[] = [];
 
   // Generate individual HTML pages
   console.log(`${labelPrefix} Generating ${chapters.length} pages...`);
@@ -1533,6 +1557,18 @@ async function buildLanguage(args: {
       llmsLinks: { markdown: markdownHref, llmsTxt: "./llms.txt" },
     });
 
+    for (const url of findMissingImages(
+      rewriteImagePathsForStaticSite(chapters[i].htmlContent),
+      isServedImage,
+    )) {
+      imageDiagnostics.push({
+        type: "missing-image",
+        anchorId: url,
+        sourceFile: navEntry?.path ?? chapters[i].slug,
+        message: `Missing image: ${url}`,
+      });
+    }
+
     // Fix image paths for static site (./images/foo.png).
     pageHtml = rewriteImagePathsForStaticSite(pageHtml);
 
@@ -1554,6 +1590,9 @@ async function buildLanguage(args: {
     const outputPath = path.join(langDir, `${chapters[i].slug}.html`);
     fs.writeFileSync(outputPath, pageHtml, "utf-8");
   }
+
+  reportLinkDiagnostics(imageDiagnostics);
+  allDiagnostics.push(...imageDiagnostics);
 
   // Generate index.html. FR-2737 replaces the legacy meta-refresh
   // redirect with a real Home page — production-quality intro to

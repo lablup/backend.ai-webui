@@ -32,6 +32,7 @@ import {
 import type { ResolvedDocConfig } from "./config.js";
 import { DEFAULT_CODE_LIGHT_THEME } from "./config.js";
 import { highlight as shikiHighlight } from "./shiki-highlighter.js";
+import { findMarkdownFileLinks } from "./link-check.js";
 
 export type { Chapter, Heading };
 
@@ -62,8 +63,17 @@ export interface AnchorRegistry {
 }
 
 export interface LinkDiagnostic {
-  type: "broken-link" | "duplicate-anchor" | "ambiguous-link" | "duplicate-page";
-  /** The anchor; for `duplicate-page`, the slug the pages share. */
+  type:
+    | "broken-link"
+    | "duplicate-anchor"
+    | "ambiguous-link"
+    | "duplicate-page"
+    | "markdown-file-link"
+    | "missing-image";
+  /**
+   * The anchor; for `markdown-file-link` and `missing-image`, the URL; for
+   * `duplicate-page`, the slug the pages share.
+   */
   anchorId: string;
   sourceFile: string;
   message: string;
@@ -325,12 +335,16 @@ function rewriteCrossPageLinks(
 }
 
 /**
- * Log anchor resolution diagnostics to the console.
+ * Log link and image diagnostics to the console.
  */
-function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
+export function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
   const broken = diagnostics.filter((d) => d.type === "broken-link");
   const duplicates = diagnostics.filter((d) => d.type === "duplicate-anchor");
   const ambiguous = diagnostics.filter((d) => d.type === "ambiguous-link");
+  const markdownFiles = diagnostics.filter(
+    (d) => d.type === "markdown-file-link",
+  );
+  const missingImages = diagnostics.filter((d) => d.type === "missing-image");
   const duplicatePages = diagnostics.filter((d) => d.type === "duplicate-page");
 
   if (duplicatePages.length > 0) {
@@ -351,6 +365,22 @@ function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
     console.warn(`\n⚠ Broken links (${broken.length}):`);
     for (const d of broken) {
       console.warn(`  [${d.sourceFile}] #${d.anchorId}`);
+    }
+  }
+  if (markdownFiles.length > 0) {
+    console.warn(
+      `\n⚠ Links to .md files (${markdownFiles.length}) — link to an #anchor on that page instead:`,
+    );
+    for (const d of markdownFiles) {
+      console.warn(`  [${d.sourceFile}] ${d.anchorId}`);
+    }
+  }
+  if (missingImages.length > 0) {
+    console.warn(
+      `\n⚠ Missing images (${missingImages.length}) — not in an images/ folder the build copies:`,
+    );
+    for (const d of missingImages) {
+      console.warn(`  [${d.sourceFile}] ${d.anchorId}`);
     }
   }
   if (ambiguous.length > 0) {
@@ -754,6 +784,14 @@ export async function processMarkdownFilesForWeb(
       filePath,
       multiPage,
     );
+    for (const url of findMarkdownFileLinks(chapter.htmlContent)) {
+      diagnostics.push({
+        type: "markdown-file-link",
+        anchorId: url,
+        sourceFile: filePath,
+        message: `Link to a .md file: ${url}`,
+      });
+    }
   }
 
   // ── Report diagnostics ───────────────────────────────────────
