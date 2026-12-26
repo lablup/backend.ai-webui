@@ -131,23 +131,6 @@ vi.mock('../hooks/useIsProjectAgnosticPage', async (importOriginal) => {
   };
 });
 
-// Rename gating inside the header has its own contract test
-// (EditableVFolderNameV2.test.tsx); pin a role so no roles query is issued.
-vi.mock('../hooks/useCurrentUserProjectRoles', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<
-      typeof import('../hooks/useCurrentUserProjectRoles')
-    >();
-  return {
-    ...originalModule,
-    useCurrentUserProjectRoles: () => ({
-      isSuperAdmin: true,
-      projectAdminIds: [],
-    }),
-    useEffectiveAdminRole: () => 'superadmin' as const,
-  };
-});
-
 vi.mock('../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/backendai')>();
@@ -443,6 +426,9 @@ describe('FolderExplorerModalV2 open feedback', () => {
     ).not.toHaveAttribute('aria-disabled');
     expect(screen.queryByTestId('mock-file-explorer')).not.toBeInTheDocument();
     expect(
+      screen.queryByRole('button', { name: 'button.Edit' }),
+    ).not.toBeInTheDocument();
+    expect(
       environment.mock
         .getAllOperations()
         .map((operation) => operation.request.node.params.name),
@@ -702,6 +688,48 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
       });
     },
   );
+});
+
+describe('FolderExplorerModalV2 rename button', () => {
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = false;
+    mockListHosts.mockClear();
+  });
+
+  const queryRenameButton = () =>
+    screen.queryByRole('button', { name: 'button.Edit' });
+
+  // The page's project owns the folder, and the caller is a plain member.
+  it('is hidden from a member without the UPDATE bit (#8715)', async () => {
+    renderModal({
+      ownershipProjectId: 'ambient-project-id',
+      permissionBits: ['READ'],
+    });
+
+    await screen.findByText('test-folder');
+    expect(queryRenameButton()).not.toBeInTheDocument();
+  });
+
+  it.each(['ambient-project-id', 'folder-project-id'])(
+    'is shown with the UPDATE bit on a folder of %s',
+    async (ownershipProjectId) => {
+      renderModal({ ownershipProjectId, permissionBits: ['READ', 'UPDATE'] });
+
+      await screen.findByText('test-folder');
+      expect(queryRenameButton()).toBeInTheDocument();
+    },
+  );
+
+  it('is hidden when the folder query fails', async () => {
+    renderModal({
+      ownershipProjectId: 'ambient-project-id',
+      nullResolvers: ['vfolderNode'],
+      withFieldError: true,
+    });
+
+    await screen.findByText('explorer.FolderDetailUnavailable');
+    expect(queryRenameButton()).not.toBeInTheDocument();
+  });
 });
 
 describe('FolderExplorerModalV2 unreadable folder', () => {

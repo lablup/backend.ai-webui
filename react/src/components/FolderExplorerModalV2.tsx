@@ -292,8 +292,7 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
-      // FileBrowser/SFTP buttons render disabled with the tooltip
-      // below, and rename gating falls back to owner/super-admin.
+      // FileBrowser/SFTP buttons render disabled with the tooltip below.
       project={null}
       noProjectTooltip={
         isProjectAgnosticPage

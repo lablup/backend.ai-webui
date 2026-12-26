@@ -4,7 +4,6 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import type { EditableVFolderNameV2TestQuery } from '../__generated__/EditableVFolderNameV2TestQuery.graphql';
-import { ProjectContextOrNull } from '../types/projectContext';
 import EditableVFolderNameV2 from './EditableVFolderNameV2';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -20,11 +19,9 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
 /**
- * Contract tests for the ownership/role-based rename gate (ADR-0001,
- * FR-3413). Rename is allowed for the folder owner, super admins, or when
- * the page-passed `project` matches the folder's own ownership project —
- * never derived from the ambient current project. External behavior only:
- * the presence/absence of the rename (edit) trigger in the rendered output.
+ * The rename (pencil) button follows the folder's own `permissions`: the
+ * manager checks `UPDATE` on the folder for a rename and skips the check for
+ * super admins. External behavior only: the presence of the button.
  */
 
 vi.mock('react-i18next', async () => {
@@ -46,53 +43,15 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+let mockIsSuperAdmin = false;
 vi.mock('../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       isManagerVersionCompatibleWith: () => false,
+      is_superadmin: mockIsSuperAdmin,
       vfolder: { rename: vi.fn() },
-    }),
-  };
-});
-
-vi.mock('../hooks/backendai', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../hooks/backendai')>();
-  return {
-    ...originalModule,
-    useCurrentUserInfo: () => [{ uuid: 'current-user-uuid' }, vi.fn()],
-  };
-});
-
-// Super-admin status is pinned per test scenario.
-let mockIsSuperAdmin = false;
-vi.mock('../hooks/useCurrentUserProjectRoles', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<
-      typeof import('../hooks/useCurrentUserProjectRoles')
-    >();
-  return {
-    ...originalModule,
-    useCurrentUserProjectRoles: () => ({
-      isSuperAdmin: mockIsSuperAdmin,
-      projectAdminIds: [],
-    }),
-  };
-});
-
-// Decoy ambient project: its id matches the folder's ownership project, so a
-// regression back to ambient-derived gating would make the "null project"
-// scenarios below editable — and fail.
-vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../hooks/useCurrentProject')>();
-  return {
-    ...originalModule,
-    useCurrentProjectValue: () => ({
-      id: 'folder-project-id',
-      name: 'ambient-project-name',
     }),
   };
 });
@@ -104,9 +63,7 @@ vi.mock('./FolderExplorerOpener', () => ({
   }),
 }));
 
-const TestRenderer: React.FC<{ project: ProjectContextOrNull }> = ({
-  project,
-}) => {
+const TestRenderer: React.FC = () => {
   const data = useLazyLoadQuery<EditableVFolderNameV2TestQuery>(
     graphql`
       query EditableVFolderNameV2TestQuery($vfolderId: UUID!)
@@ -122,33 +79,21 @@ const TestRenderer: React.FC<{ project: ProjectContextOrNull }> = ({
   return (
     <EditableVFolderNameV2
       vfolderNodeFrgmt={data.vfolderV2}
-      project={project}
       enableLink={false}
       editable
     />
   );
 };
 
-const renderName = ({
-  project,
-  ownerUserId,
-  ownershipProjectId,
-}: {
-  project: ProjectContextOrNull;
-  ownerUserId: string;
-  ownershipProjectId: string | null;
-}) => {
+const renderName = (folder: { permissions: string[]; status?: string }) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
       VFolder: () => ({
         id: btoa('VFolder:folder-0000'),
-        status: 'ready',
+        status: folder.status ?? 'READY',
         metadata: { name: 'test-folder' },
-        ownership: {
-          userId: ownerUserId,
-          projectId: ownershipProjectId,
-        },
+        permissions: folder.permissions,
       }),
     }),
   );
@@ -162,12 +107,13 @@ const renderName = ({
       <RelayEnvironmentProvider environment={environment}>
         <QueryClientProvider client={queryClient}>
           <Suspense fallback={null}>
-            <TestRenderer project={project} />
+            <TestRenderer />
           </Suspense>
         </QueryClientProvider>
       </RelayEnvironmentProvider>
     </MemoryRouter>,
   );
+  return environment;
 };
 
 const findEditTrigger = async () => {
@@ -178,54 +124,45 @@ const findEditTrigger = async () => {
   return screen.queryByRole('button', { name: 'button.Edit' });
 };
 
-describe('EditableVFolderNameV2 rename gate (ADR-0001, FR-3413)', () => {
+const ALL_BITS = ['READ', 'UPDATE', 'CREATE', 'SOFT_DELETE', 'HARD_DELETE'];
+
+describe('EditableVFolderNameV2 rename gate', () => {
   beforeEach(() => {
     mockIsSuperAdmin = false;
   });
 
-  it('lets the folder owner rename regardless of project context (project null)', async () => {
-    renderName({
-      project: null,
-      ownerUserId: 'current-user-uuid',
-      ownershipProjectId: 'folder-project-id',
-    });
+  it.each([
+    ['the folder owner', ALL_BITS],
+    ['a project admin', ALL_BITS],
+    ['an invited user with write permission', ['READ', 'CREATE', 'UPDATE']],
+  ])('offers rename to %s', async (_who, permissions) => {
+    renderName({ permissions });
     expect(await findEditTrigger()).toBeInTheDocument();
   });
 
-  it("lets a super admin rename another user's folder with project null", async () => {
+  it.each([
+    ['a plain project member', ['READ']],
+    ['a member who may only create', ['READ', 'CREATE']],
+    ['a caller without any bit', []],
+  ])('does not offer rename to %s', async (_who, permissions) => {
+    renderName({ permissions });
+    expect(await findEditTrigger()).not.toBeInTheDocument();
+  });
+
+  it('offers rename to a super admin whatever the folder reports', async () => {
     mockIsSuperAdmin = true;
-    renderName({
-      project: null,
-      ownerUserId: 'someone-else-uuid',
-      ownershipProjectId: 'folder-project-id',
-    });
+    renderName({ permissions: [] });
     expect(await findEditTrigger()).toBeInTheDocument();
   });
 
-  it('lets a member rename when the passed project matches the folder ownership project', async () => {
-    renderName({
-      project: { id: 'folder-project-id', name: 'folder-project' },
-      ownerUserId: 'someone-else-uuid',
-      ownershipProjectId: 'folder-project-id',
-    });
-    expect(await findEditTrigger()).toBeInTheDocument();
-  });
-
-  it('does NOT allow rename with project null for a non-owner non-superadmin, even though the ambient decoy matches', async () => {
-    renderName({
-      project: null,
-      ownerUserId: 'someone-else-uuid',
-      ownershipProjectId: 'folder-project-id',
-    });
+  it('does not offer rename on a folder in the trash', async () => {
+    renderName({ permissions: ALL_BITS, status: 'DELETE_PENDING' });
     expect(await findEditTrigger()).not.toBeInTheDocument();
   });
 
-  it('does NOT allow rename when the passed project differs from the folder ownership project', async () => {
-    renderName({
-      project: { id: 'passed-other-project-id', name: 'other-project' },
-      ownerUserId: 'someone-else-uuid',
-      ownershipProjectId: 'folder-project-id',
-    });
-    expect(await findEditTrigger()).not.toBeInTheDocument();
+  it('sends no request of its own', async () => {
+    const environment = renderName({ permissions: ['READ'] });
+    await findEditTrigger();
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
   });
 });
