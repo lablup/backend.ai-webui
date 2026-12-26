@@ -28,7 +28,6 @@ interface DeploymentStartupDiagnosisCardProps extends Omit<
 const DeploymentStartupDiagnosisCard: React.FC<
   DeploymentStartupDiagnosisCardProps
 > = ({ cardRef, revision, ...diagnosisProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   // The log comes whole from the manager, so a timer tick does not fetch it.

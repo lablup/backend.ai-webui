@@ -19,7 +19,6 @@ interface ActivationTarget {
  * Resolves `true` once the manager accepts the request.
  */
 export const useActivateDeploymentRevision = () => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

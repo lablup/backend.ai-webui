@@ -68,7 +68,6 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   onEditSettings,
   editSettingsDisabledReason,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [logSessionId, setLogSessionId] = useState<string | null>(null);
