@@ -18,7 +18,11 @@ import {
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
-import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
+import {
+  applyMyUserConfig,
+  myAppConfigState,
+  readableAppConfigState,
+} from './useAppConfig';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { atomFamily } from 'jotai-family';
@@ -123,12 +127,21 @@ const settingAtom = atom<{
   [key: string]: any;
 }>({});
 
-// Account settings (ADR 0035): `userConfig.settings` in `myAppConfigState`.
+// Account settings (ADR 0035): `userConfig.settings` of the signed-in user.
 const accountUserSettingsAtom = atom((get): Record<string, unknown> => {
-  const settings =
-    get(myAppConfigState).configs.userConfig?.[USER_SETTINGS_CONFIG_KEY];
+  const settings = get(readableAppConfigState).configs.userConfig?.[
+    USER_SETTINGS_CONFIG_KEY
+  ];
   return _.isPlainObject(settings) ? settings : {};
 });
+
+/** The stored settings could not be converted, or a newer WebUI saved them (ADR 0067). */
+const hasAccountSettingsIssueAtom = atom((get) =>
+  get(readableAppConfigState).issues.some(
+    ({ configName, path }) =>
+      configName === 'userConfig' && path[0] === USER_SETTINGS_CONFIG_KEY,
+  ),
+);
 
 // Split at the first dot only: a setting name may itself contain dots.
 const splitParam = (param: string) => {
@@ -148,10 +161,11 @@ const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
       if (name.startsWith(TOUR_FLAG_PREFIX)) {
-        // Without the account document a dismissal cannot be stored, so a tour
-        // reads as already opened and never shows.
+        // Without readable account settings a dismissal cannot be stored, so a
+        // tour reads as already opened and never shows.
         if (
           get(myAppConfigState).status !== 'loaded' ||
+          get(hasAccountSettingsIssueAtom) ||
           get(sessionOpenedToursState).has(name)
         )
           return true;
@@ -169,6 +183,8 @@ const accountSettingAtom = (name: string) =>
         if (newValue === true) opened.add(name);
         else opened.delete(name);
         set(sessionOpenedToursState, opened);
+        // Closing a tour is no save of the settings, so it must not replace them.
+        if (get(hasAccountSettingsIssueAtom)) return;
       }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (
@@ -183,7 +199,8 @@ const accountSettingAtom = (name: string) =>
           newValue,
         );
       } catch {
-        // Before sign-in or after a failed read there is no document to change.
+        // Before sign-in or after a failed read there is no document to change;
+        // settings a newer WebUI saved are not written (ADR 0067).
         return;
       }
       queueUserSettingWrite(name, newValue);

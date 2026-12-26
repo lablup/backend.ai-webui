@@ -286,6 +286,12 @@
     "ToolConfig": "Tool-Konfiguration",
     "ToolPermissionOverrides": "Tool-Berechtigungsüberschreibungen"
   },
+  "appConfig": {
+    "ConversionFailed": "Einige gespeicherte Einstellungen konnten nicht geladen werden",
+    "ConversionFailedDesc": "Für {{names}} werden die Standardwerte angezeigt. Die gespeicherten Werte bleiben auf dem Server, bis Sie diese Einstellungen erneut speichern.",
+    "SavedByNewerVersion": "Einige Einstellungen wurden mit einer neueren WebUI-Version gespeichert",
+    "SavedByNewerVersionDesc": "{{names}} wird hier möglicherweise nicht richtig angezeigt, und Änderungen daran werden nicht gespeichert. Verwenden Sie für Änderungen die neuere WebUI."
+  },
   "auditLog": {
     "Action": "Aktion",
     "AuditLog": "Audit-Protokoll",

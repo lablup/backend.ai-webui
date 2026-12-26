@@ -286,6 +286,12 @@
     "ToolConfig": "Konfigurasi alat",
     "ToolPermissionOverrides": "Penggantian kebenaran alat"
   },
+  "appConfig": {
+    "ConversionFailed": "Sesetengah tetapan yang disimpan tidak dapat dimuatkan",
+    "ConversionFailedDesc": "Nilai lalai dipaparkan untuk {{names}}. Nilai yang disimpan kekal pada pelayan sehingga anda menyimpan tetapan ini semula.",
+    "SavedByNewerVersion": "Sesetengah tetapan disimpan oleh versi WebUI yang lebih baharu",
+    "SavedByNewerVersionDesc": "{{names}} mungkin tidak dipaparkan dengan betul di sini, dan perubahan yang anda buat tidak disimpan. Gunakan WebUI yang lebih baharu untuk mengubahnya."
+  },
   "auditLog": {
     "Action": "Tindakan",
     "AuditLog": "Log Audit",

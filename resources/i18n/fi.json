@@ -286,6 +286,12 @@
     "ToolConfig": "Työkalun asetukset",
     "ToolPermissionOverrides": "Työkalun oikeusohitukset"
   },
+  "appConfig": {
+    "ConversionFailed": "Joitakin tallennettuja asetuksia ei voitu ladata",
+    "ConversionFailedDesc": "Oletusarvot näytetään kohteille {{names}}. Tallennetut arvot säilyvät palvelimella, kunnes tallennat nämä asetukset uudelleen.",
+    "SavedByNewerVersion": "Jotkin asetukset on tallennettu uudemmalla WebUI-versiolla",
+    "SavedByNewerVersionDesc": "{{names}} ei ehkä näy tässä oikein, eikä niihin tekemiäsi muutoksia tallenneta. Muuta niitä uudemmassa WebUI:ssa."
+  },
   "auditLog": {
     "Action": "Toiminnon nimi",
     "AuditLog": "Tarkastusloki",

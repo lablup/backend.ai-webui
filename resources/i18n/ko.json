@@ -286,6 +286,12 @@
     "ToolConfig": "도구 구성",
     "ToolPermissionOverrides": "도구 권한 재정의"
   },
+  "appConfig": {
+    "ConversionFailed": "저장된 설정 일부를 불러오지 못했습니다",
+    "ConversionFailedDesc": "{{names}}에 기본값을 표시합니다. 이 설정을 다시 저장하기 전까지 저장된 값은 서버에 그대로 남아 있습니다.",
+    "SavedByNewerVersion": "일부 설정이 더 최신 버전의 WebUI에서 저장되었습니다",
+    "SavedByNewerVersionDesc": "{{names}}이(가) 여기에서 올바르게 표시되지 않을 수 있으며, 변경해도 저장되지 않습니다. 변경하려면 더 최신 버전의 WebUI를 사용하세요."
+  },
   "auditLog": {
     "Action": "액션",
     "AuditLog": "감사로그",

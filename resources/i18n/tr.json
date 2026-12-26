@@ -286,6 +286,12 @@
     "ToolConfig": "Araç yapılandırması",
     "ToolPermissionOverrides": "Araç izni geçersiz kılmaları"
   },
+  "appConfig": {
+    "ConversionFailed": "Kayıtlı bazı ayarlar yüklenemedi",
+    "ConversionFailedDesc": "{{names}} için varsayılan değerler gösteriliyor. Bu ayarları yeniden kaydedene kadar kayıtlı değerler sunucuda kalır.",
+    "SavedByNewerVersion": "Bazı ayarlar daha yeni bir WebUI sürümüyle kaydedilmiş",
+    "SavedByNewerVersionDesc": "{{names}} burada doğru görüntülenmeyebilir ve yaptığınız değişiklikler kaydedilmez. Bunları değiştirmek için daha yeni WebUI sürümünü kullanın."
+  },
   "auditLog": {
     "Action": "Eylem",
     "AuditLog": "Denetim Günlüğü",

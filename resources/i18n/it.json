@@ -286,6 +286,12 @@
     "ToolConfig": "Configurazione strumento",
     "ToolPermissionOverrides": "Sostituzioni autorizzazioni strumenti"
   },
+  "appConfig": {
+    "ConversionFailed": "Impossibile caricare alcune impostazioni salvate",
+    "ConversionFailedDesc": "Per {{names}} vengono mostrati i valori predefiniti. I valori salvati restano sul server finché non salvi di nuovo queste impostazioni.",
+    "SavedByNewerVersion": "Alcune impostazioni sono state salvate da una versione più recente di WebUI",
+    "SavedByNewerVersionDesc": "{{names}} potrebbe non essere visualizzato correttamente qui e le modifiche apportate non vengono salvate. Usa la versione più recente di WebUI per modificarle."
+  },
   "auditLog": {
     "Action": "Azione",
     "AuditLog": "Registro di controllo",

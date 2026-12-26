@@ -618,3 +618,272 @@ describe('myAppConfigState', () => {
     });
   });
 });
+
+describe('app config migrations', () => {
+  // Test-only: version 1 is `{ size }`, version 2 is `{ width }`.
+  const setupWithMigration = async () => {
+    const ctx = await setup();
+    const { APP_CONFIG_MIGRATIONS } =
+      await import('../helper/appConfigMigrations');
+    const migration = ({ size, ...rest }: any) => {
+      if (size === undefined) throw new Error('no size');
+      return { ...rest, width: size };
+    };
+    APP_CONFIG_MIGRATIONS.userConfig = { board: [migration] };
+    APP_CONFIG_MIGRATIONS.domainConfig = { settings: [migration] };
+    return ctx;
+  };
+  const mountBoard = ({ hooks, environment, store }: Setup, stored: Doc) => {
+    hooks.setMyAppConfigs(store, [
+      { configName: 'userConfig', config: stored },
+    ]);
+    return renderHook(() => hooks.useMyAppConfig<any>('userConfig', 'board'), {
+      wrapper: wrapperFor(environment, store),
+    }).result;
+  };
+
+  it('shows the converted value and stores it only with the next save of that sub-key', async () => {
+    const ctx = await setupWithMigration();
+    const { hooks, environment, store } = ctx;
+    const result = mountBoard(ctx, { board: { size: 4 } });
+    expect(result.current[0]).toEqual({ schemaVersion: 2, width: 4 });
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+
+    await act(async () => {
+      hooks.applyMyUserConfig(store, 'x', 1);
+      const other = hooks.sendMyUserConfig(store, environment);
+      const sent = await answerUpsert(
+        environment,
+        'useAppConfigMyUpsertMutation',
+      );
+      expect(sent.items[0].config).toEqual({ board: { size: 4 }, x: 1 });
+      await other;
+    });
+    await act(async () => {
+      const write = result.current[1]((board: Doc) => ({
+        ...board,
+        height: 2,
+      }));
+      const sent = await answerUpsert(
+        environment,
+        'useAppConfigMyUpsertMutation',
+      );
+      expect(sent.items[0].config).toEqual({
+        board: { schemaVersion: 2, width: 4, height: 2 },
+        x: 1,
+      });
+      await write;
+    });
+  });
+
+  it('goes back to the stored shape when the converting write fails', async () => {
+    const ctx = await setupWithMigration();
+    const result = mountBoard(ctx, { board: { size: 4 } });
+    await act(async () => {
+      const write = result.current[1]({ width: 9 });
+      const upsert = await waitForOperation(
+        ctx.environment,
+        'useAppConfigMyUpsertMutation',
+      );
+      ctx.environment.mock.reject(upsert, new Error('boom'));
+      await expect(write).rejects.toThrow('boom');
+    });
+    expect(
+      ctx.store.get(ctx.hooks.myAppConfigState).configs.userConfig,
+    ).toEqual({ board: { size: 4 } });
+  });
+
+  it('keeps a change made while a converting write fails in one shape', async () => {
+    const ctx = await setupWithMigration();
+    const { hooks, environment, store } = ctx;
+    const result = mountBoard(ctx, { board: { size: 4 } });
+    await act(async () => {
+      const first = result.current[1]((board: Doc) => ({ ...board, a: 1 }));
+      const upsert = await waitForOperation(
+        environment,
+        'useAppConfigMyUpsertMutation',
+      );
+      hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+      environment.mock.reject(upsert, new Error('boom'));
+      await expect(first).rejects.toThrow('boom');
+    });
+    expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
+      board: { schemaVersion: 2, width: 5, a: 1 },
+    });
+  });
+
+  it('does not replay an unsent change on a sub-key a newer WebUI saved', async () => {
+    const ctx = await setupWithMigration();
+    const { hooks, store } = ctx;
+    mountBoard(ctx, { board: { size: 4 } });
+    hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+    hooks.applyMyUserConfig(store, 'x', 1);
+    const newer = { schemaVersion: 3, area: 16 };
+    act(() =>
+      hooks.setMyAppConfigs(store, [
+        { configName: 'userConfig', config: { board: newer } },
+      ]),
+    );
+    expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
+      board: newer,
+      x: 1,
+    });
+  });
+
+  // The unsent change is `width: 5`; `color` was not touched here.
+  const V1 = { size: 4, color: 'red' };
+  const V2 = { schemaVersion: 2, width: 4, color: 'red' };
+  it.each([
+    ['an older copy', V2, { size: 9, color: 'blue' }, 'blue'],
+    [
+      'an older copy, over an older base',
+      V1,
+      { size: 4, color: 'blue' },
+      'blue',
+    ],
+    [
+      'a converted copy, over an older base',
+      V1,
+      { ...V2, color: 'blue' },
+      'blue',
+    ],
+    ['no copy', V2, undefined, undefined],
+    ['no copy, over an older base', V1, undefined, undefined],
+    ['a copy that cannot be converted', V2, { color: 'blue' }, 'red'],
+  ])(
+    'replays an unsent change when the server holds %s',
+    async (_name, confirmed, server, color) => {
+      const ctx = await setupWithMigration();
+      const { hooks, store } = ctx;
+      mountBoard(ctx, { board: confirmed });
+      hooks.applyMyUserConfig(store, ['board', 'width'], 5);
+      act(() =>
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: server, other: V1 } },
+        ]),
+      );
+      expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
+        board: { schemaVersion: 2, width: 5, color },
+        other: V1,
+      });
+    },
+  );
+
+  it.each([
+    ['converted', V1],
+    ['not converted', { broken: true }],
+  ])(
+    'replays an unsent removal of a sub-key that was %s',
+    async (_name, stored) => {
+      const ctx = await setupWithMigration();
+      const { hooks, store } = ctx;
+      mountBoard(ctx, { board: stored });
+      hooks.applyMyUserConfig(store, 'board', undefined);
+      act(() =>
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: stored } },
+        ]),
+      );
+      expect(
+        store.get(hooks.myAppConfigState).configs.userConfig,
+      ).toStrictEqual({});
+    },
+  );
+
+  it('creates nothing when an unsent removal of one key meets a removed sub-key', async () => {
+    const ctx = await setupWithMigration();
+    const { hooks, store } = ctx;
+    mountBoard(ctx, { board: V2 });
+    hooks.applyMyUserConfig(store, ['board', 'color'], undefined);
+    act(() =>
+      hooks.setMyAppConfigs(store, [{ configName: 'userConfig', config: {} }]),
+    );
+    expect(store.get(hooks.myAppConfigState).configs.userConfig).toStrictEqual(
+      {},
+    );
+  });
+
+  it.each([
+    ['set', 1],
+    ['reset', 2],
+  ] as const)(
+    'rejects a queued %s that a reload dropped for a newer sub-key',
+    async (_name, index) => {
+      const ctx = await setupWithMigration();
+      const { hooks, environment, store } = ctx;
+      const result = mountBoard(ctx, { board: { size: 4 } });
+      const newer = { schemaVersion: 3, area: 16 };
+      await act(async () => {
+        const write = result.current[index]({ width: 5 });
+        hooks.applyMyUserConfig(store, 'x', 1);
+        const other = hooks.sendMyUserConfig(store, environment, 'x');
+        hooks.setMyAppConfigs(store, [
+          { configName: 'userConfig', config: { board: newer } },
+        ]);
+        const rejected = expect(write).rejects.toThrow('newer');
+        const sent = await answerUpsert(
+          environment,
+          'useAppConfigMyUpsertMutation',
+        );
+        // The other sub-key's change is still stored, and its write succeeds.
+        expect(sent.items[0].config).toEqual({ board: newer, x: 1 });
+        await rejected;
+        await other;
+      });
+    },
+  );
+
+  it('reads a sub-key it cannot convert as absent and keeps it stored', async () => {
+    const ctx = await setupWithMigration();
+    const result = mountBoard(ctx, { board: { broken: true } });
+    expect(result.current[0]).toBeUndefined();
+    expect(
+      ctx.store.get(ctx.hooks.myAppConfigState).configs.userConfig,
+    ).toEqual({ board: { broken: true } });
+    expect(ctx.environment.mock.getAllOperations()).toHaveLength(0);
+  });
+
+  it('refuses to write a sub-key a newer WebUI saved', async () => {
+    const ctx = await setupWithMigration();
+    const newer = { schemaVersion: 3, area: 16 };
+    const result = mountBoard(ctx, { board: newer });
+    expect(result.current[0]).toEqual(newer);
+    await expect(result.current[1]({ width: 1 })).rejects.toThrow('newer');
+    await expect(result.current[2]()).rejects.toThrow('newer');
+    expect(ctx.environment.mock.getAllOperations()).toHaveLength(0);
+  });
+
+  it('converts a scope’s documents on read and on write', async () => {
+    const ctx = await setupWithMigration();
+    const { result } = await mountScoped(ctx, OTHER_DOMAIN, {
+      domainConfig: { settings: { size: 4 }, analytics: { a: 1 } },
+    });
+    expect(result.current.scopedAppConfig).toEqual({
+      domainConfig: {
+        settings: { schemaVersion: 2, width: 4 },
+        analytics: { a: 1 },
+      },
+    });
+    await act(async () => {
+      const write = result.current.upsertScopedAppConfig({
+        configName: 'domainConfig',
+        subKey: ['settings', 'height'],
+        value: 2,
+      });
+      const sent = await answerUpsert(
+        ctx.environment,
+        'useAppConfigUpsertMutation',
+      );
+      expect(sent.items).toEqual([
+        {
+          configName: 'domainConfig',
+          config: {
+            settings: { schemaVersion: 2, width: 4, height: 2 },
+            analytics: { a: 1 },
+          },
+        },
+      ]);
+      await write;
+    });
+  });
+});

@@ -135,6 +135,9 @@ const AutoDiagnosticsRunner = React.lazy(
 const UserSettingsModalOpener = React.lazy(
   () => import('./components/UserSettingsModalOpener'),
 );
+const AppConfigReadIssueNotifier = React.lazy(
+  () => import('./components/AppConfigReadIssueNotifier'),
+);
 const UserSettingsSaveFailureNotifier = React.lazy(
   () => import('./components/UserSettingsSaveFailureNotifier'),
 );
@@ -1846,6 +1849,7 @@ export const routes: RouteObject[] = [
                   <UserSettingsModalOpener />
                 </ErrorBoundary>
                 <UserSettingsSaveFailureNotifier />
+                <AppConfigReadIssueNotifier />
               </AfterSignIn>
             </Suspense>
           </STokenGuard>

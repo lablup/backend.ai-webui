@@ -286,6 +286,12 @@
     "ToolConfig": "工具設定",
     "ToolPermissionOverrides": "工具權限覆蓋"
   },
+  "appConfig": {
+    "ConversionFailed": "部分已儲存的設定無法載入",
+    "ConversionFailedDesc": "{{names}} 目前顯示預設值。在您重新儲存這些設定之前，已儲存的值會保留在伺服器上。",
+    "SavedByNewerVersion": "部分設定由較新版本的 WebUI 儲存",
+    "SavedByNewerVersionDesc": "{{names}} 在此處可能無法正確顯示，您對其所做的變更也不會儲存。請使用較新版本的 WebUI 進行變更。"
+  },
   "auditLog": {
     "Action": "操作名稱",
     "AuditLog": "稽核日誌",

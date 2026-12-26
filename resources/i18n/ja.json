@@ -286,6 +286,12 @@
     "ToolConfig": "ツール設定",
     "ToolPermissionOverrides": "ツール権限オーバーライド"
   },
+  "appConfig": {
+    "ConversionFailed": "保存された設定の一部を読み込めませんでした",
+    "ConversionFailedDesc": "{{names}} には既定値を表示しています。これらの設定を再度保存するまで、保存済みの値はサーバーに残ります。",
+    "SavedByNewerVersion": "一部の設定は新しいバージョンの WebUI で保存されています",
+    "SavedByNewerVersionDesc": "{{names}} はここでは正しく表示されない場合があり、変更しても保存されません。変更するには新しいバージョンの WebUI を使用してください。"
+  },
   "auditLog": {
     "Action": "アクション",
     "AuditLog": "監査ログ",

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { readAppConfigDocument } from './appConfigMigrations';
 import * as _ from 'lodash-es';
 
 /**
@@ -71,7 +72,9 @@ const fetchSlice = async ({
   const doc = payload?.app_configs?.find(
     (c: { config_name: string }) => c.config_name === 'publicConfigByDomain',
   )?.config;
-  const slice = _.get(doc, [domainName]);
+  const slice = _.isPlainObject(doc)
+    ? readAppConfigDocument('publicConfigByDomain', doc).doc[domainName]
+    : undefined;
   return _.isPlainObject(slice)
     ? (slice as PublicDomainConfigSlice)
     : undefined;

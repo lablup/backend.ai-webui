@@ -286,6 +286,12 @@
     "ToolConfig": "Configuración de herramientas",
     "ToolPermissionOverrides": "Anulaciones de permisos de herramientas"
   },
+  "appConfig": {
+    "ConversionFailed": "No se pudieron cargar algunas configuraciones guardadas",
+    "ConversionFailedDesc": "Se muestran los valores predeterminados de {{names}}. Los valores guardados permanecen en el servidor hasta que vuelva a guardar estas configuraciones.",
+    "SavedByNewerVersion": "Algunas configuraciones se guardaron con una versión más reciente de WebUI",
+    "SavedByNewerVersionDesc": "Es posible que {{names}} no se muestre correctamente aquí, y los cambios que haga no se guardan. Use la versión más reciente de WebUI para cambiarlos."
+  },
   "auditLog": {
     "Action": "Acción",
     "AuditLog": "Registro de auditoría",
