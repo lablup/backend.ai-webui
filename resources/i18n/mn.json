@@ -3001,6 +3001,7 @@
       "LaunchMultipleSessionsSessionCount": "Чуулганы тоо",
       "LaunchMultipleSessionsTotal": "Нийт нөөц",
       "ManualImageName": "Image нэр (гар арга)",
+      "ManualImageNameTooltip": "Registry-гийн ашигладагтай ижил хэлбэрээр image-ийн хаягийг оруулна уу, жишээ нь cr.backend.ai/stable/python:3.10-ubuntu20.04. Тодорхой архитектур заахын тулд @aarch64 гэх мэт архитектурын дагавар нэмж болно; эсрэг тохиолдолд серверийн үндсэн архитектур ашиглагдана.",
       "Memory": "Санах ой",
       "MinMemory": "Одоогоор сонгогдсон ажиллах орчны орчны хамгийн бага санах ойн багтаамж нь {{size}}iB байна.",
       "MiniumAllocation": "Хамгийн бага шаардлага",

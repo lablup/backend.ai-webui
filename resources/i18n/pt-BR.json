@@ -3001,6 +3001,7 @@
       "LaunchMultipleSessionsSessionCount": "Número de sessões",
       "LaunchMultipleSessionsTotal": "Recursos totais",
       "ManualImageName": "Nome da imagem (manual)",
+      "ManualImageNameTooltip": "Informe a referência da imagem no mesmo formato usado pelo registro, por exemplo cr.backend.ai/stable/python:3.10-ubuntu20.04. Você pode acrescentar um sufixo de arquitetura como @aarch64 para fixar uma arquitetura específica; caso contrário, a arquitetura padrão do servidor é usada.",
       "Memory": "Memória",
       "MinMemory": "A capacidade mínima de memória para o ambiente de tempo de execução atualmente selecionado é {{size}}iB.",
       "MiniumAllocation": "Requisitos mínimos",
