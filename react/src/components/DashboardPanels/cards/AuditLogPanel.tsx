@@ -748,13 +748,6 @@ const AuditLogTable: React.FC<{
   // Deferred together, so a page change keeps the current rows until the next page arrives.
   const deferredList = useDeferredValue(listVariables);
 
-  const renderStats = (historyData: CountData | null, data: CountData) => (
-    <SuccessFailureStats
-      counts={readSuccessFailure(counts.plan, historyData, data)}
-      buckets={counts.plan.buckets}
-    />
-  );
-
   const withHistory = (
     children: (data: CountData | null) => React.ReactNode,
   ) =>
@@ -771,30 +764,27 @@ const AuditLogTable: React.FC<{
     );
 
   const stats = !hasLiveCounts(counts.live) ? (
-    withHistory((historyData) => renderStats(historyData, {}))
+    withHistory((historyData) => (
+      <SuccessFailureStats
+        counts={readSuccessFailure(counts.plan, historyData, {})}
+        buckets={counts.plan.buckets}
+      />
+    ))
   ) : (
     <>
       {/* A sibling, so the history request starts alongside the live one instead of after it. */}
       {withHistory(() => null)}
       <ScopedAuditLog scope={scope} variables={counts.live} fetchKey={fetchKey}>
-        {(data) => withHistory((historyData) => renderStats(historyData, data))}
+        {(data) =>
+          withHistory((historyData) => (
+            <SuccessFailureStats
+              counts={readSuccessFailure(counts.plan, historyData, data)}
+              buckets={counts.plan.buckets}
+            />
+          ))
+        }
       </ScopedAuditLog>
     </>
-  );
-
-  const renderList = (data: ListData) => (
-    <AuditLogRows
-      data={data}
-      hideTriggeredBy={hideTriggeredBy}
-      fitCardWidth
-      showSizeChanger={false}
-      loading={deferredList !== listVariables}
-      current={tablePaginationOption.current}
-      pageSize={tablePaginationOption.pageSize}
-      onChangePage={(current, pageSize) =>
-        setTablePaginationOption({ current, pageSize })
-      }
-    />
   );
 
   return (
@@ -806,7 +796,20 @@ const AuditLogTable: React.FC<{
           variables={deferredList}
           fetchKey={fetchKey}
         >
-          {renderList}
+          {(data) => (
+            <AuditLogRows
+              data={data}
+              hideTriggeredBy={hideTriggeredBy}
+              fitCardWidth
+              showSizeChanger={false}
+              loading={deferredList !== listVariables}
+              current={tablePaginationOption.current}
+              pageSize={tablePaginationOption.pageSize}
+              onChangePage={(current, pageSize) =>
+                setTablePaginationOption({ current, pageSize })
+              }
+            />
+          )}
         </ScopedAuditLogList>
       </Suspense>
     </BAIFlex>

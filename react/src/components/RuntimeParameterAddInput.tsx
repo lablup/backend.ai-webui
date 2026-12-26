@@ -137,6 +137,87 @@ const formatCategoryLabel = (category: string): string =>
 
 const FLAG_NAME_RE = /^--?[A-Za-z][\w.-]*$/;
 
+/** The row of a defined parameter in the option list. */
+const RuntimeParamOption: React.FC<{
+  param: RuntimeVariantPresetDef;
+  runtimeVariant: string;
+  isAdded: boolean;
+  /** The value typed after the name, which picking the option would set. */
+  typedValue: string;
+}> = ({ param, runtimeVariant, isAdded, typedValue }) => {
+  const { t } = useTranslation();
+  const { hideExternalLinks } = useEffectiveLoginConfig();
+  const docUrl =
+    !hideExternalLinks && param.presetTarget === 'ARGS'
+      ? getRuntimeParamDocUrl(runtimeVariant, param.key)
+      : undefined;
+  const defaultText = param.defaultValue
+    ? t('modelService.RuntimeParamDefault', { value: param.defaultValue })
+    : '';
+  const willSetText = typedValue
+    ? t('modelService.RuntimeParamWillSet', { value: typedValue })
+    : '';
+  return (
+    <div {...stylex.props(styles.optionBody)}>
+      <BAIFlex gap="xs" align="center" wrap="wrap">
+        <BAIText monospace strong>
+          {param.key}
+        </BAIText>
+        {/* Right after the flag, where an added row shows it. */}
+        {docUrl ? (
+          <Link
+            href={docUrl}
+            target="_blank"
+            rel="noreferrer"
+            label={t('modelService.RuntimeParamDocs')}
+            tooltip={t('modelService.RuntimeParamDocs')}
+            tabIndex={-1}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          >
+            <ExternalLink size="1em" />
+          </Link>
+        ) : null}
+        <Token size="sm" label={param.valueType.toLowerCase()} />
+        {param.category ? (
+          <Token size="sm" label={formatCategoryLabel(param.category)} />
+        ) : null}
+        {isAdded ? (
+          <Token
+            size="sm"
+            color="blue"
+            label={t('modelService.RuntimeParamAdded')}
+          />
+        ) : null}
+      </BAIFlex>
+      {/* Second line: the description, then the default after a rule. */}
+      {param.description || defaultText ? (
+        <BAIFlex gap="xs" align="stretch" wrap="wrap">
+          {param.description ? (
+            <BAIText type="secondary" size="sm">
+              {param.description}
+            </BAIText>
+          ) : null}
+          {param.description && defaultText ? (
+            <span aria-hidden {...stylex.props(styles.verticalRule)} />
+          ) : null}
+          {defaultText ? (
+            <BAIText type="secondary" size="sm">
+              {defaultText}
+            </BAIText>
+          ) : null}
+        </BAIFlex>
+      ) : null}
+      {willSetText ? (
+        <div>
+          <BAIText type="secondary" size="sm">
+            {willSetText}
+          </BAIText>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
 /**
  * One input that both searches the defined parameters and takes typed
  * arguments (`--flag value`, several at once). Built on `usePopover` for the
@@ -156,7 +237,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
   id,
 }) => {
   const { t } = useTranslation();
-  const { hideExternalLinks } = useEffectiveLoginConfig();
   const listboxId = useId();
   const [innerQuery, setInnerQuery] = useState('');
   const query = value ?? innerQuery;
@@ -266,80 +346,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
     }
   };
 
-  const renderParamOption = (param: RuntimeVariantPresetDef) => {
-    const docUrl =
-      !hideExternalLinks && param.presetTarget === 'ARGS'
-        ? getRuntimeParamDocUrl(runtimeVariant, param.key)
-        : undefined;
-    const defaultText = param.defaultValue
-      ? t('modelService.RuntimeParamDefault', { value: param.defaultValue })
-      : '';
-    const willSetText = typedValue
-      ? t('modelService.RuntimeParamWillSet', { value: typedValue })
-      : '';
-    return (
-      <>
-        <div {...stylex.props(styles.optionBody)}>
-          <BAIFlex gap="xs" align="center" wrap="wrap">
-            <BAIText monospace strong>
-              {param.key}
-            </BAIText>
-            {/* Right after the flag, where an added row shows it. */}
-            {docUrl ? (
-              <Link
-                href={docUrl}
-                target="_blank"
-                rel="noreferrer"
-                label={t('modelService.RuntimeParamDocs')}
-                tooltip={t('modelService.RuntimeParamDocs')}
-                tabIndex={-1}
-                onClick={(e: React.MouseEvent) => e.stopPropagation()}
-              >
-                <ExternalLink size="1em" />
-              </Link>
-            ) : null}
-            <Token size="sm" label={param.valueType.toLowerCase()} />
-            {param.category ? (
-              <Token size="sm" label={formatCategoryLabel(param.category)} />
-            ) : null}
-            {addedKeys.has(param.key) ? (
-              <Token
-                size="sm"
-                color="blue"
-                label={t('modelService.RuntimeParamAdded')}
-              />
-            ) : null}
-          </BAIFlex>
-          {/* Second line: the description, then the default after a rule. */}
-          {param.description || defaultText ? (
-            <BAIFlex gap="xs" align="stretch" wrap="wrap">
-              {param.description ? (
-                <BAIText type="secondary" size="sm">
-                  {param.description}
-                </BAIText>
-              ) : null}
-              {param.description && defaultText ? (
-                <span aria-hidden {...stylex.props(styles.verticalRule)} />
-              ) : null}
-              {defaultText ? (
-                <BAIText type="secondary" size="sm">
-                  {defaultText}
-                </BAIText>
-              ) : null}
-            </BAIFlex>
-          ) : null}
-          {willSetText ? (
-            <div>
-              <BAIText type="secondary" size="sm">
-                {willSetText}
-              </BAIText>
-            </div>
-          ) : null}
-        </div>
-      </>
-    );
-  };
-
   const batchTagLabel: Record<RuntimeParamBatchTag, string> = {
     new: t('modelService.RuntimeParamTagNew'),
     update: t('modelService.RuntimeParamTagUpdate'),
@@ -439,7 +445,12 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
           )}
         >
           {option.type === 'param' ? (
-            renderParamOption(option.param)
+            <RuntimeParamOption
+              param={option.param}
+              runtimeVariant={runtimeVariant}
+              isAdded={addedKeys.has(option.param.key)}
+              typedValue={typedValue}
+            />
           ) : (
             <div {...stylex.props(styles.optionBody)}>
               <BAIText>

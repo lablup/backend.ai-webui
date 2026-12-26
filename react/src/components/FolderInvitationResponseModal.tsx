@@ -8,10 +8,7 @@
 */
 import { App } from '../app-shim';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import {
-  InvitationItem,
-  useVFolderInvitations,
-} from '../hooks/useVFolderInvitations';
+import { useVFolderInvitations } from '../hooks/useVFolderInvitations';
 import type { ProjectContextOrNull } from '../types/projectContext';
 import { Button } from '@lablup/ui-common/Button';
 import { Divider } from '@lablup/ui-common/Divider';
@@ -66,88 +63,6 @@ const FolderInvitationResponseModal: React.FC<
     updateInvitations();
   }, [updateInvitations]);
 
-  const renderInvitationItem = (item: InvitationItem) => {
-    // A folder the caller may not read yet is named by its id.
-    const folderName = item.vfolderName ?? item.vfolderId;
-    return (
-      <HStack key={item.id} gap={4} align="start">
-        <BAIMetadataList
-          columns="single"
-          label={{ position: 'start', width: LABEL_WIDTH }}
-          xstyle={styles.details}
-        >
-          <BAIMetadataListItem label={t('data.Foldername')}>
-            {folderName}
-          </BAIMetadataListItem>
-          {item.recipientProjectName && (
-            <BAIMetadataListItem label={t('general.Project')}>
-              {item.recipientProjectName}
-            </BAIMetadataListItem>
-          )}
-          <BAIMetadataListItem label={t('data.From')}>
-            {item.sharerEmail || t('data.invitation.UnknownUser')}
-          </BAIMetadataListItem>
-          <BAIMetadataListItem label={t('data.folders.FolderSharePermission')}>
-            {sharePermissionSummary(item.permissions)}
-          </BAIMetadataListItem>
-        </BAIMetadataList>
-        <HStack gap={2} justify="end">
-          <Button
-            variant="destructive"
-            label={t('summary.Decline')}
-            clickAction={async () => {
-              try {
-                await rejectInvitation(item.id);
-                message.success(
-                  t('data.invitation.SuccessfullyDeclinedInvitation'),
-                );
-              } catch (e: any) {
-                message.error(
-                  getErrorMessage(
-                    _.get(_.castArray(e)[0], 'message') ||
-                      t('data.invitation.FailedToDeclineInvitation'),
-                  ),
-                );
-              }
-            }}
-          />
-          <Button
-            variant="primary"
-            label={t('summary.Accept')}
-            clickAction={async () => {
-              try {
-                await acceptInvitation(item.id);
-                message.success(
-                  t('data.invitation.SuccessfullyAcceptedInvitation'),
-                );
-
-                upsertNotification({
-                  key: `folder-invitation-success-${item.id}`,
-                  icon: 'folder',
-                  message: `${folderName}: ${t('data.invitation.SuccessfullyAcceptedInvitation')}`,
-                  toText: t('data.folders.OpenAFolder'),
-                  to: {
-                    search: new URLSearchParams({
-                      folder: item.vfolderId,
-                    }).toString(),
-                  },
-                  open: true,
-                });
-              } catch (e: any) {
-                message.error(
-                  getErrorMessage(
-                    _.get(_.castArray(e)[0], 'message') ||
-                      t('data.invitation.FailedToAcceptInvitation'),
-                  ),
-                );
-              }
-            }}
-          />
-        </HStack>
-      </HStack>
-    );
-  };
-
   return (
     <BAIModal
       isOpen={baiModalProps.open}
@@ -163,12 +78,92 @@ const FolderInvitationResponseModal: React.FC<
         <EmptyState title={t('data.invitation.NoMoreInvitation')} isCompact />
       ) : (
         <VStack gap={4}>
-          {invitations.map((item, index) => (
-            <React.Fragment key={item.id}>
-              {index > 0 && <Divider />}
-              {renderInvitationItem(item)}
-            </React.Fragment>
-          ))}
+          {invitations.map((item, index) => {
+            // A folder the caller may not read yet is named by its id.
+            const folderName = item.vfolderName ?? item.vfolderId;
+            return (
+              <React.Fragment key={item.id}>
+                {index > 0 && <Divider />}
+                <HStack gap={4} align="start">
+                  <BAIMetadataList
+                    columns="single"
+                    label={{ position: 'start', width: LABEL_WIDTH }}
+                    xstyle={styles.details}
+                  >
+                    <BAIMetadataListItem label={t('data.Foldername')}>
+                      {folderName}
+                    </BAIMetadataListItem>
+                    {item.recipientProjectName && (
+                      <BAIMetadataListItem label={t('general.Project')}>
+                        {item.recipientProjectName}
+                      </BAIMetadataListItem>
+                    )}
+                    <BAIMetadataListItem label={t('data.From')}>
+                      {item.sharerEmail || t('data.invitation.UnknownUser')}
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
+                      label={t('data.folders.FolderSharePermission')}
+                    >
+                      {sharePermissionSummary(item.permissions)}
+                    </BAIMetadataListItem>
+                  </BAIMetadataList>
+                  <HStack gap={2} justify="end">
+                    <Button
+                      variant="destructive"
+                      label={t('summary.Decline')}
+                      clickAction={async () => {
+                        try {
+                          await rejectInvitation(item.id);
+                          message.success(
+                            t('data.invitation.SuccessfullyDeclinedInvitation'),
+                          );
+                        } catch (e: any) {
+                          message.error(
+                            getErrorMessage(
+                              _.get(_.castArray(e)[0], 'message') ||
+                                t('data.invitation.FailedToDeclineInvitation'),
+                            ),
+                          );
+                        }
+                      }}
+                    />
+                    <Button
+                      variant="primary"
+                      label={t('summary.Accept')}
+                      clickAction={async () => {
+                        try {
+                          await acceptInvitation(item.id);
+                          message.success(
+                            t('data.invitation.SuccessfullyAcceptedInvitation'),
+                          );
+
+                          upsertNotification({
+                            key: `folder-invitation-success-${item.id}`,
+                            icon: 'folder',
+                            message: `${folderName}: ${t('data.invitation.SuccessfullyAcceptedInvitation')}`,
+                            toText: t('data.folders.OpenAFolder'),
+                            to: {
+                              search: new URLSearchParams({
+                                folder: item.vfolderId,
+                              }).toString(),
+                            },
+                            open: true,
+                          });
+                        } catch (e: any) {
+                          message.error(
+                            getErrorMessage(
+                              _.get(_.castArray(e)[0], 'message') ||
+                                t('data.invitation.FailedToAcceptInvitation'),
+                            ),
+                          );
+                        }
+                      }}
+                    />
+                  </HStack>
+                </HStack>
+              </React.Fragment>
+            );
+          })}
         </VStack>
       )}
     </BAIModal>
