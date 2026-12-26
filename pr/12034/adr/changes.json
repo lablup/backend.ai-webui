@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-12029-deployment-events-tab",
   "baseSha": "dcfeea7ac50a8eef0c524c5ad9a47cb98f4dda6d",
-  "headSha": "8610c73aede1582109759d0d73933fd8a857951c",
+  "headSha": "6d515344246a6228630a10bdc74414704ead9fa1",
   "adrs": [
     {
       "id": "0020",
@@ -30,6 +30,21 @@
         },
         "ko": {
           "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "modified",
+      "title": "React Compiler in infer mode",
+      "files": {
+        "en": {
+          "path": "adr/0061-react-compiler-in-infer-mode.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0061-react-compiler-in-infer-mode.ko.md",
           "status": "modified"
         }
       }
