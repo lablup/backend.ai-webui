@@ -49,7 +49,10 @@ image name.
 
 ## Deleting a customized image
 
-To delete an image, click the red trash icon in the **Control** column.
+To delete an image:
+
+1. Click the red trash icon in the **Control** column.
+2. In the confirmation modal, type `Permanently Delete` in the input field and confirm the deletion.
 
 :::warning
 Deleting an image is irreversible. After deletion, you will not be able to
