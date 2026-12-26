@@ -256,7 +256,9 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
             variables: { id: deletingPresetId },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                message.error(reasonMessage(errors));
+                message.error(
+                  reasonMessage(errors, t('general.ErrorOccurred')),
+                );
               } else {
                 message.success(t('resourcePreset.Deleted'));
                 refreshList();

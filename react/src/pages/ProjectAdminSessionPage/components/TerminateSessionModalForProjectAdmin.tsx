@@ -19,6 +19,7 @@ import {
   filterOutNullAndUndefined,
   type BAIModalProps,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -63,6 +64,7 @@ const TerminateSessionModalForProjectAdmin: React.FC<
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const userRole = useCurrentUserRole();
   const [isForce, setIsForce] = useState(false);
   // Per-session failures of the last request; `terminatedCount` decides
@@ -219,7 +221,9 @@ const TerminateSessionModalForProjectAdmin: React.FC<
               );
             },
             onError: (error) => {
-              reportAllFailed(error.message);
+              reportAllFailed(
+                getErrorMessage(error, t('general.ErrorOccurred')),
+              );
             },
           });
         }}

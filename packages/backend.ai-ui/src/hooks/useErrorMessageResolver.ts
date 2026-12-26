@@ -70,6 +70,11 @@ export type GetErrorMessageOptions = {
   verbosity?: 'normal' | 'detail';
 };
 
+/** A Python stack, or Relay's prose for a response without data. */
+const isDeveloperText = (message: string) =>
+  message.includes('Traceback') ||
+  message.startsWith('No data returned for operation');
+
 const useErrorMessageResolver = () => {
   const { t } = useBAIi18n();
 
@@ -97,7 +102,9 @@ const useErrorMessageResolver = () => {
     if (!Array.isArray(errors)) return undefined;
     const messages = errors
       .map((entry) => entry?.message)
-      .filter((message): message is string => !_.isEmpty(message));
+      .filter(
+        (message): message is string => !!message && !isDeveloperText(message),
+      );
     return messages.length > 0 ? messages.join('\n') : undefined;
   };
 
@@ -131,7 +138,7 @@ const useErrorMessageResolver = () => {
       errorMsg = graphQLErrorMessage;
     } else if (error.msg || error.message) {
       const integratedErrorMsg = error.msg || error.message || '';
-      errorMsg = !_.includes(integratedErrorMsg, 'Traceback')
+      errorMsg = !isDeveloperText(integratedErrorMsg)
         ? integratedErrorMsg
         : errorMsg;
     } else if (error.title) {

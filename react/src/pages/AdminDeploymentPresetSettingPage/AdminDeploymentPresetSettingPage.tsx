@@ -32,6 +32,7 @@ import {
   toGlobalId,
   useBAILogger,
   useMutationWithPromise,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
@@ -163,6 +164,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const { token } = useTheme();
   const webuiNavigate = useWebUINavigate();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -527,13 +529,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       }
     } catch (error: unknown) {
       logger.error(error);
-      const errMsg =
-        error instanceof Error
-          ? error.message
-          : Array.isArray(error) && error[0]?.message
-            ? error[0].message
-            : t('general.ErrorOccurred');
-      message.error(errMsg);
+      message.error(getErrorMessage(error, t('general.ErrorOccurred')));
     } finally {
       setIsSubmitting(false);
     }

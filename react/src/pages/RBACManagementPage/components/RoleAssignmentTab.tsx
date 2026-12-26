@@ -455,7 +455,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 targets.map(({ userId, label }) => ({
                   key: userId,
                   userLabel: label,
-                  message: reasonMessage(error),
+                  message: reasonMessage(error, t('general.ErrorOccurred')),
                 })),
               );
             });

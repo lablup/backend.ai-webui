@@ -23,6 +23,7 @@ import {
   BAIUnmountAfterClose,
   type BAITableSettings,
   isValidUUID,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -78,6 +79,7 @@ const AdminPrometheusPreset = ({
 }: AdminPrometheusPresetProps) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const [isOpenEditorModal, setIsOpenEditorModal] = useState(false);
   const [editingPreset, setEditingPreset] =
@@ -282,7 +284,7 @@ const AdminPrometheusPreset = ({
               onReload(queryRef.variables, { fetchPolicy: 'network-only' });
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
             },
           });
         }}

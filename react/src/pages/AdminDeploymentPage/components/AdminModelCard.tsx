@@ -49,6 +49,7 @@ import {
   useBAILogger,
   type BAITableSettings,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -147,6 +148,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { logger } = useBAILogger();
   const { upsertNotification } = useSetBAINotification();
@@ -707,7 +709,9 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                 },
                 onError: (error) => {
                   logger.error(error);
-                  message.error(error?.message || t('general.ErrorOccurred'));
+                  message.error(
+                    getErrorMessage(error, t('general.ErrorOccurred')),
+                  );
                   reject();
                 },
               });
@@ -827,7 +831,9 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               },
               onError: (error) => {
                 logger.error(error);
-                reportBulkDeleteRejected(error?.message);
+                reportBulkDeleteRejected(
+                  getErrorMessage(error, t('general.ErrorOccurred')),
+                );
                 closeBulkDelete();
                 resolve();
               },

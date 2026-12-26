@@ -672,10 +672,10 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
                   setDeletingRegistry(null);
                 }
               },
-              onError: () => {
+              onError: (error) => {
                 message.error({
                   key: 'registry-deletion-failed',
-                  content: t('dialog.ErrorOccurred'),
+                  content: getErrorMessage(error, t('dialog.ErrorOccurred')),
                 });
               },
             });

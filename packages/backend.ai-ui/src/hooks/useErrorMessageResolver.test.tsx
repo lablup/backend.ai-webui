@@ -90,6 +90,38 @@ describe('useErrorMessageResolver', () => {
     expect(getErrorMessage(error)).toBe('Resource group is in use.');
   });
 
+  it.each([
+    [
+      'a Relay no-data error without server errors',
+      Object.assign(
+        new Error(
+          'No data returned for operation `ResourceGroupListDeleteMutation`, got error(s):\n(No errors)\n\nSee the error `source` property for more information.',
+        ),
+        { source: { errors: undefined } },
+      ),
+    ],
+    [
+      'a server error that is a Python stack',
+      Object.assign(
+        new Error(
+          'No data returned for operation `ResourceGroupListDeleteMutation`, got error(s):\nTraceback (most recent call last):\n\nSee the error `source` property for more information.',
+        ),
+        {
+          source: {
+            errors: [{ message: 'Traceback (most recent call last):' }],
+          },
+        },
+      ),
+    ],
+  ])('returns the default message for %s', (_name, error) => {
+    const { result } = renderHook(() => useGetErrorMessage());
+
+    expect(result.current(error, 'Could not delete.')).toBe(
+      'Could not delete.',
+    );
+    expect(result.current(error)).toBe('error.UnknownError');
+  });
+
   it('falls back to msg / message / title when no GraphQL detail is present', () => {
     const { result } = renderHook(() => useGetErrorMessage());
     const getErrorMessage = result.current;

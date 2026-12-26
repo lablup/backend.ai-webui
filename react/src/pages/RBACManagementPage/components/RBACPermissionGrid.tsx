@@ -249,7 +249,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       });
     } catch (error) {
       onRefresh();
-      message.error(reasonMessage(error));
+      message.error(reasonMessage(error, t('general.ErrorOccurred')));
       return;
     }
     setFailures(nextFailures);

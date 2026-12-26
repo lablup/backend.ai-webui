@@ -26,6 +26,7 @@ import {
   BAIUnmountAfterClose,
   PRIMARY_TOKEN_COLOR,
   type BAITableProps,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, Info, SquarePenIcon } from 'lucide-react';
@@ -62,6 +63,7 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
   KeypairResourcePolicyStoragePermissionTableV2Props
 > = ({ storageVolumeFrgmt, policiesFrgmt, selectedUserId, ...tableProps }) => {
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const storageVolume = useFragment(
     graphql`
@@ -194,7 +196,11 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
             resolve({ ok: true });
           }
         },
-        onError: (err) => resolve({ ok: false, msg: err?.message }),
+        onError: (err) =>
+          resolve({
+            ok: false,
+            msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+          }),
       });
     });
   };
