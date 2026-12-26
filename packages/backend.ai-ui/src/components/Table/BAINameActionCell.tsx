@@ -149,6 +149,55 @@ const MORE_BUTTON_WIDTH = 24;
 const ACTIONS_GAP = 2;
 const DEFAULT_MIN_TITLE_WIDTH = 40;
 
+const CellTitle: React.FC<
+  Pick<BAINameActionCellProps, 'title' | 'to' | 'onTitleClick' | 'copyable'>
+> = ({ title, to, onTitleClick, copyable }) => {
+  const copyableConfig = copyable
+    ? { text: typeof title === 'string' ? title : '' }
+    : undefined;
+
+  if (to) {
+    return (
+      <BAIText copyable={copyableConfig} ellipsis={{ tooltip: true }}>
+        <BAILink
+          to={to}
+          type="hover"
+          ellipsis
+          // Block + shrinkable so the Text `ellipsis` injects has a width to
+          // truncate against; the clip and the tooltip live on that Text.
+          style={{ display: 'block', minWidth: 0 }}
+        >
+          {title}
+        </BAILink>
+      </BAIText>
+    );
+  }
+  if (onTitleClick) {
+    return (
+      <BAIText copyable={copyableConfig} ellipsis={{ tooltip: true }}>
+        <BAILink type="hover" onClick={onTitleClick} ellipsis>
+          {title}
+        </BAILink>
+      </BAIText>
+    );
+  }
+  // Only plain text gets the default truncation treatment. A node title
+  // brings its own — wrapping it would nest a second `BAIText` around it, or
+  // swallow an interactive one (the file explorer's inline-rename field).
+  if (typeof title !== 'string' && typeof title !== 'number') {
+    return title;
+  }
+  return (
+    <BAIText
+      ellipsis={{ tooltip: true }}
+      copyable={copyableConfig}
+      style={{ minWidth: 0 }}
+    >
+      {title}
+    </BAIText>
+  );
+};
+
 /**
  * The anchored confirmation an antd `Popconfirm` used to provide.
  *
@@ -433,53 +482,6 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
     ...menuOnlyActions.map(toMenuItem),
   ];
 
-  const copyableConfig = copyable
-    ? { text: typeof title === 'string' ? title : '' }
-    : undefined;
-
-  const renderTitle = () => {
-    if (to) {
-      return (
-        <BAIText copyable={copyableConfig} ellipsis={{ tooltip: true }}>
-          <BAILink
-            to={to}
-            type="hover"
-            ellipsis
-            // Block + shrinkable so the Text `ellipsis` injects has a width to
-            // truncate against; the clip and the tooltip live on that Text.
-            style={{ display: 'block', minWidth: 0 }}
-          >
-            {title}
-          </BAILink>
-        </BAIText>
-      );
-    }
-    if (onTitleClick) {
-      return (
-        <BAIText copyable={copyableConfig} ellipsis={{ tooltip: true }}>
-          <BAILink type="hover" onClick={onTitleClick} ellipsis>
-            {title}
-          </BAILink>
-        </BAIText>
-      );
-    }
-    // Only plain text gets the default truncation treatment. A node title
-    // brings its own — wrapping it would nest a second `BAIText` around it, or
-    // swallow an interactive one (the file explorer's inline-rename field).
-    if (typeof title !== 'string' && typeof title !== 'number') {
-      return title;
-    }
-    return (
-      <BAIText
-        ellipsis={{ tooltip: true }}
-        copyable={copyableConfig}
-        style={{ minWidth: 0 }}
-      >
-        {title}
-      </BAIText>
-    );
-  };
-
   return (
     <div
       ref={containerRef}
@@ -496,7 +498,12 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
             {icon}
           </span>
         )}
-        {renderTitle()}
+        <CellTitle
+          title={title}
+          to={to}
+          onTitleClick={onTitleClick}
+          copyable={copyable}
+        />
       </div>
       {(autoActionCount > 0 || menuOnlyActions.length > 0) && (
         <div
