@@ -11,6 +11,7 @@ import {
   type ChatHistoryData,
 } from '../../components/Chat/ChatHistory';
 import {
+  DEFAULT_BASE_PATH,
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
@@ -99,7 +100,7 @@ export function useChatProviderData(
     : undefined;
 
   return {
-    basePath: 'v1', // Use OpenAPI 'v1' for OpenAI compatibility basePath,
+    basePath: DEFAULT_BASE_PATH,
     baseURL: customBaseURL ?? '',
     deploymentId: customBaseURL
       ? ''
