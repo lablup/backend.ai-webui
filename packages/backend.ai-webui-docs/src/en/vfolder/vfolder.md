@@ -253,6 +253,7 @@ session. Therefore, the following conditions are required to launch it.
 - User can create at least one compute session.
 - User can allocated at least 1 core of CPU and 512 MB of memory.
 - Image that supports FileBrowser must be installed.
+- The current project must have a resource group that sessions can use. Resource groups used only for SFTP do not count. Otherwise, the `Execute filebrowser` button in the folder explorer is disabled.
 
 You can access FileBrowser in two ways.
 
@@ -391,6 +392,8 @@ data streams.
 :::note
 Depending on the system settings, running SFTP server from the file dialog may not
 be allowed.
+
+If the current project has no resource group visible to you, the `Run SFTP server` button is disabled. Resource groups used only for SFTP can be hidden from regular users, so the button may be disabled even when the project has one.
 :::
 
 ### Execute SFTP server from folder explorer dialog in Data page
