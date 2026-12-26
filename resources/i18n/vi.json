@@ -1932,8 +1932,10 @@
     "4to64chars": "(4~64 ký tự)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Địa chỉ trả về này không được phép. Chỉ có thể dùng địa chỉ cùng trang với máy chủ này.",
     "ConfirmLoginMessage": "Bạn có muốn đăng nhập bằng tài khoản {{username}} ({{email}}) không?",
     "InteractiveLoginWithBackendAI": "Đăng nhập bằng tài khoản Backend.AI của bạn",
+    "RedirectDestination": "Đích chuyển hướng",
     "ServiceName": "Tên dịch vụ",
     "UseAnotherAccount": "Đăng nhập bằng tài khoản khác"
   },

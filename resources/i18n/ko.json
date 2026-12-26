@@ -1932,8 +1932,10 @@
     "4to64chars": "(4~64자)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "허용되지 않는 반환 주소입니다. 이 서버와 같은 사이트의 주소만 사용할 수 있습니다.",
     "ConfirmLoginMessage": "{{username}} ({{email}}) 계정으로 로그인하시겠습니까?",
     "InteractiveLoginWithBackendAI": "Backend.AI 계정을 이용한 로그인",
+    "RedirectDestination": "이동할 주소",
     "ServiceName": "서비스 이름",
     "UseAnotherAccount": "다른 계정으로 로그인"
   },

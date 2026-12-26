@@ -1932,8 +1932,10 @@
     "4to64chars": "(4~64 Zeichen)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Diese Rücksprungadresse ist nicht erlaubt. Nur Adressen auf derselben Site wie dieser Server sind zulässig.",
     "ConfirmLoginMessage": "Möchten Sie sich mit {{Benutzername}} anmelden ({{E-Mail}}) Konto anmelden?",
     "InteractiveLoginWithBackendAI": "Melden Sie sich mit Ihrem Backend.AI-Konto an",
+    "RedirectDestination": "Weiterleitungsziel",
     "ServiceName": "Dienstname",
     "UseAnotherAccount": "Mit einem anderen Konto anmelden"
   },

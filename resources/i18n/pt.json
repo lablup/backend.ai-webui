@@ -1932,8 +1932,10 @@
     "4to64chars": "(4~64 caracteres)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Este endereço de retorno não é permitido. Só podem ser usados endereços do mesmo site deste servidor.",
     "ConfirmLoginMessage": "Gostaria de iniciar sessão com a conta {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Inicie sessão com a sua conta Backend.AI",
+    "RedirectDestination": "Destino do redirecionamento",
     "ServiceName": "Nome do serviço",
     "UseAnotherAccount": "Iniciar sessão com uma conta diferente"
   },

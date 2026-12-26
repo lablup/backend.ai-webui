@@ -1932,8 +1932,10 @@
     "4to64chars": "(4～64文字)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "この戻り先アドレスは許可されていません。このサーバーと同じサイトのアドレスのみ使用できます。",
     "ConfirmLoginMessage": "ユーザー名}}でサインインしますか？({{email}}) アカウントでサインインしますか？",
     "InteractiveLoginWithBackendAI": "Backend.AIのアカウントでログイン",
+    "RedirectDestination": "リダイレクト先",
     "ServiceName": "サービス名",
     "UseAnotherAccount": "別のアカウントでサインインする"
   },

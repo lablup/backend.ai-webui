@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 aksara)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Alamat kembali ini tidak dibenarkan. Hanya alamat di tapak yang sama dengan pelayan ini boleh digunakan.",
     "ConfirmLoginMessage": "Adakah anda ingin melog masuk dengan akaun {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Log masuk dengan akaun Backend.AI anda",
+    "RedirectDestination": "Destinasi ubah hala",
     "ServiceName": "Nama perkhidmatan",
     "UseAnotherAccount": "Log masuk dengan akaun lain"
   },

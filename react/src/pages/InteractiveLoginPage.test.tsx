@@ -2,9 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+// @vitest-environment-options {"url": "https://bai.example.com/"}
 /**
- * The `callback` query param is attacker-craftable: only an http(s) URL may
- * reach `window.location.href`, and a malformed value must not crash the render.
+ * The `callback` query param is attacker-craftable: only an http(s) URL on the
+ * webserver's site may reach `window.location.href`, and a malformed value must
+ * not crash the render.
  */
 import InteractiveLoginPage from './InteractiveLoginPage';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -109,6 +111,31 @@ describe('InteractiveLoginPage', () => {
 
     await waitFor(() => expect(assignedHref).toBeDefined());
     expect(assignedHref).toBe('https://webapp.example.com/callback');
+  });
+
+  it('never navigates to a callback on another site', async () => {
+    renderLogin('?name=webapp&callback=https://evil.example/callback');
+
+    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(
+      screen.getByText('interactiveLogin.CallbackNotAllowed'),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'login.Login' }));
+
+    expect(assignedHref).toBeUndefined();
+  });
+
+  it('never navigates to a callback with userinfo', async () => {
+    renderLogin(
+      `?name=webapp&callback=${encodeURIComponent('https://webapp.example.com@evil.example/')}`,
+    );
+
+    expect(screen.getByText('-')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'login.Login' }));
+
+    expect(assignedHref).toBeUndefined();
   });
 
   it('never navigates to a javascript: callback', async () => {

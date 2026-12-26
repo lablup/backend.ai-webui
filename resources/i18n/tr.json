@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 karakter)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Bu dönüş adresine izin verilmiyor. Yalnızca bu sunucuyla aynı sitedeki adresler kullanılabilir.",
     "ConfirmLoginMessage": "{{kullanıcı adı}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
     "InteractiveLoginWithBackendAI": "Backend.AI hesabınızla giriş yapın",
+    "RedirectDestination": "Yönlendirme hedefi",
     "ServiceName": "Hizmet adı",
     "UseAnotherAccount": "Farklı bir hesapla oturum açın"
   },
