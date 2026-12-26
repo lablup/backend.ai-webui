@@ -146,7 +146,7 @@ describe('DeploymentEventsCard (#12029)', () => {
     );
   });
 
-  it('searches the messages on the server', async () => {
+  it('searches the messages and the error codes on the server', async () => {
     renderCard();
     await resolveNextHistoryQuery([
       { node: { ...HISTORY, id: 'history-1', message: 'first' } },
@@ -162,7 +162,12 @@ describe('DeploymentEventsCard (#12029)', () => {
       { node: { ...HISTORY, id: 'history-3', message: 'provisioned' } },
     ]);
     expect(variables).toMatchObject({
-      filter: { message: { iContains: 'provision' } },
+      filter: {
+        OR: [
+          { message: { iContains: 'provision' } },
+          { errorCode: { iContains: 'provision' } },
+        ],
+      },
       offset: 0,
     });
     expect(await screen.findByText('provisioned')).toBeInTheDocument();
@@ -201,7 +206,12 @@ describe('DeploymentEventsCard (#12029)', () => {
       30,
     );
     expect(variables).toMatchObject({
-      filter: { message: { iContains: 'provision' } },
+      filter: {
+        OR: [
+          { message: { iContains: 'provision' } },
+          { errorCode: { iContains: 'provision' } },
+        ],
+      },
       limit: 10,
       offset: 10,
     });
@@ -243,7 +253,12 @@ describe('DeploymentEventsCard (#12029)', () => {
       { node: { ...HISTORY, id: 'history-6', message: 'provisioned' } },
     ]);
     expect(variables).toMatchObject({
-      filter: { message: { iContains: 'provision' } },
+      filter: {
+        OR: [
+          { message: { iContains: 'provision' } },
+          { errorCode: { iContains: 'provision' } },
+        ],
+      },
       offset: 0,
     });
     expect(

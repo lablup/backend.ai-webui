@@ -16,6 +16,7 @@ import {
   BAICard,
   BAIFlex,
   BAIId,
+  BAIIntervalView,
   BAIText,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
@@ -27,6 +28,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const RECENT_REPLICA_LIMIT = 5;
+// A relative time ("3 minutes ago") is worked out again this often.
+const RELATIVE_TIME_TICK_MS = 30_000;
 
 interface DeploymentRecentReplicaListProps {
   /** Relay global id of the deployment. */
@@ -39,7 +42,6 @@ interface DeploymentRecentReplicaListProps {
 const DeploymentRecentReplicaList: React.FC<
   DeploymentRecentReplicaListProps
 > = ({ deploymentId, fetchKey, project }) => {
-  'use memo';
   const { t } = useTranslation();
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
@@ -103,7 +105,6 @@ const DeploymentRecentReplicaList: React.FC<
       ) : (
         <BAIFlex direction="column" align="stretch" gap="xs" role="list">
           {replicas.map((replica) => {
-            const createdAt = dayjs(replica.createdAt).fromNow();
             const session = replica.sessionV2;
             const revision = replica.revision;
             return (
@@ -130,9 +131,15 @@ const DeploymentRecentReplicaList: React.FC<
                         </BAIText>
                       )}
                       <BAIText type="secondary" size="sm">
-                        {t('deployment.events.ReplicaCreated', {
-                          time: createdAt,
-                        })}
+                        <BAIIntervalView
+                          callback={() =>
+                            t('deployment.events.ReplicaCreated', {
+                              time: dayjs(replica.createdAt).fromNow(),
+                            })
+                          }
+                          delay={RELATIVE_TIME_TICK_MS}
+                          triggerKey={replica.createdAt}
+                        />
                       </BAIText>
                     </BAIFlex>
                     {session && (

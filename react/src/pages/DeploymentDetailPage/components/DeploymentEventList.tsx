@@ -8,6 +8,7 @@ import { Token } from '@lablup/ui-common/Token';
 import {
   BAIDeploymentSchedulingHistoryTable,
   BAIFlex,
+  BAIIntervalView,
   BAIText,
   BAITextInput,
   INITIAL_FETCH_KEY,
@@ -21,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const SEARCH_DEBOUNCE_MS = 300;
+// A relative time ("3 minutes ago") is worked out again this often.
+const RELATIVE_TIME_TICK_MS = 30_000;
 const COLUMNS_HIDDEN_BY_DEFAULT = [
   'createdAt',
   'phase',
@@ -39,7 +42,6 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
   deploymentId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // `ev*` keys: the page's tab snapshot (ADR 0021) restores them when the user
   // comes back to this tab.
@@ -78,7 +80,15 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
 
   const queryVariables: DeploymentEventListQuery['variables'] = {
     scope: { deploymentId },
-    filter: searchTerm ? { message: { iContains: searchTerm } } : null,
+    // The message cell shows the error code too, so the search covers both.
+    filter: searchTerm
+      ? {
+          OR: [
+            { message: { iContains: searchTerm } },
+            { errorCode: { iContains: searchTerm } },
+          ],
+        }
+      : null,
     orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
     limit: pageSize,
     offset: current > 1 ? (current - 1) * pageSize : 0,
@@ -146,6 +156,7 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
         loading={deferredQueryVariables !== queryVariables}
         expandMode={expandMode ?? undefined}
         onExpandModeChange={setExpandMode}
+        keepsRowTogglesOnRefresh
         tableSettings={{
           columnOverrides,
           onColumnOverridesChange: setColumnOverrides,
@@ -184,7 +195,11 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
                   width: 120,
                   render: (value: string) => (
                     <BAIText title={dayjs(value).format('ll LTS')}>
-                      {dayjs(value).fromNow()}
+                      <BAIIntervalView
+                        callback={() => dayjs(value).fromNow()}
+                        delay={RELATIVE_TIME_TICK_MS}
+                        triggerKey={value}
+                      />
                     </BAIText>
                   ),
                 };

@@ -33,7 +33,6 @@ interface DeploymentRecentReplicasCardProps {
 const DeploymentRecentReplicasCard: React.FC<
   DeploymentRecentReplicasCardProps
 > = ({ deploymentFrgmt, deploymentId, project, onViewAll }) => {
-  'use memo';
   const { t } = useTranslation();
   // The list query spreads this fragment too, so the card's own refresh keeps
   // the count in step with the rows.
@@ -43,20 +42,54 @@ const DeploymentRecentReplicasCard: React.FC<
         replicaState {
           desiredReplicaCount
         }
-        # The summary's Replicas count: NOT_CHECKED is a running replica of a
-        # revision without a health check.
-        availableReplicas: replicas(
+        # The summary's Replicas count: an unchecked replica counts only when
+        # the current revision has no health check.
+        healthyReplicas: replicas(
           filter: {
             status: { equals: RUNNING }
-            healthStatus: { in: [HEALTHY, NOT_CHECKED] }
+            healthStatus: { equals: HEALTHY }
           }
         ) {
           count
+        }
+        uncheckedReplicas: replicas(
+          filter: {
+            status: { equals: RUNNING }
+            healthStatus: { equals: NOT_CHECKED }
+          }
+          limit: 100
+        ) {
+          count
+          edges {
+            node {
+              id
+              revisionId
+            }
+          }
+        }
+        currentRevision {
+          id
+          modelDefinition {
+            models {
+              service {
+                healthCheck {
+                  enable
+                }
+              }
+            }
+          }
         }
       }
     `,
     deploymentFrgmt,
   );
+  const hasHealthCheck =
+    !!deployment.currentRevision?.modelDefinition?.models?.some(
+      (model) => model?.service?.healthCheck?.enable,
+    );
+  const availableReplicas =
+    (deployment.healthyReplicas?.count ?? 0) +
+    (hasHealthCheck ? 0 : (deployment.uncheckedReplicas?.count ?? 0));
   const [fetchKey, updateFetchKey] = useFetchKey();
   // A refresh tick re-renders the list with its last rows until the new ones
   // arrive, instead of showing the skeleton.
@@ -71,7 +104,7 @@ const DeploymentRecentReplicasCard: React.FC<
             type="secondary"
             title={t('deployment.summary.AvailableOfDesired')}
           >
-            {`${deployment.availableReplicas?.count ?? 0} / ${deployment.replicaState?.desiredReplicaCount ?? 0}`}
+            {`${availableReplicas} / ${deployment.replicaState?.desiredReplicaCount ?? 0}`}
           </BAIText>
           <BAIQuestionIconWithTooltip
             title={t('deployment.events.RecentReplicasDescription')}
@@ -92,7 +125,8 @@ const DeploymentRecentReplicasCard: React.FC<
         </BAIFlex>
       }
     >
-      <BAIErrorBoundary>
+      {/* A failed poll is retried by the next one, or by the refresh button. */}
+      <BAIErrorBoundary resetKeys={[deferredFetchKey]}>
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentRecentReplicaList
             deploymentId={deploymentId}

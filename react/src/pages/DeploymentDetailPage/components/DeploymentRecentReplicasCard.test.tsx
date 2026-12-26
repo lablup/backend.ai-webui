@@ -135,7 +135,11 @@ const countsResolver = (available: number, desired: number) => ({
     replicaState: { desiredReplicaCount: desired },
   }),
   ModelReplicaConnection: (context: any) =>
-    context.alias === 'availableReplicas' ? { count: available } : undefined,
+    context.alias === 'healthyReplicas'
+      ? { count: available }
+      : context.alias === 'uncheckedReplicas'
+        ? { count: 0 }
+        : undefined,
 });
 
 const renderCard = (onViewAll = vi.fn()) => {

@@ -24,7 +24,6 @@ interface DeploymentEventsCardProps {
 const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
   deploymentId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   // A refresh tick re-renders the list with its last rows until the new ones
@@ -51,7 +50,8 @@ const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
         />
       }
     >
-      <BAIErrorBoundary>
+      {/* A failed poll is retried by the next one, or by the refresh button. */}
+      <BAIErrorBoundary resetKeys={[deferredFetchKey]}>
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentEventList
             deploymentId={deploymentId}
