@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9b5d6c8388b708270a5b5f31312a2df>>
+ * @generated SignedSource<<798df60b9e820b0247ef154ae94767cd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,6 +28,7 @@ export type BAIProjectBulkEditModalProjectMutation$variables = {
 };
 export type BAIProjectBulkEditModalProjectMutation$data = {
   readonly modify_group: {
+    readonly msg: string | null | undefined;
     readonly ok: boolean | null | undefined;
   } | null | undefined;
 };
@@ -75,6 +76,13 @@ v1 = [
         "kind": "ScalarField",
         "name": "ok",
         "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "msg",
+        "storageKey": null
       }
     ],
     "storageKey": null
@@ -98,16 +106,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f40c80d0c744c4c03a07bd9c64c6cb58",
+    "cacheID": "52e2385b86c501323b5bb2350b786b46",
     "id": null,
     "metadata": {},
     "name": "BAIProjectBulkEditModalProjectMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIProjectBulkEditModalProjectMutation(\n  $gid: UUID!\n  $props: ModifyGroupInput!\n) {\n  modify_group(gid: $gid, props: $props) {\n    ok\n  }\n}\n"
+    "text": "mutation BAIProjectBulkEditModalProjectMutation(\n  $gid: UUID!\n  $props: ModifyGroupInput!\n) {\n  modify_group(gid: $gid, props: $props) {\n    ok\n    msg\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7a741d4d92325e5c4775978312f23e3d";
+(node as any).hash = "7408f98e975a0d88a6bb46051467cfcf";
 
 export default node;
