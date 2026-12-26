@@ -41,7 +41,6 @@ interface DeploymentRevisionSettingGroupsProps {
 const DeploymentRevisionSettingGroups: React.FC<
   DeploymentRevisionSettingGroupsProps
 > = ({ items, keyword, editDisabledReason, onEdit }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const groupTitles: Record<SettingGroup, string> = {
