@@ -39,7 +39,6 @@ interface DeploymentRecentReplicaListProps {
 const DeploymentRecentReplicaList: React.FC<
   DeploymentRecentReplicaListProps
 > = ({ deploymentId, fetchKey, project }) => {
-  'use memo';
   const { t } = useTranslation();
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,

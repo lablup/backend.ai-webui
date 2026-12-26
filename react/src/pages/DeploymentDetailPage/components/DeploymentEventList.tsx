@@ -39,7 +39,6 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
   deploymentId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // `ev*` keys: the page's tab snapshot (ADR 0021) restores them when the user
   // comes back to this tab.

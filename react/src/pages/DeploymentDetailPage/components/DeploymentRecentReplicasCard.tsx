@@ -33,7 +33,6 @@ interface DeploymentRecentReplicasCardProps {
 const DeploymentRecentReplicasCard: React.FC<
   DeploymentRecentReplicasCardProps
 > = ({ deploymentFrgmt, deploymentId, project, onViewAll }) => {
-  'use memo';
   const { t } = useTranslation();
   // The list query spreads this fragment too, so the card's own refresh keeps
   // the count in step with the rows.

@@ -24,7 +24,6 @@ interface DeploymentEventsCardProps {
 const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
   deploymentId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   // A refresh tick re-renders the list with its last rows until the new ones
