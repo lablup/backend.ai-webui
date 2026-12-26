@@ -62,6 +62,7 @@ import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSTokenLogin } from '../hooks/useSToken';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -593,6 +594,7 @@ const LoginView: React.FC<{
     setPluginApiEndpoint(connectedEndpoint);
   };
 
+  /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = async (
     client: ReturnType<typeof createBackendAIClient>['client'],
     bootstrap?: LoginBootstrap | null,
@@ -619,11 +621,12 @@ const LoginView: React.FC<{
       if (!(err instanceof UnsupportedManagerVersionError)) throw err;
       // No `backend-ai-connected`: the app stays closed behind this notice.
       showUnsupportedManager(err);
-      return;
+      return false;
     }
     setEndpoints(updatedEndpoints);
 
     postConnectSetup(client);
+    return true;
   };
 
   /**
@@ -978,6 +981,8 @@ const LoginView: React.FC<{
       // Exact match on email, as the manager looks a login account up.
       if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
         await client.logout().catch(() => {});
+        // The login below forgets it only when the password is accepted.
+        forgetSTokenLogin();
         if (isCancelled()) return;
         client = createBackendAIClient(userId, password, ep, 'SESSION').client;
         clientRef.current = client;
@@ -1017,6 +1022,8 @@ const LoginView: React.FC<{
     // with structured info from _wrapWithPromise.
     try {
       await client.login(otp, forceLoginApprovedRef.current);
+      // Not in postConnectSetup, which also runs when a live session is reopened.
+      forgetSTokenLogin();
       await doGQLConnect(client, undefined, attempt);
       return;
     } catch (err: unknown) {
@@ -1070,7 +1077,8 @@ const LoginView: React.FC<{
 
     try {
       await probeManager(client);
-      await doGQLConnect(client, undefined, attempt);
+      const isConnected = await doGQLConnect(client, undefined, attempt);
+      if (isConnected) forgetSTokenLogin();
     } catch (err: unknown) {
       if (attempt !== loginAttemptRef.current) return;
       if (!(err instanceof LoginProbeCancelledError)) {
@@ -1216,6 +1224,8 @@ const LoginView: React.FC<{
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
+    // Whatever the server answers, as the menu's logout does.
+    forgetSTokenLogin();
     if (clientRef.current) {
       await clientRef.current.logout();
     }
