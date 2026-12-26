@@ -1,0 +1,107 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { DeploymentRecentReplicasCard_deployment$key } from '../../../__generated__/DeploymentRecentReplicasCard_deployment.graphql';
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import { ProjectContextOrNull } from '../../../types/projectContext';
+import DeploymentRecentReplicaList from './DeploymentRecentReplicaList';
+import { Heading } from '@lablup/ui-common/Heading';
+import { Link } from '@lablup/ui-common/Link';
+import {
+  BAICard,
+  BAIFlex,
+  BAIQuestionIconWithTooltip,
+  BAISkeleton,
+  BAIText,
+  useFetchKey,
+} from 'backend.ai-ui';
+import React, { Suspense, useDeferredValue } from 'react';
+import { useTranslation } from 'react-i18next';
+import { graphql, useFragment } from 'react-relay';
+
+interface DeploymentRecentReplicasCardProps {
+  deploymentFrgmt: DeploymentRecentReplicasCard_deployment$key;
+  /** Relay global id of the deployment. */
+  deploymentId: string;
+  /** Passed to the session drawer (ADR 0001). */
+  project: ProjectContextOrNull;
+  onViewAll: () => void;
+}
+
+const DeploymentRecentReplicasCard: React.FC<
+  DeploymentRecentReplicasCardProps
+> = ({ deploymentFrgmt, deploymentId, project, onViewAll }) => {
+  const { t } = useTranslation();
+  // The list query spreads this fragment too, so the card's own refresh keeps
+  // the count in step with the rows.
+  const deployment = useFragment(
+    graphql`
+      fragment DeploymentRecentReplicasCard_deployment on ModelDeployment {
+        replicaState {
+          desiredReplicaCount
+        }
+        # The summary's Replicas count: NOT_CHECKED is a running replica of a
+        # revision without a health check.
+        availableReplicas: replicas(
+          filter: {
+            status: { equals: RUNNING }
+            healthStatus: { in: [HEALTHY, NOT_CHECKED] }
+          }
+        ) {
+          count
+        }
+      }
+    `,
+    deploymentFrgmt,
+  );
+  const [fetchKey, updateFetchKey] = useFetchKey();
+  // A refresh tick re-renders the list with its last rows until the new ones
+  // arrive, instead of showing the skeleton.
+  const deferredFetchKey = useDeferredValue(fetchKey);
+
+  return (
+    <BAICard
+      title={
+        <BAIFlex gap="xs" align="center">
+          <Heading level={5}>{t('deployment.tab.Replicas')}</Heading>
+          <BAIText
+            type="secondary"
+            title={t('deployment.summary.AvailableOfDesired')}
+          >
+            {`${deployment.availableReplicas?.count ?? 0} / ${deployment.replicaState?.desiredReplicaCount ?? 0}`}
+          </BAIText>
+          <BAIQuestionIconWithTooltip
+            title={t('deployment.events.RecentReplicasDescription')}
+          />
+        </BAIFlex>
+      }
+      extra={
+        <BAIFlex gap="sm" align="center">
+          <AutoUpdateFetchKeyButton
+            settingId="deployment-recent-replicas"
+            defaultAutoUpdateDelay={10_000}
+            size="small"
+            loading={deferredFetchKey !== fetchKey}
+            value={fetchKey}
+            onChange={(key) => updateFetchKey(key)}
+          />
+          <Link onClick={onViewAll}>{t('dashboard.card.ViewAll')}</Link>
+        </BAIFlex>
+      }
+    >
+      <BAIErrorBoundary>
+        <Suspense fallback={<BAISkeleton />}>
+          <DeploymentRecentReplicaList
+            deploymentId={deploymentId}
+            fetchKey={deferredFetchKey}
+            project={project}
+          />
+        </Suspense>
+      </BAIErrorBoundary>
+    </BAICard>
+  );
+};
+
+export default DeploymentRecentReplicasCard;

@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Hanya pemilik penggunaan boleh mengurus token akses.",
       "Token": "Token"
     },
+    "events": {
+      "CategoryScaling": "Penskalaan",
+      "NoCurrentReplicas": "Tiada replika buat masa ini",
+      "RecentReplicasDescription": "Replika yang belum ditamatkan, terbaharu dahulu.",
+      "ReplicaCreated": "Dicipta {{time}}",
+      "ReplicaLogs": "Log",
+      "SearchMessages": "Cari mesej"
+    },
     "filter": {
       "CreatedAt": "Dicipta Pada",
       "DestroyedAt": "Dimusnahkan Pada",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Token Akses",
       "AutoScaling": "Penskalaan Automatik",
+      "Events": "Peristiwa",
       "Metrics": "Metrik",
       "Monitoring": "Pemantauan",
       "Replicas": "Replika",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Urus token akses untuk mengesahkan permintaan API ke titik akhir deployment ini.",
         "AutoScaling": "Konfigurasikan peraturan penskalaan automatik untuk melaraskan bilangan replika secara automatik berdasarkan metrik trafik.",
+        "Events": "Perubahan dan peralihan status yang direkodkan untuk deployment ini, terbaharu dahulu.",
         "Metrics": "Metrik penyajian masa jalan vLLM pelaksanaan ini dalam tempoh yang dipilih, dibaca melalui pratetap pertanyaan Prometheus.",
         "Replicas": "Lihat semua replika yang sedang berjalan untuk deployment ini beserta status kesihatan dan sumber dayanya."
       }

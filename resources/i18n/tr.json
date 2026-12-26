@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Erişim jetonlarını yalnızca dağıtım sahibi yönetebilir.",
       "Token": "Jeton"
     },
+    "events": {
+      "CategoryScaling": "Ölçekleme",
+      "NoCurrentReplicas": "Şu anda replika yok",
+      "RecentReplicasDescription": "Sonlandırılmamış replikalar, en yeniden eskiye.",
+      "ReplicaCreated": "{{time}} oluşturuldu",
+      "ReplicaLogs": "Günlükler",
+      "SearchMessages": "Mesajlarda ara"
+    },
     "filter": {
       "CreatedAt": "Oluşturulma Tarihi",
       "DestroyedAt": "Silinme Tarihi",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Erişim Jetonları",
       "AutoScaling": "Otomatik Ölçeklendirme",
+      "Events": "Olaylar",
       "Metrics": "Metrikler",
       "Monitoring": "İzleme",
       "Replicas": "Replikalar",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Bu dağıtımın uç noktasına yapılan API isteklerini doğrulamak için erişim jetonlarını yönetin.",
         "AutoScaling": "Trafik ölçütlerine göre replika sayısını otomatik olarak ayarlamak için otomatik ölçeklendirme kurallarını yapılandırın.",
+        "Events": "Bu dağıtım için kaydedilen değişiklikler ve durum geçişleri, en yeniden eskiye.",
         "Metrics": "Bu dağıtımın vLLM çalışma zamanının seçilen dönemdeki sunum metrikleri, Prometheus sorgu ön ayarları üzerinden okunur.",
         "Replicas": "Bu dağıtım için çalışan tüm replikaları sağlık durumları ve kaynak statüleriyle birlikte görüntüleyin."
       }

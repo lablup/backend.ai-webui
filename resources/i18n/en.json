@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Only the deployment owner can manage access tokens.",
       "Token": "Token"
     },
+    "events": {
+      "CategoryScaling": "Scaling",
+      "NoCurrentReplicas": "No replicas right now",
+      "RecentReplicasDescription": "Replicas that are not terminated, newest first.",
+      "ReplicaCreated": "Created {{time}}",
+      "ReplicaLogs": "Logs",
+      "SearchMessages": "Search messages"
+    },
     "filter": {
       "CreatedAt": "Created At",
       "DestroyedAt": "Destroyed At",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Access Tokens",
       "AutoScaling": "Auto-scaling",
+      "Events": "Events",
       "Metrics": "Metrics",
       "Monitoring": "Monitoring",
       "Replicas": "Replicas",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Manage access tokens for authenticating API requests to this deployment's endpoint.",
         "AutoScaling": "Configure auto-scaling rules to automatically adjust replica count based on traffic metrics.",
+        "Events": "Changes and status transitions recorded for this deployment, newest first.",
         "Metrics": "Serving metrics of this deployment's vLLM runtime over the chosen period, read through the Prometheus query presets.",
         "Replicas": "View all running replicas for this deployment with their health and resource status."
       }

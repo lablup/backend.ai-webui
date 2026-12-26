@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Solo il proprietario della distribuzione può gestire i token di accesso.",
       "Token": "Token"
     },
+    "events": {
+      "CategoryScaling": "Ridimensionamento",
+      "NoCurrentReplicas": "Nessuna replica al momento",
+      "RecentReplicasDescription": "Repliche non terminate, dalle più recenti.",
+      "ReplicaCreated": "Creata {{time}}",
+      "ReplicaLogs": "Registri",
+      "SearchMessages": "Cerca nei messaggi"
+    },
     "filter": {
       "CreatedAt": "Creato il",
       "DestroyedAt": "Eliminato il",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Token di accesso",
       "AutoScaling": "Scalabilità automatica",
+      "Events": "Eventi",
       "Metrics": "Metriche",
       "Monitoring": "Monitoraggio",
       "Replicas": "Repliche",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Gestisci i token di accesso per autenticare le richieste API all'endpoint di questo deployment.",
         "AutoScaling": "Configura le regole di scalabilità automatica per regolare automaticamente il numero di repliche in base alle metriche del traffico.",
+        "Events": "Modifiche e transizioni di stato registrate per questo deployment, dalle più recenti.",
         "Metrics": "Metriche di servizio del runtime vLLM di questo deployment nel periodo scelto, lette tramite i preset di query Prometheus.",
         "Replicas": "Visualizza tutte le repliche in esecuzione per questo deployment con il loro stato di salute e le risorse."
       }

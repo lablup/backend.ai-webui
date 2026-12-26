@@ -27,6 +27,8 @@ type FetchKeyAutoUpdateSettingId =
   | 'admin-deployment-list'
   | 'project-admin-deployments'
   | 'deployment-replicas'
+  | 'deployment-events'
+  | 'deployment-recent-replicas'
   // VFolder lists
   | 'vfolder-list'
   | 'admin-vfolder-list'

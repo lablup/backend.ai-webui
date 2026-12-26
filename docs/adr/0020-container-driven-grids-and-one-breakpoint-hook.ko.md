@@ -66,6 +66,7 @@ flowchart TD
 
 - **Equal columns**: 폭이 바뀌어도 바뀌지 않는 나뉨은 `Grid columns={n}`이다. 숫자 `columns`는 모든 폭에서 정확히 n개 track을 만들고 다시 배치되지 않는다.
 - **Unequal columns**: 폭이 섞인 나뉨은 `Grid columns={24}`에 항목마다 `GridSpan columns={k}`를 하나씩 둔 것이다.
+- **Unequal columns that stack**: 좁은 container에서 한 column으로 쌓이는 불균등 나뉨은 `HStack wrap="wrap"`에 column마다 `StackItem`을 하나씩 두고, 각 `flex`의 grow 값과 basis를 나뉨 비율대로 준 것이다. `DeploymentDetailPage.tsx`의 Events 탭이 `2 1 640px`와 `1 1 320px`로 이렇게 한다. 두 비율이 같으므로 한 줄에서는 나뉨이 정확히 유지되고, container가 basis와 gap을 더한 폭보다 좁아지면 첫 항목을 위로 해서 쌓인다.
 - **One row**: control 한 줄은 grid가 아니라 `gap`을 준 `HStack`이나 기존 `BAIFlex`다.
 
 ### 3. R3 — behaviour branch는 BUI breakpoint hook을 읽는다

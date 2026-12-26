@@ -155,6 +155,27 @@ vi.mock('./components/DeploymentReplicasCard', async () => {
       }),
   };
 });
+vi.mock('./components/DeploymentEventsCard', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        'data-testid': 'mock-events-card',
+        'data-deployment-id': props.deploymentId,
+      }),
+  };
+});
+vi.mock('./components/DeploymentRecentReplicasCard', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('button', {
+        'data-testid': 'mock-recent-replicas-card',
+        'data-project-id': props.project?.id ?? '',
+        onClick: props.onViewAll,
+      }),
+  };
+});
 vi.mock('./components/DeploymentMetricsCard', async () => {
   const React = await import('react');
   return {
@@ -280,7 +301,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
 
   it('admin URL space (null): no mismatch alert, no switch-project shortcut, Add-revision CTA not suppressed', async () => {
     mockIsProjectAgnosticPage = true;
-    renderPage();
+    renderPage({}, null, { search: '?tab=revision' });
 
     expect(await screen.findByText('test-deployment')).toBeInTheDocument();
     // The deployment belongs to a different project than the ambient decoy,
@@ -308,7 +329,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
   });
 
   it('general URL space (narrowed ambient): mismatch alert + switch shortcut + suppressed CTA, exactly as today', async () => {
-    renderPage();
+    renderPage({}, null, { search: '?tab=revision' });
 
     expect(
       await screen.findByText('deployment.NotInProject'),
@@ -331,26 +352,62 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       'ambient-project-id',
     );
   });
+
+  it('the Events tab hands the page project to its replica list', async () => {
+    renderPage();
+    expect(
+      await screen.findByTestId('mock-recent-replicas-card'),
+    ).toHaveAttribute('data-project-id', 'ambient-project-id');
+  });
+
+  it('admin URL space (null): the Events tab replica list gets no project', async () => {
+    mockIsProjectAgnosticPage = true;
+    renderPage();
+    expect(
+      await screen.findByTestId('mock-recent-replicas-card'),
+    ).toHaveAttribute('data-project-id', '');
+  });
 });
 
-describe('DeploymentDetailPage tabs (#12028)', () => {
+describe('DeploymentDetailPage tabs (#12028, #12029)', () => {
   beforeEach(() => {
     mockIsProjectAgnosticPage = true;
   });
 
-  it('shows the summary, the header actions and only the Revision tab by default', async () => {
+  it('shows the summary, the header actions and only the Events tab by default', async () => {
     renderPage();
 
-    expect(await screen.findByTestId('mock-revision-card')).toBeInTheDocument();
+    expect(await screen.findByTestId('mock-events-card')).toHaveAttribute(
+      'data-deployment-id',
+      'deployment-0000',
+    );
+    expect(screen.getByTestId('mock-recent-replicas-card')).toBeInTheDocument();
     expect(screen.getByTestId('mock-summary-card')).toBeInTheDocument();
     expect(screen.getByTestId('mock-header-actions')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'deployment.tab.Revision' }),
+      screen.getByRole('button', { name: 'deployment.tab.Events' }),
     ).toHaveAttribute('aria-current', 'true');
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
     expect(screen.queryByTestId('mock-replicas-card')).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('mock-basic-info-card'),
     ).not.toBeInTheDocument();
+  });
+
+  it("opens the Monitoring tab from the replica list's View all", async () => {
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('mock-recent-replicas-card'));
+
+    expect(await screen.findByTestId('mock-replicas-card')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-events-card')).not.toBeInTheDocument();
+  });
+
+  it('opens the Revision tab for a `#revisions` link', async () => {
+    renderPage({}, null, { hash: '#revisions' });
+
+    expect(await screen.findByTestId('mock-revision-card')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-events-card')).not.toBeInTheDocument();
   });
 
   it('switches the section when another tab is chosen', async () => {
@@ -365,7 +422,7 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
     expect(
       await screen.findByTestId('mock-basic-info-card'),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('mock-events-card')).not.toBeInTheDocument();
   });
 
   it('shows the replicas and the serving metrics together in the Monitoring tab (#12052)', async () => {
@@ -394,7 +451,7 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
     expect(
       await screen.findByTestId('mock-access-tokens-card'),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('mock-events-card')).not.toBeInTheDocument();
   });
 
   it("clears one tab's error when another tab is chosen", async () => {

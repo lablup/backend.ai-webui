@@ -66,6 +66,7 @@ flowchart TD
 
 - **Equal columns**: A split that does not change with width is `Grid columns={n}`. A numeric `columns` creates exactly n tracks at every width and never reflows.
 - **Unequal columns**: Mixed widths are `Grid columns={24}` with one `GridSpan columns={k}` per item.
+- **Unequal columns that stack**: An unequal split that stacks to one column in a narrow container is an `HStack wrap="wrap"` with one `StackItem` per column whose `flex` sets grow factors and bases in the split ratio, as the Events tab of `DeploymentDetailPage.tsx` does with `2 1 640px` and `1 1 320px`. Equal ratios keep the split exact on one line, and below the bases plus the gap the columns stack with the first item on top.
 - **One row**: A single row of controls is `HStack` with `gap`, or the existing `BAIFlex`, not a grid.
 
 ### 3. R3 — Behaviour branches read the BUI breakpoint hook

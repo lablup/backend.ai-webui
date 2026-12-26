@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "只有部署的擁有者才能管理存取令牌。",
       "Token": "令牌"
     },
+    "events": {
+      "CategoryScaling": "擴縮容",
+      "NoCurrentReplicas": "目前沒有副本",
+      "RecentReplicasDescription": "未終止的副本，依最新排序。",
+      "ReplicaCreated": "建立於{{time}}",
+      "ReplicaLogs": "日誌",
+      "SearchMessages": "搜尋訊息"
+    },
     "filter": {
       "CreatedAt": "建立時間",
       "DestroyedAt": "刪除時間",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "存取令牌",
       "AutoScaling": "自動擴縮容",
+      "Events": "事件",
       "Metrics": "指標",
       "Monitoring": "監控",
       "Replicas": "副本",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "管理用於向此部署端點驗證 API 請求的存取令牌。",
         "AutoScaling": "設定自動擴縮容規則，根據流量指標自動調整副本數量。",
+        "Events": "此部署記錄的變更與狀態轉換，依最新排序。",
         "Metrics": "此部署的 vLLM 執行環境在所選期間內的服務指標，透過 Prometheus 查詢預設讀取。",
         "Replicas": "檢視此部署所有正在執行的副本及其健康狀態和資源狀況。"
       }

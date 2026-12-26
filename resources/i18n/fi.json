@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Vain käyttöönoton omistaja voi hallita pääsytunnuksia.",
       "Token": "Tunnus"
     },
+    "events": {
+      "CategoryScaling": "Skaalaus",
+      "NoCurrentReplicas": "Ei replikoita tällä hetkellä",
+      "RecentReplicasDescription": "Replikat, joita ei ole lopetettu, uusimmat ensin.",
+      "ReplicaCreated": "Luotu {{time}}",
+      "ReplicaLogs": "Lokit",
+      "SearchMessages": "Hae viesteistä"
+    },
     "filter": {
       "CreatedAt": "Luotu",
       "DestroyedAt": "Tuhottu",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Pääsytunnukset",
       "AutoScaling": "Automaattinen skaalaus",
+      "Events": "Tapahtumat",
       "Metrics": "Mittarit",
       "Monitoring": "Valvonta",
       "Replicas": "Replikat",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Hallitse käyttöoikeustunnuksia, joilla todennetaan API-pyynnöt tämän käyttöönoton päätepisteeseen.",
         "AutoScaling": "Määritä automaattisen skaalauksen säännöt, joiden avulla replikoiden määrää säädetään automaattisesti liikennemittareiden perusteella.",
+        "Events": "Tälle käyttöönotolle kirjatut muutokset ja tilasiirtymät, uusimmat ensin.",
         "Metrics": "Tämän käyttöönoton vLLM-ajoympäristön palvelumittarit valitulta jaksolta, luettuna Prometheus-kyselyn esiasetusten kautta.",
         "Replicas": "Tarkastele kaikkia tämän käyttöönoton käynnissä olevia replikoita niiden terveys- ja resurssitiloineen."
       }

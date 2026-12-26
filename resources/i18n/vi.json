@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Chỉ chủ sở hữu triển khai mới có thể quản lý mã thông báo truy cập.",
       "Token": "Mã thông báo"
     },
+    "events": {
+      "CategoryScaling": "Mở rộng quy mô",
+      "NoCurrentReplicas": "Hiện không có bản sao nào",
+      "RecentReplicasDescription": "Các bản sao chưa kết thúc, mới nhất trước.",
+      "ReplicaCreated": "Tạo {{time}}",
+      "ReplicaLogs": "Nhật ký",
+      "SearchMessages": "Tìm kiếm tin nhắn"
+    },
     "filter": {
       "CreatedAt": "Ngày tạo",
       "DestroyedAt": "Ngày xóa",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Mã thông báo truy cập",
       "AutoScaling": "Tự động mở rộng",
+      "Events": "Sự kiện",
       "Metrics": "Số liệu",
       "Monitoring": "Giám sát",
       "Replicas": "Bản sao",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Quản lý mã thông báo truy cập để xác thực các yêu cầu API đến điểm cuối của deployment này.",
         "AutoScaling": "Cấu hình các quy tắc tự động mở rộng để tự động điều chỉnh số lượng bản sao dựa trên số liệu lưu lượng truy cập.",
+        "Events": "Các thay đổi và chuyển đổi trạng thái được ghi lại cho deployment này, mới nhất trước.",
         "Metrics": "Số liệu phục vụ của môi trường chạy vLLM của triển khai này trong khoảng thời gian đã chọn, được đọc qua các cài đặt sẵn truy vấn Prometheus.",
         "Replicas": "Xem tất cả các bản sao đang chạy cho deployment này cùng với trạng thái sức khỏe và tài nguyên của chúng."
       }
