@@ -78,6 +78,7 @@ A body starts with `'use no memo'` only when compiling it changes what it does. 
 | ------------------------ | --------------------------------------------------------------------------- | ---------------- |
 | `SessionLauncherPreview` | `react/src/pages/SessionLauncherPage/components/SessionLauncherPreview.tsx` | form read        |
 | `SessionTemplateModal`   | `react/src/components/SessionTemplateModal.tsx`                             | current time     |
+| `DeploymentSummaryCard`  | `react/src/pages/DeploymentDetailPage/components/DeploymentSummaryCard.tsx` | current time     |
 | `Harness`                | `packages/backend.ai-ui/src/app-shim/appShim.test.tsx`                      | nested component |
 | `Fallback`               | `packages/backend.ai-ui/src/locale/__tests__/lazyCatalog.test.tsx`          | nested component |
 | `Fallback`               | `react/src/components/MainLayout/AccountThemeFamilyGate.test.tsx`           | nested component |

@@ -91,7 +91,6 @@ const DeploymentMetricChart: React.FC<{
   /** Opens the create modal for a metric without a preset; absent when the viewer cannot create one. */
   onCreatePreset?: (key: ServingMetricKey) => void;
 }> = ({ title, sources, xDomain, yMax, formatValue, onCreatePreset }) => {
-  'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
   const missing = sources.filter(({ hasPreset }) => !hasPreset);
@@ -252,7 +251,6 @@ const DeploymentMetricChartGrid: React.FC<{
   presets: Readonly<Record<ServingMetricKey, ServingMetricPresetPick>>;
   onCreatePreset?: (key: ServingMetricKey) => void;
 }> = ({ deploymentId, range, now, fetchKey, presets, onCreatePreset }) => {
-  'use memo';
   const { t } = useTranslation();
   const { kvCache, running, waiting, successRate, latency } = presets;
   const { start, end, step } = gpuUtilRange(rangeToDateTimeFilter(range, now));
@@ -512,7 +510,6 @@ const DeploymentMetricCharts: React.FC<{
   now: number;
   fetchKey: string;
 }> = ({ deploymentId, range, now, fetchKey }) => {
-  'use memo';
   const [creatingPresetFor, setCreatingPresetFor] =
     useState<ServingMetricKey | null>(null);
   // A created preset is a new list member the store cannot know about, so the list refetches.

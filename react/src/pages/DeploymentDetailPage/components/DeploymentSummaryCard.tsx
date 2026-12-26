@@ -31,7 +31,8 @@ interface DeploymentSummaryCardProps {
 const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
   deploymentFrgmt,
 }) => {
-  'use memo';
+  // Compiling would freeze the token expiry text and its 30-day notice while the page stays open.
+  'use no memo';
   const { t } = useTranslation();
   const [drawerRevision, setDrawerRevision] = useState<{
     revisionFrgmt: DeploymentRevisionDetail_revision$key;
