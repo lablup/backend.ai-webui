@@ -15,7 +15,6 @@ interface DeploymentRevisionSettingsSourceProps {
 const DeploymentRevisionSettingsSource: React.FC<
   DeploymentRevisionSettingsSourceProps
 > = ({ revisionFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const revision = useFragment(
     graphql`
