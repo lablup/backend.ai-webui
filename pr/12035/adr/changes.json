@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-12030-deployment-startup-diagnosis",
   "baseSha": "dcfeea7ac50a8eef0c524c5ad9a47cb98f4dda6d",
-  "headSha": "71a9360b60e18b56d771ce044558b53be5c3c9dc",
+  "headSha": "635c74444a5f31c793d34dfc6af99dc2e4e57f39",
   "adrs": [
     {
       "id": "0020",
@@ -30,6 +30,21 @@
         },
         "ko": {
           "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "modified",
+      "title": "React Compiler in infer mode",
+      "files": {
+        "en": {
+          "path": "adr/0061-react-compiler-in-infer-mode.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0061-react-compiler-in-infer-mode.ko.md",
           "status": "modified"
         }
       }
