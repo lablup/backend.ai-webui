@@ -125,7 +125,7 @@ flowchart TD
 
 ### 4. Verification is report-only
 
-- **verify.sh lane**: The `Compat floor` lane of `scripts/verify.sh` runs `node scripts/dev-env.mjs compat` with `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=4000`, prints the output unchanged, and does not affect `=== ALL PASS ===`. It is the same `report` kind as the Astryx token gate lane.
+- **verify.sh lane**: The `Compat floor` lane of `scripts/verify.sh` runs `node scripts/dev-env.mjs compat` with `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=1500`, prints the output unchanged, and does not affect `=== ALL PASS ===`. It is the same `report` kind as the Astryx token gate lane.
 - **Skip rule**: The lane skips with one line when `WEBUI_DEV_ENV_CATALOG` and `WEBUI_DEV_ENV_CATALOG_URL` are both absent and the `${DEV_GW_CONFIG:-~/.config/fw/dev-gw.json}` file does not exist either. A CI runner is in that case. The board is reachable only inside the dev VPN, so CI does not enforce the floor, and a reviewer finds the gates at or below the floor in the lane's output.
 
 ## Rejected alternatives

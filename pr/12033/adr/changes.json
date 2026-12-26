@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12028-deployment-detail-summary-tabs",
-  "baseSha": "a0c2b863651c4b6d51e3d481721fed5ce3e4611d",
-  "headSha": "a8b09db7210752ce71053f7fea25b936f0d463c9",
+  "baseSha": "dcfeea7ac50a8eef0c524c5ad9a47cb98f4dda6d",
+  "headSha": "00d6900fb36a74f2f50d5ceb3af25c0d4fea029b",
   "adrs": [
     {
       "id": "0021",
