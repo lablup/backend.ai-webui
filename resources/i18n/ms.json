@@ -1283,6 +1283,7 @@
     "ReplicaId": "ID Replika",
     "ReplicaLifecycle": "Kitaran Hayat",
     "ReplicaLifecycleStatusTooltip": "Di mana replika berada dalam kitaran hayatnya. Berasingan daripada Status Kesihatan dan Status Trafik.",
+    "Replicas": "Replika",
     "ResourceGroup": "Kumpulan Sumber",
     "ResourceGroupCannotBeChanged": "Kumpulan Sumber yang dipilih semasa penciptaan tidak boleh diubah.",
     "ResourcePreset": "Pratetap Sumber",
@@ -1386,6 +1387,7 @@
       "Metrics": "Metrik",
       "Monitoring": "Pemantauan",
       "Replicas": "Replika",
+      "Revision": "Revisi",
       "description": {
         "AccessTokens": "Urus token akses untuk mengesahkan permintaan API ke titik akhir deployment ini.",
         "AutoScaling": "Konfigurasikan peraturan penskalaan automatik untuk melaraskan bilangan replika secara automatik berdasarkan metrik trafik.",
