@@ -33,7 +33,7 @@ import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
 import { preloadAfterSignIn } from './preload';
 import { toProjectContext } from './types/projectContext';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
+import { BAISkeleton, BAIFlex, BAICard, lazyWithPreload } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { Suspense, useEffect } from 'react';
@@ -41,39 +41,39 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { RouteObject, useParams } from 'react-router-dom';
 
-const ComputeSessionListPage = React.lazy(
+const [ComputeSessionListPage, preloadComputeSessionListPage] = lazyWithPreload(
   () => import('./pages/ComputeSessionListPage/ComputeSessionListPage'),
 );
-const VFolderNodeListPage = React.lazy(
+const [VFolderNodeListPage, preloadVFolderNodeListPage] = lazyWithPreload(
   () => import('./pages/VFolderNodeListPage/VFolderNodeListPage'),
 );
 
-const InformationPage = React.lazy(
+const [InformationPage, preloadInformationPage] = lazyWithPreload(
   () => import('./pages/InformationPage/InformationPage'),
 );
 // Astryx/StyleX foundation probe (to-astryx ticket 01).
 const AstryxStylexProbePage = React.lazy(
   () => import('./pages/AstryxStylexProbePage/AstryxStylexProbePage'),
 );
-const DashboardPage = React.lazy(
+const [DashboardPage, preloadDashboardPage] = lazyWithPreload(
   () => import('./pages/DashboardPage/DashboardPage'),
 );
-const AdminDashboardPage = React.lazy(
+const [AdminDashboardPage, preloadAdminDashboardPage] = lazyWithPreload(
   () => import('./pages/AdminDashboardPage/AdminDashboardPage'),
 );
-const EnvironmentPage = React.lazy(
+const [EnvironmentPage, preloadEnvironmentPage] = lazyWithPreload(
   () => import('./pages/EnvironmentPage/EnvironmentPage'),
 );
-const MyEnvironmentPage = React.lazy(
+const [MyEnvironmentPage, preloadMyEnvironmentPage] = lazyWithPreload(
   () => import('./pages/MyEnvironmentPage/MyEnvironmentPage'),
 );
-const SessionLauncherPage = React.lazy(
+const [SessionLauncherPage, preloadSessionLauncherPage] = lazyWithPreload(
   () => import('./pages/SessionLauncherPage/SessionLauncherPage'),
 );
-const ResourcePolicyPage = React.lazy(
+const [ResourcePolicyPage, preloadResourcePolicyPage] = lazyWithPreload(
   () => import('./pages/ResourcePolicyPage/ResourcePolicyPage'),
 );
-const ResourcesPage = React.lazy(
+const [ResourcesPage, preloadResourcesPage] = lazyWithPreload(
   () => import('./pages/ResourcesPage/ResourcesPage'),
 );
 const FolderExplorerOpener = React.lazy(
@@ -139,13 +139,13 @@ const UserSettingsSaveFailureNotifier = React.lazy(
   () => import('./components/UserSettingsSaveFailureNotifier'),
 );
 
-const DeploymentListPage = React.lazy(
+const [DeploymentListPage, preloadDeploymentListPage] = lazyWithPreload(
   () => import('./pages/DeploymentListPage/DeploymentListPage'),
 );
-const DeploymentDetailPage = React.lazy(
+const [DeploymentDetailPage, preloadDeploymentDetailPage] = lazyWithPreload(
   () => import('./pages/DeploymentDetailPage/DeploymentDetailPage'),
 );
-const AdminDeploymentPage = React.lazy(
+const [AdminDeploymentPage, preloadAdminDeploymentPage] = lazyWithPreload(
   () => import('./pages/AdminDeploymentPage/AdminDeploymentPage'),
 );
 const CliLoginPage = React.lazy(
@@ -154,34 +154,41 @@ const CliLoginPage = React.lazy(
 const InteractiveLoginPage = React.lazy(
   () => import('./pages/InteractiveLoginPage/InteractiveLoginPage'),
 );
-const AdminUsersPage = React.lazy(
+const [AdminUsersPage, preloadAdminUsersPage] = lazyWithPreload(
   () => import('./pages/AdminUsersPage/AdminUsersPage'),
 );
 
-const AgentSummaryPage = React.lazy(
+const [AgentSummaryPage, preloadAgentSummaryPage] = lazyWithPreload(
   () => import('./pages/AgentSummaryPage/AgentSummaryPage'),
 );
-const MaintenancePage = React.lazy(
+const [MaintenancePage, preloadMaintenancePage] = lazyWithPreload(
   () => import('./pages/MaintenancePage/MaintenancePage'),
 );
-const DiagnosticsPage = React.lazy(
+const [DiagnosticsPage, preloadDiagnosticsPage] = lazyWithPreload(
   () => import('./pages/DiagnosticsPage/DiagnosticsPage'),
 );
-const StatisticsPage = React.lazy(
+const [StatisticsPage, preloadStatisticsPage] = lazyWithPreload(
   () => import('./pages/StatisticsPage/StatisticsPage'),
 );
-const SessionDetailAndContainerLogOpenerLegacy = React.lazy(
-  () => import('./components/SessionDetailAndContainerLogOpenerLegacy'),
+const [SessionDetailAndContainerLogOpenerLegacy, preloadSessionDetailOpener] =
+  lazyWithPreload(
+    () => import('./components/SessionDetailAndContainerLogOpenerLegacy'),
+  );
+const [ProjectPage, preloadProjectPage] = lazyWithPreload(
+  () => import('./pages/ProjectPage/ProjectPage'),
 );
-const ProjectPage = React.lazy(() => import('./pages/ProjectPage/ProjectPage'));
 const ProductAnalytics = React.lazy(
   () => import('./components/ProductAnalytics'),
 );
 
-const ChatPage = React.lazy(() => import('./pages/ChatPage/ChatPage'));
+const [ChatPage, preloadChatPage] = lazyWithPreload(
+  () => import('./pages/ChatPage/ChatPage'),
+);
 
-const AIAgentPage = React.lazy(() => import('./pages/AIAgentPage/AIAgentPage'));
-const ReservoirPage = React.lazy(
+const [AIAgentPage, preloadAIAgentPage] = lazyWithPreload(
+  () => import('./pages/AIAgentPage/AIAgentPage'),
+);
+const [ReservoirPage, preloadReservoirPage] = lazyWithPreload(
   () => import('./pages/ReservoirPage/ReservoirPage'),
 );
 const ReservoirArtifactDetailPage = React.lazy(
@@ -189,38 +196,41 @@ const ReservoirArtifactDetailPage = React.lazy(
     import('./pages/ReservoirArtifactDetailPage/ReservoirArtifactDetailPage'),
 );
 
-const SchedulerPage = React.lazy(
+const [SchedulerPage, preloadSchedulerPage] = lazyWithPreload(
   () => import('./pages/SchedulerPage/SchedulerPage'),
 );
-const BrandingPage = React.lazy(
+const [BrandingPage, preloadBrandingPage] = lazyWithPreload(
   () => import('./pages/BrandingPage/BrandingPage'),
 );
-const WebUISettingsPage = React.lazy(
+const [WebUISettingsPage, preloadWebUISettingsPage] = lazyWithPreload(
   () => import('./pages/WebUISettingsPage/WebUISettingsPage'),
 );
-const RBACManagementPage = React.lazy(
+const [RBACManagementPage, preloadRBACManagementPage] = lazyWithPreload(
   () => import('./pages/RBACManagementPage/RBACManagementPage'),
 );
-const AdminSessionPage = React.lazy(
+const [AdminSessionPage, preloadAdminSessionPage] = lazyWithPreload(
   () => import('./pages/AdminSessionPage/AdminSessionPage'),
 );
 const AdminDeploymentPresetSettingPage = React.lazy(
   () =>
     import('./pages/AdminDeploymentPresetSettingPage/AdminDeploymentPresetSettingPage'),
 );
-const AdminVFolderNodeListPage = React.lazy(
-  () => import('./pages/AdminVFolderNodeListPage/AdminVFolderNodeListPage'),
-);
-const ProjectAdminUsersPage = React.lazy(
+const [AdminVFolderNodeListPage, preloadAdminVFolderNodeListPage] =
+  lazyWithPreload(
+    () => import('./pages/AdminVFolderNodeListPage/AdminVFolderNodeListPage'),
+  );
+const [ProjectAdminUsersPage, preloadProjectAdminUsersPage] = lazyWithPreload(
   () => import('./pages/ProjectAdminUsersPage/ProjectAdminUsersPage'),
 );
-const ProjectAdminDeploymentsPage = React.lazy(
-  () =>
-    import('./pages/ProjectAdminDeploymentsPage/ProjectAdminDeploymentsPage'),
-);
-const ProjectAdminSessionPage = React.lazy(
-  () => import('./pages/ProjectAdminSessionPage/ProjectAdminSessionPage'),
-);
+const [ProjectAdminDeploymentsPage, preloadProjectAdminDeploymentsPage] =
+  lazyWithPreload(
+    () =>
+      import('./pages/ProjectAdminDeploymentsPage/ProjectAdminDeploymentsPage'),
+  );
+const [ProjectAdminSessionPage, preloadProjectAdminSessionPage] =
+  lazyWithPreload(
+    () => import('./pages/ProjectAdminSessionPage/ProjectAdminSessionPage'),
+  );
 const EmailVerificationPage = React.lazy(
   () => import('./pages/EmailVerificationPage/EmailVerificationPage'),
 );
@@ -230,7 +240,7 @@ const ChangePasswordPage = React.lazy(
 const EduAppLauncherPage = React.lazy(
   () => import('./pages/EduAppLauncherPage/EduAppLauncherPage'),
 );
-const ModelStoreListPageV2 = React.lazy(
+const [ModelStoreListPageV2, preloadModelStoreListPageV2] = lazyWithPreload(
   () => import('./pages/ModelStoreListPageV2/ModelStoreListPageV2'),
 );
 
@@ -242,16 +252,19 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     // Redirect to first available menu when accessing root path
     index: true,
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   {
     //for electron dev mode
     path: '/build/electron-app/app/index.html',
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   {
     //for electron prod mode
     path: '/app/index.html',
     Component: RootRedirect,
+    handle: { preload: preloadDashboardPage },
   },
   // --- New scope-aware subtrees ---
   // Project scope subtree: `/project/:projectName/*` (general user menu) plus
@@ -264,7 +277,11 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     children: [
       // Bare `/project/:name` -> first available general menu item within
       // this project (same behavior as the root `/` index).
-      { index: true, Component: DefaultMenuRedirect },
+      {
+        index: true,
+        Component: DefaultMenuRedirect,
+        handle: { preload: preloadDashboardPage },
+      },
       // Router-owned 404: any URL unmatched within this scope falls here
       // (plugin-aware — see UnknownRoutePage).
       {
@@ -287,7 +304,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         // The Start page is retired; its actions are dashboard cards.
         path: 'start',
         Component: ProjectStartRedirect,
-        handle: { scope: 'project' },
+        handle: { scope: 'project', preload: preloadDashboardPage },
       },
       {
         path: 'dashboard',
@@ -301,6 +318,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadDashboardPage,
           scope: 'project',
           menuKey: 'dashboard',
           labelKey: 'webui.menu.Dashboard',
@@ -331,7 +349,15 @@ export const mainLayoutChildRoutes: RouteObject[] = [
                 </Suspense>
               );
             },
-            handle: { scope: 'project', menuKey: 'session' },
+            handle: {
+              scope: 'project',
+              menuKey: 'session',
+              preload: () =>
+                Promise.all([
+                  preloadComputeSessionListPage(),
+                  preloadSessionDetailOpener(),
+                ]),
+            },
           },
           {
             path: 'start',
@@ -360,6 +386,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: {
+              preload: preloadSessionLauncherPage,
               scope: 'project',
               menuKey: 'session',
               labelKey: 'session.launcher.StartNewSession',
@@ -390,7 +417,11 @@ export const mainLayoutChildRoutes: RouteObject[] = [
                 </Suspense>
               );
             },
-            handle: { scope: 'project', menuKey: 'deployments' },
+            handle: {
+              scope: 'project',
+              menuKey: 'deployments',
+              preload: preloadDeploymentListPage,
+            },
           },
           {
             path: ':deploymentId',
@@ -400,6 +431,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               </Suspense>
             ),
             handle: {
+              preload: preloadDeploymentDetailPage,
               scope: 'project',
               menuKey: 'deployments',
               labelKey: 'webui.menu.DeploymentDetail',
@@ -415,6 +447,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadModelStoreListPageV2,
           scope: 'project',
           menuKey: 'model-store',
           labelKey: 'data.ModelStore',
@@ -431,6 +464,8 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadChatPage,
+          skipIdlePreload: true,
           scope: 'project',
           menuKey: 'chat',
           labelKey: 'webui.menu.Chat',
@@ -444,6 +479,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadVFolderNodeListPage,
           scope: 'project',
           menuKey: 'data',
           labelKey: 'webui.menu.Data',
@@ -457,6 +493,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadMyEnvironmentPage,
           scope: 'project',
           menuKey: 'my-environment',
           labelKey: 'webui.menu.MyEnvironments',
@@ -470,6 +507,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadAgentSummaryPage,
           scope: 'project',
           menuKey: 'agent-summary',
           labelKey: 'webui.menu.AgentSummary',
@@ -492,6 +530,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadStatisticsPage,
           scope: 'project',
           menuKey: 'statistics',
           labelKey: 'webui.menu.Statistics',
@@ -512,6 +551,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadAIAgentPage,
           scope: 'project',
           menuKey: 'ai-agent',
           labelKey: 'webui.menu.AIAgents',
@@ -544,6 +584,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               </BAIErrorBoundary>
             ),
             handle: {
+              preload: preloadAdminDashboardPage,
               scope: 'projectAdmin',
               menuKey: 'admin-dashboard',
               labelKey: 'webui.menu.Dashboard',
@@ -560,6 +601,8 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: {
+              preload: preloadChatPage,
+              skipIdlePreload: true,
               scope: 'projectAdmin',
               menuKey: 'admin-chat',
               labelKey: 'webui.menu.Chat',
@@ -576,6 +619,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: {
+              preload: preloadProjectAdminSessionPage,
               scope: 'projectAdmin',
               menuKey: 'project-admin-session',
               labelKey: 'webui.menu.ProjectSessions',
@@ -600,6 +644,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
                   );
                 },
                 handle: {
+                  preload: preloadProjectAdminDeploymentsPage,
                   scope: 'projectAdmin',
                   menuKey: 'project-admin-deployments',
                 },
@@ -612,6 +657,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
                   </Suspense>
                 ),
                 handle: {
+                  preload: preloadDeploymentDetailPage,
                   scope: 'projectAdmin',
                   menuKey: 'project-admin-deployments',
                   labelKey: 'webui.menu.DeploymentDetail',
@@ -630,6 +676,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: {
+              preload: preloadProjectAdminUsersPage,
               scope: 'projectAdmin',
               menuKey: 'project-admin-users',
               labelKey: 'webui.menu.ProjectMembers',
@@ -669,6 +716,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadAdminSessionPage,
           scope: 'admin',
           menuKey: 'admin-session',
           labelKey: 'webui.menu.Sessions',
@@ -695,6 +743,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: {
+              preload: preloadAdminDeploymentPage,
               scope: 'admin',
               menuKey: 'admin-deployments',
               access: 'superadmin',
@@ -740,6 +789,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               </Suspense>
             ),
             handle: {
+              preload: preloadDeploymentDetailPage,
               scope: 'admin',
               menuKey: 'admin-deployments',
               access: 'superadmin',
@@ -759,6 +809,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadAdminVFolderNodeListPage,
           scope: 'admin',
           menuKey: 'admin-data',
           access: 'superadmin',
@@ -775,6 +826,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </BAIErrorBoundary>
         ),
         handle: {
+          preload: preloadAdminDashboardPage,
           scope: 'admin',
           menuKey: 'admin-dashboard',
           access: 'superadmin',
@@ -792,6 +844,8 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           );
         },
         handle: {
+          preload: preloadChatPage,
+          skipIdlePreload: true,
           scope: 'admin',
           menuKey: 'admin-chat',
           access: 'superadmin',
@@ -806,6 +860,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadAdminUsersPage,
           scope: 'admin',
           menuKey: 'credential',
           labelKey: 'webui.menu.UserCredentials&Policies',
@@ -819,6 +874,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadEnvironmentPage,
           scope: 'admin',
           menuKey: 'environment',
           labelKey: 'webui.menu.Environments',
@@ -832,6 +888,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadResourcePolicyPage,
           scope: 'admin',
           menuKey: 'resource-policy',
           labelKey: 'webui.menu.ResourcePolicies',
@@ -858,7 +915,11 @@ export const mainLayoutChildRoutes: RouteObject[] = [
                 <ReservoirPage />
               </Suspense>
             ),
-            handle: { scope: 'admin', menuKey: 'reservoir' },
+            handle: {
+              scope: 'admin',
+              menuKey: 'reservoir',
+              preload: preloadReservoirPage,
+            },
           },
           {
             path: ':artifactId',
@@ -886,6 +947,8 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: () =>
+            Promise.all([preloadSchedulerPage(), preloadSessionDetailOpener()]),
           scope: 'admin',
           menuKey: 'scheduler',
           access: 'superadmin',
@@ -900,6 +963,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadResourcesPage,
           scope: 'admin',
           menuKey: 'agent',
           access: 'superadmin',
@@ -916,6 +980,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </BAIErrorBoundary>
         ),
         handle: {
+          preload: preloadProjectPage,
           scope: 'admin',
           menuKey: 'project',
           access: 'superadmin',
@@ -946,6 +1011,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadMaintenancePage,
           scope: 'admin',
           menuKey: 'maintenance',
           access: 'superadmin',
@@ -960,6 +1026,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadDiagnosticsPage,
           scope: 'admin',
           menuKey: 'diagnostics',
           access: 'superadmin',
@@ -974,6 +1041,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadRBACManagementPage,
           scope: 'admin',
           menuKey: 'rbac',
           access: 'superadmin',
@@ -988,6 +1056,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadBrandingPage,
           scope: 'admin',
           menuKey: 'branding',
           access: 'superadmin',
@@ -1002,6 +1071,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadWebUISettingsPage,
           scope: 'admin',
           menuKey: 'system-settings',
           access: 'superadmin',
@@ -1016,6 +1086,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           </Suspense>
         ),
         handle: {
+          preload: preloadInformationPage,
           scope: 'admin',
           menuKey: 'information',
           access: 'superadmin',
@@ -1038,14 +1109,20 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Dashboard' },
+    handle: {
+      labelKey: 'webui.menu.Dashboard',
+      preload: preloadDashboardPage,
+    },
   },
   {
     path: '/dashboard',
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Dashboard' },
+    handle: {
+      labelKey: 'webui.menu.Dashboard',
+      preload: preloadDashboardPage,
+    },
   },
   {
     // alias -> dashboard
@@ -1053,7 +1130,10 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Summary' },
+    handle: {
+      labelKey: 'webui.menu.Summary',
+      preload: preloadDashboardPage,
+    },
   },
   {
     path: '/session',
@@ -1214,12 +1294,14 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
+    handle: { preload: preloadDashboardPage },
   },
   {
     path: '/github',
     Component: () => (
       <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
+    handle: { preload: preloadDashboardPage },
   },
   // --- Class B: project-admin scope ---
   {

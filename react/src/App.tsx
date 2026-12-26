@@ -2,10 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { setPreloadableRoutes } from './helper/routePreload';
 import { routes } from './routes';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 
+setPreloadableRoutes(routes);
 const router = createBrowserRouter(routes);
 
 const App: React.FC = () => {

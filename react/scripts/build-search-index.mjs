@@ -2,7 +2,7 @@
 /**
  * Build-time search index for the global search palette (FR-3558).
  *
- * Routes are `React.lazy` chunks, so the palette cannot search rendered DOM —
+ * Routes are lazy chunks, so the palette cannot search rendered DOM —
  * it searches this index, derived from source. The index stores i18n KEYS, not
  * strings, so every locale is covered without re-indexing.
  *
@@ -747,6 +747,24 @@ export function parseRoutes() {
           : null;
       if (arr) arrayVars.set(node.name.text, arr);
     }
+    // `const [Page, preloadPage] = lazyWithPreload(() => import('…'))`
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isArrayBindingPattern(node.name) &&
+      node.initializer
+    ) {
+      const component = node.name.elements[0];
+      const lazySpec = lazyImportSpec(node.initializer);
+      if (
+        lazySpec &&
+        component &&
+        ts.isBindingElement(component) &&
+        ts.isIdentifier(component.name)
+      ) {
+        const r = resolveSpec(lazySpec, ROUTES_FILE);
+        if (r) compFile.set(component.name.text, r);
+      }
+    }
     ts.forEachChild(node, topVisit);
   };
   topVisit(sf);
@@ -864,7 +882,7 @@ function lazyImportSpec(init) {
     : ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.name)
       ? e.name.text
       : null;
-  if (name !== 'lazy') return null;
+  if (name !== 'lazy' && name !== 'lazyWithPreload') return null;
   let spec = null;
   const find = (n) => {
     if (

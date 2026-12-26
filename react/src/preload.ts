@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { preloadMainLayout } from './components/MainLayout/lazyMainLayout';
+import { preloadRoute } from './helper/routePreload';
 
 const ignore = () => {};
 
@@ -13,7 +14,7 @@ const ignore = () => {};
  */
 export function preloadAfterSignIn() {
   preloadMainLayout().catch(ignore);
-  import('./pages/DashboardPage/DashboardPage').catch(ignore);
+  preloadRoute(globalThis.location.pathname);
   import('./components/FolderExplorerOpener').catch(ignore);
   import('./components/FolderInvitationResponseModalOpener').catch(ignore);
   import('./components/FileUploadManager').catch(ignore);
