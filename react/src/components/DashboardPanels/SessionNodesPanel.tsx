@@ -8,6 +8,7 @@ import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOpt
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import SessionNodes from '../SessionNodes';
 import { chartTableFilter } from './chartSources';
+import { useRangeQuery } from './lastRange';
 import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
@@ -15,7 +16,6 @@ import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
 import { filterOutNullAndUndefined } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
-import { useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 /**
@@ -72,11 +72,10 @@ export const SessionNodesPanelContent: React.FC<{
   });
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const data = useLazyLoadQuery<resourceRegistrySessionQuery>(
+  const data = useRangeQuery<resourceRegistrySessionQuery>(
     config.query,
     deferredVariables,
     {
-      fetchPolicy: 'store-and-network',
       fetchKey: deferredFetchKey,
     },
   );

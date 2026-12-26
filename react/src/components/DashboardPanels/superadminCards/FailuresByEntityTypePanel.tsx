@@ -18,6 +18,7 @@ import {
 import ScopedCard from '../cards/ScopedCard';
 import DonutChart from '../charts/DonutChart';
 import { readCounts } from '../countAliases';
+import { useRangeQuery } from '../lastRange';
 import { toDonutRows } from '../memberCards/memberCardData';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import type { DateTimeWindow } from '../timeRange';
@@ -36,7 +37,7 @@ import {
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 /** One entity type's failed audit entries in the card's window, a page at a time. */
 export const FailedEntries: React.FC<{
@@ -91,7 +92,7 @@ const EntityTypeFailures: React.FC<{
     null,
   );
   const [isListOpen, setIsListOpen] = useState(false);
-  const data = useLazyLoadQuery<FailuresByEntityTypePanelQuery>(
+  const data = useRangeQuery<FailuresByEntityTypePanelQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query FailuresByEntityTypePanelClusterQuery(
@@ -204,7 +205,7 @@ const EntityTypeFailures: React.FC<{
           }
         `,
     variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const counts = readCounts(data, [
     ...AUDIT_ENTITY_TYPES.map((type) => ENTITY_TYPE_ALIASES[type]),

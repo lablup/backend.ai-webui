@@ -9,6 +9,7 @@ import {
 } from './DashboardRefreshContext';
 import { useDashboardResourceGroups } from './DashboardResourceGroups';
 import { cardResourceGroup } from './dashboardScope';
+import { LastRangeContext } from './lastRange';
 import {
   PanelPermissionBoundary,
   PanelPermissionContext,
@@ -50,11 +51,6 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
 }) => {
   const filters = useDashboardFilterContext();
   const scheduler = useDashboardRefreshScheduler();
-  const { fetchKey, manualFetchKey, refreshedAt, isPending } =
-    useDashboardFetchKey(panelRefreshId(panel.id));
-  // Deferred so a refresh suspends in the background instead of flashing the skeleton.
-  const deferredFetchKey = useDeferredValue(fetchKey);
-  const deferredManualFetchKey = useDeferredValue(manualFetchKey);
   const range = panel.settings?.range ?? DEFAULT_RANGE;
   const allowedResourceGroups = useDashboardResourceGroups();
 
@@ -80,6 +76,22 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
   const resourceGroup = allowedResourceGroups
     ? cardResourceGroup(panel.settings?.resourceGroups, allowedResourceGroups)
     : (panel.settings?.resourceGroups?.[0] ?? null);
+  const {
+    fetchKey,
+    manualFetchKey,
+    refreshedAt,
+    isPending,
+    isLastRange,
+    wasShown,
+    markShown,
+    moveOn,
+  } = useDashboardFetchKey(
+    panelRefreshId(panel.id),
+    JSON.stringify([panel.id, scope, panel.settings ?? null, resourceGroup]),
+  );
+  // Deferred so a refresh suspends in the background instead of flashing the skeleton.
+  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredManualFetchKey = useDeferredValue(manualFetchKey);
   const content = children({
     scope,
     vars: {
@@ -106,7 +118,9 @@ const DashboardPanelContent: React.FC<DashboardPanelContentProps> = ({
           resourceGroup,
         ]}
       >
-        {content}
+        <LastRangeContext value={{ isLastRange, wasShown, markShown, moveOn }}>
+          {content}
+        </LastRangeContext>
       </PanelPermissionBoundary>
     </PanelPermissionContext>
   );

@@ -23,6 +23,7 @@ import {
   successFailureVariables,
   type Outcome,
 } from '../countAliases';
+import { useRangeQuery } from '../lastRange';
 import {
   AUDIT_FAILURE_STATUSES,
   FAILURES_ONLY_FILTER,
@@ -44,7 +45,7 @@ import {
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 const CLIENT_IP_MAX_WIDTH = 120;
 // Seven columns at this width fit a 6-column card on a 1024px window.
@@ -117,7 +118,7 @@ export const DomainAuditScope: React.FC<{
 const ScopedAuditLogHistory: React.FC<
   QueryProps<HistoryVariables, CountData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedHistoryQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedHistoryQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterHistoryQuery(
@@ -387,7 +388,7 @@ const ScopedAuditLogHistory: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };
@@ -395,7 +396,7 @@ const ScopedAuditLogHistory: React.FC<
 const ScopedAuditLog: React.FC<
   QueryProps<LiveVariables, LiveData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterQuery(
@@ -493,7 +494,7 @@ const ScopedAuditLog: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };
@@ -504,7 +505,7 @@ type ListData = AuditLogPanelScopedListQuery$data;
 export const ScopedAuditLogList: React.FC<
   QueryProps<ListVariables, ListData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedListQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedListQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterListQuery(
@@ -551,7 +552,7 @@ export const ScopedAuditLogList: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };

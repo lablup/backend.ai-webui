@@ -5,6 +5,7 @@
 import { MyResourceQuery } from '../__generated__/MyResourceQuery.graphql';
 import { MyResourceV2StatisticsFragment$key } from '../__generated__/MyResourceV2StatisticsFragment.graphql';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import { LastRangeContext, useRangeQuery } from './DashboardPanels/lastRange';
 import ResourceUsageStatistics from './DashboardPanels/memberCards/ResourceUsageStatistics';
 import {
   offeredSlotsOf,
@@ -27,10 +28,11 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
-import { ReactNode, Suspense, useTransition } from 'react';
+import { ReactNode, Suspense, useEffect, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
+import { createOperationDescriptor, getRequest } from 'relay-runtime';
 
 interface MyResourceProps extends BAIFlexProps {
   fetchKey?: string;
@@ -54,6 +56,23 @@ const MyResource: React.FC<MyResourceProps> = ({
 
   const [internalFetchKey, updateInternalFetchKey] = useFetchKey();
   const [isPending, startTransition] = useTransition();
+
+  const environment = useRelayEnvironment();
+  const [isLastResult, setIsLastResult] = useState(
+    () =>
+      !!currentProject.id &&
+      environment.check(
+        createOperationDescriptor(getRequest(myResourceQuery), {
+          projectId: currentProject.id,
+        }),
+      ).status === 'available',
+  );
+  // The key of an earlier opening could find its request in Relay's query cache.
+  const [openedAt] = useState(() => Date.now());
+  // Opened again: requests new numbers while the last ones show as refreshing.
+  useEffect(() => {
+    if (isLastResult) startTransition(() => setIsLastResult(false));
+  }, [isLastResult]);
 
   return (
     <BAIFlex
@@ -112,7 +131,12 @@ const MyResource: React.FC<MyResourceProps> = ({
       >
         {/* A transport failure escapes @catch; keep the title and let refresh retry. */}
         <ErrorBoundary
-          resetKeys={[fetchKey, internalFetchKey, currentProject.id]}
+          resetKeys={[
+            fetchKey,
+            internalFetchKey,
+            currentProject.id,
+            isLastResult,
+          ]}
           fallbackRender={() => (
             <ResourceStatistics
               resourceData={NO_RESOURCE_DATA}
@@ -123,10 +147,14 @@ const MyResource: React.FC<MyResourceProps> = ({
         >
           <Suspense fallback={<BAISkeleton />}>
             {currentProject.id ? (
-              <MyTotalResourceStatistics
-                projectId={currentProject.id}
-                fetchKey={`${fetchKey}${internalFetchKey}`}
-              />
+              <LastRangeContext
+                value={{ isLastRange: isLastResult, wasShown: () => true }}
+              >
+                <MyTotalResourceStatistics
+                  projectId={currentProject.id}
+                  fetchKey={`${fetchKey}${internalFetchKey}${openedAt}`}
+                />
+              </LastRangeContext>
             ) : (
               <ResourceStatistics
                 resourceData={NO_RESOURCE_DATA}
@@ -141,6 +169,12 @@ const MyResource: React.FC<MyResourceProps> = ({
   );
 };
 
+const myResourceQuery = graphql`
+  query MyResourceQuery($projectId: UUID!) {
+    ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
+  }
+`;
+
 const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
 
 /**
@@ -149,16 +183,13 @@ const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
  */
 export const MyTotalResourceStatistics: React.FC<{
   projectId: string;
+  /** Must differ on every opening, or a failed request brings back the last numbers. */
   fetchKey: string;
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
 }> = ({ projectId, fetchKey, notesOf }) => {
-  const queryRef = useLazyLoadQuery<MyResourceQuery>(
-    graphql`
-      query MyResourceQuery($projectId: UUID!) {
-        ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
-      }
-    `,
+  const queryRef = useRangeQuery<MyResourceQuery>(
+    myResourceQuery,
     { projectId },
     { fetchPolicy: 'network-only', fetchKey },
   );

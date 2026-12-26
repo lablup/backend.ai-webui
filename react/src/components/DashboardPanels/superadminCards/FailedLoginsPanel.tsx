@@ -9,6 +9,7 @@ import type {
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
+import { useRangeQuery } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
@@ -21,7 +22,7 @@ import {
 } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 const failedLoginFilter = (
   domainName: string,
@@ -52,7 +53,7 @@ const FailedLogins: React.FC<{
     offset: baiPaginationOption.offset,
   };
   const deferredVariables = useDeferredValue(variables);
-  const data = useLazyLoadQuery<FailedLoginsPanelQuery>(
+  const data = useRangeQuery<FailedLoginsPanelQuery>(
     graphql`
       query FailedLoginsPanelQuery(
         $failed: LoginHistoryFilter!
@@ -81,7 +82,7 @@ const FailedLogins: React.FC<{
       }
     `,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const failedLogins = readPrimary(data.failedLogins);
   const failed = failedLogins?.count ?? 0;
