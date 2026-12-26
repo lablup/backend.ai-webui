@@ -66,6 +66,7 @@ import React, {
   isValidElement,
   use,
   useEffect,
+  useEffectEvent,
   useOptimistic,
   useState,
 } from 'react';
@@ -432,13 +433,15 @@ const BAIModal: React.FC<BAIModalProps> = ({
       : (classNamesProp ?? undefined);
 
   // Reset the window state when the modal is closed programmatically.
-  useEffect(() => {
+  const resetWindowStateOnClose = useEffectEvent(() => {
     if (!isVisible && windowState !== 'default') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- a prop-driven close has no event handler to run in
       setWindowState('default');
       onWindowStateChange?.('default');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a prop-driven close has no event handler to run in
+    resetWindowStateOnClose();
   }, [isVisible]);
 
   const handleAfterOpenChange = (next: boolean) => {

@@ -14,7 +14,7 @@ import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -264,16 +264,19 @@ export function useHistory(id: string, provider: ChatProviderData) {
     }));
   };
 
-  useEffect(() => {
+  const initializeChat = useEffectEvent(() => {
     // Create a new chat history if it doesn't exist
     const cachedChat = getChatById(id);
     const chat = cachedChat ? cachedChat : createChat({ provider });
 
     activeChatIdRef.current = chat.id;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy id-change re-init kept as-is
     setChat(chat);
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy id-change re-init kept as-is
+    initializeChat();
   }, [id]);
 
   return {

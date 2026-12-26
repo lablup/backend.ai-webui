@@ -372,12 +372,13 @@ const LoginView: React.FC<{
   // VITE_DEFAULT_PASSWORD so local dev sessions log in without retyping test
   // credentials. Runs once on mount; both overrides are `undefined` in
   // production builds, so this is a no-op there.
-  useEffect(() => {
+  const prefillDevCredentials = useEffectEvent(() => {
     if (devEmailOverride) form.setFieldsValue({ user_id: devEmailOverride });
     if (devPasswordOverride)
       form.setFieldsValue({ password: devPasswordOverride });
-    // Mount-only: the override constants are build-time frozen, so no deps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    prefillDevCredentials();
   }, []);
 
   // Language initialization: bridge selected_language -> general.language

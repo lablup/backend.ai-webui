@@ -5,7 +5,7 @@ import BAIModal from './BAIModal';
 import BAITextInput from './BAITextInput';
 import BAIUnmountAfterClose from './BAIUnmountAfterClose';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 
 /**
  * BAIUnmountAfterClose unmounts Modal/Drawer children after close animation completes.
@@ -109,7 +109,7 @@ const DemoDrawer: React.FC<{
   afterOpenChange?: (open: boolean) => void;
   children?: React.ReactNode;
 }> = ({ open, title, onClose, afterOpenChange, children }) => {
-  useEffect(() => {
+  const reportOpenChange = useEffectEvent(() => {
     if (open) {
       afterOpenChange?.(true);
       return;
@@ -119,8 +119,8 @@ const DemoDrawer: React.FC<{
     // animation — it unmounts the subtree right after this fires.
     const timeout = setTimeout(() => afterOpenChange?.(false), 200);
     return () => clearTimeout(timeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  });
+  useEffect(() => reportOpenChange(), [open]);
 
   return (
     <div

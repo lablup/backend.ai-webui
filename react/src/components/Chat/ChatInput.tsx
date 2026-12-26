@@ -10,6 +10,7 @@ import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -90,25 +91,28 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   }, [synchronizedMessage, setInput, sync]);
 
-  const setFilesFromInputAttachment = (inputAttachment: File[] | undefined) => {
-    if (!_.isUndefined(inputAttachment) && !_.isEqual(files, inputAttachment)) {
-      setFiles(inputAttachment);
+  // The `files` state follows the attachments another synchronized input sets.
+  const syncFilesFromAttachment = useEffectEvent(() => {
+    if (
+      !_.isUndefined(synchronizedAttachment) &&
+      !_.isEqual(files, synchronizedAttachment)
+    ) {
+      setFiles(synchronizedAttachment);
       setIsOpenAttachments(true);
     }
-  };
-
-  // If the `inputAttachment` prop exists, the `files` state has to follow it.
+  });
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- atom-driven files sync kept per review
-    setFilesFromInputAttachment(synchronizedAttachment);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    syncFilesFromAttachment();
   }, [synchronizedAttachment]);
 
-  useEffect(() => {
+  const submitSynchronizedMessage = useEffectEvent(() => {
     if (!_.isUndefined(submitKey) && (input || !_.isEmpty(files))) {
       onSendMessage(input, _.isEmpty(files) ? undefined : files);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    submitSynchronizedMessage();
   }, [submitKey]);
 
   const handleInputChange = (value: string) => {

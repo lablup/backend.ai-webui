@@ -134,4 +134,31 @@ describe('useLazyPaginatedQuery', () => {
       expect(ids(result.current.paginationData)).toEqual(folders.slice(0, 20)),
     );
   });
+
+  it('keeps the list identity across re-renders with inline accessors', async () => {
+    const { result, rerender, requestedOffsets } = setup(folders);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    const data = result.current.paginationData;
+
+    rerender({ fetchKey: 'first' });
+    rerender({ fetchKey: 'first' });
+
+    expect(result.current.paginationData).toBe(data);
+    expect(requestedOffsets).toEqual([0]);
+  });
+
+  it('requests each page once', async () => {
+    const { result, rerender, requestedOffsets } = setup(folders);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    act(() => result.current.loadNext());
+    await waitFor(() =>
+      expect(ids(result.current.paginationData)).toHaveLength(20),
+    );
+    rerender({ fetchKey: 'second' });
+    await waitFor(() =>
+      expect(ids(result.current.paginationData)).toEqual(folders.slice(0, 10)),
+    );
+
+    expect(requestedOffsets).toEqual([0, 10, 0]);
+  });
 });

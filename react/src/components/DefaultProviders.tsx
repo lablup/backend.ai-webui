@@ -48,6 +48,7 @@ import React, {
   Suspense,
   startTransition,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useState,
 } from 'react';
@@ -176,15 +177,15 @@ export const useCurrentLanguage = () => {
   const [lang, _setLang] = useState<string>(resolveStoredLanguage);
   const { i18n } = useTranslation();
 
-  useEffect(() => {
+  const initializeLanguage = useEffectEvent(() => {
     // TODO: remove this hack to initialize i18next
     const timeoutId = setTimeout(() => i18n?.changeLanguage(lang), 0);
     // For changing locale globally, use dayjs.locale instead of dayjs().locale
     dayjs.locale(lang);
     document.documentElement.lang = lang;
     return () => clearTimeout(timeoutId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  useEffect(() => initializeLanguage(), []);
 
   useEffect(() => {
     const handler = (e: Event) => {

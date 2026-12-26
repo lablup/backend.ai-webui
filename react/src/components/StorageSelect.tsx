@@ -14,7 +14,7 @@ import {
   useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useEffect } from 'react';
+import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type VolumeInfo = {
@@ -82,7 +82,7 @@ const StorageSelect: React.FC<Props> = ({
         ? { onChange: onSearch }
         : { value: searchValue, onChange: onSearch },
     );
-  useEffect(() => {
+  const autoSelectStorageHost = useEffectEvent(() => {
     if (!autoSelectType || !vhostInfo) return; // Return early if vhostInfo is null
     let nextHost = vhostInfo?.default ?? vhostInfo?.allowed[0] ?? '';
     if (autoSelectType === 'usage') {
@@ -99,7 +99,9 @@ const StorageSelect: React.FC<Props> = ({
       id: nextHost,
       ...(vhostInfo?.volume_info?.[nextHost] || {}),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    autoSelectStorageHost();
   }, [vhostInfo]);
   return (
     <BAISelect
