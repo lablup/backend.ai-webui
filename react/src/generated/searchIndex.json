@@ -3499,6 +3499,7 @@
         "chatui.Deployment",
         "chatui.DeploymentModels",
         "chatui.History",
+        "chatui.HistoryCannotBeStored",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",
         "chatui.ScrollToBottom",

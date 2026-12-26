@@ -478,6 +478,7 @@
     "DeploymentModels": "Các mô hình của {{name}}",
     "DropFileHere": "Thả tập tin ở đây",
     "History": "Lịch sử",
+    "HistoryCannotBeStored": "Trình duyệt này không thể lưu lịch sử trò chuyện. Các thay đổi gần đây trong cuộc trò chuyện này sẽ mất sau khi tải lại.",
     "NewChat": "Cuộc trò truyện mới",
     "NoDesiredReplicas": "Số lượng bản sao mong muốn cho triển khai này là 0, do đó không thể phản hồi. Đặt số lượng bản sao mong muốn thành 1 trở lên để sử dụng.",
     "ScrollToBottom": "Cuộn xuống dưới",

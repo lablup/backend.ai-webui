@@ -478,6 +478,7 @@
     "DeploymentModels": "Model {{name}}",
     "DropFileHere": "Lepaskan fail di sini",
     "History": "Sejarah",
+    "HistoryCannotBeStored": "Pelayar ini tidak dapat menyimpan sejarah sembang. Perubahan terkini pada sembang ini akan hilang selepas muat semula.",
     "NewChat": "Sembang Baharu",
     "NoDesiredReplicas": "Bilangan replika yang dikehendaki untuk penggunaan ini ialah 0, jadi ia tidak boleh membalas. Tetapkan bilangan replika yang dikehendaki kepada 1 atau lebih untuk menggunakannya.",
     "ScrollToBottom": "Tatal ke bawah",

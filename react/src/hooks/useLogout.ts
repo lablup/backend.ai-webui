@@ -3,6 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUINavigate } from '.';
+import {
+  getChatHistoryOwner,
+  removeChatTokens,
+} from '../components/Chat/chatHistoryStorage';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -82,6 +86,9 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
+    // Before the request: they go even when the server does not answer.
+    const { _config, user_uuid } = globalThis.backendaiclient;
+    removeChatTokens(getChatHistoryOwner(_config.endpoint, user_uuid));
     await logoutBackendAIClient();
     clearLoginStorage();
 

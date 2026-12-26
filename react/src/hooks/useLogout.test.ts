@@ -248,6 +248,23 @@ describe('performLogoutCleanup (via useLogout)', () => {
     backendaiUtils._deleteRecentProjectGroupInfo = originalFn;
   });
 
+  it('removes the chat tokens before it asks the server to log out', async () => {
+    const key = 'backendaiwebui.cache.chat_tokens.a|b';
+    const { logoutFn } = makeFakeClient();
+    let tokensAtRequest: string | null | undefined;
+    logoutFn.mockImplementation(async () => {
+      tokensAtRequest = sessionStorage.getItem(key);
+    });
+    sessionStorage.setItem(key, '{}');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(tokensAtRequest).toBeNull();
+  });
+
   it('sets INTENTIONAL_LOGOUT_FLAG in sessionStorage after logout', async () => {
     makeFakeClient();
 

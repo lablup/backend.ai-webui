@@ -478,6 +478,7 @@
     "DeploymentModels": "Model dari {{name}}",
     "DropFileHere": "Letakkan file di sini",
     "History": "Sejarah",
+    "HistoryCannotBeStored": "Browser ini tidak dapat menyimpan riwayat obrolan. Perubahan terbaru pada obrolan ini akan hilang setelah memuat ulang.",
     "NewChat": "Obrolan Baru",
     "NoDesiredReplicas": "Jumlah replika yang diinginkan untuk penerapan ini adalah 0, sehingga tidak dapat merespons. Setel jumlah replika yang diinginkan menjadi 1 atau lebih untuk menggunakannya.",
     "ScrollToBottom": "Gulir ke bawah",
