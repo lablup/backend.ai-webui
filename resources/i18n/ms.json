@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Jemputan e-mel menerima kebenaran lekap kongsi folder ({{permission}}). Ia boleh diubah selepas pengguna menerima jemputan.",
       "ErrorMessage": "Mesej Ralat",
       "ExcludedFolders": "Folder berikut yang tidak mempunyai kebenaran untuk memadam akan dikecualikan.",
+      "FailedToCheckPermission": "Kebenaran anda tidak dapat disemak. Sila cuba lagi.",
       "FailedToDeleteFolders": "Gagal memadam folder: {{folderNames}}",
       "FileRenamed": "Fail Dinamakan Semula",
       "FolderCreated": "Folder dibuat",

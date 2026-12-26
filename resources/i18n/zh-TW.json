@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "電子郵件邀請會使用資料夾的共用掛載權限（{{permission}}）。使用者接受後可以變更。",
       "ErrorMessage": "錯誤信息",
       "ExcludedFolders": "下列無刪除權限的資料夾將被排除在外。",
+      "FailedToCheckPermission": "無法檢查您的權限。請再試一次。",
       "FailedToDeleteFolders": "無法刪除資料夾：{{folderNames}}",
       "FileRenamed": "文件重命名",
       "FolderCreated": "文件夾已創建",

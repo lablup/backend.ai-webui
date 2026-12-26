@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "メール招待にはフォルダの共有マウント許可（{{permission}}）が適用されます。ユーザーが承諾した後に変更できます。",
       "ErrorMessage": "エラーメッセージ",
       "ExcludedFolders": "以下の削除権限のないフォルダーは除外されます。",
+      "FailedToCheckPermission": "権限を確認できませんでした。もう一度お試しください。",
       "FailedToDeleteFolders": "次のフォルダの削除に失敗しました: {{folderNames}}",
       "FileRenamed": "ファイルの名前が変更されました",
       "FolderCreated": "作成されたフォルダ",

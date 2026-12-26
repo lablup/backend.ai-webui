@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "An e-mail invite gets the folder's shared mount permission ({{permission}}). It can be changed after the user accepts.",
       "ErrorMessage": "Error Message",
       "ExcludedFolders": "The following folder(s) without delete permission will be excluded.",
+      "FailedToCheckPermission": "Could not check your permission. Please try again.",
       "FailedToDeleteFolders": "Failed to delete folders: {{folderNames}}",
       "FileRenamed": "File renamed",
       "FolderCreated": "Folder created",

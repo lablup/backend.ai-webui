@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Une invitation par e-mail reçoit l'autorisation de montage partagée du dossier ({{permission}}). Elle peut être modifiée après l'acceptation de l'utilisateur.",
       "ErrorMessage": "Message d'erreur",
       "ExcludedFolders": "Les dossiers suivants sans autorisation de suppression seront exclus.",
+      "FailedToCheckPermission": "Impossible de vérifier votre autorisation. Veuillez réessayer.",
       "FailedToDeleteFolders": "Impossible de supprimer les dossiers : {{folderNames}}",
       "FileRenamed": "Fichier renommé",
       "FolderCreated": "Dossier créé",

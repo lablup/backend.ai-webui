@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Zaproszenie e-mailowe otrzymuje udostępnione uprawnienie montowania folderu ({{permission}}). Można je zmienić po zaakceptowaniu przez użytkownika.",
       "ErrorMessage": "Komunikat o błędzie",
       "ExcludedFolders": "Następujące foldery bez uprawnień do usuwania zostaną wykluczone.",
+      "FailedToCheckPermission": "Nie udało się sprawdzić Twoich uprawnień. Spróbuj ponownie.",
       "FailedToDeleteFolders": "Nie udało się usunąć folderów: {{folderNames}}",
       "FileRenamed": "Zmieniono nazwę pliku",
       "FolderCreated": "Utworzono folder",

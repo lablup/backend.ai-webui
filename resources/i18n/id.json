@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Undangan e-mail menerima izin mount berbagi folder ({{permission}}). Izin ini dapat diubah setelah pengguna menerima undangan.",
       "ErrorMessage": "Pesan Galat",
       "ExcludedFolders": "Folder berikut yang tidak memiliki izin hapus akan dikecualikan.",
+      "FailedToCheckPermission": "Izin Anda tidak dapat diperiksa. Silakan coba lagi.",
       "FailedToDeleteFolders": "Gagal menghapus folder: {{folderNames}}",
       "FileRenamed": "File sudah diganti nama",
       "FolderCreated": "Folder dibuat",

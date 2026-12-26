@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "电子邮件邀请将使用文件夹的共享挂载权限（{{permission}}）。用户接受后可以更改。",
       "ErrorMessage": "错误信息",
       "ExcludedFolders": "以下没有删除权限的文件夹将被排除在外。",
+      "FailedToCheckPermission": "无法检查您的权限。请重试。",
       "FailedToDeleteFolders": "无法删除文件夹：{{folderNames}}",
       "FileRenamed": "文件重命名",
       "FolderCreated": "文件夹已创建",

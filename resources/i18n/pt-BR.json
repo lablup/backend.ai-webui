@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Um convite por e-mail recebe a permissão de montagem compartilhada da pasta ({{permission}}). Ela pode ser alterada depois que o usuário aceitar.",
       "ErrorMessage": "Mensagem de erro",
       "ExcludedFolders": "As seguintes pastas sem permissão de exclusão serão excluídas.",
+      "FailedToCheckPermission": "Não foi possível verificar sua permissão. Tente novamente.",
       "FailedToDeleteFolders": "Falha ao excluir pastas: {{folderNames}}",
       "FileRenamed": "Arquivo renomeado",
       "FolderCreated": "Pasta criada",

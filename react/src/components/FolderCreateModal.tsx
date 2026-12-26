@@ -165,22 +165,31 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   // Super-admins are not governed by project roles, so the check is skipped.
   const shouldCheckCreatePermission =
     isSharedTarget && !baiClient?.is_superadmin;
+  // `canCreate: null`: the manager answered the check without a result.
   const [createPermission, setCreatePermission] = useState<{
     projectId: string;
-    canCreate: boolean;
+    canCreate: boolean | null;
   } | null>(null);
+  const [permissionFetchKey, setPermissionFetchKey] = useState(0);
+  const checkedCreatePermission =
+    shouldCheckCreatePermission &&
+    createPermission?.projectId === effectiveProject?.id
+      ? createPermission?.canCreate
+      : undefined;
+  const isCreatePermissionPending =
+    shouldCheckCreatePermission && checkedCreatePermission === undefined;
+  const isCreatePermissionCheckFailed = checkedCreatePermission === null;
   // `undefined` until known, and for targets that need no notice.
   const canCreateInSharedProject: boolean | undefined = !isSharedTarget
     ? undefined
     : !shouldCheckCreatePermission
       ? true
-      : createPermission?.projectId === effectiveProject?.id
-        ? createPermission?.canCreate
-        : undefined;
+      : (checkedCreatePermission ?? undefined);
   // With a target choice, the choice's form item explains visibility instead of the banner.
   const showsSharedBanner =
     canCreateInSharedProject !== undefined && !hasProjectOptions;
-  const hasNotices = showsSharedBanner || !!alertMessage;
+  const hasNotices =
+    showsSharedBanner || isCreatePermissionCheckFailed || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -408,11 +417,14 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         unmountOnClose
         okText={t('data.Create')}
         okButtonProps={{
-          disabled: canCreateInSharedProject === false,
+          disabled:
+            canCreateInSharedProject === false || isCreatePermissionCheckFailed,
+          loading: isCreatePermissionPending,
           'data-testid': 'create-folder-button',
         }}
         confirmLoading={isCreating}
         onOk={async () => {
+          if (shouldCheckCreatePermission && !canCreateInSharedProject) return;
           if (canCreateInSharedProject && !skipSharedFolderConfirm) {
             // Ask only once the form is valid; inline errors show otherwise.
             const isValid = await formRef.current
@@ -457,6 +469,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         {shouldCheckCreatePermission && effectiveProject ? (
           <Suspense fallback={null}>
             <FolderCreatePermissionCheck
+              // Remounted on a retry, so an unchanged answer is reported again.
+              key={permissionFetchKey}
+              fetchKey={permissionFetchKey}
               projectId={effectiveProject.id}
               onResolved={(canCreate) =>
                 setCreatePermission({
@@ -498,6 +513,24 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                         }}
                       />
                     ) : undefined
+                  }
+                />
+              ) : null}
+              {isCreatePermissionCheckFailed ? (
+                <Banner
+                  role="alert"
+                  status="error"
+                  title={t('data.folders.FailedToCheckPermission')}
+                  endContent={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      label={t('button.Retry')}
+                      onClick={() => {
+                        setCreatePermission(null);
+                        setPermissionFetchKey((key) => key + 1);
+                      }}
+                    />
                   }
                 />
               ) : null}
@@ -872,7 +905,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
 interface FolderCreatePermissionCheckProps {
   projectId: string;
-  onResolved: (canCreate: boolean) => void;
+  fetchKey: number;
+  /** `null` when the manager answered without a result. */
+  onResolved: (canCreate: boolean | null) => void;
 }
 
 /** Reports whether the caller may create auto-mounts on the scope. */
@@ -919,7 +954,7 @@ const AutoMountPermissionCheck: React.FC<{
 /** Reports whether the caller holds CREATE on vfolders in the project. */
 const FolderCreatePermissionCheck: React.FC<
   FolderCreatePermissionCheckProps
-> = ({ projectId, onResolved }) => {
+> = ({ projectId, fetchKey, onResolved }) => {
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalPermissionQuery>(
       graphql`
@@ -940,9 +975,15 @@ const FolderCreatePermissionCheck: React.FC<
         }
       `,
       { projectId },
-      { fetchPolicy: 'store-and-network' },
+      {
+        // A retry must not read the empty answer back from the store.
+        fetchPolicy: fetchKey === 0 ? 'store-and-network' : 'network-only',
+        fetchKey,
+      },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const canCreate = myScopePermissions
+    ? _.includes(myScopePermissions.item.permissions, 'CREATE')
+    : null;
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {

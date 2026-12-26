@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Eine E-Mail-Einladung erhält die Freigabe-Mount-Berechtigung des Ordners ({{permission}}). Sie kann geändert werden, nachdem der Benutzer angenommen hat.",
       "ErrorMessage": "Fehlermeldung",
       "ExcludedFolders": "Die folgenden Ordner ohne Löschberechtigung werden ausgeschlossen.",
+      "FailedToCheckPermission": "Ihre Berechtigung konnte nicht überprüft werden. Bitte versuchen Sie es erneut.",
       "FailedToDeleteFolders": "Löschen der Ordner fehlgeschlagen: {{folderNames}}",
       "FileRenamed": "Datei umbenannt",
       "FolderCreated": "Ordner erstellt",

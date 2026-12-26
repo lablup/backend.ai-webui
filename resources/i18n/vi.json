@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Lời mời qua e-mail sẽ nhận quyền gắn kết chia sẻ của thư mục ({{permission}}). Có thể thay đổi sau khi người dùng chấp nhận.",
       "ErrorMessage": "Thông báo lỗi",
       "ExcludedFolders": "Các thư mục sau đây sẽ bị loại trừ vì không có quyền xóa.",
+      "FailedToCheckPermission": "Không thể kiểm tra quyền của bạn. Vui lòng thử lại.",
       "FailedToDeleteFolders": "Không thể xóa các thư mục: {{folderNames}}",
       "FileRenamed": "Tệp được đổi tên",
       "FolderCreated": "Thư mục đã được tạo",

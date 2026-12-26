@@ -1052,6 +1052,7 @@
       "EmailInviteUsesSharedMountPermission": "คำเชิญทางอีเมลจะได้รับสิทธิ์การเมานต์ที่แชร์ของโฟลเดอร์ ({{permission}}) สามารถเปลี่ยนได้หลังจากผู้ใช้ตอบรับ",
       "ErrorMessage": "ข้อความแสดงข้อผิดพลาด",
       "ExcludedFolders": "โฟลเดอร์ต่อไปนี้ที่ไม่มีสิทธิ์ลบจะถูกยกเว้น",
+      "FailedToCheckPermission": "ไม่สามารถตรวจสอบสิทธิ์ของคุณได้ กรุณาลองอีกครั้ง",
       "FailedToDeleteFolders": "ไม่สามารถลบโฟลเดอร์ได้: {{folderNames}}",
       "FileRenamed": "เปลี่ยนชื่อไฟล์แล้ว",
       "FolderCreated": "สร้างโฟลเดอร์แล้ว",

@@ -1055,6 +1055,7 @@
       "EmailInviteUsesSharedMountPermission": "Una invitación por correo electrónico recibe el permiso de montaje compartido de la carpeta ({{permission}}). Puede cambiarse después de que el usuario acepte.",
       "ErrorMessage": "Mensaje de error",
       "ExcludedFolders": "Se excluirán las siguientes carpetas que no tengan permiso de eliminación.",
+      "FailedToCheckPermission": "No se pudo comprobar su permiso. Inténtelo de nuevo.",
       "FailedToDeleteFolders": "No se pudieron eliminar las carpetas: {{folderNames}}",
       "FileRenamed": "Archivo renombrado",
       "FolderCreated": "Carpeta creada",
