@@ -54,7 +54,7 @@ export interface SearchHit extends SearchableItem<SearchHitAuxiliaryData> {
   keywords: Array<string>;
   /** Page/item body keys — resolved only while ranking, never displayed. */
   bodyKeys: Array<string>;
-  /** The tab this hit addresses, for the `TAB_GATES` override map. */
+  /** The tab this hit addresses or sits in, for the `TAB_GATES` override map. */
   tab?: { param: string; key: string };
   /** Actions declare their own runtime gate. */
   gate?: (ctx: SearchContext) => boolean;
@@ -88,7 +88,8 @@ export interface SearchContext {
   config: SearchConfigFlags;
   /** Menu keys `useWebUIMenuItems()` emitted. */
   visibleMenuKeys: ReadonlySet<string>;
-  /** Subset disabled by the `inactiveList` setting — hidden from search. */
+  /** Disabled by the `inactiveList` setting — hidden from search. Includes
+   * `settings`, which disables a tab rather than a menu entry. */
   disabledMenuKeys: ReadonlySet<string>;
   /** The `blockList` setting: removed from the menu outright, so a whitelisted
    * page has to be checked against it separately. */

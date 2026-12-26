@@ -116,19 +116,6 @@ const tabOf = (
 ): SearchIndexTab | undefined =>
   tabKey ? _.find(entry.tabs, (tab) => tab.key === tabKey) : undefined;
 
-const tabLabelKeyOf = (
-  entry: SearchIndexEntry,
-  tabKey: string | undefined,
-): string | undefined => tabOf(entry, tabKey)?.labelKey;
-
-const tabTargetSearchOf = (
-  entry: SearchIndexEntry,
-  tabKey: string | undefined,
-): Record<string, string> => {
-  const tab = tabOf(entry, tabKey);
-  return tab ? { [tab.param]: tab.key } : {};
-};
-
 const makeTabHit = (
   entry: SearchIndexEntry,
   tab: SearchIndexTab,
@@ -139,6 +126,8 @@ const makeTabHit = (
   // Params the extractor found without a `label:` sibling (`type`,
   // `statusCategory`, `mode`) have no text to show or search.
   if (!tab.labelKey) return null;
+  // The page's own default tab: the page hit already lands on it.
+  if (tab.labelKey === entry.labelKey) return null;
   return {
     ...base,
     id: `tab:${entry.path}?${tab.param}=${tab.key}`,
@@ -160,28 +149,31 @@ const makeSettingHit = (
   base: Pick<SearchHit, 'menuKey' | 'scope' | 'group'>,
   path: string,
   t: HitTranslator,
-): SearchHit => ({
-  ...base,
-  id: `setting:${entry.path}#${setting.key}`,
-  kind: 'settingItem',
-  label: t(setting.key),
-  labelKey: setting.key,
-  breadcrumbKeys: _.compact([
-    entry.labelKey,
-    tabLabelKeyOf(entry, setting.tab),
-    setting.groupKey,
-  ]),
-  target: {
-    path,
-    search: {
-      ...tabTargetSearchOf(entry, setting.tab),
-      setting: setting.key,
+): SearchHit => {
+  const tab = tabOf(entry, setting.tab);
+  return {
+    ...base,
+    id: `setting:${entry.path}#${setting.key}`,
+    kind: 'settingItem',
+    label: t(setting.key),
+    labelKey: setting.key,
+    // A default tab named after its page is one crumb, not two.
+    breadcrumbKeys: _.uniq(
+      _.compact([entry.labelKey, tab?.labelKey, setting.groupKey]),
+    ),
+    target: {
+      path,
+      search: {
+        ...(tab && { [tab.param]: tab.key }),
+        setting: setting.key,
+      },
     },
-  },
-  keywords: _.compact([setting.testId, setting.groupId]),
-  bodyKeys: setting.descriptionKeys,
-  auxiliaryData: { group: base.group },
-});
+    keywords: _.compact([setting.testId, setting.groupId]),
+    bodyKeys: setting.descriptionKeys,
+    tab: tab && { param: tab.param, key: tab.key },
+    auxiliaryData: { group: base.group },
+  };
+};
 
 /**
  * Trailing marker of a page row. The admin twins of a project page

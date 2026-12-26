@@ -769,5 +769,6 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     isCurrentPageBlocked,
     isPluginLoaded,
     blockList,
+    inactiveList,
   };
 };

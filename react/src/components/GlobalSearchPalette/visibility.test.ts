@@ -157,7 +157,41 @@ describe('isHitVisible', () => {
     expect(
       isHitVisible(hitById('tab:/admin/environment?tab=image'), makeCtx()),
     ).toBe(true);
-    expect(_.size(TAB_GATES)).toBe(1);
+    expect(_.size(TAB_GATES)).toBe(2);
+  });
+
+  it.each([
+    'tab:/admin/system-settings?tab=configurations',
+    'setting:/admin/system-settings#settings.Scheduler',
+  ])('gates %s on superadmin and the `settings` menu key', (id) => {
+    const hit = hitById(id);
+    const superadmin = (overrides: Partial<SearchContext> = {}) =>
+      makeCtx({ isSuperAdmin: true, ...overrides });
+    expect(isHitVisible(hit, makeCtx())).toBe(false);
+    expect(isHitVisible(hit, superadmin())).toBe(true);
+    expect(
+      isHitVisible(hit, superadmin({ blockedMenuKeys: new Set(['settings']) })),
+    ).toBe(false);
+    expect(
+      isHitVisible(
+        hit,
+        superadmin({ disabledMenuKeys: new Set(['settings']) }),
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps the setting of the other System Settings tab when `settings` is blocked', () => {
+    expect(
+      isHitVisible(
+        hitById(
+          'setting:/admin/system-settings#maintenance.SystemAnnouncement',
+        ),
+        makeCtx({
+          isSuperAdmin: true,
+          blockedMenuKeys: new Set(['settings']),
+        }),
+      ),
+    ).toBe(true);
   });
 
   it('lets actions bring their own gate', () => {

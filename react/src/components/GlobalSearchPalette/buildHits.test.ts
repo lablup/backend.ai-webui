@@ -44,11 +44,15 @@ describe('buildHits', () => {
     expect(_.uniq(_.map(pages, 'id'))).toHaveLength(pages.length);
   });
 
-  it('emits a tab hit only for tabs the extractor could label', () => {
+  it('emits a tab hit only for labelled tabs that do not repeat the page', () => {
     const tabs = _.filter(build(), (hit) => hit.kind === 'tab');
     const labelledTabs = _.sumBy(
       indexedEntries,
-      (entry) => _.filter(entry.tabs, (tab) => !!tab.labelKey).length,
+      (entry) =>
+        _.filter(
+          entry.tabs,
+          (tab) => !!tab.labelKey && tab.labelKey !== entry.labelKey,
+        ).length,
     );
     expect(tabs).toHaveLength(labelledTabs);
     expect(labelledTabs).toBeGreaterThanOrEqual(24);
@@ -142,6 +146,28 @@ describe('buildHits', () => {
       'userSettings.Preferences',
     ]);
     expect(hit?.bodyKeys).toContain('userSettings.DescMyKeypairInfo');
+  });
+
+  it('lists System Settings once and tags its Configurations items with their tab', () => {
+    const hits = _.filter(build(), { menuKey: 'system-settings' });
+    expect(
+      _.map(_.filter(hits, { labelKey: 'webui.menu.SystemSettings' }), 'kind'),
+    ).toEqual(['page']);
+    expect(_.find(hits, { labelKey: 'settings.Scheduler' })?.tab).toEqual({
+      param: 'tab',
+      key: 'configurations',
+    });
+    const announcement = _.find(hits, {
+      labelKey: 'maintenance.SystemAnnouncement',
+    });
+    expect(announcement?.target?.search).toEqual({
+      tab: 'settings',
+      setting: 'maintenance.SystemAnnouncement',
+    });
+    expect(announcement?.breadcrumbKeys).toEqual([
+      'webui.menu.SystemSettings',
+      'maintenance.Announcement',
+    ]);
   });
 
   it('carries the group on auxiliaryData so Astryx can auto-group', () => {
