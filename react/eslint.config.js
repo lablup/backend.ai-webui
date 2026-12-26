@@ -398,8 +398,8 @@ export default [
 
   {
     // Allowlist for the raw `useSetCurrentProject` setter (FR-3428):
-    //  - useCurrentProject.tsx / useRouteScope.ts — the setter's home module
-    //    and the `useSwitchProject` implementation.
+    //  - useCurrentProject.tsx (and its test) / useRouteScope.ts — the
+    //    setter's home module and the `useSwitchProject` implementation.
     //  - ProjectScopeLayout.tsx — the URL→atom sync layer that converges the
     //    atom to the `:projectName` URL segment.
     //  - WebUIHeaderProjectSelect.tsx — the admin-mode-exit confirm flow, which
@@ -408,6 +408,7 @@ export default [
     //    skip mounting it entirely on project-agnostic routes.
     files: [
       'src/hooks/useCurrentProject.tsx',
+      'src/hooks/useCurrentProject.test.tsx',
       'src/hooks/useRouteScope.ts',
       'src/components/MainLayout/ProjectScopeLayout.tsx',
       'src/components/MainLayout/WebUIHeaderProjectSelect.tsx',
