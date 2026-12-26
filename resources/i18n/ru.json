@@ -1358,6 +1358,22 @@
       "SuccessfulRequestsPerSecond": "Успешных запросов в секунду",
       "Waiting": "Ожидают"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "На основе пресета ‘{{name}}’",
+      "BasedOnUnnamedPreset": "На основе пресета",
+      "ContainersPerReplica": "{{containerCount}} контейнеров на реплику (размер кластера)",
+      "CurrentRevisionNumber": "Текущая Revision #{{revisionNumber}}",
+      "EditAll": "Редактировать всё",
+      "EditGroup": "Редактировать: {{group}}",
+      "EnvironmentAndResources": "Среда и ресурсы",
+      "HealthCheckAndAdvanced": "Проверка работоспособности и расширенные",
+      "NoMatchingSettings": "Нет настроек, подходящих под «{{keyword}}»",
+      "SearchSettings": "Поиск по настройкам",
+      "SetDirectly": "Задана напрямую (расширенный режим)",
+      "SettingsSource": "Источник настроек",
+      "SettingsSourceTooltip": "Пресет, из которого создана revision, под его текущим именем. «Задана напрямую» означает, что пресет не привязан: revision создана в расширенном режиме, или её пресет позже удалён.",
+      "TotalForReplicas": "Всего для желаемых реплик ({{replicaCount}})"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Применить другую ревизию",
       "ApplyAnotherRevisionDescription": "Ревизия #{{revisionNumber}} уже применена. Выберите другую в истории ревизий.",

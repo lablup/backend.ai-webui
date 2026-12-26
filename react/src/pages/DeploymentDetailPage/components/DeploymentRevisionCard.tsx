@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
@@ -18,6 +19,10 @@ interface DeploymentRevisionCardProps {
   deploymentFrgmt: DeploymentRevisionCard_deployment$key | null;
   revisionFetchKey: string;
   onAddRevision: () => void;
+  /** Opens the revision editor from a revision (the current one's Edit actions). */
+  onEditRevision: (
+    source: DeploymentAddRevisionModal_revisionSource$key,
+  ) => void;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
   /**
    * Why "Add Revision" is unavailable, decided by the page. The reason IS the
@@ -36,6 +41,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
   deploymentFrgmt,
   revisionFetchKey,
   onAddRevision,
+  onEditRevision,
   revisionCardRef,
   addRevisionDisabledReason,
 }) => {
@@ -113,7 +119,11 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       }
     >
       {activeRevisionTab === 'currentRevision' && (
-        <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
+        <DeploymentCurrentRevisionTab
+          deploymentFrgmt={deployment}
+          editDisabledReason={addRevisionDisabledReason}
+          onEditRevision={onEditRevision}
+        />
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
         <ErrorBoundary

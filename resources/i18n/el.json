@@ -1358,6 +1358,22 @@
       "SuccessfulRequestsPerSecond": "Επιτυχή αιτήματα ανά δευτερόλεπτο",
       "Waiting": "Σε αναμονή"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Βάσει του προκαθορισμένου ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Βάσει προκαθορισμένου",
+      "ContainersPerReplica": "{{containerCount}} containers ανά αντίγραφο (μέγεθος συμπλέγματος)",
+      "CurrentRevisionNumber": "Τρέχουσα Revision #{{revisionNumber}}",
+      "EditAll": "Επεξεργασία όλων",
+      "EditGroup": "Επεξεργασία: {{group}}",
+      "EnvironmentAndResources": "Περιβάλλον & Πόροι",
+      "HealthCheckAndAdvanced": "Έλεγχος υγείας & Σύνθετες",
+      "NoMatchingSettings": "Καμία ρύθμιση δεν ταιριάζει με «{{keyword}}»",
+      "SearchSettings": "Αναζήτηση ρυθμίσεων",
+      "SetDirectly": "Ορίστηκε απευθείας (σύνθετη)",
+      "SettingsSource": "Προέλευση ρυθμίσεων",
+      "SettingsSourceTooltip": "Το προκαθορισμένο από το οποίο δημιουργήθηκε η revision, με το τρέχον όνομά του. «Ορίστηκε απευθείας» σημαίνει ότι δεν συνδέεται κανένα προκαθορισμένο: η revision δημιουργήθηκε στη Σύνθετη Λειτουργία ή το προκαθορισμένο της έχει διαγραφεί στο μεταξύ.",
+      "TotalForReplicas": "Σύνολο για τα επιθυμητά αντίγραφα ({{replicaCount}})"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Εφαρμογή άλλης αναθεώρησης",
       "ApplyAnotherRevisionDescription": "Η αναθεώρηση #{{revisionNumber}} έχει ήδη εφαρμοστεί. Επιλέξτε άλλη από το ιστορικό αναθεωρήσεων.",

@@ -1358,6 +1358,22 @@
       "SuccessfulRequestsPerSecond": "Successful requests per second",
       "Waiting": "Waiting"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Based on preset ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Based on a preset",
+      "ContainersPerReplica": "{{containerCount}} containers per replica (cluster size)",
+      "CurrentRevisionNumber": "Current revision #{{revisionNumber}}",
+      "EditAll": "Edit All",
+      "EditGroup": "Edit {{group}}",
+      "EnvironmentAndResources": "Environment & Resources",
+      "HealthCheckAndAdvanced": "Health Check & Advanced",
+      "NoMatchingSettings": "No settings match “{{keyword}}”",
+      "SearchSettings": "Search settings",
+      "SetDirectly": "Set directly (advanced)",
+      "SettingsSource": "Settings Source",
+      "SettingsSourceTooltip": "The preset the revision was created from, under its current name. “Set directly” means no preset is linked: the revision was made in Advanced Mode, or its preset has since been deleted.",
+      "TotalForReplicas": "Total for desired replicas ({{replicaCount}})"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Apply another revision",
       "ApplyAnotherRevisionDescription": "Revision #{{revisionNumber}} is already applied. Pick another one from the revision history.",

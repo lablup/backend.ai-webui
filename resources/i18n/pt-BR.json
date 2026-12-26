@@ -1358,6 +1358,22 @@
       "SuccessfulRequestsPerSecond": "Solicitações bem-sucedidas por segundo",
       "Waiting": "Em espera"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Baseada no preset ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Baseada em um preset",
+      "ContainersPerReplica": "{{containerCount}} contêineres por réplica (tamanho do cluster)",
+      "CurrentRevisionNumber": "Revision atual #{{revisionNumber}}",
+      "EditAll": "Editar tudo",
+      "EditGroup": "Editar {{group}}",
+      "EnvironmentAndResources": "Ambiente e recursos",
+      "HealthCheckAndAdvanced": "Verificação de integridade e avançado",
+      "NoMatchingSettings": "Nenhuma configuração corresponde a “{{keyword}}”",
+      "SearchSettings": "Pesquisar configurações",
+      "SetDirectly": "Definida diretamente (avançado)",
+      "SettingsSource": "Origem das configurações",
+      "SettingsSourceTooltip": "O preset a partir do qual a revision foi criada, com o nome atual. “Definida diretamente” significa que nenhum preset está vinculado: a revision foi criada no Modo Avançado ou o preset dela foi excluído depois.",
+      "TotalForReplicas": "Total para as réplicas desejadas ({{replicaCount}})"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Aplicar outra revisão",
       "ApplyAnotherRevisionDescription": "A revisão #{{revisionNumber}} já está aplicada. Escolha outra no histórico de revisões.",
