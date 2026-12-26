@@ -151,11 +151,15 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
               </BAIMetadataListItem>
               {isLabelable && (
                 <BAIMetadataListItem label={t('entityLabel.Labels')}>
-                  <BAIEntityLabelTargetCell
-                    entityType="role_preset"
-                    entityId={rolePreset.entityId}
-                    name={rolePreset.name}
-                  />
+                  <Suspense
+                    fallback={<BAISkeleton variant="input" size="small" />}
+                  >
+                    <BAIEntityLabelTargetCell
+                      entityType="role_preset"
+                      entityId={rolePreset.entityId}
+                      name={rolePreset.name}
+                    />
+                  </Suspense>
                 </BAIMetadataListItem>
               )}
             </BAIMetadataList>

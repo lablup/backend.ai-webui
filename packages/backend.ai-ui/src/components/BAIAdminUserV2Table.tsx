@@ -4,6 +4,7 @@ import {
   BAIEntityLabelTargetCell,
   BAIFlex,
   BAIQuestionIconWithTooltip,
+  BAISkeleton,
   BAITable,
   BAITableProps,
   BAITokenList,
@@ -20,7 +21,7 @@ import type {
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export type UserV2InList = NonNullable<
@@ -384,12 +385,14 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         title: t('comp:BAIEntityLabelTokens.Labels'),
         render: (__, record) =>
           record.entityId ? (
-            <BAIEntityLabelTargetCell
-              entityType="user"
-              entityId={record.entityId}
-              name={record.basicInfo?.email ?? undefined}
-              onLabelClick={onLabelClick}
-            />
+            <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+              <BAIEntityLabelTargetCell
+                entityType="user"
+                entityId={record.entityId}
+                name={record.basicInfo?.email ?? undefined}
+                onLabelClick={onLabelClick}
+              />
+            </Suspense>
           ) : (
             '-'
           ),

@@ -29,6 +29,11 @@ export const docs = {
           'Pass the entity’s `entityId` (its UUID), never the Relay global id.',
       },
       {
+        guidance: true,
+        description:
+          'It suspends while the labels load: wrap each use in `<Suspense fallback={<BAISkeleton variant="input" size="small" />}>`, one boundary per row in a table. A failed query shows `-` in its place.',
+      },
+      {
         guidance: false,
         description:
           'Do not use it where the parent fragment already selects `entityLabels` — spread the fragments there and render BAIEntityLabelCell directly.',

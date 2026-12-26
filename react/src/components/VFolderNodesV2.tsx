@@ -34,6 +34,7 @@ import QuotaPerStorageVolumePanelCard, {
 } from './QuotaPerStorageVolumePanelCard';
 import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModalV2';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
+import VFolderHostQuotaTrigger from './VFolderHostQuotaTrigger';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
@@ -42,7 +43,6 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
   BAIFlex,
@@ -389,59 +389,6 @@ const VFolderHostCell: React.FC<VFolderHostCellProps> = ({ host }) => {
     </HStack>
   );
 };
-
-// Column-header affordance that opens `QuotaPerStorageVolumePanelCard` in a
-// modal, pre-selected on a quota-supporting host so the empty "does not
-// support" state is not the first thing users see. Renders nothing when no
-// volume reports `quota` in its capabilities — removing the modal entry
-// point entirely rather than opening a dialog with no useful content.
-//
-// The trigger (icon) lives inside the column `title`, but the Modal is
-// hoisted to the table-level so React synthetic events from inside the
-// Modal do not bubble up through the React tree to the `<th>` and trigger
-// column sorting (Portal nodes still bubble through the React tree).
-interface HostQuotaTriggerProps {
-  onOpen: () => void;
-}
-
-const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
-  const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
-
-  const { data: vhostInfo } = useSuspenseTanQuery<{
-    volume_info?: Record<string, Omit<VolumeInfo, 'id'>>;
-  } | null>({
-    queryKey: ['vhostInfo'],
-    queryFn: () => baiClient.vfolder.list_hosts(),
-  });
-
-  const hasQuotaSupportedHost = _.some(
-    _.values(vhostInfo?.volume_info ?? {}),
-    (info) => _.includes(info?.capabilities, 'quota'),
-  );
-  if (!hasQuotaSupportedHost) return null;
-
-  return (
-    <BAIAlertIconWithTooltip
-      title={t('data.QuotaPerStorageVolume')}
-      iconProps={{
-        size: 14,
-        onClick: (e) => {
-          e.stopPropagation();
-          onOpen();
-        },
-        style: { cursor: 'pointer' },
-      }}
-    />
-  );
-};
-
-const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={null}>
-    <HostQuotaTriggerInner {...props} />
-  </Suspense>
-);
 
 const HostQuotaModalContent: React.FC = () => {
   const baiClient = useSuspendedBackendaiClient();
@@ -840,9 +787,11 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             title: (
               <HStack gap={2} align="center">
                 {t('data.Host')}
-                <HostQuotaTrigger
-                  onOpen={() => setIsHostQuotaModalOpen(true)}
-                />
+                <Suspense fallback={null}>
+                  <VFolderHostQuotaTrigger
+                    onOpen={() => setIsHostQuotaModalOpen(true)}
+                  />
+                </Suspense>
               </HStack>
             ),
             dataIndex: 'host',
@@ -1056,6 +1005,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             </BAIUnmountAfterClose>
           )}
       </Suspense>
+      {/* Outside the column title: events from a portal still bubble through the React tree to the sorting header. */}
       <HostQuotaModal
         open={isHostQuotaModalOpen}
         onCancel={() => setIsHostQuotaModalOpen(false)}

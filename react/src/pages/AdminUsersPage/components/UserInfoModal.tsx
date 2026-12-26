@@ -16,10 +16,11 @@ import {
   BAIModal,
   BAIModalProps,
   useIsLabelableEntityType,
+  BAISkeleton,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -139,11 +140,13 @@ const UserInfoModal: React.FC<Props> = ({
         )}
         {isLabelable && user && (
           <BAIMetadataListItem label={t('entityLabel.Labels')}>
-            <BAIEntityLabelTargetCell
-              entityType="user"
-              entityId={user.entityId}
-              name={user.basicInfo.email}
-            />
+            <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+              <BAIEntityLabelTargetCell
+                entityType="user"
+                entityId={user.entityId}
+                name={user.basicInfo.email}
+              />
+            </Suspense>
           </BAIMetadataListItem>
         )}
       </BAIMetadataList>

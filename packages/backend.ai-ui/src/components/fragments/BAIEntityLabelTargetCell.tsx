@@ -1,11 +1,10 @@
 import { BAIEntityLabelTargetCellQuery } from '../../__generated__/BAIEntityLabelTargetCellQuery.graphql';
 import type { BAILabelableEntityType } from '../../hooks/useLabelableEntityTypes';
-import BAISkeleton from '../BAISkeleton';
 import BAIEntityLabelCell, {
   type BAIEntityLabelCellProps,
 } from './BAIEntityLabelCell';
 import BAIEntityLabelSettingModal from './BAIEntityLabelSettingModal';
-import { Suspense, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -78,12 +77,11 @@ const BAIEntityLabelTargetCellContent = ({
 /**
  * A Labels row for a detail surface whose entity type carries no `entityLabels`
  * field: loads the labels by entity target and refreshes them after an edit.
+ * It suspends; a failed query shows `-` in its place.
  */
 const BAIEntityLabelTargetCell = (props: BAIEntityLabelTargetCellProps) => (
   <ErrorBoundary fallback={<>-</>}>
-    <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
-      <BAIEntityLabelTargetCellContent {...props} />
-    </Suspense>
+    <BAIEntityLabelTargetCellContent {...props} />
   </ErrorBoundary>
 );
 

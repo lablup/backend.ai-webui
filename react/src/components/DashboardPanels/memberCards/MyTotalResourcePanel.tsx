@@ -36,12 +36,14 @@ const StatisticsWithMemoryInUse: React.FC<{
           ? (resourceType) => {
               const metricName = metricOf(resourceType);
               return metricName && reported.has(metricName) ? (
-                <MemoryInUseNote
-                  metricName={metricName}
-                  userId={userInfo.uuid}
-                  fetchKey={fetchKey}
-                  refreshedAt={refreshedAt}
-                />
+                <Suspense fallback={null}>
+                  <MemoryInUseNote
+                    metricName={metricName}
+                    userId={userInfo.uuid}
+                    fetchKey={fetchKey}
+                    refreshedAt={refreshedAt}
+                  />
+                </Suspense>
               ) : null;
             }
           : undefined
@@ -69,7 +71,7 @@ const MyTotalResourcePanel: React.FC<PanelComponentProps> = ({
         !projectId ? (
           <NoProjectText />
         ) : (
-          // Until the metric names arrive, or if they fail, the statistics show without the lines.
+          // Until the metric names arrive, or if they or a line's query fail, the statistics show without the lines.
           <ErrorBoundary
             resetKeys={[key]}
             fallbackRender={() => (

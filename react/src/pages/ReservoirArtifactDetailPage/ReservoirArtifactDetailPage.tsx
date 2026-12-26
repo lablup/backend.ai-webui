@@ -49,13 +49,14 @@ import {
   INITIAL_FETCH_KEY,
   useIsLabelableEntityType,
   useUpdatableState,
+  BAISkeleton,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useState, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
@@ -426,11 +427,13 @@ const ReservoirArtifactDetailPage = () => {
           </BAIMetadataListItem>
           {isLabelable && artifact && (
             <BAIMetadataListItem label={t('entityLabel.Labels')}>
-              <BAIEntityLabelTargetCell
-                entityType="artifact"
-                entityId={artifact.entityId}
-                name={artifact.name}
-              />
+              <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+                <BAIEntityLabelTargetCell
+                  entityType="artifact"
+                  entityId={artifact.entityId}
+                  name={artifact.name}
+                />
+              </Suspense>
             </BAIMetadataListItem>
           )}
         </BAIMetadataList>
