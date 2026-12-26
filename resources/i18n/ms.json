@@ -991,7 +991,6 @@
     "Invited": "dijemput",
     "InvitedFolder": "Dijemput",
     "InvitedFolders": "Folder yang dijemput",
-    "InvitedFoldersTooltip": "Klik untuk menyemak jemputan {{count}} (s)",
     "ModelStore": "Kedai Model",
     "Models": "Model",
     "MyFolders": "Folder saya",
@@ -999,7 +998,6 @@
     "Permission": "Kebenaran",
     "Pipeline": "Folder Saluran Paip",
     "Project": "Projek",
-    "ProjectFolders": "Folder Projek",
     "ProjectScopeHelpCurrent": "Hanya folder projek semasa dan folder yang dikongsi dengannya dipaparkan.",
     "ProjectScopeHelpPersonal": "Hanya folder projek peribadi anda dan folder yang dikongsi oleh orang lain dengan anda dipaparkan.",
     "QuotaPerStorageVolume": "Kuota setiap volum storan",
@@ -2239,16 +2237,11 @@
     "Version": "Versi"
   },
   "notification": {
-    "AllStepsCompleted": "Semua langkah selesai",
-    "Cancelled": "Dibatalkan",
     "ClearNotifications": "Kosongkan Pemberitahuan",
     "NoNotification": "Tiada Pemberitahuan.",
     "Notifications": "Pemberitahuan",
     "SeeDetail": "Lihat Perincian",
     "SeeSummary": "Sembunyikan Perincian",
-    "StepFailed": "Langkah gagal",
-    "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Tindakan diperlukan",
     "SuccessfullyUpdated": "Berjaya Dikemas kini"
   },
   "project": {

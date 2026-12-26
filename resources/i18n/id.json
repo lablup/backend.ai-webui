@@ -991,7 +991,6 @@
     "Invited": "diundang",
     "InvitedFolder": "Diundang",
     "InvitedFolders": "Folder yang diundang",
-    "InvitedFoldersTooltip": "Klik untuk memeriksa {{count}} undangan yang tertunda",
     "ModelStore": "Toko Model",
     "Models": "Model",
     "MyFolders": "Folder saya",
@@ -999,7 +998,6 @@
     "Permission": "Izin",
     "Pipeline": "Folder Pipa",
     "Project": "Proyek",
-    "ProjectFolders": "Folder Proyek",
     "ProjectScopeHelpCurrent": "Hanya folder proyek saat ini dan folder yang dibagikan dengannya yang ditampilkan.",
     "ProjectScopeHelpPersonal": "Hanya folder proyek pribadi Anda dan folder yang dibagikan orang lain kepada Anda yang ditampilkan.",
     "QuotaPerStorageVolume": "Kuota per volume penyimpanan",
@@ -2239,16 +2237,11 @@
     "Version": "Versi: kapan"
   },
   "notification": {
-    "AllStepsCompleted": "Semua langkah selesai",
-    "Cancelled": "Dibatalkan",
     "ClearNotifications": "Hapus Notifikasi",
     "NoNotification": "Tidak Ada Pemberitahuan.",
     "Notifications": "Pemberitahuan",
     "SeeDetail": "Lihat Detail",
     "SeeSummary": "Sembunyikan Detail",
-    "StepFailed": "Langkah gagal",
-    "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Tindakan diperlukan",
     "SuccessfullyUpdated": "Berhasil Diperbarui"
   },
   "project": {

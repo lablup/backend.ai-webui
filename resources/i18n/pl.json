@@ -991,7 +991,6 @@
     "Invited": "zaproszony",
     "InvitedFolder": "Zaproszony",
     "InvitedFolders": "Zaproszone foldery",
-    "InvitedFoldersTooltip": "Kliknij, aby sprawdzić oczekujące zaproszenia ({{count}})",
     "ModelStore": "Sklep modelarski",
     "Models": "Modele",
     "MyFolders": "Moje foldery",
@@ -999,7 +998,6 @@
     "Permission": "Pozwolenie",
     "Pipeline": "Foldery rurociągów",
     "Project": "Projekt",
-    "ProjectFolders": "Foldery projektu",
     "ProjectScopeHelpCurrent": "Wyświetlane są tylko foldery bieżącego projektu i foldery mu udostępnione.",
     "ProjectScopeHelpPersonal": "Wyświetlane są tylko foldery Twojego projektu osobistego i foldery udostępnione Ci przez innych.",
     "QuotaPerStorageVolume": "Limit na wolumin pamięci masowej",
@@ -2239,16 +2237,11 @@
     "Version": "Wersja"
   },
   "notification": {
-    "AllStepsCompleted": "Wszystkie kroki zakończone",
-    "Cancelled": "Anulowano",
     "ClearNotifications": "Wyczyść powiadomienia",
     "NoNotification": "Brak powiadomienia.",
     "Notifications": "Powiadomienia",
     "SeeDetail": "Zobacz szczegóły",
     "SeeSummary": "Ukryj szczegóły",
-    "StepFailed": "Krok nie powiódł się",
-    "StepProgress": "Krok {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Wymagane działanie",
     "SuccessfullyUpdated": "Pomyślnie zaktualizowano"
   },
   "project": {

@@ -991,7 +991,6 @@
     "Invited": "convidamos",
     "InvitedFolder": "Convidado",
     "InvitedFolders": "Pastas convidadas",
-    "InvitedFoldersTooltip": "Clique para verificar {{count}} convite(s) pendente(s)",
     "ModelStore": "Loja de modelos",
     "Models": "Modelos",
     "MyFolders": "Minhas pastas",
@@ -999,7 +998,6 @@
     "Permission": "Permissão",
     "Pipeline": "Pastas de pipelines",
     "Project": "Projeto",
-    "ProjectFolders": "Pastas de projeto",
     "ProjectScopeHelpCurrent": "Apenas as pastas do projeto atual e as pastas partilhadas com ele são apresentadas.",
     "ProjectScopeHelpPersonal": "Apenas as pastas do seu projeto pessoal e as pastas que outros partilharam consigo são apresentadas.",
     "QuotaPerStorageVolume": "Quota por volume de armazenamento",
@@ -2239,16 +2237,11 @@
     "Version": "Versão"
   },
   "notification": {
-    "AllStepsCompleted": "Todas as etapas concluídas",
-    "Cancelled": "Cancelado",
     "ClearNotifications": "Limpar notificações",
     "NoNotification": "Nenhuma notificação.",
     "Notifications": "Notificações",
     "SeeDetail": "Ver detalhes",
     "SeeSummary": "Ocultar detalhes",
-    "StepFailed": "Etapa falhou",
-    "StepProgress": "Etapa {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Ação necessária",
     "SuccessfullyUpdated": "Atualizado com sucesso"
   },
   "project": {

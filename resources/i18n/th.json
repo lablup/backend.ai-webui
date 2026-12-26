@@ -988,7 +988,6 @@
     "Invited": "เชิญแล้ว",
     "InvitedFolder": "ได้รับเชิญ",
     "InvitedFolders": "โฟลเดอร์ที่ได้รับเชิญ",
-    "InvitedFoldersTooltip": "คลิกเพื่อตรวจสอบคำเชิญที่รอดำเนินการ {{count}} รายการ",
     "ModelStore": "คลังโมเดล",
     "Models": "โมเดล",
     "MyFolders": "โฟลเดอร์ของฉัน",
@@ -996,7 +995,6 @@
     "Permission": "สิทธิ์",
     "Pipeline": "โฟลเดอร์ไปป์ไลน์",
     "Project": "โครงการ",
-    "ProjectFolders": "โฟลเดอร์โครงการ",
     "ProjectScopeHelpCurrent": "แสดงเฉพาะโฟลเดอร์ของโปรเจกต์ปัจจุบันและโฟลเดอร์ที่แชร์กับโปรเจกต์นี้",
     "ProjectScopeHelpPersonal": "แสดงเฉพาะโฟลเดอร์ของโปรเจกต์ส่วนตัวและโฟลเดอร์ที่ผู้อื่นแชร์ให้คุณ",
     "QuotaPerStorageVolume": "โควตาต่อปริมาณการจัดเก็บ",
@@ -2230,16 +2228,11 @@
     "Version": "เวอร์ชัน"
   },
   "notification": {
-    "AllStepsCompleted": "ขั้นตอนทั้งหมดเสร็จสมบูรณ์",
-    "Cancelled": "ยกเลิกแล้ว",
     "ClearNotifications": "ล้างการแจ้งเตือน",
     "NoNotification": "ไม่มีการแจ้งเตือน",
     "Notifications": "การแจ้งเตือน",
     "SeeDetail": "ดูรายละเอียด",
     "SeeSummary": "ซ่อนรายละเอียด",
-    "StepFailed": "ขั้นตอนล้มเหลว",
-    "StepProgress": "ขั้นตอน {{current}}/{{total}}: {{label}}",
-    "StepWarning": "ต้องดำเนินการ",
     "SuccessfullyUpdated": "อัปเดตสำเร็จแล้ว"
   },
   "project": {

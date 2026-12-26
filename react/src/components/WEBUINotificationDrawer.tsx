@@ -5,7 +5,6 @@
 import { useWebUINavigate } from '../hooks';
 import { useBAINotificationState } from '../hooks/useBAINotification';
 import BAIGeneralNotificationItem from './BAIGeneralNotificationItem';
-import BAIMultiStepNotificationItem from './BAIMultiStepNotificationItem';
 import BAINodeNotificationItem from './BAINodeNotificationItem';
 import { DRAWER_WIDTH } from './WEBUINotificationDrawer.constants';
 import './WEBUINotificationDrawer.css';
@@ -147,14 +146,6 @@ const WEBUINotificationDrawer: React.FC<Props> = ({
                   key={item.key}
                   notification={item}
                   nodeFrgmt={item.nodeFrgmt || null}
-                  showDate
-                />
-              ) : item.multiStep ? (
-                <BAIMultiStepNotificationItem
-                  key={item.key}
-                  notification={item}
-                  onRetry={item.onRetry ?? undefined}
-                  onCancel={item.onCancel ?? undefined}
                   showDate
                 />
               ) : (

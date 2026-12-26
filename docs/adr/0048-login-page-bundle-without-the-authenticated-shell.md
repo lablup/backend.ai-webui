@@ -63,17 +63,16 @@ sequenceDiagram
 
 ### 3. Optional features are chunks of their own
 
-| Feature                        | Lazy in                    | Fetched                                    |
-| ------------------------------ | -------------------------- | ------------------------------------------ |
-| WebUI Assistant                | `MainLayout`               | when `MainLayout` renders it               |
-| `WebMCPGlobalTools`            | `routes.tsx`               | after sign-in                              |
-| `AutoDiagnosticsRunner`        | `AutoDiagnosticsEffect`    | after sign-in, for superadmins only        |
-| Notification drawer            | `BAINotificationButton`    | when the browser is idle, or on first open |
-| `UserSettingsModal`            | `lazyUserSettingsModal.ts` | when the user menu opens or is hovered     |
-| `UserProfileSettingModal`      | `UserDropdownMenu`         | when the user menu opens or is hovered     |
-| `DownloadModal`                | `UserDropdownMenu`         | on first open                              |
-| `AdminViewSwitchTour`          | `UserDropdownMenu`         | mounted for superadmins only               |
-| `BAIMultiStepNotificationItem` | `BAINotificationStackHost` | with the first multi-step notification     |
+| Feature                   | Lazy in                    | Fetched                                    |
+| ------------------------- | -------------------------- | ------------------------------------------ |
+| WebUI Assistant           | `MainLayout`               | when `MainLayout` renders it               |
+| `WebMCPGlobalTools`       | `routes.tsx`               | after sign-in                              |
+| `AutoDiagnosticsRunner`   | `AutoDiagnosticsEffect`    | after sign-in, for superadmins only        |
+| Notification drawer       | `BAINotificationButton`    | when the browser is idle, or on first open |
+| `UserSettingsModal`       | `lazyUserSettingsModal.ts` | when the user menu opens or is hovered     |
+| `UserProfileSettingModal` | `UserDropdownMenu`         | when the user menu opens or is hovered     |
+| `DownloadModal`           | `UserDropdownMenu`         | on first open                              |
+| `AdminViewSwitchTour`     | `UserDropdownMenu`         | mounted for superadmins only               |
 
 - **Preloaded chunks**: `lazyWithPreload` (`packages/backend.ai-ui/src/helper/lazyWithPreload.tsx`) pairs a `React.lazy` component with its `preload()`. A component mounted after the preload resolved renders the module directly, because through `React.lazy` it would suspend once more and wait out React's Suspense reveal throttle (about 300 ms).
 - **Drawer preload**: `BAINotificationButton` fetches the drawer through `requestIdleCallback` with a 5 s timeout, or `setTimeout` of 2 s where the browser lacks it. Without the preload, a cold first open makes room for the drawer in the content area before the drawer can paint.

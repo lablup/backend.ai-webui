@@ -991,7 +991,6 @@
     "Invited": "招待",
     "InvitedFolder": "招待済み",
     "InvitedFolders": "招待されたフォルダー",
-    "InvitedFoldersTooltip": "クリックして保留中の {{count}} 件の招待状を確認してください",
     "ModelStore": "モデルストア",
     "Models": "モデル",
     "MyFolders": "マイフォルダー",
@@ -999,7 +998,6 @@
     "Permission": "アクセス権限",
     "Pipeline": "パイプラインフォルダ",
     "Project": "事業",
-    "ProjectFolders": "プロジェクトフォルダー",
     "ProjectScopeHelpCurrent": "現在のプロジェクトのフォルダーと、現在のプロジェクトに共有されたフォルダーのみ表示されます。",
     "ProjectScopeHelpPersonal": "個人プロジェクトのフォルダーと、他のユーザーがあなたに共有したフォルダーのみ表示されます。",
     "QuotaPerStorageVolume": "ストレージボリュームごとの利用可能量",
@@ -2239,16 +2237,11 @@
     "Version": "バージョン"
   },
   "notification": {
-    "AllStepsCompleted": "すべてのステップが完了しました",
-    "Cancelled": "キャンセルされました",
     "ClearNotifications": "通知をクリアする",
     "NoNotification": "通知はありません。",
     "Notifications": "通知",
     "SeeDetail": "詳細を見る",
     "SeeSummary": "詳細を隠す",
-    "StepFailed": "ステップが失敗しました",
-    "StepProgress": "ステップ {{current}}/{{total}}: {{label}}",
-    "StepWarning": "対応が必要です",
     "SuccessfullyUpdated": "正常に更新されました"
   },
   "project": {

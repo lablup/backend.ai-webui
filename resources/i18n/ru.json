@@ -991,7 +991,6 @@
     "Invited": "приглашен",
     "InvitedFolder": "Приглашён",
     "InvitedFolders": "Приглашенные папки",
-    "InvitedFoldersTooltip": "Нажмите, чтобы проверить ожидающие приглашения ({{count}})",
     "ModelStore": "Модельный магазин",
     "Models": "Модели",
     "MyFolders": "Мои папки",
@@ -999,7 +998,6 @@
     "Permission": "Разрешение",
     "Pipeline": "Трубопроводные папки",
     "Project": "Проект",
-    "ProjectFolders": "Проектные папки",
     "ProjectScopeHelpCurrent": "Показаны только папки текущего проекта и папки, к которым ему предоставлен доступ.",
     "ProjectScopeHelpPersonal": "Показаны только папки вашего личного проекта и папки, которыми с вами поделились другие.",
     "QuotaPerStorageVolume": "Квота на один том хранения",
@@ -2239,16 +2237,11 @@
     "Version": "Версия"
   },
   "notification": {
-    "AllStepsCompleted": "Все шаги завершены",
-    "Cancelled": "Отменено",
     "ClearNotifications": "Очистить уведомления",
     "NoNotification": "Нет уведомлений.",
     "Notifications": "Уведомления",
     "SeeDetail": "Подробнее",
     "SeeSummary": "Скрыть подробности",
-    "StepFailed": "Шаг не выполнен",
-    "StepProgress": "Шаг {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Требуется действие",
     "SuccessfullyUpdated": "Успешно обновлено"
   },
   "project": {

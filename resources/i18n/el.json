@@ -991,7 +991,6 @@
     "Invited": "καλεσμένος",
     "InvitedFolder": "Προσκεκλημένος",
     "InvitedFolders": "Προσκεκλημένοι φακέλοι",
-    "InvitedFoldersTooltip": "Κάντε κλικ για έλεγχο {{count}} προσκλήσεων σε εκκρεμότητα",
     "ModelStore": "Κατάστημα μοντέλων",
     "Models": "Μοντέλα",
     "MyFolders": "Οι φακέλοι μου",
@@ -999,7 +998,6 @@
     "Permission": "Αδεια",
     "Pipeline": "Γραμμή σωλήνων",
     "Project": "Εργο",
-    "ProjectFolders": "Φακέλοι έργου",
     "ProjectScopeHelpCurrent": "Εμφανίζονται μόνο οι φάκελοι του τρέχοντος έργου και οι φάκελοι που μοιράστηκαν με αυτό.",
     "ProjectScopeHelpPersonal": "Εμφανίζονται μόνο οι φάκελοι του προσωπικού σας έργου και οι φάκελοι που μοιράστηκαν άλλοι μαζί σας.",
     "QuotaPerStorageVolume": "Ποσοστό ανά τόμο αποθήκευσης",
@@ -2239,16 +2237,11 @@
     "Version": "Εκδοχή"
   },
   "notification": {
-    "AllStepsCompleted": "Όλα τα βήματα ολοκληρώθηκαν",
-    "Cancelled": "Ακυρώθηκε",
     "ClearNotifications": "Εκκαθάριση ειδοποιήσεων",
     "NoNotification": "Καμία ειδοποίηση.",
     "Notifications": "Ειδοποιήσεις",
     "SeeDetail": "Εμφάνιση λεπτομερειών",
     "SeeSummary": "Απόκρυψη λεπτομερειών",
-    "StepFailed": "Το βήμα απέτυχε",
-    "StepProgress": "Βήμα {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Απαιτείται ενέργεια",
     "SuccessfullyUpdated": "Ενημερώθηκε με επιτυχία"
   },
   "project": {

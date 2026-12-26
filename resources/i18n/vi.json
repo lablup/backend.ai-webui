@@ -991,7 +991,6 @@
     "Invited": "được mời",
     "InvitedFolder": "Được mời",
     "InvitedFolders": "Thư mục được mời",
-    "InvitedFoldersTooltip": "Nhấp để kiểm tra (các) lời mời {{count}} đang chờ xử lý",
     "ModelStore": "Cửa hàng mô hình",
     "Models": "Mô hình",
     "MyFolders": "Thư mục của tôi",
@@ -999,7 +998,6 @@
     "Permission": "Sự cho phép",
     "Pipeline": "Thư mục đường ống",
     "Project": "Dự án",
-    "ProjectFolders": "Thư mục dự án",
     "ProjectScopeHelpCurrent": "Chỉ hiển thị thư mục của dự án hiện tại và thư mục được chia sẻ với dự án đó.",
     "ProjectScopeHelpPersonal": "Chỉ hiển thị thư mục của dự án cá nhân và thư mục người khác chia sẻ với bạn.",
     "QuotaPerStorageVolume": "Hạn ngạch cho mỗi dung lượng lưu trữ",
@@ -2239,16 +2237,11 @@
     "Version": "Phiên bản"
   },
   "notification": {
-    "AllStepsCompleted": "Tất cả các bước đã hoàn thành",
-    "Cancelled": "Đã hủy",
     "ClearNotifications": "Xóa thông báo",
     "NoNotification": "Không có thông báo.",
     "Notifications": "Thông báo",
     "SeeDetail": "Xem chi tiết",
     "SeeSummary": "Ẩn chi tiết",
-    "StepFailed": "Bước thất bại",
-    "StepProgress": "Bước {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Cần thực hiện hành động",
     "SuccessfullyUpdated": "Cập nhật thành công"
   },
   "project": {

@@ -991,7 +991,6 @@
     "Invited": "урьсан",
     "InvitedFolder": "Урьсан",
     "InvitedFolders": "Уригдсан хавтаснууд",
-    "InvitedFoldersTooltip": "Хүлээгдэж буй {{count}} урилга(ууд) - шалгахын тулд дарна уу",
     "ModelStore": "Загварын дэлгүүр",
     "Models": "Загварууд",
     "MyFolders": "Миний хавтас",
@@ -999,7 +998,6 @@
     "Permission": "Зөвшөөрөл",
     "Pipeline": "Дамжуулах хоолойн хавтас",
     "Project": "Төсөл",
-    "ProjectFolders": "Төслийн хавтас",
     "ProjectScopeHelpCurrent": "Зөвхөн одоогийн төслийн хавтас болон түүнтэй хуваалцсан хавтаснууд харагдана.",
     "ProjectScopeHelpPersonal": "Зөвхөн таны хувийн төслийн хавтас болон бусад хүмүүсийн тантай хуваалцсан хавтаснууд харагдана.",
     "QuotaPerStorageVolume": "Хадгалах хэмжээ тус бүрийн квот",
@@ -2239,16 +2237,11 @@
     "Version": "Хувилбар"
   },
   "notification": {
-    "AllStepsCompleted": "Бүх алхам дууссан",
-    "Cancelled": "Цуцлагдсан",
     "ClearNotifications": "Мэдэгдлийг арилгах",
     "NoNotification": "Мэдэгдэл байхгүй.",
     "Notifications": "Мэдэгдэл",
     "SeeDetail": "Дэлгэрэнгүйг үзэх",
     "SeeSummary": "Дэлгэрэнгүйг нуух",
-    "StepFailed": "Алхам амжилтгүй",
-    "StepProgress": "Алхам {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Үйлдэл шаардлагатай",
     "SuccessfullyUpdated": "Амжилттай шинэчлэгдсэн"
   },
   "project": {

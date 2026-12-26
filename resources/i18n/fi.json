@@ -991,7 +991,6 @@
     "Invited": "Kutsuttu",
     "InvitedFolder": "Kutsuttu",
     "InvitedFolders": "Kutsutut kansiot",
-    "InvitedFoldersTooltip": "Napsauta tarkistaaksesi odottavan {{count}} kutsun",
     "ModelStore": "Mallikauppa",
     "Models": "Mallit",
     "MyFolders": "Kansioni",
@@ -999,7 +998,6 @@
     "Permission": "Lupa",
     "Pipeline": "Putkiston kansiot",
     "Project": "Hanke",
-    "ProjectFolders": "Projektikansiot",
     "ProjectScopeHelpCurrent": "Näytetään vain nykyisen projektin kansiot ja sen kanssa jaetut kansiot.",
     "ProjectScopeHelpPersonal": "Näytetään vain henkilökohtaisen projektisi kansiot ja kansiot, jotka muut ovat jakaneet kanssasi.",
     "QuotaPerStorageVolume": "Kiintiö tallennustilavuutta kohti",
@@ -2239,16 +2237,11 @@
     "Version": "Versio"
   },
   "notification": {
-    "AllStepsCompleted": "Kaikki vaiheet suoritettu",
-    "Cancelled": "Peruutettu",
     "ClearNotifications": "Tyhjennä ilmoitukset",
     "NoNotification": "Ei ilmoitusta.",
     "Notifications": "Ilmoitukset",
     "SeeDetail": "Näytä tiedot",
     "SeeSummary": "Piilota tiedot",
-    "StepFailed": "Vaihe epäonnistui",
-    "StepProgress": "Vaihe {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Toimenpide vaaditaan",
     "SuccessfullyUpdated": "Päivitetty onnistuneesti"
   },
   "project": {

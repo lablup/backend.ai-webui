@@ -991,7 +991,6 @@
     "Invited": "invitato",
     "InvitedFolder": "Invitato",
     "InvitedFolders": "Cartelle invitate",
-    "InvitedFoldersTooltip": "Fai clic per controllare {{count}} inviti in sospeso",
     "ModelStore": "Negozio di modelli",
     "Models": "Modelli",
     "MyFolders": "Le mie cartelle",
@@ -999,7 +998,6 @@
     "Permission": "Autorizzazione",
     "Pipeline": "Cartelle della pipeline",
     "Project": "Progetto",
-    "ProjectFolders": "Cartelle di progetto",
     "ProjectScopeHelpCurrent": "Vengono mostrate solo le cartelle del progetto corrente e quelle condivise con esso.",
     "ProjectScopeHelpPersonal": "Vengono mostrate solo le cartelle del tuo progetto personale e quelle che altri hanno condiviso con te.",
     "QuotaPerStorageVolume": "Quota per volume di archiviazione",
@@ -2239,16 +2237,11 @@
     "Version": "Versione"
   },
   "notification": {
-    "AllStepsCompleted": "Tutti i passaggi completati",
-    "Cancelled": "Annullato",
     "ClearNotifications": "Notifiche chiare",
     "NoNotification": "Nessuna notifica.",
     "Notifications": "Notifiche",
     "SeeDetail": "Vedi dettagli",
     "SeeSummary": "Nascondi dettagli",
-    "StepFailed": "Passaggio fallito",
-    "StepProgress": "Passaggio {{current}}/{{total}}: {{label}}",
-    "StepWarning": "Azione richiesta",
     "SuccessfullyUpdated": "Aggiornato con successo"
   },
   "project": {

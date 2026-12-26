@@ -991,7 +991,6 @@
     "Invited": "受邀",
     "InvitedFolder": "已受邀",
     "InvitedFolders": "邀请的文件夹",
-    "InvitedFoldersTooltip": "点击查看待处理的 {{count}} 个邀请",
     "ModelStore": "模型店",
     "Models": "楷模",
     "MyFolders": "我的文件夹",
@@ -999,7 +998,6 @@
     "Permission": "允许",
     "Pipeline": "管道文件夹",
     "Project": "项目",
-    "ProjectFolders": "项目文件夹",
     "ProjectScopeHelpCurrent": "仅显示当前项目的文件夹以及共享给当前项目的文件夹。",
     "ProjectScopeHelpPersonal": "仅显示您个人项目的文件夹以及他人共享给您的文件夹。",
     "QuotaPerStorageVolume": "每个存储容量的配额",
@@ -2239,16 +2237,11 @@
     "Version": "版本"
   },
   "notification": {
-    "AllStepsCompleted": "所有步骤已完成",
-    "Cancelled": "已取消",
     "ClearNotifications": "清除通知",
     "NoNotification": "无通知。",
     "Notifications": "通知",
     "SeeDetail": "查看详情",
     "SeeSummary": "隐藏详情",
-    "StepFailed": "步骤失败",
-    "StepProgress": "步骤 {{current}}/{{total}}: {{label}}",
-    "StepWarning": "需要操作",
     "SuccessfullyUpdated": "成功更新"
   },
   "project": {

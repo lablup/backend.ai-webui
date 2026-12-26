@@ -991,7 +991,6 @@
     "Invited": "초대받음",
     "InvitedFolder": "초대됨",
     "InvitedFolders": "초대된 폴더",
-    "InvitedFoldersTooltip": "클릭하여 대기 중인 초대 {{count}}개 확인",
     "ModelStore": "모델 스토어",
     "Models": "모델",
     "MyFolders": "내 폴더",
@@ -999,7 +998,6 @@
     "Permission": "권한",
     "Pipeline": "파이프라인",
     "Project": "프로젝트",
-    "ProjectFolders": "프로젝트 폴더",
     "ProjectScopeHelpCurrent": "현재 프로젝트의 폴더와 현재 프로젝트로 공유된 폴더만 보입니다.",
     "ProjectScopeHelpPersonal": "내 개인 프로젝트 폴더와, 다른 사람이 나에게 공유한 폴더만 보입니다.",
     "QuotaPerStorageVolume": "스토리지 볼륨별 가용량",
@@ -2239,16 +2237,11 @@
     "Version": "버전"
   },
   "notification": {
-    "AllStepsCompleted": "모든 단계 완료",
-    "Cancelled": "취소됨",
     "ClearNotifications": "모든 알림 삭제",
     "NoNotification": "알림이 없습니다.",
     "Notifications": "알림",
     "SeeDetail": "상세보기",
     "SeeSummary": "접기",
-    "StepFailed": "단계 실패",
-    "StepProgress": "{{current}}/{{total}} 단계: {{label}}",
-    "StepWarning": "조치 필요",
     "SuccessfullyUpdated": "수정되었습니다."
   },
   "project": {

@@ -139,7 +139,7 @@ export const docs = {
   variant="error"
   offset={[-token.sizeXS, -token.sizeXS]}
   style={{ zIndex: 50 }}
-  title={t('data.InvitedFoldersTooltip', { count: invitationCount })}
+  title={t('data.InvitedFolders')}
 >
   <BAIBoardItemTitle title={t('data.Folders')} />
 </BAIBadgeCount>`,

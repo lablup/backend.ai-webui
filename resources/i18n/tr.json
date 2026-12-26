@@ -991,7 +991,6 @@
     "Invited": "davetli",
     "InvitedFolder": "Davetli",
     "InvitedFolders": "Davet edilen klasörler",
-    "InvitedFoldersTooltip": "Bekleyen {{count}} davetiyeyi kontrol etmek için tıklayın",
     "ModelStore": "Model Mağazası",
     "Models": "Modeller",
     "MyFolders": "Klasörlerim",
@@ -999,7 +998,6 @@
     "Permission": "izin",
     "Pipeline": "Boru Hattı Klasörleri",
     "Project": "Proje",
-    "ProjectFolders": "Proje Klasörleri",
     "ProjectScopeHelpCurrent": "Yalnızca geçerli projenin klasörleri ve onunla paylaşılan klasörler gösterilir.",
     "ProjectScopeHelpPersonal": "Yalnızca kişisel projenizin klasörleri ve başkalarının sizinle paylaştığı klasörler gösterilir.",
     "QuotaPerStorageVolume": "Depolama birimi başına kota",
@@ -2239,16 +2237,11 @@
     "Version": "Sürüm"
   },
   "notification": {
-    "AllStepsCompleted": "Tüm adımlar tamamlandı",
-    "Cancelled": "İptal edildi",
     "ClearNotifications": "Bildirimleri Temizle",
     "NoNotification": "Bildirim yok.",
     "Notifications": "Bildirimler",
     "SeeDetail": "Ayrıntıları gör",
     "SeeSummary": "Ayrıntıları gizle",
-    "StepFailed": "Adım başarısız oldu",
-    "StepProgress": "Adım {{current}}/{{total}}: {{label}}",
-    "StepWarning": "İşlem gerekli",
     "SuccessfullyUpdated": "Başarıyla güncellendi"
   },
   "project": {
