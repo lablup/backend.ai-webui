@@ -71,7 +71,7 @@ flowchart LR
 ### 2. 자동 변경은 derive, apply, invalidate 세 가지뿐이다
 
 - **Derive**: `applyRule`은 다른 값의 함수인 값을 매 event 뒤에 다시 쓴다. `enabledAutomaticShmem`이 켜져 있을 때의 `resource.shmem`(`getAutomaticShmem(mem, imageMinMem)`)과 `allocationPreset`의 라벨(3절)이다.
-- **Apply**: `user.selectPreset`은 그 순간 한 번 값 묶음을 덮어쓴다. preset id면 `getPresetResourceFields`가 preset의 슬롯 중 자원 그룹에 있는 것을 `g` 단위로 쓰고, preset에 `shared_memory`가 있으면 `enabledAutomaticShmem`을 끈다. `minimum-required`면 `getMinimumRequiredResourceFields`가 cpu와 mem을 이미지 최소값으로, 가속기를 이미지가 요구하는 타입의 최소값으로 쓰고 `enabledAutomaticShmem`을 켠다.
+- **Apply**: `user.selectPreset`은 그 순간 한 번 값 묶음을 덮어쓴다. preset id면 `getPresetResourceFields`가 preset의 슬롯 중 자원 그룹에 있는 것(`slotsInRG`가 `undefined`인 동안에는 preset이 요구하는 슬롯 전부)을 `g` 단위로 쓰고, preset에 `shared_memory`가 있으면 `enabledAutomaticShmem`을 끈다. `minimum-required`면 `getMinimumRequiredResourceFields`가 cpu와 mem을 이미지 최소값으로, 가속기를 이미지가 요구하는 타입의 최소값으로 쓰고 `enabledAutomaticShmem`을 켠다.
 - **Invalidate**: `applyRule`은 문맥에서 존재할 수 없게 된 값을 정해진 폴백으로 바꾼다. `syncAcceleratorType`은 자원 그룹에 없는 `acceleratorType`을 이미지가 지원하는 그룹의 첫 슬롯으로(지원하는 슬롯이 없으면 그룹의 첫 슬롯으로) 바꾸고, 이미지가 지원하는 타입이 정확히 하나면 그 타입으로 바꾼다. 이미지가 그룹의 어떤 가속기도 지원하지 않으면 `accelerator`를 0으로, [unified 슬롯](#용어)에서는 `accelerator`를 `undefined`로 쓴다. `acceleratorType`은 `setAcceleratorType` 하나만 쓰므로, unified에서 discrete 슬롯으로 가면 새 슬롯의 최소값이 들어간다.
 - **Validator cases**: min·max·step 범위 밖의 값, 자원 그룹에서 쓸 수 없는 preset, 이미지가 지원하지 않는 가속기 타입(지원 타입이 둘 이상일 때)은 `Form.Item`의 validator가 보여 준다. 가속기 타입 에러가 붙는 항목은 `acceleratorTypeErrorTarget`이 정한다: `free` 모드(또는 preset 항목이 없는 소비자)에서는 타입 항목, preset-only 모드에서 preset이 아닌 라벨이면 보이는 `allocationPreset` 항목, 이미지가 그룹의 어떤 가속기도 지원하지 않거나(위 Invalidate가 `accelerator`를 0 또는 `undefined`로 비운다) 라벨이 비었거나 preset의 값이면 어느 항목도 아니다. `applyRule`은 이 값들을 쓰지 않는다. 제출은 되지만 결과가 달라지는 경우(remaining 초과, multi-node 크기 1)는 `warningOnly` validator로 남는다.
 - **Outside this module**: 선택한 버전의 `environments.image`는 `ImageEnvironmentSelectFormItems`가 쓰고, 자원 그룹에 없는 `agent`는 `AgentSelect`가 `fallbackToAuto`로 `auto`로 되돌린다. 두 규칙은 이 모듈에 없다.
@@ -79,7 +79,7 @@ flowchart LR
 ### 3. `allocationPreset`은 값에서 파생되는 라벨이다
 
 - **Free mode**: `deriveAllocationPreset`이 모든 event 뒤에 라벨을 다시 정한다. preset id인데 `matchesPreset`이 거짓이면 `custom`이 되고, `custom`인데 사용자가 값을 편집해 allocatable preset 하나와 같아지면 그 preset id가 된다. 라벨이 아직 없을 때(`DeploymentAddRevisionModal`은 `resource`만 채운 채 시작한다) 값을 편집하면 cpu와 mem이 모두 0보다 클 때부터 `custom`에서 편집한 것과 똑같이 읽는다. `minimum-required`는 값이 이미지 최소값과 같을 때만 유지된다.
-- **Match**: `matchesPreset`은 cpu, mem(크기), `acceleratorType`(preset에 그 그룹의 가속기 슬롯이 있을 때), 가속기 수량(unified 슬롯은 제외)을 비교한다. shared memory는 비교하지 않는다. shared memory는 차지하는 자원량이 아니라 세션 내부 설정이고, preset-only 모드에서도 사용자가 바꿀 수 있는 값이기 때문이다.
+- **Match**: `matchesPreset`은 cpu, mem(크기), `acceleratorType`(preset에 그 그룹의 가속기 슬롯이 있을 때), 가속기 수량(unified 슬롯은 제외)을 비교한다. shared memory는 비교하지 않는다. shared memory는 차지하는 자원량이 아니라 세션 내부 설정이고, preset-only 모드에서도 사용자가 바꿀 수 있는 값이기 때문이다. 선택한 preset은 값이 슬롯 로드 전의 선택이 쓰는 값과 같을 때도 id를 유지한다. 그때는 그룹의 가속기 순서를 알 수 없어서, preset의 다른 슬롯이 쓰였을 수 있기 때문이다.
 - **Shared memory rule**: `deriveAllocationPreset`은 shmem 편집과 자동 토글을 값 편집으로 치지 않으므로, 사용자가 고른 `custom`도 shmem 때문에 preset으로 되돌아가지 않는다.
 - **Preset-only mode**: `deriveAllocationPreset`은 `free` 모드에서만 라벨을 바꾼다. 셀렉트에 `custom`과 `minimum-required` 옵션이 없고, `resource.cpu`·`mem`·`accelerator` 항목은 `hidden`이다.
 

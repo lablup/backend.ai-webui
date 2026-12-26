@@ -51,6 +51,7 @@ vi.mock('../../hooks', async (importOriginal) => {
   return { ...originalModule, useSuspendedBackendaiClient: () => client };
 });
 
+let allowCustomResourceAllocation = true;
 vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('../../hooks/useWebUIConfig')>();
@@ -59,7 +60,7 @@ vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
     ...actual,
     useEffectiveLoginConfig: () => ({
       ...getDefaultLoginConfig(),
-      allowCustomResourceAllocation: true,
+      allowCustomResourceAllocation,
     }),
   };
 });
@@ -238,6 +239,12 @@ const passThrough = async (index: number) => {
 const typeCpu = (value: string) => typeInto(0, value);
 const typeMemory = (value: string) => typeInto(1, value);
 
+const pickPreset = async () => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'pick preset-small' }));
+  });
+};
+
 const presetErrors = async (form: ReturnType<typeof Form.useForm>[0]) => {
   await act(async () => {
     await form.validateFields(['allocationPreset']).catch(() => {});
@@ -246,6 +253,7 @@ const presetErrors = async (form: ReturnType<typeof Form.useForm>[0]) => {
 };
 
 beforeEach(() => {
+  allowCustomResourceAllocation = true;
   slotsAnswer = new Promise((resolve) => {
     answerSlots = () =>
       resolve({
@@ -302,6 +310,30 @@ describe('Add Revision', () => {
     expect(form.getFieldValue('allocationPreset')).toBeUndefined();
     expect(await presetErrors(form)).toHaveLength(1);
   });
+
+  it('keeps a preset picked before the resource slots arrive', async () => {
+    const form = await renderCaller(addRevision);
+    await pickPreset();
+    await slotsArrive();
+    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
+    expect(form.getFieldValue('resource')).toMatchObject({
+      cpu: 2,
+      mem: '4g',
+    });
+    expect(await presetErrors(form)).toEqual([]);
+  });
+
+  it('preset-only mode: a preset picked before the slots arrive carries its values', async () => {
+    allowCustomResourceAllocation = false;
+    const form = await renderCaller(addRevision);
+    await pickPreset();
+    await slotsArrive();
+    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
+    expect(form.getFieldValue('resource')).toMatchObject({
+      cpu: 2,
+      mem: '4g',
+    });
+  });
 });
 
 describe('session launcher', () => {
@@ -312,6 +344,17 @@ describe('session launcher', () => {
     await waitFor(() =>
       expect(form.getFieldValue('allocationPreset')).toBe('preset-small'),
     );
+    expect(form.getFieldValue('resource')).toMatchObject({
+      cpu: 2,
+      mem: '4g',
+    });
+  });
+
+  it('keeps a preset picked before the resource slots arrive', async () => {
+    const form = await renderCaller(sessionLauncher);
+    await pickPreset();
+    await slotsArrive();
+    expect(form.getFieldValue('allocationPreset')).toBe('preset-small');
     expect(form.getFieldValue('resource')).toMatchObject({
       cpu: 2,
       mem: '4g',
