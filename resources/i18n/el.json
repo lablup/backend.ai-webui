@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Μόνο ο ιδιοκτήτης της ανάπτυξης μπορεί να διαχειρίζεται διακριτικά πρόσβασης.",
       "Token": "Διακριτικό"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Εφαρμογή ως νέα αναθεώρηση",
+      "ApplyCreatesRevision": "Με την εφαρμογή προστίθεται νέα αναθεώρηση βάσει της #{{revisionNumber}} και εφαρμόζεται αμέσως. Η #{{revisionNumber}} παραμένει στο ιστορικό αναθεωρήσεων.",
+      "BlockingIssues": "Ρυθμίσεις προς διόρθωση πριν από την εφαρμογή: {{count}}",
+      "DiscardChanges": "Απόρριψη των αλλαγών σας;",
+      "DiscardChangesDescription": "Αλλαγμένες ρυθμίσεις που θα χαθούν: {{count}}",
+      "EditSettings": "Επεξεργασία ρυθμίσεων",
+      "Fix": "Διόρθωση",
+      "ReviewAndApply": "Έλεγχος & Εφαρμογή",
+      "SettingSections": "Ενότητες ρυθμίσεων",
+      "Title": "Επεξεργασία ρυθμίσεων: {{name}}",
+      "ValueToApply": "Τιμή προς εφαρμογή"
+    },
     "events": {
       "CategoryScaling": "Κλιμάκωση",
       "NoCurrentReplicas": "Δεν υπάρχουν αντίγραφα αυτή τη στιγμή",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Επιτυχή αιτήματα ανά δευτερόλεπτο",
       "Waiting": "Σε αναμονή"
     },
+    "nav": {
+      "Next": "Επόμενο",
+      "Previous": "Προηγούμενο",
+      "SkipToReview": "Μετάβαση στην αναθεώρηση"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Βάσει του προκαθορισμένου ‘{{name}}’",
       "BasedOnUnnamedPreset": "Βάσει προκαθορισμένου",
       "ContainersPerReplica": "{{containerCount}} containers ανά αντίγραφο (μέγεθος συμπλέγματος)",
       "CurrentRevisionNumber": "Τρέχουσα Revision #{{revisionNumber}}",
-      "EditAll": "Επεξεργασία όλων",
       "EditGroup": "Επεξεργασία: {{group}}",
       "EnvironmentAndResources": "Περιβάλλον & Πόροι",
       "HealthCheckAndAdvanced": "Έλεγχος υγείας & Σύνθετες",

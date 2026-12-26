@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Chỉ chủ sở hữu triển khai mới có thể quản lý mã thông báo truy cập.",
       "Token": "Mã thông báo"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Áp dụng thành bản sửa đổi mới",
+      "ApplyCreatesRevision": "Khi áp dụng, một bản sửa đổi mới dựa trên #{{revisionNumber}} sẽ được thêm và áp dụng ngay. #{{revisionNumber}} vẫn nằm trong lịch sử bản sửa đổi.",
+      "BlockingIssues": "Cài đặt cần sửa trước khi áp dụng: {{count}}",
+      "DiscardChanges": "Hủy các thay đổi của bạn?",
+      "DiscardChangesDescription": "Cài đặt đã thay đổi sẽ bị mất: {{count}}",
+      "EditSettings": "Chỉnh sửa cài đặt",
+      "Fix": "Sửa",
+      "ReviewAndApply": "Xem lại và áp dụng",
+      "SettingSections": "Các phần cài đặt",
+      "Title": "Chỉnh sửa cài đặt: {{name}}",
+      "ValueToApply": "Giá trị sẽ áp dụng"
+    },
     "events": {
       "CategoryScaling": "Mở rộng quy mô",
       "NoCurrentReplicas": "Hiện không có bản sao nào",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Số yêu cầu thành công mỗi giây",
       "Waiting": "Đang chờ"
     },
+    "nav": {
+      "Next": "Tiếp theo",
+      "Previous": "Trước đó",
+      "SkipToReview": "Chuyển đến xem lại"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Dựa trên preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Dựa trên một preset",
       "ContainersPerReplica": "{{containerCount}} container mỗi bản sao (kích thước cụm)",
       "CurrentRevisionNumber": "Revision hiện tại #{{revisionNumber}}",
-      "EditAll": "Chỉnh sửa tất cả",
       "EditGroup": "Chỉnh sửa {{group}}",
       "EnvironmentAndResources": "Môi trường và tài nguyên",
       "HealthCheckAndAdvanced": "Kiểm tra tình trạng và nâng cao",

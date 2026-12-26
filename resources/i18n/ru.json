@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Управлять токенами доступа может только владелец развёртывания.",
       "Token": "Токен"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Применить как новую ревизию",
+      "ApplyCreatesRevision": "При применении добавляется новая ревизия на основе #{{revisionNumber}}, и она сразу применяется. #{{revisionNumber}} остаётся в истории ревизий.",
+      "BlockingIssues": "Настройки, которые нужно исправить перед применением: {{count}}",
+      "DiscardChanges": "Отменить изменения?",
+      "DiscardChangesDescription": "Измененные настройки, которые будут потеряны: {{count}}",
+      "EditSettings": "Изменить настройки",
+      "Fix": "Исправить",
+      "ReviewAndApply": "Проверка и применение",
+      "SettingSections": "Разделы настроек",
+      "Title": "Изменить настройки: {{name}}",
+      "ValueToApply": "Применяемое значение"
+    },
     "events": {
       "CategoryScaling": "Масштабирование",
       "NoCurrentReplicas": "Сейчас реплик нет",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Успешных запросов в секунду",
       "Waiting": "Ожидают"
     },
+    "nav": {
+      "Next": "Далее",
+      "Previous": "Назад",
+      "SkipToReview": "Перейти к проверке"
+    },
     "revisionSettings": {
       "BasedOnPreset": "На основе пресета ‘{{name}}’",
       "BasedOnUnnamedPreset": "На основе пресета",
       "ContainersPerReplica": "{{containerCount}} контейнеров на реплику (размер кластера)",
       "CurrentRevisionNumber": "Текущая Revision #{{revisionNumber}}",
-      "EditAll": "Редактировать всё",
       "EditGroup": "Редактировать: {{group}}",
       "EnvironmentAndResources": "Среда и ресурсы",
       "HealthCheckAndAdvanced": "Проверка работоспособности и расширенные",

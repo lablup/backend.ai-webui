@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Зөвхөн байршуулалтын эзэмшигч хандалтын токен удирдах боломжтой.",
       "Token": "Токен"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Шинэ хувилбараар хэрэгжүүлэх",
+      "ApplyCreatesRevision": "Хэрэгжүүлэхэд #{{revisionNumber}}-д үндэслэсэн шинэ хувилбар нэмэгдэж, шууд хэрэгжинэ. #{{revisionNumber}} хувилбарын түүхэнд үлдэнэ.",
+      "BlockingIssues": "Хэрэгжүүлэхээс өмнө засах тохиргоо: {{count}}",
+      "DiscardChanges": "Өөрчлөлтүүдээ хаях уу?",
+      "DiscardChangesDescription": "Алдагдах өөрчилсөн тохиргоо: {{count}}",
+      "EditSettings": "Тохиргоо засах",
+      "Fix": "Засах",
+      "ReviewAndApply": "Хянаж хэрэгжүүлэх",
+      "SettingSections": "Тохиргооны хэсгүүд",
+      "Title": "Тохиргоо засах: {{name}}",
+      "ValueToApply": "Хэрэгжүүлэх утга"
+    },
     "events": {
       "CategoryScaling": "Масштабчлал",
       "NoCurrentReplicas": "Одоогоор реплик алга",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Секунд тутмын амжилттай хүсэлт",
       "Waiting": "Хүлээгдэж буй"
     },
+    "nav": {
+      "Next": "Дараах",
+      "Previous": "Өмнөх",
+      "SkipToReview": "Шалгах хэсэг рүү алгасах"
+    },
     "revisionSettings": {
       "BasedOnPreset": "‘{{name}}’ урьдчилсан тохиргоонд үндэслэсэн",
       "BasedOnUnnamedPreset": "Урьдчилсан тохиргоонд үндэслэсэн",
       "ContainersPerReplica": "Реплик тутамд {{containerCount}} контейнер (кластерын хэмжээ)",
       "CurrentRevisionNumber": "Одоогийн Revision #{{revisionNumber}}",
-      "EditAll": "Бүгдийг засах",
       "EditGroup": "{{group}} засах",
       "EnvironmentAndResources": "Орчин ба нөөц",
       "HealthCheckAndAdvanced": "Эрүүл мэндийн шалгалт ба нарийвчилсан",

@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Nur der Eigentümer der Bereitstellung kann Zugriffstoken verwalten.",
       "Token": "Token"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Als neue Revision anwenden",
+      "ApplyCreatesRevision": "Beim Anwenden wird eine neue Revision auf Basis von #{{revisionNumber}} hinzugefügt und sofort angewendet. #{{revisionNumber}} bleibt im Revisionsverlauf.",
+      "BlockingIssues": "Vor dem Anwenden zu korrigierende Einstellungen: {{count}}",
+      "DiscardChanges": "Änderungen verwerfen?",
+      "DiscardChangesDescription": "Geänderte Einstellungen, die verloren gehen: {{count}}",
+      "EditSettings": "Einstellungen bearbeiten",
+      "Fix": "Korrigieren",
+      "ReviewAndApply": "Prüfen & Anwenden",
+      "SettingSections": "Einstellungsbereiche",
+      "Title": "Einstellungen bearbeiten: {{name}}",
+      "ValueToApply": "Anzuwendender Wert"
+    },
     "events": {
       "CategoryScaling": "Skalierung",
       "NoCurrentReplicas": "Derzeit keine Replikate",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Erfolgreiche Anfragen pro Sekunde",
       "Waiting": "Wartend"
     },
+    "nav": {
+      "Next": "Weiter",
+      "Previous": "Zurück",
+      "SkipToReview": "Zur Überprüfung springen"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Basiert auf Preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Basiert auf einem Preset",
       "ContainersPerReplica": "{{containerCount}} Container pro Replikat (Clustergröße)",
       "CurrentRevisionNumber": "Aktuelle Revision #{{revisionNumber}}",
-      "EditAll": "Alles bearbeiten",
       "EditGroup": "{{group}} bearbeiten",
       "EnvironmentAndResources": "Umgebung & Ressourcen",
       "HealthCheckAndAdvanced": "Health Check & Erweitert",

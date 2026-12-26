@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "アクセストークンを管理できるのはデプロイのオーナーのみです。",
       "Token": "トークン"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "新しいリビジョンとして適用",
+      "ApplyCreatesRevision": "適用すると、#{{revisionNumber}} をもとに新しいリビジョンが追加され、すぐに適用されます。#{{revisionNumber}} はリビジョン履歴に残ります。",
+      "BlockingIssues": "適用前に修正が必要な設定: {{count}}件",
+      "DiscardChanges": "変更を破棄しますか？",
+      "DiscardChangesDescription": "失われる変更済みの設定: {{count}}件",
+      "EditSettings": "設定の編集",
+      "Fix": "修正",
+      "ReviewAndApply": "確認して適用",
+      "SettingSections": "設定のセクション",
+      "Title": "設定の編集: {{name}}",
+      "ValueToApply": "適用される値"
+    },
     "events": {
       "CategoryScaling": "スケーリング",
       "NoCurrentReplicas": "現在レプリカはありません",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "毎秒の成功リクエスト数",
       "Waiting": "待機中"
     },
+    "nav": {
+      "Next": "次へ",
+      "Previous": "前へ",
+      "SkipToReview": "レビューへスキップ"
+    },
     "revisionSettings": {
       "BasedOnPreset": "プリセット ‘{{name}}’ に基づく",
       "BasedOnUnnamedPreset": "プリセットに基づく",
       "ContainersPerReplica": "レプリカあたりコンテナ {{containerCount}} 個 (クラスターサイズ)",
       "CurrentRevisionNumber": "現在の Revision #{{revisionNumber}}",
-      "EditAll": "すべて編集",
       "EditGroup": "{{group}} を編集",
       "EnvironmentAndResources": "実行環境とリソース",
       "HealthCheckAndAdvanced": "ヘルスチェックと詳細設定",

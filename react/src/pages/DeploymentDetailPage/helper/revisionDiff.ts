@@ -224,7 +224,7 @@ export const MODEL_SETTING_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 // Runtime settings named like a credential are masked as env vars are.
-const looksSecret = (name: string | undefined) =>
+export const looksSecret = (name: string | undefined) =>
   !!name && /token|key|secret/i.test(name);
 
 // Keyed by position: the add-revision modal renames the model, so a name would

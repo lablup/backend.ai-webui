@@ -41,6 +41,7 @@ import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import DeploymentStartupDiagnosisCard from './components/DeploymentStartupDiagnosisCard';
 import DeploymentSummaryCard from './components/DeploymentSummaryCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
+import type { RevisionSettingGroup } from './helper/revisionSettingsDiff';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
@@ -319,9 +320,12 @@ const DeploymentDetailPage: React.FC = () => {
   // like "Initial Delay" that the form prefills but does not echo back.
   const [createdRevisionFrgmt, setCreatedRevisionFrgmt] =
     useState<DeploymentAddRevisionModalCreatedRevision | null>(null);
-  // The revision the Add Revision modal starts from (`openAddRevisionFrom`).
+  // The revision the settings editor starts from, and the group it opens on
+  // (`openAddRevisionFrom`).
   const [addRevisionSourceFrgmt, setAddRevisionSourceFrgmt] =
     useState<DeploymentAddRevisionModal_revisionSource$key | null>(null);
+  const [addRevisionInitialGroup, setAddRevisionInitialGroup] =
+    useState<RevisionSettingGroup>();
 
   const { deployment: deploymentResult } =
     useLazyLoadQuery<DeploymentDetailPageQuery>(
@@ -539,8 +543,10 @@ const DeploymentDetailPage: React.FC = () => {
   // Every "start from this revision" entry (diagnosis card, Revision tab Edit) comes here.
   const openAddRevisionFrom = (
     source: DeploymentAddRevisionModal_revisionSource$key,
+    group?: RevisionSettingGroup,
   ) => {
     setAddRevisionSourceFrgmt(source);
+    setAddRevisionInitialGroup(group);
     openAddRevision();
   };
 
@@ -847,6 +853,7 @@ const DeploymentDetailPage: React.FC = () => {
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
           sourceRevisionFrgmt={addRevisionSourceFrgmt}
+          initialGroup={addRevisionInitialGroup}
         />
       </BAIUnmountAfterClose>
       {/* Detail drawer auto-opened right after a revision is created. It

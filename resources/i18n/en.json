@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Only the deployment owner can manage access tokens.",
       "Token": "Token"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Apply as New Revision",
+      "ApplyCreatesRevision": "Applying adds a new revision based on #{{revisionNumber}} and applies it right away. #{{revisionNumber}} stays in the revision history.",
+      "BlockingIssues": "Settings to fix before applying: {{count}}",
+      "DiscardChanges": "Discard your changes?",
+      "DiscardChangesDescription": "Changed settings that will be lost: {{count}}",
+      "EditSettings": "Edit Settings",
+      "Fix": "Fix",
+      "ReviewAndApply": "Review & Apply",
+      "SettingSections": "Setting sections",
+      "Title": "Edit settings: {{name}}",
+      "ValueToApply": "Value to apply"
+    },
     "events": {
       "CategoryScaling": "Scaling",
       "NoCurrentReplicas": "No replicas right now",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Successful requests per second",
       "Waiting": "Waiting"
     },
+    "nav": {
+      "Next": "Next",
+      "Previous": "Previous",
+      "SkipToReview": "Skip to Review"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Based on preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Based on a preset",
       "ContainersPerReplica": "{{containerCount}} containers per replica (cluster size)",
       "CurrentRevisionNumber": "Current revision #{{revisionNumber}}",
-      "EditAll": "Edit All",
       "EditGroup": "Edit {{group}}",
       "EnvironmentAndResources": "Environment & Resources",
       "HealthCheckAndAdvanced": "Health Check & Advanced",

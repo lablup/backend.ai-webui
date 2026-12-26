@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Erişim jetonlarını yalnızca dağıtım sahibi yönetebilir.",
       "Token": "Jeton"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Yeni revizyon olarak uygula",
+      "ApplyCreatesRevision": "Uygulamak, #{{revisionNumber}} temel alınarak yeni bir revizyon ekler ve hemen uygular. #{{revisionNumber}} revizyon geçmişinde kalır.",
+      "BlockingIssues": "Uygulamadan önce düzeltilecek ayarlar: {{count}}",
+      "DiscardChanges": "Değişiklikler silinsin mi?",
+      "DiscardChangesDescription": "Kaybolacak değiştirilmiş ayarlar: {{count}}",
+      "EditSettings": "Ayarları düzenle",
+      "Fix": "Düzelt",
+      "ReviewAndApply": "Gözden Geçir ve Uygula",
+      "SettingSections": "Ayar bölümleri",
+      "Title": "Ayarları düzenle: {{name}}",
+      "ValueToApply": "Uygulanacak değer"
+    },
     "events": {
       "CategoryScaling": "Ölçekleme",
       "NoCurrentReplicas": "Şu anda replika yok",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Saniye başına başarılı istek",
       "Waiting": "Bekleyen"
     },
+    "nav": {
+      "Next": "İleri",
+      "Previous": "Geri",
+      "SkipToReview": "İncelemeye Atla"
+    },
     "revisionSettings": {
       "BasedOnPreset": "‘{{name}}’ ön ayarına dayalı",
       "BasedOnUnnamedPreset": "Bir ön ayara dayalı",
       "ContainersPerReplica": "Replika başına {{containerCount}} konteyner (küme boyutu)",
       "CurrentRevisionNumber": "Mevcut Revision #{{revisionNumber}}",
-      "EditAll": "Tümünü düzenle",
       "EditGroup": "{{group}} düzenle",
       "EnvironmentAndResources": "Ortam ve Kaynaklar",
       "HealthCheckAndAdvanced": "Sağlık Kontrolü ve Gelişmiş",

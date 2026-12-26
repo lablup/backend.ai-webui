@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Hanya pemilik penerapan yang dapat mengelola token akses.",
       "Token": "Token"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Terapkan sebagai Revisi Baru",
+      "ApplyCreatesRevision": "Menerapkan akan menambahkan revisi baru berdasarkan #{{revisionNumber}} dan langsung menerapkannya. #{{revisionNumber}} tetap ada di riwayat revisi.",
+      "BlockingIssues": "Pengaturan yang perlu diperbaiki sebelum diterapkan: {{count}}",
+      "DiscardChanges": "Buang perubahan Anda?",
+      "DiscardChangesDescription": "Pengaturan yang diubah dan akan hilang: {{count}}",
+      "EditSettings": "Edit pengaturan",
+      "Fix": "Perbaiki",
+      "ReviewAndApply": "Tinjau & Terapkan",
+      "SettingSections": "Bagian pengaturan",
+      "Title": "Edit pengaturan: {{name}}",
+      "ValueToApply": "Nilai yang akan diterapkan"
+    },
     "events": {
       "CategoryScaling": "Penskalaan",
       "NoCurrentReplicas": "Tidak ada replika saat ini",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Permintaan berhasil per detik",
       "Waiting": "Menunggu"
     },
+    "nav": {
+      "Next": "Berikutnya",
+      "Previous": "Sebelumnya",
+      "SkipToReview": "Lewati ke Tinjauan"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Berdasarkan preset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Berdasarkan preset",
       "ContainersPerReplica": "{{containerCount}} kontainer per replika (ukuran klaster)",
       "CurrentRevisionNumber": "Revision saat ini #{{revisionNumber}}",
-      "EditAll": "Sunting semua",
       "EditGroup": "Sunting {{group}}",
       "EnvironmentAndResources": "Lingkungan & Sumber Daya",
       "HealthCheckAndAdvanced": "Pemeriksaan Kesehatan & Lanjutan",

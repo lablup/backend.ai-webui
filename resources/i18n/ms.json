@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Hanya pemilik penggunaan boleh mengurus token akses.",
       "Token": "Token"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Gunakan sebagai Semakan Baharu",
+      "ApplyCreatesRevision": "Menggunakan akan menambah semakan baharu berdasarkan #{{revisionNumber}} dan menggunakannya serta-merta. #{{revisionNumber}} kekal dalam sejarah semakan.",
+      "BlockingIssues": "Tetapan yang perlu dibetulkan sebelum digunakan: {{count}}",
+      "DiscardChanges": "Buang perubahan anda?",
+      "DiscardChangesDescription": "Tetapan yang diubah dan akan hilang: {{count}}",
+      "EditSettings": "Edit tetapan",
+      "Fix": "Betulkan",
+      "ReviewAndApply": "Semak & Gunakan",
+      "SettingSections": "Bahagian tetapan",
+      "Title": "Edit tetapan: {{name}}",
+      "ValueToApply": "Nilai yang akan digunakan"
+    },
     "events": {
       "CategoryScaling": "Penskalaan",
       "NoCurrentReplicas": "Tiada replika buat masa ini",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Permintaan berjaya sesaat",
       "Waiting": "Menunggu"
     },
+    "nav": {
+      "Next": "Seterusnya",
+      "Previous": "Sebelumnya",
+      "SkipToReview": "Langkau ke semakan"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Berdasarkan praset ‘{{name}}’",
       "BasedOnUnnamedPreset": "Berdasarkan praset",
       "ContainersPerReplica": "{{containerCount}} kontena setiap replika (saiz kluster)",
       "CurrentRevisionNumber": "Revision semasa #{{revisionNumber}}",
-      "EditAll": "Edit semua",
       "EditGroup": "Edit {{group}}",
       "EnvironmentAndResources": "Persekitaran & Sumber",
       "HealthCheckAndAdvanced": "Semakan Kesihatan & Lanjutan",

@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "배포 소유자만 액세스 토큰을 관리할 수 있습니다.",
       "Token": "토큰"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "새 리비전으로 적용",
+      "ApplyCreatesRevision": "적용하면 #{{revisionNumber}}를 바탕으로 새 리비전이 추가되고 바로 적용됩니다. #{{revisionNumber}}는 리비전 이력에 남습니다.",
+      "BlockingIssues": "적용하기 전에 고쳐야 할 설정: {{count}}개",
+      "DiscardChanges": "변경 내용을 버릴까요?",
+      "DiscardChangesDescription": "변경한 설정 {{count}}개가 사라집니다.",
+      "EditSettings": "설정 수정",
+      "Fix": "고치기",
+      "ReviewAndApply": "검토 및 적용",
+      "SettingSections": "설정 구역",
+      "Title": "설정 수정: {{name}}",
+      "ValueToApply": "적용될 값"
+    },
     "events": {
       "CategoryScaling": "스케일링",
       "NoCurrentReplicas": "현재 복제본이 없습니다",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "초당 성공 요청 수",
       "Waiting": "대기 중"
     },
+    "nav": {
+      "Next": "다음",
+      "Previous": "이전",
+      "SkipToReview": "검토로 건너뛰기"
+    },
     "revisionSettings": {
       "BasedOnPreset": "프리셋 ‘{{name}}’ 기반",
       "BasedOnUnnamedPreset": "프리셋 기반",
       "ContainersPerReplica": "복제본당 컨테이너 {{containerCount}}개 (클러스터 크기)",
       "CurrentRevisionNumber": "현재 리비전 #{{revisionNumber}}",
-      "EditAll": "전체 수정",
       "EditGroup": "{{group}} 수정",
       "EnvironmentAndResources": "실행 환경과 리소스",
       "HealthCheckAndAdvanced": "헬스 체크와 고급 설정",

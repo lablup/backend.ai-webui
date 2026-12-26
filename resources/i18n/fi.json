@@ -1324,6 +1324,19 @@
       "OnlyOwnerCanManage": "Vain käyttöönoton omistaja voi hallita pääsytunnuksia.",
       "Token": "Tunnus"
     },
+    "editSettings": {
+      "ApplyAsNewRevision": "Ota käyttöön uutena revisiona",
+      "ApplyCreatesRevision": "Käyttöönotto lisää uuden revision revision #{{revisionNumber}} pohjalta ja ottaa sen heti käyttöön. #{{revisionNumber}} jää revisiohistoriaan.",
+      "BlockingIssues": "Korjattavat asetukset ennen käyttöönottoa: {{count}}",
+      "DiscardChanges": "Hylätäänkö muutokset?",
+      "DiscardChangesDescription": "Muutetut asetukset, jotka menetetään: {{count}}",
+      "EditSettings": "Muokkaa asetuksia",
+      "Fix": "Korjaa",
+      "ReviewAndApply": "Tarkista ja ota käyttöön",
+      "SettingSections": "Asetusosiot",
+      "Title": "Muokkaa asetuksia: {{name}}",
+      "ValueToApply": "Käyttöön otettava arvo"
+    },
     "events": {
       "CategoryScaling": "Skaalaus",
       "NoCurrentReplicas": "Ei replikoita tällä hetkellä",
@@ -1358,12 +1371,16 @@
       "SuccessfulRequestsPerSecond": "Onnistuneet pyynnöt sekunnissa",
       "Waiting": "Jonossa"
     },
+    "nav": {
+      "Next": "Seuraava",
+      "Previous": "Edellinen",
+      "SkipToReview": "Siirry tarkistukseen"
+    },
     "revisionSettings": {
       "BasedOnPreset": "Perustuu esiasetukseen ‘{{name}}’",
       "BasedOnUnnamedPreset": "Perustuu esiasetukseen",
       "ContainersPerReplica": "{{containerCount}} konttia replikaa kohden (klusterin koko)",
       "CurrentRevisionNumber": "Nykyinen Revision #{{revisionNumber}}",
-      "EditAll": "Muokkaa kaikkia",
       "EditGroup": "Muokkaa: {{group}}",
       "EnvironmentAndResources": "Ympäristö ja resurssit",
       "HealthCheckAndAdvanced": "Kuntotarkistus ja lisäasetukset",
