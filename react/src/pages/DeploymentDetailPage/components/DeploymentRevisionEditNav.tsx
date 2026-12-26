@@ -26,7 +26,6 @@ const DeploymentRevisionEditNav: React.FC<DeploymentRevisionEditNavProps> = ({
   activeStep,
   onSelect,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <nav aria-label={t('deployment.editSettings.SettingSections')}>
