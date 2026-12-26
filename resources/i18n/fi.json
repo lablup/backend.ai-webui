@@ -3853,6 +3853,7 @@
     "DescNotFound": "Valitettavasti etsimääsi sivua ei löytynyt.",
     "NetworkSoftTimeout": "Palvelimen vastaus kestää kauemmin. Odota hetki",
     "NotFound": "Oops!<br/>Sivua ei löydy...",
+    "ServerLogoutFailed": "Kirjauduit ulos tällä laitteella, mutta palvelin ei voinut vahvistaa sitä. Palvelinistuntosi saattaa olla yhä voimassa.",
     "UnauthorizedAccess": "Luvaton pääsy",
     "YouAreOffline": "Offline: Ei yhteyttä mihinkään verkkoon.",
     "YouAreOnline": "Olet nyt verkossa",

@@ -6,16 +6,9 @@
  *   - the boundary mounts on both route aliases,
  *   - an invalid token surfaces the error card with a Retry button.
  *
- * URL handling differs from the LoginView path:
- *   - LoginView (`/`, `/interactive-login`) strips `sToken` from the URL
- *     on successful auth (security, via `clearSToken(null)` in
- *     `onSuccess`).
- *   - EduAppLauncher (`/edu-applauncher`, `/applauncher`) intentionally
- *     does NOT strip: `_createEduSession` re-reads `sToken` for the
- *     customer-specific `eduApp.get_user_credential(sToken)` call, and
- *     the `app` / `session_id` / resource-hint params drive downstream
- *     Relay loaders. The edu token URL is LMS-issued so leaving it in
- *     browser history is an accepted trade-off.
+ * URL handling matches the LoginView path: `sToken` is stripped from the
+ * URL on successful auth and kept on failure. The `app` / `session_id` /
+ * resource-hint params stay, since they drive downstream Relay loaders.
  *
  * Valid-token happy-path is out of scope here for the same reason as
  * `stoken-login.spec.ts`: a customer-specific auth plugin is required

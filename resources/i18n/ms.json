@@ -3853,6 +3853,7 @@
     "DescNotFound": "Maaf, halaman yang anda cari tidak dapat dijumpai.",
     "NetworkSoftTimeout": "Pelayan mengambil masa yang lebih lama untuk bertindak balas. \nSila tunggu sebentar",
     "NotFound": "Alamak! <br/> Halaman tidak dijumpai ...",
+    "ServerLogoutFailed": "Telah log keluar pada peranti ini, tetapi pelayan tidak dapat mengesahkannya. Sesi pelayan anda mungkin masih aktif.",
     "UnauthorizedAccess": "Akses tidak dibenarkan",
     "YouAreOffline": "Luar talian: Tidak disambungkan ke mana-mana rangkaian.",
     "YouAreOnline": "Anda kini dalam talian",

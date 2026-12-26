@@ -3855,6 +3855,7 @@
     "DescNotFound": "Die von Ihnen gesuchte Seite konnte leider nicht gefunden werden.",
     "NetworkSoftTimeout": "Der Server braucht länger, um zu antworten. Bitte warten Sie einen Moment",
     "NotFound": "Hoppla! <br/> Seite nicht gefunden...",
+    "ServerLogoutFailed": "Auf diesem Gerät abgemeldet, aber der Server konnte die Abmeldung nicht bestätigen. Ihre Serversitzung ist möglicherweise noch aktiv.",
     "UnauthorizedAccess": "Unautorisierter Zugriff",
     "YouAreOffline": "Offline: Keine Verbindung zu einem Netzwerk.",
     "YouAreOnline": "Sie sind jetzt online",

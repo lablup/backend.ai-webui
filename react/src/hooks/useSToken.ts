@@ -4,7 +4,8 @@
  */
 import { useBAILogger } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 /**
  * Read and clear the sToken URL query parameter using nuqs.
@@ -63,4 +64,79 @@ export const useSToken = (): [
 
   const effective = sToken ?? stoken;
   return [effective, clear];
+};
+
+const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
+
+// FNV-1a: a short fingerprint, so history.state never holds the token itself.
+const fingerprint = (token: string) => {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < token.length; i++) {
+    hash = Math.imul(hash ^ token.charCodeAt(i), 0x01000193);
+  }
+  return (hash >>> 0).toString(16);
+};
+
+const readSTokenCookie = () => {
+  const value = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith('sToken='))
+    ?.slice('sToken='.length);
+  if (!value) return null;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
+ * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.
+ */
+export const readSTokenCookieOnReload = (): string | null => {
+  const navigation = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
+    return null;
+  }
+  const marked = window.history.state?.[HISTORY_STATE_KEY];
+  const token = readSTokenCookie();
+  return marked && token && fingerprint(token) === marked ? token : null;
+};
+
+// Read at call time. `http://localhost` is a secure context, so it does not match.
+const isPlainHttpPage = () =>
+  window.location.protocol === 'http:' && !window.isSecureContext;
+
+/**
+ * The launcher routes' token (ADR 0057 on main): read once from the URL, or on a reload
+ * from the login cookie. Once the URL no longer carries it, the history entry
+ * is marked with its fingerprint so a reload of this entry can read it back.
+ * On an http page other than localhost, clearing it leaves the URL as it is.
+ */
+export const useLauncherSToken = (): [
+  string | null,
+  (next: string | null) => Promise<URLSearchParams>,
+] => {
+  'use memo';
+  const [urlSToken, setSToken] = useSToken();
+  const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+  // Changes on every router navigation, each of which overwrites history.state.
+  const { key: locationKey } = useLocation();
+
+  useEffect(() => {
+    if (!sToken || urlSToken) return;
+    window.history.replaceState(
+      { ...window.history.state, [HISTORY_STATE_KEY]: fingerprint(sToken) },
+      '',
+    );
+  }, [sToken, urlSToken, locationKey]);
+
+  const setLauncherSToken = async (next: string | null) =>
+    next === null && isPlainHttpPage()
+      ? new URLSearchParams(window.location.search)
+      : setSToken(next);
+
+  return [sToken, setLauncherSToken];
 };

@@ -3856,6 +3856,7 @@
     "DescNotFound": "Przepraszamy, nie można znaleźć strony, której szukasz.",
     "NetworkSoftTimeout": "Serwer potrzebuje więcej czasu na odpowiedź. Poczekaj chwilę",
     "NotFound": "Ups! <br/> Nie znaleziono strony...",
+    "ServerLogoutFailed": "Wylogowano na tym urządzeniu, ale serwer nie mógł tego potwierdzić. Sesja na serwerze może być nadal aktywna.",
     "UnauthorizedAccess": "Nieautoryzowany dostęp",
     "YouAreOffline": "Offline: Brak połączenia z siecią.",
     "YouAreOnline": "Jesteś teraz online",

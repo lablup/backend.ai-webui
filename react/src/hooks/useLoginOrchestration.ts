@@ -25,10 +25,14 @@
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
 import { autoLogoutState, configLoadedState } from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Detect whether the current page load is a browser reload.
@@ -125,6 +129,7 @@ export function useLoginOrchestration({
   apiEndpoint,
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
+  const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
@@ -148,7 +153,21 @@ export function useLoginOrchestration({
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
     if (wasIntentionalLogout) {
       sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
+      const serverLogoutFailed =
+        sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG) === '1';
+      sessionStorage.removeItem(SERVER_LOGOUT_FAILED_FLAG);
       onOpen();
+      if (serverLogoutFailed) {
+        document.dispatchEvent(
+          new CustomEvent('add-bai-notification', {
+            detail: {
+              open: true,
+              type: 'warning',
+              message: t('webui.ServerLogoutFailed'),
+            },
+          }),
+        );
+      }
       return;
     }
 

@@ -3857,6 +3857,7 @@
     "DescNotFound": "Maaf, halaman yang anda cari tidak ditemukan.",
     "NetworkSoftTimeout": "Server membutuhkan waktu lebih lama untuk merespons. Mohon tunggu sebentar",
     "NotFound": "Ups! <br/> Halaman tidak ditemukan...",
+    "ServerLogoutFailed": "Telah keluar di perangkat ini, tetapi server tidak dapat mengonfirmasinya. Sesi server Anda mungkin masih aktif.",
     "UnauthorizedAccess": "Akses Tidak Sah",
     "YouAreOffline": "Offline: Tidak terhubung ke jaringan apa pun.",
     "YouAreOnline": "Anda sekarang online",

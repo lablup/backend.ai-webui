@@ -3855,6 +3855,7 @@
     "DescNotFound": "抱歉，找不到您要找的页面。",
     "NetworkSoftTimeout": "服务器响应时间较长。请稍候",
     "NotFound": "糟糕！ <br/> 页面未找到...",
+    "ServerLogoutFailed": "已在此设备上退出登录，但服务器未能确认。服务器会话可能仍然有效。",
     "UnauthorizedAccess": "越权存取",
     "YouAreOffline": "脱机：未连接任何网络。",
     "YouAreOnline": "您现在在线",

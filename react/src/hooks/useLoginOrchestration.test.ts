@@ -26,7 +26,10 @@ import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
 import { configLoadedState, autoLogoutState } from './useWebUIConfig';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
@@ -271,6 +274,22 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     await renderOrchestrationHook(true, false);
 
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBeNull();
+  });
+
+  it('warns once that the server session may be active when the server logout failed', async () => {
+    sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
+    sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
+    const events: CustomEvent[] = [];
+    const onNotification = (e: Event) => events.push(e as CustomEvent);
+    document.addEventListener('add-bai-notification', onNotification);
+
+    const { options } = await renderOrchestrationHook(true, false);
+
+    document.removeEventListener('add-bai-notification', onNotification);
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(events).toHaveLength(1);
+    expect(events[0].detail.type).toBe('warning');
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
   });
 
   it('proceeds with normal login flow when INTENTIONAL_LOGOUT_FLAG is absent', async () => {

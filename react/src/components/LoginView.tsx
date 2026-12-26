@@ -717,7 +717,7 @@ const LoginView: React.FC<{
       const password = form.getFieldValue('password') || '';
       const otp = form.getFieldValue('otp') || '';
 
-      const { client } = createBackendAIClient(userId, password, ep, 'SESSION');
+      let { client } = createBackendAIClient(userId, password, ep, 'SESSION');
       clientRef.current = client;
 
       try {
@@ -738,6 +738,36 @@ const LoginView: React.FC<{
         isLogon = !!(await client.check_login());
       } catch {
         isLogon = false;
+      }
+
+      // A session a failed logout left on the server may belong to another
+      // account; sign in as the account typed in instead of reusing it (#10667).
+      if (isLogon && showError && userId) {
+        let sessionEmail: string | undefined;
+        try {
+          const response = await client.query('query { user { email } }', {});
+          sessionEmail = response?.user?.email;
+        } catch (err: unknown) {
+          // Only a session the manager refused is replaced; any other failure
+          // says nothing about whose session it is.
+          const status = (err as { statusCode?: unknown } | null)?.statusCode;
+          if (status !== 401 && status !== 403) {
+            handleGQLError(err, showError);
+            return;
+          }
+        }
+        // Exact match on email, as the manager looks a login account up.
+        if (sessionEmail !== userId) {
+          await client.logout().catch(() => {});
+          client = createBackendAIClient(
+            userId,
+            password,
+            ep,
+            'SESSION',
+          ).client;
+          clientRef.current = client;
+          isLogon = false;
+        }
       }
 
       if (isLogon) {
