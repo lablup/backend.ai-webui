@@ -16,6 +16,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { BAITextInput, useTanMutation } from 'backend.ai-ui';
 import { CheckIcon, CopyIcon, PencilIcon } from 'lucide-react';
 import React, { useState } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -126,20 +127,27 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
               explicitly ("copy, info, rename 버튼"). `.bai-action-accent` puts
               `colorLink` back via `--color-text-accent`
               (`packages/backend.ai-ui/src/styles/actionAccent.css`). */}
-          <IconButton
-            className="bai-action-accent"
-            variant="ghost"
-            size="sm"
-            icon={copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-            label={t('sourceCodeViewer.Copy')}
-            tooltip={t('sourceCodeViewer.Copy')}
-            isDisabled={copied}
-            onClick={() => {
-              void navigator.clipboard?.writeText(displayedName ?? '');
+          <CopyToClipboard
+            text={displayedName ?? ''}
+            options={{ format: 'text/plain' }}
+            onCopy={(_text, isCopied) => {
+              if (!isCopied) return;
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
-          />
+          >
+            <IconButton
+              className="bai-action-accent"
+              variant="ghost"
+              size="sm"
+              icon={
+                copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />
+              }
+              label={t('sourceCodeViewer.Copy')}
+              tooltip={t('sourceCodeViewer.Copy')}
+              isDisabled={copied}
+            />
+          </CopyToClipboard>
           {isEditingAllowed && !isPendingRenamingAndRefreshing && (
             <IconButton
               className="bai-action-accent"

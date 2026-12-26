@@ -14,7 +14,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -163,5 +163,65 @@ describe('ContainerLogModal', () => {
     expect(
       screen.queryByText('kernel.FailedToLoadContainerLogs'),
     ).not.toBeInTheDocument();
+  });
+
+  describe('session ID copy over plain HTTP', () => {
+    const copied: [type: string, text: string][] = [];
+    const execCommand = vi.fn();
+
+    beforeEach(() => {
+      copied.length = 0;
+      getLogs.mockResolvedValue({ result: { logs: '' } });
+      execCommand.mockImplementation(() => {
+        // The browser fires `copy` on the selection; record what is written to it.
+        const event = Object.assign(new Event('copy'), {
+          clipboardData: {
+            clearData: () => {},
+            setData: (type: string, text: string) => copied.push([type, text]),
+          },
+        });
+        document.getSelection()?.anchorNode?.dispatchEvent(event);
+        return true;
+      });
+      // Plain HTTP: the browser offers no `navigator.clipboard`.
+      vi.stubGlobal('navigator', { ...navigator, clipboard: undefined });
+      vi.stubGlobal('prompt', vi.fn());
+      Object.defineProperty(document, 'execCommand', {
+        value: execCommand,
+        configurable: true,
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(document, 'execCommand');
+    });
+
+    it('copies the session ID and then shows the check mark', async () => {
+      renderModal();
+      const button = await screen.findByRole('button', {
+        name: 'button.CopySomething',
+      });
+
+      await userEvent.click(button);
+
+      expect(copied).toEqual([
+        ['text/plain', '11111111-2222-3333-4444-555555555555'],
+      ]);
+      expect(button.querySelector('.lucide-check')).toBeInTheDocument();
+    });
+
+    it('keeps the copy icon when the browser refuses the copy', async () => {
+      execCommand.mockReturnValue(false);
+      renderModal();
+      const button = await screen.findByRole('button', {
+        name: 'button.CopySomething',
+      });
+
+      await userEvent.click(button);
+
+      expect(execCommand).toHaveBeenCalledWith('copy');
+      expect(button.querySelector('.lucide-check')).not.toBeInTheDocument();
+    });
   });
 });

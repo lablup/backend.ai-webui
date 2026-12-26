@@ -25,6 +25,7 @@ import {
 import * as _ from 'lodash-es';
 import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
 import React, { useState } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -150,29 +151,34 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
               <Text type="code">
                 ({md ? session?.row_id : session?.row_id.split('-')?.[0]})
               </Text>
-              <IconButton
-                variant="ghost"
-                size="sm"
-                icon={
-                  copiedSessionId ? (
-                    <CheckIcon aria-hidden />
-                  ) : (
-                    <CopyIcon aria-hidden />
-                  )
-                }
-                label={t('button.CopySomething', {
-                  name: t('session.SessionId'),
-                })}
-                tooltip={t('button.CopySomething', {
-                  name: t('session.SessionId'),
-                })}
-                isDisabled={copiedSessionId}
-                onClick={() => {
-                  void navigator.clipboard?.writeText(session?.row_id ?? '');
+              <CopyToClipboard
+                text={session.row_id}
+                options={{ format: 'text/plain' }}
+                onCopy={(_text, isCopied) => {
+                  if (!isCopied) return;
                   setCopiedSessionId(true);
                   setTimeout(() => setCopiedSessionId(false), 1500);
                 }}
-              />
+              >
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  icon={
+                    copiedSessionId ? (
+                      <CheckIcon aria-hidden />
+                    ) : (
+                      <CopyIcon aria-hidden />
+                    )
+                  }
+                  label={t('button.CopySomething', {
+                    name: t('session.SessionId'),
+                  })}
+                  tooltip={t('button.CopySomething', {
+                    name: t('session.SessionId'),
+                  })}
+                  isDisabled={copiedSessionId}
+                />
+              </CopyToClipboard>
             </>
           ) : null}
         </BAIFlex>
