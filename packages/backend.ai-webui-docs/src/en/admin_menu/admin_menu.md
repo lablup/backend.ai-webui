@@ -897,7 +897,7 @@ You can also confirm that all resource policies are set to default in the Resour
 The keypair resource policy table lists the following columns. Two of them describe how the policy is
 applied rather than what it limits:
 
-- **Name**: The policy name. The cell also exposes the inline **Info**, **Edit**, and **Delete** actions.
+- **Name**: The policy name. The cell also exposes the inline **Edit** and **Delete** actions.
 - **Default For Unspecified**: How the policy behaves when a session requests no explicit CPU or memory.
   `UNLIMITED` allows usage up to the agent node's capacity, while `LIMITED` denies resources unless they
   are set explicitly. In most cases `UNLIMITED` is recommended. Hover the question mark in the column
@@ -912,6 +912,10 @@ applied rather than what it limits:
 
 You can use the table's property filter, sorting, and pagination controls to find the policies you need.
 
+On all three tabs of the Resource Policies page, you can export the list to a CSV file. The file contains
+the policies that match the current filter, in the current sort order, up to the first 1,000 rows. If more
+policies match, a notice tells you how many rows will be exported.
+
 To change a resource policy, click the **Edit** (pencil) action in the Name column of the policy. In the
 **Edit Keypair Resource Policy** dialog, every option is editable except for the policy name, which serves
 as the primary key for distinguishing resource policies in the list. Uncheck the Unlimited checkbox
@@ -924,16 +928,18 @@ Click **Save** to apply the changed resource policy.
 
 About details of each option in resource policy dialog, see the description below.
 
+- Default For Unspecified: Select `UNLIMITED` or `LIMITED`. A new policy starts with `UNLIMITED`.
+  See the column description above for the difference.
 - Resource Policy
-  - CPU: Specify the maximum amount of CPU cores. (max value: 512)
-  - Memory: Specify the maximum amount of memory in GB. It would be good practice
-    to set memory twice as large as the maximum value of GPU memory. (max value: 1024)
+  - CPU: Specify the maximum amount of CPU cores.
+  - Memory: Specify the maximum amount of memory with its unit. The value must be less than 300 PiB.
+    It would be good practice to set memory twice as large as the maximum value of GPU memory.
   - CUDA-capable GPU: Specify the maximum amount of physical GPUs. If fractional GPU
-    is enabled by the server, this setting has no effect. (max value: 64)
+    is enabled by the server, this setting has no effect.
   - CUDA-capable GPU (fractional): Fractional GPU (fGPU) is literally split a single
     GPU to multiple partitions in order to use GPU efficiently. Notice that the minimum
     amount of fGPU required is differed by each image. If fractional GPU is not enabled
-    by the server, this settings has no effect. (max value: 256)
+    by the server, this setting has no effect.
 
 - Sessions
   - Cluster Size: Set the maximum limit for the number of multi-containers or
@@ -947,22 +953,20 @@ About details of each option in resource policy dialog, see the description belo
     the `PENDING` status simultaneously.
   - Concurrent Sessions: Maximum number of concurrent compute session per keypair.
     If this value is set to 3, for example, users bound to this resource policy
-    cannot create more than 3 compute sessions simultaneously. (max value: 100)
+    cannot create more than 3 compute sessions simultaneously.
   - Idle timeout (s): Configurable period of time during which the user can
     leave their session untouched. If there is no activity at all on a
     compute session for idle timeout, the session will be garbage collected
     and destroyed automatically. The criteria of the "idleness" can be
-    various and set by the administrators. (max value: 15552000 (approx. 180 days))
+    various and set by the administrators.
   - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions.
 
 - Folders
   - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
     the accessibility to them. Even if a NFS named "data-1" is mounted on
     Backend.AI, users cannot access it unless it is allowed by resource policy.
-  - (Deprecated) Max. #: the maximum number of storage folders that
-    can be created/invited. (max value: 100).
 
-In the keypair resource policy list, check that the Resources value of the default
+In the keypair resource policy list, check that the **Resource Policy** value of the default
 policy has been updated.
 
 ![=527px](../images/keypair_resource_policy_update_check.webp)
@@ -972,15 +976,10 @@ Each setting value is the same as described above.
 
 To create a resource policy and associate it with a keypair, go to the
 Credentials tab of the Users page, click the **Edit** (pencil) action located in the
-Name column of the desired keypair, and click the Select Policy field to
-choose it.
+**User ID** column of the desired keypair, and select the policy in the
+**Resource Policy** field.
 
-When selecting a keypair resource policy for a specific user, the selection table
-includes an **Assigned Keypairs** column that shows which of the user's keypairs
-are currently bound to each policy, so you can confirm the user's existing
-assignments before choosing a policy.
-
-You can also delete each of resource keypairs by clicking trash can icon
+You can also delete a resource policy by clicking the trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
 policy name in the confirmation field, then click the `Delete` button to erase.
 
@@ -1009,9 +1008,8 @@ Count Per Model Session and Max Customized Image Count.
 
 ![](../images/user_resource_policy_list.webp)
 
-The table shows the following columns: **ID**, **Name** (with the inline **Edit** and
-**Delete** actions), **Max Folder Count**, **Max Quota Scope Size**,
-**Max Customized Image Count**, and **Created At**. Use the column-settings control
+The table shows the limits of each policy, which are described below. The **Name** column has the inline
+**Edit** and **Delete** actions. Use the column-settings control
 to hide the columns you do not need; your choice is kept per browser.
 
 Sorting and paging are evaluated on the server, so the tab stays responsive on
@@ -1028,8 +1026,7 @@ To create a new user resource policy, click the **Create** button.
   If set to Unlimited, it is displayed as "∞".
 - Max Folder Size: The maximum size of the user's storage space. If
   user's storage space exceeds this value, user cannot create a new data
-  folder. If set to Unlimited, it is displayed as "∞". In the list this limit appears as
-  **Max Quota Scope Size**, shown with the unit that fits the configured value.
+  folder. If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
 - Max Session Count Per Model Session: The maximum number of available sessions per model
@@ -1043,7 +1040,7 @@ To create a new user resource policy, click the **Create** button.
 
 To change an existing policy, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit User Resource Policy** and its submit button reads **Save**. To delete one, click the **Delete**
-(trash can) action.
+(trash can) action and type the policy name to confirm.
 
 :::note
 Changing a resource policy may affect all users who use that policy, so use
@@ -1060,7 +1057,7 @@ clicking the `Setting (Gear)` button at the bottom right of the table.
 Backend.AI supports project resource policy management. Project
 resource policies manage storage space (quota) and folder-related limitations for projects.
 
-When clicking the `Project` tab of the `Resource Policies` page, you can see the list of project
+When clicking the **Project Resource Policy** tab of the `Resource Policies` page, you can see the list of project
 resource policy.
 
 ![](../images/project_resource_policy_list.webp)
@@ -1088,10 +1085,10 @@ applied to the user folders.
 
 If you want to make changes, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit Project Resource Policy** and its submit button reads **Save**. Resource policy
-names cannot be edited. Deletion can be done by clicking the **Delete** (trash can) action.
+names cannot be edited. To delete a policy, click the **Delete** (trash can) action and type the policy name to confirm.
 
 :::note
-Changing a resource policy may affect all users who use that policy,
+Changing a resource policy may affect all projects that use that policy,
 so use it with caution.
 :::
 
@@ -1154,7 +1151,7 @@ weights at each level of the hierarchy.
 
 :::note
 The Fair Share Scheduler is only available when a resource group's scheduler type is set
-to `FAIR_SHARE`. To configure the scheduler type for a resource group, refer to the
+to `Fair Share`. To configure the scheduler type for a resource group, refer to the
 [Manage resource group](#manage-resource-group) section.
 :::
 
@@ -1176,7 +1173,7 @@ to navigate back to that level.
 
 ![](../images/fair_share_step_indicator.webp)
 
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`, a
+If the selected resource group does not have its scheduler type set to `Fair Share`, a
 warning alert is displayed indicating that the Fair Share Scheduler is not enabled for that
 resource group.
 
@@ -1203,8 +1200,7 @@ At each step, the following common features are available:
 
 - **Filter**: A property filter above the table narrows the rows. The Resource Group step filters by
   **Name**, **Description**, **Active status**, and **Public Status**; the Domain and Project steps
-  filter by **Name** and **Active status**. On managers that do not support combined filter
-  conditions, only **Name** is offered and one condition can be applied at a time.
+  filter by **Name** and **Active status**; the User step filters by **Email**, **Name**, and **Active status**.
 - **Pagination**: Navigate through results with configurable page size.
 
 ### Resource group
@@ -1215,8 +1211,7 @@ The Resource Group step displays a table of all resource groups with their fair 
 
 The table includes the following columns:
 
-- **Name**: The resource group name. Click the name to drill into the domain-level settings for that resource group.
-- **Control**: A settings (gear) button that opens the Resource Group Fair Share Settings modal.
+- **Name**: The resource group name. Click the name to drill into the domain-level settings for that resource group. The **Settings** (gear) action in this column opens the fair share settings of the resource group.
 - **Allocation**: Resource usage showing used/capacity for each resource type allocated to the resource group (e.g., CPU, Memory, CUDA GPU).
 - **Resource Weight**: Per-resource-type weights. Displays "default" if using the default weight.
 - **Default Weight**: The fallback weight value for domains, projects, and users without a specified weight.
@@ -1228,8 +1223,8 @@ The table includes the following columns:
 
 ### Resource group fair share settings
 
-Click the settings (gear) button in the Control column of a resource group to open the
-Fair Share Settings modal.
+Click the **Settings** (gear) action in the **Name** column of a resource group to open its
+fair share settings modal.
 
 ![=520px](../images/fair_share_resource_group_setting_modal.webp)
 
@@ -1243,8 +1238,8 @@ The modal contains the following fields:
 - **Resource Group**: Read-only field showing the resource group name.
 - **Half Life**: The period over which the usage reflection rate decreases by half, specified in days (minimum 1). For example, if set to 7 days, usage from 7 days ago is calculated at 50%, and usage from 14 days ago at 25%. It is recommended to set this as a multiple of the decay unit.
 - **Lookback**: The range of usage history reflected in Fair Share calculations, specified in days (minimum 1). Usage prior to this period is excluded from calculations. It is recommended to set this as a multiple of the half life.
-- **Default Weight**: The default value applied to domains, projects, and users without a specified weight (minimum 1, step 0.1).
-- **Resource Weights**: Per-resource-type weights (e.g., CPU, Memory, GPU), each with a minimum value of 1 and step 0.1. This section is only displayed if resource weights exist for the resource group.
+- **Default Weight**: The default value applied to domains, projects, and users without a specified weight (minimum 0, step 0.1).
+- **Resource Weights**: Per-resource-type weights (e.g., CPU, Memory, GPU), each with a minimum value of 0 and step 0.1. This section is only displayed if resource weights exist for the resource group.
 
 ### Domain
 
@@ -1255,8 +1250,7 @@ fair share weights and usage within that resource group.
 
 The table includes the following columns:
 
-- **Name**: The domain name. Click the name to drill into project-level settings for that domain.
-- **Control**: A settings (gear) button that opens the weight setting modal for this domain.
+- **Name**: The domain name. Click the name to drill into project-level settings for that domain. The **Settings** (gear) action in this column opens the weight setting modal.
 - **Weight**: The current weight value. Displays "default" if using the default weight.
 - **Fair Share Factor**: The scheduling priority calculated by the scheduler. Higher values indicate higher priority.
 - **Resource Allocation**: Average daily decayed resource usage per resource type (CPU, Memory, GPU / Day).
@@ -1267,8 +1261,8 @@ The table includes the following columns:
 You can select multiple rows using the checkboxes on the left side of the table. When rows
 are selected, two additional buttons appear:
 
-- **Usage Graph** (chart icon): Opens the Usage History modal for the selected items.
-- **Bulk Edit** (gear icon): Opens the weight setting modal to edit weights for all selected items at once.
+- **Show Usage** (chart icon): Opens the Usage History modal for the selected items.
+- **Bulk Edit** (pencil icon): Opens the weight setting modal to edit weights for all selected items at once.
 
 ### Project
 
@@ -1277,7 +1271,7 @@ column structure as the Domain step. Click a project name to drill into the User
 
 ![](../images/fair_share_project_page.webp)
 
-The same bulk operations (Usage Graph and Bulk Edit) are available when rows are selected.
+The same bulk operations (Show Usage and Bulk Edit) are available when rows are selected.
 
 ### User
 
@@ -1288,21 +1282,20 @@ fair share weights and usage.
 
 The table includes the following columns:
 
-- **Email**: The user's email address.
+- **Email**: The user's email address. The **Settings** (gear) action in this column opens the weight setting modal.
 - **Name**: The user's name.
-- **Control**: A settings (gear) button that opens the weight setting modal for this user.
 - **Weight**: The current weight value. Displays "default" if using the default weight.
 - **Fair Share Factor**: The scheduling priority calculated by the scheduler.
 - **Resource Allocation**: Average daily decayed resource usage per resource type.
 - **Modified At**: The last modification timestamp.
 - **Created At**: The creation timestamp.
 
-The same bulk operations (Usage Graph and Bulk Edit) are available when rows are selected.
+The same bulk operations (Show Usage and Bulk Edit) are available when rows are selected.
 
 ### Editing fair share weights
 
-To edit the fair share weight for a domain, project, or user, click the settings (gear) button
-in the Control column of the desired row. This opens the weight setting modal.
+To edit the fair share weight for a domain, project, or user, click the **Settings** (gear) action
+in the first column (**Name**, or **Email** in the User step) of the desired row. This opens the weight setting modal.
 
 ![=520px](../images/fair_share_weight_setting_modal.webp)
 
@@ -1313,23 +1306,23 @@ approximately 5 minutes due to the calculation cycle.
 
 In single-edit mode, the modal displays the entity name (read-only) and a weight input field.
 
-- **Weight**: The multiplier that determines Fair Share scheduling priority. Higher weight results in higher priority. The default value is "1.0". A weight of "2.0" has twice the priority of "1.0". The minimum value is 1 with a step of 0.1.
+- **Weight**: The multiplier that determines Fair Share scheduling priority. Higher weight results in higher priority. The default value is "1.0". A weight of "2.0" has twice the priority of "1.0". The minimum value is 0 with a step of 0.1.
 
 To edit weights for multiple items at once, select the desired rows using the checkboxes in the
-table, then click the Bulk Edit (gear icon) button. In bulk-edit mode, the modal displays a
+table, then click the Bulk Edit (pencil icon) button. In bulk-edit mode, the modal displays a
 tag list of all selected entities and a single weight input that will be applied to all of them.
 
 ![=520px](../images/fair_share_weight_bulk_edit_modal.webp)
 
 :::note
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`,
+If the selected resource group does not have its scheduler type set to `Fair Share`,
 a warning alert is displayed in the modal.
 :::
 
 ### Viewing usage history
 
 To view the usage history for domains, projects, or users, select the desired rows using
-the checkboxes in the table, then click the Usage Graph (chart icon) button. This opens
+the checkboxes in the table, then click the Show Usage (chart icon) button. This opens
 the Usage History modal.
 
 ![](../images/fair_share_usage_bucket_modal.webp)
@@ -1405,7 +1398,7 @@ Superadmins can also refresh a single image's metadata from its registry with th
 in the image's row.
 
 You can change the minimum resource requirements for each image by clicking the
-**Edit** (pencil) action in the `Controls` panel, which opens the
+**Edit** (pencil) action in the **Control** column, which opens the
 **Edit Minimum Image Resource Limit** dialog. Each image has hardware and resource
 requirements for minimal operation. (For example, for GPU-only images, there
 must be a minimum allocated GPU.) The default value for the minimum resource
@@ -1420,9 +1413,10 @@ minimum resource requirements for the image and then generated, not cancelled.
 The minimum resource requirements included in the image metadata are values
 that have been tested and determined, so unless you have a clear reason to
 change the minimum resource amounts, it is recommended to keep the default values.
+A changed limit applies to newly created sessions only.
 :::
 
-Additionally, you can add or modify the supported apps for each image by clicking the `Apps` icon located in the Controls column.
+Additionally, you can add or modify the supported apps for each image by clicking the `Apps` icon located in the **Control** column.
 Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.
 
 ![=800px](../images/manage_app_dialog.webp)
@@ -1430,9 +1424,7 @@ Once you click the icon, the name of the app and its corresponding port number w
 In this interface, you can add supported custom applications by clicking the **Add app** button. To delete an application, click the **Remove** button on the row.
 
 :::note
-
-
-![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.webp)
+App and port changes apply to newly created sessions only. Sessions that are already running are not affected.
 :::
 
 <a id="manage-docker-registry"></a>
@@ -1445,10 +1437,11 @@ registered by default, and it is a registry provided by Harbor.
 
 :::note
 In the offline environment, the default registry is not accessible, so
-click the trash icon on the right to delete it.
+click the **Delete** (trash can) action in its **Registry Name** column and type the
+confirmation text to delete it.
 :::
 
-Click the refresh icon in Controls to update image metadata for Backend.AI from
+Click the **Rescan Images** action in the **Registry Name** column to update image metadata for Backend.AI from
 the connected registry. Image information which does not have labels for
 Backend.AI among the images stored in the registry is not updated.
 
@@ -1521,7 +1514,7 @@ resource presets.
 
 ![](../images/resource_presets_in_resource_monitor.webp)
 
-Go to the Resource Presets tab on the Environment page. You can check the list
+Go to the Resource Presets tab on the Environments page. You can check the list
 of currently defined resource presets.
 
 ![](../images/resource_preset_list.webp)
@@ -1550,6 +1543,9 @@ unique. If you enter a name that already exists, the server rejects the request
 when you click **Create** and an error message is displayed.
 
 ![=520px](../images/create_resource_preset_dialog.webp)
+
+To delete a resource preset, click the **Delete** (trash can) action in the Name column and type the
+preset name to confirm.
 
 <a id="manage-agent-nodes"></a>
 
