@@ -4,31 +4,21 @@ applyTo: "e2e/**/*.ts"
 
 # E2E Test Writing Guidelines for Backend.AI WebUI
 
-Playwright conventions for the `e2e/` suite. Read the **Selector Strategy** section before
-writing a single locator — the app's DOM changed wholesale when the UI moved off Ant Design
-onto Astryx, and most locator habits inherited from older specs no longer match anything.
+Playwright conventions for the `e2e/` suite, project-specific parts only. General Playwright
+practice is in the [Playwright best practices](https://playwright.dev/docs/best-practices).
 
-## Read this first: `.ant-*` classes do not exist anymore
+## `.ant-*` classes do not exist
 
-antd is not a dependency of this repository. The component system is Astryx
-(through `@lablup/ui-common`) plus the BUI wrappers in `packages/backend.ai-ui/`, and the form layer
-is the self-hosted engine in `packages/backend.ai-ui/src/form-engine/`. Nothing renders an
-`ant-` prefixed class.
+antd is not a dependency (ADR 0019): the UI is Astryx through `@lablup/ui-common` plus the
+BUI wrappers, and the form layer is `@lablup/ui-common/Form`. Nothing renders an `ant-`
+prefixed class, and the Astryx table has no measure row.
 
-- A locator like `.ant-modal`, `.ant-select-dropdown`, `.ant-table-row`,
-  `.ant-table-measure-row`, `.ant-form-item-control`, `.ant-popover`, `.ant-tabs-tab-active`
-  now matches **zero** elements. It does not fail loudly — it burns its whole timeout and then
-  reports a generic "element not found".
-- Existing specs still contain many of them (`git grep -n '\.ant-' -- e2e`).
-  That is a **known cleanup backlog**, not a pattern to copy. Some of them sit in shared
-  helpers, so a helper that "looks official" can still be carrying a dead selector.
-- **New or edited tests must not add a single new `.ant-*` locator.** When you touch a spec or
-  POM class that contains one, fix that locator in the same change rather than working around
-  it.
-- There is no measure row in the Astryx table, so `tr:not(.ant-table-measure-row)` is both dead
-  and unnecessary — plain rows are the only rows.
-
-ADR 0019 records the antd removal and this locator rule.
+- A `.ant-*` locator matches **zero** elements. It does not fail loudly: it burns its whole
+  timeout and then reports a generic "element not found".
+- **Never add one.** A few remain in shared helpers and old specs
+  (`git grep -n '\.ant-' -- e2e`; #12109 removes them). When you touch a spec or POM class
+  that contains one, fix it in the same change. The replacements are in
+  [What replaced what](#what-replaced-what).
 
 ---
 
@@ -517,21 +507,9 @@ on one.
 
 ## Debugging
 
-```bash
-pnpm exec playwright test --headed        # watch the run
-pnpm exec playwright test --debug         # step through with the Inspector
-PWDEBUG=1 pnpm exec playwright test       # same, via env var
-pnpm exec playwright show-report          # the HTML report (written on every run)
-pnpm exec playwright show-trace <trace>   # traces are captured on first retry
-```
-
-```typescript
-page.on("console", (msg) => console.log("PAGE LOG:", msg.text()));
-page.on("pageerror", (error) => console.log("PAGE ERROR:", error));
-```
-
-When a locator times out, check whether it is a dead `.ant-*` selector **before** suspecting a
-product bug — that is by far the most common cause of a failure in an untouched old spec.
+Traces are captured on the first retry (`pnpm exec playwright show-trace <trace>`), and the
+HTML report is written on every run. When a locator times out in an untouched old spec,
+check whether it is a dead `.ant-*` selector before suspecting a product bug.
 
 ---
 
@@ -554,8 +532,5 @@ a Page Object class:
 
 ## Additional resources
 
-- `e2e/README.md` — directory map, tag strategy, POM base classes
-- `e2e/E2E-TEST-NAMING-GUIDELINES.md` — naming rules in full
-- [Playwright actionability / auto-waiting](https://playwright.dev/docs/actionability)
-- [Playwright best practices](https://playwright.dev/docs/best-practices)
-- [Locators](https://playwright.dev/docs/locators) · [Page Object Model](https://playwright.dev/docs/pom)
+- `e2e/README.md`: directory map, tag strategy, POM base classes
+- `e2e/E2E-TEST-NAMING-GUIDELINES.md`: naming rules in full

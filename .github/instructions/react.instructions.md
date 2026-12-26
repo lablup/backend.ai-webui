@@ -21,13 +21,10 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   current time during render, or it is a component defined inside another function (a test
   body) whose effect or callback touches a variable of that function. Put the one-line reason
   above the directive (comments are fine before it; it must be the first statement).
-- **Do not add `useMemo` / `useCallback` in new code.** Plain values, plain inline handlers.
-  Manual memoization is only for a profiled bottleneck, and reviewers will push back.
-  Full rule: `.claude/rules/react-compiler-memoization.md`.
-- For effect callbacks that must read latest props/state without re-triggering, use
-  `useEffectEvent` — never `// eslint-disable-next-line react-hooks/exhaustive-deps`.
-  See `.claude/rules/use-effect-event.md`. (The old ahooks `useMemoizedFn` pattern is gone;
-  `ahooks` is not a dependency.)
+- No `useMemo` / `useCallback` in new code: `.claude/rules/react-compiler-memoization.md`.
+- An effect callback that must read the latest props or state uses `useEffectEvent`, never
+  an `exhaustive-deps` disable: `.claude/rules/use-effect-event.md`. `ahooks` is not a
+  dependency.
 
 ## Component system: BAI first, Astryx second, antd never
 
@@ -83,21 +80,12 @@ the `../` depth to the file; the same specifiers exist on both sides of the work
 
 ### The antd-v6-shaped prop vocabulary is frozen deliberately
 
-antd is gone but its prop **names** survived on purpose: `BAIAlert`, `BAICard`, `BAIModal`,
-`BAISelect`, `BAITable`, … were given an antd-**v6**-shaped surface so the hundreds of
-inherited call sites needed no edit when their internals were rebuilt on Astryx.
-
-- Do **not** rename these props to Astryx spellings or invent a third one. `BAIAlert` takes
-  `title` (not `message`); steps take `orientation` (not `direction`).
-- When a wrapper's props `Omit<>` a name, that Omit targets the **v6** name.
-- Some props describe a mechanism Astryx does not have and are accepted-and-ignored; each
-  such case is recorded in the wrapper's own file header — check there before assuming a prop
-  does something.
-- Conventions for extending a wrapped component's props (`Omit<>` + `...rest`):
-  `.claude/rules/component-props-extension.md`.
-- Those file-header notes are for **reading**, not a template to match when you write. New
-  comments follow `.claude/rules/comment-density.md`: only what the code cannot say, ≤2
-  lines by default, with the reasoning in the commit body and the PR instead.
+`BAIAlert`, `BAICard`, `BAIModal`, `BAISelect`, `BAITable`, … keep an antd-**v6**-shaped prop
+surface so inherited call sites needed no edit. Do not rename these props to Astryx
+spellings or invent a third one (`BAIAlert` takes `title`, not `message`). Some props are
+accepted and ignored; the wrapper's file header says which. The rule, and how a wrapper
+extends the props of what it wraps: `.claude/rules/component-props-extension.md`. New
+comments follow `.claude/rules/comment-density.md`; the file headers are not a template.
 
 ## Forms (ADR 0040)
 
@@ -113,13 +101,12 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   component in its file; whoever renders it places the boundary (ADR 0051,
   `.claude/rules/suspense-boundary-at-caller.md`).
 - **A modal opened by a button gets its query preloaded**
-  ([ADR 0053](../../docs/adr/0053-preloaded-queries-for-click-opened-modals.md)).
-  It does not call `useLazyLoadQuery`: it takes a `queryRef` (`PreloadedQuery<…>`) and reads
-  it with `usePreloadedQuery`, and its file exports the query only when the opener is in
-  another file. The opener owns
-  `useQueryLoader`, and calls `loadQuery` and opens the modal in the button's action: a
-  `BAIButton` `action`, Astryx `clickAction`, or a `BAINameActionCell` action's `action`,
-  never `onClick`:
+  ([ADR 0053](../../docs/adr/0053-preloaded-queries-for-click-opened-modals.md), which has
+  the full contract and the cases out of scope). The modal takes a `queryRef`
+  (`PreloadedQuery<…>`) and reads it with `usePreloadedQuery`, never `useLazyLoadQuery`. The
+  opener owns `useQueryLoader`, and calls `loadQuery` and opens the modal in the button's
+  action (`BAIButton` `action`, Astryx `clickAction`, a `BAINameActionCell` action's
+  `action`), never `onClick`:
 
   ```tsx
   const [queryRef, loadQuery, disposeQuery] =
@@ -149,43 +136,21 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   );
   ```
 
-  - Await nothing before the two calls, and use no `fetchQuery` and no standalone
-    `startTransition`. The action already runs in a transition, so the modal suspends, the
-    page stays as it is, and the button shows loading until the modal can render.
-  - Open with `network-only`, and set the open state (`setOpen(true)`), never toggle it: a
-    second click while loading would undo the first.
-  - Put no `<Suspense>` inside the `queryRef != null &&` condition: it would show its
-    fallback at once and end the button's loading state early. A
-    `<Suspense fallback={null}>` that stays mounted around the condition is allowed, and
-    needed when a child of the modal can suspend after the modal is open. #11905 adds a
-    lint selector (`suspenseWithPreloadedModalRestriction`) that reports a `<Suspense>`
-    directly under a `queryRef` / `…QueryRef` condition.
-  - Do not catch a failed request. The modal's render throws it to the nearest error
-    boundary above the modal; put no error boundary with a `null` fallback inside the modal.
-    A field error on HTTP 200 does not throw: the root field is `null`, and the modal shows
-    a state of its own for it (ADR 0049). A modal that edits one record never renders a
-    `null` record as "create".
-  - A modal that reloads takes `onReload` (the opener's `loadQuery`) and calls it from an
-    event handler with `{ ...queryRef.variables, …changes }` and a fetch policy:
-    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation. It reads
-    `usePreloadedQuery(Query, useDeferredValue(queryRef))` and shows
-    `deferredQueryRef !== queryRef` as its loading state. A failed reload throws to the same
-    boundary and unmounts everything under it, the open modal included: keep one-time or
-    unsaved content above that boundary, or start no reload while it is on screen.
-  - The close handler calls `disposeQuery()` (also when other state mounts the modal), so
-    the `queryRef != null` condition unmounts the modal and each open starts with no form,
-    filter, sort or page state from the last one. Do not wrap it in `BAIUnmountAfterClose`.
-    `afterClose` does not fire for it: do that work in the close handler.
-  - An action folded into the More menu of `BAINameActionCell` runs the same code with no
-    loading state and no guard against a second click.
-  - Out of scope, each keeping its own loading: a drawer, a modal opened by a row click, a
-    title click, a link, a search param or an event, a query whose variables are decided
-    inside the modal, and a query owned by a shared component or hook (a form select such
-    as `ProjectSelect`). An out-of-scope opener of a converted modal owns its own
-    `useQueryLoader`, calls `loadQuery` with `{ fetchPolicy: 'network-only' }` in its
-    handler and keeps its own Suspense boundary.
-  - #11905 converts the first modals to this shape; `RouteSchedulingHistoryModal.tsx` shows
-    the `queryRef` and `onReload` contract.
+  - Await nothing before the two calls; no `fetchQuery`, no standalone `startTransition`.
+    Open with `network-only`, and set the open state, never toggle it.
+  - No `<Suspense>` inside the `queryRef != null &&` condition. One that stays mounted
+    around the condition is allowed, and needed when a child of the modal can suspend after
+    the modal is open. #11905 adds a lint selector
+    (`suspenseWithPreloadedModalRestriction`) that reports a `<Suspense>` directly under a
+    `queryRef` / `…QueryRef` condition.
+  - Do not catch a failed request, and put no `null`-fallback error boundary in the modal
+    (ADR 0049). A modal that edits one record never renders a `null` record as "create".
+  - A modal that reloads takes `onReload` (the opener's `loadQuery`), calls it from an event
+    handler with `{ ...queryRef.variables, …changes }` and a fetch policy, and reads
+    `usePreloadedQuery(Query, useDeferredValue(queryRef))`.
+  - The close handler calls `disposeQuery()`, which unmounts the modal and resets its state.
+    Do not wrap it in `BAIUnmountAfterClose`; `afterClose` does not fire for it.
+  - `RouteSchedulingHistoryModal.tsx` shows the `queryRef` and `onReload` contract.
 
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
   (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).
@@ -255,11 +220,7 @@ interfaces, enum members.
   not re-expose what it renders inside, such as the `Form.List` and `formItemProps` that
   #10444 was asked to drop. Base props and `...rest` follow `component-props-extension.md`.
 - Before moving code out of a component into a function, an inner component or a hook,
-  read `.claude/rules/extracting-functions-and-hooks.md`. Repetition is not a reason: a
-  function is general and fully described by its name, and a hook is a behaviour. A query
-  that several places run is rarely a reason for a hook; when one is made, it returns a new
-  fact worked out from the response or the response as it came, never the same data
-  reshaped.
+  read `.claude/rules/extracting-functions-and-hooks.md`: repetition is not a reason.
 - Reuse what exists before writing it: the current-domain hooks (`useCurrentDomain().id`
   for the domain id scoped V2 queries take, `useCurrentDomainValue` for its name),
   Relay-generated types and existing option types (`SelectorOptionData['disabled']`), and
@@ -304,11 +265,9 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- No error boundary renders `null` (ESLint error, ADR 0049). A card or tab panel gets
-  `BAIErrorBoundary`; modals, drawers, inline pieces, helpers and banners have no
-  boundary of their own and let the error propagate; an error the component expects
-  is handled in the component with a visible state. Detail:
-  `.claude/rules/error-boundary-fallback.md`.
+- No error boundary renders `null` (ESLint error, ADR 0049): a card or tab panel gets
+  `BAIErrorBoundary`, everything else lets the error propagate, and an expected error is
+  handled in the component. Detail: `.claude/rules/error-boundary-fallback.md`.
 
 ## File conventions
 
@@ -342,26 +301,6 @@ templates — copy the nearest one and adapt.
 
 - [ ] No `'use memo'` directive; `'use no memo'` only with its reason; no speculative
       `useMemo` / `useCallback`; no `exhaustive-deps` disables.
-- [ ] No `antd` import, no `antd-style`; BAI component used where one exists, Astryx
-      otherwise; `App` / `Form` imported from `../app-shim` / `../form-engine`.
-- [ ] BAI wrapper props keep their antd-v6-shaped names; props interface extends the wrapped
-      component's props via `Omit<>` with `...rest` forwarded.
-- [ ] Relay: orchestrator/fragment split, `queryRef` / `{typeName}Frgmt` naming, `$key`
-      types, colocated fragments, single pagination mode.
-- [ ] A change that fits an existing component, hook or type extends it rather than
-      duplicating it; a new one, a `BAI*` adapter over ui-common included, has a job of
-      its own (see Composition).
-- [ ] Data hooks return raw data and take explicit options; version gates follow
-      ADR 0010 / ADR 0011.
-- [ ] `BAIButton action` for async work; `useFetchKey` where refetch is needed;
-      `BAIUnmountAfterClose` around form-bearing modals/drawers (a preloaded modal disposes
-      its query on close instead).
 - [ ] Forms (ADR 0040): `<Form ref={formRef}>` by default. Every new `Form.useForm()` is one
       of the rule 2 cases in `.claude/rules/form-store-ownership.md` (render-time read outside the `<Form>`, or input that
       must survive a brief unmount).
-- [ ] i18n: correct hook for the package (`useTranslation` vs `useBAIi18n`), no hard-coded
-      user-facing strings.
-- [ ] `useBAILogger` instead of `console.*`; no empty catch; pre-defined error boundaries.
-- [ ] Tokens/`var(--…)` instead of hard-coded colours or px; works in light and dark;
-      `node scripts/migration-gates/astryx-token-gate.mjs --strict` reports no new findings.
-- [ ] `bash scripts/verify.sh` passes.
