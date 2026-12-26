@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "Please input ID and password for login.",
     "PleaseInputOTPCode": "Please enter your 2FA code for login.",
     "PleaseWait": "Please wait to login.",
+    "ReloadToContinue": "You are already logged in. Reload the page to continue.",
     "SecretKey": "Secret Key",
     "SendChangePasswordEmail": "Send change password email",
     "ServerMaintenance": "The server is currently under maintenance. Please try again later.",

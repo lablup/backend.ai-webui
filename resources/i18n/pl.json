@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "Wprowadź identyfikator i hasło, aby się zalogować.",
     "PleaseInputOTPCode": "Wprowadź swój kod 2FA do logowania.",
     "PleaseWait": "Proszę czekać na zalogowanie.",
+    "ReloadToContinue": "Jesteś już zalogowany. Przeładuj stronę, aby kontynuować.",
     "SecretKey": "Sekretny klucz",
     "SendChangePasswordEmail": "Wyślij e-mail ze zmianą hasła",
     "ServerMaintenance": "Serwer jest obecnie w trybie konserwacji. Proszę spróbować ponownie później.",

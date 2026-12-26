@@ -943,6 +943,7 @@ const LoginView: React.FC<{
     showError = true,
     endpointOverride?: string,
     isReloginAfterPasswordChange = false,
+    continuesSession = !showError,
   ) => {
     const ep = (endpointOverride ?? apiEndpoint).trim();
     if (ep === '') {
@@ -971,9 +972,11 @@ const LoginView: React.FC<{
     let client = probe.client;
     clientRef.current = client;
 
-    let bootstrap: LoginBootstrap | null;
+    let bootstrap: LoginBootstrap | null = null;
+    let isSessionLive: boolean;
     try {
       bootstrap = await probe.bootstrap;
+      isSessionLive = bootstrap !== null;
     } catch (err: unknown) {
       if (isCancelled()) return;
       if (err instanceof UnsupportedManagerVersionError) {
@@ -981,36 +984,56 @@ const LoginView: React.FC<{
         return;
       }
       if (err instanceof LoginBootstrapIncompleteError) {
-        showSessionLoadError(err);
-        return;
-      }
-      if (!showError && !(err instanceof LoginProbeCancelledError)) {
+        if (continuesSession) {
+          showSessionLoadError(err);
+          return;
+        }
+        isSessionLive = true;
+      } else if (!showError && !(err instanceof LoginProbeCancelledError)) {
         showServerUnreachable(async () => {
           await connectUsingSessionRef.current?.(false, ep);
         });
         return;
+      } else {
+        setIsBlockPanelOpen(false);
+        open();
+        setIsLoading(false);
+        if (showError && !(err instanceof LoginProbeCancelledError)) {
+          notification(t('error.CannotConnectToServer'));
+        }
+        return;
       }
-      setIsBlockPanelOpen(false);
-      open();
-      setIsLoading(false);
-      if (showError && !(err instanceof LoginProbeCancelledError)) {
-        notification(t('error.CannotConnectToServer'));
-      }
-      return;
     }
     if (isCancelled()) return;
-    // A session a failed logout left on the server may belong to another
-    // account; sign in as the account typed in instead of reusing it (#10667).
-    // An act-as tab shares the super admin's cookie; never log it out.
-    if (bootstrap && showError && userId && !getActAsTarget()) {
-      // Exact match on email, as the manager looks a login account up.
-      if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
-        await client.logout().catch(() => {});
-        if (isCancelled()) return;
-        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
-        clientRef.current = client;
-        bootstrap = null;
+    // End the current session first, so every sign-in from the panel is a new
+    // one (#10667).
+    if (!continuesSession && isSessionLive) {
+      // An act-as tab shares the super admin's cookie; never log it out.
+      if (getActAsTarget()) {
+        open();
+        setIsLoading(false);
+        // A page load does not continue an unconfirmed logout's session.
+        notification(
+          t(
+            isLogoutUnconfirmed(ep)
+              ? 'webui.ServerLogoutFailed'
+              : 'login.ReloadToContinue',
+          ),
+        );
+        return;
       }
+      markLogoutUnconfirmed(ep);
+      try {
+        await client.logout();
+        clearUnconfirmedLogout(ep);
+      } catch (err) {
+        // The sign-in below then reports the failure.
+        logger.error('[LoginView] logout before sign-in failed', err);
+      }
+      if (isCancelled()) return;
+      client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+      clientRef.current = client;
+      bootstrap = null;
     }
     if (bootstrap) {
       await probe.managerVersion;
@@ -1023,7 +1046,7 @@ const LoginView: React.FC<{
       return;
     }
 
-    if (!showError) {
+    if (continuesSession) {
       if (!userId || !password) {
         setIsBlockPanelOpen(false);
         open();
@@ -1544,7 +1567,7 @@ const LoginView: React.FC<{
               onClick={() => {
                 setSessionLoadError(null);
                 setIsLoading(true);
-                connectUsingSession(true);
+                connectUsingSession(true, undefined, false, true);
               }}
               label={t('button.Retry')}
             />
