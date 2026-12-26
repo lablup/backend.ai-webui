@@ -172,13 +172,6 @@ const ResourceGroupDetailDrawerContent: React.FC<{
     scaling_group?.scheduler_opts || '{}',
   );
 
-  const renderBoolean = (value: boolean | null | undefined) =>
-    value ? (
-      <Check style={{ color: token('--color-success') }} size="1em" />
-    ) : (
-      <X style={{ color: token('--color-text-secondary') }} size="1em" />
-    );
-
   return (
     <BAIFlex direction="column" gap="lg" align="stretch">
       <BAIFlex direction="column" gap="sm" align="stretch">
@@ -219,7 +212,14 @@ const ResourceGroupDetailDrawerContent: React.FC<{
               />
             </BAIMetadataListItem>
             <BAIMetadataListItem label={t('resourceGroup.Public')}>
-              {renderBoolean(resourceGroup.status.isPublic)}
+              {resourceGroup.status.isPublic ? (
+                <Check style={{ color: token('--color-success') }} size="1em" />
+              ) : (
+                <X
+                  style={{ color: token('--color-text-secondary') }}
+                  size="1em"
+                />
+              )}
             </BAIMetadataListItem>
             <BAIMetadataListItem label={t('resourceGroup.Scheduler')}>
               {_.toUpper(resourceGroup.scheduler.type)}
