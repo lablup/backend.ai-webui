@@ -24,7 +24,6 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   ownerAccessKey,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { getErrorMessage } = useErrorMessageResolver();

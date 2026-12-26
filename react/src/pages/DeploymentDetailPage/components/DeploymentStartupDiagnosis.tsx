@@ -51,7 +51,6 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
   onRevisionApplied,
   onOpenRevisionHistory,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const activateRevision = useActivateDeploymentRevision();
 
