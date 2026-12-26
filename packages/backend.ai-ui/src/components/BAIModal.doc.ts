@@ -21,7 +21,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Drive the OK button from confirmLoading while an async submit is in flight so the modal cannot be double-submitted.',
+          'Return the promise of an async submit from onOk: the OK button stays pending until it settles, so the modal cannot be double-submitted. Use confirmLoading only for work that onOk does not own, such as a mutation’s in-flight state.',
       },
       {
         guidance: true,
@@ -311,9 +311,11 @@ export const docs = {
       code: `<BAIModal
   open={open}
   title={t('settings.ConfigPerJobScheduler')}
-  confirmLoading={isSaving}
   okText={t('button.Save')}
-  onOk={handleSave}
+  onOk={async () => {
+    const values = await formRef.current?.validateFields();
+    await saveSetting(values);
+  }}
   onCancel={onRequestClose}
 >
   <SchedulerSettingForm ref={formRef} />

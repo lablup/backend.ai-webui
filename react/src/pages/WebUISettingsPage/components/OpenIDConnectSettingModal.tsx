@@ -41,7 +41,7 @@ import {
   useErrorMessageResolver,
   useTanQuery,
 } from 'backend.ai-ui';
-import { Suspense, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const PEM_PLACEHOLDER = '-----BEGIN …-----';
@@ -78,7 +78,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const baiClient = useSuspendedBackendaiClient();
   const formRef = useRef<FormInstance<OpenIDFormValues>>(null);
-  const isSavingRef = useRef(false);
 
   // The query keeps only flags for secrets: the raw trees never reach the cache.
   // gcTime 0 drops it on close, so every open reads etcd before the form is built.
@@ -99,7 +98,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
     gcTime: 0,
     staleTime: 0,
   });
-  const [isSaving, setIsSaving] = useState(false);
 
   const urlRule: Rule = {
     validator: async (_, value?: string) => {
@@ -137,40 +135,33 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   });
 
   const save = async () => {
-    if (!stored || isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    const form = formRef.current;
+    if (
+      !stored ||
+      !form ||
+      !(await form.validateFields().then(
+        () => true,
+        () => false,
+      ))
+    )
+      return;
+    // The whole store, not the validated subset: a field whose control has not mounted keeps its value.
+    const change = buildOpenIDConfigChange(
+      { ...stored.values, ...form.getFieldsValue(true) },
+      stored,
+    );
+    if (isPluginConfigChangeEmpty(change)) {
+      onRequestClose();
+      return;
+    }
     try {
-      const form = formRef.current;
-      if (
-        !form ||
-        !(await form.validateFields().then(
-          () => true,
-          () => false,
-        ))
-      )
-        return;
-      // The whole store, not the validated subset: a field whose control has not mounted keeps its value.
-      const change = buildOpenIDConfigChange(
-        { ...stored.values, ...form.getFieldsValue(true) },
-        stored,
-      );
-      if (isPluginConfigChangeEmpty(change)) {
-        onRequestClose();
-        return;
-      }
-      try {
-        await applyPluginConfigChange(baiClient, change);
-        message.success(t('notification.SuccessfullyUpdated'));
-        onRequestClose();
-      } catch (error) {
-        message.error(getErrorMessage(error));
-        // A partial write leaves etcd ahead of `stored`; the next diff needs the real state.
-        await refetch();
-      }
-    } finally {
-      isSavingRef.current = false;
-      setIsSaving(false);
+      await applyPluginConfigChange(baiClient, change);
+      message.success(t('notification.SuccessfullyUpdated'));
+      onRequestClose();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+      // A partial write leaves etcd ahead of `stored`; the next diff needs the real state.
+      await refetch();
     }
   };
 
@@ -197,7 +188,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
       okText={t('button.Save')}
       cancelText={t('button.Cancel')}
       okButtonProps={{ disabled: !stored }}
-      confirmLoading={isSaving}
       loading={isLoading}
       {...modalProps}
     >

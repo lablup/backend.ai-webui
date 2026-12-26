@@ -76,7 +76,6 @@ import React, {
   useEffect,
   useEffectEvent,
   useId,
-  useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -258,7 +257,6 @@ const ResourceAllocationFormItems: React.FC<
     useCurrentKeyPairResourcePolicyLazyLoadQuery();
 
   const [agentFetchKey, updateAgentFetchKey] = useUpdatableState('first');
-  const [isPendingAgentList, startAgentListTransition] = useTransition();
 
   const currentResourceGroupInForm =
     Form.useWatch(['resourceGroup'], {
@@ -1317,10 +1315,7 @@ const ResourceAllocationFormItems: React.FC<
               {/* MAPPING §3.3: icon-only, no children -> `IconButton`, whose
                   required `label` finally names this refresh control. */}
               <IconButton
-                isLoading={isPendingAgentList}
-                onClick={() => {
-                  startAgentListTransition(() => updateAgentFetchKey());
-                }}
+                clickAction={() => updateAgentFetchKey()}
                 icon={<RotateCw size="1em" />}
                 label={t('button.Refresh')}
                 tooltip={t('button.Refresh')}

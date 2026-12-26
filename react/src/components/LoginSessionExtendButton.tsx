@@ -16,7 +16,7 @@ import {
 import { default as dayjs } from 'dayjs';
 import { atom, useAtom } from 'jotai';
 import { Clock, Repeat2Icon } from 'lucide-react';
-import React, { useTransition } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface LoginSessionExtendButtonProps {
@@ -33,7 +33,6 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
 }) => {
   const { t } = useTranslation();
   const baiRequestWithPromise = useBaiSignedRequestWithPromise();
-  const [isPending, startTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
 
   // ADR 0020 R3: `useBAIBreakpoint()`, not Astryx `useMediaQuery` (which
@@ -75,7 +74,6 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
         ? `${days} d`
         : duration.format('HH:mm:ss');
   };
-  const extend = () => startTransition(() => updateFetchKey());
 
   if (isCompact) {
     return (
@@ -90,9 +88,8 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
             icon={<Repeat2Icon size="1em" />}
             label={t('general.ExtendLoginSession')}
             tooltip={t('general.ExtendLoginSession')}
-            isLoading={isPending}
             isDisabled={isLoginSessionExpired}
-            onClick={extend}
+            clickAction={() => updateFetchKey()}
           >
             {text}
           </Button>
@@ -129,8 +126,7 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
         variant="primary"
         tooltip={t('general.ExtendLoginSession')}
         label={t('general.ExtendLoginSession')}
-        isLoading={isPending}
-        onClick={extend}
+        clickAction={() => updateFetchKey()}
         icon={<Repeat2Icon size="1em" />}
         isDisabled={isLoginSessionExpired}
       />

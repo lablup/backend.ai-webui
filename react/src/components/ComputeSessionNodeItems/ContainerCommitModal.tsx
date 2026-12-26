@@ -16,7 +16,7 @@ import {
   BAIModalProps,
   BAITextInput,
 } from 'backend.ai-ui';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -32,7 +32,6 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
-  const [isConfirmLoading, setIsConfirmLoading] = useState<boolean>(false);
   const formRef = useRef<FormInstance>(null);
   const baiClient = useSuspendedBackendaiClient();
 
@@ -48,8 +47,7 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
   );
 
   const convertSessionToImage = () => {
-    setIsConfirmLoading(true);
-    formRef?.current
+    return formRef?.current
       ?.validateFields()
       .then((values: { imageName: string }) => {
         upsertNotification({
@@ -95,17 +93,13 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
           },
         });
       })
-      .catch(() => {})
-      .finally(() => {
-        setIsConfirmLoading(false);
-      });
+      .catch(() => {});
   };
 
   return (
     <BAIModal
       title={t('session.CommitSession')}
       onOk={() => convertSessionToImage()}
-      okButtonProps={{ loading: isConfirmLoading }}
       onCancel={onRequestClose}
       {...modalProps}
     >

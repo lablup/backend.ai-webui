@@ -27,7 +27,7 @@ import {
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -67,7 +67,6 @@ const UpdateUsersModal = ({
   const { isTOTPSupported, isLoading: isTOTPSupportLoading } =
     useTOTPSupported();
   const formRef = useRef<FormInstance<UpdateUsersFormValues>>(null);
-  const [isPending, setIsPending] = useState(false);
   const users = useFragment(
     graphql`
       fragment UpdateUsersModalFragment on UserV2 @relay(plural: true) {
@@ -148,7 +147,7 @@ const UpdateUsersModal = ({
       title={t('credential.UpdateUsers')}
       okText={t('button.Save')}
       loading={isTOTPSupportLoading}
-      confirmLoading={isPending || isInFlightBulkUpdate}
+      confirmLoading={isInFlightBulkUpdate}
       {...modalProps}
       okButtonProps={{
         ...modalProps.okButtonProps,
@@ -158,8 +157,6 @@ const UpdateUsersModal = ({
         formRef.current
           ?.validateFields()
           .then((values) => {
-            setIsPending(true);
-
             // v2: same field-inclusion rules as the legacy path, but with
             // camelCase keys and the UserStatusV2 enum.
             const input = _.omitBy(
@@ -192,13 +189,11 @@ const UpdateUsersModal = ({
               onCompleted: (res, errors) => {
                 if (errors && errors.length > 0) {
                   message.error(errors.map((err) => err.message).join(', '));
-                  setIsPending(false);
                   return;
                 }
                 const adminBulkUpdateUsersV2 = res.adminBulkUpdateUsersV2;
                 if (!adminBulkUpdateUsersV2) {
                   message.error(t('error.UnknownError'));
-                  setIsPending(false);
                   return;
                 }
                 const { updatedUsers, failed } = adminBulkUpdateUsersV2;
@@ -216,11 +211,9 @@ const UpdateUsersModal = ({
                   );
                   modalProps.onOk?.(e);
                 }
-                setIsPending(false);
               },
               onError: (error) => {
                 message.error(error.message);
-                setIsPending(false);
               },
             });
           })

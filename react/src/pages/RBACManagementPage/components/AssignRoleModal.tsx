@@ -55,7 +55,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<{ userIds: string[] }>>(null);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
-  const [isAssigning, setIsAssigning] = useState(false);
   // One row per user the server rejected on the last save; the error modal
   // is open while non-empty.
   const [failedAssignments, setFailedAssignments] = useState<
@@ -116,7 +115,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   };
 
   const handleAssign = async () => {
-    setIsAssigning(true);
     try {
       const result = await bulkAssignRole({
         input: {
@@ -165,8 +163,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
           message: reasonMessage(error),
         })),
       );
-    } finally {
-      setIsAssigning(false);
     }
   };
 
@@ -188,7 +184,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       title={t('rbac.AssignUser')}
       okText={t('rbac.Assign')}
       maskClosable={false}
-      confirmLoading={isAssigning}
       onOk={() => {
         return formRef.current
           ?.validateFields()

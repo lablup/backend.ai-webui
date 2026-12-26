@@ -15,7 +15,7 @@ import {
   BAINumberInput,
   useTanQuery,
 } from 'backend.ai-ui';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface OverlayNetworkSettingsModalProps extends BAIModalProps {
@@ -29,8 +29,6 @@ const OverlayNetworkSettingModal = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
-  const [isUpdatingNetworkOverlay, setIsUpdatingNetworkOverlay] =
-    useState(false);
   const baiClient = useSuspendedBackendaiClient();
 
   const { isFetching: isFetchingMtu } = useTanQuery({
@@ -58,18 +56,16 @@ const OverlayNetworkSettingModal = ({
         </BAIFlex>
       }
       onCancel={onRequestClose}
-      confirmLoading={isUpdatingNetworkOverlay}
       centered
       width={'auto'}
       okText={t('button.Save')}
       onOk={() => {
         if (formRef.current) {
-          formRef.current
+          return formRef.current
             .validateFields()
             .then(async (values) => {
               try {
                 if (values.mtu_checkbox) {
-                  setIsUpdatingNetworkOverlay(true);
                   const { result } = await baiClient.setting.delete(
                     'network/overlay/mtu',
                     true,
@@ -81,7 +77,6 @@ const OverlayNetworkSettingModal = ({
                     throw new Error();
                   }
                 } else {
-                  setIsUpdatingNetworkOverlay(true);
                   const { result } = await baiClient.setting.set(
                     'network/overlay/mtu',
                     values.mtu,
@@ -95,8 +90,6 @@ const OverlayNetworkSettingModal = ({
                 }
               } catch (e: any) {
                 message.error(e?.message ?? t('settings.FailedToSaveSettings'));
-              } finally {
-                setIsUpdatingNetworkOverlay(false);
               }
             })
             .catch(() => {});

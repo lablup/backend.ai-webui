@@ -16,7 +16,7 @@ import BAIDirectoryPickerModal, {
 } from './BAIDirectoryPickerModal';
 import BAIVFolderPathPicker from './BAIVFolderPathPicker';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useQueryLoader } from 'react-relay';
 
 const MOCK_USER_ID = '00000000-0000-0000-0000-000000000001';
@@ -237,15 +237,14 @@ export const WithinForm: Story = {
 /**
  * Drives `BAIDirectoryPickerModal` directly, the way a future wrapper (e.g. a
  * button component) would: preload `BAIDirectoryPickerQuery` in the click
- * handler via `useQueryLoader` **inside a transition** (the modal suspends on
- * the preloaded query, and the transition absorbs that suspension — surfaced
+ * handler via `useQueryLoader` in the button's **`action`** (the modal suspends
+ * on the preloaded query, and the action's transition absorbs that suspension
  * as the trigger's loading state), then pass the resulting `queryRef` to the
  * modal. Must live inside `MockVFolderFileProviders` so `useQueryLoader` finds
  * the Relay environment.
  */
 const DirectoryPickerModalDemo: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isOpenPending, startOpenTransition] = useTransition();
   const [lastResult, setLastResult] = useState<string | undefined>();
   const [queryRef, loadQuery] = useQueryLoader<BAIDirectoryPickerModalQuery>(
     BAIDirectoryPickerQuery,
@@ -255,15 +254,12 @@ const DirectoryPickerModalDemo: React.FC = () => {
     <BAIFlex direction="column" gap="md" align="start">
       <BAIButton
         type="primary"
-        loading={isOpenPending}
-        onClick={() => {
-          startOpenTransition(() => {
-            loadQuery(
-              { vfolderId: MOCK_VFOLDERS[0].row_id },
-              { fetchPolicy: 'store-and-network' },
-            );
-            setIsOpen(true);
-          });
+        action={async () => {
+          loadQuery(
+            { vfolderId: MOCK_VFOLDERS[0].row_id },
+            { fetchPolicy: 'store-and-network' },
+          );
+          setIsOpen(true);
         }}
       >
         Open directory picker
