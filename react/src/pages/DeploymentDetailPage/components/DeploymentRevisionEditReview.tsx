@@ -68,7 +68,6 @@ const RevisionSettingValue: React.FC<{
   value: string | null;
   isRevealed: boolean;
 }> = ({ change, value, isRevealed }) => {
-  'use memo';
   const { t } = useTranslation();
   if (value === null || value === '') {
     return <Text color="secondary">-</Text>;
@@ -99,7 +98,6 @@ const RevisionSettingValue: React.FC<{
 const RevisionChangeStatusIcon: React.FC<{
   status: RevisionSettingChange['status'];
 }> = ({ status }) => {
-  'use memo';
   const { t } = useTranslation();
   if (status === 'same') {
     return <SquareDot size="1em" color="transparent" aria-hidden />;
@@ -133,7 +131,6 @@ const RevisionChangeStatusIcon: React.FC<{
 const DeploymentRevisionEditReview: React.FC<
   DeploymentRevisionEditReviewProps
 > = ({ changes, groupLabels, sourceRevisionNumber, issues, onFix, onEdit }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const [showsUnchanged, setShowsUnchanged] = useState(false);
