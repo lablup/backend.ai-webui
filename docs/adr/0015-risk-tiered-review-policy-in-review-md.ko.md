@@ -52,6 +52,8 @@ flowchart LR
 
 - **Override scope**: `REVIEW.md`의 `### High`·`### Low` 목록은 gate의 기본 목록을 통째로 대신한다. 기본 목록에서 유지할 glob은 `REVIEW.md`에 다시 적는다.
 - **Dropped defaults**: `REVIEW.md` 목록은 gate 기본 목록 중 일부를 일부러 빼거나 좁힌다. `**/auth*`는 `AuthorIcon.tsx` 같은 무관한 파일에 맞아서 뺐고, 저장소 전체의 `*credential*`·`*purge*`·`*delete*`는 매뉴얼 screenshot에 맞아서 `react/src`와 BUI `src`로 좁혔다. `**/electron*/**`는 실제 경로인 `electron-app/**`로 바꿨다. `packages/backend.ai-client/**`는 `src/**`로 좁혀, client package의 문서와 테스트는 Low로 떨어진다.
+- **Filename stems**: scope stem은 scope를 계산하는 module(`*scope.{ts,tsx}`, 예: `useRouteScope.ts`)과 scope layout(`*scopelayout*`)에 맞고, 모든 `Scoped*` select에 맞지는 않는다. e2e glob은 로그인 helper(`utils/*login*`, `auth.setup*`)에 맞고, 로그인 spec은 다른 테스트처럼 Low다.
+- **Decision records**: ADR과 `docs/ARCHITECTURE.md`가 있는 `docs/**`는 어느 목록에도 없다. `.claude/rules/adr.md`가 ADR을 코드와 같은 PR에 넣게 하므로 그 PR은 코드의 tier를 따르고, ADR만 바꾼 PR은 Medium이다. Low 목록은 `docs/**`에 맞지 않도록 Markdown을 위치로 적는다(루트의 `*.md`, 그리고 `changes`·`packages`·`react`·`resources` 아래의 `**/*.md`).
 
 ### 3. finding은 tag를 달고 모두 답을 받는다
 
@@ -65,13 +67,15 @@ flowchart LR
 
 ## Consequences
 
-- **Steering files are High**: `REVIEW.md`, `AGENTS.md`, `.claude/**`, `.github/**`, 검증 harness, lint·build·test 설정, ADR은 Markdown이어도 High이다. High가 Low보다 우선한다.
+- **Steering files are High**: `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, 검증 harness, lint·build·test 설정은 일부가 Markdown이어도 High이다. High가 Low보다 우선한다.
+- **Measured split**: `main`의 최근 first-parent commit 200개(2026-12-02~2026-12-22)에서 이 목록은 High 82, Medium 61, Low 57로 나눴다. filename stem을 좁히고 `docs/**`를 High 목록에서 빼기 전에는 같은 commit이 High 90, Medium 53, Low 57이었다.
+- **Stem limit**: 나머지 stem(`*login*`, `*keypair*`, `*role*`, `*delete*`, `*terminate*` 등)은 이름만으로 맞고, glob은 path를 제외할 수 없다. 이름에 그 stem이 들어간 테스트, 생성 파일, 무관한 파일(`LoginView.test.tsx`, `KeypairResourcePolicySelect.tsx`, `resolveRoleTheme.ts`)은 High이다.
 - **Path-based limit**: tier는 path만 보므로, High 목록에 없는 path에서 위험한 코드를 바꾼 PR은 Medium으로 리뷰된다. `REVIEW.md`의 보안 항목은 Medium tier 리뷰어가 직접 확인한다.
 - **Plugin dependency**: 이 정책을 실행하는 것은 `skills/pr-ready-gate/scripts/risk-tier.sh`가 있는 gate다. fw 29.0.0에서 시작했지만 fw는 이후 calendar version(26.11.x)으로 바뀌었으므로, session은 버전 숫자가 아닌 이 script가 있는지를 확인한다. 이 script가 없는 gate는 `REVIEW.md`를 읽지 않는다.
 
 ## 출처
 
-- GitHub: #10640, #10641. 구현: lablup/claude-mp#169 (`plugins/fw/skills/pr-ready-gate/`, `scripts/risk-tier.sh`).
+- GitHub: #10640, #10641, #12100. 구현: lablup/claude-mp#169 (`plugins/fw/skills/pr-ready-gate/`, `scripts/risk-tier.sh`).
 - 방식의 출처: https://claude.dev/blog/solving-code-review-at-anthropic/
 - 결정일: 2026-10-27.
 - 관련: `.claude/rules/review-ignored-paths.md`, `.claude/rules/adr.md`. 이웃한 ADR은 없다.
