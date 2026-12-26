@@ -37,7 +37,7 @@ flowchart LR
 ### 1. 리뷰 정책은 REVIEW.md에 둔다
 
 - **Single file**: 보고할 실패 유형, evidence 규칙, 보고하지 않을 것, tag, risk tier 목록은 `REVIEW.md`에 둔다. build와 component 규약은 `AGENTS.md`에 남는다.
-- **Ignored paths**: 생성 파일 목록은 `.claude/rules/review-ignored-paths.md`와 같게 유지하고, 둘 중 하나를 바꾸는 PR은 둘 다 바꾼다.
+- **Ignored paths**: review가 건너뛰는 생성 파일 목록은 `REVIEW.md`에만 둔다. `.claude/rules/` 아래의 rule 파일은 이 목록을 반복하지 않는다.
 
 ### 2. risk tier가 리뷰 깊이를 정한다
 
@@ -74,7 +74,7 @@ flowchart LR
 - GitHub: #10640, #10641. 구현: lablup/claude-mp#169 (`plugins/fw/skills/pr-ready-gate/`, `scripts/risk-tier.sh`).
 - 방식의 출처: https://claude.dev/blog/solving-code-review-at-anthropic/
 - 결정일: 2026-10-27.
-- 관련: `.claude/rules/review-ignored-paths.md`, `.claude/rules/adr.md`. 이웃한 ADR은 없다.
+- 관련: `.claude/rules/adr.md`. 이웃한 ADR은 없다.
 
 ## 용어
 

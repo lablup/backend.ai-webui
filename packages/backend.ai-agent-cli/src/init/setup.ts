@@ -17,7 +17,7 @@ import type { SkillInstallData } from '../skill-install.js';
 import { installSkill, installedSkillDir } from '../skill-install.js';
 import type { RefChoice } from '../webui-refs.js';
 import { listWebUiTags, pickRefForManager } from '../webui-refs.js';
-import { CLAUDE_MD } from './block.js';
+import { BLOCK_FILE } from './block.js';
 import { writeAgentBlock } from './block.js';
 import type { BlockWriteOutcome } from './block.js';
 
@@ -116,7 +116,7 @@ async function decide(
 
 /**
  * The `init` wizard: endpoint → manager version → matching WebUI ref → data
- * sync → SDL alignment → login? → skill? → CLAUDE.md block (in a checkout).
+ * sync → SDL alignment → login? → skill? → agent block (in a checkout).
  * Every question has a flag so an agent can run it without a TTY; without
  * either it stops with a usage error naming the flag, never a hang.
  */
@@ -305,7 +305,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
     };
   }
 
-  // 7. The CLAUDE.md block, only where there is a CLAUDE.md to hold it. A
+  // 7. The agent block, only where there is a checkout to hold it. A
   //    refusal here is a skipped step like any other — the login and skill
   //    outcomes above must still reach the envelope.
   let block: SetupData['block'];
@@ -314,12 +314,11 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
       block = writeAgentBlock(checkout.root, context.commands);
     } catch (error) {
       block = { skipped: reason(error) };
-      notify(`warning: ${CLAUDE_MD} block not written — ${reason(error)}`);
+      notify(`warning: ${BLOCK_FILE} block not written — ${reason(error)}`);
     }
   } else {
     block = {
-      skipped:
-        'no checkout CLAUDE.md here; the installed skill carries the block',
+      skipped: 'no WebUI checkout here; the installed skill carries the block',
     };
   }
 

@@ -1,5 +1,8 @@
 ---
 description: What a BAI wrapper component's props interface must extend — the Astryx / ui-common / DOM / BUI-wrapper / third-party props type it actually renders, not antd
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
 ---
 
 # Component Props Extension Rule

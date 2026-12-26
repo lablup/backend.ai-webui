@@ -1,3 +1,10 @@
+---
+description: User console and project admin e2e flows prepare and clean up admin-side state through the API, never through admin pages
+paths:
+  - "e2e/**"
+  - "e2e-agent/**"
+---
+
 # Admin-Side E2E Preparation Goes Through the API
 
 When an e2e flow in the user console or on the project admin pages needs admin-side state (a user or keypair, a project, a resource group, a test-only resource policy), the test creates it and cleans it up through the API. It never clicks through admin console pages to prepare or clean up.

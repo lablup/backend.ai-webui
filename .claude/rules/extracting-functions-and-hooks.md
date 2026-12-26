@@ -1,3 +1,10 @@
+---
+description: Extract a function, inner component or hook only when the piece has a meaning of its own
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # Extracting Functions, Inner Components and Hooks
 
 Read this before you move code out of a component into a function, an inner

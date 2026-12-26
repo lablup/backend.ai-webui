@@ -1,3 +1,10 @@
+---
+description: Irreversible actions confirm through BAIDeleteConfirmModal with typed input; reversible ones through BAIPopconfirm or modal.confirm
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # Destructive Action Confirmation Rule
 
 For **irreversible destructive actions** (permanent deletion, purge, force termination, data wipe), confirmation must be collected through a **modal that requires the user to type a confirmation string** — not an anchored confirm popover, not a plain `modal.confirm`, not a single-click dialog.

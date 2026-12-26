@@ -1,3 +1,11 @@
+---
+description: On a searchIndex.json conflict take either side and run pnpm run search-index; never hand-merge or hand-edit
+paths:
+  - "react/src/generated/**"
+  - "react/src/routes.tsx"
+  - "react/scripts/build-search-index.mjs"
+---
+
 # searchIndex.json Conflict Resolution Rule
 
 When `react/src/generated/searchIndex.json` conflicts during a merge, rebase,

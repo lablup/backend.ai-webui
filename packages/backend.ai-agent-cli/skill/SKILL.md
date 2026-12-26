@@ -19,9 +19,10 @@ description: >
 `bai-agent` answers Backend.AI questions from a WebUI checkout — the one you
 are in, or the data copy `bai-agent init` synced — and points the user at the
 WebUI page for what it found. The workflow contract is the generated
-`BAI-AGENT` block: in a checkout it is in `CLAUDE.md`, and an installed copy
-of this skill carries it as `references/agent-block.md`. Read it there, it is
-not repeated here. This file is the parts the CLI cannot tell you: when to log
+`BAI-AGENT` block: in a checkout it is in
+`packages/backend.ai-agent-cli/AGENTS.md`, and an installed copy of this skill
+carries it as `references/agent-block.md`. Read it there, it is not repeated
+here. This file is the parts the CLI cannot tell you: when to log
 in, when to answer versus link, and which neighbour owns what.
 
 ## Preflight
@@ -32,10 +33,10 @@ session/auth in one line each. Fall back to `bai-agent doctor --json` only
 when you need a specific field out of it. Run `bai-agent whoami` only when
 the auth check is `warn`.
 
-The workflow contract is already loaded: in a checkout it is the `BAI-AGENT`
-block in `CLAUDE.md`; installed, it is `references/agent-block.md`. Read
-whichever applies — don't `cat` it unless the block is absent — and don't grep
-for a CLAUDE.md outside a checkout; there isn't one.
+Then read the workflow contract, once: in a checkout it is the `BAI-AGENT`
+block in `packages/backend.ai-agent-cli/AGENTS.md`; installed, it is
+`references/agent-block.md`. No session loads it on its own, and outside a
+checkout only the installed copy exists.
 
 **When `whoami` says `auth_required` (exit 3):**
 
@@ -124,7 +125,7 @@ not a user. Maintainers edit
 
 Re-run `pnpm --filter backend.ai-agent-cli build && pnpm run bai-agent init
 --features agents --write` after any change to the CLI, and re-sync the
-`BAI-AGENT` block in `CLAUDE.md`. This directory ships in the npm package
+`BAI-AGENT` block in `packages/backend.ai-agent-cli/AGENTS.md`. This directory ships in the npm package
 as-is, so an installed copy updates on the next `bai-agent init`; it is not
 a repository-level skill — install it with `bai-agent init --skill`. Rules
 are linked from here, never copied: if you find

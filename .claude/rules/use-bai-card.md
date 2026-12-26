@@ -1,3 +1,10 @@
+---
+description: Card containers are BAICard; card-scoped actions go in extra, Suspense goes inside the card
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # Use BAICard for card containers
 
 Always use `BAICard` from `backend.ai-ui` for card containers in this project.

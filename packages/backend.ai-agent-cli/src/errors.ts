@@ -73,7 +73,7 @@ export function exitSummaries(): ExitSummary[] {
 
 /**
  * The one-line exit table. Derived from `ERROR_CODES` / `EXIT_BY_CODE` so the
- * CLAUDE.md block and `--help` cannot drift from the codes they describe.
+ * agent block and `--help` cannot drift from the codes they describe.
  */
 export function exitLine(): string {
   return exitSummaries()

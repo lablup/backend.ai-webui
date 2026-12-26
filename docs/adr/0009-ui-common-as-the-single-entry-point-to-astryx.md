@@ -177,9 +177,9 @@ All four layer order declarations become the statement below.
 
 ### 7. ui-common generates the agent instructions and the token gate input
 
-- **Agent block**: The `ASTRYX:START`/`ASTRYX:END` block in `AGENTS.md` (`CLAUDE.md` is a symlink to this file) and `react/AGENTS.md` becomes the `UI-COMMON:START`/`UI-COMMON:END` block that `ui-common agents --write <file>` generates. This block is the output of `astryx init --features agents` with the import paths rewritten to ui-common. The markers differ, so `astryx init` and `astryx upgrade` do not overwrite it.
+- **Agent block**: The `ASTRYX:START`/`ASTRYX:END` block becomes the `UI-COMMON:START`/`UI-COMMON:END` block that `ui-common agents --write <file>` generates. It has one copy, in `react/AGENTS.md`. The root `AGENTS.md` (`CLAUDE.md` is a symlink to it) points there, and `.claude/rules/ui-common.md` is a symlink to `react/AGENTS.md` whose `paths:` frontmatter makes Claude Code load it only when it reads a source file under `react/` or `packages/backend.ai-ui/`. This block is the output of `astryx init --features agents` with the import paths rewritten to ui-common. The markers differ, so `astryx init` and `astryx upgrade` do not overwrite it.
 - **Project lines**: The MIGRATION RELAXATION, STATUS SEMANTICS (ADR 0007), and BUI INTEGRATION lines that were attached to the `ASTRYX` block go in the PROJECT LINES right after the UI-COMMON block's END marker, outside the markers. So they survive when `ui-common agents --write` regenerates the block. The regeneration note below the block changes to tell the reader to run `ui-common agents` again.
-- **Staleness gate**: `scripts/verify.sh` runs `ui-common agents --check` on both files, so it fails when a developer bumps ui-common and does not regenerate the block.
+- **Staleness gate**: `scripts/verify.sh` runs `ui-common agents --check` on `react/AGENTS.md`, so it fails when a developer bumps ui-common and does not regenerate the block.
 - **Token gate**: In `DEFAULT_DECLARED_CSS` of `scripts/migration-gates/astryx-token-gate.mjs`, the core and theme-neutral entries change to the same CSS files that ui-common ships. The `react/src/astryx-theme/built/backendai-default-built.css` entry stays as is.
 
 ## Rejected alternatives

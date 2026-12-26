@@ -11,7 +11,7 @@
  *
  * A pin installs, runs `ui-common upgrade` when the version moved forward
  * (from the old pin, or for a canary or preview from just below the release it
- * leads to; `upgradePlan`), and regenerates both UI-COMMON agent blocks. A `pr-<n>` preview or a
+ * leads to; `upgradePlan`), and regenerates the UI-COMMON agent block. A `pr-<n>` preview or a
  * local pin is for verifying an unmerged ui-common change and must not reach
  * main; `--check` (CI, verify.sh) enforces that. A stable webui tag pins a
  * plain X.Y.Z ui-common release, not a canary or a prerelease;
@@ -421,11 +421,9 @@ function pin(target, dir) {
       }
     }
   }
-  for (const file of ["../AGENTS.md", "AGENTS.md"]) {
-    run("pnpm", ["exec", "ui-common", "agents", "--write", file], {
-      cwd: join(ROOT, "react"),
-    });
-  }
+  run("pnpm", ["exec", "ui-common", "agents", "--write", "AGENTS.md"], {
+    cwd: join(ROOT, "react"),
+  });
   const after = readFileSync(WORKSPACE, "utf8");
   const problem = pinProblem((readLocal(after) ?? readPins(after))[0]);
   if (problem)

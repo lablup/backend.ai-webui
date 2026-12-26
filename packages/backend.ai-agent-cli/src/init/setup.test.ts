@@ -4,12 +4,12 @@ import { CliError } from '../errors.js';
 import type { Prompter } from '../prompt.js';
 import { COMMANDS } from '../registry.js';
 import { REPO_PACKAGE_NAME } from '../repo-context.js';
-import { BLOCK_START, CLAUDE_MD } from './block.js';
+import { BLOCK_FILE, BLOCK_START } from './block.js';
 import type { SetupDeps } from './setup.js';
 import { runSetup } from './setup.js';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const temp = (label: string): string =>
@@ -249,7 +249,8 @@ describe('init setup', () => {
     mkdirSync(join(root, 'packages/backend.ai-webui-docs'), {
       recursive: true,
     });
-    writeFileSync(join(root, CLAUDE_MD), '# Project\n');
+    mkdirSync(dirname(join(root, BLOCK_FILE)), { recursive: true });
+    writeFileSync(join(root, BLOCK_FILE), '# Project\n');
 
     const ctx = context(
       { endpoint: 'https://m.example.com', login: true, 'no-skill': true },
@@ -269,9 +270,9 @@ describe('init setup', () => {
     });
     expect(data.block).toMatchObject({
       outcome: 'inserted',
-      path: join(root, CLAUDE_MD),
+      path: join(root, BLOCK_FILE),
     });
-    expect(readFileSync(join(root, CLAUDE_MD), 'utf8')).toContain(BLOCK_START);
+    expect(readFileSync(join(root, BLOCK_FILE), 'utf8')).toContain(BLOCK_START);
     expect(calls).toEqual(['version', 'login https://m.example.com']);
   });
 
@@ -333,7 +334,8 @@ describe('init setup', () => {
     mkdirSync(join(root, 'packages/backend.ai-webui-docs'), {
       recursive: true,
     });
-    writeFileSync(join(root, CLAUDE_MD), '# Project\n');
+    mkdirSync(dirname(join(root, BLOCK_FILE)), { recursive: true });
+    writeFileSync(join(root, BLOCK_FILE), '# Project\n');
 
     const data = await runSetup({
       context: context({
@@ -351,7 +353,7 @@ describe('init setup', () => {
     expect(calls).toEqual(['version']);
   });
 
-  it('reports a CLAUDE.md it cannot write as a skipped step, keeping the other outcomes', async () => {
+  it('reports a block file it cannot write as a skipped step, keeping the other outcomes', async () => {
     const env = freshEnv();
     const { deps } = fakeDeps(env);
     const root = temp('noclaude');
@@ -377,7 +379,7 @@ describe('init setup', () => {
     expect(data.login).toMatchObject({ email: 'user@example.com' });
     expect(data.skill).toMatchObject({ outcome: 'installed' });
     expect(data.block).toMatchObject({
-      skipped: expect.stringContaining(CLAUDE_MD),
+      skipped: expect.stringContaining(BLOCK_FILE),
     });
   });
 

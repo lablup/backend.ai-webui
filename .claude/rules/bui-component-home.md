@@ -1,3 +1,10 @@
+---
+description: A shared component has one home, ui-common when product neutral, backend.ai-ui when it depends on Backend.AI; no host-side twin
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # BUI Component Home Rule
 
 **A reusable component has one home: `@lablup/ui-common` when it is product

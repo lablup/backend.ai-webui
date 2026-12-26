@@ -175,7 +175,7 @@ Do not merge `main`. Missing fixes are backported with
       `cd` back, `git worktree remove --force "$WT"`, then
       `git worktree add -b chore/ui-common-<version>-X.Y .claude/worktrees/ui-common-<version> origin/<base>`,
       and in it: `pnpm run ui-common:pin <version>` (it installs, runs
-      `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read and
+      `ui-common upgrade` and regenerates the `react/AGENTS.md` block; read and
       delete `react/ui-common-upgrade-report.md` if it appears),
       `bash scripts/verify.sh` (`=== ALL PASS ===`), `git add -u`,
       `git commit -m "chore: pin @lablup/ui-common to <version>"`, push, and

@@ -37,7 +37,7 @@ flowchart LR
 ### 1. The review policy lives in REVIEW.md
 
 - **Single file**: `REVIEW.md` holds the failure types to report, the evidence rule, what not to report, the tags, and the risk tier lists. The build and component conventions stay in `AGENTS.md`.
-- **Ignored paths**: The list of generated files stays identical to `.claude/rules/review-ignored-paths.md`, and a PR that changes either file changes both.
+- **Ignored paths**: `REVIEW.md` holds the only list of generated files a review skips. No rule file under `.claude/rules/` repeats it.
 
 ### 2. The risk tier sets the review depth
 
@@ -74,7 +74,7 @@ flowchart LR
 - GitHub: #10640, #10641. Implementation: lablup/claude-mp#169 (`plugins/fw/skills/pr-ready-gate/`, `scripts/risk-tier.sh`).
 - Source of the method: https://claude.dev/blog/solving-code-review-at-anthropic/
 - Decision date: 2026-10-27.
-- Related: `.claude/rules/review-ignored-paths.md`, `.claude/rules/adr.md`. No neighbouring ADR exists.
+- Related: `.claude/rules/adr.md`. No neighbouring ADR exists.
 
 ## Glossary
 

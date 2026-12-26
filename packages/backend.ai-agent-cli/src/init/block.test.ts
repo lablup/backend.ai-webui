@@ -4,11 +4,10 @@ import { resolveRepoContext } from '../repo-context.js';
 import { runCli } from '../run.js';
 import { installedSkillPath } from '../skill-path.js';
 import {
-  AGENTS_MD,
   applyBlock,
   BLOCK_END,
+  BLOCK_FILE,
   BLOCK_START,
-  CLAUDE_MD,
   findBlockRegion,
   renderAgentBlock,
   resolveBlockTarget,
@@ -22,7 +21,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const repoCwd = import.meta.dirname;
@@ -62,7 +61,7 @@ async function invoke(argv: string[], cwd = repoCwd) {
 }
 
 /** A checkout shaped like the real one, so `init --write` resolves it. */
-function fakeCheckout(claudeMd: string): string {
+function fakeCheckout(blockFile: string): string {
   const root = mkdtempSync(join(tmpdir(), 'bai-agent-init-'));
   writeFileSync(
     join(root, 'package.json'),
@@ -72,7 +71,8 @@ function fakeCheckout(claudeMd: string): string {
   writeFileSync(join(root, 'data/schema.graphql'), 'type Query { ok: Int }\n');
   mkdirSync(join(root, 'resources/i18n'), { recursive: true });
   mkdirSync(join(root, 'packages/backend.ai-webui-docs'), { recursive: true });
-  writeFileSync(join(root, CLAUDE_MD), claudeMd);
+  mkdirSync(dirname(join(root, BLOCK_FILE)), { recursive: true });
+  writeFileSync(join(root, BLOCK_FILE), blockFile);
   return root;
 }
 
@@ -159,19 +159,19 @@ describe('init', () => {
   });
 });
 
-describe(`the committed ${CLAUDE_MD} block`, () => {
+describe(`the committed ${BLOCK_FILE} block`, () => {
   it('equals `init --features agents` output', () => {
     const repo = resolveRepoContext(repoCwd);
     const source = readFileSync(resolveBlockTarget(repo.repoRoot).path, 'utf8');
     const region = findBlockRegion(source);
     expect(
       region,
-      `${CLAUDE_MD} has no ${BLOCK_START} … ${BLOCK_END} region. ` +
+      `${BLOCK_FILE} has no ${BLOCK_START} … ${BLOCK_END} region. ` +
         'Run: pnpm run bai-agent init --features agents --write',
     ).toBeDefined();
     expect(
       normalise(region?.text ?? ''),
-      `${CLAUDE_MD} is out of sync with the generator. ` +
+      `${BLOCK_FILE} is out of sync with the generator. ` +
         'Run: pnpm run bai-agent init --features agents --write',
     ).toBe(normalise(renderAgentBlock(COMMANDS)));
   });
@@ -180,7 +180,7 @@ describe(`the committed ${CLAUDE_MD} block`, () => {
 describe('init --write', () => {
   it('inserts once, then leaves the file byte-identical', async () => {
     const root = fakeCheckout('# Project\n\nProse.\n');
-    const path = join(root, CLAUDE_MD);
+    const path = join(root, BLOCK_FILE);
 
     const first = await invoke(
       ['init', '--features', 'agents', '--write', '--json'],
@@ -210,7 +210,7 @@ describe('init --write', () => {
     const root = fakeCheckout(
       `# Project\n\nbefore\n\n${BLOCK_START}\nstale\n${BLOCK_END}\n\nafter\n`,
     );
-    const path = join(root, CLAUDE_MD);
+    const path = join(root, BLOCK_FILE);
     const { exitCode, stdout } = await invoke(
       ['init', '--features', 'agents', '--write', '--json'],
       root,
@@ -239,7 +239,7 @@ describe('init --write', () => {
 });
 
 describe('init --features agents --write outside a checkout', () => {
-  it('refuses the synced data checkout, which has no CLAUDE.md', async () => {
+  it('refuses the synced data checkout, which has no block file', async () => {
     const synced = join(process.env.BAI_AGENT_DATA_DIR!, 'checkout');
     mkdirSync(join(synced, 'data'), { recursive: true });
     writeFileSync(
@@ -306,171 +306,30 @@ describe('findBlockRegion', () => {
   });
 });
 
-describe('insertOffset', () => {
-  const uiCommonEnd = '<!-- UI-COMMON:END -->';
-  const astryxEnd = '<!-- ASTRYX:END -->';
-
-  it('inserts after the UI-COMMON block and its prose', () => {
-    const source = [
-      '# Project',
-      '<!-- UI-COMMON:START -->',
-      'generated',
-      uiCommonEnd,
-      'PROJECT LINES',
-      '',
-      '## Next heading',
-      '',
-    ].join('\n');
-    const { content, anchor } = applyBlock(source, 'BLOCK');
-    expect(anchor).toBe('after-ui-common');
-    expect(content.indexOf('BLOCK')).toBeGreaterThan(
-      content.indexOf('PROJECT LINES'),
-    );
-    expect(content.indexOf('BLOCK')).toBeLessThan(
-      content.indexOf('## Next heading'),
-    );
-  });
-
-  it('falls back to the ASTRYX block an older checkout carries', () => {
-    const source = [
-      '# Project',
-      astryxEnd,
-      'Notes.',
-      '## Next heading',
-      '',
-    ].join('\n');
-    const { content, anchor } = applyBlock(source, 'BLOCK');
-    expect(anchor).toBe('after-astryx');
-    expect(content.indexOf('BLOCK')).toBeGreaterThan(content.indexOf('Notes.'));
-    expect(content.indexOf('BLOCK')).toBeLessThan(
-      content.indexOf('## Next heading'),
-    );
-  });
-
-  it('appends when neither block is present', () => {
-    const { content, anchor } = applyBlock('# Project\n\n## Next\n', 'BLOCK');
+describe('applyBlock without a marked region', () => {
+  it('appends after the prose', () => {
+    const { content, anchor } = applyBlock('# Project\n\nProse.\n', 'BLOCK');
     expect(anchor).toBe('append');
-    expect(content.trimEnd().endsWith('BLOCK')).toBe(true);
+    expect(content).toBe('# Project\n\nProse.\n\nBLOCK\n');
   });
 
-  it('does not treat a `#` inside a fenced block as the next heading', () => {
-    const source = [
-      '# Project',
-      uiCommonEnd,
-      'Prose about the block above.',
-      '',
-      '```bash',
-      '# comment, not a heading',
-      'pnpm run bai-agent doctor',
-      '```',
-      '',
-      '## Real heading',
-      '',
-      'tail',
-      '',
-    ].join('\n');
-    const { content, anchor } = applyBlock(source, 'BLOCK');
-    expect(anchor).toBe('after-ui-common');
-    expect(content.indexOf('BLOCK')).toBeGreaterThan(
-      content.indexOf('# comment, not a heading'),
-    );
-    expect(content.indexOf('BLOCK')).toBeLessThan(
-      content.indexOf('## Real heading'),
-    );
-  });
-});
-
-describe('insertOffset', () => {
-  const uiCommonEnd = '<!-- UI-COMMON:END -->';
-
-  it('keeps a ``` sample inside a ```` fence from closing it', () => {
-    const source = [
-      '# Project',
-      uiCommonEnd,
-      'Prose.',
-      '',
-      '````markdown',
-      '```bash',
-      '# not a heading',
-      '```',
-      '# still not a heading',
-      '````',
-      '',
-      '## Real heading',
-      '',
-    ].join('\n');
-    const { content, anchor } = applyBlock(source, 'BLOCK');
-    expect(anchor).toBe('after-ui-common');
-    expect(content.indexOf('BLOCK')).toBeGreaterThan(
-      content.indexOf('# still not a heading'),
-    );
-    expect(content.indexOf('BLOCK')).toBeLessThan(
-      content.indexOf('## Real heading'),
-    );
-  });
-
-  it('closes a fence only with the same character', () => {
-    const source = [
-      '# Project',
-      uiCommonEnd,
-      '~~~',
-      '```',
-      '# not a heading',
-      '~~~',
-      '## Real heading',
-      '',
-    ].join('\n');
-    const { content } = applyBlock(source, 'BLOCK');
-    expect(content.indexOf('BLOCK')).toBeGreaterThan(
-      content.indexOf('# not a heading'),
-    );
-    expect(content.indexOf('BLOCK')).toBeLessThan(
-      content.indexOf('## Real heading'),
-    );
+  it('writes only the block into an empty document', () => {
+    expect(applyBlock('', 'BLOCK').content).toBe('BLOCK\n');
   });
 });
 
 describe('resolveBlockTarget', () => {
-  it('refuses a CLAUDE.md symlink that leaves the checkout', () => {
+  it('names the block file inside the checkout', () => {
+    const root = fakeCheckout('# Project\n');
+    expect(resolveBlockTarget(root)).toEqual({ path: join(root, BLOCK_FILE) });
+  });
+
+  it('refuses a block file that is a symlink', () => {
     const root = fakeCheckout('# Project\n');
     const outside = mkdtempSync(join(tmpdir(), 'bai-agent-outside-'));
     writeFileSync(join(outside, 'victim.md'), '# Elsewhere\n');
-    rmSync(join(root, CLAUDE_MD));
-    symlinkSync(join(outside, 'victim.md'), join(root, CLAUDE_MD));
-    expect(() => resolveBlockTarget(root)).toThrow(/outside the checkout/);
-  });
-
-  it('writes through a CLAUDE.md symlink to AGENTS.md', () => {
-    const root = fakeCheckout('# Project\n');
-    rmSync(join(root, CLAUDE_MD));
-    writeFileSync(join(root, AGENTS_MD), '# Project\n');
-    symlinkSync(AGENTS_MD, join(root, CLAUDE_MD));
-    expect(resolveBlockTarget(root).path).toBe(join(root, AGENTS_MD));
-  });
-
-  it('refuses a dangling CLAUDE.md symlink', () => {
-    const root = fakeCheckout('# Project\n');
-    rmSync(join(root, CLAUDE_MD));
-    symlinkSync('nowhere.md', join(root, CLAUDE_MD));
-    expect(() => resolveBlockTarget(root)).toThrow(/dangling symlink/);
-  });
-
-  it('refuses a placeholder CLAUDE.md sitting next to a real AGENTS.md', () => {
-    const root = fakeCheckout('See AGENTS.md.\n');
-    writeFileSync(
-      join(root, AGENTS_MD),
-      `# Project\n\n${'prose '.repeat(200)}\n`,
-    );
-    expect(() => resolveBlockTarget(root)).toThrow(/placeholder/);
-  });
-
-  it('falls back to AGENTS.md when there is no CLAUDE.md', () => {
-    const root = fakeCheckout('# Project\n');
-    rmSync(join(root, CLAUDE_MD));
-    writeFileSync(join(root, AGENTS_MD), '# Project\n');
-    expect(resolveBlockTarget(root)).toEqual({
-      path: join(root, AGENTS_MD),
-      via: AGENTS_MD,
-    });
+    rmSync(join(root, BLOCK_FILE));
+    symlinkSync(join(outside, 'victim.md'), join(root, BLOCK_FILE));
+    expect(() => resolveBlockTarget(root)).toThrow(/symlink/);
   });
 });
