@@ -437,6 +437,7 @@
     "Yes": "tak"
   },
   "chatui": {
+    "AttachmentNotStored": "Załącznik nie został zapisany z powodu limitu pamięci przeglądarki",
     "Attachments": "Załączniki",
     "CannotFindModel": "Nie znaleziono modeli LLM. Sprawdź ścieżkę podstawową i zgodność tokena z OpenAI, a następnie naciśnij \"Odświeżanie informacji o modelu\".",
     "ChatTitle": "Tytuł czatu",
@@ -447,6 +448,9 @@
     "Deployment": "Wdrożenie",
     "DeploymentModels": "Modele użytkownika {{name}}",
     "History": "Historia",
+    "HistoryAttachmentsNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Niektóre załączniki nie są zapisywane w historii czatu.",
+    "HistoryNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Ostatnie zmiany w tym czacie znikną po ponownym załadowaniu.",
+    "HistoryOlderChatsNotStored": "Pamięć przeglądarki przeznaczona na historię czatu jest pełna. Starsze czaty nie są już zapisywane i znikną po ponownym załadowaniu.",
     "NewChat": "Nowy czat",
     "NoDesiredReplicas": "Żądana liczba replik dla tego wdrożenia wynosi 0, więc nie może odpowiadać. Ustaw żądaną liczbę replik na 1 lub więcej, aby z niego korzystać.",
     "SelectAgent": "Wybierz agenta",

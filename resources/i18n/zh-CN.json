@@ -437,6 +437,7 @@
     "Yes": "是的"
   },
   "chatui": {
+    "AttachmentNotStored": "由于浏览器存储限制，附件未被保存",
     "Attachments": "附件",
     "CannotFindModel": "未找到 LLM 模型。验证基本路径和令牌与 OpenAI 的兼容性，然后按 \"刷新机型信息\"",
     "ChatTitle": "聊天标题",
@@ -447,6 +448,9 @@
     "Deployment": "部署",
     "DeploymentModels": "{{name}}的模型",
     "History": "历史",
+    "HistoryAttachmentsNotStored": "聊天记录的浏览器存储空间已满。部分附件不会保存到聊天记录中。",
+    "HistoryNotStored": "聊天记录的浏览器存储空间已满。此聊天的最近更改将在重新加载后丢失。",
+    "HistoryOlderChatsNotStored": "聊天记录的浏览器存储空间已满。较早的聊天将不再保存，重新加载后会丢失。",
     "NewChat": "新聊天",
     "NoDesiredReplicas": "该部署的目标副本数为 0，因此无法响应。请将目标副本数设置为 1 或更多以使用它。",
     "SelectAgent": "选择代理",

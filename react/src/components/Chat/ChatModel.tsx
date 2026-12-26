@@ -5,6 +5,7 @@
 import type { AIAgent } from '../../hooks/useAIAgent';
 import { APICallError } from 'ai';
 import type { UIMessage } from 'ai';
+import * as _ from 'lodash-es';
 
 export interface ChatProviderData {
   basePath?: string;
@@ -117,4 +118,31 @@ export function getCustomEndpointHost(baseURL?: string) {
 export function getLatestUserMessage(messages: Array<ChatMessage>) {
   const userMessages = messages.filter((message) => message.role === 'user');
   return userMessages.at(-1);
+}
+
+/**
+ * Drops the attachment placeholders that ChatHistory's `persist()` leaves
+ * behind (a `file` part whose inlined payload was stripped to `url: ''` to fit
+ * the localStorage quota). They stay in the stored history so the message
+ * list can render "attachment not stored", but must never reach a model: an
+ * empty `url` becomes an empty image payload the provider rejects.
+ */
+export function withoutStorageDroppedAttachments(
+  messages: Array<ChatMessage>,
+): Array<ChatMessage> {
+  return messages.map((message) => {
+    const [dropped, parts] = _.partition(
+      message.parts,
+      (part) => part.type === 'file' && part.url === '',
+    );
+    if (dropped.length === 0) return message;
+    return {
+      ...message,
+      // A provider can reject a message without content, and many reject two
+      // turns of the same role in a row, so the message is not left out.
+      parts: parts.length
+        ? parts
+        : [{ type: 'text', text: '[Attachment no longer available]' }],
+    };
+  });
 }
