@@ -23,7 +23,6 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { createRequire } from 'node:module';
 import {
   basename,
   delimiter,
@@ -44,13 +43,11 @@ import {
   type Plugin,
 } from 'vite';
 import checker from 'vite-plugin-checker';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { VitePWA } from 'vite-plugin-pwa';
 import svgr from 'vite-plugin-svgr';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
-const require = createRequire(import.meta.url);
 
 const baseTsconfigPath = resolve(__dirname, 'tsconfig.json');
 const checkerTsconfigPath = resolve(__dirname, 'tsconfig.checker.json');
@@ -173,18 +170,6 @@ function resolveCheckerTsconfigPath(storeRoot: string | undefined): string {
 // names so such a server can never be mistaken for a type-clean one.
 const isDevTypecheckEnabled = process.env.VITE_DEV_TYPECHECK === 'on';
 
-// `vite-plugin-node-polyfills` injects bare-specifier imports of its own shim
-// paths (`vite-plugin-node-polyfills/shims/{buffer,global,process}`) during
-// production build via Rolldown's `transform.inject`. With
-// `enableGlobalVirtualStore: true` (pnpm-workspace.yaml) the importer of those
-// injected statements lives under `~/Library/pnpm/store/v11/links/...`, and
-// Rolldown's walk-up resolution from there cannot reach the plugin in the
-// project tree. Pre-resolving each shim's absolute entry via Node's require
-// once and aliasing makes resolution independent of importer location.
-const polyfillShimAlias = (name: 'buffer' | 'global' | 'process') => ({
-  find: new RegExp(`^vite-plugin-node-polyfills/shims/${name}$`),
-  replacement: require.resolve(`vite-plugin-node-polyfills/shims/${name}`),
-});
 const buiSrc = resolve(projectRoot, 'packages/backend.ai-ui/src');
 const buiArtifactDir = resolve(buiSrc, '__generated__');
 const reactSrc = resolve(__dirname, 'src');
@@ -863,11 +848,6 @@ export default defineConfig(({ command, mode }) => {
             'vite-shims/use-sync-external-store-shim.mjs',
           ),
         },
-
-        // See `polyfillShimAlias` definition at the top of this file.
-        polyfillShimAlias('buffer'),
-        polyfillShimAlias('global'),
-        polyfillShimAlias('process'),
       ],
     },
 
@@ -1107,35 +1087,6 @@ export default defineConfig(({ command, mode }) => {
 
       svgr({
         include: '**/*.svg?react',
-      }),
-
-      nodePolyfills({
-        include: ['buffer', 'stream'],
-        globals: {
-          // Why not `Buffer: true` in dev:
-          //   With `true`, the plugin prepends
-          //     `import __buffer_polyfill from 'vite-plugin-node-polyfills/shims/buffer';`
-          //     `globalThis.Buffer = globalThis.Buffer || __buffer_polyfill;`
-          //   to every chunk that touches Buffer. Vite's dep optimizer also
-          //   wraps that same shim into a CJS-interop chunk — so the chunk
-          //   that *exports* `__vite__cjsImport0_vitePluginNodePolyfills_
-          //   shims_buffer` also *imports* it (via the injected prelude),
-          //   and the import lands in the same chunk before the export is
-          //   initialized → TDZ on first browser load. `'build'` scopes
-          //   the injection to the production build only.
-          //
-          // Why this is safe to do here:
-          //   No app code under `react/src` or `packages/backend.ai-ui/src`
-          //   references the Buffer global. The only Buffer.* call that
-          //   can reach the prod bundle is `Buffer.byteLength` inside
-          //   `cross-fetch/dist/browser-ponyfill.js` (a transitive
-          //   dependency of `fbjs`), and that lives on a Node-only
-          //   code path the browser ponyfill never enters. The polyfill
-          //   itself could likely be removed entirely; see follow-up.
-          Buffer: 'build',
-          global: false,
-          process: false,
-        },
       }),
 
       // Type errors in the dev terminal and browser overlay; Vite only strips

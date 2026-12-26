@@ -83,7 +83,6 @@
     "lodash-es": "catalog:",
     "lucide-react": "catalog:",
     "react-copy-to-clipboard": "catalog:",
-    "react-draggable": "^4.7.1",
     "react-error-boundary": "^6.1.2",
     "react-i18next": "catalog:"
   },
@@ -93,8 +92,6 @@
     "@astryxdesign/lab": "catalog:",
     "@eslint-react/eslint-plugin": "catalog:",
     "@eslint/js": "catalog:",
-    "@jest/expect": "catalog:",
-    "@jest/globals": "catalog:",
     "@lablup/ui-common": "catalog:",
     "@storybook/addon-docs": "10.6.2",
     "@storybook/addon-onboarding": "10.6.2",
