@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Replika yang Diinginkan",
     "DesiredReplicasRequired": "Replika yang diinginkan wajib diisi.",
     "DesiredReplicasTooltip": "Jumlah replika yang Anda atur untuk deployment ini. Aturan penskalaan otomatis dapat mengubah target yang berjalan tanpa mengubah nilai ini. Atur ke 0 untuk menjeda deployment.",
+    "DetailSections": "Bagian deployment",
     "Domain": "Domain",
     "EditDeployment": "Edit Penerapan",
     "EndpointUrl": "URL Titik Akhir",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID Replika",
     "ReplicaLifecycle": "Siklus Hidup",
     "ReplicaLifecycleStatusTooltip": "Posisi replika dalam siklus hidupnya. Terpisah dari Status Kesehatan dan Status Lalu Lintas.",
+    "Replicas": "Replika",
     "ResourceGroup": "Grup Sumber Daya",
     "ResourceGroupCannotBeChanged": "Grup Sumber Daya yang dipilih saat pembuatan tidak dapat diubah.",
     "ResourcePreset": "Preset Sumber Daya",
@@ -1314,6 +1316,7 @@
       "Created": "Token akses telah dibuat.",
       "CustomExpiration": "Kedaluwarsa Kustom",
       "Delete": "Hapus Token Akses",
+      "DeleteRevokesNow": "Permintaan yang memakai token ini ditolak begitu token dihapus, bahkan sebelum kedaluwarsa.",
       "Deleted": "Token akses telah dihapus.",
       "EndpointNotIssuedYet": "Endpoint jaringan belum diterbitkan.",
       "Expiration": "Kedaluwarsa",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Status lalu lintas replika",
       "ResourceGroup": "Grup Sumber Daya"
     },
+    "metrics": {
+      "KvCacheUsage": "Penggunaan cache KV GPU",
+      "LoadFailed": "Tidak dapat memuat metrik ini",
+      "NoData": "Tidak ada data dalam periode ini",
+      "NoDataDescription": "Grafik ini membaca metrik vLLM. Deployment dengan runtime lain, atau yang belum melayani permintaan, tidak melaporkannya.",
+      "NoPermission": "Tidak ada izin untuk melihat metrik penyajian",
+      "NoPermissionDescription": "Membaca metrik memerlukan peran superadmin atau peran monitor.",
+      "NoPreset": "Tidak ada preset kueri untuk grafik ini",
+      "NoPresetFor": "Tidak ada preset kueri Prometheus yang membaca {{metric}} dengan filter deployment_id.",
+      "RequestLatency": "Latensi permintaan ujung ke ujung",
+      "Requests": "Permintaan yang berjalan dan menunggu",
+      "Running": "Berjalan",
+      "SuccessfulRequestsPerSecond": "Permintaan berhasil per detik",
+      "Waiting": "Menunggu"
+    },
     "status": {
       "Deploying": "Menerapkan",
       "Pending": "Menunggu",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Kluster & Sumber Daya",
       "ModelAndRuntime": "Model & Runtime"
     },
+    "summary": {
+      "Access": "Akses",
+      "ApplyingRevisionNumber": "Menerapkan #{{revisionNumber}}",
+      "AvailableOfDesired": "Tersedia dari yang diinginkan",
+      "EndpointNotReady": "Belum menerima permintaan",
+      "EndpointNotReadyDescription": "Terbuka setelah satu replika sehat",
+      "NoRevision": "Belum ada revisi",
+      "PublicAccess": "Dapat diakses tanpa token",
+      "ValidTokens": "Token valid: {{count}}",
+      "ValidTokensWithExpiry": "Token valid: {{count}}, kedaluwarsa terdekat {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Token Akses",
       "AutoScaling": "Skala Otomatis",
+      "Metrics": "Metrik",
+      "Monitoring": "Pemantauan",
       "Replicas": "Replika",
+      "Revision": "Revisi",
       "description": {
         "AccessTokens": "Kelola token akses untuk mengautentikasi permintaan API ke endpoint deployment ini.",
         "AutoScaling": "Konfigurasikan aturan penskalaan otomatis untuk menyesuaikan jumlah replika secara otomatis berdasarkan metrik lalu lintas.",
+        "Metrics": "Metrik penyajian runtime vLLM deployment ini selama periode yang dipilih, dibaca melalui preset kueri Prometheus.",
         "Replicas": "Lihat semua replika yang berjalan untuk deployment ini beserta status kesehatan dan sumber dayanya."
       }
     }

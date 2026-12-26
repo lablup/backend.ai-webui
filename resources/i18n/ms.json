@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Replika yang Diinginkan",
     "DesiredReplicasRequired": "Replika yang diinginkan diperlukan.",
     "DesiredReplicasTooltip": "Bilangan replika yang anda tetapkan untuk penggunaan ini. Peraturan penskalaan automatik boleh mengubah sasaran yang sedang berjalan tanpa mengubah nilai ini. Tetapkan kepada 0 untuk menjeda penggunaan.",
+    "DetailSections": "Bahagian pelaksanaan",
     "Domain": "Domain",
     "EditDeployment": "Edit Penggunaan",
     "EndpointUrl": "URL Titik Akhir",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID Replika",
     "ReplicaLifecycle": "Kitaran Hayat",
     "ReplicaLifecycleStatusTooltip": "Di mana replika berada dalam kitaran hayatnya. Berasingan daripada Status Kesihatan dan Status Trafik.",
+    "Replicas": "Replika",
     "ResourceGroup": "Kumpulan Sumber",
     "ResourceGroupCannotBeChanged": "Kumpulan Sumber yang dipilih semasa penciptaan tidak boleh diubah.",
     "ResourcePreset": "Pratetap Sumber",
@@ -1314,6 +1316,7 @@
       "Created": "Token akses telah dicipta.",
       "CustomExpiration": "Tamat Tempoh Tersuai",
       "Delete": "Padam Token Akses",
+      "DeleteRevokesNow": "Permintaan yang menggunakan token ini ditolak sebaik sahaja ia dipadam, walaupun sebelum tamat tempoh.",
       "Deleted": "Token akses telah dipadam.",
       "EndpointNotIssuedYet": "Titik akhir rangkaian belum dikeluarkan.",
       "Expiration": "Tamat Tempoh",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Status trafik replika",
       "ResourceGroup": "Kumpulan Sumber"
     },
+    "metrics": {
+      "KvCacheUsage": "Penggunaan cache KV GPU",
+      "LoadFailed": "Tidak dapat memuatkan metrik ini",
+      "NoData": "Tiada data dalam tempoh ini",
+      "NoDataDescription": "Carta ini membaca metrik vLLM. Pelaksanaan pada masa jalan lain, atau yang belum melayan sebarang permintaan, tidak melaporkannya.",
+      "NoPermission": "Tiada kebenaran untuk melihat metrik penyajian",
+      "NoPermissionDescription": "Membaca metrik memerlukan peranan superadmin atau peranan monitor.",
+      "NoPreset": "Tiada pratetap pertanyaan untuk carta ini",
+      "NoPresetFor": "Tiada pratetap pertanyaan Prometheus yang membaca {{metric}} dengan penapis deployment_id.",
+      "RequestLatency": "Kependaman permintaan hujung ke hujung",
+      "Requests": "Permintaan yang sedang berjalan dan menunggu",
+      "Running": "Sedang berjalan",
+      "SuccessfulRequestsPerSecond": "Permintaan berjaya sesaat",
+      "Waiting": "Menunggu"
+    },
     "status": {
       "Deploying": "Sedang Digunakan",
       "Pending": "Menunggu",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Kluster & Sumber",
       "ModelAndRuntime": "Model & Runtime"
     },
+    "summary": {
+      "Access": "Akses",
+      "ApplyingRevisionNumber": "Menggunakan #{{revisionNumber}}",
+      "AvailableOfDesired": "Tersedia daripada yang dikehendaki",
+      "EndpointNotReady": "Belum menerima permintaan",
+      "EndpointNotReadyDescription": "Dibuka sebaik sahaja satu replika sihat",
+      "NoRevision": "Belum ada semakan",
+      "PublicAccess": "Boleh dicapai tanpa token",
+      "ValidTokens": "Token sah: {{count}}",
+      "ValidTokensWithExpiry": "Token sah: {{count}}, tamat tempoh terdekat {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Token Akses",
       "AutoScaling": "Penskalaan Automatik",
+      "Metrics": "Metrik",
+      "Monitoring": "Pemantauan",
       "Replicas": "Replika",
+      "Revision": "Revisi",
       "description": {
         "AccessTokens": "Urus token akses untuk mengesahkan permintaan API ke titik akhir deployment ini.",
         "AutoScaling": "Konfigurasikan peraturan penskalaan automatik untuk melaraskan bilangan replika secara automatik berdasarkan metrik trafik.",
+        "Metrics": "Metrik penyajian masa jalan vLLM pelaksanaan ini dalam tempoh yang dipilih, dibaca melalui pratetap pertanyaan Prometheus.",
         "Replicas": "Lihat semua replika yang sedang berjalan untuk deployment ini beserta status kesihatan dan sumber dayanya."
       }
     }

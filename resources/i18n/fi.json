@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Halutut replikat",
     "DesiredReplicasRequired": "Haluttu replikoiden määrä on pakollinen.",
     "DesiredReplicasTooltip": "Tälle käyttöönotolle asettamasi replikamäärä. Automaattisen skaalauksen säännöt voivat muuttaa käynnissä olevaa tavoitetta muuttamatta tätä arvoa. Aseta arvoksi 0 keskeyttääksesi käyttöönoton.",
+    "DetailSections": "Käyttöönoton osiot",
     "Domain": "Verkkotunnus",
     "EditDeployment": "Muokkaa käyttöönottoa",
     "EndpointUrl": "Päätepisteen URL",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "Replikan ID",
     "ReplicaLifecycle": "Elinkaari",
     "ReplicaLifecycleStatusTooltip": "Missä kohtaa elinkaartaan replikka on. Erillinen terveystilasta ja liikennetilasta.",
+    "Replicas": "Replikat",
     "ResourceGroup": "Resurssiryhmä",
     "ResourceGroupCannotBeChanged": "Luonnin yhteydessä valittua resurssiryhmää ei voi muuttaa.",
     "ResourcePreset": "Resurssiesiasetukset",
@@ -1314,6 +1316,7 @@
       "Created": "Pääsytunnus on luotu.",
       "CustomExpiration": "Mukautettu vanhentuminen",
       "Delete": "Poista pääsytunnus",
+      "DeleteRevokesNow": "Tätä tunnusta käyttävät pyynnöt hylätään heti, kun se poistetaan, jo ennen sen vanhenemista.",
       "Deleted": "Pääsytunnus on poistettu.",
       "EndpointNotIssuedYet": "Verkkopäätepistettä ei ole vielä myönnetty.",
       "Expiration": "Vanhentuminen",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Replikan liikennetila",
       "ResourceGroup": "Resurssiryhmä"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU:n KV-välimuistin käyttöaste",
+      "LoadFailed": "Tätä mittaria ei voitu ladata",
+      "NoData": "Tältä jaksolta ei ole tietoja",
+      "NoDataDescription": "Nämä kaaviot lukevat vLLM-mittareita. Toista ajoympäristöä käyttävä käyttöönotto tai sellainen, joka ei ole vielä palvellut pyyntöä, ei raportoi niitä.",
+      "NoPermission": "Ei oikeutta tarkastella palvelumittareita",
+      "NoPermissionDescription": "Mittareiden lukeminen vaatii superadmin- tai monitor-roolin.",
+      "NoPreset": "Tälle kaaviolle ei ole kyselyn esiasetusta",
+      "NoPresetFor": "Mikään Prometheus-kyselyn esiasetus ei lue mittaria {{metric}} deployment_id-suodattimella.",
+      "RequestLatency": "Pyyntöjen päästä päähän -viive",
+      "Requests": "Käsittelyssä ja jonossa olevat pyynnöt",
+      "Running": "Käsittelyssä",
+      "SuccessfulRequestsPerSecond": "Onnistuneet pyynnöt sekunnissa",
+      "Waiting": "Jonossa"
+    },
     "status": {
       "Deploying": "Otetaan käyttöön",
       "Pending": "Odottaa",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Klusteri ja resurssit",
       "ModelAndRuntime": "Malli ja suoritusaika"
     },
+    "summary": {
+      "Access": "Pääsy",
+      "ApplyingRevisionNumber": "Otetaan käyttöön #{{revisionNumber}}",
+      "AvailableOfDesired": "Käytettävissä halutuista",
+      "EndpointNotReady": "Ei vielä vastaanota pyyntöjä",
+      "EndpointNotReadyDescription": "Avautuu, kun replika on terve",
+      "NoRevision": "Ei vielä revisiota",
+      "PublicAccess": "Käytettävissä ilman tunnistetta",
+      "ValidTokens": "Voimassa olevia tunnisteita: {{count}}",
+      "ValidTokensWithExpiry": "Voimassa olevia tunnisteita: {{count}}, lähin vanheneminen {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Pääsytunnukset",
       "AutoScaling": "Automaattinen skaalaus",
+      "Metrics": "Mittarit",
+      "Monitoring": "Valvonta",
       "Replicas": "Replikat",
+      "Revision": "Revisio",
       "description": {
         "AccessTokens": "Hallitse käyttöoikeustunnuksia, joilla todennetaan API-pyynnöt tämän käyttöönoton päätepisteeseen.",
         "AutoScaling": "Määritä automaattisen skaalauksen säännöt, joiden avulla replikoiden määrää säädetään automaattisesti liikennemittareiden perusteella.",
+        "Metrics": "Tämän käyttöönoton vLLM-ajoympäristön palvelumittarit valitulta jaksolta, luettuna Prometheus-kyselyn esiasetusten kautta.",
         "Replicas": "Tarkastele kaikkia tämän käyttöönoton käynnissä olevia replikoita niiden terveys- ja resurssitiloineen."
       }
     }

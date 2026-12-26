@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "希望レプリカ数",
     "DesiredReplicasRequired": "希望レプリカ数は必須です。",
     "DesiredReplicasTooltip": "このデプロイに設定するレプリカ数です。オートスケーリングルールはこの値を変えずに実際の目標値だけを調整します。0 に設定するとデプロイが一時停止します。",
+    "DetailSections": "デプロイメントのセクション",
     "Domain": "ドメイン",
     "EditDeployment": "デプロイを編集",
     "EndpointUrl": "エンドポイントURL",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "レプリカID",
     "ReplicaLifecycle": "ライフサイクル",
     "ReplicaLifecycleStatusTooltip": "レプリカのライフサイクルにおける現在の段階。ヘルス状態やトラフィック状態とは別の概念です。",
+    "Replicas": "レプリカ",
     "ResourceGroup": "リソースグループ",
     "ResourceGroupCannotBeChanged": "作成時に選択したリソースグループは変更できません。",
     "ResourcePreset": "リソースプリセット",
@@ -1314,6 +1316,7 @@
       "Created": "アクセストークンが作成されました。",
       "CustomExpiration": "カスタム有効期限",
       "Delete": "アクセストークンを削除",
+      "DeleteRevokesNow": "削除するとすぐに、このトークンを使うリクエストは拒否されます。有効期限前でも同様です。",
       "Deleted": "アクセストークンが削除されました。",
       "EndpointNotIssuedYet": "ネットワークエンドポイントはまだ発行されていません。",
       "Expiration": "有効期限",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "レプリカのトラフィックステータス",
       "ResourceGroup": "リソースグループ"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV キャッシュ使用率",
+      "LoadFailed": "このメトリクスを読み込めませんでした",
+      "NoData": "この期間のデータはありません",
+      "NoDataDescription": "これらのグラフは vLLM メトリクスを読み取ります。他のランタイムのデプロイメントや、まだリクエストを処理していないデプロイメントは報告しません。",
+      "NoPermission": "サービングメトリクスを表示する権限がありません",
+      "NoPermissionDescription": "メトリクスを読み取るには superadmin ロールまたは monitor ロールが必要です。",
+      "NoPreset": "このグラフのクエリプリセットがありません",
+      "NoPresetFor": "{{metric}} を deployment_id フィルターで読み取る Prometheus クエリプリセットがありません。",
+      "RequestLatency": "エンドツーエンドのリクエストレイテンシ",
+      "Requests": "処理中と待機中のリクエスト",
+      "Running": "処理中",
+      "SuccessfulRequestsPerSecond": "毎秒の成功リクエスト数",
+      "Waiting": "待機中"
+    },
     "status": {
       "Deploying": "デプロイ中",
       "Pending": "保留中",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "クラスターとリソース",
       "ModelAndRuntime": "モデルとランタイム"
     },
+    "summary": {
+      "Access": "アクセス",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} を適用中",
+      "AvailableOfDesired": "利用可能 / 希望レプリカ数",
+      "EndpointNotReady": "まだリクエストを受け付けていません",
+      "EndpointNotReadyDescription": "レプリカが正常になると開きます",
+      "NoRevision": "リビジョンはまだありません",
+      "PublicAccess": "トークンなしでアクセスできます",
+      "ValidTokens": "有効なトークン: {{count}}",
+      "ValidTokensWithExpiry": "有効なトークン: {{count}}、最も近い期限 {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "アクセストークン",
       "AutoScaling": "自動スケーリング",
+      "Metrics": "メトリクス",
+      "Monitoring": "モニタリング",
       "Replicas": "レプリカ",
+      "Revision": "リビジョン",
       "description": {
         "AccessTokens": "このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。",
         "AutoScaling": "トラフィックメトリクスに基づいてレプリカ数を自動的に調整する自動スケーリングルールを設定します。",
+        "Metrics": "選択した期間におけるこのデプロイメントの vLLM ランタイムのサービングメトリクスです。Prometheus クエリプリセットを通じて読み取ります。",
         "Replicas": "このデプロイメントで実行中のすべてのレプリカをヘルス状態とリソース状況とともに表示します。"
       }
     }

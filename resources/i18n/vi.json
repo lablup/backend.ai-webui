@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Số bản sao mong muốn",
     "DesiredReplicasRequired": "Số bản sao mong muốn là bắt buộc.",
     "DesiredReplicasTooltip": "Số bản sao bạn đặt cho triển khai này. Quy tắc tự động mở rộng quy mô có thể thay đổi mục tiêu đang chạy mà không thay đổi giá trị này. Đặt về 0 để tạm dừng triển khai.",
+    "DetailSections": "Các phần của triển khai",
     "Domain": "Miền",
     "EditDeployment": "Chỉnh sửa triển khai",
     "EndpointUrl": "URL điểm cuối",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID bản sao",
     "ReplicaLifecycle": "Vòng đời",
     "ReplicaLifecycleStatusTooltip": "Vị trí của bản sao trong vòng đời của nó. Tách biệt với Trạng thái sức khỏe và Trạng thái lưu lượng.",
+    "Replicas": "Bản sao",
     "ResourceGroup": "Nhóm tài nguyên",
     "ResourceGroupCannotBeChanged": "Không thể thay đổi nhóm tài nguyên đã chọn khi tạo.",
     "ResourcePreset": "Cài đặt sẵn tài nguyên",
@@ -1314,6 +1316,7 @@
       "Created": "Mã thông báo truy cập đã được tạo.",
       "CustomExpiration": "Hạn hết hạn tùy chỉnh",
       "Delete": "Xóa mã thông báo truy cập",
+      "DeleteRevokesNow": "Các yêu cầu dùng token này bị từ chối ngay khi token bị xóa, kể cả trước khi hết hạn.",
       "Deleted": "Mã thông báo truy cập đã được xóa.",
       "EndpointNotIssuedYet": "Endpoint mạng chưa được phát hành.",
       "Expiration": "Hạn hết hạn",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Trạng thái lưu lượng bản sao",
       "ResourceGroup": "Nhóm tài nguyên"
     },
+    "metrics": {
+      "KvCacheUsage": "Mức dùng bộ nhớ đệm KV của GPU",
+      "LoadFailed": "Không thể tải số liệu này",
+      "NoData": "Không có dữ liệu trong khoảng thời gian này",
+      "NoDataDescription": "Các biểu đồ này đọc số liệu vLLM. Triển khai dùng môi trường chạy khác, hoặc chưa phục vụ yêu cầu nào, sẽ không báo số liệu.",
+      "NoPermission": "Không có quyền xem số liệu phục vụ",
+      "NoPermissionDescription": "Cần vai trò superadmin hoặc vai trò monitor để đọc số liệu.",
+      "NoPreset": "Không có cài đặt sẵn truy vấn cho biểu đồ này",
+      "NoPresetFor": "Không có cài đặt sẵn truy vấn Prometheus nào đọc {{metric}} với bộ lọc deployment_id.",
+      "RequestLatency": "Độ trễ yêu cầu đầu cuối",
+      "Requests": "Yêu cầu đang xử lý và đang chờ",
+      "Running": "Đang xử lý",
+      "SuccessfulRequestsPerSecond": "Số yêu cầu thành công mỗi giây",
+      "Waiting": "Đang chờ"
+    },
     "status": {
       "Deploying": "Đang triển khai",
       "Pending": "Đang chờ",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Cụm và tài nguyên",
       "ModelAndRuntime": "Mô hình và thời gian chạy"
     },
+    "summary": {
+      "Access": "Truy cập",
+      "ApplyingRevisionNumber": "Đang áp dụng #{{revisionNumber}}",
+      "AvailableOfDesired": "Sẵn sàng trên số mong muốn",
+      "EndpointNotReady": "Chưa nhận yêu cầu",
+      "EndpointNotReadyDescription": "Mở khi có một bản sao hoạt động bình thường",
+      "NoRevision": "Chưa có bản sửa đổi",
+      "PublicAccess": "Truy cập được mà không cần token",
+      "ValidTokens": "Token còn hiệu lực: {{count}}",
+      "ValidTokensWithExpiry": "Token còn hiệu lực: {{count}}, hết hạn sớm nhất {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Mã thông báo truy cập",
       "AutoScaling": "Tự động mở rộng",
+      "Metrics": "Số liệu",
+      "Monitoring": "Giám sát",
       "Replicas": "Bản sao",
+      "Revision": "Bản sửa đổi",
       "description": {
         "AccessTokens": "Quản lý mã thông báo truy cập để xác thực các yêu cầu API đến điểm cuối của deployment này.",
         "AutoScaling": "Cấu hình các quy tắc tự động mở rộng để tự động điều chỉnh số lượng bản sao dựa trên số liệu lưu lượng truy cập.",
+        "Metrics": "Số liệu phục vụ của môi trường chạy vLLM của triển khai này trong khoảng thời gian đã chọn, được đọc qua các cài đặt sẵn truy vấn Prometheus.",
         "Replicas": "Xem tất cả các bản sao đang chạy cho deployment này cùng với trạng thái sức khỏe và tài nguyên của chúng."
       }
     }

@@ -3,10 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
-import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
+import BAIErrorBoundary, {
+  ErrorWithGraphQL,
+} from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
-import { useWebUINavigate } from '../../hooks';
+import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../../hooks/useIsProjectAgnosticPage';
@@ -29,14 +31,18 @@ import DeploymentAddRevisionModal, {
 } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
+import DeploymentHeaderActions from './components/DeploymentHeaderActions';
+import DeploymentMetricsCard from './components/DeploymentMetricsCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
+import DeploymentSummaryCard from './components/DeploymentSummaryCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -45,6 +51,8 @@ import {
   BAIDeploymentStatusBadge,
   BAIFlex,
   BAIModal,
+  BAISkeleton,
+  BAITabList,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
@@ -52,9 +60,12 @@ import {
   useFetchKey,
   useToggle,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import type { GraphQLFormattedError } from 'graphql';
 import { BotMessageSquareIcon, PlusIcon, TriangleAlert } from 'lucide-react';
+import { parseAsStringLiteral } from 'nuqs';
 import React, {
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -70,8 +81,23 @@ import { useLocation, useParams } from 'react-router-dom';
 // rollout settles.
 const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 
-// Smooth-scroll a page section into view. Shared by the deep-link handler and
-// the revision/access-token "created" callbacks.
+const tabParser = parseAsStringLiteral([
+  'revision',
+  'monitoring',
+  'auto-scaling',
+  'access-tokens',
+  'basic-info',
+]).withDefault('revision');
+type DeploymentDetailTab = (typeof tabParser)['defaultValue'];
+
+// Section hashes older links carry (`bai-agent`, the Chat token selector).
+const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
+  '#revisions': 'revision',
+  '#access-tokens': 'access-tokens',
+};
+
+const currentMinute = () => dayjs().startOf('minute').toISOString();
+
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -177,7 +203,11 @@ const DeploymentDetailPage: React.FC = () => {
   const deploymentId = deploymentIdParam ?? '';
   const deploymentGlobalId = toGlobalId('ModelDeployment', deploymentId);
 
+  const { currentTab: tabInUrl, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
+  // Query variable for "tokens still valid". Whole minutes: a suspended first
+  // render drops this state, and a new value per retry would refetch forever.
+  const [now, setNow] = useState(currentMinute);
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
@@ -196,10 +226,26 @@ const DeploymentDetailPage: React.FC = () => {
   const revisionsSectionRef = useRef<HTMLDivElement>(null);
   const accessTokensSectionRef = useRef<HTMLDivElement>(null);
 
-  // Deep links scroll a section into view via the URL hash (e.g. the Chat token
-  // selector's shortcut lands on `#access-tokens`).
+  // A section hash picks the tab while the URL names none, then the section
+  // is scrolled into view (the Chat token selector lands on `#access-tokens`).
   const location = useLocation();
   const { hash } = location;
+  const hashTab = new URLSearchParams(location.search).has('tab')
+    ? undefined
+    : TAB_BY_HASH[hash];
+  const currentTab = hashTab ?? tabInUrl;
+  // Name the hash's tab in the URL, so its table state is kept under that tab.
+  const nameTabInUrl = useEffectEvent((tab: DeploymentDetailTab) => {
+    const search = new URLSearchParams(location.search);
+    search.set('tab', tab);
+    webuiNavigate(
+      { ...location, search: `?${search}` },
+      { replace: true, state: location.state },
+    );
+  });
+  useEffect(() => {
+    if (hashTab) nameTabInUrl(hashTab);
+  }, [hashTab]);
   // Set by DeploymentSettingModal on create, for that deployment only; the flag
   // is dropped from history so a reload does not show the prompt again.
   const createdState = location.state as DeploymentCreatedLocationState | null;
@@ -256,7 +302,7 @@ const DeploymentDetailPage: React.FC = () => {
   const { deployment: deploymentResult } =
     useLazyLoadQuery<DeploymentDetailPageQuery>(
       graphql`
-        query DeploymentDetailPageQuery($deploymentId: ID!) {
+        query DeploymentDetailPageQuery($deploymentId: ID!, $now: DateTime!) {
           # @catch turns a partial-success response (e.g. RBAC denial that
           # comes back as { deployment: null, errors: [...] }) into a
           # Result<T, unknown> we can inspect inline: permission errors
@@ -299,6 +345,8 @@ const DeploymentDetailPage: React.FC = () => {
               }
             }
             ...DeploymentAddRevisionModal_deployment
+            ...DeploymentHeaderActions_deployment
+            ...DeploymentSummaryCard_deployment @arguments(now: $now)
             ...DeploymentBasicInfoCard_deployment
             ...DeploymentRevisionCard_deployment
             ...DeploymentReplicasCard_deployment
@@ -309,6 +357,7 @@ const DeploymentDetailPage: React.FC = () => {
       `,
       {
         deploymentId: deploymentGlobalId,
+        now,
       },
       {
         fetchKey,
@@ -370,11 +419,8 @@ const DeploymentDetailPage: React.FC = () => {
   // warning would otherwise contradict that state.
   const hasNoRevision =
     !deployment.currentRevision && !deployment.deployingRevision;
-  // A different revision is rolling out. Drive the page query's auto-refresh
-  // (through the always-mounted BasicInfoCard refresh button) while this is
-  // true so the rollout state keeps refreshing no matter which revision
-  // sub-tab is active. Previously this poll lived in the Current revision tab,
-  // which stopped polling once the user switched tabs and unmounted it.
+  // A different revision is rolling out: the header's refresh button polls the
+  // page query while this is true, whichever tab is open.
   const isDeployingDifferentRevision =
     !!deployment.deployingRevision &&
     deployment.deployingRevision.id !== deployment.currentRevision?.id;
@@ -425,7 +471,10 @@ const DeploymentDetailPage: React.FC = () => {
         : undefined;
 
   const handleRefetch = () => {
-    startRefetchTransition(() => updateFetchKey());
+    startRefetchTransition(() => {
+      setNow(currentMinute());
+      updateFetchKey();
+    });
   };
 
   const handleAddRevisionRequestClose = (
@@ -449,7 +498,7 @@ const DeploymentDetailPage: React.FC = () => {
         // refresh or a tab re-mount.
         updateReplicaFetchKey();
       });
-      scrollSectionIntoView(revisionsSectionRef.current);
+      if (currentTab !== 'revision') onTabChange('revision');
     }
   };
 
@@ -567,6 +616,8 @@ const DeploymentDetailPage: React.FC = () => {
               // `action` (not `onClick`) defers the mount in a transition
               // so the page stays interactive.
               action={async () => {
+                if (currentTab !== 'access-tokens')
+                  onTabChange('access-tokens');
                 openCreateAccessToken();
               }}
               disabled={!!createAccessTokenDisabledReason}
@@ -577,56 +628,92 @@ const DeploymentDetailPage: React.FC = () => {
           }
         />
       )}
-      <BAIFlex direction="row" align="center" gap="sm">
-        {/* `style={{ margin: 0 }}` dropped — it only reset antd's built-in
-            Title margin; Astryx Heading has none. */}
-        <Heading level={3}>{deploymentName}</Heading>
-        <BAIDeploymentStatusBadge status={deploymentStatus} />
-      </BAIFlex>
-      <DeploymentBasicInfoCard
-        deploymentFrgmt={deployment}
-        isPendingRefetch={isPendingRefetch}
-        onRefetch={handleRefetch}
-        autoUpdateDelay={
-          isDeployingDifferentRevision ? REVISION_ROLLOUT_POLL_INTERVAL : null
-        }
-      />
-      <DeploymentRevisionCard
-        deploymentFrgmt={deployment}
-        revisionFetchKey={revisionFetchKey}
-        onAddRevision={openAddRevision}
-        revisionCardRef={revisionsSectionRef}
-        addRevisionDisabledReason={addRevisionDisabledReason}
-      />
-      <DeploymentReplicasCard
-        deploymentFrgmt={deployment}
-        deploymentId={deploymentGlobalId}
-        replicaFetchKey={replicaFetchKey}
-        project={pageProject}
-      />
-      <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
-      <DeploymentAccessTokensCard
-        cardRef={accessTokensSectionRef}
-        deploymentFrgmt={deployment}
-        deploymentId={deploymentGlobalId}
-        isOwnedByCurrentUser={isOwnedByCurrentUser}
-        isDeploymentDestroying={isDeploymentDestroying}
-        isCreateModalOpen={createAccessTokenOpen}
-        onCreateModalOpenChange={(open) => {
-          if (open) {
-            openCreateAccessToken();
-          } else {
-            closeCreateAccessToken();
+      <BAIFlex
+        direction="row"
+        align="center"
+        justify="between"
+        gap="sm"
+        wrap="wrap"
+      >
+        <BAIFlex direction="row" align="center" gap="sm">
+          <Heading level={3}>{deploymentName}</Heading>
+          <BAIDeploymentStatusBadge status={deploymentStatus} />
+        </BAIFlex>
+        <DeploymentHeaderActions
+          deploymentFrgmt={deployment}
+          isPendingRefetch={isPendingRefetch}
+          onRefetch={handleRefetch}
+          autoUpdateDelay={
+            isDeployingDifferentRevision ? REVISION_ROLLOUT_POLL_INTERVAL : null
           }
-        }}
-        onTokenCreated={() => {
-          // Refresh the page-level query so `accessTokens.count` updates;
-          // otherwise the "Private deployment" alert (which is gated on
-          // `hasAccessTokens === false`) stays visible after creation.
-          handleRefetch();
-          scrollSectionIntoView(accessTokensSectionRef.current);
-        }}
-      />
+        />
+      </BAIFlex>
+      <DeploymentSummaryCard deploymentFrgmt={deployment} />
+      <BAITabList
+        value={currentTab}
+        onChange={onTabChange}
+        aria-label={t('deployment.DetailSections')}
+      >
+        <Tab value="revision" label={t('deployment.tab.Revision')} />
+        {/* TODO(needs-decision): who may see the serving metrics, hejo FR-5 */}
+        <Tab value="monitoring" label={t('deployment.tab.Monitoring')} />
+        <Tab value="auto-scaling" label={t('deployment.tab.AutoScaling')} />
+        <Tab value="access-tokens" label={t('deployment.tab.AccessTokens')} />
+        <Tab value="basic-info" label={t('deployment.BasicInformation')} />
+      </BAITabList>
+      <BAIErrorBoundary resetKeys={[currentTab]}>
+        <Suspense fallback={<BAISkeleton />}>
+          {currentTab === 'revision' && (
+            <DeploymentRevisionCard
+              deploymentFrgmt={deployment}
+              revisionFetchKey={revisionFetchKey}
+              onAddRevision={openAddRevision}
+              revisionCardRef={revisionsSectionRef}
+              addRevisionDisabledReason={addRevisionDisabledReason}
+            />
+          )}
+          {currentTab === 'monitoring' && (
+            <BAIFlex direction="column" align="stretch" gap="md">
+              <DeploymentReplicasCard
+                deploymentFrgmt={deployment}
+                deploymentId={deploymentGlobalId}
+                replicaFetchKey={replicaFetchKey}
+                project={pageProject}
+              />
+              <DeploymentMetricsCard deploymentId={deploymentId} />
+            </BAIFlex>
+          )}
+          {currentTab === 'auto-scaling' && (
+            <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
+          )}
+          {currentTab === 'access-tokens' && (
+            <DeploymentAccessTokensCard
+              cardRef={accessTokensSectionRef}
+              deploymentFrgmt={deployment}
+              deploymentId={deploymentGlobalId}
+              isOwnedByCurrentUser={isOwnedByCurrentUser}
+              isDeploymentDestroying={isDeploymentDestroying}
+              isCreateModalOpen={createAccessTokenOpen}
+              onCreateModalOpenChange={(open) => {
+                if (open) {
+                  openCreateAccessToken();
+                } else {
+                  closeCreateAccessToken();
+                }
+              }}
+              // The page query holds the token counts the banner and the
+              // summary read.
+              onTokensChange={handleRefetch}
+            />
+          )}
+          {currentTab === 'basic-info' && (
+            <DeploymentBasicInfoCard
+              deploymentFrgmt={deployment}
+              onRefetch={handleRefetch}
+            />
+          )}
+        </Suspense>
+      </BAIErrorBoundary>
       <BAIUnmountAfterClose>
         <BAIModal
           width={520}

@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Répliques souhaitées",
     "DesiredReplicasRequired": "Le nombre de répliques souhaitées est obligatoire.",
     "DesiredReplicasTooltip": "Nombre de réplicas que vous définissez pour ce déploiement. Les règles de mise à l'échelle automatique peuvent modifier la cible en cours sans changer cette valeur. Réglez-le sur 0 pour mettre le déploiement en pause.",
+    "DetailSections": "Sections du déploiement",
     "Domain": "Domaine",
     "EditDeployment": "Modifier le déploiement",
     "EndpointUrl": "URL du point de terminaison",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID de réplique",
     "ReplicaLifecycle": "Cycle de vie",
     "ReplicaLifecycleStatusTooltip": "Position de la réplique dans son cycle de vie. Distinct de l'État de santé et de l'État du trafic.",
+    "Replicas": "Répliques",
     "ResourceGroup": "Groupe de ressources",
     "ResourceGroupCannotBeChanged": "Le groupe de ressources sélectionné lors de la création ne peut pas être modifié.",
     "ResourcePreset": "Préréglage de ressources",
@@ -1314,6 +1316,7 @@
       "Created": "Le jeton d'accès a été créé.",
       "CustomExpiration": "Expiration personnalisée",
       "Delete": "Supprimer le jeton d'accès",
+      "DeleteRevokesNow": "Les requêtes qui utilisent ce jeton sont refusées dès sa suppression, même avant son expiration.",
       "Deleted": "Le jeton d'accès a été supprimé.",
       "EndpointNotIssuedYet": "Le point d'accès réseau n'a pas encore été émis.",
       "Expiration": "Expiration",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "État du trafic de la réplique",
       "ResourceGroup": "Groupe de ressources"
     },
+    "metrics": {
+      "KvCacheUsage": "Utilisation du cache KV du GPU",
+      "LoadFailed": "Impossible de charger cette métrique",
+      "NoData": "Aucune donnée sur cette période",
+      "NoDataDescription": "Ces graphiques lisent les métriques vLLM. Un déploiement sur un autre runtime, ou qui n'a encore servi aucune requête, n'en rapporte aucune.",
+      "NoPermission": "Aucune autorisation d'afficher les métriques de service",
+      "NoPermissionDescription": "La lecture des métriques nécessite le rôle superadmin ou le rôle monitor.",
+      "NoPreset": "Aucun préréglage de requête pour ce graphique",
+      "NoPresetFor": "Aucun préréglage de requête Prometheus ne lit {{metric}} avec un filtre deployment_id.",
+      "RequestLatency": "Latence de bout en bout des requêtes",
+      "Requests": "Requêtes en cours et en attente",
+      "Running": "En cours",
+      "SuccessfulRequestsPerSecond": "Requêtes réussies par seconde",
+      "Waiting": "En attente"
+    },
     "status": {
       "Deploying": "Déploiement en cours",
       "Pending": "En attente",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Cluster et ressources",
       "ModelAndRuntime": "Modèle et environnement"
     },
+    "summary": {
+      "Access": "Accès",
+      "ApplyingRevisionNumber": "Application de #{{revisionNumber}}",
+      "AvailableOfDesired": "Disponibles sur souhaitées",
+      "EndpointNotReady": "N'accepte pas encore de requêtes",
+      "EndpointNotReadyDescription": "S'ouvre dès qu'une réplique est saine",
+      "NoRevision": "Aucune révision pour l'instant",
+      "PublicAccess": "Accessible sans jeton",
+      "ValidTokens": "Jetons valides : {{count}}",
+      "ValidTokensWithExpiry": "Jetons valides : {{count}}, prochaine expiration {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Jetons d'accès",
       "AutoScaling": "Mise à l'échelle automatique",
+      "Metrics": "Métriques",
+      "Monitoring": "Surveillance",
       "Replicas": "Répliques",
+      "Revision": "Révision",
       "description": {
         "AccessTokens": "Gérez les jetons d'accès pour authentifier les requêtes API vers le point de terminaison de ce déploiement.",
         "AutoScaling": "Configurez des règles de mise à l'échelle automatique pour ajuster automatiquement le nombre de répliques en fonction des métriques de trafic.",
+        "Metrics": "Métriques de service du runtime vLLM de ce déploiement sur la période choisie, lues via les préréglages de requête Prometheus.",
         "Replicas": "Affichez toutes les répliques en cours d'exécution pour ce déploiement avec leur état de santé et leurs ressources."
       }
     }

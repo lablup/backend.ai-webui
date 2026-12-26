@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "期望副本數",
     "DesiredReplicasRequired": "期望副本數為必填項。",
     "DesiredReplicasTooltip": "您為此部署設定的副本數。自動擴縮容規則可以在不變更此值的情況下調整實際目標。設為 0 可暫停部署。",
+    "DetailSections": "部署區段",
     "Domain": "網域",
     "EditDeployment": "編輯部署",
     "EndpointUrl": "端點 URL",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "副本 ID",
     "ReplicaLifecycle": "生命週期",
     "ReplicaLifecycleStatusTooltip": "副本在其生命週期中所處的階段，與健康狀態和流量狀態相互獨立。",
+    "Replicas": "副本",
     "ResourceGroup": "資源群組",
     "ResourceGroupCannotBeChanged": "建立時選擇的資源群組無法變更。",
     "ResourcePreset": "資源預設",
@@ -1314,6 +1316,7 @@
       "Created": "存取令牌已建立。",
       "CustomExpiration": "自訂到期時間",
       "Delete": "刪除存取令牌",
+      "DeleteRevokesNow": "刪除後，使用此權杖的請求會立即被拒絕，即使尚未到期。",
       "Deleted": "存取令牌已刪除。",
       "EndpointNotIssuedYet": "網路端點尚未發行。",
       "Expiration": "到期時間",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "副本流量狀態",
       "ResourceGroup": "資源群組"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV 快取使用率",
+      "LoadFailed": "無法載入此指標",
+      "NoData": "此期間內沒有資料",
+      "NoDataDescription": "這些圖表讀取 vLLM 指標。使用其他執行環境或尚未處理過請求的部署不會回報這些指標。",
+      "NoPermission": "沒有檢視服務指標的權限",
+      "NoPermissionDescription": "讀取這些指標需要 superadmin 角色或 monitor 角色。",
+      "NoPreset": "此圖表沒有查詢預設",
+      "NoPresetFor": "沒有以 deployment_id 篩選讀取 {{metric}} 的 Prometheus 查詢預設。",
+      "RequestLatency": "端對端請求延遲",
+      "Requests": "處理中與等待中的請求",
+      "Running": "處理中",
+      "SuccessfulRequestsPerSecond": "每秒成功請求數",
+      "Waiting": "等待中"
+    },
     "status": {
       "Deploying": "部署中",
       "Pending": "等待中",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "叢集與資源",
       "ModelAndRuntime": "模型與執行時"
     },
+    "summary": {
+      "Access": "存取",
+      "ApplyingRevisionNumber": "正在套用 #{{revisionNumber}}",
+      "AvailableOfDesired": "可用 / 期望複本數",
+      "EndpointNotReady": "尚未接受請求",
+      "EndpointNotReadyDescription": "複本正常後開放",
+      "NoRevision": "尚無修訂版本",
+      "PublicAccess": "無需權杖即可存取",
+      "ValidTokens": "有效權杖：{{count}}",
+      "ValidTokensWithExpiry": "有效權杖：{{count}}，最近到期 {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "存取令牌",
       "AutoScaling": "自動擴縮容",
+      "Metrics": "指標",
+      "Monitoring": "監控",
       "Replicas": "副本",
+      "Revision": "修訂版",
       "description": {
         "AccessTokens": "管理用於向此部署端點驗證 API 請求的存取令牌。",
         "AutoScaling": "設定自動擴縮容規則，根據流量指標自動調整副本數量。",
+        "Metrics": "此部署的 vLLM 執行環境在所選期間內的服務指標，透過 Prometheus 查詢預設讀取。",
         "Replicas": "檢視此部署所有正在執行的副本及其健康狀態和資源狀況。"
       }
     }

@@ -13,7 +13,6 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { convertToOrderBy } from '../../../helper';
-import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
@@ -45,6 +44,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Trash2, PlusIcon } from 'lucide-react';
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, {
   Suspense,
   useDeferredValue,
@@ -70,7 +70,8 @@ interface DeploymentAccessTokensCardProps {
   // alert can open the same modal without rebuilding the create flow.
   isCreateModalOpen?: boolean;
   onCreateModalOpenChange?: (open: boolean) => void;
-  onTokenCreated?: () => void;
+  // Called after a token is created or deleted.
+  onTokensChange?: () => void;
   cardRef?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -79,7 +80,7 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
   deploymentId,
   isOwnedByCurrentUser = true,
   isDeploymentDestroying = false,
-  onTokenCreated,
+  onTokensChange,
   cardRef,
   ...controlledModalProps
 }) => {
@@ -196,7 +197,10 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
             fetchKey={deferredFetchKey}
             isPendingRefetch={isPendingRefetch}
             deleteDisabled={mutationDisabled}
-            onAfterDelete={handleRefetch}
+            onAfterDelete={() => {
+              handleRefetch();
+              onTokensChange?.();
+            }}
           />
         </Suspense>
       </BAICard>
@@ -231,7 +235,7 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
                     content: t('deployment.accessToken.Created'),
                   });
                   handleRefetch();
-                  onTokenCreated?.();
+                  onTokensChange?.();
                 })
                 .catch((error) => {
                   const errors = Array.isArray(error) ? error : [error];
@@ -291,8 +295,11 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
 // ---------------------------------------------------------------------------
 
 const availableAccessTokenSorterKeys = ['createdAt', 'expiresAt'] as const;
-type AccessTokenSorterKey = (typeof availableAccessTokenSorterKeys)[number];
-type AccessTokenOrderValue = AccessTokenSorterKey | `-${AccessTokenSorterKey}`;
+const availableAccessTokenSorterValues = [
+  ...availableAccessTokenSorterKeys,
+  ...availableAccessTokenSorterKeys.map((key) => `-${key}` as const),
+] as const;
+type AccessTokenOrderValue = (typeof availableAccessTokenSorterValues)[number];
 const isEnableSorter = (key: string) =>
   _.includes(availableAccessTokenSorterKeys, key);
 const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
@@ -331,18 +338,28 @@ const DeploymentAccessTokensTable: React.FC<
   // those go network-only. Mirrors DeploymentRevisionHistoryTab / Replicas.
   const isInitialFetch = fetchKey === INITIAL_FETCH_KEY;
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-  // The query falls back to the default order; the table shows only a chosen one,
-  // so its sort cycle can reach ascending instead of snapping back to the default.
-  const [order, setOrder] = useState<AccessTokenOrderValue | null>(null);
+  // `at*` keys: the page's tab snapshot (ADR 0021) restores them when the user
+  // comes back to this tab. The query falls back to the default order; the
+  // table shows only a chosen one, so its sort cycle can reach ascending.
+  const [{ current, pageSize, order }, setQueryParams] = useQueryStates(
+    {
+      current: parseAsInteger.withDefault(1),
+      pageSize: parseAsInteger.withDefault(10),
+      order: parseAsStringLiteral(availableAccessTokenSorterValues),
+    },
+    {
+      history: 'replace',
+      urlKeys: {
+        current: 'atCurrent',
+        pageSize: 'atPageSize',
+        order: 'atOrder',
+      },
+    },
+  );
   const queryVariables = {
     deploymentId,
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    limit: pageSize,
+    offset: current > 1 ? (current - 1) * pageSize : 0,
     orderBy:
       convertToOrderBy<AccessTokenOrderBy>(order) ??
       DEFAULT_ACCESS_TOKEN_ORDER_BY,
@@ -413,20 +430,22 @@ const DeploymentAccessTokensTable: React.FC<
         }
         dataSource={accessTokens}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          current: tablePaginationOption.current,
+          pageSize,
+          current,
           total: listData?.accessTokens?.count ?? 0,
-          onChange(current, pageSize) {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({ pageSize, current });
+          onChange(nextCurrent, nextPageSize) {
+            if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
+              setQueryParams({ current: nextCurrent, pageSize: nextPageSize });
             }
           },
         }}
         resizable
         order={order ?? undefined}
         onChangeOrder={(nextOrder) => {
-          setOrder((nextOrder as AccessTokenOrderValue) ?? null);
-          setTablePaginationOption({ current: 1 });
+          setQueryParams({
+            order: (nextOrder as AccessTokenOrderValue) ?? null,
+            current: 1,
+          });
         }}
         columns={[
           {
@@ -493,6 +512,7 @@ const DeploymentAccessTokensTable: React.FC<
         open={!!deletingToken}
         title={t('deployment.accessToken.Delete')}
         target={t('deployment.AccessToken')}
+        description={t('deployment.accessToken.DeleteRevokesNow')}
         items={
           deletingToken
             ? [{ key: deletingToken.id, label: deletingToken.id }]

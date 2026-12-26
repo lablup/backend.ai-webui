@@ -1216,6 +1216,7 @@
     "DesiredReplicas": "จำนวนเรพลิกาที่ต้องการ",
     "DesiredReplicasRequired": "จำเป็นต้องระบุจำนวนเรพลิกาที่ต้องการ",
     "DesiredReplicasTooltip": "จำนวนเรพลิกาที่คุณตั้งค่าสำหรับการปรับใช้นี้ กฎการปรับขนาดอัตโนมัติจะปรับเป้าหมายที่ทำงานจริงโดยไม่เปลี่ยนค่านี้ ตั้งค่าเป็น 0 เพื่อหยุดการปรับใช้ชั่วคราว",
+    "DetailSections": "ส่วนของการปรับใช้",
     "Domain": "โดเมน",
     "EditDeployment": "แก้ไขการปรับใช้",
     "EndpointUrl": "URL ปลายทาง",
@@ -1272,6 +1273,7 @@
     "ReplicaId": "ID เรพลิกา",
     "ReplicaLifecycle": "วงจรชีวิต",
     "ReplicaLifecycleStatusTooltip": "ตำแหน่งของเรพลิกาในวงจรชีวิต แยกต่างหากจากสถานะสุขภาพและสถานะทราฟฟิก",
+    "Replicas": "เรพลิกา",
     "ResourceGroup": "กลุ่มทรัพยากร",
     "ResourceGroupCannotBeChanged": "ไม่สามารถเปลี่ยนกลุ่มทรัพยากรที่เลือกไว้ตอนสร้างได้",
     "ResourcePreset": "ค่าตั้งต้นทรัพยากร",
@@ -1311,6 +1313,7 @@
       "Created": "สร้างโทเค็นการเข้าถึงเรียบร้อยแล้ว",
       "CustomExpiration": "วันหมดอายุที่กำหนดเอง",
       "Delete": "ลบโทเค็นการเข้าถึง",
+      "DeleteRevokesNow": "คำขอที่ใช้โทเค็นนี้จะถูกปฏิเสธทันทีที่ลบ แม้ยังไม่หมดอายุ",
       "Deleted": "ลบโทเค็นการเข้าถึงเรียบร้อยแล้ว",
       "EndpointNotIssuedYet": "ยังไม่ได้ออก endpoint ของเครือข่าย",
       "Expiration": "วันหมดอายุ",
@@ -1329,6 +1332,21 @@
       "ReplicaTrafficStatus": "สถานะทราฟฟิกเรพลิกา",
       "ResourceGroup": "กลุ่มทรัพยากร"
     },
+    "metrics": {
+      "KvCacheUsage": "การใช้แคช KV ของ GPU",
+      "LoadFailed": "โหลดเมตริกนี้ไม่ได้",
+      "NoData": "ไม่มีข้อมูลในช่วงเวลานี้",
+      "NoDataDescription": "แผนภูมิเหล่านี้อ่านเมตริกของ vLLM การปรับใช้ที่ใช้รันไทม์อื่นหรือที่ยังไม่เคยให้บริการคำขอจะไม่มีเมตริกนี้",
+      "NoPermission": "ไม่มีสิทธิ์ดูเมตริกการให้บริการ",
+      "NoPermissionDescription": "การอ่านเมตริกต้องมีบทบาท superadmin หรือบทบาท monitor",
+      "NoPreset": "ไม่มีพรีเซ็ตคิวรีสำหรับแผนภูมินี้",
+      "NoPresetFor": "ไม่มีพรีเซ็ตคิวรี Prometheus ที่อ่าน {{metric}} ด้วยตัวกรอง deployment_id",
+      "RequestLatency": "เวลาแฝงของคำขอตั้งแต่ต้นจนจบ",
+      "Requests": "คำขอที่กำลังประมวลผลและที่รออยู่",
+      "Running": "กำลังประมวลผล",
+      "SuccessfulRequestsPerSecond": "คำขอที่สำเร็จต่อวินาที",
+      "Waiting": "รออยู่"
+    },
     "status": {
       "Deploying": "กำลังปรับใช้",
       "Pending": "รอดำเนินการ",
@@ -1342,13 +1360,28 @@
       "ClusterAndResources": "คลัสเตอร์และทรัพยากร",
       "ModelAndRuntime": "โมเดลและ Runtime"
     },
+    "summary": {
+      "Access": "การเข้าถึง",
+      "ApplyingRevisionNumber": "กำลังใช้ #{{revisionNumber}}",
+      "AvailableOfDesired": "พร้อมใช้งาน / จำนวนที่ต้องการ",
+      "EndpointNotReady": "ยังไม่รับคำขอ",
+      "EndpointNotReadyDescription": "จะเปิดเมื่อมีเรพลิกาที่ทำงานปกติ",
+      "NoRevision": "ยังไม่มีรีวิชัน",
+      "PublicAccess": "เข้าถึงได้โดยไม่ต้องใช้โทเค็น",
+      "ValidTokens": "โทเค็นที่ใช้ได้: {{count}}",
+      "ValidTokensWithExpiry": "โทเค็นที่ใช้ได้: {{count}} หมดอายุเร็วที่สุด {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "โทเค็นการเข้าถึง",
       "AutoScaling": "การปรับขนาดอัตโนมัติ",
+      "Metrics": "เมตริก",
+      "Monitoring": "การตรวจสอบ",
       "Replicas": "เรพลิกา",
+      "Revision": "รีวิชัน",
       "description": {
         "AccessTokens": "จัดการโทเค็นการเข้าถึงสำหรับการยืนยันตัวตนคำขอ API ไปยังเอนด์พอยต์ของการปรับใช้นี้",
         "AutoScaling": "กำหนดกฎการปรับขนาดอัตโนมัติเพื่อปรับจำนวนเรพลิกาโดยอัตโนมัติตามตัวชี้วัดปริมาณการใช้งาน",
+        "Metrics": "เมตริกการให้บริการของรันไทม์ vLLM ของการปรับใช้นี้ในช่วงเวลาที่เลือก อ่านผ่านพรีเซ็ตคิวรี Prometheus",
         "Replicas": "ดูเรพลิกาทั้งหมดที่กำลังทำงานสำหรับการปรับใช้นี้พร้อมสถานะความสมบูรณ์และทรัพยากร"
       }
     }

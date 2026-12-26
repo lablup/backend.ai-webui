@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Réplicas desejadas",
     "DesiredReplicasRequired": "As réplicas desejadas são obrigatórias.",
     "DesiredReplicasTooltip": "Número de réplicas que define para esta implementação. As regras de escalamento automático podem alterar o alvo em execução sem mudar este valor. Defina 0 para colocar a implementação em pausa.",
+    "DetailSections": "Secções da implementação",
     "Domain": "Domínio",
     "EditDeployment": "Editar implementação",
     "EndpointUrl": "URL do endpoint",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID da réplica",
     "ReplicaLifecycle": "Ciclo de vida",
     "ReplicaLifecycleStatusTooltip": "Posição da réplica no seu ciclo de vida. Distinto do Estado de saúde e do Estado do tráfego.",
+    "Replicas": "Réplicas",
     "ResourceGroup": "Grupo de Recursos",
     "ResourceGroupCannotBeChanged": "O grupo de recursos selecionado na criação não pode ser alterado.",
     "ResourcePreset": "Predefinição de recursos",
@@ -1314,6 +1316,7 @@
       "Created": "O token de acesso foi criado.",
       "CustomExpiration": "Expiração personalizada",
       "Delete": "Eliminar token de acesso",
+      "DeleteRevokesNow": "Os pedidos que usam este token são recusados assim que é eliminado, mesmo antes de expirar.",
       "Deleted": "O token de acesso foi eliminado.",
       "EndpointNotIssuedYet": "O endpoint de rede ainda não foi emitido.",
       "Expiration": "Expiração",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Estado de tráfego da réplica",
       "ResourceGroup": "Grupo de Recursos"
     },
+    "metrics": {
+      "KvCacheUsage": "Utilização da cache KV da GPU",
+      "LoadFailed": "Não foi possível carregar esta métrica",
+      "NoData": "Sem dados neste período",
+      "NoDataDescription": "Estes gráficos leem métricas do vLLM. Uma implementação noutro runtime, ou que ainda não serviu nenhum pedido, não reporta nenhuma.",
+      "NoPermission": "Sem permissão para visualizar as métricas de serviço",
+      "NoPermissionDescription": "Ler as métricas requer a função superadmin ou a função monitor.",
+      "NoPreset": "Nenhuma predefinição de consulta para este gráfico",
+      "NoPresetFor": "Nenhuma predefinição de consulta Prometheus lê {{metric}} com um filtro deployment_id.",
+      "RequestLatency": "Latência de ponta a ponta dos pedidos",
+      "Requests": "Pedidos em execução e em espera",
+      "Running": "Em execução",
+      "SuccessfulRequestsPerSecond": "Pedidos bem-sucedidos por segundo",
+      "Waiting": "Em espera"
+    },
     "status": {
       "Deploying": "A implementar",
       "Pending": "Pendente",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Cluster e recursos",
       "ModelAndRuntime": "Modelo e ambiente"
     },
+    "summary": {
+      "Access": "Acesso",
+      "ApplyingRevisionNumber": "A aplicar #{{revisionNumber}}",
+      "AvailableOfDesired": "Disponíveis de pretendidas",
+      "EndpointNotReady": "Ainda não aceita pedidos",
+      "EndpointNotReadyDescription": "Abre quando uma réplica estiver em bom estado",
+      "NoRevision": "Ainda sem revisão",
+      "PublicAccess": "Acessível sem token",
+      "ValidTokens": "Tokens válidos: {{count}}",
+      "ValidTokensWithExpiry": "Tokens válidos: {{count}}, expiração mais próxima {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Tokens de acesso",
       "AutoScaling": "Dimensionamento automático",
+      "Metrics": "Métricas",
+      "Monitoring": "Monitorização",
       "Replicas": "Réplicas",
+      "Revision": "Revisão",
       "description": {
         "AccessTokens": "Gira tokens de acesso para autenticar pedidos de API no endpoint deste deployment.",
         "AutoScaling": "Configure regras de dimensionamento automático para ajustar automaticamente o número de réplicas com base nas métricas de tráfego.",
+        "Metrics": "Métricas de serviço do runtime vLLM desta implementação no período escolhido, lidas através das predefinições de consulta Prometheus.",
         "Replicas": "Veja todas as réplicas em execução deste deployment com o seu estado de saúde e recursos."
       }
     }

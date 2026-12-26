@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Żądana liczba replik",
     "DesiredReplicasRequired": "Żądana liczba replik jest wymagana.",
     "DesiredReplicasTooltip": "Liczba replik ustawiona przez Ciebie dla tego wdrożenia. Reguły autoskalowania mogą zmieniać bieżący cel bez zmiany tej wartości. Ustaw 0, aby wstrzymać wdrożenie.",
+    "DetailSections": "Sekcje wdrożenia",
     "Domain": "Domena",
     "EditDeployment": "Edytuj wdrożenie",
     "EndpointUrl": "URL punktu końcowego",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "ID repliki",
     "ReplicaLifecycle": "Cykl życia",
     "ReplicaLifecycleStatusTooltip": "Etap cyklu życia, na którym aktualnie znajduje się replika. Odrębne od statusu zdrowia i statusu ruchu.",
+    "Replicas": "Repliki",
     "ResourceGroup": "Grupa zasobów",
     "ResourceGroupCannotBeChanged": "Grupa zasobów wybrana podczas tworzenia nie może zostać zmieniona.",
     "ResourcePreset": "Preset zasobów",
@@ -1314,6 +1316,7 @@
       "Created": "Token dostępu został utworzony.",
       "CustomExpiration": "Niestandardowe wygaśnięcie",
       "Delete": "Usuń token dostępu",
+      "DeleteRevokesNow": "Żądania używające tego tokenu są odrzucane zaraz po jego usunięciu, nawet przed jego wygaśnięciem.",
       "Deleted": "Token dostępu został usunięty.",
       "EndpointNotIssuedYet": "Punkt końcowy sieci nie został jeszcze wydany.",
       "Expiration": "Wygaśnięcie",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Stan ruchu repliki",
       "ResourceGroup": "Grupa zasobów"
     },
+    "metrics": {
+      "KvCacheUsage": "Wykorzystanie pamięci podręcznej KV GPU",
+      "LoadFailed": "Nie udało się wczytać tej metryki",
+      "NoData": "Brak danych w tym okresie",
+      "NoDataDescription": "Te wykresy odczytują metryki vLLM. Wdrożenie z innym środowiskiem uruchomieniowym lub takie, które nie obsłużyło jeszcze żądania, ich nie zgłasza.",
+      "NoPermission": "Brak uprawnień do wyświetlania metryk obsługi",
+      "NoPermissionDescription": "Odczyt metryk wymaga roli superadmin lub roli monitor.",
+      "NoPreset": "Brak ustawienia wstępnego zapytania dla tego wykresu",
+      "NoPresetFor": "Żadne ustawienie wstępne zapytania Prometheus nie odczytuje {{metric}} z filtrem deployment_id.",
+      "RequestLatency": "Całkowite opóźnienie żądań",
+      "Requests": "Żądania przetwarzane i oczekujące",
+      "Running": "Przetwarzane",
+      "SuccessfulRequestsPerSecond": "Udane żądania na sekundę",
+      "Waiting": "Oczekujące"
+    },
     "status": {
       "Deploying": "Wdrażanie",
       "Pending": "Oczekujący",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Klaster i zasoby",
       "ModelAndRuntime": "Model i środowisko"
     },
+    "summary": {
+      "Access": "Dostęp",
+      "ApplyingRevisionNumber": "Stosowanie #{{revisionNumber}}",
+      "AvailableOfDesired": "Dostępne z oczekiwanych",
+      "EndpointNotReady": "Jeszcze nie przyjmuje żądań",
+      "EndpointNotReadyDescription": "Otworzy się, gdy replika będzie sprawna",
+      "NoRevision": "Brak rewizji",
+      "PublicAccess": "Dostępne bez tokenu",
+      "ValidTokens": "Ważne tokeny: {{count}}",
+      "ValidTokensWithExpiry": "Ważne tokeny: {{count}}, najbliższe wygaśnięcie {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Tokeny dostępu",
       "AutoScaling": "Automatyczne skalowanie",
+      "Metrics": "Metryki",
+      "Monitoring": "Monitorowanie",
       "Replicas": "Repliki",
+      "Revision": "Rewizja",
       "description": {
         "AccessTokens": "Zarządzaj tokenami dostępu do uwierzytelniania żądań API do punktu końcowego tego wdrożenia.",
         "AutoScaling": "Skonfiguruj reguły automatycznego skalowania, aby automatycznie dostosowywać liczbę replik na podstawie metryk ruchu.",
+        "Metrics": "Metryki obsługi środowiska uruchomieniowego vLLM tego wdrożenia w wybranym okresie, odczytywane przez ustawienia wstępne zapytań Prometheus.",
         "Replicas": "Wyświetl wszystkie uruchomione repliki tego wdrożenia wraz z ich stanem zdrowia i statusem zasobów."
       }
     }

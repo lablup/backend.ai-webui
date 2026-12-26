@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Desired Replicas",
     "DesiredReplicasRequired": "Desired replicas is required.",
     "DesiredReplicasTooltip": "Number of replicas you set for this deployment. Auto-scaling rules can change the running target without changing this value. Set it to 0 to pause the deployment.",
+    "DetailSections": "Deployment sections",
     "Domain": "Domain",
     "EditDeployment": "Edit Deployment",
     "EndpointUrl": "Endpoint URL",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "Replica ID",
     "ReplicaLifecycle": "Lifecycle",
     "ReplicaLifecycleStatusTooltip": "Where the replica is in its lifecycle. Separate from Health Status and Traffic Status.",
+    "Replicas": "Replicas",
     "ResourceGroup": "Resource Group",
     "ResourceGroupCannotBeChanged": "The resource group selected at creation cannot be changed.",
     "ResourcePreset": "Resource Preset",
@@ -1314,6 +1316,7 @@
       "Created": "Access token has been created.",
       "CustomExpiration": "Custom Expiration",
       "Delete": "Delete Access Token",
+      "DeleteRevokesNow": "Requests that use this token are rejected as soon as it is deleted, even before it expires.",
       "Deleted": "Access token has been deleted.",
       "EndpointNotIssuedYet": "The network endpoint has not been issued yet.",
       "Expiration": "Expiration",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Replica Traffic Status",
       "ResourceGroup": "Resource Group"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV cache usage",
+      "LoadFailed": "Could not load this metric",
+      "NoData": "No data in this period",
+      "NoDataDescription": "These charts read vLLM metrics. A deployment on another runtime, or one that has not served a request yet, reports none.",
+      "NoPermission": "No permission to view serving metrics",
+      "NoPermissionDescription": "Reading the metrics needs the superadmin role or the monitor role.",
+      "NoPreset": "No query preset for this chart",
+      "NoPresetFor": "No Prometheus query preset reads {{metric}} with a deployment_id filter.",
+      "RequestLatency": "End-to-end request latency",
+      "Requests": "Running and waiting requests",
+      "Running": "Running",
+      "SuccessfulRequestsPerSecond": "Successful requests per second",
+      "Waiting": "Waiting"
+    },
     "status": {
       "Deploying": "Deploying",
       "Pending": "Pending",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Cluster & Resources",
       "ModelAndRuntime": "Model & Runtime"
     },
+    "summary": {
+      "Access": "Access",
+      "ApplyingRevisionNumber": "Applying #{{revisionNumber}}",
+      "AvailableOfDesired": "Available of desired",
+      "EndpointNotReady": "Not accepting requests yet",
+      "EndpointNotReadyDescription": "Opens once a replica is healthy",
+      "NoRevision": "No revision yet",
+      "PublicAccess": "Reachable without a token",
+      "ValidTokens": "Valid tokens: {{count}}",
+      "ValidTokensWithExpiry": "Valid tokens: {{count}}, nearest expiry {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Access Tokens",
       "AutoScaling": "Auto-scaling",
+      "Metrics": "Metrics",
+      "Monitoring": "Monitoring",
       "Replicas": "Replicas",
+      "Revision": "Revision",
       "description": {
         "AccessTokens": "Manage access tokens for authenticating API requests to this deployment's endpoint.",
         "AutoScaling": "Configure auto-scaling rules to automatically adjust replica count based on traffic metrics.",
+        "Metrics": "Serving metrics of this deployment's vLLM runtime over the chosen period, read through the Prometheus query presets.",
         "Replicas": "View all running replicas for this deployment with their health and resource status."
       }
     }

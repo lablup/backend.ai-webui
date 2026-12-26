@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "期望副本数",
     "DesiredReplicasRequired": "期望副本数为必填项。",
     "DesiredReplicasTooltip": "您为此部署设置的副本数。自动扩缩容规则可以在不更改此值的情况下调整实际目标。设为 0 可暂停部署。",
+    "DetailSections": "部署分区",
     "Domain": "域",
     "EditDeployment": "编辑部署",
     "EndpointUrl": "端点 URL",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "副本 ID",
     "ReplicaLifecycle": "生命周期",
     "ReplicaLifecycleStatusTooltip": "副本在其生命周期中所处的阶段，与健康状态和流量状态相互独立。",
+    "Replicas": "副本",
     "ResourceGroup": "资源组",
     "ResourceGroupCannotBeChanged": "创建时选择的资源组无法更改。",
     "ResourcePreset": "资源预设",
@@ -1314,6 +1316,7 @@
       "Created": "访问令牌已创建。",
       "CustomExpiration": "自定义到期时间",
       "Delete": "删除访问令牌",
+      "DeleteRevokesNow": "删除后，使用此令牌的请求会立即被拒绝，即使尚未过期。",
       "Deleted": "访问令牌已删除。",
       "EndpointNotIssuedYet": "网络端点尚未发布。",
       "Expiration": "到期时间",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "副本流量状态",
       "ResourceGroup": "资源组"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV 缓存使用率",
+      "LoadFailed": "无法加载此指标",
+      "NoData": "此时间段内没有数据",
+      "NoDataDescription": "这些图表读取 vLLM 指标。使用其他运行时或尚未处理过请求的部署不会报告这些指标。",
+      "NoPermission": "没有查看服务指标的权限",
+      "NoPermissionDescription": "读取这些指标需要 superadmin 角色或 monitor 角色。",
+      "NoPreset": "此图表没有查询预设",
+      "NoPresetFor": "没有使用 deployment_id 筛选读取 {{metric}} 的 Prometheus 查询预设。",
+      "RequestLatency": "端到端请求延迟",
+      "Requests": "处理中和等待中的请求",
+      "Running": "处理中",
+      "SuccessfulRequestsPerSecond": "每秒成功请求数",
+      "Waiting": "等待中"
+    },
     "status": {
       "Deploying": "部署中",
       "Pending": "等待中",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "集群与资源",
       "ModelAndRuntime": "模型与运行时"
     },
+    "summary": {
+      "Access": "访问",
+      "ApplyingRevisionNumber": "正在应用 #{{revisionNumber}}",
+      "AvailableOfDesired": "可用 / 期望副本数",
+      "EndpointNotReady": "尚未接受请求",
+      "EndpointNotReadyDescription": "副本正常后开放",
+      "NoRevision": "暂无修订版本",
+      "PublicAccess": "无需令牌即可访问",
+      "ValidTokens": "有效令牌：{{count}}",
+      "ValidTokensWithExpiry": "有效令牌：{{count}}，最近到期 {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "访问令牌",
       "AutoScaling": "自动扩缩容",
+      "Metrics": "指标",
+      "Monitoring": "监控",
       "Replicas": "副本",
+      "Revision": "修订版",
       "description": {
         "AccessTokens": "管理用于向此部署端点验证 API 请求的访问令牌。",
         "AutoScaling": "配置自动扩缩容规则，根据流量指标自动调整副本数量。",
+        "Metrics": "此部署的 vLLM 运行时在所选时间段内的服务指标，通过 Prometheus 查询预设读取。",
         "Replicas": "查看此部署所有正在运行的副本及其健康状态和资源状况。"
       }
     }

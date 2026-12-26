@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "İstenen Replika Sayısı",
     "DesiredReplicasRequired": "İstenen replika sayısı zorunludur.",
     "DesiredReplicasTooltip": "Bu dağıtım için ayarladığınız replika sayısı. Otomatik ölçekleme kuralları bu değeri değiştirmeden çalışan hedefi değiştirebilir. Dağıtımı duraklatmak için 0 olarak ayarlayın.",
+    "DetailSections": "Dağıtım bölümleri",
     "Domain": "Etki Alanı",
     "EditDeployment": "Dağıtımı Düzenle",
     "EndpointUrl": "Uç Nokta URL'si",
@@ -1275,6 +1276,7 @@
     "ReplicaId": "Replika Kimliği",
     "ReplicaLifecycle": "Yaşam Döngüsü",
     "ReplicaLifecycleStatusTooltip": "Replikanın yaşam döngüsündeki konumu. Sağlık Durumu'ndan ve Trafik Durumu'ndan ayrıdır.",
+    "Replicas": "Replikalar",
     "ResourceGroup": "Kaynak Grubu",
     "ResourceGroupCannotBeChanged": "Oluşturma sırasında seçilen kaynak grubu değiştirilemez.",
     "ResourcePreset": "Kaynak Ön Ayarı",
@@ -1314,6 +1316,7 @@
       "Created": "Erişim jetonu oluşturuldu.",
       "CustomExpiration": "Özel Son Kullanma Tarihi",
       "Delete": "Erişim Jetonunu Sil",
+      "DeleteRevokesNow": "Bu belirteci kullanan istekler, belirteç silinir silinmez reddedilir; süresi dolmamış olsa bile.",
       "Deleted": "Erişim jetonu silindi.",
       "EndpointNotIssuedYet": "Ağ uç noktası henüz oluşturulmadı.",
       "Expiration": "Son Kullanma Tarihi",
@@ -1332,6 +1335,21 @@
       "ReplicaTrafficStatus": "Replika trafik durumu",
       "ResourceGroup": "Kaynak Grubu"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV önbellek kullanımı",
+      "LoadFailed": "Bu metrik yüklenemedi",
+      "NoData": "Bu dönemde veri yok",
+      "NoDataDescription": "Bu grafikler vLLM metriklerini okur. Başka bir çalışma zamanındaki ya da henüz istek sunmamış bir dağıtım bunları bildirmez.",
+      "NoPermission": "Sunum metriklerini görüntüleme izni yok",
+      "NoPermissionDescription": "Metrikleri okumak için superadmin rolü veya monitor rolü gerekir.",
+      "NoPreset": "Bu grafik için sorgu ön ayarı yok",
+      "NoPresetFor": "Hiçbir Prometheus sorgu ön ayarı {{metric}} değerini deployment_id filtresiyle okumuyor.",
+      "RequestLatency": "Uçtan uca istek gecikmesi",
+      "Requests": "Çalışan ve bekleyen istekler",
+      "Running": "Çalışan",
+      "SuccessfulRequestsPerSecond": "Saniye başına başarılı istek",
+      "Waiting": "Bekleyen"
+    },
     "status": {
       "Deploying": "Dağıtılıyor",
       "Pending": "Bekliyor",
@@ -1345,13 +1363,28 @@
       "ClusterAndResources": "Küme ve Kaynaklar",
       "ModelAndRuntime": "Model ve Çalışma Zamanı"
     },
+    "summary": {
+      "Access": "Erişim",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} uygulanıyor",
+      "AvailableOfDesired": "İstenenden kullanılabilir olan",
+      "EndpointNotReady": "Henüz istek kabul etmiyor",
+      "EndpointNotReadyDescription": "Bir replika sağlıklı olduğunda açılır",
+      "NoRevision": "Henüz revizyon yok",
+      "PublicAccess": "Belirteç olmadan erişilebilir",
+      "ValidTokens": "Geçerli belirteç: {{count}}",
+      "ValidTokensWithExpiry": "Geçerli belirteç: {{count}}, en yakın sona erme {{expiry}}"
+    },
     "tab": {
       "AccessTokens": "Erişim Jetonları",
       "AutoScaling": "Otomatik Ölçeklendirme",
+      "Metrics": "Metrikler",
+      "Monitoring": "İzleme",
       "Replicas": "Replikalar",
+      "Revision": "Revizyon",
       "description": {
         "AccessTokens": "Bu dağıtımın uç noktasına yapılan API isteklerini doğrulamak için erişim jetonlarını yönetin.",
         "AutoScaling": "Trafik ölçütlerine göre replika sayısını otomatik olarak ayarlamak için otomatik ölçeklendirme kurallarını yapılandırın.",
+        "Metrics": "Bu dağıtımın vLLM çalışma zamanının seçilen dönemdeki sunum metrikleri, Prometheus sorgu ön ayarları üzerinden okunur.",
         "Replicas": "Bu dağıtım için çalışan tüm replikaları sağlık durumları ve kaynak statüleriyle birlikte görüntüleyin."
       }
     }
