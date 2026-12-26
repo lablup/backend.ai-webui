@@ -1276,6 +1276,7 @@
     "ReplicaId": "ID da réplica",
     "ReplicaLifecycle": "Ciclo de vida",
     "ReplicaLifecycleStatusTooltip": "Etapa do ciclo de vida em que a réplica se encontra. Separado do Status de saúde e do Status do tráfego.",
+    "Replicas": "Réplicas",
     "ResourceGroup": "Grupo de Recursos",
     "ResourceGroupCannotBeChanged": "O grupo de recursos selecionado na criação não pode ser alterado.",
     "ResourcePreset": "Predefinição de recursos",
@@ -1379,6 +1380,7 @@
       "Metrics": "Métricas",
       "Monitoring": "Monitoramento",
       "Replicas": "Réplicas",
+      "Revision": "Revisão",
       "description": {
         "AccessTokens": "Gerencie tokens de acesso para autenticar requisições de API no endpoint deste deployment.",
         "AutoScaling": "Configure regras de dimensionamento automático para ajustar automaticamente o número de réplicas com base nas métricas de tráfego.",

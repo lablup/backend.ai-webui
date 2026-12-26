@@ -1276,6 +1276,7 @@
     "ReplicaId": "ID repliki",
     "ReplicaLifecycle": "Cykl życia",
     "ReplicaLifecycleStatusTooltip": "Etap cyklu życia, na którym aktualnie znajduje się replika. Odrębne od statusu zdrowia i statusu ruchu.",
+    "Replicas": "Repliki",
     "ResourceGroup": "Grupa zasobów",
     "ResourceGroupCannotBeChanged": "Grupa zasobów wybrana podczas tworzenia nie może zostać zmieniona.",
     "ResourcePreset": "Preset zasobów",
@@ -1379,6 +1380,7 @@
       "Metrics": "Metryki",
       "Monitoring": "Monitorowanie",
       "Replicas": "Repliki",
+      "Revision": "Rewizja",
       "description": {
         "AccessTokens": "Zarządzaj tokenami dostępu do uwierzytelniania żądań API do punktu końcowego tego wdrożenia.",
         "AutoScaling": "Skonfiguruj reguły automatycznego skalowania, aby automatycznie dostosowywać liczbę replik na podstawie metryk ruchu.",

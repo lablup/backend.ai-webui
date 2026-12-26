@@ -1276,6 +1276,7 @@
     "ReplicaId": "Replika Kimliği",
     "ReplicaLifecycle": "Yaşam Döngüsü",
     "ReplicaLifecycleStatusTooltip": "Replikanın yaşam döngüsündeki konumu. Sağlık Durumu'ndan ve Trafik Durumu'ndan ayrıdır.",
+    "Replicas": "Replikalar",
     "ResourceGroup": "Kaynak Grubu",
     "ResourceGroupCannotBeChanged": "Oluşturma sırasında seçilen kaynak grubu değiştirilemez.",
     "ResourcePreset": "Kaynak Ön Ayarı",
@@ -1379,6 +1380,7 @@
       "Metrics": "Metrikler",
       "Monitoring": "İzleme",
       "Replicas": "Replikalar",
+      "Revision": "Revizyon",
       "description": {
         "AccessTokens": "Bu dağıtımın uç noktasına yapılan API isteklerini doğrulamak için erişim jetonlarını yönetin.",
         "AutoScaling": "Trafik ölçütlerine göre replika sayısını otomatik olarak ayarlamak için otomatik ölçeklendirme kurallarını yapılandırın.",

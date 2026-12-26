@@ -1276,6 +1276,7 @@
     "ReplicaId": "Replikat-ID",
     "ReplicaLifecycle": "Lebenszyklus",
     "ReplicaLifecycleStatusTooltip": "Position des Replikats in seinem Lebenszyklus. Unabhängig vom Gesundheitsstatus und Datenverkehrsstatus.",
+    "Replicas": "Replikate",
     "ResourceGroup": "Ressourcengruppe",
     "ResourceGroupCannotBeChanged": "Die bei der Erstellung ausgewählte Ressourcengruppe kann nicht geändert werden.",
     "ResourcePreset": "Ressourcenvoreinstellung",
@@ -1379,6 +1380,7 @@
       "Metrics": "Metriken",
       "Monitoring": "Überwachung",
       "Replicas": "Replikate",
+      "Revision": "Revision",
       "description": {
         "AccessTokens": "Verwalten Sie Zugriffstoken zur Authentifizierung von API-Anfragen an den Endpunkt dieses Deployments.",
         "AutoScaling": "Konfigurieren Sie Regeln zur automatischen Skalierung, um die Anzahl der Replikate basierend auf Verkehrsmetriken automatisch anzupassen.",

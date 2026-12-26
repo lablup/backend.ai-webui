@@ -1276,6 +1276,7 @@
     "ReplicaId": "복제본 ID",
     "ReplicaLifecycle": "라이프사이클",
     "ReplicaLifecycleStatusTooltip": "복제본의 라이프사이클 단계입니다. 헬스 상태와 트래픽 상태와는 별개의 정보입니다.",
+    "Replicas": "복제본",
     "ResourceGroup": "자원 그룹",
     "ResourceGroupCannotBeChanged": "생성 시 선택한 자원 그룹은 변경할 수 없습니다.",
     "ResourcePreset": "리소스 프리셋",
@@ -1379,6 +1380,7 @@
       "Metrics": "메트릭",
       "Monitoring": "모니터링",
       "Replicas": "복제본",
+      "Revision": "리비전",
       "description": {
         "AccessTokens": "이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다.",
         "AutoScaling": "트래픽 지표에 따라 복제본 수를 자동으로 조정하는 오토스케일링 규칙을 설정합니다.",

@@ -1276,6 +1276,7 @@
     "ReplicaId": "Replica ID",
     "ReplicaLifecycle": "Lifecycle",
     "ReplicaLifecycleStatusTooltip": "Where the replica is in its lifecycle. Separate from Health Status and Traffic Status.",
+    "Replicas": "Replicas",
     "ResourceGroup": "Resource Group",
     "ResourceGroupCannotBeChanged": "The resource group selected at creation cannot be changed.",
     "ResourcePreset": "Resource Preset",
@@ -1379,6 +1380,7 @@
       "Metrics": "Metrics",
       "Monitoring": "Monitoring",
       "Replicas": "Replicas",
+      "Revision": "Revision",
       "description": {
         "AccessTokens": "Manage access tokens for authenticating API requests to this deployment's endpoint.",
         "AutoScaling": "Configure auto-scaling rules to automatically adjust replica count based on traffic metrics.",

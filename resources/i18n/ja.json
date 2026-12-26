@@ -1276,6 +1276,7 @@
     "ReplicaId": "レプリカID",
     "ReplicaLifecycle": "ライフサイクル",
     "ReplicaLifecycleStatusTooltip": "レプリカのライフサイクルにおける現在の段階。ヘルス状態やトラフィック状態とは別の概念です。",
+    "Replicas": "レプリカ",
     "ResourceGroup": "リソースグループ",
     "ResourceGroupCannotBeChanged": "作成時に選択したリソースグループは変更できません。",
     "ResourcePreset": "リソースプリセット",
@@ -1379,6 +1380,7 @@
       "Metrics": "メトリクス",
       "Monitoring": "モニタリング",
       "Replicas": "レプリカ",
+      "Revision": "リビジョン",
       "description": {
         "AccessTokens": "このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。",
         "AutoScaling": "トラフィックメトリクスに基づいてレプリカ数を自動的に調整する自動スケーリングルールを設定します。",

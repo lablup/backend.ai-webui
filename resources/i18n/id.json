@@ -1276,6 +1276,7 @@
     "ReplicaId": "ID Replika",
     "ReplicaLifecycle": "Siklus Hidup",
     "ReplicaLifecycleStatusTooltip": "Posisi replika dalam siklus hidupnya. Terpisah dari Status Kesehatan dan Status Lalu Lintas.",
+    "Replicas": "Replika",
     "ResourceGroup": "Grup Sumber Daya",
     "ResourceGroupCannotBeChanged": "Grup Sumber Daya yang dipilih saat pembuatan tidak dapat diubah.",
     "ResourcePreset": "Preset Sumber Daya",
@@ -1379,6 +1380,7 @@
       "Metrics": "Metrik",
       "Monitoring": "Pemantauan",
       "Replicas": "Replika",
+      "Revision": "Revisi",
       "description": {
         "AccessTokens": "Kelola token akses untuk mengautentikasi permintaan API ke endpoint deployment ini.",
         "AutoScaling": "Konfigurasikan aturan penskalaan otomatis untuk menyesuaikan jumlah replika secara otomatis berdasarkan metrik lalu lintas.",

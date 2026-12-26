@@ -1276,6 +1276,7 @@
     "ReplicaId": "ID bản sao",
     "ReplicaLifecycle": "Vòng đời",
     "ReplicaLifecycleStatusTooltip": "Vị trí của bản sao trong vòng đời của nó. Tách biệt với Trạng thái sức khỏe và Trạng thái lưu lượng.",
+    "Replicas": "Bản sao",
     "ResourceGroup": "Nhóm tài nguyên",
     "ResourceGroupCannotBeChanged": "Không thể thay đổi nhóm tài nguyên đã chọn khi tạo.",
     "ResourcePreset": "Cài đặt sẵn tài nguyên",
@@ -1379,6 +1380,7 @@
       "Metrics": "Số liệu",
       "Monitoring": "Giám sát",
       "Replicas": "Bản sao",
+      "Revision": "Bản sửa đổi",
       "description": {
         "AccessTokens": "Quản lý mã thông báo truy cập để xác thực các yêu cầu API đến điểm cuối của deployment này.",
         "AutoScaling": "Cấu hình các quy tắc tự động mở rộng để tự động điều chỉnh số lượng bản sao dựa trên số liệu lưu lượng truy cập.",

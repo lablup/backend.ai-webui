@@ -1276,6 +1276,7 @@
     "ReplicaId": "副本 ID",
     "ReplicaLifecycle": "生命周期",
     "ReplicaLifecycleStatusTooltip": "副本在其生命周期中所处的阶段，与健康状态和流量状态相互独立。",
+    "Replicas": "副本",
     "ResourceGroup": "资源组",
     "ResourceGroupCannotBeChanged": "创建时选择的资源组无法更改。",
     "ResourcePreset": "资源预设",
@@ -1379,6 +1380,7 @@
       "Metrics": "指标",
       "Monitoring": "监控",
       "Replicas": "副本",
+      "Revision": "修订版",
       "description": {
         "AccessTokens": "管理用于向此部署端点验证 API 请求的访问令牌。",
         "AutoScaling": "配置自动扩缩容规则，根据流量指标自动调整副本数量。",

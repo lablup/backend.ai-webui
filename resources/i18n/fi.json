@@ -1276,6 +1276,7 @@
     "ReplicaId": "Replikan ID",
     "ReplicaLifecycle": "Elinkaari",
     "ReplicaLifecycleStatusTooltip": "Missä kohtaa elinkaartaan replikka on. Erillinen terveystilasta ja liikennetilasta.",
+    "Replicas": "Replikat",
     "ResourceGroup": "Resurssiryhmä",
     "ResourceGroupCannotBeChanged": "Luonnin yhteydessä valittua resurssiryhmää ei voi muuttaa.",
     "ResourcePreset": "Resurssiesiasetukset",
@@ -1379,6 +1380,7 @@
       "Metrics": "Mittarit",
       "Monitoring": "Valvonta",
       "Replicas": "Replikat",
+      "Revision": "Revisio",
       "description": {
         "AccessTokens": "Hallitse käyttöoikeustunnuksia, joilla todennetaan API-pyynnöt tämän käyttöönoton päätepisteeseen.",
         "AutoScaling": "Määritä automaattisen skaalauksen säännöt, joiden avulla replikoiden määrää säädetään automaattisesti liikennemittareiden perusteella.",
