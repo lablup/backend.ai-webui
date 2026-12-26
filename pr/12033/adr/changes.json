@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-12028-deployment-detail-summary-tabs",
   "baseSha": "dcfeea7ac50a8eef0c524c5ad9a47cb98f4dda6d",
-  "headSha": "00d6900fb36a74f2f50d5ceb3af25c0d4fea029b",
+  "headSha": "651457b86ec63c83c30a4145665b4cd38d541297",
   "adrs": [
     {
       "id": "0021",
@@ -15,6 +15,21 @@
         },
         "ko": {
           "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "modified",
+      "title": "React Compiler in infer mode",
+      "files": {
+        "en": {
+          "path": "adr/0061-react-compiler-in-infer-mode.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0061-react-compiler-in-infer-mode.ko.md",
           "status": "modified"
         }
       }
