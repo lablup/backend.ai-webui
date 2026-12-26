@@ -19,6 +19,7 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
+import type { DarkBrandingColors } from "./config.js";
 
 const CJK_LANGS = new Set(["ko", "ja", "zh", "zh-CN", "zh-TW"]);
 
@@ -32,6 +33,63 @@ export interface StyleBrandingTokens {
   primaryColorHover?: string;
   primaryColorActive?: string;
   primaryColorSoft?: string;
+  dark?: DarkBrandingColors;
+}
+
+/**
+ * Declarations shared by the two dark theme blocks, so that a token cannot be
+ * set in one and forgotten in the other.
+ */
+function buildDarkTokens(brand: DarkBrandingColors | undefined): string {
+  // Without a dark brand color the light one stays, as before.
+  const brandTokens = (
+    [
+      ["--bai-primary", "primaryColor"],
+      ["--bai-primary-hover", "primaryColorHover"],
+      ["--bai-primary-active", "primaryColorActive"],
+    ] as const
+  ).flatMap(([token, field]) => {
+    const value = brand?.[field];
+    return value
+      ? [`  ${token}: ${validateCssColor(value, `branding.dark.${field}`)};`]
+      : [];
+  });
+  // The derived tint follows an overridden primary.
+  const soft = brand?.primaryColorSoft
+    ? validateCssColor(brand.primaryColorSoft, "branding.dark.primaryColorSoft")
+    : "color-mix(in srgb, var(--bai-primary) 12%, transparent)";
+
+  // A color that reads as a link on the dark page has the same contrast the
+  // other way round, as a fill under text in the page color. A fill that keeps
+  // its light theme color keeps its white text.
+  if (brand?.primaryColor) {
+    brandTokens.push("  --bai-on-primary: var(--bai-bg);");
+  }
+  if (brand?.primaryColorHover) {
+    brandTokens.push("  --bai-on-primary-hover: var(--bai-bg);");
+  }
+
+  return [
+    ...brandTokens,
+    `  --bai-primary-soft: ${soft};
+  --bai-inline-code: var(--bai-primary-hover);
+  --bai-bg: #0E0E10;
+  --bai-bg-muted: #141417;
+  --bai-bg-subtle: #1A1A1F;
+  --bai-bg-sider: #111114;
+  --bai-border: #2A2A30;
+  --bai-border-soft: #1F1F25;
+  --bai-text: #F0F0F0;
+  --bai-text-2: #B5B5BD;
+  --bai-text-3: #7E7E89;
+  --bai-text-4: #4F4F58;
+  --bai-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --bai-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --bai-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --ifm-color-emphasis-400: #3A3A42;
+  --ifm-color-emphasis-800: #D6D6DC;
+  --ifm-color-emphasis-1000: #FFFFFF;`,
+  ].join("\n");
 }
 
 export function generateWebStyles(
@@ -67,6 +125,7 @@ export function generateWebStyles(
     "branding.primaryColorSoft",
     DEFAULT_PRIMARY_COLOR_SOFT,
   );
+  const darkTokens = buildDarkTokens(branding?.dark);
 
   return `
 /* Backend.AI Web UI Manual — Phase 1 (FR-2726)
@@ -89,6 +148,10 @@ export function generateWebStyles(
   --bai-primary-hover: ${primaryHover};
   --bai-primary-active: ${primaryActive};
   --bai-primary-soft: ${primarySoft};
+  --bai-inline-code: var(--bai-primary-active);
+  /* Text on a surface filled with the primary color, and with its hover variant. */
+  --bai-on-primary: #FFFFFF;
+  --bai-on-primary-hover: #FFFFFF;
 
   /* Semantic */
   --bai-success: #00BD9B;
@@ -274,43 +337,12 @@ export function generateWebStyles(
    priority over an explicit user choice.
    ========================================================================== */
 [data-theme="dark"] {
-  --bai-bg: #0E0E10;
-  --bai-bg-muted: #141417;
-  --bai-bg-subtle: #1A1A1F;
-  --bai-bg-sider: #111114;
-  --bai-border: #2A2A30;
-  --bai-border-soft: #1F1F25;
-  --bai-text: #F0F0F0;
-  --bai-text-2: #B5B5BD;
-  --bai-text-3: #7E7E89;
-  --bai-text-4: #4F4F58;
-  --bai-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --bai-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --bai-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
-  /* Dark-mode soft fill is derived from the resolved primary via
-     color-mix() so the tint stays in sync when consumers override
-     branding.primaryColor. Browsers without color-mix() simply
-     keep the light-mode --bai-primary-soft value (still readable). */
-  --bai-primary-soft: color-mix(in srgb, var(--bai-primary) 12%, transparent);
+${darkTokens}
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bai-bg: #0E0E10;
-    --bai-bg-muted: #141417;
-    --bai-bg-subtle: #1A1A1F;
-    --bai-bg-sider: #111114;
-    --bai-border: #2A2A30;
-    --bai-border-soft: #1F1F25;
-    --bai-text: #F0F0F0;
-    --bai-text-2: #B5B5BD;
-    --bai-text-3: #7E7E89;
-    --bai-text-4: #4F4F58;
-    --bai-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --bai-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-    --bai-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
-    /* Same color-mix derivation as the explicit dark theme block. */
-    --bai-primary-soft: color-mix(in srgb, var(--bai-primary) 12%, transparent);
+${darkTokens}
   }
 }
 
@@ -1718,7 +1750,8 @@ a:hover {
    Inline Code
    --------------------------------------------------------------------------
    BAI design uses primary-active (deep orange) for inline code so it
-   reads as a navigable token, not a generic monospace background.
+   reads as a navigable token, not a generic monospace background. The
+   dark theme uses the brighter primary-hover (see --bai-inline-code).
    The \`:not(pre) > code\` qualifier keeps Shiki's tokenized code blocks
    (which contain bare \`<code>\` inside \`<pre>\`) untouched.
    ========================================================================== */
@@ -1732,12 +1765,8 @@ code {
   border: 1px solid var(--bai-border-soft);
   border-radius: var(--bai-radius-sm);
   padding: 1px 6px;
-  color: var(--bai-primary-active);
+  color: var(--bai-inline-code);
   font-weight: 500;
-}
-
-[data-theme="dark"] :not(pre) > code {
-  color: var(--bai-primary-hover);
 }
 
 /* ==========================================================================
@@ -2630,7 +2659,7 @@ details > :last-child {
 
 .lang-switcher__item--current {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 /* ==========================================================================
@@ -2733,12 +2762,12 @@ details > :last-child {
 
 .home-cta--primary {
   background: var(--bai-primary);
-  color: #fff;
+  color: var(--bai-on-primary);
 }
 
 .home-cta--primary:hover {
   background: var(--bai-primary-hover);
-  color: #fff;
+  color: var(--bai-on-primary-hover);
 }
 
 .home-cta--primary:hover .home-cta__arrow {

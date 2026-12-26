@@ -215,6 +215,21 @@ export interface VersionEntry {
   pdfTag?: string;
 }
 
+/** The primary color fields of `BrandingConfig`, for the dark theme. */
+export interface DarkBrandingColors {
+  /**
+   * Links and other accents. Text on a surface filled with it takes the dark
+   * page color instead of white.
+   */
+  primaryColor?: string;
+  /** Hover variant; also the color of inline code in the dark theme. */
+  primaryColorHover?: string;
+  /** Active/pressed variant; also the color of a hovered link. */
+  primaryColorActive?: string;
+  /** Soft tinted fill. */
+  primaryColorSoft?: string;
+}
+
 /**
  * Branding config (FR-2726 — production-quality docs site).
  *
@@ -258,6 +273,11 @@ export interface BrandingConfig {
    * the resolved primary so it reads on dark backgrounds.
    */
   primaryColorSoft?: string;
+  /**
+   * Brand colors for the dark theme. A field left out keeps its light theme
+   * value, except `primaryColorSoft`, which is derived from the primary color.
+   */
+  dark?: DarkBrandingColors;
   /** Path to light-theme logo SVG, relative to `projectRoot`. */
   logoLight?: string;
   /** Path to dark-theme logo SVG, relative to `projectRoot`. Falls back to `logoLight` when omitted. */
@@ -691,6 +711,8 @@ export interface ResolvedBrandingConfig {
   primaryColorActive: string;
   /** Soft tinted fill (used for active sider items, hovered links, etc.). */
   primaryColorSoft: string;
+  /** Dark theme overrides; only the configured fields are set. */
+  dark?: DarkBrandingColors;
   /** Absolute path to light-theme logo SVG, or `null` when not configured. */
   logoLight: string | null;
   /** Absolute path to dark-theme logo SVG, or `null` when not configured. */
@@ -969,6 +991,17 @@ export function resolveBranding(
   ): string =>
     value ? validateCssColor(value, `branding.${field}`) : fallback;
 
+  const dark: DarkBrandingColors = {};
+  for (const field of [
+    "primaryColor",
+    "primaryColorHover",
+    "primaryColorActive",
+    "primaryColorSoft",
+  ] as const) {
+    const value = raw?.dark?.[field];
+    if (value) dark[field] = validateCssColor(value, `branding.dark.${field}`);
+  }
+
   return {
     primaryColor: resolveColor(
       raw?.primaryColor,
@@ -990,6 +1023,7 @@ export function resolveBranding(
       "primaryColorSoft",
       DEFAULT_PRIMARY_COLOR_SOFT,
     ),
+    dark,
     logoLight,
     logoDark,
     subLabel,
