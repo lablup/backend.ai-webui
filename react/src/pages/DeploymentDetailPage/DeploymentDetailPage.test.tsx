@@ -43,6 +43,7 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const mockNavigate = vi.fn();
 vi.mock('../../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../../hooks')>();
   return {
@@ -50,7 +51,7 @@ vi.mock('../../hooks', async (importOriginal) => {
     useSuspendedBackendaiClient: () => ({
       isManagerVersionCompatibleWith: () => false,
     }),
-    useWebUINavigate: () => vi.fn(),
+    useWebUINavigate: () => mockNavigate,
   };
 });
 
@@ -173,6 +174,20 @@ vi.mock('./components/DeploymentRecentReplicasCard', async () => {
         'data-testid': 'mock-recent-replicas-card',
         'data-project-id': props.project?.id ?? '',
         onClick: props.onViewAll,
+      }),
+  };
+});
+vi.mock('./components/DeploymentStartupDiagnosisCard', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        ref: props.cardRef,
+        'data-testid': 'mock-startup-diagnosis-card',
+        'data-revision-id': props.revision.fieldId,
+        'data-revision-number': props.revision.revisionNumber,
+        'data-add-revision-disabled-reason':
+          props.addRevisionDisabledReason ?? '',
       }),
   };
 });
@@ -587,5 +602,83 @@ describe('DeploymentDetailPage first-revision prompt (#11499)', () => {
     expect(
       screen.queryByText('deployment.FirstRevisionPromptTitle'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentDetailPage startup diagnosis (#12030)', () => {
+  const NO_RUNNING_REPLICA = {
+    runningReplicas: { count: 0 },
+    currentRevision: { id: 'r6', fieldId: 'revision-6', revisionNumber: 6 },
+    deployingRevision: { id: 'r7', fieldId: 'revision-7', revisionNumber: 7 },
+  };
+  const troubleshootButton = () =>
+    screen.queryByRole('button', {
+      name: 'deployment.startupDiagnosis.Troubleshoot',
+    });
+
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+    mockNavigate.mockClear();
+  });
+
+  it('shows neither the diagnosis nor Troubleshoot while a replica runs', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('mock-events-card')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-startup-diagnosis-card'),
+    ).not.toBeInTheDocument();
+    expect(troubleshootButton()).not.toBeInTheDocument();
+  });
+
+  it('diagnoses the revision being deployed on the Events tab', async () => {
+    renderPage(NO_RUNNING_REPLICA);
+
+    const card = await screen.findByTestId('mock-startup-diagnosis-card');
+    expect(card).toHaveAttribute('data-revision-id', 'revision-7');
+    expect(card).toHaveAttribute('data-revision-number', '7');
+    expect(
+      screen.getByText('deployment.NoRunningReplicas'),
+    ).toBeInTheDocument();
+  });
+
+  it('hands the diagnosis the reason Add Revision is disabled', async () => {
+    mockIsProjectAgnosticPage = false;
+    renderPage(NO_RUNNING_REPLICA);
+
+    expect(
+      await screen.findByTestId('mock-startup-diagnosis-card'),
+    ).toHaveAttribute(
+      'data-add-revision-disabled-reason',
+      'deployment.AddRevisionDisabledProjectMismatch',
+    );
+  });
+
+  it('falls back to the current revision when none is being deployed', async () => {
+    renderPage({ ...NO_RUNNING_REPLICA, deployingRevision: null });
+
+    expect(
+      await screen.findByTestId('mock-startup-diagnosis-card'),
+    ).toHaveAttribute('data-revision-number', '6');
+  });
+
+  it("the banner's Troubleshoot opens the Events tab at the diagnosis", async () => {
+    renderPage(NO_RUNNING_REPLICA, null, { search: '?tab=monitoring' });
+
+    await screen.findByTestId('mock-replicas-card');
+    fireEvent.click(troubleshootButton()!);
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      search: '',
+      hash: '#startup-diagnosis',
+    });
+  });
+
+  it('a `#startup-diagnosis` link marks the diagnosis card for arrival', async () => {
+    renderPage(NO_RUNNING_REPLICA, null, { hash: '#startup-diagnosis' });
+
+    expect(
+      await screen.findByTestId('mock-startup-diagnosis-card'),
+    ).toHaveAttribute('data-deployment-arrival', 'pending');
   });
 });
