@@ -532,7 +532,8 @@
     "RevealSessionId": "แสดงรหัสเซสชัน",
     "SessionIdMasked": "ซ่อนอยู่ - {{masked}}",
     "Title": "เข้าสู่ระบบ Backend.AI WebUI Agent CLI",
-    "VerificationCode": "รหัสยืนยัน"
+    "VerificationCode": "รหัสยืนยัน",
+    "VerificationCodeUnavailable": "เบราว์เซอร์คำนวณรหัสยืนยันได้เฉพาะบน HTTPS หรือ localhost เท่านั้น หน้านี้จึงส่งต่อเซสชันไม่ได้ เปิด WebUI ผ่าน HTTPS แล้วเริ่มเข้าสู่ระบบใหม่ (bai-agent login --endpoint … --webui https://…) หรือวางรหัสเซสชันลงใน CLI ตามที่แสดงด้านล่าง"
   },
   "clientIpMasking": {
     "ClientIpMasking": "การปกปิด IP ของไคลเอนต์",

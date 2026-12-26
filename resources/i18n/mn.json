@@ -532,7 +532,8 @@
     "RevealSessionId": "Сешн ID-г харуулах",
     "SessionIdMasked": "Нуусан - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI-д нэвтрэх",
-    "VerificationCode": "Баталгаажуулах код"
+    "VerificationCode": "Баталгаажуулах код",
+    "VerificationCodeUnavailable": "Хөтөч баталгаажуулах кодыг зөвхөн HTTPS эсвэл localhost дээр тооцоолдог тул энэ хуудаснаас сешнийг дамжуулах боломжгүй. WebUI-г HTTPS-ээр нээж нэвтрэлтийг дахин эхлүүлэх (bai-agent login --endpoint … --webui https://…), эсвэл доорх зааврын дагуу сешн ID-г CLI-д буулгана уу."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Клиентийн IP нууцлалт",

@@ -36,8 +36,8 @@ const CopyButton: React.FC<CopyButtonProps> = ({
   const [isCopied, setIsCopied] = useState(false);
   const { t } = useTranslation();
 
-  const handleCopy = async () => {
-    setIsCopied(true);
+  const handleCopy = (_text: string, didCopy: boolean) => {
+    if (didCopy) setIsCopied(true);
   };
 
   useEffect(() => {
@@ -60,7 +60,11 @@ const CopyButton: React.FC<CopyButtonProps> = ({
       isEnabled={!isDisabled}
       isOpen={isCopied ? true : undefined}
     >
-      <CopyToClipboard text={copyable?.text || ''} onCopy={handleCopy}>
+      <CopyToClipboard
+        text={copyable?.text || ''}
+        options={{ format: 'text/plain' }}
+        onCopy={handleCopy}
+      >
         <Button
           label={hasVisibleText ? children : statusLabel}
           isIconOnly={!hasVisibleText}

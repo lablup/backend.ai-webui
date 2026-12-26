@@ -532,7 +532,8 @@
     "RevealSessionId": "セッション ID を表示",
     "SessionIdMasked": "非表示 - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI にサインイン",
-    "VerificationCode": "確認コード"
+    "VerificationCode": "確認コード",
+    "VerificationCodeUnavailable": "ブラウザーは HTTPS または localhost でのみ確認コードを計算できるため、このページからはセッションを引き渡せません。HTTPS で WebUI を開いてログインをやり直すか(bai-agent login --endpoint … --webui https://…)、以下の手順でセッション ID を CLI に貼り付けてください。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "クライアントIPマスキング",
