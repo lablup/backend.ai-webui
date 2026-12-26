@@ -83,6 +83,19 @@ const renderLogin = (search: string) => {
 };
 
 beforeEach(() => {
+  // jsdom lets a host-only cookie replace a domain cookie of the same name;
+  // browsers keep both (RFC 6265bis), which `resolveRegistrableDomain` reads.
+  const stored = new Map<string, string>();
+  Object.defineProperty(document, 'cookie', {
+    configurable: true,
+    get: () => [...stored.values()].join('; '),
+    set: (value: string) => {
+      const domain = /domain=([^;]+)/.exec(value)?.[1] ?? 'host-only';
+      if (domain === 'com') return;
+      if (/max-age=0/.test(value)) stored.delete(domain);
+      else stored.set(domain, value.split(';')[0]);
+    },
+  });
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response('{}', { status: 200 })),
@@ -98,6 +111,7 @@ afterEach(() => {
     });
     originalLocation = null;
   }
+  Reflect.deleteProperty(document, 'cookie');
   vi.unstubAllGlobals();
 });
 

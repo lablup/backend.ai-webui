@@ -77,9 +77,10 @@ const isIpHost = (hostname: string) =>
 /**
  * The registrable domain of `hostname`, read from the browser's own cookie
  * rules: a cookie scoped to a public suffix (`com`, `co.kr`, `github.io`) is
- * refused, so the shortest suffix that accepts one is the registrable domain.
+ * refused, so the last parent of the host before a refusal is the registrable
+ * domain.
  * `null` when none does (IP hosts, single labels such as `localhost`, cookies
- * blocked).
+ * blocked) or when `hostname` is a public suffix itself.
  */
 export const resolveRegistrableDomain = (
   hostname: string,
@@ -91,18 +92,33 @@ export const resolveRegistrableDomain = (
   // A fresh value per probe, so a probe cookie left by another host does not
   // read as this write being accepted.
   const value = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-  for (let i = labels.length - 2; i >= 0; i--) {
-    const candidate = labels.slice(i).join('.');
-    cookieJar.cookie = `${SITE_PROBE_COOKIE}=${value}; domain=${candidate}; path=/; SameSite=Lax`;
-    const accepted = cookieJar.cookie
+  const write = (probeValue: string, attributes: string) => {
+    cookieJar.cookie = `${SITE_PROBE_COOKIE}=${probeValue}; ${attributes}path=/; SameSite=Lax`;
+  };
+  const has = (probeValue: string) =>
+    cookieJar.cookie
       .split(';')
-      .some((entry) => entry.trim() === `${SITE_PROBE_COOKIE}=${value}`);
-    if (accepted) {
-      cookieJar.cookie = `${SITE_PROBE_COOKIE}=; domain=${candidate}; path=/; max-age=0`;
-      return candidate;
-    }
+      .some((entry) => entry.trim() === `${SITE_PROBE_COOKIE}=${probeValue}`);
+  const acceptsDomainCookie = (candidate: string) => {
+    write(value, `domain=${candidate}; `);
+    if (!has(value)) return false;
+    // On a host that is itself a public suffix the browser stores a host-only
+    // cookie instead (RFC 6265bis), which only a host-only write replaces.
+    write(`${value}h`, '');
+    const isDomainCookie = has(value);
+    write('', 'max-age=0; ');
+    write('', `domain=${candidate}; max-age=0; `);
+    return isDomainCookie;
+  };
+  // From the host outward, up to the first refusal: a public suffix can sit
+  // under an ordinary domain that accepts a cookie again.
+  let domain: string | null = null;
+  for (let i = 0; i < labels.length - 1; i++) {
+    const candidate = labels.slice(i).join('.');
+    if (!acceptsDomainCookie(candidate)) break;
+    domain = candidate;
   }
-  return null;
+  return domain;
 };
 
 /** The site of the current document, for `resolveCallbackUrl`'s `allowedSite`. */
