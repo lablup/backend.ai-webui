@@ -78,7 +78,7 @@ flowchart LR
 
 ### 3. `allocationPreset`은 값에서 파생되는 라벨이다
 
-- **Free mode**: `deriveAllocationPreset`이 모든 event 뒤에 라벨을 다시 정한다. preset id인데 `matchesPreset`이 거짓이면 `custom`이 되고, `custom`인데 사용자가 값을 편집해 allocatable preset 하나와 같아지면 그 preset id가 된다. `minimum-required`는 값이 이미지 최소값과 같을 때만 유지된다.
+- **Free mode**: `deriveAllocationPreset`이 모든 event 뒤에 라벨을 다시 정한다. preset id인데 `matchesPreset`이 거짓이면 `custom`이 되고, `custom`인데 사용자가 값을 편집해 allocatable preset 하나와 같아지면 그 preset id가 된다. 라벨이 아직 없을 때(`DeploymentAddRevisionModal`은 `resource`만 채운 채 시작한다) 값을 편집하면 cpu와 mem이 모두 0보다 클 때부터 `custom`에서 편집한 것과 똑같이 읽는다. `minimum-required`는 값이 이미지 최소값과 같을 때만 유지된다.
 - **Match**: `matchesPreset`은 cpu, mem(크기), `acceleratorType`(preset에 그 그룹의 가속기 슬롯이 있을 때), 가속기 수량(unified 슬롯은 제외)을 비교한다. shared memory는 비교하지 않는다. shared memory는 차지하는 자원량이 아니라 세션 내부 설정이고, preset-only 모드에서도 사용자가 바꿀 수 있는 값이기 때문이다.
 - **Shared memory rule**: `deriveAllocationPreset`은 shmem 편집과 자동 토글을 값 편집으로 치지 않으므로, 사용자가 고른 `custom`도 shmem 때문에 preset으로 되돌아가지 않는다.
 - **Preset-only mode**: `deriveAllocationPreset`은 `free` 모드에서만 라벨을 바꾼다. 셀렉트에 `custom`과 `minimum-required` 옵션이 없고, `resource.cpu`·`mem`·`accelerator` 항목은 `hidden`이다.

@@ -281,9 +281,6 @@ test.describe(
       page,
       request,
     }) => {
-      // App bug: an empty "Resource Presets" never becomes Custom allocation on
-      // a value edit (deriveAllocationPreset keeps the empty label), so submit fails.
-      test.fail();
       const { modal, capture } = await setupCommandScenario(page, request);
       await selectRevisionModalOption(page, 'Model Folder', folderName!);
       await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
