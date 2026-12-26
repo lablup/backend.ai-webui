@@ -35,6 +35,11 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks/backendai')>()),
   useCurrentUserRole: () => 'user',
 }));
+vi.mock('../../../hooks/useAccessibleProjects', () => ({
+  useAccessibleProjects: () => ({
+    personalProject: { id: 'personal-project-id', name: 'me' },
+  }),
+}));
 vi.mock('../../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
   useHasStoredUserSetting: () => false,
