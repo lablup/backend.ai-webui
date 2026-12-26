@@ -649,6 +649,59 @@ function devLinkedDepSourcemapPlugin(): Plugin {
   };
 }
 
+const PRECACHE_ROOT_CHUNKS = [
+  'MainLayout',
+  'ProjectScopeLayout',
+  'AdminScopeLayout',
+  'RouteAccessGuard',
+  'MenuRedirects',
+  'legacyRedirects',
+  'DashboardPage',
+  'AdminDashboardPage',
+  'FolderInvitationResponseModalOpener',
+  'FileUploadManager',
+];
+
+function firstScreenPrecache() {
+  const precached = new Set<string>();
+  let missingRoots: string[] = [];
+  const plugin: Plugin = {
+    name: 'bai-first-screen-precache',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      precached.clear();
+      const chunks = Object.values(bundle).filter((c) => c.type === 'chunk');
+      missingRoots = PRECACHE_ROOT_CHUNKS.filter(
+        (name) => !chunks.some((c) => c.isDynamicEntry && c.name === name),
+      );
+      const queue = chunks
+        .filter(
+          (c) =>
+            c.isEntry ||
+            (c.isDynamicEntry && PRECACHE_ROOT_CHUNKS.includes(c.name)),
+        )
+        .map((c) => c.fileName);
+      while (queue.length > 0) {
+        const fileName = queue.pop()!;
+        const chunk = bundle[fileName];
+        if (precached.has(fileName) || chunk?.type !== 'chunk') continue;
+        precached.add(fileName);
+        chunk.viteMetadata?.importedCss.forEach((css) => precached.add(css));
+        queue.push(...chunk.imports);
+      }
+    },
+  };
+  const manifestTransform = <T extends { url: string }>(entries: T[]) => {
+    if (missingRoots.length > 0) {
+      throw new Error(
+        `precache root chunks not found: ${missingRoots.join(', ')}`,
+      );
+    }
+    return { manifest: entries.filter((e) => precached.has(e.url)) };
+  };
+  return { plugin, manifestTransform };
+}
+
 const nodeModules = (packages: string) =>
   new RegExp(`[\\\\/]node_modules[\\\\/](?:${packages})[\\\\/]`);
 const initialGroup = (name: string, test: RegExp, priority: number) => ({
@@ -702,6 +755,7 @@ const initialChunkGroups = [
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, projectRoot, '');
   Object.assign(process.env, env);
+  const firstScreenPrecached = firstScreenPrecache();
 
   // Resolve the dev CSP headers AFTER loadEnv() + Object.assign above, so a
   // `VITE_DEV_CSP` set in a `.env*` file is honoured (not only a shell var).
@@ -1160,6 +1214,7 @@ export default defineConfig(({ command, mode }) => {
       // the build manifest. We opt out of `registerType: 'autoUpdate'` to
       // preserve the legacy behaviour where index.html's inline script
       // registers `/sw.js` itself on load (see ../index.html:126-131).
+      firstScreenPrecached.plugin,
       VitePWA({
         strategies: 'generateSW',
         filename: 'sw.js',
@@ -1182,6 +1237,7 @@ export default defineConfig(({ command, mode }) => {
           // cache-first and answer `/` via Workbox's `directoryIndex` default,
           // which served the previous deploy's shell on the first load.
           globIgnores: ['**/*.map', '**/asset-manifest.json', 'index.html'],
+          manifestTransforms: [firstScreenPrecached.manifestTransform],
           // vite-plugin-pwa defaults navigateFallback to 'index.html', which
           // makes the SW serve cached HTML for ANY GET navigation that doesn't
           // match a precached asset — including OIDC/SAML callbacks like
