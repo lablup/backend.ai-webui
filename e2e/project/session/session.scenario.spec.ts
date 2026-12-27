@@ -109,28 +109,6 @@ const createSession = async (
   return created.entityId;
 };
 
-/** A resource preset of the test, removed afterwards. */
-const createPreset = async (
-  cleanup: Cleanup,
-  name: string,
-  resourceSlots: { slotName: string; quantity: string }[],
-) => {
-  const { adminCreateResourcePreset } = await apiGql<{
-    adminCreateResourcePreset: { entityId: string };
-  }>(
-    `mutation ($input: AdminCreateResourcePresetInput!) {
-       adminCreateResourcePreset(input: $input) { entityId }
-     }`,
-    { input: { name, resourceSlots } },
-  );
-  cleanup(() =>
-    apiGql(
-      `mutation ($id: UUID!) { purgeResourcePreset(id: $id) { entityId } }`,
-      { id: adminCreateResourcePreset.entityId },
-    ),
-  );
-};
-
 /** More CPU than any agent of the stack has, so the session stays pending. */
 const NO_ROOM = [
   { slotName: 'cpu', quantity: '512' },
@@ -197,6 +175,90 @@ const forgetHistoryAfter = async (cleanup: Cleanup, name: string) => {
   });
 };
 
+/**
+ * Turns the session monitor on for the account, and afterwards puts back only
+ * that setting. An account that stored nothing yet gets its settings removed.
+ */
+const turnMonitorOn = async (cleanup: Cleanup) => {
+  const config = await readUserConfig();
+  if (!config) {
+    const { myUser } = await apiGql<{ myUser: { entityId: string } }>(
+      `{ myUser { entityId } }`,
+    );
+    const { createAppConfigFragment } = await apiGql<{
+      createAppConfigFragment: { entityId: string };
+    }>(
+      `mutation ($input: CreateAppConfigFragmentInput!) {
+         createAppConfigFragment(input: $input) { entityId }
+       }`,
+      {
+        input: {
+          scope: { userId: myUser.entityId },
+          name: 'userConfig',
+          settings: { settings: { experimental_session_monitor: true } },
+        },
+      },
+    );
+    cleanup(() =>
+      apiGql(
+        `mutation ($id: UUID!) { purgeAppConfigFragment(id: $id) { entityId } }`,
+        { id: createAppConfigFragment.entityId },
+      ),
+    );
+    return;
+  }
+  const before = config.settings.settings ?? {};
+  cleanup(async () => {
+    const settings = { ...(await readUserConfig())?.settings.settings };
+    if ('experimental_session_monitor' in before) {
+      settings.experimental_session_monitor =
+        before.experimental_session_monitor;
+    } else {
+      delete settings.experimental_session_monitor;
+    }
+    await writeUserConfig(config.entityId, { settings });
+  });
+  await writeUserConfig(config.entityId, {
+    settings: { ...before, experimental_session_monitor: true },
+  });
+};
+
+/**
+ * Adds a resource preset to the ones the launcher is told it can use. A real
+ * preset would be seen by every user of the shared server.
+ */
+const addPresetToLauncher = async (
+  page: Page,
+  preset: {
+    name: string;
+    resourceSlots: { slotName: string; quantity: string }[];
+    available: boolean;
+  },
+) => {
+  await page.route('**/api/admin/gql', async (route) => {
+    const query = route.request().postDataJSON()?.query;
+    if (!query?.includes('query useSessionResourcePresetsQuery(')) {
+      return route.fallback();
+    }
+    // The re-sent request loses the browser's same-origin mark, and the
+    // manager then rejects it as another origin's.
+    const response = await route.fetch({
+      headers: {
+        ...route.request().headers(),
+        'sec-fetch-site': 'same-origin',
+      },
+    });
+    const json = await response.json();
+    json.data?.resourcePresetAvailabilities?.presets.push({
+      presetId: '00000000-0000-4000-8000-000000000001',
+      sharedMemory: null,
+      resourceGroupId: null,
+      ...preset,
+    });
+    await route.fulfill({ response, json });
+  });
+};
+
 /** Opens the launcher and names the session. */
 const openLauncher = async (page: Page, name: string) => {
   await navigateTo(page, 'project/default/session/start');
@@ -246,6 +308,10 @@ const openDrawer = async (page: Page, id: string) => {
 };
 
 test.describe('Session scenarios', { tag: ['@session'] }, () => {
+  // One at a time: the launcher and the monitor write the settings of the one
+  // account these tests share.
+  test.describe.configure({ mode: 'default' });
+
   test(
     'A user can create an interactive session that reaches running',
     {
@@ -383,7 +449,7 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
   test(
     'A user can create a session with a resource preset',
     {
-      tag: ['@scenario', '@sc:session.create-with-preset'],
+      tag: ['@scenario', '@sc:session.create-with-preset', '@mock'],
       annotation: [
         { type: 'route', description: '/project/:projectName/session/start' },
         { type: 'route', description: '/project/:projectName/session' },
@@ -393,11 +459,16 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await loginAsAdmin(page, request);
       const name = uniqueName('preset');
       await forgetHistoryAfter(cleanup, name);
+      // Mocked: a preset on the server is global, seen by every user.
       const preset = uniqueName('cpu1');
-      await createPreset(cleanup, preset, [
-        { slotName: 'cpu', quantity: '1' },
-        { slotName: 'mem', quantity: '268435456' },
-      ]);
+      await addPresetToLauncher(page, {
+        name: preset,
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '1' },
+          { slotName: 'mem', quantity: '268435456' },
+        ],
+        available: true,
+      });
       endSessionsAfter(cleanup, name);
 
       await openLauncher(page, name);
@@ -407,10 +478,30 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await launch(page);
 
       await waitForState(name, 'RUNNING');
-      const drawer = await openDrawer(
-        page,
-        (await sessionsNamed(name))[0].entityId,
+      const [{ entityId }] = await sessionsNamed(name);
+      // The session the server made holds the amounts of the preset.
+      const { session } = await apiGql<{
+        session: {
+          resourceAllocation: {
+            requested: { slotName: string; quantity: string }[];
+          };
+        };
+      }>(
+        `query ($id: UUID!) {
+           session(id: $id) {
+             resourceAllocation { requested { slotName quantity } }
+           }
+         }`,
+        { id: entityId },
       );
+      const requested = Object.fromEntries(
+        session.resourceAllocation.requested.map((slot) => [
+          slot.slotName,
+          Number(slot.quantity),
+        ]),
+      );
+      expect(requested).toMatchObject({ cpu: 1, mem: 268435456 });
+      const drawer = await openDrawer(page, entityId);
       await expect(drawer).toContainText(/CPU\s*1\s*Core/);
       await expect(drawer).toContainText(/Memory\s*0\.25\s*GiB/);
     },
@@ -550,20 +641,23 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
   test(
     'A user over the resource limit cannot create a session and sees why',
     {
-      tag: ['@scenario', '@sc:session.create-over-limit'],
+      tag: ['@scenario', '@sc:session.create-over-limit', '@mock'],
       annotation: [
         { type: 'route', description: '/project/:projectName/session/start' },
       ],
     },
-    async ({ page, request, cleanup }) => {
+    async ({ page, request }) => {
       await loginAsAdmin(page, request);
-      // A preset that asks for more CPU than any agent has: the smallest way
-      // over the limit, as the launcher's own inputs stop at the limit.
+      // Mocked: the launcher's own inputs stop at the limit, and a preset over
+      // it would be a global one on the server.
       const preset = uniqueName('cpu512');
-      await createPreset(cleanup, preset, NO_ROOM);
-      const name = uniqueName('overlimit');
+      await addPresetToLauncher(page, {
+        name: preset,
+        resourceSlots: NO_ROOM,
+        available: false,
+      });
 
-      await openLauncher(page, name);
+      await openLauncher(page, uniqueName('overlimit'));
       await toEnvironmentStep(page);
       await page.getByRole('button', { name: /^Resource Presets/ }).click();
 
@@ -572,7 +666,6 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await expect(option).toContainText(
         'Exceeds the resources you can allocate with the current resource group and image',
       );
-      expect(await sessionsNamed(name)).toEqual([]);
     },
   );
 
@@ -652,7 +745,10 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
     {
       tag: ['@scenario', '@sc:session.view-detail'],
       annotation: [
-        { type: 'route', description: '/project/:projectName/session' },
+        {
+          type: 'route',
+          description: '/project/:projectName/session/:sessionId',
+        },
       ],
     },
     async ({ page, request, cleanup }) => {
@@ -669,7 +765,18 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await expect(main.getByRole('heading', { name })).toBeVisible();
       await expect(main).toContainText(id);
       await expect(main).toContainText('RUNNING');
-      await expect(main).toContainText('Bai Local Kernel Webui Scenarios');
+      const { session } = await apiGql<{
+        session: { mainKernelGroup: { image: { image: string } } };
+      }>(
+        `query ($id: UUID!) {
+           session(id: $id) { mainKernelGroup { image { image } } }
+         }`,
+        { id },
+      );
+      // The page writes the words of the image's name apart and capitalised.
+      const [repository] = session.mainKernelGroup.image.image.split(':');
+      const words = repository.split('/').at(-1)!.replaceAll('-', ' ');
+      await expect(main).toContainText(new RegExp(words, 'i'));
     },
   );
 
@@ -837,28 +944,13 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
     {
       tag: ['@scenario', '@sc:session.monitor'],
       annotation: [
-        { type: 'route', description: '/project/:projectName/session' },
+        { type: 'route', description: '/project/:projectName/dashboard' },
       ],
     },
     async ({ page, request, cleanup }) => {
       await loginAsAdmin(page, request);
-      // The monitor is off until the account turns it on; only that setting
-      // is put back afterwards.
-      const config = (await readUserConfig())!;
-      const before = config.settings.settings ?? {};
-      cleanup(async () => {
-        const settings = { ...(await readUserConfig())!.settings.settings };
-        if ('experimental_session_monitor' in before) {
-          settings.experimental_session_monitor =
-            before.experimental_session_monitor;
-        } else {
-          delete settings.experimental_session_monitor;
-        }
-        await writeUserConfig(config.entityId, { settings });
-      });
-      await writeUserConfig(config.entityId, {
-        settings: { ...before, experimental_session_monitor: true },
-      });
+      // The monitor is off until the account turns it on.
+      await turnMonitorOn(cleanup);
       const name = uniqueName('monitor');
       await createSession(cleanup, name);
       await waitForState(name, 'RUNNING');

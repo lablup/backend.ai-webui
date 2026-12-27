@@ -18,23 +18,47 @@ test.describe('Agent summary scenarios', { tag: ['@agent-summary'] }, () => {
     },
     async ({ page, request }) => {
       await loginAsAdmin(page, request);
-      const { adminAgents } = await apiGql<{
-        adminAgents: {
+      const { myProjects } = await apiGql<{
+        myProjects: { items: { entityId: string; name: string }[] };
+      }>(`{ myProjects(limit: 100) { items { entityId name } } }`);
+      // The first page of the screen: the live agents of the project, by name.
+      const { scopedAgents } = await apiGql<{
+        scopedAgents: {
           items: {
             name: string;
             architecture: string;
-            status: string;
             resources: { slotName: string; capacity: string }[];
             resourceGroup: { name: string };
           }[];
         };
       }>(
-        `{ adminAgents { items {
-             name architecture status
-             resources { slotName capacity }
-             resourceGroup { name } } } }`,
+        `query ($scope: AgentScope!) {
+           scopedAgents(
+             scope: $scope
+             filter: { status: { equals: ALIVE } }
+             orderBy: [{ name: ASC }]
+             limit: 20
+           ) {
+             items {
+               name architecture
+               resources { slotName capacity }
+               resourceGroup { name }
+             }
+           }
+         }`,
+        {
+          scope: {
+            projectIds: [
+              myProjects.items.find((p) => p.name === 'default')!.entityId,
+            ],
+          },
+        },
       );
-      const agent = adminAgents.items.find((item) => item.status === 'ALIVE')!;
+      const agent = scopedAgents.items[0];
+      expect(
+        agent,
+        'the project `default` needs a live agent to show',
+      ).toBeDefined();
 
       await navigateTo(page, 'project/default/agent-summary');
       const row = page.getByRole('row').filter({ hasText: agent.name });
