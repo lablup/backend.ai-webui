@@ -177,6 +177,15 @@
 - 실행: press "Escape"
 - 실행: wait 1000
 
+## 관리자의 사용자 콘솔
+- 경로: /project/default/dashboard
+- 하는 동작: 사용자 콘솔의 대시보드를 열고 콘솔 전환 안내를 닫는다
+- 기대 결과: 사용자 콘솔의 대시보드가 보인다
+- 실행: wait "a[href='/project/default/data']"
+- 실행: wait 4000
+- 실행: press "Escape"
+- 실행: wait 1000
+
 ## 관리자 모델 폴더 만들기
 - 경로: /project/default/dashboard?step=folder
 - 하는 동작: 데이터 메뉴에서 모델 용도의 폴더를 만든다
