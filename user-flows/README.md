@@ -276,8 +276,11 @@ The flows use the one image of the local stack, `bai-local-kernel-<cluster>` of 
 
 ### First visit tour
 
-Run `login` before the other flows that sign in as the system admin. It captures the tour that the admin pages show once per account.
-Other flows close the tour with `Escape`, and the server saves that. If one ran first, run `setup-local.sh` again before `login`.
+A system admin sees two tours, each once per account: one on the admin pages (a window, then a callout) and one on the user console (a callout). Each blocks clicks until it is closed, and the server saves each dismissal separately (`has_opened_tour_back_to_user_view`, `has_opened_tour_back_to_admin_settings`).
+
+Run `login` before the other flows that sign in as the system admin. It captures the tour of the admin pages.
+Other flows close the tours with `Escape`, and the server saves that. If one ran first, run `setup-local.sh` again before `login`; it clears the dismissal of the admin pages' tour only.
+`admin-deployments`, `project-deployments` and `deployment` close the admin pages' tour right after the system admin signs in, and the user console's tour in the next step, `관리자의 사용자 콘솔`.
 
 ## Known limitations
 
