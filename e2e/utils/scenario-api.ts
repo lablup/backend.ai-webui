@@ -17,6 +17,9 @@ import { expect, type Page, test as base } from '@playwright/test';
 type Variables = Record<string, unknown>;
 type Account = { email: string; password: string };
 
+/** A request with no answer must not hold up the cleanups behind it. */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 /** A GraphQL answer of the account signed in on the page; fails on errors. */
 export async function gql<T>(
   page: Page,
@@ -24,18 +27,20 @@ export async function gql<T>(
   variables?: Variables,
 ): Promise<T> {
   const body = await page.evaluate(
-    async ([url, payload]) => {
+    async ([url, payload, timeout]) => {
       const response = await fetch(url, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: payload,
+        signal: AbortSignal.timeout(timeout),
       });
       return response.json();
     },
     [
       `${webServerEndpoint}/api/admin/gql`,
       JSON.stringify({ query, variables }),
+      REQUEST_TIMEOUT_MS,
     ] as const,
   );
   expect(body.errors ?? body.error_code).toBeUndefined();
@@ -50,6 +55,7 @@ const post = (path: string, data: unknown, cookie?: string) =>
       ...(cookie && { Cookie: cookie }),
     },
     body: JSON.stringify(data),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
 /** One login per account in a worker: the manager limits login requests. */
@@ -134,7 +140,11 @@ export const test = base.extend<{
     await use((remove) => removals.push(remove));
     const failures: unknown[] = [];
     for (const remove of removals.reverse()) {
-      await remove().catch((error) => failures.push(error));
+      try {
+        await remove();
+      } catch (error) {
+        failures.push(error);
+      }
     }
     if (failures.length) {
       throw new AggregateError(failures, `Cleanup failed: ${failures[0]}`);
