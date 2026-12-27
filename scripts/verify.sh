@@ -12,13 +12,14 @@
 # lane instead of the sum.
 #
 # Lint, Format and the Vitest lanes look only at what this branch changed
-# relative to the comparison base; PR CI runs the full lint and tests, except
-# that a change to packages/eslint-config-bai alone does not lint
-# backend.ai-client there (then run `pnpm --filter backend.ai-client lint:ci`
-# once before pushing). The base is the merge-base with origin/main or origin/v2,
-# whichever leaves fewer commits on HEAD (a tie picks origin/main), or with the
-# local main when neither exists. Without a base, Lint and Vitest fail instead
-# of running.
+# relative to the comparison base; PR CI runs the full lint and tests. For a
+# lint config or dependency change, CI lints the affected packages in full on
+# pnpm-lock.yaml, pnpm-workspace.yaml, or lint config in react/ or
+# packages/backend.ai-*/; otherwise (root package.json or eslint.config.mjs,
+# packages/eslint-config-bai) run `pnpm -r lint:ci` once before pushing.
+# The base is the merge-base with origin/main or origin/v2, whichever leaves
+# fewer commits on HEAD (a tie picks origin/main), or with the local main when
+# neither exists. Without a base, Lint and Vitest fail instead of running.
 #
 #   VERIFY_BASE=<ref> compare against this ref instead (a stack parent, or
 #                     HEAD for uncommitted work only)
@@ -186,7 +187,7 @@ check_lint() {
   fi
   if printf '%s\n' "$CHANGED_FILES" \
     | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
-    note "lint config or dependencies changed — still only changed files linted; PR CI runs the full lint, but not backend.ai-client's for an eslint-config-bai-only change (then run \`pnpm --filter backend.ai-client lint:ci\`)"
+    note "lint config or dependencies changed — still only changed files linted; unless pnpm-lock.yaml, pnpm-workspace.yaml or a react/ or packages/backend.ai-*/ lint config changed, PR CI may skip some full lint: run \`pnpm -r lint:ci\` once before pushing"
   fi
   local rc=0
   lint_changed react 'react/(src|vite-plugins)/' || rc=1
