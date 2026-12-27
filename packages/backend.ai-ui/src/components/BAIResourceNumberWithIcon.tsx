@@ -12,7 +12,11 @@
  the SAME value (0.75rem = 12px, checked against the built theme — P9/P19) and
  is declared by the brand theme, so no `var(--x, literal)` fallback is needed.
 */
-import { convertToBinaryUnit, formatNumber } from '../helper';
+import {
+  convertToBinaryUnit,
+  formatBinarySizeExactly,
+  formatNumber,
+} from '../helper';
 import {
   splitAntdPlacement,
   type AntdPlacement,
@@ -95,6 +99,10 @@ const BAIResourceNumberWithIcon = ({
 
   const { t } = useBAIi18n();
   const { mergedResourceSlots } = useBAIResourceSlots();
+  const sharedMemory =
+    type === 'mem' && opts?.shmem && opts.shmem > 0
+      ? formatBinarySizeExactly(opts.shmem)
+      : undefined;
 
   const formatAmount = (amount: string) =>
     mergedResourceSlots[type]?.number_format.binary
@@ -166,11 +174,10 @@ const BAIResourceNumberWithIcon = ({
         </Tooltip>
       )}
 
-      {type === 'mem' && opts?.shmem && opts?.shmem > 0 ? (
+      {sharedMemory ? (
         <BAIText type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
-          (SHM:{' '}
-          {formatNumber(convertToBinaryUnit(opts.shmem, 'g')?.number ?? 0)}
-          GiB)
+          (SHM: {sharedMemory.number}
+          {sharedMemory.unit})
         </BAIText>
       ) : null}
       {extra}

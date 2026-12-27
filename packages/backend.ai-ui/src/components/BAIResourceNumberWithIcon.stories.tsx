@@ -415,7 +415,7 @@ export const WithSharedMemory: Story = {
         <BAIResourceNumberWithIcon
           type="mem"
           value="16000000000"
-          opts={{ shmem: 1000000000 }}
+          opts={{ shmem: 1073741824 }}
         />
       </BAIFlex>
       <BAIFlex gap="sm" align="center">

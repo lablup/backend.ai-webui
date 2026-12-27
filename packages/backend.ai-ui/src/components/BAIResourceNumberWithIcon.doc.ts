@@ -91,7 +91,7 @@ export const docs = {
           name: 'opts',
           type: '{ shmem?: number }',
           description:
-            'Extra slot options. For type "mem", a positive shmem appends the shared-memory size in GiB as a secondary note.',
+            'Extra slot options. For type "mem", a positive shmem (bytes) appends the shared-memory size as a secondary note, unrounded in the largest binary unit that holds it within two decimals.',
         },
         {
           name: 'hideTooltip',

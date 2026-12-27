@@ -14,6 +14,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import { reasonMessage } from '../../../helper/mutationError';
+import { toExactSizeInput } from '../../../helper/toExactSizeInput';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -171,8 +172,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
           ]),
         ),
         shared_memory: resourcePreset.sharedMemory
-          ? convertToBinaryUnit(_.toString(resourcePreset.sharedMemory), 'auto')
-              ?.value
+          ? toExactSizeInput(_.toString(resourcePreset.sharedMemory))
           : null,
       }
     : {

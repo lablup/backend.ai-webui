@@ -243,7 +243,7 @@ const EditModalHost = () => {
   );
 };
 
-const renderEditModal = () => {
+const renderEditModal = (preset: Record<string, unknown> = EXISTING_PRESET) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<{
     name: string;
@@ -259,7 +259,7 @@ const renderEditModal = () => {
     });
     environment.mock.queueOperationResolver((next) => resolve(next));
     return MockPayloadGenerator.generate(operation, {
-      ResourcePreset: () => EXISTING_PRESET,
+      ResourcePreset: () => preset,
     });
   };
   environment.mock.queueOperationResolver(resolve);
@@ -303,6 +303,30 @@ describe('ResourcePresetSettingModal edit contract', () => {
           operation.name === 'ResourcePresetSettingModalResourceGroupMutation',
       ),
     ).toBe(false);
+  });
+
+  it('fills the shared memory unrounded and leaves it out of an unrelated edit', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal({
+      ...EXISTING_PRESET,
+      sharedMemory: '100000000',
+    });
+
+    const presetName = await screen.findByLabelText(
+      'resourcePreset.PresetName',
+    );
+    expect(screen.getByDisplayValue('95.367431640625')).toBeInTheDocument();
+    await user.clear(presetName);
+    await user.type(presetName, 'renamed-preset');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const modify = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      );
+      expect(modify?.variables.input).toEqual({ name: 'renamed-preset' });
+    });
   });
 
   it('moves the preset to another resource group with its own mutation', async () => {
