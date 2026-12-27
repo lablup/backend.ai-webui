@@ -307,9 +307,9 @@ const RATE_LIMIT_MAX_WAIT_MS = 120_000;
 const RATE_LIMIT_DEFAULT_WAIT_MS = 60_000;
 
 /**
- * A 429 from the manager's anonymous per-IP window, as opposed to the
- * webserver's per-account block after failed logins, which waiting for a
- * window reset does not lift.
+ * A 429 from the manager's anonymous per-IP window, as opposed to the block
+ * after failed logins, which waiting for a window reset does not lift. The v2
+ * manager has no such window: its `auth_*_too-many-requests` is the block.
  */
 export function isAnonymousRateLimit(
   status: number,
@@ -317,6 +317,7 @@ export function isAnonymousRateLimit(
   title: string,
 ): boolean {
   if (status !== 429) return false;
+  if (/^auth_\w+_too-many-requests$/.test(type)) return false;
   if (/block|failed login/i.test(`${type} ${title}`)) return false;
   return true;
 }

@@ -14,6 +14,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import { reasonMessage } from '../../../helper/mutationError';
+import { toExactSizeInput } from '../../../helper/toExactSizeInput';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -163,16 +164,12 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
           _.map(resourcePreset.resourceSlots, (entry) => [
             entry.slotName,
             _.includes(entry.slotName, 'mem')
-              ? convertToBinaryUnit(
-                  entry.quantity,
-                  entry.quantity === '0' ? 'g' : 'auto',
-                )?.value
+              ? toExactSizeInput(entry.quantity)
               : _.toString(_.toNumber(entry.quantity)),
           ]),
         ),
         shared_memory: resourcePreset.sharedMemory
-          ? convertToBinaryUnit(_.toString(resourcePreset.sharedMemory), 'auto')
-              ?.value
+          ? toExactSizeInput(_.toString(resourcePreset.sharedMemory))
           : null,
       }
     : {
@@ -466,13 +463,11 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             rules={[
               ({ getFieldValue }) => ({
                 validator(__, value) {
+                  const mem = getFieldValue('resource_slots')?.mem;
                   if (
                     value &&
-                    getFieldValue('resource_slots')?.mem &&
-                    (convertToBinaryUnit(
-                      getFieldValue('resource_slots')?.mem,
-                      '',
-                    )?.number ?? 0) <
+                    mem &&
+                    (convertToBinaryUnit(mem, '')?.number ?? 0) <
                       (convertToBinaryUnit(value, '')?.number ?? 0)
                   ) {
                     return Promise.reject(

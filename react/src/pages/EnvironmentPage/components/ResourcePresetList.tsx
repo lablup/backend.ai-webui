@@ -21,7 +21,6 @@ import { IconButton } from '@lablup/ui-common/IconButton';
 import {
   BAITable,
   BAIFlex,
-  BAINumberWithUnit,
   BAIGraphQLPropertyFilter,
   BAIResourceGroupSelect,
   BAISelect,
@@ -30,6 +29,8 @@ import {
   BAIDeleteConfirmModal,
   type BAIColumnsType,
   BAIUnmountAfterClose,
+  BAIText,
+  formatBinarySizeExactly,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw, Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
@@ -183,12 +184,12 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
         if (!value) {
           return '-';
         }
+        const { number, unit } = formatBinarySizeExactly(value);
         return (
-          <BAINumberWithUnit
-            numberUnit={_.toString(value)}
-            targetUnit="g"
-            unitType="binary"
-          />
+          <BAIFlex gap="xxs">
+            <BAIText>{number}</BAIText>
+            <BAIText type="secondary">{unit}</BAIText>
+          </BAIFlex>
         );
       },
     },

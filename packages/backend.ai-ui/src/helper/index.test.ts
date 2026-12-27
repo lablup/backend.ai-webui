@@ -1,3 +1,4 @@
+import { setMaxDecimalPlaces } from './formatNumber';
 import {
   DownloadFailedError,
   GBToBytes,
@@ -17,6 +18,7 @@ import {
   omitNullAndUndefinedFields,
   parseValueWithUnit,
   toFixedFloorWithoutTrailingZeros,
+  formatBinarySizeExactly,
 } from './index';
 
 describe('parseUnit', () => {
@@ -769,5 +771,32 @@ describe('cssLengthToPx', () => {
     document.documentElement.style.fontSize = '16px';
     expect(cssLengthToPx('0.5rem')).toBe(8);
     document.documentElement.style.fontSize = '';
+  });
+});
+
+describe('formatBinarySizeExactly', () => {
+  it.each([
+    [67108864, '64', 'MiB'],
+    [1073741824, '1', 'GiB'],
+    [1610612736, '1.5', 'GiB'],
+    [268435456, '0.25', 'GiB'],
+    ['64m', '64', 'MiB'],
+    // Two decimals of a KiB hold any multiple of 256 bytes.
+    [100000000, '97656.25', 'KiB'],
+    [100000001, '100000001', 'BiB'],
+    [0, '0', 'BiB'],
+    ['1152921504606846976', '1', 'EiB'],
+    ['1152921504606846977', '1152921504606846977', 'BiB'],
+    ['1180591620717411303424', '1024', 'EiB'],
+    [1.25 * 1024 ** 3, '1.25', 'GiB'],
+    [1024 ** 3 + 1024 ** 3 / 8, '1152', 'MiB'],
+  ])('states %s as %s %s', (size, number, unit) => {
+    expect(formatBinarySizeExactly(size)).toEqual({ number, unit });
+  });
+
+  it('does not round when the screen shows fewer decimals', () => {
+    setMaxDecimalPlaces(1);
+    expect(formatBinarySizeExactly(1.25 * 1024 ** 3).number).toBe('1.25');
+    setMaxDecimalPlaces(undefined);
   });
 });
