@@ -164,10 +164,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
           _.map(resourcePreset.resourceSlots, (entry) => [
             entry.slotName,
             _.includes(entry.slotName, 'mem')
-              ? convertToBinaryUnit(
-                  entry.quantity,
-                  entry.quantity === '0' ? 'g' : 'auto',
-                )?.value
+              ? toExactSizeInput(entry.quantity)
               : _.toString(_.toNumber(entry.quantity)),
           ]),
         ),
@@ -467,17 +464,10 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
               ({ getFieldValue }) => ({
                 validator(__, value) {
                   const mem = getFieldValue('resource_slots')?.mem;
-                  // An untouched field holds the stored amount rounded.
-                  const comparedMem =
-                    mem === initialValues.resource_slots?.mem
-                      ? (_.find(resourcePreset?.resourceSlots, {
-                          slotName: 'mem',
-                        })?.quantity ?? mem)
-                      : mem;
                   if (
                     value &&
                     mem &&
-                    (convertToBinaryUnit(comparedMem, '')?.number ?? 0) <
+                    (convertToBinaryUnit(mem, '')?.number ?? 0) <
                       (convertToBinaryUnit(value, '')?.number ?? 0)
                   ) {
                     return Promise.reject(

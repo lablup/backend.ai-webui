@@ -1777,7 +1777,14 @@ async function routeAppConfigSettings(
         await route.fallback();
         return;
       }
-      const response = await route.fetch();
+      // The re-sent request loses the browser's same-origin mark, and the v2
+      // manager behind a proxy then rejects it as another origin's write.
+      const response = await route.fetch({
+        headers: {
+          ...route.request().headers(),
+          'sec-fetch-site': 'same-origin',
+        },
+      });
       let json: any;
       try {
         json = await response.json();

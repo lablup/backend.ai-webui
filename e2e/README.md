@@ -72,8 +72,9 @@ test in a scenario file is a scenario, and no test outside one carries the tags.
   kind across all files; a name never changes once used. A role shows in the
   feature prefix (`session.*`, `project-session.*`, `admin-session.*`), not only
   in the folder (`@user` means the user management feature, not a role).
-- **Action**: usually `create`, `edit`, `delete` (reversible removal), `purge`
-  (permanent removal), `list` (find) or `view`; the list is not closed. Use the
+- **Action**: usually `create`, `edit`, `delete` (removal in one step, also
+  when it is permanent), `purge` (the permanent removal that follows a trash or
+  deactivation step), `list` (find) or `view`; the list is not closed. Use the
   word of the screen where it is clear (`terminate`, `rename`, `deactivate`),
   put a detail after it (`view-allocation`), and name a case that is not an
   action by the case (`login.wrong-password`, `access.not-found`).

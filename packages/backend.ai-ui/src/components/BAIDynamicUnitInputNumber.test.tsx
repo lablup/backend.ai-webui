@@ -130,6 +130,48 @@ describe('BAIDynamicUnitInputNumber — keyboard stepping', () => {
   });
 });
 
+describe('BAIDynamicUnitInputNumber — stepping from 1024 or more', () => {
+  it.each([
+    ['1027.10723876953125m', 'ArrowUp', '2g'],
+    ['1027.10723876953125m', 'ArrowDown', '1g'],
+    ['2048g', 'ArrowUp', '4t'],
+    ['2048g', 'ArrowDown', '1t'],
+    ['1000m', 'ArrowUp', '1g'],
+    ['1000m', 'ArrowDown', '512m'],
+  ])('steps %s with %s to %s', (initial, key, expected) => {
+    const onValue = vi.fn();
+    render(<Harness initial={initial} onValue={onValue} />);
+    fireEvent.keyDown(field(), { key });
+    expect(onValue).toHaveBeenCalledWith(expected);
+  });
+
+  it('stays in the unit under `disableAutoUnit`', () => {
+    const onValue = vi.fn();
+    render(
+      <Harness
+        initial="2048g"
+        onValue={onValue}
+        props={{ disableAutoUnit: true }}
+      />,
+    );
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(onValue).toHaveBeenCalledWith('512g');
+  });
+});
+
+describe('BAIDynamicUnitInputNumber — stepping up against `max`', () => {
+  it.each([
+    ['2g', '2384.185791015625m'],
+    ['1025.19989013671875m', '1027.10723876953125m'],
+    ['2048m', '3000m'],
+  ])('stops %s at a `max` of %s', (initial, max) => {
+    const onValue = vi.fn();
+    render(<Harness initial={initial} onValue={onValue} props={{ max }} />);
+    fireEvent.keyDown(field(), { key: 'ArrowUp' });
+    expect(onValue).toHaveBeenCalledWith(max);
+  });
+});
+
 describe('BAIDynamicUnitInputNumber — unit-letter entry', () => {
   it('switches the unit when the user types a unit letter', () => {
     const onValue = vi.fn();
@@ -228,17 +270,75 @@ describe('BAIDynamicUnitInputNumber — clamping', () => {
     fireEvent.blur(field(), { target: { value: '4' } });
     expect(onValue).not.toHaveBeenCalled();
   });
+});
 
-  it('still rounds to `roundStep` on blur', () => {
+describe('BAIDynamicUnitInputNumber — rounding to `roundStep` on blur', () => {
+  const renderField = (initial: string) => {
     const onValue = vi.fn();
     render(
       <Harness
-        initial="4.03g"
+        initial={initial}
         onValue={onValue}
         props={{ min: '0g', max: '8g', roundStep: 0.05 }}
       />,
     );
-    fireEvent.blur(field(), { target: { value: '4.03' } });
-    expect(onValue).toHaveBeenCalledWith('4.05g');
+    return onValue;
+  };
+
+  it('leaves a value the user did not edit as it is', () => {
+    const onValue = renderField('1027.10723876953125m');
+    fireEvent.focus(field());
+    fireEvent.blur(field());
+    expect(onValue).not.toHaveBeenCalled();
+    expect(field()).toHaveValue('1027.1072387695312');
+  });
+
+  it('rounds a typed number', () => {
+    const onValue = renderField('4g');
+    fireEvent.focus(field());
+    fireEvent.change(field(), { target: { value: '4.03' } });
+    fireEvent.blur(field());
+    expect(onValue).toHaveBeenLastCalledWith('4.05g');
+  });
+
+  it('rounds after the unit was typed', () => {
+    const onValue = renderField('4.03m');
+    fireEvent.focus(field());
+    fireEvent.keyDown(field(), { key: 'g' });
+    fireEvent.blur(field());
+    expect(onValue).toHaveBeenLastCalledWith('4.05g');
+  });
+
+  it('rounds a unit picked in the selector on the next blur', async () => {
+    const onValue = vi.fn();
+    render(
+      <Harness
+        initial="95.367431640625m"
+        onValue={onValue}
+        props={{ max: '128g', roundStep: 0.05 }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('combobox', { name: 'Size Unit' }));
+    fireEvent.click(
+      await screen.findByRole('option', { name: 'GiB', hidden: true }),
+    );
+    expect(onValue).toHaveBeenLastCalledWith('95.367431640625g');
+    fireEvent.focus(field());
+    fireEvent.blur(field());
+    expect(onValue).toHaveBeenLastCalledWith('95.35g');
+  });
+
+  it('forgets an edit once another value is filled in', () => {
+    const onValue = vi.fn();
+    const props = { label: 'Size', roundStep: 0.05, onChange: onValue };
+    const { rerender } = render(
+      <BAIDynamicUnitInputNumber {...props} value="4.03m" />,
+    );
+    fireEvent.keyDown(field(), { key: 'g' });
+    rerender(<BAIDynamicUnitInputNumber {...props} value="1027.03m" />);
+    onValue.mockClear();
+    fireEvent.focus(field());
+    fireEvent.blur(field());
+    expect(onValue).not.toHaveBeenCalled();
   });
 });

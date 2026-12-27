@@ -19,6 +19,7 @@ import {
   getExtraArgsEnvName,
   parseStoredExtraArgs,
 } from '../helper/runtimeParameterArgs';
+import { toExactSizeInput } from '../helper/toExactSizeInput';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import { useRuntimeParameterSchema } from '../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../hooks/useVariantConfigs';
@@ -40,7 +41,6 @@ import {
   BAIText,
   BAITextArea,
   BAITextInput,
-  convertToBinaryUnit,
   safeDecodeUuid,
   useBAILogger,
 } from 'backend.ai-ui';
@@ -73,9 +73,7 @@ interface PresetValueFieldsProps {
 /** A size as the unit inputs write it, or '' for text that is not a size. */
 const unitText = (quantity: string) => {
   const bytes = parseSizeInBytes(quantity);
-  return bytes === undefined
-    ? ''
-    : (convertToBinaryUnit(String(bytes), 'auto')?.value ?? '');
+  return bytes === undefined ? '' : toExactSizeInput(String(bytes));
 };
 
 /** A row of the list: the preset's value, or its input once "Change" is pressed. */

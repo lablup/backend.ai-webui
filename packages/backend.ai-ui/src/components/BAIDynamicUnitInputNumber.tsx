@@ -26,7 +26,7 @@ import {
   type StepDirection,
 } from '@lablup/ui-common/components/StepNumberInput';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
 /** antd `SizeType` -> Astryx's control size scale. */
@@ -100,6 +100,9 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   ...restProps
 }) => {
   const { t } = useBAIi18n();
+  // Only what the user changed is snapped to `roundStep` on blur; a value
+  // filled in from outside stays exact.
+  const editedValueRef = useRef<string | undefined>(undefined);
   const [value, setValue] = useControllableValue<string | null | undefined>(
     restProps,
     {
@@ -127,21 +130,33 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     unit as SizeUnit,
   )?.number;
 
+  const setEditedValue = (next: string | undefined) => {
+    editedValueRef.current = next;
+    setValue(next);
+  };
+
   const handleStep = (direction: StepDirection) => {
-    const numValueNotNull = _.isNil(numValue) ? 0 : numValue;
-    const nextIndex = getNextStepIndex(
-      dynamicSteps,
-      numValueNotNull,
-      direction,
-    );
-    const currentUnitIndex = units.indexOf(unit);
+    let stepNumValue = _.isNil(numValue) ? 0 : numValue;
+    let currentUnitIndex = units.indexOf(unit);
+    // An exact fill can be 1024 or more (`1027.1m`); find the rung in the
+    // bigger unit, or stepping up would shrink it.
+    while (
+      !disableAutoUnit &&
+      stepNumValue >= 1024 &&
+      currentUnitIndex < units.length - 1
+    ) {
+      stepNumValue /= 1024;
+      currentUnitIndex += 1;
+    }
+    const stepUnit = units[currentUnitIndex] ?? unit;
+    const nextIndex = getNextStepIndex(dynamicSteps, stepNumValue, direction);
 
     if (!disableAutoUnit && nextIndex < 0) {
       // WHEN MOVING TO A SMALLER UNIT: change unit and number
       if (currentUnitIndex === 0) {
-        setValue(`0${unit}`);
+        setEditedValue(`0${stepUnit}`);
       } else {
-        setValue(
+        setEditedValue(
           `${dynamicSteps[dynamicSteps.length - 1]}${units[currentUnitIndex - 1]}`,
         );
       }
@@ -149,21 +164,30 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
       // WHEN MOVING TO A BIGGER UNIT: change unit and number; at the top unit
       // there is nowhere to carry to, so step by 1.
       if (currentUnitIndex === units.length - 1) {
-        setValue(
-          `${numValueNotNull + (direction === 'up' ? 1 : -1)}${maxUnit}`,
+        setEditedValue(
+          `${stepNumValue + (direction === 'up' ? 1 : -1)}${maxUnit}`,
         );
       } else {
-        setValue(`${dynamicSteps[0]}${units[currentUnitIndex + 1]}`);
+        setEditedValue(`${dynamicSteps[0]}${units[currentUnitIndex + 1]}`);
       }
     } else if (nextIndex >= 0 && nextIndex < dynamicSteps.length) {
       // WHEN THE UNIT DOES NOT CHANGE
-      let nextNumValue = dynamicSteps[nextIndex];
-      if (minUnit === unit && nextNumValue < minNumValue) {
-        nextNumValue = minNumValue;
-      } else if (maxUnit === unit && nextNumValue > maxNumValue) {
-        nextNumValue = maxNumValue;
+      const nextNumValue = dynamicSteps[nextIndex];
+      const [minInStepUnit, maxInStepUnit] = [min, max].map(
+        (bound) => convertToBinaryUnit(bound, stepUnit as SizeUnit)?.number,
+      );
+      // A bound in another unit goes in as written, so no digit is lost.
+      if (_.isNumber(minInStepUnit) && nextNumValue < minInStepUnit) {
+        setEditedValue(
+          minUnit === stepUnit ? `${minNumValue}${stepUnit}` : min,
+        );
+      } else if (_.isNumber(maxInStepUnit) && nextNumValue > maxInStepUnit) {
+        setEditedValue(
+          maxUnit === stepUnit ? `${maxNumValue}${stepUnit}` : max,
+        );
+      } else {
+        setEditedValue(`${nextNumValue}${stepUnit}`);
       }
-      setValue(`${nextNumValue}${unit}`);
     }
   };
 
@@ -192,10 +216,19 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
       );
       if (clamped !== numValue) {
         committed = clamped;
-        setValue(`${clamped}${unit}`);
+        setEditedValue(`${clamped}${unit}`);
       }
     }
 
+    // `value` still holds the pre-commit text when this blur committed a number.
+    const edited = editedValueRef.current;
+    editedValueRef.current = undefined;
+    if (
+      edited === undefined ||
+      (edited !== value && edited !== `${committed}${unit}`)
+    ) {
+      return;
+    }
     if (!_.isNumber(roundStep) || roundStep <= 0) return;
     const nextRoundedNumValue =
       Math.round((committed ?? 0) / roundStep) * roundStep;
@@ -239,7 +272,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     if (!typedUnit) return;
     event.preventDefault();
     if (typedUnit !== unit) {
-      setValue(`${numValue ?? 0}${typedUnit}`);
+      setEditedValue(`${numValue ?? 0}${typedUnit}`);
     }
   };
 
@@ -260,7 +293,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
         aria-label={accessibleLabel}
         value={numValue}
         onChange={(next: number | null) =>
-          setValue(_.isNil(next) ? undefined : `${next}${unit}`)
+          setEditedValue(_.isNil(next) ? undefined : `${next}${unit}`)
         }
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
@@ -293,7 +326,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
             value: u,
             label: `${u.toUpperCase()}iB`,
           }))}
-          onChange={(newUnit) => setValue(`${numValue ?? 0}${newUnit}`)}
+          onChange={(newUnit) => setEditedValue(`${numValue ?? 0}${newUnit}`)}
           disabled={disabled}
           // Measured: in a group the trigger resolves to `width: 100%`, so it
           // claims the whole row and the number field shrinks to its flex basis.

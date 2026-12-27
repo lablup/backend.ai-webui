@@ -78,3 +78,22 @@ describe('kernel input of the session profile', () => {
     });
   });
 });
+
+describe('stored sizes through the form and back', () => {
+  it.each([1077000000, 100000000, 110000000, 1073741825, 1, 512 * 1024 ** 2])(
+    'sends %d bytes as stored',
+    (bytes) => {
+      const input = toKernelExecutionSpecInput(
+        toSessionExecutionSpecFormValue({
+          ...kernel,
+          sharedMemory: bytes,
+          resources: [{ slotName: 'mem', quantity: String(bytes) }],
+        }),
+      );
+      expect(input.sharedMemory).toBe(bytes);
+      expect(input.resources).toEqual([
+        { slotName: 'mem', quantity: String(bytes) },
+      ]);
+    },
+  );
+});
