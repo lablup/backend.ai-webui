@@ -133,18 +133,25 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
 
   const handleStep = (direction: StepDirection) => {
     isEditedRef.current = true;
-    const numValueNotNull = _.isNil(numValue) ? 0 : numValue;
-    const nextIndex = getNextStepIndex(
-      dynamicSteps,
-      numValueNotNull,
-      direction,
-    );
-    const currentUnitIndex = units.indexOf(unit);
+    let stepNumValue = _.isNil(numValue) ? 0 : numValue;
+    let currentUnitIndex = units.indexOf(unit);
+    // An exact fill can be 1024 or more (`1027.1m`); find the rung in the
+    // bigger unit, or stepping up would shrink it.
+    while (
+      !disableAutoUnit &&
+      stepNumValue >= 1024 &&
+      currentUnitIndex < units.length - 1
+    ) {
+      stepNumValue /= 1024;
+      currentUnitIndex += 1;
+    }
+    const stepUnit = units[currentUnitIndex] ?? unit;
+    const nextIndex = getNextStepIndex(dynamicSteps, stepNumValue, direction);
 
     if (!disableAutoUnit && nextIndex < 0) {
       // WHEN MOVING TO A SMALLER UNIT: change unit and number
       if (currentUnitIndex === 0) {
-        setValue(`0${unit}`);
+        setValue(`0${stepUnit}`);
       } else {
         setValue(
           `${dynamicSteps[dynamicSteps.length - 1]}${units[currentUnitIndex - 1]}`,
@@ -154,21 +161,19 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
       // WHEN MOVING TO A BIGGER UNIT: change unit and number; at the top unit
       // there is nowhere to carry to, so step by 1.
       if (currentUnitIndex === units.length - 1) {
-        setValue(
-          `${numValueNotNull + (direction === 'up' ? 1 : -1)}${maxUnit}`,
-        );
+        setValue(`${stepNumValue + (direction === 'up' ? 1 : -1)}${maxUnit}`);
       } else {
         setValue(`${dynamicSteps[0]}${units[currentUnitIndex + 1]}`);
       }
     } else if (nextIndex >= 0 && nextIndex < dynamicSteps.length) {
       // WHEN THE UNIT DOES NOT CHANGE
       let nextNumValue = dynamicSteps[nextIndex];
-      if (minUnit === unit && nextNumValue < minNumValue) {
+      if (minUnit === stepUnit && nextNumValue < minNumValue) {
         nextNumValue = minNumValue;
-      } else if (maxUnit === unit && nextNumValue > maxNumValue) {
+      } else if (maxUnit === stepUnit && nextNumValue > maxNumValue) {
         nextNumValue = maxNumValue;
       }
-      setValue(`${nextNumValue}${unit}`);
+      setValue(`${nextNumValue}${stepUnit}`);
     }
   };
 

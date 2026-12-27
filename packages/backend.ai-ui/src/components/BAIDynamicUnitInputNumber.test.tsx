@@ -130,6 +130,35 @@ describe('BAIDynamicUnitInputNumber — keyboard stepping', () => {
   });
 });
 
+describe('BAIDynamicUnitInputNumber — stepping from 1024 or more', () => {
+  it.each([
+    ['1027.10723876953125m', 'ArrowUp', '2g'],
+    ['1027.10723876953125m', 'ArrowDown', '1g'],
+    ['2048g', 'ArrowUp', '4t'],
+    ['2048g', 'ArrowDown', '1t'],
+    ['1000m', 'ArrowUp', '1g'],
+    ['1000m', 'ArrowDown', '512m'],
+  ])('steps %s with %s to %s', (initial, key, expected) => {
+    const onValue = vi.fn();
+    render(<Harness initial={initial} onValue={onValue} />);
+    fireEvent.keyDown(field(), { key });
+    expect(onValue).toHaveBeenCalledWith(expected);
+  });
+
+  it('stays in the unit under `disableAutoUnit`', () => {
+    const onValue = vi.fn();
+    render(
+      <Harness
+        initial="2048g"
+        onValue={onValue}
+        props={{ disableAutoUnit: true }}
+      />,
+    );
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(onValue).toHaveBeenCalledWith('512g');
+  });
+});
+
 describe('BAIDynamicUnitInputNumber — unit-letter entry', () => {
   it('switches the unit when the user types a unit letter', () => {
     const onValue = vi.fn();
