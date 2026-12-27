@@ -1538,15 +1538,11 @@ export const getAllocatablePresetIds = (
     // }
 
     const shmemMax = resourceLimits.shmem?.max;
-    // Same reading as `getPresetResourceFields`: a byte count, 0 meaning automatic.
-    const presetShmem =
-      Number(preset.shared_memory) > 0
-        ? convertToBinaryUnit(preset.shared_memory || 0, 'g', 2)?.value
-        : undefined;
+    // A byte count, 0 meaning automatic.
     if (
       shmemMax &&
-      presetShmem &&
-      compareNumberWithUnits(presetShmem, shmemMax) > 0
+      Number(preset.shared_memory) > 0 &&
+      compareNumberWithUnits(preset.shared_memory as string, shmemMax) > 0
     ) {
       return false;
     }

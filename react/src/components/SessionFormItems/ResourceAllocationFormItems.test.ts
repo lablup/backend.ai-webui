@@ -247,6 +247,27 @@ describe('getAllocatablePresetIds', () => {
     ]);
   });
 
+  it.each([
+    ['64m', 64 * 1024 ** 2],
+    ['1g', 1024 ** 3],
+  ])('compares the bytes of the shared memory with a %s cap', (max, bytes) => {
+    const withShmem = (id: string, size: number): ResourcePreset => ({
+      id,
+      name: id,
+      resource_slots: { cpu: '1', mem: '4GB' },
+      shared_memory: String(size),
+      allocatable: true,
+    });
+
+    expect(
+      getAllocatablePresetIds(
+        [withShmem('at-cap', bytes), withShmem('over-cap', bytes + 1)],
+        { cpu: {}, mem: {}, accelerators: {}, shmem: { max } },
+        undefined,
+      ),
+    ).toEqual(['at-cap']);
+  });
+
   it('should exclude presets requesting a slot the resource group lacks', () => {
     const result = getAllocatablePresetIds(
       presets,

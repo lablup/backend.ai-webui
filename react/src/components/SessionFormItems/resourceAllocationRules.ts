@@ -7,6 +7,7 @@ import {
   compareNumberWithUnits,
   convertToBinaryUnit,
 } from '../../helper';
+import { toExactSizeInput } from '../../helper/toExactSizeInput';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
   MergedResourceLimits,
@@ -259,7 +260,7 @@ export const acceleratorTypeErrorTarget = (
     : undefined;
 };
 
-/** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
+/** What selecting `preset` writes: its slots the group has, the memory in `g`, plus the shmem rule. */
 export const getPresetResourceFields = (
   preset: ResourcePreset,
   ctx: RuleContext,
@@ -280,7 +281,7 @@ export const getPresetResourceFields = (
     cpu: parseInt(slots.cpu || '0') || 0,
     mem,
     shmem: hasPresetShmem
-      ? convertToBinaryUnit(preset.shared_memory || 0, 'g', 2)?.value
+      ? toExactSizeInput(preset.shared_memory as string)
       : getAutomaticShmem(
           mem || '0g',
           ctx.imageMinMem,
