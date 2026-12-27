@@ -24,7 +24,6 @@ import type {
 } from '../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import { App } from '../app-shim';
 import { Form, type FormInstance, type NamePath } from '../form-engine';
-import { convertToBinaryUnit } from '../helper';
 import {
   buildModelDefinitionJson,
   entriesToJson,
@@ -58,6 +57,7 @@ import {
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import { toExactSizeInput } from '../helper/toExactSizeInput';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useIsOpenRef } from '../hooks/useIsOpenRef';
@@ -144,7 +144,6 @@ import {
   type VFolderFilter,
   type VFolderMountConfigValue,
 } from 'backend.ai-ui';
-import Big from 'big.js';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
 import React, {
@@ -286,16 +285,6 @@ const normalizeSubpath = (subpath?: string | null): string =>
       return segments;
     }, [])
     .join('/');
-
-// The server takes only a whole number of bytes, so a prefill must not round:
-// GiB when two decimals hold the size, MiB with every decimal otherwise.
-const toExactSizeInput = (size: string): string => {
-  const bytes = new Big(convertToBinaryUnit(size, '')?.number ?? 0);
-  const gib = bytes.div(1024 ** 3);
-  return gib.eq(gib.round(2))
-    ? `${gib.toFixed()}g`
-    : `${bytes.div(1024 ** 2).toFixed()}m`;
-};
 
 // Full image name (`registry/namespace:tag@architecture`); the architecture
 // suffix is required so `ImageEnvironmentSelectFormItems` exact-matches the

@@ -249,8 +249,8 @@ const preset = (
 interface Server {
   presets?: ReturnType<typeof preset>[];
   failsGroupName?: boolean;
-  /** Leaves the preset lookup before the mutation unanswered. */
-  holdsPresetLookup?: boolean;
+  /** Leaves the image lookup before the mutation unanswered. */
+  holdsImageLookup?: boolean;
   /** What the listed image declares; none is an image with no label. */
   accelerators?: string[];
   /** A second listed image, tag 2.0, declaring these. */
@@ -263,7 +263,7 @@ const answerQueries = (
   {
     presets = [],
     failsGroupName,
-    holdsPresetLookup,
+    holdsImageLookup,
     accelerators = ['*'],
     secondImage,
   }: Server = {},
@@ -286,7 +286,7 @@ const answerQueries = (
       if (
         operationKind === 'mutation' ||
         name.includes('TestQuery') ||
-        (holdsPresetLookup && name === 'GeneralDeploymentModalPresetsQuery')
+        (holdsImageLookup && name === 'GeneralDeploymentModalManualImageQuery')
       ) {
         return null;
       }
@@ -588,8 +588,7 @@ describe('general deployment window', () => {
     });
   });
 
-  // The preset's field reads `0.06g`, which is no whole number of bytes.
-  it.each([67108864, 134217728])(
+  it.each([67108864, 1073741824])(
     'sends the %i bytes of shared memory of the preset chosen on a create',
     async (bytes) => {
       const user = userEvent.setup();
@@ -844,6 +843,27 @@ describe('general deployment window', () => {
     );
     const { resourceOpts: _resourceOpts, ...rest } = UNCHANGED;
     expect(input).toEqual(rest);
+  });
+
+  // 64 MiB equals the default the untouched field shows.
+  it('sends the shared memory of a preset chosen on a revision that had none', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision(
+      { currentRevision: { ...REVISION, resourceOpts: null } },
+      { presets: [preset(67108864)] },
+    );
+    await imageVersionSelected();
+    await settle();
+    await choosePreset(user);
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+
+    const { input } = await sentInput(
+      environment,
+      'GeneralDeploymentModalAddMutation',
+    );
+    expect(input.resourceOpts).toEqual({ shmem: '67108864' });
   });
 
   it('does not send another image until the user accepts it', async () => {
@@ -1112,18 +1132,25 @@ describe('general deployment window', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
   };
 
-  const answerPresetLookup = (environment: RelayMockEnvironment) =>
+  // A typed image name is looked up before the mutation.
+  const typeImageName = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(
+      screen.getByRole('textbox', { name: /ManualImageName|environments/i }),
+      'cr.example.io/apps/other:9',
+    );
+    await settle();
+  };
+
+  const answerImageLookup = (environment: RelayMockEnvironment) =>
     act(async () => {
       for (const operation of environment.mock.getAllOperations()) {
         if (
           operation.request.node.params.name ===
-          'GeneralDeploymentModalPresetsQuery'
+          'GeneralDeploymentModalManualImageQuery'
         ) {
           environment.mock.resolve(
             operation,
-            MockPayloadGenerator.generate(operation, {
-              ResourcePresetAvailabilitiesPayload: () => ({ presets: [] }),
-            }),
+            MockPayloadGenerator.generate(operation),
           );
         }
       }
@@ -1136,29 +1163,35 @@ describe('general deployment window', () => {
 
   it('sends one create when the button is pressed twice during a lookup', async () => {
     const user = userEvent.setup();
-    const environment = renderCreate({ holdsPresetLookup: true });
+    login.allowManualImageName = true;
+    const environment = renderCreate({ holdsImageLookup: true });
     await fillCreate(user);
+    await typeImageName(user);
     const create = screen.getByRole('button', { name: 'button.Create' });
     await user.click(create);
     await user.click(create);
-    await answerPresetLookup(environment);
+    await answerImageLookup(environment);
 
     expect(
       operationsNamed(environment, 'GeneralDeploymentModalCreateMutation'),
     ).toHaveLength(1);
+    login.allowManualImageName = false;
   });
 
   it('sends nothing when the screen leaves during a lookup', async () => {
     const user = userEvent.setup();
-    const environment = renderCreate({ holdsPresetLookup: true });
+    login.allowManualImageName = true;
+    const environment = renderCreate({ holdsImageLookup: true });
     await fillCreate(user);
+    await typeImageName(user);
     await user.click(screen.getByRole('button', { name: 'button.Create' }));
     cleanup();
-    await answerPresetLookup(environment);
+    await answerImageLookup(environment);
 
     expect(
       operationsNamed(environment, 'GeneralDeploymentModalCreateMutation'),
     ).toHaveLength(0);
+    login.allowManualImageName = false;
   });
 
   it('does not blame the group name when no group is chosen', async () => {

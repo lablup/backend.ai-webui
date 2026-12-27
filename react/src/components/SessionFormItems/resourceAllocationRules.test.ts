@@ -14,6 +14,7 @@ import {
   applyRule,
   AUTOMATIC_DEFAULT_SHMEM,
   getSupportedAcceleratorTypes,
+  getPresetResourceFields,
   matchesPreset,
   resolveAcceleratorType,
   ResourceValues,
@@ -1199,6 +1200,27 @@ describe('applyRule — data.changed', () => {
     );
     expect(minimum.resource).toMatchObject(gpuImageMinimum);
     expect(applyRule(minimum, dataChanged, ctx)).toEqual({});
+  });
+});
+
+describe('getPresetResourceFields — shared memory', () => {
+  const fields = (shared_memory: string | null) =>
+    getPresetResourceFields({ ...presets[1], shared_memory }, makeCtx());
+
+  it.each([
+    [String(64 * 1024 ** 2), '64m'],
+    [String(GiB), '1g'],
+    [String(GiB + 1), '1024.00000095367431640625m'],
+  ])('fills %s bytes as %s', (bytes, shmem) => {
+    const filled = fields(bytes);
+    expect(filled.resource.shmem).toBe(shmem);
+    expect(filled.enabledAutomaticShmem).toBe(false);
+  });
+
+  it.each(['0', null])('leaves %s to the automatic rule', (shared_memory) => {
+    const filled = fields(shared_memory);
+    expect(filled.resource.shmem).toBe('1g');
+    expect(filled.enabledAutomaticShmem).toBe(true);
   });
 });
 

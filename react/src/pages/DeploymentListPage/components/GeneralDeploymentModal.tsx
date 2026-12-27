@@ -730,7 +730,6 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
           ) {
             presets {
               presetId: id
-              sharedMemory
               resourceSlots {
                 slotName
                 quantity
@@ -779,33 +778,18 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const isPrefilled = (values: FormValues, field: 'mem' | 'shmem') =>
     values.resource[field] === initialValues.resource?.[field];
 
-  /**
-   * The shared memory to send. A preset writes its own as GiB cut to two
-   * decimals (64 MiB reads `0.06g`), which is no whole number of bytes, so a
-   * value that reads as a preset's goes as the preset's bytes.
-   */
-  const resolveShmem = async (values: FormValues) => {
-    // An untouched field sends what the revision had, or nothing.
-    if (source && isPrefilled(values, 'shmem')) return sourceShmem;
+  // An untouched field sends what the revision had, or nothing. Without one, a
+  // manual size is the user's choice even when it equals the initial default.
+  const resolveShmem = (values: FormValues) => {
+    if (
+      source &&
+      isPrefilled(values, 'shmem') &&
+      (sourceShmem || values.enabledAutomaticShmem)
+    ) {
+      return sourceShmem;
+    }
     const { shmem } = values.resource;
-    if (!shmem) return undefined;
-    const answer = await fetchPresets(
-      (project ? values.resourceGroupId : deployment?.resourceGroupId) ?? '',
-    );
-    const matching = (
-      answer?.resourcePresetAvailabilities?.presets ?? []
-    ).filter(
-      (preset) =>
-        preset.sharedMemory &&
-        convertToBinaryUnit(String(preset.sharedMemory), 'g', 2)?.value ===
-          shmem,
-    );
-    const sizes = _.uniq(matching.map((preset) => String(preset.sharedMemory)));
-    const chosen = matching.find(
-      (preset) => preset.presetId === values.allocationPreset,
-    );
-    if (chosen) return String(chosen.sharedMemory);
-    return sizes.length === 1 ? sizes[0] : toSlotQuantity(shmem);
+    return shmem ? toSlotQuantity(shmem) : undefined;
   };
 
   const submit = async (values: FormValues) => {
@@ -894,14 +878,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       memSlot && isPrefilled(values, 'mem')
         ? String(memSlot.quantity)
         : toSlotQuantity(resource.mem);
-    let shmem: string | undefined;
-    try {
-      shmem = await resolveShmem(values);
-    } catch (error) {
-      logger.error('Failed to read the resource presets', error);
-      message.error(t('general.ErrorOccurred'));
-      return;
-    }
+    const shmem = resolveShmem(values);
     // Closed while the lookups ran: nothing is sent.
     if (!isOpenRef.current) return;
     const accelerators = planAccelerators(values);
