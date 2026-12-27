@@ -1228,7 +1228,12 @@ describe('getPresetResourceFields — shared memory', () => {
 describe('getPresetResourceFields — memory', () => {
   const fields = (mem?: string) =>
     getPresetResourceFields(
-      { ...presets[1], resource_slots: mem ? { cpu: '2', mem } : { cpu: '2' } },
+      {
+        ...presets[1],
+        resource_slots: (mem
+          ? { cpu: '2', mem }
+          : { cpu: '2' }) as ResourcePreset['resource_slots'],
+      },
       makeCtx(),
     );
 
