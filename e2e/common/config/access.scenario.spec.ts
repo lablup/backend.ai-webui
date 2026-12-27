@@ -13,9 +13,6 @@ import {
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'crypto';
 
-/** A screen's first render on a cold dev server takes longer than 5 s. */
-const RENDER = { timeout: 30_000 };
-
 const open = (page: import('@playwright/test').Page, path: string) =>
   page.goto(`${webuiEndpoint}${path}`);
 
@@ -31,7 +28,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
 
       await open(page, '/admin/users');
 
-      await expect(forbiddenPageHeading(page)).toBeVisible(RENDER);
+      await expect(forbiddenPageHeading(page)).toBeVisible();
       await expect(page).toHaveURL(/\/admin\/users$/);
       await expect(page.getByRole('table')).toHaveCount(0);
     },
@@ -50,12 +47,12 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       await loginAsUser(page, request);
       // The member can open the project itself.
       await open(page, '/project/default/dashboard');
-      await expect(getSideNavItem(page, 'Sessions')).toBeVisible(RENDER);
+      await expect(getSideNavItem(page, 'Sessions')).toBeVisible();
       await expect(getSideNavItem(page, 'Project Settings')).toHaveCount(0);
 
       await open(page, '/project/default/admin/users');
 
-      await expect(forbiddenPageHeading(page)).toBeVisible(RENDER);
+      await expect(forbiddenPageHeading(page)).toBeVisible();
       await expect(page.getByRole('table')).toHaveCount(0);
     },
   );
@@ -72,11 +69,11 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       await open(page, '/admin/users');
       await expect(
         page.getByRole('table').getByText(userInfo.domainAdmin.email),
-      ).toBeVisible(RENDER);
+      ).toBeVisible();
 
       for (const path of ['/admin/dashboard', '/admin/environment']) {
         await open(page, path);
-        await expect(forbiddenPageHeading(page)).toBeVisible(RENDER);
+        await expect(forbiddenPageHeading(page)).toBeVisible();
         await expect(page.getByRole('table')).toHaveCount(0);
       }
     },
@@ -94,7 +91,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
 
       await open(page, path);
 
-      await expect(notFoundPageHeading(page)).toBeVisible(RENDER);
+      await expect(notFoundPageHeading(page)).toBeVisible();
       await expect(
         page.getByText(
           'Sorry, the page you are looking for could not be found.',
@@ -143,7 +140,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     async ({ page, request }) => {
       await loginAsUser(page, request);
       await open(page, '/error');
-      await expect(notFoundPageHeading(page)).toBeVisible(RENDER);
+      await expect(notFoundPageHeading(page)).toBeVisible();
 
       await page.getByRole('button', { name: /^Go back to the / }).click();
 
@@ -173,7 +170,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
 
       for (const [from, to] of moved) {
         await open(page, from);
-        await expect(page).toHaveURL(to, RENDER);
+        await expect(page).toHaveURL(to);
         // The menu of the new screen is the current one.
         await expect(
           page
@@ -202,11 +199,11 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       await loginAsUser(page, request);
       await open(page, '/project/default/dashboard');
 
-      await expect(getSideNavItem(page, 'Sessions')).toBeEnabled(RENDER);
+      await expect(getSideNavItem(page, 'Sessions')).toBeEnabled();
       await expect(getSideNavItem(page, 'Data')).toBeDisabled();
       await expect(getSideNavItem(page, 'Statistics')).toHaveCount(0);
       await open(page, '/project/default/statistics');
-      await expect(notFoundPageHeading(page)).toBeVisible(RENDER);
+      await expect(notFoundPageHeading(page)).toBeVisible();
     },
   );
 });
