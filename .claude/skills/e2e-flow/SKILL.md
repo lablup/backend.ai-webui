@@ -48,6 +48,14 @@ automation's job.
 
 **Flow change or new flow** (non-interactive: section 4 instead):
 
+**Scenario files** (`*.scenario.spec.ts`, ADR 0071) are the exception to the
+steps below: never port, move or delete their tests. After step 2 says the
+change is intended, edit the broken test in its own file; a flow that only
+scenario tests walk gets no `e2e-agent/` draft, and the PR body says
+`Not added because: updated in <spec>`. A new screen route in
+`react/src/routes.tsx` gets a scenario in such a file, or an entry with a
+reason in `e2e/scenario-exclusions.json` (`e2e/README.md`, Scenarios).
+
 1. Tell the user which flow changed: `<spec path> › <test name>` and the
    concrete step difference (old step → new step). For a new flow, say what
    the user can now do and where it starts.
@@ -83,9 +91,10 @@ path) still runs, in the `user` part on the user server, so never put one
 there. Import `e2e-agent/utils/` by the relative path from the file's folder
 (`../../utils/...` from `<part>/<page>/`).
 
-**A Playwright spec in `e2e/` covers the flow → port it, then delete it**,
-whether or not an `e2e-agent/` test already covers the flow, so the old
-steps never run after the merge. Port the whole spec file, not just the
+**A Playwright spec in `e2e/` other than a scenario file covers the flow →
+port it, then delete it**, whether or not an `e2e-agent/` test already covers
+the flow, so the old steps never run after the merge. Port the whole spec
+file, not just the
 changed test, into one `e2e-agent/<part>/<page>/<same-stem>.e2e.ts` (the
 spec's own `e2e/<part>/<page>/` folders):
 
