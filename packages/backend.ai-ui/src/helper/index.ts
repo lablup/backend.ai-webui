@@ -226,6 +226,31 @@ export function convertToBinaryUnit(
   );
 }
 
+const BINARY_DISPLAY_UNITS = ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'];
+
+/**
+ * A size in the largest binary unit that states it exactly within two decimals,
+ * in bytes when none does. Never rounds, whatever the decimal-places setting.
+ */
+export function formatBinarySizeExactly(size: string | number): {
+  number: string;
+  unit: string;
+} {
+  // A byte string goes to `Big` whole: a float loses digits past 2^53.
+  const bytes = new Big(
+    /^\d+$/.test(String(size))
+      ? size
+      : (convertToBinaryUnit(size, '')?.number ?? 0),
+  );
+  for (let i = BINARY_DISPLAY_UNITS.length - 1; i >= 0 && !bytes.eq(0); i--) {
+    const value = bytes.div(new Big(1024).pow(i + 1));
+    if (value.eq(value.round(2))) {
+      return { number: value.toFixed(), unit: BINARY_DISPLAY_UNITS[i] };
+    }
+  }
+  return { number: bytes.toFixed(), unit: 'BiB' };
+}
+
 /**
  * Converts a size value to a different unit in the decimal-based system.
  *
