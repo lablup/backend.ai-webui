@@ -8,7 +8,7 @@ import type { ResourceGroupDefaultSessionOptionsModalFieldsTestQuery } from '../
 import { BAIApp } from '../../../app-shim';
 import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -74,48 +74,109 @@ const Host = () => {
 };
 
 // A non-batch session profile: the batch fields are never rendered.
+const renderModal = (kernel: Record<string, unknown> = {}) => {
+  const environment = createMockEnvironment();
+  const seen: Array<{ name: string; variables: Record<string, any> }> = [];
+  const resolve = (operation: OperationDescriptor) => {
+    seen.push({
+      name: operation.request.node.params.name,
+      variables: operation.request.variables,
+    });
+    environment.mock.queueOperationResolver((next) => resolve(next));
+    return MockPayloadGenerator.generate(operation, {
+      ResourceGroup: () => ({ name: 'rg-a' }),
+      SessionProfile: () => ({
+        id: 'U2Vzc2lvblByb2ZpbGU6YQ==',
+        entityId: '00000000-0000-0000-0000-0000000000b1',
+        clusterMode: 'SINGLE_NODE',
+      }),
+      SessionProfileKernel: () => ({
+        imageId: null,
+        sharedMemory: null,
+        resources: [{ slotName: 'cpu', quantity: '1' }],
+        startupCommand: null,
+        bootstrapScript: null,
+        batchTimeoutSeconds: null,
+        image: null,
+        ...kernel,
+      }),
+    });
+  };
+  environment.mock.queueOperationResolver(resolve);
+  render(
+    <RelayEnvironmentProvider environment={environment}>
+      <BAIApp>
+        <Suspense fallback={null}>
+          <Host />
+        </Suspense>
+      </BAIApp>
+    </RelayEnvironmentProvider>,
+  );
+  return { seen };
+};
+
+const sentKernel = async (seen: ReturnType<typeof renderModal>['seen']) =>
+  waitFor(() => {
+    const sent = seen.find((operation) => operation.name.endsWith('Mutation'));
+    expect(sent).toBeDefined();
+    return sent!.variables.input.kernel;
+  });
+
+const STORED_SIZES = {
+  sharedMemory: 100000000,
+  resources: [
+    { slotName: 'cpu', quantity: '1' },
+    { slotName: 'mem', quantity: '1077000000' },
+  ],
+};
+
 describe('ResourceGroupDefaultSessionOptionsModal with the real session fields', () => {
   it('sends nothing for the batch box a non-batch profile does not render', async () => {
     const user = userEvent.setup();
-    const environment = createMockEnvironment();
-    const names: string[] = [];
-    const resolve = (operation: OperationDescriptor) => {
-      names.push(operation.request.node.params.name);
-      environment.mock.queueOperationResolver((next) => resolve(next));
-      return MockPayloadGenerator.generate(operation, {
-        ResourceGroup: () => ({ name: 'rg-a' }),
-        SessionProfile: () => ({
-          id: 'U2Vzc2lvblByb2ZpbGU6YQ==',
-          entityId: '00000000-0000-0000-0000-0000000000b1',
-          clusterMode: 'SINGLE_NODE',
-        }),
-        SessionProfileKernel: () => ({
-          imageId: null,
-          sharedMemory: null,
-          resources: [{ slotName: 'cpu', quantity: '1' }],
-          startupCommand: null,
-          bootstrapScript: null,
-          batchTimeoutSeconds: null,
-          image: null,
-        }),
-      });
-    };
-    environment.mock.queueOperationResolver(resolve);
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <BAIApp>
-          <Suspense fallback={null}>
-            <Host />
-          </Suspense>
-        </BAIApp>
-      </RelayEnvironmentProvider>,
-    );
+    const { seen } = renderModal();
 
     await screen.findByRole('spinbutton', { name: /CPU|cpu/i });
     await user.click(screen.getByRole('button', { name: /button.Save/ }));
 
     // Saving an untouched form sends nothing.
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(names.filter((name) => name.endsWith('Mutation'))).toEqual([]);
+    expect(
+      seen.filter((operation) => operation.name.endsWith('Mutation')),
+    ).toEqual([]);
+  });
+
+  it('keeps the stored memory sizes when only the CPU is edited', async () => {
+    const user = userEvent.setup();
+    const { seen } = renderModal(STORED_SIZES);
+
+    const cpu = await screen.findByRole('spinbutton', { name: 'CPU' });
+    await user.clear(cpu);
+    await user.type(cpu, '2');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    const kernel = await sentKernel(seen);
+    expect(kernel.sharedMemory).toBe(100000000);
+    expect(kernel.resources).toEqual([
+      { slotName: 'cpu', quantity: '2' },
+      { slotName: 'mem', quantity: '1077000000' },
+    ]);
+  });
+
+  it('sends the bytes of the memory typed in GiB', async () => {
+    const user = userEvent.setup();
+    const { seen } = renderModal(STORED_SIZES);
+
+    await screen.findByRole('spinbutton', { name: 'CPU' });
+    // CPU, MEM, SHMEM.
+    const mem = screen.getAllByRole('spinbutton')[1];
+    await user.clear(mem);
+    await user.type(mem, '2g');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    const kernel = await sentKernel(seen);
+    expect(kernel.resources).toContainEqual({
+      slotName: 'mem',
+      quantity: '2147483648',
+    });
   });
 });

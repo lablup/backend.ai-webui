@@ -329,7 +329,7 @@ describe('ResourcePresetSettingModal edit contract', () => {
     });
   });
 
-  // The mem field rounds these below the exact shared memory beside it.
+  // Rounded to two decimals, these memory sizes fall below the shared memory.
   it.each([
     ['110000000', '110000000'],
     ['1614907703', '1612760220'],
@@ -374,7 +374,8 @@ describe('ResourcePresetSettingModal edit contract', () => {
       sharedMemory: '110000000',
     });
 
-    const memory = await screen.findByDisplayValue('104.9');
+    // The memory and the shared memory fields hold the same number.
+    const [memory] = await screen.findAllByDisplayValue('104.9041748046875');
     await user.clear(memory);
     await user.type(memory, '100');
     await user.click(screen.getByRole('button', { name: /button.Save/ }));
@@ -388,6 +389,66 @@ describe('ResourcePresetSettingModal edit contract', () => {
           operation.name === 'ResourcePresetSettingModalModifyMutation',
       ),
     ).toBe(false);
+  });
+
+  it('keeps the stored memory when only the CPU is edited', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal({
+      ...EXISTING_PRESET,
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '2' },
+        { slotName: 'mem', quantity: '110000000' },
+      ],
+    });
+
+    const cpu = await screen.findByLabelText('cpu');
+    await user.clear(cpu);
+    await user.type(cpu, '3');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const modify = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      );
+      expect(modify?.variables.input).toEqual({
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '3' },
+          { slotName: 'mem', quantity: '110000000' },
+        ],
+      });
+    });
+  });
+
+  it('sends the bytes of the memory typed in GiB', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal({
+      ...EXISTING_PRESET,
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '2' },
+        { slotName: 'mem', quantity: '110000000' },
+      ],
+    });
+
+    await screen.findByLabelText('resourcePreset.PresetName');
+    const memInput = screen
+      .getByText('mem')
+      .closest('.uic-form-item')!
+      .querySelector('input[role="spinbutton"]')!;
+    await user.clear(memInput);
+    await user.type(memInput, '2g');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const modify = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      );
+      expect(modify?.variables.input.resourceSlots).toContainEqual({
+        slotName: 'mem',
+        quantity: '2147483648',
+      });
+    });
   });
 
   it('moves the preset to another resource group with its own mutation', async () => {

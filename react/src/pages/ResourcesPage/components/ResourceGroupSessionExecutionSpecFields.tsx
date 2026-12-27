@@ -5,6 +5,7 @@
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { formatDuration } from '../../../helper';
+import { toExactSizeInput } from '../../../helper/toExactSizeInput';
 import { useCurrentDomain } from '../../../hooks';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import FormListColumnHeader from './FormListColumnHeader';
@@ -83,13 +84,6 @@ interface KernelExecutionSpecInfo {
   readonly batchTimeoutSeconds: number | null | undefined;
 }
 
-const bytesToSizeNotation = (bytes: number) => {
-  const gib = bytes / 1024 ** 3;
-  return Number.isInteger(gib)
-    ? `${gib}g`
-    : `${Math.round(bytes / 1024 ** 2)}m`;
-};
-
 export const toSessionExecutionSpecFormValue = (
   info: KernelExecutionSpecInfo | null | undefined,
 ): SessionExecutionSpecFormValue => {
@@ -104,7 +98,7 @@ export const toSessionExecutionSpecFormValue = (
   return {
     imageId: info?.imageId ?? null,
     cpu: quantityOf('cpu') ?? null,
-    mem: _.isNil(mem) || _.isNaN(mem) ? null : bytesToSizeNotation(mem),
+    mem: _.isNil(mem) || _.isNaN(mem) ? null : toExactSizeInput(String(mem)),
     resources: _.map(
       _.reject(info?.resources, (entry) =>
         _.includes(['cpu', 'mem'], entry.slotName),
@@ -116,7 +110,7 @@ export const toSessionExecutionSpecFormValue = (
     ),
     shmem: _.isNil(info?.sharedMemory)
       ? null
-      : bytesToSizeNotation(info.sharedMemory),
+      : toExactSizeInput(String(info.sharedMemory)),
     isBatchSession: !(
       _.isNil(info?.batchTimeoutSeconds) && _.isEmpty(info?.startupCommand)
     ),

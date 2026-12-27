@@ -32,13 +32,6 @@ interface ResourceGroupDefaultSessionOptionsPanelContentProps {
   resourceGroupFrgmt: ResourceGroupDefaultSessionOptionsPanelFragment$key;
 }
 
-const bytesToSizeExpr = (bytes: number) => {
-  const gib = bytes / 1024 ** 3;
-  return Number.isInteger(gib)
-    ? `${gib}g`
-    : `${Math.round(bytes / 1024 ** 2)}m`;
-};
-
 const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
   ResourceGroupDefaultSessionOptionsPanelContentProps
 > = ({ resourceGroupFrgmt }) => {
@@ -93,7 +86,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
     MULTI_NODE: t('session.launcher.MultiNode'),
   } as Record<string, string>;
   // Same shape the session drawer feeds `ResourceNumbersOfSession`: slot name
-  // → amount, `mem` in bytes.
+  // → amount, `mem` and `shmem` in bytes.
   const specResource = {
     ..._.fromPairs(
       _.map(kernel?.resources, (entry) => [
@@ -105,7 +98,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
     ),
     ...(_.isNil(kernel?.sharedMemory)
       ? {}
-      : { shmem: bytesToSizeExpr(kernel.sharedMemory) }),
+      : { shmem: String(kernel.sharedMemory) }),
   } as ResourceAllocationFormValue['resource'];
   const handlerOptionsText = _.isEmpty(scheduling?.handlerOptions)
     ? null
