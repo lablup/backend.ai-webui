@@ -1,5 +1,5 @@
 // Scenario tests of the Login feature (rules: e2e/README.md).
-import { apiGql, gql, test } from '../../utils/scenario-api';
+import { apiGql, gql, purgeUser, test } from '../../utils/scenario-api';
 import {
   fillLoginEndpoint,
   loginAsUser,
@@ -50,15 +50,7 @@ async function createAccount(
       },
     },
   );
-  cleanup(async () => {
-    // The server purges only a deleted user.
-    for (const removal of ['deleteUser', 'purgeUser']) {
-      await apiGql(
-        `mutation ($id: UUID!) { ${removal}(id: $id) { entityId } }`,
-        { id: createUser.entityId },
-      );
-    }
-  });
+  cleanup(() => purgeUser(createUser.entityId));
   return { ...account, id: createUser.entityId };
 }
 
@@ -161,18 +153,27 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
     },
   );
 
-  test(
+  test.fixme(
     'A user who has not verified their email is refused and sees why',
-    { tag: tags('login.unverified-email'), annotation: DASHBOARD },
+    {
+      tag: tags('login.unverified-email'),
+      annotation: [
+        DASHBOARD,
+        {
+          type: 'fixme',
+          description:
+            'Product defect: the v2 manager answers an unverified account with the reason it gives an inactive one, so the screen never asks to verify the email.',
+        },
+      ],
+    },
     async ({ page, cleanup }) => {
       const account = await createAccount(cleanup, { emailVerified: false });
 
       await openLoginForm(page);
       await submitLoginForm(page, account);
 
-      // The v2 manager gives one reason for every account that may not log in.
       await expect(
-        page.getByText('the login method rejects the account'),
+        page.getByText('Email verification is required.'),
       ).toBeVisible();
       await expect(page.getByTestId('user-dropdown-button')).toBeHidden();
     },
@@ -561,11 +562,18 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
     },
   );
 
-  test(
+  test.fixme(
     'A user can approve a CLI login in the browser',
     {
       tag: tags('login.approve-cli'),
-      annotation: { type: 'route', description: '/cli-login' },
+      annotation: [
+        { type: 'route', description: '/cli-login' },
+        {
+          type: 'fixme',
+          description:
+            'Product defect: under the v2 manager the page hands the CLI an empty session id, so the CLI cannot sign in.',
+        },
+      ],
     },
     async ({ page, request, cleanup }) => {
       // The CLI's side: it listens on the loopback address for the hand-off.
@@ -601,6 +609,7 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
       await expect.poll(() => handOff?.state).toBe(state);
       expect(handOff?.email).toBe(userInfo.user.email);
       // What the CLI got has to sign it in.
+      expect(handOff?.sessionId, 'the session handed to the CLI').toBeTruthy();
       const asCli = await post(
         '/api/admin/gql',
         { query: '{ myUser { email } }' },

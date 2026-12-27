@@ -127,6 +127,15 @@ export async function apiGql<T>(
   return body.data as T;
 }
 
+/** Removes a user a test made: the server purges only a deleted one. */
+export async function purgeUser(id: string): Promise<void> {
+  for (const removal of ['deleteUser', 'purgeUser']) {
+    await apiGql(`mutation ($id: UUID!) { ${removal}(id: $id) { entityId } }`, {
+      id,
+    });
+  }
+}
+
 /**
  * `test` with `cleanup`: register the removal of a resource right after it is
  * made. The removals run newest first once the test ends, also when it failed

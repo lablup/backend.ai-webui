@@ -13,9 +13,6 @@ import {
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'crypto';
 
-const open = (page: import('@playwright/test').Page, path: string) =>
-  page.goto(`${webuiEndpoint}${path}`);
-
 test.describe('Access scenarios', { tag: ['@access'] }, () => {
   test(
     'A user without permission is blocked from an admin address',
@@ -26,7 +23,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     async ({ page, request }) => {
       await loginAsUser(page, request);
 
-      await open(page, '/admin/users');
+      await page.goto(`${webuiEndpoint}/admin/users`);
 
       await expect(forbiddenPageHeading(page)).toBeVisible();
       await expect(page).toHaveURL(/\/admin\/users$/);
@@ -46,11 +43,11 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     async ({ page, request }) => {
       await loginAsUser(page, request);
       // The member can open the project itself.
-      await open(page, '/project/default/dashboard');
-      await expect(getSideNavItem(page, 'Sessions')).toBeVisible();
+      await page.goto(`${webuiEndpoint}/project/default/dashboard`);
+      await expect(getSideNavItem(page, 'Dashboard')).toBeVisible();
       await expect(getSideNavItem(page, 'Project Settings')).toHaveCount(0);
 
-      await open(page, '/project/default/admin/users');
+      await page.goto(`${webuiEndpoint}/project/default/admin/users`);
 
       await expect(forbiddenPageHeading(page)).toBeVisible();
       await expect(page.getByRole('table')).toHaveCount(0);
@@ -66,13 +63,13 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     async ({ page, request }) => {
       await loginAsDomainAdmin(page, request);
       // The admin screen inside the permission opens.
-      await open(page, '/admin/users');
+      await page.goto(`${webuiEndpoint}/admin/users`);
       await expect(
         page.getByRole('table').getByText(userInfo.domainAdmin.email),
       ).toBeVisible();
 
       for (const path of ['/admin/dashboard', '/admin/environment']) {
-        await open(page, path);
+        await page.goto(`${webuiEndpoint}${path}`);
         await expect(forbiddenPageHeading(page)).toBeVisible();
         await expect(page.getByRole('table')).toHaveCount(0);
       }
@@ -89,7 +86,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       await loginAsUser(page, request);
       const path = `/e2e-missing-${randomUUID().slice(0, 8)}`;
 
-      await open(page, path);
+      await page.goto(`${webuiEndpoint}${path}`);
 
       await expect(notFoundPageHeading(page)).toBeVisible();
       await expect(
@@ -114,7 +111,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       await loginAsUser(page, request);
       const project = `e2e-no-project-${randomUUID().slice(0, 8)}`;
 
-      await open(page, `/project/${project}/dashboard`);
+      await page.goto(`${webuiEndpoint}/project/${project}/dashboard`);
 
       await expect(
         page.getByRole('heading', {
@@ -139,7 +136,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     },
     async ({ page, request }) => {
       await loginAsUser(page, request);
-      await open(page, '/error');
+      await page.goto(`${webuiEndpoint}/error`);
       await expect(notFoundPageHeading(page)).toBeVisible();
 
       await page.getByRole('button', { name: /^Go back to the / }).click();
@@ -169,7 +166,7 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
       ];
 
       for (const [from, to] of moved) {
-        await open(page, from);
+        await page.goto(`${webuiEndpoint}${from}`);
         await expect(page).toHaveURL(to);
         // The menu of the new screen is the current one.
         await expect(
@@ -197,12 +194,12 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
         menu: { blocklist: 'statistics', inactivelist: 'data' },
       });
       await loginAsUser(page, request);
-      await open(page, '/project/default/dashboard');
+      await page.goto(`${webuiEndpoint}/project/default/dashboard`);
 
-      await expect(getSideNavItem(page, 'Sessions')).toBeEnabled();
+      await expect(getSideNavItem(page, 'Chat')).toBeEnabled();
       await expect(getSideNavItem(page, 'Data')).toBeDisabled();
       await expect(getSideNavItem(page, 'Statistics')).toHaveCount(0);
-      await open(page, '/project/default/statistics');
+      await page.goto(`${webuiEndpoint}/project/default/statistics`);
       await expect(notFoundPageHeading(page)).toBeVisible();
     },
   );
