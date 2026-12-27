@@ -5,7 +5,6 @@
 import type { AllocationHistoryStatisticsQuery } from '../../../__generated__/AllocationHistoryStatisticsQuery.graphql';
 import type { AllocationHistoryStatisticsSessionsQuery } from '../../../__generated__/AllocationHistoryStatisticsSessionsQuery.graphql';
 import { withinWindow } from '../../../components/DashboardPanels/timeRange';
-import { SizeUnit, convertToBinaryUnit } from '../../../helper';
 import {
   useCurrentScope,
   useResourceGroupsForCurrentProject,
@@ -20,6 +19,8 @@ import {
   BAIFlex,
   BAIQuestionIconWithTooltip,
   formatNumber,
+  SizeUnit,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';

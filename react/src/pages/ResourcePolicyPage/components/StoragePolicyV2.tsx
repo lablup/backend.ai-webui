@@ -10,7 +10,6 @@ import type {
 import { App } from '../../../app-shim';
 import {
   convertFirstV2OrderByToString,
-  convertToDecimalUnit,
   convertToV2OrderBy,
 } from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
@@ -31,6 +30,7 @@ import {
   type BAIStoragePolicyV2TableProps,
   filterOutNullAndUndefined,
   useFetchKey,
+  convertToDecimalUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';

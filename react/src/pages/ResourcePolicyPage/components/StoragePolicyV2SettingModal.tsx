@@ -15,7 +15,6 @@ import {
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import { GBToBytes, bytesToGB } from '../../../helper';
 import { PERMISSION_DISPLAY_MAP } from '../../../helper/storageHostPermission';
 import FormItemWithUnlimited from './FormItemWithUnlimited';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -29,6 +28,8 @@ import {
   BAITextInput,
   buildUpdateInput,
   SIGNED_32BIT_MAX_INT,
+  GBToBytes,
+  bytesToGB,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef } from 'react';

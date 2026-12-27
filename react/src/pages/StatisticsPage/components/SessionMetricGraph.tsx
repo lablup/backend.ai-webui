@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionMetricGraphQuery } from '../../../__generated__/SessionMetricGraphQuery.graphql';
-import { convertToBinaryUnit, convertToDecimalUnit } from '../../../helper';
 import { getErrorCode } from '../../../helper/forbiddenError';
 import {
   addLabelMatchers,
@@ -22,6 +21,8 @@ import {
   BAISkeleton,
   cssLengthToPx,
   formatNumber,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';

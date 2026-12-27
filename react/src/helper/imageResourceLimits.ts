@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { compareNumberWithUnits, convertToBinaryUnit } from './index';
+import { compareNumberWithUnits, convertToBinaryUnit } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 const MIN_LABEL_PREFIX = 'ai.backend.resource.min.';

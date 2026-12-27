@@ -8,7 +8,7 @@
  * with snake_case keys. These helpers read them into the shapes the screens
  * use and write the form values back.
  */
-import { convertToBinaryUnit } from './index';
+import { convertToBinaryUnit } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
