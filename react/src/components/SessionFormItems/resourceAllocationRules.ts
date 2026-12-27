@@ -260,7 +260,7 @@ export const acceleratorTypeErrorTarget = (
     : undefined;
 };
 
-/** What selecting `preset` writes: its slots the group has, the memory in `g`, plus the shmem rule. */
+/** What selecting `preset` writes: its slots the group has, sizes in their exact amount, plus the shmem rule. */
 export const getPresetResourceFields = (
   preset: ResourcePreset,
   ctx: RuleContext,
@@ -274,7 +274,7 @@ export const getPresetResourceFields = (
     ctx.acceleratorSlotsInRG,
     (name) => acceleratorSlots[name] !== undefined,
   );
-  const mem = convertToBinaryUnit(slots.mem || 0, 'g', 2)?.value;
+  const mem = toExactSizeInput(slots.mem || '0');
   const hasPresetShmem =
     !!preset.shared_memory && Number(preset.shared_memory) > 0;
   const resource: ResourceFields = {
@@ -282,11 +282,7 @@ export const getPresetResourceFields = (
     mem,
     shmem: hasPresetShmem
       ? toExactSizeInput(preset.shared_memory as string)
-      : getAutomaticShmem(
-          mem || '0g',
-          ctx.imageMinMem,
-          ctx.resourceLimits.shmem?.max,
-        ),
+      : getAutomaticShmem(mem, ctx.imageMinMem, ctx.resourceLimits.shmem?.max),
     accelerator: acceleratorType
       ? Number(acceleratorSlots[acceleratorType] || 0)
       : 0,
