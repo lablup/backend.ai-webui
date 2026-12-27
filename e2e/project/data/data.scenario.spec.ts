@@ -24,7 +24,7 @@ const ROUTE = { type: 'route', description: '/project/:projectName/data' };
 const PAGE_LOAD = { timeout: 30_000 };
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
-type Folder = { id: string; name: string };
+type Folder = { id: string; name: string; volumeName: string };
 
 const uniqueName = (label: string) =>
   `e2e-scn-${label}-${Date.now().toString(36)}${Math.random()
@@ -112,7 +112,7 @@ async function purgeFolders(name: string) {
   }
 }
 
-/** A folder of the everyday user, in the personal project unless told. */
+/** A folder in the everyday user's personal project. */
 async function createFolder(
   cleanup: Cleanup,
   {
@@ -123,13 +123,17 @@ async function createFolder(
   const { myStorageVolumePermissions } = await apiGql<{
     myStorageVolumePermissions: {
       storageVolumeId: string;
+      name: string;
       permissions: string[];
     }[];
   }>(
-    `{ myStorageVolumePermissions { storageVolumeId permissions } }`,
+    `{ myStorageVolumePermissions { storageVolumeId name permissions } }`,
     {},
     userInfo.user,
   );
+  const volume = myStorageVolumePermissions.find((v) =>
+    v.permissions.includes('CREATE'),
+  )!;
   cleanup(() => purgeFolders(name));
   const { createVFolder } = await apiGql<{
     createVFolder: { entityId: string };
@@ -141,16 +145,14 @@ async function createFolder(
       input: {
         name,
         usageMode,
-        storageVolumeId: myStorageVolumePermissions.find((v) =>
-          v.permissions.includes('CREATE'),
-        )?.storageVolumeId,
+        storageVolumeId: volume.storageVolumeId,
         defaultMountPermission: 'READ_ONLY',
       },
     },
     userInfo.user,
   );
   await serverFolder(name);
-  return { id: createVFolder.entityId, name };
+  return { id: createVFolder.entityId, name, volumeName: volume.name };
 }
 
 /** Offers the folder to the second account; returns the share ID. */
@@ -270,8 +272,8 @@ async function editLabels(explorer: Locator) {
   await button.click();
 }
 
-/** Creates a folder through the window of the data page. */
-async function createOnScreen(page: Page, name: string) {
+/** Opens the create window and types the name; the caller submits. */
+async function fillCreateFolderWindow(page: Page, name: string) {
   await page.getByRole('button', { name: 'Create Folder' }).click();
   const dialog = page
     .getByRole('dialog')
@@ -290,7 +292,7 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
       cleanup(() => purgeFolders(name));
       await navigateTo(page, dataPage(account.shared.name, name));
 
-      const dialog = await createOnScreen(page, name);
+      const dialog = await fillCreateFolderWindow(page, name);
       await dialog.getByTestId('create-folder-button').click();
       // Members of the project see the folder, so the user confirms.
       await page
@@ -314,7 +316,7 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
       cleanup(() => purgeFolders(name));
       await navigateTo(page, dataPage(account.personal.name, name));
 
-      const dialog = await createOnScreen(page, name);
+      const dialog = await fillCreateFolderWindow(page, name);
       await dialog.getByTestId('create-folder-button').click();
 
       await expect(getVFolderRow(page, name)).toContainText('READY');
@@ -335,7 +337,7 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
       cleanup(() => purgeFolders(name));
       await navigateTo(page, dataPage(account.personal.name, name));
 
-      const dialog = await createOnScreen(page, name);
+      const dialog = await fillCreateFolderWindow(page, name);
       await dialog.getByRole('switch', { name: 'Auto-mount settings' }).check();
       await dialog
         .getByRole('textbox', { name: 'Mount path' })
@@ -746,6 +748,22 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
     },
   );
 
+  test.fixme(
+    'A user can share a folder with a project',
+    {
+      tag: ['@scenario', '@sc:data.share-project'],
+      annotation: [
+        { type: 'route', description: '/project/:projectName/data' },
+        {
+          type: 'fixme',
+          description:
+            'Cannot run: The v2 folder list does not show project shared folders.',
+        },
+      ],
+    },
+    async () => {},
+  );
+
   test(
     'A user can move a folder to the trash and restore it',
     { tag: ['@scenario', '@sc:data.trash-restore'], annotation: ROUTE },
@@ -819,7 +837,7 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
       await expect(explorer).toContainText('READY');
       await expect(explorer).toContainText('General');
       await expect(explorer).toContainText(account.email);
-      await expect(explorer).toContainText('local');
+      await expect(explorer).toContainText(folder.volumeName);
 
       const { scopedAuditLogs } = await apiGql<{
         scopedAuditLogs: { totalCount: number };
@@ -842,9 +860,38 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
       ).toBeVisible();
     },
   );
+  test.fixme(
+    'A user can create a directory and a file in a folder',
+    {
+      tag: ['@scenario', '@sc:data.create-file'],
+      annotation: [
+        { type: 'route', description: '/project/:projectName/data' },
+        {
+          type: 'fixme',
+          description: 'Cannot run: File operations are turned off on v2.',
+        },
+      ],
+    },
+    async () => {},
+  );
+
+  test.fixme(
+    'A user can upload a file',
+    {
+      tag: ['@scenario', '@sc:data.upload-file'],
+      annotation: [
+        { type: 'route', description: '/project/:projectName/data' },
+        {
+          type: 'fixme',
+          description: 'Cannot run: File operations are turned off on v2.',
+        },
+      ],
+    },
+    async () => {},
+  );
 });
 
-/** The auto mounts of a folder, as the superadmin reads them. */
+/** The auto mounts of a folder, as its owner reads them. */
 async function autoMountsOf(folderId: string) {
   const { vfolder } = await apiGql<{
     vfolder: {
