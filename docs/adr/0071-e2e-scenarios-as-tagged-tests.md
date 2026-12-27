@@ -24,11 +24,11 @@ flowchart LR
   exclusions["scenario-exclusions.json"]
   list["e2e:scenarios list"]
   check["e2e:scenarios check"]
-  specs --> runner
-  runner --> list
-  runner --> check
-  routes --> check
-  exclusions --> check
+  specs -->|"tags"| runner
+  runner -->|"test list"| list
+  runner -->|"test list"| check
+  routes -->|"screen routes"| check
+  exclusions -->|"exclusions"| check
 ```
 
 ## Decision
@@ -64,7 +64,7 @@ flowchart LR
 ## Sources
 
 - #11969 (epic), 2026-12-28.
-- Related: `e2e/README.md`, `scripts/e2e-scenarios/index.mjs`.
+- Related: [ADR 0003](0003-committed-search-index-artifact.md) (the search index build), `e2e/README.md`, `scripts/e2e-scenarios/index.mjs`.
 
 ## Glossary
 

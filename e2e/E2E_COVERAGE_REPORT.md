@@ -5,6 +5,8 @@
 > **E2E Root:** [`e2e/`](.)
 >
 > **Note:** Feature counts and coverage status may contain inaccuracies or omissions. If you find discrepancies, please update accordingly.
+>
+> **Scenarios:** `*.scenario.spec.ts` tests are not copied into these tables; `pnpm run e2e:scenarios list` shows their state.
 
 ---
 

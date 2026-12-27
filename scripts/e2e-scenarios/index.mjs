@@ -60,10 +60,10 @@ export function fromPlaywright(report) {
       const annotations = spec.tests[0]?.annotations ?? [];
       const of = (type) => annotations.filter((a) => a.type === type);
       const fixme = of("fixme");
-      // A conditional `test.skip(cond, reason)` carries a reason; a bare
-      // `test.skip(title)` never runs, so it counts as pending without one.
-      const skipped =
-        of("skip").length > 0 && !of("skip").some((a) => a.description);
+      // A bare `skip` is what `test.skip(title)` and a skipped group leave, so
+      // the test never runs; a conditional `test.skip(cond, reason)` carries
+      // only its reason.
+      const skipped = of("skip").some((a) => !a.description);
       tests.push({
         file: `e2e/${spec.file}`,
         line: spec.line,
@@ -73,7 +73,9 @@ export function fromPlaywright(report) {
           .map((a) => a.description ?? "")
           .filter(Boolean),
         pending: fixme.length > 0 || skipped,
-        reason: fixme.find((a) => a.description)?.description,
+        reason: [...fixme, ...(skipped ? of("skip") : [])].find(
+          (a) => a.description,
+        )?.description,
       });
     }
     for (const child of suite.suites ?? []) visit(child);
@@ -88,7 +90,7 @@ const scenarioNames = (test) =>
 const unique = (values) => [...new Set(values)];
 
 /** Scenarios sorted by name; tests of one name are merged into one entry. */
-export function groupScenarios(tests) {
+export function groupScenarios(tests, normalize = (r) => r) {
   const byName = new Map();
   for (const test of tests.filter((t) => SCENARIO_FILE_RE.test(t.file)))
     for (const name of unique(scenarioNames(test))) {
@@ -111,7 +113,7 @@ export function groupScenarios(tests) {
     return {
       name,
       description: unique(group.map((t) => t.title)).join("; "),
-      routes: unique(group.flatMap((t) => t.routes)).sort(),
+      routes: unique(group.flatMap((t) => t.routes).map(normalize)).sort(),
       tests: group.map(({ file, line }) => ({ file, line })),
       status,
       ...(status === "pending" && {
@@ -169,7 +171,9 @@ export function findProblems(tests, routes, exclusions, normalize = (r) => r) {
       problems.push(`pending: "${name}" also has a test that runs`);
 
   const excluded = new Set();
-  for (const { route, reason } of exclusions) {
+  for (const entry of exclusions) {
+    const { reason } = entry;
+    const route = normalize(entry.route);
     excluded.add(route);
     if (!reason?.trim()) problems.push(`exclusion: "${route}" has no reason`);
     if (!known.has(route))
@@ -230,9 +234,12 @@ function collectTests() {
   return fromPlaywright(JSON.parse(run.stdout));
 }
 
+const routeHelpers = () => import("../../react/scripts/build-search-index.mjs");
+
 async function main([command, ...flags]) {
   if (command === "list") {
-    const scenarios = groupScenarios(collectTests());
+    const { stripOptionalParams } = await routeHelpers();
+    const scenarios = groupScenarios(collectTests(), stripOptionalParams);
     console.log(
       flags.includes("--json")
         ? JSON.stringify(scenarios, null, 2)
@@ -241,8 +248,7 @@ async function main([command, ...flags]) {
     return 0;
   }
   if (command === "check") {
-    const { parseRoutes, stripOptionalParams } =
-      await import("../../react/scripts/build-search-index.mjs");
+    const { parseRoutes, stripOptionalParams } = await routeHelpers();
     const routeObjects = [];
     parseRoutes({ onRoute: (route) => routeObjects.push(route) });
     const problems = findProblems(

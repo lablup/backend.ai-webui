@@ -68,13 +68,18 @@ test in a scenario file is a scenario, and no test outside one carries the tags.
 
 - **Tags**: `@scenario` and `@sc:<feature>.<action>`, plus `@mock` when server
   answers are mocked. Mock only what the server cannot be put into.
-- **Name**: lowercase letters, digits and `-`, as `<feature>.<action>`. A name
-  never changes once used. Actions: `create`, `edit`, `delete` (reversible
-  delete or terminate), `purge` (permanent delete), `list` (find), `view`.
-  Create, edit and delete are separate scenarios; deactivate and reactivate are
-  one. Roles that differ are separate scenarios, told apart by folder (`@user`
-  means the user management feature, not a role). A test that walks several
-  scenarios carries one `sc:` tag for each.
+- **Name**: `<feature>.<action>` in lowercase letters, digits and `-`, one of a
+  kind across all files; a name never changes once used. A role shows in the
+  feature prefix (`session.*`, `project-session.*`, `admin-session.*`), not only
+  in the folder (`@user` means the user management feature, not a role).
+- **Action**: usually `create`, `edit`, `delete` (reversible removal), `purge`
+  (permanent removal), `list` (find) or `view`; the list is not closed. Use the
+  word of the screen where it is clear (`terminate`, `rename`, `deactivate`),
+  put a detail after it (`view-allocation`), and name a case that is not an
+  action by the case (`login.wrong-password`, `access.not-found`).
+- **Split**: create, edit and delete are separate scenarios; deactivate and
+  reactivate are one. Roles that differ are separate scenarios. A test that
+  walks several scenarios carries one `sc:` tag for each.
 - **Route**: an annotation with at least one route, the full path as
   `react/src/routes.tsx` declares it (an optional param may be left out). A
   screen without a route (a modal, the header) names the route that opens it.
@@ -83,11 +88,18 @@ test in a scenario file is a scenario, and no test outside one carries the tags.
   may be empty.
 - **Not scenarios**: details such as sorting, pagination or input validation;
   they stay in the other specs.
-- **Data**: a test prepares what it needs through the API and cleans it up,
-  and checks what the server's data puts on screen, not only that a tab or a
-  title is there.
+- **Data**: a test prepares what it needs through the API and cleans it up
+  (`.claude/rules/e2e-admin-prep-via-api.md`), and checks what the server's data
+  puts on screen, not only that a tab or a title is there.
+- **API**: `e2e/utils/scenario-api.ts`. `gql(page, …)` asks as the account signed
+  in on the page, `apiGql(…)` as the superadmin (or a given account) without the
+  page, and its `test` has a `cleanup` fixture: register the removal as soon as
+  a resource is made. `e2e/utils/admin-api.ts` is not for v2: it calls
+  `/server/login` and `/func/admin/gql`, which the v2 manager does not serve.
 
 ```ts
+import { apiGql, test } from '../../utils/scenario-api';
+
 const ROUTE = {
   type: 'route',
   description: '/project/:projectName/statistics',
@@ -96,8 +108,11 @@ const ROUTE = {
 test(
   'Admin can view the resource allocation history',
   { tag: ['@scenario', '@sc:statistics.view-allocation'], annotation: ROUTE },
-  async ({ page, request }) => {
-    // prepare through the API, act, expect, clean up
+  async ({ page, request, cleanup }) => {
+    await loginAsAdmin(page, request);
+    const { createSession } = await apiGql<…>(CREATE_SESSION, { input });
+    cleanup(() => apiGql(TERMINATE, { id: createSession.entityId }));
+    // act on the page and expect
   },
 );
 
