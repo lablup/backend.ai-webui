@@ -236,6 +236,30 @@ describe('convertDecimalSizeUnit', () => {
   });
 });
 
+describe('size unit notation', () => {
+  test.each(['64mib', '64mb', '64MiB', '64mi', '64 MB'])(
+    'reads %s as 64m',
+    (input) => {
+      expect(convertToBinaryUnit(input, '')).toEqual(
+        convertToBinaryUnit('64m', ''),
+      );
+    },
+  );
+
+  test.each(['64b', '64B'])('reads %s as bytes', (input) => {
+    expect(convertToBinaryUnit(input, '')?.number).toBe(64);
+  });
+
+  test.each(['64%', 'abc', '64mm', '64bb', '64bi'])(
+    'still rejects %s',
+    (input) => {
+      expect(() => convertToBinaryUnit(input, '')).toThrow(
+        'Invalid size format',
+      );
+    },
+  );
+});
+
 describe('toFixedFloorWithoutTrailingZeros', () => {
   it('should return the number with trailing zeros', () => {
     expect(toFixedFloorWithoutTrailingZeros(1.1, 2)).toEqual('1.1');

@@ -126,7 +126,10 @@ export function convertUnitValue(
   // display units
   const sizes = ['', 'k', 'm', 'g', 't', 'p', 'e'];
   const [sizeValue, sizeUnit] = parseValueWithUnit(inputValue);
-  const sizeIndex = sizeUnit ? sizes.indexOf(sizeUnit.toLowerCase()) : 0;
+  // As the manager's `ParseSize`: a trailing `b`, then an `i`, is optional.
+  const sizeIndex = sizes.indexOf(
+    sizeUnit?.toLowerCase().replace(/b$/, '').replace(/i$/, '') ?? '',
+  );
   if (sizeIndex === -1 || isNaN(sizeValue)) {
     throw new Error('Invalid size format,' + inputValue);
   }
