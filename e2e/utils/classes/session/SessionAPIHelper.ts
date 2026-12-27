@@ -81,8 +81,8 @@ export class SessionAPIHelper {
 
         const [lang, architecture] = defaultImage.split('@');
 
-        // createIfNotExists adds no project, so name it the way the app does
-        // (useStartSession): the current project and the login domain.
+        // createIfNotExists adds no project. Name it with the login domain, which
+        // e2e projects share; the app sends `project_id` (useStartSession).
         const projectName = client.current_group;
         const domainName = client._config?.domainName;
         if (!projectName) {
