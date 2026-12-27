@@ -228,17 +228,52 @@ describe('BAIDynamicUnitInputNumber — clamping', () => {
     fireEvent.blur(field(), { target: { value: '4' } });
     expect(onValue).not.toHaveBeenCalled();
   });
+});
 
-  it('still rounds to `roundStep` on blur', () => {
+describe('BAIDynamicUnitInputNumber — rounding to `roundStep` on blur', () => {
+  const renderField = (initial: string) => {
     const onValue = vi.fn();
     render(
       <Harness
-        initial="4.03g"
+        initial={initial}
         onValue={onValue}
         props={{ min: '0g', max: '8g', roundStep: 0.05 }}
       />,
     );
-    fireEvent.blur(field(), { target: { value: '4.03' } });
-    expect(onValue).toHaveBeenCalledWith('4.05g');
+    return onValue;
+  };
+
+  it('leaves a value the user did not edit as it is', () => {
+    const onValue = renderField('1027.10723876953125m');
+    fireEvent.focus(field());
+    fireEvent.blur(field());
+    expect(onValue).not.toHaveBeenCalled();
+    expect(field()).toHaveValue('1027.1072387695312');
+  });
+
+  it('rounds a typed number', () => {
+    const onValue = renderField('4g');
+    fireEvent.focus(field());
+    fireEvent.change(field(), { target: { value: '4.03' } });
+    fireEvent.blur(field());
+    expect(onValue).toHaveBeenLastCalledWith('4.05g');
+  });
+
+  it('rounds after the unit was typed', () => {
+    const onValue = renderField('4.03m');
+    fireEvent.focus(field());
+    fireEvent.keyDown(field(), { key: 'g' });
+    fireEvent.blur(field());
+    expect(onValue).toHaveBeenLastCalledWith('4.05g');
+  });
+
+  it('forgets an edit once the field is entered again', () => {
+    const onValue = renderField('4.03m');
+    fireEvent.focus(field());
+    fireEvent.keyDown(field(), { key: 'g' });
+    fireEvent.focus(field());
+    onValue.mockClear();
+    fireEvent.blur(field());
+    expect(onValue).not.toHaveBeenCalled();
   });
 });

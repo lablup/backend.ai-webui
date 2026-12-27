@@ -26,7 +26,7 @@ import {
   type StepDirection,
 } from '@lablup/ui-common/components/StepNumberInput';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
 /** antd `SizeType` -> Astryx's control size scale. */
@@ -97,9 +97,13 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   width,
   style,
   className,
+  onFocus,
   ...restProps
 }) => {
   const { t } = useBAIi18n();
+  // Only what the user changed is snapped to `roundStep`; a filled value
+  // stays exact when the field is just entered and left.
+  const isEditedRef = useRef(false);
   const [value, setValue] = useControllableValue<string | null | undefined>(
     restProps,
     {
@@ -128,6 +132,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   )?.number;
 
   const handleStep = (direction: StepDirection) => {
+    isEditedRef.current = true;
     const numValueNotNull = _.isNil(numValue) ? 0 : numValue;
     const nextIndex = getNextStepIndex(
       dynamicSteps,
@@ -191,11 +196,13 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
           : Infinity,
       );
       if (clamped !== numValue) {
+        isEditedRef.current = true;
         committed = clamped;
         setValue(`${clamped}${unit}`);
       }
     }
 
+    if (!isEditedRef.current) return;
     if (!_.isNumber(roundStep) || roundStep <= 0) return;
     const nextRoundedNumValue =
       Math.round((committed ?? 0) / roundStep) * roundStep;
@@ -239,6 +246,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     if (!typedUnit) return;
     event.preventDefault();
     if (typedUnit !== unit) {
+      isEditedRef.current = true;
       setValue(`${numValue ?? 0}${typedUnit}`);
     }
   };
@@ -259,9 +267,14 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
         {..._.omit(restProps, ['value', 'onChange', 'defaultValue'])}
         aria-label={accessibleLabel}
         value={numValue}
-        onChange={(next: number | null) =>
-          setValue(_.isNil(next) ? undefined : `${next}${unit}`)
-        }
+        onChange={(next: number | null) => {
+          isEditedRef.current = true;
+          setValue(_.isNil(next) ? undefined : `${next}${unit}`);
+        }}
+        onFocus={(event: React.FocusEvent<HTMLInputElement>) => {
+          isEditedRef.current = false;
+          onFocus?.(event);
+        }}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         // TODO: when min and max carry different units they should be

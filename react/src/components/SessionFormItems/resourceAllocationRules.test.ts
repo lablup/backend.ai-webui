@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../../__test__/matchMedia.mock.js';
+import { toSlotQuantity } from '../../helper/deploymentRevisionJson';
 import { ResourcePreset } from '../../hooks/useResourceLimitAndRemaining';
 import { Image } from '../ImageEnvironmentSelectFormItems';
 import {
@@ -1221,6 +1222,37 @@ describe('getPresetResourceFields — shared memory', () => {
     const filled = fields(shared_memory);
     expect(filled.resource.shmem).toBe('1g');
     expect(filled.enabledAutomaticShmem).toBe(true);
+  });
+});
+
+describe('getPresetResourceFields — memory', () => {
+  const fields = (mem?: string) =>
+    getPresetResourceFields(
+      { ...presets[1], resource_slots: mem ? { cpu: '2', mem } : { cpu: '2' } },
+      makeCtx(),
+    );
+
+  it.each([
+    [String(4 * GiB), '4g'],
+    [String(GiB / 2), '0.5g'],
+    ['1077000000', '1027.10723876953125m'],
+    ['100000000', '95.367431640625m'],
+    ['110000000', '104.9041748046875m'],
+    [String(GiB + 1), '1024.00000095367431640625m'],
+    [undefined, '0g'],
+  ])('fills %s bytes as %s', (bytes, mem) => {
+    expect(fields(bytes).resource.mem).toBe(mem);
+  });
+
+  it.each([
+    '1077000000',
+    '100000000',
+    '110000000',
+    String(GiB + 1),
+    '1234567891',
+  ])('sends %s bytes back as the same number', (bytes) => {
+    const { resource } = fields(bytes);
+    expect(toSlotQuantity(resource.mem as string)).toBe(bytes);
   });
 });
 

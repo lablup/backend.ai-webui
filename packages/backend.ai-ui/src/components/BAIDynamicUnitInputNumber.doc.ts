@@ -98,7 +98,7 @@ export const docs = {
       name: 'roundStep',
       type: 'number',
       description:
-        'Rounds the committed number to the nearest multiple of this on blur, keeping the decimal places the step itself declares. Skipped when rounding would cross `min` or `max`.',
+        'Rounds a number or unit the user edited to the nearest multiple of this on blur, keeping the decimal places the step itself declares. A field entered and left unedited keeps its value. Skipped when rounding would cross `min` or `max`.',
     },
     {
       name: 'defaultUnit',

@@ -4,6 +4,7 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import { Form } from '../../form-engine';
+import { toSlotQuantity } from '../../helper/deploymentRevisionJson';
 import type { Image } from '../ImageEnvironmentSelectFormItems';
 import ResourceAllocationFormItems, {
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
@@ -183,8 +184,16 @@ const renderRestored = ({
   withTpField = false,
   initialTp = '1',
   assignable = UNLIMITED_ASSIGNABLE,
+  sharedMemory = null,
+  resourceSlots = [
+    { slotName: 'cpu', quantity: '1' },
+    { slotName: 'mem', quantity: '1073741824' },
+    { slotName: 'cuda.device', quantity: '1' },
+  ],
 }: {
   assignable?: typeof UNLIMITED_ASSIGNABLE;
+  sharedMemory?: string | null;
+  resourceSlots?: Array<{ slotName: string; quantity: string }>;
   label: string | null;
   image: Image;
   enableResourcePresets?: boolean;
@@ -209,12 +218,8 @@ const renderRestored = ({
               name: 'cuda-preset',
               resourceGroupId: null,
               available: true,
-              sharedMemory: null,
-              resourceSlots: [
-                { slotName: 'cpu', quantity: '1' },
-                { slotName: 'mem', quantity: '1073741824' },
-                { slotName: 'cuda.device', quantity: '1' },
-              ],
+              sharedMemory,
+              resourceSlots,
             },
           ],
         }),
@@ -492,5 +497,92 @@ describe('CPU limit', () => {
     await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('3.33'));
     expect(screen.getAllByText('3.33').length).toBeGreaterThan(0);
     expect(screen.queryByText('3.336666')).toBeNull();
+  });
+});
+
+describe('a preset whose memory and shared memory are close', () => {
+  const SHMEM_ERROR = 'resourcePreset.SHMEMShouldBeSmallerThanMemory';
+
+  const selectPreset = async (mem: string, sharedMemory: string | null) => {
+    allowCustomResourceAllocation = true;
+    const form = renderRestored({
+      label: 'auto-select',
+      // Its minimum stays below the preset's memory, so no limit is in play.
+      image: {
+        ...makeImage(['cuda']),
+        resource_limits: [
+          { key: 'cpu', min: '1', max: null },
+          { key: 'mem', min: '256m', max: null },
+        ],
+      },
+      sharedMemory,
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '1' },
+        { slotName: 'mem', quantity: mem },
+      ],
+    });
+    await waitFor(() =>
+      expect(form.getFieldValue('allocationPreset')).toBe(PRESET_ID),
+    );
+    await validate(form);
+    return form;
+  };
+
+  // The memory field has no label of its own.
+  const memoryInput = () =>
+    document.querySelector<HTMLInputElement>(
+      'input[aria-label="general.Select"]',
+    )!;
+
+  const enterAndLeaveMemory = async () => {
+    await act(async () => {
+      fireEvent.focus(memoryInput());
+      fireEvent.blur(memoryInput());
+    });
+  };
+
+  const validateResource = async (form: FormInstance) => {
+    await act(async () => {
+      await form
+        .validateFields([
+          ['resource', 'mem'],
+          ['resource', 'shmem'],
+        ])
+        .catch(() => {});
+    });
+  };
+
+  it('keeps the exact memory and the preset when the field is left unedited', async () => {
+    const form = await selectPreset('1077000000', '1075000000');
+    await enterAndLeaveMemory();
+    await validateResource(form);
+
+    const { mem, shmem } = form.getFieldValue('resource');
+    expect(toSlotQuantity(mem)).toBe('1077000000');
+    expect(toSlotQuantity(shmem)).toBe('1075000000');
+    expect(form.getFieldValue('allocationPreset')).toBe(PRESET_ID);
+    expect(form.getFieldError(['resource', 'mem'])).toEqual([]);
+    expect(form.getFieldError(['resource', 'shmem'])).toEqual([]);
+  });
+
+  it('keeps a 4 GiB preset as `4g`', async () => {
+    const form = await selectPreset(String(4 * 1024 ** 3), null);
+    await enterAndLeaveMemory();
+
+    expect(form.getFieldValue(['resource', 'mem'])).toBe('4g');
+    expect(form.getFieldValue('allocationPreset')).toBe(PRESET_ID);
+  });
+
+  it('still rounds a typed memory and reports it when below the shared memory', async () => {
+    const form = await selectPreset('1077000000', '1075000000');
+    await act(async () => {
+      fireEvent.focus(memoryInput());
+      fireEvent.change(memoryInput(), { target: { value: '1025.01' } });
+      fireEvent.blur(memoryInput());
+    });
+    await validateResource(form);
+
+    expect(form.getFieldValue(['resource', 'mem'])).toBe('1025.00m');
+    expect(form.getFieldError(['resource', 'shmem'])).toEqual([SHMEM_ERROR]);
   });
 });
