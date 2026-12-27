@@ -13,8 +13,9 @@
 #
 # Lint, Format and the Vitest lanes look only at what this branch changed
 # relative to the comparison base; PR CI runs the full lint and tests, except
-# that a config-only PR may get no full lint (then run `pnpm -r lint:ci` once
-# before pushing). The base is the merge-base with origin/main or origin/v2,
+# that a change to packages/eslint-config-bai alone does not lint
+# backend.ai-client there (then run `pnpm --filter backend.ai-client lint:ci`
+# once before pushing). The base is the merge-base with origin/main or origin/v2,
 # whichever leaves fewer commits on HEAD (a tie picks origin/main), or with the
 # local main when neither exists. Without a base, Lint and Vitest fail instead
 # of running.
@@ -185,7 +186,7 @@ check_lint() {
   fi
   if printf '%s\n' "$CHANGED_FILES" \
     | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
-    note "lint config or dependencies changed — still only changed files linted; PR CI may not lint the whole tree for a config-only PR, so run \`pnpm -r lint:ci\` once before pushing"
+    note "lint config or dependencies changed — still only changed files linted; PR CI runs the full lint, but not backend.ai-client's for an eslint-config-bai-only change (then run \`pnpm --filter backend.ai-client lint:ci\`)"
   fi
   local rc=0
   lint_changed react 'react/(src|vite-plugins)/' || rc=1
