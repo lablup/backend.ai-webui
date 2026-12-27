@@ -700,8 +700,12 @@ function findParserOwnerName(call) {
  * Every route object carrying `handle` metadata and a rendered component, with
  * the absolute path assembled from ancestors. Skipped candidates keep a
  * `skipReason` so the test and the report can show what was dropped and why.
+ *
+ * `onRoute` sees every route object, with or without `handle`: its absolute
+ * path (optional params dropped), the names its element renders, and whether it
+ * has children. `scripts/e2e-scenarios/` lists the screens with it.
  */
-export function parseRoutes() {
+export function parseRoutes({ onRoute } = {}) {
   const src = fs.readFileSync(ROUTES_FILE, 'utf8');
   const sf = ts.createSourceFile(
     ROUTES_FILE,
@@ -815,6 +819,11 @@ export function parseRoutes() {
       }
 
       const childrenNode = propOf(obj, 'children');
+      onRoute?.({
+        path: indexed,
+        renders: elNode ? renderedNames(elNode) : [],
+        hasChildren: !!childrenNode,
+      });
       let childArr = null;
       if (childrenNode) {
         if (ts.isArrayLiteralExpression(childrenNode)) childArr = childrenNode;
@@ -833,8 +842,21 @@ export function parseRoutes() {
   return candidates;
 }
 
+/** `Component: X` -> X; an element or inline component -> its JSX tag names. */
+function renderedNames(node) {
+  if (ts.isIdentifier(node)) return [node.text];
+  const out = new Set();
+  const visit = (n) => {
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n))
+      out.add(n.tagName.getText());
+    ts.forEachChild(n, visit);
+  };
+  visit(node);
+  return [...out];
+}
+
 /** Optional params are droppable, so they never make a path unaddressable. */
-const stripOptionalParams = (fullPath) =>
+export const stripOptionalParams = (fullPath) =>
   fullPath
     .split('/')
     .filter((s) => !(s.startsWith(':') && s.endsWith('?')))

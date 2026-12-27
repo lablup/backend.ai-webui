@@ -1,0 +1,6 @@
+[
+  {
+    "route": "/project/:projectName/stylex-probe",
+    "reason": "Developer probe for the StyleX setup, not linked from any menu."
+  }
+]

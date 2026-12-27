@@ -12,6 +12,7 @@
   "scripts": {
     "e2e:smoke": "playwright test -c e2e/playwright.smoke.config.ts",
     "e2e:agent": "E2E_TELEMETRY_DISABLED=1 e2e run",
+    "e2e:scenarios": "node scripts/e2e-scenarios/index.mjs",
     "lint": "eslint src --quiet; exit 0",
     "lint-fix": "eslint src --quiet --fix; exit 0",
     "format": "prettier --check 'src/**/*.{js,ts}'",
