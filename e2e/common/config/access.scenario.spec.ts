@@ -62,8 +62,14 @@ test.describe('Access scenarios', { tag: ['@access'] }, () => {
     },
     async ({ page, request }) => {
       await loginAsDomainAdmin(page, request);
-      // The admin screen inside the permission opens.
-      await page.goto(`${webuiEndpoint}/admin/users`);
+      // The admin screen inside the permission opens. The list is narrowed to
+      // the account, which the first page need not hold.
+      const filter = JSON.stringify({
+        email: { equals: userInfo.domainAdmin.email },
+      });
+      await page.goto(
+        `${webuiEndpoint}/admin/users?${new URLSearchParams({ filter })}`,
+      );
       await expect(
         page.getByRole('table').getByText(userInfo.domainAdmin.email),
       ).toBeVisible();

@@ -405,6 +405,10 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
       const adminSwitch = page.getByRole('menuitem', {
         name: 'Switch to Admin Console',
       });
+      // The menu is open, so the missing item is not one still to render.
+      await expect(
+        page.getByRole('menuitem', { name: 'Log Out' }),
+      ).toBeVisible();
       await expect(adminSwitch).toBeHidden();
       await page.keyboard.press('Escape');
 
@@ -421,9 +425,18 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
     },
   );
 
-  test(
+  test.fixme(
     'A user opening an address with an invalid token sees an error',
-    { tag: tags('login.stoken-invalid'), annotation: DASHBOARD },
+    {
+      tag: tags('login.stoken-invalid'),
+      annotation: [
+        DASHBOARD,
+        {
+          type: 'fixme',
+          description: 'Cannot run: The v2 server has no token login API.',
+        },
+      ],
+    },
     async ({ page }) => {
       await seedStoredApiEndpoint(page);
       await page.goto(`${webuiEndpoint}/?sToken=e2e-invalid-${randomUUID()}`);
@@ -444,7 +457,7 @@ test.describe('Login scenarios', { tag: ['@login'] }, () => {
         { type: 'route', description: '/project/:projectName/dashboard' },
         {
           type: 'fixme',
-          description: 'Cannot run: The local stack has no token issuer.',
+          description: 'Cannot run: The v2 server has no token login API.',
         },
       ],
     },
