@@ -9,6 +9,7 @@ import {
   isOutsideRangeWithUnits,
   localeCompare,
   numberSorterWithInfinityValue,
+  convertToBinaryUnit,
   convertToDecimalUnit,
   isValidIPv4,
   isValidIPv6,
@@ -1329,4 +1330,28 @@ describe('maskUserIdentity', () => {
     expect(maskUserIdentity('Hong Gildong')).toBe('Ho**********');
     expect(maskUserIdentity('A')).toBe('A');
   });
+});
+
+describe('size unit notation', () => {
+  test.each(['64mib', '64mb', '64MiB', '64mi', '64 MB'])(
+    'reads %s as 64m',
+    (input) => {
+      expect(convertToBinaryUnit(input, '')).toEqual(
+        convertToBinaryUnit('64m', ''),
+      );
+    },
+  );
+
+  test.each(['64b', '64B'])('reads %s as bytes', (input) => {
+    expect(convertToBinaryUnit(input, '')?.number).toBe(64);
+  });
+
+  test.each(['64%', 'abc', '64mm', '64bb', '64bi'])(
+    'still rejects %s',
+    (input) => {
+      expect(() => convertToBinaryUnit(input, '')).toThrow(
+        'Invalid size format',
+      );
+    },
+  );
 });
