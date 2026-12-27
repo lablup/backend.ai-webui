@@ -58,6 +58,74 @@ e2e/
 - `@visual` - Screenshot capture (`screenshot.test.ts`, skipped by default)
 - `@integration` - Integration tests
 
+## Scenarios
+
+A scenario is one thing a user does. Its source is the test that carries its
+tag, in a scenario file `<console>/<page>/<name>.scenario.spec.ts` (ADR 0071).
+Scenario tests are written for the scenario, apart from the other specs: every
+test in a scenario file is a scenario, and no test outside one carries the tags.
+`e2e-agent/` holds none.
+
+- **Tags**: `@scenario` and `@sc:<feature>.<action>`, plus `@mock` when server
+  answers are mocked. Mock only what the server cannot be put into.
+- **Name**: lowercase letters, digits and `-`, as `<feature>.<action>`. A name
+  never changes once used. Actions: `create`, `edit`, `delete` (reversible
+  delete or terminate), `purge` (permanent delete), `list` (find), `view`.
+  Create, edit and delete are separate scenarios; deactivate and reactivate are
+  one. Roles that differ are separate scenarios, told apart by folder (`@user`
+  means the user management feature, not a role). A test that walks several
+  scenarios carries one `sc:` tag for each.
+- **Route**: an annotation with at least one route, the full path as
+  `react/src/routes.tsx` declares it (an optional param may be left out). A
+  screen without a route (a modal, the header) names the route that opens it.
+- **Pending**: a scenario with no test yet, or one that cannot run, is a
+  `test.fixme` with its tags and a `fixme` annotation that says why; the body
+  may be empty.
+- **Not scenarios**: details such as sorting, pagination or input validation;
+  they stay in the other specs.
+- **Data**: a test prepares what it needs through the API and cleans it up,
+  and checks what the server's data puts on screen, not only that a tab or a
+  title is there.
+
+```ts
+const ROUTE = {
+  type: 'route',
+  description: '/project/:projectName/statistics',
+};
+
+test(
+  'Admin can view the resource allocation history',
+  { tag: ['@scenario', '@sc:statistics.view-allocation'], annotation: ROUTE },
+  async ({ page, request }) => {
+    // prepare through the API, act, expect, clean up
+  },
+);
+
+test.fixme(
+  'Admin can view a reservoir artifact',
+  {
+    tag: ['@scenario', '@sc:reservoir.view'],
+    annotation: [
+      { type: 'route', description: '/admin/reservoir/:artifactId' },
+      { type: 'fixme', description: 'Reservoir is off on the test server.' },
+    ],
+  },
+  async () => {},
+);
+```
+
+```bash
+pnpm exec playwright test --grep @scenario      # run the scenario tests only
+pnpm run e2e:scenarios list [--json]            # name, description, routes, test, status
+pnpm run e2e:scenarios check                    # exit 1 when a rule is broken
+```
+
+`check` also fails on a screen route with neither a scenario nor an entry in
+`e2e/scenario-exclusions.json` (route and reason; only for screens that need no
+scenario, not for ones without a scenario yet). Routes that only redirect are
+not screens. Both commands only list the tests, so they need no server or env
+file.
+
 ## Running Tests
 
 ### Run all tests
