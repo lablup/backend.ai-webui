@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - packages/backend.ai-ui/src/**
+      - packages/backend.ai-ui/.storybook/**
+      - packages/backend.ai-ui/test/**
+      - packages/backend.ai-ui/vitest.visual.config.ts
       - packages/backend.ai-ui/package.json
       - packages/backend.ai-ui/eslint-suppressions.json
       - packages/backend.ai-ui/vitest.config.ts
