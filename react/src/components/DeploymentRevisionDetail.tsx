@@ -4,7 +4,6 @@
  */
 import type { DeploymentRevisionDetailMountFolderQuery } from '../__generated__/DeploymentRevisionDetailMountFolderQuery.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
-import { convertToBinaryUnit } from '../helper';
 import {
   jsonToEntries,
   parseModelDefinition,
@@ -33,6 +32,7 @@ import {
   BAIText,
   filterOutEmpty,
   useBAIBreakpoint,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';

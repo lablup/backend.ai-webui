@@ -6,7 +6,6 @@ import { ManageImageResourceLimitModalMutation } from '../__generated__/ManageIm
 import { ManageImageResourceLimitModal_image$key } from '../__generated__/ManageImageResourceLimitModal_image.graphql';
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
-import { compareNumberWithUnits } from '../helper';
 import {
   applyLabelOverrides,
   mergeImageResourceLimits,
@@ -25,6 +24,7 @@ import {
   BAIDynamicUnitInputNumber,
   BAINumberInput,
   useErrorMessageResolver,
+  compareNumberWithUnits,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, Fragment } from 'react';

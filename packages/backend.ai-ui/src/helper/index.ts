@@ -32,10 +32,12 @@ export * from './vfolderHostPermission';
 export const SIGNED_32BIT_MAX_INT = 2147483647;
 
 export function parseValueWithUnit(str: string): [number, string | undefined] {
-  const match = str?.match(/^(\d+(?:\.\d+)?|\.\d+)\s*([a-zA-Z%]*)$/);
+  // `White_Space` is what the manager's `ParseSize` trims; `trim()` differs.
+  const trimmed = str?.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+  const match = trimmed?.match(/^(\d+(?:\.\d+)?|\.\d+)\s*([a-zA-Z%]*)$/);
   if (!match) {
     // If the input doesn't match the pattern, assume it's in bytes
-    return [parseFloat(str), undefined];
+    return [parseFloat(trimmed), undefined];
   }
   const num = parseFloat(match[1]);
   const unit = match[2];

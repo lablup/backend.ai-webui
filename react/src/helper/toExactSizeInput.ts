@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '.';
+import { convertToBinaryUnit } from 'backend.ai-ui';
 import Big from 'big.js';
 
 // The server takes only a whole number of bytes, so a prefill must not round:

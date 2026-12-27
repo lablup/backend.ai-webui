@@ -35,11 +35,7 @@ import {
   type RuleContext,
 } from '../../../components/SessionFormItems/resourceAllocationRules';
 import { Form, type FormInstance } from '../../../form-engine';
-import {
-  convertToBinaryUnit,
-  getImageFullName,
-  isPrivateImage,
-} from '../../../helper';
+import { getImageFullName, isPrivateImage } from '../../../helper';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../../../helper/deploymentName';
 import {
   entriesToJson,
@@ -77,6 +73,7 @@ import {
   useSuspendedAutoMountedVFolders,
   useVFolderMountConfigFormRule,
   type VFolderMountConfigValue,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, {

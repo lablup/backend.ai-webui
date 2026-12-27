@@ -4,7 +4,6 @@
  */
 import { SessionDetailContentFragment$key } from '../__generated__/SessionDetailContentFragment.graphql';
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
-import { convertToBinaryUnit } from '../helper';
 import {
   parseSlotsToNumbers,
   selectAllocatedResource,
@@ -52,6 +51,7 @@ import {
   useToggle,
   useBAIBreakpoint,
   formatNumber,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';

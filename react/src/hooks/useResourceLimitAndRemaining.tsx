@@ -5,10 +5,10 @@
 import type { useResourceLimitAndRemainingQuery } from '../__generated__/useResourceLimitAndRemainingQuery.graphql';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { AUTOMATIC_DEFAULT_SHMEM } from '../components/SessionFormItems/ResourceAllocationFormItems';
-import { addNumberWithUnits, convertToBinaryUnit } from '../helper';
 import { useResourceSlots } from '../hooks/backendai';
 import { useResourceGroupIdByName } from './useSessionResourcePresets';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
+import { addNumberWithUnits, convertToBinaryUnit } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 

@@ -13,7 +13,6 @@ import { ResourcePresetSettingModalResourceGroupMutation } from '../../../__gene
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
-import { convertToBinaryUnit } from '../../../helper';
 import { reasonMessage } from '../../../helper/mutationError';
 import {
   useResourceSlots,
@@ -29,6 +28,7 @@ import {
   BAINumberInput,
   BAITextInput,
   buildUpdateInput,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';

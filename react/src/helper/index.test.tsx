@@ -9,8 +9,6 @@ import {
   isOutsideRangeWithUnits,
   localeCompare,
   numberSorterWithInfinityValue,
-  convertToBinaryUnit,
-  convertToDecimalUnit,
   isValidIPv4,
   isValidIPv6,
   isValidIP,
@@ -21,11 +19,6 @@ import {
   newLineToBrElement,
   baiSignedRequestWithPromise,
   _humanReadableTime,
-  GBToBytes,
-  bytesToGB,
-  toFixedWithTypeValidation,
-  addNumberWithUnits,
-  subNumberWithUnits,
   compareImageVersions,
   resolveImageFullName,
   convertToOrderBy,
@@ -391,59 +384,6 @@ describe('getImageFullName', () => {
     expect(result).toBe(
       '192.168.0.1:7080/abc/def/training:01-py3-abc-v1-def@x86_64',
     );
-  });
-});
-
-describe('auto unit selection', () => {
-  it('should automatically select appropriate decimal units', () => {
-    expect(convertToDecimalUnit('1000', 'auto')).toEqual({
-      number: 1,
-      numberFixed: '1',
-      unit: 'k',
-      displayUnit: 'KB',
-      value: '1k',
-      displayValue: '1 KB',
-    });
-
-    expect(convertToDecimalUnit('1000000', 'auto')).toEqual({
-      number: 1,
-      numberFixed: '1',
-      unit: 'm',
-      displayUnit: 'MB',
-      value: '1m',
-      displayValue: '1 MB',
-    });
-
-    expect(convertToDecimalUnit('1000000000', 'auto')).toEqual({
-      number: 1,
-      numberFixed: '1',
-      unit: 'g',
-      displayUnit: 'GB',
-      value: '1g',
-      displayValue: '1 GB',
-    });
-  });
-
-  it('should handle small values correctly', () => {
-    expect(convertToDecimalUnit('900', 'auto')).toEqual({
-      number: 900,
-      numberFixed: '900',
-      unit: '',
-      displayUnit: 'B',
-      value: '900',
-      displayValue: '900 B',
-    });
-  });
-
-  it('should handle fractional values correctly', () => {
-    expect(convertToDecimalUnit('1500', 'auto')).toEqual({
-      number: 1.5,
-      numberFixed: '1.5',
-      unit: 'k',
-      displayUnit: 'KB',
-      value: '1.5k',
-      displayValue: '1.5 KB',
-    });
   });
 });
 
@@ -988,145 +928,6 @@ describe('_humanReadableTime', () => {
   });
 });
 
-describe('GBToBytes', () => {
-  it('should convert GB to bytes correctly', () => {
-    expect(GBToBytes(1)).toBe(1000000000); // 1 GB = 10^9 bytes
-    expect(GBToBytes(2)).toBe(2000000000);
-    expect(GBToBytes(0.5)).toBe(500000000);
-  });
-
-  it('should handle 0 value', () => {
-    expect(GBToBytes(0)).toBe(0);
-  });
-
-  it('should use default value of 0 when no argument provided', () => {
-    expect(GBToBytes()).toBe(0);
-  });
-
-  it('should round the result', () => {
-    expect(GBToBytes(1.5555555)).toBe(1555555500);
-  });
-
-  it('should handle negative values', () => {
-    expect(GBToBytes(-1)).toBe(-1000000000);
-  });
-});
-
-describe('bytesToGB', () => {
-  it('should convert bytes to GB correctly', () => {
-    expect(bytesToGB(1000000000)).toBe('1.00'); // 1 GB
-    expect(bytesToGB(2000000000)).toBe('2.00'); // 2 GB
-    expect(bytesToGB(500000000)).toBe('0.50'); // 0.5 GB
-  });
-
-  it('should handle null value', () => {
-    expect(bytesToGB(null as any)).toBe('-');
-  });
-
-  it('should handle undefined value', () => {
-    expect(bytesToGB(undefined as any)).toBe('-');
-  });
-
-  it('should handle 0 value', () => {
-    expect(bytesToGB(0)).toBe(0);
-  });
-
-  it('should use custom decimal points', () => {
-    expect(bytesToGB(1500000000, 0)).toBe('2'); // Rounded to 0 decimals
-    expect(bytesToGB(1500000000, 1)).toBe('1.5'); // 1 decimal
-    expect(bytesToGB(1500000000, 3)).toBe('1.500'); // 3 decimals
-  });
-
-  it('should use custom null string', () => {
-    expect(bytesToGB(null as any, 2, 'N/A')).toBe('N/A');
-    expect(bytesToGB(undefined as any, 2, 'unknown')).toBe('unknown');
-  });
-
-  it('should handle large values', () => {
-    expect(bytesToGB(1000000000000, 2)).toBe('1000.00'); // 1000 GB = 1 TB
-  });
-});
-
-describe('toFixedWithTypeValidation', () => {
-  it('should return fixed decimal when input is valid number', () => {
-    expect(toFixedWithTypeValidation(1.2345, 2)).toBe('1.23');
-    expect(toFixedWithTypeValidation(10, 0)).toBe('10');
-    expect(toFixedWithTypeValidation(0.123, 1)).toBe('0.1');
-  });
-
-  it('should return "NaN" when input is null', () => {
-    expect(toFixedWithTypeValidation(null as any, 2)).toBe('NaN');
-  });
-
-  it('should return "NaN" when input is undefined', () => {
-    expect(toFixedWithTypeValidation(undefined as any, 2)).toBe('NaN');
-  });
-
-  it('should handle zero value', () => {
-    expect(toFixedWithTypeValidation(0, 2)).toBe('0.00');
-  });
-
-  it('should handle negative numbers', () => {
-    expect(toFixedWithTypeValidation(-5.678, 2)).toBe('-5.68');
-  });
-
-  it('should handle string numbers', () => {
-    expect(toFixedWithTypeValidation('3.14159', 2)).toBe('3.14');
-    expect(toFixedWithTypeValidation('10', 1)).toBe('10.0');
-  });
-});
-
-describe('addNumberWithUnits', () => {
-  it('should add two numbers with same units and return in default unit (m)', () => {
-    const result = addNumberWithUnits('2m', '3m');
-    expect(result).toBe('5m');
-  });
-
-  it('should add numbers with different units and convert to default unit', () => {
-    const result = addNumberWithUnits('1g', '512m');
-    // 1g + 512m = 1024m + 512m = 1536m
-    expect(result).toBe('1536m');
-  });
-
-  it('should support custom target unit', () => {
-    const result = addNumberWithUnits('1g', '1g', 'g');
-    expect(result).toBe('2g');
-  });
-
-  it('should handle zero values', () => {
-    const result = addNumberWithUnits('0m', '5m');
-    expect(result).toBe('5m');
-  });
-});
-
-describe('subNumberWithUnits', () => {
-  it('should subtract two numbers with same units and return in default unit (m)', () => {
-    const result = subNumberWithUnits('5m', '2m');
-    expect(result).toBe('3m');
-  });
-
-  it('should subtract numbers with different units and convert to default unit', () => {
-    const result = subNumberWithUnits('2g', '512m');
-    // 2g - 512m = 2048m - 512m = 1536m
-    expect(result).toBe('1536m');
-  });
-
-  it('should support custom target unit', () => {
-    const result = subNumberWithUnits('5g', '2g', 'g');
-    expect(result).toBe('3g');
-  });
-
-  it('should handle zero values', () => {
-    const result = subNumberWithUnits('5m', '0m');
-    expect(result).toBe('5m');
-  });
-
-  it('should handle negative results', () => {
-    const result = subNumberWithUnits('2g', '5g', 'g');
-    expect(result).toBe('-3g');
-  });
-});
-
 describe('compareImageVersions', () => {
   it('should treat a higher leading segment as newer', () => {
     expect(compareImageVersions('3.13', '3.9')).toBe(1);
@@ -1330,28 +1131,4 @@ describe('maskUserIdentity', () => {
     expect(maskUserIdentity('Hong Gildong')).toBe('Ho**********');
     expect(maskUserIdentity('A')).toBe('A');
   });
-});
-
-describe('size unit notation', () => {
-  test.each(['64mib', '64mb', '64MiB', '64mi', '64 MB'])(
-    'reads %s as 64m',
-    (input) => {
-      expect(convertToBinaryUnit(input, '')).toEqual(
-        convertToBinaryUnit('64m', ''),
-      );
-    },
-  );
-
-  test.each(['64b', '64B'])('reads %s as bytes', (input) => {
-    expect(convertToBinaryUnit(input, '')?.number).toBe(64);
-  });
-
-  test.each(['64%', 'abc', '64mm', '64bb', '64bi'])(
-    'still rejects %s',
-    (input) => {
-      expect(() => convertToBinaryUnit(input, '')).toThrow(
-        'Invalid size format',
-      );
-    },
-  );
 });

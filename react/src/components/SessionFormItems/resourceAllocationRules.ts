@@ -2,11 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  addNumberWithUnits,
-  compareNumberWithUnits,
-  convertToBinaryUnit,
-} from '../../helper';
 import { toExactSizeInput } from '../../helper/toExactSizeInput';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
@@ -15,6 +10,11 @@ import type {
 } from '../../hooks/useResourceLimitAndRemaining';
 import type { Image } from '../ImageEnvironmentSelectFormItems';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
+import {
+  addNumberWithUnits,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export interface ResourceAllocationFormValue {

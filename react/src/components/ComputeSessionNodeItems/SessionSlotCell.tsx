@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionSlotCellFragment$key } from '../../__generated__/SessionSlotCellFragment.graphql';
-import { convertToBinaryUnit } from '../../helper';
 import { isTransitionalSessionStatus } from '../../helper/sessionStatus';
 import { getUnifiedSlotNameFromTag } from '../../helper/unifiedAcceleratorSlot';
 import {
@@ -31,6 +30,7 @@ import {
   formatNumber,
   formatResourceSlotAmount,
   resourceSlotUnit,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useContext } from 'react';
