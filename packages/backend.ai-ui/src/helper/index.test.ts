@@ -788,7 +788,6 @@ describe('formatBinarySizeExactly', () => {
     ['1152921504606846976', '1', 'EiB'],
     ['1152921504606846977', '1152921504606846977', 'BiB'],
     ['1180591620717411303424', '1024', 'EiB'],
-    // 1.01 GiB is not a whole number of bytes; its neighbours need KiB.
     [1.25 * 1024 ** 3, '1.25', 'GiB'],
     [1024 ** 3 + 1024 ** 3 / 8, '1152', 'MiB'],
   ])('states %s as %s %s', (size, number, unit) => {

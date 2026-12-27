@@ -466,13 +466,18 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             rules={[
               ({ getFieldValue }) => ({
                 validator(__, value) {
+                  const mem = getFieldValue('resource_slots')?.mem;
+                  // An untouched field holds the stored amount rounded.
+                  const comparedMem =
+                    mem === initialValues.resource_slots?.mem
+                      ? (_.find(resourcePreset?.resourceSlots, {
+                          slotName: 'mem',
+                        })?.quantity ?? mem)
+                      : mem;
                   if (
                     value &&
-                    getFieldValue('resource_slots')?.mem &&
-                    (convertToBinaryUnit(
-                      getFieldValue('resource_slots')?.mem,
-                      '',
-                    )?.number ?? 0) <
+                    mem &&
+                    (convertToBinaryUnit(comparedMem, '')?.number ?? 0) <
                       (convertToBinaryUnit(value, '')?.number ?? 0)
                   ) {
                     return Promise.reject(

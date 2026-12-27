@@ -329,6 +329,67 @@ describe('ResourcePresetSettingModal edit contract', () => {
     });
   });
 
+  // The mem field rounds these below the exact shared memory beside it.
+  it.each([
+    ['110000000', '110000000'],
+    ['1614907703', '1612760220'],
+  ])(
+    'saves a rename when memory %s barely holds shared memory %s',
+    async (mem, sharedMemory) => {
+      const user = userEvent.setup();
+      const { seenOperations } = renderEditModal({
+        ...EXISTING_PRESET,
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '2' },
+          { slotName: 'mem', quantity: mem },
+        ],
+        sharedMemory,
+      });
+
+      const presetName = await screen.findByLabelText(
+        'resourcePreset.PresetName',
+      );
+      await user.clear(presetName);
+      await user.type(presetName, 'renamed-preset');
+      await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+      await waitFor(() => {
+        const modify = seenOperations.find(
+          (operation) =>
+            operation.name === 'ResourcePresetSettingModalModifyMutation',
+        );
+        expect(modify?.variables.input).toEqual({ name: 'renamed-preset' });
+      });
+    },
+  );
+
+  it('blocks a save once memory is edited below the shared memory', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal({
+      ...EXISTING_PRESET,
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '2' },
+        { slotName: 'mem', quantity: '110000000' },
+      ],
+      sharedMemory: '110000000',
+    });
+
+    const memory = await screen.findByDisplayValue('104.9');
+    await user.clear(memory);
+    await user.type(memory, '100');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    expect(
+      await screen.findByText('resourcePreset.MemoryShouldBeLargerThanSHMEM'),
+    ).toBeInTheDocument();
+    expect(
+      seenOperations.some(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      ),
+    ).toBe(false);
+  });
+
   it('moves the preset to another resource group with its own mutation', async () => {
     const user = userEvent.setup();
     const { seenOperations } = renderEditModal();
