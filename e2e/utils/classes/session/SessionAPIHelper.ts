@@ -81,7 +81,17 @@ export class SessionAPIHelper {
 
         const [lang, architecture] = defaultImage.split('@');
 
+        // createIfNotExists adds no project, so name it the way the app does
+        // (useStartSession): the current project and the login domain.
+        const projectName = client.current_group;
+        const domainName = client._config?.domainName;
+        if (!projectName) {
+          throw new Error('backendaiclient.current_group is not set');
+        }
+
         const resources: Record<string, any> = {
+          group_name: projectName,
+          domain: domainName || undefined,
           type: opts.sessionType,
           cluster_mode: 'single-node',
           cluster_size: 1,
