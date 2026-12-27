@@ -106,6 +106,26 @@ describe("findProblems", () => {
   });
 });
 
+describe("optional route params", () => {
+  const strip = (route: string) => route.replace(/\/:\w+\?/g, "");
+
+  it("are ignored in exclusions and in the list", () => {
+    expect(
+      findProblems(
+        [],
+        [DATA],
+        [{ route: `${DATA}/:id?`, reason: "probe" }],
+        strip,
+      ),
+    ).toEqual([]);
+    const [scenario] = groupScenarios(
+      [test({ routes: [`${DATA}/:id?`, DATA] })],
+      strip,
+    );
+    expect(scenario.routes).toEqual([DATA]);
+  });
+});
+
 describe("groupScenarios", () => {
   it("merges the tests of a name and sorts by name", () => {
     const scenarios = groupScenarios([
@@ -154,6 +174,39 @@ describe("screenRoutes", () => {
 });
 
 describe("runner reports", () => {
+  const read = (...annotations: object[][]) =>
+    fromPlaywright({
+      suites: [
+        {
+          specs: annotations.map((list) => ({
+            title: "t",
+            line: 1,
+            file: "a.scenario.spec.ts",
+            tags: [],
+            tests: [{ annotations: list }],
+          })),
+        },
+      ],
+    }).map((t) => [t.pending, t.reason]);
+
+  // The annotations `playwright test --list --reporter=json` reports for each.
+  it("reads a skip as pending unless it is only a condition", () => {
+    expect(
+      read(
+        // test.skip(title, body), and a test of a test.describe.skip group
+        [{ type: "skip" }],
+        // test.skip(title, { annotation: skip with a description }, body)
+        [{ type: "skip", description: "why" }, { type: "skip" }],
+        // test.skip(true, reason) in a group
+        [{ type: "skip", description: "no server" }],
+      ),
+    ).toEqual([
+      [true, undefined],
+      [true, "why"],
+      [false, undefined],
+    ]);
+  });
+
   it("reads Playwright annotations, nested suites included", () => {
     const spec = (annotations: object[]) => ({
       title: "t",

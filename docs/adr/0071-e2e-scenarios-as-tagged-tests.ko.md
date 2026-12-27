@@ -24,11 +24,11 @@ flowchart LR
   exclusions["scenario-exclusions.json"]
   list["e2e:scenarios list"]
   check["e2e:scenarios check"]
-  specs --> runner
-  runner --> list
-  runner --> check
-  routes --> check
-  exclusions --> check
+  specs -->|"태그"| runner
+  runner -->|"테스트 목록"| list
+  runner -->|"테스트 목록"| check
+  routes -->|"화면 라우트"| check
+  exclusions -->|"제외 이유"| check
 ```
 
 ## Decision
@@ -64,7 +64,7 @@ flowchart LR
 ## 출처
 
 - #11969 (epic), 2026-12-28.
-- 관련: `e2e/README.md`, `scripts/e2e-scenarios/index.mjs`.
+- 관련: [ADR 0003](0003-committed-search-index-artifact.ko.md)(검색 인덱스 빌드), `e2e/README.md`, `scripts/e2e-scenarios/index.mjs`.
 
 ## 용어
 

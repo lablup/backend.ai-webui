@@ -1,43 +1,12 @@
 // Scenario tests of the Statistics page (rules: e2e/README.md).
-import {
-  loginAsAdmin,
-  navigateTo,
-  webServerEndpoint,
-} from '../../utils/test-util';
-import { expect, type Page, test } from '@playwright/test';
+import { apiGql, gql, test } from '../../utils/scenario-api';
+import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { expect, type Page } from '@playwright/test';
 
 const ROUTE = {
   type: 'route',
   description: '/project/:projectName/statistics',
 };
-
-/**
- * The v2 GraphQL API, asked from the page: the session cookie is `Secure`, so
- * `page.request` does not send it to a plain HTTP server.
- */
-async function gql<T>(
-  page: Page,
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<T> {
-  const body = await page.evaluate(
-    async ([url, payload]) => {
-      const response = await fetch(url, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-      });
-      return response.json();
-    },
-    [
-      `${webServerEndpoint}/api/admin/gql`,
-      JSON.stringify({ query, variables }),
-    ] as const,
-  );
-  expect(body.errors ?? body.error_code).toBeUndefined();
-  return body.data as T;
-}
 
 /** The next answer to the query with this operation name. */
 const answerOf = (page: Page, operation: string) =>
@@ -52,7 +21,7 @@ test.describe('Statistics scenarios', { tag: ['@statistics'] }, () => {
       tag: ['@scenario', '@sc:statistics.view-allocation'],
       annotation: ROUTE,
     },
-    async ({ page, request }) => {
+    async ({ page, request, cleanup }) => {
       await loginAsAdmin(page, request);
 
       // A session created today, so that the history has something to show.
@@ -66,10 +35,9 @@ test.describe('Statistics scenarios', { tag: ['@statistics'] }, () => {
       );
       const project = myProjects.items.find((p) => p.name === 'default');
       const image = adminImages.items[0];
-      const { createSession } = await gql<{
+      const { createSession } = await apiGql<{
         createSession: { entityId: string };
       }>(
-        page,
         `mutation ($input: CreateSessionInput!) {
            createSession(input: $input) { entityId }
          }`,
@@ -86,73 +54,97 @@ test.describe('Statistics scenarios', { tag: ['@statistics'] }, () => {
           },
         },
       );
-
-      try {
-        const sessionsAnswer = answerOf(
-          page,
-          'AllocationHistoryStatisticsSessionsQuery',
-        );
-        const usageAnswer = answerOf(page, 'AllocationHistoryStatisticsQuery');
-        await navigateTo(page, 'project/default/statistics');
-
-        const today = new Date().toLocaleDateString('en-US', {
-          month: 'short',
-          day: '2-digit',
-          timeZone: 'UTC',
-        });
-        const createdToday: number = (await (await sessionsAnswer).json()).data
-          .c6.totalCount;
-        expect(createdToday).toBeGreaterThan(0);
-
-        const charts = page.locator('.allocation-history-graph-card');
-        const sessionsChart = charts.nth(0);
-        const todaysBar = sessionsChart
-          .locator('.recharts-bar-rectangle')
-          .last();
-        await todaysBar.hover();
-        const tooltip = sessionsChart.locator('.recharts-tooltip-wrapper');
-        await expect(tooltip).toContainText(today);
-        await expect(
-          tooltip.getByText(String(createdToday), { exact: true }),
-        ).toBeVisible();
-
-        // CPU of the same day: the average of the day's usage buckets.
-        const buckets: {
-          periodStart: string;
-          averageDailyUsage: { slotName: string; quantity: string }[];
-        }[] = (await (await usageAnswer).json()).data.scopedUserUsageBuckets
-          .items;
-        const day = new Date().toISOString().slice(0, 10);
-        const cpu = buckets
-          .filter((bucket) => bucket.periodStart.startsWith(day))
-          .flatMap((bucket) => bucket.averageDailyUsage)
-          .filter((slot) => slot.slotName === 'cpu')
-          .reduce((sum, slot) => sum + Number(slot.quantity) / 86400, 0);
-        const cpuChart = charts.nth(1);
-        await cpuChart.scrollIntoViewIfNeeded();
-        const bar = await todaysBar.boundingBox();
-        const plot = await cpuChart.boundingBox();
-        await page.mouse.move(
-          bar!.x + bar!.width / 2,
-          plot!.y + plot!.height / 2,
-        );
-        const cpuTooltip = cpuChart.locator('.recharts-tooltip-wrapper');
-        await expect(cpuTooltip).toContainText(today);
-        // Written as the chart writes it: two decimals, `<0.01` below that.
-        const average =
-          cpu > 0 && cpu < 0.01 ? '<0.01' : String(Math.round(cpu * 100) / 100);
-        await expect(
-          cpuTooltip.getByText(average, { exact: true }),
-        ).toBeVisible();
-      } finally {
-        await gql(
-          page,
+      cleanup(() =>
+        apiGql(
           `mutation ($id: UUID!) {
              terminateSession(id: $id, force: true) { entityId }
            }`,
           { id: createSession.entityId },
-        );
+        ),
+      );
+
+      const sessionsAnswer = answerOf(
+        page,
+        'AllocationHistoryStatisticsSessionsQuery',
+      );
+      const usageAnswer = answerOf(page, 'AllocationHistoryStatisticsQuery');
+      await navigateTo(page, 'project/default/statistics');
+
+      // The day as the chart labels it.
+      const label = (day: Date) =>
+        day.toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit',
+          timeZone: 'UTC',
+        });
+      const createdToday: number = (await (await sessionsAnswer).json()).data.c6
+        .totalCount;
+      expect(createdToday).toBeGreaterThan(0);
+
+      // A graph card by its title; the outer card holds the title too.
+      const graph = (title: string) =>
+        page
+          .locator('.bai-card')
+          .filter({
+            has: page.getByRole('heading', { name: title, exact: true }),
+          })
+          .last();
+      const sessionsChart = graph('Sessions');
+      await sessionsChart.locator('.recharts-bar-rectangle').last().hover();
+      const tooltip = sessionsChart.locator('.recharts-tooltip-wrapper');
+      await expect(tooltip).toContainText(label(new Date()));
+      await expect(
+        tooltip.getByText(String(createdToday), { exact: true }),
+      ).toBeVisible();
+
+      // CPU of the last day with usage: the average of the day's buckets. The
+      // server fills them in later, so a new server has none to compare with.
+      const buckets: {
+        periodStart: string;
+        averageDailyUsage: { slotName: string; quantity: string }[];
+      }[] = (await (await usageAnswer).json()).data.scopedUserUsageBuckets
+        .items;
+      const firstDay = new Date(Date.now() - 6 * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      const cpuByDay = new Map<string, number>();
+      for (const bucket of buckets) {
+        const day = bucket.periodStart.slice(0, 10);
+        if (day < firstDay) continue;
+        for (const slot of bucket.averageDailyUsage) {
+          if (slot.slotName !== 'cpu') continue;
+          const cpu = Number(slot.quantity) / 86400;
+          cpuByDay.set(day, (cpuByDay.get(day) ?? 0) + cpu);
+        }
       }
+      const used = [...cpuByDay].filter(([, cpu]) => cpu > 0).at(-1);
+      if (!used) {
+        test.info().annotations.push({
+          type: 'note',
+          description:
+            'No CPU usage bucket in the week: the CPU is not checked',
+        });
+        return;
+      }
+      const [day, cpu] = used;
+      const cpuChart = graph('CPU');
+      await cpuChart.scrollIntoViewIfNeeded();
+      const tick = await cpuChart.getByText(label(new Date(day))).boundingBox();
+      const plot = await cpuChart
+        .locator('.recharts-cartesian-grid')
+        .boundingBox();
+      await page.mouse.move(
+        tick!.x + tick!.width / 2,
+        plot!.y + plot!.height / 2,
+      );
+      const cpuTooltip = cpuChart.locator('.recharts-tooltip-wrapper');
+      await expect(cpuTooltip).toContainText(label(new Date(day)));
+      // Written as the chart writes it: two decimals, `<0.01` below that.
+      const average =
+        cpu < 0.01 ? '<0.01' : String(Math.round(cpu * 100) / 100);
+      await expect(
+        cpuTooltip.getByText(average, { exact: true }),
+      ).toBeVisible();
     },
   );
 
