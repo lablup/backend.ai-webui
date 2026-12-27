@@ -64,12 +64,13 @@
 - 실행: fill "[role=dialog] #name" "flow-admin-deployments-app"
 - 실행: wait 1000
 - 실행: click "[role=dialog] #resourceGroup"
-- 실행: wait ".uic-paged-selector__option"
-- 실행: wait "body:not(:has(.uic-paged-selector__option ~ .uic-paged-selector__option))"
-- 실행: click ".uic-paged-selector__option"
+- 실행: fill ":popover-open input[role=combobox]" "default"
+- 실행: wait ":popover-open .uic-paged-selector__option"
+- 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: click ":popover-open .uic-paged-selector__option"
 - 실행: wait 1000
 - 실행: click "[role=dialog] #resourceGroup"
-- 실행: wait ".uic-paged-selector__option[aria-selected=true]"
+- 실행: wait ":popover-open .uic-paged-selector__option[aria-selected=true]"
 - 실행: click "[role=dialog] #resourceGroup"
 - 실행: wait 1000
 
@@ -116,9 +117,14 @@
 - 실행: fill "[role=dialog] #name" "flow-admin-deployments-app"
 - 실행: wait 1000
 - 실행: click "[role=dialog] #resourceGroup"
-- 실행: wait ".uic-paged-selector__option"
-- 실행: wait "body:not(:has(.uic-paged-selector__option ~ .uic-paged-selector__option))"
-- 실행: click ".uic-paged-selector__option"
+- 실행: fill ":popover-open input[role=combobox]" "default"
+- 실행: wait ":popover-open .uic-paged-selector__option"
+- 실행: wait "body:not(:has(:popover-open .uic-paged-selector__option ~ .uic-paged-selector__option))"
+- 실행: click ":popover-open .uic-paged-selector__option"
+- 실행: wait 1000
+- 실행: click "[role=dialog] #resourceGroup"
+- 실행: wait ":popover-open .uic-paged-selector__option[aria-selected=true]"
+- 실행: click "[role=dialog] #resourceGroup"
 - 실행: wait 1000
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
