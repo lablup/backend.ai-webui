@@ -28,24 +28,24 @@ To write an announcement for all users, see [Publish an announcement](#system-an
 A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
 
 :::danger
-Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy.
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. **PROJECTS** also deletes files: the personal projects of permanently deleted users go with their sessions, deployments and folders, including the files in the folders.
 :::
 
-1. On the **Data Retention Policy** tab, click **Create Policy**.
-2. In **Policy Target**, select the [kind of data](#retention-targets). Each kind can have one policy.
+1. On the **Data Retention Policy** tab, find the row of the [kind of data](#retention-targets). The server starts with a policy for each kind, turned off.
+2. Click **Edit** in the row.
 3. Enter the **Retention Period (Days)**, 1 or more.
 4. Turn on **Enabled**. While it is off, nothing is deleted.
-5. Click **Create**.
+5. Click **Save**.
 
 ![](../images/admin_data_retention_policy_list.webp)
 
-To change a policy, click **Edit** in its row. To remove it, click **Delete** and type the name of the target.
+To remove a policy, click **Delete** in its row and type the name of the target. To create it again, click **Create Policy** and select the kind in **Policy Target**. **Enabled** is already on there: turn it off if nothing may be deleted yet. **PROJECTS** cannot be selected there, so turn that policy off instead of deleting it.
 
 <a id="retention-targets"></a>
 
 ### What each policy deletes
 
-A policy deletes records in the database, not files in storage folders. Sessions and deployments that are running stay.
+Except for **PROJECTS**, a policy deletes only records in the database, not files in storage folders, and sessions and deployments that are running stay.
 
 | Target | What is deleted | The period starts when |
 |---|---|---|
@@ -57,6 +57,7 @@ A policy deletes records in the database, not files in storage folders. Sessions
 | **Sessions** | Ended sessions | the session ends |
 | **Usage Records** | The detailed usage of each container | the recorded time span ends |
 | **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
+| **PROJECTS** | The personal projects of permanently deleted users, with their sessions, deployments and folders, including the files | the project last changes, normally when the user is permanently deleted |
 
 <a id="client-ip-masking"></a>
 
