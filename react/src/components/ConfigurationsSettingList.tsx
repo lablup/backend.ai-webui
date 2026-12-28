@@ -77,6 +77,7 @@ const resourcesSlots: {
   'atom.device': 'atom',
   'atom-plus.device': 'atom_plus',
   'atom-max.device': 'atom_max',
+  'gaudi2.device': 'gaudi2',
   'warboy.device': 'warboy',
   'rngd.device': 'rngd',
   'hyperaccel-lpu.device': 'hyperaccel_lpu',
