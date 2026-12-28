@@ -42,11 +42,6 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 キーペアを完全に削除することもできます。キーペアの行にある「削除」ボタンをクリックし、アクセスキーを入力して確認します。ただし、キーペアがユーザーのメインアクセスキーとして現在
 使用されている場合は、完全に削除することはできません。
 
-![](../images/keypair_delete_button.webp)
-
-![=520px](../images/keypair_delete_confirmation.webp)
-<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
-
 <a id="bulk-activate-deactivate-credentials"></a>
 
 ### 複数の資格情報を一括で有効化・無効化する

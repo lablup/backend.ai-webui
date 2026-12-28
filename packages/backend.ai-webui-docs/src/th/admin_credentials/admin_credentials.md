@@ -39,11 +39,6 @@ navTitle: ข้อมูลประจำตัว
 ในแท็บไม่ทำงาน คุณยังสามารถลบคีย์แพร์อย่างถาวรได้ โดยคลิกปุ่ม `ลบ` ในแถวของคีย์แพร์ แล้วพิมพ์คีย์การเข้าถึงเพื่อยืนยัน
 อย่างไรก็ตาม คุณไม่สามารถลบคีย์แพร์อย่างถาวรได้หากคีย์แพร์นั้นกำลังถูกใช้เป็นคีย์การเข้าถึงหลักของผู้ใช้
 
-![](../images/keypair_delete_button.webp)
-
-![=520px](../images/keypair_delete_confirmation.webp)
-<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
-
 <a id="bulk-activate-deactivate-credentials"></a>
 
 ### เปิดหรือปิดการใช้งานข้อมูลประจำตัวหลายรายการพร้อมกัน
