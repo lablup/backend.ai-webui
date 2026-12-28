@@ -8,6 +8,8 @@
  *   - GET  /func/health, /func/ -> mock reachability probe / server version
  *   - POST /server/login-check -> mock not-authenticated (show login form)
  *   - POST /server/login       -> per-test mock response (envelope cases)
+ *   - GET  /func/ with a version below the supported line, for the
+ *     unsupported-manager notice (#11879)
  *   - `BackendAIClient.prototype.login` is stubbed to throw an `isError`
  *     payload directly for server-error cases (429, 400). This is needed
  *     because `_wrapWithPromise` normalizes `err.type` to
@@ -15,6 +17,7 @@
  *     bypass the `too-many-requests` / `invalid-api-params` branches in
  *     `handleLoginError`.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../packages/backend.ai-client/src/manager-compat';
 import {
   modifyConfigToml,
   userInfo,
@@ -32,10 +35,13 @@ import {
 // Mock response fixtures
 // ---------------------------------------------------------------------------
 
+// The sign-in stops on a manager below the supported line.
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 const TEST_EMAIL = userInfo.admin.email;
@@ -403,6 +409,94 @@ test.describe(
       await expect(
         page.getByText('Monitor role users are not allowed to log in.'),
       ).toBeVisible({ timeout: 10_000 });
+    });
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Manager below the supported version (#11879)
+// ---------------------------------------------------------------------------
+
+const UNSUPPORTED_MANAGER_VERSION = '20.3.0';
+
+test.describe(
+  'Login error messages — manager below the supported version (#11879)',
+  { tag: ['@regression', '@auth', '@functional'] },
+  () => {
+    test.beforeEach(async ({ page, request }) => {
+      await gotoLoginPage(page, request);
+    });
+
+    test('User cannot sign in to a manager below the supported version and can only change the endpoint', async ({
+      page,
+    }) => {
+      // Registered after setupBaseMocks, so this answers the version read.
+      await page.route(/\/func\/$/, async (route) => {
+        if (route.request().method() === 'GET') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              ...MOCK_SERVER_VERSION,
+              manager: UNSUPPORTED_MANAGER_VERSION,
+              'backend.ai': UNSUPPORTED_MANAGER_VERSION,
+            }),
+          });
+        } else {
+          await route.continue();
+        }
+      });
+
+      await page.route('**/server/login', async (route) => {
+        if (route.request().method() === 'POST') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              authenticated: true,
+              data: { role: 'user' },
+            }),
+          });
+        } else {
+          await route.continue();
+        }
+      });
+
+      let logoutCalled = false;
+      await page.route('**/server/logout', async (route) => {
+        logoutCalled = true;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({}),
+        });
+      });
+
+      let userQueried = false;
+      await page.route('**/admin/gql', async (route) => {
+        if (route.request().postData()?.includes('keypair')) {
+          userQueried = true;
+        }
+        await route.fallback();
+      });
+
+      await fillLoginForm(page);
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+
+      const notice = page.getByRole('dialog', {
+        name: 'Unsupported Backend.AI version',
+      });
+      await expect(notice).toBeVisible({ timeout: 10_000 });
+      await expect(notice).toContainText(UNSUPPORTED_MANAGER_VERSION);
+      await expect(notice).toContainText(MIN_SUPPORTED_MANAGER_LINE);
+      expect(logoutCalled).toBe(true);
+      expect(userQueried).toBe(false);
+
+      await notice.getByRole('button', { name: 'Change endpoint' }).click();
+      await expect(notice).toBeHidden();
+      await expect(
+        page.getByRole('button', { name: 'Login', exact: true }),
+      ).toBeVisible();
     });
   },
 );

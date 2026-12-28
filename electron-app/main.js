@@ -727,7 +727,8 @@ app.on('ready', () => {
   getTrustedCerts(); // hands the pins to the wsproxy before any session starts
   // Registering the 'file' protocol
   protocol.handle('file', async (request) => {
-    let url = request.url.substr(7); // strip 'file://' from the URL
+    // strip 'file://', the query and the fragment from the URL
+    let url = request.url.substr(7).split(/[?#]/)[0];
 
     // file:/// URLs have a leading slash - remove it for path resolution
     if (url.startsWith('/')) {

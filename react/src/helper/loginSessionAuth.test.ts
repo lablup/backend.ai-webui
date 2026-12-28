@@ -11,12 +11,13 @@ import {
   checkLoginSession,
   connectViaGQL,
   tokenLogin,
+  UnsupportedManagerVersionError,
 } from './loginSessionAuth';
 import {
   isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from './unconfirmedLogout';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../hooks/useWebUIConfig', async () => {
   const { atom } = await import('jotai');
@@ -138,6 +139,61 @@ describe('connectViaGQL — manager version read (#10994)', () => {
 
     await expect(connectViaGQL(client, cfg, [])).rejects.toBe(outage);
     expect(logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('connectViaGQL — manager below the supported line (#11879)', () => {
+  const previous = { ready: true };
+  const clientOn = (version: string, connectionMode = 'SESSION') => ({
+    get_manager_version: vi.fn().mockResolvedValue(version),
+    _config: { connectionMode },
+    query: vi.fn(),
+    logout: vi.fn().mockResolvedValue(undefined),
+  });
+
+  beforeEach(() => {
+    (globalThis as Record<string, unknown>).backendaiclient = previous;
+  });
+
+  afterEach(() => {
+    delete (globalThis as Record<string, unknown>).backendaiclient;
+  });
+
+  it('ends the session and never reads the user', async () => {
+    const client = clientOn('26.3.12');
+
+    const failure = await connectViaGQL(client, cfg, []).catch(
+      (err: unknown) => err,
+    );
+
+    expect(failure).toBeInstanceOf(UnsupportedManagerVersionError);
+    expect(failure).toMatchObject({
+      managerVersion: '26.3.12',
+      minManagerLine: '26.4',
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(client.query).not.toHaveBeenCalled();
+    expect((globalThis as Record<string, unknown>).backendaiclient).toBe(
+      previous,
+    );
+  });
+
+  it('lets a pre-release of the floor line in', async () => {
+    const stop = { isError: true, statusCode: 408, message: 'stop here' };
+    const client = clientOn('26.4.0rc1');
+    client.query.mockRejectedValue(stop);
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBe(stop);
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+
+  it('sends no logout for an API keypair sign-in, which has no session', async () => {
+    const client = clientOn('25.15.2', 'API');
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
+    expect(client.logout).not.toHaveBeenCalled();
   });
 });
 
