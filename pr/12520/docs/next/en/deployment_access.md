@@ -6,7 +6,7 @@ navTitle: Call a Deployment
 
 # Call a deployment
 
-To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Only the owner of the deployment can create tokens.
+To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Only the owner of the deployment can create and delete tokens.
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>
@@ -16,7 +16,7 @@ To use your model from an app or a script, you need its endpoint URL and, for a 
 If **Visibility** on the deployment's page is **Public**, no token is needed. Continue with [Send a request](#making-api-requests).
 
 1. On the deployment's page, find the **Access Tokens** card and click **Create Access Token**.
-2. In **Expiration**, select how long the token is valid. With **Custom Expiration** you set the day and time.
+2. In **Expiration**, select how long the token is valid. It starts at **7 Days**. With **Custom Expiration** you set the day and time.
 3. Click **Create Access Token**.
 4. In the **Token** dialog, copy the token. You can also copy it from the list later.
 
@@ -39,11 +39,11 @@ A token with **No Expiration** is listed with a date at the end of 2099.
 export API_TOKEN="<token>"
 export MODEL_SERVICE_ENDPOINT="<endpoint URL>"
 curl -H "Content-Type: application/json" -X GET \
-  -H "Authorization: BackendAI $API_TOKEN" \
+  -H "Authorization: Bearer $API_TOKEN" \
   "$MODEL_SERVICE_ENDPOINT"
 ```
 
-For a public deployment, leave out the line with `Authorization`.
+`BackendAI` in place of `Bearer` works too. For a public deployment, leave out the line with `Authorization`.
 
 The paths after the endpoint URL depend on the program that runs your model. Look them up in its documentation.
 

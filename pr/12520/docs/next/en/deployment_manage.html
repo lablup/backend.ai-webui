@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Manage a Deployment" />
   <meta name="twitter:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T15:48:18.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T15:51:51.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,10 +198,10 @@
 <p><a id="deployment-does-not-start"></a></p>
 <h3 data-bai-block="14" id="deployment_manage-if-a-deployment-does-not-start">If a deployment does not start<a class="hash-link" href="#deployment_manage-if-a-deployment-does-not-start" aria-label="Direct link to If a deployment does not start">#</a></h3>
 <ol>
-<li data-bai-block="15">In the <strong>Replicas</strong> card, select <strong>Terminated</strong>. Replicas that failed are listed here with <strong>Failed to Start</strong>, not under <strong>Running</strong>.</li>
+<li data-bai-block="15">In the <strong>Replicas</strong> card, select <strong>Terminated</strong>. Replicas that failed are listed here with <strong>Failed to Start</strong>, not under <strong>Running</strong>. If the list is empty, select <strong>Running</strong>. A replica in <strong>Provisioning</strong> is still waiting to start; go on with step 3.</li>
 <li data-bai-block="16">Click the name in the <strong>Session</strong> column and read the session&#39;s logs. They usually hold the reason.</li>
-<li data-bai-block="17">If the logs say nothing, click the history button next to the replica&#39;s state. <strong>Replica Scheduling History</strong> shows which step failed, with an error code and a message.</li>
-<li data-bai-block="18">Correct the settings in <a href="#new-revision-based-on-this">a new revision</a>.</li>
+<li data-bai-block="17">If there is no session or its logs say nothing, click the history button next to the replica&#39;s state. <strong>Replica Scheduling History</strong> shows which step failed, with an error code and a message.</li>
+<li data-bai-block="18">Correct the settings in <a href="#new-revision-based-on-this">a new revision</a>. If a large model needs longer to load, raise <strong>Startup Grace Period</strong>.</li>
 </ol>
 <p><a id="replicas-tab-history"></a></p>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.2</figcaption></figure>
@@ -213,8 +213,8 @@
 <h3 data-bai-block="22" id="deployment_manage-change-a-few-settings">Change a few settings<a class="hash-link" href="#deployment_manage-change-a-few-settings" aria-label="Direct link to Change a few settings">#</a></h3>
 <ol>
 <li data-bai-block="23">In <strong>Revision History</strong>, open the <strong>More</strong> menu of the revision you want to start from.</li>
-<li data-bai-block="24">Click <strong>New revision based on this</strong>. The form opens with the values of that revision.</li>
-<li data-bai-block="25">Change what you need and click <strong>Add Revision</strong>.</li>
+<li data-bai-block="24">Click <strong>New revision based on this</strong>. The form opens. If it is in <strong>Preset Mode</strong>, switch to <strong>Advanced Mode</strong> to see all values of that revision.</li>
+<li data-bai-block="25">Change what you need and click <strong>Add Revision</strong>. The new revision is applied at once, unless you turn off <strong>Apply immediately after adding</strong>.</li>
 </ol>
 <p><a id="revision-history-tab"></a></p>
 <h3 data-bai-block="26" id="deployment_manage-go-back-to-an-earlier-revision">Go back to an earlier revision<a class="hash-link" href="#deployment_manage-go-back-to-an-earlier-revision" aria-label="Direct link to Go back to an earlier revision">#</a></h3>
@@ -224,12 +224,12 @@
 </ol>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.3</figcaption></figure>
 </p>
-<p data-bai-block="30"><strong>Apply</strong> is disabled for the current revision, while another revision is being applied, and when the deployment is stopped.</p>
+<p data-bai-block="30"><strong>Apply</strong> is disabled for the current revision, for one that is already being applied, and when the deployment is stopped.</p>
 <h3 data-bai-block="31" id="deployment_manage-compare-two-revisions">Compare two revisions<a class="hash-link" href="#deployment_manage-compare-two-revisions" aria-label="Direct link to Compare two revisions">#</a></h3>
 <ol>
 <li data-bai-block="32">In <strong>Revision History</strong>, select two revisions.</li>
 <li data-bai-block="33">Click <strong>Compare</strong>. <strong>Compare Revisions</strong> shows only the settings that differ.</li>
-<li data-bai-block="34">To see every setting, turn on <strong>Show unchanged</strong>. To see hidden environment values, turn on <strong>Show values</strong>.</li>
+<li data-bai-block="34">To see every setting, turn on <strong>Show unchanged</strong>. If environment values are hidden, turn on <strong>Show values</strong>.</li>
 </ol>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>Figure 29.4</figcaption></figure>
 </p>
@@ -250,7 +250,7 @@
 <div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="46"><strong>Min Replicas</strong> starts at 0. With <strong>Scale In</strong>, such a rule can remove every replica, and the deployment stops answering. To keep it answering, set <strong>Min Replicas</strong> to 1 or more.</p>
+<p data-bai-block="46"><strong>Min Replicas</strong> starts at 0. With <strong>Scale In</strong> or <strong>Scale In &amp; Out</strong>, such a rule can remove every replica, and the deployment stops answering. To keep it answering, set <strong>Min Replicas</strong> to 1 or more.</p>
 </div></div>
 
 
@@ -287,7 +287,7 @@
 <tr data-bai-block="59">
 <td><strong>Cooldown (s)</strong></td>
 <td>Seconds to wait after a change before the next one</td>
-<td>300</td>
+<td>300, or the value of the Prometheus preset</td>
 </tr>
 <tr data-bai-block="60">
 <td><strong>Min Replicas</strong></td>
@@ -300,7 +300,7 @@
 <td>5</td>
 </tr>
 </tbody></table>
-<p data-bai-block="62">A rule does not change <strong>Desired Replicas</strong>. <strong>Last Triggered</strong> in the list tells you when a rule last changed the number of replicas.</p>
+<p data-bai-block="62">A rule changes <strong>Desired Replicas</strong> in the <strong>Basic Information</strong> card. The number you set in the <strong>Edit</strong> dialog stays as it was. <strong>Last Triggered</strong> in the list tells you when a rule last did so. To change or delete a rule, use the buttons next to it.</p>
 <p><a id="terminating-a-deployment"></a></p>
 <h2 data-bai-block="63" id="deployment_manage-delete-a-deployment">Delete a deployment<a class="hash-link" href="#deployment_manage-delete-a-deployment" aria-label="Direct link to Delete a deployment">#</a></h2>
 <div class="admonition admonition-danger">
@@ -333,8 +333,8 @@
 </thead>
 <tbody><tr data-bai-block="74">
 <td><strong>Lifecycle</strong></td>
-<td><strong>Provisioning</strong>, <strong>Warming Up</strong>, <strong>Running</strong>, <strong>Terminating</strong>, <strong>Terminated</strong>, <strong>Failed to Start</strong></td>
-<td>How far the replica has come. While <strong>Warming Up</strong>, it waits for its first successful health check, and failed checks do not count yet.</td>
+<td><strong>Provisioning</strong>, <strong>Running</strong>, <strong>Terminating</strong>, <strong>Terminated</strong>, <strong>Failed to Start</strong></td>
+<td>How far the replica has come.</td>
 </tr>
 <tr data-bai-block="75">
 <td><strong>Health Status</strong></td>

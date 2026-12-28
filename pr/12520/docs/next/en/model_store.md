@@ -24,7 +24,7 @@ The newest models come first. To change the order, use the sort menu next to the
 
 A faded card has no deployment preset that fits the model. You can read its details, but you cannot deploy it from here.
 
-If the page says **Model Store project not found**, the Model Store is not set up on this server. Ask your administrator.
+If the page says **Model Store project not found**, the Model Store is not set up on this server, or your account has no access to it. Ask your administrator.
 
 <a id="model-card-details"></a>
 

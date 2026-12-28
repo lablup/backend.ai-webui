@@ -39,7 +39,7 @@
 
 - [モデルストア](model_store.md)
 - [デプロイ](deployment.md)
-- [リビジョンの設定](deployment_settings.md)
+- [リビジョン設定](deployment_settings.md)
 - [デプロイの設定ファイル](deployment_files.md)
 - [デプロイの管理](deployment_manage.md)
 - [デプロイの呼び出し](deployment_access.md)

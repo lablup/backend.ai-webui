@@ -6,7 +6,7 @@ navTitle: Deployment Configuration Files
 
 # Deployment configuration files
 
-You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in. Both files are optional.
+You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set. Both files are optional.
 
 | File | What it says |
 |---|---|
@@ -45,7 +45,7 @@ models:
 
 1. Save your version as `model-definition.yaml`. The name `model-definition.yml` works too.
 2. [Upload it](#uploading-model-definition-file-to-model-type-folder) to the top level of the model folder.
-3. [Add a revision](deployment.md#add-revision) with the **Custom** runtime, and leave **Command** and **Port** empty.
+3. [Add a revision](deployment.md#add-revision) with the **Custom** runtime, and leave **Command**, **Port** and the pre-start actions empty.
 
 For a file with another name or in another place, enter its path in [Model Definition File Path](deployment_settings.md#advanced-settings).
 
@@ -73,13 +73,13 @@ Under `health_check`:
 | `max_retries` | 10 | Failed checks in a row that are allowed |
 | `max_wait_time` | 15 | Seconds to wait for one answer |
 | `expected_status_code` | 200 | The HTTP status of a healthy answer |
-| `initial_delay` | 60 | Seconds the server gets to start. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
+| `initial_delay` | 60 | Seconds a starting replica has to pass its first check. If it does not, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
 
 <a id="understanding-health-check-behavior"></a>
 
 ### What a health check does
 
-Users' requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again.
+Users' requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.
 
 ![](images/health_check_app_proxy.svg)
 
@@ -91,12 +91,12 @@ The state on the screen can lag behind the one that decides about requests.
 
 <a id="time-to-unhealthy"></a>
 
-With the default values, a replica counts as unhealthy after this time:
+A replica that does not answer is dealt with after this time:
 
-| When | Formula | Default |
+| When | After | Default |
 |---|---|---|
-| While it starts | `initial_delay + interval × (max_retries + 1)` | 170 seconds |
-| After it was healthy | `interval × (max_retries + 1)` | 110 seconds |
+| It never passed a check | `initial_delay`; the replica is stopped | 60 seconds |
+| It was healthy before | `interval × (max_retries + 1)`; it counts as unhealthy | 110 seconds |
 
 <a id="prestart-actions"></a>
 
@@ -165,6 +165,8 @@ If a value is set in more than one place, the later one in this list counts:
 
 `resource_slots`, `resource_opts` and `environ` are combined entry by entry. An entry you do not set again keeps its value.
 
+In **Advanced Mode**, the form always sends its own image, CPU, memory and shared memory. The file's values for these count only when you deploy with a preset.
+
 A `service-definition.toml` file from an older setup is still read if there is no `deployment-config.yaml`. Use `deployment-config.yaml` for new folders.
 
 <a id="uploading-model-definition-file-to-model-type-folder"></a>
@@ -177,4 +179,4 @@ A `service-definition.toml` file from an older setup is still read if there is n
 
 ![](images/model_definition_file_upload.webp)
 
-You can also edit the files there. When you save one of them in the editor of the WebUI, mistakes in its structure are shown first.
+You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some.

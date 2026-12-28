@@ -6,14 +6,14 @@ navTitle: 배포 설정 파일
 
 # 배포 설정 파일
 
-배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포하는 사람이 입력할 것이 줄어듭니다. 두 파일 모두 없어도 됩니다.
+배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포하는 사람이 정할 것이 줄어듭니다. 두 파일 모두 없어도 됩니다.
 
 | 파일 | 내용 |
 |---|---|
 | `model-definition.yaml` | 서버를 시작하고 확인하는 방법: 명령어, 포트, 헬스 체크 |
 | `deployment-config.yaml` | 서버를 실행할 환경: 이미지, 자원, 환경 변수 |
 
-**커스텀**처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.
+**Custom**처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.
 
 <a id="model-definition-guide"></a>
 
@@ -45,7 +45,7 @@ models:
 
 1. 내용을 고쳐 `model-definition.yaml`로 저장합니다. `model-definition.yml`도 됩니다.
 2. 모델 폴더의 맨 위에 [업로드](#uploading-model-definition-file-to-model-type-folder)합니다.
-3. **커스텀** 런타임으로 [리비전을 추가](deployment.md#add-revision)하고, **명령어**와 **포트**는 비워 둡니다.
+3. **Custom** 런타임으로 [리비전을 추가](deployment.md#add-revision)하고, **명령어**, **포트**, 시작 전 작업은 비워 둡니다.
 
 파일 이름이나 위치가 다르면 [모델 정의 파일 경로](deployment_settings.md#advanced-settings)에 입력합니다.
 
@@ -73,13 +73,13 @@ models:
 | `max_retries` | 10 | 연속 실패를 허용하는 횟수 |
 | `max_wait_time` | 15 | 응답 하나를 기다리는 시간(초) |
 | `expected_status_code` | 200 | 정상 응답의 HTTP 상태 코드 |
-| `initial_delay` | 60 | 서버가 시작되도록 기다려 주는 시간(초). 불러오는 데 오래 걸리는 모델이면 늘립니다. 예를 들어 파라미터가 700억 개 이상인 언어 모델에는 300을 씁니다. |
+| `initial_delay` | 60 | 시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 성공하지 못하면 중지됩니다. 불러오는 데 오래 걸리는 모델이면 늘립니다. 예를 들어 파라미터가 700억 개 이상인 언어 모델에는 300을 씁니다. |
 
 <a id="understanding-health-check-behavior"></a>
 
 ### 헬스 체크가 하는 일
 
-사용자의 요청은 정상인 복제본에만 전달됩니다. 너무 자주 실패한 복제본은 빠지고, 확인에 다시 성공하면 돌아옵니다.
+사용자의 요청은 정상인 복제본에만 전달됩니다. 너무 자주 실패한 복제본은 빠지고, 확인에 다시 성공하면 돌아옵니다. 회복하지 못하면 제거될 수 있습니다.
 
 ![](images/health_check_app_proxy.svg)
 
@@ -91,12 +91,12 @@ models:
 
 <a id="time-to-unhealthy"></a>
 
-기본값을 쓰면 복제본이 비정상이 되기까지 다음 시간이 걸립니다.
+응답하지 않는 복제본은 다음 시간이 지나면 처리됩니다.
 
-| 시점 | 계산식 | 기본값일 때 |
+| 상황 | 걸리는 시간 | 기본값일 때 |
 |---|---|---|
-| 시작하는 동안 | `initial_delay + interval × (max_retries + 1)` | 170초 |
-| 정상이 된 다음 | `interval × (max_retries + 1)` | 110초 |
+| 한 번도 성공하지 못함 | `initial_delay`. 복제본이 중지됩니다. | 60초 |
+| 정상이었다가 응답하지 않음 | `interval × (max_retries + 1)`. 비정상으로 바뀝니다. | 110초 |
 
 <a id="prestart-actions"></a>
 
@@ -155,7 +155,7 @@ pre_start_actions:
 
 <a id="deployment-config-priority"></a>
 
-### 어느 값이 쓰이나
+### 적용되는 값
 
 같은 값을 여러 곳에서 정했으면 아래 목록에서 뒤에 있는 것이 쓰입니다.
 
@@ -164,6 +164,8 @@ pre_start_actions:
 3. 리비전을 추가할 때 입력하거나 API로 보낸 값
 
 `resource_slots`, `resource_opts`, `environ`은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.
+
+**고급 모드**의 창은 이미지, CPU, 메모리, 공유 메모리를 항상 직접 보냅니다. 파일에 있는 이 값들은 프리셋으로 배포할 때만 쓰입니다.
 
 `deployment-config.yaml`이 없으면 예전에 쓰던 `service-definition.toml`을 읽습니다. 새 폴더에는 `deployment-config.yaml`을 쓰세요.
 
@@ -177,4 +179,4 @@ pre_start_actions:
 
 ![](images/model_definition_file_upload.webp)
 
-파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기로 저장하면 구조가 잘못된 곳을 먼저 알려 줍니다.
+파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기는 구조가 잘못된 곳을 알려 주고, 그런 파일을 저장하기 전에 저장할지 묻습니다.

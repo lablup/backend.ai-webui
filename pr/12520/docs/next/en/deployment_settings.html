@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Revision Settings" />
   <meta name="twitter:description" content="These are the fields you see when you add a revision in Advanced Mode, in the order of the form." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form.","dateModified":"2026-12-28T15:48:18.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form.","dateModified":"2026-12-28T15:54:35.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 <p data-bai-block="10">The runtime decides what comes next:</p>
 <ul>
 <li data-bai-block="11">A runtime that reads its settings from files in the model folder, such as <strong>Custom</strong>, shows <a href="#service-configuration">Service Configuration</a>.</li>
-<li data-bai-block="12">Any other runtime, such as vLLM or SGLang, shows <a href="#runtime-parameters">Runtime Parameters</a>.</li>
+<li data-bai-block="12">Any other runtime, such as vLLM or SGLang, shows <a href="#runtime-parameters">Runtime Parameters</a>, if it has any.</li>
 </ul>
 <p><a id="service-configuration"></a></p>
 <h2 data-bai-block="13" id="deployment_settings-service-configuration">Service Configuration<a class="hash-link" href="#deployment_settings-service-configuration" aria-label="Direct link to Service Configuration">#</a></h2>
@@ -223,151 +223,152 @@
 <td>The port your server listens on, from 2 to 65535.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="20"><strong>Fill in both Command and Port, or neither.</strong> If both are empty, the <a href="./deployment_files.html#model-definition-guide">model definition file</a> in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from the file.</p>
+<p data-bai-block="20">Fill in both <strong>Command</strong> and <strong>Port</strong>, or neither. If both are empty, the <a href="./deployment_files.html#model-definition-guide">model definition file</a> in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from <code>model-definition.yaml</code>, or the default of the runtime.</p>
+<p data-bai-block="21">If you enter a command, a port or a <a href="#pre-start-actions-field">pre-start action</a>, turn on <a href="#health-check-and-pre-start-actions">Enable Health Check</a> here too. Otherwise the form switches the health check off, even if the file has one.</p>
 <p><a id="shell-operators"></a></p>
-<h3 data-bai-block="21" id="deployment_settings-write-the-command">Write the command<a class="hash-link" href="#deployment_settings-write-the-command" aria-label="Direct link to Write the command">#</a></h3>
-<p data-bai-block="22">In <strong>Shell</strong> mode, <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code> and redirection work as in a terminal:</p>
-<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
-<p data-bai-block="24">In <strong>Exec</strong> mode they are passed to the program as plain text. Separate arguments with spaces, and put quotes around an argument that contains spaces, such as <code>--name &quot;my model&quot;</code>.</p>
-<p data-bai-block="25">To pass JSON as one argument, put single quotes around it in both modes:</p>
-<div data-bai-block="26" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">--override-generation-config</span><span style="color:#9ECBFF"> '{"temperature": 0.7}'</span></span></code></pre></div>
+<h3 data-bai-block="22" id="deployment_settings-write-the-command">Write the command<a class="hash-link" href="#deployment_settings-write-the-command" aria-label="Direct link to Write the command">#</a></h3>
+<p data-bai-block="23">In <strong>Shell</strong> mode, <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code> and redirection work as in a terminal:</p>
+<div data-bai-block="24" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
+<p data-bai-block="25">In <strong>Exec</strong> mode they are passed to the program as plain text. Separate arguments with spaces, and put quotes around an argument that contains spaces, such as <code>--name &quot;my model&quot;</code>.</p>
+<p data-bai-block="26">To pass JSON as one argument, put single quotes around it in both modes:</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">--override-generation-config</span><span style="color:#9ECBFF"> '{"temperature": 0.7}'</span></span></code></pre></div>
 <p><a id="runtime-parameters"></a></p>
-<h2 data-bai-block="27" id="deployment_settings-runtime-parameters">Runtime Parameters<a class="hash-link" href="#deployment_settings-runtime-parameters" aria-label="Direct link to Runtime Parameters">#</a></h2>
-<p data-bai-block="28">The list starts empty, and the runtime uses its own defaults for everything you do not add.</p>
+<h2 data-bai-block="28" id="deployment_settings-runtime-parameters">Runtime Parameters<a class="hash-link" href="#deployment_settings-runtime-parameters" aria-label="Direct link to Runtime Parameters">#</a></h2>
+<p data-bai-block="29">The list starts empty, and the runtime uses its own defaults for everything you do not add.</p>
 <ol>
-<li data-bai-block="29">In <strong>Add parameter</strong>, type a flag or a name with its value, for example <code>--max-model-len 8192</code>. You can also paste several arguments at once.</li>
-<li data-bai-block="30">Press Enter.</li>
-<li data-bai-block="31">Check <strong>Resulting arguments</strong> and <strong>Resulting environment variables</strong>. They show what the runtime will get.</li>
+<li data-bai-block="30">In <strong>Add parameter</strong>, type a flag or a name with its value, for example <code>--max-model-len 8192</code>. You can also paste several arguments at once.</li>
+<li data-bai-block="31">Press <code>Enter</code>.</li>
+<li data-bai-block="32">Check <strong>Resulting arguments</strong> and <strong>Resulting environment variables</strong>. They show what the runtime will get.</li>
 </ol>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="1033" /><figcaption>Figure 27.2</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="1033" /><figcaption>Figure 27.2</figcaption></figure>
 </p>
-<p data-bai-block="33">Put quotes around a value with spaces or JSON, as in a terminal: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code>.</p>
-<p data-bai-block="34">If the server does not know a name, vLLM and SGLang get it as you typed it, marked <strong>Custom</strong>. Other runtimes may accept only the parameters the server knows. The form then says so.</p>
-<p data-bai-block="35">A parameter that an administrator has made required is already in the list. You cannot add the revision until it has a value.</p>
-<p data-bai-block="36">For vLLM, each parameter has a link to its documentation, unless an administrator has turned on <a href="./admin_system_settings.html#system-settings">Hide links to external sites</a>.</p>
+<p data-bai-block="34">Put quotes around a value with spaces or JSON, as in a terminal: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code>.</p>
+<p data-bai-block="35">If the server does not know a name, vLLM and SGLang get it as you typed it, marked <strong>Custom</strong>. Other runtimes may accept only the parameters the server knows. The form then says so.</p>
+<p data-bai-block="36">A parameter that an administrator has made required is already in the list. You cannot add the revision until it has a value.</p>
+<p data-bai-block="37">For vLLM, each parameter has a link to its documentation, unless an administrator has turned on <a href="./admin_system_settings.html#system-settings">Hide links to external sites</a>.</p>
 <p><a id="runtime-parameter-quotes"></a></p>
-<h3 data-bai-block="37" id="deployment_settings-how-quotes-are-passed-on">How quotes are passed on<a class="hash-link" href="#deployment_settings-how-quotes-are-passed-on" aria-label="Direct link to How quotes are passed on">#</a></h3>
+<h3 data-bai-block="38" id="deployment_settings-how-quotes-are-passed-on">How quotes are passed on<a class="hash-link" href="#deployment_settings-how-quotes-are-passed-on" aria-label="Direct link to How quotes are passed on">#</a></h3>
 <ul>
-<li data-bai-block="38">A <strong>Custom</strong> argument reaches the runtime exactly as you typed it, with its quotes, in <code>VLLM_EXTRA_ARGS</code> or <code>SGLANG_EXTRA_ARGS</code>. The runtime splits it as a terminal does, so <code>--lora-modules a=b c=d</code> passes two values.</li>
-<li data-bai-block="39">For a parameter the server knows, one pair of quotes around the value is removed.</li>
-<li data-bai-block="40">A value that has to be split into several becomes a <strong>Custom</strong> argument.</li>
+<li data-bai-block="39">A <strong>Custom</strong> argument reaches the runtime exactly as you typed it, with its quotes, in <code>VLLM_EXTRA_ARGS</code> or <code>SGLANG_EXTRA_ARGS</code>. The runtime splits it as a terminal does, so <code>--lora-modules a=b c=d</code> passes two values.</li>
+<li data-bai-block="40">For a parameter the server knows, one pair of quotes around the value is removed.</li>
+<li data-bai-block="41">A value that has to be split into several becomes a <strong>Custom</strong> argument.</li>
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
-<h2 data-bai-block="41" id="deployment_settings-enable-health-check">Enable Health Check<a class="hash-link" href="#deployment_settings-enable-health-check" aria-label="Direct link to Enable Health Check">#</a></h2>
-<p data-bai-block="42">With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. It is off at the start. Turn it on for a deployment that other people depend on, because without it a replica that hangs is not noticed.</p>
+<h2 data-bai-block="42" id="deployment_settings-enable-health-check">Enable Health Check<a class="hash-link" href="#deployment_settings-enable-health-check" aria-label="Direct link to Enable Health Check">#</a></h2>
+<p data-bai-block="43">With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. It is off at the start. Turn it on for a deployment that other people depend on, because without it a replica that hangs is not noticed.</p>
 <table>
 <thead>
-<tr data-bai-block="43">
+<tr data-bai-block="44">
 <th>Field</th>
 <th>What it does</th>
 <th>If you leave it empty</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="44">
+<tbody><tr data-bai-block="45">
 <td><strong>Path</strong></td>
 <td>The path that is called</td>
 <td><code>/health</code></td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="46">
 <td><strong>Interval</strong></td>
 <td>Seconds between two checks</td>
 <td>10</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><strong>Max Retries</strong></td>
-<td>Failed checks in a row before the replica counts as unhealthy</td>
+<td>Failed checks in a row that are allowed</td>
 <td>10</td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="48">
 <td><strong>Max Wait Time</strong></td>
 <td>Seconds to wait for one answer</td>
 <td>15</td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="49">
 <td><strong>Status Code</strong></td>
 <td>The HTTP status of a healthy answer</td>
 <td>200</td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="50">
 <td><strong>Startup Grace Period</strong></td>
-<td>Seconds after the start in which failed checks do not count. The first successful check makes the replica active at once.</td>
+<td>Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped.</td>
 <td>60</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">If a large model takes longer than a minute to load, raise <strong>Startup Grace Period</strong>. <a href="./deployment_files.html#time-to-unhealthy">How long it takes until a replica counts as unhealthy</a> can be calculated from these values.</p>
+<p data-bai-block="51">If a large model takes longer than a minute to load, raise <strong>Startup Grace Period</strong>. <a href="./deployment_files.html#time-to-unhealthy">How long it takes until a replica counts as unhealthy</a> can be calculated from these values.</p>
 <p><a id="pre-start-actions-field"></a></p>
-<h2 data-bai-block="51" id="deployment_settings-pre-start-actions">Pre-Start Actions<a class="hash-link" href="#deployment_settings-pre-start-actions" aria-label="Direct link to Pre-Start Actions">#</a></h2>
-<p data-bai-block="52">These run in each replica before your server starts, for example to create a folder.</p>
+<h2 data-bai-block="52" id="deployment_settings-pre-start-actions">Pre-Start Actions<a class="hash-link" href="#deployment_settings-pre-start-actions" aria-label="Direct link to Pre-Start Actions">#</a></h2>
+<p data-bai-block="53">These run in each replica before your server starts, for example to create a folder.</p>
 <ol>
-<li data-bai-block="53">Click <strong>Add Pre-Start Action</strong>.</li>
-<li data-bai-block="54">In <strong>Action</strong>, enter the name of <a href="./deployment_files.html#prestart-actions">an action</a>, for example <code>mkdir</code>.</li>
-<li data-bai-block="55">In <strong>Args (JSON)</strong>, enter its arguments as a JSON object, for example <code>{&quot;path&quot;: &quot;/models/tmp&quot;}</code>.</li>
+<li data-bai-block="54">Click <strong>Add Pre-Start Action</strong>.</li>
+<li data-bai-block="55">In <strong>Action</strong>, enter the name of <a href="./deployment_files.html#prestart-actions">an action</a>, for example <code>mkdir</code>.</li>
+<li data-bai-block="56">In <strong>Args (JSON)</strong>, enter its arguments as a JSON object, for example <code>{&quot;path&quot;: &quot;/models/tmp&quot;}</code>.</li>
 </ol>
 <p><a id="revision-environments"></a></p>
-<h2 data-bai-block="56" id="deployment_settings-environments">Environments<a class="hash-link" href="#deployment_settings-environments" aria-label="Direct link to Environments">#</a></h2>
+<h2 data-bai-block="57" id="deployment_settings-environments">Environments<a class="hash-link" href="#deployment_settings-environments" aria-label="Direct link to Environments">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="57">
+<tr data-bai-block="58">
 <th>Field</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="58">
+<tbody><tr data-bai-block="59">
 <td><strong>Environments / Version</strong></td>
-<td>The image the replicas run. The list has all images, not only those that fit the runtime, so choose one that contains the runtime.</td>
+<td>The image the replicas run. The list has all images, not only those that fit the runtime, and one is already selected. Check that it contains the runtime.</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="60">
 <td><strong>Image Name (Manual)</strong></td>
 <td>An image you name yourself. It is shown only if your administrator allows it. Typing here clears the choice above.</td>
 </tr>
-<tr data-bai-block="60">
+<tr data-bai-block="61">
 <td>Environment variables</td>
 <td>Names and values for the program in the replica. Each value is passed exactly as you type it, so quotes become part of it.</td>
 </tr>
 </tbody></table>
 <p><a id="entering-an-image-name-manually"></a></p>
-<h3 data-bai-block="61" id="deployment_settings-name-an-image-yourself">Name an image yourself<a class="hash-link" href="#deployment_settings-name-an-image-yourself" aria-label="Direct link to Name an image yourself">#</a></h3>
-<p data-bai-block="62">Enter the name as the registry has it, for example <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code>. To get a certain architecture, add it after <code>@</code>: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code>.</p>
-<p data-bai-block="63">The image must be registered on this server. This is checked when you click <strong>Add Revision</strong>. If the image is not found, the revision is not created and the field shows an error.</p>
+<h3 data-bai-block="62" id="deployment_settings-name-an-image-yourself">Name an image yourself<a class="hash-link" href="#deployment_settings-name-an-image-yourself" aria-label="Direct link to Name an image yourself">#</a></h3>
+<p data-bai-block="63">Enter the name as the registry has it, for example <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code>. Without an architecture, the server&#39;s default one is used. To get another one, add it after <code>@</code>: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code>.</p>
+<p data-bai-block="64">The image must be registered on this server. This is checked when you click <strong>Add Revision</strong>. If the image is not found, the revision is not created and the field shows an error.</p>
 <p><a id="cluster-and-resources"></a></p>
-<h2 data-bai-block="64" id="deployment_settings-cluster-resources">Cluster &amp; Resources<a class="hash-link" href="#deployment_settings-cluster-resources" aria-label="Direct link to Cluster &amp; Resources">#</a></h2>
-<p data-bai-block="65">These resources are for <strong>each</strong> replica. A deployment with three replicas needs three times as much.</p>
+<h2 data-bai-block="65" id="deployment_settings-cluster-resources">Cluster &amp; Resources<a class="hash-link" href="#deployment_settings-cluster-resources" aria-label="Direct link to Cluster &amp; Resources">#</a></h2>
+<p data-bai-block="66">These resources are for each replica. A deployment with three replicas needs three times as much.</p>
 <table>
 <thead>
-<tr data-bai-block="66">
+<tr data-bai-block="67">
 <th>Field</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="67">
+<tbody><tr data-bai-block="68">
 <td><strong>Resource Presets</strong></td>
-<td>A fixed set of CPU, memory and accelerators that fits the deployment&#39;s resource group. It is not the deployment preset of <strong>Preset Mode</strong>.</td>
+<td>A fixed set of CPU, memory and accelerators. A preset that does not fit is disabled, and the list says why. It is not the deployment preset of <strong>Preset Mode</strong>.</td>
 </tr>
-<tr data-bai-block="68">
+<tr data-bai-block="69">
 <td>CPU, memory and accelerators</td>
 <td>Your own amounts. They are hidden if your administrator allows presets only.</td>
 </tr>
-<tr data-bai-block="69">
+<tr data-bai-block="70">
 <td><strong>Cluster Mode</strong></td>
-<td>Whether a replica runs in one container or in several. Leave the size at 1 unless your model is spread over several containers.</td>
+<td>Whether the containers of one replica run on one node (<strong>Single Node</strong>) or on several (<strong>Multi Node</strong>). The size is the number of containers. Leave it at 1 unless your model is spread over several.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="70">The resource group is not in this form. It belongs to the deployment and cannot be changed.</p>
+<p data-bai-block="71">The resource group is not in this form. It belongs to the deployment and cannot be changed.</p>
 <p><a id="advanced-settings"></a></p>
-<h2 data-bai-block="71" id="deployment_settings-advanced-settings">Advanced Settings<a class="hash-link" href="#deployment_settings-advanced-settings" aria-label="Direct link to Advanced Settings">#</a></h2>
-<p data-bai-block="72">Click <strong>Advanced Settings</strong> to open this section.</p>
+<h2 data-bai-block="72" id="deployment_settings-advanced-settings">Advanced Settings<a class="hash-link" href="#deployment_settings-advanced-settings" aria-label="Direct link to Advanced Settings">#</a></h2>
+<p data-bai-block="73">Click <strong>Advanced Settings</strong> to open this section.</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th>Field</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>Model Definition File Path</strong></td>
 <td>The <a href="./deployment_files.html#model-definition-guide">model definition file</a> to use, as a path in the model folder. If it is empty, <code>model-definition.yaml</code> is used. The field is there only for runtimes that read files from the folder, and only if your administrator allows other paths.</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>Additional Mounts</strong></td>
 <td>More folders for the replicas, for example with data. Model folders cannot be chosen here.</td>
 </tr>

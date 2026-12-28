@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T15:48:07.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T15:54:32.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -130,7 +130,7 @@
       <li>
         <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html" aria-current="page">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0">
-          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョンの設定</a></li>
+          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョン設定</a></li>
           <li><a class="doc-tree__link" href="./deployment_files.html">デプロイの設定ファイル</a></li>
         </ul>
       </li>
@@ -196,100 +196,102 @@
 <li data-bai-block="14"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。</li>
 <li data-bai-block="15"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。</li>
 </ol>
-<p data-bai-block="16">このボタンは、使用モードが<strong>モデル</strong>のフォルダにだけ表示されます。デプロイを実行できるリソースグループがプロジェクトにない場合は、無効になります。</p>
+<p data-bai-block="16">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、自分で<a href="#create-deployment">デプロイを作成</a>します。</p>
+<p data-bai-block="17">このボタンは、使用モードが<strong>モデル</strong>のフォルダにだけ表示されます。デプロイを実行できるリソースグループがプロジェクトにない場合は、無効になります。</p>
 <p><a id="using-a-preset-when-deploying-a-model"></a></p>
-<h3 data-bai-block="17" id="deployment-プリセットの内容を確認する">プリセットの内容を確認する<a class="hash-link" href="#deployment-プリセットの内容を確認する" aria-label="Direct link to プリセットの内容を確認する">#</a></h3>
-<p data-bai-block="18"><strong>プリセット</strong>の横のⓘボタンをクリックします。<strong>デプロイメントプリセット詳細</strong>に、デプロイに適用されるイメージ、ランタイム、リソース、レプリカ数、公開するかどうか、ヘルスチェックが表示されます。</p>
-<p data-bai-block="19">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になります。これは後から変更できません。自分で決めるには、次のセクションの手順でデプロイを作成します。</p>
+<h3 data-bai-block="18" id="deployment-プリセットの内容を確認する">プリセットの内容を確認する<a class="hash-link" href="#deployment-プリセットの内容を確認する" aria-label="Direct link to プリセットの内容を確認する">#</a></h3>
+<p data-bai-block="19"><strong>プリセット</strong>の横のⓘボタンをクリックします。<strong>デプロイメントプリセット詳細</strong>に、デプロイに適用されるイメージ、ランタイム、リソース、レプリカ数、公開するかどうか、ヘルスチェックが表示されます。</p>
+<p data-bai-block="20">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になります。これは後から変更できません。自分で決めるには、このボタンを使わずに<a href="#create-deployment">デプロイを作成</a>します。</p>
 <p><a id="create-deployment"></a></p>
-<h2 data-bai-block="20" id="deployment-デプロイを作成する">デプロイを作成する<a class="hash-link" href="#deployment-デプロイを作成する" aria-label="Direct link to デプロイを作成する">#</a></h2>
-<p data-bai-block="21">作成は2段階で進めます。デプロイには名前とアドレスがあり、リビジョンには実行するモデル、ランタイム、リソースが含まれます。最初のリビジョンを追加するまで、何も実行されません。</p>
+<h2 data-bai-block="21" id="deployment-デプロイを作成する">デプロイを作成する<a class="hash-link" href="#deployment-デプロイを作成する" aria-label="Direct link to デプロイを作成する">#</a></h2>
+<p data-bai-block="22">デプロイは2つの部分からなります。デプロイそのものには名前とアドレスがあり、リビジョンには実行するモデル、ランタイム、リソースが含まれます。最初のリビジョンを追加するまで、何も実行されません。</p>
 <ol>
-<li data-bai-block="22">サイドバーで<strong>デプロイ</strong>をクリックし、<strong>デプロイを作成</strong>をクリックします。</li>
-<li data-bai-block="23">ダイアログに入力します。最初に空欄になっている必須項目は<strong>デプロイ名</strong>だけです。</li>
-<li data-bai-block="24"><strong>作成</strong>をクリックします。新しいデプロイのページが開き、最初のリビジョンを追加するかどうかを尋ねられます。</li>
-<li data-bai-block="25"><strong>Revision を追加</strong>をクリックし、<a href="#add-revision">リビジョンを追加</a>します。後で追加する場合は、<strong>後で</strong>をクリックします。</li>
+<li data-bai-block="23">サイドバーで<strong>デプロイ</strong>をクリックし、<strong>デプロイを作成</strong>をクリックします。</li>
+<li data-bai-block="24">ダイアログに入力します。必須項目のうち、最初に空欄になっているのは<strong>デプロイ名</strong>だけです。</li>
+<li data-bai-block="25"><strong>作成</strong>をクリックします。新しいデプロイのページが開き、最初のリビジョンを追加するかどうかを尋ねられます。</li>
+<li data-bai-block="26"><strong>Revision を追加</strong>をクリックし、<a href="#add-revision">リビジョンを追加</a>します。後で追加する場合は、<strong>後で</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.2</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.2</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <th>項目</th>
 <th>入力する内容</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="28">
+<tbody><tr data-bai-block="29">
 <td><strong>デプロイ名</strong></td>
 <td>ほかと重複しない91文字以内の名前。エンドポイントURLにも使われます。</td>
 </tr>
-<tr data-bai-block="29">
-<td><strong>リソースグループ</strong></td>
-<td>デプロイを実行する場所。新しいリビジョンを追加しても、<strong>後から変更できません</strong>。</td>
-</tr>
 <tr data-bai-block="30">
+<td><strong>リソースグループ</strong></td>
+<td>デプロイを実行する場所。新しいリビジョンを追加しても、後から変更できません。</td>
+</tr>
+<tr data-bai-block="31">
 <td><strong>希望レプリカ数</strong></td>
 <td>実行するモデルのコピーの数。1以上にします。</td>
 </tr>
-<tr data-bai-block="31">
-<td><strong>タグ</strong></td>
-<td>デプロイを説明する語句（省略可）。1つ入力するごとにEnterを押すか、カンマを入力します。</td>
-</tr>
 <tr data-bai-block="32">
+<td><strong>タグ</strong></td>
+<td>デプロイを説明する語句（省略可）。1つ入力するごとに、<code>Enter</code>、カンマ、スペースのいずれかを押します。</td>
+</tr>
+<tr data-bai-block="33">
 <td><strong>公開</strong></td>
-<td>オン: アドレスに接続できる人なら誰でも使えます。オフ: リクエストごとに<a href="./deployment_access.html#generating-tokens">アクセストークン</a>が必要です。<strong>後から変更できません。</strong></td>
+<td>オン: アドレスに接続できる人なら誰でも使えます。オフ: リクエストごとに<a href="./deployment_access.html#generating-tokens">アクセストークン</a>が必要です。後から変更できません。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="33"><strong>デプロイを作成</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。<a href="./admin_resources.html#manage-resource-group">リソースグループの割り当て</a>を管理者に依頼してください。</p>
+<p data-bai-block="34"><strong>デプロイを作成</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。<a href="./admin_resources.html#manage-resource-group">リソースグループの割り当て</a>を管理者に依頼してください。</p>
 <p><a id="add-revision"></a></p>
-<h2 data-bai-block="34" id="deployment-リビジョンを追加する">リビジョンを追加する<a class="hash-link" href="#deployment-リビジョンを追加する" aria-label="Direct link to リビジョンを追加する">#</a></h2>
+<h2 data-bai-block="35" id="deployment-リビジョンを追加する">リビジョンを追加する<a class="hash-link" href="#deployment-リビジョンを追加する" aria-label="Direct link to リビジョンを追加する">#</a></h2>
 <ol>
-<li data-bai-block="35">デプロイのページで<strong>Revision を追加</strong>をクリックします。</li>
-<li data-bai-block="36">ダイアログのタイトル部分で、<strong>プリセットモード</strong>または<strong>高度な設定モード</strong>を選択します。</li>
-<li data-bai-block="37">フォームに入力します。<ul>
-<li data-bai-block="38"><strong>プリセットモード</strong>では、<strong>モデルソース</strong>でモデルの取得元を選び、フォルダまたはモデルカードを選んでから、<strong>プリセット</strong>を選びます。</li>
-<li data-bai-block="39"><strong>高度な設定モード</strong>では、すべて自分で設定します。各項目は<a href="#add-revision-field-reference">リビジョン設定</a>で説明しています。</li>
+<li data-bai-block="36">デプロイのページで<strong>Revision を追加</strong>をクリックします。</li>
+<li data-bai-block="37">ダイアログのタイトル部分で、<strong>プリセットモード</strong>または<strong>高度な設定モード</strong>を選択します。</li>
+<li data-bai-block="38">フォームに入力します。<ul>
+<li data-bai-block="39"><strong>プリセットモード</strong>では、<strong>モデルソース</strong>でモデルの取得元を選び、フォルダまたはモデルカードを選んでから、<strong>プリセット</strong>を選びます。</li>
+<li data-bai-block="40"><strong>高度な設定モード</strong>では、すべて自分で設定します。各項目は<a href="./deployment_settings.html#add-revision-field-reference">リビジョン設定</a>で説明しています。</li>
 </ul>
 </li>
-<li data-bai-block="40"><strong>追加後に自動的にアクティブにする</strong>をオンのままにするかどうかを決めます。オンの場合、新しいリビジョンが現在のリビジョンと入れ替わります。オフにすると保存だけが行われ、<a href="./deployment_manage.html#revisions-tab">後で適用</a>できます。</li>
-<li data-bai-block="41"><strong>Revision を追加</strong>をクリックします。新しいリビジョンの詳細が開きます。</li>
+<li data-bai-block="41"><strong>追加後に自動的にアクティブにする</strong>をオンのままにするかどうかを決めます。オンの場合、新しいリビジョンが現在のリビジョンと入れ替わります。オフにすると保存だけが行われ、<a href="./deployment_manage.html#revisions-tab">後で適用</a>できます。</li>
+<li data-bai-block="42"><strong>Revision を追加</strong>をクリックします。新しいリビジョンの詳細が開きます。</li>
 </ol>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>図 26.3</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>図 26.3</figcaption></figure>
 </p>
-<p data-bai-block="43">現在実行中のリビジョンをもとにするには、フォームの上部にある<strong>現在の Revision を読み込む</strong>をクリックします。フォームに値が入り、<strong>高度な設定モード</strong>に切り替わります。</p>
+<p data-bai-block="44">現在実行中のリビジョンをもとにするには、フォームの上部にある<strong>現在の Revision を読み込む</strong>をクリックします。フォームに値が入り、<strong>高度な設定モード</strong>に切り替わります。</p>
 <p><a id="preset-mode"></a></p>
-<h3 data-bai-block="44" id="deployment-選択できるプリセット">選択できるプリセット<a class="hash-link" href="#deployment-選択できるプリセット" aria-label="Direct link to 選択できるプリセット">#</a></h3>
-<p data-bai-block="45">モデルフォルダを選ぶと、すべてのプリセットが表示されます。モデルカードを選ぶと、そのカードに合うものだけが表示されます。リソースグループにある量より多くのリソースを必要とするプリセットもあるため、先にⓘボタンで確認してください。</p>
-<p data-bai-block="46">プリセットが1つもない場合は、メッセージの中の<strong>高度な設定モードに切り替え</strong>をクリックします。</p>
+<h3 data-bai-block="45" id="deployment-選択できるプリセット">選択できるプリセット<a class="hash-link" href="#deployment-選択できるプリセット" aria-label="Direct link to 選択できるプリセット">#</a></h3>
+<p data-bai-block="46">モデルフォルダを選ぶと、すべてのプリセットが表示されます。モデルカードを選ぶと、そのカードに合うものだけが表示されます。リソースグループにある量より多くのリソースを必要とするプリセットもあるため、先にⓘボタンで確認してください。</p>
+<p data-bai-block="47">プリセットが1つもない場合は、メッセージの中の<strong>高度な設定モードに切り替え</strong>をクリックします。</p>
 <p><a id="advanced-mode"></a></p>
-<h3 data-bai-block="47" id="deployment-プリセットの値を調整する">プリセットの値を調整する<a class="hash-link" href="#deployment-プリセットの値を調整する" aria-label="Direct link to プリセットの値を調整する">#</a></h3>
-<p data-bai-block="48"><strong>プリセットモード</strong>でプリセットを選んでから、<strong>高度な設定モード</strong>に切り替えます。フォームにはプリセットの値が残り、必要なところだけを変更できます。プリセット自体は変わりません。</p>
+<h3 data-bai-block="48" id="deployment-プリセットの値を調整する">プリセットの値を調整する<a class="hash-link" href="#deployment-プリセットの値を調整する" aria-label="Direct link to プリセットの値を調整する">#</a></h3>
+<p data-bai-block="49"><strong>プリセットモード</strong>でプリセットを選んでから、<strong>高度な設定モード</strong>に切り替えます。フォームにはプリセットのイメージ、ランタイム、リソース、環境変数が引き継がれ、変更できます。プリセット自体は変わりません。</p>
+<p data-bai-block="50">起動コマンド、ヘルスチェック、ランタイムパラメータ、起動前アクションは引き継がれないため、自分で設定します。モデルカードを選択していた場合は、モデルフォルダを選択し直します。<strong>プリセットモード</strong>に戻すと、変更した内容は失われます。</p>
 <p><a id="deployments-page"></a></p>
-<h2 data-bai-block="49" id="deployment-自分のデプロイを探す">自分のデプロイを探す<a class="hash-link" href="#deployment-自分のデプロイを探す" aria-label="Direct link to 自分のデプロイを探す">#</a></h2>
-<p data-bai-block="50"><strong>デプロイ</strong>ページには、現在のプロジェクトにある自分のデプロイが表示されます。一覧からエンドポイントURLをコピーできます。デプロイの編集と削除は、名前の横のボタンで行います。</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.4</figcaption></figure>
+<h2 data-bai-block="51" id="deployment-自分のデプロイを探す">自分のデプロイを探す<a class="hash-link" href="#deployment-自分のデプロイを探す" aria-label="Direct link to 自分のデプロイを探す">#</a></h2>
+<p data-bai-block="52"><strong>デプロイ</strong>ページには、現在のプロジェクトにある自分のデプロイが表示されます。編集と削除は、名前の横のボタンで行います。</p>
+<p><figure data-bai-block="53" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.4</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="52">
+<tr data-bai-block="54">
 <th>タブ</th>
 <th>表示されるデプロイ</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="53">
+<tbody><tr data-bai-block="55">
 <td><strong>サービス中</strong></td>
 <td><strong>希望レプリカ数</strong>が1以上のデプロイ。レプリカが起動の途中だったり、起動に失敗していたりすることもあります。</td>
 </tr>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <td><strong>一時停止中</strong></td>
 <td><strong>希望レプリカ数</strong>が0のデプロイ。リクエストには応答しません。自分で0にしたのか、オートスケーリングのルールが0にしたのかは、<strong>ライフサイクル</strong>列に表示されます。</td>
 </tr>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <td><strong>終了</strong></td>
-<td>削除したデプロイ。</td>
+<td>削除され、停止が完了したデプロイ。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="56">デプロイの状態の確認、変更、削除については、<a href="./deployment_manage.html#deployment-detail-page">デプロイを管理する</a>をご覧ください。</p>
+<p data-bai-block="58">デプロイの状態の確認、変更、削除については、<a href="./deployment_manage.html#deployment-detail-page">デプロイを管理する</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">
@@ -304,7 +306,7 @@
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./deployment_settings.html">
         <div class="pagination-nav__sublabel">次へ</div>
-        <div class="pagination-nav__label">リビジョンの設定 &raquo;</div>
+        <div class="pagination-nav__label">リビジョン設定 &raquo;</div>
       </a>
 </nav>
     </div>

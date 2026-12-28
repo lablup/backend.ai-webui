@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="A deployment runs your model as a service and gives it one address, the endpoint URL." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"A deployment runs your model as a service and gives it one address, the endpoint URL.","dateModified":"2026-12-28T15:48:18.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"A deployment runs your model as a service and gives it one address, the endpoint URL.","dateModified":"2026-12-28T15:51:51.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -196,100 +196,102 @@
 <li data-bai-block="14">Check <strong>Preset</strong> and <strong>Resource Group</strong>. Both are already filled in.</li>
 <li data-bai-block="15">Click <strong>Deploy</strong>. The page of the new deployment opens.</li>
 </ol>
-<p data-bai-block="16">The button is there only for folders whose usage mode is <strong>Models</strong>. It is disabled if your project has no resource group that can run deployments.</p>
+<p data-bai-block="16">If the dialog says <strong>No deployment presets available.</strong>, <a href="#create-deployment">create the deployment</a> yourself.</p>
+<p data-bai-block="17">The button is there only for folders whose usage mode is <strong>Models</strong>. It is disabled if your project has no resource group that can run deployments.</p>
 <p><a id="using-a-preset-when-deploying-a-model"></a></p>
-<h3 data-bai-block="17" id="deployment-see-what-a-preset-sets">See what a preset sets<a class="hash-link" href="#deployment-see-what-a-preset-sets" aria-label="Direct link to See what a preset sets">#</a></h3>
-<p data-bai-block="18">Click the ⓘ button next to <strong>Preset</strong>. <strong>Deployment Preset Detail</strong> lists the image, runtime, resources, number of replicas, public access and health check that the deployment will get.</p>
-<p data-bai-block="19">If the preset does not say whether the deployment is open to the public, the deployment is private. You cannot change this later. To choose it yourself, <a href="#create-deployment">create the deployment</a> without this shortcut.</p>
+<h3 data-bai-block="18" id="deployment-see-what-a-preset-sets">See what a preset sets<a class="hash-link" href="#deployment-see-what-a-preset-sets" aria-label="Direct link to See what a preset sets">#</a></h3>
+<p data-bai-block="19">Click the ⓘ button next to <strong>Preset</strong>. <strong>Deployment Preset Detail</strong> lists the image, runtime, resources, number of replicas, public access and health check that the deployment will get.</p>
+<p data-bai-block="20">If the preset does not say whether the deployment is open to the public, the deployment is private. You cannot change this later. To choose it yourself, <a href="#create-deployment">create the deployment</a> without this shortcut.</p>
 <p><a id="create-deployment"></a></p>
-<h2 data-bai-block="20" id="deployment-create-a-deployment">Create a deployment<a class="hash-link" href="#deployment-create-a-deployment" aria-label="Direct link to Create a deployment">#</a></h2>
-<p data-bai-block="21">A deployment has two parts. The deployment itself has the name and the address. A revision says what runs: the model, the runtime and the resources. Nothing runs until you add the first revision.</p>
+<h2 data-bai-block="21" id="deployment-create-a-deployment">Create a deployment<a class="hash-link" href="#deployment-create-a-deployment" aria-label="Direct link to Create a deployment">#</a></h2>
+<p data-bai-block="22">A deployment has two parts. The deployment itself has the name and the address. A revision says what runs: the model, the runtime and the resources. Nothing runs until you add the first revision.</p>
 <ol>
-<li data-bai-block="22">In the sidebar, click <strong>Deployments</strong>, then <strong>Create Deployment</strong>.</li>
-<li data-bai-block="23">Fill in the dialog. <strong>Deployment Name</strong> is the only required field that starts empty.</li>
-<li data-bai-block="24">Click <strong>Create</strong>. The page of the new deployment opens and asks for a first revision.</li>
-<li data-bai-block="25">Click <strong>Add Revision</strong> and <a href="#add-revision">add the revision</a>. To do it later, click <strong>Later</strong>.</li>
+<li data-bai-block="23">In the sidebar, click <strong>Deployments</strong>, then <strong>Create Deployment</strong>.</li>
+<li data-bai-block="24">Fill in the dialog. <strong>Deployment Name</strong> is the only required field that starts empty.</li>
+<li data-bai-block="25">Click <strong>Create</strong>. The page of the new deployment opens and asks for a first revision.</li>
+<li data-bai-block="26">Click <strong>Add Revision</strong> and <a href="#add-revision">add the revision</a>. To do it later, click <strong>Later</strong>.</li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.2</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.2</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <th>Field</th>
 <th>What to enter</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="28">
+<tbody><tr data-bai-block="29">
 <td><strong>Deployment Name</strong></td>
 <td>A unique name of up to 91 characters. It is also used in the endpoint URL.</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="30">
 <td><strong>Resource Group</strong></td>
 <td>Where the deployment runs. You cannot change it later, not even with a new revision.</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><strong>Desired Replicas</strong></td>
 <td>How many copies of the model run. At least 1.</td>
 </tr>
-<tr data-bai-block="31">
-<td><strong>Tags</strong></td>
-<td>Optional words to describe the deployment. Press Enter or type a comma after each one.</td>
-</tr>
 <tr data-bai-block="32">
+<td><strong>Tags</strong></td>
+<td>Optional words to describe the deployment. Press <code>Enter</code> or type a comma or a space after each one.</td>
+</tr>
+<tr data-bai-block="33">
 <td><strong>Open to Public</strong></td>
 <td>On: anyone who can reach the address can use it. Off: every request needs <a href="./deployment_access.html#generating-tokens">an access token</a>. You cannot change it later.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="33">If <strong>Create Deployment</strong> is disabled, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to <a href="./admin_resources.html#manage-resource-group">assign one</a>.</p>
+<p data-bai-block="34">If <strong>Create Deployment</strong> is disabled, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to <a href="./admin_resources.html#manage-resource-group">assign one</a>.</p>
 <p><a id="add-revision"></a></p>
-<h2 data-bai-block="34" id="deployment-add-a-revision">Add a revision<a class="hash-link" href="#deployment-add-a-revision" aria-label="Direct link to Add a revision">#</a></h2>
+<h2 data-bai-block="35" id="deployment-add-a-revision">Add a revision<a class="hash-link" href="#deployment-add-a-revision" aria-label="Direct link to Add a revision">#</a></h2>
 <ol>
-<li data-bai-block="35">On the deployment&#39;s page, click <strong>Add Revision</strong>.</li>
-<li data-bai-block="36">In the title of the dialog, choose <strong>Preset Mode</strong> or <strong>Advanced Mode</strong>.</li>
-<li data-bai-block="37">Fill in the form.<ul>
-<li data-bai-block="38">In <strong>Preset Mode</strong>, choose where the model comes from in <strong>Model Source</strong>, then the folder or the model card, then a <strong>Preset</strong>.</li>
-<li data-bai-block="39">In <strong>Advanced Mode</strong>, set everything yourself. <a href="./deployment_settings.html#add-revision-field-reference">Revision settings</a> explains the fields.</li>
+<li data-bai-block="36">On the deployment&#39;s page, click <strong>Add Revision</strong>.</li>
+<li data-bai-block="37">In the title of the dialog, choose <strong>Preset Mode</strong> or <strong>Advanced Mode</strong>.</li>
+<li data-bai-block="38">Fill in the form.<ul>
+<li data-bai-block="39">In <strong>Preset Mode</strong>, choose where the model comes from in <strong>Model Source</strong>, then the folder or the model card, then a <strong>Preset</strong>.</li>
+<li data-bai-block="40">In <strong>Advanced Mode</strong>, set everything yourself. <a href="./deployment_settings.html#add-revision-field-reference">Revision settings</a> explains the fields.</li>
 </ul>
 </li>
-<li data-bai-block="40">Decide whether to keep <strong>Apply immediately after adding</strong> on. If it is on, the new revision replaces the current one. If you turn it off, the revision is only saved, and you can <a href="./deployment_manage.html#revisions-tab">apply it later</a>.</li>
-<li data-bai-block="41">Click <strong>Add Revision</strong>. The details of the new revision open.</li>
+<li data-bai-block="41">Decide whether to keep <strong>Apply immediately after adding</strong> on. If it is on, the new revision replaces the current one. If you turn it off, the revision is only saved, and you can <a href="./deployment_manage.html#revisions-tab">apply it later</a>.</li>
+<li data-bai-block="42">Click <strong>Add Revision</strong>. The details of the new revision open.</li>
 </ol>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>Figure 26.3</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>Figure 26.3</figcaption></figure>
 </p>
-<p data-bai-block="43">To start from the revision that is running now, click <strong>Load current revision</strong> at the top of the form. The form is filled in and changes to <strong>Advanced Mode</strong>.</p>
+<p data-bai-block="44">To start from the revision that is running now, click <strong>Load current revision</strong> at the top of the form. The form is filled in and changes to <strong>Advanced Mode</strong>.</p>
 <p><a id="preset-mode"></a></p>
-<h3 data-bai-block="44" id="deployment-presets-you-can-choose">Presets you can choose<a class="hash-link" href="#deployment-presets-you-can-choose" aria-label="Direct link to Presets you can choose">#</a></h3>
-<p data-bai-block="45">For a model folder, the list has every preset. For a model card, it has only those that fit the card. A preset may ask for more than your resource group has, so check it with the ⓘ button first.</p>
-<p data-bai-block="46">If there is no preset at all, click <strong>Switch to Advanced Mode</strong> in the message.</p>
+<h3 data-bai-block="45" id="deployment-presets-you-can-choose">Presets you can choose<a class="hash-link" href="#deployment-presets-you-can-choose" aria-label="Direct link to Presets you can choose">#</a></h3>
+<p data-bai-block="46">For a model folder, the list has every preset. For a model card, it has only those that fit the card. A preset may ask for more than your resource group has, so check it with the ⓘ button first.</p>
+<p data-bai-block="47">If there is no preset at all, click <strong>Switch to Advanced Mode</strong> in the message.</p>
 <p><a id="advanced-mode"></a></p>
-<h3 data-bai-block="47" id="deployment-adjust-a-presets-values">Adjust a preset&#39;s values<a class="hash-link" href="#deployment-adjust-a-presets-values" aria-label="Direct link to Adjust a preset's values">#</a></h3>
-<p data-bai-block="48">Choose a preset in <strong>Preset Mode</strong>, then switch to <strong>Advanced Mode</strong>. The form keeps the preset&#39;s values and you can change them. The preset itself does not change.</p>
+<h3 data-bai-block="48" id="deployment-adjust-a-presets-values">Adjust a preset&#39;s values<a class="hash-link" href="#deployment-adjust-a-presets-values" aria-label="Direct link to Adjust a preset's values">#</a></h3>
+<p data-bai-block="49">Choose a preset in <strong>Preset Mode</strong>, then switch to <strong>Advanced Mode</strong>. The form takes over the preset&#39;s image, runtime, resources and environment variables, and you can change them. The preset itself does not change.</p>
+<p data-bai-block="50">The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over, so set them yourself. If you had chosen a model card, choose the model folder again. When you switch back to <strong>Preset Mode</strong>, your changes are lost.</p>
 <p><a id="deployments-page"></a></p>
-<h2 data-bai-block="49" id="deployment-find-your-deployments">Find your deployments<a class="hash-link" href="#deployment-find-your-deployments" aria-label="Direct link to Find your deployments">#</a></h2>
-<p data-bai-block="50">The <strong>Deployments</strong> page lists your own deployments in the current project. To edit or delete one, use the buttons next to its name.</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.4</figcaption></figure>
+<h2 data-bai-block="51" id="deployment-find-your-deployments">Find your deployments<a class="hash-link" href="#deployment-find-your-deployments" aria-label="Direct link to Find your deployments">#</a></h2>
+<p data-bai-block="52">The <strong>Deployments</strong> page lists your own deployments in the current project. To edit or delete one, use the buttons next to its name.</p>
+<p><figure data-bai-block="53" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.4</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="52">
+<tr data-bai-block="54">
 <th>Tab</th>
 <th>Shows</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="53">
+<tbody><tr data-bai-block="55">
 <td><strong>Serving</strong></td>
 <td>Deployments with <strong>Desired Replicas</strong> of 1 or more. Their replicas may still be starting, or may have failed.</td>
 </tr>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <td><strong>Paused</strong></td>
 <td>Deployments with <strong>Desired Replicas</strong> of 0. They answer no requests. The <strong>Lifecycle</strong> column says whether you or an auto-scaling rule set it to 0.</td>
 </tr>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <td><strong>Terminated</strong></td>
-<td>Deployments that were deleted.</td>
+<td>Deployments that were deleted and have stopped.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="56">To check on a deployment, change it or delete it, see <a href="./deployment_manage.html#deployment-detail-page">Manage a deployment</a>.</p>
+<p data-bai-block="58">To check on a deployment, change it or delete it, see <a href="./deployment_manage.html#deployment-detail-page">Manage a deployment</a>.</p>
 
 </section>
     <div class="page-footer">

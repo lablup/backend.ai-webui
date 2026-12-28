@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in." />
+  <meta name="description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/deployment_files.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Deployment Configuration Files" />
-  <meta property="og:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in." />
+  <meta property="og:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/deployment_files.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Deployment Configuration Files" />
-  <meta name="twitter:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in." />
+  <meta name="twitter:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in.","dateModified":"2026-12-28T15:48:18.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T15:54:35.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
     <section class="chapter" id="chapter-deployment_files">
 <p><a id="custom-runtime-config-files"></a></p>
 <h1 data-bai-block="0" id="deployment_files-deployment-configuration-files">Deployment configuration files<a class="hash-link" href="#deployment_files-deployment-configuration-files" aria-label="Direct link to Deployment configuration files">#</a></h1>
-<p data-bai-block="1">You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in. Both files are optional.</p>
+<p data-bai-block="1">You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set. Both files are optional.</p>
 <table>
 <thead>
 <tr data-bai-block="2">
@@ -199,7 +199,7 @@
 <ol>
 <li data-bai-block="9">Save your version as <code>model-definition.yaml</code>. The name <code>model-definition.yml</code> works too.</li>
 <li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">Upload it</a> to the top level of the model folder.</li>
-<li data-bai-block="11"><a href="./deployment.html#add-revision">Add a revision</a> with the <strong>Custom</strong> runtime, and leave <strong>Command</strong> and <strong>Port</strong> empty.</li>
+<li data-bai-block="11"><a href="./deployment.html#add-revision">Add a revision</a> with the <strong>Custom</strong> runtime, and leave <strong>Command</strong>, <strong>Port</strong> and the pre-start actions empty.</li>
 </ol>
 <p data-bai-block="12">For a file with another name or in another place, enter its path in <a href="./deployment_settings.html#advanced-settings">Model Definition File Path</a>.</p>
 <p><a id="model-definition-fields"></a></p>
@@ -290,12 +290,12 @@
 <tr data-bai-block="30">
 <td><code>initial_delay</code></td>
 <td>60</td>
-<td>Seconds the server gets to start. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more.</td>
+<td>Seconds a starting replica has to pass its first check. If it does not, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more.</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="31" id="deployment_files-what-a-health-check-does">What a health check does<a class="hash-link" href="#deployment_files-what-a-health-check-does" aria-label="Direct link to What a health check does">#</a></h3>
-<p data-bai-block="32">Users&#39; requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again.</p>
+<p data-bai-block="32">Users&#39; requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.</p>
 <p><figure data-bai-block="33" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.1</figcaption></figure>
 </p>
 <p data-bai-block="34">Each replica goes through these states:</p>
@@ -303,23 +303,23 @@
 </p>
 <p data-bai-block="36">The state on the screen can lag behind the one that decides about requests.</p>
 <p><a id="time-to-unhealthy"></a></p>
-<p data-bai-block="37">With the default values, a replica counts as unhealthy after this time:</p>
+<p data-bai-block="37">A replica that does not answer is dealt with after this time:</p>
 <table>
 <thead>
 <tr data-bai-block="38">
 <th>When</th>
-<th>Formula</th>
+<th>After</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody><tr data-bai-block="39">
-<td>While it starts</td>
-<td><code>initial_delay + interval × (max_retries + 1)</code></td>
-<td>170 seconds</td>
+<td>It never passed a check</td>
+<td><code>initial_delay</code>; the replica is stopped</td>
+<td>60 seconds</td>
 </tr>
 <tr data-bai-block="40">
-<td>After it was healthy</td>
-<td><code>interval × (max_retries + 1)</code></td>
+<td>It was healthy before</td>
+<td><code>interval × (max_retries + 1)</code>; it counts as unhealthy</td>
 <td>110 seconds</td>
 </tr>
 </tbody></table>
@@ -423,17 +423,18 @@
 <li data-bai-block="65">What you enter when you add the revision, or send through the API</li>
 </ol>
 <p data-bai-block="66"><code>resource_slots</code>, <code>resource_opts</code> and <code>environ</code> are combined entry by entry. An entry you do not set again keeps its value.</p>
-<p data-bai-block="67">A <code>service-definition.toml</code> file from an older setup is still read if there is no <code>deployment-config.yaml</code>. Use <code>deployment-config.yaml</code> for new folders.</p>
+<p data-bai-block="67">In <strong>Advanced Mode</strong>, the form always sends its own image, CPU, memory and shared memory. The file&#39;s values for these count only when you deploy with a preset.</p>
+<p data-bai-block="68">A <code>service-definition.toml</code> file from an older setup is still read if there is no <code>deployment-config.yaml</code>. Use <code>deployment-config.yaml</code> for new folders.</p>
 <p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
-<h2 data-bai-block="68" id="deployment_files-upload-the-files">Upload the files<a class="hash-link" href="#deployment_files-upload-the-files" aria-label="Direct link to Upload the files">#</a></h2>
+<h2 data-bai-block="69" id="deployment_files-upload-the-files">Upload the files<a class="hash-link" href="#deployment_files-upload-the-files" aria-label="Direct link to Upload the files">#</a></h2>
 <ol>
-<li data-bai-block="69">If you have no model folder yet, <a href="./vfolder.html#create-storage-folder">create one</a> with <strong>Usage Mode</strong> set to <strong>Models</strong>.</li>
-<li data-bai-block="70">On the <strong>Data</strong> page, click the folder&#39;s name. To find it, set the <strong>Usage Mode</strong> filter to <strong>Models</strong>.</li>
-<li data-bai-block="71"><a href="./vfolder.html#explore-folder">Upload the files</a> to the top level of the folder.</li>
+<li data-bai-block="70">If you have no model folder yet, <a href="./vfolder.html#create-storage-folder">create one</a> with <strong>Usage Mode</strong> set to <strong>Models</strong>.</li>
+<li data-bai-block="71">On the <strong>Data</strong> page, click the folder&#39;s name. To find it, set the <strong>Usage Mode</strong> filter to <strong>Models</strong>.</li>
+<li data-bai-block="72"><a href="./vfolder.html#explore-folder">Upload the files</a> to the top level of the folder.</li>
 </ol>
-<p><figure data-bai-block="72" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 28.3</figcaption></figure>
+<p><figure data-bai-block="73" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 28.3</figcaption></figure>
 </p>
-<p data-bai-block="73">You can also edit the files there. When you save one of them in the editor of the WebUI, mistakes in its structure are shown first.</p>
+<p data-bai-block="74">You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some.</p>
 
 </section>
     <div class="page-footer">

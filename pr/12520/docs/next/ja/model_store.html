@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="モデルストア" />
   <meta name="twitter:description" content="モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア","inLanguage":"ja","description":"モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。","dateModified":"2026-12-28T15:48:07.000Z","url":"https://webui.docs.backend.ai/next/ja/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア","inLanguage":"ja","description":"モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。","dateModified":"2026-12-28T15:54:32.000Z","url":"https://webui.docs.backend.ai/next/ja/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (38eb01d)">v26.11.0-alpha.0 (38eb01d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -130,7 +130,7 @@
       <li>
         <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
-          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョンの設定</a></li>
+          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョン設定</a></li>
           <li><a class="doc-tree__link" href="./deployment_files.html">デプロイの設定ファイル</a></li>
         </ul>
       </li>
@@ -171,13 +171,13 @@
 </ol>
 <p data-bai-block="9">モデルは新しい順に並びます。順序を変えるには、フィルターバーの横の並べ替えメニューを使います。</p>
 <p data-bai-block="10">薄く表示されるカードには、そのモデルに合うデプロイプリセットがありません。詳細は読めますが、ここからデプロイすることはできません。</p>
-<p data-bai-block="11"><strong>モデルストアプロジェクトが見つかりません</strong>と表示される場合、このサーバーではモデルストアが設定されていません。管理者に問い合わせてください。</p>
+<p data-bai-block="11"><strong>モデルストアプロジェクトが見つかりません</strong>と表示される場合、このサーバーでモデルストアが設定されていないか、自分のアカウントにアクセス権がありません。管理者に問い合わせてください。</p>
 <p><a id="model-card-details"></a></p>
 <h2 data-bai-block="12" id="model_store-モデルカードを読む">モデルカードを読む<a class="hash-link" href="#model_store-モデルカードを読む" aria-label="Direct link to モデルカードを読む">#</a></h2>
-<p data-bai-block="13">カードをクリックすると詳細パネルが開き、説明、ラベル、ライセンスが表示されます。デプロイする前に、次の2つを確認します。</p>
+<p data-bai-block="13">カードをクリックすると、右側に説明、ラベル、ライセンスが表示されます。デプロイする前に、次の2つを確認します。</p>
 <ul>
 <li data-bai-block="14"><strong>最小リソース</strong>は、モデルに必要なCPU、メモリ、GPUの最小量です。</li>
-<li data-bai-block="15"><strong>モデルフォルダ</strong>をクリックすると、モデルのファイルが入っているフォルダが開きます。</li>
+<li data-bai-block="15"><strong>モデルフォルダ</strong>をクリックすると、フォルダが開き、モデルを構成するファイルを確認できます。</li>
 </ul>
 <p data-bai-block="16">モデルにREADMEがある場合は、一番下に表示されます。</p>
 <p><figure data-bai-block="17" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 25.2</figcaption></figure>
@@ -193,7 +193,7 @@
 
 
 <ol>
-<li data-bai-block="21">詳細パネルで<strong>デプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
+<li data-bai-block="21">モデルカードで<strong>デプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
 <li data-bai-block="22"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。<strong>プリセット</strong>の横のⓘボタンで、プリセットの内容を確認できます。</li>
 <li data-bai-block="23"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。</li>
 </ol>
@@ -204,8 +204,8 @@
 <p><a id="cannot-deploy-from-model-store"></a></p>
 <h2 data-bai-block="27" id="model_store-デプロイできないとき">デプロイできないとき<a class="hash-link" href="#model_store-デプロイできないとき" aria-label="Direct link to デプロイできないとき">#</a></h2>
 <ul>
-<li data-bai-block="28"><strong>「利用可能なデプロイプリセットがありません。」と表示される</strong>: このモデルに合うプリセットがありません。メッセージの中の<strong>デプロイページ</strong>のリンクをクリックし、そこで自分で設定してデプロイを作成します。</li>
-<li data-bai-block="29"><strong>詳細パネルのデプロイボタンが無効になっている</strong>: デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。リソースグループの割り当てを管理者に依頼してください。</li>
+<li data-bai-block="28">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、このモデルに合うプリセットがありません。メッセージの中の<strong>デプロイページ</strong>のリンクをクリックし、そこで自分で設定してデプロイを作成します。</li>
+<li data-bai-block="29">モデルカードの<strong>デプロイ</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。リソースグループの割り当てを管理者に依頼してください。</li>
 </ul>
 
 </section>
