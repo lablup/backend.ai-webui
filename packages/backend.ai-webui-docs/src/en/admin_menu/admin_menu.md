@@ -28,7 +28,7 @@ Boards, card settings, and the refresh control work the same way as on the user 
 
 A user can be created by clicking the `+Create User` button. Note that the password
 must be longer or equal to 8 characters and at least 1 alphabet/special
-character/number should be included. The maximum length allowed for E-Mail, User Name, and Full Name is 64 characters.
+character/number should be included. The maximum length allowed for User Name and Full Name is 64 characters.
 
 If a user with the same email or username already exists, it is not possible to
 create a user account. Please try other email and username.
@@ -56,24 +56,23 @@ Click **Save** to apply your changes.
 
 The user create/edit dialog contains the following fields:
 
-- **E-Mail**: The user's email address, used as the login ID. Cannot be changed after creation.
-- **Username**: A unique identifier for the user (up to 64 characters).
+- **Email**: The user's email address, used as the login ID. Cannot be changed after creation.
+- **User Name**: A unique identifier for the user (up to 64 characters).
 - **Full Name**: The user's display name (up to 64 characters).
 - **Password**: Must be at least 8 characters and include at least 1 alphabet, 1 special character, and 1 number.
-- **Require password change?**: If the admin has chosen random passwords while
-  creating users in batches, this field can be set to ON to indicate that
-  password change is required. The users will see the top bar that notify user
-  to update their password, but this is a kind of descriptive flag which has no
-  effect on actual use.
+- **Password change required**: When enabled, the user sees a banner at the top of
+  the page that asks them to change their password. This is useful when you create
+  the user with a temporary password.
 - **Description**: An optional description for the user (up to 500 characters).
-- **User Status**: Indicates the user's status. Inactive users cannot log
+- **User Status**: The user's status: **Active**, **Inactive**, **Inactive (include keypair)**,
+  or **Before Verification**. Inactive users cannot log
   in. Before Verification is a status that indicates a user needs an additional
   step to activate the account such as email verification or an approval from an
   admin. Note that the inactive users are listed in the Inactive tab separately.
 
   ![](../images/active_user_selection.webp)
 
-- **Role**: The user's role (user, admin, superadmin). Available options depend on the current user's permissions.
+- **Role**: The user's role, `user` or `superadmin`. Available options depend on the current user's permissions.
 - **Enable sudo session**: Allow the user to use sudo in the compute session.
   This is useful when the user needs to install packages or run commands that
   require root privileges. However, it is not recommended to enable this option
@@ -194,7 +193,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 - **role**: The user's role (`user`, `admin`, or `superadmin`). Defaults to `user` if omitted.
 - **status**: The user's initial status (`active` or `inactive`). Defaults to `active` if omitted.
 - **description**: An optional description for the user.
-- **need_password_change**: Whether the user must change their password on first login (`true` or `false`). Defaults to `true` if omitted.
+- **need_password_change**: Whether the user must change their password on first login (`true` or `false`). If the file has no such column, the **Password change required** value of the **Defaults** panel applies, which is off by default. An empty cell means `false`.
 - **resource_policy**: The name of the resource policy to assign.
 - **project**: The name of the project to add the user to.
 
@@ -301,9 +300,7 @@ deactivated. Purging is available **only** for users in the **Inactive** tab —
 active users must be deactivated first. Unlike deactivation, purging is
 irreversible and also removes the user's associated data.
 
-In the Users page, switch to the **Inactive** tab (the status selector reads
-**Inactive (include keypair)** to indicate that purging also affects the user's
-keypairs). You can purge users in two ways:
+In the Users page, switch to the **Inactive** tab. You can purge users in two ways:
 
 - **Per-user purge**: Click the trash-bin (permanently delete) icon in a single inactive user's **Email** column row.
 - **Bulk purge**: Select one or more inactive users with the row checkboxes, then
@@ -370,7 +367,7 @@ be blocked.
 ![=500px](../images/keypair_update_dialog.webp)
 
 You can also deactivate or reactivate the keypair by clicking the `Deactivate` button or `Activate` button in the keypair's row.
-Unlike the User tab, the Inactive tab allows permanent deletion of keypairs.
+On the Inactive tab, you can also permanently delete a keypair: click the `Delete` button in the keypair's row and type the access key to confirm.
 However, you cannot permanently delete a keypair if it is currently being used as a user's main access key.
 
 ![](../images/keypair_delete_button.webp)
@@ -437,7 +434,7 @@ its members.
 Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-Click `Create Folder` to open the folder creation dialog, choose the project that
+On the Data page of the user console, click `Create Folder` to open the folder creation dialog, choose the project that
 will own the folder in the **Target Project** field, then enter the folder name.
 A new folder is created read-only; its default mount permission is changed
 afterwards from the folder's **Share Folder** modal, under **Folder Info** →
@@ -547,7 +544,7 @@ Click the `Create Model Card` button to open the creation modal. Fill in the fol
 - **Model Storage Folder** (required): The storage folder containing the model files.
 - **Access Level**: Controls who can see the model card in the user-facing Model Store.
 
-   * `Internal`: Visible only to administrators of the owning project. Regular users cannot see internal cards in their Model Store.
+   * `Private`: Visible only to administrators of the owning project. Regular users cannot see private cards in their Model Store.
    * `Public`: Visible to all users who have access to the owning project.
 
 ![=520px](../images/model_card_create_modal.webp)
@@ -558,7 +555,7 @@ Click the edit icon next to the model card name to modify an existing model card
 
 #### Deleting model cards
 
-You can delete an individual model card by clicking the delete icon next to its name, or perform bulk deletion by selecting multiple model cards with the row checkboxes and clicking the red trash-bin button next to the selection count.
+You can delete an individual model card by clicking the delete icon next to its name and typing the confirmation text shown in the dialog, or perform bulk deletion by selecting multiple model cards with the row checkboxes and clicking the red trash-bin button next to the selection count.
 
 ![=520px](../images/model_card_delete_with_folder.webp)
 
@@ -567,7 +564,7 @@ The deletion confirmation dialog includes an **Also delete the associated model 
 - When this option is checked, the storage folder (vfolder) linked to the model card is moved to the trash at the same time the model card is removed. A trash notification appears so superadmins can confirm that the linked folder was sent to the trash, and the folder can be restored (or permanently deleted) from **Data > Trash** if needed. Note that deleting the associated folder also removes every other model card that references the same folder.
 - When this option is unchecked, only the model card record is removed; the linked storage folder remains untouched and can be reused for another model card.
 
-The same behavior applies to **bulk deletion** (the label becomes **Also delete all associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
+The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
 
 <a id="prometheus-query-presets"></a>
 
@@ -587,16 +584,16 @@ When a superadmin opens the Auto Scaling Rule editor for a deployment, sets **Me
 
 ### List & filter
 
-The preset table lists all Prometheus query presets across the cluster. Each row shows:
+The preset table lists all Prometheus query presets across the cluster. The main columns are:
 
 - **Name**: A unique, human-readable identifier for the preset. The cell also exposes inline **Edit** and **Delete** actions.
-- **ID**: The preset's internal identifier.
 - **Metric Name**: The metric this preset reports (used as the display label by consumers such as auto-scaling rules).
 - **Query Template**: The PromQL expression that will be executed. The cell is **copyable** — hover over the value and click the copy icon to copy the full template to the clipboard. This is useful when you want to paste the template into a Prometheus UI to verify the result.
 - **Time Window**: The default look-back window (for example, `5m`) used when the query references a range vector.
-- **Category**: The optional category the preset belongs to (with the resolved category name and the category ID).
-- **Options**: The optional **Filter Labels** and **Group Labels** that consumers can apply on top of the preset.
-- **Created At** / **Updated At**: Timestamps maintained automatically by the server.
+- **Category Name**: The optional category the preset belongs to.
+- **Filter Labels** / **Group Labels**: The optional labels that consumers can apply on top of the preset.
+
+Other columns, such as **ID**, **Description**, and **Created At**, are hidden by default. Turn them on in the column settings.
 
 You can search and narrow the list with the property filter above the table, and click any column header to change the sort order. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
 
@@ -610,7 +607,7 @@ The table includes a column-settings control that lets you hide columns you do n
 
 ### Create a preset
 
-Click **Add Preset** at the top right of the table to open the **Create Preset** modal.
+Click **Create Preset** above the table to open the **Create Preset** modal.
 
 ![=520px](../images/admin_prometheus_preset_create_modal.webp)
 
@@ -803,7 +800,7 @@ You can also confirm that all resource policies are set to default in the Resour
 The keypair resource policy table lists the following columns. Two of them describe how the policy is
 applied rather than what it limits:
 
-- **Name**: The policy name. The cell also exposes the inline **Info**, **Edit**, and **Delete** actions.
+- **Name**: The policy name. The cell also exposes the inline **Edit** and **Delete** actions.
 - **Default For Unspecified**: How the policy behaves when a session requests no explicit CPU or memory.
   `UNLIMITED` allows usage up to the agent node's capacity, while `LIMITED` denies resources unless they
   are set explicitly. In most cases `UNLIMITED` is recommended. Hover the question mark in the column
@@ -831,15 +828,15 @@ Click **Save** to apply the changed resource policy.
 About details of each option in resource policy dialog, see the description below.
 
 - Resource Policy
-  - CPU: Specify the maximum amount of CPU cores. (max value: 512)
-  - Memory: Specify the maximum amount of memory in GB. It would be good practice
-    to set memory twice as large as the maximum value of GPU memory. (max value: 1024)
+  - CPU: Specify the maximum amount of CPU cores.
+  - Memory: Specify the maximum amount of memory with its unit. The value must be less than 300 PiB.
+    It would be good practice to set memory twice as large as the maximum value of GPU memory.
   - CUDA-capable GPU: Specify the maximum amount of physical GPUs. If fractional GPU
-    is enabled by the server, this setting has no effect. (max value: 64)
+    is enabled by the server, this setting has no effect.
   - CUDA-capable GPU (fractional): Fractional GPU (fGPU) is literally split a single
     GPU to multiple partitions in order to use GPU efficiently. Notice that the minimum
     amount of fGPU required is differed by each image. If fractional GPU is not enabled
-    by the server, this settings has no effect. (max value: 256)
+    by the server, this setting has no effect.
 
 - Sessions
   - Cluster Size: Set the maximum limit for the number of multi-containers or
@@ -853,22 +850,20 @@ About details of each option in resource policy dialog, see the description belo
     the `PENDING` status simultaneously.
   - Concurrent Sessions: Maximum number of concurrent compute session per keypair.
     If this value is set to 3, for example, users bound to this resource policy
-    cannot create more than 3 compute sessions simultaneously. (max value: 100)
+    cannot create more than 3 compute sessions simultaneously.
   - Idle timeout (s): Configurable period of time during which the user can
     leave their session untouched. If there is no activity at all on a
     compute session for idle timeout, the session will be garbage collected
     and destroyed automatically. The criteria of the "idleness" can be
-    various and set by the administrators. (max value: 15552000 (approx. 180 days))
+    various and set by the administrators.
   - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions.
 
 - Folders
   - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
     the accessibility to them. Even if a NFS named "data-1" is mounted on
     Backend.AI, users cannot access it unless it is allowed by resource policy.
-  - (Deprecated) Max. #: the maximum number of storage folders that
-    can be created/invited. (max value: 100).
 
-In the keypair resource policy list, check that the Resources value of the default
+In the keypair resource policy list, check that the **Resource Policy** value of the default
 policy has been updated.
 
 ![=527px](../images/keypair_resource_policy_update_check.webp)
@@ -878,15 +873,10 @@ Each setting value is the same as described above.
 
 To create a resource policy and associate it with a keypair, go to the
 Credentials tab of the Users page, click the **Edit** (pencil) action located in the
-Name column of the desired keypair, and click the Select Policy field to
-choose it.
+**User ID** column of the desired keypair, and select the policy in the
+**Resource Policy** field.
 
-When selecting a keypair resource policy for a specific user, the selection table
-includes an **Assigned Keypairs** column that shows which of the user's keypairs
-are currently bound to each policy, so you can confirm the user's existing
-assignments before choosing a policy.
-
-You can also delete each of resource keypairs by clicking trash can icon
+You can also delete a resource policy by clicking the trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
 policy name in the confirmation field, then click the `Delete` button to erase.
 
@@ -915,9 +905,8 @@ Count Per Model Session and Max Customized Image Count.
 
 ![](../images/user_resource_policy_list.webp)
 
-The table shows the following columns: **ID**, **Name** (with the inline **Edit** and
-**Delete** actions), **Max Folder Count**, **Max Quota Scope Size**,
-**Max Customized Image Count**, and **Created At**. Use the column-settings control
+The table shows the limits of each policy, which are described below. The **Name** column has the inline
+**Edit** and **Delete** actions. Use the column-settings control
 to hide the columns you do not need; your choice is kept per browser.
 
 Sorting and paging are evaluated on the server, so the tab stays responsive on
@@ -934,8 +923,7 @@ To create a new user resource policy, click the **Create** button.
   If set to Unlimited, it is displayed as "∞".
 - Max Folder Size: The maximum size of the user's storage space. If
   user's storage space exceeds this value, user cannot create a new data
-  folder. If set to Unlimited, it is displayed as "∞". In the list this limit appears as
-  **Max Quota Scope Size**, shown with the unit that fits the configured value.
+  folder. If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
 - Max Session Count Per Model Session: The maximum number of available sessions per model
@@ -949,7 +937,7 @@ To create a new user resource policy, click the **Create** button.
 
 To change an existing policy, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit User Resource Policy** and its submit button reads **Save**. To delete one, click the **Delete**
-(trash can) action.
+(trash can) action and type the policy name to confirm.
 
 :::note
 Changing a resource policy may affect all users who use that policy, so use
@@ -966,7 +954,7 @@ clicking the `Setting (Gear)` button at the bottom right of the table.
 Backend.AI supports project resource policy management. Project
 resource policies manage storage space (quota) and folder-related limitations for projects.
 
-When clicking the `Project` tab of the `Resource Policies` page, you can see the list of project
+When clicking the **Project Resource Policy** tab of the `Resource Policies` page, you can see the list of project
 resource policy.
 
 ![](../images/project_resource_policy_list.webp)
@@ -994,10 +982,10 @@ applied to the user folders.
 
 If you want to make changes, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit Project Resource Policy** and its submit button reads **Save**. Resource policy
-names cannot be edited. Deletion can be done by clicking the **Delete** (trash can) action.
+names cannot be edited. To delete a policy, click the **Delete** (trash can) action and type the policy name to confirm.
 
 :::note
-Changing a resource policy may affect all users who use that policy,
+Changing a resource policy may affect all projects that use that policy,
 so use it with caution.
 :::
 
@@ -1065,7 +1053,7 @@ weights at each level of the hierarchy.
 
 :::note
 The Fair Share Scheduler is only available when a resource group's scheduler type is set
-to `FAIR_SHARE`. To configure the scheduler type for a resource group, refer to the
+to `Fair Share`. To configure the scheduler type for a resource group, refer to the
 [Manage resource group](#manage-resource-group) section.
 :::
 
@@ -1087,7 +1075,7 @@ to navigate back to that level.
 
 ![](../images/fair_share_step_indicator.webp)
 
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`, a
+If the selected resource group does not have its scheduler type set to `Fair Share`, a
 warning alert is displayed indicating that the Fair Share Scheduler is not enabled for that
 resource group.
 
@@ -1126,8 +1114,7 @@ The Resource Group step displays a table of all resource groups with their fair 
 
 The table includes the following columns:
 
-- **Name**: The resource group name. Click the name to drill into the domain-level settings for that resource group.
-- **Control**: A settings (gear) button that opens the Resource Group Fair Share Settings modal.
+- **Name**: The resource group name. Click the name to drill into the domain-level settings for that resource group. The **Settings** (gear) action in this column opens the fair share settings of the resource group.
 - **Allocation**: Resource usage showing used/capacity for each resource type allocated to the resource group (e.g., CPU, Memory, CUDA GPU).
 - **Resource Weight**: Per-resource-type weights. Displays "default" if using the default weight.
 - **Default Weight**: The fallback weight value for domains, projects, and users without a specified weight.
@@ -1139,8 +1126,8 @@ The table includes the following columns:
 
 ### Resource group fair share settings
 
-Click the settings (gear) button in the Control column of a resource group to open the
-Fair Share Settings modal.
+Click the **Settings** (gear) action in the **Name** column of a resource group to open its
+fair share settings modal.
 
 ![=520px](../images/fair_share_resource_group_setting_modal.webp)
 
@@ -1154,8 +1141,8 @@ The modal contains the following fields:
 - **Resource Group**: Read-only field showing the resource group name.
 - **Half Life**: The period over which the usage reflection rate decreases by half, specified in days (minimum 1). For example, if set to 7 days, usage from 7 days ago is calculated at 50%, and usage from 14 days ago at 25%. It is recommended to set this as a multiple of the decay unit.
 - **Lookback**: The range of usage history reflected in Fair Share calculations, specified in days (minimum 1). Usage prior to this period is excluded from calculations. It is recommended to set this as a multiple of the half life.
-- **Default Weight**: The default value applied to domains, projects, and users without a specified weight (minimum 1, step 0.1).
-- **Resource Weights**: Per-resource-type weights (e.g., CPU, Memory, GPU), each with a minimum value of 1 and step 0.1. This section is only displayed if resource weights exist for the resource group.
+- **Default Weight**: The default value applied to domains, projects, and users without a specified weight (minimum 0, step 0.1).
+- **Resource Weights**: Per-resource-type weights (e.g., CPU, Memory, GPU), each with a minimum value of 0 and step 0.1. This section is only displayed if resource weights exist for the resource group.
 
 ### Domain
 
@@ -1166,8 +1153,7 @@ fair share weights and usage within that resource group.
 
 The table includes the following columns:
 
-- **Name**: The domain name. Click the name to drill into project-level settings for that domain.
-- **Control**: A settings (gear) button that opens the weight setting modal for this domain.
+- **Name**: The domain name. Click the name to drill into project-level settings for that domain. The **Settings** (gear) action in this column opens the weight setting modal.
 - **Weight**: The current weight value. Displays "default" if using the default weight.
 - **Fair Share Factor**: The scheduling priority calculated by the scheduler. Higher values indicate higher priority.
 - **Resource Allocation**: Average daily decayed resource usage per resource type (CPU, Memory, GPU / Day).
@@ -1178,8 +1164,8 @@ The table includes the following columns:
 You can select multiple rows using the checkboxes on the left side of the table. When rows
 are selected, two additional buttons appear:
 
-- **Usage Graph** (chart icon): Opens the Usage History modal for the selected items.
-- **Bulk Edit** (gear icon): Opens the weight setting modal to edit weights for all selected items at once.
+- **Show Usage** (chart icon): Opens the Usage History modal for the selected items.
+- **Bulk Edit** (pencil icon): Opens the weight setting modal to edit weights for all selected items at once.
 
 ### Project
 
@@ -1188,7 +1174,7 @@ column structure as the Domain step. Click a project name to drill into the User
 
 ![](../images/fair_share_project_page.webp)
 
-The same bulk operations (Usage Graph and Bulk Edit) are available when rows are selected.
+The same bulk operations (Show Usage and Bulk Edit) are available when rows are selected.
 
 ### User
 
@@ -1199,21 +1185,20 @@ fair share weights and usage.
 
 The table includes the following columns:
 
-- **Email**: The user's email address.
+- **Email**: The user's email address. The **Settings** (gear) action in this column opens the weight setting modal.
 - **Name**: The user's name.
-- **Control**: A settings (gear) button that opens the weight setting modal for this user.
 - **Weight**: The current weight value. Displays "default" if using the default weight.
 - **Fair Share Factor**: The scheduling priority calculated by the scheduler.
 - **Resource Allocation**: Average daily decayed resource usage per resource type.
 - **Modified At**: The last modification timestamp.
 - **Created At**: The creation timestamp.
 
-The same bulk operations (Usage Graph and Bulk Edit) are available when rows are selected.
+The same bulk operations (Show Usage and Bulk Edit) are available when rows are selected.
 
 ### Editing fair share weights
 
-To edit the fair share weight for a domain, project, or user, click the settings (gear) button
-in the Control column of the desired row. This opens the weight setting modal.
+To edit the fair share weight for a domain, project, or user, click the **Settings** (gear) action
+in the first column (**Name**, or **Email** in the User step) of the desired row. This opens the weight setting modal.
 
 ![=520px](../images/fair_share_weight_setting_modal.webp)
 
@@ -1224,23 +1209,23 @@ approximately 5 minutes due to the calculation cycle.
 
 In single-edit mode, the modal displays the entity name (read-only) and a weight input field.
 
-- **Weight**: The multiplier that determines Fair Share scheduling priority. Higher weight results in higher priority. The default value is "1.0". A weight of "2.0" has twice the priority of "1.0". The minimum value is 1 with a step of 0.1.
+- **Weight**: The multiplier that determines Fair Share scheduling priority. Higher weight results in higher priority. The default value is "1.0". A weight of "2.0" has twice the priority of "1.0". The minimum value is 0 with a step of 0.1.
 
 To edit weights for multiple items at once, select the desired rows using the checkboxes in the
-table, then click the Bulk Edit (gear icon) button. In bulk-edit mode, the modal displays a
+table, then click the Bulk Edit (pencil icon) button. In bulk-edit mode, the modal displays a
 tag list of all selected entities and a single weight input that will be applied to all of them.
 
 ![=520px](../images/fair_share_weight_bulk_edit_modal.webp)
 
 :::note
-If the selected resource group does not have its scheduler type set to `FAIR_SHARE`,
+If the selected resource group does not have its scheduler type set to `Fair Share`,
 a warning alert is displayed in the modal.
 :::
 
 ### Viewing usage history
 
 To view the usage history for domains, projects, or users, select the desired rows using
-the checkboxes in the table, then click the Usage Graph (chart icon) button. This opens
+the checkboxes in the table, then click the Show Usage (chart icon) button. This opens
 the Usage History modal.
 
 ![](../images/fair_share_usage_bucket_modal.webp)
@@ -1316,7 +1301,7 @@ Superadmins can also refresh a single image's metadata from its registry with th
 in the image's row.
 
 You can change the minimum resource requirements for each image by clicking the
-**Edit** (pencil) action in the `Controls` panel, which opens the
+**Edit** (pencil) action in the **Control** column, which opens the
 **Edit Minimum Image Resource Limit** dialog. Each image has hardware and resource
 requirements for minimal operation. (For example, for GPU-only images, there
 must be a minimum allocated GPU.) The default value for the minimum resource
@@ -1333,7 +1318,7 @@ that have been tested and determined, so unless you have a clear reason to
 change the minimum resource amounts, it is recommended to keep the default values.
 :::
 
-Additionally, you can add or modify the supported apps for each image by clicking the `Apps` icon located in the Controls column.
+Additionally, you can add or modify the supported apps for each image by clicking the `Apps` icon located in the **Control** column.
 Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.
 
 ![=800px](../images/manage_app_dialog.webp)
@@ -1341,9 +1326,7 @@ Once you click the icon, the name of the app and its corresponding port number w
 In this interface, you can add supported custom applications by clicking the **Add app** button. To delete an application, click the **Remove** button on the row.
 
 :::note
-
-
-![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.webp)
+App and port changes apply to newly created sessions only. Sessions that are already running are not affected.
 :::
 
 <a id="manage-docker-registry"></a>
@@ -1356,10 +1339,11 @@ registered by default, and it is a registry provided by Harbor.
 
 :::note
 In the offline environment, the default registry is not accessible, so
-click the trash icon on the right to delete it.
+click the **Delete** (trash can) action in its **Registry Name** column and type the
+confirmation text to delete it.
 :::
 
-Click the refresh icon in Controls to update image metadata for Backend.AI from
+Click the **Rescan Images** action in the **Registry Name** column to update image metadata for Backend.AI from
 the connected registry. Image information which does not have labels for
 Backend.AI among the images stored in the registry is not updated.
 
@@ -1432,7 +1416,7 @@ resource presets.
 
 ![](../images/resource_presets_in_resource_monitor.webp)
 
-Go to the Resource Presets tab on the Environment page. You can check the list
+Go to the Resource Presets tab on the Environments page. You can check the list
 of currently defined resource presets.
 
 ![](../images/resource_preset_list.webp)
@@ -1539,6 +1523,9 @@ service without stopping it. In this case, you can disable the Schedulable
 status of the Agent from the **Settings** button in the Agent Info drawer. Then, you can block the
 creation of a new session while preserving the existing sessions on the Agent.
 
+The **Settings** button opens the **Agent Settings** dialog. In the same dialog, you can also move the agent
+to another resource group by changing the **Resource Group** field.
+
 ![](../images/agent_settings.webp)
 
 <a id="manage-resource-group"></a>
@@ -1551,10 +1538,9 @@ want to expose two types of GPUs to users separately, then you can group three
 V100 agents into one resource group, and the remaining two P100 agents into
 another resource group.
 
-Adding a specific agent to a specific resource group is not currently handled in
-the WebUI, and it can be done by editing agent config file from the installation
-location and restart the agent daemon. Management of the resource groups is
-possible in Resource Group tab of the Resource page.
+To change the resource group of an agent, see
+[Set schedulable status of agent nodes](#set-schedulable-status-of-agent-nodes). You can manage the
+resource groups themselves in the Resource Group tab of the Resource page.
 
 ![](../images/resource_group_page.webp)
 
@@ -1573,10 +1559,10 @@ action to change them, or select several resource groups and click **Add labels*
 Click a resource group's name to open its [detail drawer](#resource-group-detail-drawer), then use the
 **Edit Resource Group** action there to open the edit dialog. In the **Scheduler** field, you can choose
 the scheduling method for creating a compute session. Currently, there are four types: `FIFO`, `LIFO`,
-`DRF`, and `FAIR_SHARE`. `FIFO` and `LIFO` are scheduling methods creating the first- or the
+`DRF`, and `Fair Share`. `FIFO` and `LIFO` are scheduling methods creating the first- or the
 last-enqueued compute session in the job queue. `DRF` stands for Dominant Resource
 Fairness, and it aims to provide resources as fair as possible for each user.
-`FAIR_SHARE` allocates compute resources based on historical usage patterns. For
+`Fair Share` allocates compute resources based on historical usage patterns. For
 more details, refer to the [Fair Share Scheduler](#fair-share-scheduler) section.
 You can deactivate a resource group by turning off **Active**. Click **Save** to apply your changes.
 
@@ -1599,9 +1585,9 @@ The resource group edit dialog contains the following additional fields:
   but it stays visible to administrators. Enabling it does not widen access by itself — which domains,
   projects, and keypairs can use the resource group is decided by their respective association
   settings.
-- **Pending timeout**:
+- **Pending Timeout**:
   A compute session will be canceled if it stays `PENDING` status for longer
-  than the Pending timeout. When you wish to prevent a session from remaining
+  than the Pending Timeout. When you wish to prevent a session from remaining
   PENDING indefinitely, set this time. Set this value to zero (0) if you do not
   want to apply the pending timeout feature.
 - **Retries to skip pending session**:
@@ -1643,7 +1629,7 @@ The **Default Deployment Options** tab holds **Handler Options** only.
 Settings that apply the same way to a set of resource groups can be changed in one pass:
 
 1. Select the resource groups with the row checkboxes. (The checkboxes are available to superadmins.)
-2. A selection count appears in the toolbar. Click the **Bulk Edit** (gear) button next to it.
+2. A selection count appears in the toolbar. Click the **Bulk Edit** (pencil) button next to it.
 3. The **Bulk Edit Resource Groups** dialog opens.
 
 ![=520px](../images/bulk_edit_resource_groups_modal.webp)
@@ -1662,7 +1648,7 @@ Resource groups you did not select keep their existing proxy assignments in eith
 
 ## Storages
 
-On STORAGES tab, you can see what kind of mount volumes (usually NFS) exist.
+On the Storages tab, you can see what kind of mount volumes (usually NFS) exist.
 Backend.AI provides per-user/per-project quota setting on storage that supports quota management.
 By using this feature, admin can easily manage and monitor the exact amount of storage usage for each user and project based folder.
 
@@ -1689,8 +1675,8 @@ The drawer contains the following tabs:
 - **User Folder Permissions**: View and manage the permissions that apply to user
   folders on the host. User folder permissions are determined by the keypair
   resource policy linked to a user's main access key.
-- **Capacity**: Configure per-user and per-project storage quotas, and view the
-  host's usage and capabilities. This tab is unavailable for storage hosts that do not support quota configuration.
+- **Capacity**: Configure per-user and per-project storage quotas. For a storage host that does not
+  support quotas, this tab only shows a message that says so.
 
 <a id="project-folder-permission"></a>
 
@@ -1705,7 +1691,9 @@ Project folder permissions consist of permissions for the current domain and per
 
 In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain's permissions by default.
 
-You can select multiple rows (using the row checkboxes) in the Domains, Projects, or User Folder Permissions tables to compare their permission sets side by side. With rows selected, click **Edit Permissions** to open the bulk edit modal, which applies the chosen permission set to all selected entities at once. The modal opens with all permissions selected by default, and saving overwrites the selected entities' permissions with exactly the set you choose.
+To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
+
+In the Projects table, you can also edit several projects at once: select them with the row checkboxes and click **Edit Permissions**. When more than one project is selected, the modal opens with all permissions selected, and saving overwrites the permissions of every selected project with exactly the set you choose.
 
 <a id="user-folder-permission"></a>
 
@@ -1715,8 +1703,8 @@ User folder permissions are the permissions configured in the keypair resource p
 to one person, add a **User** condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
-resulting filter tag displays the user's email address. The **Assigned Keypairs** column shows the user's
-main access key; it is only shown while a user is selected. Picking another user replaces the existing
+resulting filter tag displays the user's email address. The **Assigned Keypairs** column then lists the
+user's keypairs that use each policy, with the main access key marked at the top. Picking another user replaces the existing
 condition instead of adding a second one.
 
 ![](../images/user_folder_permission_tab.webp)
@@ -1726,10 +1714,9 @@ condition instead of adding a second one.
 
 #### Quota settings
 
-Please remind that quota setting is only available in storage that provides quota setting
-(e.g. XFS, CephFS, NetApp, Purestorage, etc.). Although you can see the usage of storage
-in the Capacity tab regardless of storage, you cannot configure the quota which doesn't
-support quota configuration internally.
+Please note that quota setting is only available in storage that provides quota setting
+(e.g. XFS, CephFS, NetApp, Purestorage, etc.). The usage of the storage host is shown at the top
+of the drawer, whether or not the host supports quotas.
 
 <a id="set-user-quota"></a>
 
@@ -1764,18 +1751,16 @@ the picture below. The rest are the same.
 
 #### Unset quota
 
-We also provides the feature to unset the quota. Please remind that after removing the quota setting, quota will automatically follows
-user or project default quota, which cannot be set in WebUI. If you want to change the default quota setting, you may need to access to admin-only page.
-By Clicking `Unset` button in the Quota Scope ID column, the small snackbar message will show up and confirm whether you really want to delete the current quota setting.
-If you click `OK` button in the snackbar message, then it will delete the quota setting and automatically reset the quota follows to corresponding quota,
-which depends on the quota type(user / project).
+You can also unset the quota. Click the `Unset` button in the Quota Scope ID column and confirm. The quota
+setting is deleted, and the user or project uses the default quota again. The default quota is the
+**Max Folder Size** of the [user resource policy](#user-resource-policy) or the
+[project resource policy](#project-resource-policy).
 
 ![](../images/unset_quota.webp)
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
-If there's no config per user/project, then corresponding values in the user/project resource policy will be set as
-a default value. For example, If no hard limit value for quota is set, `max_vfolder_size` value in the resource policy
+If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
 is used as the default value.
 :::
 
@@ -1893,7 +1878,7 @@ The values in the scheduler setting are the defaults to use when there is no sch
 setting in each [resource group](#scheduling-methods). If there is a resource
 group-specific setting, this value will be ignored.
 
-Currently supported scheduling methods include `FIFO`, `LIFO`, and `DRF`.
+Currently supported scheduling methods include `FIFO`, `LIFO`, `DRF`, and `Fair Share`.
 Each method of scheduling is exactly the same as the [scheduling methods](#scheduling-methods) above.
 Scheduler options include session creation retries. Session creation retries refers to the number
 of retries to create a session if it fails. If the session cannot be created within the trials,
@@ -2016,9 +2001,13 @@ addresses are stored as observed.
 
 ## Detailed information
 
-In Information page, you can see several detailed information and status of each feature.
-To see Manager version and API version, check the Core panel. To see whether each component
-for Backend.AI is compatible or not, check the Component panel.
+The Information page shows the details of the Backend.AI installation:
+
+- **Core**: The Manager version and the API version.
+- **Security**: Whether the default administrator account has been changed, and whether the connection
+  uses SSL.
+- **Component**: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.
+- **License**: Whether the license is valid, with its type, licensee, key, and expiration date.
 
 :::note
 This page is only for showing current information.
@@ -2131,7 +2120,7 @@ The **Branding** page lets superadmins customize the visual identity of the WebU
 
 ![](../images/branding_page.webp)
 
-Your edits on this page are a draft: use `Preview` to check them, then click `Apply` to save the theme and apply it to every user.
+Your edits on this page are a draft: use `Preview` to check them, then click `Apply` to save the theme and apply it to every user in the domain.
 
 The toolbar provides:
 
