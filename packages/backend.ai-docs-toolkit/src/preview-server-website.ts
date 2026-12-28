@@ -9,6 +9,7 @@ import path from "path";
 import { generateWebsite } from "./website-generator.js";
 import type { ResolvedDocConfig } from "./config.js";
 import { loadBookConfig } from "./book-config.js";
+import { contentTypeFor } from "./content-type.js";
 
 
 export interface WebsitePreviewOptions {
@@ -31,20 +32,6 @@ function parseArgs(argv: string[]): WebsitePreviewOptions {
   }
   return { lang, port };
 }
-
-/** MIME types for static files */
-const MIME_TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-};
 
 /**
  * Start a development server for the multi-page website with live-reload.
@@ -238,6 +225,25 @@ export async function startWebsitePreviewServer(
       return;
     }
 
+    // A folder address: serve its index page, adding the slash its links need.
+    try {
+      if (
+        fs.statSync(filePath, { throwIfNoEntry: false })?.isDirectory() &&
+        fs.existsSync(path.join(filePath, "index.html"))
+      ) {
+        if (!url.pathname.endsWith("/")) {
+          res.writeHead(302, {
+            Location: `./${encodeURIComponent(path.basename(filePath))}/`,
+          });
+          res.end();
+          return;
+        }
+        filePath = path.join(filePath, "index.html");
+      }
+    } catch {
+      // Left to the checks below.
+    }
+
     // Check if file exists. Wrap the sync fs probes in try/catch as
     // defense-in-depth — even though the `\0` filter above blocks the
     // canonical NUL-crash path, any future code path that builds a
@@ -259,7 +265,7 @@ export async function startWebsitePreviewServer(
     }
 
     const ext = path.extname(filePath).toLowerCase();
-    const mimeType = MIME_TYPES[ext] ?? "application/octet-stream";
+    const mimeType = contentTypeFor(filePath);
 
     // For HTML files, inject live-reload script
     if (ext === ".html") {

@@ -4,6 +4,7 @@
  */
 import { BAIApp } from '../../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
+import { preloadOnLinkIntent } from '../../helper/routePreload';
 import { useWebUINavigate } from '../../hooks';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -44,6 +45,7 @@ import {
   BAIAppShell,
   BAIFlex,
   BAIOverlayScrollbar,
+  BAIRefreshFailureNotice,
   BAIResourceSlotsProvider,
   BAISkeleton,
   useBAIBreakpoint,
@@ -131,6 +133,8 @@ function MainLayout() {
   // Plugin config is now set directly by useInitializeConfig in LoginView.
   // useSetupWebUIPluginEffect is kept as a no-op for backward compatibility.
   useSetupWebUIPluginEffect();
+
+  useEffect(() => preloadOnLinkIntent(), []);
 
   // Register logout/app-close/beforeunload event listeners at the app level.
   // These were previously in the Lit shell (backend-ai-webui.ts).
@@ -375,6 +379,14 @@ function MainLayout() {
                             style={{ flexGrow: 1 }}
                           >
                             <BAIErrorBoundary>
+                              <BAIRefreshFailureNotice
+                                style={{
+                                  position: 'sticky',
+                                  top: 0,
+                                  zIndex: 1,
+                                  marginBottom: token('--spacing-4'),
+                                }}
+                              />
                               <AutoAdminPrimaryColorProvider>
                                 <ResourceSlotsWrapper>
                                   <Outlet />

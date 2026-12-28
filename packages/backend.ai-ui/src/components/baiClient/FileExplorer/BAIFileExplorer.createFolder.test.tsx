@@ -67,3 +67,42 @@ describe('BAIFileExplorer directoryPicker: creating a folder', () => {
     expect(onChangeCurrentPath).toHaveBeenCalledWith('.');
   }, 15000);
 });
+
+describe('BAIFileExplorer disabledReason', () => {
+  it('replaces the missing-permission text of the actions that are off', async () => {
+    mockClient = createMockVFolderFileClient(createTrees());
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BAIFileExplorer
+          targetVFolderId={VFOLDER_ID}
+          targetVFolderName="my-workspace"
+          disabledReason="could not check"
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('models');
+    await userEvent
+      .setup()
+      .hover(screen.getByRole('button', { name: 'Upload' }));
+    expect((await screen.findAllByText('could not check')).length).toBeTruthy();
+    expect(screen.queryByText(/upload permission/)).toBeNull();
+  });
+
+  it('is the reason of a row action in the directory picker, except download', async () => {
+    mockClient = createMockVFolderFileClient(createTrees());
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BAIFileExplorer
+          mode="directoryPicker"
+          targetVFolderId={VFOLDER_ID}
+          targetVFolderName="my-workspace"
+          disabledReason="could not check"
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('models');
+    // Closed tooltips are in the document too: Create Folder and the row's Delete.
+    expect(screen.getAllByText('could not check')).toHaveLength(2);
+    expect(screen.queryByText('Edit File')).toBeNull();
+  });
+});

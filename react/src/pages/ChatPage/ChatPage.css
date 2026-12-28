@@ -7,6 +7,12 @@
  `position: relative` and clips it (`overflow: hidden` + Astryx Card's own
  `overflow: clip` and radius).
 */
+/* Only a chat that takes long to read dims the one still on screen. */
+.chat-page--loading {
+  opacity: 0.5;
+  transition: opacity var(--duration-medium) 300ms var(--ease-standard);
+}
+
 .chat-history-panel {
   --chat-history-panel-width: 300px;
 
@@ -53,4 +59,11 @@
    table shrinks to its content and pulls the row actions off the edge. */
 .chat-history-panel__body table {
   width: 100%;
+}
+
+/* Same reason: without the column widths the two cells split the row evenly.
+   Icon button (32px) plus the cell's own inline padding (8px + 24px). */
+.chat-history-panel__body td:last-child {
+  width: calc(var(--spacing-12) + var(--spacing-4));
+  max-width: none;
 }

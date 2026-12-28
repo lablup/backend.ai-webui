@@ -112,6 +112,26 @@ describe("resolveBranding", () => {
     assert.deepEqual(result.subLabel, {});
   });
 
+  it("keeps only the configured dark theme colors", () => {
+    assert.deepEqual(resolveBranding(undefined, projectRoot).dark, {});
+    assert.deepEqual(
+      resolveBranding({ dark: { primaryColor: " #A8C7FA " } }, projectRoot)
+        .dark,
+      { primaryColor: "#A8C7FA" },
+    );
+  });
+
+  it("names the field of an invalid dark theme color", () => {
+    assert.throws(
+      () =>
+        resolveBranding(
+          { dark: { primaryColorHover: "red; } body { color: red" } },
+          projectRoot,
+        ),
+      /branding\.dark\.primaryColorHover/,
+    );
+  });
+
   it("applies brand color overrides verbatim", () => {
     const result = resolveBranding(
       {

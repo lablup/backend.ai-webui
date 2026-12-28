@@ -80,6 +80,18 @@ test("parseShellSessionLines — prompt requires whitespace after the symbol", (
   ]);
 });
 
+test("parseShellSessionLines — a trailing backslash continues the command", () => {
+  assert.deepEqual(
+    parseShellSessionLines("$ sftp \\\n-P 9922 \\\n# host\nConnected."),
+    [
+      { type: "cmd", prompt: "$", text: "sftp \\" },
+      { type: "cmd", text: "-P 9922 \\" },
+      { type: "cmd", text: "# host" },
+      { type: "output", text: "Connected." },
+    ],
+  );
+});
+
 test("parseShellSessionLines — tolerates tab after the prompt", () => {
   assert.deepEqual(parseShellSessionLines("$\techo tabbed"), [
     { type: "cmd", prompt: "$", text: "echo tabbed" },

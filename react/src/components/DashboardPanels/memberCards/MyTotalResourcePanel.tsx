@@ -10,7 +10,7 @@ import MemoryInUseNote, {
   memoryMetricOf,
   useReportedMemoryMetrics,
 } from './MemoryInUseNote';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -36,12 +36,14 @@ const StatisticsWithMemoryInUse: React.FC<{
           ? (resourceType) => {
               const metricName = metricOf(resourceType);
               return metricName && reported.has(metricName) ? (
-                <MemoryInUseNote
-                  metricName={metricName}
-                  userId={userInfo.uuid}
-                  fetchKey={fetchKey}
-                  refreshedAt={refreshedAt}
-                />
+                <Suspense fallback={null}>
+                  <MemoryInUseNote
+                    metricName={metricName}
+                    userId={userInfo.uuid}
+                    fetchKey={fetchKey}
+                    refreshedAt={refreshedAt}
+                  />
+                </Suspense>
               ) : null;
             }
           : undefined
@@ -58,18 +60,19 @@ const MyTotalResourcePanel: React.FC<PanelComponentProps> = ({
 }) => {
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
+  const [openedAt] = useState(() => Date.now());
   return (
     <MemberCard
       title={t('webui.menu.MyResources')}
       tooltip={<Trans i18nKey="webui.menu.MyResourcesDescription" />}
-      fetchKey={fetchKey}
+      fetchKey={`${fetchKey}${openedAt}`}
       resetKeys={[projectId]}
     >
       {(key) =>
         !projectId ? (
           <NoProjectText />
         ) : (
-          // Until the metric names arrive, or if they fail, the statistics show without the lines.
+          // Until the metric names arrive, or if they or a line's query fail, the statistics show without the lines.
           <ErrorBoundary
             resetKeys={[key]}
             fallbackRender={() => (

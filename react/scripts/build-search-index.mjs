@@ -2,7 +2,7 @@
 /**
  * Build-time search index for the global search palette (FR-3558).
  *
- * Routes are `React.lazy` chunks, so the palette cannot search rendered DOM —
+ * Routes are lazy chunks, so the palette cannot search rendered DOM —
  * it searches this index, derived from source. The index stores i18n KEYS, not
  * strings, so every locale is covered without re-indexing.
  *
@@ -135,13 +135,17 @@ const ROUTE_COMPONENT_OVERRIDES = {
  * Tab a route's settings belong to, when the tab strip and `<SettingList>` sit
  * in different files so `settingTabKeyOf` cannot pair them. The settings modal
  * splits them: the category rail lives in `UserSettingsModal`, the groups in
- * `UserSettingsGeneralPane`.
+ * `UserSettingsGeneralPane`. A page with a `<SettingList>` per tab maps each
+ * declaring file to its tab.
  */
 const SETTING_TAB_OVERRIDES = {
   '/usersettings': 'general',
-  // `ConfigurationsSettingList` renders its `<SettingList>` in its own file;
-  // `WebUISettingList` builds its groups from a table, so it yields none.
-  '/admin/system-settings': 'configurations',
+  '/admin/system-settings': {
+    'react/src/pages/WebUISettingsPage/components/ConfigurationsSettingList.tsx':
+      'configurations',
+    'react/src/pages/WebUISettingsPage/components/WebUISettingList.tsx':
+      'settings',
+  },
 };
 
 const TAB_OVERRIDES = {
@@ -747,6 +751,24 @@ export function parseRoutes() {
           : null;
       if (arr) arrayVars.set(node.name.text, arr);
     }
+    // `const [Page, preloadPage] = lazyWithPreload(() => import('…'))`
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isArrayBindingPattern(node.name) &&
+      node.initializer
+    ) {
+      const component = node.name.elements[0];
+      const lazySpec = lazyImportSpec(node.initializer);
+      if (
+        lazySpec &&
+        component &&
+        ts.isBindingElement(component) &&
+        ts.isIdentifier(component.name)
+      ) {
+        const r = resolveSpec(lazySpec, ROUTES_FILE);
+        if (r) compFile.set(component.name.text, r);
+      }
+    }
     ts.forEachChild(node, topVisit);
   };
   topVisit(sf);
@@ -864,7 +886,7 @@ function lazyImportSpec(init) {
     : ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.name)
       ? e.name.text
       : null;
-  if (name !== 'lazy') return null;
+  if (name !== 'lazy' && name !== 'lazyWithPreload') return null;
   let spec = null;
   const find = (n) => {
     if (
@@ -992,7 +1014,8 @@ export async function buildEntries() {
       }
       for (const dk of rec.dynamic) dynamicKeys.add(dk);
       for (const t of rec.tabs) tabs.push({ ...t, depth: d });
-      for (const s of rec.settings) settings.push({ ...s, depth: d });
+      for (const s of rec.settings)
+        settings.push({ ...s, depth: d, file: rel(f) });
     }
 
     built.push({
@@ -1032,9 +1055,17 @@ function dedupeSettings(settings) {
 }
 
 function applySettingTabOverride(routePath, settings) {
-  const tab = SETTING_TAB_OVERRIDES[routePath];
-  if (!tab) return settings;
-  return settings.map((s) => (s.tab === null ? { ...s, tab } : s));
+  const override = SETTING_TAB_OVERRIDES[routePath];
+  if (!override) return settings;
+  return settings.map((s) => {
+    if (s.tab !== null) return s;
+    const tab = typeof override === 'string' ? override : override[s.file];
+    if (!tab)
+      throw new Error(
+        `SETTING_TAB_OVERRIDES['${routePath}'] has no tab for ${s.file}`,
+      );
+    return { ...s, tab };
+  });
 }
 
 function applyTabOverrides(routePath, tabs) {

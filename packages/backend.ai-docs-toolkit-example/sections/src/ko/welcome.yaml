@@ -1,0 +1,12 @@
+title: Sections 예제 안내서
+description: 이 페이지는 언어 폴더마다 있는 welcome.yaml입니다.
+tasksTitle: 자주 하는 작업
+tasks:
+  - { title: 설치하기, note: 시작하기, link: start/install.md }
+  - { title: 백업하기, note: 운영, link: operations/backup.md }
+sections:
+  - type: cards
+    title: 운영
+    items:
+      - { icon: server, title: 배포, description: 서버에 올립니다., action: 읽기, link: operations/deployment.md }
+      - { icon: folder, title: 대응 절차, description: 문제가 생겼을 때 할 일입니다., action: 읽기, link: operations/runbooks/index.md }

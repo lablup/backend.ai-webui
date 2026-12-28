@@ -311,11 +311,17 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                       )}
                     {isLabelable && (
                       <BAIMetadataListItem label={t('entityLabel.Labels')}>
-                        <BAIEntityLabelTargetCell
-                          entityType="model_card"
-                          entityId={modelCard.entityId}
-                          name={modelCard.name ?? undefined}
-                        />
+                        <Suspense
+                          fallback={
+                            <BAISkeleton variant="input" size="small" />
+                          }
+                        >
+                          <BAIEntityLabelTargetCell
+                            entityType="model_card"
+                            entityId={modelCard.entityId}
+                            name={modelCard.name ?? undefined}
+                          />
+                        </Suspense>
                       </BAIMetadataListItem>
                     )}
                   </BAIMetadataList>
