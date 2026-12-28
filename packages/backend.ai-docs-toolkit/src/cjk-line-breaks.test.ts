@@ -7,6 +7,9 @@ import { joinWideLines } from "./cjk-line-breaks.js";
 import { resolveConfig } from "./config.js";
 import { processMarkdownFiles } from "./markdown-processor.js";
 import { processMarkdownFilesForWeb } from "./markdown-processor-web.js";
+import { generatePdfStyles } from "./styles.js";
+import { generateWebsiteStyles } from "./styles-web.js";
+import { defaultTheme } from "./theme.js";
 import { buildSearchIndex } from "./search-index-builder.js";
 
 describe("joinWideLines", () => {
@@ -48,6 +51,17 @@ describe("joinWideLines", () => {
       joinWideLines("一\n二<pre>三\n四</pre>五\n六"),
       "一二<pre>三\n四</pre>五六",
     );
+  });
+});
+
+describe("where a line may break", () => {
+  it("is at spaces in Korean and between characters in Japanese", () => {
+    const site = generateWebsiteStyles();
+    assert.match(site, /:lang\(ko\) body \{\s*word-break: keep-all;/);
+    assert.match(site, /:lang\(ja\) body \{\s*line-break: strict;/);
+    const theme = defaultTheme;
+    assert.match(generatePdfStyles(theme, "ko"), /word-break: keep-all;/);
+    assert.doesNotMatch(generatePdfStyles(theme, "ja"), /keep-all/);
   });
 });
 

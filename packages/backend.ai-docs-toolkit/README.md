@@ -190,6 +190,7 @@ the PDF ignores all three settings.
 
 Two source lines are joined without a space when both sides of the break are Japanese or
 Chinese text, on the website, in the search index and in the PDF. Code and `<br>` stay.
+These languages break lines between characters, Korean only at its spaces.
 The published `.md` files keep the source's lines. In other languages a break is shown as
 a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
 

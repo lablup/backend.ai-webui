@@ -22,6 +22,19 @@ const JOINED = new RegExp(
   "gu",
 );
 
+/**
+ * Where a line may break, by language. Korean breaks at its spaces. Japanese and
+ * Chinese break between characters: with `keep-all` only punctuation would end a
+ * line, which leaves short lines on the site and stretched ones in the PDF.
+ */
+export const LINE_BREAK_CSS: Readonly<Record<string, string>> = {
+  ko: "word-break: keep-all;",
+  ja: "line-break: strict;",
+  zh: "line-break: strict;",
+  "zh-CN": "line-break: strict;",
+  "zh-TW": "line-break: strict;",
+};
+
 /** Parts whose line breaks are shown or are code. */
 const KEPT =
   /<(pre|script|style|svg|textarea)\b[\s\S]*?<\/\1\b[^>]*>|<!--[\s\S]*?--!?>/i;

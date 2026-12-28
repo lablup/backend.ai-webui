@@ -19,9 +19,8 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
+import { LINE_BREAK_CSS } from "./cjk-line-breaks.js";
 import type { DarkBrandingColors } from "./config.js";
-
-const CJK_LANGS = new Set(["ko", "ja", "zh", "zh-CN", "zh-TW"]);
 
 /**
  * Subset of `ResolvedBrandingConfig` consumed by the stylesheet. The
@@ -96,7 +95,6 @@ export function generateWebStyles(
   lang?: string,
   branding?: StyleBrandingTokens,
 ): string {
-  const isCjk = lang ? CJK_LANGS.has(lang) : false;
 
   // Validate every interpolated color so a misconfigured value cannot
   // break out of the surrounding declaration and inject CSS rules.
@@ -371,7 +369,7 @@ body {
   background: var(--bai-bg);
   margin: 0;
   padding: 0;
-  ${isCjk ? "word-break: keep-all;" : ""}
+  ${LINE_BREAK_CSS[lang ?? ""] ?? ""}
   overflow-wrap: break-word;
 }
 
@@ -3285,11 +3283,9 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
   // Base styles without any language-specific conditional
   const baseStyles = generateWebStyles(undefined, branding);
 
-  // Generate :lang() selectors for CJK word-break from CJK_LANGS
-  const cjkSelectors = Array.from(CJK_LANGS)
-    .sort()
-    .map((code) => `:lang(${code}) body`)
-    .join(",\n");
+  const lineBreakRules = Object.entries(LINE_BREAK_CSS)
+    .map(([code, css]) => `:lang(${code}) body {\n  ${css}\n}`)
+    .join("\n");
 
   return (
     baseStyles +
@@ -3532,9 +3528,7 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
 /* ==========================================================================
    CJK Language Rules (via :lang() selectors for shared stylesheet)
    ========================================================================== */
-${cjkSelectors} {
-  word-break: keep-all;
-}
+${lineBreakRules}
 `
   );
 }
