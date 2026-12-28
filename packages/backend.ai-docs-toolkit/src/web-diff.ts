@@ -1087,6 +1087,8 @@ export async function generateWebDiff(
     const headDir = path.join(headChannelDir, lang);
     const basePages = new Set(listPages(baseDir));
     const headPages = new Set(listPages(headDir));
+    /** Pages without a body in the head: a moved page leaves such a forward. */
+    const headStubs = new Set<string>();
     const pages: ManifestPage[] = [];
     const totals: LangTotals = {
       pages: 0,
@@ -1108,6 +1110,7 @@ export async function generateWebDiff(
         // The PR comment's preview link lands on the index, so it still gets
         // the overlay: the navigator there reaches every changed page.
         fs.writeFileSync(headFile, injectHead(headHtml, [], slug, assetPrefix));
+        headStubs.add(slug);
         continue;
       }
 
@@ -1188,7 +1191,8 @@ export async function generateWebDiff(
       if (status === "new") totals.newPages++;
     }
 
-    for (const slug of [...basePages].filter((s) => !headPages.has(s)).sort()) {
+    const gone = (slug: string) => !headPages.has(slug) || headStubs.has(slug);
+    for (const slug of [...basePages].filter(gone).sort()) {
       const baseHtml = fs.readFileSync(
         path.join(baseDir, `${slug}.html`),
         "utf-8",
