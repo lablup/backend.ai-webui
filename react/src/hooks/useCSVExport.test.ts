@@ -3,7 +3,13 @@ import {
   resolveCSVExportRoute,
   useCSVExport,
 } from './useCSVExport';
-import { act, renderHook } from '@testing-library/react';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import React, { Suspense } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', () => ({
@@ -14,17 +20,15 @@ vi.mock('./backendai', () => ({
   useCurrentUserRole: () => currentUserRole,
 }));
 
-vi.mock('backend.ai-ui', () => ({
+vi.mock('backend.ai-ui', async () => ({
+  ...(await vi.importActual<
+    typeof import('../../../packages/backend.ai-ui/src/helper/reactQueryAlias')
+  >('../../../packages/backend.ai-ui/src/helper/reactQueryAlias')),
+  useBAILogger: () => ({ logger: { error: logError } }),
   useBAISignedRequestWithPromise: () => baiRequest,
   useErrorMessageResolver: () => ({
     getErrorMessage: (_err: unknown, fallback: string) => fallback,
   }),
-  // The query function runs eagerly here so a route that must never touch the
-  // superadmin-only report GET is observed either issuing it or not.
-  useSuspenseTanQuery: ({ queryFn }: { queryFn: () => unknown }) => {
-    const data = queryFn();
-    return { data: Array.isArray(data) ? data : [] };
-  },
 }));
 
 vi.mock('../helper/csv-util', () => ({
@@ -34,6 +38,23 @@ vi.mock('../helper/csv-util', () => ({
 let currentUserRole: string | undefined;
 const baiRequest = vi.fn();
 const downloadCSVMock = vi.fn();
+const logError = vi.fn();
+
+const FALLBACK = 'suspended';
+
+const renderInApp = <T>(callback: () => T) => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return renderHook(callback, {
+    wrapper: ({ children }: { children: React.ReactNode }) =>
+      React.createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        React.createElement(Suspense, { fallback: FALLBACK }, children),
+      ),
+  });
+};
 
 const resolve = (
   overrides: Partial<Parameters<typeof resolveCSVExportRoute>[0]> = {},
@@ -78,10 +99,11 @@ describe('useCSVExport', () => {
         : Promise.resolve('id,name\n1,a\n'),
     );
     downloadCSVMock.mockReset();
+    logError.mockReset();
   });
 
   it('posts a non-superadmin personal export to the my route and never issues the report GET', async () => {
-    const { result } = renderHook(() =>
+    const { result } = renderInApp(() =>
       useCSVExport('sessions', { scope: 'my' }),
     );
 
@@ -104,7 +126,7 @@ describe('useCSVExport', () => {
 
   it('keeps a superadmin on the admin report GET and the admin export POST', async () => {
     currentUserRole = 'superadmin';
-    const { result } = renderHook(() =>
+    const { result } = renderInApp(() =>
       useCSVExport('sessions', { scope: 'my' }),
     );
 
@@ -123,5 +145,67 @@ describe('useCSVExport', () => {
       url: '/export/sessions/csv',
       body: { fields: ['id'] },
     });
+  });
+
+  it('does not suspend the page while the report is on its way', async () => {
+    currentUserRole = 'superadmin';
+    const report = Promise.withResolvers<unknown>();
+    baiRequest.mockReturnValue(report.promise);
+    const { result } = renderInApp(() => useCSVExport('projects'));
+
+    expect(result.current.supportedFields).toEqual([]);
+
+    await act(async () => {
+      report.resolve({ report: { fields: [{ key: 'id' }, { key: 'name' }] } });
+    });
+    await waitFor(() =>
+      expect(result.current.supportedFields).toEqual(['id', 'name']),
+    );
+  });
+
+  it('requests the report once, together with a list that suspends the same component', async () => {
+    currentUserRole = 'superadmin';
+    const report = Promise.withResolvers<unknown>();
+    baiRequest.mockReturnValue(report.promise);
+    const list = Promise.withResolvers<string>();
+    const requestList = vi.fn(() => list.promise);
+    const { result } = renderInApp(() => {
+      const { supportedFields } = useCSVExport('projects');
+      const { data } = useSuspenseQuery({
+        queryKey: ['list'],
+        queryFn: requestList,
+      });
+      return { supportedFields, list: data };
+    });
+
+    // Neither has answered: the page is still suspended, both are on their way.
+    expect(result.current).toBeNull();
+    expect(requestList).toHaveBeenCalledTimes(1);
+    expect(baiRequest).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      report.resolve({ report: { fields: [{ key: 'id' }] } });
+      list.resolve('rows');
+    });
+    await waitFor(() =>
+      expect(result.current).toEqual({ supportedFields: ['id'], list: 'rows' }),
+    );
+    expect(baiRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page and offers no fields when the report fails', async () => {
+    currentUserRole = 'superadmin';
+    const report = Promise.withResolvers<unknown>();
+    baiRequest.mockReturnValue(report.promise);
+    const { result } = renderInApp(() => useCSVExport('projects'));
+    expect(result.current.supportedFields).toEqual([]);
+
+    const error = new Error('report failed');
+    await act(async () => {
+      report.reject(error);
+    });
+
+    await waitFor(() => expect(logError).toHaveBeenCalledWith(error));
+    expect(result.current.supportedFields).toEqual([]);
   });
 });

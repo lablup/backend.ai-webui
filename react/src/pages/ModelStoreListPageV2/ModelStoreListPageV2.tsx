@@ -9,9 +9,9 @@ import {
 import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardV2Fragment.graphql';
 import ModelBrandIcon from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
+import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useResourceGroupStatusForCurrentProject } from '../../hooks/useCurrentProject';
-import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
 import WebMCPModelCardListTools from './components/WebMCPModelCardListTools';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -189,7 +189,7 @@ const ModelCardV2Card: React.FC<{
 };
 
 const ModelCardV2Grid: React.FC<{
-  projectId: string;
+  userId: string;
   filter?: ModelCardV2Filter;
   sortField: SortField;
   sortDirection: SortDirection;
@@ -209,7 +209,7 @@ const ModelCardV2Grid: React.FC<{
     pageSize: number;
   };
 }> = ({
-  projectId,
+  userId,
   filter,
   sortField,
   sortDirection,
@@ -230,36 +230,48 @@ const ModelCardV2Grid: React.FC<{
     AND: [{ accessLevel: { equals: 'public' } }, ...(filter ? [filter] : [])],
   };
 
-  const result = useLazyLoadQuery<ModelStoreListPageV2Query>(
+  // Not in the page component: it reads jotai atoms, whose extra render after
+  // the mount makes Relay send no request when the page is opened again.
+  const { scopedProjectsV2 } = useLazyLoadQuery<ModelStoreListPageV2Query>(
     graphql`
       query ModelStoreListPageV2Query(
-        $scope: ProjectModelCardV2Scope!
+        $userId: UUID!
         $filter: ModelCardV2Filter
         $orderBy: [ModelCardV2OrderBy!]
         $limit: Int!
         $offset: Int!
       ) {
-        projectModelCardsV2(
-          scope: $scope
-          filter: $filter
-          orderBy: $orderBy
-          limit: $limit
-          offset: $offset
+        scopedProjectsV2(
+          scope: { user: [{ value: $userId }] }
+          filter: { type: { equals: MODEL_STORE }, isActive: true }
+          limit: 1
         ) {
-          count
           edges {
             node {
               id
-              entityId
-              ...ModelStoreListPageV2_ModelCardV2Fragment
-              ...WebMCPModelCardListToolsFragment
+              modelCards(
+                filter: $filter
+                orderBy: $orderBy
+                limit: $limit
+                offset: $offset
+              ) {
+                count
+                edges {
+                  node {
+                    id
+                    entityId
+                    ...ModelStoreListPageV2_ModelCardV2Fragment
+                    ...WebMCPModelCardListToolsFragment
+                  }
+                }
+              }
             }
           }
         }
       }
     `,
     {
-      scope: { projectId },
+      userId,
       filter: effectiveFilter,
       orderBy: [{ field: sortField, direction: sortDirection }],
       limit: pageSize,
@@ -271,8 +283,9 @@ const ModelCardV2Grid: React.FC<{
     },
   );
 
-  const items = result.projectModelCardsV2?.edges ?? [];
-  const total = result.projectModelCardsV2?.count ?? 0;
+  const modelStoreProject = scopedProjectsV2?.edges[0]?.node;
+  const items = modelStoreProject?.modelCards?.edges ?? [];
+  const total = modelStoreProject?.modelCards?.count ?? 0;
 
   const onTotalChanged = useEffectEvent(() => {
     onTotalChange(total);
@@ -281,6 +294,17 @@ const ModelCardV2Grid: React.FC<{
   React.useEffect(() => {
     onTotalChanged();
   }, [total]);
+
+  if (!modelStoreProject) {
+    return (
+      <Banner
+        role="alert"
+        status="error"
+        title={t('modelStore.ProjectNotFound')}
+        description={t('modelStore.ProjectNotFoundDescription')}
+      />
+    );
+  }
 
   const webMCPTools = (
     <WebMCPModelCardListTools
@@ -328,7 +352,7 @@ const ModelCardV2Grid: React.FC<{
 
 const ModelStoreListPageV2: React.FC = () => {
   const { t } = useTranslation();
-  const modelStoreProject = useModelStoreProject();
+  const baiClient = useSuspendedBackendaiClient();
 
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const deferredFetchKey = useDeferredValue(fetchKey);
@@ -411,17 +435,6 @@ const ModelStoreListPageV2: React.FC = () => {
     },
   ];
 
-  if (!modelStoreProject.id) {
-    return (
-      <Banner
-        role="alert"
-        status="error"
-        title={t('modelStore.ProjectNotFound')}
-        description={t('modelStore.ProjectNotFoundDescription')}
-      />
-    );
-  }
-
   const searchKeyword = extractFirstNameKeyword(filter);
 
   return (
@@ -495,7 +508,7 @@ const ModelStoreListPageV2: React.FC = () => {
         }}
       >
         <ModelCardV2Grid
-          projectId={modelStoreProject.id}
+          userId={baiClient.user_uuid}
           filter={deferredFilter}
           sortField={deferredSortField}
           sortDirection={deferredSortDirection}

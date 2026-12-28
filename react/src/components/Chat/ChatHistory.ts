@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App, type MessageApi } from '../../app-shim';
 import { useWebUINavigate } from '../../hooks';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import {
@@ -11,7 +12,8 @@ import {
   type ChatMessage,
 } from './ChatModel';
 import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
-import { useBAILogger } from 'backend.ai-ui';
+import { useBAILogger, type BAILogger } from 'backend.ai-ui';
+import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
 import {
@@ -21,6 +23,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -35,6 +38,13 @@ const generateChatDataId = createIdGenerator();
 
 const DEFAULT_CHAT_LABEL = 'Chat';
 
+function getFirstLine(text: string) {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+}
+
 export function generateChatId(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
@@ -43,20 +53,148 @@ export function generateChatId(): string {
   });
 }
 
-function createLocalStorageCache<T>(cacheName: string) {
+type CachePersistStatus =
+  'ok' | 'attachments-dropped' | 'entries-unpersisted' | 'failed';
+
+interface CachePersistResult {
+  status: CachePersistStatus;
+  /** Kept in memory for this session, but left out of the stored copy. */
+  unpersistedKeys: string[];
+}
+
+const INLINED_ATTACHMENT_URL_PREFIX = 'data:';
+
+// localStorage is ~5 MB per origin for the whole WebUI (the spec suggests that
+// figure and every current browser applies it), shared with 27 other
+// `setItem` call sites. Chat history takes a slice instead of the budget.
+const MAX_PERSISTED_CHARS = 2_000_000;
+
+function isInlinedFilePart(value: unknown): value is { url: string } {
+  return (
+    _.isPlainObject(value) &&
+    _.get(value, 'type') === 'file' &&
+    _.isString(_.get(value, 'url')) &&
+    _.startsWith(_.get(value, 'url'), INLINED_ATTACHMENT_URL_PREFIX)
+  );
+}
+
+// JSON replacer keeping an attachment's identity (type/mediaType/filename) but
+// dropping the inlined base64 payload, which is what blows the quota.
+function withoutInlinedAttachments(isDropped: (part: object) => boolean) {
+  return (_key: string, value: unknown) =>
+    isInlinedFilePart(value) && isDropped(value)
+      ? { ...value, url: '' }
+      : value;
+}
+
+export function createLocalStorageCache<T>(
+  cacheName: string,
+  // Ascending by recency (oldest first); Map insertion order without it.
+  compareRecency?: (a: T, b: T) => number,
+) {
   const cache = new Map<string, T>(
     JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
   );
+
+  const write = (serialized: string) => {
+    if (serialized.length > MAX_PERSISTED_CHARS) return false;
+    try {
+      localStorage.setItem(cacheName, serialized);
+      return true;
+    } catch {
+      // QuotaExceededError, or a browser refusing storage entirely.
+      return false;
+    }
+  };
+
+  // Degrades the stored copy instead of throwing. Text comes before
+  // attachments, and both are kept from the newest on, skipping what does not
+  // fit. Every call starts over, so freed space is used again.
+  const persist = (): CachePersistResult => {
+    const entries = Array.from(cache.entries());
+    if (write(JSON.stringify(entries))) {
+      return { status: 'ok', unpersistedKeys: [] };
+    }
+
+    const newestFirst = entries
+      .map((entry) => {
+        const attachments: Array<{ part: object; size: number }> = [];
+        const text = JSON.stringify(
+          entry,
+          withoutInlinedAttachments((part) => {
+            const url = JSON.stringify(_.get(part, 'url'));
+            attachments.unshift({ part, size: url.length - 2 });
+            return true;
+          }),
+        );
+        return { key: entry[0], value: entry[1], text, attachments };
+      })
+      .reverse();
+    if (compareRecency) {
+      newestFirst.sort((a, b) => compareRecency(b.value, a.value));
+    }
+
+    // The newest entry is the conversation the user is in: without it the
+    // previously stored copy is worth more than a new one.
+    const minBudget = (newestFirst[0]?.text.length ?? 0) + 2;
+    let budget = MAX_PERSISTED_CHARS;
+    while (minBudget <= budget) {
+      const storedKeys = new Set<string>();
+      let textSize = 1;
+      for (const { key, text } of newestFirst) {
+        if (textSize + text.length + 1 > budget) continue;
+        storedKeys.add(key);
+        textSize += text.length + 1;
+      }
+
+      const droppedParts = new Set<object>();
+      let size = textSize;
+      for (const { key, attachments } of newestFirst) {
+        if (!storedKeys.has(key)) continue;
+        for (const attachment of attachments) {
+          if (size + attachment.size > budget) {
+            droppedParts.add(attachment.part);
+          } else {
+            size += attachment.size;
+          }
+        }
+      }
+
+      const serialized = JSON.stringify(
+        entries.filter(([key]) => storedKeys.has(key)),
+        withoutInlinedAttachments((part) => droppedParts.has(part)),
+      );
+      if (write(serialized)) {
+        const unpersistedKeys = entries
+          .map(([key]) => key)
+          .filter((key) => !storedKeys.has(key));
+        return {
+          status: unpersistedKeys.length
+            ? 'entries-unpersisted'
+            : droppedParts.size
+              ? 'attachments-dropped'
+              : 'ok',
+          unpersistedKeys,
+        };
+      }
+      if (size <= minBudget) break;
+      // The browser has less room than the budget; how much is not readable.
+      // Every text is tried without attachments before an entry is left out.
+      budget = Math.max(
+        size > textSize ? textSize : minBudget,
+        Math.floor(size * 0.75),
+      );
+    }
+
+    return { status: 'failed', unpersistedKeys: [] };
+  };
 
   return {
     cache,
     set(key: string, value: T) {
       cache.set(key, value);
 
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
+      return persist();
     },
     get(key: string) {
       return cache.get(key);
@@ -67,10 +205,7 @@ function createLocalStorageCache<T>(cacheName: string) {
     delete(key: string) {
       cache.delete(key);
 
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
+      return persist();
     },
     clear: () => {
       cache.clear();
@@ -95,10 +230,63 @@ export interface ChatHistoryData {
 
 const chatHistoryCache = createLocalStorageCache<ChatHistoryData>(
   'backendaiwebui.cache.chat_history',
+  (a, b) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime(),
 );
+
+const PERSIST_NOTICE_I18N_KEYS: Partial<Record<CachePersistStatus, string>> = {
+  'attachments-dropped': 'chatui.HistoryAttachmentsNotStored',
+  'entries-unpersisted': 'chatui.HistoryOlderChatsNotStored',
+  failed: 'chatui.HistoryNotStored',
+};
+
+interface PersistReportContext {
+  logger: BAILogger;
+  message: MessageApi;
+  t: TFunction;
+}
+
+// Every saved message reports, so the toast is raised only when the status
+// changes. It outlives the page, like the cache it describes.
+let lastReportedStatus: CachePersistStatus = 'ok';
+
+function reportPersistResult(
+  result: CachePersistResult,
+  { logger, message, t }: PersistReportContext,
+) {
+  switch (result.status) {
+    case 'attachments-dropped':
+      logger.warn(
+        'Chat history exceeded its browser storage budget or the storage quota; attachments were dropped from the stored history.',
+      );
+      break;
+    case 'entries-unpersisted':
+      logger.warn(
+        'Chat history exceeded its browser storage budget or the storage quota; these chats are no longer stored:',
+        result.unpersistedKeys,
+      );
+      break;
+    case 'failed':
+      logger.error(
+        'Chat history could not be stored; the latest changes will not survive a reload.',
+      );
+      break;
+  }
+
+  const noticeKey = PERSIST_NOTICE_I18N_KEYS[result.status];
+  if (noticeKey && lastReportedStatus !== result.status) {
+    message.warning(t(noticeKey));
+  }
+  lastReportedStatus = result.status;
+}
+
+// A reply can be saved through a page that was left while it streamed. The page
+// open now shows its own copy of the chat, so it has to hear about that save.
+const backgroundSaveListeners = new Set<(chat: ChatHistoryData) => void>();
 
 export function useHistory(id: string, provider: ChatProviderData) {
   const { logger } = useBAILogger();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
   const webuiNavigate = useWebUINavigate();
@@ -112,7 +300,11 @@ export function useHistory(id: string, provider: ChatProviderData) {
   );
 
   const removeHistory = (id: string) => {
-    chatHistoryCache.delete(id);
+    reportPersistResult(chatHistoryCache.delete(id), {
+      logger,
+      message,
+      t,
+    });
     if (activeChatIdRef.current === id) {
       activeChatIdRef.current = undefined;
     }
@@ -129,10 +321,16 @@ export function useHistory(id: string, provider: ChatProviderData) {
       updatedAt: new Date().toISOString(),
     });
 
-    chatHistoryCache.set(data.id, mergedData);
+    reportPersistResult(chatHistoryCache.set(data.id, mergedData), {
+      logger,
+      message,
+      t,
+    });
     if (select) {
       activeChatIdRef.current = mergedData.id;
       setChat({ ...mergedData });
+    } else {
+      backgroundSaveListeners.forEach((onSaved) => onSaved(mergedData));
     }
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
   };
@@ -241,19 +439,20 @@ export function useHistory(id: string, provider: ChatProviderData) {
         message.role === 'assistant' &&
         latestChat.label === DEFAULT_CHAT_LABEL
       ) {
-        const textContent = messages
+        const title = messages
           .filter((item) => item.role === 'user')
           .map((item) =>
-            (item.parts ?? [])
-              .filter((part) => part.type === 'text')
-              .map((part) => part.text)
-              .join('')
-              .trim(),
+            getFirstLine(
+              (item.parts ?? [])
+                .filter((part) => part.type === 'text')
+                .map((part) => part.text)
+                .join(''),
+            ),
           )
           .find(Boolean);
 
-        if (textContent) {
-          label = textContent;
+        if (title) {
+          label = title;
         }
       }
 
@@ -269,6 +468,17 @@ export function useHistory(id: string, provider: ChatProviderData) {
       messages: [],
     }));
   };
+
+  useEffect(() => {
+    const onSaved = (savedChat: ChatHistoryData) => {
+      if (activeChatIdRef.current === savedChat.id) setChat(savedChat);
+      setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    };
+    backgroundSaveListeners.add(onSaved);
+    return () => {
+      backgroundSaveListeners.delete(onSaved);
+    };
+  }, []);
 
   useEffect(() => {
     // Create a new chat history if it doesn't exist

@@ -531,6 +531,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -607,7 +608,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -3891,6 +3893,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -3967,7 +3970,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -4682,6 +4686,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -4758,7 +4763,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {

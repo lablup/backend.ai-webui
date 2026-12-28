@@ -69,6 +69,12 @@ All heading IDs follow the pattern: `{chapterSlug}-{headingSlug}`
 
 Explicit anchors (`<a id="custom-id">`) keep their raw ID without chapter prefix.
 
+With `markdown.headingIds: source` (web only, `heading-ids.ts`) there is no chapter
+prefix: `## Title {#id}` keeps `id`, other headings use the title alone with `_1`, `_2`
+for repeats, and the `id` of any element is registered as an anchor of its page. The ids
+in `FRAME_IDS` belong to the page frame and are refused. A single document of all pages
+(`preview:html`) keeps the prefix: `{#id}` becomes `<chapter>-id`.
+
 ### Anchor Registry (Web pipeline only)
 
 Built in `markdown-processor-web.ts`:
@@ -77,6 +83,7 @@ Built in `markdown-processor-web.ts`:
 interface AnchorRegistry {
   anchors: Map<string, AnchorEntry[]>;  // rawId → entries across chapters
   resolvedIds: Set<string>;              // all final IDs for quick lookup
+  slugByPath: Map<string, string>;       // source path → page, for links to .md files
 }
 ```
 
@@ -192,6 +199,11 @@ compatible).
 |---|---|---|
 | Flat (`versions` absent) | `dist/web/<lang>/<slug>.html` | 2 |
 | Versioned (`versions` declared) | `dist/web/<minor>/<lang>/<slug>.html` | 3 |
+
+With `website.pageUrls: folder` (ADR 0071) `<slug>.html` becomes `<slug>/index.html`, where
+the slug is the source path without extension or a last `/index`. `page-address.ts` is the
+only place that turns a slug into a file, an address or a relative link; `rootDepth` stays
+the depth of the language folder, and `pageDepth(slug)` adds the folders below it.
 
 Site-shared assets always live at `dist/web/assets/...` (one set, content-hashed).
 The page builder derives a `../`-prefix from `rootDepth` so the same template
@@ -766,6 +778,8 @@ A vanilla DOM script (no framework, no deps; ~5 KB unminified, well under the pe
 2. Inject a `.doc-code-copy-btn` button that reads `[data-copy-label]` etc. from `<body>` for localized strings.
 3. Click → `navigator.clipboard.writeText(<pre>.textContent)`. Falls back to a hidden-textarea + `document.execCommand("copy")` for non-secure-context previews.
 4. Flash "Copied!" / "Copy failed" states for 1.5s, then revert.
+
+The same script makes a plain click (or Enter) on a heading's `a.hash-link` copy that heading's address: origin and path plus `#id`, without the query string. The jump stays the browser's own, clicks with a modifier key copy nothing, and a failed copy shows nothing. The "Copied!" label is one `role="status"` element in `<body>` placed next to the "#", so headings, the TOC, the search index, the PDF and the `.md` copies are unchanged.
 
 Localized labels (`copy`, `copied`, `copyFailed`) live in `WEBSITE_LABELS` (`src/config.ts`) and are injected as `data-*` attributes on `<body>`, so the script itself stays language-agnostic and gets content-hashed once across every language.
 
