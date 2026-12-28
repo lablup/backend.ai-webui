@@ -1366,7 +1366,7 @@ button. The registry creation dialog contains the following fields:
 - **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
 - **Allowed Projects**: Select the projects allowed to use the registry. Registries that came with the
   installation, such as `cr.backend.ai`, are open to every project, and choosing projects here does not
-  limit them.
+  limit them. The same is true of registries that were added as global registries before 26.10.
 
 ![=520px](../images/container_registry_editor_modal.webp)
 
@@ -1763,7 +1763,8 @@ You can also unset the quota. Click the `Unset` button in the Quota Scope ID col
 setting is deleted, and nothing limits the space of the user or project on this storage host any more.
 **Max Folder Size** does not come back by itself, so set a new quota if a limit is still needed.
 
-On XFS and NetApp storage, a quota cannot be unset and an error appears. Set a larger quota instead.
+On XFS and NetApp storage, a quota cannot be unset and an error appears. The same happens on Dell EMC OneFS
+when the user or project already has a folder. Set a larger quota instead.
 
 ![](../images/unset_quota.webp)
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
@@ -1771,8 +1772,8 @@ On XFS and NetApp storage, a quota cannot be unset and an error appears. Set a l
 :::note
 The **Max Folder Size** of the [user resource policy](#user-resource-policy) or the
 [project resource policy](#project-resource-policy) becomes the quota when the first folder of the user or
-project is created on a storage host. A later change of the policy does not change that quota. Set the quota
-here instead.
+project is created on a storage host. A later change of the policy does not change that quota. If the first
+folder is made by cloning another folder, no quota is set. In both cases, set the quota here.
 :::
 
 <a id="system-settings"></a>
@@ -1994,6 +1995,9 @@ The list also has a **PROJECTS** policy, which is off at first. If you turn it o
 purged users are deleted when the retention period is over. Every folder of such a project is deleted with
 it, including the files. This also covers the shared folders that an administrator took over when the user
 was purged. The sessions and deployments created in that project are deleted too. This cannot be undone.
+
+The retention period is counted from the day the user was purged. If that was long ago, the project is
+deleted soon after you turn on the policy.
 
 A project with a running deployment is deleted only after that deployment is terminated.
 :::
