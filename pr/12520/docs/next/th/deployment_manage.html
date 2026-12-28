@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="จัดการการปรับใช้" />
   <meta name="twitter:description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T17:01:09.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T17:05:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -246,10 +246,10 @@
 <h2 data-bai-block="43" id="deployment_manage-เปลยนจำนวนเรพลกา">เปลี่ยนจำนวนเรพลิกา<a class="hash-link" href="#deployment_manage-เปลยนจำนวนเรพลกา" aria-label="Direct link to เปลี่ยนจำนวนเรพลิกา">#</a></h2>
 <ol>
 <li data-bai-block="44">ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> คลิก <strong>แก้ไข</strong></li>
-<li data-bai-block="45">กำหนด <strong>จำนวนเรพลิกาที่ต้องการ</strong> หากเป็น 0 การปรับใช้จะหยุดชั่วคราวและไม่ตอบคำขอ แต่ยังเก็บที่อยู่และรีวิชันไว้</li>
+<li data-bai-block="45">กำหนด <strong>จำนวนเรพลิกาที่ต้องการ</strong> หากเป็น 0 การปรับใช้จะหยุดชั่วคราวและไม่ตอบคำขอ แต่ยังเก็บที่อยู่และรีวิชันไว้ หากการปรับใช้มี<a href="#auto-scaling-rules">กฎการปรับขนาดอัตโนมัติ</a> ให้ลบกฎก่อน เพราะกฎอาจเพิ่มเรพลิกาขึ้นมาอีก</li>
 <li data-bai-block="46">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p data-bai-block="47">ในกล่องโต้ตอบเดียวกันนี้ เปลี่ยนชื่อและแท็กของการปรับใช้ได้ด้วย ส่วน <strong>เปิดสาธารณะ</strong> มีให้ดูแต่เปลี่ยนไม่ได้</p>
+<p data-bai-block="47">ในกล่องโต้ตอบเดียวกันนี้ เปลี่ยนชื่อและแท็กของการปรับใช้ได้ด้วย แต่ทุกครั้งที่บันทึก ระบบจะส่งจำนวนเรพลิกาในกล่องโต้ตอบไปด้วย หากการปรับใช้มีกฎการปรับขนาดอัตโนมัติ ก่อนบันทึกให้ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> ให้ตรงกับจำนวนที่แสดงในการ์ด ส่วน <strong>เปิดสาธารณะ</strong> มีให้ดูแต่เปลี่ยนไม่ได้</p>
 <p><a id="auto-scaling-rules"></a></p>
 <h2 data-bai-block="48" id="deployment_manage-ปรบขนาดอตโนมต">ปรับขนาดอัตโนมัติ<a class="hash-link" href="#deployment_manage-ปรบขนาดอตโนมต" aria-label="Direct link to ปรับขนาดอัตโนมัติ">#</a></h2>
 <p data-bai-block="49">กฎจะเพิ่มหรือลดเรพลิกาเมื่อค่าที่วัดได้สูงหรือต่ำกว่าเกณฑ์</p>
@@ -307,14 +307,14 @@
 <td>5</td>
 </tr>
 </tbody></table>
-<p data-bai-block="67">กฎจะเปลี่ยน <strong>จำนวนเรพลิกาที่ต้องการ</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> ซึ่งเป็นจำนวนเรพลิกาที่ทำงานจริง ส่วนกล่องโต้ตอบ <strong>แก้ไข</strong> จะยังแสดงจำนวนที่คุณกำหนดไว้ และจะส่งจำนวนนั้นอีกทุกครั้งที่บันทึก แม้จะเปลี่ยนเพียงแท็ก หลังบันทึกแล้ว ให้ตรวจดู <strong>จำนวนเรพลิกาที่ต้องการ</strong> ในการ์ด คอลัมน์ <strong>ทริกเกอร์ครั้งสุดท้าย</strong> ในรายการบอกว่ากฎเปลี่ยนจำนวนเรพลิกาครั้งล่าสุดเมื่อใด หากต้องการเปลี่ยนหรือลบกฎ ให้ใช้ปุ่มข้างกฎ</p>
+<p data-bai-block="67">กฎจะเปลี่ยน <strong>จำนวนเรพลิกาที่ต้องการ</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> ซึ่งเป็นจำนวนเรพลิกาที่ทำงานจริง ส่วนกล่องโต้ตอบ <strong>แก้ไข</strong> จะยังแสดงจำนวนที่คุณกำหนดไว้ จึงต้อง<a href="#more-menu-edit-and-delete">ปรับให้ตรงก่อนบันทึก</a> คอลัมน์ <strong>ทริกเกอร์ครั้งสุดท้าย</strong> ในรายการบอกว่ากฎเปลี่ยนจำนวนเรพลิกาครั้งล่าสุดเมื่อใด หากต้องการเปลี่ยนหรือลบกฎ ให้ใช้ปุ่มข้างกฎ</p>
 <p><a id="terminating-a-deployment"></a></p>
 <h2 data-bai-block="68" id="deployment_manage-ลบการปรบใช">ลบการปรับใช้<a class="hash-link" href="#deployment_manage-ลบการปรบใช" aria-label="Direct link to ลบการปรับใช้">#</a></h2>
 <div class="admonition admonition-danger">
 <div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="70">การลบการปรับใช้จะหยุดเรพลิกาทั้งหมดและที่อยู่จะไม่ตอบอีก การลบนี้ย้อนกลับไม่ได้ หากต้องการหยุดเพียงชั่วคราว ให้ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0 แทน</p>
+<p data-bai-block="70">การลบการปรับใช้จะหยุดเรพลิกาทั้งหมดและที่อยู่จะไม่ตอบอีก การลบนี้ย้อนกลับไม่ได้ หากต้องการหยุดเพียงชั่วคราว ให้<a href="#more-menu-edit-and-delete">ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0</a> แทน</p>
 </div></div>
 
 

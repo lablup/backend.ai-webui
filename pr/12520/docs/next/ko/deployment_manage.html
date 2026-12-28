@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 관리" />
   <meta name="twitter:description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T16:59:34.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -246,10 +246,10 @@
 <h2 data-bai-block="43" id="deployment_manage-복제본-수-바꾸기">복제본 수 바꾸기<a class="hash-link" href="#deployment_manage-복제본-수-바꾸기" aria-label="Direct link to 복제본 수 바꾸기">#</a></h2>
 <ol>
 <li data-bai-block="44"><strong>기본 정보</strong> 카드에서 <strong>수정</strong>을 클릭합니다.</li>
-<li data-bai-block="45"><strong>목표 복제본 수</strong>를 정합니다. 0으로 정하면 배포가 일시 중지됩니다. 요청에는 응답하지 않지만 주소와 리비전은 그대로 남습니다.</li>
+<li data-bai-block="45"><strong>목표 복제본 수</strong>를 정합니다. 0으로 정하면 배포가 일시 중지됩니다. 요청에는 응답하지 않지만 주소와 리비전은 그대로 남습니다. <a href="#auto-scaling-rules">오토스케일링 규칙</a>이 있으면 규칙이 복제본을 다시 늘릴 수 있으므로 먼저 규칙을 삭제하세요.</li>
 <li data-bai-block="46"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
-<p data-bai-block="47">이름과 태그도 이 창에서 바꿉니다. <strong>외부에 공개</strong>는 보이기만 하고 바꿀 수 없습니다.</p>
+<p data-bai-block="47">이름과 태그도 이 창에서 바꿉니다. 저장하면 창에 있는 복제본 수도 항상 함께 전송됩니다. 오토스케일링 규칙이 있으면 저장하기 전에 <strong>목표 복제본 수</strong>를 카드에 나오는 수와 같게 맞추세요. <strong>외부에 공개</strong>는 보이기만 하고 바꿀 수 없습니다.</p>
 <p><a id="auto-scaling-rules"></a></p>
 <h2 data-bai-block="48" id="deployment_manage-복제본-수-자동으로-조정하기">복제본 수 자동으로 조정하기<a class="hash-link" href="#deployment_manage-복제본-수-자동으로-조정하기" aria-label="Direct link to 복제본 수 자동으로 조정하기">#</a></h2>
 <p data-bai-block="49">측정값이 기준값보다 커지거나 작아지면 규칙이 복제본을 늘리거나 줄입니다.</p>
@@ -307,14 +307,14 @@
 <td>5</td>
 </tr>
 </tbody></table>
-<p data-bai-block="67">규칙은 <strong>기본 정보</strong> 카드의 <strong>목표 복제본 수</strong>를 바꾸며, 실제로 이 수만큼 실행됩니다. <strong>수정</strong> 창에는 직접 정한 숫자가 그대로 보이고, 태그만 바꾸고 저장해도 이 숫자가 다시 전송됩니다. 저장한 뒤에는 카드의 <strong>목표 복제본 수</strong>를 확인하세요. 규칙이 복제본 수를 마지막으로 바꾼 때는 목록의 <strong>최근 실행 시점</strong>에 나옵니다. 규칙을 고치거나 삭제하려면 규칙 옆의 버튼을 사용합니다.</p>
+<p data-bai-block="67">규칙은 <strong>기본 정보</strong> 카드의 <strong>목표 복제본 수</strong>를 바꾸며, 실제로 이 수만큼 실행됩니다. <strong>수정</strong> 창에는 직접 정한 숫자가 그대로 보이므로 <a href="#more-menu-edit-and-delete">저장하기 전에 맞춰야 합니다</a>. 규칙이 복제본 수를 마지막으로 바꾼 때는 목록의 <strong>최근 실행 시점</strong>에 나옵니다. 규칙을 고치거나 삭제하려면 규칙 옆의 버튼을 사용합니다.</p>
 <p><a id="terminating-a-deployment"></a></p>
 <h2 data-bai-block="68" id="deployment_manage-배포-삭제하기">배포 삭제하기<a class="hash-link" href="#deployment_manage-배포-삭제하기" aria-label="Direct link to 배포 삭제하기">#</a></h2>
 <div class="admonition admonition-danger">
 <div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="70">배포를 삭제하면 복제본이 모두 멈추고 주소도 더 이상 응답하지 않습니다. 되돌릴 수 없습니다. 잠시만 멈추려면 삭제하지 말고 <strong>목표 복제본 수</strong>를 0으로 바꾸세요.</p>
+<p data-bai-block="70">배포를 삭제하면 복제본이 모두 멈추고 주소도 더 이상 응답하지 않습니다. 되돌릴 수 없습니다. 잠시만 멈추려면 삭제하지 말고 <a href="#more-menu-edit-and-delete"><strong>목표 복제본 수</strong>를 0으로 바꾸세요</a>.</p>
 </div></div>
 
 

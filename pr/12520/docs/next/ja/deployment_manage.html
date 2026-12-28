@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの管理" />
   <meta name="twitter:description" content="デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T17:00:02.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T17:05:39.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -246,10 +246,10 @@
 <h2 data-bai-block="43" id="deployment_manage-レプリカ数を変更する">レプリカ数を変更する<a class="hash-link" href="#deployment_manage-レプリカ数を変更する" aria-label="Direct link to レプリカ数を変更する">#</a></h2>
 <ol>
 <li data-bai-block="44"><strong>基本情報</strong>カードで<strong>編集</strong>をクリックします。</li>
-<li data-bai-block="45"><strong>希望レプリカ数</strong>を設定します。0にするとデプロイは一時停止します。リクエストに応答しなくなりますが、アドレスとリビジョンは残ります。</li>
+<li data-bai-block="45"><strong>希望レプリカ数</strong>を設定します。0にするとデプロイは一時停止します。リクエストに応答しなくなりますが、アドレスとリビジョンは残ります。<a href="#auto-scaling-rules">自動スケーリングルール</a>がある場合は、ルールによってレプリカが再び増える可能性があるため、先にルールを削除してください。</li>
 <li data-bai-block="46"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="47">名前とタグも同じダイアログで変更できます。<strong>公開</strong>は表示されるだけで、変更できません。</p>
+<p data-bai-block="47">名前とタグも同じダイアログで変更できます。保存すると、ダイアログにあるレプリカ数も必ず送信されます。自動スケーリングルールがある場合は、保存する前に、<strong>希望レプリカ数</strong>をカードに表示されている数に合わせてください。<strong>公開</strong>は表示されるだけで、変更できません。</p>
 <p><a id="auto-scaling-rules"></a></p>
 <h2 data-bai-block="48" id="deployment_manage-レプリカ数を自動で調整する">レプリカ数を自動で調整する<a class="hash-link" href="#deployment_manage-レプリカ数を自動で調整する" aria-label="Direct link to レプリカ数を自動で調整する">#</a></h2>
 <p data-bai-block="49">測定値がしきい値を超えるか下回ると、ルールに従ってレプリカが増減します。</p>
@@ -307,14 +307,14 @@
 <td>5</td>
 </tr>
 </tbody></table>
-<p data-bai-block="67">ルールは、<strong>基本情報</strong>カードの<strong>希望レプリカ数</strong>を変更し、その数のレプリカが実行されます。<strong>編集</strong>ダイアログには、自分で設定した数が表示されたままで、タグだけを変更して保存しても、この数がもう一度送信されます。保存した後は、カードの<strong>希望レプリカ数</strong>を確認してください。ルールが最後にレプリカ数を変更した日時は、一覧の<strong>最後にトリガーされました</strong>に表示されます。ルールを変更または削除するには、ルールの横のボタンを使います。</p>
+<p data-bai-block="67">ルールは、<strong>基本情報</strong>カードの<strong>希望レプリカ数</strong>を変更し、その数のレプリカが実行されます。<strong>編集</strong>ダイアログには、自分で設定した数が表示されたままなので、<a href="#more-menu-edit-and-delete">保存する前に合わせてください</a>。ルールが最後にレプリカ数を変更した日時は、一覧の<strong>最後にトリガーされました</strong>に表示されます。ルールを変更または削除するには、ルールの横のボタンを使います。</p>
 <p><a id="terminating-a-deployment"></a></p>
 <h2 data-bai-block="68" id="deployment_manage-デプロイを削除する">デプロイを削除する<a class="hash-link" href="#deployment_manage-デプロイを削除する" aria-label="Direct link to デプロイを削除する">#</a></h2>
 <div class="admonition admonition-danger">
 <div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="70">デプロイを削除すると、すべてのレプリカが停止し、アドレスは応答しなくなります。元に戻すことはできません。しばらく止めるだけなら、削除せずに<strong>希望レプリカ数</strong>を0に設定してください。</p>
+<p data-bai-block="70">デプロイを削除すると、すべてのレプリカが停止し、アドレスは応答しなくなります。元に戻すことはできません。しばらく止めるだけなら、削除せずに<a href="#more-menu-edit-and-delete"><strong>希望レプリカ数</strong>を0に設定</a>してください。</p>
 </div></div>
 
 
