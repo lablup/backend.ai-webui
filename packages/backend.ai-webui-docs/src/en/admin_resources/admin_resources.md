@@ -143,7 +143,7 @@ A group with a proxy is no longer offered when people start a session. Select on
 
 ### Delete a resource group
 
-Only an inactive group can be deleted, and only while no agent, deployment or session belongs to it. Records of ended sessions count too. Leave a group that has been in use inactive instead.
+Only an inactive group can be deleted, and only while no agent, deployment or session belongs to it. Records of ended sessions count too. Leave a group that has been in use inactive instead. An inactive group accepts no new sessions and no new replicas of deployments. Running sessions go on, and sessions that are already waiting can still start.
 
 :::danger
 A deleted resource group cannot be restored.
