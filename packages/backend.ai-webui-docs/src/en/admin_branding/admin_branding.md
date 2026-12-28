@@ -17,18 +17,18 @@ Give the WebUI the colors, logos and font of your organization. The theme applie
 Before a larger change, keep a copy of the theme: click **JSON Config**, then **Export JSON**.
 
 1. Change the [settings](#branding-settings) you want. The changes are a draft that only you see.
-2. Click **Preview**. A new tab opens the WebUI with your draft.
+2. Click **Preview**. A new tab opens the admin console with your draft. To see the colors that users see, click **Switch to User Console** in the user menu of that tab.
 3. In the first tab, click **Apply** and confirm. The theme is saved for the domain, and the page reloads. Other users get it the next time they load the page.
 
 If you leave the page before you apply, a dialog asks whether to discard the draft.
 
-To undo a change in the draft, use the reset button of the setting, or **Reset** for all settings. Both go back to the theme that is applied now, not to the original theme. To get the original back, open `<WebUI address>/resources/theme.json` in the browser, save it as a file, and [load that file](#theme-json).
+To undo a change in the draft, move the pointer over the setting and click the gear icon next to its name (**Reset**). For all settings, click **Reset** at the top of the page. Both go back to the theme that is applied now, not to the original theme. To get the original back, open `<WebUI address>/resources/theme.json` in the browser, save it as a file, and [load that file](#theme-json).
 
 <a id="theme-json"></a>
 
 ## Load a theme from a file
 
-You can go back to an exported theme later, or use it in another domain. For another domain, log in with a superadmin account of that domain first.
+You can go back to an exported theme later, or use it in another domain. For another domain, first open the WebUI address of that domain and log in with a superadmin account of that domain.
 
 1. Click **JSON Config**.
 2. Click **Import JSON** and select the file.
@@ -43,10 +43,10 @@ Colors and logos have separate values for light mode and dark mode.
 
 | Group | Setting | What it changes |
 |---|---|---|
-| **Theme** | **Primary Color** | Main buttons, highlighted text and the logo area at the top of the sidebar |
-| | **Header Background Color** | The top bar, except the logo area |
+| **Theme** | **Primary Color** | In the user console: main buttons, highlighted text and the logo area at the top of the sidebar |
+| | **Header Background Color** | The top bar of the user console, except the logo area |
 | | **Link Color** | Links |
-| | **Info Color** | Notes |
+| | **Info Color** | Notes. In the admin console also the main buttons, links, icons and the logo area |
 | | **Error Color** | Errors and dangerous actions |
 | | **Success Color** | Success messages |
 | **Logo CI** | **Logo Size** | The size of the logo in the sidebar, as it shows on the screen. An image with other proportions can look distorted. 180 × 30 pixels is recommended, 180 × 60 is the maximum. |
