@@ -37,7 +37,7 @@ Backend.AI 서버에서 Python 코드를 실행하고 결과를 남겨 봅니다
 3. 첫 단계인 **세션 타입**에서 **인터랙티브**를 그대로 두고 **다음**을 클릭합니다.
 4. **실행 환경 / 버전**에서 Python 환경을 선택합니다.
 5. 자원 그룹과 자원 프리셋은 바꾸지 않고 **다음**을 클릭합니다.
-6. **데이터 & 폴더**의 폴더 선택란을 열어 `my-first-folder`를 선택합니다. 아래 줄에 세션 안의 경로 `/home/work/my-first-folder`가 표시됩니다.
+6. **데이터 & 폴더**의 **폴더를 선택해주세요**를 열어 `my-first-folder`를 선택합니다. 아래 줄에 세션 안의 경로 `/home/work/my-first-folder`가 표시됩니다.
 
    ![=640px](images/launch_session_data.webp)
 
