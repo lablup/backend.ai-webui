@@ -359,6 +359,44 @@ test("draws an answer in small pieces once per frame, not once per piece", async
   expect(draws).toBeLessThan(100);
 });
 
+for (const [name, status, event] of [
+  ["a broken event", 200, "event: delta\ndata: {broken\n\n"],
+  ["the end of the answer", 200, "event: done\ndata: {}\n\n"],
+  ["an error", 500, "event: delta\ndata: {}\n\n"],
+] as const) {
+  test(`closes a connection that the server keeps open after ${name}`, async ({
+    page,
+  }) => {
+    await open(page, stream([]));
+    await page.evaluate(
+      ([code, text]) => {
+        window.fetch = async (_url, init) => {
+          Object.assign(window, { signal: init?.signal });
+          const body = new ReadableStream({
+            start: (c) => c.enqueue(new TextEncoder().encode(text)),
+          });
+          return new Response(body, {
+            status: code,
+            headers: { "content-type": "text/event-stream" },
+          });
+        };
+      },
+      [status, event] as const,
+    );
+    await page.getByRole("button", { name: "Ask AI" }).click();
+    await field(page).fill("x");
+    await field(page).press("Enter");
+    await expect(
+      panel(page).getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { signal: AbortSignal }).signal.aborted,
+      ),
+    ).toBe(true);
+  });
+}
+
 /** Adds the panel and a footer of four groups to a page of the built example. */
 async function addPanel(page: Page, path: string) {
   await page.goto(path);

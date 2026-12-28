@@ -261,7 +261,6 @@
           applyEvent(name, value || {}, turn) ||
           turn.answer.length > MAX_ANSWER
         ) {
-          reader.cancel().catch(function () {});
           return;
         }
       }
@@ -344,6 +343,8 @@
       turn.note = controller.signal.aborted ? reason : "failed";
     }
     clearTimeout(timer);
+    /* Nothing more is read, whatever ended the answer. */
+    controller.abort();
     cancelAnimationFrame(frame);
     turn.answer = turn.answer.slice(0, MAX_ANSWER);
     running = null;
