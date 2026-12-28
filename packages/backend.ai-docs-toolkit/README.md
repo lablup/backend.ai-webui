@@ -186,6 +186,13 @@ Folder addresses need a web server that serves `index.html` for a folder, as
 `docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
 the PDF ignores all three settings.
 
+### Wrapped lines in Japanese and Chinese
+
+Two source lines are joined without a space when both sides of the break are Japanese or
+Chinese text, on the website, in the search index and in the PDF. Code and `<br>` stay.
+The published `.md` files keep the source's lines. In other languages a break is shown as
+a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
+
 ### Callouts, diagrams, shared images and section search
 
 More settings of the same kind: off by default, website only.
