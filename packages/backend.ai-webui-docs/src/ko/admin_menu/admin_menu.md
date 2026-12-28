@@ -764,7 +764,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 Backend.AI는 사용자 자원 정책 관리를 지원합니다. 각 사용자는 여러 키페어를 가질 수 있지만, 사용자는 하나의 사용자 자원 정책만 가질 수 있습니다. 사용자 자원 정책 페이지에서는 Max Folder Count 및 Max Folder Size와 같은 폴더 관련 다양한 설정에 대한 제한뿐만 아니라 Max Session Count Per Model Session 및 Max Customized Image Count와 같은 개별 자원 제한도 설정할 수 있습니다.
 
-이 정책의 최대 폴더 수와 최대 폴더 크기는 프로젝트를 선택하지 않고 만든 폴더에 적용됩니다. GitHub 또는 GitLab 저장소를 가져오거나, API로 폴더를 복제하거나 프로젝트를 지정하지 않고 만들 때가 여기에 해당합니다. **내 프로젝트**에 만든 폴더의 두 제한은 그 사용자의 개인 프로젝트에 지정된 [프로젝트 자원 정책](#project-resource-policy)에서 정합니다.
+이 정책의 최대 폴더 수와 최대 폴더 크기는 프로젝트를 선택하지 않고 만든 폴더에 적용됩니다. GitHub 또는 GitLab 저장소를 가져와 만든 폴더, API로 복제한 폴더, API에서 프로젝트를 지정하지 않고 만든 폴더가 여기에 해당합니다. **내 프로젝트**에 만든 폴더의 두 제한은 그 사용자의 개인 프로젝트에 지정된 [프로젝트 자원 정책](#project-resource-policy)에서 정합니다.
 
 ![](../images/user_resource_policy_list.webp)
 

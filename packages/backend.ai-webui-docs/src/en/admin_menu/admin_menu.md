@@ -901,8 +901,8 @@ Max Folder Count and Max Folder Size, as well as individual resource limits like
 Count Per Model Session and Max Customized Image Count.
 
 Max Folder Count and Max Folder Size of this policy apply to the folders created without choosing a
-project: by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating
-one without naming a project. For the folders created in **My Project**, the
+project: by importing a GitHub or GitLab repository, by cloning a folder through the API, or by creating
+a folder through the API without naming a project. For the folders created in **My Project**, the
 [project resource policy](#project-resource-policy) of the user's personal project sets both limits.
 
 ![](../images/user_resource_policy_list.webp)
