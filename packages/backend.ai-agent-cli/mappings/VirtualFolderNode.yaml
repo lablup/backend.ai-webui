@@ -82,7 +82,7 @@ fields:
   permission:
     label: Mount Permission
     meaning: What the folder's owner granted on it, which limits what a session mounting it may do.
-    docs: vfolder#file-operations
+    docs: vfolder#upload-download-rename-or-delete-files
     values:
       ro:
         label: Read-Only

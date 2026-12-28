@@ -14,17 +14,19 @@ Talk to the language models you have deployed, and compare the answers of severa
 
 ## Choose a model
 
+You need a deployment first. [Deploy a model from the model store](#model-store) or [create a deployment](#create-deployment).
+
 1. At the top left of the chat card, select a **Deployment**.
 2. Next to it, select one of the deployment's models.
 3. Type a message and press `Enter`.
 
-To see the settings of the deployment, click **View Deployment Details** (the info icon) next to its name. If it belongs to another project, you are asked first whether to switch to that project.
+To see the settings of the deployment, click **View Deployment Details** (the info icon) next to its name. If it belongs to another project, for example in an earlier chat, you are asked first whether to switch to that project.
 
 <a id="deployments-listed-in-chat"></a>
 
 ### Which deployments are listed
 
-The list shows your own deployments in the current project that can answer now. At least one replica must be **Running** under **Lifecycle** and **Active** under **Traffic Status**. A stopped deployment, or one whose **Desired Replicas** is 0, is not listed. See [Deployments](#model-serving) to change that.
+The list shows your own deployments in the current project that can answer now. At least one replica must be **Running** under **Lifecycle** and **Active** under **Traffic Status**. A stopped deployment, or one whose **Desired Replicas** is 0, is not listed. To change the replicas or the traffic status, see [Deployments](#model-serving).
 
 While a new revision starts, the deployment stays in the list, and the replicas of the previous revision answer. A deployment you have already selected keeps its place in the chat card even if it can no longer answer.
 
@@ -34,7 +36,7 @@ Administrators have one more **Chat** page, which lists other people's deploymen
 
 ### Connect a custom deployment
 
-You can also talk to an OpenAI-compatible service outside Backend.AI. The service must accept requests from your browser (CORS).
+You can also talk to an OpenAI-compatible service outside Backend.AI, or to another person's deployment if they give you its address and an access token. The service must accept requests from your browser (CORS).
 
 1. Open the **Deployment** list and select **Connect a custom deployment…**.
 2. Enter the **Base URL** of the service. It usually ends with `/v1`.
@@ -73,7 +75,7 @@ To add another chat card, click **Add comparison chat** in the chat card's heade
 
 ### Ask several models at once
 
-**Sync chat input** at the top right of each card is on at first. What you type or attach in one of these cards appears in the others. When you send it, all of them send it. To ask only one model, turn it off on that card.
+**Sync chat input** at the top right of each card is on at first. What you type or attach in one of these cards appears in the others, and when you send the message, all of them send it. To ask only one model, turn off **Sync chat input** on its card.
 
 ![=775px](../images/synchronized_input.webp)
 
@@ -82,12 +84,12 @@ To add another chat card, click **Add comparison chat** in the chat card's heade
 ### Clear or remove a chat card
 
 :::danger
-Both actions happen at once, without a question, and cannot be undone.
+**Clear Chat** and **Delete Chat** take effect at once, without a question, and cannot be undone.
 :::
 
 Click **More actions** (⋮) at the top right of the card, then:
 
-- **Clear Chat** deletes the messages and keeps the card.
+- **Clear Chat** deletes the messages, also from **History**, and keeps the card.
 - **Delete Chat** removes the card with its messages. It is shown when two or more cards are open.
 
 ![=171px](../images/delete_chatting_session.webp)
@@ -105,7 +107,7 @@ To start a new chat, click **New Chat** (`+`). After your first message, you can
 A deleted chat cannot be restored, and you are not asked to confirm.
 :::
 
-To delete a chat, click **Delete Chat** next to it in **History**.
+To delete a chat, click **Delete Chat** next to it in **History**. This deletes all the cards of the chat.
 
 Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.
 
@@ -121,14 +123,16 @@ If the chat card cannot read the list of models, a form appears above the messag
 2. Check the **Token**, which gives you access to the deployment.
 3. Click **Refresh Model Information**.
 
-The messages mean:
+If the form stays, check that the page of the deployment shows **Deployment is ready**. The chat works only with models that have an OpenAI-compatible API.
+
+If you see one of these messages:
 
 | Message | What to do |
 |---|---|
-| "LLM models not found." | Correct the base path or the token as above. |
-| "The desired replica count for this deployment is 0, so it cannot respond." | Set **Desired Replicas** of the deployment to 1 or more. |
-| "Endpoint URL is not valid." | Select a deployment. If one is selected, check that it is running and has an address. |
-| Any other red banner | It shows the error message of the server. Fix the cause and send your message again. |
+| **LLM models not found.** | Correct the base path or the token as above. |
+| **The desired replica count for this deployment is 0, so it cannot respond.** | Set **Desired Replicas** of the deployment to 1 or more. |
+| **Endpoint URL is not valid.** | Select a deployment. If one is selected, check that it is running and has an address. |
+| Any other red banner | It shows the error message of the server. If the deployment is yours, look for the cause in the session logs of its replica. If not, tell its owner. Then send your message again. |
 
 <a id="choose-a-token"></a>
 

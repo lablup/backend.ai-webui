@@ -24,13 +24,13 @@ Every folder belongs to a project. Folders for your own use belong to your perso
 
 The switch is not shown when **My Project** is selected in the top bar or when you have no personal project. The list then shows the current project only.
 
-The **Project** column shows where a folder belongs. **Invited** next to the name marks a folder that another project shares.
+The **Project** column shows where a folder belongs. **Invited** next to the project marks a folder that was shared with you and belongs to neither the current project nor **My Project**.
 
-You can also filter by name, **Status**, **Location**, **Usage Mode**, **Cloneable** and **Auto-mount**. Two values of **Usage Mode** need an explanation:
+You can also filter by name, **Status**, **Location**, **Usage Mode**, **Cloneable** and **Auto-mount**. Two values of **Usage Mode** mark special folders:
 - <a id="models"></a>**Models**: folders with the files of a model. To deploy one, click **Deploy as Service** next to its name and follow [Quick deployment](#quick-deploy). The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.
-- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. **Move to trash bin** next to their name is disabled. Do not select them either when you delete several folders at once. The value is shown only if your server uses FastTrack.
+- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. **Move to trash bin** next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.
 
-If a storage host supports quotas, click the icon in the title of the **Host** column. **Quota per storage volume** shows how much space is left. For the limits of one folder, open the folder and see **Max Size** and **Max Files** in the **Metadata** tab.
+To see how much space is left on a storage host that supports quotas, click the icon in the title of the **Host** column. **Quota per storage volume** shows it. For the limits of one folder, open the folder and see **Max Size** and **Max Files** in the **Metadata** tab.
 
 <a id="create-storage-folder"></a>
 <a id="create_storage_folder"></a>
@@ -39,8 +39,8 @@ If a storage host supports quotas, click the icon in the title of the **Host** c
 
 1. On the **Data** page, click **Create Folder**.
 2. Under **Target Project**, select who the folder is for.
-   - **Current Project**: the other members of the project can see it.
-   - **My Project**: only you and the people you share it with can see it.
+   - **Current Project**: every member of the project can open and mount it. At first, they can only read it in their sessions.
+   - **My Project**: only you and the people you [share it with](#share-storage-folders-with-other-users) can see it.
 3. Enter a **Folder name** of up to 64 characters. Use letters, numbers, hyphens (`-`), underscores (`_`) and dots (`.`). The name cannot start with a dot.
 4. Fill in the other fields if you need them.
 5. Click **Create**. If you are asked whether the other members of the project may see the folder, click **Create** again.
@@ -51,10 +51,10 @@ If **Target Project** is not shown, the folder is created in the project selecte
 
 | Field | What it does |
 |---|---|
-| **Usage Mode** | **General** is for any data. **Models** is for the files of a model that you want to deploy. |
+| **Usage Mode** | **General** is for any data. **Models** is for the files of a model that you want to deploy. You cannot change this later. |
 | **Location** | The storage host that keeps the folder. The indicator shows whether it has enough free space. |
 | **Cloneable** | Whether the folder can be copied. Shown only for **Models**. |
-| **Auto-mount settings** | Mounts the folder in new sessions without selecting it. You need permission to set auto-mounts in the target project. See [Auto-mounted folders](#automount-folder). |
+| **Auto-mount settings** | Mounts the folder in new sessions, so that you do not have to select it. You need permission to set auto-mounts in the target project. See [Auto-mounted folders](#automount-folder). |
 
 A new folder's **Default mount permission** is **Read only**: the people you share it with can read it in their sessions but not write to it. To change this, see [Change permissions](#adjust-permission-for-shared-folders).
 
@@ -70,10 +70,10 @@ To transfer many files or large ones, use [FileBrowser or SFTP](#transfer-files)
 
 <a id="file-operations"></a>
 
-### File operations
+### Upload, download, rename or delete files
 
 :::danger
-Deleted files cannot be restored. The trash bin on the **Data** page is only for whole folders.
+Deleted files cannot be restored. The **Trash** tab on the **Data** page is only for whole folders.
 :::
 
 - To upload, click **Upload** and choose **Upload Files** or **Upload Folder**, or drop files on the list. If an item with the same name exists, you choose whether to overwrite it.
@@ -81,7 +81,7 @@ Deleted files cannot be restored. The trash bin on the **Data** page is only for
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
 
-**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. Ask your administrator for this permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
+**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. If someone shared the folder with you, ask them for write permission. Otherwise, ask your administrator for the `upload-file` permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
 If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.
 
@@ -111,7 +111,7 @@ Open the **Audit Log** tab. It lists what was done with the folder, by whom and 
 | Column | Meaning |
 |---|---|
 | **Description** | Why the operation failed or was denied |
-| **Triggered By** | The e-mail address and ID of the user |
+| **Triggered By** | The email address and ID of the user |
 | **Client IP** | The address the request came from. Your administrator can choose to hide a part of it. |
 
 <a id="rename-folder"></a>
@@ -124,11 +124,13 @@ Open the **Audit Log** tab. It lists what was done with the folder, by whom and 
 
 You need permission to update the folder. Someone you share a folder with can rename it if their **Permission** includes **Update**.
 
+New sessions mount the folder under its new name. If your scripts contain the old path, correct it.
+
 <a id="delete-folder"></a>
 
 ## Delete a folder
 
-A deleted folder goes to the **Trash** tab first. You can restore it until you delete it forever.
+A deleted folder goes to the **Trash** tab first. You can restore it until you delete it forever. To free the space its files take, [delete it permanently](#delete-a-folder-permanently).
 
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
@@ -142,7 +144,7 @@ The button is disabled if you do not have permission to delete the folder. If a 
 1. Select the checkboxes of the folders.
 2. Above the list, click **Move to trash bin**.
 3. Check the dialog. It names the folders that you may not delete, and these stay where they are.
-4. Click **Delete**.
+4. Click **Delete**. The folders move to the **Trash** tab.
 
 If some folders cannot be deleted, a dialog lists them with the reason under **Error Message**. The others are in the **Trash** tab.
 
@@ -167,4 +169,4 @@ If some folders cannot be deleted, a dialog lists them with the reason under **E
 
 ![=520px](../images/vfolder_delete_dialog.webp)
 
-The deletion is refused while a session, an active deployment or a model card uses the folder. Once it has started, **Restore** and **Delete** are disabled.
+The deletion is refused while something uses the folder. Terminate the session, [delete the deployment](#terminating-a-deployment), or ask your administrator to delete the model card. Then try again. Once it has started, **Restore** and **Delete** are disabled.

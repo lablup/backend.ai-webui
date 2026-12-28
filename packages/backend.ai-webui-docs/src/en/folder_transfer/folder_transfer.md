@@ -10,11 +10,13 @@ Move files between your computer and a storage folder in one of three ways:
 
 | You want to | Use |
 |---|---|
-| Transfer a few files | **Upload** and **Download** in the [folder explorer](#explore-folder) |
-| Transfer whole directories, or move files between directories | FileBrowser |
-| Transfer large files, or copy files with `scp` or `rsync` | The SFTP server |
+| Transfer a few files, or a directory | **Upload** and **Download** in the [folder explorer](#explore-folder) |
+| Move files between directories, or work with several folders at once | FileBrowser |
+| Transfer many files or large ones, or copy files with `scp` or `rsync` | The SFTP server |
 
-FileBrowser and the SFTP server each run in a session of their own. Terminate the session when you are done.
+FileBrowser and the SFTP server each run in a session of their own. Closing the window does not end the session. [Terminate it](#delete_session) when you are done.
+
+An upload in the folder explorer stops when you close or reload the page, and starts from the beginning the next time.
 
 <a id="using-filebrowser"></a>
 
@@ -43,19 +45,25 @@ If **Execute filebrowser** is disabled, point at it to see the reason. It needs:
 - permission for the current project to mount folders from the folder's storage host.
 - an installed image that supports FileBrowser.
 
-The session also needs enough free resources for that image.
+Even when the button is enabled, the session does not start until there are enough free resources for that image.
+
+If something in this list is missing, select another project in the top bar or ask your administrator.
 
 <a id="create-a-compute-session-with-filebrowser-image"></a>
 
 ### Use FileBrowser with several folders
 
-[Start a session](#start-a-new-session) with an image that supports FileBrowser and mount the folders you need. FileBrowser then shows `/home/work`, with every folder mounted there. Files outside the mounted folders are lost when the session ends.
+1. [Start a session](#start-a-new-session) with the **FileBrowser** image or another image that supports it, and mount the folders you need.
+2. When the session is ready, open **FileBrowser** from the [app launcher](#use_session).
+
+FileBrowser shows `/home/work`, with every folder mounted there. Files outside the mounted folders are lost when the session ends.
 
 <a id="basic-usage-examples-of-filebrowser"></a>
 
 ### Upload and move files in FileBrowser
 
 - To upload a directory with its subdirectories, click the upload button at the top right and choose **Folder**. You can also drop files and directories on the window.
+- To download a directory, you can use the folder explorer: click **Download** next to its name. You get one archive file.
 - To move items, select them, click the arrow button at the top right, select the destination and click **Move**.
 
 An upload to a folder that is mounted read-only fails with a server error. The [FileBrowser documentation](https://filebrowser.org) describes the other functions.
@@ -75,13 +83,13 @@ Before you start, register your SSH public key in [SSH Keypair Management](#user
 1. On the **Data** page, click the folder's name.
 2. At the top right of the folder explorer, click **Run SFTP server**. A session starts, and a notification shows its progress. This session does not affect your resource usage.
 3. Click **Run SFTP server** in the notification. **SSH / SFTP Connection** opens.
-4. Connect with the **Host** and **Port** shown there, or copy a command from **Connection Example**.
+4. Connect with the **Host** and **Port** shown there, or copy a command from **Connection Example**. An SFTP program also asks for a user name, which is `work`, and for your private key file.
 
 :::warning
-Copy your files into `/home/work/<folder name>`. Files in any other place are lost when the session ends.
+Copy your files into `/home/work/<folder name>`. Files in any other place are lost when the session ends. Before you terminate it, check in the folder explorer that your files are there.
 :::
 
-The number of these sessions is limited. A session that transfers nothing for some time may be terminated automatically. You find them under **Upload Sessions** on the **Sessions** page.
+These sessions are listed under **Upload Sessions** on the **Sessions** page. Their number is limited, and a session that transfers nothing for some time may be terminated automatically.
 
 If **Run SFTP server** is disabled, point at it to see the reason. It needs:
 
@@ -89,4 +97,6 @@ If **Run SFTP server** is disabled, point at it to see the reason. It needs:
 - permission for the current project to mount folders from the folder's storage host.
 - a resource group for SFTP on that storage host, and an installed image for SFTP.
 
-To connect to a session you already use for your work, see [SSH and SFTP for compute sessions](#ssh-sftp-container).
+If something in this list is missing, select another project in the top bar or ask your administrator.
+
+To connect to a session you already use for your work, see [SSH / SFTP connection](#ssh-sftp-container).
