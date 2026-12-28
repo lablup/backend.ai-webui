@@ -4,7 +4,7 @@
  */
 import { isActAsDebugMode } from '../helper/actAs';
 import { useActiveErrorBoundaryControl } from '../hooks/useActiveErrorBoundary';
-import { isLoginSessionExpiredState } from './LoginSessionExtendButton';
+import { isLoginSessionExpiredState } from '../hooks/useLoginSessionExpiration';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';

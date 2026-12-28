@@ -23,6 +23,7 @@ import {
   BAIFlex,
   BAISkeleton,
   BAIUnmountAfterClose,
+  isValidUUID,
   tokenColorForTagColor,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -241,9 +242,13 @@ const AIAgentPage: React.FC = () => {
                   const searchParams: Record<string, string> = {
                     agentId: agent.id,
                   };
-                  const binding = getEndpointBinding(agent.id);
-                  if (binding?.endpoint_id) {
-                    searchParams.endpointId = binding.endpoint_id;
+                  // The editor stores this ID as typed; the chat page cannot
+                  // open anything but a UUID.
+                  const boundDeploymentId = getEndpointBinding(agent.id)
+                    ?.endpoint_id?.trim()
+                    .toLowerCase();
+                  if (boundDeploymentId && isValidUUID(boundDeploymentId)) {
+                    searchParams.deploymentId = boundDeploymentId;
                   }
                   webuiNavigate({
                     pathname: buildProjectPath('chat'),

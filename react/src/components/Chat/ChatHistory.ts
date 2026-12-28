@@ -29,6 +29,13 @@ const generateChatDataId = createIdGenerator();
 
 const DEFAULT_CHAT_LABEL = 'Chat';
 
+function getFirstLine(text: string) {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+}
+
 export function generateChatId(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
@@ -235,19 +242,20 @@ export function useHistory(id: string, provider: ChatProviderData) {
         message.role === 'assistant' &&
         latestChat.label === DEFAULT_CHAT_LABEL
       ) {
-        const textContent = messages
+        const title = messages
           .filter((item) => item.role === 'user')
           .map((item) =>
-            (item.parts ?? [])
-              .filter((part) => part.type === 'text')
-              .map((part) => part.text)
-              .join('')
-              .trim(),
+            getFirstLine(
+              (item.parts ?? [])
+                .filter((part) => part.type === 'text')
+                .map((part) => part.text)
+                .join(''),
+            ),
           )
           .find(Boolean);
 
-        if (textContent) {
-          label = textContent;
+        if (title) {
+          label = title;
         }
       }
 

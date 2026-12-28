@@ -11,6 +11,8 @@ The latest versions of this document can be found from sites below:
 
 ## Table of Contents
 
+### Getting Started
+
 - [Quickstart](quickstart.md)
 - [Disclaimer](disclaimer.md)
 - [Overview](overview/overview.md)
@@ -18,20 +20,34 @@ The latest versions of this document can be found from sites below:
 - [Login](login/login.md)
 - [Top Bar](header/header.md)
 - [Dashboard](dashboard/dashboard.md)
-- [Storage Folders](vfolder/vfolder.md)
+
+### Workloads
+
 - [Session Page](session_page/session_page.md)
 - [Compute Sessions](sessions_all/sessions_all.md)
-- [Mount Storage Folders](mount_vfolder/mount_vfolder.md)
-- [Share Storage Folders](share_vfolder/share_vfolder.md)
-- [Deployment](deployment/deployment.md)
+- [Cluster Session](cluster_session/cluster_session.md)
+- [Deployments](deployment/deployment.md)
 - [Chat](chat/chat.md)
 - [My Environments](my_environments/my_environments.md)
+
+### Storage & Data
+
+- [Storage Folders](vfolder/vfolder.md)
+- [Mount Storage Folders](mount_vfolder/mount_vfolder.md)
+- [Share Storage Folders](share_vfolder/share_vfolder.md)
+- [SFTP to Container](sftp_to_container/sftp_to_container.md)
+
+### Administration
+
+- [User Settings](user_settings/user_settings.md)
+- [Project Admin Features](project_admin/project_admin.md)
+- [RBAC Management](rbac_management/rbac_management.md)
 - [Agent Summary](agent_summary/agent_summary.md)
 - [Statistics](statistics/statistics.md)
-- [SFTP to Container](sftp_to_container/sftp_to_container.md)
-- [User Settings](user_settings/user_settings.md)
-- [Cluster Session](cluster_session/cluster_session.md)
-- [Admin Menu](admin_menu/admin_menu.md)
+- [Admin Features](admin_menu/admin_menu.md)
+
+### Reference
+
 - [Troubleshooting](trouble_shooting/trouble_shooting.md)
 - [Appendix](appendix/appendix.md)
 - [License Agreement](license_agreement/license_agreement.md)
