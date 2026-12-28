@@ -11,7 +11,7 @@
 - [แถบด้านบน](header.md)
 - [แดชบอร์ด](dashboard.md)
 - [บัญชีและความปลอดภัย](my_account.md)
-- [ตั้งค่าผู้ใช้](user_settings.md)
+- [การตั้งค่าและบันทึก](user_settings.md)
 
 ## เซสชัน
 
@@ -80,7 +80,7 @@
 
 ## เอกสารอ้างอิง
 
-- [FAQ และการแก้ไขปัญหา](trouble_shooting.md)
+- [แก้ไขปัญหา](trouble_shooting.md)
 - [ภาคผนวก](appendix.md)
 - [ข้อตกลงการอนุญาตใช้งาน](license_agreement.md)
 - [ข้อจำกัดความรับผิดชอบ](disclaimer.md)

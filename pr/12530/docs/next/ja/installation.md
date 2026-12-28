@@ -4,7 +4,7 @@ navTitle: インストール
 
 # インストール
 
-WebUIは、ブラウザならインストールなしで使え、デスクトップアプリとしても使えます。できることは同じです。デスクトップアプリでは、ブラウザではできない接続も使えます。たとえば、[SSHとSFTP](sftp_to_container.md#ssh-sftp-container)をアプリからしか許可していないサーバーがあります。
+WebUIはブラウザで開くだけで使えます。デスクトップアプリもあり、できることは同じです。さらに、ブラウザではできない接続にも対応しています。たとえば、[SSHとSFTP](sftp_to_container.md#ssh-sftp-container)をアプリからしか許可していないサーバーがあります。
 
 <a id="supported-browsers"></a>
 
