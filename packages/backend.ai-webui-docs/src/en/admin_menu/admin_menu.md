@@ -900,6 +900,11 @@ resource policy page, users can set restrictions on various settings related to 
 Max Folder Count and Max Folder Size, as well as individual resource limits like Max Session
 Count Per Model Session and Max Customized Image Count.
 
+Max Folder Count and Max Folder Size of this policy apply to the folders created without choosing a
+project: by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating
+one without naming a project. For the folders created in **My Project**, the
+[project resource policy](#project-resource-policy) of the user's personal project sets both limits.
+
 ![](../images/user_resource_policy_list.webp)
 
 The table shows the limits of each policy, which are described below. The **Name** column has the inline
@@ -975,7 +980,9 @@ To create a new project resource policy, click the **Create** button at the top 
 
 The meaning of each field is similar to the user resource policy. The difference is that the
 project resource policy is applied to the project folders, while the user resource policy is
-applied to the user folders.
+applied to the folders created without choosing a project. The folders created in **My Project** are
+project folders of the user's personal project. To change their limits, assign a project resource policy
+to that project on the [Projects page](#manage-projects).
 
 If you want to make changes, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit Project Resource Policy** and its submit button reads **Save**. Resource policy
@@ -1760,6 +1767,9 @@ setting is deleted, and the user or project uses the default quota again. The de
 If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
 is used as the default value.
 :::
+
+The folders created in **My Project** use the quota of the user's personal project. To set it, select
+`For Project` and then the personal project of the user.
 
 <a id="system-settings"></a>
 
