@@ -34,9 +34,10 @@
    collapse context reaches them, and the group headers hide via
    `isHeaderHidden` instead of an emptied label.
 */
+import { preloadRoutesWhenIdle } from '../helper/routePreload';
 import AstryxRouterLink from './AstryxRouterLink';
 import { SideNavItem, SideNavSection } from '@lablup/ui-common/SideNav';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 /**
  * The neutral menu shape produced by `useWebUIMenuItems` — an item, or a
@@ -91,6 +92,15 @@ const BAIMenu: React.FC<BAIMenuProps> = ({
   selectedKeys = [],
   hideGroupName = false,
 }) => {
+  const paths = items
+    .flatMap((entry) =>
+      !entry ? [] : isGroup(entry) ? entry.children : [entry],
+    )
+    .map((item) => item.to)
+    .filter((to) => !!to)
+    .join('\n');
+  useEffect(() => preloadRoutesWhenIdle(paths.split('\n')), [paths]);
+
   return (
     <>
       {items.map((entry) => {
