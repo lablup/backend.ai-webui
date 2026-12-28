@@ -2005,6 +2005,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const watchedModelFolderId = Form.useWatch('modelFolderId', customForm);
   const watchedRuntimeVariantId = Form.useWatch('runtimeVariantId', customForm);
   const watchedVariant = runtimeVariantMap[watchedRuntimeVariantId ?? ''];
+  // Submitting before the runtime section reports would send no parameters.
+  const isRuntimeParamsPending =
+    effectiveMode === 'custom' &&
+    !!watchedVariant?.name &&
+    !watchedVariant.readsVfolderConfigFiles &&
+    runtimeParamGroups === undefined;
   // Whether the watched variant reads the vfolder config files (command /
   // service-config fields, placeholders), in either Preset or Custom mode.
   const readsVfolderConfigFiles = !!watchedVariant?.readsVfolderConfigFiles;
@@ -2415,6 +2421,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                       setTpParamKey(findTensorParallelParam(groups)?.key);
                     }}
                     onCustomRowsChange={setRuntimeCustomParamRows}
+                    onEdit={() => setUntouchedPresetId(null)}
                     initialPresetValues={initialRuntimePresetValues}
                     initialCustomArgs={
                       initialRuntimeCustomArgs &&
@@ -2651,6 +2658,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         disabled:
           (effectiveMode === 'preset' && hasNoPresets) ||
           !deploymentProject ||
+          isRuntimeParamsPending ||
           (isEditFlow && changedSettings.length === 0) ||
           (isStepLayout && (!reviewIssues || reviewIssues.length > 0)),
       }}

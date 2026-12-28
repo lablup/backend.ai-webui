@@ -303,6 +303,8 @@ interface RuntimeParameterFormSectionProps {
   onGroupsLoaded?: (groups: RuntimeParameterGroup[] | null) => void;
   /** Called with the custom argument rows, in display order. */
   onCustomRowsChange?: (rows: RuntimeCustomParamRow[]) => void;
+  /** Called when the user adds, removes or resets rows: those writes skip the form's `onValuesChange`. */
+  onEdit?: () => void;
   /** Existing preset values for edit mode, keyed by preset id. */
   initialPresetValues?: ReadonlyArray<RuntimeVariantPresetValueEntry>;
   /** Existing extra-args env var content for edit mode. */
@@ -321,6 +323,7 @@ const RuntimeParameterFormSection: React.FC<
   onTouchedKeysChange,
   onGroupsLoaded,
   onCustomRowsChange,
+  onEdit,
   initialPresetValues,
   initialCustomArgs,
 }) => {
@@ -596,6 +599,7 @@ const RuntimeParameterFormSection: React.FC<
     setLastResult(added + updated > 0 ? { added, updated } : null);
     clearPendingInput();
     scheduleValidation(toValidate);
+    onEdit?.();
   };
 
   const describeBatch = (
@@ -712,6 +716,7 @@ const RuntimeParameterFormSection: React.FC<
     }
     setRows(rows.filter((r) => r !== row));
     setLastResult(null);
+    onEdit?.();
   };
 
   const handleReset = () => {
@@ -721,6 +726,7 @@ const RuntimeParameterFormSection: React.FC<
     setRows(requiredRows());
     setRawKeys(new Set());
     setLastResult(null);
+    onEdit?.();
   };
 
   if (!groups && !allowCustom) return null;

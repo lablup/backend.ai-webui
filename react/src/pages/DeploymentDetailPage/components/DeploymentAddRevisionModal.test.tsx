@@ -211,10 +211,25 @@ vi.mock('../../../components/ImageEnvironmentSelectFormItems', async () => {
   };
   return { default: MockImageEnvironmentSelectFormItems };
 });
-vi.mock('./RuntimeParameterFormSection', () => ({
-  default: () => null,
-  RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
-}));
+const runtimeSection = vi.hoisted(() => ({ reports: true }));
+vi.mock('./RuntimeParameterFormSection', async () => {
+  const { useEffect } = await import('react');
+  // Reports a runtime without parameters, as the section does once it loads.
+  const MockRuntimeParameterFormSection = ({
+    onGroupsLoaded,
+  }: {
+    onGroupsLoaded?: (groups: null) => void;
+  }) => {
+    useEffect(() => {
+      if (runtimeSection.reports) onGroupsLoaded?.(null);
+    }, [onGroupsLoaded]);
+    return null;
+  };
+  return {
+    default: MockRuntimeParameterFormSection,
+    RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
+  };
+});
 vi.mock('../../SessionLauncherPage/components/EnvVarFormList', () => ({
   default: () => null,
 }));
@@ -893,6 +908,32 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
     ).not.toBeNull();
     await waitFor(() => expect(manualImage).toHaveFocus());
     Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  it('keeps Apply disabled until the runtime parameters have loaded', async () => {
+    runtimeSection.reports = false;
+    try {
+      const user = userEvent.setup();
+      renderModal(DEPLOYMENT_METADATA, { sourceRevision: SOURCE_REVISION });
+
+      const mountDestination = await screen.findByRole('textbox', {
+        name: 'modelService.ModelMountDestination',
+      });
+      await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+      await user.clear(mountDestination);
+      await user.type(mountDestination, '/data');
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+      );
+      await screen.findByText('/data');
+      expect(
+        screen.getByRole('button', {
+          name: 'deployment.editSettings.ApplyAsNewRevision',
+        }),
+      ).toHaveAttribute('aria-disabled', 'true');
+    } finally {
+      runtimeSection.reports = true;
+    }
   });
 
   it('applies the new revision right away', async () => {
