@@ -44,7 +44,8 @@ sections:
       - { title: 一つの作業に複数のコンテナを使いたい, note: クラスターセッション, link: cluster_session/cluster_session.md }
       - { title: インストールしたパッケージを次のセッションでも使いたい, note: ストレージフォルダのマウント, link: mount_vfolder/mount_vfolder.md }
       - { title: チームメンバーとフォルダを共有したい, note: ストレージフォルダの共有, link: share_vfolder/share_vfolder.md }
-      - { title: SSH キーとスクリプトを設定したい, note: ユーザー設定, link: user_settings/user_settings.md }
+      - { title: パスワードやキーを変更したい, note: アカウントとセキュリティ, link: my_account/my_account.md }
+      - { title: "言語、テーマ、スクリプトを変更したい", note: 設定とログ, link: user_settings/user_settings.md }
       - { title: 問題を解決したい, note: FAQ＆トラブルシューティング, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true
