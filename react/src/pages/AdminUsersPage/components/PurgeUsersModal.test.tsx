@@ -333,6 +333,9 @@ describe('PurgeUsersModal (#12513)', () => {
     expect(
       screen.getByText('credential.DeleteSharedVirtualFoldersHint'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('credential.DeleteDeploymentsAsWellHint'),
+    ).toBeInTheDocument();
 
     await confirmAndSubmit(user);
 

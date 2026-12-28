@@ -232,6 +232,9 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
             >
               {t('credential.DeleteDeploymentsAsWell')}
             </BAICheckboxInput>
+            <BAIText type="secondary">
+              {t('credential.DeleteDeploymentsAsWellHint')}
+            </BAIText>
           </VStack>
         }
         onOk={handleAction}

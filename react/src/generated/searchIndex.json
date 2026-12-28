@@ -3611,6 +3611,7 @@
         "credential.DeactivateUser",
         "credential.DeleteCredential",
         "credential.DeleteDeploymentsAsWell",
+        "credential.DeleteDeploymentsAsWellHint",
         "credential.DeleteSharedVirtualFolders",
         "credential.DeleteSharedVirtualFoldersHint",
         "credential.DescActiveUser",
