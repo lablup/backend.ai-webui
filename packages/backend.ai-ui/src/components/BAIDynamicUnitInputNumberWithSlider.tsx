@@ -9,7 +9,11 @@
  PILOT-DECISION — Astryx `Slider` has no slot or per-mark styling, so a mark's
  `style` and the `warn` track tint are accepted and ignored.
 */
-import { convertToBinaryUnit, formatNumber } from '../helper';
+import {
+  convertToBinaryUnit,
+  formatNumber,
+  parseValueWithUnit,
+} from '../helper';
 import { nodeToAccessibleLabel } from '../helper/astryxLabel';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import useControllableValue from '../hooks/useControllableValue';
@@ -20,7 +24,7 @@ import BAIDynamicUnitInputNumber, {
 import BAIFlex from './BAIFlex';
 import BAISlider from './BAISlider';
 import * as _ from 'lodash-es';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 /**
  * antd's `SliderMarks`, restated locally (the antd type import is what kept
@@ -95,6 +99,15 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 190px leaves 83px for the number (~8px a character); 242px is the input's
+  // share at the 1280px session launcher, which keeps one line there.
+  const numberLength = value ? String(parseValueWithUnit(value)[0]).length : 0;
+  const fittedMinWidth = _.clamp(107 + 8 * numberLength, 190, 242);
+  // A slider that changes lines under a pressed pointer jumps to another value.
+  const [pressedMinWidth, setPressedMinWidth] = useState<number>();
+  const inputColumnMinWidth = pressedMinWidth ?? fittedMinWidth;
+  const isLongNumber = inputColumnMinWidth > 190;
+
   const isMinOversMaxValue =
     _.isNumber(minGiB?.number) &&
     _.isNumber(maxGiB?.number) &&
@@ -116,7 +129,12 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
     // The slider moves under the input when the two do not fit on one line.
     <BAIFlex direction="row" gap={['xs', 'md']} align="start" wrap="wrap">
       <BAIFlex
-        style={{ flex: 2, minWidth: 190 }}
+        style={{
+          flex: 2,
+          minWidth: isLongNumber
+            ? `min(${inputColumnMinWidth}px, 100%)`
+            : inputColumnMinWidth,
+        }}
         direction="column"
         align="stretch"
       >
@@ -145,9 +163,27 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
       <BAIFlex
         direction="column"
         align="stretch"
+        onPointerDownCapture={({ pointerId }) => {
+          setPressedMinWidth(fittedMinWidth);
+          // On `window`: the pointer may be let go anywhere.
+          const listeners = new AbortController();
+          const release = (event: PointerEvent) => {
+            if (event.pointerId !== pointerId) return;
+            listeners.abort();
+            setPressedMinWidth(undefined);
+          };
+          window.addEventListener('pointerup', release, listeners);
+          window.addEventListener('pointercancel', release, listeners);
+        }}
         style={{
           flex: 3,
-          minWidth: hideSlider ? 0 : 100,
+          // For a long number, one line only while the 2:3 split still gives the
+          // input its minimum.
+          minWidth: hideSlider
+            ? 0
+            : isLongNumber
+              ? `min(${inputColumnMinWidth * 1.5}px, 100%)`
+              : 100,
           // Centres the 20px slider thumb on the input.
           paddingTop: 'calc((var(--size-element-md) - 20px) / 2)',
           ...(hideSlider && {
