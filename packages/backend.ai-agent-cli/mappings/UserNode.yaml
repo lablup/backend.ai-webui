@@ -69,7 +69,7 @@ fields:
     label: Resource Policy
     meaning: The user resource policy capping what this account may allocate at once.
     concept: resource-policy
-    docs: admin_resource_policies#manage-resource-policies
+    docs: admin_resource_policies#resource-policies
   totp_activated:
     label: Two-Factor Authentication
     meaning: Whether the account is required to enter a one-time code at sign-in.

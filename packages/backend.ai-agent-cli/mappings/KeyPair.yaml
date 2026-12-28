@@ -34,16 +34,16 @@ fields:
     label: Resource Policy
     meaning: The keypair resource policy capping what sessions made with this credential may allocate.
     concept: resource-policy
-    docs: admin_resource_policies#manage-resource-policies
+    docs: admin_resource_policies#resource-policies
   rate_limit:
     label: Rate Limit
     meaning: How many API requests this credential may make in the policy's window before it is throttled.
     concept: rate-limit
-    docs: admin_resource_policies#manage-resource-policies
+    docs: admin_resource_policies#resource-policies
   concurrency_used:
     label: Concurrent Sessions
     meaning: How many sessions this credential is running right now, against its concurrency limit.
-    docs: admin_resource_policies#manage-resource-policies
+    docs: admin_resource_policies#resource-policies
   num_queries:
     label: Number of Queries
     meaning: How many API requests have ever been made with this credential.

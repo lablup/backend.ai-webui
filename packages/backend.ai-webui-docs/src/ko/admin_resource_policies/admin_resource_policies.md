@@ -70,7 +70,7 @@ navTitle: 자원 정책
 
 <a id="keypair-resource-policy"></a>
 
-## 키페어 정책 설정
+## 키페어 자원 정책 설정
 
 ![=640px](../images/update_resource_policy.webp)
 
@@ -98,7 +98,7 @@ fractional GPU를 쓰는 서버는 GPU를 fGPU 단위로 셉니다. 이런 서�
 
 <a id="user-resource-policy"></a>
 
-## 사용자 정책 설정
+## 사용자 자원 정책 설정
 
 ![=520px](../images/create_user_resource_policy.webp)
 
@@ -114,7 +114,7 @@ fractional GPU를 쓰는 서버는 GPU를 fGPU 단위로 셉니다. 이런 서�
 
 <a id="project-resource-policy"></a>
 
-## 프로젝트 정책 설정
+## 프로젝트 자원 정책 설정
 
 ![=520px](../images/create_project_resource_policy.webp)
 

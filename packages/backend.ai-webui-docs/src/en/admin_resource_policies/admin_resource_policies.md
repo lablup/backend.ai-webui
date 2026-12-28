@@ -70,7 +70,7 @@ To save the list as a CSV file, click the export button next to the page numbers
 
 <a id="keypair-resource-policy"></a>
 
-## Keypair policy settings
+## Keypair resource policy settings
 
 ![=640px](../images/update_resource_policy.webp)
 
@@ -98,7 +98,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 <a id="user-resource-policy"></a>
 
-## User policy settings
+## User resource policy settings
 
 ![=520px](../images/create_user_resource_policy.webp)
 
@@ -114,7 +114,7 @@ The first three have an **Unlimited** checkbox. The last two always need a numbe
 
 <a id="project-resource-policy"></a>
 
-## Project policy settings
+## Project resource policy settings
 
 ![=520px](../images/create_project_resource_policy.webp)
 

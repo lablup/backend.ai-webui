@@ -2,31 +2,31 @@
 # `ScalingGroup` is the schema's name for what the UI calls a resource group.
 type: ScalingGroup
 concept: resource-group
-docs: admin_scheduler#resource-group
+docs: admin_resources#resource-groups
 meaning: One resource group — the pool of agents a session or a deployment can be scheduled onto.
 fields:
   name:
     meaning: The resource group's name, which is what the launcher's Resource Group selector shows.
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   description:
     meaning: The free-text note an administrator left on the resource group.
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   is_active:
     label: Active
     meaning: Whether the scheduler may place new sessions on this resource group's agents.
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   is_public:
     label: Public
     meaning: Whether every project can use the resource group, or only the ones explicitly bound to it.
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   scheduler:
     meaning: Which scheduling policy decides the order pending sessions in this group are served in.
     concept: fair-share-scheduler
-    docs: admin_scheduler#fair-share-scheduler
+    docs: admin_resources#resource-group-settings
   scheduler_opts:
     label: Scheduler Options
     meaning: The scheduler's tuning knobs for this group, such as its allowed session types and its retry policy.
-    docs: admin_scheduler#fair-share-scheduler
+    docs: admin_resources#resource-group-settings
   wsproxy_addr:
     label: App Proxy Server Address
     meaning: The App Proxy this group's sessions publish their apps and endpoints through.

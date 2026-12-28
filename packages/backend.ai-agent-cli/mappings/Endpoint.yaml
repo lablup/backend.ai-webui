@@ -85,7 +85,7 @@ fields:
   resource_group:
     meaning: The resource group whose agents the endpoint's replica sessions run on.
     concept: resource-group
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   errors:
     label: Errors
     meaning: The failures reported by replica sessions that could not start, shown as the deployment's alerts.

@@ -49,7 +49,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ResourcePreset',
     reason: 'name-exact',
     contains: [
-      'docs:admin_environments#admin_environments-manage-resource-preset',
+      'docs:admin_environments#admin_environments-manage-resource-presets',
       'schema:Query.resource_preset',
       // The `verb-delete` verb names the preset in its context, so it rides along.
       'term:verb-delete',
@@ -137,7 +137,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:agent',
     reason: 'exact-title',
     contains: [
-      'docs:admin_resources#admin_resources-manage-agent-nodes',
+      'docs:admin_resources#admin_resources-agents',
       'schema:Agent',
     ],
     uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
@@ -176,7 +176,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:resource-group',
     reason: 'exact-title',
     contains: [
-      'docs:admin_scheduler#admin_scheduler-resource-group',
+      'docs:admin_resources#admin_resources-resource-groups',
       'schema:ScalingGroup',
       'schema:ComputeSessionNode.scaling_group',
     ],
