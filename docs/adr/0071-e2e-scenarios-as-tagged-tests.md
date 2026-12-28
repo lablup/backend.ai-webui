@@ -47,7 +47,7 @@ flowchart LR
 
 - **Collection**: The command reads the test list that Playwright reports, not the source text, so it needs no server or env file.
 - **Coverage**: Every screen route has a scenario or an entry with a reason in `e2e/scenario-exclusions.json`.
-- **Rules**: The writing rules are in `e2e/README.md`. The check on pull requests is turned on by a later change.
+- **Rules**: The writing rules are in `e2e/README.md`. On pull requests the `Typecheck` workflow runs `check` when the routes, `e2e/` or the command change.
 
 ## Rejected alternatives
 
@@ -59,7 +59,6 @@ flowchart LR
 
 - **Some overlap**: A flow can be walked both by a scenario test and by an older spec.
 - **New screens**: A new screen route needs a scenario or an exclusion with a reason, or `check` fails.
-- **Known gaps**: `check` fails until the existing screens have their scenarios.
 
 ## Sources
 

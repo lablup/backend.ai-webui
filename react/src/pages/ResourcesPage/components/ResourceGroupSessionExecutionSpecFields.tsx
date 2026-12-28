@@ -205,20 +205,45 @@ const NAME_COLUMN_STYLE: React.CSSProperties = {
   minWidth: 0,
 };
 const QUANTITY_COLUMN_STYLE: React.CSSProperties = { flex: 1, minWidth: 0 };
+// A size field takes the next line once half the row cannot hold its number.
+const HALF_ROW = 'calc(50% - var(--spacing-2) / 2)';
+const WRAPPING_NAME_COLUMN_STYLE: React.CSSProperties = {
+  flex: `1 0 ${HALF_ROW}`,
+  minWidth: 0,
+};
+const WRAPPING_SIZE_COLUMN_STYLE: React.CSSProperties = {
+  flex: `1 1 ${HALF_ROW}`,
+  minWidth: 'min(100%, 17.5rem)',
+};
 
 // A non-removable row whose name is fixed, matching the deployment preset form.
 const FixedNameRow: React.FC<{
   name: string;
   label: string;
+  isSizeValue?: boolean;
   children: React.ReactNode;
-}> = ({ name, label, children }) => {
+}> = ({ name, label, isSizeValue, children }) => {
   'use memo';
   return (
-    <BAIFlex direction="row" align="start" gap="xs">
-      <BAIFormItem style={{ marginBottom: 0, ...NAME_COLUMN_STYLE }}>
+    <BAIFlex
+      direction="row"
+      align="start"
+      gap="xs"
+      wrap={isSizeValue ? 'wrap' : 'nowrap'}
+    >
+      <BAIFormItem
+        style={{
+          marginBottom: 0,
+          ...(isSizeValue ? WRAPPING_NAME_COLUMN_STYLE : NAME_COLUMN_STYLE),
+        }}
+      >
         <BAITextInput aria-label={label} value={name} disabled width="100%" />
       </BAIFormItem>
-      <BAIFlex direction="column" align="stretch" style={{ flex: 1 }}>
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        style={isSizeValue ? WRAPPING_SIZE_COLUMN_STYLE : { flex: 1 }}
+      >
         {children}
       </BAIFlex>
     </BAIFlex>
@@ -331,6 +356,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
           </FixedNameRow>
           <FixedNameRow
             name="MEM"
+            isSizeValue
             label={t('adminDeploymentPreset.ResourceSlots')}
           >
             <BAIFormItem name={[name, 'mem']} style={{ marginBottom: 0 }}>
@@ -439,6 +465,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
       <BAIFormItem label={t('adminDeploymentPreset.ResourceOpts')}>
         <FixedNameRow
           name="SHMEM"
+          isSizeValue
           label={t('adminDeploymentPreset.ResourceOpts')}
         >
           <BAIFormItem name={[name, 'shmem']} style={{ marginBottom: 0 }}>
