@@ -3,3 +3,6 @@ deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+quickstart.md#objectives: quickstart.md
+quickstart.md#part-1-basic-guide-to-using-backendai: quickstart.md
+quickstart.md#part-2-advanced-guide-to-using-backendai: quickstart.md#quickstart-next-steps
