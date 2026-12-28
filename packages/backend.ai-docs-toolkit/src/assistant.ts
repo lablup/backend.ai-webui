@@ -17,7 +17,7 @@ const KEYS = ["endpoint", "timeoutSeconds"];
 /** Names of settings, and starts of values, that look like a secret. */
 const SECRET_NAME = /key|token|secret|passw|auth|credential|bearer|header/i;
 const SECRET_VALUE =
-  /(?:^|[^A-Za-z0-9])(?:sk|pk|rk|gh[a-z]|github_pat|glpat|xox[a-z]|AKIA|AIza|eyJ)[-_A-Za-z0-9]{12,}/;
+  /(?:^|[^A-Za-z0-9])(?:[spr]k[-_]|gh[a-z]_|github_pat_|glpat-|xox[a-z]-|AKIA|AIza|eyJ)[-_A-Za-z0-9]{12,}/;
 
 /**
  * Undefined when no endpoint is set. Throws on anything that must not be in a
@@ -72,7 +72,8 @@ export function resolveAssistant(
     url.password ||
     url.search ||
     url.hash ||
-    SECRET_VALUE.test(endpoint)
+    // A host name is public anyway, and may start like a key.
+    SECRET_VALUE.test(url.pathname)
   ) {
     throw new Error(
       `${where}: must not hold a user name, a "?" part, a "#" part or anything that looks like a key, because everyone can read the built files. Keep secrets on the server behind the endpoint.`,

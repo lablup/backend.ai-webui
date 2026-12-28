@@ -104,16 +104,18 @@
         block = null;
         return;
       }
-      var item = /^\s*(?:([-*])|\d+[.)])\s+(.*)$/.exec(line);
+      var item = /^\s*(?:([-*])|(\d{1,9})[.)])\s+(.*)$/.exec(line);
       var tag = item ? (item[1] ? "UL" : "OL") : "P";
       if (!block || block.tagName !== tag) {
         block = box.appendChild(el(tag.toLowerCase()));
+        /* A blank line or a code block ends a list; the next one goes on. */
+        if (tag === "OL") block.start = Number(item[2]);
       } else if (!item) {
         block.append("\n");
       }
       inline(
         item ? block.appendChild(el("li")) : block,
-        item ? item[2] : line.replace(/^#{1,6}\s+/, ""),
+        item ? item[3] : line.replace(/^#{1,6}\s+/, ""),
       );
     });
   }
@@ -371,6 +373,19 @@
     else opener.focus();
   }
 
+  /* A key that belongs to a Korean or Japanese composition. Safari ends the
+     composition before the Enter that accepts it; only keyCode 229 tells. */
+  function isComposing(event) {
+    return event.isComposing || event.keyCode === 229;
+  }
+
+  /* The labelled key; its place on the keyboard counts for other scripts only. */
+  function isKeyI(event) {
+    return /^\p{Script=Latin}$/u.test(event.key)
+      ? event.key.toLowerCase() === "i"
+      : event.code === "KeyI";
+  }
+
   opener.addEventListener("click", function () {
     setOpen(panel.hidden);
   });
@@ -397,20 +412,19 @@
     ask(question);
   });
   input.addEventListener("keydown", function (event) {
-    /* Enter that ends a Korean or Japanese composition is not a submit. */
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey || isComposing(event)) return;
     event.preventDefault();
     if (!running) form.requestSubmit();
   });
   document.addEventListener("keydown", function (event) {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === "Escape" && panel.contains(document.activeElement)) {
       setOpen(false);
     } else if (
       (event.metaKey || event.ctrlKey) &&
       !event.altKey &&
       !event.shiftKey &&
-      event.code === "KeyI"
+      isKeyI(event)
     ) {
       event.preventDefault();
       setOpen(panel.hidden);

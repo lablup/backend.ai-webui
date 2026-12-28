@@ -429,6 +429,17 @@ describe("question panel", () => {
     }
   });
 
+  it("does not take an ordinary address for a secret", () => {
+    for (const endpoint of [
+      "https://ghostwriter-assistant.example.com/ask",
+      "https://sk-telecom-documentation.example.com/ask",
+      "https://a.example/skills-and-questions/ask",
+    ]) {
+      const website = { assistant: { endpoint } };
+      assert.equal(resolveAssistant({ website }, {})?.endpoint, endpoint);
+    }
+  });
+
   it("accepts only https, this computer, or a path on the same server", () => {
     const of = (endpoint: string) =>
       resolveAssistant({ website: { assistant: { endpoint } } }, {});
