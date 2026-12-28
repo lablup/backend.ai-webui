@@ -103,6 +103,18 @@ theme: # partial override merged over the default PDF theme
   fontFamily: "MyFont" # body text
   coverTitleFontFamily: "MyFont" # cover H1
 
+# Website brand colors (optional). `dark` overrides them in the dark theme:
+# set it when the light theme's colors are hard to read on a dark page.
+branding:
+  primaryColor: "#0B57D0"
+  primaryColorHover: "#1A6BE0"
+  primaryColorActive: "#0842A0"
+  primaryColorSoft: "#E8F0FE"
+  dark:
+    primaryColor: "#A8C7FA" # links; also the fill of the home page button
+    primaryColorHover: "#C2D7FB" # inline code
+    primaryColorActive: "#7CACF8" # hovered links
+
 # Claude AI agent template variables (optional)
 agents:
   projectTitle: "My Project"
