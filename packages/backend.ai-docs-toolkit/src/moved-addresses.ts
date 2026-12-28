@@ -27,6 +27,8 @@ export interface Section {
   idLanguages?: string[];
   /** Heading id per language, without the page's name in front. */
   headings?: Record<string, string>;
+  /** Languages the page is in, when not all; an entry of its own, first on the page. */
+  pageLanguages?: string[];
   /** Slug of the page the section had moved to when the list was last written. */
   page?: string;
 }
@@ -196,13 +198,9 @@ function idsOn(
   ];
 }
 
-/** Whether the page had an address in the language when the list was written. */
-function hadPage(sections: readonly Section[], lang: string): boolean {
-  return (
-    sections.length === 0 ||
-    sections.some((s) => idsOn("", s, lang, true).length > 0)
-  );
-}
+/** Languages the page had an address in; undefined for all of them. */
+const pageLanguagesOf = (sections: readonly Section[]): string[] | undefined =>
+  sections.find((s) => s.pageLanguages)?.pageLanguages;
 
 export interface ResolvedForwards {
   forwards: Map<string, Forwards>;
@@ -250,7 +248,8 @@ export function resolveForwards(args: {
   let kept = 0;
   for (const [slug, sections] of Object.entries(addresses)) {
     const ids = new Set(sections.flatMap((s) => oldIds(slug, s)));
-    kept += 1 + ids.size;
+    const had = pageLanguagesOf(sections)?.includes(lang) ?? true;
+    kept += (had ? 1 : 0) + ids.size;
     // A section may become the title of a new page, but not of one that was there.
     const title = chapters.find((c) => c.slug === slug)?.htmlContent;
     const titleId = title && /<h1\s(?:[^<>]*\s)?id="([^"<>]+)"/i.exec(title)?.[1];
@@ -287,6 +286,9 @@ export function resolveForwards(args: {
   const placeOf = ({ slug, anchor }: Target): string =>
     keyOf({ slug, anchor: at.names.get(slug)?.get(anchor ?? "") ?? anchor });
 
+  /** Listed pages this language never had. */
+  const never = new Set<string>();
+
   // Pages whose sections claim the same place: a title alone cannot tell which moved.
   const claims = new Map<string, Set<string>>();
   for (const [slug, sections] of Object.entries(addresses)) {
@@ -295,15 +297,26 @@ export function resolveForwards(args: {
       const found = locate(slug, section);
       if (found.length !== 1) continue;
       const line = lineOf(slug, section);
-      if (line && lines.get(line)?.target.slug !== found[0].slug) continue;
       const place = placeOf(found[0]);
+      const sentTo = line === undefined ? undefined : lines.get(line)?.target;
+      if (
+        sentTo &&
+        (sentTo.anchor === undefined
+          ? sentTo.slug !== found[0].slug
+          : placeOf(sentTo) !== place)
+      ) {
+        continue;
+      }
       claims.set(place, (claims.get(place) ?? new Set()).add(section.page ?? slug));
     }
   }
 
   for (const [slug, sections] of Object.entries(addresses)) {
     const current = at.ids.get(slug);
-    if (!current && !lines.has(slug) && !hadPage(sections, lang)) continue;
+    if (!current && pageLanguagesOf(sections)?.includes(lang) === false) {
+      never.add(slug);
+      continue;
+    }
     const entry: Forwards = { anchors: new Map() };
     if (!current) {
       entry.page = follow(slug);
@@ -345,7 +358,9 @@ export function resolveForwards(args: {
   const unused: string[] = [];
   for (const [key, line] of lines) {
     if (used.has(key)) continue;
-    if (at.ids.has(key)) {
+    const [slug, anchor] = key.split("#");
+    if (never.has(slug) && anchor !== undefined) continue;
+    if (never.has(slug) || at.ids.has(key)) {
       unused.push(`${line.text}: the page is still in the navigation`);
     } else {
       problems.push(`${line.text}: ${ADDRESSES_FILE} has no such address`);
@@ -421,8 +436,9 @@ export function updateAddresses(args: {
       }
     }
   }
+  const languages = [...chaptersByLang.keys()];
   const languagesOf = ({ id, idLanguages }: Section): string[] =>
-    id === undefined ? [] : (idLanguages ?? [...chaptersByLang.keys()]);
+    id === undefined ? [] : (idLanguages ?? languages);
   const slugs = new Set(
     [...chaptersByLang.values()].flatMap((c) => c.map((p) => p.slug)),
   );
@@ -445,6 +461,18 @@ export function updateAddresses(args: {
       }),
     );
     listed.push(...today.filter((section) => !known(section)));
+
+    const before =
+      moved?.addresses[slug] && (pageLanguagesOf(listed) ?? languages);
+    const pageLanguages = languages.filter(
+      (lang) =>
+        before?.includes(lang) ||
+        chaptersByLang.get(lang)?.some((page) => page.slug === slug),
+    );
+    result[slug] = [
+      ...(pageLanguages.length < languages.length ? [{ pageLanguages }] : []),
+      ...listed.filter((section) => !section.pageLanguages),
+    ];
   }
   return result;
 }
