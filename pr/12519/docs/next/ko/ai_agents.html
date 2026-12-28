@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="AI 에이전트" />
   <meta name="twitter:description" content="코드 리뷰어나 번역가처럼 미리 정한 지시를 따르는 모델과 채팅합니다. AI 에이전트는 실험적 기능이라 설정 및 로그에서 켜야 나타나며, 바뀌거나 없어질 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI 에이전트","inLanguage":"ko","description":"코드 리뷰어나 번역가처럼 미리 정한 지시를 따르는 모델과 채팅합니다. AI 에이전트는 실험적 기능이라 설정 및 로그에서 켜야 나타나며, 바뀌거나 없어질 수 있습니다.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/ko/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI 에이전트","inLanguage":"ko","description":"코드 리뷰어나 번역가처럼 미리 정한 지시를 따르는 모델과 채팅합니다. AI 에이전트는 실험적 기능이라 설정 및 로그에서 켜야 나타나며, 바뀌거나 없어질 수 있습니다.","dateModified":"2026-12-28T16:45:47.000Z","url":"https://webui.docs.backend.ai/next/ko/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -170,21 +170,21 @@
 <ol>
 <li data-bai-block="8">사이드바에서 <strong>AI 에이전트</strong>를 클릭합니다.</li>
 <li data-bai-block="9">에이전트를 클릭합니다. 그 에이전트로 <a href="./chat.html#chat-page">채팅</a>이 열립니다.</li>
-<li data-bai-block="10">배포와 모델을 확인하고 메시지를 입력합니다.</li>
+<li data-bai-block="10">배포와 모델을 확인하고 메시지를 입력합니다. 배포는 모델을 서비스로 실행한 것입니다. 고를 배포가 없으면 먼저 <a href="./deployment.html#model-serving">모델을 배포</a>하거나, 외부 배포를 쓰는 에이전트를 만듭니다.</li>
 </ol>
-<p data-bai-block="11"><strong>채팅</strong> 위쪽에서도 에이전트를 바꿀 수 있습니다.</p>
+<p data-bai-block="11"><strong>채팅</strong> 위쪽에서도 에이전트를 바꿀 수 있습니다. 나누던 대화는 그대로 남습니다.</p>
 <p><a id="create-an-agent"></a></p>
 <h2 data-bai-block="12" id="ai_agents-에이전트-생성하기">에이전트 생성하기<a class="hash-link" href="#ai_agents-에이전트-생성하기" aria-label="Direct link to 에이전트 생성하기">#</a></h2>
-<p data-bai-block="13">직접 만든 에이전트와 그 API 키는 이 브라우저에만 저장됩니다. 다른 브라우저에서는 보이지 않습니다.</p>
+<p data-bai-block="13">직접 만든 에이전트와 그 API 키는 이 브라우저에만 저장됩니다. 다른 브라우저에서는 보이지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 API 키를 입력하지 마세요.</p>
 <ol>
 <li data-bai-block="14"><strong>AI 에이전트</strong>에서 <strong>추가</strong>를 클릭합니다.</li>
 <li data-bai-block="15"><strong>이름</strong>과 <strong>시스템 프롬프트</strong>를 입력합니다. 시스템 프롬프트는 모델이 어떻게 답할지 정합니다.</li>
 <li data-bai-block="16"><strong>연결 유형</strong>에서 모델이 있는 곳을 고릅니다. 처음에는 <strong>외부 배포</strong>가 선택되어 있습니다.<ul>
-<li data-bai-block="17"><strong>Backend.AI 배포</strong>: 배포의 이름과 ID를 입력합니다. 둘 다 비워 두고 채팅에서 배포를 골라도 됩니다.</li>
-<li data-bai-block="18"><strong>외부 배포</strong>: <strong>엔드포인트 URL</strong>을 입력합니다. 필요하면 <strong>API 키</strong>도 입력합니다.</li>
+<li data-bai-block="17"><strong>Backend.AI 배포</strong>: 배포의 이름과, 배포 페이지에 있는 <strong>배포 ID</strong>를 입력합니다. 둘 다 비워 두고 채팅에서 배포를 골라도 됩니다.</li>
+<li data-bai-block="18"><strong>외부 배포</strong>: OpenAI API와 같은 방식으로 쓰는 서비스의 <strong>엔드포인트 URL</strong>을 경로까지 입력합니다. 예: <code>https://api.example.com/v1</code> 서비스가 요구하면 <strong>API 키</strong>도 입력합니다.</li>
 </ul>
 </li>
-<li data-bai-block="19">특정 모델을 쓰게 하려면 <strong>기본 모델 ID</strong>를 입력합니다.</li>
+<li data-bai-block="19">특정 모델을 쓰게 하려면 <strong>기본 모델 ID</strong>를 입력합니다. 비워 두면 배포의 첫 번째 모델을 씁니다.</li>
 <li data-bai-block="20"><strong>생성</strong>을 클릭합니다.</li>
 </ol>
 <p data-bai-block="21">직접 만든 에이전트에는 <strong>커스텀</strong> 표시가 붙습니다. 수정할 수 있고, 이름을 입력해 삭제할 수도 있습니다.</p>
@@ -193,8 +193,8 @@
 <p data-bai-block="23">기본 제공 에이전트는 수정할 수 없으므로 복사본을 만들어 고칩니다.</p>
 <ol>
 <li data-bai-block="24">에이전트 카드의 메뉴에서 <strong>수정</strong>을 클릭합니다.</li>
-<li data-bai-block="25"><strong>복사본으로 저장</strong>을 클릭합니다.</li>
-<li data-bai-block="26">복사본 카드의 메뉴에서 <strong>수정</strong>을 클릭하고 내용을 바꿉니다.</li>
+<li data-bai-block="25">내용을 바꿉니다.</li>
+<li data-bai-block="26"><strong>복사본으로 저장</strong>을 클릭합니다. 바꾼 내용은 복사본에 저장되고, 원래 에이전트는 그대로입니다.</li>
 </ol>
 
 </section>

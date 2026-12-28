@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="AI Agents" />
   <meta name="twitter:description" content="Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI Agents","inLanguage":"en","description":"Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI Agents","inLanguage":"en","description":"Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator.","dateModified":"2026-12-28T16:45:47.000Z","url":"https://webui.docs.backend.ai/next/en/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -170,21 +170,21 @@
 <ol>
 <li data-bai-block="8">In the sidebar, click <strong>AI Agents</strong>.</li>
 <li data-bai-block="9">Click an agent. <a href="./chat.html#chat-page">Chat</a> opens with it.</li>
-<li data-bai-block="10">Check the deployment and the model, and write your message.</li>
+<li data-bai-block="10">Check the deployment and the model, and write your message. A deployment is a model that runs as a service. If there is none to choose, <a href="./deployment.html#model-serving">deploy a model</a> first, or create an agent with an external deployment.</li>
 </ol>
-<p data-bai-block="11">In <strong>Chat</strong>, you can also change the agent at the top of the chat.</p>
+<p data-bai-block="11">In <strong>Chat</strong>, you can also change the agent at the top of the chat. The conversation stays.</p>
 <p><a id="create-an-agent"></a></p>
 <h2 data-bai-block="12" id="ai_agents-create-an-agent">Create an agent<a class="hash-link" href="#ai_agents-create-an-agent" aria-label="Direct link to Create an agent">#</a></h2>
-<p data-bai-block="13">Your own agents and their API keys are saved only in this browser. In another browser, you do not see them.</p>
+<p data-bai-block="13">Your own agents and their API keys are saved only in this browser. In another browser, you do not see them. Do not enter an API key on a computer you share with others.</p>
 <ol>
 <li data-bai-block="14">On <strong>AI Agents</strong>, click <strong>Add</strong>.</li>
 <li data-bai-block="15">Enter a <strong>Name</strong> and a <strong>System Prompt</strong>. The system prompt tells the model how to behave.</li>
 <li data-bai-block="16">In <strong>Connection Type</strong>, select where the model runs. <strong>External Deployment</strong> is selected at first.<ul>
-<li data-bai-block="17"><strong>Backend.AI Deployment</strong>: enter the name and the ID of the deployment, or leave both empty and choose the deployment in the chat.</li>
-<li data-bai-block="18"><strong>External Deployment</strong>: enter the <strong>Endpoint URL</strong> and, if it needs one, the <strong>API Key</strong>.</li>
+<li data-bai-block="17"><strong>Backend.AI Deployment</strong>: enter the name of the deployment and the <strong>Deployment ID</strong> from its page, or leave both empty and choose the deployment in the chat.</li>
+<li data-bai-block="18"><strong>External Deployment</strong>: enter the <strong>Endpoint URL</strong> of a service that works like the OpenAI API, including the path, for example <code>https://api.example.com/v1</code>. If the service needs one, enter the <strong>API Key</strong> too.</li>
 </ul>
 </li>
-<li data-bai-block="19">If the agent should use a certain model, enter its <strong>Preferred Model ID</strong>.</li>
+<li data-bai-block="19">If the agent should use a certain model, enter its <strong>Preferred Model ID</strong>. If the field is empty, the first model of the deployment is used.</li>
 <li data-bai-block="20">Click <strong>Create</strong>.</li>
 </ol>
 <p data-bai-block="21">Your own agents are marked <strong>Custom</strong>. You can edit them, or delete them by typing their name.</p>
@@ -193,8 +193,8 @@
 <p data-bai-block="23">These agents cannot be changed, but you can change a copy.</p>
 <ol>
 <li data-bai-block="24">Open the menu on the agent&#39;s card and click <strong>Edit</strong>.</li>
-<li data-bai-block="25">Click <strong>Save as Copy</strong>.</li>
-<li data-bai-block="26">Open the menu on the card of the copy, click <strong>Edit</strong>, and change what you want.</li>
+<li data-bai-block="25">Change what you want.</li>
+<li data-bai-block="26">Click <strong>Save as Copy</strong>. The copy has your changes, and the original stays as it is.</li>
 </ol>
 
 </section>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:38:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-システム設定">システム設定<a class="hash-link" href="#admin_system_settings-システム設定" aria-label="Direct link to システム設定">#</a></h1>
 <p data-bai-block="1">ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで<strong>システム設定</strong>をクリックします。</p>
-<p data-bai-block="2">このページには2つのタブがあります。<strong>システム設定</strong>はWebUIのオプションで、ドメインごとに保存されます。<strong>構成</strong>は<a href="#server-configuration">Backend.AIサーバーの設定</a>です。</p>
+<p data-bai-block="2">このページには2つのタブがあります。<strong>システム設定</strong>はWebUIのオプションで、ドメインごとに保存されます。変更されるのは現在のドメイン、つまり自分のアカウントが属するドメインの値です。別のドメインの値を変更するには、そのドメインのスーパー管理者のアカウントでログインします。<strong>構成</strong>は<a href="#server-configuration">Backend.AIサーバーの設定</a>です。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -196,7 +196,7 @@
 </ol>
 <p data-bai-block="7">変更は、自分の画面にはすぐに反映されます。ドメインのほかのユーザーには、次にページを読み込んだときに反映されます。プラグインは、自分の画面でもページを読み込むときにだけ読み込まれます。</p>
 <p data-bai-block="8">値を保存できない場合は、元の値に戻り、メッセージが表示されます。</p>
-<p data-bai-block="9">ドメインが複数ある環境では、ログインの前に表示されるものは、すべて1つのドメインの設定に従います。<code>config.toml</code>の<code>general.apiDomainName</code>で指定したドメインです。対象は、<strong>サインイン</strong>と<strong>プラグイン</strong>のグループと、ユーザーマニュアルに関する2つの設定です。</p>
+<p data-bai-block="9">ドメインが複数ある環境では、ログインの前に表示されるものは、すべて1つのドメインの設定に従います。<code>config.toml</code>の<code>general.apiDomainName</code>で指定したドメインです。対象は、<strong>サインイン</strong>と<strong>プラグイン</strong>のグループと、ユーザーマニュアルに関する2つの設定です。<code>config.toml</code>は、Webサーバーが自身の構成をもとに作成します。値を変更するには、Webサーバーの担当者に依頼してください。</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-設定を初期化する">設定を初期化する<a class="hash-link" href="#admin_system_settings-設定を初期化する" aria-label="Direct link to 設定を初期化する">#</a></h2>
 <div class="admonition admonition-warning">
@@ -219,7 +219,7 @@
 <li data-bai-block="18">控えを残すには、<strong>JSON をエクスポート</strong>をクリックします。ファイルを読み込むには、<strong>JSON をインポート</strong>をクリックします。ファイルは1 MBまでです。</li>
 <li data-bai-block="19">ダイアログの内容を保存するには、<strong>適用</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="20">WebUIが認識できない項目や使えない項目は除かれ、一覧で表示されます。</p>
+<p data-bai-block="20">JSONにない設定は、元の値のままです。WebUIが認識できない項目は除かれ、一覧で表示されます。正しくない値が1つでもあると何も適用されず、どの値が正しくないかがダイアログに表示されます。</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-設定の一覧">設定の一覧<a class="hash-link" href="#admin_system_settings-設定の一覧" aria-label="Direct link to 設定の一覧">#</a></h2>
 <p data-bai-block="22">「デフォルト」は、何も保存していないときの値です。</p>
@@ -254,7 +254,7 @@
 </tr>
 <tr data-bai-block="28">
 <td><strong>サインアップの自動承認</strong></td>
-<td>オン: 誰でもサインアップできます。オフ: サインアップに招待トークンが必要です。サインアップのリンクは、<code>config.toml</code>で表示します。</td>
+<td>オン: 誰でもサインアップできます。オフ: サインアップに招待トークンが必要です。サインアップのリンクは、<code>config.toml</code>の<code>general.signupSupport</code>で表示します。</td>
 <td>オン、オフ</td>
 <td>オフ</td>
 </tr>
@@ -302,7 +302,7 @@
 </tr>
 <tr data-bai-block="36">
 <td><strong>カスタムリソース割り当てを許可</strong></td>
-<td>オフ: ユーザーが選択できるのは、リソースプリセットだけです。</td>
+<td>オフ: ユーザーが選択できるのは、<a href="./admin_environments.html#manage-resource-preset">リソースプリセット</a>だけです。</td>
 <td>オン、オフ</td>
 <td>オン</td>
 </tr>
@@ -736,7 +736,7 @@
 <p data-bai-block="133">セッションを開始できない場合、スケジューラは再試行します。ここで設定した回数を超えると、1つのセッションがほかのセッションを妨げないように、待ち行列の次のセッションに移ります。<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>に独自の値がある場合、この値は使われません。</p>
 <ol>
 <li data-bai-block="134"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="135">再試行の回数を設定するスケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。</li>
+<li data-bai-block="135">再試行の回数を設定するスケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。リソースグループが使うスケジューラは変わりません。</li>
 <li data-bai-block="136"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで使えるのは、0と<strong>設定を解除</strong>だけです。</li>
 <li data-bai-block="137"><strong>保存</strong>をクリックします。</li>
 </ol>
@@ -744,15 +744,15 @@
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する<a class="hash-link" href="#admin_system_settings-openid-connectでのログインを設定する" aria-label="Direct link to OpenID Connectでのログインを設定する">#</a></h3>
-<p data-bai-block="140">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。</p>
+<p data-bai-block="140">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。わからない場合は、マネージャーの担当者に確認してください。</p>
 <ol>
 <li data-bai-block="141">プロバイダーで、<code>&lt;WebUIのアドレス&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
 <li data-bai-block="142"><strong>SSO プロバイダー</strong>の<strong>OpenID Connect</strong>の横にある<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="143"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのアドレスを入力します。ない場合は、その下の発行者とエンドポイントを入力します。</li>
+<li data-bai-block="143"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのディスカバリーのアドレス全体を入力します。例: <code>https://&lt;プロバイダー&gt;/.well-known/openid-configuration</code>。ない場合は、その下の発行者とエンドポイントを入力します。</li>
 <li data-bai-block="144"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>
 <li data-bai-block="145"><strong>WebUI アドレス</strong>に、ログインの後でユーザーが戻るアドレスを入力します。</li>
-<li data-bai-block="146">ほかのホストにも戻れるようにする場合は、<strong>許可するリダイレクト先ホスト</strong>に入力します。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。空欄にすると、どのホストも許可されます。</li>
-<li data-bai-block="147"><strong>トークン署名シークレット</strong>を入力します。</li>
+<li data-bai-block="146"><strong>許可するリダイレクト先ホスト</strong>に、<strong>WebUI アドレス</strong>のホストのほかに、ユーザーが戻れるホストを入力します。空欄にすると、どのホストも許可されます。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。</li>
+<li data-bai-block="147"><strong>トークン署名シークレット</strong>に、自分で決めた長いランダムな文字列を入力します。ログインの後にマネージャーが発行するトークンの署名に使われます。</li>
 <li data-bai-block="148"><strong>プロバイダーグループのマッピング</strong>で、プロバイダーのグループごとにドメインとプロジェクトを設定します。ユーザーに当てはまる最初の行が使われます。どのグループにも属していないユーザーは、OpenID Connectではログインできません。</li>
 <li data-bai-block="149"><strong>保存</strong>をクリックします。</li>
 <li data-bai-block="150">マネージャーを再起動します。最初に設定したときと、プロバイダーのエンドポイントを変更したときに必要です。</li>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="AIエージェント" />
   <meta name="twitter:description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AIエージェント","inLanguage":"ja","description":"コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。","dateModified":"2026-12-28T16:34:12.000Z","url":"https://webui.docs.backend.ai/next/ja/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AIエージェント","inLanguage":"ja","description":"コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -170,21 +170,21 @@
 <ol>
 <li data-bai-block="8">サイドバーで<strong>AIエージェント</strong>をクリックします。</li>
 <li data-bai-block="9">エージェントをクリックします。そのエージェントで<a href="./chat.html#chat-page">チャット</a>が開きます。</li>
-<li data-bai-block="10">デプロイとモデルを確認し、メッセージを入力します。</li>
+<li data-bai-block="10">デプロイとモデルを確認し、メッセージを入力します。デプロイは、サービスとして実行されているモデルです。選択できるものがない場合は、先に<a href="./deployment.html#model-serving">モデルをデプロイ</a>するか、外部デプロイを使うエージェントを作成します。</li>
 </ol>
-<p data-bai-block="11"><strong>チャット</strong>の上部でも、エージェントを変更できます。</p>
+<p data-bai-block="11"><strong>チャット</strong>の上部でも、エージェントを変更できます。会話はそのまま残ります。</p>
 <p><a id="create-an-agent"></a></p>
 <h2 data-bai-block="12" id="ai_agents-エージェントを作成する">エージェントを作成する<a class="hash-link" href="#ai_agents-エージェントを作成する" aria-label="Direct link to エージェントを作成する">#</a></h2>
-<p data-bai-block="13">自分で作成したエージェントとそのAPIキーは、このブラウザにだけ保存されます。別のブラウザには表示されません。</p>
+<p data-bai-block="13">自分で作成したエージェントとそのAPIキーは、このブラウザにだけ保存されます。別のブラウザには表示されません。ほかの人と共有しているコンピューターでは、APIキーを入力しないでください。</p>
 <ol>
 <li data-bai-block="14"><strong>AIエージェント</strong>で、<strong>追加</strong>をクリックします。</li>
 <li data-bai-block="15"><strong>名前</strong>と<strong>システムプロンプト</strong>を入力します。システムプロンプトは、モデルの振る舞いを決める指示です。</li>
 <li data-bai-block="16"><strong>接続タイプ</strong>で、モデルが動いている場所を選択します。最初は<strong>外部デプロイ</strong>が選択されています。<ul>
-<li data-bai-block="17"><strong>Backend.AI デプロイ</strong>: デプロイの名前とIDを入力します。両方を空欄にして、チャットでデプロイを選択することもできます。</li>
-<li data-bai-block="18"><strong>外部デプロイ</strong>: <strong>エンドポイントURL</strong>を入力します。必要な場合は、<strong>APIキー</strong>も入力します。</li>
+<li data-bai-block="17"><strong>Backend.AI デプロイ</strong>: デプロイの名前と、デプロイのページにある<strong>デプロイID</strong>を入力します。両方を空欄にして、チャットでデプロイを選択することもできます。</li>
+<li data-bai-block="18"><strong>外部デプロイ</strong>: OpenAI APIと同じように動作するサービスの<strong>エンドポイントURL</strong>を、<code>https://api.example.com/v1</code>のようにパスも含めて入力します。サービスで必要な場合は、<strong>APIキー</strong>も入力します。</li>
 </ul>
 </li>
-<li data-bai-block="19">特定のモデルを使う場合は、<strong>優先モデルID</strong>を入力します。</li>
+<li data-bai-block="19">特定のモデルを使う場合は、<strong>優先モデルID</strong>を入力します。空欄にすると、デプロイの最初のモデルが使われます。</li>
 <li data-bai-block="20"><strong>作成</strong>をクリックします。</li>
 </ol>
 <p data-bai-block="21">自分で作成したエージェントには、<strong>カスタム</strong>と表示されます。編集のほか、名前を入力して削除することもできます。</p>
@@ -193,8 +193,8 @@
 <p data-bai-block="23">WebUIに用意されているエージェントは変更できませんが、コピーを作成すれば変更できます。</p>
 <ol>
 <li data-bai-block="24">エージェントのカードのメニューを開き、<strong>編集</strong>をクリックします。</li>
-<li data-bai-block="25"><strong>コピーとして保存</strong>をクリックします。</li>
-<li data-bai-block="26">コピーのカードのメニューを開き、<strong>編集</strong>をクリックして、必要なところを変更します。</li>
+<li data-bai-block="25">必要なところを変更します。</li>
+<li data-bai-block="26"><strong>コピーとして保存</strong>をクリックします。変更はコピーに保存され、元のエージェントは変わりません。</li>
 </ol>
 
 </section>

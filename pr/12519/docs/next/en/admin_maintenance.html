@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Maintenance" />
   <meta name="twitter:description" content="Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -200,7 +200,7 @@
 <tbody><tr data-bai-block="6">
 <td><strong>Match usage database with current state</strong></td>
 <td><strong>Recalculate Usage</strong></td>
-<td>The resources shown as in use do not match the running sessions, for example after a network or Docker failure.</td>
+<td>The resources shown as in use do not match the running sessions, for example after a network or Docker failure. Only the records are corrected; running sessions go on.</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>Rescan image list from repository</strong></td>
@@ -211,18 +211,18 @@
 <p data-bai-block="8">To write an announcement for all users, see <a href="./admin_system_settings.html#system-announcement">Publish an announcement</a>.</p>
 <p><a id="data-retention"></a></p>
 <h2 data-bai-block="9" id="admin_maintenance-set-how-long-data-is-kept">Set how long data is kept<a class="hash-link" href="#admin_maintenance-set-how-long-data-is-kept" aria-label="Direct link to Set how long data is kept">#</a></h2>
-<p data-bai-block="10">A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise.</p>
+<p data-bai-block="10">A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">Data that is older than the retention period is deleted for good, soon after you save an enabled policy.</p>
+<p data-bai-block="12">Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy.</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="13">On the <strong>Data Retention Policy</strong> tab, click <strong>Create Policy</strong>.</li>
-<li data-bai-block="14">In <strong>Policy Target</strong>, select the kind of data: <strong>Logs</strong>, <strong>Login History</strong>, <strong>Reconcile History</strong>, <strong>Roles &amp; Invitations</strong>, <strong>Deployments</strong>, <strong>Sessions</strong>, <strong>Usage Records</strong> or <strong>Usage Buckets</strong>. Each kind can have one policy.</li>
+<li data-bai-block="14">In <strong>Policy Target</strong>, select the <a href="#retention-targets">kind of data</a>. Each kind can have one policy.</li>
 <li data-bai-block="15">Enter the <strong>Retention Period (Days)</strong>, 1 or more.</li>
 <li data-bai-block="16">Turn on <strong>Enabled</strong>. While it is off, nothing is deleted.</li>
 <li data-bai-block="17">Click <strong>Create</strong>.</li>
@@ -230,44 +230,96 @@
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>Figure 50.2</figcaption></figure>
 </p>
 <p data-bai-block="19">To change a policy, click <strong>Edit</strong> in its row. To remove it, click <strong>Delete</strong> and type the name of the target.</p>
-<p><a id="client-ip-masking"></a></p>
-<h2 data-bai-block="20" id="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses<a class="hash-link" href="#admin_maintenance-mask-client-ip-addresses" aria-label="Direct link to Mask client IP addresses">#</a></h2>
-<p data-bai-block="21">Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.</p>
-<ol>
-<li data-bai-block="22"><p>On the <strong>Client IP Masking</strong> tab, click <strong>Create Policy</strong>.</p>
-</li>
-<li data-bai-block="23"><p>In <strong>Policy Target</strong>, select <strong>Login History</strong>, <strong>Audit Logs</strong>, or <strong>Default</strong> for every target without a policy of its own. Each target can have one policy.</p>
-</li>
-<li data-bai-block="24"><p>In <strong>Masking Mode</strong>, select what is stored:</p>
+<p><a id="retention-targets"></a></p>
+<h3 data-bai-block="20" id="admin_maintenance-what-each-policy-deletes">What each policy deletes<a class="hash-link" href="#admin_maintenance-what-each-policy-deletes" aria-label="Direct link to What each policy deletes">#</a></h3>
+<p data-bai-block="21">A policy deletes records in the database, not files in storage folders. Sessions and deployments that are running stay.</p>
 <table>
 <thead>
+<tr data-bai-block="22">
+<th>Target</th>
+<th>What is deleted</th>
+<th>The period starts when</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="23">
+<td><strong>Logs</strong></td>
+<td>Event logs, audit logs and error logs</td>
+<td>the log is written</td>
+</tr>
+<tr data-bai-block="24">
+<td><strong>Login History</strong></td>
+<td>The login history, and login sessions that have ended</td>
+<td>the entry is written, or the login session ends</td>
+</tr>
 <tr data-bai-block="25">
+<td><strong>Reconcile History</strong></td>
+<td>The history of how the server scheduled sessions and deployments</td>
+<td>the entry last changes</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>Roles &amp; Invitations</strong></td>
+<td>Inactive roles, and folder invitations that have expired, were declined or were withdrawn</td>
+<td>the role is deactivated, the invitation expires or its status last changes</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>Deployments</strong></td>
+<td>Ended deployments with their revisions, and expired access tokens</td>
+<td>the deployment ends or the token expires</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>Sessions</strong></td>
+<td>Ended sessions</td>
+<td>the session ends</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>Usage Records</strong></td>
+<td>The detailed usage of each container</td>
+<td>the recorded time span ends</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>Usage Buckets</strong></td>
+<td>The usage totals per domain, project and user</td>
+<td>the recorded time span ends</td>
+</tr>
+</tbody></table>
+<p><a id="client-ip-masking"></a></p>
+<h2 data-bai-block="31" id="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses<a class="hash-link" href="#admin_maintenance-mask-client-ip-addresses" aria-label="Direct link to Mask client IP addresses">#</a></h2>
+<p data-bai-block="32">Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.</p>
+<ol>
+<li data-bai-block="33"><p>On the <strong>Client IP Masking</strong> tab, click <strong>Create Policy</strong>.</p>
+</li>
+<li data-bai-block="34"><p>In <strong>Policy Target</strong>, select <strong>Login History</strong>, <strong>Audit Logs</strong>, or <strong>Default</strong> for every target without a policy of its own. Each target can have one policy.</p>
+</li>
+<li data-bai-block="35"><p>In <strong>Masking Mode</strong>, select what is stored:</p>
+<table>
+<thead>
+<tr data-bai-block="36">
 <th>Mode</th>
 <th>What is stored</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="26">
+<tbody><tr data-bai-block="37">
 <td><strong>None</strong></td>
 <td>The full address</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="38">
 <td><strong>Truncate</strong></td>
 <td>The first part of the address, the rest as zeros</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="39">
 <td><strong>Drop</strong></td>
 <td>No address</td>
 </tr>
 </tbody></table>
 </li>
-<li data-bai-block="29"><p>For <strong>Truncate</strong>, enter how many leading bits to keep, up to 32 in <strong>IPv4 Prefix Length</strong> and 128 in <strong>IPv6 Prefix Length</strong>. Empty fields mean 24 and 48.</p>
+<li data-bai-block="40"><p>For <strong>Truncate</strong>, enter how many leading bits to keep, up to 32 in <strong>IPv4 Prefix Length</strong> and 128 in <strong>IPv6 Prefix Length</strong>. Empty fields mean 24 and 48.</p>
 </li>
-<li data-bai-block="30"><p>Click <strong>Create</strong>.</p>
+<li data-bai-block="41"><p>Click <strong>Create</strong>.</p>
 </li>
 </ol>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 50.3</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 50.3</figcaption></figure>
 </p>
-<p data-bai-block="32">To change a policy, click <strong>Edit</strong> in its row. The target cannot be changed. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
+<p data-bai-block="43">To change a policy, click <strong>Edit</strong> in its row. The target cannot be changed. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
 
 </section>
     <div class="page-footer">
@@ -293,6 +345,7 @@
   <ul class="doc-toc__list">
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-run-a-maintenance-task" data-toc-target="admin_maintenance-run-a-maintenance-task">Run a maintenance task</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-set-how-long-data-is-kept" data-toc-target="admin_maintenance-set-how-long-data-is-kept">Set how long data is kept</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-what-each-policy-deletes" data-toc-target="admin_maintenance-what-each-policy-deletes">What each policy deletes</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-mask-client-ip-addresses" data-toc-target="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses</a></li>
   </ul>
   <div class="doc-toc__divider"></div>

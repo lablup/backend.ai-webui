@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"en","description":"Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"en","description":"Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,97 +189,101 @@
 <p data-bai-block="3">Reservoir keeps each model as an artifact with one or more versions. A model goes through three steps:</p>
 <ol>
 <li data-bai-block="4"><a href="#scan-a-model">Scan</a>: Reservoir registers the model. No file is downloaded yet.</li>
-<li data-bai-block="5"><a href="#pull-a-model-version">Pull</a> or <a href="#import-a-model-version-to-a-folder">import to a folder</a>: the files are downloaded.</li>
-<li data-bai-block="6">If you no longer need the files, <a href="#remove-a-model-version">remove the version</a>.</li>
+<li data-bai-block="5">The files are downloaded, in one of two ways:<ul>
+<li data-bai-block="6"><a href="#import-a-model-version-to-a-folder">Import to a folder</a> if you want to deploy the model or offer it in the Model Store.</li>
+<li data-bai-block="7"><a href="#pull-a-model-version">Pull</a> if you only want to keep the files in the storage of Reservoir. A pulled version can be imported to a folder only after you remove it and download it again.</li>
+</ul>
+</li>
+<li data-bai-block="8">If you no longer need the files, <a href="#remove-a-model-version">remove the version</a>.</li>
 </ol>
 <p><a id="scan-a-model"></a></p>
-<h2 data-bai-block="7" id="admin_reservoir-scan-a-model-from-hugging-face">Scan a model from Hugging Face<a class="hash-link" href="#admin_reservoir-scan-a-model-from-hugging-face" aria-label="Direct link to Scan a model from Hugging Face">#</a></h2>
+<h2 data-bai-block="9" id="admin_reservoir-scan-a-model-from-hugging-face">Scan a model from Hugging Face<a class="hash-link" href="#admin_reservoir-scan-a-model-from-hugging-face" aria-label="Direct link to Scan a model from Hugging Face">#</a></h2>
 <ol>
-<li data-bai-block="8">On the <strong>Reservoir</strong> page, click <strong>Import</strong>. The button is there only if the default model registry of the server is a Hugging Face registry.</li>
-<li data-bai-block="9">In <strong>Model ID</strong>, enter the ID as it appears on Hugging Face, for example <code>owner/model-name</code>.</li>
-<li data-bai-block="10">If you need a certain version, enter it in <strong>Version</strong>.</li>
-<li data-bai-block="11">Click <strong>Scan</strong>.</li>
+<li data-bai-block="10">On the <strong>Reservoir</strong> page, click <strong>Import</strong>. The button is there only if the default model registry of the server is a Hugging Face registry. This is set in the configuration of the server, not in the WebUI.</li>
+<li data-bai-block="11">In <strong>Model ID</strong>, enter the ID as it appears on Hugging Face, for example <code>owner/model-name</code>.</li>
+<li data-bai-block="12">If you need a certain version, enter its branch or tag in <strong>Version</strong>. If the field is empty, <code>main</code> is used.</li>
+<li data-bai-block="13">Click <strong>Scan</strong>.</li>
 </ol>
-<p data-bai-block="12">The page of the artifact opens. Its version has the status <strong>SCANNED</strong>.</p>
+<p data-bai-block="14">The page of the artifact opens. Its version has the status <strong>SCANNED</strong>.</p>
 <p><a id="pull-a-model-version"></a></p>
-<h2 data-bai-block="13" id="admin_reservoir-pull-a-version">Pull a version<a class="hash-link" href="#admin_reservoir-pull-a-version" aria-label="Direct link to Pull a version">#</a></h2>
-<p data-bai-block="14">Pulling downloads the files of a version to Reservoir. This is possible while the version is <strong>SCANNED</strong>.</p>
+<h2 data-bai-block="15" id="admin_reservoir-pull-a-version">Pull a version<a class="hash-link" href="#admin_reservoir-pull-a-version" aria-label="Direct link to Pull a version">#</a></h2>
+<p data-bai-block="16">Pulling downloads the files of a version to the storage of Reservoir, not to a folder. This is possible while the version is <strong>SCANNED</strong>.</p>
 <ol>
-<li data-bai-block="15">On the <strong>Reservoir</strong> page, click the name of the model.</li>
-<li data-bai-block="16">In <strong>Available List</strong>, click <strong>Pull this version</strong> in the row of the version. To pull several, select them and click <strong>Pull Selected Versions</strong>.</li>
-<li data-bai-block="17">Check the version and the size, and click <strong>Pull</strong>.</li>
+<li data-bai-block="17">On the <strong>Reservoir</strong> page, click the name of the model.</li>
+<li data-bai-block="18">In <strong>Available List</strong>, click <strong>Pull this version</strong> in the row of the version. To pull several, select them and click <strong>Pull Selected Versions</strong>.</li>
+<li data-bai-block="19">Check the version and the size, and click <strong>Pull</strong>.</li>
 </ol>
-<p data-bai-block="18">A notification shows the progress. For the newest version, you can also click <strong>Pull latest version</strong> in the list of models.</p>
-<p data-bai-block="19">To stop, click <strong>Cancel</strong> in the notice on the page of the artifact, and confirm. The files downloaded so far are deleted, and the next pull starts from the beginning.</p>
+<p data-bai-block="20">A notification shows the progress. For the newest version, you can also click <strong>Pull latest version</strong> in the list of models.</p>
+<p data-bai-block="21">To stop, click <strong>Cancel</strong> in the notice on the page of the artifact, and confirm. The files downloaded so far are deleted, and the next pull starts from the beginning.</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
-<h2 data-bai-block="20" id="admin_reservoir-import-a-version-to-a-folder">Import a version to a folder<a class="hash-link" href="#admin_reservoir-import-a-version-to-a-folder" aria-label="Direct link to Import a version to a folder">#</a></h2>
-<p data-bai-block="21">Importing downloads the files of a version to a model folder in a model store project. The version must be <strong>SCANNED</strong>, and the server needs a model store project.</p>
+<h2 data-bai-block="22" id="admin_reservoir-import-a-version-to-a-folder">Import a version to a folder<a class="hash-link" href="#admin_reservoir-import-a-version-to-a-folder" aria-label="Direct link to Import a version to a folder">#</a></h2>
+<p data-bai-block="23">Importing downloads the files of a version to a model folder in a model store project. The version must be <strong>SCANNED</strong>, and the server needs a <a href="./admin_model_store.html#admin-model-store-management">Model Store project</a>. This project cannot be created in the WebUI.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="23">Files in the folder that have the same name are overwritten.</p>
+<p data-bai-block="25">Files in the folder that have the same name are overwritten.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="24">On the page of the artifact, click <strong>Import to Folder</strong> in the row of the version.</li>
-<li data-bai-block="25">In <strong>Model Store Project</strong>, select the project.</li>
-<li data-bai-block="26">In <strong>Folder mount for Model Store</strong>, select a folder, or click the plus button to create one.</li>
-<li data-bai-block="27">Click <strong>Import</strong>.</li>
+<li data-bai-block="26">On the page of the artifact, click <strong>Import to Folder</strong> in the row of the version.</li>
+<li data-bai-block="27">In <strong>Model Store Project</strong>, select the project.</li>
+<li data-bai-block="28">In <strong>Folder mount for Model Store</strong>, select a folder, or click the plus button to create one.</li>
+<li data-bai-block="29">Click <strong>Import</strong>.</li>
 </ol>
-<p data-bai-block="28">A notification shows the progress and has a link to the folder.</p>
+<p data-bai-block="30">A notification shows the progress and has a link to the folder.</p>
 <p><a id="remove-a-model-version"></a></p>
-<h2 data-bai-block="29" id="admin_reservoir-remove-a-version">Remove a version<a class="hash-link" href="#admin_reservoir-remove-a-version" aria-label="Direct link to Remove a version">#</a></h2>
-<p data-bai-block="30">Removing a version deletes its downloaded files. The version stays in the list as <strong>SCANNED</strong>, so you can pull it again.</p>
+<h2 data-bai-block="31" id="admin_reservoir-remove-a-version">Remove a version<a class="hash-link" href="#admin_reservoir-remove-a-version" aria-label="Direct link to Remove a version">#</a></h2>
+<p data-bai-block="32">Removing a version deletes its files from the storage of Reservoir. Files that were imported to a folder stay there. The version stays in the list as <strong>SCANNED</strong>, so you can pull it again.</p>
 <ol>
-<li data-bai-block="31">On the page of the artifact, click <strong>Remove this version</strong> in the row of the version. To remove several, select them and click <strong>Remove Selected Versions</strong>.</li>
-<li data-bai-block="32">Check the versions and click <strong>Remove</strong>.</li>
+<li data-bai-block="33">On the page of the artifact, click <strong>Remove this version</strong> in the row of the version. To remove several, select them and click <strong>Remove Selected Versions</strong>.</li>
+<li data-bai-block="34">Check the versions and click <strong>Remove</strong>.</li>
 </ol>
 <p><a id="deactivate-a-model"></a></p>
-<h2 data-bai-block="33" id="admin_reservoir-deactivate-or-activate-a-model">Deactivate or activate a model<a class="hash-link" href="#admin_reservoir-deactivate-or-activate-a-model" aria-label="Direct link to Deactivate or activate a model">#</a></h2>
-<p data-bai-block="34">To take a model out of the list without deleting it, click <strong>Deactivate</strong> in its row and confirm. To deactivate several, select them and click <strong>Deactivate</strong>. The model moves to the <strong>Inactive</strong> list, where <strong>Activate</strong> brings it back.</p>
+<h2 data-bai-block="35" id="admin_reservoir-deactivate-or-activate-a-model">Deactivate or activate a model<a class="hash-link" href="#admin_reservoir-deactivate-or-activate-a-model" aria-label="Direct link to Deactivate or activate a model">#</a></h2>
+<p data-bai-block="36">To take a model out of the list without deleting its files, click <strong>Deactivate</strong> in its row and confirm. To deactivate several, select them and click <strong>Deactivate</strong>. The model moves to the <strong>Inactive</strong> list, where <strong>Activate</strong> brings it back.</p>
 <p><a id="reservoir-version-status"></a></p>
-<h2 data-bai-block="35" id="admin_reservoir-status-of-a-version">Status of a version<a class="hash-link" href="#admin_reservoir-status-of-a-version" aria-label="Direct link to Status of a version">#</a></h2>
+<h2 data-bai-block="37" id="admin_reservoir-status-of-a-version">Status of a version<a class="hash-link" href="#admin_reservoir-status-of-a-version" aria-label="Direct link to Status of a version">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="36">
+<tr data-bai-block="38">
 <th>Status</th>
 <th>Meaning</th>
 <th>What you can do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="37">
+<tbody><tr data-bai-block="39">
 <td><strong>SCANNED</strong></td>
 <td>Registered, no files yet</td>
 <td>Pull, import to a folder</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="40">
 <td><strong>PULLING</strong></td>
 <td>The files are being downloaded</td>
 <td>Cancel the pull</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="41">
 <td><strong>VERIFYING</strong></td>
 <td>The files are downloaded and being checked. What is checked depends on the storage configuration.</td>
 <td>Wait</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="42">
 <td><strong>NEEDS_APPROVAL</strong></td>
 <td>The files are downloaded, and the server is set up to ask for an approval</td>
-<td>Remove. The approval itself is not part of the WebUI.</td>
+<td>Remove. An approval is possible only through the API of the server, not in the WebUI.</td>
 </tr>
-<tr data-bai-block="41">
+<tr data-bai-block="43">
 <td><strong>AVAILABLE</strong></td>
 <td>The files are ready</td>
 <td>Remove</td>
 </tr>
-<tr data-bai-block="42">
+<tr data-bai-block="44">
 <td><strong>REJECTED</strong></td>
 <td>The approval was refused</td>
 <td>Remove, then pull again</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="45">
 <td><strong>FAILED</strong></td>
 <td>The download or the check failed</td>
 <td>Remove, then pull again</td>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"ja","description":"Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。","dateModified":"2026-12-28T16:38:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"ja","description":"Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,97 +189,101 @@
 <p data-bai-block="3">Reservoirでは、モデルを、1つ以上のバージョンを持つアーティファクトとして管理します。モデルは、次の3つの段階で扱います。</p>
 <ol>
 <li data-bai-block="4"><a href="#scan-a-model">スキャン</a>: モデルをReservoirに登録します。ファイルはまだダウンロードされません。</li>
-<li data-bai-block="5"><a href="#pull-a-model-version">プル</a>または<a href="#import-a-model-version-to-a-folder">フォルダへのインポート</a>: ファイルをダウンロードします。</li>
-<li data-bai-block="6">ファイルが不要になったら、<a href="#remove-a-model-version">バージョンを削除</a>します。</li>
+<li data-bai-block="5">ファイルをダウンロードします。方法は2つあります。<ul>
+<li data-bai-block="6">モデルをデプロイする場合や、モデルストアで公開する場合は、<a href="#import-a-model-version-to-a-folder">フォルダにインポート</a>します。</li>
+<li data-bai-block="7">Reservoirのストレージにファイルを保管するだけの場合は、<a href="#pull-a-model-version">プル</a>します。プルしたバージョンをフォルダにインポートするには、削除してからダウンロードし直す必要があります。</li>
+</ul>
+</li>
+<li data-bai-block="8">ファイルが不要になったら、<a href="#remove-a-model-version">バージョンを削除</a>します。</li>
 </ol>
 <p><a id="scan-a-model"></a></p>
-<h2 data-bai-block="7" id="admin_reservoir-hugging-faceのモデルをスキャンする">Hugging Faceのモデルをスキャンする<a class="hash-link" href="#admin_reservoir-hugging-faceのモデルをスキャンする" aria-label="Direct link to Hugging Faceのモデルをスキャンする">#</a></h2>
+<h2 data-bai-block="9" id="admin_reservoir-hugging-faceのモデルをスキャンする">Hugging Faceのモデルをスキャンする<a class="hash-link" href="#admin_reservoir-hugging-faceのモデルをスキャンする" aria-label="Direct link to Hugging Faceのモデルをスキャンする">#</a></h2>
 <ol>
-<li data-bai-block="8"><strong>Reservoir</strong>ページで、<strong>インポート</strong>をクリックします。このボタンは、サーバーのデフォルトのモデルレジストリがHugging Faceのレジストリの場合にだけ表示されます。</li>
-<li data-bai-block="9"><strong>モデルID</strong>に、<code>owner/model-name</code>のように、Hugging Faceに表示されているIDを入力します。</li>
-<li data-bai-block="10">特定のバージョンが必要な場合は、<strong>バージョン</strong>に入力します。</li>
-<li data-bai-block="11"><strong>スキャンする</strong>をクリックします。</li>
+<li data-bai-block="10"><strong>Reservoir</strong>ページで、<strong>インポート</strong>をクリックします。このボタンは、サーバーのデフォルトのモデルレジストリがHugging Faceのレジストリの場合にだけ表示されます。これは、WebUIではなくサーバーの構成で設定します。</li>
+<li data-bai-block="11"><strong>モデルID</strong>に、<code>owner/model-name</code>のように、Hugging Faceに表示されているIDを入力します。</li>
+<li data-bai-block="12">特定のバージョンが必要な場合は、<strong>バージョン</strong>にブランチまたはタグを入力します。空欄にすると、<code>main</code>が使われます。</li>
+<li data-bai-block="13"><strong>スキャンする</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="12">アーティファクトのページが開きます。バージョンの状態は<strong>SCANNED</strong>になります。</p>
+<p data-bai-block="14">アーティファクトのページが開きます。バージョンの状態は<strong>SCANNED</strong>になります。</p>
 <p><a id="pull-a-model-version"></a></p>
-<h2 data-bai-block="13" id="admin_reservoir-バージョンをプルする">バージョンをプルする<a class="hash-link" href="#admin_reservoir-バージョンをプルする" aria-label="Direct link to バージョンをプルする">#</a></h2>
-<p data-bai-block="14">プルすると、バージョンのファイルがReservoirにダウンロードされます。プルできるのは、バージョンが<strong>SCANNED</strong>の間だけです。</p>
+<h2 data-bai-block="15" id="admin_reservoir-バージョンをプルする">バージョンをプルする<a class="hash-link" href="#admin_reservoir-バージョンをプルする" aria-label="Direct link to バージョンをプルする">#</a></h2>
+<p data-bai-block="16">プルすると、バージョンのファイルが、フォルダではなくReservoirのストレージにダウンロードされます。プルできるのは、バージョンが<strong>SCANNED</strong>の間だけです。</p>
 <ol>
-<li data-bai-block="15"><strong>Reservoir</strong>ページで、モデルの名前をクリックします。</li>
-<li data-bai-block="16"><strong>利用可能なリスト</strong>で、バージョンの行の<strong>このバージョンをプル</strong>をクリックします。複数の場合は、選択してから<strong>選択したバージョンをプルします</strong>をクリックします。</li>
-<li data-bai-block="17">バージョンとサイズを確認し、<strong>引く</strong>をクリックします。</li>
+<li data-bai-block="17"><strong>Reservoir</strong>ページで、モデルの名前をクリックします。</li>
+<li data-bai-block="18"><strong>利用可能なリスト</strong>で、バージョンの行の<strong>このバージョンをプル</strong>をクリックします。複数の場合は、選択してから<strong>選択したバージョンをプルします</strong>をクリックします。</li>
+<li data-bai-block="19">バージョンとサイズを確認し、<strong>引く</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="18">進み具合が通知に表示されます。最新のバージョンは、モデルの一覧で<strong>最新バージョンをプルします</strong>をクリックしてもプルできます。</p>
-<p data-bai-block="19">中止するには、アーティファクトのページの案内で<strong>キャンセル</strong>をクリックし、確定します。それまでにダウンロードしたファイルは削除され、次のプルは最初から始まります。</p>
+<p data-bai-block="20">進み具合が通知に表示されます。最新のバージョンは、モデルの一覧で<strong>最新バージョンをプルします</strong>をクリックしてもプルできます。</p>
+<p data-bai-block="21">中止するには、アーティファクトのページの案内で<strong>キャンセル</strong>をクリックし、確定します。それまでにダウンロードしたファイルは削除され、次のプルは最初から始まります。</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
-<h2 data-bai-block="20" id="admin_reservoir-バージョンをフォルダにインポートする">バージョンをフォルダにインポートする<a class="hash-link" href="#admin_reservoir-バージョンをフォルダにインポートする" aria-label="Direct link to バージョンをフォルダにインポートする">#</a></h2>
-<p data-bai-block="21">バージョンのファイルを、モデルストアのプロジェクトのモデルフォルダにダウンロードします。バージョンが<strong>SCANNED</strong>で、サーバーにモデルストアのプロジェクトがある必要があります。</p>
+<h2 data-bai-block="22" id="admin_reservoir-バージョンをフォルダにインポートする">バージョンをフォルダにインポートする<a class="hash-link" href="#admin_reservoir-バージョンをフォルダにインポートする" aria-label="Direct link to バージョンをフォルダにインポートする">#</a></h2>
+<p data-bai-block="23">バージョンのファイルを、モデルストアのプロジェクトのモデルフォルダにダウンロードします。バージョンが<strong>SCANNED</strong>で、サーバーに<a href="./admin_model_store.html#admin-model-store-management">モデルストアのプロジェクト</a>がある必要があります。このプロジェクトは、WebUIでは作成できません。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="23">フォルダに同じ名前のファイルがあると、上書きされます。</p>
+<p data-bai-block="25">フォルダに同じ名前のファイルがあると、上書きされます。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="24">アーティファクトのページで、バージョンの行の<strong>フォルダにインポート</strong>をクリックします。</li>
-<li data-bai-block="25"><strong>モデルストアプロジェクト</strong>で、プロジェクトを選択します。</li>
-<li data-bai-block="26"><strong>モデルストア用フォルダのマウント</strong>で、フォルダを選択するか、プラスボタンをクリックして作成します。</li>
-<li data-bai-block="27"><strong>インポート</strong>をクリックします。</li>
+<li data-bai-block="26">アーティファクトのページで、バージョンの行の<strong>フォルダにインポート</strong>をクリックします。</li>
+<li data-bai-block="27"><strong>モデルストアプロジェクト</strong>で、プロジェクトを選択します。</li>
+<li data-bai-block="28"><strong>モデルストア用フォルダのマウント</strong>で、フォルダを選択するか、プラスボタンをクリックして作成します。</li>
+<li data-bai-block="29"><strong>インポート</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="28">進み具合とフォルダへのリンクが通知に表示されます。</p>
+<p data-bai-block="30">進み具合とフォルダへのリンクが通知に表示されます。</p>
 <p><a id="remove-a-model-version"></a></p>
-<h2 data-bai-block="29" id="admin_reservoir-バージョンを削除する">バージョンを削除する<a class="hash-link" href="#admin_reservoir-バージョンを削除する" aria-label="Direct link to バージョンを削除する">#</a></h2>
-<p data-bai-block="30">ダウンロードしたバージョンのファイルを削除します。バージョンは<strong>SCANNED</strong>として一覧に残るため、もう一度プルできます。</p>
+<h2 data-bai-block="31" id="admin_reservoir-バージョンを削除する">バージョンを削除する<a class="hash-link" href="#admin_reservoir-バージョンを削除する" aria-label="Direct link to バージョンを削除する">#</a></h2>
+<p data-bai-block="32">バージョンのファイルを、Reservoirのストレージから削除します。フォルダにインポートしたファイルは残ります。バージョンは<strong>SCANNED</strong>として一覧に残るため、もう一度プルできます。</p>
 <ol>
-<li data-bai-block="31">アーティファクトのページで、バージョンの行の<strong>このバージョンを削除</strong>をクリックします。複数の場合は、選択してから<strong>選択したバージョンを削除します</strong>をクリックします。</li>
-<li data-bai-block="32">バージョンを確認し、<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="33">アーティファクトのページで、バージョンの行の<strong>このバージョンを削除</strong>をクリックします。複数の場合は、選択してから<strong>選択したバージョンを削除します</strong>をクリックします。</li>
+<li data-bai-block="34">バージョンを確認し、<strong>削除</strong>をクリックします。</li>
 </ol>
 <p><a id="deactivate-a-model"></a></p>
-<h2 data-bai-block="33" id="admin_reservoir-モデルを無効にする元に戻す">モデルを無効にする、元に戻す<a class="hash-link" href="#admin_reservoir-モデルを無効にする元に戻す" aria-label="Direct link to モデルを無効にする、元に戻す">#</a></h2>
-<p data-bai-block="34">モデルを削除せずに一覧から外すには、その行の<strong>無効にします</strong>をクリックし、確定します。複数のモデルを外すには、モデルを選択して<strong>無効にします</strong>をクリックします。モデルは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>活性化</strong>をクリックすると、元に戻ります。</p>
+<h2 data-bai-block="35" id="admin_reservoir-モデルを無効にする元に戻す">モデルを無効にする、元に戻す<a class="hash-link" href="#admin_reservoir-モデルを無効にする元に戻す" aria-label="Direct link to モデルを無効にする、元に戻す">#</a></h2>
+<p data-bai-block="36">ファイルを削除せずにモデルを一覧から外すには、その行の<strong>無効にします</strong>をクリックし、確定します。複数のモデルを外すには、モデルを選択して<strong>無効にします</strong>をクリックします。モデルは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>活性化</strong>をクリックすると、元に戻ります。</p>
 <p><a id="reservoir-version-status"></a></p>
-<h2 data-bai-block="35" id="admin_reservoir-バージョンの状態">バージョンの状態<a class="hash-link" href="#admin_reservoir-バージョンの状態" aria-label="Direct link to バージョンの状態">#</a></h2>
+<h2 data-bai-block="37" id="admin_reservoir-バージョンの状態">バージョンの状態<a class="hash-link" href="#admin_reservoir-バージョンの状態" aria-label="Direct link to バージョンの状態">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="36">
+<tr data-bai-block="38">
 <th>状態</th>
 <th>意味</th>
 <th>できること</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="37">
+<tbody><tr data-bai-block="39">
 <td><strong>SCANNED</strong></td>
 <td>登録済みで、ファイルはまだありません</td>
 <td>プル、フォルダへのインポート</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="40">
 <td><strong>PULLING</strong></td>
 <td>ファイルをダウンロードしています</td>
 <td>プルの中止</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="41">
 <td><strong>VERIFYING</strong></td>
 <td>ダウンロードしたファイルを確認しています。確認する内容は、ストレージの設定によって異なります。</td>
 <td>待つ</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="42">
 <td><strong>NEEDS_APPROVAL</strong></td>
 <td>ファイルはダウンロード済みで、サーバーが承認を求める設定になっています</td>
-<td>削除。承認そのものは、WebUIではできません。</td>
+<td>削除。承認はサーバーのAPIでだけ行え、WebUIではできません。</td>
 </tr>
-<tr data-bai-block="41">
+<tr data-bai-block="43">
 <td><strong>AVAILABLE</strong></td>
 <td>ファイルを使えます</td>
 <td>削除</td>
 </tr>
-<tr data-bai-block="42">
+<tr data-bai-block="44">
 <td><strong>REJECTED</strong></td>
 <td>承認されませんでした</td>
 <td>削除してから、もう一度プル</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="45">
 <td><strong>FAILED</strong></td>
 <td>ダウンロードまたは確認に失敗しました</td>
 <td>削除してから、もう一度プル</td>

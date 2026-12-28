@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-system-settings">System Settings<a class="hash-link" href="#admin_system_settings-system-settings" aria-label="Direct link to System Settings">#</a></h1>
 <p data-bai-block="1">Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click <strong>System Settings</strong> in the sidebar.</p>
-<p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
+<p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, log in with a superadmin account of that domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -196,7 +196,7 @@
 </ol>
 <p data-bai-block="7">You see the change right away. Other users of the domain get it the next time they load the page. Changes to plugins show only after the page is loaded again, for you too.</p>
 <p data-bai-block="8">If a value cannot be saved, it goes back to the previous one and a message appears.</p>
-<p data-bai-block="9">In an installation with several domains, everything that shows before login follows one domain: the one named by <code>general.apiDomainName</code> in <code>config.toml</code>. This covers the <strong>Sign-in</strong> and <strong>Plugins</strong> groups and the two settings for the user manual.</p>
+<p data-bai-block="9">In an installation with several domains, everything that shows before login follows one domain: the one named by <code>general.apiDomainName</code> in <code>config.toml</code>. This covers the <strong>Sign-in</strong> and <strong>Plugins</strong> groups and the two settings for the user manual. The web server creates <code>config.toml</code> from its own configuration, so ask whoever runs the web server to change a value in it.</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-reset-settings">Reset settings<a class="hash-link" href="#admin_system_settings-reset-settings" aria-label="Direct link to Reset settings">#</a></h2>
 <div class="admonition admonition-warning">
@@ -219,7 +219,7 @@
 <li data-bai-block="18">To keep a copy, click <strong>Export JSON</strong>. To load a file of up to 1 MB, click <strong>Import JSON</strong>.</li>
 <li data-bai-block="19">To save what the dialog shows, click <strong>Apply</strong>.</li>
 </ol>
-<p data-bai-block="20">Entries the WebUI does not know or cannot use are left out and listed.</p>
+<p data-bai-block="20">A setting that is not in the JSON keeps its value. Entries the WebUI does not know are left out and listed. If a value is not valid, nothing is applied, and the dialog shows which one it is.</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-settings">Settings<a class="hash-link" href="#admin_system_settings-settings" aria-label="Direct link to Settings">#</a></h2>
 <p data-bai-block="22">&quot;Default&quot; is the value while nothing is saved.</p>
@@ -254,7 +254,7 @@
 </tr>
 <tr data-bai-block="28">
 <td><strong>Auto-approve sign-ups</strong></td>
-<td>On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on in <code>config.toml</code>.</td>
+<td>On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on with <code>general.signupSupport</code> in <code>config.toml</code>.</td>
 <td>On, off</td>
 <td>Off</td>
 </tr>
@@ -302,7 +302,7 @@
 </tr>
 <tr data-bai-block="36">
 <td><strong>Custom resource allocation</strong></td>
-<td>Off: users can choose resource presets only.</td>
+<td>Off: users can choose <a href="./admin_environments.html#manage-resource-preset">resource presets</a> only.</td>
 <td>On, off</td>
 <td>On</td>
 </tr>
@@ -736,7 +736,7 @@
 <p data-bai-block="133">If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A <a href="./admin_resources.html#scheduling-methods">resource group</a> with a value of its own ignores this one.</p>
 <ol>
 <li data-bai-block="134">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
-<li data-bai-block="135">Select the scheduler whose retries you want to set: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>.</li>
+<li data-bai-block="135">Select the scheduler whose retries you want to set: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>. This does not change which scheduler a resource group uses.</li>
 <li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only 0 and <strong>Unset</strong> are accepted.</li>
 <li data-bai-block="137">Click <strong>Save</strong>.</li>
 </ol>
@@ -744,15 +744,15 @@
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect<a class="hash-link" href="#admin_system_settings-set-up-login-with-openid-connect" aria-label="Direct link to Set up login with OpenID Connect">#</a></h3>
-<p data-bai-block="140">Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.</p>
+<p data-bai-block="140">Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager. If you do not know whether it is, ask whoever runs the manager.</p>
 <ol>
 <li data-bai-block="141">At your provider, register <code>&lt;WebUI address&gt;/func/openid/redirect</code> as a redirect URI. Have the provider include the <code>groups</code> claim in the ID token.</li>
 <li data-bai-block="142">Under <strong>SSO Providers</strong>, next to <strong>OpenID Connect</strong>, click <strong>Config</strong>.</li>
-<li data-bai-block="143">In <strong>Discovery URL (well-known)</strong>, enter the address of your provider. Without it, fill in the issuer and the endpoints below.</li>
+<li data-bai-block="143">In <strong>Discovery URL (well-known)</strong>, enter the complete discovery address of your provider, for example <code>https://&lt;provider&gt;/.well-known/openid-configuration</code>. Without it, fill in the issuer and the endpoints below.</li>
 <li data-bai-block="144">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
 <li data-bai-block="145">In <strong>WebUI Address</strong>, enter the address users return to after they log in.</li>
-<li data-bai-block="146">If users may return to other hosts too, list them in <strong>Allowed Redirect Hosts</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. An empty field accepts any host.</li>
-<li data-bai-block="147">Enter a <strong>Token Signing Secret</strong>.</li>
+<li data-bai-block="146">In <strong>Allowed Redirect Hosts</strong>, list the hosts users may return to besides the one in <strong>WebUI Address</strong>. If the field is empty, any host is accepted. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too.</li>
+<li data-bai-block="147">Enter a <strong>Token Signing Secret</strong>: a long random text that you make up. It signs the token the manager issues after the login.</li>
 <li data-bai-block="148">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.</li>
 <li data-bai-block="149">Click <strong>Save</strong>.</li>
 <li data-bai-block="150">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>

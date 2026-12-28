@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Diagnostics and Information" />
   <meta name="twitter:description" content="Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,7 +189,7 @@
 <p data-bai-block="3">The checks run when you open <strong>Diagnostics</strong>. Most of them also run when you log in. The icon in the sidebar then shows the result: a red dot means that something is broken, a yellow dot is a warning. Problems in <strong>App Config</strong> show only on the page.</p>
 <ol>
 <li data-bai-block="4">Open <strong>Diagnostics</strong>.</li>
-<li data-bai-block="5">Turn on <strong>Show only failed items</strong>. If nothing is wrong, you see &quot;No failed items. All diagnostics passed.&quot;</li>
+<li data-bai-block="5">Turn on <strong>Show only failed items</strong>. Warnings are shown too. If nothing is wrong, you see &quot;No failed items. All diagnostics passed.&quot;</li>
 <li data-bai-block="6">Read the failed item. It says what is wrong and how to fix it.</li>
 <li data-bai-block="7">After you have fixed it, click <strong>Re-run Diagnostics</strong>.</li>
 </ol>
@@ -218,55 +218,56 @@
 </tr>
 <tr data-bai-block="14">
 <td><strong>Web Server Configuration</strong></td>
-<td>The addresses, images, menu names and plugin paths in <code>config.toml</code> and in System Settings are valid. The API address and the proxy both use HTTPS, or both use HTTP.</td>
+<td>The addresses, images, menu names and plugin paths in <code>config.toml</code> and in System Settings are valid. The API address and the WebSocket proxy (<code>wsproxy.proxyURL</code>) both use HTTPS, or both use HTTP.</td>
 </tr>
 <tr data-bai-block="15">
 <td><strong>App Config</strong></td>
-<td>The server knows the entries under which the WebUI saves its settings. Without them, settings and the theme cannot be saved.</td>
+<td>The entries in which the WebUI keeps its settings and the theme are registered on the server. Without them, neither can be saved.</td>
 </tr>
 </tbody></table>
+<p data-bai-block="16">The web server creates <code>config.toml</code> from its own configuration. To correct a value in it, change that configuration and restart the web server.</p>
 <p><a id="repair-app-config"></a></p>
-<h3 data-bai-block="16" id="admin_diagnostics-repair-the-app-config">Repair the app config<a class="hash-link" href="#admin_diagnostics-repair-the-app-config" aria-label="Direct link to Repair the app config">#</a></h3>
+<h3 data-bai-block="17" id="admin_diagnostics-repair-the-app-config">Repair the app config<a class="hash-link" href="#admin_diagnostics-repair-the-app-config" aria-label="Direct link to Repair the app config">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="18">The repair deletes entries the WebUI does not use, together with the settings saved in them. A dialog lists them before anything is deleted.</p>
+<p data-bai-block="19">The repair deletes entries the WebUI does not use, together with the settings saved in them. A dialog lists them before anything is deleted. The WebUI cannot save them first, so if you do not know an entry in the list, cancel and ask whoever runs the server.</p>
 </div></div>
 
 
-<p data-bai-block="19">If <strong>App Config</strong> reports missing, unexpected or wrong entries, click <strong>Repair App Config</strong>. It adds what is missing and corrects what is wrong.</p>
+<p data-bai-block="20">If <strong>App Config</strong> reports missing, unexpected or wrong entries, click <strong>Repair App Config</strong>. It adds the missing entries, corrects the wrong ones, and deletes the unexpected ones.</p>
 <p><a id="export-diagnostics"></a></p>
-<h3 data-bai-block="20" id="admin_diagnostics-save-the-results">Save the results<a class="hash-link" href="#admin_diagnostics-save-the-results" aria-label="Direct link to Save the results">#</a></h3>
-<p data-bai-block="21">Open the menu next to <strong>Re-run Diagnostics</strong> and click <strong>Export CSV</strong>. The file contains all results, not only the failed ones.</p>
+<h3 data-bai-block="21" id="admin_diagnostics-save-the-results">Save the results<a class="hash-link" href="#admin_diagnostics-save-the-results" aria-label="Direct link to Save the results">#</a></h3>
+<p data-bai-block="22">Open the menu next to <strong>Re-run Diagnostics</strong> and click <strong>Export CSV</strong>. The file contains all results, not only the failed ones.</p>
 <p><a id="detailed-information"></a></p>
-<h2 data-bai-block="22" id="admin_diagnostics-look-up-versions-and-the-license">Look up versions and the license<a class="hash-link" href="#admin_diagnostics-look-up-versions-and-the-license" aria-label="Direct link to Look up versions and the license">#</a></h2>
-<p data-bai-block="23"><strong>Information</strong> shows data about the installation.</p>
+<h2 data-bai-block="23" id="admin_diagnostics-look-up-versions-and-the-license">Look up versions and the license<a class="hash-link" href="#admin_diagnostics-look-up-versions-and-the-license" aria-label="Direct link to Look up versions and the license">#</a></h2>
+<p data-bai-block="24"><strong>Information</strong> shows data about the installation.</p>
 <table>
 <thead>
-<tr data-bai-block="24">
+<tr data-bai-block="25">
 <th>Group</th>
 <th>What it shows</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="25">
+<tbody><tr data-bai-block="26">
 <td><strong>Core</strong></td>
 <td>The versions of the manager and of its API</td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <td><strong>Security</strong></td>
 <td><strong>Uses SSL</strong>: whether the WebUI reaches the API over HTTPS</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <td><strong>Component</strong></td>
 <td>The software Backend.AI builds on: Docker, PostgreSQL, ETCD and Redis. The list is not a live check of these services.</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td><strong>License</strong></td>
-<td>Whether the license is valid, its type, licensee, key and expiration date. <strong>Cannot Read</strong> means that the server did not return the license.</td>
+<td>Whether the license is valid, its type, licensee, key and expiration date. <strong>Cannot Read</strong> means that the server did not return the license, not that the license has expired.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 51.2</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 51.2</figcaption></figure>
 </p>
 
 </section>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="RBAC管理" />
   <meta name="twitter:description" content="ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T16:38:22.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,7 +189,7 @@
 </p>
 <p data-bai-block="3">ロールは、次の3つで構成されます。</p>
 <ul>
-<li data-bai-block="4">スコープ: ロールが有効な範囲。1つのドメイン、プロジェクト、またはユーザーです。</li>
+<li data-bai-block="4">スコープ: ロールが有効な範囲。1つのドメイン、プロジェクト、またはユーザーです。ドメインは最も大きな単位で、プロジェクトとユーザーを含みます。</li>
 <li data-bai-block="5">権限: フォルダの作成など、その範囲で許可する操作。</li>
 <li data-bai-block="6">ロールを持つユーザー。</li>
 </ul>
@@ -225,145 +225,151 @@
 <td>追加と取り消しができます。<a href="#system-roles-and-assignment-restrictions">プロジェクトの管理者ロール</a>は除きます</td>
 <td>追加と取り消しができます</td>
 </tr>
+<tr data-bai-block="15">
+<td>無効化、削除</td>
+<td>できません</td>
+<td>できます</td>
+</tr>
 </tbody></table>
 <p><a id="create-a-role"></a></p>
-<h2 data-bai-block="15" id="rbac_management-ロールを作成する">ロールを作成する<a class="hash-link" href="#rbac_management-ロールを作成する" aria-label="Direct link to ロールを作成する">#</a></h2>
-<p data-bai-block="16">新しいロールには、権限もユーザーもありません。どちらも、作成した後で追加します。</p>
+<h2 data-bai-block="16" id="rbac_management-ロールを作成する">ロールを作成する<a class="hash-link" href="#rbac_management-ロールを作成する" aria-label="Direct link to ロールを作成する">#</a></h2>
+<p data-bai-block="17">新しいロールには、権限もユーザーもありません。どちらも、作成した後で追加します。</p>
 <ol>
-<li data-bai-block="17"><strong>ロール</strong>タブで、<strong>ロールを作成</strong>をクリックします。</li>
-<li data-bai-block="18"><strong>ロール名</strong>に、ほかのロールと重複しない名前を入力します。必要に応じて<strong>説明</strong>も入力します。</li>
-<li data-bai-block="19">今後スコープに加わる全員にロールを割り当てるには、<strong>自動割り当て</strong>の<strong>有効にする</strong>を選択します。</li>
-<li data-bai-block="20"><strong>スコープタイプ</strong>で、ドメイン、プロジェクト、ユーザーのいずれかを選択します。スコープは後から変更できません。別のスコープが必要な場合は、別のロールを作成します。</li>
-<li data-bai-block="21"><strong>対象</strong>で、プロジェクトまたはユーザーを選択します。ドメインの場合、この項目は表示されず、現在のドメインのロールになります。</li>
-<li data-bai-block="22"><strong>OK</strong>をクリックします。</li>
+<li data-bai-block="18"><strong>ロール</strong>タブで、<strong>ロールを作成</strong>をクリックします。</li>
+<li data-bai-block="19"><strong>ロール名</strong>に、ほかのロールと重複しない名前を入力します。必要に応じて<strong>説明</strong>も入力します。</li>
+<li data-bai-block="20">今後スコープに加わる全員にロールを割り当てるには、<strong>自動割り当て</strong>の<strong>有効にする</strong>を選択します。</li>
+<li data-bai-block="21"><strong>スコープタイプ</strong>で、ドメイン、プロジェクト、ユーザーのいずれかを選択します。ユーザーを選択すると、そのユーザーに属するものにロールが有効になります。ロールを受け取る人のことではありません。スコープは後から変更できません。別のスコープが必要な場合は、別のロールを作成します。</li>
+<li data-bai-block="22"><strong>対象</strong>で、プロジェクトまたはユーザーを選択します。ドメインの場合、この項目は表示されず、現在のドメイン、つまり自分のアカウントが属するドメインのロールになります。</li>
+<li data-bai-block="23"><strong>OK</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.2</figcaption></figure>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.2</figcaption></figure>
 </p>
-<p data-bai-block="24">次に、<a href="#manage-permissions">権限を設定</a>し、<a href="#add-users-to-a-role">ユーザーを追加</a>します。</p>
+<p data-bai-block="25">次に、<a href="#manage-permissions">権限を設定</a>し、<a href="#add-users-to-a-role">ユーザーを追加</a>します。</p>
 <p><a id="manage-permissions"></a>
 <a id="view-role-scopes"></a></p>
-<h2 data-bai-block="25" id="rbac_management-ロールの権限を設定する">ロールの権限を設定する<a class="hash-link" href="#rbac_management-ロールの権限を設定する" aria-label="Direct link to ロールの権限を設定する">#</a></h2>
+<h2 data-bai-block="26" id="rbac_management-ロールの権限を設定する">ロールの権限を設定する<a class="hash-link" href="#rbac_management-ロールの権限を設定する" aria-label="Direct link to ロールの権限を設定する">#</a></h2>
 <ol>
-<li data-bai-block="26"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
-<li data-bai-block="27"><strong>権限</strong>タブで、ロールに許可する操作を選択します。1つの行が、1種類の対象を表します。<strong>読み取り</strong>を選択すると、見ることができます。<strong>書き込み</strong>の下のチェックボックスでは、作成、変更、削除を許可します。</li>
-<li data-bai-block="28"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="27"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
+<li data-bai-block="28"><strong>権限</strong>タブで、ロールに許可する操作を選択します。1つの行が、1種類の対象を表します。<strong>読み取り</strong>の下のチェックボックスは閲覧を、<strong>書き込み</strong>の下のチェックボックスは作成、変更、削除を許可します。どのチェックボックスも、ほかの操作の許可を含みません。変更するものを見る必要がある場合は、<strong>読み取り</strong>も選択します。</li>
+<li data-bai-block="29"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.3</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.3</figcaption></figure>
 </p>
-<p data-bai-block="30">権限は、ロールのスコープの中でだけ有効です。選択できないチェックボックスは、その種類の対象では使えない操作です。</p>
-<p data-bai-block="31">システムロールの場合、このタブは見るだけです。もとになったプリセットを開くには、<strong>プリセットを確認</strong>をクリックします。</p>
+<p data-bai-block="31">権限は、ロールのスコープの中でだけ有効です。選択できないチェックボックスは、その種類の対象では使えない操作です。</p>
+<p data-bai-block="32">システムロールの場合、このタブは見るだけです。もとになったプリセットを開くには、<strong>プリセットを確認</strong>をクリックします。</p>
 <p><a id="permission-examples"></a></p>
-<h3 data-bai-block="32" id="rbac_management-設定の例">設定の例<a class="hash-link" href="#rbac_management-設定の例" aria-label="Direct link to 設定の例">#</a></h3>
+<h3 data-bai-block="33" id="rbac_management-設定の例">設定の例<a class="hash-link" href="#rbac_management-設定の例" aria-label="Direct link to 設定の例">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="33">
+<tr data-bai-block="34">
 <th>目的</th>
 <th>ロールのスコープ</th>
 <th>行</th>
 <th>チェックボックス</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="34">
+<tbody><tr data-bai-block="35">
 <td>1つのプロジェクトでストレージフォルダを作成する</td>
 <td>プロジェクト</td>
 <td><strong>フォルダ</strong></td>
-<td><strong>作成</strong></td>
+<td><strong>読み取り</strong>、<strong>作成</strong></td>
 </tr>
-<tr data-bai-block="35">
+<tr data-bai-block="36">
 <td>ドメインのすべてのセッションを見る</td>
 <td>ドメイン</td>
 <td><strong>セッション</strong></td>
 <td><strong>読み取り</strong></td>
 </tr>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <td>ドメインのデプロイを管理する</td>
 <td>ドメイン</td>
 <td><strong>デプロイ</strong></td>
-<td><strong>作成</strong>、<strong>読み取り</strong>、<strong>更新</strong></td>
+<td><strong>読み取り</strong>、<strong>作成</strong>、<strong>更新</strong></td>
 </tr>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <td>ドメインのコンテナイメージを削除する</td>
 <td>ドメイン</td>
 <td><strong>イメージ</strong></td>
-<td><strong>削除</strong></td>
+<td><strong>読み取り</strong>、<strong>削除</strong></td>
 </tr>
 </tbody></table>
 <p><a id="manage-user-assignments"></a></p>
-<h2 data-bai-block="38" id="rbac_management-ユーザーにロールを割り当てる">ユーザーにロールを割り当てる<a class="hash-link" href="#rbac_management-ユーザーにロールを割り当てる" aria-label="Direct link to ユーザーにロールを割り当てる">#</a></h2>
+<h2 data-bai-block="39" id="rbac_management-ユーザーにロールを割り当てる">ユーザーにロールを割り当てる<a class="hash-link" href="#rbac_management-ユーザーにロールを割り当てる" aria-label="Direct link to ユーザーにロールを割り当てる">#</a></h2>
 <p><a id="add-users-to-a-role"></a></p>
-<h3 data-bai-block="39" id="rbac_management-ユーザーを追加する">ユーザーを追加する<a class="hash-link" href="#rbac_management-ユーザーを追加する" aria-label="Direct link to ユーザーを追加する">#</a></h3>
+<h3 data-bai-block="40" id="rbac_management-ユーザーを追加する">ユーザーを追加する<a class="hash-link" href="#rbac_management-ユーザーを追加する" aria-label="Direct link to ユーザーを追加する">#</a></h3>
 <ol>
-<li data-bai-block="40"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
-<li data-bai-block="41"><strong>ロール割り当て</strong>タブで、<strong>ユーザーを追加</strong>をクリックします。</li>
-<li data-bai-block="42">ユーザーを検索し、選択します。</li>
-<li data-bai-block="43"><strong>割り当て</strong>をクリックします。</li>
+<li data-bai-block="41"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
+<li data-bai-block="42"><strong>ロール割り当て</strong>タブで、<strong>ユーザーを追加</strong>をクリックします。</li>
+<li data-bai-block="43">ユーザーを検索し、選択します。</li>
+<li data-bai-block="44"><strong>割り当て</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.4</figcaption></figure>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.4</figcaption></figure>
 </p>
-<p data-bai-block="45">すでにロールを持っているユーザーは、対象から除かれます。追加できなかったユーザーがいる場合は、理由と一緒に一覧で表示されます。選択されたまま残るので、もう一度<strong>割り当て</strong>をクリックできます。</p>
+<p data-bai-block="46">すでにロールを持っているユーザーは、対象から除かれます。追加できなかったユーザーがいる場合は、理由と一緒に一覧で表示されます。選択されたまま残るので、もう一度<strong>割り当て</strong>をクリックできます。</p>
+<p data-bai-block="47">ロールはすぐに有効になります。メニューやボタンがまだ表示されない場合は、そのユーザーがページを再読み込みします。プロジェクトのロールを割り当てると、ユーザーはプロジェクトのメンバーにもなります。そのため、追加できるのはプロジェクトのドメインのユーザーだけです。</p>
 <p><a id="revoke-users-from-a-role"></a></p>
-<h3 data-bai-block="46" id="rbac_management-ロールを取り消す">ロールを取り消す<a class="hash-link" href="#rbac_management-ロールを取り消す" aria-label="Direct link to ロールを取り消す">#</a></h3>
+<h3 data-bai-block="48" id="rbac_management-ロールを取り消す">ロールを取り消す<a class="hash-link" href="#rbac_management-ロールを取り消す" aria-label="Direct link to ロールを取り消す">#</a></h3>
 <ol>
-<li data-bai-block="47"><strong>ロール割り当て</strong>タブで、ユーザーの横のゴミ箱アイコンをクリックします。複数の場合は、ユーザーを選択し、表の上のゴミ箱アイコンをクリックします。</li>
-<li data-bai-block="48">名前を確認し、<strong>ロールからユーザーを外す</strong>をクリックします。</li>
+<li data-bai-block="49"><strong>ロール割り当て</strong>タブで、ユーザーの横のゴミ箱アイコンをクリックします。複数の場合は、ユーザーを選択し、表の上のゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="50">名前を確認し、<strong>ロールからユーザーを外す</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>図 52.5</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>図 52.5</figcaption></figure>
 </p>
-<p data-bai-block="50">ロールそのものと、ほかのユーザーの割り当ては変わりません。</p>
+<p data-bai-block="52">ユーザーは、このロールの権限をすぐに失います。ロールそのものと、ほかのユーザーの割り当ては変わりません。プロジェクトからも外すには、<a href="./admin_users.html#create-and-update-users">ユーザー</a>の<strong>プロジェクト</strong>を変更します。</p>
 <p><a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a></p>
-<h3 data-bai-block="51" id="rbac_management-プロジェクトの管理者ロール">プロジェクトの管理者ロール<a class="hash-link" href="#rbac_management-プロジェクトの管理者ロール" aria-label="Direct link to プロジェクトの管理者ロール">#</a></h3>
-<p data-bai-block="52">プロジェクトの管理者ロールはシステムロールです。誰が持っているかはここで確認できますが、ユーザーの追加や取り消しはできません。<strong>プロジェクト</strong>ページの<a href="./project_admin.html#set-project-admin">プロジェクト管理者を設定</a>を使います。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 52.6</figcaption></figure>
+<h3 data-bai-block="53" id="rbac_management-プロジェクトの管理者ロール">プロジェクトの管理者ロール<a class="hash-link" href="#rbac_management-プロジェクトの管理者ロール" aria-label="Direct link to プロジェクトの管理者ロール">#</a></h3>
+<p data-bai-block="54">プロジェクトの管理者ロールはシステムロールです。誰が持っているかはここで確認できますが、ユーザーの追加や取り消しはできません。<strong>プロジェクト</strong>ページの<a href="./project_admin.html#set-project-admin">プロジェクト管理者を設定</a>を使います。</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 52.6</figcaption></figure>
 </p>
 <p><a id="edit-a-role"></a></p>
-<h2 data-bai-block="54" id="rbac_management-ロールを編集する">ロールを編集する<a class="hash-link" href="#rbac_management-ロールを編集する" aria-label="Direct link to ロールを編集する">#</a></h2>
-<p data-bai-block="55">カスタムロールでは、名前、説明、<strong>自動割り当て</strong>を変更できます。</p>
+<h2 data-bai-block="56" id="rbac_management-ロールを編集する">ロールを編集する<a class="hash-link" href="#rbac_management-ロールを編集する" aria-label="Direct link to ロールを編集する">#</a></h2>
+<p data-bai-block="57">カスタムロールでは、名前、説明、<strong>自動割り当て</strong>を変更できます。</p>
 <ol>
-<li data-bai-block="56"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
-<li data-bai-block="57">上部の鉛筆アイコン、<strong>ロールを編集</strong>をクリックします。</li>
-<li data-bai-block="58">項目を変更し、<strong>OK</strong>をクリックします。</li>
+<li data-bai-block="58"><strong>ロール</strong>タブで、ロールの名前をクリックします。</li>
+<li data-bai-block="59">上部の鉛筆アイコン、<strong>ロールを編集</strong>をクリックします。</li>
+<li data-bai-block="60">項目を変更し、<strong>OK</strong>をクリックします。</li>
 </ol>
 <p><a id="deactivate-activate-purge-role"></a></p>
-<h2 data-bai-block="59" id="rbac_management-ロールを無効化する削除する">ロールを無効化する、削除する<a class="hash-link" href="#rbac_management-ロールを無効化する削除する" aria-label="Direct link to ロールを無効化する、削除する">#</a></h2>
-<p data-bai-block="60">ロールを使えないようにするには、その行の<strong>無効化</strong>をクリックし、確定します。ロールは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>有効化</strong>をクリックすると、元に戻ります。</p>
-<p data-bai-block="61">削除できるのは、非アクティブなロールだけです。</p>
+<h2 data-bai-block="61" id="rbac_management-ロールを無効化する削除する">ロールを無効化する、削除する<a class="hash-link" href="#rbac_management-ロールを無効化する削除する" aria-label="Direct link to ロールを無効化する、削除する">#</a></h2>
+<p data-bai-block="62">ロールを使えないようにするには、その行の<strong>無効化</strong>をクリックし、確定します。ロールを持つユーザーはその権限をすぐに失い、ロールは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>有効化</strong>をクリックすると、ユーザーと権限もそのままで元に戻ります。システムロールは、無効化も削除もできません。</p>
+<p data-bai-block="63">削除できるのは、非アクティブなロールだけです。</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="62" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="64" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="63">完全に削除したロールは復元できません。</p>
+<p data-bai-block="65">完全に削除したロールは復元できません。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="64"><strong>ロール</strong>タブで、<strong>非アクティブ</strong>を選択します。</li>
-<li data-bai-block="65">ロールの行で、<strong>ロールを完全に削除</strong>をクリックします。</li>
-<li data-bai-block="66">ロールの名前を入力し、確定します。</li>
+<li data-bai-block="66"><strong>ロール</strong>タブで、<strong>非アクティブ</strong>を選択します。</li>
+<li data-bai-block="67">ロールの行で、<strong>ロールを完全に削除</strong>をクリックします。</li>
+<li data-bai-block="68">ロールの名前を入力し、確定します。</li>
 </ol>
 <p><a id="role-presets"></a></p>
-<h2 data-bai-block="67" id="rbac_management-システムロールの権限を変更する">システムロールの権限を変更する<a class="hash-link" href="#rbac_management-システムロールの権限を変更する" aria-label="Direct link to システムロールの権限を変更する">#</a></h2>
-<p data-bai-block="68"><strong>プリセット</strong>タブには、Backend.AIがシステムロールを作成するときのもとになるプリセットが表示されます。権限は変更できますが、ここでプリセットを作成したり、削除したりすることはできません。</p>
+<h2 data-bai-block="69" id="rbac_management-システムロールの権限を変更する">システムロールの権限を変更する<a class="hash-link" href="#rbac_management-システムロールの権限を変更する" aria-label="Direct link to システムロールの権限を変更する">#</a></h2>
+<p data-bai-block="70"><strong>プリセット</strong>タブには、Backend.AIがシステムロールを作成するときのもとになるプリセットが表示されます。権限は変更できますが、ここでプリセットを作成したり、削除したりすることはできません。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="71" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="70">変更は、そのプリセットから作成されたすべてのシステムロールに適用されます。</p>
+<p data-bai-block="72">変更は、そのプリセットから作成されたすべてのシステムロールに適用されます。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="71"><strong>プリセット</strong>タブで、プリセットの名前をクリックします。</li>
-<li data-bai-block="72">チェックボックスを選択または解除します。</li>
-<li data-bai-block="73"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="73"><strong>プリセット</strong>タブで、プリセットの名前をクリックします。</li>
+<li data-bai-block="74">チェックボックスを選択または解除します。</li>
+<li data-bai-block="75"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="74" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.7</figcaption></figure>
+<p><figure data-bai-block="76" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.7</figcaption></figure>
 </p>
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>
-<h2 data-bai-block="75" id="rbac_management-ロールを探す">ロールを探す<a class="hash-link" href="#rbac_management-ロールを探す" aria-label="Direct link to ロールを探す">#</a></h2>
-<p data-bai-block="76"><strong>ロール</strong>タブには、アクティブなロールが表示されます。それ以外のロールを見るには、<strong>非アクティブ</strong>を選択します。一覧は、<strong>ロール名</strong>（名前の一部だけでもかまいません）、<strong>ソース</strong>、<strong>スコープタイプ</strong>で絞り込めます。<strong>割り当てられたユーザー</strong>では特定のユーザーが持つロールを、<strong>スコープID</strong>では特定の1つのドメイン、プロジェクト、ユーザーを対象とするロールを探せます。</p>
-<p data-bai-block="77">システムロールの場合、<strong>ロールプリセット</strong>列に、もとになったプリセットが表示されます。ロールの詳細、権限、ユーザーを見るには、名前をクリックします。</p>
+<h2 data-bai-block="77" id="rbac_management-ロールを探す">ロールを探す<a class="hash-link" href="#rbac_management-ロールを探す" aria-label="Direct link to ロールを探す">#</a></h2>
+<p data-bai-block="78"><strong>ロール</strong>タブには、アクティブなロールが表示されます。それ以外のロールを見るには、<strong>非アクティブ</strong>を選択します。一覧は、<strong>ロール名</strong>（名前の一部だけでもかまいません）、<strong>ソース</strong>、<strong>スコープタイプ</strong>で絞り込めます。<strong>割り当てられたユーザー</strong>では特定のユーザーが持つロールを、<strong>スコープID</strong>では特定の1つのドメイン、プロジェクト、ユーザーを対象とするロールを探せます。</p>
+<p data-bai-block="79">システムロールの場合、<strong>ロールプリセット</strong>列に、もとになったプリセットが表示されます。ロールの詳細、権限、ユーザーを見るには、名前をクリックします。</p>
 
 </section>
     <div class="page-footer">
