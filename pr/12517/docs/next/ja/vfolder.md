@@ -169,4 +169,4 @@ navTitle: データ
 
 ![=520px](images/vfolder_delete_dialog.webp)
 
-フォルダが使われている間は、削除できません。[セッションを終了する](session_page.md#delete_session)、[デプロイを削除する](#terminating-a-deployment)、モデルカードの削除を管理者に依頼する、のうち当てはまる対処をしてから、もう一度削除してください。削除が始まると、**復元する**と**削除**は無効になります。
+フォルダが使われている間は、削除できません。[セッションを終了する](session_page.md#delete_session)、[デプロイを削除する](deployment_manage.md#deployment-detail-page)、モデルカードの削除を管理者に依頼する、のうち当てはまる対処をしてから、もう一度削除してください。削除が始まると、**復元する**と**削除**は無効になります。
