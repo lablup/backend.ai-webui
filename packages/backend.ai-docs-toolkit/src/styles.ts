@@ -272,9 +272,13 @@ body {
   justify-content: flex-end;
   min-height: 200px;
   padding: 40px 0 32px 0;
-  margin-bottom: 24px;
   border-bottom: 1px solid ${theme.borderColor};
   /* No page-break-after: content flows directly below the title */
+}
+
+/* An element, not a margin: the first block's own top margin adds to it */
+.chapter-title-gap {
+  height: 24px;
 }
 
 .chapter-number {
@@ -292,6 +296,8 @@ body {
   color: ${theme.textPrimary};
   line-height: 1.2;
   margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .chapter-title-divider {
@@ -308,18 +314,6 @@ h1 {
   margin-bottom: 20px;
   padding-bottom: 8px;
   border-bottom: 2px solid ${theme.brandColor};
-}
-
-/* H1 already displayed on the chapter title page — hidden in content area
-   but kept in DOM for PDF named destinations */
-h1.chapter-h1-hidden {
-  font-size: 0;
-  line-height: 0;
-  height: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
-  overflow: hidden;
 }
 
 h2 {
