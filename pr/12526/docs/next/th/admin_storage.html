@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ที่เก็บข้อมูล" />
   <meta name="twitter:description" content="โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ที่เก็บข้อมูล","inLanguage":"th","description":"โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/th/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ที่เก็บข้อมูล","inLanguage":"th","description":"โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด","dateModified":"2026-12-28T18:13:50.000Z","url":"https://webui.docs.backend.ai/next/th/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c037018)">v26.11.0-alpha.0 (c037018)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6eeb8ff)">v26.11.0-alpha.0 (6eeb8ff)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,7 +243,7 @@
 <p data-bai-block="17">หากเปิด <strong>เมานต์</strong> แต่ปิด <strong>ดาวน์โหลด</strong> หรือ <strong>อัปโหลด</strong> ผู้ใช้จะอ่านและแก้ไขไฟล์ในเซสชันได้ แต่ถ่ายโอนไฟล์ในทิศทางที่ปิดไว้ไม่ได้ กล่องโต้ตอบจะขอให้ยืนยันก่อน</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-กำหนดสทธของโฟลเดอรโปรเจกต">กำหนดสิทธิ์ของโฟลเดอร์โปรเจกต์<a class="hash-link" href="#admin_storage-กำหนดสทธของโฟลเดอรโปรเจกต" aria-label="Direct link to กำหนดสิทธิ์ของโฟลเดอร์โปรเจกต์">#</a></h2>
-<p data-bai-block="19">ในโฟลเดอร์ของโปรเจกต์ ผู้ใช้มีสิทธิ์ทุกข้อที่ได้จากโดเมน โปรเจกต์ หรือ<a href="./admin_resource_policies.html#keypair-resource-policy">นโยบายทรัพยากรคีย์แพร์</a>ของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a> หากต้องการยกเลิกสิทธิ์ใด ต้องนำออกจากทั้งสามที่ สิทธิ์ของโดเมนและโปรเจกต์มีผลกับโฟลเดอร์ของผู้ใช้เองด้วย</p>
+<p data-bai-block="19">สิทธิ์ในโฟลเดอร์ของโปรเจกต์มาจากโดเมน โปรเจกต์ และ<a href="./admin_resource_policies.html#keypair-resource-policy">นโยบายทรัพยากรคีย์แพร์</a>ของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a>ของผู้ใช้ หากต้องการยกเลิกสิทธิ์ใด ต้องนำออกจากทุกที่ที่ให้สิทธิ์นั้น คือโดเมน โปรเจกต์ที่ผู้ใช้เป็นสมาชิก และนโยบายทรัพยากรคีย์แพร์ ส่วนสิทธิ์ <strong>สร้าง</strong> ต่างออกไป โดยดูเฉพาะโดเมนและโปรเจกต์ที่จะสร้างโฟลเดอร์ สิทธิ์ของโดเมนและโปรเจกต์มีผลกับโฟลเดอร์ของผู้ใช้เองด้วย</p>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>รูปที่ 47.2</figcaption></figure>
 </p>
 <ol>
@@ -270,7 +270,7 @@
 <li data-bai-block="32">โดเมนของผู้ใช้</li>
 <li data-bai-block="33">โปรเจกต์ที่ผู้ใช้เป็นสมาชิก</li>
 </ul>
-<p data-bai-block="34">แท็บนี้ใช้เปลี่ยนนโยบายทรัพยากรคีย์แพร์ หากต้องการยกเลิกสิทธิ์ใด ให้นำออกจากทั้งสามที่ ส่วนสิทธิ์ของโดเมนและโปรเจกต์เปลี่ยนได้ในแท็บ <strong>สิทธิ์โฟลเดอร์โครงการ</strong> ซึ่งมีผลกับโฟลเดอร์ของโปรเจกต์ด้วย</p>
+<p data-bai-block="34">แท็บนี้ใช้เปลี่ยนนโยบายทรัพยากรคีย์แพร์ หากต้องการยกเลิกสิทธิ์ใด ให้นำออกจากทุกที่ที่ให้สิทธิ์นั้น ส่วนสิทธิ์ของโดเมนและโปรเจกต์เปลี่ยนได้ในแท็บ <strong>สิทธิ์โฟลเดอร์โครงการ</strong> ซึ่งมีผลกับโฟลเดอร์ของโปรเจกต์ด้วย</p>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>รูปที่ 47.3</figcaption></figure>
 </p>
 <ol>
@@ -283,8 +283,8 @@
 <p data-bai-block="41">การเปลี่ยนแปลงมีผลกับทุกคนที่ใช้นโยบายนั้น รวมถึงในโฟลเดอร์ของโปรเจกต์ด้วย หากต้องการเปลี่ยนเฉพาะคนเดียว ให้<a href="./admin_resource_policies.html#create-a-resource-policy">สร้างอีกนโยบาย</a>แล้วกำหนดให้ access key หลักของคนนั้น</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-จำกดพนทของผใชหรอโปรเจกต">จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์<a class="hash-link" href="#admin_storage-จำกดพนทของผใชหรอโปรเจกต" aria-label="Direct link to จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์">#</a></h2>
-<p data-bai-block="43">โควตาใช้ได้เฉพาะกับที่เก็บข้อมูลที่รองรับ เช่น XFS, CephFS, NetApp หรือ Pure Storage สำหรับโฮสต์อื่น แท็บ <strong>ความจุ</strong> จะแจ้งว่าไม่รองรับโควตา</p>
-<p data-bai-block="44">ผู้ใช้หรือโปรเจกต์ที่ไม่มีโควตาของตัวเองจะใช้ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของ<a href="./admin_resource_policies.html#user-resource-policy">นโยบายผู้ใช้</a>หรือ<a href="./admin_resource_policies.html#project-resource-policy">นโยบายโปรเจกต์</a> ขีดจำกัดนั้นนับทุกโฟลเดอร์รวมกัน และไม่มีผลเช่นกันบนที่เก็บข้อมูลที่ไม่รองรับโควตา</p>
+<p data-bai-block="43">โควตาใช้ได้เฉพาะกับที่เก็บข้อมูลที่รองรับ เช่น XFS, CephFS, NetApp หรือ VAST สำหรับโฮสต์อื่น แท็บ <strong>ความจุ</strong> จะแจ้งว่าไม่รองรับโควตา</p>
+<p data-bai-block="44">เมื่อสร้างโฟลเดอร์แรกของผู้ใช้หรือโปรเจกต์บนโฮสต์ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของ<a href="./admin_resource_policies.html#user-resource-policy">นโยบายผู้ใช้</a>หรือ<a href="./admin_resource_policies.html#project-resource-policy">นโยบายโปรเจกต์</a>จะเป็นขีดจำกัดบนโฮสต์นั้น ขีดจำกัดนี้นับทุกโฟลเดอร์รวมกัน หากเปลี่ยนนโยบายภายหลัง ขีดจำกัดนี้จะไม่เปลี่ยนตาม ให้กำหนดโควตาที่นี่แทน ที่เก็บข้อมูลที่ไม่รองรับโควตาจะไม่มีขีดจำกัด</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-กำหนดโควตา">กำหนดโควตา<a class="hash-link" href="#admin_storage-กำหนดโควตา" aria-label="Direct link to กำหนดโควตา">#</a></h3>
@@ -304,7 +304,7 @@
 <li data-bai-block="54">ในแท็บ <strong>ความจุ</strong> เลือกผู้ใช้หรือโปรเจกต์</li>
 <li data-bai-block="55">คลิก <strong>ยกเลิกการตั้งค่า</strong> ข้างรหัสขอบเขตโควตาแล้วยืนยัน</li>
 </ol>
-<p data-bai-block="56">ระบบจะกลับไปใช้ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของนโยบาย</p>
+<p data-bai-block="56">จากนั้นผู้ใช้หรือโปรเจกต์จะไม่มีขีดจำกัดบนโฮสต์นี้ ระบบจะไม่กลับไปใช้ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของนโยบาย หากต้องการขีดจำกัด ให้กำหนดโควตาใหม่ ที่เก็บข้อมูลบางชนิด เช่น XFS และ NetApp ยกเลิกโควตาไม่ได้ และเมื่อคลิก <strong>ยกเลิกการตั้งค่า</strong> จะแสดงข้อผิดพลาด ในกรณีนี้ให้เพิ่ม <strong>ขีดจำกัดแบบเข้มงวด</strong> แทน</p>
 <p><a id="admin-storage-folders"></a></p>
 <h2 data-bai-block="57" id="admin_storage-จดการโฟลเดอรของผใชและโปรเจกตทงหมด">จัดการโฟลเดอร์ของผู้ใช้และโปรเจกต์ทั้งหมด<a class="hash-link" href="#admin_storage-จดการโฟลเดอรของผใชและโปรเจกตทงหมด" aria-label="Direct link to จัดการโฟลเดอร์ของผู้ใช้และโปรเจกต์ทั้งหมด">#</a></h2>
 <p data-bai-block="58"><strong>ข้อมูล</strong> ในกลุ่ม <strong>การดำเนินงาน</strong> ของคอนโซลผู้ดูแลระบบแสดงโฟลเดอร์จัดเก็บทั้งหมดของคลัสเตอร์ ส่วนหน้า <strong>ข้อมูล</strong> ของคอนโซลผู้ใช้แสดงเฉพาะโฟลเดอร์ที่คุณใช้ได้เอง</p>

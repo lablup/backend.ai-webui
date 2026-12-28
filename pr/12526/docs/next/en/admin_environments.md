@@ -127,7 +127,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 | **Registry Type** | `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr` or `ecr-public`. Use `harbor2` for Harbor 2 or later, and `docker` for a registry that has no type of its own here. |
 | **Project Name** | The project or namespace in the registry. Required. For several projects, add the registry once for each. |
 | **SSL Verification** | Whether Backend.AI checks the certificate of the registry. Keep it on. Turn it off only for a registry with a self-signed certificate on a network you trust, because the connection can then be intercepted. |
-| **Allowed Projects** | The projects that can use the registry. Only active projects of your current domain are listed. A project must also be on this list before the registry can store the images that its members commit. |
+| **Allowed Projects** | The projects whose members can choose the images. Registries that came with the installation, such as `cr.backend.ai`, are open to every project, whatever you choose here. Only active projects of your current domain are listed. A project must also be on this list before the registry can store the images that its members commit. |
 | **Extra Information** | More settings as JSON. GitLab needs them: see [Connect a GitLab registry](#gitlab-container-registry-configuration). |
 
 <a id="gitlab-container-registry-configuration"></a>

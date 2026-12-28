@@ -15,7 +15,7 @@ There are three kinds of policy, one on each tab.
 | Tab | Assigned to | Limits |
 |---|---|---|
 | **Keypair Resource Policy** | A keypair | Resources, sessions and storage hosts |
-| **User Resource Policy** | A user, however many keypairs they have | Folders, logins, sessions of a deployment and customized images |
+| **User Resource Policy** | A user, however many keypairs they have | Folders, logins, sessions of a model service and customized images |
 | **Project Resource Policy** | A project | Folders and networks of the project |
 
 ![](images/resource_policy_page.webp)
@@ -34,7 +34,7 @@ In the lists, `∞` means that there is no limit.
 
 A new policy limits nobody until you assign it. A new user normally starts with the policies named `default`, so changing those affects many people.
 
-- **Keypair**: on the **Users** page, open the **Credentials** tab, click **Edit** next to the keypair and choose the policy in **Resource Policy**. Limits on resources count only in the policy of the user's [main access key](admin_users.md#create-and-update-users).
+- **Keypair**: on the **Users** page, open the **Credentials** tab, click **Edit** next to the keypair and choose the policy in **Resource Policy**. In the WebUI, only the policy of the user's [main access key](admin_users.md#create-and-update-users) counts.
 - **User**: choose the policy when you [edit the user](admin_users.md#create-and-update-users).
 - **Project**: choose the policy when you [edit the project](admin_projects.md#manage-projects).
 
@@ -46,7 +46,7 @@ A new policy limits nobody until you assign it. A new user normally starts with 
 2. Change the limits.
 3. Click **Save**.
 
-The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them. A shorter **Session Lifetime (s)** or **Idle timeout (s)** also applies to running sessions and can end them.
+The change applies to every keypair, user or project that has the policy. **Max Folder Size** is an exception: it is used only when the first folder of a user or project is created on a storage host. After that, [set a quota](admin_storage.md#set-user-quota). To change the limits of only some of them, create another policy and assign it to them. A shorter **Session Lifetime (s)** or **Idle timeout (s)** also applies to running sessions and can end them.
 
 <a id="delete-a-resource-policy"></a>
 
@@ -85,10 +85,10 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)**, **Ma
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
-| **Concurrent Sessions** | How many sessions the keypair can have at the same time. |
+| **Concurrent Sessions** | How many sessions the user can have at the same time, with all keypairs together. |
 | **Idle timeout (s)** | A session ends when nothing has been connected to its apps for this many seconds, even if a program is running. Batch sessions are not checked. See [idle checks](session_idle_checks.md#idleness-checks). |
-| **Max Concurrent SFTP Sessions** | How many SFTP sessions the keypair can have at the same time. |
-| **Allowed hosts** | The storage hosts that the keypair can use. In the table, this is the column **Storage Nodes**. |
+| **Max Concurrent SFTP Sessions** | How many SFTP sessions the user can have at the same time, with all keypairs together. |
+| **Allowed hosts** | The storage hosts that the user can use. In the table, this is the column **Storage Nodes**. |
 
 Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect, so set the one for fGPU. The resources of an [agent](admin_resources.md#manage-agent-nodes) show which kind it has.
 
@@ -105,9 +105,9 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the user can create. 0 means no limit. |
-| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. A [quota set for the user](admin_storage.md#set-user-quota) on a storage host replaces this value. |
+| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the user's first folder is created on a storage host. After that, [set a quota](admin_storage.md#set-user-quota). |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
-| **Max Session Count Per Model Session** | How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler. |
+| **Max Session Count Per Model Session** | How many sessions (replicas) one model service of the user can have, when it is created in the earlier way, through the model service API. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](my_environments.md#my-environments) the user can create. |
 
 The first three have an **Unlimited** checkbox. The last two always need a number.
@@ -123,5 +123,5 @@ The limits count for the project as a whole, not for each member. All of them ha
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the project can have. 0 means no limit. |
-| **Max Folder Size** | How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. A [quota set for the project](admin_storage.md#set-project-quota) on a storage host replaces this value. |
+| **Max Folder Size** | How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the project's first folder is created on a storage host. After that, [set a quota](admin_storage.md#set-project-quota). |
 | **Max Network Count** | How many networks the project can have. With 0, no network can be created. |

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resource Policies" />
   <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T18:13:50.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c037018)">v26.11.0-alpha.0 (c037018)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6eeb8ff)">v26.11.0-alpha.0 (6eeb8ff)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>User Resource Policy</strong></td>
 <td>A user, however many keypairs they have</td>
-<td>Folders, logins, sessions of a deployment and customized images</td>
+<td>Folders, logins, sessions of a model service and customized images</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>Project Resource Policy</strong></td>
@@ -224,7 +224,7 @@
 </ol>
 <p data-bai-block="16">A new policy limits nobody until you assign it. A new user normally starts with the policies named <code>default</code>, so changing those affects many people.</p>
 <ul>
-<li data-bai-block="17"><strong>Keypair</strong>: on the <strong>Users</strong> page, open the <strong>Credentials</strong> tab, click <strong>Edit</strong> next to the keypair and choose the policy in <strong>Resource Policy</strong>. Limits on resources count only in the policy of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a>.</li>
+<li data-bai-block="17"><strong>Keypair</strong>: on the <strong>Users</strong> page, open the <strong>Credentials</strong> tab, click <strong>Edit</strong> next to the keypair and choose the policy in <strong>Resource Policy</strong>. In the WebUI, only the policy of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a> counts.</li>
 <li data-bai-block="18"><strong>User</strong>: choose the policy when you <a href="./admin_users.html#create-and-update-users">edit the user</a>.</li>
 <li data-bai-block="19"><strong>Project</strong>: choose the policy when you <a href="./admin_projects.html#manage-projects">edit the project</a>.</li>
 </ul>
@@ -235,7 +235,7 @@
 <li data-bai-block="22">Change the limits.</li>
 <li data-bai-block="23">Click <strong>Save</strong>.</li>
 </ol>
-<p data-bai-block="24">The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them. A shorter <strong>Session Lifetime (s)</strong> or <strong>Idle timeout (s)</strong> also applies to running sessions and can end them.</p>
+<p data-bai-block="24">The change applies to every keypair, user or project that has the policy. <strong>Max Folder Size</strong> is an exception: it is used only when the first folder of a user or project is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>. To change the limits of only some of them, create another policy and assign it to them. A shorter <strong>Session Lifetime (s)</strong> or <strong>Idle timeout (s)</strong> also applies to running sessions and can end them.</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-delete-a-policy">Delete a policy<a class="hash-link" href="#admin_resource_policies-delete-a-policy" aria-label="Direct link to Delete a policy">#</a></h2>
 <p data-bai-block="26">A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first. To find the keypairs, filter the <strong>Credentials</strong> tab by <strong>Resource Policy</strong>.</p>
@@ -290,7 +290,7 @@
 </tr>
 <tr data-bai-block="44">
 <td><strong>Concurrent Sessions</strong></td>
-<td>How many sessions the keypair can have at the same time.</td>
+<td>How many sessions the user can have at the same time, with all keypairs together.</td>
 </tr>
 <tr data-bai-block="45">
 <td><strong>Idle timeout (s)</strong></td>
@@ -298,11 +298,11 @@
 </tr>
 <tr data-bai-block="46">
 <td><strong>Max Concurrent SFTP Sessions</strong></td>
-<td>How many SFTP sessions the keypair can have at the same time.</td>
+<td>How many SFTP sessions the user can have at the same time, with all keypairs together.</td>
 </tr>
 <tr data-bai-block="47">
 <td><strong>Allowed hosts</strong></td>
-<td>The storage hosts that the keypair can use. In the table, this is the column <strong>Storage Nodes</strong>.</td>
+<td>The storage hosts that the user can use. In the table, this is the column <strong>Storage Nodes</strong>.</td>
 </tr>
 </tbody></table>
 <p data-bai-block="48">Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect, so set the one for fGPU. The resources of an <a href="./admin_resources.html#manage-agent-nodes">agent</a> show which kind it has.</p>
@@ -325,7 +325,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. A <a href="./admin_storage.html#set-user-quota">quota set for the user</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the user&#39;s first folder is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Max Concurrent Logins</strong></td>
@@ -333,7 +333,7 @@
 </tr>
 <tr data-bai-block="57">
 <td><strong>Max Session Count Per Model Session</strong></td>
-<td>How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler.</td>
+<td>How many sessions (replicas) one model service of the user can have, when it is created in the earlier way, through the model service API. A high value can overload the scheduler.</td>
 </tr>
 <tr data-bai-block="58">
 <td><strong>Max Customized Image Count</strong></td>
@@ -359,7 +359,7 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. A <a href="./admin_storage.html#set-project-quota">quota set for the project</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the project&#39;s first folder is created on a storage host. After that, <a href="./admin_storage.html#set-project-quota">set a quota</a>.</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>Max Network Count</strong></td>
