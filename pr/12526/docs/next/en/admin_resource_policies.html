@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resource Policies" />
   <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>User Resource Policy</strong></td>
 <td>A user, however many keypairs they have</td>
-<td>Logins, sessions of a model service, customized images, and folders created through the API without naming a project</td>
+<td>Logins, sessions of a model service, customized images, and folders created without naming a project</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>Project Resource Policy</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>Max Folder Count</strong></td>
-<td>How many folders the user can create through the API without naming a project. 0 means no limit. Folders created in <strong>My Project</strong> count toward the <a href="#project-resource-policy">project resource policy</a> of the user&#39;s personal project.</td>
+<td>How many folders the user can create by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. 0 means no limit. Folders created in <strong>My Project</strong> on the <strong>Data</strong> page are limited by the <a href="#project-resource-policy">project resource policy</a> of the user&#39;s personal project. That limit counts all folders in <strong>My Project</strong>.</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage the folders created through the API without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>.</td>
+<td>How much storage the folders created without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Max Concurrent Logins</strong></td>

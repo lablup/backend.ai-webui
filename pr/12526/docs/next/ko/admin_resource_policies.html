@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="자원 정책" />
   <meta name="twitter:description" content="자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>사용자 자원 정책</strong></td>
 <td>사용자(키페어가 몇 개든 하나)</td>
-<td>로그인, 모델 서비스의 세션, 사용자 정의 이미지, API에서 프로젝트를 지정하지 않고 만든 폴더</td>
+<td>로그인, 모델 서비스의 세션, 사용자 정의 이미지, 프로젝트를 지정하지 않고 만든 폴더</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>프로젝트 자원 정책</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>최대 폴더 수</strong></td>
-<td>사용자가 API에서 프로젝트를 지정하지 않고 만들 수 있는 폴더 수입니다. 0은 제한이 없다는 뜻입니다. <strong>내 프로젝트</strong>에 만든 폴더의 수는 사용자의 개인 프로젝트에 지정된 <a href="#project-resource-policy">프로젝트 자원 정책</a>에서 정합니다.</td>
+<td>사용자가 GitHub나 GitLab 저장소를 가져오거나, API에서 폴더를 복제하거나 프로젝트를 지정하지 않고 만들 수 있는 폴더 수입니다. 0은 제한이 없다는 뜻입니다. <strong>데이터</strong> 페이지에서 <strong>내 프로젝트</strong>에 만드는 폴더의 한도는 사용자의 개인 프로젝트에 지정된 <a href="#project-resource-policy">프로젝트 자원 정책</a>에서 정하며, 이 한도는 <strong>내 프로젝트</strong>의 모든 폴더를 셉니다.</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>최대 폴더 크기</strong></td>
-<td>API에서 프로젝트를 지정하지 않고 만든 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)이고, 0은 제한이 없다는 뜻입니다. 그중 첫 폴더를 스토리지 호스트에 만들 때 쓰입니다. 그 뒤에는 <a href="./admin_storage.html#set-user-quota">사용자 가용량</a>을 정하세요.</td>
+<td>프로젝트를 지정하지 않고 만든 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)이고, 0은 제한이 없다는 뜻입니다. 그중 첫 폴더를 스토리지 호스트에 만들 때 쓰입니다. 그 뒤에는 <a href="./admin_storage.html#set-user-quota">사용자 가용량</a>을 정하세요.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>최대 동시 로그인</strong></td>

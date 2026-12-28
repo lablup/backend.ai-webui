@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -270,7 +270,7 @@
 <li data-bai-block="32">their domain</li>
 <li data-bai-block="33">a project they belong to</li>
 </ul>
-<p data-bai-block="34">This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the <strong>Project Folder Permissions</strong> tab. They apply to project folders too. <strong>Create</strong> is different: in <strong>My Project</strong>, only the domain and the user&#39;s personal project count.</p>
+<p data-bai-block="34">This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the <strong>Project Folder Permissions</strong> tab. They apply to project folders too.</p>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 47.3</figcaption></figure>
 </p>
 <ol>
@@ -284,13 +284,13 @@
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
 <p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, <strong>Edit</strong> and <strong>Unset</strong> change nothing, although a success message appears.</p>
-<p data-bai-block="44">When the first folder of a project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user, which holds the folders in <strong>My Project</strong>. For folders created through the API without naming a project, the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> sets the limit. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.</p>
+<p data-bai-block="44">When the first folder of a project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user and the folders created there on the <strong>Data</strong> page. For folders created by importing a GitHub or GitLab repository, or through the API without naming a project, the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> sets the limit. They also appear in <strong>My Project</strong>. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-set-a-quota">Set a quota<a class="hash-link" href="#admin_storage-set-a-quota" aria-label="Direct link to Set a quota">#</a></h3>
 <ol>
 <li data-bai-block="46">Open the <strong>Capacity</strong> tab.</li>
-<li data-bai-block="47">Choose <strong>For Project</strong>, also for the folders in the <strong>My Project</strong> of a user. <strong>For User</strong> is for folders created through the API without naming a project, and for users&#39; own folders from before server version 26.9.</li>
+<li data-bai-block="47">Choose <strong>For Project</strong>, also for folders that a user created in <strong>My Project</strong> on the <strong>Data</strong> page. <strong>For User</strong> is for folders created by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. It is also for users&#39; own folders from before server version 26.10.</li>
 <li data-bai-block="48">Choose the project or user. The personal project of a user is named after the user. The list of users has only those of your current domain.</li>
 <li data-bai-block="49">Click <strong>Edit</strong> next to the quota scope ID. <strong>Quota Settings</strong> opens.</li>
 <li data-bai-block="50">Enter the <strong>Hard Limit</strong> in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.</li>

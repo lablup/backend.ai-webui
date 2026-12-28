@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="นโยบายทรัพยากร" />
   <meta name="twitter:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>นโยบายทรัพยากรผู้ใช้</strong></td>
 <td>ผู้ใช้ ไม่ว่าจะมีคีย์แพร์กี่รายการ</td>
-<td>การเข้าสู่ระบบ เซสชันของบริการโมเดล อิมเมจที่กำหนดเอง และโฟลเดอร์ที่สร้างผ่าน API โดยไม่ระบุโปรเจกต์</td>
+<td>การเข้าสู่ระบบ เซสชันของบริการโมเดล อิมเมจที่กำหนดเอง และโฟลเดอร์ที่สร้างโดยไม่ระบุโปรเจกต์</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>นโยบายทรัพยากรโครงการ</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>จำนวนโฟลเดอร์สูงสุด</strong></td>
-<td>จำนวนโฟลเดอร์ที่ผู้ใช้สร้างได้ผ่าน API โดยไม่ระบุโปรเจกต์ หากเป็น 0 จะไม่จำกัด ส่วนจำนวนโฟลเดอร์ที่สร้างใน <strong>โปรเจกต์ของฉัน</strong> กำหนดใน<a href="#project-resource-policy">นโยบายทรัพยากรโปรเจกต์</a>ของโปรเจกต์ส่วนตัวของผู้ใช้</td>
+<td>จำนวนโฟลเดอร์ที่ผู้ใช้สร้างได้จากการนำเข้าที่เก็บโค้ดจาก GitHub หรือ GitLab หรือผ่าน API ด้วยการโคลนโฟลเดอร์ หรือด้วยการสร้างโฟลเดอร์ใหม่โดยไม่ระบุโปรเจกต์ หากค่านี้เป็น 0 จะไม่จำกัด ส่วนโฟลเดอร์ที่ผู้ใช้สร้างใน <strong>โปรเจกต์ของฉัน</strong> ในหน้า <strong>ข้อมูล</strong> จะใช้ขีดจำกัดจาก<a href="#project-resource-policy">นโยบายทรัพยากรโปรเจกต์</a>ของโปรเจกต์ส่วนตัวของผู้ใช้ ซึ่งนับทุกโฟลเดอร์ใน <strong>โปรเจกต์ของฉัน</strong></td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บรวมสูงสุดของโฟลเดอร์ที่สร้างผ่าน API โดยไม่ระบุโปรเจกต์ หน่วยเป็น GB (10⁹ ไบต์) หากเป็น 0 จะไม่จำกัด ค่านี้ใช้ตอนสร้างโฟลเดอร์แรกแบบนี้บนโฮสต์จัดเก็บ หลังจากนั้นให้กำหนด<a href="./admin_storage.html#set-user-quota">โควตาให้ผู้ใช้</a>แทน</td>
+<td>พื้นที่จัดเก็บรวมสูงสุดของโฟลเดอร์ที่สร้างโดยไม่ระบุโปรเจกต์ หน่วยเป็น GB (10⁹ ไบต์) หากเป็น 0 จะไม่จำกัด ค่านี้ใช้ตอนสร้างโฟลเดอร์แรกแบบนี้บนโฮสต์จัดเก็บ หลังจากนั้นให้กำหนด<a href="./admin_storage.html#set-user-quota">โควตาให้ผู้ใช้</a>แทน</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด</strong></td>

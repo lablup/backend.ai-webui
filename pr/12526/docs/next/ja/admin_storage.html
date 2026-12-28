@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージ" />
   <meta name="twitter:description" content="ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -270,7 +270,7 @@
 <li data-bai-block="32">ユーザーのドメイン</li>
 <li data-bai-block="33">ユーザーが所属するプロジェクト</li>
 </ul>
-<p data-bai-block="34">このタブで変更できるのは、キーペアリソースポリシーです。権限をなくすには、その権限を与えているすべての場所から外します。ドメインとプロジェクトの権限は、<strong>プロジェクトフォルダーの権限</strong>タブで変更します。この権限は、プロジェクトフォルダにも適用されます。<strong>作成</strong>だけは異なり、<strong>マイプロジェクト</strong>では、ドメインとユーザーの個人プロジェクトの権限だけで決まります。</p>
+<p data-bai-block="34">このタブで変更できるのは、キーペアリソースポリシーです。権限をなくすには、その権限を与えているすべての場所から外します。ドメインとプロジェクトの権限は、<strong>プロジェクトフォルダーの権限</strong>タブで変更します。この権限は、プロジェクトフォルダにも適用されます。</p>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 47.3</figcaption></figure>
 </p>
 <ol>
@@ -284,13 +284,13 @@
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-ユーザーまたはプロジェクトの容量を制限する">ユーザーまたはプロジェクトの容量を制限する<a class="hash-link" href="#admin_storage-ユーザーまたはプロジェクトの容量を制限する" aria-label="Direct link to ユーザーまたはプロジェクトの容量を制限する">#</a></h2>
 <p data-bai-block="43">クォータを使えるのは、XFS、CephFS、NetApp、VASTなど、クォータに対応したストレージだけです。それ以外のホストでは、<strong>容量</strong>タブに、クォータに対応していないことを示すメッセージが表示されます。WEKAでは、設定済みのクォータは変更できますが、クォータがない状態から新しく設定することはできません。Hammerspaceでは、<strong>編集</strong>や<strong>設定を解除</strong>を実行すると成功のメッセージが表示されますが、実際には何も変わりません。</p>
-<p data-bai-block="44">プロジェクトの最初のフォルダをホストに作成したときに、<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトポリシー</a>の<strong>最大フォルダサイズ</strong>が、そのホストでの上限になります。この上限は、すべてのフォルダの合計に対するものです。<strong>マイプロジェクト</strong>のフォルダはユーザーの個人プロジェクトに入るため、上限も同じように決まります。APIでプロジェクトを指定せずに作成したフォルダの上限は、<a href="./admin_resource_policies.html#user-resource-policy">ユーザーポリシー</a>で決まります。最初のフォルダを別のフォルダからクローンして作成した場合、ポリシーによる上限は設定されません。後でポリシーを変更しても、上限は変わりません。上限を設定または変更するには、ここでクォータを設定します。クォータに対応していないストレージには、上限がありません。</p>
+<p data-bai-block="44">プロジェクトの最初のフォルダをホストに作成したときに、<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトポリシー</a>の<strong>最大フォルダサイズ</strong>が、そのホストでの上限になります。この上限は、すべてのフォルダの合計に対するものです。ユーザーの個人プロジェクトと、<strong>データ</strong>ページで<strong>マイプロジェクト</strong>に作成したフォルダについても同じです。ただし、GitHubやGitLabのリポジトリを取り込んで作成したフォルダと、APIでプロジェクトを指定せずに作成したフォルダは、<strong>マイプロジェクト</strong>に表示されますが、上限は<a href="./admin_resource_policies.html#user-resource-policy">ユーザーポリシー</a>で決まります。最初のフォルダを別のフォルダからクローンして作成した場合、ポリシーによる上限は設定されません。後でポリシーを変更しても、上限は変わりません。上限を設定または変更するには、ここでクォータを設定します。クォータに対応していないストレージには、上限がありません。</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-クォータを設定する">クォータを設定する<a class="hash-link" href="#admin_storage-クォータを設定する" aria-label="Direct link to クォータを設定する">#</a></h3>
 <ol>
 <li data-bai-block="46"><strong>容量</strong>タブを開きます。</li>
-<li data-bai-block="47"><strong>プロジェクト</strong>を選択します。ユーザーの<strong>マイプロジェクト</strong>にあるフォルダの場合も同じです。<strong>ユーザー</strong>は、APIでプロジェクトを指定せずに作成したフォルダと、サーバーのバージョン26.9より前に作成されたユーザーのフォルダに使います。</li>
+<li data-bai-block="47"><strong>プロジェクト</strong>を選択します。ユーザーが<strong>データ</strong>ページで<strong>マイプロジェクト</strong>に作成したフォルダの場合も同じです。<strong>ユーザー</strong>は、GitHubやGitLabのリポジトリを取り込んで作成したフォルダ、APIでクローンしたフォルダ、APIでプロジェクトを指定せずに作成したフォルダ、サーバーのバージョン26.10より前に作成されたユーザーのフォルダに使います。</li>
 <li data-bai-block="48">対象のプロジェクトまたはユーザーを選択します。ユーザーの個人プロジェクトの名前は、ユーザー名と同じです。ユーザーの一覧には、現在のドメインのユーザーだけが表示されます。</li>
 <li data-bai-block="49">クォータスコープIDの横の<strong>編集</strong>をクリックします。<strong>使用可能量の設定</strong>が開きます。</li>
 <li data-bai-block="50"><strong>ハードリミット</strong>をGB（10⁹バイト）単位で入力します。上限に達すると、それ以上データを書き込めません。使用中の量より小さくしても、すでにあるファイルは残ります。</li>

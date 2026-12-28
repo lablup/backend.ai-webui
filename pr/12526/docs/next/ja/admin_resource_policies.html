@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソースポリシー" />
   <meta name="twitter:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T21:27:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (39495ac)">v26.11.0-alpha.0 (39495ac)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>ユーザーリソースポリシー</strong></td>
 <td>ユーザー（キーペアの数は問いません）</td>
-<td>ログイン、モデルサービスのセッション、カスタマイズしたイメージ、APIでプロジェクトを指定せずに作成したフォルダ</td>
+<td>ログイン、モデルサービスのセッション、カスタマイズしたイメージ、プロジェクトを指定せずに作成したフォルダ</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>プロジェクトリソースポリシー</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>最大フォルダ数</strong></td>
-<td>ユーザーがAPIでプロジェクトを指定せずに作成できるフォルダの数。0は無制限です。<strong>マイプロジェクト</strong>に作成したフォルダは、ユーザーの個人プロジェクトの<a href="#project-resource-policy">プロジェクトリソースポリシー</a>の上限に数えられます。</td>
+<td>ユーザーが、GitHubやGitLabのリポジトリの取り込み、APIでのクローン、プロジェクトを指定しないAPIでの作成によって作れるフォルダの数。0は無制限です。<strong>データ</strong>ページで<strong>マイプロジェクト</strong>に作成するフォルダの数は、ユーザーの個人プロジェクトの<a href="#project-resource-policy">プロジェクトリソースポリシー</a>で制限されます。この制限では、<strong>マイプロジェクト</strong>にあるすべてのフォルダを数えます。</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>最大フォルダサイズ</strong></td>
-<td>APIでプロジェクトを指定せずに作成したフォルダが、合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。そのようなフォルダを、ストレージホストに最初に作成するときに使われます。その後は、<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定します。</td>
+<td>プロジェクトを指定せずに作成したフォルダが、合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。そのようなフォルダを、ストレージホストに最初に作成するときに使われます。その後は、<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定します。</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>最大同時ログイン数</strong></td>

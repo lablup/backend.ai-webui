@@ -15,7 +15,7 @@ There are three kinds of policy, one on each tab.
 | Tab | Assigned to | Limits |
 |---|---|---|
 | **Keypair Resource Policy** | A keypair | Resources, sessions and storage hosts |
-| **User Resource Policy** | A user, however many keypairs they have | Logins, sessions of a model service, customized images, and folders created through the API without naming a project |
+| **User Resource Policy** | A user, however many keypairs they have | Logins, sessions of a model service, customized images, and folders created without naming a project |
 | **Project Resource Policy** | A project, such as the personal project of a user | Folders and networks of the project |
 
 ![](images/resource_policy_page.webp)
@@ -104,8 +104,8 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 | Setting | What it does |
 |---|---|
-| **Max Folder Count** | How many folders the user can create through the API without naming a project. 0 means no limit. Folders created in **My Project** count toward the [project resource policy](#project-resource-policy) of the user's personal project. |
-| **Max Folder Size** | How much storage the folders created through the API without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, [set a quota](admin_storage.md#set-user-quota). |
+| **Max Folder Count** | How many folders the user can create by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. 0 means no limit. Folders created in **My Project** on the **Data** page are limited by the [project resource policy](#project-resource-policy) of the user's personal project. That limit counts all folders in **My Project**. |
+| **Max Folder Size** | How much storage the folders created without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, [set a quota](admin_storage.md#set-user-quota). |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
 | **Max Session Count Per Model Session** | How many sessions (replicas) one model service of the user can have, when it is created in the earlier way, through the model service API. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](my_environments.md#my-environments) the user can create. |
