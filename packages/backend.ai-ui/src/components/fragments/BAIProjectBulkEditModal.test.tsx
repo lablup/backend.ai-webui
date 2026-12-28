@@ -156,7 +156,7 @@ describe('BAIProjectBulkEditModal save', () => {
     expect(message.error).not.toHaveBeenCalled();
   });
 
-  it.each(['is refused', 'fails'])(
+  it.each(['is refused', 'fails', 'answers with a GraphQL error'])(
     'keeps the input and shows the reason when one project %s',
     async (kind) => {
       const {
@@ -172,6 +172,13 @@ describe('BAIProjectBulkEditModal save', () => {
       if (kind === 'fails') {
         await act(async () =>
           environment.mock.reject(first, new Error('policy not allowed')),
+        );
+      } else if (kind === 'answers with a GraphQL error') {
+        await act(async () =>
+          environment.mock.resolve(first, {
+            data: { modify_group: null },
+            errors: [{ message: 'policy not allowed' }],
+          }),
         );
       } else {
         await answer(first, { ok: false, msg: 'policy not allowed' });

@@ -101,7 +101,10 @@ const BAIProjectBulkEditModal = ({
             );
             if (failures.length > 0) {
               _.uniq(
-                failures.map(({ reason }) => getErrorMessage(reason)),
+                // GraphQL errors arrive as an array.
+                failures.flatMap(({ reason }) =>
+                  _.castArray(reason).map((error) => getErrorMessage(error)),
+                ),
               ).forEach((reason) => message.error(reason));
               return;
             }
