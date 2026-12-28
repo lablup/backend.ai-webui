@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import ErrorLogList from './ErrorLogList';
 import '@testing-library/jest-dom';
@@ -28,6 +29,18 @@ vi.mock('../hooks/useBAISetting', async (importOriginal) => ({
 }));
 
 const LOG_KEY = 'backendaiwebui.logs';
+
+const storeLogs = (...titles: string[]) =>
+  localStorage.setItem(
+    LOG_KEY,
+    JSON.stringify(
+      titles.map((title) => ({
+        title,
+        isError: true,
+        timestamp: '2026-12-24T00:00:00Z',
+      })),
+    ),
+  );
 
 describe('ErrorLogList', () => {
   beforeEach(() => {
@@ -62,6 +75,30 @@ describe('ErrorLogList', () => {
     await waitFor(() => expect(localStorage.getItem(LOG_KEY)).toBeNull());
     await waitFor(() =>
       expect(screen.queryByText('request failed')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('shows the logs stored since the last read after Refresh', async () => {
+    const user = userEvent.setup();
+    storeLogs('first-log');
+    render(<ErrorLogList />);
+    expect(screen.getByText('first-log')).toBeInTheDocument();
+
+    storeLogs('first-log', 'second-log');
+    await user.click(screen.getByRole('button', { name: 'button.Refresh' }));
+
+    expect(await screen.findByText('second-log')).toBeInTheDocument();
+  });
+
+  it('keeps only the logs that match the search', async () => {
+    const user = userEvent.setup();
+    storeLogs('alpha-log', 'beta-log');
+    render(<ErrorLogList />);
+
+    await user.type(screen.getByLabelText('logs.SearchLogs'), 'alpha');
+
+    await waitFor(() =>
+      expect(screen.queryByText('beta-log')).not.toBeInTheDocument(),
     );
   });
 });

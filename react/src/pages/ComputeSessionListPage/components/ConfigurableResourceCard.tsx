@@ -25,7 +25,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Check, Settings } from 'lucide-react';
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -98,15 +98,17 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
     },
   ]);
 
-  useEffect(() => {
+  // fallback to MyResource if TotalResourceWithinResourceGroup is not available
+  const resetUnavailablePanelType = useEffectEvent(() => {
     if (
       !isAvailableTotalResourcePanel &&
       currentPanelType === 'TotalResourceWithinResourceGroup'
     ) {
       setSelectedPanelType('MyResource');
     }
-    // fallback to MyResource if TotalResourceWithinResourceGroup is not available
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    resetUnavailablePanelType();
   }, []);
 
   // antd `menu={{ items: [{ type: 'group', children }] }}` -> Astryx

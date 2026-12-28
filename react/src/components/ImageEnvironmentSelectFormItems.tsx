@@ -43,7 +43,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -230,7 +230,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
 
   // If not initial value, select first value
   // auto select when relative field is changed
-  useEffect(() => {
+  const autoSelectImage = useEffectEvent(() => {
     if (!_.isEmpty(environments?.manual)) {
       // set undefined fields related to environments when manual is set
       if (environments.environment || environments.version) {
@@ -368,9 +368,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
       // if no image is available, only set manual if it's allowed
       form.setFieldValue(['environments', 'manual'], version);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [environments?.version, environments?.manual]); // environments?.environment,
+  });
+  useEffect(() => {
+    autoSelectImage();
+  }, [environments?.version, environments?.manual]);
 
   const renderAcceleratorTokens = (
     accelerators: string[],
@@ -502,9 +503,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
             <BAIFlex direction="row" align="center" gap="xxs">
               <BAIText
                 copyable={{
-                  text: getImageFullName(
-                    form.getFieldValue(['environments', 'image']),
-                  ),
+                  text: getImageFullName(environments?.image),
                 }}
               >
                 {t('session.launcher.Environments')} /{' '}
