@@ -24,7 +24,7 @@ If the login form has a **Sign up** link, you can [create an account yourself](#
 
 1. In the sidebar, click **Data**.
 2. Click **Create Folder**. **Create a new storage folder** opens.
-3. If **Target Project** is shown, select **My Project**. Only you can see a folder there, unless you share it.
+3. If **Target Project** is shown, select **My Project**. Only you, the people you share it with and administrators can see a folder there.
 4. In **Folder name**, enter `my-first-folder`.
 5. Leave the other fields as they are and click **Create**. The folder appears in the list.
 

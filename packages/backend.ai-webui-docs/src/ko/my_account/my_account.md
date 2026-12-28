@@ -162,7 +162,7 @@ PuTTY 같은 Windows 프로그램에는 PPK 형식의 개인 키가 필요합니
 | **FAILED_REJECTED_BY_HOOK** | 서버의 추가 검사에서 거부되었습니다. |
 | **FAILED_SESSION_ALREADY_EXISTS** | [동시 로그인 수](#concurrent-session-detection)를 이미 다 채운 계정입니다. |
 | **LOGOUT** | 로그아웃했습니다. |
-| **REVOKED_BY_USER** | 직접 로그인을 끊었습니다. |
+| **REVOKED_BY_USER** | 직접 로그인을 끊었거나, 비밀번호를 바꿔 모든 로그인이 끝났습니다. |
 | **REVOKED_BY_ADMIN** | 관리자가 로그인을 끊었습니다. |
-| **EVICTED** | 서버가 로그인을 끊었습니다. |
+| **EVICTED** | [동시 로그인 수](#concurrent-session-detection)가 다 차서, 내 계정의 새 로그인에 밀려 끝났습니다. |
 | **EXPIRED** | 로그인 시간이 지났습니다. |
