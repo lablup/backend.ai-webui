@@ -243,6 +243,7 @@ test("a push that changes the site ends the wait, so that its own run can start"
       readExpected: answers(state("a"), state("a"), state("b")),
       readPublished: answers(state("old"), state(published)),
       waitFor: hashInputs(state("a")),
+      handoverMs: 10,
       waitMs: 5_000,
       pollMs: 1,
     });
@@ -255,10 +256,24 @@ test("a push between the check and the wait ends the wait too", async () => {
     readExpected: answers(state("b")),
     readPublished: answers(state("a")),
     waitFor: hashInputs(state("a")),
+    handoverMs: 10,
     waitMs: 5_000,
     pollMs: 1,
   });
   assert.deepEqual(drift, []);
+});
+
+test("a push during a healthy build does not end the wait before the build is over", async () => {
+  let readings = 0;
+  const drift = await readDrift({
+    readExpected: answers(state("a"), state("b")),
+    readPublished: async () => (readings++, state(readings < 5 ? "old" : "b")),
+    waitFor: hashInputs(state("a")),
+    waitMs: 5_000,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, []);
+  assert.equal(readings, 5);
 });
 
 test("a new archive or release does not end the wait", async () => {
@@ -266,6 +281,7 @@ test("a new archive or release does not end the wait", async () => {
     readExpected: answers(state("a"), { ...state("a"), versions: [{ label: "26.11" }] }),
     readPublished: answers(state("old")),
     waitFor: hashInputs(state("a")),
+    handoverMs: 10,
     waitMs: 20,
     pollMs: 1,
   });

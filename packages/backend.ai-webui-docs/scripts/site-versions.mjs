@@ -335,18 +335,22 @@ async function readExpected() {
  * one reading succeeds, at most three times. Throws when the last reading
  * failed.
  *
- * `waitFor` is the `hashInputs` the build was requested for. Once `main` has
- * other inputs the wait ends without drift: the push that changed them has a
- * run of its own, which cannot start before this one ends.
+ * `waitFor` is the `hashInputs` the build was requested for. When `main` has
+ * other inputs, the push that changed them has a run of its own, which cannot
+ * start before this one ends. So the wait then ends without drift, but only
+ * after `handoverMs`, longer than a build takes: ending during a healthy build
+ * would request the same build twice.
  */
 export async function readDrift({
   readExpected,
   readPublished,
   waitFor,
   waitMs = 0,
+  handoverMs = 10 * 60_000,
   pollMs = 60_000,
 }) {
-  const deadline = Date.now() + waitMs;
+  const start = Date.now();
+  const deadline = start + waitMs;
   const seen = [];
   for (let attempt = 1; ; attempt++) {
     const isLast = waitMs > 0 ? Date.now() >= deadline : attempt >= 3;
@@ -355,7 +359,8 @@ export async function readDrift({
       const published = await readPublished();
       const drifts = seen.map((expected) => findDrift(expected, published));
       if (drifts.some((drift) => drift.length === 0)) return [];
-      if (waitFor && hashInputs(seen.at(-1)) !== waitFor) {
+      const mayHandOver = waitFor && Date.now() - start >= handoverMs;
+      if (mayHandOver && hashInputs(seen.at(-1)) !== waitFor) {
         console.log("main has changed since the build was requested; its own run takes over.");
         return [];
       }
