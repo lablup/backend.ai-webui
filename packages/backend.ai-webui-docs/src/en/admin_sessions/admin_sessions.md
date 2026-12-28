@@ -17,7 +17,7 @@ Superadmins find and end the sessions of all users here. In the admin console, o
 3. Narrow the list with the filter, for example by owner email, project, resource group, agent, or creation date.
 4. Click a session name to open its [details](#session-detail-panel).
 
-To save the list as a file, use the CSV export under the table. Some filters do not apply to the file, so it can hold more sessions than the table, never fewer.
+To save the list as a file, click **Export CSV** under the table. Some filters do not apply to the file, so it can hold more sessions than the table, never fewer.
 
 If you turned on **Session resource grid view** under [experimental features](#experimental-features), you can switch the list to a grid. Each cell is a session, colored by [how much of its resources it uses](#session-resource-grid).
 
@@ -33,7 +33,7 @@ Terminating a session cannot be undone. Files outside mounted folders are lost, 
 2. Click **Terminate Session** (power icon) next to the number of selected sessions.
 3. Check that the number of sessions is right and click **Terminate**. The dialog shows a name only if you selected one session.
 
-Use **Force Terminate** in the same dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers. The dialog lists them with their agents, so that you can remove them on those agents yourself.
+Use **Force Terminate** in the same dialog only when you have already clicked **Terminate** and the status still does not change for an unusually long time. It does not delete the containers. The dialog lists their IDs by agent: write them down before you click **Force Terminate**, then remove the containers on those agents yourself.
 
 <a id="unified-view-for-pending-sessions"></a>
 
@@ -42,7 +42,7 @@ Use **Force Terminate** in the same dialog only when the status of a session has
 The **Pending Sessions** tab shows the queue of one resource group.
 
 1. Select a **Resource Group**. The list shows its waiting sessions. The number next to the status is the place in the queue.
-2. To see why a session waits, click its name.
+2. To see why a session waits, click its name and open the [scheduling history](#session-scheduling-history) in the details.
 
 ![](../images/scheduler_page.webp)
 
@@ -52,7 +52,7 @@ The address of the page keeps the selected group, so you can bookmark or share i
 
 ### Change the priority
 
-The priority of a session decides its place in the queue. You can change it only while the session is **PENDING**.
+The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is **PENDING**.
 
 1. Click **Settings** (gear icon) on the session. To change several, select them and click **Settings** above the list.
 2. Enter a **Priority** from 0 to 100.

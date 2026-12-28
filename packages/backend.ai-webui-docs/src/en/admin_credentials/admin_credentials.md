@@ -26,7 +26,7 @@ A user can have several keypairs. The WebUI sends requests with the one marked a
 
 ## Create a credential
 
-Use this when a user needs another keypair, or when theirs was deleted.
+Use this when a user needs another keypair, for example a separate one for scripts, or when theirs was deleted. To use the resource policy of the new keypair in the WebUI too, [make it the **Main Access Key**](#edit-a-user) of the user afterwards.
 
 1. Click **Create Credential**.
 2. Select the **User**, a **Resource Policy**, and a **Rate Limit (for 15 min)**. All three are required.
@@ -38,8 +38,8 @@ Use this when a user needs another keypair, or when theirs was deleted.
 | Field | What it does | Values and limits |
 |---|---|---|
 | **User** | The account that gets the keypair | A user in your domain |
-| **Resource Policy** | The [keypair resource policy](#keypair-resource-policy) that limits the sessions of this keypair | One policy |
-| **Rate Limit (for 15 min)** | How many requests the keypair can send in 15 minutes. The server refuses requests above this number | 0 to 50000. A value of 100 or less shows a warning, because it can block operations such as login |
+| **Resource Policy** | The [keypair resource policy](#keypair-resource-policy) that limits the sessions of this keypair | One policy. If you are not sure, take the one of the user's other keypair |
+| **Rate Limit (for 15 min)** | How many requests the user can send in 15 minutes. The server refuses requests above this number. It counts the requests of all their keypairs together and applies the value of the **Main Access Key** | 0 to 50000. The keypair of a new user has 10000. With 0, every request is refused. A value of 100 or less shows a warning, because it can block operations such as login |
 
 <a id="edit-a-credential"></a>
 
@@ -49,13 +49,17 @@ Use this when a user needs another keypair, or when theirs was deleted.
 2. Change **Resource Policy** or **Rate Limit (for 15 min)**.
 3. Click **Save**.
 
+The limits on resources and on the number of sessions are checked when a session starts, so sessions that are already running go on.
+
 ![=500px](../images/keypair_update_dialog.webp)
 
 <a id="bulk-activate-deactivate-credentials"></a>
 
 ## Deactivate or reactivate credentials
 
-A deactivated keypair cannot be used for requests until you activate it again. The **Main Access Key** of a user cannot be deactivated; [choose another one](#edit-a-user) first.
+A deactivated keypair cannot be used for requests until you activate it again. The **Main Access Key** of a user cannot be deactivated; [choose another one](#edit-a-user) first. If the user has only one keypair, [create another](#create-credential). To stop a user from logging in, [deactivate the user](#inactivate-user-account) instead.
+
+Sessions started with a keypair keep running when you deactivate or delete it.
 
 - For one credential, click **Deactivate** next to the user ID, then click **Deactivate** again to confirm. To reactivate one, open the **Inactive** list and click **Activate** next to the user ID.
 - For several credentials, select them with the checkboxes, click the **Deactivate** or **Activate** button next to the number of selected items, and confirm.

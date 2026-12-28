@@ -24,6 +24,8 @@ A runtime is the program that serves a model, such as vLLM. This list holds the 
 
 To change a parameter later, click the pencil icon next to its name. You cannot move it to another runtime.
 
+A new **Key** or **Parameter Target** also affects deployments that already use the parameter: replicas that start afterwards receive the value in the new way.
+
 <a id="runtime-parameter-fields"></a>
 
 ### Runtime parameter fields
@@ -36,11 +38,11 @@ To change a parameter later, click the pencil icon next to its name. You cannot 
 | **Category** | A word shown next to the parameter in the search list. To use a category that other parameters already have, type it exactly the same way |
 | **Display Name** | Shown in place of the name in the details of a revision |
 | **Parameter Target** | Required. How the value reaches the runtime: **Environment Variable** or **Command-line Argument** |
-| **Value Type** | Required. **String**, **Integer**, **Float**, **Boolean**, or **Flag** |
+| **Value Type** | Required. **String**, **Integer**, **Float**, **Boolean**, or **Flag**. A Boolean passes `true` or `false`. A Flag passes only its key, and only when it is on; it works only with **Command-line Argument** |
 | **UI Type** | The [control](#runtime-parameter-ui-types) in the deployment form. Without one, users get a text field |
-| **Key** | Required. The name of the variable or argument, for example `TENSOR_PARALLEL_SIZE`. The deployment form shows it as the title of the parameter |
-| **Default Value** | The value the runtime uses if the user sets none. The form shows it as grey text |
-| **Required** | Every new deployment form for this runtime already contains the parameter, and users must enter a value |
+| **Key** | Required. The name of the variable or argument, for example the variable `HF_TOKEN` or the argument `--max-model-len`. Include the `--` of an argument. The deployment form shows it as the title of the parameter |
+| **Default Value** | Tells users which value the runtime uses if they set none. It is only grey text in the form and is not passed to the runtime, so enter the real default of the runtime |
+| **Required** | Every new deployment form for this runtime already contains the parameter, and users must enter a value, even if there is a **Default Value**. Only a slider starts with a value |
 | **Rank** | Only when you edit. Parameters with a lower number come first |
 
 <a id="runtime-parameter-ui-types"></a>
@@ -64,7 +66,7 @@ If an older parameter has a UI type that does not fit its value type, a warning 
 ## Delete a runtime parameter
 
 :::danger
-A deleted parameter cannot be restored. Users no longer find it in the deployment form.
+A deleted parameter cannot be restored. Users no longer find it in the deployment form. In deployments that already use it, replicas that start afterwards no longer receive the value.
 :::
 
 1. Click the trash icon next to the name of the parameter.

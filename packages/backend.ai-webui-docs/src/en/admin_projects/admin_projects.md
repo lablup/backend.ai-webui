@@ -36,10 +36,10 @@ To change a project later, click **Edit** (pencil icon) next to its name.
 | **Name** | Identifies the project | Required. Letters and numbers, with single `-`, `_`, or `.` between them |
 | **Description** | A note about the project | Optional |
 | **Resource Policy** | The [project resource policy](#project-resource-policy) that limits the project's folders | One policy |
-| **Allowed Resource Groups** | The resource groups in which members can start sessions | Without one, members cannot start sessions unless another setting gives them a group |
-| **Allowed Folder Hosts** | The storage hosts for folders. Members can also use the hosts their domain or keypair policy allows | Any number |
-| **Max allowed** CPU, memory, and accelerators | The most the project can use at the same time | Memory up to 300 PiB |
-| **Container Registry for Image Commit** | The registry that stores the images members save from their sessions | Fill in both the registry and its project, or neither |
+| **Allowed Resource Groups** | The resource groups in which members can start sessions | Without one, members can start sessions only in groups allowed for their domain or keypair |
+| **Allowed Folder Hosts** | The storage hosts for folders. If you remove a host here, members can still use it if their domain or [keypair resource policy](#keypair-resource-policy) allows it | Any number |
+| **Max allowed** CPU, memory, and accelerators | The most the project can use at the same time | No limit if empty. Memory up to 300 PiB |
+| **Container Registry for Image Commit** | The registry that stores the images members save from their sessions | Fill in both the registry and its project, the name that groups images there, or neither. If empty, sessions cannot be saved as images |
 | **Is Active?** | Whether the project can be used | On for a new project |
 
 To give several projects the same resource policy, select them with the checkboxes and click **Bulk Edit**.
@@ -59,7 +59,7 @@ A project admin sees the users of one project and manages its sessions and deplo
 
 ![=600px](../images/set_project_admin_modal.webp)
 
-If some users cannot be added, a list shows the reasons. They stay selected, so you can click **Add** again.
+If some users cannot be added, a list shows the reasons. They stay selected, so solve the cause and click **Add** again.
 
 To take the permission away, click **Revoke admin permission** at the end of the user's row. The user stays in the project. To remove them from it as well, [edit the user](#edit-a-user).
 
@@ -71,12 +71,14 @@ To see the role behind this permission, click **View RBAC permissions** next to 
 
 Click **Deactivate** next to the project's name and confirm. The project moves to the **Inactive** list. To bring it back, click **Activate** there.
 
+Running sessions and deployments go on. If you want to end them, [terminate the sessions](#terminate-any-session) and [delete the deployments](#admin-delete-a-deployment). Members lose the storage hosts that only **Allowed Folder Hosts** of this project gave them.
+
 :::danger
 Purging a project cannot be undone. Its folders, deployments, and session records are deleted with it.
 :::
 
 Only inactive projects can be purged.
 
-1. End the deployments and sessions of the project. A deployment, or a session that mounts a project folder, blocks the purge.
+1. [Delete the deployments](#admin-delete-a-deployment) and [terminate the sessions](#terminate-any-session) of the project. To find the sessions, filter by project. A deployment, or a session that mounts a project folder, blocks the purge.
 2. Open the **Inactive** list and click **Purge** (trash icon) next to the project's name.
 3. Type the project name and click **Purge**.

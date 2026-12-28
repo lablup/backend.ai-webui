@@ -24,7 +24,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 2. Fill in **Basic Info**, then click **Next**.
 3. If the preset needs it, fill in **Model & Execution**. Click **Next**.
 4. In **Review**, check the values. If a card is marked with an error, click **Edit** on it.
-5. Click **Create**.
+5. Click **Create**. Users can now choose the preset when they deploy a model.
 
 ![=800px](../images/deployment_preset_create_modal.webp)
 
@@ -40,10 +40,10 @@ If a deployment already works well, you can start from it: in its **Revision His
 | **Runtime Parameters** | Values for the [parameters of the runtime](#runtime-variant-presets). Not shown for **Custom** |
 | **Service Configuration** | [How the server is started](#service-configuration). Shown for **Custom** and other runtimes that read files from the model folder |
 | **Enable Health Check**, **Pre-Start Actions** | The same as in the [revision settings](#health-check-and-pre-start-actions). The health check is off at first |
-| **Image** | Required. The image the replicas run |
+| **Image** | Required. The image the replicas run. It must contain the runtime you chose; no warning appears if it does not |
 | **Resource Slots** | CPU and memory are required. Add accelerators with **Add Resource Slot** |
-| **Resource Options** | Extra options as name and value, for example `shmem` for shared memory |
-| **Cluster Mode**, **Cluster Size** | Required. Choose **Multi Node** only if your cluster is set up for it. If not, deployments made with the preset fail to start |
+| **Resource Options** | Extra options as name and value, for example the name `shmem` with the value `8g` for shared memory |
+| **Cluster Mode**, **Cluster Size** | Required. If you are not sure, choose **Single Node**. If you choose **Multi Node** and your cluster is not set up for it, deployments made with the preset fail to start |
 | **Replica Count** | Required. The number of replicas of a new deployment |
 | **Revision History Limit** | How many earlier revisions a deployment keeps |
 | **Open to Public** | Whether the endpoint works without an access token |
@@ -54,12 +54,12 @@ If a deployment already works well, you can start from it: in its **Revision His
 
 | Field | What it does |
 |---|---|
-| **Startup Command** | Prepares the environment before the model server starts, for example `pip install vllm`. It runs in `/bin/bash`, so you can join commands, for example with `&&` |
+| **Startup Command** | Prepares the environment before the model server starts, for example with `pip install` for the packages you need. It runs in `/bin/bash`, so you can join commands, for example with `&&` |
 | **Bootstrap Script** | A script that runs once in each replica, before the **Startup Command** |
 | **Environment Variables** | Names and values for the replicas |
-| **Model Definition** | When you turn it on, **Model Name** and **Model Path** are required. In **Metadata** you can describe the model |
+| **Model Definition** | When you turn it on, **Model Name** and **Model Path** are required. If the runtime reads `model-definition.yaml` from the model folder, the values in that file win. In **Metadata** you can describe the model |
 
-The command that starts the model server itself belongs in **Service Configuration**, not in **Startup Command**.
+The command that starts the model server itself does not belong in **Startup Command**. For **Custom**, enter it in **Service Configuration**. For vLLM and SGLang, the server already has the command, so you do not enter one.
 
 <a id="edit-a-deployment-preset"></a>
 
@@ -76,7 +76,7 @@ The changes apply to deployments that are created afterwards.
 ## Delete a deployment preset
 
 :::danger
-A deleted preset cannot be restored.
+A deleted preset cannot be restored. Deployments that were made with it keep running.
 :::
 
 1. Click the trash icon next to the name of the preset.

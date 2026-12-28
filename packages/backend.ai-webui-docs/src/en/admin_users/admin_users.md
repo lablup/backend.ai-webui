@@ -17,7 +17,7 @@ The **Users** tab lists the users of the domain you are signed in to, and the [*
 - **Active** and **Inactive** switch between the two lists. **Inactive** holds every account that is not active, including those waiting in **Before Verification**.
 - The filter beside them searches by email, name, project, role, creation date, and other properties. Several conditions can be combined.
 - To see one user's domain, projects, and settings, click the info icon next to the email address.
-- To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the **Inactive** list, the file holds only accounts with the status **Inactive**; those in **Before Verification** or recorded as deleted are missing.
+- To save the list as a file, click **Export CSV** under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the **Inactive** list, the file holds only accounts with the status **Inactive**; those in **Before Verification** or recorded as deleted are missing.
 
 A column with several values, such as **Allowed Client IPs**, shows the first one and a `+N` tag. Hover over the tag to see them all.
 
@@ -98,7 +98,7 @@ Use this when the accounts can have numbered names, for example for a class.
 3. Enter **Number of users**, from 1 to 100. The addresses that will be created appear under the field.
 4. Enter one **Password** for all accounts. **Password change required** is on by default.
 5. Set the other [fields](#user-fields) and click **Create**.
-6. In **Keypair for new users**, click **Download**. The file holds the secret keys of all accounts, so do not pass it on as it is. Give each user only their own keys.
+6. In **Keypair for new users**, click **Download**. Give the users their email address and password. The file holds the secret keys of all accounts, so do not pass it on as it is: give keys only to users who need them, and only their own.
 
 ![](../images/bulk_create_user_dialog.webp)
 
@@ -126,7 +126,7 @@ If some addresses or names are already taken, the other accounts are still creat
 5. Check the preview. A cell with an error turns red; hover over its icon to read the reason. To list only these rows, turn on **Only show errors**.
 6. Correct errors in the file and upload it again. A missing password can also come from **Defaults**; the preview updates at once.
 7. When no row has an error, click **Create N user(s)**.
-8. In **Keypair for new users**, click **Download**. This file also holds the secret keys of all accounts: give each user only their own.
+8. In **Keypair for new users**, click **Download**. Give the users their email address and password. This file also holds the secret keys of all accounts: give keys only to users who need them, and only their own.
 
 ![](../images/bulk_create_user_csv_modal.webp)
 
@@ -158,7 +158,7 @@ If the server refuses some rows, the other accounts are kept. The new keypairs a
 ## Edit several users at once
 
 :::warning
-**Projects** replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there.
+**Projects** replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there. Their personal project stays. Always select the Model Store project too: users cannot leave it, and without it the change is refused.
 :::
 
 1. Select the users with the checkboxes in the list.
@@ -219,7 +219,7 @@ After repeated failed logins, an active user can be blocked for a while. To let 
 ## Permanently delete users
 
 :::danger
-This cannot be undone. The account is deleted with its session records, its keypairs, and every folder that is not shared with another user. You decide about shared folders in step 3.
+This cannot be undone. The account is deleted with its session records, its keypairs, and its folders. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.
 :::
 
 If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.
