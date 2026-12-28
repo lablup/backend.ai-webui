@@ -46,7 +46,7 @@ If only one preset fits the model and the project selected in the top bar has on
 :::
 
 1. In the model card, click **Deploy**. **Create New Deployment with Preset** opens.
-2. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group later. The ⓘ button next to **Preset** shows what the preset sets, including public access.
+2. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group or public access later. To see whether the deployment will be public, click the ⓘ button next to **Preset**.
 3. Click **Deploy**. The page of the new deployment opens.
 
 ![](../images/model_card_deploy_modal.webp)

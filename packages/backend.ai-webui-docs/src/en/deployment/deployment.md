@@ -32,7 +32,7 @@ If there is only one preset and your project has only one resource group, the de
 
 1. On the **Data** page, find the folder that holds your model. To see only model folders, set the **Usage Mode** filter to **Models**.
 2. Click **Deploy as Service** next to the folder's name. **Create New Deployment with Preset** opens.
-3. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group later. To see whether the deployment will be public, [look at the preset](#using-a-preset-when-deploying-a-model).
+3. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group or public access later. To see whether the deployment will be public, [look at the preset](#using-a-preset-when-deploying-a-model).
 4. Click **Deploy**. The page of the new deployment opens. The model answers requests once the banner **Deployment is ready** appears there. If it does not appear, see [If a deployment does not start](#deployment-does-not-start).
 
 If the dialog says **No deployment presets available.**, [create the deployment](#create-deployment) yourself.
@@ -100,7 +100,7 @@ If there is no preset at all, click **Switch to Advanced Mode** in the message.
 
 Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form takes over the preset's image, runtime, resources and environment variables, and you can change them. The preset itself does not change.
 
-The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over. If you leave them empty, the values of the [configuration files](#custom-runtime-config-files) or the runtime's own defaults are used. To run the model exactly as the preset does, enter them yourself. The ⓘ button shows the health check. For the others, ask the administrator who made the preset.
+The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over. If you leave them empty, the values of the [configuration files](#custom-runtime-config-files) or the runtime's own defaults are used. To run the model exactly as the preset does, enter them yourself. The health check is shown by the ⓘ button, which is only in **Preset Mode**, so note it before you switch. For the others, ask the administrator who made the preset.
 
 The model of a model card is usually not in the **Model Folder** list, which has only your own folders and those of the project. In that case, go back to **Preset Mode** and choose another preset, or ask your administrator for a preset with the values you need.
 
