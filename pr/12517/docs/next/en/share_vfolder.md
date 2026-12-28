@@ -1,0 +1,105 @@
+---
+navTitle: Share Storage Folders
+---
+
+<a id="sharing-storage-folders-and-access-control"></a>
+
+# Share storage folders
+
+Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions. A folder can be shared by its owner, a superadmin, or an admin of the project it belongs to.
+
+Members of the project that owns a folder need no invitation. See [how to share with the members of a project](#share-project-storage-folders-with-project-members).
+
+<a id="share-storage-folders-with-other-users"></a>
+
+## Share a folder
+
+1. On the **Data** page, click **Share** next to the folder's name. **Share Folder** opens.
+2. Under **Invite User**, choose **Share with user** or **Share with project**.
+3. Select who gets the folder.
+   - For a person, search in **Email**. The list shows members of your projects. For anyone else, type the full address and select **Invite by e-mail**.
+   - For a project, select it in **Project**.
+4. In **Permission**, select what the recipient can do with the folder and its files.
+5. In **Mount Permission**, select how the folder is mounted in the recipient's sessions: **Read only** or **Read & Write**.
+6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted.
+
+![=720px](images/send_vfolder_invitation.webp)
+
+You cannot set **Mount Permission** for a project or for an e-mail invitation. They get the folder's **Default mount permission**.
+
+The choices in **Permission** are:
+
+| Permission | Allows |
+|---|---|
+| **Full access** | **Create**, **Read**, **Update**, **Soft delete** and **Hard delete** |
+| **Read & write** | The same, without **Hard delete** |
+| **Read only** | **Read**: open and download files |
+| **Custom** | Only what you select |
+
+**Create** covers uploading files and making folders. **Update** also lets the recipient rename the shared folder itself.
+
+If the recipient already has the folder or an open invitation, you are asked whether to overwrite it.
+
+<a id="accept-a-folder-invitation"></a>
+<a id="pending-invitations"></a>
+
+## Accept an invitation
+
+1. In the project selector in the top bar, select **My Project**. For a folder shared with a project, select that project.
+2. On the **Data** page, click **Pending invitations** above the list. **Invited Folders** opens.
+3. Check the sender and the permission, then click **Accept** or **Decline**.
+
+![=520px](images/invitation_accept.webp)
+
+An invitation to a project is shown only to members who are allowed to answer for the project.
+
+<a id="adjust-permission-for-shared-folders"></a>
+
+## Change permissions
+
+1. On the **Data** page, click **Share** next to the folder's name.
+2. In **Shared Users**, change **Permission** or **Mount Permission** in the recipient's row. The change is saved at once.
+
+For someone invited by e-mail, you can change **Mount Permission** after they accept.
+
+To change the **Default mount permission**, click **Edit** under **Folder Info**. It applies to every recipient without a mount permission of their own. The folder's creator always gets read and write.
+
+<a id="stop-sharing-a-folder"></a>
+
+## Stop sharing
+
+1. On the **Data** page, click **Share** next to the folder's name.
+2. In **Shared Users**, click **Stop sharing** in the recipient's row. If the invitation is still **Pending**, click **Cancel invitation**.
+3. Click **Confirm**.
+
+![=760px](images/modify_permission_and_stop_sharing.webp)
+
+<a id="leave-a-shared-folder"></a>
+
+## Leave a folder shared with you
+
+:::warning
+Leaving a folder that was shared with a project removes it for every member of that project. To get it back, someone has to share it with the project again.
+:::
+
+1. In the project selector in the top bar, select **My Project**. For a folder shared with a project, select that project.
+2. On the **Data** page, click **Share** next to the folder's name. **Shared Folder Permission** opens.
+3. Under **Controls**, click **Leave the shared folder**.
+4. Confirm. For a folder shared with a project, type the folder's name first.
+
+![=650px](images/leave_shared_folder.webp)
+
+<a id="share-project-storage-folders-with-project-members"></a>
+
+## Share with the members of a project
+
+Create the folder in the project, and every member can use it without an invitation. You need permission to create folders in that project.
+
+1. In the project selector in the top bar, select the project.
+2. On the **Data** page, click **Create Folder**.
+3. Under **Target Project**, select **Current Project**.
+4. Enter a **Folder name** and click **Create**.
+
+At first, the members can only read the folder in their sessions. To let them write, set the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders).
+
+To mount the folder in every session of the project, turn on **Auto-mount settings** in the same dialog. See [Auto-mounted folders](mount_vfolder.md#automount-folder).

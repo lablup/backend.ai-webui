@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>스케줄러 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Fair Share 스케줄러 페이지는 관리자 설정 메뉴에서 사용할 수 있습니다. 이 기능을 통해 슈퍼 관리자는 자원 그룹, 도메인, 프로젝트, 사용자의 계층 구조에 따라 Fair Share 스케줄링 가중치를 관리할 수 있습니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_scheduler.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="스케줄러" />
+  <meta property="og:description" content="Fair Share 스케줄러 페이지는 관리자 설정 메뉴에서 사용할 수 있습니다. 이 기능을 통해 슈퍼 관리자는 자원 그룹, 도메인, 프로젝트, 사용자의 계층 구조에 따라 Fair Share 스케줄링 가중치를 관리할 수 있습니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_scheduler.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="스케줄러" />
+  <meta name="twitter:description" content="Fair Share 스케줄러 페이지는 관리자 설정 메뉴에서 사용할 수 있습니다. 이 기능을 통해 슈퍼 관리자는 자원 그룹, 도메인, 프로젝트, 사용자의 계층 구조에 따라 Fair Share 스케줄링 가중치를 관리할 수 있습니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스케줄러","inLanguage":"ko","description":"Fair Share 스케줄러 페이지는 관리자 설정 메뉴에서 사용할 수 있습니다. 이 기능을 통해 슈퍼 관리자는 자원 그룹, 도메인, 프로젝트, 사용자의 계층 구조에 따라 Fair Share 스케줄링 가중치를 관리할 수 있습니다.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_scheduler.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_scheduler.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_scheduler.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_scheduler"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2412ef6)">v26.11.0-alpha.0 (2412ef6)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_scheduler.html" lang="ko" selected>한국어</option><option value="../en/admin_scheduler.html" lang="en">English</option><option value="../ja/admin_scheduler.html" lang="ja">日本語</option><option value="../th/admin_scheduler.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">관리</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="admin_scheduler"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">관리</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">관리</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">프로젝트 관리자 기능</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">관리자 기능</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">운영</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">사용자</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="사용자의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">자격증명</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">프로젝트</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">전체 사용자의 세션</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">전체 프로젝트의 배포</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="전체 프로젝트의 배포의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">모델 스토어 관리</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">배포 프리셋</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">런타임 파라미터</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">프로메테우스 프리셋</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html" aria-current="page">스케줄러</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">인프라</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">에이전트와 자원 그룹</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">스토리지 호스트와 쿼터</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">진단과 시스템 정보</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">시스템</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC 관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">브랜딩</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">시스템 설정</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">관리</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">운영</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">스케줄러</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_scheduler">
+<p><a id="fair-share-scheduler"></a></p>
+<h1 data-bai-block="0" id="admin_scheduler-fair-share-스케줄러">Fair Share 스케줄러<a class="hash-link" href="#admin_scheduler-fair-share-스케줄러" aria-label="Direct link to Fair Share 스케줄러">#</a></h1>
+<p data-bai-block="1">Fair Share 스케줄러 페이지는 <strong>관리자 설정</strong> 메뉴에서
+사용할 수 있습니다. 이 기능을 통해 슈퍼 관리자는 자원 그룹, 도메인, 프로젝트, 사용자의
+계층 구조에 따라 Fair Share 스케줄링 가중치를 관리할 수 있습니다.</p>
+<p data-bai-block="2">Fair Share 스케줄링은 과거 사용 이력을 기반으로 컴퓨팅 자원을 배분하여 사용자 간에
+자원이 공정하게 분배되도록 합니다. 과거에 자원을 적게 사용한 사용자는 높은 스케줄링
+우선순위를 받고, 많이 사용한 사용자는 낮은 우선순위를 받습니다. 슈퍼 관리자는 계층 구조의
+각 단계에서 가중치를 조정하여 이 동작을 세밀하게 제어할 수 있습니다.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="3" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
+<div class="admonition-content">
+
+<p data-bai-block="4">Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 <code>Fair Share</code>로 설정된 경우에만
+사용할 수 있습니다. 자원 그룹의 스케줄러 타입을 설정하려면
+<a href="./admin_resources.html#manage-resource-group">자원 그룹 관리</a> 섹션을 참고하세요.</p>
+</div></div>
+
+
+<p data-bai-block="5">이 기능에 접근하려면 관리자 페이지의 사이드바에서 <strong>스케줄러</strong> 메뉴 항목을 클릭합니다.
+페이지에는 Fair Share 설정 탭과 4단계 드릴다운 인터페이스가 표시됩니다.</p>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>그림 44.1</figcaption></figure>
+</p>
+<p data-bai-block="7">페이지는 다음과 같은 4개의 계층적 단계로 구성됩니다:</p>
+<ol>
+<li data-bai-block="8"><strong>자원 그룹</strong>: 각 자원 그룹의 핵심 Fair Share 파라미터를 설정합니다.</li>
+<li data-bai-block="9"><strong>도메인</strong>: 자원 그룹 내 도메인별 가중치를 설정합니다.</li>
+<li data-bai-block="10"><strong>프로젝트</strong>: 도메인 내 프로젝트별 가중치를 설정합니다.</li>
+<li data-bai-block="11"><strong>사용자</strong>: 프로젝트 내 개별 사용자의 가중치를 설정합니다.</li>
+</ol>
+<p data-bai-block="12">페이지 상단의 단계 표시줄은 현재 계층 구조에서의 위치를 보여줍니다.
+완료된 단계에는 선택한 항목의 이름이 표시됩니다. 완료된 단계를 클릭하면
+해당 레벨로 돌아갈 수 있습니다.</p>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/fair_share_step_indicator.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2728" height="90" /><figcaption>그림 44.2</figcaption></figure>
+</p>
+<p data-bai-block="14">선택한 자원 그룹의 스케줄러 타입이 <code>Fair Share</code>로 설정되어 있지 않은 경우,
+해당 자원 그룹에 Fair Share 스케줄러가 적용되어 있지 않다는 경고 알림이 표시됩니다.</p>
+<p><figure data-bai-block="15" class="doc-figure"><img src="./images/fair_share_scheduler_warning.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1102" height="40" /><figcaption>그림 44.3</figcaption></figure>
+</p>
+<p><a id="fair-share-resource-group-warnings"></a></p>
+<p data-bai-block="16">또한 현재 보고 있는 대상이 드릴다운한 자원 그룹을 실제로 사용할 수 없는 경우에도 경고가 표시됩니다. 이 검사는
+내려오면서 선택한 도메인 또는 프로젝트를 기준으로 수행되므로, 경고는 이전 선택이 아니라 현재 계층 위치를
+반영합니다.</p>
+<ul>
+<li data-bai-block="17"><strong>도메인</strong> 단계에서는 선택한 자원 그룹이 허용되지 않은 도메인 옆에 경고 아이콘이 표시됩니다. 아이콘 위에
+마우스를 올리면 해당 자원 그룹이 하위 프로젝트에서는 허용될 수 있다는 안내가 표시됩니다.</li>
+<li data-bai-block="18"><strong>프로젝트</strong> 단계에서도 선택한 자원 그룹이 허용되지 않은 프로젝트에 같은 아이콘이 표시됩니다.</li>
+<li data-bai-block="19"><strong>사용자</strong> 단계에서는 선택한 프로젝트에 속한 사용자가 선택한 자원 그룹을 사용할 수 없다는 경고가 표시됩니다.</li>
+</ul>
+<p data-bai-block="20">동일한 알림이 가중치 설정 모달 안에도 표시되므로, 테이블에서만이 아니라 가중치를 수정하는 시점에도 불일치를
+확인할 수 있습니다.</p>
+<p data-bai-block="21">각 단계에서 다음과 같은 공통 기능을 사용할 수 있습니다:</p>
+<ul>
+<li data-bai-block="22"><strong>필터</strong>: 테이블 위의 속성 필터로 행을 좁힐 수 있습니다. 자원 그룹 단계에서는 <strong>이름</strong>, <strong>설명</strong>,
+<strong>활성 상태</strong>, <strong>공개 상태</strong>를 기준으로, 도메인 및 프로젝트 단계에서는 <strong>이름</strong>과 <strong>활성 상태</strong>를
+기준으로, 사용자 단계에서는 <strong>이메일</strong>, <strong>이름</strong>, <strong>활성 상태</strong>를 기준으로 필터링할 수 있습니다.</li>
+<li data-bai-block="23"><strong>페이지네이션</strong>: 페이지 크기를 설정하여 결과를 탐색할 수 있습니다.</li>
+</ul>
+<h2 data-bai-block="24" id="admin_scheduler-자원-그룹">자원 그룹<a class="hash-link" href="#admin_scheduler-자원-그룹" aria-label="Direct link to 자원 그룹">#</a></h2>
+<p data-bai-block="25">자원 그룹 단계에서는 모든 자원 그룹과 Fair Share 설정 정보가 테이블로 표시됩니다.</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>그림 44.4</figcaption></figure>
+</p>
+<p data-bai-block="27">테이블에는 다음과 같은 컬럼이 포함됩니다:</p>
+<ul>
+<li data-bai-block="28"><strong>이름</strong>: 자원 그룹의 이름입니다. 이름을 클릭하면 해당 자원 그룹의 도메인 레벨 설정으로 이동합니다. 이 열에 있는 <strong>설정</strong>(톱니바퀴) 액션을 클릭하면 자원 그룹의 Fair Share 설정이 열립니다.</li>
+<li data-bai-block="29"><strong>할당 정보</strong>: 자원 그룹에 할당된 각 자원 타입별 사용량/용량을 보여줍니다 (예: CPU, Memory, CUDA GPU).</li>
+<li data-bai-block="30"><strong>자원별 가중치</strong>: 자원 타입별 가중치입니다. 기본 가중치를 사용하는 경우 &quot;기본값&quot;으로 표시됩니다.</li>
+<li data-bai-block="31"><strong>가중치 기본값</strong>: 가중치가 지정되지 않은 도메인, 프로젝트, 사용자에 적용되는 기본 가중치 값입니다.</li>
+<li data-bai-block="32"><strong>집계 단위</strong>: 사용량을 집계하는 기간(일 단위)입니다.</li>
+<li data-bai-block="33"><strong>반감기</strong>: 과거 사용량의 반영 비율이 절반으로 줄어드는 기간(일 단위)입니다.</li>
+<li data-bai-block="34"><strong>집계 기간</strong>: Fair Share 계산에 반영되는 사용량 기록의 조회 범위(일 단위)입니다.</li>
+<li data-bai-block="35"><strong>상태</strong>: 자원 그룹이 <strong>활성</strong>인지 <strong>비활성</strong>인지 표시합니다.</li>
+<li data-bai-block="36"><strong>생성일</strong>: 생성 시각입니다.</li>
+</ul>
+<h2 data-bai-block="37" id="admin_scheduler-자원-그룹-fair-share-설정">자원 그룹 Fair Share 설정<a class="hash-link" href="#admin_scheduler-자원-그룹-fair-share-설정" aria-label="Direct link to 자원 그룹 Fair Share 설정">#</a></h2>
+<p data-bai-block="38">자원 그룹의 <strong>이름</strong> 컬럼에 있는 <strong>설정</strong>(톱니바퀴) 액션을 클릭하면 해당 자원 그룹의 Fair Share 설정
+모달이 열립니다.</p>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>그림 44.5</figcaption></figure>
+</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="41">변경사항은 Fair Share 계산에 바로 반영되지 않으며, 계산 주기에 따라 약 5분
+정도 소요될 수 있습니다.</p>
+</div></div>
+
+
+<p data-bai-block="42">모달에는 다음과 같은 필드가 포함됩니다:</p>
+<ul>
+<li data-bai-block="43"><strong>자원 그룹</strong>: 자원 그룹 이름을 보여주는 읽기 전용 필드입니다.</li>
+<li data-bai-block="44"><strong>반감기</strong>: 과거 사용량의 반영 비율이 절반으로 줄어드는 기간으로, 일 단위로 지정합니다 (최소 1). 예를 들어 7일로 설정하면 7일 전 사용량은 50%, 14일 전 사용량은 25%의 비율로 계산됩니다. 집계 단위의 배수로 설정하는 것을 권장합니다.</li>
+<li data-bai-block="45"><strong>집계 기간</strong>: Fair Share 계산에 반영되는 사용량 기록의 조회 범위로, 일 단위로 지정합니다 (최소 1). 이 기간 이전의 사용량은 계산에서 제외됩니다. 반감기의 배수로 설정하는 것을 권장합니다.</li>
+<li data-bai-block="46"><strong>가중치 기본값</strong>: 가중치가 지정되지 않은 도메인, 프로젝트, 사용자에 적용되는 기본값입니다 (최소 0, 단계 0.1).</li>
+<li data-bai-block="47"><strong>자원별 가중치</strong>: 자원 타입별 가중치(예: CPU, Memory, GPU)이며 각각 최소 0, 단계 0.1입니다. 이 섹션은 자원 그룹에 자원별 가중치가 존재하는 경우에만 표시됩니다.</li>
+</ul>
+<h2 data-bai-block="48" id="admin_scheduler-도메인">도메인<a class="hash-link" href="#admin_scheduler-도메인" aria-label="Direct link to 도메인">#</a></h2>
+<p data-bai-block="49">자원 그룹을 선택하면 도메인 단계에서 해당 자원 그룹 내 도메인의 Fair Share 가중치와
+사용량을 테이블로 확인할 수 있습니다.</p>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>그림 44.6</figcaption></figure>
+</p>
+<p data-bai-block="51">테이블에는 다음과 같은 컬럼이 포함됩니다:</p>
+<ul>
+<li data-bai-block="52"><strong>이름</strong>: 도메인 이름입니다. 이름을 클릭하면 해당 도메인의 프로젝트 레벨 설정으로 이동합니다. 이 열에 있는 <strong>설정</strong>(톱니바퀴) 액션을 클릭하면 가중치 설정 모달이 열립니다.</li>
+<li data-bai-block="53"><strong>가중치</strong>: 현재 가중치 값입니다. 기본 가중치를 사용하는 경우 &quot;기본값&quot;으로 표시됩니다.</li>
+<li data-bai-block="54"><strong>우선 순위 계수</strong>: Fair Share 스케줄러에 의해 계산된 스케줄링 우선순위입니다. 값이 높을수록 높은 우선순위를 갖습니다.</li>
+<li data-bai-block="55"><strong>자원 할당</strong>: 자원 타입별 일 평균 감쇠 자원 사용량입니다 (CPU, Memory, GPU / Day).</li>
+<li data-bai-block="56"><strong>상태</strong>: 도메인이 <strong>활성</strong>인지 <strong>비활성</strong>인지 표시합니다.</li>
+<li data-bai-block="57"><strong>수정일</strong>: 마지막 수정 시각입니다.</li>
+<li data-bai-block="58"><strong>생성일</strong>: 생성 시각입니다.</li>
+</ul>
+<p data-bai-block="59">테이블 왼쪽의 체크박스를 사용하여 여러 행을 선택할 수 있습니다. 행이 선택되면
+두 개의 추가 버튼이 나타납니다:</p>
+<ul>
+<li data-bai-block="60"><strong>사용량 확인</strong> (차트 아이콘): 선택한 항목의 사용량 기록 모달을 엽니다.</li>
+<li data-bai-block="61"><strong>일괄 수정</strong> (연필 아이콘): 선택한 항목의 가중치를 한 번에 수정하는 모달을 엽니다.</li>
+</ul>
+<h2 data-bai-block="62" id="admin_scheduler-프로젝트">프로젝트<a class="hash-link" href="#admin_scheduler-프로젝트" aria-label="Direct link to 프로젝트">#</a></h2>
+<p data-bai-block="63">도메인을 선택하면 프로젝트 단계에서 도메인 단계와 동일한 컬럼 구조의 프로젝트
+테이블이 표시됩니다. 프로젝트 이름을 클릭하면 사용자 단계로 이동합니다.</p>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/fair_share_project_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2328" height="612" /><figcaption>그림 44.7</figcaption></figure>
+</p>
+<p data-bai-block="65">행을 선택하면 동일한 일괄 작업(사용량 확인 및 일괄 수정)을 사용할 수 있습니다.</p>
+<p><a id="fair-share-user"></a></p>
+<h2 data-bai-block="66" id="admin_scheduler-사용자">사용자<a class="hash-link" href="#admin_scheduler-사용자" aria-label="Direct link to 사용자">#</a></h2>
+<p data-bai-block="67">프로젝트를 선택하면 사용자 단계에서 개별 사용자의 Fair Share 가중치와 사용량을
+테이블로 확인할 수 있습니다.</p>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/fair_share_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="810" /><figcaption>그림 44.8</figcaption></figure>
+</p>
+<p data-bai-block="69">테이블에는 다음과 같은 컬럼이 포함됩니다:</p>
+<ul>
+<li data-bai-block="70"><strong>이메일</strong>: 사용자의 이메일 주소입니다. 이 열에 있는 <strong>설정</strong>(톱니바퀴) 액션을 클릭하면 가중치 설정 모달이 열립니다.</li>
+<li data-bai-block="71"><strong>이름</strong>: 사용자의 이름입니다.</li>
+<li data-bai-block="72"><strong>가중치</strong>: 현재 가중치 값입니다. 기본 가중치를 사용하는 경우 &quot;기본값&quot;으로 표시됩니다.</li>
+<li data-bai-block="73"><strong>우선 순위 계수</strong>: Fair Share 스케줄러에 의해 계산된 스케줄링 우선순위입니다.</li>
+<li data-bai-block="74"><strong>자원 할당</strong>: 자원 타입별 일 평균 감쇠 자원 사용량입니다.</li>
+<li data-bai-block="75"><strong>수정일</strong>: 마지막 수정 시각입니다.</li>
+<li data-bai-block="76"><strong>생성일</strong>: 생성 시각입니다.</li>
+</ul>
+<p data-bai-block="77">행을 선택하면 동일한 일괄 작업(사용량 확인 및 일괄 수정)을 사용할 수 있습니다.</p>
+<h2 data-bai-block="78" id="admin_scheduler-fair-share-가중치-편집">Fair Share 가중치 편집<a class="hash-link" href="#admin_scheduler-fair-share-가중치-편집" aria-label="Direct link to Fair Share 가중치 편집">#</a></h2>
+<p data-bai-block="79">도메인, 프로젝트 또는 사용자의 Fair Share 가중치를 수정하려면 해당 행의 첫 번째 컬럼(<strong>이름</strong>,
+사용자 단계에서는 <strong>이메일</strong>)에 있는 <strong>설정</strong>(톱니바퀴) 액션을 클릭합니다. 가중치 설정 모달이 열립니다.</p>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/fair_share_weight_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="988" /><figcaption>그림 44.9</figcaption></figure>
+</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="81" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="82">변경사항은 Fair Share 계산에 바로 반영되지 않으며, 계산 주기에 따라 약 5분
+정도 소요될 수 있습니다.</p>
+</div></div>
+
+
+<p data-bai-block="83">단일 편집 모드에서는 모달에 항목 이름(읽기 전용)과 가중치 입력 필드가 표시됩니다.</p>
+<ul>
+<li data-bai-block="84"><strong>가중치</strong>: Fair Share 스케줄링 우선순위를 결정하는 배율입니다. 가중치가 높을수록 높은 우선순위를 받습니다. 기본값은 &quot;1.0&quot;이며, 가중치 &quot;2.0&quot;은 &quot;1.0&quot;보다 2배 높은 우선순위를 가집니다. 최소값은 0이고 단계는 0.1입니다.</li>
+</ul>
+<p data-bai-block="85">여러 항목의 가중치를 한 번에 수정하려면 테이블의 체크박스로 원하는 행을 선택한 후
+일괄 수정(연필 아이콘) 버튼을 클릭합니다. 일괄 수정 모드에서는 모달에 선택한
+모든 항목의 태그 목록과 모든 항목에 적용될 단일 가중치 입력 필드가 표시됩니다.</p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="988" /><figcaption>그림 44.10</figcaption></figure>
+</p>
+<div class="admonition admonition-note">
+<div data-bai-block="87" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
+<div class="admonition-content">
+
+<p data-bai-block="88">선택한 자원 그룹의 스케줄러 타입이 <code>Fair Share</code>로 설정되어 있지 않은 경우,
+모달에 경고 알림이 표시됩니다.</p>
+</div></div>
+
+
+<h2 data-bai-block="89" id="admin_scheduler-사용량-기록-조회">사용량 기록 조회<a class="hash-link" href="#admin_scheduler-사용량-기록-조회" aria-label="Direct link to 사용량 기록 조회">#</a></h2>
+<p data-bai-block="90">도메인, 프로젝트 또는 사용자의 사용량 기록을 확인하려면 테이블의 체크박스로 원하는
+행을 선택한 후 사용량 확인(차트 아이콘) 버튼을 클릭합니다. 사용량 기록 모달이
+열립니다.</p>
+<p><figure data-bai-block="91" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>그림 44.11</figcaption></figure>
+</p>
+<!-- TODO: Re-capture fair_share_usage_bucket_modal.webp once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
+
+<p data-bai-block="92">모달에는 다음 내용이 표시됩니다:</p>
+<ul>
+<li data-bai-block="93"><strong>기간 선택</strong>: 사용량 기록의 날짜 범위를 선택합니다. 최근 7일, 최근 30일, 최근 90일의 프리셋을 사용할 수 있습니다.</li>
+<li data-bai-block="94"><strong>새로고침 버튼</strong>: 사용량 데이터를 수동으로 갱신합니다.</li>
+<li data-bai-block="95"><strong>컨텍스트 정보</strong>: 현재 단계에 따라 자원 그룹, 도메인, 프로젝트 정보를 표시합니다.</li>
+<li data-bai-block="96"><strong>선택된 항목</strong>: 선택한 항목의 이름이 태그로 표시됩니다.</li>
+<li data-bai-block="97"><strong>사용량 차트</strong>: 선택한 기간 동안의 일 평균 자원 사용량을 보여주는 차트입니다.</li>
+</ul>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_scheduler/admin_scheduler.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_environments.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 실행 환경</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_resource_policies.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">자원 정책 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9" data-toc-target="admin_scheduler-자원-그룹">자원 그룹</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9-fair-share-%EC%84%A4%EC%A0%95" data-toc-target="admin_scheduler-자원-그룹-fair-share-설정">자원 그룹 Fair Share 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%EB%8F%84%EB%A9%94%EC%9D%B8" data-toc-target="admin_scheduler-도메인">도메인</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8" data-toc-target="admin_scheduler-프로젝트">프로젝트</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%EC%82%AC%EC%9A%A9%EC%9E%90" data-toc-target="admin_scheduler-사용자">사용자</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-fair-share-%EA%B0%80%EC%A4%91%EC%B9%98-%ED%8E%B8%EC%A7%91" data-toc-target="admin_scheduler-fair-share-가중치-편집">Fair Share 가중치 편집</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%EC%82%AC%EC%9A%A9%EB%9F%89-%EA%B8%B0%EB%A1%9D-%EC%A1%B0%ED%9A%8C" data-toc-target="admin_scheduler-사용량-기록-조회">사용량 기록 조회</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_scheduler/admin_scheduler.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>
