@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포한 모델 호출" />
   <meta name="twitter:description" content="앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포한 모델 호출","inLanguage":"ko","description":"앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포한 모델 호출","inLanguage":"ko","description":"앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 </ol>
 <p data-bai-block="20"><code>Bearer</code> 대신 <code>BackendAI</code>를 써도 됩니다. 공개 배포라면 <code>Authorization</code> 헤더를 뺍니다.</p>
 <p data-bai-block="21">다른 프로그램은 엔드포인트 URL 뒤에 붙는 경로가 다릅니다. 어떤 프로그램인지 <strong>현재 리비전</strong> 탭의 <strong>런타임</strong>에서 보고, 경로는 그 프로그램의 문서에서 확인합니다.</p>
-<p data-bai-block="22">응답이 <code>401</code>이나 <code>403</code>이면 토큰이 거부된 것입니다. 토큰을 빠짐없이 복사했는지, 만료되거나 삭제되지 않았는지 확인합니다.</p>
+<p data-bai-block="22">응답이 <code>401</code>이면 토큰이 거부된 것입니다. 토큰을 빠짐없이 복사했는지, 만료되거나 삭제되지 않았는지 확인합니다. <code>403</code>이면 요청을 보낸 IP 주소가 허용되지 않은 것이므로 관리자에게 문의하세요.</p>
 <p data-bai-block="23">주소가 전혀 응답하지 않으면 네트워크부터 확인합니다. 요청을 보내는 쪽에서 이 주소에 접속할 수 있어야 하는데, 폐쇄망 밖에서는 접속하지 못할 수 있습니다.</p>
 <p><a id="llm-chat-test"></a></p>
 <h2 data-bai-block="24" id="deployment_access-채팅에서-언어-모델-시험하기">채팅에서 언어 모델 시험하기<a class="hash-link" href="#deployment_access-채팅에서-언어-모델-시험하기" aria-label="Direct link to 채팅에서 언어 모델 시험하기">#</a></h2>

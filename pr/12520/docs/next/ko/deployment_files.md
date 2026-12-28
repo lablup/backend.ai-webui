@@ -40,7 +40,7 @@ models:
         max_retries: 10
         max_wait_time: 15.0
         expected_status_code: 200
-        initial_delay: 60.0
+        initial_delay: 1800.0
 ```
 
 1. 내용을 고쳐 `model-definition.yaml`로 저장합니다. `model-definition.yml`도 됩니다.
@@ -59,8 +59,8 @@ models:
 | `name` | 예 | 모델 이름 |
 | `model_path` | 예 | 복제본 안에서 모델 폴더가 보이는 경로. **모델 폴더 마운트할 경로**를 바꾸지 않았으면 `/models`입니다. |
 | `service` | 모델을 서빙할 때 | 아래 `service.` 항목들 |
-| `service.start_command` | 예 | 서버를 시작하는 명령어. 문자열로 쓰면 셸을 거치고, 목록으로 쓰면 셸 없이 실행됩니다. |
-| `service.shell` | 아니요 | 명령어를 문자열로 썼을 때 사용할 셸. 생략하면 `/bin/bash`입니다. |
+| `service.start_command` | 예 | 서버를 시작하는 명령어. 문자열이나 목록으로 쓰며, `service.shell`에 정한 셸로 실행됩니다. 목록으로 쓰면 `$`나 `&&` 같은 문자가 글자 그대로 전달됩니다. |
+| `service.shell` | 아니요 | 명령어를 실행할 셸. 생략하면 `/bin/bash`입니다. 이미지에 있는 셸이어야 합니다. 셸 없이 실행하려면 `shell: ""`로 씁니다. |
 | `service.port` | 예 | 서버가 요청을 받는 포트 |
 | `service.pre_start_actions` | 아니요 | 서버가 시작되기 전에 차례로 실행할 [동작](#prestart-actions) |
 | `service.health_check` | 아니요 | 헬스 체크 설정. 항목은 다음 표에 있습니다. 생략하면 복제본을 확인하지 않습니다. |
@@ -71,16 +71,16 @@ models:
 |---|---|---|
 | `path` | 필수 | 확인할 때 호출하는 경로. 예: `/health` |
 | `interval` | 10 | 확인하는 간격(초) |
-| `max_retries` | 10 | 연속 실패를 허용하는 횟수 |
+| `max_retries` | 10 | 연속으로 이 횟수만큼 실패하면 비정상으로 바뀝니다 |
 | `max_wait_time` | 15 | 응답 하나를 기다리는 시간(초) |
 | `expected_status_code` | 200 | 정상 응답의 HTTP 상태 코드 |
-| `initial_delay` | 60 | 시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못하면 중지됩니다. 불러오는 데 오래 걸리는 모델이면 늘립니다. 예를 들어 파라미터가 700억 개 이상인 언어 모델에는 300을 씁니다. |
+| `initial_delay` | 1800 | 시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못하면 중지됩니다. 불러오는 데 더 오래 걸리는 모델이면 늘립니다. |
 
 <a id="understanding-health-check-behavior"></a>
 
 ### 헬스 체크가 하는 일
 
-사용자의 요청은 정상인 복제본에만 전달됩니다. 너무 자주 실패한 복제본은 빠지고, 확인에 다시 성공하면 돌아옵니다. 회복하지 못하면 제거될 수 있습니다.
+사용자의 요청은 응답하는 복제본에만 전달됩니다. 연속으로 너무 많이 실패한 복제본은 비정상으로 바뀝니다. 그러면 보통 1분 안에 중지되고 새 복제본으로 교체됩니다. 관리자가 자원 그룹에서 다르게 정했으면 그 설정을 따릅니다.
 
 ![](images/health_check_app_proxy.svg)
 
@@ -96,8 +96,8 @@ models:
 
 | 상황 | 걸리는 시간 | 기본값일 때 |
 |---|---|---|
-| 한 번도 성공하지 못함 | `initial_delay`. 복제본이 중지됩니다. | 60초 |
-| 정상이었다가 응답하지 않음 | `interval × (max_retries + 1)`. 비정상으로 바뀝니다. | 110초 |
+| 한 번도 성공하지 못함 | `initial_delay`. 복제본이 중지됩니다. | 30분 |
+| 정상이었다가 응답하지 않음 | 약 `interval × max_retries`. 비정상으로 바뀝니다. | 약 100초 |
 
 <a id="prestart-actions"></a>
 
@@ -120,8 +120,8 @@ models:
 
 | 동작 | 하는 일 | 인수 |
 |---|---|---|
-| `write_file` | 파일을 씁니다 | `filename`, `body`(내용), `mode`(권한, 생략하면 `644`), `append`(`true`면 파일 끝에 덧붙이고 `false`면 덮어씁니다) |
-| `write_tempfile` | 이름이 `.py`로 끝나는 임시 파일을 씁니다. 다른 동작에서 쓸 파일이면 이름을 정할 수 있는 `write_file`을 사용합니다. | `body`, `mode`(생략하면 `644`) |
+| `write_file` | 파일을 씁니다. 같은 이름의 파일이 있으면 항상 새로 씁니다. | `filename`, `body`(줄 목록), `mode`(권한, 생략하면 `644`) |
+| `write_tempfile` | 이름이 `.py`로 끝나는 임시 파일을 씁니다. 다른 동작에서 쓸 파일이면 이름을 정할 수 있는 `write_file`을 사용합니다. | `body`(내용, 문자열), `mode`(생략하면 `644`) |
 | `run_command` | 데이터 준비처럼 스스로 끝나는 명령어를 실행합니다 | 목록으로 쓴 `command`. 예: `["python3", "/models/prepare.py"]` |
 | `mkdir` | 폴더를 만듭니다 | `path` |
 | `log` | 로그에 메시지를 남깁니다 | `message`, `debug`(`true`면 디버그 메시지) |

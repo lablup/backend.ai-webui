@@ -50,7 +50,7 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ## Change what the deployment runs
 
-You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment made from [a preset](deployment.md#using-a-preset-when-deploying-a-model) keeps up to 10 of them, unless the preset sets another number.
+You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment keeps its 10 newest revisions and the current one. When you add another, the oldest is deleted. For a deployment made from [a preset](deployment.md#using-a-preset-when-deploying-a-model), the preset can set another number.
 
 When you apply a revision, the old replicas go on answering until new ones are running, unless a preset sets another way. During that time the extra replicas need free resources.
 
@@ -157,7 +157,7 @@ Each replica has three separate states.
 | Column | Values | Meaning |
 |---|---|---|
 | **Lifecycle** | **Provisioning**, **Running**, **Terminating**, **Terminated**, **Failed to Start** | How far the replica has come. |
-| **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Unhealthy**: it failed too often in a row, so the replica gets no requests. Read the logs of its session. **Degraded**: the check cannot reach the replica, so it gets no requests for now. **Not Checked** is not an error: no check has finished yet. |
+| **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Unhealthy**: it failed too often in a row, so the replica is usually stopped and replaced soon. Read the logs of its session. **Degraded**: there is no recent check result. The replica may still get requests. **Not Checked** is not an error: no check has finished yet. |
 | **Traffic Status** | **Active**, **Inactive** | Whether the replica gets requests. |
 
 ![](images/replica_status_filter.webp)

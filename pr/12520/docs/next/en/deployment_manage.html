@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Manage a Deployment" />
   <meta name="twitter:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="24" id="deployment_manage-change-what-the-deployment-runs">Change what the deployment runs<a class="hash-link" href="#deployment_manage-change-what-the-deployment-runs" aria-label="Direct link to Change what the deployment runs">#</a></h2>
-<p data-bai-block="25">You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in <strong>Revision History</strong>, so you can go back. A deployment made from <a href="./deployment.html#using-a-preset-when-deploying-a-model">a preset</a> keeps up to 10 of them, unless the preset sets another number.</p>
+<p data-bai-block="25">You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in <strong>Revision History</strong>, so you can go back. A deployment keeps its 10 newest revisions and the current one. When you add another, the oldest is deleted. For a deployment made from <a href="./deployment.html#using-a-preset-when-deploying-a-model">a preset</a>, the preset can set another number.</p>
 <p data-bai-block="26">When you apply a revision, the old replicas go on answering until new ones are running, unless a preset sets another way. During that time the extra replicas need free resources.</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="27" id="deployment_manage-change-a-few-settings">Change a few settings<a class="hash-link" href="#deployment_manage-change-a-few-settings" aria-label="Direct link to Change a few settings">#</a></h3>
@@ -347,7 +347,7 @@
 <tr data-bai-block="81">
 <td><strong>Health Status</strong></td>
 <td><strong>Healthy</strong>, <strong>Unhealthy</strong>, <strong>Degraded</strong>, <strong>Not Checked</strong></td>
-<td>The last health check. <strong>Unhealthy</strong>: it failed too often in a row, so the replica gets no requests. Read the logs of its session. <strong>Degraded</strong>: the check cannot reach the replica, so it gets no requests for now. <strong>Not Checked</strong> is not an error: no check has finished yet.</td>
+<td>The last health check. <strong>Unhealthy</strong>: it failed too often in a row, so the replica is usually stopped and replaced soon. Read the logs of its session. <strong>Degraded</strong>: there is no recent check result. The replica may still get requests. <strong>Not Checked</strong> is not an error: no check has finished yet.</td>
 </tr>
 <tr data-bai-block="82">
 <td><strong>Traffic Status</strong></td>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
   <meta name="twitter:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-28T17:05:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -195,7 +195,7 @@
 <span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
 <span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
 <span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
-<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60.0</span></span></code></pre></div>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
 <ol>
 <li data-bai-block="9">บันทึกไฟล์ของคุณเป็น <code>model-definition.yaml</code> หรือใช้ชื่อ <code>model-definition.yml</code> ก็ได้</li>
 <li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์โมเดล</li>
@@ -231,12 +231,12 @@
 <tr data-bai-block="19">
 <td><code>service.start_command</code></td>
 <td>ใช่</td>
-<td>คำสั่งที่เริ่มเซิร์ฟเวอร์ หากเขียนเป็นข้อความ จะรันผ่านเชลล์ หากเขียนเป็นรายการ จะรันโดยไม่ผ่านเชลล์</td>
+<td>คำสั่งที่เริ่มเซิร์ฟเวอร์ เขียนเป็นข้อความหรือรายการก็ได้ และรันผ่านเชลล์ใน <code>service.shell</code> หากเขียนเป็นรายการ ระบบจะส่งต่ออักขระ เช่น <code>$</code> และ <code>&amp;&amp;</code> เป็นข้อความธรรมดา</td>
 </tr>
 <tr data-bai-block="20">
 <td><code>service.shell</code></td>
 <td>ไม่</td>
-<td>เชลล์สำหรับคำสั่งที่เขียนเป็นข้อความ หากไม่ระบุ จะเป็น <code>/bin/bash</code></td>
+<td>เชลล์ที่รันคำสั่ง หากไม่ระบุ จะเป็น <code>/bin/bash</code> เชลล์นี้ต้องมีอยู่ในอิมเมจ หากต้องการรันโดยไม่ผ่านเชลล์ ให้เขียน <code>shell: &quot;&quot;</code></td>
 </tr>
 <tr data-bai-block="21">
 <td><code>service.port</code></td>
@@ -276,7 +276,7 @@
 <tr data-bai-block="28">
 <td><code>max_retries</code></td>
 <td>10</td>
-<td>จำนวนครั้งที่ยอมให้ไม่ผ่านติดต่อกัน</td>
+<td>หากไม่ผ่านติดต่อกันครบจำนวนนี้ ระบบจะถือว่าเรพลิกาผิดปกติ</td>
 </tr>
 <tr data-bai-block="29">
 <td><code>max_wait_time</code></td>
@@ -290,13 +290,13 @@
 </tr>
 <tr data-bai-block="31">
 <td><code>initial_delay</code></td>
-<td>60</td>
-<td>จำนวนวินาทีที่ให้เวลาเรพลิกาเริ่มทำงานและผ่านการตรวจสอบครั้งแรก การตรวจสอบที่ไม่ผ่านในช่วงนี้จะไม่นับ หากไม่ผ่านทันเวลา ระบบจะหยุดเรพลิกา ให้เพิ่มค่านี้สำหรับโมเดลที่โหลดนาน เช่น 300 สำหรับโมเดลภาษาที่มี 70 พันล้านพารามิเตอร์ขึ้นไป</td>
+<td>1800</td>
+<td>จำนวนวินาทีที่ให้เวลาเรพลิกาเริ่มทำงานและผ่านการตรวจสอบครั้งแรก การตรวจสอบที่ไม่ผ่านในช่วงนี้จะไม่นับ หากไม่ผ่านทันเวลา ระบบจะหยุดเรพลิกา ให้เพิ่มค่านี้สำหรับโมเดลที่โหลดนานกว่านี้</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-การตรวจสอบสขภาพทำอะไร">การตรวจสอบสุขภาพทำอะไร<a class="hash-link" href="#deployment_files-การตรวจสอบสขภาพทำอะไร" aria-label="Direct link to การตรวจสอบสุขภาพทำอะไร">#</a></h3>
-<p data-bai-block="33">คำขอของผู้ใช้จะไปยังเรพลิกาที่ปกติเท่านั้น ระบบจะหยุดใช้เรพลิกาที่ตรวจสอบไม่ผ่านบ่อยเกินไป และกลับมาใช้เมื่อตรวจสอบผ่านอีกครั้ง หากเรพลิกาไม่ฟื้นตัว ระบบอาจลบออก</p>
+<p data-bai-block="33">คำขอของผู้ใช้จะไปยังเรพลิกาที่ตอบสนองเท่านั้น หากเรพลิกาไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป ระบบจะถือว่าเรพลิกานั้นผิดปกติ จากนั้นจะหยุดเรพลิกานั้นและสร้างตัวใหม่แทน โดยปกติภายในหนึ่งนาที เว้นแต่ผู้ดูแลระบบตั้งค่าไว้เป็นอย่างอื่นสำหรับกลุ่มทรัพยากร</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">เรพลิกาแต่ละตัวผ่านสถานะเหล่านี้</p>
@@ -316,12 +316,12 @@
 <tbody><tr data-bai-block="40">
 <td>ยังไม่เคยผ่านการตรวจสอบ</td>
 <td><code>initial_delay</code> แล้วระบบจะหยุดเรพลิกา</td>
-<td>60 วินาที</td>
+<td>30 นาที</td>
 </tr>
 <tr data-bai-block="41">
 <td>เคยปกติมาก่อน</td>
-<td><code>interval × (max_retries + 1)</code> แล้วระบบจะถือว่าผิดปกติ</td>
-<td>110 วินาที</td>
+<td>ประมาณ <code>interval × max_retries</code> แล้วระบบจะถือว่าผิดปกติ</td>
+<td>ประมาณ 100 วินาที</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
@@ -347,13 +347,13 @@
 </thead>
 <tbody><tr data-bai-block="46">
 <td><code>write_file</code></td>
-<td>เขียนไฟล์</td>
-<td><code>filename</code>, <code>body</code> (เนื้อหา), <code>mode</code> (สิทธิ์ หากไม่ระบุจะเป็น <code>644</code>), <code>append</code> (<code>true</code> เขียนต่อท้ายไฟล์ <code>false</code> เขียนทับ)</td>
+<td>เขียนไฟล์ หากมีไฟล์ชื่อเดียวกันอยู่แล้ว จะเขียนทับเสมอ</td>
+<td><code>filename</code>, <code>body</code> (รายการของบรรทัด), <code>mode</code> (สิทธิ์ หากไม่ระบุจะเป็น <code>644</code>)</td>
 </tr>
 <tr data-bai-block="47">
 <td><code>write_tempfile</code></td>
 <td>เขียนไฟล์ที่มีชื่อชั่วคราวและลงท้ายด้วย <code>.py</code> หากการกระทำอื่นต้องใช้ไฟล์นี้ ให้ใช้ <code>write_file</code> ซึ่งกำหนดชื่อเองได้</td>
-<td><code>body</code>, <code>mode</code> (หากไม่ระบุจะเป็น <code>644</code>)</td>
+<td><code>body</code> (เนื้อหาเป็นข้อความ), <code>mode</code> (หากไม่ระบุจะเป็น <code>644</code>)</td>
 </tr>
 <tr data-bai-block="48">
 <td><code>run_command</code></td>

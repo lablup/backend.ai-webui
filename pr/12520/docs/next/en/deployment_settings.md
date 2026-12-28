@@ -80,7 +80,7 @@ If the server does not know a name, vLLM and SGLang get it as you typed it, mark
 
 You cannot add the revision until every required parameter has a value.
 
-For vLLM, each parameter has a **Docs** link, unless an administrator has turned on [Hide links to external sites](admin_system_settings.md#system-settings).
+For vLLM, each argument has a **Docs** link, unless an administrator has turned on [Hide links to external sites](admin_system_settings.md#system-settings).
 
 <a id="runtime-parameter-quotes"></a>
 
@@ -94,18 +94,18 @@ For vLLM, each parameter has a **Docs** link, unless an administrator has turned
 
 ## Enable Health Check
 
-With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. It is off at the start. Turn it on for a deployment that other people depend on, because without it a replica that hangs is not noticed.
+With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. The checkbox is off at the start. For **Custom**, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.
 
 | Field | What it does | If you leave it empty |
 |---|---|---|
-| **Path** | The path that is called. If your server has no `/health`, enter a path that returns the **Status Code** when the server works, for example `/`. | `/health` |
+| **Path** | The path that is called. If your server has no `/health`, enter a path that returns the **Status Code** when the server works, for example `/`. | `/health` for vLLM, SGLang and **Custom** |
 | **Interval** | Seconds between two checks | 10 |
-| **Max Retries** | Failed checks in a row that are allowed | 10 |
+| **Max Retries** | Failed checks in a row after which a replica counts as unhealthy | 10 |
 | **Max Wait Time** | Seconds to wait for one answer | 15 |
 | **Status Code** | The HTTP status of a healthy answer | 200 |
-| **Startup Grace Period** | Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped. | 60 |
+| **Startup Grace Period** | Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped. | 1800 for vLLM, SGLang and **Custom**, even if the grey text shows 60 |
 
-If a large model takes longer than a minute to load, raise **Startup Grace Period**. These values also decide [how long it takes until a replica counts as unhealthy](deployment_files.md#time-to-unhealthy).
+If a large model takes longer to load, raise **Startup Grace Period**. These values also decide [how long it takes until a replica counts as unhealthy](deployment_files.md#time-to-unhealthy).
 
 <a id="pre-start-actions-field"></a>
 
@@ -158,4 +158,4 @@ This section starts closed. To open it, click **Advanced Settings**.
 | Field | What it does |
 |---|---|
 | **Model Definition File Path** | The [model definition file](deployment_files.md#model-definition-guide) to use, as a path in the model folder. If it is empty, `model-definition.yaml` is used. The field is there only for runtimes that read files from the folder, and only if your administrator allows other paths. |
-| **Additional Mounts** | More folders for the replicas, for example with data. Model folders cannot be chosen here. |
+| **Additional Mounts** | More folders for the replicas, for example with data. Model folders cannot be chosen here. Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The form does not warn you, but the revision cannot be added. This also applies to **Mount Destination For Model Folder**. |

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの呼び出し" />
   <meta name="twitter:description" content="アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。","dateModified":"2026-12-28T17:05:39.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 </ol>
 <p data-bai-block="20"><code>Bearer</code>の代わりに<code>BackendAI</code>も使えます。公開されているデプロイの場合は、<code>Authorization</code>ヘッダーを省きます。</p>
 <p data-bai-block="21">ほかのプログラムでは、エンドポイントURLの後に続くパスが異なります。プログラムのドキュメントで確認してください。プログラムの名前は、<strong>現在の Revision</strong>タブの<strong>ランタイム</strong>に表示されます。</p>
-<p data-bai-block="22">応答が<code>401</code>または<code>403</code>の場合は、トークンが拒否されています。トークン全体をコピーしたか、期限が切れたり削除されたりしていないかを確認します。</p>
+<p data-bai-block="22">応答が<code>401</code>の場合は、トークンが拒否されています。トークン全体をコピーしたか、期限が切れたり削除されたりしていないかを確認します。<code>403</code>の場合は、リクエスト元のIPアドレスが許可されていません。管理者に問い合わせてください。</p>
 <p data-bai-block="23">アドレスがまったく応答しない場合は、まずネットワークを確認します。アプリやスクリプトからこのアドレスに接続できる必要がありますが、閉域網の外からは接続できないことがあります。</p>
 <p><a id="llm-chat-test"></a></p>
 <h2 data-bai-block="24" id="deployment_access-チャットで言語モデルを試す">チャットで言語モデルを試す<a class="hash-link" href="#deployment_access-チャットで言語モデルを試す" aria-label="Direct link to チャットで言語モデルを試す">#</a></h2>

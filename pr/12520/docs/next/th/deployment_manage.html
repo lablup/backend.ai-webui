@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="จัดการการปรับใช้" />
   <meta name="twitter:description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T17:05:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="24" id="deployment_manage-เปลยนสงทการปรบใชรน">เปลี่ยนสิ่งที่การปรับใช้รัน<a class="hash-link" href="#deployment_manage-เปลยนสงทการปรบใชรน" aria-label="Direct link to เปลี่ยนสิ่งที่การปรับใช้รัน">#</a></h2>
-<p data-bai-block="25">รีวิชันแก้ไขไม่ได้ หากต้องการเปลี่ยนโมเดล อิมเมจ ทรัพยากร หรือคำสั่งเริ่มต้น ให้เพิ่มรีวิชันใหม่แล้วนำมาใช้ รีวิชันเก่าจะยังอยู่ใน <strong>ประวัติ Revision</strong> จึงย้อนกลับได้ การปรับใช้ที่สร้างจาก<a href="./deployment.html#using-a-preset-when-deploying-a-model">พรีเซ็ต</a>จะเก็บไว้ไม่เกิน 10 รายการ เว้นแต่พรีเซ็ตกำหนดจำนวนอื่น</p>
+<p data-bai-block="25">รีวิชันแก้ไขไม่ได้ หากต้องการเปลี่ยนโมเดล อิมเมจ ทรัพยากร หรือคำสั่งเริ่มต้น ให้เพิ่มรีวิชันใหม่แล้วนำมาใช้ รีวิชันเก่าจะยังอยู่ใน <strong>ประวัติ Revision</strong> จึงย้อนกลับได้ การปรับใช้จะเก็บรีวิชันล่าสุด 10 รายการและรีวิชันปัจจุบัน เมื่อเพิ่มอีก ระบบจะลบรายการที่เก่าที่สุด หากสร้างการปรับใช้จาก<a href="./deployment.html#using-a-preset-when-deploying-a-model">พรีเซ็ต</a> จำนวนที่เก็บอาจเป็นไปตามที่พรีเซ็ตกำหนด</p>
 <p data-bai-block="26">เมื่อนำรีวิชันมาใช้ เรพลิกาเดิมจะตอบต่อไปจนกว่าเรพลิกาใหม่จะทำงาน เว้นแต่พรีเซ็ตกำหนดวิธีอื่น ในช่วงนั้นต้องมีทรัพยากรว่างสำหรับเรพลิกาที่เพิ่มขึ้น</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="27" id="deployment_manage-เปลยนการตงคาบางสวน">เปลี่ยนการตั้งค่าบางส่วน<a class="hash-link" href="#deployment_manage-เปลยนการตงคาบางสวน" aria-label="Direct link to เปลี่ยนการตั้งค่าบางส่วน">#</a></h3>
@@ -347,7 +347,7 @@
 <tr data-bai-block="81">
 <td><strong>สถานะสุขภาพ</strong></td>
 <td><strong>ปกติ</strong>, <strong>ผิดปกติ</strong>, <strong>เสื่อมสภาพ</strong>, <strong>ยังไม่ตรวจสอบ</strong></td>
-<td>ผลการตรวจสอบสุขภาพครั้งล่าสุด <strong>ผิดปกติ</strong>: ไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป เรพลิกาจึงไม่ได้รับคำขอ ให้อ่านบันทึกของเซสชันของเรพลิกา <strong>เสื่อมสภาพ</strong>: การตรวจสอบติดต่อเรพลิกาไม่ได้ เรพลิกาจึงไม่ได้รับคำขอในตอนนี้ <strong>ยังไม่ตรวจสอบ</strong> ไม่ใช่ข้อผิดพลาด แต่หมายความว่ายังตรวจสอบไม่เสร็จสักครั้ง</td>
+<td>ผลการตรวจสอบสุขภาพครั้งล่าสุด <strong>ผิดปกติ</strong>: ไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป โดยปกติระบบจะหยุดเรพลิกาและสร้างตัวใหม่แทนในไม่ช้า ให้อ่านบันทึกของเซสชันของเรพลิกา <strong>เสื่อมสภาพ</strong>: ไม่มีผลการตรวจสอบล่าสุด เรพลิกาอาจยังได้รับคำขอ <strong>ยังไม่ตรวจสอบ</strong> ไม่ใช่ข้อผิดพลาด แต่หมายความว่ายังตรวจสอบไม่เสร็จสักครั้ง</td>
 </tr>
 <tr data-bai-block="82">
 <td><strong>สถานะทราฟฟิก</strong></td>

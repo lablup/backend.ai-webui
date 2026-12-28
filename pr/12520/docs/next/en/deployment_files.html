@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Deployment Configuration Files" />
   <meta name="twitter:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -195,7 +195,7 @@
 <span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
 <span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
 <span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
-<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60.0</span></span></code></pre></div>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
 <ol>
 <li data-bai-block="9">Save your version as <code>model-definition.yaml</code>. The name <code>model-definition.yml</code> works too.</li>
 <li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">Upload it</a> to the top level of the model folder.</li>
@@ -231,12 +231,12 @@
 <tr data-bai-block="19">
 <td><code>service.start_command</code></td>
 <td>yes</td>
-<td>The command that starts your server. As text, it runs through a shell. As a list, it runs without one.</td>
+<td>The command that starts your server, as text or as a list. It runs through <code>service.shell</code>. In a list, characters such as <code>$</code> and <code>&amp;&amp;</code> are passed on as plain text.</td>
 </tr>
 <tr data-bai-block="20">
 <td><code>service.shell</code></td>
 <td>no</td>
-<td>The shell for a command written as text, <code>/bin/bash</code> if you leave it out</td>
+<td>The shell that runs the command, <code>/bin/bash</code> if you leave it out. It must exist in the image. To run the command without a shell, write <code>shell: &quot;&quot;</code>.</td>
 </tr>
 <tr data-bai-block="21">
 <td><code>service.port</code></td>
@@ -276,7 +276,7 @@
 <tr data-bai-block="28">
 <td><code>max_retries</code></td>
 <td>10</td>
-<td>Failed checks in a row that are allowed</td>
+<td>Failed checks in a row after which a replica counts as unhealthy</td>
 </tr>
 <tr data-bai-block="29">
 <td><code>max_wait_time</code></td>
@@ -290,13 +290,13 @@
 </tr>
 <tr data-bai-block="31">
 <td><code>initial_delay</code></td>
-<td>60</td>
-<td>Seconds a starting replica has to pass its first check. Failed checks do not count until then. If it does not pass in time, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more.</td>
+<td>1800</td>
+<td>Seconds a starting replica has to pass its first check. Failed checks do not count until then. If it does not pass in time, it is stopped. Raise it for a model that takes longer to load.</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-what-a-health-check-does">What a health check does<a class="hash-link" href="#deployment_files-what-a-health-check-does" aria-label="Direct link to What a health check does">#</a></h3>
-<p data-bai-block="33">Users&#39; requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.</p>
+<p data-bai-block="33">Users&#39; requests go only to replicas that answer. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">Each replica goes through these states:</p>
@@ -316,12 +316,12 @@
 <tbody><tr data-bai-block="40">
 <td>It never passed a check</td>
 <td><code>initial_delay</code>; the replica is stopped</td>
-<td>60 seconds</td>
+<td>30 minutes</td>
 </tr>
 <tr data-bai-block="41">
 <td>It was healthy before</td>
-<td><code>interval × (max_retries + 1)</code>; it counts as unhealthy</td>
-<td>110 seconds</td>
+<td>About <code>interval × max_retries</code>; it counts as unhealthy</td>
+<td>About 100 seconds</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
@@ -347,13 +347,13 @@
 </thead>
 <tbody><tr data-bai-block="46">
 <td><code>write_file</code></td>
-<td>Writes a file</td>
-<td><code>filename</code>, <code>body</code> (the content), <code>mode</code> (permissions, <code>644</code> if left out), <code>append</code> (<code>true</code> adds to the file, <code>false</code> replaces it)</td>
+<td>Writes a file. An existing file with that name is always replaced.</td>
+<td><code>filename</code>, <code>body</code> (a list of lines), <code>mode</code> (permissions, <code>644</code> if left out)</td>
 </tr>
 <tr data-bai-block="47">
 <td><code>write_tempfile</code></td>
 <td>Writes a file with a temporary name that ends in <code>.py</code>. If another action needs the file, use <code>write_file</code>, where you choose the name.</td>
-<td><code>body</code>, <code>mode</code> (<code>644</code> if left out)</td>
+<td><code>body</code> (the content as text), <code>mode</code> (<code>644</code> if left out)</td>
 </tr>
 <tr data-bai-block="48">
 <td><code>run_command</code></td>

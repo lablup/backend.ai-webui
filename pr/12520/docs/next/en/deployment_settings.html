@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Revision Settings" />
   <meta name="twitter:description" content="These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -245,7 +245,7 @@
 <p data-bai-block="34">Put quotes around a value with spaces or JSON, as in a terminal: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code>. Do not use quotes for a parameter that is listed under <strong>Resulting environment variables</strong>, because they become part of its value.</p>
 <p data-bai-block="35">If the server does not know a name, vLLM and SGLang get it as you typed it, marked <strong>Custom</strong>. Other runtimes may accept only the parameters the server knows. The form then says so.</p>
 <p data-bai-block="36">You cannot add the revision until every required parameter has a value.</p>
-<p data-bai-block="37">For vLLM, each parameter has a <strong>Docs</strong> link, unless an administrator has turned on <a href="./admin_system_settings.html#system-settings">Hide links to external sites</a>.</p>
+<p data-bai-block="37">For vLLM, each argument has a <strong>Docs</strong> link, unless an administrator has turned on <a href="./admin_system_settings.html#system-settings">Hide links to external sites</a>.</p>
 <p><a id="runtime-parameter-quotes"></a></p>
 <h3 data-bai-block="38" id="deployment_settings-how-quotes-are-passed-on">How quotes are passed on<a class="hash-link" href="#deployment_settings-how-quotes-are-passed-on" aria-label="Direct link to How quotes are passed on">#</a></h3>
 <ul>
@@ -255,7 +255,7 @@
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
 <h2 data-bai-block="42" id="deployment_settings-enable-health-check">Enable Health Check<a class="hash-link" href="#deployment_settings-enable-health-check" aria-label="Direct link to Enable Health Check">#</a></h2>
-<p data-bai-block="43">With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. It is off at the start. Turn it on for a deployment that other people depend on, because without it a replica that hangs is not noticed.</p>
+<p data-bai-block="43">With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. The checkbox is off at the start. For <strong>Custom</strong>, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.</p>
 <table>
 <thead>
 <tr data-bai-block="44">
@@ -267,7 +267,7 @@
 <tbody><tr data-bai-block="45">
 <td><strong>Path</strong></td>
 <td>The path that is called. If your server has no <code>/health</code>, enter a path that returns the <strong>Status Code</strong> when the server works, for example <code>/</code>.</td>
-<td><code>/health</code></td>
+<td><code>/health</code> for vLLM, SGLang and <strong>Custom</strong></td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>Interval</strong></td>
@@ -276,7 +276,7 @@
 </tr>
 <tr data-bai-block="47">
 <td><strong>Max Retries</strong></td>
-<td>Failed checks in a row that are allowed</td>
+<td>Failed checks in a row after which a replica counts as unhealthy</td>
 <td>10</td>
 </tr>
 <tr data-bai-block="48">
@@ -292,10 +292,10 @@
 <tr data-bai-block="50">
 <td><strong>Startup Grace Period</strong></td>
 <td>Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped.</td>
-<td>60</td>
+<td>1800 for vLLM, SGLang and <strong>Custom</strong>, even if the grey text shows 60</td>
 </tr>
 </tbody></table>
-<p data-bai-block="51">If a large model takes longer than a minute to load, raise <strong>Startup Grace Period</strong>. These values also decide <a href="./deployment_files.html#time-to-unhealthy">how long it takes until a replica counts as unhealthy</a>.</p>
+<p data-bai-block="51">If a large model takes longer to load, raise <strong>Startup Grace Period</strong>. These values also decide <a href="./deployment_files.html#time-to-unhealthy">how long it takes until a replica counts as unhealthy</a>.</p>
 <p><a id="pre-start-actions-field"></a></p>
 <h2 data-bai-block="52" id="deployment_settings-pre-start-actions">Pre-Start Actions<a class="hash-link" href="#deployment_settings-pre-start-actions" aria-label="Direct link to Pre-Start Actions">#</a></h2>
 <p data-bai-block="53">These run in each replica before your server starts, for example to create a folder.</p>
@@ -370,7 +370,7 @@
 </tr>
 <tr data-bai-block="76">
 <td><strong>Additional Mounts</strong></td>
-<td>More folders for the replicas, for example with data. Model folders cannot be chosen here.</td>
+<td>More folders for the replicas, for example with data. Model folders cannot be chosen here. Outside <code>/home/work</code>, do not use a path in a system folder such as <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> or <code>/usr</code>. The form does not warn you, but the revision cannot be added. This also applies to <strong>Mount Destination For Model Folder</strong>.</td>
 </tr>
 </tbody></table>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เรียกใช้เอนด์พอยต์ของการปรับใช้" />
   <meta name="twitter:description" content="การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เรียกใช้เอนด์พอยต์ของการปรับใช้","inLanguage":"th","description":"การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…","dateModified":"2026-12-28T17:05:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เรียกใช้เอนด์พอยต์ของการปรับใช้","inLanguage":"th","description":"การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 </ol>
 <p data-bai-block="20">ใช้ <code>BackendAI</code> แทน <code>Bearer</code> ก็ได้ หากเป็นการปรับใช้แบบสาธารณะ ไม่ต้องใส่ส่วนหัว <code>Authorization</code></p>
 <p data-bai-block="21">โปรแกรมอื่นใช้พาธอื่นต่อท้าย URL ของเอนด์พอยต์ <strong>รันไทม์</strong> ในแท็บ <strong>Revision ปัจจุบัน</strong> จะบอกชื่อโปรแกรม ให้ดูพาธในเอกสารของโปรแกรมนั้น</p>
-<p data-bai-block="22">หากได้คำตอบเป็น <code>401</code> หรือ <code>403</code> แสดงว่าเซิร์ฟเวอร์ไม่รับโทเค็น ให้ตรวจดูว่าคัดลอกโทเค็นมาครบ และโทเค็นยังไม่หมดอายุหรือถูกลบ</p>
+<p data-bai-block="22">หากได้คำตอบเป็น <code>401</code> แสดงว่าเซิร์ฟเวอร์ไม่รับโทเค็น ให้ตรวจดูว่าคัดลอกโทเค็นมาครบ และโทเค็นยังไม่หมดอายุหรือถูกลบ หากเป็น <code>403</code> แสดงว่าไม่อนุญาตให้เรียกจากที่อยู่ IP ของคุณ ให้สอบถามผู้ดูแลระบบ</p>
 <p data-bai-block="23">หากที่อยู่ไม่ตอบเลย ให้ตรวจสอบเครือข่ายก่อน แอปหรือสคริปต์ของคุณต้องเข้าถึงที่อยู่นี้ได้ ซึ่งอาจทำไม่ได้หากอยู่นอกเครือข่ายปิด</p>
 <p><a id="llm-chat-test"></a></p>
 <h2 data-bai-block="24" id="deployment_access-ลองโมเดลภาษาในแชท">ลองโมเดลภาษาในแชท<a class="hash-link" href="#deployment_access-ลองโมเดลภาษาในแชท" aria-label="Direct link to ลองโมเดลภาษาในแชท">#</a></h2>

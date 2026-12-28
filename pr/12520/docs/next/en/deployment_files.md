@@ -40,7 +40,7 @@ models:
         max_retries: 10
         max_wait_time: 15.0
         expected_status_code: 200
-        initial_delay: 60.0
+        initial_delay: 1800.0
 ```
 
 1. Save your version as `model-definition.yaml`. The name `model-definition.yml` works too.
@@ -59,8 +59,8 @@ For a file with another name or in another place, enter its path in [Model Defin
 | `name` | yes | The name of the model |
 | `model_path` | yes | Where the replica finds the model folder. It is `/models`, unless you change **Mount Destination For Model Folder**. |
 | `service` | to serve the model | Holds the fields below |
-| `service.start_command` | yes | The command that starts your server. As text, it runs through a shell. As a list, it runs without one. |
-| `service.shell` | no | The shell for a command written as text, `/bin/bash` if you leave it out |
+| `service.start_command` | yes | The command that starts your server, as text or as a list. It runs through `service.shell`. In a list, characters such as `$` and `&&` are passed on as plain text. |
+| `service.shell` | no | The shell that runs the command, `/bin/bash` if you leave it out. It must exist in the image. To run the command without a shell, write `shell: ""`. |
 | `service.port` | yes | The port your server listens on |
 | `service.pre_start_actions` | no | [Actions](#prestart-actions) that run before the server starts, one after another |
 | `service.health_check` | no | Holds the fields below. Without it, replicas are not checked. |
@@ -71,16 +71,16 @@ Under `health_check`:
 |---|---|---|
 | `path` | required | The path that is called, for example `/health` |
 | `interval` | 10 | Seconds between two checks |
-| `max_retries` | 10 | Failed checks in a row that are allowed |
+| `max_retries` | 10 | Failed checks in a row after which a replica counts as unhealthy |
 | `max_wait_time` | 15 | Seconds to wait for one answer |
 | `expected_status_code` | 200 | The HTTP status of a healthy answer |
-| `initial_delay` | 60 | Seconds a starting replica has to pass its first check. Failed checks do not count until then. If it does not pass in time, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
+| `initial_delay` | 1800 | Seconds a starting replica has to pass its first check. Failed checks do not count until then. If it does not pass in time, it is stopped. Raise it for a model that takes longer to load. |
 
 <a id="understanding-health-check-behavior"></a>
 
 ### What a health check does
 
-Users' requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.
+Users' requests go only to replicas that answer. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.
 
 ![](images/health_check_app_proxy.svg)
 
@@ -96,8 +96,8 @@ This is how long it takes until a replica that does not answer is stopped or cou
 
 | When | After | Default |
 |---|---|---|
-| It never passed a check | `initial_delay`; the replica is stopped | 60 seconds |
-| It was healthy before | `interval × (max_retries + 1)`; it counts as unhealthy | 110 seconds |
+| It never passed a check | `initial_delay`; the replica is stopped | 30 minutes |
+| It was healthy before | About `interval × max_retries`; it counts as unhealthy | About 100 seconds |
 
 <a id="prestart-actions"></a>
 
@@ -120,8 +120,8 @@ models:
 
 | Action | What it does | Arguments |
 |---|---|---|
-| `write_file` | Writes a file | `filename`, `body` (the content), `mode` (permissions, `644` if left out), `append` (`true` adds to the file, `false` replaces it) |
-| `write_tempfile` | Writes a file with a temporary name that ends in `.py`. If another action needs the file, use `write_file`, where you choose the name. | `body`, `mode` (`644` if left out) |
+| `write_file` | Writes a file. An existing file with that name is always replaced. | `filename`, `body` (a list of lines), `mode` (permissions, `644` if left out) |
+| `write_tempfile` | Writes a file with a temporary name that ends in `.py`. If another action needs the file, use `write_file`, where you choose the name. | `body` (the content as text), `mode` (`644` if left out) |
 | `run_command` | Runs a command that ends by itself, for example to prepare data | `command` as a list, for example `["python3", "/models/prepare.py"]` |
 | `mkdir` | Creates a folder | `path` |
 | `log` | Writes a message to the log | `message`, `debug` (`true` for a debug message) |

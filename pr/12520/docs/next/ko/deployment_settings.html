@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="리비전 설정" />
   <meta name="twitter:description" content="고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.","dateModified":"2026-12-28T17:04:38.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -245,7 +245,7 @@
 <p data-bai-block="34">공백이나 JSON이 들어 있는 값은 터미널에서처럼 따옴표로 묶습니다. 예: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code>. 다만 <strong>적용될 환경 변수</strong>에 나오는 파라미터에는 따옴표를 쓰지 않습니다. 따옴표도 값에 들어가기 때문입니다.</p>
 <p data-bai-block="35">서버에 없는 이름을 입력하면 vLLM과 SGLang에는 입력한 그대로 전달되고 <strong>커스텀</strong>으로 표시됩니다. 서버에 있는 파라미터만 받는 런타임도 있으며, 이때는 화면에 안내가 나옵니다.</p>
 <p data-bai-block="36">필수 파라미터에 모두 값을 입력해야 리비전을 추가할 수 있습니다.</p>
-<p data-bai-block="37">vLLM에서는 파라미터마다 <strong>문서</strong> 링크가 있습니다. 관리자가 <a href="./admin_system_settings.html#system-settings">외부 사이트 링크 숨기기</a>를 켜면 링크가 나오지 않습니다.</p>
+<p data-bai-block="37">vLLM에서는 인자마다 <strong>문서</strong> 링크가 있습니다. 관리자가 <a href="./admin_system_settings.html#system-settings">외부 사이트 링크 숨기기</a>를 켜면 링크가 나오지 않습니다.</p>
 <p><a id="runtime-parameter-quotes"></a></p>
 <h3 data-bai-block="38" id="deployment_settings-따옴표가-전달되는-방식">따옴표가 전달되는 방식<a class="hash-link" href="#deployment_settings-따옴표가-전달되는-방식" aria-label="Direct link to 따옴표가 전달되는 방식">#</a></h3>
 <ul>
@@ -255,7 +255,7 @@
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
 <h2 data-bai-block="42" id="deployment_settings-헬스-체크-활성화">헬스 체크 활성화<a class="hash-link" href="#deployment_settings-헬스-체크-활성화" aria-label="Direct link to 헬스 체크 활성화">#</a></h2>
-<p data-bai-block="43">헬스 체크를 켜면 시스템이 일정한 간격으로 서버가 응답하는지 확인하고, 응답하지 않는 복제본에는 요청을 보내지 않습니다. 처음에는 꺼져 있습니다. 헬스 체크가 없으면 멈춘 복제본을 알아차리지 못하므로, 다른 사람이 쓰는 배포에서는 켜 두세요.</p>
+<p data-bai-block="43">헬스 체크를 켜면 시스템이 일정한 간격으로 서버가 응답하는지 확인하고, 응답하지 않는 복제본에는 요청을 보내지 않습니다. 체크박스는 처음에 꺼져 있습니다. <strong>Custom</strong>에서는 헬스 체크가 없으면 멈춘 복제본을 알아차리지 못하므로, 다른 사람이 쓰는 배포라면 켜 두세요. vLLM, SGLang 같은 런타임은 체크박스가 꺼져 있어도 확인하지만, 시작 전 작업을 추가하면 확인하지 않습니다.</p>
 <table>
 <thead>
 <tr data-bai-block="44">
@@ -267,7 +267,7 @@
 <tbody><tr data-bai-block="45">
 <td><strong>경로</strong></td>
 <td>확인할 때 호출하는 경로. 서버에 <code>/health</code>가 없으면, 정상일 때 <strong>상태 코드</strong>의 값을 돌려주는 경로를 입력합니다. 예: <code>/</code></td>
-<td><code>/health</code></td>
+<td>vLLM, SGLang, <strong>Custom</strong>은 <code>/health</code></td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>간격</strong></td>
@@ -276,7 +276,7 @@
 </tr>
 <tr data-bai-block="47">
 <td><strong>최대 재시도 횟수</strong></td>
-<td>연속 실패를 허용하는 횟수</td>
+<td>연속으로 이 횟수만큼 실패하면 비정상으로 바뀝니다</td>
 <td>10</td>
 </tr>
 <tr data-bai-block="48">
@@ -292,10 +292,10 @@
 <tr data-bai-block="50">
 <td><strong>초기 헬스 체크 유예 시간</strong></td>
 <td>시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못한 복제본은 중지됩니다.</td>
-<td>60</td>
+<td>vLLM, SGLang, <strong>Custom</strong>은 1800. 회색 글자가 60이어도 같습니다.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="51">큰 모델을 불러오는 데 1분보다 오래 걸리면 <strong>초기 헬스 체크 유예 시간</strong>을 늘리세요. 이 값들로 <a href="./deployment_files.html#time-to-unhealthy">복제본이 비정상이 되기까지 걸리는 시간</a>을 계산할 수 있습니다.</p>
+<p data-bai-block="51">큰 모델을 불러오는 데 더 오래 걸리면 <strong>초기 헬스 체크 유예 시간</strong>을 늘리세요. 이 값들로 <a href="./deployment_files.html#time-to-unhealthy">복제본이 비정상이 되기까지 걸리는 시간</a>을 계산할 수 있습니다.</p>
 <p><a id="pre-start-actions-field"></a></p>
 <h2 data-bai-block="52" id="deployment_settings-시작-전-작업">시작 전 작업<a class="hash-link" href="#deployment_settings-시작-전-작업" aria-label="Direct link to 시작 전 작업">#</a></h2>
 <p data-bai-block="53">폴더 만들기처럼 서버가 시작되기 전에 복제본마다 실행할 일을 정합니다.</p>
@@ -370,7 +370,7 @@
 </tr>
 <tr data-bai-block="76">
 <td><strong>추가 마운트</strong></td>
-<td>데이터 폴더처럼 복제본에 더 연결할 폴더입니다. 모델 폴더는 고를 수 없습니다.</td>
+<td>데이터 폴더처럼 복제본에 더 연결할 폴더입니다. 모델 폴더는 고를 수 없습니다. <code>/home/work</code> 밖에서는 <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> 같은 시스템 폴더 안의 경로를 쓸 수 없습니다. 입력할 때는 오류가 나타나지 않지만 리비전이 추가되지 않습니다. <strong>모델 폴더 마운트할 경로</strong>도 마찬가지입니다.</td>
 </tr>
 </tbody></table>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの管理" />
   <meta name="twitter:description" content="デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T17:05:39.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="24" id="deployment_manage-実行する内容を変更する">実行する内容を変更する<a class="hash-link" href="#deployment_manage-実行する内容を変更する" aria-label="Direct link to 実行する内容を変更する">#</a></h2>
-<p data-bai-block="25">リビジョンは編集できません。モデル、イメージ、リソース、起動コマンドを変更するには、新しいリビジョンを追加して適用します。以前のリビジョンは<strong>Revision 履歴</strong>に残るので、元に戻せます。<a href="./deployment.html#using-a-preset-when-deploying-a-model">プリセット</a>から作成したデプロイでは、プリセットで別の数を設定していなければ、10個まで残ります。</p>
+<p data-bai-block="25">リビジョンは編集できません。モデル、イメージ、リソース、起動コマンドを変更するには、新しいリビジョンを追加して適用します。以前のリビジョンは<strong>Revision 履歴</strong>に残るので、元に戻せます。デプロイには、最も新しい10個のリビジョンと、現在のリビジョンが残ります。さらに追加すると、最も古いものが削除されます。<a href="./deployment.html#using-a-preset-when-deploying-a-model">プリセット</a>から作成したデプロイでは、プリセットで別の数を設定できます。</p>
 <p data-bai-block="26">リビジョンを適用すると、プリセットで別の方法が設定されていない限り、新しいレプリカが実行中になるまで古いレプリカが応答を続けます。その間は、増えたレプリカの分の空きリソースが必要です。</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="27" id="deployment_manage-一部の設定だけを変更する">一部の設定だけを変更する<a class="hash-link" href="#deployment_manage-一部の設定だけを変更する" aria-label="Direct link to 一部の設定だけを変更する">#</a></h3>
@@ -347,7 +347,7 @@
 <tr data-bai-block="81">
 <td><strong>ヘルス状態</strong></td>
 <td><strong>正常</strong>、<strong>異常</strong>、<strong>低下</strong>、<strong>未確認</strong></td>
-<td>直近のヘルスチェックの結果。<strong>異常</strong>: 続けて失敗した回数が多すぎるため、レプリカにリクエストは送られません。セッションのログを確認してください。<strong>低下</strong>: ヘルスチェックがレプリカに届かないため、一時的にリクエストが送られません。<strong>未確認</strong>はエラーではなく、完了したヘルスチェックがまだないことを示します。</td>
+<td>直近のヘルスチェックの結果。<strong>異常</strong>: 続けて失敗した回数が多すぎるため、レプリカは通常まもなく停止し、新しいレプリカに置き換えられます。セッションのログを確認してください。<strong>低下</strong>: 最近のヘルスチェックの結果がありません。リクエストは引き続き送られることがあります。<strong>未確認</strong>はエラーではなく、完了したヘルスチェックがまだないことを示します。</td>
 </tr>
 <tr data-bai-block="82">
 <td><strong>トラフィック状態</strong></td>

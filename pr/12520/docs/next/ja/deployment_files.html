@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの設定ファイル" />
   <meta name="twitter:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。","dateModified":"2026-12-28T17:05:39.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e0e8ae2)">v26.11.0-alpha.0 (e0e8ae2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -195,7 +195,7 @@
 <span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
 <span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
 <span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
-<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60.0</span></span></code></pre></div>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
 <ol>
 <li data-bai-block="9">内容を書き換え、<code>model-definition.yaml</code>という名前で保存します。<code>model-definition.yml</code>でもかまいません。</li>
 <li data-bai-block="10">モデルフォルダの一番上の階層に<a href="#uploading-model-definition-file-to-model-type-folder">アップロード</a>します。</li>
@@ -231,12 +231,12 @@
 <tr data-bai-block="19">
 <td><code>service.start_command</code></td>
 <td>はい</td>
-<td>サーバーを起動するコマンド。文字列で書くとシェルで実行され、リストで書くとシェルを使わずに実行されます。</td>
+<td>サーバーを起動するコマンド。文字列またはリストで書き、<code>service.shell</code>のシェルで実行されます。リストで書くと、<code>$</code>や<code>&amp;&amp;</code>などの記号は文字としてそのまま渡されます。</td>
 </tr>
 <tr data-bai-block="20">
 <td><code>service.shell</code></td>
 <td>いいえ</td>
-<td>文字列で書いたコマンドに使うシェル。省略すると<code>/bin/bash</code>です。</td>
+<td>コマンドを実行するシェル。省略すると<code>/bin/bash</code>です。イメージに含まれている必要があります。シェルを使わずに実行するには、<code>shell: &quot;&quot;</code>と書きます。</td>
 </tr>
 <tr data-bai-block="21">
 <td><code>service.port</code></td>
@@ -276,7 +276,7 @@
 <tr data-bai-block="28">
 <td><code>max_retries</code></td>
 <td>10</td>
-<td>続けて失敗してもよい回数</td>
+<td>この回数だけ続けて失敗すると、レプリカは異常とみなされます</td>
 </tr>
 <tr data-bai-block="29">
 <td><code>max_wait_time</code></td>
@@ -290,13 +290,13 @@
 </tr>
 <tr data-bai-block="31">
 <td><code>initial_delay</code></td>
-<td>60</td>
-<td>起動したレプリカが最初の確認に成功するまでの猶予（秒）。それまでの失敗は数えられません。時間内に成功しないと停止します。読み込みに時間のかかるモデルでは長くします。たとえば、700億パラメータ以上の言語モデルでは300にします。</td>
+<td>1800</td>
+<td>起動したレプリカが最初の確認に成功するまでの猶予（秒）。それまでの失敗は数えられません。時間内に成功しないと停止します。読み込みにこれより時間がかかるモデルでは、長くします。</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-ヘルスチェックの動作">ヘルスチェックの動作<a class="hash-link" href="#deployment_files-ヘルスチェックの動作" aria-label="Direct link to ヘルスチェックの動作">#</a></h3>
-<p data-bai-block="33">ユーザーのリクエストは、正常なレプリカにだけ送られます。失敗が続いたレプリカは対象から外れ、再び確認に成功すると戻ります。回復しない場合は、削除されることがあります。</p>
+<p data-bai-block="33">ユーザーのリクエストは、応答するレプリカにだけ送られます。失敗が続いたレプリカは異常とみなされます。その後、通常は1分以内に停止し、新しいレプリカに置き換えられます。ただし、管理者がリソースグループで別の設定にしている場合は、その設定に従います。</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">レプリカの状態は、次のように移り変わります。</p>
@@ -316,12 +316,12 @@
 <tbody><tr data-bai-block="40">
 <td>一度も確認に成功していない</td>
 <td><code>initial_delay</code>が過ぎると停止します</td>
-<td>60秒</td>
+<td>30分</td>
 </tr>
 <tr data-bai-block="41">
 <td>それまで正常だった</td>
-<td><code>interval × (max_retries + 1)</code>が過ぎると異常とみなされます</td>
-<td>110秒</td>
+<td>約<code>interval × max_retries</code>が過ぎると異常とみなされます</td>
+<td>約100秒</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
@@ -347,13 +347,13 @@
 </thead>
 <tbody><tr data-bai-block="46">
 <td><code>write_file</code></td>
-<td>ファイルを書き込みます</td>
-<td><code>filename</code>、<code>body</code>（内容）、<code>mode</code>（アクセス権。省略すると<code>644</code>）、<code>append</code>（<code>true</code>は追記、<code>false</code>は置き換え）</td>
+<td>ファイルを書き込みます。同じ名前のファイルがあれば、常に置き換えます。</td>
+<td><code>filename</code>、<code>body</code>（行のリスト）、<code>mode</code>（アクセス権。省略すると<code>644</code>）</td>
 </tr>
 <tr data-bai-block="47">
 <td><code>write_tempfile</code></td>
 <td><code>.py</code>で終わる一時的な名前のファイルを書き込みます。別のアクションでそのファイルを使う場合は、名前を指定できる<code>write_file</code>を使います。</td>
-<td><code>body</code>、<code>mode</code>（省略すると<code>644</code>）</td>
+<td><code>body</code>（内容の文字列）、<code>mode</code>（省略すると<code>644</code>）</td>
 </tr>
 <tr data-bai-block="48">
 <td><code>run_command</code></td>
