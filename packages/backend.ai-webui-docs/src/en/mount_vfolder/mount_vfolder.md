@@ -125,26 +125,5 @@ This is because the user's `pip` package is installed in the path specified in t
 
 ### Install packages via Homebrew
 
-Package managers like Ubuntu `apt` or CentOS `yum` usually require the `root` permission.
-For security reasons, `sudo` and `root` accesses are blocked by default in Backend.AI's compute session (Depending on the configuration, this may be allowed), so we recommend to use [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) which does not require `sudo`.
-
-Homebrew can be configured as follows:
-
-- Create a storage folder on the Data page with an auto-mount whose **Mount path** is
-  `/home/linuxbrew/.linuxbrew`.
-- Create a compute session (the folder is automatically mounted at
-  `/home/linuxbrew/.linuxbrew`).
-- Install Homebrew in the compute session, if not yet installed.
-
-   ```shell
-   $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-- Homebrew packages can be installed like following:
-
-   ```shell
-   $ brew install hello
-   $ hello
-   Hello, world!
-   ```
-`brew` installs packages under `/home/linuxbrew/.linuxbrew`, which is where the auto-mounted folder appears.
-So the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.
+The default folder of Homebrew, `/home/linuxbrew/.linuxbrew`, cannot be used as a mount path.
+A path under `/home` can be used only when it is under `/home/work`.

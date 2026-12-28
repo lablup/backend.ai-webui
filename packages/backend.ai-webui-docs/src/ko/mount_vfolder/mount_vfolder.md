@@ -117,25 +117,5 @@ pip install tqdm
 
 ### Homebrew를 통한 패키지 설치
 
-Ubuntu의 `apt`나 CentOS의 `yum`과 같은 패키지 관리자는 일반적으로 `root` 권한이 필요합니다.
-보안상의 이유로 Backend.AI의 연산 세션에서는 기본적으로 `sudo` 및 `root` 접근이 차단되어 있으므로(설정에 따라 허용될 수 있음), `sudo`가 필요하지 않은 [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux)를 사용하는 것을 권장합니다.
-
-Homebrew는 다음과 같이 구성할 수 있습니다.
-
-- 데이터 페이지에서 스토리지 폴더를 생성하고, 자동 마운트의 **마운트 경로**를
-  `/home/linuxbrew/.linuxbrew`로 지정합니다.
-- 연산 세션을 생성합니다 (해당 폴더가 `/home/linuxbrew/.linuxbrew`에 자동으로 마운트됩니다).
-- 연산 세션에서 Homebrew가 아직 설치되지 않은 경우 설치합니다.
-
-   ```shell
-   $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-- Homebrew 패키지는 다음과 같이 설치할 수 있습니다.
-
-   ```shell
-   $ brew install hello
-   $ hello
-   Hello, world!
-   ```
-`brew`는 `/home/linuxbrew/.linuxbrew` 아래에 패키지를 설치하며, 이 경로에 자동 마운트된 폴더가 연결됩니다.
-따라서 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.
+Homebrew의 기본 폴더인 `/home/linuxbrew/.linuxbrew`는 마운트 경로로 사용할 수 없습니다.
+`/home` 아래의 경로는 `/home/work` 아래에 있을 때만 사용할 수 있습니다.
