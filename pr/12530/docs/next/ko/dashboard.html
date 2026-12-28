@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>대시보드 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="여기에서 새 작업을 시작하고, 내 세션과 남은 자원을 확인합니다. 대시보드는 상단 바에서 선택한 프로젝트를 보여 줍니다. 프로젝트 관리자와 슈퍼 관리자의 메뉴에는 다른 대시보드가 하나 더 있습니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/dashboard.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="대시보드" />
+  <meta property="og:description" content="여기에서 새 작업을 시작하고, 내 세션과 남은 자원을 확인합니다. 대시보드는 상단 바에서 선택한 프로젝트를 보여 줍니다. 프로젝트 관리자와 슈퍼 관리자의 메뉴에는 다른 대시보드가 하나 더 있습니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/dashboard.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="대시보드" />
+  <meta name="twitter:description" content="여기에서 새 작업을 시작하고, 내 세션과 남은 자원을 확인합니다. 대시보드는 상단 바에서 선택한 프로젝트를 보여 줍니다. 프로젝트 관리자와 슈퍼 관리자의 메뉴에는 다른 대시보드가 하나 더 있습니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"대시보드","inLanguage":"ko","description":"여기에서 새 작업을 시작하고, 내 세션과 남은 자원을 확인합니다. 대시보드는 상단 바에서 선택한 프로젝트를 보여 줍니다. 프로젝트 관리자와 슈퍼 관리자의 메뉴에는 다른 대시보드가 하나 더 있습니다.","dateModified":"2026-12-28T15:54:05.000Z","url":"https://webui.docs.backend.ai/next/ko/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/dashboard.html" />
+  <link rel="alternate" hreflang="en" href="../en/dashboard.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/dashboard.html" />
+  <link rel="alternate" hreflang="th" href="../th/dashboard.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/dashboard.html" />
+  <link rel="alternate" type="text/markdown" href="./dashboard.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="dashboard"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9251222)">v26.11.0-alpha.0 (9251222)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/dashboard.html" lang="ko" selected>한국어</option><option value="../en/dashboard.html" lang="en">English</option><option value="../ja/dashboard.html" lang="ja">日本語</option><option value="../th/dashboard.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html" aria-current="true">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="dashboard"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">시작하기</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html" aria-current="true">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./quickstart.html">빠른 시작</a></li>
+      <li><a class="doc-tree__link" href="./overview.html">개요</a></li>
+      <li><a class="doc-tree__link" href="./installation.html">설치</a></li>
+      <li><a class="doc-tree__link" href="./login.html">로그인</a></li>
+      <li><a class="doc-tree__link" href="./header.html">상단 바</a></li>
+      <li><a class="doc-tree__link" href="./dashboard.html" aria-current="page">대시보드</a></li>
+      <li><a class="doc-tree__link" href="./my_account.html">계정과 보안</a></li>
+      <li><a class="doc-tree__link" href="./user_settings.html">설정 및 로그</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./quickstart.html">시작하기</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">대시보드</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-dashboard">
+<p><a id="dashboard"></a></p>
+<h1 data-bai-block="0" id="dashboard-대시보드">대시보드<a class="hash-link" href="#dashboard-대시보드" aria-label="Direct link to 대시보드">#</a></h1>
+<p data-bai-block="1">여기에서 새 작업을 시작하고, 내 세션과 남은 자원을 확인합니다. 대시보드는 상단 바에서 선택한 프로젝트를 보여 줍니다. 프로젝트 관리자와 슈퍼 관리자의 메뉴에는 다른 대시보드가 하나 더 있습니다.</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 6.1</figcaption></figure>
+</p>
+<p><a id="dashboard-start-cards"></a></p>
+<h2 data-bai-block="3" id="dashboard-작업을-시작하는-카드">작업을 시작하는 카드<a class="hash-link" href="#dashboard-작업을-시작하는-카드" aria-label="Direct link to 작업을 시작하는 카드">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="4">
+<th>카드</th>
+<th>버튼을 클릭하면</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="5">
+<td><strong>인터랙티브 세션 생성</strong></td>
+<td>Jupyter Notebook처럼 직접 작업할 <a href="./sessions_all.html#create_session">세션을 시작하는 화면</a>이 열립니다.</td>
+</tr>
+<tr data-bai-block="6">
+<td><strong>배치 세션 생성</strong></td>
+<td>지켜보지 않아도 명령이 끝까지 실행되는 세션을 시작하는 화면이 열립니다.</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>최근 기록으로 세션 시작</strong></td>
+<td>목록에서 전에 만든 세션을 고르면, 그 설정이 채워진 채로 세션 시작 화면의 마지막 단계가 열립니다.</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>새 스토리지 폴더 생성하기</strong></td>
+<td>세션이 끝나도 남겨야 할 파일을 둘 <a href="./vfolder.html#create-storage-folder">폴더를 만듭니다</a>.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>배포 시작</strong></td>
+<td>다른 사람과 프로그램이 모델을 쓰도록 <a href="./deployment.html#create-deployment">배포를 만듭니다</a>. 서버에서 모델 서빙을 쓸 때만 나옵니다.</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>URL 로 시작</strong></td>
+<td>주소를 입력해 <a href="./start_from_url.html#start-from-url">노트북, 저장소, 모델을 가져옵니다</a>.</td>
+</tr>
+</tbody></table>
+<p><a id="dashboard-status-cards"></a></p>
+<h2 data-bai-block="11" id="dashboard-상태를-보여-주는-카드">상태를 보여 주는 카드<a class="hash-link" href="#dashboard-상태를-보여-주는-카드" aria-label="Direct link to 상태를 보여 주는 카드">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="12">
+<th>카드</th>
+<th>보여 주는 것</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="13">
+<td><strong>나의 세션</strong></td>
+<td>이 프로젝트에 있는 내 세션을 상태와 종류별로 셉니다. 숫자를 클릭하면 그 세션들의 목록이 열립니다.</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>내 최근 세션</strong></td>
+<td>가장 최근에 만든 내 세션</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>나의 총자원 사용량</strong></td>
+<td>모든 프로젝트와 자원 그룹에서 내 세션이 쓰는 자원과 내 한도. 한도가 여럿이면 가장 엄격한 것이 적용됩니다.</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>자원 그룹 내 나의 자원</strong></td>
+<td>한 자원 그룹에서 내가 쓰는 자원과 더 쓸 수 있는 자원</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>자원 그룹별 총자원</strong></td>
+<td>한 자원 그룹에서 모두가 쓰는 자원과 남은 자원</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>리소스 프리셋</strong></td>
+<td>프리셋마다 지금 바로 시작할 수 있는지 여부. 이 카드는 직접 추가해야 보입니다.</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>에이전트 통계</strong></td>
+<td>모든 에이전트의 자원</td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>스토리지 볼륨별 가용량</strong></td>
+<td>볼륨마다 더 저장할 수 있는 양. 스토리지가 용량 제한을 지원할 때만 나옵니다.</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>내 배포</strong></td>
+<td>내 배포와 복제본 상태</td>
+</tr>
+<tr data-bai-block="22">
+<td><strong>생성된 세션</strong></td>
+<td>기간별로 내가 만든 세션 수</td>
+</tr>
+<tr data-bai-block="23">
+<td><strong>내 활동 이력</strong></td>
+<td>감사로그에 남은 내 작업</td>
+</tr>
+</tbody></table>
+<p data-bai-block="24"><strong>자원 그룹별 총자원</strong>과 <strong>에이전트 통계</strong>는 관리자가 숨길 수 있어 보이지 않을 수 있습니다.</p>
+<p><a id="customizing-the-dashboard-layout"></a></p>
+<h2 data-bai-block="25" id="dashboard-카드-배치하기">카드 배치하기<a class="hash-link" href="#dashboard-카드-배치하기" aria-label="Direct link to 카드 배치하기">#</a></h2>
+<ul>
+<li data-bai-block="26">카드를 옮기려면 머리글을 끌어다 놓습니다.</li>
+<li data-bai-block="27">크기를 바꾸려면 카드의 오른쪽 아래 모서리를 끌어당깁니다.</li>
+<li data-bai-block="28">볼 카드를 고르려면 <strong>편집</strong>을 클릭합니다. 카드 목록이 있는 사이드바가 열립니다. 카드를 선택하면 나타나고, 선택을 풀면 사라집니다.</li>
+</ul>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/dashboard_edit_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 6.2</figcaption></figure>
+</p>
+<p data-bai-block="30">배치는 계정에 저장되므로 어느 브라우저에서나 같습니다. 처음 배치로 돌아가려면 사이드바 아래쪽의 <strong>기본 배치로 초기화</strong>를 클릭합니다. 사용자 정의 패널은 그대로 남습니다. WebUI 새 버전에 추가된 카드는 저절로 나타납니다.</p>
+<p><a id="card-settings"></a></p>
+<h3 data-bai-block="31" id="dashboard-카드에-먼저-보일-내용-정하기">카드에 먼저 보일 내용 정하기<a class="hash-link" href="#dashboard-카드에-먼저-보일-내용-정하기" aria-label="Direct link to 카드에 먼저 보일 내용 정하기">#</a></h3>
+<p data-bai-block="32">어떤 카드는 자원 그룹 하나나 기간 하나를 보여 줍니다. 카드에서 바꾼 값은 페이지를 떠날 때까지만 유지됩니다. 계속 쓰려면 <strong>편집</strong>을 클릭하고 사이드바에서 그 카드의 <strong>카드 기본 설정</strong>을 열어 값을 고릅니다.</p>
+<p><a id="automatic-refresh"></a></p>
+<h3 data-bai-block="33" id="dashboard-카드-새로-고치기">카드 새로 고치기<a class="hash-link" href="#dashboard-카드-새로-고치기" aria-label="Direct link to 카드 새로 고치기">#</a></h3>
+<p data-bai-block="34">카드는 1분마다 새로 고쳐집니다. 바꾸려면 새로고침 버튼 옆의 메뉴를 열고 <strong>끄기</strong>나 5초에서 10분 사이의 간격을 선택합니다. 바로 새로 고치려면 버튼을 클릭합니다.</p>
+<p><a id="custom-panels"></a></p>
+<h2 data-bai-block="35" id="dashboard-내-패널-추가하기">내 패널 추가하기<a class="hash-link" href="#dashboard-내-패널-추가하기" aria-label="Direct link to 내 패널 추가하기">#</a></h2>
+<p data-bai-block="36">사용자 정의 패널은 정한 조건에 맞는 항목을 목록, 개수, 차트로 보여 줍니다. 예를 들어 실패한 세션만 모아 볼 수 있습니다.</p>
+<ol>
+<li data-bai-block="37"><strong>편집</strong>을 클릭하고 사이드바의 <strong>사용자 정의 패널</strong>에서 <strong>추가</strong>를 클릭합니다. <strong>패널 추가</strong> 창이 열립니다.</li>
+<li data-bai-block="38"><strong>패널 형식</strong>에서 어떻게 볼지 선택합니다.</li>
+<li data-bai-block="39"><strong>데이터 소스</strong>에서 무엇을 볼지 선택합니다.</li>
+<li data-bai-block="40"><strong>제목</strong>에 이제 정할 조건을 설명하는 말을 적습니다. 패널에는 조건이 표시되지 않습니다. 비워 두면 데이터 소스의 이름이 제목이 됩니다.</li>
+<li data-bai-block="41"><strong>조건</strong>에서 항목을 좁힙니다. 조건에 맞는 항목이 아래 미리보기에 나옵니다. 미리보기에서 열을 클릭하면 정렬됩니다.</li>
+<li data-bai-block="42"><strong>추가</strong>를 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/dashboard_panel_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>그림 6.3</figcaption></figure>
+</p>
+<p data-bai-block="44">패널을 나중에 바꾸거나 없애려면 사이드바의 패널 옆에서 <strong>수정</strong>이나 <strong>삭제</strong>를 클릭합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>데이터 소스</th>
+<th>패널에 담기는 것</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><strong>세션</strong></td>
+<td>현재 프로젝트의 세션</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>배포</strong></td>
+<td>현재 프로젝트에 있는 내 배포</td>
+</tr>
+<tr data-bai-block="48">
+<td><strong>데이터 &amp; 폴더</strong></td>
+<td>폴더. 슈퍼 관리자만 쓸 수 있습니다.</td>
+</tr>
+<tr data-bai-block="49">
+<td><strong>감사로그</strong></td>
+<td>내가 한 작업</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr data-bai-block="50">
+<th>패널 형식</th>
+<th>보여 주는 것</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="51">
+<td><strong>테이블</strong></td>
+<td>조건에 맞는 항목</td>
+</tr>
+<tr data-bai-block="52">
+<td><strong>카운트</strong></td>
+<td>항목 수</td>
+</tr>
+<tr data-bai-block="53">
+<td><strong>차트</strong></td>
+<td>묶음별 개수(<strong>묶음 비교</strong>) 또는 시간에 따른 개수(<strong>생성 추이</strong>). 묶음을 비교하려면 <strong>묶는 기준</strong>에서 속성을 선택합니다. <strong>테이블 함께 보기</strong>를 켜면 아래에 목록도 나옵니다.</td>
+</tr>
+<tr data-bai-block="54">
+<td><strong>그리드</strong></td>
+<td>세션에만 있습니다. 세션을 100개까지 보여 주고, 자원을 사용률에 따라 색칠한 칸으로 나타냅니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="55"><strong>그리드</strong>는 <a href="./user_settings.html#experimental-features">실험적 기능</a>에서 <strong>세션 리소스 그리드 뷰</strong>를 켜야 고를 수 있습니다. 끄면 이미 만든 그리드는 테이블로 보입니다. 그리드의 표시 방식은 패널이 아니라 미리보기에서 정합니다.</p>
+<p><a id="assistant-proposed-changes"></a></p>
+<h2 data-bai-block="56" id="dashboard-도우미로-대시보드-바꾸기">도우미로 대시보드 바꾸기<a class="hash-link" href="#dashboard-도우미로-대시보드-바꾸기" aria-label="Direct link to 도우미로 대시보드 바꾸기">#</a></h2>
+<p data-bai-block="57"><a href="./user_settings.html#experimental-features">실험적 기능</a>인 <strong>WebUI 도우미</strong>를 켜면 채팅으로 카드를 숨기거나 옮기거나 추가해 달라고 할 수 있습니다. 대시보드에 결과가 미리 보이고 바뀐 카드에 표시가 붙습니다. 저장하려면 <strong>적용</strong>을, 원래대로 두려면 <strong>취소</strong>를 클릭합니다.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/dashboard/dashboard.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./header.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 상단 바</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./my_account.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">계정과 보안 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#dashboard-%EC%9E%91%EC%97%85%EC%9D%84-%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94-%EC%B9%B4%EB%93%9C" data-toc-target="dashboard-작업을-시작하는-카드">작업을 시작하는 카드</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#dashboard-%EC%83%81%ED%83%9C%EB%A5%BC-%EB%B3%B4%EC%97%AC-%EC%A3%BC%EB%8A%94-%EC%B9%B4%EB%93%9C" data-toc-target="dashboard-상태를-보여-주는-카드">상태를 보여 주는 카드</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#dashboard-%EC%B9%B4%EB%93%9C-%EB%B0%B0%EC%B9%98%ED%95%98%EA%B8%B0" data-toc-target="dashboard-카드-배치하기">카드 배치하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#dashboard-%EC%B9%B4%EB%93%9C%EC%97%90-%EB%A8%BC%EC%A0%80-%EB%B3%B4%EC%9D%BC-%EB%82%B4%EC%9A%A9-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="dashboard-카드에-먼저-보일-내용-정하기">카드에 먼저 보일 내용 정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#dashboard-%EC%B9%B4%EB%93%9C-%EC%83%88%EB%A1%9C-%EA%B3%A0%EC%B9%98%EA%B8%B0" data-toc-target="dashboard-카드-새로-고치기">카드 새로 고치기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#dashboard-%EB%82%B4-%ED%8C%A8%EB%84%90-%EC%B6%94%EA%B0%80%ED%95%98%EA%B8%B0" data-toc-target="dashboard-내-패널-추가하기">내 패널 추가하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#dashboard-%EB%8F%84%EC%9A%B0%EB%AF%B8%EB%A1%9C-%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="dashboard-도우미로-대시보드-바꾸기">도우미로 대시보드 바꾸기</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/dashboard/dashboard.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"dashboard-대시보드-레이아웃-사용자화":"#customizing-the-dashboard-layout","dashboard-카드-기본-설정":"#card-settings","dashboard-사용자-정의-패널":"#custom-panels","dashboard-webui-도우미가-제안한-변경":"#assistant-proposed-changes","dashboard-자동-새로고침":"#automatic-refresh","start-from-url":"./start_from_url.html#start-from-url","dashboard-url-로-시작":"./start_from_url.html#start-from-url","dashboard-노트북-가져오기":"./start_from_url.html#start_from_url-%EB%85%B8%ED%8A%B8%EB%B6%81-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0","dashboard-github-저장소-가져오기":"./start_from_url.html#start_from_url-github-%EC%A0%80%EC%9E%A5%EC%86%8C-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0","dashboard-gitlab-저장소-가져오기":"./start_from_url.html#start_from_url-gitlab-%EC%A0%80%EC%9E%A5%EC%86%8C-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0","dashboard-hugging-face-모델-가져오기":"./start_from_url.html#start_from_url-hugging-face-%EB%AA%A8%EB%8D%B8-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

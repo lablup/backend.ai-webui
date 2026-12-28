@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>문제 해결 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/trouble_shooting.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="문제 해결" />
+  <meta property="og:description" content="이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/trouble_shooting.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="문제 해결" />
+  <meta name="twitter:description" content="이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"문제 해결","inLanguage":"ko","description":"이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다.","dateModified":"2026-12-28T15:59:25.000Z","url":"https://webui.docs.backend.ai/next/ko/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
+  <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
+  <link rel="alternate" hreflang="th" href="../th/trouble_shooting.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/trouble_shooting.html" />
+  <link rel="alternate" type="text/markdown" href="./trouble_shooting.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="trouble_shooting"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9251222)">v26.11.0-alpha.0 (9251222)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/trouble_shooting.html" lang="ko" selected>한국어</option><option value="../en/trouble_shooting.html" lang="en">English</option><option value="../ja/trouble_shooting.html" lang="ja">日本語</option><option value="../th/trouble_shooting.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html" aria-current="page">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="trouble_shooting"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">참고 자료</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html" aria-current="page">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./trouble_shooting.html" aria-current="page">문제 해결</a></li>
+      <li><a class="doc-tree__link" href="./appendix.html">부록</a></li>
+      <li><a class="doc-tree__link" href="./license_agreement.html">사용권 계약 조건</a></li>
+      <li><a class="doc-tree__link" href="./disclaimer.html">면책 조항</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">참고 자료</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">문제 해결</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-trouble_shooting">
+<h1 data-bai-block="0" id="trouble_shooting-문제-해결">문제 해결<a class="hash-link" href="#trouble_shooting-문제-해결" aria-label="Direct link to 문제 해결">#</a></h1>
+<p data-bai-block="1">이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다.</p>
+<ul>
+<li data-bai-block="2"><a href="./login.html#if-you-cannot-log-in">로그인할 수 없을 때</a></li>
+<li data-bai-block="3"><a href="./sftp_to_container.html#connection-errors">SSH나 SFTP가 연결되지 않을 때</a></li>
+<li data-bai-block="4"><a href="./chat.html#model-connection-settings">채팅 모델이 답하지 않을 때</a></li>
+</ul>
+<p data-bai-block="5">다른 문제라면 <a href="./user_settings.html#logs-tab">설정 및 로그</a>의 <strong>로그</strong>를 엽니다. 서버가 보낸 응답을 볼 수 있습니다. 그 내용을 관리자에게 전합니다.</p>
+<p><a id="offline-banner"></a></p>
+<h2 data-bai-block="6" id="trouble_shooting-네트워크나-서버에-문제가-있다는-배너가-나올-때">네트워크나 서버에 문제가 있다는 배너가 나올 때<a class="hash-link" href="#trouble_shooting-네트워크나-서버에-문제가-있다는-배너가-나올-때" aria-label="Direct link to 네트워크나 서버에 문제가 있다는 배너가 나올 때">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="7">
+<th>배너</th>
+<th>뜻</th>
+<th>할 일</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="8">
+<td>빨간색: <strong>오프라인: 네트워크 연결이 없습니다.</strong></td>
+<td>내 컴퓨터가 네트워크에 연결되어 있지 않습니다.</td>
+<td>네트워크에 다시 연결합니다. 배너는 몇 초 안에 저절로 사라집니다.</td>
+</tr>
+<tr data-bai-block="9">
+<td>노란색: <strong>서버 응답이 지연되고 있습니다. 잠시만 기다려 주세요.</strong></td>
+<td>서버가 느립니다.</td>
+<td>기다립니다. 계속 나오면 관리자에게 알립니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="10">배너 없이 페이지마다 오류가 나오면 서버가 멈췄을 수 있습니다. 관리자에게 문의합니다.</p>
+<p><a id="route-error-pages"></a>
+<a id="pages-you-cannot-open"></a></p>
+<h2 data-bai-block="11" id="trouble_shooting-원하는-페이지-대신-오류-페이지가-열릴-때">원하는 페이지 대신 오류 페이지가 열릴 때<a class="hash-link" href="#trouble_shooting-원하는-페이지-대신-오류-페이지가-열릴-때" aria-label="Direct link to 원하는 페이지 대신 오류 페이지가 열릴 때">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="12">
+<th>메시지</th>
+<th>뜻</th>
+<th>할 일</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="13">
+<td><strong>요청하신 페이지를 찾을 수 없습니다.</strong></td>
+<td>그런 주소의 페이지가 없습니다. 오래되었거나 잘못 입력한 링크입니다.</td>
+<td>사이드바에서 페이지를 열고 즐겨찾기를 새로 저장합니다.</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>프로젝트 &#39;...&#39;를 찾을 수 없거나 접근 권한이 없습니다.</strong></td>
+<td>주소에 있는 프로젝트의 구성원이 아니거나, 그런 프로젝트가 없습니다.</td>
+<td>상단 바에서 다른 프로젝트를 선택하거나, 관리자에게 추가를 요청합니다.</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>선택 가능한 프로젝트가 없습니다.</strong></td>
+<td>아직 어느 프로젝트에도 속하지 않았습니다.</td>
+<td>관리자에게 프로젝트에 추가해 달라고 요청합니다.</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>허가되지 않은 접근입니다.</strong></td>
+<td>내 역할로는 열 수 없는 페이지입니다.</td>
+<td>필요한 페이지라면 관리자에게 문의합니다.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/project_not_found_or_no_access.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2880" height="1800" /><figcaption>그림 53.1</figcaption></figure>
+</p>
+<p data-bai-block="18">페이지를 찾을 수 없거나 접근이 허가되지 않은 때에는 내가 쓸 수 있는 첫 페이지로 가는 버튼도 있습니다.</p>
+<p><a id="reload-the-page"></a></p>
+<h2 data-bai-block="19" id="trouble_shooting-페이지가-깨져-보이거나-목록이-예전-내용일-때">페이지가 깨져 보이거나 목록이 예전 내용일 때<a class="hash-link" href="#trouble_shooting-페이지가-깨져-보이거나-목록이-예전-내용일-때" aria-label="Direct link to 페이지가 깨져 보이거나 목록이 예전 내용일 때">#</a></h2>
+<ol>
+<li data-bai-block="20"><code>Ctrl+R</code>로 페이지를 새로 고칩니다. Mac에서는 <code>Cmd+R</code>입니다. 데스크톱 앱에서도 됩니다.</li>
+<li data-bai-block="21">그래도 같으면 캐시 없이 새로 고칩니다. Chrome에서는 <code>Ctrl+Shift+R</code>, Mac에서는 <code>Cmd+Shift+R</code>입니다.</li>
+<li data-bai-block="22">여전히 깨져 보이면 <a href="./installation.html#supported-browsers">지원하는 버전</a>의 브라우저인지 확인합니다.</li>
+</ol>
+<p><a id="jupyter-does-not-open"></a></p>
+<h2 data-bai-block="23" id="trouble_shooting-jupyter-notebook이-열리지-않을-때">Jupyter Notebook이 열리지 않을 때<a class="hash-link" href="#trouble_shooting-jupyter-notebook이-열리지-않을-때" aria-label="Direct link to Jupyter Notebook이 열리지 않을 때">#</a></h2>
+<p data-bai-block="24">터미널 같은 다른 앱이 열린다면 직접 설치한 Jupyter가 방해하는 것일 수 있습니다. 모든 세션의 <code>/home/work/.local</code>에 마운트되는 폴더에 pip로 Jupyter를 설치하면 이런 일이 생깁니다.</p>
+<ol>
+<li data-bai-block="25">그 폴더의 <a href="./mount_vfolder.html#automount-folder">자동 마운트</a>를 끕니다.</li>
+<li data-bai-block="26">새 세션을 시작하고 거기서 Jupyter Notebook을 엽니다.</li>
+</ol>
+<p data-bai-block="27">어느 세션에서도 앱이 열리지 않으면 관리자에게 알립니다.</p>
+<p><a id="install_pip_pkg"></a></p>
+<h2 data-bai-block="28" id="trouble_shooting-설치한-python-패키지가-다음-세션에-없을-때">설치한 Python 패키지가 다음 세션에 없을 때<a class="hash-link" href="#trouble_shooting-설치한-python-패키지가-다음-세션에-없을-때" aria-label="Direct link to 설치한 Python 패키지가 다음 세션에 없을 때">#</a></h2>
+<p data-bai-block="29">pip로 설치한 패키지는 <code>~/.local</code>에 들어가고, 이곳은 세션과 함께 삭제됩니다. 모든 세션에 마운트되는 <a href="./mount_vfolder.html#using-pip-with-automountfolder">폴더에 패키지를 보관</a>합니다.</p>
+<p><a id="installing_apt_pkg"></a></p>
+<h2 data-bai-block="30" id="trouble_shooting-apt나-yum으로-패키지를-설치할-수-없을-때">apt나 yum으로 패키지를 설치할 수 없을 때<a class="hash-link" href="#trouble_shooting-apt나-yum으로-패키지를-설치할-수-없을-때" aria-label="Direct link to apt나 yum으로 패키지를 설치할 수 없을 때">#</a></h2>
+<p data-bai-block="31">이 명령에는 <code>sudo</code>가 필요한데, 세션에서는 보통 허용되지 않습니다.</p>
+<ul>
+<li data-bai-block="32"><code>sudo</code>가 필요 없는 <a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">Homebrew로 설치</a>합니다.</li>
+<li data-bai-block="33">꼭 <code>apt</code>나 <code>yum</code>이어야 하면 관리자에게 문의합니다.</li>
+</ul>
+<p><a id="sftp-disconnection"></a></p>
+<h2 data-bai-block="34" id="trouble_shooting-sftp-전송이-중간에-멈출-때">SFTP 전송이 중간에 멈출 때<a class="hash-link" href="#trouble_shooting-sftp-전송이-중간에-멈출-때" aria-label="Direct link to SFTP 전송이 중간에 멈출 때">#</a></h2>
+<p data-bai-block="35">데스크톱 앱에서 연 연결은 앱을 거칩니다. 앱을 닫으면 전송도 멈춥니다.</p>
+<ol>
+<li data-bai-block="36">데스크톱 앱을 다시 실행하고 로그인합니다.</li>
+<li data-bai-block="37">세션에서 <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP</a>를 다시 엽니다. 연결은 저절로 돌아오지 않습니다.</li>
+<li data-bai-block="38">전송을 다시 시작하고, 끝날 때까지 앱을 열어 둡니다.</li>
+</ol>
+<p><a id="admin-troubleshooting"></a></p>
+<h2 data-bai-block="39" id="trouble_shooting-관리자가-해결할-문제">관리자가 해결할 문제<a class="hash-link" href="#trouble_shooting-관리자가-해결할-문제" aria-label="Direct link to 관리자가 해결할 문제">#</a></h2>
+<p><a id="users-cannot-open-apps"></a></p>
+<h3 data-bai-block="40" id="trouble_shooting-사용자가-앱을-열-수-없을-때">사용자가 앱을 열 수 없을 때<a class="hash-link" href="#trouble_shooting-사용자가-앱을-열-수-없을-때" aria-label="Direct link to 사용자가 앱을 열 수 없을 때">#</a></h3>
+<p data-bai-block="41">아무도 앱을 열 수 없다면 App Proxy를 먼저 확인합니다. 서버에서 App Proxy를 다시 시작합니다. SSH나 SFTP만 안 된다면 정확한 메시지를 물어보고 <a href="./sftp_to_container.html#connection-errors">연결 오류</a>에서 찾습니다.</p>
+<p><a id="used-resources-do-not-match"></a></p>
+<h3 data-bai-block="42" id="trouble_shooting-사용-중인-자원이-실행-중인-세션과-맞지-않을-때">사용 중인 자원이 실행 중인 세션과 맞지 않을 때<a class="hash-link" href="#trouble_shooting-사용-중인-자원이-실행-중인-세션과-맞지-않을-때" aria-label="Direct link to 사용 중인 자원이 실행 중인 세션과 맞지 않을 때">#</a></h3>
+<p data-bai-block="43">컨테이너나 네트워크에 문제가 생긴 뒤에 이럴 수 있습니다. 슈퍼 관리자로 <strong>관리</strong> 페이지를 열고 <a href="./admin_maintenance.html#server-management"><strong>사용량 재계산</strong></a>을 클릭합니다.</p>
+<p><a id="pushed-image-does-not-appear"></a></p>
+<h3 data-bai-block="44" id="trouble_shooting-새-이미지가-보이지-않을-때">새 이미지가 보이지 않을 때<a class="hash-link" href="#trouble_shooting-새-이미지가-보이지-않을-때" aria-label="Direct link to 새 이미지가 보이지 않을 때">#</a></h3>
+<p data-bai-block="45">레지스트리에 이미지를 올려도 Backend.AI가 스스로 알아차리지 못합니다. 슈퍼 관리자가 <strong>실행 환경</strong>에서 <a href="./admin_environments.html#manage-docker-registry">레지스트리를 다시 스캔</a>하거나, <a href="./admin_maintenance.html#server-management"><strong>관리</strong></a>에서 모든 레지스트리를 다시 스캔합니다.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_system_settings.html">
+        <div class="pagination-nav__sublabel">이전 &middot; 관리자</div>
+        <div class="pagination-nav__label">&laquo; 시스템 설정</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./appendix.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">부록 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%EB%82%98-%EC%84%9C%EB%B2%84%EC%97%90-%EB%AC%B8%EC%A0%9C%EA%B0%80-%EC%9E%88%EB%8B%A4%EB%8A%94-%EB%B0%B0%EB%84%88%EA%B0%80-%EB%82%98%EC%98%AC-%EB%95%8C" data-toc-target="trouble_shooting-네트워크나-서버에-문제가-있다는-배너가-나올-때">네트워크나 서버에 문제가 있다는 배너가 나올 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%EC%9B%90%ED%95%98%EB%8A%94-%ED%8E%98%EC%9D%B4%EC%A7%80-%EB%8C%80%EC%8B%A0-%EC%98%A4%EB%A5%98-%ED%8E%98%EC%9D%B4%EC%A7%80%EA%B0%80-%EC%97%B4%EB%A6%B4-%EB%95%8C" data-toc-target="trouble_shooting-원하는-페이지-대신-오류-페이지가-열릴-때">원하는 페이지 대신 오류 페이지가 열릴 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%ED%8E%98%EC%9D%B4%EC%A7%80%EA%B0%80-%EA%B9%A8%EC%A0%B8-%EB%B3%B4%EC%9D%B4%EA%B1%B0%EB%82%98-%EB%AA%A9%EB%A1%9D%EC%9D%B4-%EC%98%88%EC%A0%84-%EB%82%B4%EC%9A%A9%EC%9D%BC-%EB%95%8C" data-toc-target="trouble_shooting-페이지가-깨져-보이거나-목록이-예전-내용일-때">페이지가 깨져 보이거나 목록이 예전 내용일 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-jupyter-notebook%EC%9D%B4-%EC%97%B4%EB%A6%AC%EC%A7%80-%EC%95%8A%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-jupyter-notebook이-열리지-않을-때">Jupyter Notebook이 열리지 않을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%EC%84%A4%EC%B9%98%ED%95%9C-python-%ED%8C%A8%ED%82%A4%EC%A7%80%EA%B0%80-%EB%8B%A4%EC%9D%8C-%EC%84%B8%EC%85%98%EC%97%90-%EC%97%86%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-설치한-python-패키지가-다음-세션에-없을-때">설치한 Python 패키지가 다음 세션에 없을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-apt%EB%82%98-yum%EC%9C%BC%EB%A1%9C-%ED%8C%A8%ED%82%A4%EC%A7%80%EB%A5%BC-%EC%84%A4%EC%B9%98%ED%95%A0-%EC%88%98-%EC%97%86%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-apt나-yum으로-패키지를-설치할-수-없을-때">apt나 yum으로 패키지를 설치할 수 없을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-sftp-%EC%A0%84%EC%86%A1%EC%9D%B4-%EC%A4%91%EA%B0%84%EC%97%90-%EB%A9%88%EC%B6%9C-%EB%95%8C" data-toc-target="trouble_shooting-sftp-전송이-중간에-멈출-때">SFTP 전송이 중간에 멈출 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%EA%B4%80%EB%A6%AC%EC%9E%90%EA%B0%80-%ED%95%B4%EA%B2%B0%ED%95%A0-%EB%AC%B8%EC%A0%9C" data-toc-target="trouble_shooting-관리자가-해결할-문제">관리자가 해결할 문제</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#trouble_shooting-%EC%82%AC%EC%9A%A9%EC%9E%90%EA%B0%80-%EC%95%B1%EC%9D%84-%EC%97%B4-%EC%88%98-%EC%97%86%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-사용자가-앱을-열-수-없을-때">사용자가 앱을 열 수 없을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#trouble_shooting-%EC%82%AC%EC%9A%A9-%EC%A4%91%EC%9D%B8-%EC%9E%90%EC%9B%90%EC%9D%B4-%EC%8B%A4%ED%96%89-%EC%A4%91%EC%9D%B8-%EC%84%B8%EC%85%98%EA%B3%BC-%EB%A7%9E%EC%A7%80-%EC%95%8A%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-사용-중인-자원이-실행-중인-세션과-맞지-않을-때">사용 중인 자원이 실행 중인 세션과 맞지 않을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#trouble_shooting-%EC%83%88-%EC%9D%B4%EB%AF%B8%EC%A7%80%EA%B0%80-%EB%B3%B4%EC%9D%B4%EC%A7%80-%EC%95%8A%EC%9D%84-%EB%95%8C" data-toc-target="trouble_shooting-새-이미지가-보이지-않을-때">새 이미지가 보이지 않을 때</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"trouble_shooting-사용자-문제-해결-가이드":"","trouble_shooting-연산-세션-리스트가-나타나지-않습니다":"#reload-the-page","trouble_shooting-갑자기-로그인이-안-됩니다":"./login.html#if-you-cannot-log-in","trouble_shooting-오프라인-상태라는-배너가-표시됩니다":"#offline-banner","trouble_shooting-링크를-열었더니-원하는-페이지-대신-오류-페이지가-나타납니다":"#route-error-pages","trouble_shooting-apt-패키지는-어떻게-설치하나요":"#installing_apt_pkg","trouble_shooting-pip-패키지를-설치하고-싶어요":"#install_pip_pkg","trouble_shooting-연산-세션을-생성했지만-jupyter-notebook을-실행할-수-없습니다":"#jupyter-does-not-open","trouble_shooting-페이지가-이상하게-표시됩니다":"#reload-the-page","trouble_shooting-sftp-연결이-끊기는-경우":"#sftp-disconnection","trouble_shooting-관리자-문제-해결-가이드":"#admin-troubleshooting","trouble_shooting-사용자가-jupyter-notebook-등의-앱을-띄울-수-없는-경우":"#users-cannot-open-apps","trouble_shooting-표시되는-자원-양이-실제-할당된-양과-다릅니다":"#used-resources-do-not-match","trouble_shooting-도커-레지스트리에-이미지-등록-후-세션-생성-환경에-이미지가-보이지-않을-때":"#pushed-image-does-not-appear"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>
