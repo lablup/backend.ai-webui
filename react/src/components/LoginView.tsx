@@ -955,40 +955,48 @@ const LoginView: React.FC<{
 
     setIsLoading(true);
 
-    if ((globalThis as Record<string, unknown>).isElectron) {
-      await loadConfigFromWebServer(ep);
-    }
-
-    if (connectionMode === 'SESSION') {
-      const userId = (form.getFieldValue('user_id') || '').trim();
-      const password = form.getFieldValue('password') || '';
-
-      if (
-        !userId ||
-        userId === 'undefined' ||
-        !password ||
-        password === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+    // Callers do not await this, so a throw here would leave the form locked.
+    try {
+      if ((globalThis as Record<string, unknown>).isElectron) {
+        await loadConfigFromWebServer(ep);
       }
-      await connectUsingSession(true, ep, isReloginAfterPasswordChange);
-    } else {
-      const apiKey = form.getFieldValue('api_key') || '';
-      const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (
-        !apiKey ||
-        apiKey === 'undefined' ||
-        !secretKey ||
-        secretKey === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+      if (connectionMode === 'SESSION') {
+        const userId = (form.getFieldValue('user_id') || '').trim();
+        const password = form.getFieldValue('password') || '';
+
+        if (
+          !userId ||
+          userId === 'undefined' ||
+          !password ||
+          password === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingSession(true, ep, isReloginAfterPasswordChange);
+      } else {
+        const apiKey = form.getFieldValue('api_key') || '';
+        const secretKey = form.getFieldValue('secret_key') || '';
+
+        if (
+          !apiKey ||
+          apiKey === 'undefined' ||
+          !secretKey ||
+          secretKey === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingAPI(true, ep);
       }
-      await connectUsingAPI(true, ep);
+    } catch (err) {
+      logger.error('[LoginView] login attempt failed', err);
+      open();
+      setIsLoading(false);
+      notification(t('error.LoginFailed'));
     }
   }, [
     loginConfig,
@@ -998,6 +1006,8 @@ const LoginView: React.FC<{
     connectUsingSession,
     connectUsingAPI,
     notification,
+    open,
+    logger,
     t,
   ]);
 
@@ -1184,14 +1194,16 @@ const LoginView: React.FC<{
     },
   ];
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        handleLogin();
-      }
-    },
-    [handleLogin],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Buttons, links and menu rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
+      handleLogin();
+    }
+  };
 
   // An SSO sign-in comes back as a page load, which an unconfirmed logout would
   // stop at the login panel, so do not leave for one until it is confirmed.
