@@ -160,7 +160,7 @@ PuTTY 같은 Windows 프로그램에는 PPK 형식의 개인 키가 필요합니
 | **FAILED_BLOCKED** | 여러 번 실패해 한동안 로그인이 차단되었습니다. |
 | **FAILED_PASSWORD_EXPIRED** | 비밀번호가 만료되었습니다. |
 | **FAILED_REJECTED_BY_HOOK** | 서버의 추가 검사에서 거부되었습니다. |
-| **FAILED_SESSION_ALREADY_EXISTS** | [다른 곳에서](#concurrent-session-detection) 이미 로그인한 계정입니다. |
+| **FAILED_SESSION_ALREADY_EXISTS** | [동시 로그인 수](#concurrent-session-detection)를 이미 다 채운 계정입니다. |
 | **LOGOUT** | 로그아웃했습니다. |
 | **REVOKED_BY_USER** | 직접 로그인을 끊었습니다. |
 | **REVOKED_BY_ADMIN** | 관리자가 로그인을 끊었습니다. |

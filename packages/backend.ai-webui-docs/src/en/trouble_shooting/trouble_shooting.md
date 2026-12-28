@@ -72,8 +72,7 @@ Packages that you install with pip go to `/home/work/.local`, which is deleted w
 
 These commands need `sudo`, which is normally not allowed in a session.
 
-- [Install the package with Homebrew](#using-linuxbrew-with-automountfolder), which does not need `sudo`.
-- If only `apt` or `yum` will do, ask your administrator.
+If you need the package, ask your administrator.
 
 <a id="sftp-disconnection"></a>
 

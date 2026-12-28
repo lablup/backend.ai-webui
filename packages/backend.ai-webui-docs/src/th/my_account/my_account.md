@@ -160,7 +160,7 @@ Backend.AI เก็บคีย์สาธารณะเพียงคีย
 | **FAILED_BLOCKED** | การเข้าสู่ระบบถูกบล็อกช่วงหนึ่ง เพราะล้มเหลวหลายครั้งเกินไป |
 | **FAILED_PASSWORD_EXPIRED** | รหัสผ่านหมดอายุ |
 | **FAILED_REJECTED_BY_HOOK** | การตรวจสอบเพิ่มเติมในเซิร์ฟเวอร์ปฏิเสธการเข้าสู่ระบบ |
-| **FAILED_SESSION_ALREADY_EXISTS** | บัญชีนี้เข้าสู่ระบบอยู่แล้ว[จากที่อื่น](#concurrent-session-detection) |
+| **FAILED_SESSION_ALREADY_EXISTS** | บัญชีนี้[เข้าสู่ระบบพร้อมกัน](#concurrent-session-detection)ครบจำนวนที่กำหนดแล้ว |
 | **LOGOUT** | คุณออกจากระบบ |
 | **REVOKED_BY_USER** | คุณยุติการเข้าสู่ระบบเอง |
 | **REVOKED_BY_ADMIN** | ผู้ดูแลระบบยุติการเข้าสู่ระบบ |

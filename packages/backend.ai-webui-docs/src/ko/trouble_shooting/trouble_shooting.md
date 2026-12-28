@@ -72,8 +72,7 @@ pip로 설치한 패키지는 `/home/work/.local`에 들어가고, 이곳은 세
 
 이 명령에는 `sudo`가 필요한데, 세션에서는 보통 허용되지 않습니다.
 
-- `sudo`가 필요 없는 [Homebrew로 설치](#using-linuxbrew-with-automountfolder)합니다.
-- 꼭 `apt`나 `yum`이어야 하면 관리자에게 문의합니다.
+패키지가 필요하면 관리자에게 문의합니다.
 
 <a id="sftp-disconnection"></a>
 

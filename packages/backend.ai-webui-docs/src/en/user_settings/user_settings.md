@@ -35,7 +35,7 @@ In **General**, a change takes effect at once. Only the dialogs for your scripts
 ### Find or undo your changes
 
 - To see only what you changed, select **Display Only Changes**.
-- To undo one change, click the reset button next to that setting.
+- To undo one change, point at the setting. Click the gear button (**Reset**) that appears next to its name, and confirm.
 - To undo all changes, click **Reset** at the top and confirm. You cannot take this back, so look at your changes first. Your scripts and keys stay as they are.
 
 <a id="edit-bootstrap-script"></a>
