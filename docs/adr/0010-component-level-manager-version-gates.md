@@ -3,6 +3,8 @@
 > [ADR 0011](0011-manager-compatibility-policy-in-the-team-dev-catalog.md) replaces the **Floor location** item of Decision section 1, which says that the body of this ADR sets the floor line. The policy in the team dev catalog declares the floor line for each branch, the supported range runs from that line to the branch's own line, and `pnpm run dev-env compat` reads it. The `26.4` this document states is the value at the time of the decision. The rule for removing gates and the other decisions stay in force.
 >
 > A screen that [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.md) moved to the `scoped*` fields requires a manager of 26.9.0a4 or later, regardless of that floor.
+>
+> [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No login floor** item of Consequences for managers below the floor line: `connectViaGQL` stops their sign-in. A manager on an old patch of a supported line still signs in.
 
 ## Summary
 

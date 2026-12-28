@@ -1,5 +1,7 @@
 # 0048 — Login page bundle without the authenticated shell
 
+> Decision 2절의 trigger 표는 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `preloadAfterSignIn`은 로그인의 매니저 버전 검사가 통과한 뒤 `connectViaGQL`의 `onManagerSupported`에서만 실행되고, 키 입력, submit, 살아 있는 session, sToken 시점에는 더 이상 실행되지 않는다. **Preload set**, **Login routes without the shell**, **Handoff** 항목은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.

@@ -3,7 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { FormInstance } from '../form-engine';
-import { probeLoginSession } from '../helper/loginBootstrap';
+import {
+  probeLoginSession,
+  UnsupportedManagerVersionError,
+} from '../helper/loginBootstrap';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
   connectViaGQL,
@@ -229,6 +232,10 @@ describe('the token of the last sToken login', () => {
   it.each([
     ['is refused', new Error('refused')],
     ['is cancelled', new LoginAttemptCancelledError()],
+    [
+      'finds an unsupported manager',
+      new UnsupportedManagerVersionError('26.4.0', '26.10'),
+    ],
   ])('is kept when the login with an API key %s', async (_, error) => {
     vi.mocked(connectViaGQL).mockRejectedValue(error);
     await signInWithAPIKey();
