@@ -1,6 +1,6 @@
 # 0022 — sToken login boundary for token URL entry points
 
-> Launcher-route URL handling (section 1 rows, section 4) replaced by [ADR 0057](0057-launcher-route-token-removal-from-the-url.md)
+> Launcher-route URL handling (section 1 rows, section 4) and how long the cookie lasts (section 5) replaced by [ADR 0057](0057-launcher-route-token-removal-from-the-url.md)
 
 ## Summary
 
@@ -129,6 +129,7 @@ sequenceDiagram
 - **Order**: The boundary resolves the endpoint, writes the cookie, creates the client with `createBackendAIClient('', '', apiEndpoint, 'SESSION')`, and runs `probeServer()` (an anonymous reachability check) together with `probeLoginSession(client)` from `helper/loginBootstrap.ts`. The manager version is read only once signed in, by `connectViaGQL`.
 - **Probe failure**: A `probeLoginSession` rejection other than `LoginBootstrapIncompleteError` counts as no session, and the boundary continues to `token_login`.
 - **Existing session**: When `probeLoginSession` finds a live session, the boundary skips `token_login` and calls `connectViaGQL` with that session. This path sends none of `extraParams`, the OTP, or `force`. The boundary takes it whether or not a token is present, and it does not compare the session's user with the token. A URL token therefore does not replace a session the browser already holds.
+- **Unconfirmed logout**: When the last logout from this server was not confirmed (`isLogoutUnconfirmed` in `helper/unconfirmedLogout.ts`), the boundary sends the logout again before the session probe, and reports `server-unreachable` when it fails.
 - **Missing token**: The boundary reports `missing-token` only when there is no session and `sToken` is empty.
 - **Event once**: The boundary dispatches `backend-ai-connected` with the client as `detail` at most once per mount, after the successful attempt. A ref guards it across retries, and another ref guards the StrictMode double effect.
 

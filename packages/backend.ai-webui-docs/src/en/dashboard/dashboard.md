@@ -33,6 +33,17 @@ performed tasks right away.
     repository, or a Hugging Face model from its URL. See
     [Start from URL](#start-from-url).
 
+:::note
+If the current project has no resource group that can run sessions or
+deployments (SFTP-only resource groups do not count), the buttons on the
+**Start Interactive Session**, **Start Batch Session**, **Start Session from
+Recent History**, **Start Deployment**, and **Start From URL** cards are
+disabled. You can still use **Create New Storage Folder**. Ask your
+administrator to assign a resource group to the project. Superadmins can do
+this by editing the project on the Projects page and selecting the resource
+group in **Allowed Resource Groups**. See [Manage projects](#manage-projects).
+:::
+
 ![](../images/dashboard.webp)
 
 The other cards summarize your sessions, resource usage and recent activity in
@@ -66,6 +77,11 @@ the current project:
 - **Quota per storage volume**:
     Shows the quota available on each storage volume.
     When no storage host supports quota, the card shows a notice instead.
+
+- **Resource Presets**:
+    Shows whether each resource preset can start right now in the card's
+    resource group. This card is hidden by default; click **Edit** and select it
+    in the sidebar to add it.
 
 - **My Deployments**:
     Lists your model deployments with the health of their replicas.

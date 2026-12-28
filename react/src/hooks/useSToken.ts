@@ -5,6 +5,7 @@
 import { useBAILogger } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 /**
  * Read and clear the sToken URL query parameter using nuqs.
@@ -89,6 +90,12 @@ const readSTokenCookie = () => {
   }
 };
 
+/** Called after a login with a password or an API key and on a logout: the stored token belongs to an earlier login. */
+export const forgetSTokenLogin = () => {
+  // Same name and path as STokenLoginBoundary sets it with.
+  document.cookie = 'sToken=; path=/; max-age=0';
+};
+
 /**
  * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
  * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.
@@ -116,6 +123,8 @@ export const useLauncherSToken = (): [
   'use memo';
   const [urlSToken, setSToken] = useSToken();
   const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+  // Changes on every router navigation, each of which overwrites history.state.
+  const { key: locationKey } = useLocation();
 
   useEffect(() => {
     if (!sToken || urlSToken) return;
@@ -123,7 +132,7 @@ export const useLauncherSToken = (): [
       { ...window.history.state, [HISTORY_STATE_KEY]: fingerprint(sToken) },
       '',
     );
-  }, [sToken, urlSToken]);
+  }, [sToken, urlSToken, locationKey]);
 
   return [sToken, setSToken];
 };
