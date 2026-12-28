@@ -831,7 +831,7 @@ The modal contains the following fields, in the order they appear:
 - **Rank** *(edit only)*: Display ordering among parameters of the same runtime. Lower values are shown first.
 
 :::note
-A parameter that was stored with a control and a value type that do not fit each other — for example one created through the API — opens with a warning that the saved value type cannot be rendered by the saved UI type, and the offending field is marked with **The selected UI type cannot render this value type.** Change either half to resolve it before saving.
+A parameter that was stored with a control and a value type that do not fit each other — for example one created through the API — opens with a warning that the saved value type cannot be rendered by the saved UI type. If you save without changing it, the field is marked with **The selected UI type cannot render this value type.** Change either half to resolve it before saving.
 
 On a server that does not offer the **UI Type** field, the pairing is enforced from the other side: the control already stored on the parameter restricts which **Value Type** entries you can choose.
 :::
