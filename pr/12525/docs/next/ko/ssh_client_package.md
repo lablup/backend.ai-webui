@@ -1,0 +1,103 @@
+---
+navTitle: 클라이언트 패키지로 SSH 접속
+---
+
+<a id="establish-ssh-connection-with-backendai-client-package"></a>
+
+# 클라이언트 패키지로 SSH 접속하기
+
+서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 [**SSH / SFTP** 앱](sftp_to_container.md#ssh-sftp-container)이 더 쉽습니다.
+
+<a id="prepare-backendai-client-package"></a>
+
+## 클라이언트 설치하기
+
+클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 사용자 아이콘을 클릭하고 **Backend.AI에 대하여**를 클릭하면 나옵니다.
+
+<a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
+
+### pip로 설치하기
+
+지금 클라이언트에는 Python 3.13이 필요합니다. 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
+
+```bash
+export VERSION="<서버 버전>"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
+backend.ai --help
+```
+
+관리자가 허용했다면 WebUI의 사용자 메뉴에 **다운로드**가 있습니다. **CLI** 탭에 서버 버전이 채워진 명령이 나오고, Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다.
+
+<a id="prepare-with-docker-image"></a>
+
+### Docker로 실행하기
+
+```bash
+export VERSION="<서버 버전>"
+docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
+```
+
+<a id="setting-up-server-connection-for-cli"></a>
+
+## 로그인하기
+
+1. 클라이언트를 실행할 폴더에 `.env` 파일을 만듭니다. 주소는 브라우저에서 WebUI를 열 때 쓰는 주소입니다.
+
+   ```bash
+   BACKEND_ENDPOINT_TYPE=session
+   BACKEND_ENDPOINT="<WebUI 주소>"
+   ```
+
+2. WebUI에서 쓰는 이메일 주소와 비밀번호로 로그인합니다.
+
+   ```shellsession
+   $ backend.ai login
+   User ID: user@example.com
+   Password:
+   ✓ Login succeeded.
+   ```
+
+<a id="sshscp-connection-to-computation-session"></a>
+
+## 세션에 접속하기
+
+실행 중인 세션의 이름이 필요합니다. 아래 예에서는 `my-session`입니다. 복사한 파일을 남기려면 [폴더를 마운트](sessions_all.md#data-and-storage)한 세션을 쓰세요.
+
+세션의 셸을 열려면 다음 명령을 실행합니다.
+
+```bash
+backend.ai ssh my-session
+```
+
+### SSH와 SCP 명령을 직접 쓰기
+
+개인 키는 [사용자 설정](my_account.md#user-ssh-keypair-management)에 등록한 공개 키와 짝이어야 합니다.
+
+1. 내 컴퓨터의 9922번 포트를 세션에 연결하고, 명령을 실행한 채로 둡니다.
+
+   ```bash
+   backend.ai app my-session sshd -b 9922
+   ```
+
+2. 다른 터미널에서 `work` 사용자로 그 포트에 접속합니다.
+
+   ```bash
+   ssh -i ~/.ssh/id_ed25519 -p 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     work@127.0.0.1
+   ```
+
+3. 마운트한 폴더로 파일을 복사하려면 같은 포트로 `scp`를 실행합니다.
+
+   ```bash
+   scp -i ~/.ssh/id_ed25519 -P 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     test_file.xlsx work@127.0.0.1:/home/work/myfolder/
+   ```
+
+4. 다 쓰면 첫 번째 터미널에서 `Ctrl-C`를 눌러 연결을 닫습니다.

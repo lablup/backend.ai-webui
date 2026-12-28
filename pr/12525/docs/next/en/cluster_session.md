@@ -1,0 +1,62 @@
+---
+navTitle: Cluster Sessions
+---
+
+<a id="backendai-cluster-compute-session"></a>
+
+# Cluster sessions
+
+A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has. The containers share a private network and the folders you mount, and can log in to each other over SSH without any setup.
+
+One container is the main one, `main1`. The others are numbered: `sub1`, `sub2`, `sub3`.
+
+![](images/overview_cluster_session.webp)
+
+In the figure, session X is spread over several agents, session Z runs on one agent, and session Y has only one container, so it is not a cluster session.
+
+A cluster session gives you the containers and the network. Your code has to divide the work itself, with a library such as PyTorch or TensorFlow distributed training or Horovod.
+
+<a id="use-of-backendai-cluster-compute-session"></a>
+
+## Start a cluster session
+
+1. [Start a new session](sessions_all.md#start-a-new-session) as usual and mount a folder for your data.
+2. In **Resource Allocation**, set the resources of **one** container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
+3. In **Cluster Mode**, select a mode:
+   - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**.
+   - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small.
+4. Below **Cluster Mode**, set the number of containers, including the main one. With 1, you get a normal session.
+5. Launch the session.
+
+The containers are listed under **Kernels** in the session detail panel.
+
+## Work in the containers
+
+Apps and the terminal open in `main1`. From there, log in to another container by its name:
+
+```bash
+ssh sub1
+```
+
+![=427px](images/terminal_on_sub1_container.webp)
+
+You can reach the sub containers only from the main one. There is no firewall between the containers.
+
+Your program can read the shape of the cluster from these environment variables:
+
+| Variable | Value | Example |
+|---|---|---|
+| `BACKENDAI_CLUSTER_HOST` | Name of this container | `main1` |
+| `BACKENDAI_CLUSTER_HOSTS` | Names of all containers | `main1,sub1,sub2` |
+| `BACKENDAI_CLUSTER_IDX` | Number of this container | `1` |
+| `BACKENDAI_CLUSTER_MODE` | Cluster mode | `single-node` |
+| `BACKENDAI_CLUSTER_ROLE` | Role of this container | `main` |
+| `BACKENDAI_CLUSTER_SIZE` | Number of containers | `3` |
+| `BACKENDAI_KERNEL_ID` | ID of this container | `3614fdf3-0e04-...` |
+| `BACKENDAI_SESSION_ID` | ID of the session. It equals the ID of the main container. | `3614fdf3-0e04-...` |
+
+<a id="see-logs-per-container"></a>
+
+## Read the log of one container
+
+In the session detail panel, click **See Container Logs** and select the container at the top of the window. You can also click the log icon beside a hostname under **Kernels**.

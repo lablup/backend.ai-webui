@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เอเจนต์และกลุ่มทรัพยากร - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_resources.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="เอเจนต์และกลุ่มทรัพยากร" />
+  <meta property="og:description" content="Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_resources.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="เอเจนต์และกลุ่มทรัพยากร" />
+  <meta name="twitter:description" content="Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เอเจนต์และกลุ่มทรัพยากร","inLanguage":"th","description":"Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ…","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_resources.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_resources.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_resources.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_resources"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_resources.html" lang="ko">한국어</option><option value="../en/admin_resources.html" lang="en">English</option><option value="../ja/admin_resources.html" lang="ja">日本語</option><option value="../th/admin_resources.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="admin_resources"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">การดูแลระบบ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">ฟีเจอร์ผู้ดูแลโปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">ฟีเจอร์ผู้ดูแลระบบ</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">การดำเนินงาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ผู้ใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ ผู้ใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">ข้อมูลประจำตัว</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">โปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">เซสชันของผู้ใช้ทั้งหมด</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">การปรับใช้ของทุกโปรเจกต์</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="หน้าย่อยของ การปรับใช้ของทุกโปรเจกต์"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">การจัดการร้านค้าโมเดล</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">ค่าตั้งล่วงหน้าการปรับใช้</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">พารามิเตอร์ Runtime</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">พรีเซต Prometheus</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">โครงสร้างพื้นฐาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html" aria-current="page">เอเจนต์และกลุ่มทรัพยากร</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">โฮสต์จัดเก็บและโควตา</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">การบำรุงรักษา</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">การวินิจฉัยและข้อมูลระบบ</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">ระบบ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">การจัดการ RBAC</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">การสร้างแบรนด์</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">การตั้งค่าระบบ</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">การดูแลระบบ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">โครงสร้างพื้นฐาน</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">เอเจนต์และกลุ่มทรัพยากร</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_resources">
+<h1 data-bai-block="0" id="admin_resources-เอเจนตและกลมทรพยากร">เอเจนต์และกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-เอเจนตและกลมทรพยากร" aria-label="Direct link to เอเจนต์และกลุ่มทรัพยากร">#</a></h1>
+<p><a id="manage-agent-nodes"></a></p>
+<h2 data-bai-block="1" id="admin_resources-การจดการโหนดเอเจนต">การจัดการโหนดเอเจนต์<a class="hash-link" href="#admin_resources-การจดการโหนดเอเจนต" aria-label="Direct link to การจัดการโหนดเอเจนต์">#</a></h2>
+<p data-bai-block="2">Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ ทรัพยากรที่ใช้งานจริงอยู่ในปัจจุบัน เป็นต้น จากแผงรายละเอียดของเอเจนต์ คุณยังสามารถเปลี่ยนสถานะ schedulable และควบคุมบริการเอเจนต์เองได้</p>
+<p><a id="query-agent-nodes"></a></p>
+<h3 data-bai-block="3" id="admin_resources-สอบถามโหนดเอเจนต">สอบถามโหนดเอเจนต์<a class="hash-link" href="#admin_resources-สอบถามโหนดเอเจนต" aria-label="Direct link to สอบถามโหนดเอเจนต์">#</a></h3>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.1</figcaption></figure>
+</p>
+<p data-bai-block="5">ใช้ตัวเลือก <strong>เชื่อมต่อแล้ว</strong> / <strong>ไม่ทำงาน</strong> เพื่อสลับระหว่างเอเจนต์ที่เชื่อมต่ออยู่ในปัจจุบันกับเอเจนต์ที่ไม่ได้เชื่อมต่อ รายการไม่ทำงานจะครอบคลุมเอเจนต์ที่ยุติแล้ว ที่ขาดการติดต่อ และที่กำลังรีสตาร์ท โดยแสดงสถานะของแต่ละรายการกำกับไว้</p>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.2</figcaption></figure>
+</p>
+<p data-bai-block="7">คุณสามารถจำกัดรายการด้วยตัวกรองคุณสมบัติ ซึ่งรองรับ <strong>ID</strong>, <strong>จุดสิ้นสุด</strong> และ <strong>จัดตารางได้</strong></p>
+<p data-bai-block="8">คลิก ID ของเอเจนต์เพื่อเปิดแผง <strong>ข้อมูลเอเจนต์</strong> ซึ่งแสดงการใช้ทรัพยากรที่แน่นอนของโหนดนั้น แผงนี้มีสองแท็บ ได้แก่ แท็บ <strong>ทรัพยากร</strong> ที่แสดงการใช้งานแยกตามสล็อตทรัพยากร และแท็บ <strong>เซสชัน</strong> ที่แสดงรายการเซสชันการคำนวณซึ่งถูกกำหนดให้กับเอเจนต์นี้ ทำให้คุณเห็นว่ามีอะไรกำลังทำงานอยู่บนโหนดก่อนที่จะหยุดหรือรีสตาร์ทเอเจนต์ ในแท็บ <strong>เซสชัน</strong> ให้ใช้ตัวเลือก <strong>กำลังทำงาน</strong> / <strong>เสร็จสิ้น</strong> เพื่อสลับระหว่างเซสชันที่ยังใช้ทรัพยากรของโหนดอยู่กับเซสชันที่เสร็จสิ้นแล้ว และคลิกชื่อเซสชันเพื่อแสดงรายละเอียดของเซสชันนั้น</p>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 46.3</figcaption></figure>
+</p>
+<p data-bai-block="10">เมื่อเปิดใช้งานฟีเจอร์ทดลอง <strong>มุมมองกริดทรัพยากรเซสชัน</strong> ในการตั้งค่าผู้ใช้ (ดูที่หัวข้อ <a href="./user_settings.html#experimental-features">คุณสมบัติการทดลอง</a>) แท็บ <strong>เซสชัน</strong> จะแสดงตัวควบคุม <strong>โหมดมุมมอง</strong> ถัดจากปุ่มรีเฟรชด้วย สำหรับสลับระหว่าง <strong>ตาราง</strong> และ <strong>กริด</strong> มุมมองกริดจะแทนที่ตารางเซสชันด้วยหนึ่งเซลล์ต่อหนึ่งเซสชันบนเอเจนต์นี้ โดยแต่ละเซลล์มีสีตามการใช้ทรัพยากรแบบเรียลไทม์ของเซสชันนั้น และเป็นไปตามตัวเลือก <strong>กำลังทำงาน</strong> / <strong>เสร็จสิ้น</strong> ที่เลือกอยู่ สำหรับรายละเอียดของตัวควบคุมภายในมุมมองกริด ให้ดูที่หัวข้อ <a href="./session_page.html#session-list-view-and-refresh">การแสดงผลรายการเซสชัน</a></p>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 46.4</figcaption></figure>
+</p>
+<p><a id="control-agent-service"></a></p>
+<h3 data-bai-block="12" id="admin_resources-เรม-หยด-หรอรสตารทเอเจนต">เริ่ม หยุด หรือรีสตาร์ทเอเจนต์<a class="hash-link" href="#admin_resources-เรม-หยด-หรอรสตารทเอเจนต" aria-label="Direct link to เริ่ม หยุด หรือรีสตาร์ทเอเจนต์">#</a></h3>
+<p data-bai-block="13">แผงข้อมูลเอเจนต์มีกลุ่มปุ่มสำหรับควบคุมบริการเอเจนต์เอง:</p>
+<ul>
+<li data-bai-block="14"><strong>เริ่มตัวแทน</strong>: เริ่มบริการเอเจนต์ขึ้นมาใหม่ ใช้ได้เฉพาะเมื่อเอเจนต์ไม่ได้อยู่ในสถานะ <code>ALIVE</code></li>
+<li data-bai-block="15"><strong>หยุดตัวแทน</strong>: ปิดบริการเอเจนต์ ใช้ได้เฉพาะเมื่อเอเจนต์อยู่ในสถานะ <code>ALIVE</code></li>
+<li data-bai-block="16"><strong>รีสตาร์ทตัวแทน</strong>: รีสตาร์ทบริการเอเจนต์</li>
+</ul>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>รูปที่ 46.5</figcaption></figure>
+</p>
+<p data-bai-block="18">การกระทำแต่ละอย่างจะเปิดไดอะล็อกยืนยันที่ระบุชื่อเอเจนต์ที่ได้รับผลกระทบ และเตือนว่าเซสชันที่กำลังทำงานบนเอเจนต์นี้อาจได้รับผลกระทบ ยืนยันเพื่อส่งคำขอ ระบบจะแสดงข้อความว่าได้ส่งคำขอเริ่ม หยุด หรือรีสตาร์ทแล้ว จากนั้นจะอ่านสถานะของเอเจนต์ใหม่อีกครั้ง</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="19" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="20">การกระทำเหล่านี้มีผลกับบริการเอเจนต์บนโหนด ไม่ใช่กับเซสชันใดเซสชันหนึ่ง การหยุดหรือรีสตาร์ทเอเจนต์จะส่งผลต่อเซสชันการคำนวณทุกเซสชันที่กำลังทำงานอยู่บนเอเจนต์นั้น โปรดตรวจสอบว่าโหนดถูกถ่ายงานออกแล้ว หรือคุณยอมรับผลกระทบนั้นได้ ก่อนยืนยัน</p>
+</div></div>
+
+
+<blockquote>
+<p data-bai-block="21">คำขอจะถูกส่งต่อไปยัง watcher daemon ของเอเจนต์ หาก watcher ไม่สามารถเข้าถึงได้ หรือโหนดถูกจัดการในลักษณะที่ไม่รองรับการดำเนินการนั้น WebUI จะแสดงข้อผิดพลาดที่เอเจนต์ส่งกลับมาแทนข้อความสำเร็จ</p>
+</blockquote>
+<p><a id="set-schedulable-status-of-agent-nodes"></a></p>
+<h3 data-bai-block="22" id="admin_resources-ตงคาสถานะจดตารางไดของโหนดเอเจนต">ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์<a class="hash-link" href="#admin_resources-ตงคาสถานะจดตารางไดของโหนดเอเจนต" aria-label="Direct link to ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์">#</a></h3>
+<p data-bai-block="23">คุณอาจต้องการป้องกันไม่ให้เซสชันการคำนวณใหม่ถูกจัดตารางไปยังบริการ Agent โดยไม่ต้องหยุดบริการ ในกรณีนี้ คุณสามารถปิดใช้งานสถานะ <strong>จัดตารางได้</strong> ของ Agent ได้จากปุ่ม <strong>การตั้งค่า</strong> ในแผงข้อมูลเอเจนต์ จากนั้นคุณสามารถบล็อกการสร้างเซสชันใหม่ในขณะที่รักษาเซสชันที่มีอยู่บน Agent</p>
+<p data-bai-block="24">ปุ่ม <strong>การตั้งค่า</strong> จะเปิดไดอะล็อก <strong>การตั้งค่าตัวแทน</strong> ในไดอะล็อกเดียวกันนี้ คุณยังสามารถย้ายเอเจนต์ไปยังกลุ่มทรัพยากรอื่นได้โดยเปลี่ยนฟิลด์ <strong>กลุ่มทรัพยากร</strong></p>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>รูปที่ 46.6</figcaption></figure>
+</p>
+<p><a id="manage-resource-group"></a></p>
+<h2 data-bai-block="26" id="admin_resources-การจดการกลมทรพยากร">การจัดการกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-การจดการกลมทรพยากร" aria-label="Direct link to การจัดการกลุ่มทรัพยากร">#</a></h2>
+<p data-bai-block="27">เอเจนต์สามารถจัดกลุ่มเป็นหน่วยที่เรียกว่ากลุ่มทรัพยากร ตัวอย่างเช่น สมมติว่ามีเอเจนต์ 3 ตัวที่มี GPU V100 และเอเจนต์ 2 ตัวที่มี GPU P100 หากคุณต้องการแยก GPU สองประเภทให้ผู้ใช้เห็นแยกกัน คุณสามารถจัดกลุ่มเอเจนต์ V100 สามตัวเป็นกลุ่มทรัพยากรหนึ่ง และเอเจนต์ P100 สองตัวที่เหลือเป็นอีกกลุ่มทรัพยากรหนึ่ง</p>
+<p data-bai-block="28">หากต้องการเปลี่ยนกลุ่มทรัพยากรของเอเจนต์ โปรดดูที่ส่วน<a href="#set-schedulable-status-of-agent-nodes">ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์</a> ส่วนการจัดการกลุ่มทรัพยากรเองทำได้ในแท็บกลุ่มทรัพยากรของหน้าทรัพยากร</p>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.7</figcaption></figure>
+</p>
+<p data-bai-block="30">ปุ่ม <strong>คล่องแคล่ว</strong> และ <strong>ไม่ทำงาน</strong> เหนือรายการใช้เลือกว่าจะแสดงกลุ่มทรัพยากรชุดใด และตัวกรองคุณสมบัติที่อยู่ถัดไปช่วยจำกัดรายการด้วย <strong>ชื่อ</strong>, <strong>คำอธิบาย</strong>, <strong>สาธารณะ</strong> หรือ <strong>ค่าเริ่มต้น</strong></p>
+<p data-bai-block="31">คอลัมน์ <strong>ค่าเริ่มต้น</strong> ระบุกลุ่มทรัพยากรเริ่มต้น ซึ่งมีได้เพียงกลุ่มเดียวในแต่ละครั้ง และเอเจนต์ที่ลงทะเบียนโดยไม่มีชื่อกลุ่มทรัพยากรที่ระบุได้จะถูกจัดเข้ากลุ่มนี้</p>
+<p data-bai-block="32">ป้ายกำกับแบบคีย์-ค่าของแต่ละกลุ่มทรัพยากรจะแสดงในคอลัมน์ <strong>ป้ายกำกับ</strong> ใช้การกระทำ <strong>แก้ไขป้ายกำกับ</strong> ในแถวเพื่อเปลี่ยนป้ายกำกับ หรือเลือกกลุ่มทรัพยากรหลายกลุ่มแล้วคลิก <strong>เพิ่มป้ายกำกับ</strong> เพื่อเพิ่มป้ายกำกับพร้อมกัน</p>
+<p><a id="scheduling-methods"></a></p>
+<p data-bai-block="33">คลิกชื่อกลุ่มทรัพยากรเพื่อเปิด<a href="#resource-group-detail-drawer">แผงรายละเอียด</a> แล้วใช้การกระทำ <strong>แก้ไขกลุ่มทรัพยากร</strong> ที่นั่นเพื่อเปิดไดอะล็อกแก้ไข ในฟิลด์ <strong>ตัวจัดกำหนดการ</strong> คุณสามารถเลือกวิธีการจัดตารางสำหรับการสร้างเซสชันการคำนวณ ปัจจุบันมีสี่ประเภท: <code>FIFO</code>, <code>LIFO</code>, <code>DRF</code> และ <code>Fair Share</code> โดย <code>FIFO</code> และ <code>LIFO</code> เป็นวิธีการจัดตารางที่สร้างเซสชันที่เข้าคิวเป็นลำดับแรกหรือลำดับสุดท้ายในคิวงาน <code>DRF</code> ย่อมาจาก Dominant Resource Fairness มีเป้าหมายเพื่อจัดสรรทรัพยากรอย่างเท่าเทียมที่สุดสำหรับแต่ละผู้ใช้ <code>Fair Share</code> จัดสรรทรัพยากรตามรูปแบบการใช้งานในอดีต สำหรับรายละเอียดเพิ่มเติม โปรดดูที่ส่วน <a href="./admin_scheduler.html#fair-share-scheduler">Fair Share Scheduler</a> คุณสามารถปิดใช้งานกลุ่มทรัพยากรได้โดยปิด <strong>ใช้งาน</strong> คลิก <strong>บันทึก</strong> เพื่อใช้การเปลี่ยนแปลง</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 46.8</figcaption></figure>
+</p>
+<p data-bai-block="35">กลุ่มทรัพยากรมีตัวเลือกเพิ่มเติมดังนี้:</p>
+<ul>
+<li data-bai-block="36"><strong>ประเภทเซสชันที่อนุญาต</strong>: ผู้ใช้สามารถเลือกประเภทของเซสชันได้ กลุ่มทรัพยากรสามารถอนุญาตประเภทเซสชันบางประเภท คุณต้องอนุญาตประเภทเซสชันอย่างน้อยหนึ่งประเภท ประเภทเซสชันที่อนุญาต ได้แก่ Interactive, Batch, Inference และ System</li>
+<li data-bai-block="37"><strong>ที่อยู่เซิร์ฟเวอร์ App Proxy</strong>: ตั้งค่าที่อยู่ App Proxy สำหรับเอเจนต์ของกลุ่มทรัพยากร หากคุณตั้งค่า URL ในฟิลด์นี้ App Proxy จะส่งต่อทราฟฟิกของแอป เช่น Jupyter ไปยังเซสชันการคำนวณโดยตรงผ่านเอเจนต์ โดยไม่ผ่าน Manager</li>
+<li data-bai-block="38"><strong>พร็อกซีที่เก็บข้อมูล SFTP</strong>: พร็อกซีที่เก็บข้อมูลที่ใช้เมื่อผู้ใช้ในกลุ่มทรัพยากรนี้ถ่ายโอนไฟล์ไปยังโฟลเดอร์ของตนผ่าน SFTP ฟิลด์นี้มีให้สำหรับ superadmin และถูกเติมไว้ล่วงหน้าด้วยพร็อกซีที่ให้บริการกลุ่มทรัพยากรนี้อยู่ในปัจจุบัน การบันทึกจะซิงค์เฉพาะการเป็นสมาชิกของกลุ่มนี้เท่านั้น กล่าวคือกลุ่มจะถูกเพิ่มเข้าไปในพร็อกซีที่คุณเลือกใหม่และถูกนำออกจากพร็อกซีที่คุณยกเลิกการเลือก ส่วนกลุ่มทรัพยากรอื่น ๆ บนพร็อกซีเหล่านั้นจะไม่ถูกแตะต้อง หากไม่ได้เลือกพร็อกซีใดเลย กลุ่มทรัพยากรนั้นจะไม่ถูกจำกัดให้ใช้พร็อกซีใดพร็อกซีหนึ่ง</li>
+<li data-bai-block="39"><strong>ใช้งาน</strong>: เปิด/ปิดสถานะการใช้งานของกลุ่มทรัพยากร</li>
+<li data-bai-block="40"><strong>สาธารณะ</strong>: เมื่อปิดใช้งาน กลุ่มทรัพยากรนี้จะถูกสงวนไว้สำหรับเซสชันของระบบ เช่น การอัปโหลดผ่าน SFTP กลุ่มนี้จะถูกซ่อนจากรายการกลุ่มทรัพยากรของผู้ใช้ทั่วไป
+และการสร้างเซสชันทั่วไปจะถูกปฏิเสธ แต่ผู้ดูแลระบบยังคงมองเห็นได้ การเปิดใช้งานไม่ได้ขยายสิทธิ์การเข้าถึงด้วยตัวเอง โดเมน โปรเจกต์
+และคีย์แพร์ใดที่สามารถใช้กลุ่มทรัพยากรนี้ได้ จะถูกกำหนดโดยการตั้งค่าการเชื่อมโยงของแต่ละรายการ</li>
+<li data-bai-block="41"><strong>การหมดเวลาที่รออยู่</strong>: เซสชันการคำนวณจะถูกยกเลิกหากอยู่ในสถานะ <code>PENDING</code> นานกว่าการหมดเวลาที่รออยู่ หากคุณต้องการป้องกันไม่ให้เซสชันค้างอยู่ในสถานะ PENDING อย่างไม่มีกำหนด ให้ตั้งค่าเวลานี้ ตั้งค่าเป็นศูนย์ (0) หากไม่ต้องการใช้ฟีเจอร์นี้</li>
+<li data-bai-block="42"><strong>ลองข้ามเซสชันที่รอดำเนินการ</strong>: จำนวนครั้งที่ scheduler พยายามก่อนข้ามเซสชัน PENDING สามารถกำหนดค่านี้เพื่อป้องกันไม่ให้เซสชัน PENDING หนึ่งเซสชันขัดขวางการจัดตารางของเซสชันถัดไปอย่างไม่มีกำหนด (Head-of-line blocking, HOL) หากไม่ได้ระบุค่า ระบบจะใช้ค่าส่วนกลางใน Etcd (<code>num retries to skip</code> ค่าเริ่มต้นคือสามครั้ง)</li>
+</ul>
+<p data-bai-block="43">คุณสามารถสร้างกลุ่มทรัพยากรใหม่ได้โดยคลิกปุ่ม <strong>สร้างกลุ่มทรัพยากร</strong> เช่นเดียวกับตัวเลือกการสร้างอื่นๆ คุณไม่สามารถสร้างกลุ่มทรัพยากรที่มีชื่อเดียวกันกับที่มีอยู่แล้วได้ เนื่องจากชื่อเป็นค่าคีย์</p>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 46.9</figcaption></figure>
+</p>
+<p><a id="delete-resource-group"></a></p>
+<h3 data-bai-block="45" id="admin_resources-ลบกลมทรพยากร">ลบกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-ลบกลมทรพยากร" aria-label="Direct link to ลบกลุ่มทรัพยากร">#</a></h3>
+<p data-bai-block="46">สามารถลบได้เฉพาะกลุ่มทรัพยากรที่ไม่ทำงานเท่านั้น</p>
+<ol>
+<li data-bai-block="47">คลิกการกระทำ <strong>ปิดใช้งาน</strong> ในแถวของกลุ่มทรัพยากรแล้วยืนยัน คุณสามารถย้อนกลับได้ด้วยการกระทำ
+<strong>เปิดใช้งาน</strong> ในรายการ <strong>ไม่ทำงาน</strong></li>
+<li data-bai-block="48">คลิกปุ่ม <strong>ไม่ทำงาน</strong> เหนือรายการ</li>
+<li data-bai-block="49">คลิกการกระทำ <strong>ลบ</strong> ในแถวของกลุ่มทรัพยากร</li>
+<li data-bai-block="50">พิมพ์ชื่อของกลุ่มทรัพยากรเพื่อยืนยัน แล้วคลิก <strong>ลบ</strong></li>
+</ol>
+<div class="admonition admonition-danger">
+<div data-bai-block="51" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div class="admonition-content">
+
+<p data-bai-block="52">การลบกลุ่มทรัพยากรไม่สามารถย้อนกลับได้</p>
+</div></div>
+
+
+<p><a id="resource-group-detail-drawer"></a></p>
+<h3 data-bai-block="53" id="admin_resources-แผงรายละเอยดกลมทรพยากร">แผงรายละเอียดกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-แผงรายละเอยดกลมทรพยากร" aria-label="Direct link to แผงรายละเอียดกลุ่มทรัพยากร">#</a></h3>
+<p data-bai-block="54">แผงรายละเอียดแสดงการตั้งค่าของกลุ่มทรัพยากรในที่เดียวและใช้แก้ไขการตั้งค่าเหล่านั้นได้</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>รูปที่ 46.10</figcaption></figure>
+</p>
+<p data-bai-block="56">แท็บ <strong>ตัวเลือกเซสชันเริ่มต้น</strong> และ <strong>ตัวเลือกการปรับใช้เริ่มต้น</strong> เก็บค่าเริ่มต้นที่ใช้กับเซสชันและการปรับใช้ที่สร้างในกลุ่มทรัพยากรนี้เมื่อเซสชันหรือการปรับใช้ไม่ได้กำหนดค่าเอง แต่ละส่วนมีการกระทำแก้ไขของตัวเอง</p>
+<ul>
+<li data-bai-block="57"><strong>ตัวเลือกการทำงานของเซสชัน</strong>: อิมเมจ ทรัพยากร และการตั้งค่าเริ่มทำงานที่เซสชันได้รับเป็นค่าเริ่มต้น รวมถึงสคริปต์บูตสแตรป</li>
+<li data-bai-block="58"><strong>ตัวเลือกตัวจัดกำหนดการ</strong>: ลำดับความสำคัญ อนุญาตให้แย่งใช้ นโยบายเมื่อล้มเหลว และนโยบายการเลือกเอเจนต์</li>
+<li data-bai-block="59"><strong>ตัวเลือก Handler</strong>: Timeout และจำนวนลองใหม่สูงสุดเริ่มต้น พร้อมการกำหนดแทนราย Handler</li>
+</ul>
+<p data-bai-block="60">แท็บ <strong>ตัวเลือกการปรับใช้เริ่มต้น</strong> มีเพียง <strong>ตัวเลือก Handler</strong> เท่านั้น</p>
+<p><a id="bulk-edit-resource-groups"></a></p>
+<h3 data-bai-block="61" id="admin_resources-แกไขกลมทรพยากรหลายกลมพรอมกน">แก้ไขกลุ่มทรัพยากรหลายกลุ่มพร้อมกัน<a class="hash-link" href="#admin_resources-แกไขกลมทรพยากรหลายกลมพรอมกน" aria-label="Direct link to แก้ไขกลุ่มทรัพยากรหลายกลุ่มพร้อมกัน">#</a></h3>
+<p data-bai-block="62">การตั้งค่าที่ใช้เหมือนกันกับกลุ่มทรัพยากรหลายกลุ่มสามารถเปลี่ยนได้ในครั้งเดียว:</p>
+<ol>
+<li data-bai-block="63">เลือกกลุ่มทรัพยากรด้วยช่องทำเครื่องหมายของแถว (ช่องทำเครื่องหมายมีให้สำหรับ superadmin)</li>
+<li data-bai-block="64">จำนวนที่เลือกจะปรากฏบนแถบเครื่องมือ คลิกปุ่ม <strong>แก้ไขเป็นชุด</strong> (ดินสอ) ที่อยู่ถัดไป</li>
+<li data-bai-block="65">ไดอะล็อก <strong>อัปเดตกลุ่มทรัพยากร</strong> จะเปิดขึ้น</li>
+</ol>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>รูปที่ 46.11</figcaption></figure>
+</p>
+<p data-bai-block="67">การแจ้งเตือนที่ด้านบนของไดอะล็อกจะแสดงรายชื่อกลุ่มทรัพยากรทุกกลุ่มที่จะถูกเปลี่ยนแปลง ด้านล่างเป็นฟิลด์ <strong>พร็อกซีที่เก็บข้อมูล SFTP</strong> ซึ่งถูกเติมไว้ล่วงหน้าด้วยพร็อกซีทั้งหมดที่ให้บริการกลุ่มใดกลุ่มหนึ่งที่เลือกไว้อยู่แล้ว</p>
+<ul>
+<li data-bai-block="68">การเลือกพร็อกซีจะทำให้กลุ่มทรัพยากร <strong>ทุกกลุ่ม</strong> ที่เลือกไว้ถูกเพิ่มเข้าไปในพร็อกซีนั้น</li>
+<li data-bai-block="69">การยกเลิกการเลือกพร็อกซีจะนำกลุ่มทรัพยากรที่เลือกออกจากพร็อกซีนั้น เนื่องจากเป็นการตัดการเข้าถึง SFTP ไดอะล็อกจะขอให้คุณยืนยันก่อนนำการเปลี่ยนแปลงไปใช้ พร้อมระบุชื่อพร็อกซีที่เกี่ยวข้อง</li>
+</ul>
+<p data-bai-block="70">ในทั้งสองกรณี กลุ่มทรัพยากรที่คุณไม่ได้เลือกจะยังคงการกำหนดพร็อกซีเดิมไว้</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_resources/admin_resources.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 28 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resource_policies.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; นโยบายทรัพยากร</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_storage.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">โฮสต์จัดเก็บและโควตา &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resources-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%82%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95" data-toc-target="admin_resources-การจดการโหนดเอเจนต">การจัดการโหนดเอเจนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B8%AA%E0%B8%AD%E0%B8%9A%E0%B8%96%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95" data-toc-target="admin_resources-สอบถามโหนดเอเจนต">สอบถามโหนดเอเจนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B9%80%E0%B8%A3%E0%B8%A1-%E0%B8%AB%E0%B8%A2%E0%B8%94-%E0%B8%AB%E0%B8%A3%E0%B8%AD%E0%B8%A3%E0%B8%AA%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%97%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95" data-toc-target="admin_resources-เรม-หยด-หรอรสตารทเอเจนต">เริ่ม หยุด หรือรีสตาร์ทเอเจนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%AA%E0%B8%96%E0%B8%B2%E0%B8%99%E0%B8%B0%E0%B8%88%E0%B8%94%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B9%84%E0%B8%94%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95" data-toc-target="admin_resources-ตงคาสถานะจดตารางไดของโหนดเอเจนต">ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resources-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3" data-toc-target="admin_resources-การจดการกลมทรพยากร">การจัดการกลุ่มทรัพยากร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B8%A5%E0%B8%9A%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3" data-toc-target="admin_resources-ลบกลมทรพยากร">ลบกลุ่มทรัพยากร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B9%81%E0%B8%9C%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%AD%E0%B8%A2%E0%B8%94%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3" data-toc-target="admin_resources-แผงรายละเอยดกลมทรพยากร">แผงรายละเอียดกลุ่มทรัพยากร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%E0%B9%81%E0%B8%81%E0%B9%84%E0%B8%82%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3%E0%B8%AB%E0%B8%A5%E0%B8%B2%E0%B8%A2%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%9E%E0%B8%A3%E0%B8%AD%E0%B8%A1%E0%B8%81%E0%B8%99" data-toc-target="admin_resources-แกไขกลมทรพยากรหลายกลมพรอมกน">แก้ไขกลุ่มทรัพยากรหลายกลุ่มพร้อมกัน</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_resources/admin_resources.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

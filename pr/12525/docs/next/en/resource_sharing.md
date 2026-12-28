@@ -1,0 +1,41 @@
+---
+navTitle: GPU Sharing and Scheduling
+---
+
+# GPU sharing and scheduling
+
+You can run a small job on a part of a GPU, and start more sessions than there are free resources: the scheduler runs them one after another.
+
+<a id="gpu-virtualization-and-fractional-gpu-allocation"></a>
+
+## Use a part of a GPU
+
+If your administrator divided the GPUs, the launcher offers **fGPU** (fractional GPU) under **AI Accelerator**. Enter the amount you need, such as `0.5`.
+
+How much one fGPU is depends on the settings of your administrator. If a GPU is divided into 2 fGPU, 0.5 fGPU is a quarter of it. On a GPU with 8 GB, your session then gets about 2 GB of GPU memory and a quarter of its computing units.
+
+To check what your session got, run this command in its terminal:
+
+```bash
+nvidia-smi
+```
+
+![](images/nvidia_smi_inside_container.webp)
+
+The output shows only the part your session got, 2 GB in this example.
+
+<a id="automated-job-scheduling"></a>
+
+## Let sessions wait for free resources
+
+You do not have to wait for resources before you start a session. If they are short, the session stays **PENDING**, and the scheduler starts it when enough resources are free.
+
+For example, there are 2 fGPU free and you start three sessions with 1 fGPU each:
+
+1. Two sessions are **RUNNING**. The third one is **PENDING**.
+
+   ![](images/pending_session_list.webp)
+
+2. When you terminate one of the two, the third one starts by itself.
+
+If a session waits longer than you expect, its [scheduling history](session_page.md#session-scheduling-history) tells you why.

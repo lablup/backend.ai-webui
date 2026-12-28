@@ -1,0 +1,129 @@
+---
+navTitle: Apps in a Session
+---
+
+# Apps in a session
+
+You can open Jupyter, a terminal and other apps of a running session in your browser. They need no setup on your computer: the code runs in the session, with the packages and resources of the session.
+
+<a id="use_session"></a>
+
+## Open an app
+
+1. On the **Sessions** page, click the session name.
+2. Click **See App Dialog**, the first button at the top right of the panel.
+3. Click an app. It opens in a new tab.
+
+![=450px](images/app_dialog.webp)
+
+Which apps you see depends on the environment of the session. The ports you added as [preopen ports](sessions_all.md#set-preopen-ports) are listed below the apps.
+
+Some apps need one more step:
+
+- **TensorBoard** asks for the folder with your logs. The folder must already exist.
+- **MLFlow UI** and **NNI Board** open only after you started them in the terminal. See [Track experiments with MLFlow](#using-mlflow).
+- **SSH / SFTP** and **Visual Studio Code (Desktop)** connect a program on your own computer. See [SSH / SFTP connection](sftp_to_container.md#ssh-sftp-container).
+
+<a id="open-app-to-public"></a>
+
+### Let other people open the app
+
+Normally only you can open the apps of your session.
+
+:::warning
+Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. Enter the client IP addresses you want to allow, separated by commas.
+:::
+
+To share an app, select **Open app to public** before you click it, then give the address of the app to the others.
+
+### Use a port of your choice
+
+An app normally gets a random port. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not available, the app gets a random one after all.
+
+Your administrator decides whether **Open app to public** and **Try preferred port** are shown.
+
+<a id="use-jupyter-notebook"></a>
+
+## Write code in Jupyter Notebook
+
+:::warning
+A new notebook is saved in the folder you opened in Jupyter. If that is not a [mounted folder](sessions_all.md#data-and-storage), the notebook is deleted when the session ends.
+:::
+
+1. In the app launcher, click **Jupyter Notebook**.
+2. In Jupyter, open the **New** menu and select the environment of your session. An empty notebook opens.
+3. Enter your code and run it.
+
+<a id="use-web-terminal"></a>
+
+## Use the web terminal
+
+Click **Execute Terminal App** at the top right of the session panel, or **Console** in the app launcher. The terminal and Jupyter work on the same files.
+
+The terminal runs [tmux](https://github.com/tmux/tmux/wiki), which changes how you copy and scroll.
+
+<a id="advanced-web-terminal-usage"></a>
+<a id="copy-terminal-contents"></a>
+
+### Copy text from the terminal
+
+tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off its mouse support first:
+
+1. Press `Ctrl-B`, type `:set -g mouse off` and press `Enter`. The text you type appears at the bottom of the screen.
+2. Select the text with the mouse and press `Ctrl-C`, or `Cmd-C` on a Mac.
+3. To scroll with the mouse wheel again, press `Ctrl-B`, type `:set -g mouse on` and press `Enter`.
+
+On Windows there is a shorter way. To copy, hold down `Shift` and drag with the right mouse button. To paste, press `Ctrl-Shift-V`.
+
+<a id="check-the-terminal-history-using-keyboard"></a>
+
+### Scroll with the keyboard
+
+Press `Ctrl-B`, then `Page Up` or `Page Down`. This also works while mouse support is off. Press `q` to go back to the prompt.
+
+<a id="tmux_guide"></a>
+
+### Work in several shells
+
+One terminal can hold several shells. A shell you do not see keeps running.
+
+| Keys | What they do |
+|---|---|
+| `Ctrl-B`, then `c` | Open a new shell |
+| `Ctrl-B`, then `w` | List the shells. Choose one with the arrow keys and press `Enter`. |
+| `Ctrl-B`, then `x`, then `y` | Close the shell. Typing `exit` does the same. |
+
+![](images/tmux_multi_session_pane.webp)
+
+If you set another prefix key in `.tmux.conf`, press that key instead of `Ctrl-B`.
+
+<a id="integration-examples"></a>
+<a id="using-mlflow"></a>
+
+## Track experiments with MLFlow
+
+If the environment of your session contains MLFlow, you can compare the parameters and results of your training runs in **MLFlow UI**.
+
+1. Open the terminal and start the MLFlow server:
+
+   ```bash
+   mlflow ui --host 0.0.0.0
+   ```
+
+2. In the app launcher, click **MLFlow UI**. The page of MLFlow opens in a new tab.
+3. Open a second shell with `Ctrl-B`, then `c`, and run the training example of MLFlow:
+
+   ```bash
+   wget https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py
+   python train_diabetes.py
+   ```
+
+4. Run it again with other parameters:
+
+   ```bash
+   python train_diabetes.py 0.2 0.05
+   ```
+
+Each run is a new row in **MLFlow UI**. Select several rows to compare them.
+
+![](images/mlflow_multiple_execution.webp)
