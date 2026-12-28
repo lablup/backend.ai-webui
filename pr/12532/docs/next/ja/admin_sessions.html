@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッション" />
   <meta name="twitter:description" content="スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 &gt; セッションを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T16:57:16.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T17:07:37.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (29fb449)">v26.11.0-alpha.0 (29fb449)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (691dcdd)">v26.11.0-alpha.0 (691dcdd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -209,7 +209,7 @@
 <li data-bai-block="13">選択した件数の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。</li>
 <li data-bai-block="14">セッションの数が正しいことを確認し、<strong>終了する</strong>をクリックします。名前が表示されるのは、1つだけ選択した場合です。</li>
 </ol>
-<p data-bai-block="15">同じダイアログの<strong>強制終了</strong>は、すでに<strong>終了する</strong>をクリックしていて、それでも状態が異常に長い間変わらない場合にだけ使ってください。コンテナは削除されません。<strong>強制終了</strong>のチェックボックスにチェックを入れると、ダイアログにコンテナのIDがエージェントごとに表示されます。IDを書き留めてから<strong>強制終了</strong>ボタンをクリックし、その後、自分でエージェントからコンテナを削除します。</p>
+<p data-bai-block="15">まず通常の<strong>終了する</strong>をクリックして待ちます。コンテナの削除には時間がかかることがあります。それでもセッションの状態が異常に長い間変わらない場合にだけ、同じダイアログの<strong>強制終了</strong>を使ってください。強制終了しても、コンテナは削除されません。<strong>強制終了</strong>のチェックボックスにチェックを入れると、ダイアログにコンテナのIDがエージェントごとに表示されます。IDを書き留めてから<strong>強制終了</strong>ボタンをクリックし、その後、セッションを実行しているサーバーであるエージェントに接続して、自分でコンテナを削除します。サーバーのアドレスは、<a href="./admin_resources.html#manage-agent-nodes">エージェント</a>の詳細に表示されます。</p>
 <p><a id="unified-view-for-pending-sessions"></a></p>
 <h2 data-bai-block="16" id="admin_sessions-待機中のセッションを管理する">待機中のセッションを管理する<a class="hash-link" href="#admin_sessions-待機中のセッションを管理する" aria-label="Direct link to 待機中のセッションを管理する">#</a></h2>
 <p data-bai-block="17"><strong>保留中のセッション</strong>タブには、1つのリソースグループの待ち行列が表示されます。</p>

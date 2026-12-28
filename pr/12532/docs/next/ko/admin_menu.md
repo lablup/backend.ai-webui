@@ -33,7 +33,7 @@ navTitle: 관리자 기능
 | **세션** | [모든 사용자의 세션을 찾아 종료하기](admin_sessions.md#admin-sessions), [대기 중인 세션의 순서 정하기](admin_sessions.md#unified-view-for-pending-sessions) |
 | **배포** | [배포](admin_deployments.md#admin-deployments-page), [모델 스토어](admin_model_store.md#admin-model-store-management), [배포 프리셋](admin_deployment_presets.md#deployment-presets), [런타임 파라미터](admin_runtime_parameters.md#runtime-variant-presets), [프로메테우스 프리셋](admin_prometheus_presets.md#prometheus-query-presets) 관리 |
 | **실행 환경** | [이미지, 자원 프리셋, 레지스트리 관리](admin_environments.md#manage-images) |
-| **리저버** | Hugging Face의 모델을 가져와 모델 폴더에 넣기. 클러스터에서 켜 둔 경우에만 보임 |
+| **리저버** | Hugging Face의 모델을 가져와 모델 폴더에 넣기. [시스템 설정](admin_system_settings.md#system-settings)에서 **Reservoir 사용**을 켜면 보임 |
 | **스케줄러** | [사용자 사이에 자원을 공평하게 나누기](admin_scheduler.md#fair-share-scheduler) |
 | **자원 정책** | [키페어의 자원과 세션 수, 사용자와 프로젝트의 폴더 제한](admin_resource_policies.md#manage-resource-policy) |
 

@@ -18,7 +18,7 @@ Each model has two parts: a model card, which describes it, and a folder, which 
 
 1. Click **Create Model Card**.
 2. Enter a **Name**. It must be unique in the Model Store project.
-3. In **Model Storage Folder**, select the folder with the model files, or click **+** to create one. The list holds only folders of the Model Store project. A new folder is empty, so [upload the model files](vfolder.md#explore-folder) on the **Data** page. You cannot change the folder of a card later.
+3. In **Model Storage Folder**, select the folder with the model files, or click **+** to create one. The list holds only folders of the Model Store project. A new folder is empty, so [upload the model files](vfolder.md#explore-folder) on the **Data** page of the admin console. You cannot change the folder of a card later.
 4. Describe the model in the [other fields](#model-card-fields).
 5. If users should see the card, set **Access Level** to **Public**. A new card is **Private**, and the Model Store lists only public cards.
 6. Click **Create**.
@@ -60,6 +60,6 @@ A deleted model card cannot be restored. If you also delete the model folder, ev
 
 ![=520px](images/model_card_delete_with_folder.webp)
 
-You can restore a folder from the trash on the **Data** page.
+You can restore a folder from the trash on the **Data** page of the admin console.
 
 If you delete several cards and some of them cannot be deleted, a list shows the reasons.

@@ -24,7 +24,7 @@ A runtime is the program that serves a model, such as vLLM. This list holds the 
 
 To change a parameter later, click the pencil icon next to its name. You cannot move it to another runtime.
 
-A new **Key** or **Parameter Target** also affects deployments that already use the parameter: replicas that start afterwards receive the value in the new way.
+A new **Key**, **Parameter Target**, or **Value Type** also affects deployments that already use the parameter: replicas that start afterwards receive the value in the new way.
 
 <a id="runtime-parameter-fields"></a>
 
