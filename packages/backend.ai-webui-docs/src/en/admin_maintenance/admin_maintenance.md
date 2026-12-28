@@ -28,7 +28,7 @@ To write an announcement for all users, see [Publish an announcement](#system-an
 A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
 
 :::danger
-Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. **PROJECTS** also deletes files: the personal projects of permanently deleted users go with their sessions, deployments and folders, including the files in the folders.
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them: the records of their sessions, and the shared folders, with their files, and the deployments that an administrator kept when deleting the user. Copy files you still need to another folder first.
 :::
 
 1. On the **Data Retention Policy** tab, find the row of the [kind of data](#retention-targets). The server starts with a policy for each kind, turned off.
@@ -57,7 +57,7 @@ Except for **PROJECTS**, a policy deletes only records in the database, not file
 | **Sessions** | Ended sessions | the session ends |
 | **Usage Records** | The detailed usage of each container | the recorded time span ends |
 | **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
-| **PROJECTS** | The personal projects of permanently deleted users, with their sessions, deployments and folders, including the files | the project last changes, normally when the user is permanently deleted |
+| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, and the folders (files included) and deployments that an administrator kept | the project last changes, normally when the user is permanently deleted |
 
 <a id="client-ip-masking"></a>
 
