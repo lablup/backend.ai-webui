@@ -10,4 +10,4 @@
  ticket-11 codemod pointed at `../app-shim` keep working unchanged, and the
  codemod keeps targeting this directory for react/src files.
  */
-export { App, message, modal, BAIApp } from 'backend.ai-ui';
+export { App, message, modal, BAIApp, type MessageApi } from 'backend.ai-ui';

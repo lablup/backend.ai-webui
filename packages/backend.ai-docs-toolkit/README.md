@@ -115,6 +115,40 @@ agents:
   imagesPullCommand: "pnpm run images:pull" # images in Git LFS: the screenshot agent runs this first
 ```
 
+### Page addresses, heading ids and links
+
+By default a page is `<lang>/<file name>.html` and a heading id starts with the
+page name. A site that has to keep other addresses, for example after a move
+from MkDocs, turns on what it needs. A site without these settings is built
+exactly as before (ADR 0071).
+
+```yaml
+website:
+  # user-guide/fleet.md → /en/user-guide/fleet/ , api/index.md → /en/api/
+  # A root index.md becomes the home page instead of the generated one.
+  pageUrls: folder # default: filename
+markdown:
+  # "## Pools {#pools}" → id "pools"; other headings use their title alone.
+  # Any element's id can be linked to, <span id="pools"> included.
+  headingIds: source # default: prefixed
+  # [Pools](fleet.md#pools) → a link to that page. A missing file or anchor
+  # is reported as a broken link and fails a strict build.
+  fileLinks: true # default: false
+```
+
+With `pageUrls: folder` file and folder names are used as written, capitals and dots
+included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
+any other name. With `headingIds: source` some ids belong to the page itself:
+`search-results`, `search-input`, `version-switcher`, `doc-toc-heading` and
+`chapter-<page>`. A title that would give one of them gets `_1`; writing one as `{#id}`
+stops the build. `[x](#pools)` then means the page it is written on, and is reported
+when that page has no such id; use `[x](fleet.md#pools)` for another page.
+`preview:html` shows all pages as one document and keeps the page name in front.
+
+Folder addresses need a web server that serves `index.html` for a folder, as
+`docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
+the PDF ignores all three settings.
+
 ## CLI Commands
 
 | Command | Description |
@@ -170,6 +204,26 @@ Notes:
 - `build:web --optimize-images` generates `.webp` variants for PNGs over 50 KB and wraps them in `<picture>`; `--optimize-images-avif` adds `.avif` variants. Both require the optional `sharp` peer dependency.
 - Default ports: `preview` → `3456`, `preview:html` → `3457`, `serve:web` → `3458`.
 - `diff:web` compares two `dist/web` roots at markdown-block level and writes into the head build: a `<slug>.changes.json` sidecar per page, a `changes-manifest.json` per channel, `base-images/` copies of the replaced images, and the `pr-preview` overlay that marks the changed blocks in the browser. The overlay's popover takes a comment per change (kept in the browser's `localStorage`, scoped to the deployment); the change navigator copies every comment of the preview — reference block plus quoted note, in reading order — as one PR comment. Every built page carries the navigator, the language index included, and its panel lists every pin of the language being read: a row opens that pin on its own page, so what changed is reachable from wherever the reviewer landed. `--json` prints the manifest to stdout (the summary then goes to stderr).
+
+## Hosting the Website Build
+
+`build:web` writes UTF-8 text files, among them a `.md` copy of every page and `llms.txt`. Unlike HTML, plain text cannot declare its own encoding, so the host has to send it: without `charset=utf-8` in `Content-Type`, a browser that opens these files directly garbles non-ASCII text. Programs that read them as UTF-8 are not affected.
+
+| Host | What to do |
+|------|------------|
+| GitHub Pages | Nothing: it sends `charset=utf-8` for `.md` and `.txt`. |
+| AWS Amplify Hosting | Sends no charset. Set `Content-Type` for `**/*.md` and `**/*.txt` in `customHttp.yml`, as this repository's [`customHttp.yml`](https://github.com/lablup/backend.ai-webui/blob/main/customHttp.yml) does. |
+| Amazon S3 | Set the type at upload: `aws s3 cp dist/web s3://<bucket> --recursive --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"`, and the same for `*.txt` with `text/plain`. |
+| nginx | See below. |
+| `python -m http.server` | Sends no charset, and has no option for it. To look at a build locally, use `docs-toolkit serve:web --lang <lang>` or `npx serve dist/web`. |
+
+```nginx
+charset utf-8;
+location ~ \.md$ {
+  types {}
+  default_type "text/markdown; charset=utf-8";
+}
+```
 
 ## Agent Template System
 
