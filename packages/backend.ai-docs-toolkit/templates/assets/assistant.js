@@ -168,6 +168,8 @@
         if (running) return;
         turns.splice(turns.indexOf(turn), 1);
         view.node.remove();
+        /* The button is gone; Escape works while the focus is in the panel. */
+        panel.focus();
         ask(turn.question);
       });
       view.end.appendChild(retry);
@@ -286,6 +288,15 @@
         controller.abort();
       }, timeoutMs);
     };
+    /* At most once per frame, however small the pieces of the answer are. */
+    var frame = 0;
+    var draw = function () {
+      frame = 0;
+      var atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (turn.answer) view.wait.hidden = true;
+      renderAnswer(view.answer, turn.answer);
+      if (atEnd) log.scrollTop = log.scrollHeight;
+    };
     running = controller;
     updateControls();
     log.setAttribute("aria-busy", "true");
@@ -315,14 +326,11 @@
       if (!response.ok) {
         turn.note = response.status === 429 ? "busy" : "failed";
       } else if (
-        /^text\/event-stream/.test(response.headers.get("Content-Type"))
+        /^text\/event-stream/i.test(response.headers.get("Content-Type"))
       ) {
         await readStream(response, turn, function () {
           keepAlive();
-          var atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-          if (turn.answer) view.wait.hidden = true;
-          renderAnswer(view.answer, turn.answer);
-          if (atEnd) log.scrollTop = log.scrollHeight;
+          if (!frame) frame = requestAnimationFrame(draw);
         });
       } else {
         var body = await response.json();
@@ -336,6 +344,7 @@
       turn.note = controller.signal.aborted ? reason : "failed";
     }
     clearTimeout(timer);
+    cancelAnimationFrame(frame);
     turn.answer = turn.answer.slice(0, MAX_ANSWER);
     running = null;
     /* Cleared in the meantime. */

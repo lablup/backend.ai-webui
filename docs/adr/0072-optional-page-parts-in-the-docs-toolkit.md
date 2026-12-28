@@ -65,7 +65,7 @@ sequenceDiagram
 
 - **Setting**: `website.assistant.endpoint`, or the environment variable `DOCS_ASSISTANT_ENDPOINT`, which wins. An empty variable turns the panel off. Without an endpoint the output holds no trace of the panel.
 - **Address**: `https://`, a path on the same server, or `http://` on the same computer. A user name, a `?` part or a `#` part stops the build.
-- **Secrets**: `src/assistant.ts` accepts `endpoint` and `timeoutSeconds` only. A name or value that looks like a key stops the build, and the message does not repeat the value.
+- **Secrets**: `src/assistant.ts` accepts `endpoint` and `timeoutSeconds` only. A name or value that looks like a key stops the build (the host name of the endpoint is not checked: it may start like a key), and the message does not repeat the value.
 - **Offline copy**: a standalone build has no panel and no links to other sites in the footer.
 
 ### 6. The panel and the server speak one small format

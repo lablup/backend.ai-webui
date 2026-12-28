@@ -93,6 +93,7 @@
   overscroll-behavior: contain;
   padding: 18px;
 }
+.assistant:focus,
 .assistant__log:focus {
   outline: none;
 }
