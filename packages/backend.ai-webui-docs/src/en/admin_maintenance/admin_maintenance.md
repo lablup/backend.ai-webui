@@ -28,7 +28,7 @@ To write an announcement for all users, see [Publish an announcement](#system-an
 A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
 
 :::danger
-Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them. That includes the shared folders, with their files, that an administrator kept when deleting the user. Session records and kept deployments are deleted too if they belong to the personal project, not to another project. Copy files you still need to another folder first.
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them. That includes the shared folders, with their files, that an administrator kept when deleting the user. Session records and deployments that are left in the project are deleted too. If a session of the project is still running, the project is deleted only after it ends. Copy files you still need to another folder first.
 :::
 
 1. On the **Data Retention Policy** tab, find the row of the [kind of data](#retention-targets). The server starts with a policy for each kind, turned off.
@@ -57,7 +57,7 @@ Except for **PROJECTS**, a policy deletes only records in the database, not file
 | **Sessions** | Ended sessions | the session ends |
 | **Usage Records** | The detailed usage of each container | the recorded time span ends |
 | **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
-| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, the folders that an administrator kept (files included), and kept deployments that were created in that project | the project last changes, normally when the user is permanently deleted |
+| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, deployments, and the folders that an administrator kept (files included) | the project last changes, normally when the user is permanently deleted |
 
 <a id="client-ip-masking"></a>
 
