@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 설정 파일" />
   <meta name="twitter:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-28T16:38:43.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-28T16:51:25.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2222dd3)">v26.11.0-alpha.0 (2222dd3)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (59e577a)">v26.11.0-alpha.0 (59e577a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -391,7 +391,7 @@
 </li>
 <li data-bai-block="54"><p>모델 폴더의 맨 위에 <a href="#uploading-model-definition-file-to-model-type-folder">업로드</a>합니다.</p>
 </li>
-<li data-bai-block="55"><p>이 파일들을 읽는 런타임의 프리셋으로 <a href="./deployment.html#quick-deploy">폴더를 배포</a>합니다. <strong>고급 모드</strong>의 창은 이미지, CPU, 메모리, 공유 메모리를 항상 직접 보내므로, 파일에 있는 이 값들은 쓰이지 않습니다.</p>
+<li data-bai-block="55"><p>이 파일들을 읽는 런타임의 프리셋으로 <a href="./deployment.html#quick-deploy">폴더를 배포</a>합니다. <strong>고급 모드</strong>에서는 이미지, CPU, 메모리, 공유 메모리에 항상 창의 값이 쓰이고, 파일에 있는 값은 쓰이지 않습니다.</p>
 </li>
 </ol>
 <table>
@@ -432,7 +432,7 @@
 <li data-bai-block="67">리비전을 추가할 때 입력하거나 API로 보낸 값</li>
 </ol>
 <p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code>, <code>environ</code>은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.</p>
-<p data-bai-block="69">명령어와 포트는 리비전을 추가할 때 입력한 값이 <code>model-definition.yaml</code>보다 먼저 쓰입니다.</p>
+<p data-bai-block="69">명령어와 포트는 리비전을 추가할 때 입력한 값이 <code>model-definition.yaml</code>의 값보다 우선합니다.</p>
 <p data-bai-block="70"><code>deployment-config.yaml</code>이 없으면 예전에 쓰던 <code>service-definition.toml</code>을 읽습니다. 새 폴더에는 <code>deployment-config.yaml</code>을 쓰세요.</p>
 <p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
 <h2 data-bai-block="71" id="deployment_files-파일-업로드하기">파일 업로드하기<a class="hash-link" href="#deployment_files-파일-업로드하기" aria-label="Direct link to 파일 업로드하기">#</a></h2>

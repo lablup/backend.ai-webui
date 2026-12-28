@@ -56,7 +56,7 @@ A token with **No Expiration** is listed with a date at the end of 2099.
 
 `BackendAI` in place of `Bearer` works too. For a public deployment, leave out the `Authorization` header.
 
-Other programs use other paths after the endpoint URL. Look them up in the documentation of the program, which is **Runtime** in the **Current Revision** tab.
+Other programs use other paths after the endpoint URL. **Runtime** in the **Current Revision** tab names the program. Look up its paths in its documentation.
 
 If the answer is `401` or `403`, the token was refused. Check that you copied all of it, and that it has not expired or been deleted.
 

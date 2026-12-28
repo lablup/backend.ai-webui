@@ -61,5 +61,5 @@ The deployment uses resources until you pause or delete it. If you do not need i
 
 ## If you cannot deploy
 
-- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and [create a deployment](deployment.md#create-deployment) there with your own settings. The model does not come along. If its folder is not in the list when you add the revision, ask your administrator to prepare a preset for the model.
+- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and [create a deployment](deployment.md#create-deployment) there with your own settings. The model you chose here is not filled in for you. If its folder is not in the list when you add the revision, ask your administrator to prepare a preset for the model.
 - If **Deploy** is disabled in the model card, the project selected in the top bar has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.

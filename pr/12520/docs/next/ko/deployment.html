@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다.","dateModified":"2026-12-28T16:42:26.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다.","dateModified":"2026-12-28T16:51:25.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2222dd3)">v26.11.0-alpha.0 (2222dd3)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (59e577a)">v26.11.0-alpha.0 (59e577a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -205,7 +205,7 @@
 <p data-bai-block="21">프리셋에 공개 여부가 정해져 있지 않으면 배포는 비공개이고, 요청마다 <a href="./deployment_access.html#generating-tokens">액세스 토큰</a>이 필요합니다. 공개 여부는 나중에 바꿀 수 없습니다. 스스로 정하려면 <strong>배포</strong> 페이지에서 <a href="#create-deployment">배포를 생성</a>합니다.</p>
 <p><a id="create-deployment"></a></p>
 <h2 data-bai-block="22" id="deployment-배포-생성하기">배포 생성하기<a class="hash-link" href="#deployment-배포-생성하기" aria-label="Direct link to 배포 생성하기">#</a></h2>
-<p data-bai-block="23">배포에는 이름과 주소가 있고, 실행할 내용은 리비전에 들어 있습니다. 모델과 자원, 그리고 vLLM처럼 모델을 서빙하는 프로그램인 런타임입니다. 첫 리비전을 추가하기 전에는 아무것도 실행되지 않습니다.</p>
+<p data-bai-block="23">배포에는 이름과 주소가 있고, 실행할 모델과 자원, 런타임(vLLM처럼 모델을 서빙하는 프로그램)은 리비전에 들어 있습니다. 첫 리비전을 추가하기 전에는 아무것도 실행되지 않습니다.</p>
 <ol>
 <li data-bai-block="24">사이드바에서 <strong>배포</strong>를 클릭하고 <strong>배포 생성</strong>을 클릭합니다.</li>
 <li data-bai-block="25">창의 항목을 채웁니다. 처음에 비어 있는 필수 항목은 <strong>배포 이름</strong>뿐입니다.</li>
