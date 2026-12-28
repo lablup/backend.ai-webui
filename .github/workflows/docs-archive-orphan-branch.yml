@@ -147,13 +147,14 @@ jobs:
 
   build-and-archive:
     needs: target
-    # One lock per minor for every trigger. The running job is never cancelled:
-    # a cancel between the archive push and the webhook would leave the site
-    # stale. GitHub keeps only the newest waiting job, which loses nothing: it
-    # reads the branch tip. A dry run pushes nothing, so it has its own lock.
+    # One lock per minor for every trigger. No job is cancelled, running or
+    # waiting: a cancel between the archive push and the webhook would leave the
+    # site stale, and a mistyped manual run must not replace a waiting push. A
+    # dry run pushes nothing, so it has its own lock.
     concurrency:
       group: ${{ github.workflow }}-${{ needs.target.outputs.minor_label }}${{ needs.target.outputs.dry_run == 'true' && '-dry-run' || '' }}
       cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Git LFS: the archive keeps each image blob exactly as the source ref stores
