@@ -4,55 +4,60 @@ navTitle: Diagnostics and Information
 
 # Diagnostics and Information
 
+Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages. In the admin console, click **Diagnostics** or **Information** in the sidebar.
+
 <a id="diagnostics"></a>
 
-## Diagnostics
+## Run diagnostics
 
-Superadmins can open the **Diagnostics** page from the admin sidebar to run a set of automated health checks on the WebUI deployment. The page evaluates the browser-to-server configuration and reports any misconfiguration, so that connectivity or security problems can be identified before they affect users.
+The checks run when you open **Diagnostics**. A red dot on the icon in the sidebar means that something is broken; a yellow dot is a warning.
+
+1. Open **Diagnostics**.
+2. Turn on **Show only failed items**. If nothing is wrong, you see "No failed items. All diagnostics passed."
+3. Read the failed item. It says what is wrong and how to fix it.
+4. After you have fixed it, click **Re-run Diagnostics**.
 
 ![](../images/diagnostics_page.webp)
 
-The toolbar at the top of the page provides the following controls:
+<a id="diagnostics-sections"></a>
 
-- **Show only failed items**: A toggle that hides every passing check so that only the sections containing warnings or errors remain visible.
-- `Re-run Diagnostics`: Re-evaluates every check and refreshes the results.
-- `Export CSV`: Available from the actions dropdown menu, this exports all diagnostic results to a CSV file named `diagnostics-YYYY-MM-DD.csv`.
+### What is checked
 
-:::tip
-Exported CSV files include a UTF-8 BOM at the start of the file, so Microsoft Excel on non-UTF-8 systems (for example, Korean Windows using CP949) correctly recognizes the encoding and displays multi-byte characters without garbling.
+| Section | Checks |
+|---|---|
+| **Content Security Policy** | The browser rules of the web server let the WebUI reach the API and the proxy, and load its scripts and styles. |
+| **Storage Proxy** | No storage volume is fuller than the **Storage usage warning threshold** in [System Settings](#system-settings-diagnostics). |
+| **Endpoint Connectivity** | The API address answers, and it uses HTTPS or HTTP like the proxy. |
+| **Web Server Configuration** | The addresses, images, menu names and plugin paths in `config.toml` and in System Settings are valid. |
+| **App Config** | The server knows the entries under which the WebUI saves its settings. Without them, settings and the theme cannot be saved. |
+
+<a id="repair-app-config"></a>
+
+### Repair the app config
+
+If **App Config** reports missing, unexpected or wrong entries, click **Repair App Config**. It adds what is missing and corrects what is wrong.
+
+:::danger
+Entries the WebUI does not use are deleted together with the settings saved in them. A dialog lists them before anything is deleted.
 :::
 
-The diagnostics are organized into the following collapsible sections, each showing the result of its individual checks with a pass, warning, or critical severity:
+<a id="export-diagnostics"></a>
 
-- **Content Security Policy**: Verifies the Content Security Policy headers (such as `connect-src`, `frame-src`, `script-src`, and `style-src`) so that the application can reach the resources it needs.
-- **Storage Proxy**: Checks the storage volume list together with the storage proxy's reachability and usage metrics.
-- **Endpoint Connectivity**: Validates that the API endpoint is reachable and that a connection can be established.
-- **Web Server Configuration**: Validates the web server settings — the values in **System Settings** and the remaining `config.toml` entries — including URL formatting, SSL/protocol consistency, and connection mode.
-- **App Config**: Checks that the app config entries registered on the server match what the WebUI expects. **Repair App Config** registers the missing entries, corrects wrong ranks, and purges unexpected entries together with the settings saved under them.
+### Save the results
 
-When **Show only failed items** is enabled and every check passes, the page does not go blank: it shows a
-placeholder reading `No failed items. All diagnostics passed.`, so a clean result is unmistakable.
-
-![](../images/diagnostics_empty_state.webp)
-
-:::tip
-When troubleshooting a connection problem, enable **Show only failed items** and click `Re-run Diagnostics` first — it surfaces just the checks that need attention.
-:::
+Open the menu next to **Re-run Diagnostics** and click **Export CSV**. The file contains all results, not only the failed ones.
 
 <a id="detailed-information"></a>
 
-## Detailed information
+## Look up versions and the license
 
-The Information page shows the details of the Backend.AI installation:
+**Information** shows data about the installation. Nothing can be changed here.
 
-- **Core**: The Manager version and the API version.
-- **Security**: Whether the default administrator account has been changed, and whether the connection
-  uses SSL.
-- **Component**: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.
-- **License**: Whether the license is valid, with its type, licensee, key, and expiration date.
-
-:::note
-This page is only for showing current information.
-:::
+| Group | What it shows |
+|---|---|
+| **Core** | The versions of the manager and of its API |
+| **Security** | **Uses SSL**: whether the WebUI reaches the API over HTTPS |
+| **Component** | The software Backend.AI builds on: Docker, PostgreSQL, ETCD and Redis. The list is not a live check of these services. |
+| **License** | Whether the license is valid, its type, licensee, key and expiration date. **Cannot Read** means that the server did not return the license. |
 
 ![](../images/information_page.webp)

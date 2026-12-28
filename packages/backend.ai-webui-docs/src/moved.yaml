@@ -3,3 +3,8 @@ deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+rbac_management.md#create-a-role: rbac_management.md#create-a-role
+rbac_management.md#edit-a-role: rbac_management.md#edit-a-role
+rbac_management.md#permission-examples: rbac_management.md#permission-examples
+rbac_management.md#system-vs-custom-roles: rbac_management.md#system-vs-custom-roles
+rbac_management.md#view-role-details: rbac_management.md#view-role-details
