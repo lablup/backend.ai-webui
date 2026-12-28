@@ -810,7 +810,7 @@ The modal contains the following fields, in the order they appear:
 - **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
 - **Description**: What the parameter controls and how it affects inference behavior. Shown with the parameter in the deployment form.
 - **Category**: The UI category used to organize related parameters together. The category is shown next to each parameter in the list of the **Add parameter** input. The field is free text; categories already in use are listed in its placeholder as a hint.
-- **Display Name**: The human-readable label shown in place of the parameter name in the deployment form.
+- **Display Name**: The label shown for the parameter in the revision details. When it is empty, **Name** is shown there. In the deployment form, the row of the parameter shows its **Key**.
 - **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
 - **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**. Required. Choose the value type before the **UI Type** below: changing it clears the selected control, because a control picked for the previous type may no longer be able to render the new one.
 - **UI Type**: The control used to render this parameter in the deployment form. Leave it empty to render the parameter as a plain text input. Only the controls that can render the selected **Value Type** can be chosen; the others are disabled. Choosing a type reveals its own settings:
