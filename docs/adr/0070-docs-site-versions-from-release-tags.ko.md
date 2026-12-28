@@ -7,7 +7,7 @@
 - `https://webui.docs.backend.ai`는 사람이 `main`의 `versions:`를 고치는 봇 PR을 merge한 뒤에야 release를 보여 주었다. 그 PR들이 열린 채로 남아서 site는 계속 옛 patch를 표시했다.
 - 이제 Amplify build가 version 목록, latest version, 각 `pdfTag`를 직접 정한다. build는 `origin`의 release tag와 `docs-archive/<minor>` branch를 읽고, web bundle을 내려받을 수 있는 release만 센다.
 - latest version은 archive branch가 있는, 게시된 [안정 release](#용어) 가운데 가장 높은 것이다. 높낮이는 숫자로 비교한다. 사람이 확인하는 단계는 없다.
-- `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다르면 build를 요청하고, site가 따라오지 않으면 실패한다.
+- `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다르면 build를 요청하고, site가 따라오지 않으면 실패한다. Amplify는 push만으로는 build하지 않으므로, site를 바꾸지 않는 merge는 아무것도 배포하지 않는다.
 - [minor](0023-multi-version-docs-site-from-source-archive-branches.ko.md#용어)와 그 archive branch `docs-archive/<minor>`는 ADR 0023이 정의한 그대로다. 이 결정은 그 ADR의 **Release automation** 항목, **Missing archive** 항목, merge 단계를 대신한다. ADR 0023의 Amplify app, archive branch, redirect는 그대로다.
 
 ## Context
@@ -15,6 +15,7 @@
 - **Bot PR**: `docs-version-pdftag-pr.yml`은 안정 release마다 `main`을 향한 PR을 열었다. 2026-12-24에 그런 PR 세 개가 열려 있었고, v26.10.5, v26.9.10, v26.8.2가 release된 상태에서 site는 v26.10.0, v26.9.0, v26.8.1을 표시했다.
 - **Tag before release**: 안정 tag는 GitHub Release가 게시되기 전에 push될 수 있다. `package.yml`은 게시될 때 실행되고, 그 뒤 web bundle `backend.ai-webui-bundle-<version>.zip`을 붙인다.
 - **Unreported failures**: `docs-archive-orphan-branch.yml`은 webhook 호출이 실패하면 경고만 남기고, Amplify build가 실패한 사실은 저장소의 어느 것도 알지 못한다. build 하나가 모든 version을 렌더하므로, 실패한 build는 모든 version의 갱신을 멈춘다.
+- **Needless deployments**: Amplify는 `main`에 push할 때마다 build했다. 2026년 12월에 7분짜리 배포가 약 300번 돌았고, 새로 게시할 것이 있던 배포는 약 110번이었다. Amplify는 자동 build를 끌 수는 있지만 일부 path로 제한하지는 못한다.
 - **Workflow copies**: push나 release event는 그 일이 일어난 branch나 tag의 workflow 파일을 실행한다. 그런 workflow에 둔 규칙은 모든 release branch에 복사해야 한다.
 
 ## 설계도
@@ -44,6 +45,7 @@ flowchart LR
   render -- "dist/web" --> record
   record -- "배포된 파일" --> site
   pkg -- "workflow_run completed" --> sync
+  main -- "site의 재료가 되는 파일을 바꾼 push" --> sync
   origin -- "기대하는 version" --> sync
   site -- "site-versions.json" --> sync
   sync -- "다를 때 webhook POST 한 번" --> amp
@@ -77,10 +79,12 @@ flowchart LR
 
 ### 4. workflow 하나가 site와 저장소를 비교한다
 
-- **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`의 docs package와 toolkit의 git tree id를 담는다.
-- **Runs**: `docs-site-sync.yml`은 release의 `package.yml`이 끝났을 때, 6시간마다, 그리고 손으로 실행된다. 자동 event 두 가지는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
+- **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`에서 site의 재료가 되는 모든 것의 id를 담는다.
+- **Site inputs**: `site-versions.mjs`의 `SITE_INPUTS`가 통째로 비교하는 path를 나열한다. docs package, toolkit, `manifest/`의 logo 두 개, `amplify.yml`, `customHttp.yml`, `.github/scripts/lfs`, `.nvmrc`다. 두 파일은 일부만 비교한다. `next` page가 표시하는 루트 `package.json`의 `version`과, `pnpm-lock.yaml`에서 docs package와 toolkit이 설치하는 package다. site의 재료가 되는 새 파일은 `SITE_INPUTS`와 workflow의 `paths`에 함께 더한다. test가 두 목록을 같게 유지한다.
+- **Runs**: `docs-site-sync.yml`은 site의 재료를 건드린 `main` push, release의 `package.yml` 완료, 6시간마다, 그리고 손으로 실행된다. 자동 event는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
+- **Amplify's automatic build**: Amplify console에서 docs app의 `main` branch의 자동 build를 꺼 둔다. 켜져 있는 동안에는 모든 push가 여전히 배포되고, site를 바꾸는 push는 두 번 배포된다.
 - **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
-- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 나중의 push는 자기 build를 시작하기 때문이다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
+- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 나중의 push는 자기 실행을 시작하기 때문이다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
 ### 5. 봇 PR workflow를 없앤다
@@ -99,12 +103,13 @@ flowchart LR
 
 - **Release steps**: 안정 release는 merge 없이 공개된 site를 바꾼다. 새 patch version은 desktop build를 포함한 `package.yml` 실행 전체가 끝나고 다음 build가 돈 뒤에 나타난다.
 - **Web bundle as the signal**: release는 web bundle이 붙은 때부터 센다. bundle을 올리지 못하면 이전 patch와 이전 latest version이 남고, `package.yml` 실행은 실패로 표시된다.
-- **Delay**: 잃어버린 webhook 호출이나 실패한 build는 6시간 안에 다시 시도된다.
+- **Delay**: 잃어버린 webhook 호출이나 실패한 build는 6시간 안에, 또는 site를 바꾸는 다음 push에서 다시 시도된다.
+- **Commit on `next`**: `next` page는 마지막 배포의 commit을 표시하며, 이는 `main`의 최신 commit보다 오래된 것일 수 있다.
 - **Local builds**: `resolve`를 건너뛴 build는 commit된 목록을 렌더하고, page는 patch version 대신 minor를 표시한다.
 
 ## 출처
 
-- GitHub: #12323.
+- GitHub: #12323, #12494 (site가 바뀔 때만 배포).
 - 2026-12-24에 결정했다. release가 가장 높은 안정 release일 때만 확인 없이 latest version이 된다는 것은 maintainer가 결정했다.
 - Runbook: `packages/backend.ai-webui-docs/RELEASE-RUNBOOK.md`.
 - 관련: [ADR 0023](0023-multi-version-docs-site-from-source-archive-branches.ko.md) (site, archive branch, redirect), [ADR 0029](0029-user-manual-images-in-git-lfs.ko.md) (archive의 이미지).

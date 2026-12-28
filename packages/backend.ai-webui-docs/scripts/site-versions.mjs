@@ -13,16 +13,32 @@
 // Amplify build keeps the previous site.
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseDocument } from "yaml";
+import { parseAllDocuments, parseDocument } from "yaml";
 
 const DOCS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CONFIG_FILE = "docs-toolkit.config.yaml";
 const DOCS_PATH = "packages/backend.ai-webui-docs";
 const TOOLKIT_PATH = "packages/backend.ai-docs-toolkit";
+/**
+ * Files on `main` the site is built from, compared as a whole. Two more are
+ * compared in part (`readInputs`): `package.json` and `pnpm-lock.yaml`.
+ * docs-site-sync.yml lists the same paths; a test keeps the two equal.
+ */
+export const SITE_INPUTS = [
+  DOCS_PATH,
+  TOOLKIT_PATH,
+  "manifest/backend.ai-webui-black.svg",
+  "manifest/backend.ai-webui-white.svg",
+  "amplify.yml",
+  "customHttp.yml",
+  ".github/scripts/lfs",
+  ".nvmrc",
+];
 const PUBLISHED_FILE = "site-versions.json";
 const RELEASE_BASE_URL =
   "https://github.com/lablup/backend.ai-webui/releases/download";
@@ -108,9 +124,9 @@ export async function resolveVersions(listed, { tags, archives, isReleased }) {
 }
 
 /** What a site is made from; `record` publishes it and `check` compares it. */
-export function describeSite(versions, archives, trees) {
+export function describeSite(versions, archives, inputs) {
   return {
-    trees,
+    inputs,
     versions: versions.map(({ label, source, latest, pdfTag }) => ({
       label,
       latest: latest === true,
@@ -130,8 +146,8 @@ export function findDrift(expected, published) {
   const compare = (what, want, got) => {
     if (want !== got) drift.push(`${what}: site has ${got}, expected ${want}`);
   };
-  for (const [name, tree] of Object.entries(expected.trees)) {
-    compare(`${name} on main`, tree, published.trees?.[name]);
+  for (const [name, id] of Object.entries(expected.inputs)) {
+    compare(`${name} on main`, id, published.inputs?.[name]);
   }
   const labels = (site) => site.versions.map((v) => v.label).join(", ");
   compare("version list", labels(expected), labels(published));
@@ -146,7 +162,7 @@ export function findDrift(expected, published) {
 }
 
 const git = (...args) =>
-  execFileSync("git", args, { cwd: DOCS_ROOT, encoding: "utf8" }).trim();
+  execFileSync("git", args, { cwd: DOCS_ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).trim();
 
 /** Ref name to commit SHA, for the refs on `origin` matching `pattern`. */
 function remoteRefs(pattern) {
@@ -206,10 +222,52 @@ export async function assetExists(url, options) {
   return status !== 404;
 }
 
-const treesAt = (commit) => ({
-  docs: git("rev-parse", `${commit}:${DOCS_PATH}`),
-  toolkit: git("rev-parse", `${commit}:${TOOLKIT_PATH}`),
-});
+/**
+ * Hash of the packages the docs packages install, dependencies of dependencies
+ * included. Nearly every change to the lockfile is about other packages.
+ */
+export function hashDocsDependencies(lockfile) {
+  // The first document of a two-document lockfile holds pnpm itself.
+  const { importers, packages, snapshots } = parseAllDocuments(lockfile).at(-1).toJS();
+  const seen = new Map();
+  const visit = (dependencies = {}) => {
+    for (const [name, entry] of Object.entries(dependencies)) {
+      const version = entry.version ?? entry;
+      if (version.startsWith("link:")) continue;
+      // An aliased package is listed under its own name, `npm:` aside.
+      const key = [`${name}@${version}`, version].find((k) => k in snapshots);
+      if (!key) throw new Error(`pnpm-lock.yaml has no entry for ${name}@${version}`);
+      if (seen.has(key)) continue;
+      seen.set(key, packages[key.replace(/\(.*$/, "")]?.resolution);
+      visit(snapshots[key].dependencies);
+      visit(snapshots[key].optionalDependencies);
+    }
+  };
+  for (const path of [DOCS_PATH, TOOLKIT_PATH]) {
+    visit(importers[path].dependencies);
+    visit(importers[path].devDependencies);
+  }
+  const lines = [...seen].map(([key, resolution]) => `${key} ${JSON.stringify(resolution)}`);
+  return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
+}
+
+/** What the site takes from `commit`, by path. */
+function readInputs(commit) {
+  const id = (path) => git("rev-parse", `${commit}:${path}`);
+  let dependencies;
+  try {
+    dependencies = hashDocsDependencies(git("show", `${commit}:pnpm-lock.yaml`));
+  } catch (error) {
+    // A lockfile format this cannot read must not stop deployments.
+    console.log(`Comparing the whole pnpm-lock.yaml: ${error.message}`);
+    dependencies = id("pnpm-lock.yaml");
+  }
+  return {
+    ...Object.fromEntries(SITE_INPUTS.map((path) => [path, id(path)])),
+    "package.json version": JSON.parse(git("show", `${commit}:package.json`)).version,
+    "docs packages in pnpm-lock.yaml": dependencies,
+  };
+}
 
 async function resolveConfig(text) {
   const doc = parseDocument(text);
@@ -239,7 +297,7 @@ function recordCommand() {
   }
   const site = {
     builtAt: new Date().toISOString(),
-    ...describeSite(versions, archives, treesAt("HEAD")),
+    ...describeSite(versions, archives, readInputs("HEAD")),
   };
   const out = join(DOCS_ROOT, "dist", "web", PUBLISHED_FILE);
   writeFileSync(out, `${JSON.stringify(site, null, 2)}\n`);
@@ -258,12 +316,12 @@ async function readExpected() {
   git("fetch", "--quiet", "origin", "main");
   const text = git("show", `FETCH_HEAD:${DOCS_PATH}/${CONFIG_FILE}`);
   const { versions, archives } = await resolveConfig(text);
-  return describeSite(versions, archives, treesAt("FETCH_HEAD"));
+  return describeSite(versions, archives, readInputs("FETCH_HEAD"));
 }
 
 /**
  * The drift of the site; empty when it matches any state the repository had
- * since the first reading, because a later push starts a build of its own.
+ * since the first reading, because a later push starts a run of its own.
  * Reads until `waitMs` is over, or without it until one reading succeeds, at
  * most three times. Throws when the last reading failed.
  */

@@ -48,7 +48,7 @@ flowchart LR
   pdftag -- "minor 추가 또는 pdfTag 갱신 PR" --> main
   rel -- "release tag" --> pkg
   pkg -- "언어별 PDF" --> ghrel
-  main -- "감시 path를 건드린 push" --> build
+  main -- "site를 바꾸는 push<br/>(docs-site-sync.yml, webhook)" --> build
   arch -- "git fetch + .docs-archive/ 아래 worktree" --> build
   build -- "렌더된 version" --> site
   rules -- "/ 와 /lang path를 /latest/로" --> site
@@ -61,7 +61,7 @@ flowchart LR
 
 - **Hostname**: Amplify app 하나가 site 전체를 `https://webui.docs.backend.ai`에서 제공한다. version은 path `/<label>/<lang>/…`로만 구분된다.
 - **Monorepo manifest**: build spec은 저장소 루트의 `amplify.yml`에 있고, 이 파일은 `applications:` schema를 쓴다. docs app은 `appRoot: packages/backend.ai-webui-docs` entry이고, Amplify console도 같은 App root를 설정한다. 자기 Amplify app이 필요한 다른 package는 이 파일에 `applications[]` entry를 하나 더 받는다. `react`와 `packages/backend.ai-ui`가 이미 그렇게 되어 있다.
-- **Build trigger**: trigger 설정은 `amplify.yml`이 아니라 Amplify console이 가진다. console은 `main`에서만 build하고, 감시 path로 rebuild를 `packages/backend.ai-webui-docs/**`와 `packages/backend.ai-docs-toolkit/**`로 제한하며, 예약 rebuild는 없다. `amplify.yml`의 머리말은 이 감시 path를 console이 가져야 할 값으로 적어 둔다. build가 실패하면 Amplify는 마지막으로 성공한 배포를 계속 제공한다.
+- **Build trigger**: trigger 설정은 `amplify.yml`이 아니라 Amplify console이 가진다. console은 `main`에서만 build한다. Amplify는 자동 build를 일부 path로 제한할 수 없으므로 이 app의 자동 build는 꺼 두고, build는 incoming webhook으로만 시작한다. `main`이나 release가 site를 바꾸면 `docs-site-sync.yml`이 webhook을 부르고([ADR 0070](0070-docs-site-versions-from-release-tags.ko.md#4-workflow-하나가-site와-저장소를-비교한다)), archive는 아래 **Live refresh**가 부른다. build가 실패하면 Amplify는 마지막으로 성공한 배포를 계속 제공한다.
 
 ### 2. archive branch는 source를 담고, `main`의 toolkit이 렌더한다
 
@@ -70,7 +70,7 @@ flowchart LR
 - **Fixing an archive**: docs 수정이 archive된 minor에 닿는 길은 그 minor의 release branch에 수정이 들어가는 것 하나다. 그러면 workflow가 다시 실행된다.
 - **Rendering**: Amplify build는 `docs-toolkit.config.yaml`의 `ref:` 줄 중 값 전체가 `docs-archive/<digits>.<digits>`에 맞는 줄을 모두 fetch하고, 각각을 `.docs-archive/<ref의 /를 __로 바꾼 이름>` 아래 worktree로 check out한 뒤, `docs-toolkit build:web --lang all --no-strict`를 한 번 실행한다. `packages/backend.ai-docs-toolkit/src/versions.ts`의 `resolveVersionSource`가 `archive-branch` entry를 그 worktree에 연결하고, `website-generator.ts`의 `generateWebsite`가 `main`에서 build한 toolkit으로 그것을 렌더한다.
 - **Missing archive**: Amplify build는 `origin`에 없거나 `docs-archive/<digits>.<digits>`에 맞지 않는 ref를 fetch하지 않는다. 그런 entry에는 worktree가 없으므로 `resolveVersionSource`가 경고를 돌려주고, build는 실패하지 않고 그 version을 건너뛴다.
-- **Live refresh**: dry run이 아닌 실행이 끝나면, push든 release든 `workflow_dispatch`든 시작 경로와 상관없이 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 다음 `main` merge를 기다리지 않고 다시 렌더된다. secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
+- **Live refresh**: dry run이 아닌 실행이 끝나면, push든 release든 `workflow_dispatch`든 시작 경로와 상관없이 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 바로 다시 렌더된다. secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
 
 ### 3. `versions:`는 minor만 나열한다
 

@@ -263,13 +263,10 @@ jobs:
           # here; a git-lfs pre-push hook would reject them as missing locally.
           GIT_LFS_SKIP_PUSH=1 git push --force origin "$COMMIT:refs/heads/$BRANCH"
 
-      # The live site renders every archive at Amplify build time, but
-      # Amplify only builds on pushes to `main`. Without this step, a
-      # docs-only push to a release branch refreshes the archive branch
-      # yet the deployed /<minor>/ pages stay stale until an unrelated
-      # `main` merge happens to land (FR-3275). POSTing the Amplify
-      # incoming webhook starts a rebuild of the main-HEAD pipeline so
-      # the refreshed archive is re-rendered immediately. A failure here is
+      # The live site renders every archive at Amplify build time, and a
+      # push to a release or archive branch starts no build (FR-3275).
+      # POSTing the Amplify incoming webhook builds main's HEAD, which
+      # re-renders the refreshed archive immediately. A failure here is
       # only a warning: docs-site-sync.yml requests the build again (ADR 0070).
       - name: Trigger Amplify docs rebuild
         if: ${{ steps.resolve.outputs.dry_run != 'true' }}

@@ -1,16 +1,18 @@
 // Unit tests for site-versions.mjs (`pnpm run test:scripts`).
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import {
   assetExists,
   describeSite,
   findDrift,
   groupStableTags,
+  hashDocsDependencies,
   readDrift,
   resolveVersions,
+  SITE_INPUTS,
 } from "./site-versions.mjs";
 
 const next = { label: "next", source: { kind: "workspace" } };
@@ -179,19 +181,20 @@ test("fails when no minor can be latest", async () => {
 });
 
 test("reports every difference between the site and the repository", () => {
-  const trees = { docs: "d1", toolkit: "t1" };
+  const inputs = { docs: "d1", toolkit: "t1" };
   const archives = new Map([["26.9", "a1"], ["26.4", "a2"]]);
-  const expected = describeSite(LISTED, archives, trees);
+  const expected = describeSite(LISTED, archives, inputs);
   assert.deepEqual(findDrift(expected, { builtAt: "x", ...expected }), []);
   assert.equal(findDrift(expected, null).length, 1);
 
   const old = describeSite(
     [next, minor("26.9", { latest: true, pdfTag: "v26.9.0" })],
     new Map([["26.9", "a0"]]),
-    { ...trees, docs: "d0" },
+    { docs: "d0" },
   );
   assert.deepEqual(findDrift(expected, old), [
     "docs on main: site has d0, expected d1",
+    "toolkit on main: site has undefined, expected t1",
     "version list: site has next, 26.9, expected next, 26.9, 26.4",
     "26.9 pdfTag: site has v26.9.0, expected null",
     "26.9 archive: site has a0, expected a1",
@@ -203,7 +206,7 @@ test("next is never latest, even when it is committed so", async () => {
   assert.deepEqual(await latestOf(listed, TAGS, ARCHIVES.filter((a) => a !== "26.10")), ["26.9"]);
 });
 
-const state = (docs) => ({ trees: { docs }, versions: [] });
+const state = (docs) => ({ inputs: { docs }, versions: [] });
 /** Answers each call with the next item, then with the last one again. */
 const answers = (...items) => async () => {
   const item = items.length > 1 ? items.shift() : items[0];
@@ -242,9 +245,64 @@ test("reports the drift when the wait ends", async () => {
   assert.deepEqual(drift, ["docs on main: site has old, expected a"]);
 });
 
+const ROOT = new URL("../../../", import.meta.url);
+const readRoot = (path) => readFileSync(new URL(path, ROOT), "utf8");
+const readConfig = () => parse(readRoot("packages/backend.ai-webui-docs/docs-toolkit.config.yaml"));
+
+test("docs-site-sync.yml runs on a push to exactly the files the comparison reads", () => {
+  const { push } = parse(readRoot(".github/workflows/docs-site-sync.yml")).on;
+  assert.deepEqual(push.branches, ["main"]);
+  const paths = push.paths.map((path) => path.replace(/\/\*\*$/, ""));
+  assert.deepEqual(paths, [...SITE_INPUTS, "package.json", "pnpm-lock.yaml"]);
+  for (const path of push.paths) {
+    const isDirectory = statSync(new URL(path.replace("/**", ""), ROOT)).isDirectory();
+    assert.equal(path.endsWith("/**"), isDirectory, path);
+  }
+});
+
+test("the files the config names outside the package are compared", () => {
+  const { branding, versionSource } = readConfig();
+  for (const path of [branding.logoLight, branding.logoDark]) {
+    assert.ok(SITE_INPUTS.includes(path.replace("../../", "")), path);
+  }
+  assert.equal(versionSource, "../../package.json");
+});
+
+const DOCS = "packages/backend.ai-webui-docs";
+const TOOLKIT = "packages/backend.ai-docs-toolkit";
+const lockfile = ({ marked = "12.0.2", deep = "1.0.0", other = "1.0.0" } = {}) =>
+  stringify({
+    importers: {
+      [DOCS]: { devDependencies: { "backend.ai-docs-toolkit": { version: "link:../toolkit" } } },
+      [TOOLKIT]: {
+        dependencies: { marked: { version: marked }, native: { version: "typescript@7.0.2" } },
+      },
+      react: { dependencies: { other: { version: other } } },
+    },
+    packages: {},
+    snapshots: {
+      [`marked@${marked}`]: { dependencies: { deep } },
+      [`deep@${deep}`]: { optionalDependencies: { marked } },
+      "typescript@7.0.2": {},
+      [`other@${other}`]: {},
+    },
+  });
+
+test("only the packages the docs install change the dependency hash", () => {
+  const hash = hashDocsDependencies(lockfile());
+  assert.equal(hashDocsDependencies(lockfile({ other: "2.0.0" })), hash);
+  assert.notEqual(hashDocsDependencies(lockfile({ marked: "12.0.3" })), hash);
+  assert.notEqual(hashDocsDependencies(lockfile({ deep: "1.0.1" })), hash);
+  assert.match(hashDocsDependencies(readRoot("pnpm-lock.yaml")), /^[0-9a-f]{64}$/);
+});
+
+test("a dependency the lockfile does not describe is an error", () => {
+  const broken = lockfile().replace("deep@1.0.0", "deep@9.9.9");
+  assert.throws(() => hashDocsDependencies(broken), /no entry for deep@1\.0\.0/);
+});
+
 test("the committed config has the fields the script reads", () => {
-  const url = new URL("../docs-toolkit.config.yaml", import.meta.url);
-  const config = parse(readFileSync(url, "utf8"));
+  const config = readConfig();
   assert.match(config.og.baseUrl, /^https:/);
   const latest = config.versions.filter((v) => v.latest).map((v) => v.label);
   assert.equal(latest.length, 1);

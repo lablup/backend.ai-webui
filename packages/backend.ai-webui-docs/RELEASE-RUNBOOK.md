@@ -51,9 +51,9 @@ edit the orphan branch by hand.
 
 Workflow file: `.github/workflows/docs-archive-orphan-branch.yml`.
 
-> **Live-site propagation (FR-3275).** Amplify builds only on pushes to
-> `main`, and each build re-renders every archive branch. After refreshing
-> an archive, the workflow's final step POSTs the Amplify incoming webhook
+> **Live-site propagation (FR-3275).** Amplify builds `main` only when its
+> incoming webhook is called, and each build re-renders every archive branch.
+> After refreshing an archive, the workflow's final step POSTs the Amplify incoming webhook
 > (repo secret `AMPLIFY_DOCS_WEBHOOK_URL`) so the live `/<minor>/` pages
 > re-render immediately. If that call fails, `docs-site-sync.yml` requests the
 > build again within six hours (step 3). One-time setup: Amplify console → docs app →
@@ -118,8 +118,8 @@ release tags and the `docs-archive/<minor>` branches:
   in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows its newest published patch.
 
-`docs-site-sync.yml` runs after each release's `package.yml`, every six hours,
-and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`
+`docs-site-sync.yml` runs on a push to `main` that touches the docs, after each
+release's `package.yml`, every six hours, and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`
 with the repository, requests one build when they differ, and fails when the
 site is still different after 30 minutes.
 
