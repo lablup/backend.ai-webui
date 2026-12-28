@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 관리" />
   <meta name="twitter:description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,9 +198,9 @@
 <p><a id="deployment-does-not-start"></a></p>
 <h3 data-bai-block="14" id="deployment_manage-배포가-시작되지-않을-때">배포가 시작되지 않을 때<a class="hash-link" href="#deployment_manage-배포가-시작되지-않을-때" aria-label="Direct link to 배포가 시작되지 않을 때">#</a></h3>
 <ol>
-<li data-bai-block="15"><strong>복제본</strong> 카드에서 <strong>종료됨</strong>을 선택합니다. 시작하지 못한 복제본은 <strong>실행 중</strong>이 아니라 여기에 <strong>시작 실패</strong>로 나옵니다. 목록이 비어 있으면 <strong>실행 중</strong>을 선택합니다. <strong>프로비저닝 중</strong>인 복제본은 아직 시작을 기다리는 것이므로 3단계로 넘어갑니다.</li>
-<li data-bai-block="16"><strong>세션</strong> 열의 이름을 클릭하고 세션 로그를 읽습니다. 원인은 대개 여기에 있습니다.</li>
-<li data-bai-block="17">세션이 없거나 로그에 원인이 없으면 복제본 상태 옆의 기록 버튼을 클릭합니다. <strong>복제본 스케줄링 기록</strong>에서 실패한 단계와 오류 코드, 메시지를 확인합니다. 그래도 모르면 <a href="#scheduling-history">배포의 스케줄링 기록</a>을 봅니다.</li>
+<li data-bai-block="15"><strong>복제본</strong> 카드에서 <strong>종료됨</strong>을 선택합니다. 시작하지 못한 복제본은 <strong>실행 중</strong>이 아니라 여기에 <strong>종료됨</strong>이나 <strong>시작 실패</strong>로 나옵니다. 목록이 비어 있으면 <strong>실행 중</strong>을 선택합니다. <strong>프로비저닝 중</strong>인 복제본은 아직 시작을 기다리는 것이므로 3단계로 넘어갑니다.</li>
+<li data-bai-block="16"><strong>세션</strong> 열의 이름을 클릭한 뒤 <strong>컨테이너 로그 보기</strong>를 클릭해 로그를 읽습니다. 원인은 대개 여기에 있습니다.</li>
+<li data-bai-block="17">세션이 없거나 로그에 원인이 없으면 복제본 상태 옆의 기록 버튼을 클릭합니다. <strong>복제본 스케줄링 기록</strong>에서 실패한 단계와 메시지를 확인합니다. 오류 코드가 함께 나오기도 합니다. 그래도 모르면 <a href="#scheduling-history">배포의 스케줄링 기록</a>을 봅니다.</li>
 <li data-bai-block="18">원인에 따라 조치합니다.<ul>
 <li data-bai-block="19">설정이 틀렸으면 <a href="#new-revision-based-on-this">새 리비전</a>을 만들어 고칩니다.</li>
 <li data-bai-block="20">큰 모델을 불러오는 데 오래 걸리면 새 리비전에서 <a href="./deployment_settings.html#health-check-and-pre-start-actions">초기 헬스 체크 유예 시간</a>을 늘립니다. 이 시간 안에 응답하지 않는 복제본은 중지됩니다.</li>
@@ -227,7 +227,7 @@
 <h3 data-bai-block="31" id="deployment_manage-예전-리비전으로-되돌리기">예전 리비전으로 되돌리기<a class="hash-link" href="#deployment_manage-예전-리비전으로-되돌리기" aria-label="Direct link to 예전 리비전으로 되돌리기">#</a></h3>
 <ol>
 <li data-bai-block="32"><strong>리비전 히스토리</strong>에서 되돌릴 리비전의 <strong>적용</strong>을 클릭합니다.</li>
-<li data-bai-block="33"><strong>적용</strong>을 다시 클릭해 확인합니다. 바뀌는 동안 <strong>적용 중</strong>으로 표시되고, 끝나면 <strong>현재</strong>로 바뀝니다.</li>
+<li data-bai-block="33"><strong>적용</strong>을 다시 클릭해 확인합니다. 바뀌는 동안 <strong>적용 중</strong>으로 표시되고, 끝나면 <strong>현재</strong>로 바뀝니다. 목록은 저절로 갱신되지 않으므로, 목록의 새로고침 버튼을 클릭해 확인합니다.</li>
 </ol>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.3</figcaption></figure>
 </p>

@@ -62,7 +62,7 @@ A deployment has a name and an address. What it runs is in a revision: the model
 
 | Field | What to enter |
 |---|---|
-| **Deployment Name** | A unique name of up to 91 characters. It is also used in the endpoint URL. |
+| **Deployment Name** | A name of up to 91 characters. A name that is already in use is accepted too, so choose one that no other deployment has. It is also used in the endpoint URL. |
 | **Resource Group** | Where the deployment runs. You cannot change it later, not even with a new revision. |
 | **Desired Replicas** | How many copies of the model run. At least 1. |
 | **Tags** | Optional words to describe the deployment. Press `Enter` or type a comma or a space after each one. |

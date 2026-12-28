@@ -33,9 +33,9 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ### If a deployment does not start
 
-1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Failed to Start**, not under **Running**. If the list is empty, select **Running**. A replica in **Provisioning** is still waiting to start; go on with step 3.
-2. Click the name in the **Session** column and read the session's logs. They usually hold the reason.
-3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with an error code and a message. If that does not help either, look at [the scheduling history of the deployment](#scheduling-history).
+1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Terminated** or **Failed to Start**, not under **Running**. If the list is empty, select **Running**. A replica in **Provisioning** is still waiting to start; go on with step 3.
+2. Click the name in the **Session** column, then click **See Container Logs** and read the logs. They usually hold the reason.
+3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with a message and sometimes an error code. If that does not help either, look at [the scheduling history of the deployment](#scheduling-history).
 4. Remove the cause:
    - If a setting is wrong, correct it in [a new revision](#new-revision-based-on-this).
    - If a large model needs longer to load, raise [Startup Grace Period](deployment_settings.md#health-check-and-pre-start-actions) in a new revision. A replica that does not answer within this time is stopped.
@@ -67,7 +67,7 @@ When you apply a revision, the old replicas go on answering until new ones are r
 ### Go back to an earlier revision
 
 1. In **Revision History**, click **Apply** in the row of the revision.
-2. Click **Apply** again to confirm. The revision is marked **Applying** while the change is under way, and **Current** when it is done.
+2. Click **Apply** again to confirm. The revision is marked **Applying** while the change is under way, and **Current** when it is done. The list does not update by itself: click its refresh button to see the change.
 
 ![](images/revision_history_tab.webp)
 

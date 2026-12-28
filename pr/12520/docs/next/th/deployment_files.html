@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
   <meta name="twitter:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -422,7 +422,7 @@
 <td>ตัวเลือกเพิ่มเติม เช่น <code>shmem</code> สำหรับขนาดหน่วยความจำที่ใช้ร่วมกัน</td>
 </tr>
 </tbody></table>
-<p data-bai-block="62">หากไฟล์มีข้อผิดพลาดทางไวยากรณ์หรือมีค่าผิดชนิด จะสร้างรีวิชันจากโฟลเดอร์นั้นไม่ได้</p>
+<p data-bai-block="62">หากไฟล์มีข้อผิดพลาดทางไวยากรณ์หรือมีค่าผิดชนิด จะสร้างรีวิชันจากโฟลเดอร์นั้นไม่ได้ หากปรับใช้โฟลเดอร์ด้วยพรีเซ็ต การปรับใช้ที่ไม่มีรีวิชันจะค้างอยู่ในรายการ ให้ลบการปรับใช้นั้น แก้ไขไฟล์ แล้วปรับใช้อีกครั้ง</p>
 <p><a id="deployment-config-priority"></a></p>
 <h3 data-bai-block="63" id="deployment_files-ระบบใชคาจากทใด">ระบบใช้ค่าจากที่ใด<a class="hash-link" href="#deployment_files-ระบบใชคาจากทใด" aria-label="Direct link to ระบบใช้ค่าจากที่ใด">#</a></h3>
 <p data-bai-block="64">หากกำหนดค่าเดียวกันไว้หลายที่ ระบบจะใช้ค่าที่อยู่หลังสุดในรายการนี้</p>

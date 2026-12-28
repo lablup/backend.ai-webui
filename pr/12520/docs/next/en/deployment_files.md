@@ -159,7 +159,7 @@ models:
 | `environ` | Environment variables. Every value must be text, so put quotes around numbers. |
 | `resource_opts` | More options, such as `shmem` for the size of the shared memory |
 
-If the file has a syntax error or a value of the wrong type, no revision can be created from the folder.
+If the file has a syntax error or a value of the wrong type, no revision can be created from the folder. If you deployed the folder with a preset, a deployment without a revision stays in the list. Delete it, correct the file and deploy again.
 
 <a id="deployment-config-priority"></a>
 

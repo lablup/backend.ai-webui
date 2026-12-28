@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Manage a Deployment" />
   <meta name="twitter:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,9 +198,9 @@
 <p><a id="deployment-does-not-start"></a></p>
 <h3 data-bai-block="14" id="deployment_manage-if-a-deployment-does-not-start">If a deployment does not start<a class="hash-link" href="#deployment_manage-if-a-deployment-does-not-start" aria-label="Direct link to If a deployment does not start">#</a></h3>
 <ol>
-<li data-bai-block="15">In the <strong>Replicas</strong> card, select <strong>Terminated</strong>. Replicas that failed are listed here with <strong>Failed to Start</strong>, not under <strong>Running</strong>. If the list is empty, select <strong>Running</strong>. A replica in <strong>Provisioning</strong> is still waiting to start; go on with step 3.</li>
-<li data-bai-block="16">Click the name in the <strong>Session</strong> column and read the session&#39;s logs. They usually hold the reason.</li>
-<li data-bai-block="17">If there is no session or its logs say nothing, click the history button next to the replica&#39;s state. <strong>Replica Scheduling History</strong> shows which step failed, with an error code and a message. If that does not help either, look at <a href="#scheduling-history">the scheduling history of the deployment</a>.</li>
+<li data-bai-block="15">In the <strong>Replicas</strong> card, select <strong>Terminated</strong>. Replicas that failed are listed here with <strong>Terminated</strong> or <strong>Failed to Start</strong>, not under <strong>Running</strong>. If the list is empty, select <strong>Running</strong>. A replica in <strong>Provisioning</strong> is still waiting to start; go on with step 3.</li>
+<li data-bai-block="16">Click the name in the <strong>Session</strong> column, then click <strong>See Container Logs</strong> and read the logs. They usually hold the reason.</li>
+<li data-bai-block="17">If there is no session or its logs say nothing, click the history button next to the replica&#39;s state. <strong>Replica Scheduling History</strong> shows which step failed, with a message and sometimes an error code. If that does not help either, look at <a href="#scheduling-history">the scheduling history of the deployment</a>.</li>
 <li data-bai-block="18">Remove the cause:<ul>
 <li data-bai-block="19">If a setting is wrong, correct it in <a href="#new-revision-based-on-this">a new revision</a>.</li>
 <li data-bai-block="20">If a large model needs longer to load, raise <a href="./deployment_settings.html#health-check-and-pre-start-actions">Startup Grace Period</a> in a new revision. A replica that does not answer within this time is stopped.</li>
@@ -227,7 +227,7 @@
 <h3 data-bai-block="31" id="deployment_manage-go-back-to-an-earlier-revision">Go back to an earlier revision<a class="hash-link" href="#deployment_manage-go-back-to-an-earlier-revision" aria-label="Direct link to Go back to an earlier revision">#</a></h3>
 <ol>
 <li data-bai-block="32">In <strong>Revision History</strong>, click <strong>Apply</strong> in the row of the revision.</li>
-<li data-bai-block="33">Click <strong>Apply</strong> again to confirm. The revision is marked <strong>Applying</strong> while the change is under way, and <strong>Current</strong> when it is done.</li>
+<li data-bai-block="33">Click <strong>Apply</strong> again to confirm. The revision is marked <strong>Applying</strong> while the change is under way, and <strong>Current</strong> when it is done. The list does not update by itself: click its refresh button to see the change.</li>
 </ol>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.3</figcaption></figure>
 </p>

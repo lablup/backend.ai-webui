@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの管理" />
   <meta name="twitter:description" content="デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの管理","inLanguage":"ja","description":"デプロイごとのページで、正常に動作しているかを確認し、設定を切り替え、レプリカ数を変更し、デプロイを削除します。ページを開くには、デプロイページでデプロイの名前をクリックします。","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,9 +198,9 @@
 <p><a id="deployment-does-not-start"></a></p>
 <h3 data-bai-block="14" id="deployment_manage-デプロイが開始されないとき">デプロイが開始されないとき<a class="hash-link" href="#deployment_manage-デプロイが開始されないとき" aria-label="Direct link to デプロイが開始されないとき">#</a></h3>
 <ol>
-<li data-bai-block="15"><strong>レプリカ</strong>カードで<strong>終了</strong>を選択します。起動に失敗したレプリカは、<strong>実行中</strong>ではなくここに<strong>起動失敗</strong>と表示されます。何も表示されない場合は、<strong>実行中</strong>を選択します。<strong>プロビジョニング中</strong>のレプリカは、まだ起動を待っています。その場合は手順3に進みます。</li>
-<li data-bai-block="16"><strong>セッション</strong>列の名前をクリックし、セッションのログを読みます。原因はたいていここに書かれています。</li>
-<li data-bai-block="17">セッションがない場合や、ログに手がかりがない場合は、レプリカの状態の横にある履歴ボタンをクリックします。<strong>レプリカのスケジュール履歴</strong>に、失敗したステップがエラーコードとメッセージとともに表示されます。それでもわからない場合は、<a href="#scheduling-history">デプロイのスケジュール履歴</a>を確認します。</li>
+<li data-bai-block="15"><strong>レプリカ</strong>カードで<strong>終了</strong>を選択します。起動に失敗したレプリカは、<strong>実行中</strong>ではなくここに<strong>終了</strong>または<strong>起動失敗</strong>と表示されます。何も表示されない場合は、<strong>実行中</strong>を選択します。<strong>プロビジョニング中</strong>のレプリカは、まだ起動を待っています。その場合は手順3に進みます。</li>
+<li data-bai-block="16"><strong>セッション</strong>列の名前をクリックし、<strong>コンテナログを見る</strong>をクリックしてログを読みます。原因はたいていここに書かれています。</li>
+<li data-bai-block="17">セッションがない場合や、ログに手がかりがない場合は、レプリカの状態の横にある履歴ボタンをクリックします。<strong>レプリカのスケジュール履歴</strong>に、失敗したステップがメッセージとともに表示されます。エラーコードが表示されることもあります。それでもわからない場合は、<a href="#scheduling-history">デプロイのスケジュール履歴</a>を確認します。</li>
 <li data-bai-block="18">原因を取り除きます。<ul>
 <li data-bai-block="19">設定が間違っている場合は、<a href="#new-revision-based-on-this">新しいリビジョン</a>で修正します。</li>
 <li data-bai-block="20">大きなモデルの読み込みに時間がかかる場合は、新しいリビジョンで<a href="./deployment_settings.html#health-check-and-pre-start-actions">起動猶予期間</a>を長くします。この時間内に応答しないレプリカは停止します。</li>
@@ -227,7 +227,7 @@
 <h3 data-bai-block="31" id="deployment_manage-以前のリビジョンに戻す">以前のリビジョンに戻す<a class="hash-link" href="#deployment_manage-以前のリビジョンに戻す" aria-label="Direct link to 以前のリビジョンに戻す">#</a></h3>
 <ol>
 <li data-bai-block="32"><strong>Revision 履歴</strong>で、戻したいリビジョンの行にある<strong>デプロイ</strong>をクリックします。</li>
-<li data-bai-block="33">もう一度<strong>デプロイ</strong>をクリックして確定します。切り替えの間は<strong>デプロイ中</strong>、終わると<strong>現在</strong>と表示されます。</li>
+<li data-bai-block="33">もう一度<strong>デプロイ</strong>をクリックして確定します。切り替えの間は<strong>デプロイ中</strong>、終わると<strong>現在</strong>と表示されます。一覧は自動では更新されないため、一覧の更新ボタンをクリックして確認します。</li>
 </ol>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>図 29.3</figcaption></figure>
 </p>

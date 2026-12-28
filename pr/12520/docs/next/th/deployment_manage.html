@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="จัดการการปรับใช้" />
   <meta name="twitter:description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,9 +198,9 @@
 <p><a id="deployment-does-not-start"></a></p>
 <h3 data-bai-block="14" id="deployment_manage-หากการปรบใชไมเรมทำงาน">หากการปรับใช้ไม่เริ่มทำงาน<a class="hash-link" href="#deployment_manage-หากการปรบใชไมเรมทำงาน" aria-label="Direct link to หากการปรับใช้ไม่เริ่มทำงาน">#</a></h3>
 <ol>
-<li data-bai-block="15">ในการ์ด <strong>เรพลิกา</strong> เลือก <strong>สิ้นสุดแล้ว</strong> เรพลิกาที่ล้มเหลวจะอยู่ที่นี่พร้อมสถานะ <strong>เริ่มต้นล้มเหลว</strong> ไม่ได้อยู่ใน <strong>กำลังทำงาน</strong> หากรายการว่าง ให้เลือก <strong>กำลังทำงาน</strong> เรพลิกาที่เป็น <strong>กำลังจัดเตรียม</strong> ยังรอเริ่มทำงานอยู่ ให้ข้ามไปขั้นตอนที่ 3</li>
-<li data-bai-block="16">คลิกชื่อในคอลัมน์ <strong>เซสชัน</strong> แล้วอ่านบันทึกของเซสชัน ซึ่งมักบอกสาเหตุ</li>
-<li data-bai-block="17">หากไม่มีเซสชันหรือบันทึกไม่บอกสาเหตุ ให้คลิกปุ่มประวัติข้างสถานะของเรพลิกา กล่องโต้ตอบ <strong>ประวัติการจัดตารางเวลาของ Replica</strong> จะแสดงขั้นตอนที่ล้มเหลว พร้อมรหัสข้อผิดพลาดและข้อความ หากยังไม่ทราบสาเหตุ ให้ดู<a href="#scheduling-history">ประวัติการจัดตารางของการปรับใช้</a></li>
+<li data-bai-block="15">ในการ์ด <strong>เรพลิกา</strong> เลือก <strong>สิ้นสุดแล้ว</strong> เรพลิกาที่ล้มเหลวจะอยู่ที่นี่พร้อมสถานะ <strong>สิ้นสุดแล้ว</strong> หรือ <strong>เริ่มต้นล้มเหลว</strong> ไม่ได้อยู่ใน <strong>กำลังทำงาน</strong> หากรายการว่าง ให้เลือก <strong>กำลังทำงาน</strong> เรพลิกาที่เป็น <strong>กำลังจัดเตรียม</strong> ยังรอเริ่มทำงานอยู่ ให้ข้ามไปขั้นตอนที่ 3</li>
+<li data-bai-block="16">คลิกชื่อในคอลัมน์ <strong>เซสชัน</strong> แล้วคลิก <strong>ดูบันทึกคอนเทนเนอร์</strong> เพื่ออ่านบันทึก ซึ่งมักบอกสาเหตุ</li>
+<li data-bai-block="17">หากไม่มีเซสชันหรือบันทึกไม่บอกสาเหตุ ให้คลิกปุ่มประวัติข้างสถานะของเรพลิกา กล่องโต้ตอบ <strong>ประวัติการจัดตารางเวลาของ Replica</strong> จะแสดงขั้นตอนที่ล้มเหลวพร้อมข้อความ และบางครั้งมีรหัสข้อผิดพลาดด้วย หากยังไม่ทราบสาเหตุ ให้ดู<a href="#scheduling-history">ประวัติการจัดตารางของการปรับใช้</a></li>
 <li data-bai-block="18">แก้ไขสาเหตุ<ul>
 <li data-bai-block="19">หากการตั้งค่าผิด ให้แก้ไขใน<a href="#new-revision-based-on-this">รีวิชันใหม่</a></li>
 <li data-bai-block="20">หากโมเดลขนาดใหญ่ต้องใช้เวลาโหลดนานขึ้น ให้เพิ่ม<a href="./deployment_settings.html#health-check-and-pre-start-actions">ระยะผ่อนผันการเริ่มต้น</a>ในรีวิชันใหม่ เรพลิกาที่ไม่ตอบภายในเวลานี้จะถูกหยุด</li>
@@ -227,7 +227,7 @@
 <h3 data-bai-block="31" id="deployment_manage-ยอนกลบไปใชรวชนกอนหนา">ย้อนกลับไปใช้รีวิชันก่อนหน้า<a class="hash-link" href="#deployment_manage-ยอนกลบไปใชรวชนกอนหนา" aria-label="Direct link to ย้อนกลับไปใช้รีวิชันก่อนหน้า">#</a></h3>
 <ol>
 <li data-bai-block="32">ใน <strong>ประวัติ Revision</strong> คลิก <strong>ปรับใช้</strong> ในแถวของรีวิชัน</li>
-<li data-bai-block="33">คลิก <strong>ปรับใช้</strong> อีกครั้งเพื่อยืนยัน รีวิชันจะแสดงเป็น <strong>กำลังปรับใช้</strong> ระหว่างเปลี่ยน และเป็น <strong>ปัจจุบัน</strong> เมื่อเสร็จ</li>
+<li data-bai-block="33">คลิก <strong>ปรับใช้</strong> อีกครั้งเพื่อยืนยัน รีวิชันจะแสดงเป็น <strong>กำลังปรับใช้</strong> ระหว่างเปลี่ยน และเป็น <strong>ปัจจุบัน</strong> เมื่อเสร็จ รายการไม่อัปเดตเอง ให้คลิกปุ่มรีเฟรชของรายการเพื่อดูผล</li>
 </ol>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>รูปที่ 29.3</figcaption></figure>
 </p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่ารีวิชัน" />
   <meta name="twitter:description" content="หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม รีวิชันคือการตั้งค่าหนึ่งชุดของการปรับใช้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม รีวิชันคือการตั้งค่าหนึ่งชุดของการปรับใช้…","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม รีวิชันคือการตั้งค่าหนึ่งชุดของการปรับใช้…","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (04dac65)">v26.11.0-alpha.0 (04dac65)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -332,7 +332,7 @@
 <p data-bai-block="64">อิมเมจต้องลงทะเบียนไว้ในเซิร์ฟเวอร์นี้ สอบถามชื่ออิมเมจได้จากผู้ดูแลระบบ ระบบจะตรวจสอบเมื่อคลิก <strong>เพิ่ม Revision</strong> หากไม่พบอิมเมจ ระบบจะไม่สร้างรีวิชันและช่องนี้จะแสดงข้อผิดพลาด</p>
 <p><a id="cluster-and-resources"></a></p>
 <h2 data-bai-block="65" id="deployment_settings-คลสเตอรและทรพยากร">คลัสเตอร์และทรัพยากร<a class="hash-link" href="#deployment_settings-คลสเตอรและทรพยากร" aria-label="Direct link to คลัสเตอร์และทรัพยากร">#</a></h2>
-<p data-bai-block="66">ทรัพยากรที่กำหนดเป็นของเรพลิกาแต่ละตัว การปรับใช้ที่มีสามเรพลิกาจึงใช้ทรัพยากรสามเท่า</p>
+<p data-bai-block="66">ทรัพยากรที่กำหนดเป็นของเรพลิกาแต่ละตัว การปรับใช้ที่มีสามเรพลิกาจึงใช้ทรัพยากรสามเท่า ตอนแรกยังไม่มีค่าที่เลือกไว้ ให้เลือกพรีเซ็ตทรัพยากรหรือป้อนจำนวนเอง</p>
 <table>
 <thead>
 <tr data-bai-block="67">
@@ -350,7 +350,7 @@
 </tr>
 <tr data-bai-block="70">
 <td><strong>โหมดคลัสเตอร์</strong></td>
-<td>กำหนดว่าคอนเทนเนอร์ของเรพลิกาหนึ่งตัวทำงานบนโหนดเดียว (<strong>โหนดเดี่ยว</strong>) หรือหลายโหนด (<strong>หลายโหนด</strong>) ส่วน <strong>ขนาดคลัสเตอร์</strong> คือจำนวนคอนเทนเนอร์ ให้คงไว้ที่ 1 เว้นแต่โมเดลกระจายอยู่ในหลายคอนเทนเนอร์</td>
+<td>กำหนดว่าคอนเทนเนอร์ของเรพลิกาหนึ่งตัวทำงานบนโหนดเดียว (<strong>โหนดเดี่ยว</strong>) หรือหลายโหนด (<strong>หลายโหนด</strong>) ส่วนตัวเลขที่อยู่ข้างใต้คือจำนวนคอนเทนเนอร์ของเรพลิกาหนึ่งตัว ให้คงไว้ที่ 1 เว้นแต่โมเดลกระจายอยู่ในหลายคอนเทนเนอร์</td>
 </tr>
 </tbody></table>
 <p data-bai-block="71">แบบฟอร์มนี้ไม่มีกลุ่มทรัพยากร เพราะกลุ่มทรัพยากรเป็นของการปรับใช้และเปลี่ยนไม่ได้</p>
