@@ -4,7 +4,7 @@ navTitle: 통계
 
 # 통계
 
-내 세션이 자원을 얼마나 할당받았고 그중 얼마를 썼는지 볼 수 있습니다. 할당받은 것보다 훨씬 적게 쓴다면 다음 세션은 자원을 줄여 시작해도 됩니다.
+내 세션이 자원을 얼마나 할당받았고 그중 얼마를 썼는지 볼 수 있습니다. 할당받은 것보다 훨씬 적게 쓴다면 다음 세션은 자원을 줄여 시작해도 됩니다. 평균이 아니라 가장 많이 쓴 때를 보고 정하세요.
 
 <a id="allocation-history"></a>
 
@@ -14,17 +14,17 @@ navTitle: 통계
 
 ![](images/usage_panel.webp)
 
-끝난 세션만 집계합니다. [분할 GPU](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation)를 쓰면 GPU 수가 물리 GPU의 수와 다를 수 있습니다.
+그래프의 각 점은 그 시각에 실행되던 세션을 모두 더한 값입니다. 끝난 세션만 집계합니다. [분할 GPU](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation)를 쓰면 GPU 수가 물리 GPU의 수와 다를 수 있습니다.
 
 <a id="user-session-history"></a>
 
 ## 실제로 쓴 자원 보기
 
-**사용자 세션 기록**에서는 자원마다 할당받은 양과 쓴 양을 비교할 수 있습니다.
+**사용자 세션 기록**에서는 내 모든 세션을 더해 자원마다 할당받은 양과 쓴 양을 비교할 수 있습니다. 세션 하나의 사용량은 [세션 상세 정보](session_page.md#session-detail-panel)에서 봅니다.
 
 - **capacity**: 할당받은 양
 - **used**: 쓴 양
-- **Avg Used** (빨간 점선): 기간 전체의 평균 사용량. **CPU Util**에서는 이 선이 맞지 않습니다.
+- **Avg Used** (빨간 점선): 기간 전체의 평균 사용량. **CPU Util**에서는 이 선이 맞지 않으므로 그래프를 보세요.
 
 처음에는 오늘 하루만 나옵니다. 다른 기간은 왼쪽 위에서 정합니다. 30일이 넘는 기간에서는 사용량이 적은 날의 데이터가 빠질 수 있습니다. 그럴 때는 기간을 줄여 보세요.
 

@@ -18,7 +18,7 @@ navTitle: 클라이언트 패키지로 SSH 접속
 
 ### pip로 설치하기
 
-최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
+최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요. 서버가 최신이 아니면 아래의 `python3.13`을 그 버전의 클라이언트에 맞는 Python으로 바꿉니다.
 
 ```bash
 export VERSION="<서버 버전>"
@@ -31,7 +31,7 @@ backend.ai --help
 
 관리자가 끄지 않았다면 WebUI의 사용자 메뉴에 **다운로드**가 있습니다. **CLI** 탭에 서버 버전이 채워진 설치 명령이 나옵니다. 그 아래의 `export` 줄은 액세스 키로 로그인하는 방법이므로, 이 페이지의 순서를 따를 때는 빼세요.
 
-이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple 실리콘 Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요.
+이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple 실리콘 Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요. 내려받은 파일에 `chmod +x`로 실행 권한을 주고, `backend.ai` 대신 그 파일을 실행합니다.
 
 <a id="prepare-with-docker-image"></a>
 
@@ -42,11 +42,13 @@ export VERSION="<서버 버전>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
 
+아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. [SSH와 SCP 명령을 직접 쓰려면](#use-your-own-ssh-and-scp-commands) 컨테이너 안에 연 포트에 접속할 수 없으므로 pip로 설치하세요.
+
 <a id="setting-up-server-connection-for-cli"></a>
 
 ## 로그인하기
 
-1. 클라이언트를 실행할 폴더에 `.env` 파일을 만듭니다. 주소는 브라우저에서 WebUI를 열 때 쓰는 주소입니다.
+1. 클라이언트를 실행할 폴더에 `.env` 파일을 만듭니다. 주소는 브라우저에서 WebUI를 열 때 쓰는 주소이며, `https://webui.example.com`처럼 뒤의 경로는 뺍니다.
 
    ```bash
    BACKEND_ENDPOINT_TYPE=session
@@ -66,13 +68,15 @@ docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 
 ## 세션에 접속하기
 
-실행 중인 세션의 이름이 필요합니다. 아래 예에서는 `my-session`입니다. 복사한 파일을 남기려면 [폴더를 마운트](sessions_all.md#data-and-storage)한 세션을 쓰세요.
+실행 중인 세션의 이름이 필요합니다. 이름은 **세션** 페이지에서 확인합니다. 아래 예에서는 `my-session`입니다. 복사한 파일을 남기려면 [폴더를 마운트](sessions_all.md#data-and-storage)한 세션을 쓰세요.
 
-세션의 셸을 열려면 다음 명령을 실행합니다.
+세션의 셸을 열려면 다음 명령을 실행합니다. 이 명령에는 키를 등록하지 않아도 됩니다.
 
 ```bash
 backend.ai ssh my-session
 ```
+
+<a id="use-your-own-ssh-and-scp-commands"></a>
 
 ### SSH와 SCP 명령을 직접 쓰기
 
@@ -93,7 +97,7 @@ backend.ai ssh my-session
      work@127.0.0.1
    ```
 
-3. 마운트한 폴더로 파일을 복사하려면 같은 포트로 `scp`를 실행합니다.
+3. 마운트한 폴더로 파일을 복사하려면 같은 포트로 `scp`를 실행합니다. `myfolder`는 폴더의 이름으로 바꿉니다.
 
    ```bash
    scp -i ~/.ssh/id_ed25519 -P 9922 \

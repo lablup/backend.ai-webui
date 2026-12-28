@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="SSH / SFTP Connection" />
   <meta name="twitter:description" content="You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH / SFTP Connection","inLanguage":"en","description":"You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH / SFTP Connection","inLanguage":"en","description":"You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,8 +160,8 @@
     <section class="chapter" id="chapter-sftp_to_container">
 <p><a id="ssh-sftp-container"></a></p>
 <h1 data-bai-block="0" id="sftp_to_container-ssh-sftp-connection">SSH / SFTP connection<a class="hash-link" href="#sftp_to_container-ssh-sftp-connection" aria-label="Direct link to SSH / SFTP connection">#</a></h1>
-<p data-bai-block="1">You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client.</p>
-<p data-bai-block="2">Before you start the session, register the public key of an SSH keypair in the <a href="./my_account.html#user-ssh-keypair-management">user settings</a>. The private key stays on your computer.</p>
+<p data-bai-block="1">You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client. Only files in a <a href="./sessions_all.html#data-and-storage">mounted folder</a>, <code>/home/work/&lt;folder name&gt;</code>, are kept when the session ends.</p>
+<p data-bai-block="2">Before you start the session, register the public key of an SSH keypair in the <a href="./my_account.html#user-ssh-keypair-management">user settings</a>. The private key stays on your computer. A session that is already running does not get a key you register now, so start a new one. <a href="#for-visual-studio-code">Visual Studio Code</a> connects with a password and needs no key.</p>
 <p><a id="open-ssh-connection"></a></p>
 <h2 data-bai-block="3" id="sftp_to_container-open-the-connection">Open the connection<a class="hash-link" href="#sftp_to_container-open-the-connection" aria-label="Direct link to Open the connection">#</a></h2>
 <p data-bai-block="4">In a browser, <strong>SSH / SFTP</strong> and <strong>Visual Studio Code (Desktop)</strong> appear only if your administrator turned on <strong>Show TCP apps</strong>. The desktop app always shows them.</p>
@@ -169,7 +169,7 @@
 <li data-bai-block="5">On the <strong>Sessions</strong> page, click the session name, then click <strong>See App Dialog</strong>. In an upload session, click <strong>Run SFTP server</strong> instead and skip the next step.</li>
 <li data-bai-block="6">Click <strong>SSH / SFTP</strong>. A dialog shows the <strong>User</strong>, <strong>Host</strong> and <strong>Port</strong> of the connection, and <code>sftp</code>, <code>scp</code> and <code>rsync</code> commands. Replace the paths of the private key and of the files before you run them.</li>
 </ol>
-<p data-bai-block="7">The connection exists only after you click <strong>SSH / SFTP</strong>. Always take the host and port from the dialog: they can change when you open the connection again. To ask for the same port each time, use <a href="./session_apps.html#use_session"><strong>Try preferred port</strong></a>, if your administrator allows it. The connection fails if that port is taken.</p>
+<p data-bai-block="7">The connection exists only after you click <strong>SSH / SFTP</strong>. Always take the host and port from the dialog: they can change when you open the connection again. If your administrator allows it, use <a href="./session_apps.html#use_session"><strong>Try preferred port</strong></a> to ask for the same port each time. The connection fails if that port is taken.</p>
 <p data-bai-block="8">If no dialog opens, see <a href="#connection-errors">Connection errors</a>.</p>
 <p><a id="for-linux-mac"></a></p>
 <h2 data-bai-block="9" id="sftp_to_container-connect-from-a-terminal">Connect from a terminal<a class="hash-link" href="#sftp_to_container-connect-from-a-terminal" aria-label="Direct link to Connect from a terminal">#</a></h2>
@@ -181,8 +181,8 @@
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#9ECBFF">  "work@</span><span style="color:#E1E4E8">$SESSION_HOST</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
 <p data-bai-block="12"><code>work</code> is the usual account in a session, and the dialog always shows it. If the image of your session uses another account, change it.</p>
-<p data-bai-block="13">If SSH warns that the permissions of the key file are too open, run <code>chmod 600 ~/.ssh/id_ed25519</code> and connect again.</p>
-<p data-bai-block="14">To log in with further keys, create a user folder named <code>.ssh</code> and add their public keys to a file named <code>authorized_keys</code> in it. Add the public key from your user settings too: a session that uses this folder does not get it by itself.</p>
+<p data-bai-block="13">If SSH warns that the permissions of the key file are too open, run <code>chmod 600 ~/.ssh/id_ed25519</code> and connect again. If it says <code>Permission denied (publickey)</code>, check that the private key belongs to the public key you registered, and that you registered it before the session started.</p>
+<p data-bai-block="14">To log in with further keys, add their public keys to the file <code>/home/work/.ssh/authorized_keys</code> in the terminal of the session. The file is gone when the session ends.</p>
 <p><a id="for-windows-filezilla"></a></p>
 <h2 data-bai-block="15" id="sftp_to_container-copy-files-with-filezilla">Copy files with FileZilla<a class="hash-link" href="#sftp_to_container-copy-files-with-filezilla" aria-label="Direct link to Copy files with FileZilla">#</a></h2>
 <p data-bai-block="16">These steps are for Windows. If your client accepts only <code>.ppk</code> keys, convert your private key first with PuTTYgen, which is installed with PuTTY:</p>
@@ -194,96 +194,95 @@
 </p>
 <p data-bai-block="20">Then set up FileZilla:</p>
 <ol>
-<li data-bai-block="21"><p>Go to <strong>Settings</strong>, <strong>Connection</strong>, <strong>SFTP</strong> and add the key file.</p>
+<li data-bai-block="21"><p>Go to <strong>Settings</strong>, <strong>Connection</strong>, <strong>SFTP</strong> and add your private key, or the <code>.ppk</code> file if you converted it.</p>
 <p><figure data-bai-block="22" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>Figure 12.2</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="23"><p>Open the <strong>Site Manager</strong> and create a site with the host, port and user from the dialog.</p>
+<li data-bai-block="23"><p>Open the <strong>Site Manager</strong> and create a site with the protocol <strong>SFTP</strong> and the host, port and user from the dialog.</p>
 <p><figure data-bai-block="24" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>Figure 12.3</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="25"><p>Connect. The first time, FileZilla asks whether you trust the host key. Click <strong>OK</strong>.</p>
 </li>
 </ol>
-<p data-bai-block="26">Copy your files to a <a href="./sessions_all.html#data-and-storage">mounted folder</a>, so that they are kept when the session ends.</p>
 <p><a id="for-visual-studio-code"></a></p>
-<h2 data-bai-block="27" id="sftp_to_container-work-in-visual-studio-code">Work in Visual Studio Code<a class="hash-link" href="#sftp_to_container-work-in-visual-studio-code" aria-label="Direct link to Work in Visual Studio Code">#</a></h2>
-<p data-bai-block="28">You can edit files and run code in the session from the Visual Studio Code on your computer. Install its <a href="https://aka.ms/vscode-remote/download/extension">Remote Development extension pack</a> first.</p>
+<h2 data-bai-block="26" id="sftp_to_container-work-in-visual-studio-code">Work in Visual Studio Code<a class="hash-link" href="#sftp_to_container-work-in-visual-studio-code" aria-label="Direct link to Work in Visual Studio Code">#</a></h2>
+<p data-bai-block="27">You can edit files and run code in the session from the Visual Studio Code on your computer. Install its <a href="https://aka.ms/vscode-remote/download/extension">Remote Development extension pack</a> first.</p>
 <ol>
-<li data-bai-block="29">In the app launcher of the session, click <strong>Visual Studio Code (Desktop)</strong>.</li>
-<li data-bai-block="30">Copy the <strong>Visual Studio Code remote SSH password</strong>.</li>
-<li data-bai-block="31">Click <strong>Open local Visual Studio Code</strong>. It starts and asks for the password.</li>
-<li data-bai-block="32">Paste the password. The window now shows <code>/home/work</code> of the session.</li>
+<li data-bai-block="28">In the app launcher of the session, click <strong>Visual Studio Code (Desktop)</strong>.</li>
+<li data-bai-block="29">Copy the <strong>Visual Studio Code remote SSH password</strong>.</li>
+<li data-bai-block="30">Click <strong>Open local Visual Studio Code</strong>. It starts and asks for the password.</li>
+<li data-bai-block="31">Paste the password. The window now shows <code>/home/work</code> of the session.</li>
 </ol>
-<p data-bai-block="33">If the password does not load, run <code>cat /home/work/.password</code> in the terminal of the session.</p>
-<h3 data-bai-block="34" id="sftp_to_container-connect-without-the-button">Connect without the button<a class="hash-link" href="#sftp_to_container-connect-without-the-button" aria-label="Direct link to Connect without the button">#</a></h3>
+<p data-bai-block="32">If the password does not load, run <code>cat /home/work/.password</code> in the terminal of the session.</p>
+<h3 data-bai-block="33" id="sftp_to_container-connect-without-the-button">Connect without the button<a class="hash-link" href="#sftp_to_container-connect-without-the-button" aria-label="Direct link to Connect without the button">#</a></h3>
 <ol>
-<li data-bai-block="35">In the same dialog, copy the block that starts with <code>Host bai-vscode</code>.</li>
-<li data-bai-block="36">Paste it into the file <code>~/.ssh/config</code>, or <code>C:\Users\&lt;user name&gt;\.ssh\config</code> on Windows.</li>
-<li data-bai-block="37">In Visual Studio Code, open <strong>View</strong>, <strong>Command Palette...</strong> and run <strong>Remote-SSH: Connect to Host...</strong>.</li>
-<li data-bai-block="38">Select <code>bai-vscode</code>. If it asks for a password, use the one from the dialog.</li>
+<li data-bai-block="34">In the same dialog, copy the block that starts with <code>Host bai-vscode</code>.</li>
+<li data-bai-block="35">Paste it into the file <code>~/.ssh/config</code>, or <code>C:\Users\&lt;user name&gt;\.ssh\config</code> on Windows.</li>
+<li data-bai-block="36">In Visual Studio Code, open <strong>View</strong>, <strong>Command Palette...</strong> and run <strong>Remote-SSH: Connect to Host...</strong>.</li>
+<li data-bai-block="37">Select <code>bai-vscode</code>. If it asks for a password, use the one from the dialog.</li>
 </ol>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>Figure 12.4</figcaption></figure>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>Figure 12.4</figcaption></figure>
 </p>
-<p data-bai-block="40">The port can change, so copy the block again if the connection fails later.</p>
+<p data-bai-block="39">The port can change, so if the connection fails later, delete the old block from the file and paste the new one.</p>
 <p><a id="connection-errors"></a></p>
-<h2 data-bai-block="41" id="sftp_to_container-connection-errors">Connection errors<a class="hash-link" href="#sftp_to_container-connection-errors" aria-label="Direct link to Connection errors">#</a></h2>
-<p data-bai-block="42">If the connection cannot be opened, a notification says why. Wait a moment and click the app again. If the same message stays, do what the table says. An administrator needs the name of the <a href="./sessions_all.html#environments-and-resource-allocation">resource group</a> of your session.</p>
+<h2 data-bai-block="40" id="sftp_to_container-connection-errors">Connection errors<a class="hash-link" href="#sftp_to_container-connection-errors" aria-label="Direct link to Connection errors">#</a></h2>
+<p data-bai-block="41">If the connection cannot be opened, a notification says why. Wait a moment and click the app again. If the same message stays, do what the table says. If you ask your administrator for help, name the <a href="./sessions_all.html#environments-and-resource-allocation">resource group</a> of your session.</p>
 <table>
 <thead>
-<tr data-bai-block="43">
+<tr data-bai-block="42">
 <th>Message</th>
 <th>What it means</th>
 <th>What to do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="44">
+<tbody><tr data-bai-block="43">
 <td><strong>Could not connect to the app.</strong></td>
 <td>Your browser cannot reach the App Proxy, the server that relays the connection.</td>
 <td>Check your network. Then ask your administrator to check that the App Proxy is running and that the <strong>App Proxy Server Address</strong> is right. If the WebUI uses HTTPS, the App Proxy must use it too.</td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="44">
 <td><strong>The server did not respond (HTTP 504).</strong></td>
 <td>A server on the way returned an error. The number can differ.</td>
 <td>Tell your administrator the number.</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="45">
 <td><strong>The server did not respond in time.</strong></td>
 <td>The server is busy, or a firewall blocks the connection.</td>
 <td>Ask your administrator to check the server, the App Proxy and the firewall.</td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="46">
 <td><strong>Proxy is not ready yet.</strong></td>
 <td>The App Proxy gave no usable connection. In the desktop app, the proxy inside the app may still be starting.</td>
 <td>In the desktop app, wait a few seconds or restart it. Otherwise ask your administrator to check the App Proxy.</td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="47">
 <td><strong>Proxy direct TCP connection is not supported yet</strong></td>
 <td>The App Proxy of this resource group cannot relay SSH. Jupyter and the terminal still work.</td>
 <td>Ask your administrator for an App Proxy that supports TCP.</td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="48">
 <td><strong>The app cannot be launched due to an invalid URL.</strong></td>
 <td>The App Proxy returned an address the WebUI cannot read.</td>
 <td>Tell your administrator.</td>
 </tr>
-<tr data-bai-block="50">
+<tr data-bai-block="49">
 <td><strong>Failed to start the app service.</strong></td>
 <td>The session could not start the SSH service. Often the message of the server is shown instead of this one.</td>
 <td>Tell your administrator.</td>
 </tr>
-<tr data-bai-block="51">
+<tr data-bai-block="50">
 <td><strong>Worker not available.</strong></td>
 <td>The App Proxy has no free connection left for SSH.</td>
 <td>Terminate sessions you do not need, or tell your administrator.</td>
 </tr>
-<tr data-bai-block="52">
+<tr data-bai-block="51">
 <td><strong>This session is not accessible under the current access key.</strong></td>
 <td>The session has ended, or it was started with another access key.</td>
 <td>Check that the session is still running. If it is, switch to the access key that started it.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="53">The first three messages can also appear while the session is being <a href="./my_environments.html#save-session-commit">saved as an image</a>. Try again when that has finished.</p>
+<p data-bai-block="52">The first three messages can also appear while the session is being <a href="./my_environments.html#save-session-commit">saved as an image</a>. Try again when that has finished.</p>
 
 </section>
     <div class="page-footer">

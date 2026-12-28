@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="SSH with the Client Package" />
   <meta name="twitter:description" content="On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH with the Client Package","inLanguage":"en","description":"On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH with the Client Package","inLanguage":"en","description":"On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,7 +167,7 @@
 <p data-bai-block="3">The client must have the same version as your server. To see the version, click your name in the upper-right corner of the WebUI and then <strong>About Backend.AI</strong>. Use the number after <strong>Backend.AI Cluster</strong>, not the one of the Web UI.</p>
 <p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
 <h3 data-bai-block="4" id="ssh_client_package-install-it-with-pip">Install it with pip<a class="hash-link" href="#ssh_client_package-install-it-with-pip" aria-label="Direct link to Install it with pip">#</a></h3>
-<p data-bai-block="5">The current client needs Python 3.13. Newer versions do not work yet. The <a href="https://client-py.docs.backend.ai">client documentation</a> covers other versions of the client.</p>
+<p data-bai-block="5">The current client needs Python 3.13. Newer versions of Python do not work yet. The <a href="https://client-py.docs.backend.ai">client documentation</a> covers other versions of the client. If your server is older, replace <code>python3.13</code> below with the Python version its client needs.</p>
 <div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;version of your server>"</span></span>
 <span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
 <span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
@@ -175,49 +175,51 @@
 <span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span>
 <span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
 <p data-bai-block="7">The user menu of the WebUI has <strong>Downloads</strong>, unless your administrator turned it off. Its <strong>CLI</strong> tab shows the install commands with your version filled in. The <code>export</code> lines below them log in with an access key instead; leave them out if you follow the steps here.</p>
-<p data-bai-block="8">The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server.</p>
+<p data-bai-block="8">The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server. Make the file executable with <code>chmod +x</code> and run it in place of <code>backend.ai</code>.</p>
 <p><a id="prepare-with-docker-image"></a></p>
 <h3 data-bai-block="9" id="ssh_client_package-run-it-with-docker">Run it with Docker<a class="hash-link" href="#ssh_client_package-run-it-with-docker" aria-label="Direct link to Run it with Docker">#</a></h3>
 <div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;version of your server>"</span></span>
 <span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> "lablup/backend.ai-client:${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
+<p data-bai-block="11">Follow the steps below inside the container. The container and the files in it are deleted when you leave it. <a href="#use-your-own-ssh-and-scp-commands">Your own SSH and SCP commands</a> cannot reach a tunnel in the container; install the client with pip for them.</p>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
-<h2 data-bai-block="11" id="ssh_client_package-log-in">Log in<a class="hash-link" href="#ssh_client_package-log-in" aria-label="Direct link to Log in">#</a></h2>
+<h2 data-bai-block="12" id="ssh_client_package-log-in">Log in<a class="hash-link" href="#ssh_client_package-log-in" aria-label="Direct link to Log in">#</a></h2>
 <ol>
-<li data-bai-block="12"><p>Create a file named <code>.env</code> in the folder where you run the client. Use the address you open in the browser for the WebUI:</p>
-<div data-bai-block="13" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
+<li data-bai-block="13"><p>Create a file named <code>.env</code> in the folder where you run the client. Use the address you open in the browser for the WebUI, without the path after it, for example <code>https://webui.example.com</code>:</p>
+<div data-bai-block="14" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
 <span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;address of the WebUI>"</span></span></code></pre></div>
 </li>
-<li data-bai-block="14"><p>Log in with the email address and password you use in the WebUI:</p>
-<div data-bai-block="15" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
+<li data-bai-block="15"><p>Log in with the email address and password you use in the WebUI:</p>
+<div data-bai-block="16" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
 <span class="line output-line">User ID: user@example.com</span>
 <span class="line output-line">Password:</span>
 <span class="line output-line">✓ Login succeeded.</span></code></pre></div>
 </li>
 </ol>
 <p><a id="sshscp-connection-to-computation-session"></a></p>
-<h2 data-bai-block="16" id="ssh_client_package-connect-to-a-session">Connect to a session<a class="hash-link" href="#ssh_client_package-connect-to-a-session" aria-label="Direct link to Connect to a session">#</a></h2>
-<p data-bai-block="17">You need the name of a running session. In these examples it is <code>my-session</code>. To keep the files you copy, start the session with a <a href="./sessions_all.html#data-and-storage">mounted folder</a>.</p>
-<p data-bai-block="18">To open a shell in the session:</p>
-<div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
-<h3 data-bai-block="20" id="ssh_client_package-use-your-own-ssh-and-scp-commands">Use your own SSH and SCP commands<a class="hash-link" href="#ssh_client_package-use-your-own-ssh-and-scp-commands" aria-label="Direct link to Use your own SSH and SCP commands">#</a></h3>
-<p data-bai-block="21">The private key must belong to the public key you registered in the <a href="./my_account.html#user-ssh-keypair-management">user settings</a>. Register the key before you start the session.</p>
+<h2 data-bai-block="17" id="ssh_client_package-connect-to-a-session">Connect to a session<a class="hash-link" href="#ssh_client_package-connect-to-a-session" aria-label="Direct link to Connect to a session">#</a></h2>
+<p data-bai-block="18">You need the name of a running session. In these examples it is <code>my-session</code>. You find the name on the <strong>Sessions</strong> page. To keep the files you copy, start the session with a <a href="./sessions_all.html#data-and-storage">mounted folder</a>.</p>
+<p data-bai-block="19">To open a shell in the session, run this command. You do not have to register a key for it.</p>
+<div data-bai-block="20" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
+<p><a id="use-your-own-ssh-and-scp-commands"></a></p>
+<h3 data-bai-block="21" id="ssh_client_package-use-your-own-ssh-and-scp-commands">Use your own SSH and SCP commands<a class="hash-link" href="#ssh_client_package-use-your-own-ssh-and-scp-commands" aria-label="Direct link to Use your own SSH and SCP commands">#</a></h3>
+<p data-bai-block="22">The private key must belong to the public key you registered in the <a href="./my_account.html#user-ssh-keypair-management">user settings</a>. Register the key before you start the session.</p>
 <ol>
-<li data-bai-block="22"><p>Open a tunnel to the session on port 9922 of your computer, and leave it running:</p>
-<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
+<li data-bai-block="23"><p>Open a tunnel to the session on port 9922 of your computer, and leave it running:</p>
+<div data-bai-block="24" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
 </li>
-<li data-bai-block="24"><p>In another terminal, connect to that port as the user <code>work</code>:</p>
-<div data-bai-block="25" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<li data-bai-block="25"><p>In another terminal, connect to that port as the user <code>work</code>:</p>
+<div data-bai-block="26" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#9ECBFF">  work@127.0.0.1</span></span></code></pre></div>
 </li>
-<li data-bai-block="26"><p>To copy a file into a mounted folder, use <code>scp</code> with the same port:</p>
-<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<li data-bai-block="27"><p>To copy a file into a mounted folder, use <code>scp</code> with the same port. Replace <code>myfolder</code> with the name of your folder:</p>
+<div data-bai-block="28" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span></code></pre></div>
 </li>
-<li data-bai-block="28"><p>When you are done, press <code>Ctrl+C</code> in the first terminal to close the tunnel.</p>
+<li data-bai-block="29"><p>When you are done, press <code>Ctrl+C</code> in the first terminal to close the tunnel.</p>
 </li>
 </ol>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Apps in a Session" />
   <meta name="twitter:description" content="You can open Jupyter, a terminal and other apps of a running session in your browser." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Apps in a Session","inLanguage":"en","description":"You can open Jupyter, a terminal and other apps of a running session in your browser.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Apps in a Session","inLanguage":"en","description":"You can open Jupyter, a terminal and other apps of a running session in your browser.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_apps.html" />
   <link rel="alternate" hreflang="en" href="../en/session_apps.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_apps.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -180,7 +180,7 @@
 <p data-bai-block="13">In a browser, <strong>SSH / SFTP</strong> and <strong>Visual Studio Code (Desktop)</strong> appear only if your administrator turned on <strong>Show TCP apps</strong>. The desktop app always shows them.</p>
 <p><a id="open-app-to-public"></a></p>
 <h3 data-bai-block="14" id="session_apps-let-other-people-open-the-app">Let other people open the app<a class="hash-link" href="#session_apps-let-other-people-open-the-app" aria-label="Direct link to Let other people open the app">#</a></h3>
-<p data-bai-block="15">Normally only you can open the apps of your session.</p>
+<p data-bai-block="15">Normally only you can open the apps of your session. Your administrator decides whether <strong>Open app to public</strong> is shown. The desktop app never shows it.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
@@ -192,12 +192,12 @@
 <ol>
 <li data-bai-block="18">In the app launcher, select <strong>Open app to public</strong>.</li>
 <li data-bai-block="19">Enter the client IP addresses or ranges you want to allow, separated by commas, for example <code>10.0.0.0/24</code>.</li>
-<li data-bai-block="20">Click the app and give its address to the others.</li>
+<li data-bai-block="20">Click the app and give its address to the others. If the app was already open, it now gets a new address; only this one is public.</li>
 </ol>
-<h3 data-bai-block="21" id="session_apps-use-a-port-of-your-choice">Use a port of your choice<a class="hash-link" href="#session_apps-use-a-port-of-your-choice" aria-label="Direct link to Use a port of your choice">#</a></h3>
-<p data-bai-block="22">An app normally gets a random port. To ask for a certain one, select <strong>Try preferred port</strong> and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear <strong>Try preferred port</strong> to get a random one.</p>
-<p data-bai-block="23">The port counts only when the app is opened for the first time. An app that is already open keeps its port.</p>
-<p data-bai-block="24">Your administrator decides whether <strong>Open app to public</strong> and <strong>Try preferred port</strong> are shown. The desktop app never shows <strong>Open app to public</strong>.</p>
+<p data-bai-block="21">To stop sharing, terminate the session. Opening the app again without the option does not close the public address.</p>
+<h3 data-bai-block="22" id="session_apps-use-a-port-of-your-choice">Use a port of your choice<a class="hash-link" href="#session_apps-use-a-port-of-your-choice" aria-label="Direct link to Use a port of your choice">#</a></h3>
+<p data-bai-block="23">An app normally gets a random port. Your administrator decides whether <strong>Try preferred port</strong> is shown. To ask for a certain one, select <strong>Try preferred port</strong> and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear <strong>Try preferred port</strong> to get a random one.</p>
+<p data-bai-block="24">The port counts only when the app is opened for the first time. An app that is already open keeps its port.</p>
 <p><a id="use-jupyter-notebook"></a></p>
 <h2 data-bai-block="25" id="session_apps-write-code-in-jupyter-notebook">Write code in Jupyter Notebook<a class="hash-link" href="#session_apps-write-code-in-jupyter-notebook" aria-label="Direct link to Write code in Jupyter Notebook">#</a></h2>
 <div class="admonition admonition-warning">
@@ -210,72 +210,75 @@
 
 <ol>
 <li data-bai-block="28">In the app launcher, click <strong>Jupyter Notebook</strong>.</li>
-<li data-bai-block="29">In Jupyter, open the <strong>New</strong> menu and select the environment of your session. An empty notebook opens.</li>
-<li data-bai-block="30">Enter your code and run it.</li>
+<li data-bai-block="29">In the file list of Jupyter, open a mounted folder. It has the name of the folder you selected when you started the session.</li>
+<li data-bai-block="30">Open the <strong>New</strong> menu and select the environment of your session. An empty notebook opens.</li>
+<li data-bai-block="31">Enter your code and run it.</li>
 </ol>
 <p><a id="use-web-terminal"></a></p>
-<h2 data-bai-block="31" id="session_apps-use-the-web-terminal">Use the web terminal<a class="hash-link" href="#session_apps-use-the-web-terminal" aria-label="Direct link to Use the web terminal">#</a></h2>
-<p data-bai-block="32">Click <strong>Execute Terminal App</strong> at the top right of the session panel, or <strong>Console</strong> in the app launcher. The terminal and Jupyter work on the same files. To share the terminal or to choose its port, use <strong>Console</strong>.</p>
-<p data-bai-block="33">The terminal runs <a href="https://github.com/tmux/tmux/wiki">tmux</a>, which changes how you copy and scroll.</p>
+<h2 data-bai-block="32" id="session_apps-use-the-web-terminal">Use the web terminal<a class="hash-link" href="#session_apps-use-the-web-terminal" aria-label="Direct link to Use the web terminal">#</a></h2>
+<p data-bai-block="33">Click <strong>Execute Terminal App</strong> at the top right of the session panel, or <strong>Console</strong> in the app launcher. The terminal and Jupyter work on the same files. To share the terminal or to choose its port, use <strong>Console</strong>.</p>
+<p data-bai-block="34">The terminal runs <a href="https://github.com/tmux/tmux/wiki">tmux</a>, which changes how you copy and scroll.</p>
 <p><a id="advanced-web-terminal-usage"></a>
 <a id="copy-terminal-contents"></a></p>
-<h3 data-bai-block="34" id="session_apps-copy-text-from-the-terminal">Copy text from the terminal<a class="hash-link" href="#session_apps-copy-text-from-the-terminal" aria-label="Direct link to Copy text from the terminal">#</a></h3>
-<p data-bai-block="35">tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off its mouse support first:</p>
+<h3 data-bai-block="35" id="session_apps-copy-text-from-the-terminal">Copy text from the terminal<a class="hash-link" href="#session_apps-copy-text-from-the-terminal" aria-label="Direct link to Copy text from the terminal">#</a></h3>
+<p data-bai-block="36">tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off the mouse support of tmux first:</p>
 <ol>
-<li data-bai-block="36">Press <code>Ctrl+B</code>, type <code>:set -g mouse off</code> and press <code>Enter</code>. The text you type appears at the bottom of the screen.</li>
-<li data-bai-block="37">Select the text with the mouse and press <code>Ctrl+C</code>, or <code>Cmd+C</code> on a Mac.</li>
-<li data-bai-block="38">To scroll with the mouse wheel again, press <code>Ctrl+B</code>, type <code>:set -g mouse on</code> and press <code>Enter</code>.</li>
+<li data-bai-block="37">Press <code>Ctrl+B</code>, type <code>:set -g mouse off</code> and press <code>Enter</code>. The text you type appears at the bottom of the screen.</li>
+<li data-bai-block="38">Select the text with the mouse and press <code>Ctrl+C</code>, or <code>Cmd+C</code> on a Mac.</li>
+<li data-bai-block="39">To scroll with the mouse wheel again, press <code>Ctrl+B</code>, type <code>:set -g mouse on</code> and press <code>Enter</code>.</li>
 </ol>
-<p data-bai-block="39">On Windows there is a shorter way. To copy, hold down <code>Shift</code> and drag with the right mouse button. To paste, press <code>Ctrl+Shift+V</code>.</p>
+<p data-bai-block="40">On Windows there is a shorter way. To copy, hold down <code>Shift</code> and drag with the right mouse button. To paste, press <code>Ctrl+Shift+V</code>.</p>
 <p><a id="check-the-terminal-history-using-keyboard"></a></p>
-<h3 data-bai-block="40" id="session_apps-scroll-with-the-keyboard">Scroll with the keyboard<a class="hash-link" href="#session_apps-scroll-with-the-keyboard" aria-label="Direct link to Scroll with the keyboard">#</a></h3>
-<p data-bai-block="41">Press <code>Ctrl+B</code>, then <code>Page Up</code> or <code>Page Down</code>. This also works while mouse support is off. Press <code>q</code> to go back to the prompt.</p>
+<h3 data-bai-block="41" id="session_apps-scroll-with-the-keyboard">Scroll with the keyboard<a class="hash-link" href="#session_apps-scroll-with-the-keyboard" aria-label="Direct link to Scroll with the keyboard">#</a></h3>
+<p data-bai-block="42">Press <code>Ctrl+B</code>, then <code>Page Up</code> or <code>Page Down</code>. This also works while mouse support is off. Press <code>q</code> to go back to the prompt.</p>
 <p><a id="tmux_guide"></a></p>
-<h3 data-bai-block="42" id="session_apps-work-in-several-shells">Work in several shells<a class="hash-link" href="#session_apps-work-in-several-shells" aria-label="Direct link to Work in several shells">#</a></h3>
-<p data-bai-block="43">One terminal can hold several shells. A shell you do not see keeps running.</p>
+<h3 data-bai-block="43" id="session_apps-work-in-several-shells">Work in several shells<a class="hash-link" href="#session_apps-work-in-several-shells" aria-label="Direct link to Work in several shells">#</a></h3>
+<p data-bai-block="44">One terminal can hold several shells. A shell you do not see keeps running.</p>
 <table>
 <thead>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <th>Keys</th>
 <th>What they do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="45">
+<tbody><tr data-bai-block="46">
 <td><code>Ctrl+B</code>, then <code>c</code></td>
 <td>Open a new shell</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><code>Ctrl+B</code>, then <code>w</code></td>
 <td>List the shells. Choose one with the arrow keys and press <code>Enter</code>.</td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="48">
 <td><code>Ctrl+B</code>, then <code>x</code>, then <code>y</code></td>
 <td>Close the shell. Typing <code>exit</code> does the same.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>Figure 11.2</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>Figure 11.2</figcaption></figure>
 </p>
-<p data-bai-block="49">If you set another prefix key in <code>.tmux.conf</code>, press that key instead of <code>Ctrl+B</code>.</p>
+<p data-bai-block="50">If you set another prefix key in <code>.tmux.conf</code>, press that key instead of <code>Ctrl+B</code>.</p>
 <p><a id="integration-examples"></a>
 <a id="using-mlflow"></a></p>
-<h2 data-bai-block="50" id="session_apps-track-experiments-with-mlflow">Track experiments with MLFlow<a class="hash-link" href="#session_apps-track-experiments-with-mlflow" aria-label="Direct link to Track experiments with MLFlow">#</a></h2>
-<p data-bai-block="51">If the environment of your session contains MLFlow, you can compare the parameters and results of your training runs in <strong>MLFlow UI</strong>.</p>
+<h2 data-bai-block="51" id="session_apps-track-experiments-with-mlflow">Track experiments with MLFlow<a class="hash-link" href="#session_apps-track-experiments-with-mlflow" aria-label="Direct link to Track experiments with MLFlow">#</a></h2>
+<p data-bai-block="52">If the app launcher of your session lists <strong>MLFlow UI</strong>, you can compare the parameters and results of your training runs in it. If not, start a session with another environment.</p>
 <ol>
-<li data-bai-block="52"><p>Open the terminal and start the MLFlow server:</p>
-<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
+<li data-bai-block="53"><p>Open the terminal and start the MLFlow server in a mounted folder, so that the records are kept when the session ends:</p>
+<div data-bai-block="54" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> "/home/work/&#x3C;folder name>"</span></span>
+<span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
 </li>
-<li data-bai-block="54"><p>In the app launcher, click <strong>MLFlow UI</strong>, then <strong>I checked and I&#39;ll start</strong>. The page of MLFlow opens in a new tab. If you see an error page, the MLFlow server is not running.</p>
+<li data-bai-block="55"><p>In the app launcher, click <strong>MLFlow UI</strong>, then <strong>I checked and I&#39;ll start</strong>. The page of MLFlow opens in a new tab. If you see an error page, the MLFlow server is not running.</p>
 </li>
-<li data-bai-block="55"><p>Open a second shell with <code>Ctrl+B</code>, then <code>c</code>, and run the training example of MLFlow:</p>
-<div data-bai-block="56" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
+<li data-bai-block="56"><p>Open a second shell with <code>Ctrl+B</code>, then <code>c</code>, and run the training example of MLFlow in the same folder:</p>
+<div data-bai-block="57" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> "/home/work/&#x3C;folder name>"</span></span>
+<span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
 <span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span></span></code></pre></div>
 </li>
-<li data-bai-block="57"><p>Run it again with other parameters:</p>
-<div data-bai-block="58" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
+<li data-bai-block="58"><p>Run it again with other parameters:</p>
+<div data-bai-block="59" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="59">Each run is a new row in <strong>MLFlow UI</strong>. Select several rows to compare them.</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>Figure 11.3</figcaption></figure>
+<p data-bai-block="60">Each run is a new row in <strong>MLFlow UI</strong>. Select several rows to compare them.</p>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>Figure 11.3</figcaption></figure>
 </p>
 
 </section>

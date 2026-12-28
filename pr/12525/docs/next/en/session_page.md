@@ -18,7 +18,7 @@ The page lists only your own sessions in the project selected in the top bar, wh
 
 The panel at the top shows the CPU, memory and AI accelerators in use. To choose what it counts, click the gear icon on the panel and select a view:
 
-- **My Total Resource Usage**: what you use in all projects together. Hover over the bar below a number to see your limit. If a domain, a project and a keypair limit all apply, the strictest one counts, so the limit can differ from project to project.
+- **My Total Resource Usage**: what you use in all projects together. Hover over the bar below a number to see your limit. If limits for the domain, the project and your access key (keypair) all apply, the strictest one counts, so the limit can differ from project to project. To get more, ask your administrator.
 - **My Resources in Resource Group**: what you use in one resource group of the selected project.
 - **Total Resources in Resource Group**: what everyone uses in that group. Your administrator decides whether you see it.
 
@@ -69,11 +69,11 @@ The grid draws at most 100 sessions. In **Resource** mode it leaves out sessions
 
 ## See the details of a session
 
-Click a session name. The panel shows the environment, the mounted folders, the allocated resources and their usage, and the containers under **Kernels**.
+Click a session name. The session detail panel shows the environment, the mounted folders, the allocated resources and their usage, and the containers under **Kernels**.
 
 ![=799px](images/session_detail.webp)
 
-The buttons at the top right [open apps](session_apps.md#use_session), show the logs and terminate the session. While an [idleness check](session_idle_checks.md#idleness-checks) applies to a running session, **Reclamation Status** tells you when the check will end it. A warning appears if the session got fewer resources than you requested.
+The buttons at the top right [open apps](session_apps.md#use_session), show the logs and terminate the session. While an [idleness check](session_idle_checks.md#idleness-checks) applies to a running session, **Reclamation Status** shows the time left, or how close the session is to the threshold. A warning appears if the session got fewer resources than you requested.
 
 <a id="session-scheduling-history"></a>
 
@@ -83,7 +83,9 @@ A session that stays in **PENDING** or fails to start leaves the reason in its s
 
 1. Click the clock icon next to the session status. **Session Scheduling History** opens.
 2. Look at the top row, which is the latest step. **Phase** and **Message** say what the scheduler tried and what stopped it.
-3. If the row has an arrow at its left, click it. The sub-steps show the exact one that failed, with its **Error Code**.
+3. If the row has an arrow at its left, click it. The sub-steps show which one failed, with its **Error Code**.
+
+If resources are short, wait, or start a session with fewer. If you do not understand a message, send it to your administrator.
 
 ![](images/session_scheduling_history_modal.webp)
 
@@ -104,7 +106,7 @@ A session that stays in **PENDING** or fails to start leaves the reason in its s
 When a job with a higher priority needs resources, the scheduler can take them from a running session. You then see these statuses on the sessions involved:
 
 - **RESERVED**: this session has the higher priority. It has reserved resources and waits until the other sessions release them.
-- **PREEMPTED**: the session was chosen to give up its resources. Depending on the server settings, it is then terminated or put back in the queue.
+- **PREEMPTED**: the session was chosen to give up its resources. Depending on the server settings, it is then terminated or put back in the queue. Either way your running work stops, and files outside a mounted folder are lost.
 - **RESCHEDULING**: the session gave up its resources and is back in the queue. It is scheduled again automatically.
 
 These sessions are listed under **Running**. Hover over the status to read the reason.
@@ -130,7 +132,7 @@ You need read permission for the session to see these records. By default you ha
 
 You can search in the log and download it as a text file. The log refreshes every 10 seconds until you choose another interval. To go straight to the log of one container, click the log icon beside its hostname under **Kernels**.
 
-There is no log until the resources of the session are allocated and its containers start. To see why it does not start, read its [scheduling history](#session-scheduling-history).
+There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. To see why a session does not start, read its [scheduling history](#session-scheduling-history).
 
 <a id="rename-running-session"></a>
 
@@ -158,13 +160,11 @@ Files outside mounted folders are deleted when the session ends. Move what you w
 
 ### Force a stuck session to end
 
-Do this only when the status of a session has not changed for an unusually long time.
+Do this only when the status of a session has not changed for an unusually long time. For a session in **PENDING**, which only waits for resources, the normal **Terminate** is enough. A session in **ERROR** has already ended and cannot be force-terminated.
 
 :::warning
-The session is ended without waiting for its containers, which can stay on the agent. An administrator may have to remove them by hand.
+The session is ended without waiting for its containers, which can stay on the agent, the server that ran them. Tell your administrator, who may have to remove them by hand.
 :::
 
 1. Select the session in the list and click the power icon above it. If the session is stuck in **TERMINATING**, the button in its detail panel is disabled.
 2. In the dialog, select the **Force Terminate** checkbox and click **Force Terminate**.
-
-This does not work for a session in **ERROR**.

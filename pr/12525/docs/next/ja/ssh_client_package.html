@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="クライアントパッケージでSSH接続" />
   <meta name="twitter:description" content="サーバーなど、ブラウザのないコンピューターからは、Backend.AIのコマンドラインクライアントでセッションに接続できます。ブラウザを使える場合は、SSH / SFTPアプリのほうが簡単です。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クライアントパッケージでSSH接続","inLanguage":"ja","description":"サーバーなど、ブラウザのないコンピューターからは、Backend.AIのコマンドラインクライアントでセッションに接続できます。ブラウザを使える場合は、SSH / SFTPアプリのほうが簡単です。","dateModified":"2026-12-28T16:07:44.000Z","url":"https://webui.docs.backend.ai/next/ja/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クライアントパッケージでSSH接続","inLanguage":"ja","description":"サーバーなど、ブラウザのないコンピューターからは、Backend.AIのコマンドラインクライアントでセッションに接続できます。ブラウザを使える場合は、SSH / SFTPアプリのほうが簡単です。","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/ja/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -199,6 +199,7 @@
 <p data-bai-block="17">実行中のセッションの名前が必要です。ここの例では<code>my-session</code>とします。コピーしたファイルを残すには、<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>のあるセッションを使います。</p>
 <p data-bai-block="18">セッションでシェルを開くには、次のコマンドを実行します。</p>
 <div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
+<p><a id="use-your-own-ssh-and-scp-commands"></a></p>
 <h3 data-bai-block="20" id="ssh_client_package-自分のsshコマンドとscpコマンドを使う">自分のSSHコマンドとSCPコマンドを使う<a class="hash-link" href="#ssh_client_package-自分のsshコマンドとscpコマンドを使う" aria-label="Direct link to 自分のSSHコマンドとSCPコマンドを使う">#</a></h3>
 <p data-bai-block="21">秘密鍵は、<a href="./my_account.html#user-ssh-keypair-management">ユーザー設定</a>に登録した公開鍵と対になるものを使います。鍵は、セッションを開始する前に登録します。</p>
 <ol>

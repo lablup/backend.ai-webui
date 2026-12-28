@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Start a New Session" />
   <meta name="twitter:description" content="A compute session is a container that runs your code with the CPU, memory and accelerators you choose." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -259,7 +259,7 @@
 <p data-bai-block="44">Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.</p>
 <p data-bai-block="45">If you ask for more than what is free now, the session waits as <strong>PENDING</strong>.</p>
 <h3 data-bai-block="46" id="sessions_all-select-an-agent">Select an agent<a class="hash-link" href="#sessions_all-select-an-agent" aria-label="Direct link to Select an agent">#</a></h3>
-<p data-bai-block="47">By default the scheduler chooses the server. If your administrator shows <strong>Select Agent</strong>, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.</p>
+<p data-bai-block="47">By default the scheduler chooses the agent, the server that runs the session. If your administrator shows <strong>Select Agent</strong>, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.</p>
 <p data-bai-block="48">Selecting an agent is supported only for sessions with a single container.</p>
 <h3 data-bai-block="49" id="sessions_all-use-several-containers">Use several containers<a class="hash-link" href="#sessions_all-use-several-containers" aria-label="Direct link to Use several containers">#</a></h3>
 <p data-bai-block="50">To run one session on several containers, select <strong>Multi Node</strong> or <strong>Single Node</strong> in <strong>Cluster Mode</strong> and set the number of nodes or containers below it. Each container gets the resources you set above. With two or more, accelerators can be set only in whole numbers. <a href="./cluster_session.html#backendai-cluster-compute-session">Cluster sessions</a> explains which mode to choose.</p>
@@ -288,7 +288,7 @@
 </ol>
 <p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>Figure 9.8</figcaption></figure>
 </p>
-<p data-bai-block="66">Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.</p>
+<p data-bai-block="66">Each folder, including the auto-mounted ones, needs its own container path. The launcher shows an error until you change one of them.</p>
 <p data-bai-block="67">In the list, <strong>Invited</strong> marks a folder that was shared with you and belongs to neither the current project nor <strong>My Project</strong>. To look into a folder you selected, or to upload files to it, click its name. The <a href="./vfolder.html#explore-folder">folder explorer</a> opens.</p>
 <p data-bai-block="68">Folders with an <a href="./mount_vfolder.html#automount-folder">auto-mount setting</a> are mounted without being selected. They are listed under <strong>Automount Folders</strong>.</p>
 <p data-bai-block="69">If a folder can no longer be mounted, for example because its sharing has ended, it is removed from the selection and you are notified.</p>
@@ -297,13 +297,13 @@
 <h2 data-bai-block="70" id="sessions_all-network">Network<a class="hash-link" href="#sessions_all-network" aria-label="Direct link to Network">#</a></h2>
 <p data-bai-block="71">To reach a server that you run inside the session, enter its port in <strong>Preopen Ports</strong>. You cannot add a port after the session has started.</p>
 <ul>
-<li data-bai-block="72">Enter ports from 1024 to 65535, or a range such as <code>8000:8005</code>. Press <code>Enter</code>, a comma or a space after each one.</li>
+<li data-bai-block="72">Enter ports from 1024 to 65535, or a range such as <code>8000:8005</code>. Press <code>Enter</code>, or type a comma or a space, after each one.</li>
 <li data-bai-block="73">The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.</li>
 <li data-bai-block="74">Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.</li>
 </ul>
 <p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>Figure 9.9</figcaption></figure>
 </p>
-<p data-bai-block="76">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. It opens an empty page until your server listens on that port.</p>
+<p data-bai-block="76">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. A port opens an empty page until your server listens on it.</p>
 <p><a id="confirm-and-launch"></a></p>
 <h2 data-bai-block="77" id="sessions_all-confirm-and-launch">Confirm and Launch<a class="hash-link" href="#sessions_all-confirm-and-launch" aria-label="Direct link to Confirm and Launch">#</a></h2>
 <p data-bai-block="78">If a card reports an error, click <strong>Edit</strong> on it. <strong>Launch</strong> stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.</p>

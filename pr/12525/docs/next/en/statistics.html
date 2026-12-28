@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Statistics" />
   <meta name="twitter:description" content="You can see how many resources your sessions were given and how much of them they used." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Statistics","inLanguage":"en","description":"You can see how many resources your sessions were given and how much of them they used.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/statistics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Statistics","inLanguage":"en","description":"You can see how many resources your sessions were given and how much of them they used.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/statistics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/statistics.html" />
   <link rel="alternate" hreflang="en" href="../en/statistics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/statistics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -159,20 +159,20 @@
 </nav>
     <section class="chapter" id="chapter-statistics">
 <h1 data-bai-block="0" id="statistics-statistics">Statistics<a class="hash-link" href="#statistics-statistics" aria-label="Direct link to Statistics">#</a></h1>
-<p data-bai-block="1">You can see how many resources your sessions were given and how much of them they used. If they use much less than they get, you can start the next ones with less.</p>
+<p data-bai-block="1">You can see how many resources your sessions were given and how much of them they used. If they use much less than they get, you can start the next ones with less. Go by the highest use, not the average.</p>
 <p><a id="allocation-history"></a></p>
 <h2 data-bai-block="2" id="statistics-see-what-your-sessions-were-given">See what your sessions were given<a class="hash-link" href="#statistics-see-what-your-sessions-were-given" aria-label="Direct link to See what your sessions were given">#</a></h2>
 <p data-bai-block="3"><strong>Allocation History</strong> shows the number of sessions and the CPU cores, memory and GPUs allocated to them. In <strong>Period</strong>, select <strong>1 Day</strong> or <strong>1 Week</strong>.</p>
 <p><figure data-bai-block="4" class="doc-figure"><img src="./images/usage_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 20.1</figcaption></figure>
 </p>
-<p data-bai-block="5">Only finished sessions are counted. With <a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">fractional GPUs</a>, the GPU number can differ from the number of physical GPUs.</p>
+<p data-bai-block="5">Each point is the total of the sessions that ran at that time. Only finished sessions are counted. With <a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">fractional GPUs</a>, the GPU number can differ from the number of physical GPUs.</p>
 <p><a id="user-session-history"></a></p>
 <h2 data-bai-block="6" id="statistics-see-what-your-sessions-used">See what your sessions used<a class="hash-link" href="#statistics-see-what-your-sessions-used" aria-label="Direct link to See what your sessions used">#</a></h2>
-<p data-bai-block="7"><strong>User Session History</strong> compares, for each resource, what the sessions had with what they used:</p>
+<p data-bai-block="7"><strong>User Session History</strong> compares, for each resource, what all your sessions together had with what they used. For one session, see its <a href="./session_page.html#session-detail-panel">details</a>.</p>
 <ul>
 <li data-bai-block="8"><strong>capacity</strong>: the amount allocated.</li>
 <li data-bai-block="9"><strong>used</strong>: the amount used.</li>
-<li data-bai-block="10"><strong>Avg Used</strong>, the red dashed line: the average use over the period. This line is not correct in <strong>CPU Util</strong>.</li>
+<li data-bai-block="10"><strong>Avg Used</strong>, the red dashed line: the average use over the period. This line is not correct in <strong>CPU Util</strong>; look at the graph there.</li>
 </ul>
 <p data-bai-block="11">At first you see today only. Select other dates at the upper left. If data is missing in a period of more than 30 days, select a shorter one: days with little use can be left out.</p>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/user_session_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 20.2</figcaption></figure>
