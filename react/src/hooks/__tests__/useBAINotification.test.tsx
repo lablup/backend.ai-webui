@@ -38,6 +38,9 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../components/BAINodeNotificationItem', () => ({
   default: () => <div>node-item</div>,
 }));
+vi.mock('../../components/BAIMultiStepNotificationItem', () => ({
+  default: () => <div>multistep-item</div>,
+}));
 
 const Effects: React.FC = () => {
   useBAINotificationEffect();

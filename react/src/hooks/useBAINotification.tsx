@@ -16,6 +16,7 @@ import * as _ from 'lodash-es';
 import React, {
   Key,
   ReactNode,
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -23,6 +24,11 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { To, createPath } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
+
+// Only multi-step background tasks use it, so it loads with the first one.
+const BAIMultiStepNotificationItem = React.lazy(
+  () => import('../components/BAIMultiStepNotificationItem'),
+);
 
 /**
  * Keys that have already been announced. Its only remaining job is the
@@ -101,6 +107,18 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
   onRetry?: (() => void) | null;
   skipDesktopNotification?: boolean;
   extraData: any;
+  multiStep?: {
+    currentStep: number;
+    totalSteps: number;
+    steps: Array<{
+      label: string;
+      status:
+        'idle' | 'pending' | 'resolved' | 'rejected' | 'warned' | 'cancelled';
+      progress?: number;
+    }>;
+    overallStatus:
+      'idle' | 'running' | 'completed' | 'failed' | 'warned' | 'cancelled';
+  };
 }
 
 interface NotificationOptions {
@@ -197,19 +215,29 @@ export const BAINotificationStackHost: React.FC = () => {
         : t('notification.SeeDetail')),
     cancelText: t('button.Cancel'),
     retryText: t('button.Retry'),
-    // `nodeFrgmt` renders a complete notice of its own (folder / session link,
-    // status tag), so it takes the body outright.
+    // `nodeFrgmt` and `multiStep` render a complete notice of their own (folder /
+    // session link, status tag, step list), so they take the body outright.
     renderContent: (notification) =>
       notification.nodeFrgmt ? (
         <BAINodeNotificationItem
           notification={notification}
           nodeFrgmt={notification.nodeFrgmt}
         />
+      ) : notification.multiStep ? (
+        <Suspense fallback={null}>
+          <BAIMultiStepNotificationItem
+            notification={notification}
+            onRetry={notification.onRetry ?? undefined}
+            onCancel={notification.onCancel ?? undefined}
+          />
+        </Suspense>
       ) : null,
-    // Only the general notice needs the disclosure wired here — the renderer
-    // above draws its own `extraDescription`.
+    // Only the general notice needs the disclosure wired here — the two
+    // renderers above draw their own `extraDescription`.
     renderExtra: (notification) =>
-      notification.nodeFrgmt ? null : notification.extraDescription,
+      notification.nodeFrgmt || notification.multiStep
+        ? null
+        : notification.extraDescription,
   });
 
   return (
