@@ -260,7 +260,7 @@ If a session cannot be started, the scheduler tries again. After the number of t
 
 1. Next to **Scheduler**, click **Config**.
 2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
-3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only 0 and **Unset** are accepted.
+3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only **Unset** can be saved.
 4. Click **Save**.
 
 ![=360px](images/system_setting_dialog_scheduler_settings.webp)
@@ -276,7 +276,7 @@ Users can log in through an identity provider such as Keycloak, Microsoft Entra 
 3. In **Discovery URL (well-known)**, enter the complete discovery address of your provider, for example `https://<provider>/.well-known/openid-configuration`. Without it, fill in the issuer and the endpoints below.
 4. Enter the **Client ID** and choose the **Client Authentication**: a client secret, or a private key with its certificate.
 5. In **WebUI Address**, enter the address users return to after they log in.
-6. In **Allowed Redirect Hosts**, list the hosts users may return to besides the one in **WebUI Address**. Register `/func/openid/redirect` on each of these hosts at your provider too. If the field is empty, any host is accepted.
+6. In **Allowed Redirect Hosts**, list the hosts users may return to besides the one in **WebUI Address**. Register `/func/openid/redirect` on each of these hosts at your provider too. If the field is empty, any host is accepted. To accept only the host in **WebUI Address**, enter that host here.
 7. Enter a **Token Signing Secret**: a long random text that you make up. It signs the token the manager issues after the login.
 8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.
 9. Click **Save**.

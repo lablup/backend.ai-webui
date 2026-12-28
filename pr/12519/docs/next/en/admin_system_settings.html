@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T16:54:06.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c357213)">v26.11.0-alpha.0 (c357213)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -737,7 +737,7 @@
 <ol>
 <li data-bai-block="134">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
 <li data-bai-block="135">Select the scheduler whose retries you want to set: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>. This does not change which scheduler a resource group uses.</li>
-<li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only 0 and <strong>Unset</strong> are accepted.</li>
+<li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only <strong>Unset</strong> can be saved.</li>
 <li data-bai-block="137">Click <strong>Save</strong>.</li>
 </ol>
 <p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 54.5</figcaption></figure>
@@ -751,7 +751,7 @@
 <li data-bai-block="143">In <strong>Discovery URL (well-known)</strong>, enter the complete discovery address of your provider, for example <code>https://&lt;provider&gt;/.well-known/openid-configuration</code>. Without it, fill in the issuer and the endpoints below.</li>
 <li data-bai-block="144">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
 <li data-bai-block="145">In <strong>WebUI Address</strong>, enter the address users return to after they log in.</li>
-<li data-bai-block="146">In <strong>Allowed Redirect Hosts</strong>, list the hosts users may return to besides the one in <strong>WebUI Address</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. If the field is empty, any host is accepted.</li>
+<li data-bai-block="146">In <strong>Allowed Redirect Hosts</strong>, list the hosts users may return to besides the one in <strong>WebUI Address</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. If the field is empty, any host is accepted. To accept only the host in <strong>WebUI Address</strong>, enter that host here.</li>
 <li data-bai-block="147">Enter a <strong>Token Signing Secret</strong>: a long random text that you make up. It signs the token the manager issues after the login.</li>
 <li data-bai-block="148">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.</li>
 <li data-bai-block="149">Click <strong>Save</strong>.</li>

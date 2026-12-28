@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T16:54:06.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c357213)">v26.11.0-alpha.0 (c357213)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -578,7 +578,7 @@
 </tr>
 <tr data-bai-block="87">
 <td><strong>URL ดาวน์โหลดแอปเดสก์ท็อป</strong></td>
-<td>ที่อยู่ของไฟล์แอปเดสก์ท็อป</td>
+<td>ที่อยู่หลักที่เก็บไฟล์แอปเดสก์ท็อป (ไม่ใช่ลิงก์ของไฟล์เดียว)</td>
 <td>URL</td>
 <td>รีลีสของ WebUI บน GitHub</td>
 </tr>
@@ -590,7 +590,7 @@
 </tr>
 <tr data-bai-block="89">
 <td><strong>URL ดาวน์โหลด CLI</strong></td>
-<td>ที่อยู่ของไฟล์ไคลเอนต์บรรทัดคำสั่ง</td>
+<td>ที่อยู่หลักที่เก็บไฟล์ไคลเอนต์บรรทัดคำสั่ง (ไม่ใช่ลิงก์ของไฟล์เดียว)</td>
 <td>URL</td>
 <td>รีลีสล่าสุดของ Backend.AI บน GitHub</td>
 </tr>
@@ -737,7 +737,7 @@
 <ol>
 <li data-bai-block="134">ข้าง <strong>ตัวจัดกำหนดการ</strong> คลิก <strong>กำหนดค่า</strong></li>
 <li data-bai-block="135">เลือกตัวจัดกำหนดการที่ต้องการกำหนดจำนวนครั้ง: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong> การเลือกนี้ไม่เปลี่ยนตัวจัดกำหนดการที่กลุ่มทรัพยากรใช้อยู่</li>
-<li data-bai-block="136">ใน <strong>จำนวนครั้งที่ลองสร้างเซสชันใหม่</strong> ป้อนตัวเลข หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อลบค่าออก สำหรับตัวจัดกำหนดการอื่นนอกจาก <strong>FIFO</strong> ใช้ได้เฉพาะ 0 และ <strong>ทำให้ไม่ได้</strong></li>
+<li data-bai-block="136">ใน <strong>จำนวนครั้งที่ลองสร้างเซสชันใหม่</strong> ป้อนตัวเลข หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อลบค่าออก สำหรับตัวจัดกำหนดการอื่นนอกจาก <strong>FIFO</strong> บันทึกได้เฉพาะ <strong>ทำให้ไม่ได้</strong></li>
 <li data-bai-block="137">คลิก <strong>บันทึก</strong></li>
 </ol>
 <p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="752" /><figcaption>รูปที่ 54.5</figcaption></figure>
@@ -751,7 +751,7 @@
 <li data-bai-block="143">ใน <strong>Discovery URL (well-known)</strong> ป้อนที่อยู่ discovery แบบเต็มของผู้ให้บริการ เช่น <code>https://&lt;ผู้ให้บริการ&gt;/.well-known/openid-configuration</code> หากไม่มี ให้กรอกผู้ออก (issuer) และเอนด์พอยต์ที่อยู่ด้านล่าง</li>
 <li data-bai-block="144">ป้อน <strong>Client ID</strong> แล้วเลือก <strong>การยืนยันตัวตนไคลเอนต์</strong> เป็น client secret หรือ private key พร้อมใบรับรอง</li>
 <li data-bai-block="145">ใน <strong>ที่อยู่ WebUI</strong> ป้อนที่อยู่ที่ผู้ใช้จะกลับมาหลังเข้าสู่ระบบ</li>
-<li data-bai-block="146">ใน <strong>โฮสต์ที่อนุญาตให้เปลี่ยนเส้นทาง</strong> ระบุโฮสต์ที่ผู้ใช้กลับไปได้นอกเหนือจากโฮสต์ใน <strong>ที่อยู่ WebUI</strong> ให้ลงทะเบียน <code>/func/openid/redirect</code> ของแต่ละโฮสต์กับผู้ให้บริการด้วย หากเว้นว่าง ระบบจะยอมรับทุกโฮสต์</li>
+<li data-bai-block="146">ใน <strong>โฮสต์ที่อนุญาตให้เปลี่ยนเส้นทาง</strong> ระบุโฮสต์ที่ผู้ใช้กลับไปได้นอกเหนือจากโฮสต์ใน <strong>ที่อยู่ WebUI</strong> ให้ลงทะเบียน <code>/func/openid/redirect</code> ของแต่ละโฮสต์กับผู้ให้บริการด้วย หากเว้นว่าง ระบบจะยอมรับทุกโฮสต์ หากต้องการยอมรับเฉพาะโฮสต์ใน <strong>ที่อยู่ WebUI</strong> ให้ป้อนโฮสต์นั้นที่นี่</li>
 <li data-bai-block="147">ป้อน <strong>Secret สำหรับลงนามโทเค็น</strong> ซึ่งเป็นข้อความสุ่มที่ยาวและคุณตั้งขึ้นเอง ใช้ลงนามโทเค็นที่ manager ออกให้หลังเข้าสู่ระบบ</li>
 <li data-bai-block="148">ใน <strong>การแมปกลุ่มของผู้ให้บริการ</strong> กำหนดโดเมนและโปรเจกต์ของกลุ่มผู้ให้บริการแต่ละกลุ่ม ระบบจะใช้แถวแรกที่ตรงกับผู้ใช้ ผู้ใช้ที่ไม่อยู่ในกลุ่มใดเลยจะเข้าสู่ระบบด้วย OpenID Connect ไม่ได้</li>
 <li data-bai-block="149">คลิก <strong>บันทึก</strong></li>
