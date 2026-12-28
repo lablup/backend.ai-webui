@@ -1,242 +1,242 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/quickstart.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/quickstart.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/overview.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/overview.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/installation.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/installation.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/login.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/login.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/header.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/header.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/dashboard.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/dashboard.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/my_account.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/my_account.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/user_settings.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/user_settings.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/sessions_all.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/sessions_all.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/session_page.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/session_page.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/session_apps.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/session_apps.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/sftp_to_container.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/sftp_to_container.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/ssh_client_package.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/cluster_session.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/session_idle_checks.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/my_environments.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/start_from_url.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/resource_sharing.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/agent_summary.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/statistics.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/vfolder.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/mount_vfolder.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/folder_transfer.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/share_vfolder.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/model_store.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/deployment.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/deployment_settings.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/ssh_client_package.html</loc>
     <lastmod>2026-12-28T15:38:38.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/deployment_files.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/cluster_session.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/session_idle_checks.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/deployment_manage.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/my_environments.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/deployment_access.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/start_from_url.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/chat.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/ai_agents.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/project_admin.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_menu.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_users.html</loc>
-    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_credentials.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/resource_sharing.html</loc>
     <lastmod>2026-12-28T15:38:38.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_projects.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/agent_summary.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/statistics.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/vfolder.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_sessions.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/mount_vfolder.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_deployments.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/folder_transfer.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_model_store.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/share_vfolder.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_deployment_presets.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/model_store.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_runtime_parameters.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/deployment.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_prometheus_presets.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/deployment_settings.html</loc>
+    <lastmod>2026-12-28T15:38:38.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/deployment_files.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_environments.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/deployment_manage.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_reservoir.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/deployment_access.html</loc>
+    <lastmod>2026-12-28T15:38:38.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_scheduler.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/chat.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/ai_agents.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/project_admin.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_menu.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_resource_policies.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/admin_users.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_resources.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/admin_credentials.html</loc>
+    <lastmod>2026-12-28T15:38:38.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_projects.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_storage.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/admin_sessions.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_maintenance.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_diagnostics.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/rbac_management.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_branding.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/admin_system_settings.html</loc>
-    <lastmod>2026-12-28T15:53:08.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/trouble_shooting.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://webui.docs.backend.ai/next/ko/appendix.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/admin_deployments.html</loc>
     <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/license_agreement.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/admin_model_store.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/disclaimer.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/admin_deployment_presets.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/references.html</loc>
-    <lastmod>2026-12-28T02:27:38.000Z</lastmod>
+    <loc>https://webui.docs.backend.ai/next/th/admin_runtime_parameters.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
   </url>
   <url>
-    <loc>https://webui.docs.backend.ai/next/ko/index.html</loc>
+    <loc>https://webui.docs.backend.ai/next/th/admin_prometheus_presets.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_environments.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_reservoir.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_scheduler.html</loc>
+    <lastmod>2026-12-28T15:57:59.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_resource_policies.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_resources.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_storage.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_maintenance.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_diagnostics.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/rbac_management.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_branding.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/admin_system_settings.html</loc>
+    <lastmod>2026-12-28T15:59:37.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/trouble_shooting.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/appendix.html</loc>
+    <lastmod>2026-12-28T15:37:14.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/license_agreement.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/disclaimer.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/references.html</loc>
+    <lastmod>2026-12-28T02:30:56.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://webui.docs.backend.ai/next/th/index.html</loc>
   </url>
 </urlset>

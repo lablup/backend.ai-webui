@@ -156,6 +156,8 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `Fair Share`�
 
 행을 선택하면 동일한 일괄 작업(사용량 확인 및 일괄 수정)을 사용할 수 있습니다.
 
+<a id="editing-fair-share-weights"></a>
+
 ## Fair Share 가중치 편집
 
 도메인, 프로젝트 또는 사용자의 Fair Share 가중치를 수정하려면 해당 행의 첫 번째 컬럼(**이름**,

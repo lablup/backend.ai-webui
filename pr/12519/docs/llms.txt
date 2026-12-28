@@ -1,7 +1,7 @@
 # Backend.AI WebUI User Guide
 
-> Backend.AI WebUI로 연산 세션을 실행하고, 스토리지 폴더를 관리하고, Backend.AI 클러스터를 운영하는 방법을 설명합니다.
+> วิธีใช้ Backend.AI WebUI เพื่อรันเซสชันการคำนวณ จัดการโฟลเดอร์จัดเก็บ และดูแลระบบคลัสเตอร์ Backend.AI
 
 ## 26.10
 
-- [한국어](26.10/ko/llms.txt)
+- [ภาษาไทย](26.10/th/llms.txt)
