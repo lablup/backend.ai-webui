@@ -469,7 +469,8 @@
       "preferred": {
         "en": "Deployment",
         "ko": "배포",
-        "ja": "モデルサービス"
+        "ja": "デプロイ",
+        "th": "การปรับใช้"
       },
       "description": "Sidebar menu item. Documentation section: deployment/deployment.md"
     },

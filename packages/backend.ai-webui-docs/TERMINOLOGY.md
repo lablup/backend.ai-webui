@@ -78,7 +78,7 @@ The tables below list the approved term for each concept, per language, grouped 
 | Concept | EN | KO | JA | TH | Description |
 |---|---|---|---|---|---|
 | nav-data | Data | 데이터 | データ | — | Sidebar menu item. Documentation section: vfolder/vfolder.md |
-| nav-deployment | Deployment | 배포 | モデルサービス | — | Sidebar menu item. Documentation section: deployment/deployment.md |
+| nav-deployment | Deployment | 배포 | デプロイ | การปรับใช้ | Sidebar menu item. Documentation section: deployment/deployment.md |
 | nav-rbac-management | RBAC Management | RBAC 관리 | RBAC管理 | — | Sidebar menu item. Documentation section: rbac_management/rbac_management.md |
 | nav-sessions | Sessions | 세션 | セッション | — | Sidebar menu item. Documentation section: session_page/session_page.md |
 | nav-statistics | Statistics | 통계 | 統計 | — | Sidebar menu item. Documentation section: statistics/statistics.md |
