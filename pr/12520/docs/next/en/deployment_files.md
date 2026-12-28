@@ -1,0 +1,180 @@
+---
+navTitle: Deployment Configuration Files
+---
+
+<a id="custom-runtime-config-files"></a>
+
+# Deployment configuration files
+
+You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in. Both files are optional.
+
+| File | What it says |
+|---|---|
+| `model-definition.yaml` | How your server is started and checked: command, port, health check |
+| `deployment-config.yaml` | What it runs on: image, resources, environment variables |
+
+Only runtimes that read files from the model folder use them, such as **Custom**. vLLM and SGLang ignore both.
+
+<a id="model-definition-guide"></a>
+
+## Write a model definition file
+
+This example starts a small web server and checks it every 10 seconds:
+
+```yaml
+models:
+  - name: "simple-http-server"
+    model_path: "/models"
+    service:
+      start_command:
+        - python
+        - -m
+        - http.server
+        - --directory
+        - /home/work
+        - "8000"
+      port: 8000
+      health_check:
+        path: /
+        interval: 10.0
+        max_retries: 10
+        max_wait_time: 15.0
+        expected_status_code: 200
+        initial_delay: 60.0
+```
+
+1. Save your version as `model-definition.yaml`. The name `model-definition.yml` works too.
+2. [Upload it](#uploading-model-definition-file-to-model-type-folder) to the top level of the model folder.
+3. [Add a revision](deployment.md#add-revision) with the **Custom** runtime, and leave **Command** and **Port** empty.
+
+For a file with another name or in another place, enter its path in [Model Definition File Path](deployment_settings.md#advanced-settings).
+
+<a id="model-definition-fields"></a>
+
+### Fields
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The name of the model |
+| `model_path` | yes | Where the model is in the replica |
+| `service` | to serve the model | Holds the fields below |
+| `service.start_command` | yes | The command that starts your server. As text, it runs through a shell. As a list, it runs without one. |
+| `service.shell` | no | The shell for a command written as text, `/bin/bash` if you leave it out |
+| `service.port` | yes | The port your server listens on |
+| `service.pre_start_actions` | no | [Actions](#prestart-actions) that run before the server starts, one after another |
+| `service.health_check` | no | Holds the fields below. Without it, replicas are not checked. |
+
+Under `health_check`:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `path` | required | The path that is called, for example `/health` |
+| `interval` | 10 | Seconds between two checks |
+| `max_retries` | 10 | Failed checks in a row that are allowed |
+| `max_wait_time` | 15 | Seconds to wait for one answer |
+| `expected_status_code` | 200 | The HTTP status of a healthy answer |
+| `initial_delay` | 60 | Seconds the server gets to start. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
+
+<a id="understanding-health-check-behavior"></a>
+
+### What a health check does
+
+Users' requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again.
+
+![](images/health_check_app_proxy.svg)
+
+Each replica goes through these states:
+
+![](images/health_check_state_machine.svg)
+
+The state on the screen can lag behind the one that decides about requests.
+
+<a id="time-to-unhealthy"></a>
+
+With the default values, a replica counts as unhealthy after this time:
+
+| When | Formula | Default |
+|---|---|---|
+| While it starts | `initial_delay + interval × (max_retries + 1)` | 170 seconds |
+| After it was healthy | `interval × (max_retries + 1)` | 110 seconds |
+
+<a id="prestart-actions"></a>
+
+### Pre-start actions
+
+Each action has a name in `action` and its arguments in `args`:
+
+```yaml
+pre_start_actions:
+  - action: mkdir
+    args:
+      path: /models/tmp
+```
+
+| Action | What it does | Arguments |
+|---|---|---|
+| `write_file` | Writes a file | `filename`, `body` (the content), `mode` (permissions, `644` if left out), `append` (`true` adds to the file, `false` replaces it) |
+| `write_tempfile` | Writes a file with a temporary name that ends in `.py` | `body`, `mode` (`644` if left out) |
+| `run_command` | Runs a command and returns its output and errors | `command` as a list, for example `["python3", "-m", "http.server", "8080"]` |
+| `mkdir` | Creates a folder | `path` |
+| `log` | Writes a message to the log | `message`, `debug` (`true` for a debug message) |
+
+<a id="service-definition-file"></a>
+
+## Set defaults with deployment-config.yaml
+
+1. Save a file like this one as `deployment-config.yaml`:
+
+   ```yaml title="deployment-config.yaml"
+   image: "example.com/model-server:latest"
+   architecture: "x86_64"
+
+   resource_slots:
+     cpu: 4
+     mem: "16gb"
+     "cuda.shares": "0.5"
+
+   environ:
+     MODEL_NAME: "example-model-name"
+
+   resource_opts:
+     shmem: "8g"
+   ```
+
+2. [Upload it](#uploading-model-definition-file-to-model-type-folder) to the top level of the model folder.
+
+| Field | Meaning |
+|---|---|
+| `image` | The full name of the image. It counts only together with `architecture`. |
+| `architecture` | The CPU architecture of the image, for example `x86_64` or `aarch64` |
+| `resource_slots` | Resources for each replica: `cpu`, `mem` with a unit, and accelerators such as `"cuda.shares"` (parts of a GPU) or `"cuda.device"` (whole GPUs). Put quotes around a name that contains a dot. |
+| `environ` | Environment variables. Every value must be text, so put quotes around numbers. |
+| `resource_opts` | More options, such as `shmem` for the size of the shared memory |
+
+If the file has a syntax error or a value of the wrong type, no revision can be created from the folder.
+
+<a id="deployment-config-priority"></a>
+
+### Which value counts
+
+If a value is set in more than one place, the later one in this list counts:
+
+1. The deployment preset
+2. `deployment-config.yaml`
+3. What you enter when you add the revision, or send through the API
+
+`resource_slots`, `resource_opts` and `environ` are combined entry by entry. An entry you do not set again keeps its value.
+
+A `service-definition.toml` file from an older setup is still read if there is no `deployment-config.yaml`. Use `deployment-config.yaml` for new folders.
+
+<a id="uploading-model-definition-file-to-model-type-folder"></a>
+
+## Upload the files
+
+1. If you have no model folder yet, [create one](vfolder.md#create-storage-folder) with **Usage Mode** set to **Models**.
+2. On the **Data** page, click the folder's name. To find it, set the **Usage Mode** filter to **Models**.
+3. [Upload the files](vfolder.md#explore-folder) to the top level of the folder.
+
+![](images/model_definition_file_upload.webp)
+
+You can also edit the files there. When you save one of them in the editor of the WebUI, mistakes in its structure are shown first.
