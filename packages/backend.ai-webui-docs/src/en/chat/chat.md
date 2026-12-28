@@ -39,8 +39,8 @@ Administrators have one more **Chat** page, which lists other people's deploymen
 You can also talk to an OpenAI-compatible service outside Backend.AI, or to another person's deployment if they give you its address and an access token. The service must accept requests from your browser (CORS).
 
 1. Open the **Deployment** list and select **Connect a custom deployment…**.
-2. Enter the **Base URL** of the service. It usually ends with `/v1`.
-3. If the service needs an **API key**, enter it.
+2. Enter the **Base URL** of the service. It usually ends with `/v1`. To the address of a deployment, add `/v1`.
+3. If the service needs an **API key**, enter it. For a deployment, this is the access token.
 4. Click **Connect**.
 
 ![](../images/chat_custom_endpoint_form.webp)
@@ -89,7 +89,7 @@ To add another chat card, click **Add comparison chat** in the chat card's heade
 
 Click **More actions** (⋮) at the top right of the card, then:
 
-- **Clear Chat** deletes the messages, also from **History**, and keeps the card.
+- **Clear Chat** deletes the messages of this card, also from **History**, and keeps the card.
 - **Delete Chat** removes the card with its messages. It is shown when two or more cards are open.
 
 ![=171px](../images/delete_chatting_session.webp)

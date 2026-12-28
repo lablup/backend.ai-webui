@@ -25,7 +25,7 @@ Members of the project that owns a folder need no invitation. The **Project** co
 
 ![=720px](../images/send_vfolder_invitation.webp)
 
-To keep someone from changing your files, select **Read only** in both **Permission** and **Mount Permission**.
+To keep someone from changing your files, select **Read only** in both **Permission** and **Mount Permission**. Before you invite a project or someone by email, [check that the folder's **Default mount permission**](#adjust-permission-for-shared-folders) is **Read only**.
 
 | Permission | Allows |
 |---|---|
@@ -98,6 +98,6 @@ Create the folder in the project, and every member can open and mount it without
 1. In the project selector in the top bar, select the project.
 2. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **Current Project**.
 
-At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
+At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). For a **Models** folder, **Read & Write** cannot be selected there, so it stays read-only for the other members.
 
 To mount the folder in every session of the project, turn on **Auto-mount settings** when you create the folder. See [Auto-mounted folders](#automount-folder).
