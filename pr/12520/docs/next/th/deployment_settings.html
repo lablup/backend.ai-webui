@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่ารีวิชัน" />
   <meta name="twitter:description" content="หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม","dateModified":"2026-12-28T15:53:43.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม","dateModified":"2026-12-28T15:57:15.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (71c087b)">v26.11.0-alpha.0 (71c087b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (24a3048)">v26.11.0-alpha.0 (24a3048)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,7 +184,7 @@
 </tr>
 <tr data-bai-block="7">
 <td><strong>รันไทม์</strong></td>
-<td>โปรแกรมที่ให้บริการโมเดล เช่น vLLM หรือ SGLang หากเลือก <strong>กำหนดเอง</strong> จะรันคำสั่งของคุณเอง</td>
+<td>โปรแกรมที่ให้บริการโมเดล เช่น vLLM หรือ SGLang หากเลือก <strong>Custom</strong> จะรันคำสั่งของคุณเอง</td>
 <td>ต้องระบุ</td>
 </tr>
 </tbody></table>
@@ -193,8 +193,8 @@
 <p data-bai-block="9">ปุ่มข้าง <strong>โฟลเดอร์โมเดล</strong> ใช้เปิดโฟลเดอร์ สร้างโฟลเดอร์ใหม่ และโหลดรายการอีกครั้ง</p>
 <p data-bai-block="10">ส่วนที่แสดงต่อไปขึ้นอยู่กับรันไทม์</p>
 <ul>
-<li data-bai-block="11">รันไทม์ที่อ่านการตั้งค่าจากไฟล์ในโฟลเดอร์โมเดล เช่น <strong>กำหนดเอง</strong> จะแสดง<a href="#service-configuration">การกำหนดค่าบริการ</a></li>
-<li data-bai-block="12">รันไทม์อื่น เช่น vLLM หรือ SGLang จะแสดง<a href="#runtime-parameters">พารามิเตอร์ Runtime</a></li>
+<li data-bai-block="11">รันไทม์ที่อ่านการตั้งค่าจากไฟล์ในโฟลเดอร์โมเดล เช่น <strong>Custom</strong> จะแสดง<a href="#service-configuration">การกำหนดค่าบริการ</a></li>
+<li data-bai-block="12">รันไทม์อื่น เช่น vLLM หรือ SGLang จะแสดง<a href="#runtime-parameters">พารามิเตอร์ Runtime</a> หากมีพารามิเตอร์</li>
 </ul>
 <p><a id="service-configuration"></a></p>
 <h2 data-bai-block="13" id="deployment_settings-การกำหนดคาบรการ">การกำหนดค่าบริการ<a class="hash-link" href="#deployment_settings-การกำหนดคาบรการ" aria-label="Direct link to การกำหนดค่าบริการ">#</a></h2>
@@ -223,151 +223,152 @@
 <td>พอร์ตที่เซิร์ฟเวอร์รอรับการเชื่อมต่อ ตั้งแต่ 2 ถึง 65535</td>
 </tr>
 </tbody></table>
-<p data-bai-block="20">กรอกทั้ง <strong>คำสั่ง</strong> และ <strong>พอร์ต</strong> หรือเว้นว่างทั้งคู่ หากว่างทั้งคู่ ระบบจะใช้<a href="./deployment_files.html#model-definition-guide">ไฟล์นิยามโมเดล</a>ในโฟลเดอร์ หากกรอกเฉพาะคำสั่ง พอร์ตจะเป็น 8000 แม้ไฟล์จะระบุพอร์ตอื่น ข้อความสีเทาในช่องว่างคือค่าจากไฟล์</p>
+<p data-bai-block="20">กรอกทั้ง <strong>คำสั่ง</strong> และ <strong>พอร์ต</strong> หรือเว้นว่างทั้งคู่ หากว่างทั้งคู่ ระบบจะใช้<a href="./deployment_files.html#model-definition-guide">ไฟล์นิยามโมเดล</a>ในโฟลเดอร์ หากกรอกเฉพาะคำสั่ง พอร์ตจะเป็น 8000 แม้ไฟล์จะระบุพอร์ตอื่น ข้อความสีเทาในช่องว่างคือค่าจาก <code>model-definition.yaml</code> หรือค่าเริ่มต้นของรันไทม์</p>
+<p data-bai-block="21">หากกรอกคำสั่ง พอร์ต หรือ<a href="#pre-start-actions-field">การกระทำก่อนเริ่ม</a> ให้เปิด<a href="#health-check-and-pre-start-actions">เปิดใช้การตรวจสอบสุขภาพ</a>ที่นี่ด้วย มิฉะนั้นแบบฟอร์มจะปิดการตรวจสอบสุขภาพ แม้ในไฟล์จะกำหนดไว้</p>
 <p><a id="shell-operators"></a></p>
-<h3 data-bai-block="21" id="deployment_settings-เขยนคำสง">เขียนคำสั่ง<a class="hash-link" href="#deployment_settings-เขยนคำสง" aria-label="Direct link to เขียนคำสั่ง">#</a></h3>
-<p data-bai-block="22">ในโหมด <strong>Shell</strong> ใช้ <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code> และการเปลี่ยนเส้นทางเอาต์พุตได้เหมือนในเทอร์มินัล</p>
-<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
-<p data-bai-block="24">ในโหมด <strong>Exec</strong> เครื่องหมายเหล่านี้จะส่งไปยังโปรแกรมเป็นข้อความธรรมดา ให้คั่นอาร์กิวเมนต์ด้วยเว้นวรรค และใส่เครื่องหมายคำพูดครอบอาร์กิวเมนต์ที่มีเว้นวรรค เช่น <code>--name &quot;my model&quot;</code></p>
-<p data-bai-block="25">หากต้องการส่ง JSON เป็นอาร์กิวเมนต์เดียว ให้ครอบด้วยเครื่องหมายคำพูดเดี่ยวในทั้งสองโหมด</p>
-<div data-bai-block="26" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">--override-generation-config</span><span style="color:#9ECBFF"> '{"temperature": 0.7}'</span></span></code></pre></div>
+<h3 data-bai-block="22" id="deployment_settings-เขยนคำสง">เขียนคำสั่ง<a class="hash-link" href="#deployment_settings-เขยนคำสง" aria-label="Direct link to เขียนคำสั่ง">#</a></h3>
+<p data-bai-block="23">ในโหมด <strong>Shell</strong> ใช้ <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code> และการเปลี่ยนเส้นทางเอาต์พุตได้เหมือนในเทอร์มินัล</p>
+<div data-bai-block="24" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
+<p data-bai-block="25">ในโหมด <strong>Exec</strong> เครื่องหมายเหล่านี้จะส่งไปยังโปรแกรมเป็นข้อความธรรมดา ให้คั่นอาร์กิวเมนต์ด้วยเว้นวรรค และใส่เครื่องหมายคำพูดครอบอาร์กิวเมนต์ที่มีเว้นวรรค เช่น <code>--name &quot;my model&quot;</code></p>
+<p data-bai-block="26">หากต้องการส่ง JSON เป็นอาร์กิวเมนต์เดียว ให้ครอบด้วยเครื่องหมายคำพูดเดี่ยวในทั้งสองโหมด</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">--override-generation-config</span><span style="color:#9ECBFF"> '{"temperature": 0.7}'</span></span></code></pre></div>
 <p><a id="runtime-parameters"></a></p>
-<h2 data-bai-block="27" id="deployment_settings-พารามเตอร-runtime">พารามิเตอร์ Runtime<a class="hash-link" href="#deployment_settings-พารามเตอร-runtime" aria-label="Direct link to พารามิเตอร์ Runtime">#</a></h2>
-<p data-bai-block="28">รายการนี้ว่างในตอนแรก รันไทม์จะใช้ค่าเริ่มต้นของตัวเองสำหรับทุกอย่างที่ไม่ได้เพิ่ม</p>
+<h2 data-bai-block="28" id="deployment_settings-พารามเตอร-runtime">พารามิเตอร์ Runtime<a class="hash-link" href="#deployment_settings-พารามเตอร-runtime" aria-label="Direct link to พารามิเตอร์ Runtime">#</a></h2>
+<p data-bai-block="29">รายการนี้ว่างในตอนแรก รันไทม์จะใช้ค่าเริ่มต้นของตัวเองสำหรับทุกอย่างที่ไม่ได้เพิ่ม</p>
 <ol>
-<li data-bai-block="29">ใน <strong>เพิ่มพารามิเตอร์</strong> พิมพ์แฟล็กหรือชื่อพร้อมค่า เช่น <code>--max-model-len 8192</code> หรือวางอาร์กิวเมนต์หลายรายการพร้อมกันก็ได้</li>
-<li data-bai-block="30">กด <code>Enter</code></li>
-<li data-bai-block="31">ตรวจดู <strong>อาร์กิวเมนต์ที่จะถูกใช้</strong> และ <strong>ตัวแปรสภาพแวดล้อมที่จะถูกใช้</strong> ซึ่งแสดงสิ่งที่รันไทม์จะได้รับ</li>
+<li data-bai-block="30">ใน <strong>เพิ่มพารามิเตอร์</strong> พิมพ์แฟล็กหรือชื่อพร้อมค่า เช่น <code>--max-model-len 8192</code> หรือวางอาร์กิวเมนต์หลายรายการพร้อมกันก็ได้</li>
+<li data-bai-block="31">กด <code>Enter</code></li>
+<li data-bai-block="32">ตรวจดู <strong>อาร์กิวเมนต์ที่จะถูกใช้</strong> และ <strong>ตัวแปรสภาพแวดล้อมที่จะถูกใช้</strong> ซึ่งแสดงสิ่งที่รันไทม์จะได้รับ</li>
 </ol>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="989" /><figcaption>รูปที่ 27.2</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="989" /><figcaption>รูปที่ 27.2</figcaption></figure>
 </p>
-<p data-bai-block="33">ใส่เครื่องหมายคำพูดครอบค่าที่มีเว้นวรรคหรือ JSON เหมือนในเทอร์มินัล เช่น <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code></p>
-<p data-bai-block="34">หากเซิร์ฟเวอร์ไม่รู้จักชื่อที่ป้อน vLLM และ SGLang จะได้รับข้อความตามที่พิมพ์ โดยมีป้าย <strong>กำหนดเอง</strong> ส่วนรันไทม์อื่นอาจรับเฉพาะพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ซึ่งแบบฟอร์มจะแจ้งให้ทราบ</p>
-<p data-bai-block="35">พารามิเตอร์ที่ผู้ดูแลระบบกำหนดให้ต้องระบุจะอยู่ในรายการแล้ว และจะเพิ่มรีวิชันไม่ได้จนกว่าจะใส่ค่า</p>
-<p data-bai-block="36">สำหรับ vLLM แต่ละพารามิเตอร์มีลิงก์ไปยังเอกสาร เว้นแต่ผู้ดูแลระบบเปิด<a href="./admin_system_settings.html#system-settings">ซ่อนลิงก์ไปยังเว็บไซต์ภายนอก</a>ไว้</p>
+<p data-bai-block="34">ใส่เครื่องหมายคำพูดครอบค่าที่มีเว้นวรรคหรือ JSON เหมือนในเทอร์มินัล เช่น <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code></p>
+<p data-bai-block="35">หากเซิร์ฟเวอร์ไม่รู้จักชื่อที่ป้อน vLLM และ SGLang จะได้รับข้อความตามที่พิมพ์ โดยมีป้าย <strong>กำหนดเอง</strong> ส่วนรันไทม์อื่นอาจรับเฉพาะพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ซึ่งแบบฟอร์มจะแจ้งให้ทราบ</p>
+<p data-bai-block="36">พารามิเตอร์ที่ผู้ดูแลระบบกำหนดให้ต้องระบุจะอยู่ในรายการแล้ว และจะเพิ่มรีวิชันไม่ได้จนกว่าจะใส่ค่า</p>
+<p data-bai-block="37">สำหรับ vLLM แต่ละพารามิเตอร์มีลิงก์ไปยังเอกสาร เว้นแต่ผู้ดูแลระบบเปิด<a href="./admin_system_settings.html#system-settings">ซ่อนลิงก์ไปยังเว็บไซต์ภายนอก</a>ไว้</p>
 <p><a id="runtime-parameter-quotes"></a></p>
-<h3 data-bai-block="37" id="deployment_settings-วธสงตอเครองหมายคำพด">วิธีส่งต่อเครื่องหมายคำพูด<a class="hash-link" href="#deployment_settings-วธสงตอเครองหมายคำพด" aria-label="Direct link to วิธีส่งต่อเครื่องหมายคำพูด">#</a></h3>
+<h3 data-bai-block="38" id="deployment_settings-วธสงตอเครองหมายคำพด">วิธีส่งต่อเครื่องหมายคำพูด<a class="hash-link" href="#deployment_settings-วธสงตอเครองหมายคำพด" aria-label="Direct link to วิธีส่งต่อเครื่องหมายคำพูด">#</a></h3>
 <ul>
-<li data-bai-block="38">อาร์กิวเมนต์ที่เป็น <strong>กำหนดเอง</strong> จะไปถึงรันไทม์ตามที่พิมพ์ทุกตัวอักษรรวมทั้งเครื่องหมายคำพูด ผ่าน <code>VLLM_EXTRA_ARGS</code> หรือ <code>SGLANG_EXTRA_ARGS</code> แล้วรันไทม์จะแยกค่าเหมือนที่เทอร์มินัลทำ ดังนั้น <code>--lora-modules a=b c=d</code> จะส่งสองค่า</li>
-<li data-bai-block="39">หากเป็นพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ระบบจะตัดเครื่องหมายคำพูดที่ครอบค่าออกหนึ่งคู่</li>
-<li data-bai-block="40">ค่าที่ต้องแยกเป็นหลายค่าจะกลายเป็นอาร์กิวเมนต์แบบ <strong>กำหนดเอง</strong></li>
+<li data-bai-block="39">อาร์กิวเมนต์ที่เป็น <strong>กำหนดเอง</strong> จะไปถึงรันไทม์ตามที่พิมพ์ทุกตัวอักษรรวมทั้งเครื่องหมายคำพูด ผ่าน <code>VLLM_EXTRA_ARGS</code> หรือ <code>SGLANG_EXTRA_ARGS</code> แล้วรันไทม์จะแยกค่าเหมือนที่เทอร์มินัลทำ ดังนั้น <code>--lora-modules a=b c=d</code> จะส่งสองค่า</li>
+<li data-bai-block="40">หากเป็นพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ระบบจะตัดเครื่องหมายคำพูดที่ครอบค่าออกหนึ่งคู่</li>
+<li data-bai-block="41">ค่าที่ต้องแยกเป็นหลายค่าจะกลายเป็นอาร์กิวเมนต์แบบ <strong>กำหนดเอง</strong></li>
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
-<h2 data-bai-block="41" id="deployment_settings-เปดใชการตรวจสอบสขภาพ">เปิดใช้การตรวจสอบสุขภาพ<a class="hash-link" href="#deployment_settings-เปดใชการตรวจสอบสขภาพ" aria-label="Direct link to เปิดใช้การตรวจสอบสุขภาพ">#</a></h2>
-<p data-bai-block="42">เมื่อเปิดการตรวจสอบสุขภาพ ระบบจะถามเซิร์ฟเวอร์เป็นระยะว่ายังทำงานอยู่หรือไม่ และหยุดส่งคำขอไปยังเรพลิกาที่ไม่ทำงาน ตัวเลือกนี้ปิดอยู่ในตอนแรก ควรเปิดสำหรับการปรับใช้ที่มีผู้อื่นพึ่งพา เพราะหากไม่เปิด จะไม่มีใครรู้ว่าเรพลิกาค้าง</p>
+<h2 data-bai-block="42" id="deployment_settings-เปดใชการตรวจสอบสขภาพ">เปิดใช้การตรวจสอบสุขภาพ<a class="hash-link" href="#deployment_settings-เปดใชการตรวจสอบสขภาพ" aria-label="Direct link to เปิดใช้การตรวจสอบสุขภาพ">#</a></h2>
+<p data-bai-block="43">เมื่อเปิดการตรวจสอบสุขภาพ ระบบจะถามเซิร์ฟเวอร์เป็นระยะว่ายังทำงานอยู่หรือไม่ และหยุดส่งคำขอไปยังเรพลิกาที่ไม่ทำงาน ตัวเลือกนี้ปิดอยู่ในตอนแรก ควรเปิดสำหรับการปรับใช้ที่มีผู้อื่นพึ่งพา เพราะหากไม่เปิด จะไม่มีใครรู้ว่าเรพลิกาค้าง</p>
 <table>
 <thead>
-<tr data-bai-block="43">
+<tr data-bai-block="44">
 <th>ช่อง</th>
 <th>ใช้ทำอะไร</th>
 <th>หากเว้นว่าง</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="44">
+<tbody><tr data-bai-block="45">
 <td><strong>เส้นทาง</strong></td>
 <td>พาธที่ระบบเรียก</td>
 <td><code>/health</code></td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="46">
 <td><strong>ช่วงเวลา</strong></td>
 <td>จำนวนวินาทีระหว่างการตรวจสอบสองครั้ง</td>
 <td>10</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><strong>จำนวนครั้งที่ลองใหม่สูงสุด</strong></td>
-<td>จำนวนครั้งที่ไม่ผ่านติดต่อกันก่อนจะถือว่าเรพลิกาผิดปกติ</td>
+<td>จำนวนครั้งที่ยอมให้ไม่ผ่านติดต่อกัน</td>
 <td>10</td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="48">
 <td><strong>เวลารอสูงสุด</strong></td>
 <td>จำนวนวินาทีที่รอคำตอบหนึ่งครั้ง</td>
 <td>15</td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="49">
 <td><strong>รหัสสถานะ</strong></td>
 <td>รหัสสถานะ HTTP ของคำตอบที่ปกติ</td>
 <td>200</td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="50">
 <td><strong>ระยะผ่อนผันการเริ่มต้น</strong></td>
 <td>จำนวนวินาทีที่เรพลิกาที่กำลังเริ่มต้องผ่านการตรวจสอบครั้งแรก ระหว่างนั้นยังไม่นับการตรวจสอบที่ไม่ผ่าน หากไม่ผ่านทันเวลา ระบบจะหยุดเรพลิกา</td>
 <td>60</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">หากโมเดลขนาดใหญ่ใช้เวลาโหลดนานกว่าหนึ่งนาที ให้เพิ่ม <strong>ระยะผ่อนผันการเริ่มต้น</strong> ค่าเหล่านี้ใช้คำนวณ<a href="./deployment_files.html#time-to-unhealthy">เวลาที่ใช้ก่อนจะถือว่าเรพลิกาผิดปกติ</a>ได้</p>
+<p data-bai-block="51">หากโมเดลขนาดใหญ่ใช้เวลาโหลดนานกว่าหนึ่งนาที ให้เพิ่ม <strong>ระยะผ่อนผันการเริ่มต้น</strong> ค่าเหล่านี้ใช้คำนวณ<a href="./deployment_files.html#time-to-unhealthy">เวลาที่ใช้ก่อนจะถือว่าเรพลิกาผิดปกติ</a>ได้</p>
 <p><a id="pre-start-actions-field"></a></p>
-<h2 data-bai-block="51" id="deployment_settings-การกระทำกอนเรม">การกระทำก่อนเริ่ม<a class="hash-link" href="#deployment_settings-การกระทำกอนเรม" aria-label="Direct link to การกระทำก่อนเริ่ม">#</a></h2>
-<p data-bai-block="52">การกระทำเหล่านี้จะทำงานในเรพลิกาแต่ละตัวก่อนเซิร์ฟเวอร์เริ่ม เช่น สร้างโฟลเดอร์</p>
+<h2 data-bai-block="52" id="deployment_settings-การกระทำกอนเรม">การกระทำก่อนเริ่ม<a class="hash-link" href="#deployment_settings-การกระทำกอนเรม" aria-label="Direct link to การกระทำก่อนเริ่ม">#</a></h2>
+<p data-bai-block="53">การกระทำเหล่านี้จะทำงานในเรพลิกาแต่ละตัวก่อนเซิร์ฟเวอร์เริ่ม เช่น สร้างโฟลเดอร์</p>
 <ol>
-<li data-bai-block="53">คลิก <strong>เพิ่มการกระทำก่อนเริ่ม</strong></li>
-<li data-bai-block="54">ใน <strong>การกระทำ</strong> ป้อนชื่อของ<a href="./deployment_files.html#prestart-actions">การกระทำ</a> เช่น <code>mkdir</code></li>
-<li data-bai-block="55">ใน <strong>อาร์กิวเมนต์ (JSON)</strong> ป้อนอาร์กิวเมนต์เป็นออบเจ็กต์ JSON เช่น <code>{&quot;path&quot;: &quot;/models/tmp&quot;}</code></li>
+<li data-bai-block="54">คลิก <strong>เพิ่มการกระทำก่อนเริ่ม</strong></li>
+<li data-bai-block="55">ใน <strong>การกระทำ</strong> ป้อนชื่อของ<a href="./deployment_files.html#prestart-actions">การกระทำ</a> เช่น <code>mkdir</code></li>
+<li data-bai-block="56">ใน <strong>อาร์กิวเมนต์ (JSON)</strong> ป้อนอาร์กิวเมนต์เป็นออบเจ็กต์ JSON เช่น <code>{&quot;path&quot;: &quot;/models/tmp&quot;}</code></li>
 </ol>
 <p><a id="revision-environments"></a></p>
-<h2 data-bai-block="56" id="deployment_settings-สภาพแวดลอม">สภาพแวดล้อม<a class="hash-link" href="#deployment_settings-สภาพแวดลอม" aria-label="Direct link to สภาพแวดล้อม">#</a></h2>
+<h2 data-bai-block="57" id="deployment_settings-สภาพแวดลอม">สภาพแวดล้อม<a class="hash-link" href="#deployment_settings-สภาพแวดลอม" aria-label="Direct link to สภาพแวดล้อม">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="57">
+<tr data-bai-block="58">
 <th>ช่อง</th>
 <th>ใช้ทำอะไร</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="58">
+<tbody><tr data-bai-block="59">
 <td><strong>สภาพแวดล้อม / เวอร์ชัน</strong></td>
-<td>อิมเมจที่เรพลิกาใช้รัน รายการมีอิมเมจทั้งหมด ไม่ใช่เฉพาะที่เข้ากับรันไทม์ จึงต้องเลือกอิมเมจที่มีรันไทม์นั้น</td>
+<td>อิมเมจที่เรพลิกาใช้รัน รายการมีอิมเมจทั้งหมด ไม่ใช่เฉพาะที่เข้ากับรันไทม์ และเลือกไว้ให้แล้วหนึ่งรายการ ให้ตรวจดูว่าอิมเมจนั้นมีรันไทม์</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="60">
 <td><strong>ชื่ออิมเมจ (กำหนดเอง)</strong></td>
 <td>อิมเมจที่ระบุชื่อเอง ช่องนี้แสดงเฉพาะเมื่อผู้ดูแลระบบอนุญาต หากพิมพ์ในช่องนี้ ระบบจะล้างตัวเลือกด้านบน</td>
 </tr>
-<tr data-bai-block="60">
+<tr data-bai-block="61">
 <td>ตัวแปรสภาพแวดล้อม</td>
 <td>ชื่อและค่าสำหรับโปรแกรมในเรพลิกา ระบบจะส่งค่าตามที่พิมพ์ทุกตัวอักษร เครื่องหมายคำพูดจึงเป็นส่วนหนึ่งของค่า</td>
 </tr>
 </tbody></table>
 <p><a id="entering-an-image-name-manually"></a></p>
-<h3 data-bai-block="61" id="deployment_settings-ระบชออมเมจเอง">ระบุชื่ออิมเมจเอง<a class="hash-link" href="#deployment_settings-ระบชออมเมจเอง" aria-label="Direct link to ระบุชื่ออิมเมจเอง">#</a></h3>
-<p data-bai-block="62">ป้อนชื่อตามที่อยู่ในรีจิสทรี เช่น <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code> หากต้องการสถาปัตยกรรมใดโดยเฉพาะ ให้เพิ่มหลัง <code>@</code> เช่น <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code></p>
-<p data-bai-block="63">อิมเมจต้องลงทะเบียนไว้ในเซิร์ฟเวอร์นี้ ระบบจะตรวจสอบเมื่อคลิก <strong>เพิ่ม Revision</strong> หากไม่พบอิมเมจ ระบบจะไม่สร้างรีวิชันและช่องนี้จะแสดงข้อผิดพลาด</p>
+<h3 data-bai-block="62" id="deployment_settings-ระบชออมเมจเอง">ระบุชื่ออิมเมจเอง<a class="hash-link" href="#deployment_settings-ระบชออมเมจเอง" aria-label="Direct link to ระบุชื่ออิมเมจเอง">#</a></h3>
+<p data-bai-block="63">ป้อนชื่อตามที่อยู่ในรีจิสทรี เช่น <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code> หากไม่ระบุสถาปัตยกรรม ระบบจะใช้ค่าเริ่มต้นของเซิร์ฟเวอร์ หากต้องการสถาปัตยกรรมอื่น ให้เพิ่มหลัง <code>@</code> เช่น <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code></p>
+<p data-bai-block="64">อิมเมจต้องลงทะเบียนไว้ในเซิร์ฟเวอร์นี้ ระบบจะตรวจสอบเมื่อคลิก <strong>เพิ่ม Revision</strong> หากไม่พบอิมเมจ ระบบจะไม่สร้างรีวิชันและช่องนี้จะแสดงข้อผิดพลาด</p>
 <p><a id="cluster-and-resources"></a></p>
-<h2 data-bai-block="64" id="deployment_settings-คลสเตอรและทรพยากร">คลัสเตอร์และทรัพยากร<a class="hash-link" href="#deployment_settings-คลสเตอรและทรพยากร" aria-label="Direct link to คลัสเตอร์และทรัพยากร">#</a></h2>
-<p data-bai-block="65">ทรัพยากรที่กำหนดเป็นของเรพลิกาแต่ละตัว การปรับใช้ที่มีสามเรพลิกาจึงใช้ทรัพยากรสามเท่า</p>
+<h2 data-bai-block="65" id="deployment_settings-คลสเตอรและทรพยากร">คลัสเตอร์และทรัพยากร<a class="hash-link" href="#deployment_settings-คลสเตอรและทรพยากร" aria-label="Direct link to คลัสเตอร์และทรัพยากร">#</a></h2>
+<p data-bai-block="66">ทรัพยากรที่กำหนดเป็นของเรพลิกาแต่ละตัว การปรับใช้ที่มีสามเรพลิกาจึงใช้ทรัพยากรสามเท่า</p>
 <table>
 <thead>
-<tr data-bai-block="66">
+<tr data-bai-block="67">
 <th>ช่อง</th>
 <th>ใช้ทำอะไร</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="67">
+<tbody><tr data-bai-block="68">
 <td><strong>ค่าที่กำหนดไว้ล่วงหน้าของทรัพยากร</strong></td>
-<td>ชุด CPU หน่วยความจำ และตัวเร่งที่กำหนดไว้แล้วและเข้ากับกลุ่มทรัพยากรของการปรับใช้ ไม่ใช่พรีเซ็ตการปรับใช้ใน <strong>โหมดพรีเซต</strong></td>
+<td>ชุด CPU หน่วยความจำ และตัวเร่งที่กำหนดไว้แล้ว ชุดที่ใช้ไม่ได้จะเลือกไม่ได้ และรายการจะบอกสาเหตุ ชุดนี้ไม่ใช่พรีเซ็ตการปรับใช้ใน <strong>โหมดพรีเซต</strong></td>
 </tr>
-<tr data-bai-block="68">
+<tr data-bai-block="69">
 <td>CPU หน่วยความจำ และตัวเร่ง</td>
 <td>จำนวนที่กำหนดเอง จะซ่อนอยู่หากผู้ดูแลระบบอนุญาตเฉพาะพรีเซ็ต</td>
 </tr>
-<tr data-bai-block="69">
+<tr data-bai-block="70">
 <td><strong>โหมดคลัสเตอร์</strong></td>
-<td>กำหนดว่าเรพลิกาหนึ่งตัวทำงานในคอนเทนเนอร์เดียวหรือหลายคอนเทนเนอร์ ให้คงขนาดไว้ที่ 1 เว้นแต่โมเดลกระจายอยู่ในหลายคอนเทนเนอร์</td>
+<td>กำหนดว่าคอนเทนเนอร์ของเรพลิกาหนึ่งตัวทำงานบนโหนดเดียว (<strong>โหนดเดี่ยว</strong>) หรือหลายโหนด (<strong>หลายโหนด</strong>) ขนาดคือจำนวนคอนเทนเนอร์ ให้คงไว้ที่ 1 เว้นแต่โมเดลกระจายอยู่ในหลายคอนเทนเนอร์</td>
 </tr>
 </tbody></table>
-<p data-bai-block="70">แบบฟอร์มนี้ไม่มีกลุ่มทรัพยากร เพราะกลุ่มทรัพยากรเป็นของการปรับใช้และเปลี่ยนไม่ได้</p>
+<p data-bai-block="71">แบบฟอร์มนี้ไม่มีกลุ่มทรัพยากร เพราะกลุ่มทรัพยากรเป็นของการปรับใช้และเปลี่ยนไม่ได้</p>
 <p><a id="advanced-settings"></a></p>
-<h2 data-bai-block="71" id="deployment_settings-การตงคาขนสง">การตั้งค่าขั้นสูง<a class="hash-link" href="#deployment_settings-การตงคาขนสง" aria-label="Direct link to การตั้งค่าขั้นสูง">#</a></h2>
-<p data-bai-block="72">คลิก <strong>การตั้งค่าขั้นสูง</strong> เพื่อเปิดส่วนนี้</p>
+<h2 data-bai-block="72" id="deployment_settings-การตงคาขนสง">การตั้งค่าขั้นสูง<a class="hash-link" href="#deployment_settings-การตงคาขนสง" aria-label="Direct link to การตั้งค่าขั้นสูง">#</a></h2>
+<p data-bai-block="73">คลิก <strong>การตั้งค่าขั้นสูง</strong> เพื่อเปิดส่วนนี้</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th>ช่อง</th>
 <th>ใช้ทำอะไร</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>เส้นทางไฟล์นิยามโมเดล</strong></td>
 <td><a href="./deployment_files.html#model-definition-guide">ไฟล์นิยามโมเดล</a>ที่จะใช้ ระบุเป็นพาธในโฟลเดอร์โมเดล หากว่าง ระบบจะใช้ <code>model-definition.yaml</code> ช่องนี้มีเฉพาะในรันไทม์ที่อ่านไฟล์จากโฟลเดอร์ และเฉพาะเมื่อผู้ดูแลระบบอนุญาตให้ใช้พาธอื่น</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>การเมาท์เพิ่มเติม</strong></td>
 <td>โฟลเดอร์อื่นสำหรับเรพลิกา เช่น โฟลเดอร์ที่มีข้อมูล เลือกโฟลเดอร์โมเดลที่นี่ไม่ได้</td>
 </tr>
