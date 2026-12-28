@@ -16,7 +16,13 @@ import { useBAILogger, type BAILogger } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
@@ -485,6 +491,28 @@ export function useHistory(id: string, provider: ChatProviderData) {
     setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Only a new chat that is not stored yet takes a changed default deployment.
+  const applyDefaultProvider = useEffectEvent(() => {
+    startTransition(() =>
+      setChat((shownChat) => {
+        if (
+          !shownChat ||
+          getChatById(shownChat.id) ||
+          shownChat.chats[0]?.provider.deploymentId === provider.deploymentId
+        ) {
+          return shownChat;
+        }
+        return {
+          ...shownChat,
+          chats: shownChat.chats.map((item) => ({ ...item, provider })),
+        };
+      }),
+    );
+  });
+  useEffect(() => {
+    applyDefaultProvider();
+  }, [provider.deploymentId]);
 
   return {
     chat,

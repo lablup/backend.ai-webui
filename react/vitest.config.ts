@@ -31,6 +31,7 @@ const runsOnOneWorker =
 const forkPoolTests = [
   'src/components/Chat/ChatCardMessages.test.tsx',
   'src/components/Chat/ChatCard.test.tsx',
+  'src/components/Chat/ChatCard.refresh.test.tsx',
   'src/components/Chat/ChatHistory.test.ts',
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/CustomEndpointForm.test.tsx',
@@ -44,6 +45,7 @@ const forkPoolTests = [
   'src/indexHtmlSplashBackspace.test.ts',
   'src/indexHtmlUnsupportedBrowser.test.ts',
   'src/pages/ChatPage/ChatPage.test.tsx',
+  'src/pages/ChatPage/ChatPage.refresh.test.tsx',
   'src/pages/CliLoginPage/CliLoginPage.test.tsx',
   'src/pages/InteractiveLoginPage/InteractiveLoginPage.test.tsx',
 ];
