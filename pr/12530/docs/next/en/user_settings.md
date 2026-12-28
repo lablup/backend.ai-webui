@@ -16,7 +16,7 @@ The dialog also has your [login sessions](my_account.md#login-sessions-tab), you
 
 ## Change a setting
 
-In **General**, a change takes effect at once. Only the dialogs for your scripts and your SSH public key have a save button. Most settings apply to this browser only. The narrow sidebar and most experimental features follow your account.
+In **General**, a change takes effect at once. Only the dialogs for your scripts and your SSH public key have a save button. Most settings apply to this browser only. **Theme**, the narrow sidebar and most experimental features follow your account.
 
 | Setting | What it does |
 |---|---|

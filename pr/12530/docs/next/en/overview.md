@@ -12,7 +12,7 @@ To see it in practice, follow the [Quickstart](quickstart.md#quickstart-log-in).
 
 ## Who can do what
 
-Your role is shown in the menu that opens when you [click your name](header.md#user-menu).
+If you are an admin of the project selected in the top bar, **Project Settings** appears in the sidebar. If you are a superadmin, the menu that opens when you [click your name](header.md#user-menu) says so.
 
 | You are | What you can do |
 |---|---|

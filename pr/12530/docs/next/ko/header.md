@@ -136,7 +136,7 @@ navTitle: 상단 바
 명령줄에서 Backend.AI를 쓰려면 **CLI** 탭에서 둘 중 하나를 고릅니다.
 
 - **독립 실행 파일 다운로드**는 Python이 필요 없습니다. 운영체제를 선택하고 프로세서에 맞는 버튼을 클릭한 다음, 버튼 아래에 나온 명령을 실행합니다.
-- **pip로 설치**에는 서버에 맞는 클라이언트를 설치하는 명령이 나옵니다. Python 3.13이 필요합니다. 명령을 복사한 뒤 `<your-access-key>`와 `<your-secret-key>`를 [내 키페어](my_account.md#my-keypair-information)로 바꾸고 실행합니다.
+- **pip로 설치**에는 서버에 맞는 클라이언트를 설치하는 명령이 나옵니다. Python 3.13이 필요합니다. 명령을 복사한 뒤 `<your-access-key>`와 `<your-secret-key>`를 [내 키페어](my_account.md#my-keypair-information)로 바꾸고 실행합니다. 비밀 키를 보관해 두지 않았다면 [키페어를 새로 발급](my_account.md#issuing-a-new-keypair)합니다.
 
 <a id="session-monitor"></a>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Troubleshooting" />
   <meta name="twitter:description" content="Look for what you see in the headings below. These problems are described on other pages:" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Troubleshooting","inLanguage":"en","description":"Look for what you see in the headings below. These problems are described on other pages:","dateModified":"2026-12-28T16:33:59.000Z","url":"https://webui.docs.backend.ai/next/en/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Troubleshooting","inLanguage":"en","description":"Look for what you see in the headings below. These problems are described on other pages:","dateModified":"2026-12-28T16:50:11.000Z","url":"https://webui.docs.backend.ai/next/en/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a6cd090)">v26.11.0-alpha.0 (a6cd090)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87a0aef)">v26.11.0-alpha.0 (87a0aef)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -222,40 +222,41 @@
 <h2 data-bai-block="23" id="trouble_shooting-jupyter-notebook-does-not-open">Jupyter Notebook does not open<a class="hash-link" href="#trouble_shooting-jupyter-notebook-does-not-open" aria-label="Direct link to Jupyter Notebook does not open">#</a></h2>
 <p data-bai-block="24">If other apps such as the terminal open, your own Jupyter may be in the way. This happens when you installed Jupyter with pip in a folder that is mounted at <code>/home/work/.local</code> in every session.</p>
 <ol>
-<li data-bai-block="25">Open the terminal of a session and run <code>pip uninstall jupyter notebook jupyterlab</code>. The other packages in the folder stay.</li>
-<li data-bai-block="26">Start a new session and open Jupyter Notebook there.</li>
-<li data-bai-block="27">If it still does not open, turn off the <a href="./mount_vfolder.html#automount-folder">auto-mount</a> of that folder and start another session. Sessions then do not have any of the packages in it.</li>
+<li data-bai-block="25">Open the terminal of a session in which Jupyter Notebook does not open, and run <code>pip list --user</code>. It lists the packages in the folder, but only those for the Python version of that session.</li>
+<li data-bai-block="26">Remove <code>notebook</code> and the packages whose names start with <code>jupyter</code>, but only those in the list. For example, run <code>pip uninstall jupyterlab</code>. The other packages stay.</li>
+<li data-bai-block="27">Start a new session and open Jupyter Notebook there.</li>
+<li data-bai-block="28">If it still does not open, turn off the <a href="./mount_vfolder.html#automount-folder">auto-mount</a> of that folder and start another session. Sessions then do not have any of the packages in it.</li>
 </ol>
-<p data-bai-block="28">If you never installed Jupyter, or if other apps do not open either, tell your administrator.</p>
+<p data-bai-block="29">If you never installed Jupyter, or if other apps do not open either, tell your administrator.</p>
 <p><a id="install_pip_pkg"></a></p>
-<h2 data-bai-block="29" id="trouble_shooting-installed-python-packages-are-gone-in-the-next-session">Installed Python packages are gone in the next session<a class="hash-link" href="#trouble_shooting-installed-python-packages-are-gone-in-the-next-session" aria-label="Direct link to Installed Python packages are gone in the next session">#</a></h2>
-<p data-bai-block="30">Packages that you install with pip go to <code>/home/work/.local</code>, which is deleted with the session. <a href="./mount_vfolder.html#using-pip-with-automountfolder">Keep them in a folder</a> that is mounted in every session.</p>
+<h2 data-bai-block="30" id="trouble_shooting-installed-python-packages-are-gone-in-the-next-session">Installed Python packages are gone in the next session<a class="hash-link" href="#trouble_shooting-installed-python-packages-are-gone-in-the-next-session" aria-label="Direct link to Installed Python packages are gone in the next session">#</a></h2>
+<p data-bai-block="31">Packages that you install with pip go to <code>/home/work/.local</code>, which is deleted with the session. <a href="./mount_vfolder.html#using-pip-with-automountfolder">Keep them in a folder</a> that is mounted in every session.</p>
 <p><a id="installing_apt_pkg"></a></p>
-<h2 data-bai-block="31" id="trouble_shooting-you-cannot-install-a-package-with-apt-or-yum">You cannot install a package with apt or yum<a class="hash-link" href="#trouble_shooting-you-cannot-install-a-package-with-apt-or-yum" aria-label="Direct link to You cannot install a package with apt or yum">#</a></h2>
-<p data-bai-block="32">These commands need <code>sudo</code>, which is normally not allowed in a session.</p>
+<h2 data-bai-block="32" id="trouble_shooting-you-cannot-install-a-package-with-apt-or-yum">You cannot install a package with apt or yum<a class="hash-link" href="#trouble_shooting-you-cannot-install-a-package-with-apt-or-yum" aria-label="Direct link to You cannot install a package with apt or yum">#</a></h2>
+<p data-bai-block="33">These commands need <code>sudo</code>, which is normally not allowed in a session.</p>
 <ul>
-<li data-bai-block="33"><a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">Install the package with Homebrew</a>, which does not need <code>sudo</code>.</li>
-<li data-bai-block="34">If only <code>apt</code> or <code>yum</code> will do, ask your administrator.</li>
+<li data-bai-block="34"><a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">Install the package with Homebrew</a>, which does not need <code>sudo</code>.</li>
+<li data-bai-block="35">If only <code>apt</code> or <code>yum</code> will do, ask your administrator.</li>
 </ul>
 <p><a id="sftp-disconnection"></a></p>
-<h2 data-bai-block="35" id="trouble_shooting-an-sftp-transfer-stops">An SFTP transfer stops<a class="hash-link" href="#trouble_shooting-an-sftp-transfer-stops" aria-label="Direct link to An SFTP transfer stops">#</a></h2>
-<p data-bai-block="36">A connection opened from the desktop app runs through the app. When you close the app, the transfer stops. If you did not close it, see <a href="./sftp_to_container.html#connection-errors">Connection errors</a>.</p>
+<h2 data-bai-block="36" id="trouble_shooting-an-sftp-transfer-stops">An SFTP transfer stops<a class="hash-link" href="#trouble_shooting-an-sftp-transfer-stops" aria-label="Direct link to An SFTP transfer stops">#</a></h2>
+<p data-bai-block="37">A connection opened from the desktop app runs through the app. When you close the app, the transfer stops. If you did not close it, see <a href="./sftp_to_container.html#connection-errors">Connection errors</a>.</p>
 <ol>
-<li data-bai-block="37">Start the desktop app again and log in.</li>
-<li data-bai-block="38">Open <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP</a> in the session again. The connection does not come back by itself.</li>
-<li data-bai-block="39">Restart the transfer, and keep the app open until it ends.</li>
+<li data-bai-block="38">Start the desktop app again and log in.</li>
+<li data-bai-block="39">Open <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP</a> in the session again. The connection does not come back by itself.</li>
+<li data-bai-block="40">Restart the transfer, and keep the app open until it ends.</li>
 </ol>
 <p><a id="admin-troubleshooting"></a></p>
-<h2 data-bai-block="40" id="trouble_shooting-for-administrators">For administrators<a class="hash-link" href="#trouble_shooting-for-administrators" aria-label="Direct link to For administrators">#</a></h2>
+<h2 data-bai-block="41" id="trouble_shooting-for-administrators">For administrators<a class="hash-link" href="#trouble_shooting-for-administrators" aria-label="Direct link to For administrators">#</a></h2>
 <p><a id="users-cannot-open-apps"></a></p>
-<h3 data-bai-block="41" id="trouble_shooting-users-cannot-open-apps">Users cannot open apps<a class="hash-link" href="#trouble_shooting-users-cannot-open-apps" aria-label="Direct link to Users cannot open apps">#</a></h3>
-<p data-bai-block="42">If no app opens for anybody, check the App Proxy first. It is the server program that connects a browser to the apps in a session. Restart it, or ask the person who installed the server. If only SSH or SFTP fails, ask for the exact message and look it up in <a href="./sftp_to_container.html#connection-errors">Connection errors</a>.</p>
+<h3 data-bai-block="42" id="trouble_shooting-users-cannot-open-apps">Users cannot open apps<a class="hash-link" href="#trouble_shooting-users-cannot-open-apps" aria-label="Direct link to Users cannot open apps">#</a></h3>
+<p data-bai-block="43">If no app opens for anybody, check the App Proxy first. It is the server program that connects a browser to the apps in a session. Restart it, or ask the person who installed the server. If only SSH or SFTP fails, ask for the exact message and look it up in <a href="./sftp_to_container.html#connection-errors">Connection errors</a>.</p>
 <p><a id="used-resources-do-not-match"></a></p>
-<h3 data-bai-block="43" id="trouble_shooting-used-resources-do-not-match-the-running-sessions">Used resources do not match the running sessions<a class="hash-link" href="#trouble_shooting-used-resources-do-not-match-the-running-sessions" aria-label="Direct link to Used resources do not match the running sessions">#</a></h3>
-<p data-bai-block="44">This can happen after a container or the network fails. As a superadmin, open <strong>Maintenance</strong> and click <a href="./admin_maintenance.html#server-management"><strong>Recalculate Usage</strong></a>.</p>
+<h3 data-bai-block="44" id="trouble_shooting-used-resources-do-not-match-the-running-sessions">Used resources do not match the running sessions<a class="hash-link" href="#trouble_shooting-used-resources-do-not-match-the-running-sessions" aria-label="Direct link to Used resources do not match the running sessions">#</a></h3>
+<p data-bai-block="45">This can happen after a container or the network fails. As a superadmin, open <strong>Maintenance</strong> and click <a href="./admin_maintenance.html#server-management"><strong>Recalculate Usage</strong></a>.</p>
 <p><a id="pushed-image-does-not-appear"></a></p>
-<h3 data-bai-block="45" id="trouble_shooting-a-new-image-does-not-appear">A new image does not appear<a class="hash-link" href="#trouble_shooting-a-new-image-does-not-appear" aria-label="Direct link to A new image does not appear">#</a></h3>
-<p data-bai-block="46">Backend.AI does not notice by itself that an image was pushed to a registry. As a superadmin, <a href="./admin_environments.html#manage-docker-registry">rescan the registry</a> in <strong>Environments</strong>, or all registries in <a href="./admin_maintenance.html#server-management"><strong>Maintenance</strong></a>.</p>
+<h3 data-bai-block="46" id="trouble_shooting-a-new-image-does-not-appear">A new image does not appear<a class="hash-link" href="#trouble_shooting-a-new-image-does-not-appear" aria-label="Direct link to A new image does not appear">#</a></h3>
+<p data-bai-block="47">Backend.AI does not notice by itself that an image was pushed to a registry. As a superadmin, <a href="./admin_environments.html#manage-docker-registry">rescan the registry</a> in <strong>Environments</strong>, or all registries in <a href="./admin_maintenance.html#server-management"><strong>Maintenance</strong></a>.</p>
 
 </section>
     <div class="page-footer">
