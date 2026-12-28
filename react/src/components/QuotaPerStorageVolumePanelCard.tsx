@@ -13,7 +13,12 @@ import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton, convertToDecimalUnit } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAISkeleton,
+  convertToDecimalUnit,
+  useRefreshedLazyLoadQuery,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +78,7 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
     );
   const userId = myUserV2?.entityId;
   const { project_quota_scope, user_quota_scope } =
-    useLazyLoadQuery<QuotaPerStorageVolumePanelCardQuery>(
+    useRefreshedLazyLoadQuery<QuotaPerStorageVolumePanelCardQuery>(
       graphql`
         query QuotaPerStorageVolumePanelCardQuery(
           $project_quota_scope_id: String!

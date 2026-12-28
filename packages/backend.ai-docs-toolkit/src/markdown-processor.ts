@@ -15,6 +15,7 @@ import {
   getFigureLabel,
   parseImageSizeHint,
 } from './markdown-extensions.js';
+import { fencedCodeLines, mapOutsideCode } from './code-fences.js';
 import type { ResolvedDocConfig } from './config.js';
 import { parseWebpDimensions } from './image-meta.js';
 
@@ -30,7 +31,7 @@ function renderShellSessionForPdf(code: string): string {
   return lines
     .map((ln) => {
       if (ln.type === 'cmd') {
-        return `<span class="line cmd-line" data-prompt="${ln.prompt}">${escapeHtmlExt(ln.text)}</span>`;
+        return `<span class="line cmd-line" data-prompt="${ln.prompt ?? ' '}">${escapeHtmlExt(ln.text)}</span>`;
       }
       return `<span class="line output-line">${escapeHtmlExt(ln.text)}</span>`;
     })
@@ -260,7 +261,7 @@ function rewriteImagePaths(
   mdFilePath: string,
 ): string {
   const mdDir = path.dirname(mdFilePath);
-  return markdown.replace(
+  return mapOutsideCode(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       if (/^(?:https?|file):\/\//.test(imgPath)) return match;
@@ -276,17 +277,24 @@ function rewriteImagePaths(
       }
       return match;
     },
-  );
+  ));
 }
 
 export function normalizeRstTables(markdown: string): string {
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   let inRstTable = false;
   let headerInserted = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (inCode[i]) {
+      inRstTable = false;
+      headerInserted = false;
+      result.push(line);
+      continue;
+    }
     if (/^\+[-=+]+\+$/.test(line.trim())) {
       if (!inRstTable) {
         inRstTable = true;
@@ -331,31 +339,25 @@ export function substituteTemplateVars(
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
 
-  return (
-    markdown
-      .replace(/\|\s*year\s*\|/g, year)
-      .replace(/\|\s*version\s*\|/g, version)
-      .replace(/\|\s*version_date\s*\|/g, `${year}.${month}.${day}`)
-      .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`)
-      .replace(/\\\s/g, ' ')
-  );
+  const substituted = markdown
+    .replace(/\|\s*year\s*\|/g, year)
+    .replace(/\|\s*version\s*\|/g, version)
+    .replace(/\|\s*version_date\s*\|/g, `${year}.${month}.${day}`)
+    .replace(/\|\s*date\s*\|/g, `${year}/${month}/${day}`);
+  // The RST escape `\ ` is a space, except in code, where it is the text.
+  return mapOutsideCode(substituted, (prose) => prose.replace(/\\\s/g, ' '));
 }
 
 export function convertIndentedNotes(markdown: string): string {
   const lines = markdown.split('\n');
   const result: string[] = [];
+  const inCode = fencedCodeLines(lines);
   let inList = false;
-  let inCodeBlock = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    if (line.trim().startsWith('```')) {
-      inCodeBlock = !inCodeBlock;
-      result.push(line);
-      continue;
-    }
-    if (inCodeBlock) {
+    if (inCode[i]) {
       result.push(line);
       continue;
     }
@@ -399,10 +401,11 @@ function processCrossReferences(
 export function deduplicateH1(markdown: string): string {
   let foundFirst = false;
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
 
-  for (const line of lines) {
-    if (/^# /.test(line)) {
+  for (const [i, line] of lines.entries()) {
+    if (!inCode[i] && /^# /.test(line)) {
       if (!foundFirst) {
         foundFirst = true;
         result.push(line);
