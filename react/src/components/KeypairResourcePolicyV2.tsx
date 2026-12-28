@@ -334,7 +334,6 @@ const KeypairResourcePolicyV2 = ({
                           : option?.label,
                       )
                     }
-                    width={200}
                   />
                 </Suspense>
               ),
