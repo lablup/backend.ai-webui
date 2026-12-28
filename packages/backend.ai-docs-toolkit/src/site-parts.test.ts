@@ -429,6 +429,14 @@ describe("question panel", () => {
     }
   });
 
+  it("stops a standalone build at a secret too", async () => {
+    const website = `${withEndpoint("https://a.example")}    apiKey: abc\n`;
+    await assert.rejects(
+      build({ website, standalone: true }),
+      /server behind the endpoint/,
+    );
+  });
+
   it("does not take an ordinary address for a secret", () => {
     for (const endpoint of [
       "https://ghostwriter-assistant.example.com/ask",

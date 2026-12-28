@@ -319,9 +319,9 @@ export async function generateWebsite(
   options?: Partial<GenerateWebsiteOptions>,
 ): Promise<GenerateWebsiteResult> {
   const standalone = options?.standalone;
-  config = standalone
-    ? toStandaloneConfig(config)
-    : withResolvedAssistant(config);
+  // Checked for a standalone build too, although that one has no panel.
+  config = withResolvedAssistant(config);
+  if (standalone) config = toStandaloneConfig(config);
   // Single-line `title` is used for `<title>`, sidebar headers, and console
   // output. `book.config.yaml`'s `title: |` block scalar is collapsed at
   // load time so embedded newlines never reach the rendered HTML.
