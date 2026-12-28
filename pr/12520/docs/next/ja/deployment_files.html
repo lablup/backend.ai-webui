@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの設定ファイル" />
   <meta name="twitter:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -296,13 +296,13 @@
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-ヘルスチェックの動作">ヘルスチェックの動作<a class="hash-link" href="#deployment_files-ヘルスチェックの動作" aria-label="Direct link to ヘルスチェックの動作">#</a></h3>
-<p data-bai-block="33">ユーザーのリクエストは、応答するレプリカにだけ送られます。失敗が続いたレプリカは異常とみなされます。その後、通常は1分以内に停止し、新しいレプリカに置き換えられます。ただし、管理者がリソースグループで別の設定にしている場合は、その設定に従います。</p>
+<p data-bai-block="33">ユーザーのリクエストは、接続を受け付けるレプリカにだけ送られます。接続は受け付けても応答しないレプリカには、停止するまでリクエストが送られることがあります。確認に続けて失敗したレプリカは異常とみなされます。その後、通常は1分以内に停止し、新しいレプリカに置き換えられます。ただし、管理者がリソースグループで別の設定にしている場合は、その設定に従います。</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">レプリカの状態は、次のように移り変わります。</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.2</figcaption></figure>
 </p>
-<p data-bai-block="37">画面に表示される状態は、リクエストの振り分けに使われる状態より古いことがあります。</p>
+<p data-bai-block="37">画面に表示される状態によって、リクエストの送り先が決まるわけではありません。異常なレプリカにも、停止するまではリクエストが送られることがあります。</p>
 <p><a id="time-to-unhealthy"></a></p>
 <p data-bai-block="38">応答しないレプリカが停止するか、異常とみなされるまでの時間は、次のとおりです。</p>
 <table>
@@ -320,8 +320,8 @@
 </tr>
 <tr data-bai-block="41">
 <td>それまで正常だった</td>
-<td>約<code>interval × max_retries</code>が過ぎると異常とみなされます</td>
-<td>約100秒</td>
+<td>確認がすぐに失敗する場合（サーバーが終了したときなど）は、約<code>interval × max_retries</code>が過ぎると異常とみなされます。サーバーが応答しなくなったときは、確認のたびに<code>max_wait_time</code>まで待つため、さらに時間がかかります。</td>
+<td>約100秒。サーバーが応答しなくなったときは数分</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>

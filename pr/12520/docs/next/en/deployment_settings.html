@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Revision Settings" />
   <meta name="twitter:description" content="These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Revision Settings","inLanguage":"en","description":"These are the fields you see when you add a revision in Advanced Mode, in the order of the form. A revision is one set of settings for a deployment.","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -255,7 +255,7 @@
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
 <h2 data-bai-block="42" id="deployment_settings-enable-health-check">Enable Health Check<a class="hash-link" href="#deployment_settings-enable-health-check" aria-label="Direct link to Enable Health Check">#</a></h2>
-<p data-bai-block="43">With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. The checkbox is off at the start. For <strong>Custom</strong>, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.</p>
+<p data-bai-block="43">With a health check, the system asks your server at regular intervals whether it works. A replica that fails too often in a row is usually stopped and replaced. The checkbox is off at the start. For <strong>Custom</strong>, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.</p>
 <table>
 <thead>
 <tr data-bai-block="44">

@@ -80,7 +80,7 @@ Under `health_check`:
 
 ### What a health check does
 
-Users' requests go only to replicas that answer. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.
+Users' requests go only to replicas that accept connections. A replica that accepts connections but does not answer can still get requests until it is stopped. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.
 
 ![](images/health_check_app_proxy.svg)
 
@@ -88,7 +88,7 @@ Each replica goes through these states:
 
 ![](images/health_check_state_machine.svg)
 
-The state on the screen can be older than the one that decides whether a replica gets requests.
+The state on the screen does not decide whether a replica gets requests. An unhealthy replica can still get them until it is stopped.
 
 <a id="time-to-unhealthy"></a>
 
@@ -97,7 +97,7 @@ This is how long it takes until a replica that does not answer is stopped or cou
 | When | After | Default |
 |---|---|---|
 | It never passed a check | `initial_delay`; the replica is stopped | 30 minutes |
-| It was healthy before | About `interval × max_retries`; it counts as unhealthy | About 100 seconds |
+| It was healthy before | About `interval × max_retries` if each check fails at once, for example because the server has stopped. Longer if the server hangs, because each check then waits for `max_wait_time`. The replica counts as unhealthy. | About 100 seconds, or a few minutes if the server hangs |
 
 <a id="prestart-actions"></a>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 설정 파일" />
   <meta name="twitter:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -296,13 +296,13 @@
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-헬스-체크가-하는-일">헬스 체크가 하는 일<a class="hash-link" href="#deployment_files-헬스-체크가-하는-일" aria-label="Direct link to 헬스 체크가 하는 일">#</a></h3>
-<p data-bai-block="33">사용자의 요청은 응답하는 복제본에만 전달됩니다. 연속으로 너무 많이 실패한 복제본은 비정상으로 바뀝니다. 그러면 보통 1분 안에 중지되고 새 복제본으로 교체됩니다. 관리자가 자원 그룹에서 다르게 정했으면 그 설정을 따릅니다.</p>
+<p data-bai-block="33">사용자의 요청은 연결을 받는 복제본에만 전달됩니다. 연결은 받지만 응답하지 않는 복제본은 중지될 때까지 요청을 계속 받을 수 있습니다. 연속으로 너무 많이 실패한 복제본은 비정상으로 바뀝니다. 그러면 보통 1분 안에 중지되고 새 복제본으로 교체됩니다. 관리자가 자원 그룹에서 다르게 정했으면 그 설정을 따릅니다.</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">복제본의 상태는 다음과 같이 바뀝니다.</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.2</figcaption></figure>
 </p>
-<p data-bai-block="37">화면에 보이는 상태는 실제로 요청을 나누는 상태보다 늦게 바뀔 수 있습니다.</p>
+<p data-bai-block="37">복제본이 요청을 받을지는 화면에 보이는 상태로 정해지지 않습니다. 비정상인 복제본도 중지될 때까지는 요청을 받을 수 있습니다.</p>
 <p><a id="time-to-unhealthy"></a></p>
 <p data-bai-block="38">응답하지 않는 복제본은 다음 시간이 지나면 중지되거나 비정상으로 바뀝니다.</p>
 <table>
@@ -320,8 +320,8 @@
 </tr>
 <tr data-bai-block="41">
 <td>정상이었다가 응답하지 않음</td>
-<td>약 <code>interval × max_retries</code>. 비정상으로 바뀝니다.</td>
-<td>약 100초</td>
+<td>서버가 종료된 때처럼 확인이 바로 실패하면 약 <code>interval × max_retries</code>. 서버가 멈춰 응답이 없으면 확인할 때마다 <code>max_wait_time</code>만큼 기다리므로 더 오래 걸립니다. 그 뒤 비정상으로 바뀝니다.</td>
+<td>약 100초, 서버가 멈췄으면 몇 분</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>

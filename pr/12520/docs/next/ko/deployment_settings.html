@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="리비전 설정" />
   <meta name="twitter:description" content="고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -255,7 +255,7 @@
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
 <h2 data-bai-block="42" id="deployment_settings-헬스-체크-활성화">헬스 체크 활성화<a class="hash-link" href="#deployment_settings-헬스-체크-활성화" aria-label="Direct link to 헬스 체크 활성화">#</a></h2>
-<p data-bai-block="43">헬스 체크를 켜면 시스템이 일정한 간격으로 서버가 응답하는지 확인하고, 응답하지 않는 복제본에는 요청을 보내지 않습니다. 체크박스는 처음에 꺼져 있습니다. <strong>Custom</strong>에서는 헬스 체크가 없으면 멈춘 복제본을 알아차리지 못하므로, 다른 사람이 쓰는 배포라면 켜 두세요. vLLM, SGLang 같은 런타임은 체크박스가 꺼져 있어도 확인하지만, 시작 전 작업을 추가하면 확인하지 않습니다.</p>
+<p data-bai-block="43">헬스 체크를 켜면 시스템이 일정한 간격으로 서버가 응답하는지 확인합니다. 연속으로 너무 많이 실패한 복제본은 보통 중지되고 새 복제본으로 교체됩니다. 체크박스는 처음에 꺼져 있습니다. <strong>Custom</strong>에서는 헬스 체크가 없으면 멈춘 복제본을 알아차리지 못하므로, 다른 사람이 쓰는 배포라면 켜 두세요. vLLM, SGLang 같은 런타임은 체크박스가 꺼져 있어도 확인하지만, 시작 전 작업을 추가하면 확인하지 않습니다.</p>
 <table>
 <thead>
 <tr data-bai-block="44">

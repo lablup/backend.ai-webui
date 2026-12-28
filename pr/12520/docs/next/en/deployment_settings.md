@@ -94,7 +94,7 @@ For vLLM, each argument has a **Docs** link, unless an administrator has turned 
 
 ## Enable Health Check
 
-With a health check, the system asks your server at regular intervals whether it works, and stops sending requests to a replica that does not. The checkbox is off at the start. For **Custom**, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.
+With a health check, the system asks your server at regular intervals whether it works. A replica that fails too often in a row is usually stopped and replaced. The checkbox is off at the start. For **Custom**, turn it on if other people depend on the deployment, because without it a replica that hangs is not noticed. Runtimes such as vLLM and SGLang are checked even with the checkbox off, unless you add a pre-start action.
 
 | Field | What it does | If you leave it empty |
 |---|---|---|

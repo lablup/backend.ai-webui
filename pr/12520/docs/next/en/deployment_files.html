@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Deployment Configuration Files" />
   <meta name="twitter:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T18:19:50.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b2b63e)">v26.11.0-alpha.0 (8b2b63e)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -296,13 +296,13 @@
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
 <h3 data-bai-block="32" id="deployment_files-what-a-health-check-does">What a health check does<a class="hash-link" href="#deployment_files-what-a-health-check-does" aria-label="Direct link to What a health check does">#</a></h3>
-<p data-bai-block="33">Users&#39; requests go only to replicas that answer. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.</p>
+<p data-bai-block="33">Users&#39; requests go only to replicas that accept connections. A replica that accepts connections but does not answer can still get requests until it is stopped. A replica that fails too often in a row counts as unhealthy. It is then stopped and replaced by a new one, usually within a minute, unless an administrator has set this differently for the resource group.</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.1</figcaption></figure>
 </p>
 <p data-bai-block="35">Each replica goes through these states:</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.2</figcaption></figure>
 </p>
-<p data-bai-block="37">The state on the screen can be older than the one that decides whether a replica gets requests.</p>
+<p data-bai-block="37">The state on the screen does not decide whether a replica gets requests. An unhealthy replica can still get them until it is stopped.</p>
 <p><a id="time-to-unhealthy"></a></p>
 <p data-bai-block="38">This is how long it takes until a replica that does not answer is stopped or counts as unhealthy:</p>
 <table>
@@ -320,8 +320,8 @@
 </tr>
 <tr data-bai-block="41">
 <td>It was healthy before</td>
-<td>About <code>interval × max_retries</code>; it counts as unhealthy</td>
-<td>About 100 seconds</td>
+<td>About <code>interval × max_retries</code> if each check fails at once, for example because the server has stopped. Longer if the server hangs, because each check then waits for <code>max_wait_time</code>. The replica counts as unhealthy.</td>
+<td>About 100 seconds, or a few minutes if the server hangs</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
