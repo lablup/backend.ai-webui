@@ -258,6 +258,11 @@ async function main([command, ...flags]) {
       stripOptionalParams,
     );
     for (const problem of problems) console.log(problem);
+    if (problems.some((p) => p.startsWith("uncovered route:")))
+      console.log(
+        "For an uncovered route, add a scenario (e2e/README.md, Scenarios), or " +
+          `list it with a reason in ${EXCLUSIONS_FILE} if it needs none.`,
+      );
     console.log(
       problems.length ? `${problems.length} problem(s)` : "scenarios ok",
     );

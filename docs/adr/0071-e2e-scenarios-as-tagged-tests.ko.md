@@ -47,7 +47,7 @@ flowchart LR
 
 - **Collection**: 명령은 소스 글이 아니라 Playwright 가 내는 테스트 목록을 읽으므로 서버와 env 파일이 필요 없다.
 - **Coverage**: 모든 화면 라우트는 시나리오가 있거나 `e2e/scenario-exclusions.json` 에 이유와 함께 적힌다.
-- **Rules**: 작성 규칙은 `e2e/README.md` 에 있다. PR 검사는 다음 변경에서 켠다.
+- **Rules**: 작성 규칙은 `e2e/README.md` 에 있다. PR 에서는 라우트, `e2e/`, 명령이 바뀌면 `Typecheck` 워크플로가 `check` 를 실행한다.
 
 ## 대안과 기각 사유
 
@@ -59,7 +59,6 @@ flowchart LR
 
 - **Some overlap**: 한 흐름을 시나리오 테스트와 이전 spec 이 함께 지날 수 있다.
 - **New screens**: 새 화면 라우트는 시나리오나 이유를 적은 제외가 필요하고, 없으면 `check` 가 실패한다.
-- **Known gaps**: 기존 화면의 시나리오가 갖춰질 때까지 `check` 는 실패한다.
 
 ## 출처
 

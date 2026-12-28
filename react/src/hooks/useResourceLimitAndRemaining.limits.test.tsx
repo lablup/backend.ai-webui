@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../__test__/matchMedia.mock.js';
+import type { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
@@ -21,7 +22,7 @@ vi.mock('./useWebUIConfig', async (importOriginal) => ({
 
 const GIB = 1024 ** 3;
 
-const renderLimits = () => {
+const renderLimits = (imageCpuMin?: string) => {
   const environment = createMockEnvironment();
   const resolve = (
     operation: Parameters<typeof MockPayloadGenerator.generate>[0],
@@ -65,6 +66,9 @@ const renderLimits = () => {
       useResourceLimitAndRemaining({
         currentProjectId: 'project-id',
         currentResourceGroup: 'rg',
+        currentImage: {
+          resource_limits: [{ key: 'cpu', min: imageCpuMin }],
+        } as unknown as Image,
       }),
     { wrapper },
   );
@@ -83,5 +87,15 @@ describe('useResourceLimitAndRemaining', () => {
     const { result } = renderLimits();
     await waitFor(() => expect(result.current).not.toBeNull());
     expect(result.current?.[0].resourceLimits.mem?.max).toBe('32g');
+  });
+
+  it.each([
+    [undefined, 1],
+    ['0', 1],
+    ['2', 2],
+  ])('takes %s as the image CPU minimum and yields %i', async (min, floor) => {
+    const { result } = renderLimits(min);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current?.[0].resourceLimits.cpu?.min).toBe(floor);
   });
 });

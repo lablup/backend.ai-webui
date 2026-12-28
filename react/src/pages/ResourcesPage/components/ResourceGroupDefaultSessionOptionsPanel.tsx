@@ -9,6 +9,7 @@ import { ResourceAllocationFormValue } from '../../../components/SessionFormItem
 import { formatDuration } from '../../../helper';
 import { getSchedulingProfilePath } from '../../../helper/schedulingProfilePath';
 import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
+import './ResourceGroupDefaultSessionOptionsPanel.css';
 import ResourceGroupOptionsSection from './ResourceGroupOptionsSection';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -125,7 +126,10 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
                   sessionProfile.clusterMode)
                 : '-'}
             </MetadataListItem>
-            <MetadataListItem label={t('session.launcher.ResourceAllocation')}>
+            <MetadataListItem
+              className="resource-group-session-resources"
+              label={t('session.launcher.ResourceAllocation')}
+            >
               {_.isEmpty(kernel?.resources) ? (
                 '-'
               ) : (

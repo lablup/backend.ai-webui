@@ -135,6 +135,11 @@ vi.mock('../ResourcePresetSelect', async (importOriginal) => {
         'div',
         { 'data-testid': 'mock-preset-select' },
         String(props.value),
+        React.createElement(
+          'button',
+          { type: 'button', onClick: () => props.onChange?.('preset-ok') },
+          'pick-ok-preset',
+        ),
       ),
   };
 });
@@ -185,6 +190,7 @@ const renderRestored = ({
   initialTp = '1',
   assignable = UNLIMITED_ASSIGNABLE,
   sharedMemory = null,
+  extraPresets = [],
   resourceSlots = [
     { slotName: 'cpu', quantity: '1' },
     { slotName: 'mem', quantity: '1073741824' },
@@ -193,6 +199,7 @@ const renderRestored = ({
 }: {
   assignable?: typeof UNLIMITED_ASSIGNABLE;
   sharedMemory?: string | null;
+  extraPresets?: Array<Record<string, unknown>>;
   resourceSlots?: Array<{ slotName: string; quantity: string }>;
   label: string | null;
   image: Image;
@@ -221,6 +228,7 @@ const renderRestored = ({
               sharedMemory,
               resourceSlots,
             },
+            ...extraPresets,
           ],
         }),
         EffectiveResourceLimits: () => ({
@@ -497,6 +505,73 @@ describe('CPU limit', () => {
     await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('3.33'));
     expect(screen.getAllByText('3.33').length).toBeGreaterThan(0);
     expect(screen.queryByText('3.336666')).toBeNull();
+  });
+});
+
+describe('an image with no CPU minimum', () => {
+  it('fills 1 CPU and rejects 0', async () => {
+    allowCustomResourceAllocation = true;
+    const form = renderRestored({
+      label: 'minimum-required',
+      image: {
+        ...makeImage([]),
+        resource_limits: [{ key: 'mem', min: '1g', max: null }],
+      },
+    });
+    act(() => form.setFieldValue(['resource', 'cpu'], 0));
+    await validate(form);
+    await waitFor(() =>
+      expect(form.getFieldValue(['resource', 'cpu'])).toBe(1),
+    );
+    // `custom`, so the minimum is not written over the typed value.
+    await act(async () => {
+      form.setFieldValue('allocationPreset', 'custom');
+      form.setFieldValue(['resource', 'cpu'], 0);
+      await form.validateFields([['resource', 'cpu']]).catch(() => {});
+    });
+    expect(form.getFieldValue(['resource', 'cpu'])).toBe(0);
+    expect(form.getFieldError(['resource', 'cpu'])).toHaveLength(1);
+  });
+});
+
+describe('a preset with 0 CPU where custom allocation is off', () => {
+  it('says why on the preset item until a valid preset is picked', async () => {
+    allowCustomResourceAllocation = false;
+    const slots = (cpu: string) => [
+      { slotName: 'cpu', quantity: cpu },
+      { slotName: 'mem', quantity: '2147483648' },
+    ];
+    const form = renderRestored({
+      label: PRESET_ID,
+      image: cpuOnlyImage,
+      resourceSlots: slots('0'),
+      extraPresets: [
+        {
+          presetId: 'preset-ok',
+          name: 'ok-preset',
+          resourceGroupId: null,
+          available: true,
+          sharedMemory: null,
+          resourceSlots: slots('2'),
+        },
+      ],
+    });
+    await validate(form);
+    // What picking the preset writes.
+    act(() => form.setFieldValue(['resource', 'cpu'], 0));
+
+    const error = await screen.findByText('CPU must be minimum 1', {
+      ignore: 'script, style, [data-uic-field-item="resource_cpu"] *',
+    });
+    expect(itemOf(error)).toBe('allocationPreset');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('pick-ok-preset'));
+    });
+    expect(form.getFieldValue(['resource', 'cpu'])).toBe(2);
+    await waitFor(() =>
+      expect(form.getFieldError('allocationPreset')).toEqual([]),
+    );
   });
 });
 

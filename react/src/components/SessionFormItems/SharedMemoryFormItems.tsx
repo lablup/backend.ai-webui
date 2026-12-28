@@ -12,6 +12,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISwitch,
   formatNumberWithUnit,
+  useBAIBreakpoint,
   compareNumberWithUnits,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
@@ -69,6 +70,8 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
+  // Below `sm` the input takes its own line, so an exact value fits in the card.
+  const { sm } = useBAIBreakpoint();
 
   return (
     <Form.Item<MergedResourceAllocationFormValue>
@@ -156,7 +159,11 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                   value: appMemUnitResult?.value,
                 })}
               </BAIFlex>
-              <BAIFlex gap={'xxs'}>
+              <BAIFlex
+                gap={'xxs'}
+                wrap={sm ? 'nowrap' : 'wrap'}
+                style={sm ? undefined : { flex: '1 1 100%' }}
+              >
                 <div
                   style={{
                     height: token('--font-size-base'),
@@ -164,109 +171,130 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                     backgroundColor: token('--color-warning-border-hover'),
                   }}
                 ></div>
+                {!sm && !getFieldValue('enabledAutomaticShmem') && 'SHM'}
                 {getFieldValue('enabledAutomaticShmem') &&
                   t('session.launcher.SharedMemory', {
                     value: shmemUnitResult?.value,
                   })}
-                <Form.Item
-                  noStyle
-                  name={['resource', 'shmem']}
-                  hidden={getFieldValue('enabledAutomaticShmem')}
-                  dependencies={[['resource', 'mem'], 'enabledAutomaticShmem']}
-                  rules={[
-                    {
-                      required: true,
-                      message: t('general.ValueRequired', {
-                        name: t('session.launcher.SharedMemory'),
-                      }),
-                    },
-                    {
-                      warningOnly: true,
-                      validator: async (_rule, value: string) => {
-                        // Skip validation when automatic shmem is enabled,
-                        // since the system controls shmem in auto mode
-                        if (getFieldValue('enabledAutomaticShmem')) {
-                          return Promise.resolve();
+                <div
+                  style={
+                    sm
+                      ? { display: 'contents' }
+                      : {
+                          order: 1,
+                          flexBasis: '100%',
+                          display: getFieldValue('enabledAutomaticShmem')
+                            ? 'none'
+                            : undefined,
                         }
-
-                        const currentMem =
-                          getFieldValue(['resource', 'mem']) || '0g';
-                        const shmem = value;
-
-                        if (_.isEmpty(currentMem) || _.isEmpty(shmem)) {
-                          return Promise.resolve();
-                        }
-
-                        const memInM =
-                          convertToBinaryUnit(currentMem, 'm')?.number || 0;
-                        const shmemInM =
-                          convertToBinaryUnit(shmem, 'm')?.number || 0;
-                        const applicationMemInM = Math.max(
-                          0,
-                          memInM - shmemInM,
-                        );
-
-                        if (applicationMemInM < shmemInM * 2) {
-                          throw t(
-                            'session.launcher.SHMEMShouldBeLessThanHalfOfAppMemory',
-                          );
-                        } else {
-                          return Promise.resolve();
-                        }
-                      },
-                    },
-                    {
-                      validator: async (_rule, value: string) => {
-                        if (
-                          _.isEmpty(getFieldValue(['resource', 'mem'])) ||
-                          _.isEmpty(value) ||
-                          compareNumberWithUnits(
-                            getFieldValue(['resource', 'mem']),
-                            value,
-                          ) >= 0
-                        ) {
-                          return Promise.resolve();
-                        } else {
-                          throw t(
-                            'resourcePreset.SHMEMShouldBeSmallerThanMemory',
-                          );
-                        }
-                      },
-                    },
-                    {
-                      validator: async (_rule, value: string) => {
-                        if (
-                          getFieldValue('enabledAutomaticShmem') ||
-                          !max ||
-                          _.isEmpty(value) ||
-                          compareNumberWithUnits(value, max) <= 0
-                        ) {
-                          return Promise.resolve();
-                        }
-                        throw t('general.MaxValueNotification', {
-                          name: t('resourcePreset.SharedMemory'),
-                          max:
-                            _.toUpper(
-                              formatNumberWithUnit(max, { rounding: 'floor' }),
-                            ) + 'iB',
-                        });
-                      },
-                    },
-                  ]}
+                  }
                 >
-                  <BAIDynamicUnitInputNumber
-                    defaultUnit="g"
-                    min={min}
-                    size="small"
-                    addonPrefix={'SHM'}
-                    label={t('resourcePreset.SharedMemory')}
-                    isLabelHidden
-                    max={
-                      max && compareNumberWithUnits(max, mem) < 0 ? max : mem
-                    }
-                    onChange={onChangeResourceShmem}
-                  />
-                </Form.Item>
+                  <Form.Item
+                    noStyle
+                    name={['resource', 'shmem']}
+                    hidden={getFieldValue('enabledAutomaticShmem')}
+                    dependencies={[
+                      ['resource', 'mem'],
+                      'enabledAutomaticShmem',
+                    ]}
+                    rules={[
+                      {
+                        required: true,
+                        message: t('general.ValueRequired', {
+                          name: t('session.launcher.SharedMemory'),
+                        }),
+                      },
+                      {
+                        warningOnly: true,
+                        validator: async (_rule, value: string) => {
+                          // Skip validation when automatic shmem is enabled,
+                          // since the system controls shmem in auto mode
+                          if (getFieldValue('enabledAutomaticShmem')) {
+                            return Promise.resolve();
+                          }
+
+                          const currentMem =
+                            getFieldValue(['resource', 'mem']) || '0g';
+                          const shmem = value;
+
+                          if (_.isEmpty(currentMem) || _.isEmpty(shmem)) {
+                            return Promise.resolve();
+                          }
+
+                          const memInM =
+                            convertToBinaryUnit(currentMem, 'm')?.number || 0;
+                          const shmemInM =
+                            convertToBinaryUnit(shmem, 'm')?.number || 0;
+                          const applicationMemInM = Math.max(
+                            0,
+                            memInM - shmemInM,
+                          );
+
+                          if (applicationMemInM < shmemInM * 2) {
+                            throw t(
+                              'session.launcher.SHMEMShouldBeLessThanHalfOfAppMemory',
+                            );
+                          } else {
+                            return Promise.resolve();
+                          }
+                        },
+                      },
+                      {
+                        validator: async (_rule, value: string) => {
+                          if (
+                            _.isEmpty(getFieldValue(['resource', 'mem'])) ||
+                            _.isEmpty(value) ||
+                            compareNumberWithUnits(
+                              getFieldValue(['resource', 'mem']),
+                              value,
+                            ) >= 0
+                          ) {
+                            return Promise.resolve();
+                          } else {
+                            throw t(
+                              'resourcePreset.SHMEMShouldBeSmallerThanMemory',
+                            );
+                          }
+                        },
+                      },
+                      {
+                        validator: async (_rule, value: string) => {
+                          if (
+                            getFieldValue('enabledAutomaticShmem') ||
+                            !max ||
+                            _.isEmpty(value) ||
+                            compareNumberWithUnits(value, max) <= 0
+                          ) {
+                            return Promise.resolve();
+                          }
+                          throw t('general.MaxValueNotification', {
+                            name: t('resourcePreset.SharedMemory'),
+                            max:
+                              _.toUpper(
+                                formatNumberWithUnit(max, {
+                                  rounding: 'floor',
+                                }),
+                              ) + 'iB',
+                          });
+                        },
+                      },
+                    ]}
+                  >
+                    <BAIDynamicUnitInputNumber
+                      defaultUnit="g"
+                      min={min}
+                      size="small"
+                      addonPrefix={sm ? 'SHM' : undefined}
+                      width={sm ? undefined : '100%'}
+                      label={t('resourcePreset.SharedMemory')}
+                      isLabelHidden
+                      max={
+                        max && compareNumberWithUnits(max, mem) < 0 ? max : mem
+                      }
+                      onChange={onChangeResourceShmem}
+                    />
+                  </Form.Item>
+                </div>
                 <BAIFlex direction="row" gap="xs">
                   <Form.Item
                     noStyle

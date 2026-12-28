@@ -1,0 +1,7 @@
+/* A narrow screen leaves the value column too thin for the shared memory. */
+@media (max-width: 575.98px) {
+  .resource-group-session-resources,
+  .resource-group-session-resources + dd {
+    grid-column: 1 / -1;
+  }
+}
