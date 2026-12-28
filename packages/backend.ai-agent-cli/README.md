@@ -161,13 +161,13 @@ deepest heading (h2–h4); the h1 is the page container. Every hit carries
 already written out:
 
 ```
-id:      docs:admin_menu#admin_menu-manage-resource-preset
+id:      docs:admin_environments#admin_environments-manage-resource-preset
 domain:  docs
 score:   80
 title:   Manage resource preset
-url:     https://webui.docs.backend.ai/next/en/admin_menu.html#admin_menu-manage-resource-preset
+url:     https://webui.docs.backend.ai/next/en/admin_environments.html#admin_environments-manage-resource-preset
 reason:  heading-phrase
-command: bai-agent docs show docs:admin_menu#admin_menu-manage-resource-preset
+command: bai-agent docs show docs:admin_environments#admin_environments-manage-resource-preset
 ```
 
 Ids are stable: `docs:<slug>#<english-anchor>`, `term:<concept-id>`,
@@ -873,11 +873,11 @@ against `mappings/schema.json` (JSON Schema draft-07) by `ajv`:
 ```yaml
 type: ComputeSessionNode
 concept: compute-session # a concept id in terminology.json
-docs: sessions_all#session-detail-panel
+docs: session_page#session-detail-panel
 fields:
   status:
     meaning: Lifecycle state of the session as the manager scheduled and ran it.
-    docs: sessions_all#session-detail-panel
+    docs: session_page#session-detail-panel
     values:
       RUNNING:
         label: Running
