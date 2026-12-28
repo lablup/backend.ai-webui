@@ -13,7 +13,7 @@ import {
   FolderCreateModalProjectMutation$data,
 } from '../__generated__/FolderCreateModalProjectMutation.graphql';
 // `Form.Item` IS `BAIFormItem` — the visual shell plus the engine binding.
-import { Form, FormInstance } from '../form-engine';
+import { Form, FormInstance, type Rule } from '../form-engine';
 import { buildPath } from '../helper/pathBuilder';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
@@ -158,38 +158,30 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   const { personalProject } = useAccessibleProjects();
   // A general project's folders are visible to its members; the model-store
   // admin flow is excluded.
-  const isSharedTarget =
-    !!effectiveProject &&
-    effectiveProject.id !== personalProject?.id &&
+  const isSharedProject = (projectId: string | undefined) =>
+    !!projectId &&
+    projectId !== personalProject?.id &&
     folderType !== 'model_project';
+  const isSharedTarget = isSharedProject(effectiveProject?.id);
   // Super-admins are not governed by project roles, so the check is skipped.
-  const shouldCheckCreatePermission =
-    isSharedTarget && !baiClient?.is_superadmin;
-  // `canCreate: null`: the manager answered the check without a result.
-  const [createPermission, setCreatePermission] = useState<{
-    projectId: string;
-    canCreate: boolean | null;
-  } | null>(null);
-  const [permissionFetchKey, setPermissionFetchKey] = useState(0);
-  const checkedCreatePermission =
-    shouldCheckCreatePermission &&
-    createPermission?.projectId === effectiveProject?.id
-      ? createPermission?.canCreate
-      : undefined;
-  const isCreatePermissionPending =
-    shouldCheckCreatePermission && checkedCreatePermission === undefined;
-  const isCreatePermissionCheckFailed = checkedCreatePermission === null;
-  // `undefined` until known, and for targets that need no notice.
-  const canCreateInSharedProject: boolean | undefined = !isSharedTarget
-    ? undefined
-    : !shouldCheckCreatePermission
-      ? true
-      : (checkedCreatePermission ?? undefined);
-  // With a target choice, the choice's form item explains visibility instead of the banner.
-  const showsSharedBanner =
-    canCreateInSharedProject !== undefined && !hasProjectOptions;
-  const hasNotices =
-    showsSharedBanner || isCreatePermissionCheckFailed || !!alertMessage;
+  const needsCreatePermission = (projectId: string | undefined) =>
+    isSharedProject(projectId) && !baiClient?.is_superadmin;
+  const createPermission = useCreatePermissionAnswer();
+  const targetCreatePermission = needsCreatePermission(effectiveProject?.id)
+    ? createPermission.answerFor(effectiveProject?.id)
+    : undefined;
+
+  // The press of Create whose validation is running; the latest one wins.
+  const createPressRef = useRef<object | null>(null);
+  const [isCreatePressed, setIsCreatePressed] = useState(false);
+  const isWaitingForPermission =
+    isCreatePressed &&
+    needsCreatePermission(effectiveProject?.id) &&
+    targetCreatePermission === undefined;
+  const dropCreatePress = () => {
+    createPressRef.current = null;
+    setIsCreatePressed(false);
+  };
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -252,6 +244,19 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     ...(project ? { group: project.id } : {}),
   };
 
+  // The form snapshots `initialValues`, so `group` follows a later target here.
+  const fixedTargetId = project ? effectiveProject?.id : undefined;
+  useEffect(() => {
+    if (fixedTargetId) formRef.current?.setFieldValue('group', fixedTargetId);
+  }, [fixedTargetId]);
+
+  // A press belongs to the target and the opening it was made in.
+  useEffect(() => {
+    return () => {
+      createPressRef.current = null;
+    };
+  }, [effectiveProject?.id, modalProps.open]);
+
   // Access is gated server-side by project-scoped CREATE permission.
   const commitCreateInProjectMutation =
     useMutationWithPromise<FolderCreateModalProjectMutation>(graphql`
@@ -309,7 +314,11 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       return;
     }
     if (!values) return;
+    setIsCreating(true);
+    await createFolder(values).finally(() => setIsCreating(false));
+  };
 
+  const createFolder = async (values: FolderCreateFormItemsType) => {
     const folderName = values.name;
 
     const wantsAutoMountSetting =
@@ -319,8 +328,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       // Every folder starts read-only for shared users (#10647); the default
       // mount permission is changed from the share modal.
       vfolderResults = await commitCreateInProjectMutation({
-        // Not `values.group`: the form snapshots initialValues at mount and
-        // never resyncs them to later `project` prop changes.
         projectId: effectiveProject?.id ?? values.group ?? '',
         input: {
           name: folderName,
@@ -405,6 +412,52 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     onRequestClose(vfolderResults, autoMountResults);
   };
 
+  const handleCreatePress = async () => {
+    const press = {};
+    createPressRef.current = press;
+    setIsCreatePressed(true);
+    // The target item's rule waits for the permission; inline errors show otherwise.
+    const isValid = await formRef.current
+      ?.validateFields()
+      .then(() => true)
+      .catch(() => false);
+    if (createPressRef.current !== press) return;
+    dropCreatePress();
+    if (!isValid) return;
+    if (isSharedTarget && !skipSharedFolderConfirm) {
+      setIsSharedConfirmOpen(true);
+      return;
+    }
+    await handleOk();
+  };
+
+  const targetProjectHelp = isWaitingForPermission ? (
+    <span role="status">{t('data.folders.CheckingCreatePermission')}</span>
+  ) : undefined;
+  const createPermissionRule: Rule = {
+    validator: async (_rule, projectId?: string) => {
+      if (!projectId || !needsCreatePermission(projectId)) return;
+      const canCreate = await createPermission.ask(projectId);
+      if (canCreate) return;
+      throw new Error(
+        canCreate === null
+          ? t('data.folders.FailedToCheckCreatePermission', {
+              createLabel: t('data.Create'),
+            })
+          : hasProjectOptions
+            ? t('data.folders.NoPermissionToCreateFolderPickPersonal')
+            : t('data.folders.NoPermissionToCreateFolderInProject'),
+      );
+    },
+  };
+  const sharedProjectBanner = (
+    <SharedProjectBanner
+      projectName={effectiveProject?.name}
+      personalProjectName={personalProject?.name}
+    />
+  );
+  const isProjectRadioVisible = hasProjectOptions && !isProjectSelectVisible;
+
   return (
     <>
       <BAIModal
@@ -417,24 +470,12 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         unmountOnClose
         okText={t('data.Create')}
         okButtonProps={{
-          disabled:
-            canCreateInSharedProject === false || isCreatePermissionCheckFailed,
-          loading: isCreatePermissionPending,
           'data-testid': 'create-folder-button',
         }}
         confirmLoading={isCreating}
-        onOk={async () => {
-          if (shouldCheckCreatePermission && !canCreateInSharedProject) return;
-          if (canCreateInSharedProject && !skipSharedFolderConfirm) {
-            // Ask only once the form is valid; inline errors show otherwise.
-            const isValid = await formRef.current
-              ?.validateFields()
-              .then(() => true)
-              .catch(() => false);
-            if (isValid) setIsSharedConfirmOpen(true);
-            return;
-          }
-          await handleOk();
+        // Returns no promise: OK would show it as saving during the validation.
+        onOk={() => {
+          void handleCreatePress();
         }}
         width={MODAL_WIDTH}
         {...modalProps}
@@ -444,6 +485,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           // tracked in-modal project selection in sync with it.
           setSelectedProject(null);
           setPickedProjectId(null);
+          dropCreatePress();
           if (initialValidate) {
             formRef.current?.validateFields();
           }
@@ -466,78 +508,28 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             />
           </Suspense>
         ) : null}
-        {shouldCheckCreatePermission && effectiveProject ? (
-          <Suspense fallback={null}>
+        {effectiveProject && needsCreatePermission(effectiveProject.id) ? (
+          // Keyed, so asking again never holds back the update that asks.
+          <Suspense key={createPermission.fetchKey} fallback={null}>
             <FolderCreatePermissionCheck
-              // Remounted on a retry, so an unchanged answer is reported again.
-              key={permissionFetchKey}
-              fetchKey={permissionFetchKey}
+              fetchKey={createPermission.fetchKey}
               projectId={effectiveProject.id}
-              onResolved={(canCreate) =>
-                setCreatePermission({
-                  projectId: effectiveProject.id,
-                  canCreate,
-                })
-              }
+              onResolved={(canCreate) => {
+                createPermission.report(effectiveProject.id, canCreate);
+                // Show a known answer before a press; a pressed run shows its own.
+                if (canCreate !== null && !createPressRef.current) {
+                  formRef.current?.validateFields(['group']).catch(() => {});
+                }
+              }}
             />
           </Suspense>
         ) : null}
         <VStack align="stretch" gap={5}>
-          {hasNotices ? (
-            <VStack align="stretch" gap={5}>
-              {showsSharedBanner ? (
-                <Banner
-                  role="status"
-                  status={canCreateInSharedProject ? 'info' : 'warning'}
-                  title={
-                    canCreateInSharedProject
-                      ? t('data.folders.SharedProjectFolderVisibleToMembers', {
-                          projectName: effectiveProject?.name,
-                        })
-                      : t('data.folders.NoPermissionToCreateFolderInProject')
-                  }
-                  endContent={
-                    personalProject?.name ? (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        label={t(
-                          'data.folders.FolderCreationOpenPersonalProject',
-                        )}
-                        onClick={() => {
-                          window.open(
-                            buildPath('project', 'data', personalProject.name),
-                            '_blank',
-                            'noopener,noreferrer',
-                          );
-                        }}
-                      />
-                    ) : undefined
-                  }
-                />
-              ) : null}
-              {isCreatePermissionCheckFailed ? (
-                <Banner
-                  role="alert"
-                  status="error"
-                  title={t('data.folders.FailedToCheckPermission')}
-                  endContent={
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      label={t('button.Retry')}
-                      onClick={() => {
-                        setCreatePermission(null);
-                        setPermissionFetchKey((key) => key + 1);
-                      }}
-                    />
-                  }
-                />
-              ) : null}
-              {alertMessage ? (
-                <Banner role="alert" status="warning" title={alertMessage} />
-              ) : null}
-            </VStack>
+          {isSharedTarget && isProjectSelectVisible
+            ? sharedProjectBanner
+            : null}
+          {alertMessage ? (
+            <Banner role="alert" status="warning" title={alertMessage} />
           ) : null}
           <Form
             ref={formRef}
@@ -546,19 +538,32 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // Without this the engine default (`text-align: end`) bunches the
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
+            // An edit withdraws the waiting press: it was made for other values.
+            onValuesChange={dropCreatePress}
           >
-            {hasProjectOptions && !isProjectSelectVisible && (
+            {!isProjectRadioVisible && !isProjectSelectVisible && (
+              <BAIFormItem
+                name="group"
+                hidden={!isSharedTarget}
+                layout="vertical"
+                rules={[createPermissionRule]}
+                help={targetProjectHelp}
+              >
+                {sharedProjectBanner}
+              </BAIFormItem>
+            )}
+            {isProjectRadioVisible && (
               <>
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
                   layout="horizontal"
+                  name="group"
                   required
-                  validateStatus={
-                    canCreateInSharedProject === false ? 'warning' : undefined
-                  }
-                  help={
-                    canCreateInSharedProject === false
-                      ? t('data.folders.NoPermissionToCreateFolderPickPersonal')
+                  rules={[createPermissionRule]}
+                  help={targetProjectHelp}
+                  extra={
+                    targetCreatePermission === false || isWaitingForPermission
+                      ? undefined
                       : isSharedTarget
                         ? t('data.folders.ProjectFolderVisibleToMembers', {
                             projectName: effectiveProject?.name,
@@ -570,7 +575,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                     data-testid="folder-create-target-project"
                     aria-label={t('data.folders.TargetProject')}
                     orientation="horizontal"
-                    value={effectiveProject?.id}
                     onChange={setPickedProjectId}
                   >
                     {_.map(projectOptions, (option) => (
@@ -589,21 +593,18 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               <>
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
-                  // A fixed project keeps the hidden `group` item below.
-                  name={project === null ? 'group' : undefined}
+                  name="group"
                   layout="horizontal"
                   required
                   tooltip={projectSelectTooltip}
-                  rules={
-                    project === null
-                      ? [
-                          {
-                            required: true,
-                            message: t('data.folders.TargetProjectRequired'),
-                          },
-                        ]
-                      : undefined
-                  }
+                  rules={[
+                    {
+                      required: true,
+                      message: t('data.folders.TargetProjectRequired'),
+                    },
+                    createPermissionRule,
+                  ]}
+                  help={targetProjectHelp}
                 >
                   {project ? (
                     // A static option: the domain's project list has no
@@ -617,7 +618,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                           ? projectSelectTooltip
                           : undefined
                       }
-                      value={project.id}
                       options={[{ value: project.id, label: project.name }]}
                     />
                   ) : (
@@ -628,6 +628,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                         data-testid="folder-create-project-select"
                         domain={baiClient._config.domainName}
                         onSelectProject={(projectInfo) => {
+                          dropCreatePress();
                           setSelectedProject({
                             id: projectInfo.projectId,
                             name: projectInfo.projectName,
@@ -725,7 +726,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                 />
               </Suspense>
             </BAIFormItem>
-            {project !== null && <Form.Item hidden name={'group'} />}
 
             <Form.Item dependencies={['usage_mode']} noStyle>
               {({ getFieldValue }) => {
@@ -880,8 +880,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             );
           }
           setIsSharedConfirmOpen(false);
-          setIsCreating(true);
-          void handleOk().finally(() => setIsCreating(false));
+          void handleOk();
         }}
         {...({ 'data-testid': 'shared-folder-confirm-modal' } as object)}
       >
@@ -903,11 +902,92 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   );
 };
 
+/** `null` when the manager answered without a result. */
+type CreatePermissionAnswer = boolean | null;
+
+/** The CREATE answer of the latest checked project, for render and for a rule. */
+const useCreatePermissionAnswer = () => {
+  type Answer = { projectId: string; canCreate: CreatePermissionAnswer };
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  // Bumped to ask the manager again.
+  const [fetchKey, setFetchKey] = useState(0);
+  // A rule reads the answer after its render, so it is kept here too.
+  const answerRef = useRef<Answer | null>(null);
+  const waitersRef = useRef<
+    Array<{
+      projectId: string;
+      resolve: (canCreate: CreatePermissionAnswer) => void;
+    }>
+  >([]);
+
+  return {
+    fetchKey,
+    /** `undefined` while the check of the project is in flight. */
+    answerFor: (projectId: string | undefined) =>
+      answer && answer.projectId === projectId ? answer.canCreate : undefined,
+    report: (projectId: string, canCreate: CreatePermissionAnswer) => {
+      answerRef.current = { projectId, canCreate };
+      setAnswer(answerRef.current);
+      const [answered, others] = _.partition(waitersRef.current, { projectId });
+      waitersRef.current = others;
+      _.forEach(answered, (waiter) => waiter.resolve(canCreate));
+    },
+    /** Resolves with the known answer or the next one; an empty one is asked again. */
+    ask: async (projectId: string): Promise<CreatePermissionAnswer> => {
+      const known =
+        answerRef.current?.projectId === projectId
+          ? answerRef.current.canCreate
+          : undefined;
+      if (_.isBoolean(known)) return known;
+      if (known === null) {
+        answerRef.current = null;
+        setAnswer(null);
+        setFetchKey((key) => key + 1);
+      }
+      return new Promise((resolve) => {
+        waitersRef.current.push({ projectId, resolve });
+      });
+    },
+  };
+};
+
+/** Takes the props `Form.Item` injects without passing them to `Banner`. */
+const SharedProjectBanner: React.FC<{
+  projectName?: string;
+  personalProjectName?: string;
+}> = ({ projectName, personalProjectName }) => {
+  const { t } = useTranslation();
+  return (
+    <Banner
+      role="status"
+      status="info"
+      title={t('data.folders.SharedProjectFolderVisibleToMembers', {
+        projectName,
+      })}
+      endContent={
+        personalProjectName ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t('data.folders.FolderCreationOpenPersonalProject')}
+            onClick={() => {
+              window.open(
+                buildPath('project', 'data', personalProjectName),
+                '_blank',
+                'noopener,noreferrer',
+              );
+            }}
+          />
+        ) : undefined
+      }
+    />
+  );
+};
+
 interface FolderCreatePermissionCheckProps {
   projectId: string;
   fetchKey: number;
-  /** `null` when the manager answered without a result. */
-  onResolved: (canCreate: boolean | null) => void;
+  onResolved: (canCreate: CreatePermissionAnswer) => void;
 }
 
 /** Reports whether the caller may create auto-mounts on the scope. */
