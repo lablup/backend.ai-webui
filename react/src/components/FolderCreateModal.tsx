@@ -480,7 +480,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           setPickedProjectId(null);
           dropCreatePress();
           if (initialValidate) {
-            formRef.current?.validateFields();
+            formRef.current?.validateFields().catch(() => {});
           }
         }}
       >
@@ -630,7 +630,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                             'group',
                             projectInfo.projectId,
                           );
-                          formRef.current?.validateFields(['group']);
+                          formRef.current
+                            ?.validateFields(['group'])
+                            .catch(() => {});
                         }}
                       />
                     </Suspense>
