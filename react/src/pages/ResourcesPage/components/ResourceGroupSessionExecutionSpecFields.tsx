@@ -213,7 +213,7 @@ const WRAPPING_NAME_COLUMN_STYLE: React.CSSProperties = {
 };
 const WRAPPING_SIZE_COLUMN_STYLE: React.CSSProperties = {
   flex: `1 1 ${HALF_ROW}`,
-  minWidth: '17.5rem',
+  minWidth: 'min(100%, 17.5rem)',
 };
 
 // A non-removable row whose name is fixed, matching the deployment preset form.
