@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージ" />
   <meta name="twitter:description" content="ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T17:10:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c037018)">v26.11.0-alpha.0 (c037018)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,11 +243,11 @@
 <p data-bai-block="17"><strong>マウント</strong>がオンで<strong>ダウンロード</strong>または<strong>アップロード</strong>がオフの場合、ユーザーはセッションの中でファイルの読み取りと変更ができますが、オフにした方向の転送はできません。この組み合わせにすると、ダイアログで確認を求められます。</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-プロジェクトフォルダの権限を設定する">プロジェクトフォルダの権限を設定する<a class="hash-link" href="#admin_storage-プロジェクトフォルダの権限を設定する" aria-label="Direct link to プロジェクトフォルダの権限を設定する">#</a></h2>
-<p data-bai-block="19">プロジェクトフォルダでは、ドメイン、プロジェクト、<a href="./admin_users.html#create-and-update-users">メインアクセスキー</a>の<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>のうち1つ以上が許可している権限をすべて使えます。権限をなくすには、3つすべてから外す必要があります。ドメインとプロジェクトの権限は、ユーザー自身のフォルダにも適用されます。</p>
+<p data-bai-block="19">プロジェクトフォルダでは、ドメイン、プロジェクト、ユーザーの<a href="./admin_users.html#create-and-update-users">メインアクセスキー</a>の<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>のうち1つ以上が許可している権限をすべて使えます。権限をなくすには、3つすべてから外す必要があります。ドメインとプロジェクトの権限は、ユーザー自身のフォルダにも適用されます。</p>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 47.2</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="21"><strong>プロジェクトフォルダーの権限</strong>タブを開きます。現在のドメインと、そのプロジェクトが表示されます。ほかのドメインを変更するには、そのドメインのスーパー管理者アカウントでログインします。</li>
+<li data-bai-block="21"><strong>プロジェクトフォルダーの権限</strong>タブを開きます。現在のドメインと、そのプロジェクトが表示されます。ほかのドメインの権限を変更するには、そのドメインのスーパー管理者のアカウントでログインします。</li>
 <li data-bai-block="22">ドメインまたはプロジェクトの横の<strong>権限の編集</strong>をクリックします。</li>
 <li data-bai-block="23">権限を選択します。</li>
 <li data-bai-block="24"><strong>更新</strong>をクリックします。</li>

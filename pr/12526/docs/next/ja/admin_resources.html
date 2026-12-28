@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソース管理" />
   <meta name="twitter:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T17:10:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c037018)">v26.11.0-alpha.0 (c037018)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -295,7 +295,7 @@
 </tr>
 <tr data-bai-block="57">
 <td><strong>保留中のセッションをスキップするまでの再試行回数</strong></td>
-<td>スケジューラが、同じ待機中のセッションの割り当てを試す回数。この回数を超えると、次のセッションに進みます。空欄にすると、<a href="./admin_system_settings.html#system-settings">システム設定</a>にあるシステム全体の値（通常は3）が使われます。</td>
+<td>サーバーはこの値を保存しますが、使用しません。待機中のセッションを試す回数の上限は、<a href="#default-options-of-a-resource-group">デフォルトセッションオプション</a>の<strong>Handler オプション</strong>で設定します。</td>
 </tr>
 </tbody></table>
 <p><a id="default-options-of-a-resource-group"></a></p>
