@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージ" />
   <meta name="twitter:description" content="ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T15:52:45.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T16:03:11.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (dc381cc)">v26.11.0-alpha.0 (dc381cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,7 +184,7 @@
 <p><a id="storages"></a></p>
 <h1 data-bai-block="0" id="admin_storage-ストレージ">ストレージ<a class="hash-link" href="#admin_storage-ストレージ" aria-label="Direct link to ストレージ">#</a></h1>
 <p data-bai-block="1">ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。</p>
-<p data-bai-block="2">開けるのはスーパー管理者だけです。管理コンソールの<strong>インフラ</strong> &gt; <strong>リソース管理</strong>にある<strong>ストレージ</strong>タブです。</p>
+<p data-bai-block="2">開けるのはスーパー管理者だけです。管理者コンソールの<strong>インフラ</strong> &gt; <strong>リソース管理</strong>にある<strong>ストレージ</strong>タブです。</p>
 <p><a id="storage-host-detail-drawer"></a></p>
 <h2 data-bai-block="3" id="admin_storage-ストレージホストを開く">ストレージホストを開く<a class="hash-link" href="#admin_storage-ストレージホストを開く" aria-label="Direct link to ストレージホストを開く">#</a></h2>
 <p data-bai-block="4"><strong>ストレージ</strong>タブで、ホストの名前をクリックします。<strong>ストレージホスト情報</strong>が開き、上部にホストの使用量、その下に3つのタブが表示されます。</p>
@@ -240,7 +240,7 @@
 <td>プロジェクトフォルダに対する、ユーザーごとの権限の設定</td>
 </tr>
 </tbody></table>
-<p data-bai-block="17"><strong>マウント</strong>だけを許可して<strong>ダウンロード</strong>と<strong>アップロード</strong>を許可しないと、ユーザーはセッションの中でファイルを扱えますが、転送はできません。この組み合わせにすると、ダイアログで確認を求められます。</p>
+<p data-bai-block="17"><strong>マウント</strong>がオンで<strong>ダウンロード</strong>または<strong>アップロード</strong>がオフの場合、ユーザーはセッションの中でファイルを扱えますが、オフにした方向の転送はできません。この組み合わせにすると、ダイアログで確認を求められます。</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-プロジェクトフォルダの権限を設定する">プロジェクトフォルダの権限を設定する<a class="hash-link" href="#admin_storage-プロジェクトフォルダの権限を設定する" aria-label="Direct link to プロジェクトフォルダの権限を設定する">#</a></h2>
 <p data-bai-block="19">プロジェクトフォルダには、ドメインまたはプロジェクトのどちらかで許可された権限がすべて付きます。権限を取り消すには、両方から外します。</p>
@@ -252,8 +252,8 @@
 <li data-bai-block="23">権限を選択します。</li>
 <li data-bai-block="24"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="25"><strong>プロジェクト</strong>の表には、権限がどこから来ているかを示す印が付きます。<strong>プロジェクトに設定済み</strong>または<strong>ドメインから継承</strong>です。</p>
-<p data-bai-block="26">複数のプロジェクトに同じ権限を設定するには、プロジェクトを選択して<strong>権限の編集</strong>をクリックします。</p>
+<p data-bai-block="25"><strong>プロジェクト</strong>の表には、権限がどこから来ているかを示す印が付きます。<strong>プロジェクトに設定済み</strong>または<strong>ドメインから継承</strong>です。両方で許可されている場合は、<strong>プロジェクトに設定済み</strong>だけが表示されます。</p>
+<p data-bai-block="26">複数のプロジェクトに同じ権限を設定するには、プロジェクトを選択して<strong>権限の編集</strong>をクリックします。一度に選択できるのは、一覧の同じページにあるプロジェクトだけです。</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
@@ -264,49 +264,55 @@
 
 <p><a id="user-folder-permission"></a></p>
 <h2 data-bai-block="29" id="admin_storage-ユーザーフォルダの権限を設定する">ユーザーフォルダの権限を設定する<a class="hash-link" href="#admin_storage-ユーザーフォルダの権限を設定する" aria-label="Direct link to ユーザーフォルダの権限を設定する">#</a></h2>
-<p data-bai-block="30">ユーザーが自分のフォルダでできる操作は、メインアクセスキーの<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>で決まります。タブには、これらのポリシーが表示されます。</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 47.3</figcaption></figure>
+<p data-bai-block="30">ユーザーは自分のフォルダについて、次のうち1つ以上が許可している権限をすべて持ちます。</p>
+<ul>
+<li data-bai-block="31">メインアクセスキーの<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a></li>
+<li data-bai-block="32">ユーザーのドメイン</li>
+<li data-bai-block="33">ユーザーが所属するプロジェクト</li>
+</ul>
+<p data-bai-block="34">このタブで変更できるのはポリシーです。権限をなくすには、3つすべてから外します。</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 47.3</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="32"><strong>ユーザーフォルダーの権限</strong>タブを開きます。</li>
-<li data-bai-block="33">特定の人のポリシーを探すには、<strong>ユーザー</strong>のフィルターを追加します。<strong>割り当てられたキーペア</strong>に、その人のどのキーペアが各ポリシーを使っているかが、メインアクセスキーから順に表示されます。</li>
-<li data-bai-block="34">ポリシーの横の<strong>権限の編集</strong>をクリックします。</li>
-<li data-bai-block="35">権限を選択します。</li>
-<li data-bai-block="36"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="36"><strong>ユーザーフォルダーの権限</strong>タブを開きます。</li>
+<li data-bai-block="37">特定の人のポリシーを探すには、<strong>ユーザー</strong>のフィルターを追加します。現在のドメインのユーザーだけが表示されます。<strong>割り当てられたキーペア</strong>に、その人のどのキーペアが各ポリシーを使っているかが、メインアクセスキーから順に表示されます。</li>
+<li data-bai-block="38">ポリシーの横の<strong>権限の編集</strong>をクリックします。</li>
+<li data-bai-block="39">権限を選択します。</li>
+<li data-bai-block="40"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="37">変更は、そのポリシーを使うすべての人に適用されます。</p>
+<p data-bai-block="41">変更は、そのポリシーを使うすべての人に適用されます。ドメインやプロジェクトでも許可されている権限は、そのまま残ります。</p>
 <p><a id="quota-settings"></a></p>
-<h2 data-bai-block="38" id="admin_storage-ユーザーまたはプロジェクトの容量を制限する">ユーザーまたはプロジェクトの容量を制限する<a class="hash-link" href="#admin_storage-ユーザーまたはプロジェクトの容量を制限する" aria-label="Direct link to ユーザーまたはプロジェクトの容量を制限する">#</a></h2>
-<p data-bai-block="39">クォータを使えるのは、XFS、CephFS、NetApp、Pure Storageなど、クォータに対応したストレージだけです。それ以外のホストでは、<strong>容量</strong>タブに、クォータに対応していないと表示されます。</p>
-<p data-bai-block="40">クォータを個別に設定していないユーザーやプロジェクトには、<a href="./admin_resource_policies.html#user-resource-policy">ユーザーポリシー</a>または<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトポリシー</a>の<strong>最大フォルダサイズ</strong>が適用されます。</p>
+<h2 data-bai-block="42" id="admin_storage-ユーザーまたはプロジェクトの容量を制限する">ユーザーまたはプロジェクトの容量を制限する<a class="hash-link" href="#admin_storage-ユーザーまたはプロジェクトの容量を制限する" aria-label="Direct link to ユーザーまたはプロジェクトの容量を制限する">#</a></h2>
+<p data-bai-block="43">クォータを使えるのは、XFS、CephFS、NetApp、Pure Storageなど、クォータに対応したストレージだけです。それ以外のホストでは、<strong>容量</strong>タブに、クォータに対応していないと表示されます。</p>
+<p data-bai-block="44">クォータを個別に設定していないユーザーやプロジェクトには、<a href="./admin_resource_policies.html#user-resource-policy">ユーザーポリシー</a>または<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトポリシー</a>の<strong>最大フォルダサイズ</strong>が適用されます。</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
-<h3 data-bai-block="41" id="admin_storage-クォータを設定する">クォータを設定する<a class="hash-link" href="#admin_storage-クォータを設定する" aria-label="Direct link to クォータを設定する">#</a></h3>
+<h3 data-bai-block="45" id="admin_storage-クォータを設定する">クォータを設定する<a class="hash-link" href="#admin_storage-クォータを設定する" aria-label="Direct link to クォータを設定する">#</a></h3>
 <ol>
-<li data-bai-block="42"><strong>容量</strong>タブを開きます。</li>
-<li data-bai-block="43"><strong>ユーザー</strong>または<strong>プロジェクト</strong>を選択します。</li>
-<li data-bai-block="44">対象のユーザーまたはプロジェクトを選択します。ユーザーの一覧には、現在のドメインのユーザーだけが表示されます。</li>
-<li data-bai-block="45">クォータスコープIDの横の<strong>編集</strong>をクリックします。<strong>使用可能量の設定</strong>が開きます。</li>
-<li data-bai-block="46"><strong>ハードリミット</strong>をGB（10⁹バイト）単位で入力します。</li>
-<li data-bai-block="47"><strong>確認</strong>をクリックします。</li>
+<li data-bai-block="46"><strong>容量</strong>タブを開きます。</li>
+<li data-bai-block="47"><strong>ユーザー</strong>または<strong>プロジェクト</strong>を選択します。</li>
+<li data-bai-block="48">対象のユーザーまたはプロジェクトを選択します。ユーザーの一覧には、現在のドメインのユーザーだけが表示されます。</li>
+<li data-bai-block="49">クォータスコープIDの横の<strong>編集</strong>をクリックします。<strong>使用可能量の設定</strong>が開きます。</li>
+<li data-bai-block="50"><strong>ハードリミット</strong>をGB（10⁹バイト）単位で入力します。</li>
+<li data-bai-block="51"><strong>確認</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 47.4</figcaption></figure>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 47.4</figcaption></figure>
 </p>
 <p><a id="unset-quota"></a></p>
-<h3 data-bai-block="49" id="admin_storage-クォータを解除する">クォータを解除する<a class="hash-link" href="#admin_storage-クォータを解除する" aria-label="Direct link to クォータを解除する">#</a></h3>
+<h3 data-bai-block="53" id="admin_storage-クォータを解除する">クォータを解除する<a class="hash-link" href="#admin_storage-クォータを解除する" aria-label="Direct link to クォータを解除する">#</a></h3>
 <ol>
-<li data-bai-block="50"><strong>容量</strong>タブで、ユーザーまたはプロジェクトを選択します。</li>
-<li data-bai-block="51">クォータスコープIDの横の<strong>設定を解除</strong>をクリックし、確認します。</li>
+<li data-bai-block="54"><strong>容量</strong>タブで、ユーザーまたはプロジェクトを選択します。</li>
+<li data-bai-block="55">クォータスコープIDの横の<strong>設定を解除</strong>をクリックし、確認します。</li>
 </ol>
-<p data-bai-block="52">ポリシーの<strong>最大フォルダサイズ</strong>が再び適用されます。</p>
+<p data-bai-block="56">ポリシーの<strong>最大フォルダサイズ</strong>が再び適用されます。</p>
 <p><a id="admin-storage-folders"></a></p>
-<h2 data-bai-block="53" id="admin_storage-すべてのユーザーとプロジェクトのフォルダを管理する">すべてのユーザーとプロジェクトのフォルダを管理する<a class="hash-link" href="#admin_storage-すべてのユーザーとプロジェクトのフォルダを管理する" aria-label="Direct link to すべてのユーザーとプロジェクトのフォルダを管理する">#</a></h2>
-<p data-bai-block="54">管理コンソールの<strong>運用</strong>グループにある<strong>データ</strong>には、クラスターのすべてのストレージフォルダが表示されます。ユーザーコンソールの<strong>データ</strong>ページに表示されるのは、自分が使えるフォルダだけです。</p>
+<h2 data-bai-block="57" id="admin_storage-すべてのユーザーとプロジェクトのフォルダを管理する">すべてのユーザーとプロジェクトのフォルダを管理する<a class="hash-link" href="#admin_storage-すべてのユーザーとプロジェクトのフォルダを管理する" aria-label="Direct link to すべてのユーザーとプロジェクトのフォルダを管理する">#</a></h2>
+<p data-bai-block="58">管理者コンソールの<strong>運用</strong>グループにある<strong>データ</strong>には、クラスターのすべてのストレージフォルダが表示されます。ユーザーコンソールの<strong>データ</strong>ページに表示されるのは、自分が使えるフォルダだけです。</p>
 <ul>
-<li data-bai-block="55">フォルダを探すには、<strong>一般</strong>や<strong>モデル</strong>などの使用モードを選択するか、<strong>名前</strong>、<strong>ロケーション</strong>、<strong>状態</strong>などのフィルターを追加します。</li>
-<li data-bai-block="56">フォルダを削除するには、先にゴミ箱に移動します。その後、<strong>ゴミ箱</strong>タブに<strong>復元する</strong>と<strong>削除</strong>が表示されます。手順は<a href="./vfolder.html#vfolders">データページ</a>で説明しています。</li>
-<li data-bai-block="57">ここで<strong>フォルダー作成</strong>を使うと、必ずプロジェクトフォルダが作成されます。プロジェクトはダイアログで選択します。</li>
-<li data-bai-block="58">フォルダのモデルをデプロイするには、そのプロジェクトの<strong>データ</strong>ページを使います。このページからはデプロイを作成できません。</li>
+<li data-bai-block="59">フォルダを探すには、<strong>一般</strong>や<strong>モデル</strong>などの使用モードを選択するか、<strong>名前</strong>、<strong>ロケーション</strong>、<strong>状態</strong>などのフィルターを追加します。</li>
+<li data-bai-block="60">フォルダを削除するには、先にゴミ箱に移動します。その後、<strong>ゴミ箱</strong>タブに<strong>復元する</strong>と<strong>削除</strong>が表示されます。手順は<a href="./vfolder.html#vfolders">データページ</a>で説明しています。</li>
+<li data-bai-block="61">ここで<strong>フォルダー作成</strong>を使うと、必ずプロジェクトフォルダが作成されます。プロジェクトはダイアログで選択します。</li>
+<li data-bai-block="62">フォルダのモデルをデプロイするには、そのプロジェクトの<strong>データ</strong>ページを使います。このページからはデプロイを作成できません。</li>
 </ul>
 
 </section>

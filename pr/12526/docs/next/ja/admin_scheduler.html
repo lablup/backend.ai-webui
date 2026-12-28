@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="スケジューラ" />
   <meta name="twitter:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始され、重みを大きくすると優先度が上がります。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始され、重みを大きくすると優先度が上がります。","dateModified":"2026-12-28T15:52:45.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始され、重みを大きくすると優先度が上がります。","dateModified":"2026-12-28T16:03:11.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (dc381cc)">v26.11.0-alpha.0 (dc381cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,16 +184,16 @@
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-スケジューラ">スケジューラ<a class="hash-link" href="#admin_scheduler-スケジューラ" aria-label="Direct link to スケジューラ">#</a></h1>
 <p data-bai-block="1">このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始され、重みを大きくすると優先度が上がります。</p>
-<p data-bai-block="2">開けるのはスーパー管理者だけです。管理コンソールの<strong>運用</strong> &gt; <strong>スケジューラ</strong>にあります。変更が反映されるまで、5分ほどかかることがあります。</p>
+<p data-bai-block="2">開けるのはスーパー管理者だけです。管理者コンソールの<strong>運用</strong> &gt; <strong>スケジューラ</strong>にあります。変更が反映されるまで、5分ほどかかることがあります。</p>
 <p data-bai-block="3">すべてのリソースグループをここで開いて編集できますが、設定が効くのは<strong>スケジューラー</strong>が<code>Fair Share</code>のものだけです。スケジューラは<a href="./admin_resources.html#scheduling-methods">リソースグループの設定</a>で選択します。</p>
 <p data-bai-block="4">ページは、<strong>リソースグループ</strong>、<strong>ドメイン</strong>、<strong>プロジェクト</strong>、<strong>ユーザー</strong>の4段階に分かれています。名前をクリックすると1つ下の段階に進み、上部にある前の段階をクリックすると戻ります。</p>
 <p><a id="how-priority-is-decided"></a></p>
 <h2 data-bai-block="5" id="admin_scheduler-優先度の決まり方">優先度の決まり方<a class="hash-link" href="#admin_scheduler-優先度の決まり方" aria-label="Direct link to 優先度の決まり方">#</a></h2>
 <ul>
-<li data-bai-block="6">スケジューラは、ユーザーごとに0.0～1.0の<strong>フェアシェア係数</strong>を割り当てます。大きいほど、そのユーザーのセッションが先に開始されます。</li>
+<li data-bai-block="6">スケジューラは、プロジェクトごとに、各ユーザーに0.0～1.0の<strong>フェアシェア係数</strong>を割り当てます。大きいほど、そのプロジェクトでのユーザーのセッションが先に開始されます。</li>
 <li data-bai-block="7">係数は、使用量が増えるほど小さくなります。古い使用量は徐々に影響が弱まり、一定の期間を過ぎると計算に入らなくなります。</li>
 <li data-bai-block="8">重みを大きくすると優先度が上がります。重み2.0は、1.0の2倍として計算されます。</li>
-<li data-bai-block="9">重みはドメイン、プロジェクト、ユーザーのそれぞれにあり、3つすべてがユーザーの係数に反映されます。</li>
+<li data-bai-block="9">重みはドメイン、プロジェクト、ユーザーのそれぞれにあり、3つすべてがユーザーの係数に反映されます。ユーザーの重みが使われるのは、1つのプロジェクトの中だけです。</li>
 <li data-bai-block="10">計算はリソースグループごとに独立しています。あるグループでの使用量が、別のグループでの優先度を変えることはありません。</li>
 </ul>
 <p><a id="set-up-a-resource-group"></a></p>
@@ -214,7 +214,7 @@
 </thead>
 <tbody><tr data-bai-block="17">
 <td><strong>半減期</strong></td>
-<td>使用量の影響が半分になるまでの日数。7日の場合、7日前の使用量は50%、14日前の使用量は25%として計算されます。1以上で、<strong>減衰単位</strong>の倍数にします。減衰単位は、使用量を1つの値にまとめる日数です。一覧に表示され、ここでは変更できません。</td>
+<td>使用量の影響が半分になるまでの日数。7日の場合、7日前の使用量は50%、14日前の使用量は25%として計算されます。1以上で、<strong>減衰単位</strong>の倍数にします。減衰単位は、使用量を1つの値にまとめる日数です。リソースグループの表に表示され、WebUIでは変更できません。</td>
 </tr>
 <tr data-bai-block="18">
 <td><strong>参照期間</strong></td>
@@ -226,7 +226,7 @@
 </tr>
 <tr data-bai-block="20">
 <td><strong>リソース重み</strong></td>
-<td>GPUとCPUコアの比率のように、リソースの種類ごとの重み付け。0以上、0.1刻みです。リソースグループにこの重みがある場合にだけ表示されます。</td>
+<td>GPUとCPUコアの比率のように、リソースの種類ごとの重み付け。0以上、0.1刻みです。リソースグループにリソースがある場合にだけ表示されます。</td>
 </tr>
 </tbody></table>
 <p><a id="editing-fair-share-weights"></a></p>
@@ -236,52 +236,53 @@
 <ol>
 <li data-bai-block="23">ドメイン、プロジェクト、ユーザーのうち、設定する段階に移動します。</li>
 <li data-bai-block="24">名前の横の<strong>設定</strong>をクリックします。<strong>ユーザー</strong>の段階では、メールアドレスの横にあります。</li>
-<li data-bai-block="25"><strong>重み</strong>を0以上、0.1刻みで入力します。空欄にすると、リソースグループの<strong>既定の重み</strong>が使われます。</li>
+<li data-bai-block="25"><strong>重み</strong>を0以上、0.1刻みで入力します。リソースグループの<strong>既定の重み</strong>を使うには、入力欄を空にします。</li>
 <li data-bai-block="26"><strong>確認</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="27">複数の行に同じ重みを設定するには、行を選択して<strong>一括編集</strong>をクリックします。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 44.3</figcaption></figure>
+<p data-bai-block="27">入力欄には、既定の重みの場合も含め、使用中の重みが必ず表示されます。空にせずに<strong>確認</strong>をクリックすると、その数値が個別の重みとして保存されます。その行には、以後<strong>既定の重み</strong>の変更が反映されません。</p>
+<p data-bai-block="28">複数の行に同じ重みを設定するには、行を選択して<strong>一括編集</strong>をクリックします。既定の重みに戻すには、入力欄の下のリンクで値を消します。何も変更しない場合は、<strong>キャンセル</strong>をクリックします。<strong>確認</strong>をクリックすると、各行の使用中の重みが保存されるためです。</p>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 44.3</figcaption></figure>
 </p>
 <p><a id="fair-share-resource-group-warnings"></a></p>
-<h2 data-bai-block="29" id="admin_scheduler-警告を確認する">警告を確認する<a class="hash-link" href="#admin_scheduler-警告を確認する" aria-label="Direct link to 警告を確認する">#</a></h2>
-<p data-bai-block="30">リソースグループを使えない場合、重みを設定しても効果はありません。ページに次の警告が表示され、重みを個別に設定するダイアログにも同じ内容が表示されます。</p>
+<h2 data-bai-block="30" id="admin_scheduler-警告を確認する">警告を確認する<a class="hash-link" href="#admin_scheduler-警告を確認する" aria-label="Direct link to 警告を確認する">#</a></h2>
+<p data-bai-block="31">リソースグループを使えない場合、重みを設定しても効果はありません。ページに次の警告が表示され、重みを個別に設定するダイアログにも同じ内容が表示されます。</p>
 <ul>
-<li data-bai-block="31"><strong>選択したリソースグループではフェアシェアスケジューラが有効になっていません</strong>: グループが別のスケジューラを使っています。<a href="./admin_resources.html#scheduling-methods">リソースグループの設定</a>で変更します。</li>
-<li data-bai-block="32"><strong>ドメイン</strong>の段階で、名前の横に警告アイコンがある: ドメインがリソースグループを使えません。その中のプロジェクトには許可されていることもあります。</li>
-<li data-bai-block="33"><strong>プロジェクト</strong>の段階で、名前の横に警告アイコンがある: プロジェクトがリソースグループを使えません。</li>
-<li data-bai-block="34"><strong>ユーザー</strong>の段階で、メッセージが表示される: プロジェクトのユーザーがリソースグループを使えません。</li>
+<li data-bai-block="32"><strong>選択したリソースグループではフェアシェアスケジューラが有効になっていません</strong>: グループが別のスケジューラを使っています。<a href="./admin_resources.html#scheduling-methods">リソースグループの設定</a>で変更します。<strong>リソースグループ</strong>の段階には、この警告は表示されません。</li>
+<li data-bai-block="33"><strong>ドメイン</strong>の段階で、名前の横に警告アイコンがある: ドメインがリソースグループを使えません。その中のプロジェクトには許可されていることもあります。</li>
+<li data-bai-block="34"><strong>プロジェクト</strong>の段階で、名前の横に警告アイコンがある: プロジェクトがリソースグループを使えません。</li>
+<li data-bai-block="35"><strong>ユーザー</strong>の段階で、メッセージが表示される: プロジェクトのユーザーがリソースグループを使えません。</li>
 </ul>
 <p><a id="fair-share-user"></a></p>
-<h2 data-bai-block="35" id="admin_scheduler-表の見方">表の見方<a class="hash-link" href="#admin_scheduler-表の見方" aria-label="Direct link to 表の見方">#</a></h2>
-<p data-bai-block="36"><strong>リソースグループ</strong>の段階には、上の設定と、使用中のリソースと全体の量を示す<strong>割り当て</strong>が表示されます。ほかの段階には、次の列があります。</p>
+<h2 data-bai-block="36" id="admin_scheduler-表の見方">表の見方<a class="hash-link" href="#admin_scheduler-表の見方" aria-label="Direct link to 表の見方">#</a></h2>
+<p data-bai-block="37"><strong>リソースグループ</strong>の段階には、上の設定と、使用中のリソースと全体の量を示す<strong>割り当て</strong>が表示されます。ほかの段階には、次の列があります。</p>
 <table>
 <thead>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <th>列</th>
 <th>意味</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="38">
+<tbody><tr data-bai-block="39">
 <td><strong>重み</strong></td>
 <td>使われている重み。<strong>デフォルト</strong>は、リソースグループの<strong>既定の重み</strong>を示します。</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="40">
 <td><strong>フェアシェア係数</strong></td>
 <td>計算された優先度。大きいほど先に開始されます。</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="41">
 <td><strong>リソース割り当て</strong></td>
-<td><strong>参照期間</strong>における1日あたりの平均使用量。</td>
+<td><strong>参照期間</strong>における1日あたりの平均使用量。<strong>半減期</strong>の設定に従って古い使用量ほど小さく計算されるため、<strong>利用履歴</strong>のグラフの値とは異なります。</td>
 </tr>
 </tbody></table>
 <p><a id="viewing-usage-history"></a></p>
-<h2 data-bai-block="41" id="admin_scheduler-使用量の履歴を見る">使用量の履歴を見る<a class="hash-link" href="#admin_scheduler-使用量の履歴を見る" aria-label="Direct link to 使用量の履歴を見る">#</a></h2>
+<h2 data-bai-block="42" id="admin_scheduler-使用量の履歴を見る">使用量の履歴を見る<a class="hash-link" href="#admin_scheduler-使用量の履歴を見る" aria-label="Direct link to 使用量の履歴を見る">#</a></h2>
 <ol>
-<li data-bai-block="42"><strong>ドメイン</strong>、<strong>プロジェクト</strong>、<strong>ユーザー</strong>のいずれかの段階で、行を1つ以上選択します。</li>
-<li data-bai-block="43"><strong>使用状況を表示</strong>をクリックします。<strong>利用履歴</strong>が開き、1日あたりの平均使用量がグラフで表示されます。</li>
-<li data-bai-block="44"><strong>過去30日間</strong>などの期間を選択します。</li>
+<li data-bai-block="43"><strong>ドメイン</strong>、<strong>プロジェクト</strong>、<strong>ユーザー</strong>のいずれかの段階で、行を1つ以上選択します。</li>
+<li data-bai-block="44"><strong>使用状況を表示</strong>をクリックします。<strong>利用履歴</strong>が開き、過去7日間の1日あたりの平均使用量がグラフで表示されます。</li>
+<li data-bai-block="45">別の期間を見るには、<strong>過去30日間</strong>などを選択します。</li>
 </ol>
-<p><figure data-bai-block="45" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>図 44.4</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>図 44.4</figcaption></figure>
 </p>
 
 </section>

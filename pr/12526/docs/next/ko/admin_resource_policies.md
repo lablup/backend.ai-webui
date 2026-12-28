@@ -70,7 +70,7 @@ navTitle: 자원 정책
 
 <a id="keypair-resource-policy"></a>
 
-## 키페어 정책 설정
+## 키페어 자원 정책 설정
 
 ![=640px](images/update_resource_policy.webp)
 
@@ -81,7 +81,7 @@ navTitle: 자원 정책
 | 설정 | 설명 |
 |---|---|
 | **기본값** | 이 정책에서 한도를 정하지 않은 자원을 어떻게 다룰지 정합니다. `UNLIMITED`이면 제한 없이 쓸 수 있고, `LIMITED`이면 전혀 쓸 수 없습니다. 대부분 `UNLIMITED`가 알맞습니다. |
-| **자원 정책** | CPU, 메모리, 가속기 등 동시에 쓸 수 있는 자원의 총량입니다. 사용자가 실행한 것을 모두 더하고, 사용자의 기본 키페어에 지정된 정책과 비교합니다. 메모리는 300 PiB까지 입력합니다. |
+| **자원 정책** | CPU, 메모리, 가속기 등 동시에 쓸 수 있는 자원의 총량입니다. 사용자가 실행한 것을 모두 더하고, 사용자의 기본 액세스 키에 지정된 정책과 비교합니다. 메모리는 300 PiB까지 입력합니다. |
 | **클러스터 크기** | 세션 하나에 둘 수 있는 컨테이너의 최대 개수입니다. |
 | **세션 최대 실행시간** | 세션이 유지되는 최대 시간이며 단위는 초입니다. 이 시간이 지나면 작업 중이어도 종료됩니다. |
 | **최대 대기 세션** | 동시에 **PENDING** 상태로 기다릴 수 있는 세션 수입니다. |
@@ -98,7 +98,7 @@ fractional GPU를 쓰는 서버는 GPU를 fGPU 단위로 셉니다. 이런 서�
 
 <a id="user-resource-policy"></a>
 
-## 사용자 정책 설정
+## 사용자 자원 정책 설정
 
 ![=520px](images/create_user_resource_policy.webp)
 
@@ -114,7 +114,7 @@ fractional GPU를 쓰는 서버는 GPU를 fGPU 단위로 셉니다. 이런 서�
 
 <a id="project-resource-policy"></a>
 
-## 프로젝트 정책 설정
+## 프로젝트 자원 정책 설정
 
 ![=520px](images/create_project_resource_policy.webp)
 

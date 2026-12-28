@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="자원 정책" />
   <meta name="twitter:description" content="자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T15:53:25.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T16:04:55.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (dc381cc)">v26.11.0-alpha.0 (dc381cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -256,7 +256,7 @@
 <h2 data-bai-block="32" id="admin_resource_policies-목록-내보내기">목록 내보내기<a class="hash-link" href="#admin_resource_policies-목록-내보내기" aria-label="Direct link to 목록 내보내기">#</a></h2>
 <p data-bai-block="33">목록을 CSV 파일로 저장하려면 표 아래 페이지 번호 옆의 내보내기 버튼을 클릭하고 열을 고릅니다. 현재 필터에 맞는 정책이 1,000행까지 담깁니다.</p>
 <p><a id="keypair-resource-policy"></a></p>
-<h2 data-bai-block="34" id="admin_resource_policies-키페어-정책-설정">키페어 정책 설정<a class="hash-link" href="#admin_resource_policies-키페어-정책-설정" aria-label="Direct link to 키페어 정책 설정">#</a></h2>
+<h2 data-bai-block="34" id="admin_resource_policies-키페어-자원-정책-설정">키페어 자원 정책 설정<a class="hash-link" href="#admin_resource_policies-키페어-자원-정책-설정" aria-label="Direct link to 키페어 자원 정책 설정">#</a></h2>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>그림 45.2</figcaption></figure>
 </p>
 <p data-bai-block="36">한도를 넣으려면 그 항목의 <strong>무제한</strong> 체크를 해제합니다. <strong>클러스터 크기</strong>에는 항상 숫자가 필요합니다. 새 정책은 한도가 없고 클러스터 크기는 1이며, 스토리지 호스트가 하나도 없습니다. <strong>허용된 호스트</strong>도 함께 고르세요.</p>
@@ -274,7 +274,7 @@
 </tr>
 <tr data-bai-block="40">
 <td><strong>자원 정책</strong></td>
-<td>CPU, 메모리, 가속기 등 동시에 쓸 수 있는 자원의 총량입니다. 사용자가 실행한 것을 모두 더하고, 사용자의 기본 키페어에 지정된 정책과 비교합니다. 메모리는 300 PiB까지 입력합니다.</td>
+<td>CPU, 메모리, 가속기 등 동시에 쓸 수 있는 자원의 총량입니다. 사용자가 실행한 것을 모두 더하고, 사용자의 기본 액세스 키에 지정된 정책과 비교합니다. 메모리는 300 PiB까지 입력합니다.</td>
 </tr>
 <tr data-bai-block="41">
 <td><strong>클러스터 크기</strong></td>
@@ -309,7 +309,7 @@
 <p data-bai-block="49"><strong>허용된 호스트</strong>에 추가한 호스트에는 폴더 권한이 모두 켜집니다. 권한을 줄이려면 그 호스트의 <a href="./admin_storage.html#user-folder-permission">사용자 폴더 권한</a>을 바꿉니다. 여기서 호스트를 빼도 도메인이나 프로젝트가 허용한 사용자는 계속 쓸 수 있습니다.</p>
 <p data-bai-block="50">표의 <strong>최대 대기 세션 리소스 슬롯</strong> 열은 대기 중인 세션이 차지할 수 있는 자원입니다. 이 값은 WebUI에서 바꿀 수 없습니다.</p>
 <p><a id="user-resource-policy"></a></p>
-<h2 data-bai-block="51" id="admin_resource_policies-사용자-정책-설정">사용자 정책 설정<a class="hash-link" href="#admin_resource_policies-사용자-정책-설정" aria-label="Direct link to 사용자 정책 설정">#</a></h2>
+<h2 data-bai-block="51" id="admin_resource_policies-사용자-자원-정책-설정">사용자 자원 정책 설정<a class="hash-link" href="#admin_resource_policies-사용자-자원-정책-설정" aria-label="Direct link to 사용자 자원 정책 설정">#</a></h2>
 <p><figure data-bai-block="52" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>그림 45.3</figcaption></figure>
 </p>
 <table>
@@ -342,7 +342,7 @@
 </tbody></table>
 <p data-bai-block="59">앞의 세 항목에는 <strong>무제한</strong> 체크박스가 있습니다. 나머지 두 항목에는 반드시 숫자를 입력합니다.</p>
 <p><a id="project-resource-policy"></a></p>
-<h2 data-bai-block="60" id="admin_resource_policies-프로젝트-정책-설정">프로젝트 정책 설정<a class="hash-link" href="#admin_resource_policies-프로젝트-정책-설정" aria-label="Direct link to 프로젝트 정책 설정">#</a></h2>
+<h2 data-bai-block="60" id="admin_resource_policies-프로젝트-자원-정책-설정">프로젝트 자원 정책 설정<a class="hash-link" href="#admin_resource_policies-프로젝트-자원-정책-설정" aria-label="Direct link to 프로젝트 자원 정책 설정">#</a></h2>
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>그림 45.4</figcaption></figure>
 </p>
 <p data-bai-block="62">한도는 구성원마다가 아니라 프로젝트 전체에 적용됩니다. 모든 항목에 <strong>무제한</strong> 체크박스가 있습니다.</p>
@@ -393,9 +393,9 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%EC%A0%95%EC%B1%85-%EC%88%98%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_resource_policies-정책-수정하기">정책 수정하기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%EC%A0%95%EC%B1%85-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="admin_resource_policies-정책-삭제하기">정책 삭제하기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%EB%AA%A9%EB%A1%9D-%EB%82%B4%EB%B3%B4%EB%82%B4%EA%B8%B0" data-toc-target="admin_resource_policies-목록-내보내기">목록 내보내기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%ED%82%A4%ED%8E%98%EC%96%B4-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-키페어-정책-설정">키페어 정책 설정</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-사용자-정책-설정">사용자 정책 설정</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-프로젝트-정책-설정">프로젝트 정책 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%ED%82%A4%ED%8E%98%EC%96%B4-%EC%9E%90%EC%9B%90-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-키페어-자원-정책-설정">키페어 자원 정책 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9E%90%EC%9B%90-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-사용자-자원-정책-설정">사용자 자원 정책 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%9E%90%EC%9B%90-%EC%A0%95%EC%B1%85-%EC%84%A4%EC%A0%95" data-toc-target="admin_resource_policies-프로젝트-자원-정책-설정">프로젝트 자원 정책 설정</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

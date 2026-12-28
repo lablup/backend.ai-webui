@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソースポリシー" />
   <meta name="twitter:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T15:52:45.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T16:04:55.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (dc381cc)">v26.11.0-alpha.0 (dc381cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,7 +184,7 @@
 <p><a id="manage-resource-policy"></a></p>
 <h1 data-bai-block="0" id="admin_resource_policies-リソースポリシー">リソースポリシー<a class="hash-link" href="#admin_resource_policies-リソースポリシー" aria-label="Direct link to リソースポリシー">#</a></h1>
 <p data-bai-block="1">リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。</p>
-<p data-bai-block="2">ポリシーを管理するのはスーパー管理者です。管理コンソールで<strong>運用</strong> &gt; <strong>リソースポリシー</strong>を開きます。</p>
+<p data-bai-block="2">ポリシーを管理するのはスーパー管理者です。管理者コンソールで<strong>運用</strong> &gt; <strong>リソースポリシー</strong>を開きます。</p>
 <p data-bai-block="3">ポリシーは3種類あり、タブごとに分かれています。</p>
 <table>
 <thead>
@@ -254,113 +254,114 @@
 </ol>
 <p><a id="export-resource-policies"></a></p>
 <h2 data-bai-block="32" id="admin_resource_policies-一覧をエクスポートする">一覧をエクスポートする<a class="hash-link" href="#admin_resource_policies-一覧をエクスポートする" aria-label="Direct link to 一覧をエクスポートする">#</a></h2>
-<p data-bai-block="33">一覧をCSVファイルに保存するには、表の下のページ番号の横にあるエクスポートボタンをクリックします。ファイルには、現在のフィルターに一致するポリシーが1,000行まで入ります。</p>
+<p data-bai-block="33">一覧をCSVファイルに保存するには、表の下のページ番号の横にあるエクスポートボタンをクリックし、列を選択します。ファイルには、現在のフィルターに一致するポリシーが1,000行まで入ります。</p>
 <p><a id="keypair-resource-policy"></a></p>
 <h2 data-bai-block="34" id="admin_resource_policies-キーペアポリシーの設定">キーペアポリシーの設定<a class="hash-link" href="#admin_resource_policies-キーペアポリシーの設定" aria-label="Direct link to キーペアポリシーの設定">#</a></h2>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 45.2</figcaption></figure>
 </p>
-<p data-bai-block="36"><strong>クラスターサイズ</strong>以外の上限には、<strong>無制限</strong>のチェックボックスがあります。値を入力するには、チェックを外します。新しいポリシーは、クラスターサイズが1で、それ以外はすべて無制限です。</p>
+<p data-bai-block="36">上限を入力するには、その項目の<strong>無制限</strong>のチェックを外します。<strong>クラスターサイズ</strong>には、必ず数値を入力します。新しいポリシーは、上限なし、クラスターサイズ1、ストレージホストなしの状態で始まるため、<strong>許可されたホスト</strong>も選択してください。</p>
+<p data-bai-block="37"><strong>セッションの最大実行時間</strong>、<strong>同時実行セッション数</strong>、<strong>アイドルタイムアウト（秒）</strong>、<strong>Max Concurrent SFTPセッション</strong>では、0も無制限を意味します。0を指定してセッションを禁止することはできません。</p>
 <table>
 <thead>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <th>設定</th>
 <th>説明</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="38">
+<tbody><tr data-bai-block="39">
 <td><strong>未指定時のデフォルト</strong></td>
-<td>セッションがCPUやメモリの量を指定しなかったときの扱い。<code>UNLIMITED</code>では、エージェントの容量まで使えます。<code>LIMITED</code>では、要求しなかったリソースは割り当てられません。ほとんどの場合は<code>UNLIMITED</code>が適しています。</td>
-</tr>
-<tr data-bai-block="39">
-<td><strong>リソースポリシー</strong></td>
-<td>CPU、メモリ、アクセラレータなど、キーペアが同時に使えるリソースの総量。メモリは300 PiBまでです。</td>
+<td>このポリシーで上限を決めていないリソースの扱い。<code>UNLIMITED</code>では、制限なく使えます。<code>LIMITED</code>では、まったく使えません。ほとんどの場合は<code>UNLIMITED</code>が適しています。</td>
 </tr>
 <tr data-bai-block="40">
+<td><strong>リソースポリシー</strong></td>
+<td>CPU、メモリ、アクセラレータなど、同時に使えるリソースの総量。ユーザーが実行しているものをすべて合計し、そのユーザーのメインアクセスキーのポリシーと比べます。メモリは300 PiBまでです。</td>
+</tr>
+<tr data-bai-block="41">
 <td><strong>クラスターサイズ</strong></td>
 <td>1つのセッションに含められるコンテナの最大数。</td>
 </tr>
-<tr data-bai-block="41">
+<tr data-bai-block="42">
 <td><strong>セッションの最大実行時間</strong></td>
 <td>セッションが存続できる時間（秒）。過ぎると、作業中でも終了します。</td>
 </tr>
-<tr data-bai-block="42">
+<tr data-bai-block="43">
 <td><strong>最大保留中のセッションカウント</strong></td>
 <td>同時に<strong>PENDING</strong>の状態で待機できるセッションの数。</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="44">
 <td><strong>同時実行セッション数</strong></td>
 <td>キーペアが同時に持てるセッションの数。</td>
 </tr>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <td><strong>アイドルタイムアウト（秒）</strong></td>
 <td>セッションがアイドル状態でいられる時間。過ぎると終了します。</td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="46">
 <td><strong>Max Concurrent SFTPセッション</strong></td>
 <td>キーペアが同時に持てるSFTPセッションの数。</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><strong>許可されたホスト</strong></td>
-<td>キーペアが使えるストレージホスト。</td>
+<td>キーペアが使えるストレージホスト。表では<strong>ストレージノード</strong>列に表示されます。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="47">GPUを分割して使うサーバーでは、GPUをfGPU単位で数えます。その場合、GPU全体の数の上限は効果がありません。</p>
-<p data-bai-block="48"><strong>許可されたホスト</strong>に追加したホストには、フォルダのすべての権限が付きます。権限を減らすには、そのホストの<a href="./admin_storage.html#user-folder-permission">ユーザーフォルダの権限</a>を変更します。ここでホストを外しても、ドメインまたはプロジェクトで許可されているユーザーは引き続き使えます。</p>
-<p data-bai-block="49">表には<strong>最大保留中のセッションリソーススロット</strong>列もあります。待機中のセッションが確保できるリソースの量で、WebUIでは変更できません。</p>
+<p data-bai-block="48">GPUを分割して使うサーバーでは、GPUをfGPU単位で数えます。その場合、GPU全体の数の上限は効果がありません。</p>
+<p data-bai-block="49"><strong>許可されたホスト</strong>に追加したホストには、フォルダのすべての権限が付きます。権限を減らすには、そのホストの<a href="./admin_storage.html#user-folder-permission">ユーザーフォルダの権限</a>を変更します。ここでホストを外しても、ドメインまたはプロジェクトで許可されているユーザーは引き続き使えます。</p>
+<p data-bai-block="50">表には<strong>最大保留中のセッションリソーススロット</strong>列もあります。待機中のセッションが確保できるリソースの量で、WebUIでは変更できません。</p>
 <p><a id="user-resource-policy"></a></p>
-<h2 data-bai-block="50" id="admin_resource_policies-ユーザーポリシーの設定">ユーザーポリシーの設定<a class="hash-link" href="#admin_resource_policies-ユーザーポリシーの設定" aria-label="Direct link to ユーザーポリシーの設定">#</a></h2>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 45.3</figcaption></figure>
+<h2 data-bai-block="51" id="admin_resource_policies-ユーザーポリシーの設定">ユーザーポリシーの設定<a class="hash-link" href="#admin_resource_policies-ユーザーポリシーの設定" aria-label="Direct link to ユーザーポリシーの設定">#</a></h2>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 45.3</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="52">
+<tr data-bai-block="53">
 <th>設定</th>
 <th>説明</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="53">
+<tbody><tr data-bai-block="54">
 <td><strong>最大フォルダ数</strong></td>
-<td>ユーザーが作成できるフォルダの数。</td>
+<td>ユーザーが作成できるフォルダの数。0は無制限です。</td>
 </tr>
-<tr data-bai-block="54">
+<tr data-bai-block="55">
 <td><strong>最大フォルダサイズ</strong></td>
 <td>ユーザーのフォルダが使える容量。単位はGB（10⁹バイト）です。ストレージホストで<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定すると、そちらが優先されます。</td>
 </tr>
-<tr data-bai-block="55">
+<tr data-bai-block="56">
 <td><strong>最大同時ログイン数</strong></td>
 <td>ユーザーが同時に持てるログインセッションの数。</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="57">
 <td><strong>モデルセッションごとの最大セッション数</strong></td>
 <td>ユーザーのモデルサービス1つが持てるセッションの数。大きくしすぎると、スケジューラに負荷がかかることがあります。</td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="58">
 <td><strong>カスタマイズされたイメージの最大数</strong></td>
 <td>ユーザーが作成できる<a href="./my_environments.html#my-environments">カスタマイズしたイメージ</a>の数。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="58">最初の3つには<strong>無制限</strong>のチェックボックスがあります。残りの2つには、必ず数値を入力します。</p>
+<p data-bai-block="59">最初の3つには<strong>無制限</strong>のチェックボックスがあります。残りの2つには、必ず数値を入力します。</p>
 <p><a id="project-resource-policy"></a></p>
-<h2 data-bai-block="59" id="admin_resource_policies-プロジェクトポリシーの設定">プロジェクトポリシーの設定<a class="hash-link" href="#admin_resource_policies-プロジェクトポリシーの設定" aria-label="Direct link to プロジェクトポリシーの設定">#</a></h2>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 45.4</figcaption></figure>
+<h2 data-bai-block="60" id="admin_resource_policies-プロジェクトポリシーの設定">プロジェクトポリシーの設定<a class="hash-link" href="#admin_resource_policies-プロジェクトポリシーの設定" aria-label="Direct link to プロジェクトポリシーの設定">#</a></h2>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 45.4</figcaption></figure>
 </p>
-<p data-bai-block="61">上限は、メンバーごとではなくプロジェクト全体に適用されます。どの項目にも<strong>無制限</strong>のチェックボックスがあります。</p>
+<p data-bai-block="62">上限は、メンバーごとではなくプロジェクト全体に適用されます。どの項目にも<strong>無制限</strong>のチェックボックスがあります。</p>
 <table>
 <thead>
-<tr data-bai-block="62">
+<tr data-bai-block="63">
 <th>設定</th>
 <th>説明</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="63">
+<tbody><tr data-bai-block="64">
 <td><strong>最大フォルダ数</strong></td>
-<td>プロジェクトが持てるフォルダの数。</td>
+<td>プロジェクトが持てるフォルダの数。0は無制限です。</td>
 </tr>
-<tr data-bai-block="64">
+<tr data-bai-block="65">
 <td><strong>最大フォルダサイズ</strong></td>
 <td>プロジェクトのフォルダが使える容量。単位はGB（10⁹バイト）です。ストレージホストで<a href="./admin_storage.html#set-project-quota">プロジェクトのクォータ</a>を設定すると、そちらが優先されます。</td>
 </tr>
-<tr data-bai-block="65">
+<tr data-bai-block="66">
 <td><strong>最大ネットワーク数</strong></td>
 <td>プロジェクトが持てるネットワークの数。</td>
 </tr>

@@ -70,7 +70,7 @@ To save the list as a CSV file, click the export button next to the page numbers
 
 <a id="keypair-resource-policy"></a>
 
-## Keypair policy settings
+## Keypair resource policy settings
 
 ![=640px](images/update_resource_policy.webp)
 
@@ -81,7 +81,7 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)** and *
 | Setting | What it does |
 |---|---|
 | **Default For Unspecified** | What applies to a resource that has no limit in this policy. With `UNLIMITED` it can be used without a limit. With `LIMITED` it cannot be used at all. `UNLIMITED` suits most cases. |
-| **Resource Policy** | The total of each resource that can be in use at the same time, such as CPU, memory and accelerators. It counts everything the user runs, against the policy of the user's default keypair. Memory can be at most 300 PiB. |
+| **Resource Policy** | The total of each resource that can be in use at the same time, such as CPU, memory and accelerators. It counts everything the user runs, against the policy of the user's main access key. Memory can be at most 300 PiB. |
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
@@ -98,7 +98,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 <a id="user-resource-policy"></a>
 
-## User policy settings
+## User resource policy settings
 
 ![=520px](images/create_user_resource_policy.webp)
 
@@ -114,7 +114,7 @@ The first three have an **Unlimited** checkbox. The last two always need a numbe
 
 <a id="project-resource-policy"></a>
 
-## Project policy settings
+## Project resource policy settings
 
 ![=520px](images/create_project_resource_policy.webp)
 

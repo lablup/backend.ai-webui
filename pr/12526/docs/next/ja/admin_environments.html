@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="実行環境" />
   <meta name="twitter:description" content="このページでは、セッションに使えるイメージ、イメージの取得元となるレジストリ、セッションランチャーに表示するリソースプリセットを決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"実行環境","inLanguage":"ja","description":"このページでは、セッションに使えるイメージ、イメージの取得元となるレジストリ、セッションランチャーに表示するリソースプリセットを決めます。","dateModified":"2026-12-28T15:52:45.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"実行環境","inLanguage":"ja","description":"このページでは、セッションに使えるイメージ、イメージの取得元となるレジストリ、セッションランチャーに表示するリソースプリセットを決めます。","dateModified":"2026-12-28T16:03:11.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (dc381cc)">v26.11.0-alpha.0 (dc381cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_environments">
 <h1 data-bai-block="0" id="admin_environments-実行環境">実行環境<a class="hash-link" href="#admin_environments-実行環境" aria-label="Direct link to 実行環境">#</a></h1>
 <p data-bai-block="1">このページでは、セッションに使えるイメージ、イメージの取得元となるレジストリ、セッションランチャーに表示するリソースプリセットを決めます。</p>
-<p data-bai-block="2">開けるのはスーパー管理者だけです。管理コンソールの<strong>運用</strong> &gt; <strong>実行環境</strong>にあります。変更は新しいセッションに適用され、実行中のセッションは開始したときのまま変わりません。</p>
+<p data-bai-block="2">開けるのはスーパー管理者だけです。管理者コンソールの<strong>運用</strong> &gt; <strong>実行環境</strong>にあります。変更は新しいセッションに適用され、実行中のセッションは開始したときのまま変わりません。</p>
 <p><a id="make-registry-images-available"></a></p>
 <h2 data-bai-block="3" id="admin_environments-レジストリのイメージを使えるようにする">レジストリのイメージを使えるようにする<a class="hash-link" href="#admin_environments-レジストリのイメージを使えるようにする" aria-label="Direct link to レジストリのイメージを使えるようにする">#</a></h2>
 <ol>
@@ -193,179 +193,180 @@
 <li data-bai-block="7">レジストリの<strong>有効</strong>スイッチをオンにします。このスイッチは、現在のドメインにだけ適用されます。</li>
 <li data-bai-block="8">レジストリ名の横の<strong>イメージを再スキャンする</strong>をクリックします。Backend.AIがレジストリからイメージの一覧を読み込みます。</li>
 </ol>
-<p data-bai-block="9">これで、<strong>イメージ</strong>タブにイメージが表示されます。最初のセッションで使う前にエージェントに用意しておくには、<a href="#install-images">イメージをインストール</a>します。</p>
+<p data-bai-block="9">これで、<strong>イメージ</strong>タブにイメージが表示されます。セッションランチャーで選択できるのは、いずれかのエージェントにダウンロード済みのイメージだけです。<a href="#install-images">必要なイメージをインストール</a>してください。すべてのイメージを選択できるようにするには、<a href="./admin_system_settings.html#system-settings">システム設定</a>で<strong>未インストールのイメージを表示</strong>をオンにします。</p>
 <p data-bai-block="10">大きなレジストリの一部のイメージだけが必要な場合は、再スキャンせずに、<a href="#import-images">必要なイメージだけをインポート</a>します。</p>
 <p><a id="manage-images"></a></p>
 <h2 data-bai-block="11" id="admin_environments-イメージを探す">イメージを探す<a class="hash-link" href="#admin_environments-イメージを探す" aria-label="Direct link to イメージを探す">#</a></h2>
 <p data-bai-block="12"><strong>イメージ</strong>タブには、現在のドメインのイメージが新しい順に表示されます。特定のプロジェクトで使えるイメージだけを見るには、<strong>プロジェクト</strong>で選択します。</p>
 <p><figure data-bai-block="13" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.1</figcaption></figure>
 </p>
-<p data-bai-block="14"><strong>状態</strong>列には、次の2つの印が表示されます。</p>
+<p data-bai-block="14"><strong>状態</strong>列には、次の印が表示されます。</p>
 <ul>
 <li data-bai-block="15"><strong>インストール済み</strong>: イメージをダウンロード済みのエージェントが1つ以上あります。</li>
-<li data-bai-block="16"><strong>非公開</strong>: インストールされていても、セッションランチャーでは選択できません。</li>
+<li data-bai-block="16"><strong>インストール</strong>: ここで開始したインストールが進行中です。</li>
+<li data-bai-block="17"><strong>非公開</strong>: インストールされていても、セッションランチャーでは選択できません。</li>
 </ul>
-<p data-bai-block="17">削除されたイメージは一覧に表示されません。表示するには、<strong>イメージの状態</strong>のフィルターを追加します。<strong>タイプ</strong>、<strong>エイリアス</strong>、<strong>対応アクセラレータ</strong>などの列を表示するには、<strong>テーブルセッティング</strong>をクリックします。</p>
+<p data-bai-block="18">削除されたイメージは一覧に表示されません。表示するには、<strong>イメージの状態</strong>のフィルターを追加します。<strong>タイプ</strong>、<strong>エイリアス</strong>、<strong>対応アクセラレータ</strong>などの列を表示するには、<strong>テーブルセッティング</strong>をクリックします。</p>
 <p><a id="install-images"></a></p>
-<h2 data-bai-block="18" id="admin_environments-イメージをインストールする">イメージをインストールする<a class="hash-link" href="#admin_environments-イメージをインストールする" aria-label="Direct link to イメージをインストールする">#</a></h2>
-<p data-bai-block="19">イメージは、最初のセッションが必要としたときにエージェントにダウンロードされるため、そのセッションの開始には時間がかかります。先にインストールしておけば、待たずに済みます。インストールすると、イメージをダウンロードする短いセッションが自分の名義で実行されます。</p>
+<h2 data-bai-block="19" id="admin_environments-イメージをインストールする">イメージをインストールする<a class="hash-link" href="#admin_environments-イメージをインストールする" aria-label="Direct link to イメージをインストールする">#</a></h2>
+<p data-bai-block="20">インストールすると、1つのエージェントにイメージがダウンロードされ、セッションランチャーで選択できるようになります。ダウンロードのために、イメージごとに短いセッションが自分の名義で実行されます。ほかのエージェントには、そこで初めてセッションがイメージを必要としたときにダウンロードされるため、そのセッションの開始には時間がかかります。</p>
 <ol>
-<li data-bai-block="20"><strong>イメージ</strong>タブで、イメージを選択します。</li>
-<li data-bai-block="21"><strong>イメージをインストール</strong>をクリックします。</li>
-<li data-bai-block="22"><strong>インストールセッションのプロジェクト</strong>で、セッションを実行するプロジェクトを選択します。自分が所属するプロジェクトだけが表示されます。</li>
-<li data-bai-block="23"><strong>対象リソースグループ</strong>で、イメージが必要なリソースグループを選択します。</li>
-<li data-bai-block="24"><strong>インストール</strong>をクリックします。</li>
+<li data-bai-block="21"><strong>イメージ</strong>タブで、イメージを選択します。</li>
+<li data-bai-block="22"><strong>イメージをインストール</strong>をクリックします。</li>
+<li data-bai-block="23"><strong>インストールセッションのプロジェクト</strong>で、セッションを実行するプロジェクトを選択します。自分が所属するプロジェクトだけが表示されます。</li>
+<li data-bai-block="24"><strong>対象リソースグループ</strong>で、イメージをダウンロードするエージェントのリソースグループを選択します。</li>
+<li data-bai-block="25"><strong>インストール</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 43.2</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 43.2</figcaption></figure>
 </p>
-<p data-bai-block="26">インストール済みのイメージは対象から除かれます。</p>
+<p data-bai-block="27">いずれかのエージェントにすでにあるイメージは、対象から除かれます。選択したリソースグループのエージェントになくても同じです。</p>
 <p><a id="import-images"></a></p>
-<h2 data-bai-block="27" id="admin_environments-必要なイメージだけをインポートする">必要なイメージだけをインポートする<a class="hash-link" href="#admin_environments-必要なイメージだけをインポートする" aria-label="Direct link to 必要なイメージだけをインポートする">#</a></h2>
+<h2 data-bai-block="28" id="admin_environments-必要なイメージだけをインポートする">必要なイメージだけをインポートする<a class="hash-link" href="#admin_environments-必要なイメージだけをインポートする" aria-label="Direct link to 必要なイメージだけをインポートする">#</a></h2>
 <ol>
-<li data-bai-block="28"><strong>イメージ</strong>タブで<strong>イメージをインポート</strong>をクリックします。</li>
-<li data-bai-block="29"><strong>イメージ参照</strong>に、レジストリのホストとタグを含むイメージを1行に1つずつ入力します。例: <code>nvcr.io/nvidia/pytorch:26.09-py3</code>。NVIDIA NGCカタログのコンテナページのアドレスも使えます。</li>
-<li data-bai-block="30"><strong>アーキテクチャ</strong>を選択します。</li>
-<li data-bai-block="31"><strong>インポートするイメージ</strong>の一覧を確認します。レジストリが登録されていないかオフになっている場合は、その行の<strong>レジストリを追加する</strong>または<strong>レジストリを有効化</strong>を使います。</li>
-<li data-bai-block="32"><strong>イメージをインポート</strong>をクリックします。</li>
+<li data-bai-block="29"><strong>イメージ</strong>タブで<strong>イメージをインポート</strong>をクリックします。</li>
+<li data-bai-block="30"><strong>イメージ参照</strong>に、レジストリのホストとタグを含むイメージを1行に1つずつ入力します。例: <code>nvcr.io/nvidia/pytorch:26.09-py3</code>。NVIDIA NGCカタログのコンテナページのアドレスも使えますが、タグを追加しなければならないことがあります。</li>
+<li data-bai-block="31"><strong>アーキテクチャ</strong>を選択します。</li>
+<li data-bai-block="32"><strong>インポートするイメージ</strong>の一覧を確認します。レジストリが登録されていないかオフになっている場合は、その行の<strong>レジストリを追加する</strong>または<strong>レジストリを有効化</strong>を使います。</li>
+<li data-bai-block="33"><strong>イメージをインポート</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 43.3</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 43.3</figcaption></figure>
 </p>
-<p data-bai-block="34">一部のイメージが失敗した場合は、原因を取り除いてから<strong>失敗した項目を再試行</strong>をクリックします。</p>
-<p data-bai-block="35">一覧にあるイメージ1つの情報を読み込み直すには、その行の<strong>再スキャン</strong>をクリックします。</p>
+<p data-bai-block="35">一部のイメージが失敗した場合は、原因を取り除いてから<strong>失敗した項目を再試行</strong>をクリックします。</p>
+<p data-bai-block="36">一覧にあるイメージ1つの情報を読み込み直すには、その行の<strong>再スキャン</strong>をクリックします。</p>
 <p><a id="change-image-minimum-resources"></a></p>
-<h2 data-bai-block="36" id="admin_environments-イメージの最小リソースを変更する">イメージの最小リソースを変更する<a class="hash-link" href="#admin_environments-イメージの最小リソースを変更する" aria-label="Direct link to イメージの最小リソースを変更する">#</a></h2>
-<p data-bai-block="37">イメージの最小リソースより少ない量を要求したセッションは拒否されます。最小リソースはイメージに付属し、その値で動作を確かめてあります。はっきりした理由があるときにだけ変更してください。</p>
+<h2 data-bai-block="37" id="admin_environments-イメージの最小リソースを変更する">イメージの最小リソースを変更する<a class="hash-link" href="#admin_environments-イメージの最小リソースを変更する" aria-label="Direct link to イメージの最小リソースを変更する">#</a></h2>
+<p data-bai-block="38">イメージの最小リソースより少ない量を要求したセッションは拒否されます。最小リソースはイメージに付属し、その値で動作を確かめてあります。はっきりした理由があるときにだけ変更してください。</p>
 <ol>
-<li data-bai-block="38"><strong>イメージ</strong>タブで、イメージの行の<strong>イメージの最小リソース制限を変更</strong>をクリックします。</li>
-<li data-bai-block="39">新しい値を入力します。</li>
-<li data-bai-block="40"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="39"><strong>イメージ</strong>タブで、イメージの行の<strong>イメージの最小リソース制限を変更</strong>をクリックします。</li>
+<li data-bai-block="40">新しい値を入力します。CPUは1以上、メモリは1 GiB以上にする必要があります。</li>
+<li data-bai-block="41"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 43.4</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 43.4</figcaption></figure>
 </p>
 <p><a id="change-image-apps"></a></p>
-<h2 data-bai-block="42" id="admin_environments-イメージにアプリを追加する">イメージにアプリを追加する<a class="hash-link" href="#admin_environments-イメージにアプリを追加する" aria-label="Direct link to イメージにアプリを追加する">#</a></h2>
-<p data-bai-block="43">イメージのアプリは、セッションでアプリを開くときに表示されるボタンです。</p>
+<h2 data-bai-block="43" id="admin_environments-イメージにアプリを追加する">イメージにアプリを追加する<a class="hash-link" href="#admin_environments-イメージにアプリを追加する" aria-label="Direct link to イメージにアプリを追加する">#</a></h2>
+<p data-bai-block="44">イメージのアプリは、セッションでアプリを開くときに表示されるボタンです。</p>
 <ol>
-<li data-bai-block="44"><strong>イメージ</strong>タブで、イメージの行の<strong>アプリの管理</strong>をクリックします。</li>
-<li data-bai-block="45"><strong>アプリを追加</strong>をクリックします。</li>
-<li data-bai-block="46"><strong>アプリ名</strong>を入力します。</li>
-<li data-bai-block="47"><strong>プロトコル</strong>に<code>http</code>、<code>tcp</code>、<code>preopen</code>、<code>pty</code>のいずれかを入力します。</li>
-<li data-bai-block="48"><strong>ポート</strong>に、アプリがコンテナの中で待ち受けるポートを入力します。</li>
-<li data-bai-block="49"><strong>確認</strong>をクリックします。</li>
+<li data-bai-block="45"><strong>イメージ</strong>タブで、イメージの行の<strong>アプリの管理</strong>をクリックします。</li>
+<li data-bai-block="46"><strong>アプリを追加</strong>をクリックします。</li>
+<li data-bai-block="47"><strong>アプリ名</strong>を入力します。</li>
+<li data-bai-block="48"><strong>プロトコル</strong>に<code>http</code>、<code>tcp</code>、<code>preopen</code>、<code>pty</code>のいずれかを入力します。</li>
+<li data-bai-block="49"><strong>ポート</strong>に、アプリがコンテナの中で待ち受けるポートを入力します。</li>
+<li data-bai-block="50"><strong>確認</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 43.5</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 43.5</figcaption></figure>
 </p>
-<p data-bai-block="51">ポートはアプリごとに別の番号にし、0～65534の範囲で指定します。2000～2003、2200、7681は予約済みです。</p>
+<p data-bai-block="52">ポートはアプリごとに別の番号にし、0～65534の範囲で指定します。2000～2003、2200、7681は予約済みです。</p>
 <p><a id="manage-docker-registry"></a></p>
-<h2 data-bai-block="52" id="admin_environments-レジストリを管理する">レジストリを管理する<a class="hash-link" href="#admin_environments-レジストリを管理する" aria-label="Direct link to レジストリを管理する">#</a></h2>
-<p data-bai-block="53"><strong>レジストリ</strong>タブには、コンテナレジストリが表示されます。<code>cr.backend.ai</code>は最初から登録されています。</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.6</figcaption></figure>
+<h2 data-bai-block="53" id="admin_environments-レジストリを管理する">レジストリを管理する<a class="hash-link" href="#admin_environments-レジストリを管理する" aria-label="Direct link to レジストリを管理する">#</a></h2>
+<p data-bai-block="54"><strong>レジストリ</strong>タブには、コンテナレジストリが表示されます。<code>cr.backend.ai</code>は最初から登録されています。</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.6</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="55">レジストリを変更するには、名前の横の<strong>編集</strong>をクリックします。名前そのものは変更できません。</li>
-<li data-bai-block="56">レジストリに新しいイメージをプッシュした後は、<strong>イメージを再スキャンする</strong>をクリックします。Backend.AIのラベルがないイメージは更新されません。</li>
-<li data-bai-block="57">現在のドメインでレジストリのイメージを非表示にするには、<strong>有効</strong>をオフにします。</li>
-<li data-bai-block="58">レジストリを取り除くには、<strong>削除</strong>をクリックし、確認用の文字列を入力します。インターネットに接続できない環境では、アクセスできない<code>cr.backend.ai</code>を削除してください。</li>
+<li data-bai-block="56">レジストリを変更するには、名前の横の<strong>編集</strong>をクリックします。名前そのものは変更できません。</li>
+<li data-bai-block="57">レジストリに新しいイメージをプッシュした後は、<strong>イメージを再スキャンする</strong>をクリックします。Backend.AIのラベルがないイメージは更新されません。</li>
+<li data-bai-block="58">現在のドメインでレジストリのイメージを非表示にするには、<strong>有効</strong>をオフにします。</li>
+<li data-bai-block="59">レジストリを取り除くには、<strong>削除</strong>をクリックし、レジストリの名前を入力します。インターネットに接続できない環境では、アクセスできない<code>cr.backend.ai</code>を削除してください。</li>
 </ul>
 <p><a id="registry-settings"></a></p>
-<h3 data-bai-block="59" id="admin_environments-レジストリの設定">レジストリの設定<a class="hash-link" href="#admin_environments-レジストリの設定" aria-label="Direct link to レジストリの設定">#</a></h3>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>図 43.7</figcaption></figure>
+<h3 data-bai-block="60" id="admin_environments-レジストリの設定">レジストリの設定<a class="hash-link" href="#admin_environments-レジストリの設定" aria-label="Direct link to レジストリの設定">#</a></h3>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>図 43.7</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="61">
+<tr data-bai-block="62">
 <th>設定</th>
 <th>入力する内容</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="62">
+<tbody><tr data-bai-block="63">
 <td><strong>レジストリ名</strong></td>
 <td>50文字以内。レジストリにあるイメージの名前の先頭部分と一致させます。後から変更できません。</td>
 </tr>
-<tr data-bai-block="63">
+<tr data-bai-block="64">
 <td><strong>レジストリURL</strong></td>
 <td><code>http://</code>または<code>https://</code>で始まるアドレス。</td>
 </tr>
-<tr data-bai-block="64">
+<tr data-bai-block="65">
 <td><strong>ユーザー名</strong>、<strong>パスワード</strong></td>
 <td>レジストリで必要な場合にだけ入力します。パスワードを入力するときは、ユーザー名も必要です。登録済みのレジストリのパスワードを変えるには、先に<strong>パスワードを変更する</strong>を選択します。</td>
 </tr>
-<tr data-bai-block="65">
+<tr data-bai-block="66">
 <td><strong>レジストリタイプ</strong></td>
 <td><code>docker</code>、<code>harbor</code>、<code>harbor2</code>、<code>github</code>、<code>gitlab</code>、<code>ecr</code>、<code>ecr-public</code>のいずれか。</td>
 </tr>
-<tr data-bai-block="66">
+<tr data-bai-block="67">
 <td><strong>プロジェクト名</strong></td>
 <td>レジストリの中のプロジェクトまたは名前空間。必須です。</td>
 </tr>
-<tr data-bai-block="67">
+<tr data-bai-block="68">
 <td><strong>SSL検証</strong></td>
 <td>レジストリの証明書を確認するかどうか。オンのままにしてください。オフにすると通信を傍受されるおそれがあるため、信頼できるネットワークにある自己署名証明書のレジストリに限ります。</td>
 </tr>
-<tr data-bai-block="68">
-<td><strong>許可されたプロジェクト</strong></td>
-<td>レジストリを使えるプロジェクト。メンバーがコミットしたイメージをこのレジストリに保存する場合も、そのプロジェクトを含めておく必要があります。</td>
-</tr>
 <tr data-bai-block="69">
+<td><strong>許可されたプロジェクト</strong></td>
+<td>レジストリを使えるプロジェクト。現在のドメインのアクティブなプロジェクトだけが表示されます。メンバーがコミットしたイメージをこのレジストリに保存する場合も、そのプロジェクトを含めておく必要があります。</td>
+</tr>
+<tr data-bai-block="70">
 <td><strong>追加情報</strong></td>
 <td>JSON形式の追加設定。GitLabで必要です。<a href="#gitlab-container-registry-configuration">GitLabのレジストリを接続する</a>をご覧ください。</td>
 </tr>
 </tbody></table>
 <p><a id="gitlab-container-registry-configuration"></a></p>
-<h3 data-bai-block="70" id="admin_environments-gitlabのレジストリを接続する">GitLabのレジストリを接続する<a class="hash-link" href="#admin_environments-gitlabのレジストリを接続する" aria-label="Direct link to GitLabのレジストリを接続する">#</a></h3>
-<p data-bai-block="71">GitLabでは、レジストリのアドレスとAPIのアドレスが異なります。両方を入力します。</p>
+<h3 data-bai-block="71" id="admin_environments-gitlabのレジストリを接続する">GitLabのレジストリを接続する<a class="hash-link" href="#admin_environments-gitlabのレジストリを接続する" aria-label="Direct link to GitLabのレジストリを接続する">#</a></h3>
+<p data-bai-block="72">GitLabでは、レジストリのアドレスとAPIのアドレスが異なります。両方を入力します。</p>
 <table>
 <thead>
-<tr data-bai-block="72">
+<tr data-bai-block="73">
 <th></th>
 <th>GitLab.com</th>
 <th>自社で運用するGitLab</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="73">
+<tbody><tr data-bai-block="74">
 <td><strong>レジストリURL</strong></td>
 <td><code>https://registry.gitlab.com</code></td>
 <td>レジストリのアドレス。例: <code>https://registry.example.com</code></td>
 </tr>
-<tr data-bai-block="74">
+<tr data-bai-block="75">
 <td><strong>追加情報</strong></td>
 <td><code>{&quot;api_endpoint&quot;: &quot;https://gitlab.com&quot;}</code></td>
 <td>GitLabのアドレス。例: <code>{&quot;api_endpoint&quot;: &quot;https://gitlab.example.com&quot;}</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="75"><strong>プロジェクト名</strong>には、<code>namespace/project-name</code>のように完全なパスを入力します。パスワードには、<code>read_registry</code>と<code>read_api</code>のスコープを持つアクセストークンを使います。<code>read_api</code>がないと、再スキャンに失敗します。</p>
+<p data-bai-block="76"><strong>プロジェクト名</strong>には、<code>namespace/project-name</code>のように完全なパスを入力します。パスワードには、<code>read_registry</code>と<code>read_api</code>のスコープを持つアクセストークンを使います。<code>read_api</code>がないと、再スキャンに失敗します。</p>
 <p><a id="manage-resource-preset"></a></p>
-<h2 data-bai-block="76" id="admin_environments-リソースプリセットを管理する">リソースプリセットを管理する<a class="hash-link" href="#admin_environments-リソースプリセットを管理する" aria-label="Direct link to リソースプリセットを管理する">#</a></h2>
-<p data-bai-block="77">リソースプリセットは、CPU、メモリ、アクセラレータの量をあらかじめ組み合わせたものです。ユーザーはセッションランチャーでプリセットを選択します。</p>
-<p data-bai-block="78">今使える量を超えるプリセットは、一覧に表示されますが選択できません。理由はランチャーに表示されます。別のリソースグループのプリセットは、一覧に表示されません。</p>
+<h2 data-bai-block="77" id="admin_environments-リソースプリセットを管理する">リソースプリセットを管理する<a class="hash-link" href="#admin_environments-リソースプリセットを管理する" aria-label="Direct link to リソースプリセットを管理する">#</a></h2>
+<p data-bai-block="78">リソースプリセットは、CPU、メモリ、アクセラレータの量をあらかじめ組み合わせたものです。ユーザーはセッションランチャーでプリセットを選択します。</p>
+<p data-bai-block="79">今使える量を超えるプリセットは、一覧に表示されますが選択できません。理由はランチャーに表示されます。別のリソースグループのプリセットは、一覧に表示されません。</p>
 <p><a id="create-a-resource-preset"></a></p>
-<h3 data-bai-block="79" id="admin_environments-プリセットを作成する">プリセットを作成する<a class="hash-link" href="#admin_environments-プリセットを作成する" aria-label="Direct link to プリセットを作成する">#</a></h3>
+<h3 data-bai-block="80" id="admin_environments-プリセットを作成する">プリセットを作成する<a class="hash-link" href="#admin_environments-プリセットを作成する" aria-label="Direct link to プリセットを作成する">#</a></h3>
 <ol>
-<li data-bai-block="80"><strong>リソースプリセット</strong>タブで<strong>プリセットの作成</strong>をクリックします。</li>
-<li data-bai-block="81"><strong>プリセット名</strong>を入力します。使えるのは英数字、<code>.</code>、<code>_</code>、<code>-</code>です。後から変更できません。</li>
-<li data-bai-block="82">1つのリソースグループだけで使えるようにするには、<strong>リソースグループ</strong>で選択します。空欄にすると、すべてのリソースグループで使えます。</li>
-<li data-bai-block="83">リソースの量を入力します。CPUとメモリは必須です。</li>
-<li data-bai-block="84">必要な場合は<strong>共有メモリ</strong>を入力します。メモリより小さくしないと、このプリセットを使うセッションが拒否されます。</li>
-<li data-bai-block="85"><strong>作成</strong>をクリックします。</li>
+<li data-bai-block="81"><strong>リソースプリセット</strong>タブで<strong>プリセットの作成</strong>をクリックします。</li>
+<li data-bai-block="82"><strong>プリセット名</strong>を入力します。使えるのは英数字、<code>.</code>、<code>_</code>、<code>-</code>です。後から変更できません。</li>
+<li data-bai-block="83">1つのリソースグループだけで使えるようにするには、<strong>リソースグループ</strong>で選択します。空欄にすると、すべてのリソースグループで使えます。</li>
+<li data-bai-block="84">リソースの量を入力します。CPUとメモリは必須です。</li>
+<li data-bai-block="85">必要な場合は<strong>共有メモリ</strong>を入力します。メモリより小さくしないと、このプリセットを使うセッションが拒否されます。</li>
+<li data-bai-block="86"><strong>作成</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="86" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 43.8</figcaption></figure>
+<p><figure data-bai-block="87" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 43.8</figcaption></figure>
 </p>
-<p data-bai-block="87">同じリソースグループのプリセットに、同じ名前は付けられません。すべてのリソースグループで使えるプリセットどうしも同様です。</p>
-<p data-bai-block="88">プリセットを変更するには、名前の横の<strong>編集</strong>をクリックします。</p>
+<p data-bai-block="88">同じリソースグループのプリセットに、同じ名前は付けられません。すべてのリソースグループで使えるプリセットどうしも同様です。</p>
+<p data-bai-block="89">プリセットを変更するには、名前の横の<strong>編集</strong>をクリックします。</p>
 <p><a id="delete-a-resource-preset"></a></p>
-<h3 data-bai-block="89" id="admin_environments-プリセットを削除する">プリセットを削除する<a class="hash-link" href="#admin_environments-プリセットを削除する" aria-label="Direct link to プリセットを削除する">#</a></h3>
+<h3 data-bai-block="90" id="admin_environments-プリセットを削除する">プリセットを削除する<a class="hash-link" href="#admin_environments-プリセットを削除する" aria-label="Direct link to プリセットを削除する">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="90" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="91" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="91">削除したプリセットは復元できません。そのプリセットで開始したセッションには影響しません。</p>
+<p data-bai-block="92">削除したプリセットは復元できません。そのプリセットで開始したセッションには影響しません。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="92">プリセット名の横の<strong>削除</strong>をクリックします。</li>
-<li data-bai-block="93">プリセット名を入力します。</li>
-<li data-bai-block="94"><strong>削除</strong>をクリックします。</li>
+<li data-bai-block="93">プリセット名の横の<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="94">プリセット名を入力します。</li>
+<li data-bai-block="95"><strong>削除</strong>をクリックします。</li>
 </ol>
 
 </section>
