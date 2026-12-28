@@ -142,4 +142,8 @@ Permission modal. In the permission table, click the leave icon in the
 **Controls** column to leave the shared folder. A confirmation dialog will
 appear before the action is completed.
 
+If the folder was shared with a project, leaving it removes the folder for **all
+members** of that project. The dialog says so and asks you to type the folder
+name.
+
 ![=650px](../images/leave_shared_folder.webp)

@@ -177,7 +177,7 @@ Instead of bulk-creating users directly, you can also create users by uploading 
 
 #### Preparing the CSV file
 
-The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. You can download a ready-to-use template by clicking **Download CSV Template** inside the dialog.
+The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. To start from a template, click **Download CSV Template** inside the dialog. The template contains one sample user. Delete that row before you upload the file; otherwise that user is created too.
 
 **Required columns:**
 
@@ -252,7 +252,7 @@ restrict the use of folder mounts that were created earlier.
 The dialog exposes the following fields. A field you leave untouched is not changed on any of the
 selected users:
 
-- **Projects**: Assign the selected users to one or more projects.
+- **Projects**: Replaces the project list of every selected user. A user is removed from each project you do not select here.
 - **User Status**: Set the accounts to Active, Inactive, Inactive (include keypair), or Before Verification.
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
@@ -295,9 +295,11 @@ described below.
 
 ### Purge inactive users
 
-Superadmins can permanently delete (purge) user accounts that have already been
-deactivated. Purging is available **only** for users in the **Inactive** tab —
-active users must be deactivated first. Unlike deactivation, purging is
+Superadmins can permanently delete (purge) user accounts that are not active.
+Purging is available **only** for users in the **Inactive** tab —
+active users must be deactivated first. The tab lists every user who is not
+active, including users in **Before Verification**, so check the status of each
+user before you purge. Unlike deactivation, purging is
 irreversible and also removes the user's associated data.
 
 In the Users page, switch to the **Inactive** tab. You can purge users in two ways:
@@ -314,9 +316,8 @@ this operation cannot be undone, you must type the confirmation phrase shown in
 the modal before the delete button becomes enabled. The modal also offers two
 options:
 
-- **Delete shared virtual folders as well?**: When checked, virtual folders
-  shared by the purged users are also deleted. When unchecked, those folders are
-  left in place.
+- **Delete shared virtual folders as well?**: Applies to the virtual
+  folders that the purged users shared with other users.
 - **Delete created deployments as well?**: When checked, deployments created by
   the purged users are deleted as well. When unchecked, ownership of those
   deployments is delegated instead of deleting them.
@@ -856,9 +857,11 @@ About details of each option in resource policy dialog, see the description belo
   - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions.
 
 - Folders
-  - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
-    the accessibility to them. Even if a NFS named "data-1" is mounted on
-    Backend.AI, users cannot access it unless it is allowed by resource policy.
+  - Allowed hosts: The storage hosts that this policy opens to its users.
+    Users can also access the hosts that their domain or project allows, so
+    removing a host here does not block it while one of those still allows it.
+    A host you add starts with every permission. To narrow them, see
+    [User folder permissions](#user-folder-permission).
 
 In the keypair resource policy list, check that the **Resource Policy** value of the default
 policy has been updated.
@@ -1686,7 +1689,7 @@ The **Project Folder Permissions** tab of the [Storage Host Detail Drawer](#stor
 
 Project folder permissions consist of permissions for the current domain and permissions for the projects under that domain.
 
-In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain's permissions by default.
+In the Backend.AI structure, a project belongs under a specific domain. Project folders get the permissions of the domain and those of the project together, so a permission that the domain grants cannot be taken away in the project.
 
 To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
 
@@ -1992,7 +1995,7 @@ addresses are stored as observed.
      **IPv6 Prefix Length** to choose how many leading bits are kept.
    * Drop: No client IP is recorded.
 - **Edit**: Use the edit action in the row to change the masking mode or the prefix lengths.
-- **Delete**: Use the delete action in the row. The target then falls back to the Default policy.
+- **Delete**: Use the delete action in the row. The target then falls back to the Default policy. If you delete the Default policy itself, targets without their own policy store client IP addresses as observed.
 
 <a id="detailed-information"></a>
 

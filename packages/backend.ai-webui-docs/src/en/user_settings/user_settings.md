@@ -296,7 +296,8 @@ Use the drop-down menu at the top to select the type of script you want to write
 write the content. Click `Save And Close` to save the script and close the
 dialog, or open the arrow next to it and select `Save Without Close` to save
 while keeping the dialog open. The buttons on the left of the dialog delete the
-script or reset your unsaved changes.
+script or clear the editor: **Reset** removes the whole script text, not only your
+unsaved changes. To go back to the saved script, close the dialog without saving.
 
 ![](../images/edit_user_config_script.webp)
 
