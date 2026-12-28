@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T18:07:42.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T18:33:43.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -442,7 +442,7 @@
 <p data-bai-block="102">ダイアログには次のフィールドがあります。触れなかったフィールドは、選択したどのユーザーでも変更されません。</p>
 <ul>
 <li data-bai-block="103"><strong>プロジェクト</strong>: 選択したすべてのユーザーのプロジェクト一覧を、ここで選択したプロジェクトに置き換えます。選択しなかったプロジェクトからは、ユーザーが外れます。</li>
-<li data-bai-block="104"><strong>ユーザーステータス</strong>: アカウントをアクティブ、非アクティブ、非アクティブ（キーペアを含む）、確認前のいずれかに設定します。</li>
+<li data-bai-block="104"><strong>ユーザーステータス</strong>: アカウントをアクティブ、非アクティブ、非アクティブ（キーペアを含む）のいずれかに設定します。確認前も一覧にありますが、既存のアカウントをこの状態に変更することはできません。</li>
 <li data-bai-block="105"><strong>リソースポリシー</strong>: 選択したすべてのアカウントにユーザーリソースポリシーを適用します。</li>
 <li data-bai-block="106"><strong>コンテナUID</strong>、<strong>コンテナGID</strong>、<strong>補助GID</strong>: コンテナ内のプロセスに割り当てられる数値IDを設定します。</li>
 </ul>
@@ -1015,7 +1015,8 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <ul>
 <li data-bai-block="378">許可されたホスト: このポリシーがユーザーに許可するストレージホストです。
 ユーザーは、ドメインやプロジェクトが許可したホストにもアクセスできます。どちらかが
-許可していれば、ここから外してもアクセスは止まりません。追加したホストには、最初に
+許可していれば、ここから外してもアクセスは止まりません。ホストへのアクセスを止めるには、
+許可しているすべての場所で外してください。追加したホストには、最初に
 すべての権限が付きます。権限を絞るには、<a href="#user-folder-permission">ユーザーフォルダーの権限</a>を
 参照してください。</li>
 </ul>
@@ -1070,9 +1071,11 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <li data-bai-block="397">最大フォルダ数: ユーザーが作成できるフォルダの最大数です。ユーザーのフォルダ数が
 この値を超えると、ユーザーは新しいフォルダを作成できません。Unlimitedに設定すると
 「∞」と表示されます。</li>
-<li data-bai-block="398">最大フォルダサイズ: ユーザーのストレージ容量の上限です。ユーザーのストレージ容量が
-この値を超えると、ユーザーは新しいストレージフォルダを作成できません。Unlimitedに設定
-すると「∞」と表示されます。</li>
+<li data-bai-block="398">最大フォルダサイズ: 1つのストレージホストにあるユーザーのすべてのフォルダを合わせた
+最大サイズです。上限に達すると、それ以上データを書き込めません。クォータをサポートする
+ストレージでのみ適用され、値を変更しても、ユーザーのフォルダがすでにあるホストには
+反映されません。そのホストでは<a href="#set-user-quota">クォータを設定</a>してください。Unlimitedに
+設定すると「∞」と表示されます。</li>
 <li data-bai-block="399">最大同時ログイン数: ユーザーが同時にログインできるセッションの最大数です。Unlimitedに設定
 すると「∞」と表示されます。</li>
 <li data-bai-block="400">モデルセッションごとの最大セッション数: ユーザーが作成したモデルサービスごとに
@@ -1112,8 +1115,8 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </p>
 <ul>
 <li data-bai-block="413"><strong>名前</strong>: プロジェクトリソースポリシーの名前。</li>
-<li data-bai-block="414"><strong>最大フォルダ数</strong>: 管理者が作成できるプロジェクトフォルダの最大数。プロジェクトフォルダ数がこの値を超えると、管理者は新しいプロジェクトフォルダを作成できません。Unlimitedに設定すると「∞」と表示されます。</li>
-<li data-bai-block="415"><strong>最大フォルダサイズ</strong>: プロジェクトのストレージ容量の上限。プロジェクトのストレージ容量がこの値を超えると、管理者は新しいプロジェクトフォルダを作成できません。Unlimitedに設定すると「∞」と表示されます。</li>
+<li data-bai-block="414"><strong>最大フォルダ数</strong>: 1 つのプロジェクトが持てるフォルダの最大数。プロジェクトフォルダ数がこの値を超えると、管理者は新しいプロジェクトフォルダを作成できません。Unlimitedに設定すると「∞」と表示されます。</li>
+<li data-bai-block="415"><strong>最大フォルダサイズ</strong>: 1つのストレージホストにあるプロジェクトのすべてのフォルダを合わせた最大サイズ。上限に達すると、それ以上データを書き込めません。クォータをサポートするストレージでのみ適用され、値を変更しても、プロジェクトのフォルダがすでにあるホストには反映されません。そのホストでは<a href="#set-project-quota">クォータを設定</a>してください。Unlimitedに設定すると「∞」と表示されます。</li>
 <li data-bai-block="416"><strong>最大ネットワーク数</strong>: プロジェクトに作成できるネットワークの最大数。Unlimitedに設定すると「∞」と表示されます。</li>
 </ul>
 <p data-bai-block="417">各フィールドの意味はユーザーリソースポリシーと類似しています。違いは、プロジェクトリソースポリシーがプロジェクトフォルダに適用され、ユーザーリソースポリシーがユーザーフォルダに適用される点です。</p>
@@ -1467,7 +1470,7 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="577"><strong>プロジェクト名</strong>: レジストリのプロジェクトまたはネームスペースです（必須）。GitLabレジストリの場合、ネームスペースとプロジェクト名を含む完全なパスを使用します。</li>
 <li data-bai-block="578"><strong>追加情報</strong>: 各レジストリタイプに必要な追加設定用のJSON文字列です。</li>
 <li data-bai-block="579"><strong>SSL検証（SSL Verification）</strong>: Backend.AI がレジストリに接続する際に SSL 証明書を検証するかどうかを切り替えます。<strong>デフォルトでは有効</strong> で、公開インターネット経由でアクセス可能なレジストリでは有効のままにすることを推奨します。自己署名（self-signed）証明書で配信されるレジストリで、かつネットワーク経路を既に検証済みの信頼できる内部環境でのみ無効化してください。検証を無効にすると中間者（MITM）攻撃に対して脆弱になるため注意が必要です。</li>
-<li data-bai-block="580"><strong>許可されたプロジェクト（Allowed Projects）</strong>: 当該レジストリを使用できるプロジェクトを選択します。</li>
+<li data-bai-block="580"><strong>許可されたプロジェクト（Allowed Projects）</strong>: 当該レジストリを使用できるプロジェクトを選択します。<code>cr.backend.ai</code>のように、インストール時に登録されたレジストリはすべてのプロジェクトで使用でき、ここでプロジェクトを選択しても制限されません。26.10より前に、またはAPIで追加したグローバルレジストリも同様です。</li>
 </ul>
 <p><figure data-bai-block="581" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>図 23.68</figcaption></figure>
 </p>
@@ -1693,456 +1696,471 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
 <p data-bai-block="687">プロジェクトフォルダーの権限は、現在のドメインに対する権限と、そのドメインに属するプロジェクトに対する権限で構成されます。</p>
-<p data-bai-block="688">Backend.AIの構造では、プロジェクトは特定のドメインの配下に属します。プロジェクトフォルダには、ドメインの権限とプロジェクトの権限が合わせて適用されます。そのため、ドメインが許可した権限をプロジェクトで外すことはできません。</p>
+<p data-bai-block="688">Backend.AIの構造では、プロジェクトは特定のドメインの配下に属します。プロジェクトフォルダには、ドメインの権限とプロジェクトの権限が合わせて適用されます。そのため、ドメインが許可した権限をプロジェクトで外すことはできません。権限をなくすには、その権限を許可しているすべての場所で外してください。</p>
 <p data-bai-block="689">1つのドメイン、プロジェクト、またはキーペアリソースポリシーの権限を変更するには、その行にある <strong>権限の編集</strong> アクションをクリックします。モーダルは現在の権限が選択された状態で開きます。</p>
 <p data-bai-block="690">プロジェクトのテーブルでは、複数のプロジェクトを一度に編集することもできます。行のチェックボックスでプロジェクトを選択し、<strong>権限の編集</strong> をクリックします。2つ以上のプロジェクトを選択した場合、モーダルはすべての権限が選択された状態で開き、保存すると選択したすべてのプロジェクトの権限が、選択したセットで正確に上書きされます。</p>
 <p><a id="user-folder-permission"></a></p>
 <h4 data-bai-block="691" id="admin_menu-ユーザーフォルダーの権限">ユーザーフォルダーの権限<a class="hash-link" href="#admin_menu-ユーザーフォルダーの権限" aria-label="Direct link to ユーザーフォルダーの権限">#</a></h4>
-<p data-bai-block="692">ユーザーフォルダーの権限は、キーペアリソースポリシーに設定される権限です。ドメインやプロジェクトがそのホストに許可した権限は、ポリシーから外しても引き続き適用されます。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。このとき <strong>割り当てられたキーペア</strong> 列には、各ポリシーを使用しているそのユーザーのキーペアが一覧表示され、メインアクセスキーは先頭に印付きで表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
-<p><figure data-bai-block="693" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 23.87</figcaption></figure>
+<p data-bai-block="692">ユーザーフォルダーの権限は、キーペアリソースポリシーに設定される権限です。ドメインやプロジェクトがそのホストに許可した権限は、ポリシーから外しても引き続き適用されます。権限をなくすには、その権限を許可しているすべての場所、つまりユーザーのメインアクセスキーに紐付くキーペアリソースポリシー、ドメイン、ユーザーが属するプロジェクトで外してください。</p>
+<p data-bai-block="693">特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。このとき <strong>割り当てられたキーペア</strong> 列には、各ポリシーを使用しているそのユーザーのキーペアが一覧表示され、メインアクセスキーは先頭に印付きで表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
+<p><figure data-bai-block="694" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 23.87</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
 <p><a id="quota-settings"></a></p>
-<h4 data-bai-block="694" id="admin_menu-クォータ設定">クォータ設定<a class="hash-link" href="#admin_menu-クォータ設定" aria-label="Direct link to クォータ設定">#</a></h4>
-<p data-bai-block="695">クォータ設定はクォータ設定を提供するストレージ（例：XFS、CephFS、NetApp、Purestorage
+<h4 data-bai-block="695" id="admin_menu-クォータ設定">クォータ設定<a class="hash-link" href="#admin_menu-クォータ設定" aria-label="Direct link to クォータ設定">#</a></h4>
+<p data-bai-block="696">クォータ設定はクォータ設定を提供するストレージ（例：XFS、CephFS、NetApp、Purestorage
 など）でのみ利用可能である点にご注意ください。ストレージホストの使用量は、クォータを
 サポートしているかどうかに関係なく、ドロワーの上部に表示されます。</p>
 <p><a id="set-user-quota"></a></p>
-<h4 data-bai-block="696" id="admin_menu-ユーザークォータの設定">ユーザークォータの設定<a class="hash-link" href="#admin_menu-ユーザークォータの設定" aria-label="Direct link to ユーザークォータの設定">#</a></h4>
-<p data-bai-block="697">Backend.AIには、ユーザーが作成するvfolderと管理者が作成するvfolder（プロジェクト）の
+<h4 data-bai-block="697" id="admin_menu-ユーザークォータの設定">ユーザークォータの設定<a class="hash-link" href="#admin_menu-ユーザークォータの設定" aria-label="Direct link to ユーザークォータの設定">#</a></h4>
+<p data-bai-block="698">Backend.AIには、ユーザーが作成するvfolderと管理者が作成するvfolder（プロジェクト）の
 2種類があります。このセクションでは、ユーザーごとの現在のクォータ設定を確認する方法と、
 その設定方法を示します。まず、容量タブで使用可能量の設定パネルのアクティブなサブタブが
 <code>ユーザー</code>であることを確認してください。次に、クォータを確認および編集したいユーザーを選択します。すでに
 クォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている
 構成をテーブルで確認できます。</p>
-<p><figure data-bai-block="698" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 23.88</figcaption></figure>
+<p><figure data-bai-block="699" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 23.88</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
-<p data-bai-block="699">可用量範囲ID列の<strong>編集</strong>ボタンをクリックすると、クォータ設定を構成できるモーダルが表示されます。</p>
-<p><figure data-bai-block="700" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 23.89</figcaption></figure>
+<p data-bai-block="700">可用量範囲ID列の<strong>編集</strong>ボタンをクリックすると、クォータ設定を構成できるモーダルが表示されます。</p>
+<p><figure data-bai-block="701" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 23.89</figcaption></figure>
 </p>
 <!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <p><a id="set-project-quota"></a></p>
-<h4 data-bai-block="701" id="admin_menu-プロジェクトクォータの設定">プロジェクトクォータの設定<a class="hash-link" href="#admin_menu-プロジェクトクォータの設定" aria-label="Direct link to プロジェクトクォータの設定">#</a></h4>
-<p data-bai-block="702">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。
+<h4 data-bai-block="702" id="admin_menu-プロジェクトクォータの設定">プロジェクトクォータの設定<a class="hash-link" href="#admin_menu-プロジェクトクォータの設定" aria-label="Direct link to プロジェクトクォータの設定">#</a></h4>
+<p data-bai-block="703">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。
 唯一の違いは、使用可能量の設定パネルのアクティブなサブタブを <code>プロジェクト</code> にしてから、
 下の画像のようにプロジェクトを選択することです。その他は同じです。</p>
-<p><figure data-bai-block="703" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 23.90</figcaption></figure>
+<p><figure data-bai-block="704" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 23.90</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <p><a id="unset-quota"></a></p>
-<h4 data-bai-block="704" id="admin_menu-クォータの解除">クォータの解除<a class="hash-link" href="#admin_menu-クォータの解除" aria-label="Direct link to クォータの解除">#</a></h4>
-<p data-bai-block="705">クォータを解除することもできます。可用量範囲ID列の<code>初期化</code>ボタンをクリックして確認します。クォータ設定が
-削除され、ユーザーまたはプロジェクトには再びデフォルトクォータが適用されます。デフォルトクォータは、
-<a href="#user-resource-policy">ユーザーリソースポリシー</a>または<a href="#project-resource-policy">プロジェクトリソースポリシー</a>の
-<strong>最大フォルダサイズ</strong> です。</p>
-<p><figure data-bai-block="706" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 23.91</figcaption></figure>
+<h4 data-bai-block="705" id="admin_menu-クォータの解除">クォータの解除<a class="hash-link" href="#admin_menu-クォータの解除" aria-label="Direct link to クォータの解除">#</a></h4>
+<p data-bai-block="706">クォータを解除することもできます。可用量範囲ID列の<code>初期化</code>ボタンをクリックして確認します。クォータ設定が
+削除され、このストレージホストではユーザーまたはプロジェクトの容量を制限するものがなくなります。
+<strong>最大フォルダサイズ</strong> は自動的には再適用されず、WEKA など一部のストレージでは、解除した後に新しいクォータを
+設定できません。制限が必要な場合は、解除せずに<code>編集</code>でクォータを変更してください。</p>
+<p data-bai-block="707">XFS と NetApp のストレージではクォータを解除できず、エラーが表示されます。Dell EMC OneFS でも、ユーザーまたは
+プロジェクトにすでにフォルダがある場合は同様です。代わりに、より大きなクォータを設定してください。Hammerspace の
+ストレージでは、エラーは表示されませんが、<code>編集</code>と<code>初期化</code>を行っても何も変わりません。</p>
+<p><figure data-bai-block="708" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 23.91</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 <div class="admonition admonition-note">
-<div data-bai-block="707" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="709" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="708">ユーザーまたはプロジェクトに独自のクォータ設定がない場合は、そのリソースポリシーの <strong>最大フォルダサイズ</strong> の値が
-デフォルト値として使用されます。</p>
+<p data-bai-block="710"><a href="#user-resource-policy">ユーザーリソースポリシー</a>または<a href="#project-resource-policy">プロジェクトリソースポリシー</a>の
+<strong>最大フォルダサイズ</strong> は、ユーザーまたはプロジェクトの最初のフォルダがストレージホストに作成されるときに
+クォータとして設定されます。その後ポリシーを変更しても、そのクォータは変わりません。クォータはここで
+設定してください。</p>
+<p data-bai-block="711">最初のフォルダが他のフォルダを複製して作成された場合、表に <strong>最大フォルダサイズ</strong> が制限として表示されていても、
+クォータは設定されていません。ここでクォータを設定してください。エラーが表示された場合は、ストレージ側で制限を
+設定してください。</p>
 </div></div>
 
 
 <p><a id="system-settings"></a></p>
-<h2 data-bai-block="709" id="admin_menu-システム設定">システム設定<a class="hash-link" href="#admin_menu-システム設定" aria-label="Direct link to システム設定">#</a></h2>
-<p data-bai-block="710">管理者サイドバーメニューから <strong>システム設定</strong> を選択すると、WebUI がすべてのユーザーに対して
+<h2 data-bai-block="712" id="admin_menu-システム設定">システム設定<a class="hash-link" href="#admin_menu-システム設定" aria-label="Direct link to システム設定">#</a></h2>
+<p data-bai-block="713">管理者サイドバーメニューから <strong>システム設定</strong> を選択すると、WebUI がすべてのユーザーに対して
 どのように動作するかを管理できます。このページには <strong>システム設定</strong> と <strong>構成</strong> の2つのタブがあります。</p>
-<p data-bai-block="711"><strong>システム設定</strong> タブでは、スーパー管理者がサインイン方法、セッション作成オプション、サイドバーメニューなど、
+<p data-bai-block="714"><strong>システム設定</strong> タブでは、スーパー管理者がサインイン方法、セッション作成オプション、サイドバーメニューなど、
 WebUI がドメインのすべてのユーザーに提供するオプションを設定します。変更した値はすぐに保存され、すべてのユーザーに適用されます。
 <strong>初期化</strong> はドメインに保存されたすべての値を削除して各設定を既定値に戻します。<strong>JSON 設定</strong> は
 現在の設定を JSON で表示し、ファイルへのエクスポートやファイルからのインポートができます。</p>
-<p><figure data-bai-block="712" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.92</figcaption></figure>
+<p><figure data-bai-block="715" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.92</figcaption></figure>
 </p>
-<p data-bai-block="713"><strong>構成</strong> タブでは、Backend.AIサーバーの主要な設定を確認できます。現在、設定を変更および
+<p data-bai-block="716"><strong>構成</strong> タブでは、Backend.AIサーバーの主要な設定を確認できます。現在、設定を変更および
 一覧表示できる複数のコントロールが提供されています。</p>
-<p data-bai-block="714"><code>Digest</code>、<code>Tag</code>、<code>None</code>のオプションから1つを選択することで、イメージの自動インストールと
+<p data-bai-block="717"><code>Digest</code>、<code>Tag</code>、<code>None</code>のオプションから1つを選択することで、イメージの自動インストールと
 更新ルールを変更できます。<code>Digest</code>はイメージのチェックサムの一種で、イメージの整合性を
 検証し、重複するレイヤーを再利用することで、イメージのダウンロード効率を向上させます。
 <code>Tag</code>はイメージの整合性を保証しないため、開発用のオプションのみとなります。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="715" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="718" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="716">各ルールの意味を完全に理解していない場合は、ルールの選択を変更しないでください。</p>
+<p data-bai-block="719">各ルールの意味を完全に理解していない場合は、ルールの選択を変更しないでください。</p>
 </div></div>
 
 
-<p><figure data-bai-block="717" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 23.93</figcaption></figure>
+<p><figure data-bai-block="720" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 23.93</figcaption></figure>
 </p>
-<p data-bai-block="718"><strong>構成</strong> タブでは、プラグインとエンタープライズ機能のステータスも表示されます：</p>
-<p data-bai-block="719"><strong>プラグイン：</strong></p>
+<p data-bai-block="721"><strong>構成</strong> タブでは、プラグインとエンタープライズ機能のステータスも表示されます：</p>
+<p data-bai-block="722"><strong>プラグイン：</strong></p>
 <ul>
-<li data-bai-block="720"><strong>オープンソース CUDA GPU サポート</strong>: CUDA GPUサポートのステータス。</li>
-<li data-bai-block="721"><strong>ROCm GPU サポート</strong>: ROCm GPUサポートのステータス。</li>
+<li data-bai-block="723"><strong>オープンソース CUDA GPU サポート</strong>: CUDA GPUサポートのステータス。</li>
+<li data-bai-block="724"><strong>ROCm GPU サポート</strong>: ROCm GPUサポートのステータス。</li>
 </ul>
-<p data-bai-block="722"><strong>エンタープライズ機能：</strong></p>
+<p data-bai-block="725"><strong>エンタープライズ機能：</strong></p>
 <ul>
-<li data-bai-block="723"><strong>フラクショナルGPU</strong>: セッション間でGPUを共有するためのフラクショナルGPU (fGPU) 仮想化。</li>
+<li data-bai-block="726"><strong>フラクショナルGPU</strong>: セッション間でGPUを共有するためのフラクショナルGPU (fGPU) 仮想化。</li>
 </ul>
-<p data-bai-block="724">Backend.AIは、複数のベンダーにわたる幅広いAIアクセラレータをサポートしています：</p>
+<p data-bai-block="727">Backend.AIは、複数のベンダーにわたる幅広いAIアクセラレータをサポートしています：</p>
 <ul>
-<li data-bai-block="725"><strong>NVIDIA</strong><ul>
-<li data-bai-block="726">Spark (GB10)</li>
-<li data-bai-block="727">Blackwell (B300、B200、RTX PRO 6000など)</li>
-<li data-bai-block="728">Hopper (H200、H100 NVLなど)</li>
-<li data-bai-block="729">Grace Superchip (GB300、GB200、GH200など)</li>
-<li data-bai-block="730">Turing (Titan RTX、RTX 8000、T4)</li>
-<li data-bai-block="731">Ampere (A100、A40、A10など)</li>
-<li data-bai-block="732">Ada Lovelace (L40S、L4)</li>
-<li data-bai-block="733">Jetson (TX、Xavier、Orin、Thorなど)</li>
+<li data-bai-block="728"><strong>NVIDIA</strong><ul>
+<li data-bai-block="729">Spark (GB10)</li>
+<li data-bai-block="730">Blackwell (B300、B200、RTX PRO 6000など)</li>
+<li data-bai-block="731">Hopper (H200、H100 NVLなど)</li>
+<li data-bai-block="732">Grace Superchip (GB300、GB200、GH200など)</li>
+<li data-bai-block="733">Turing (Titan RTX、RTX 8000、T4)</li>
+<li data-bai-block="734">Ampere (A100、A40、A10など)</li>
+<li data-bai-block="735">Ada Lovelace (L40S、L4)</li>
+<li data-bai-block="736">Jetson (TX、Xavier、Orin、Thorなど)</li>
 </ul>
 </li>
-<li data-bai-block="734"><strong>Intel</strong><ul>
-<li data-bai-block="735">Gaudi 3</li>
-<li data-bai-block="736">Gaudi 2</li>
-<li data-bai-block="737">Gaudi 1</li>
-<li data-bai-block="738">Arc</li>
+<li data-bai-block="737"><strong>Intel</strong><ul>
+<li data-bai-block="738">Gaudi 3</li>
+<li data-bai-block="739">Gaudi 2</li>
+<li data-bai-block="740">Gaudi 1</li>
+<li data-bai-block="741">Arc</li>
 </ul>
 </li>
-<li data-bai-block="739"><strong>AMD</strong><ul>
-<li data-bai-block="740">Instinct MIシリーズ (MI300Xを含む)</li>
-<li data-bai-block="741">MI300A</li>
-<li data-bai-block="742">MI250</li>
+<li data-bai-block="742"><strong>AMD</strong><ul>
+<li data-bai-block="743">Instinct MIシリーズ (MI300Xを含む)</li>
+<li data-bai-block="744">MI300A</li>
+<li data-bai-block="745">MI250</li>
 </ul>
 </li>
-<li data-bai-block="743"><strong>Rebellions</strong><ul>
-<li data-bai-block="744">ATOM Max</li>
-<li data-bai-block="745">ATOM+</li>
-<li data-bai-block="746">REBEL</li>
+<li data-bai-block="746"><strong>Rebellions</strong><ul>
+<li data-bai-block="747">ATOM Max</li>
+<li data-bai-block="748">ATOM+</li>
+<li data-bai-block="749">REBEL</li>
 </ul>
 </li>
-<li data-bai-block="747"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="748">RNGD</li>
+<li data-bai-block="750"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="751">RNGD</li>
 </ul>
 </li>
-<li data-bai-block="749"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="750">Wormhole n150s</li>
-<li data-bai-block="751">Wormhole n300s</li>
+<li data-bai-block="752"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="753">Wormhole n150s</li>
+<li data-bai-block="754">Wormhole n300s</li>
 </ul>
 </li>
-<li data-bai-block="752"><strong>Google</strong><ul>
-<li data-bai-block="753">TPU v7 (Ironwood)</li>
-<li data-bai-block="754">Coral TPU v5p</li>
-<li data-bai-block="755">Coral TPU v5e</li>
-<li data-bai-block="756">TPU v4</li>
+<li data-bai-block="755"><strong>Google</strong><ul>
+<li data-bai-block="756">TPU v7 (Ironwood)</li>
+<li data-bai-block="757">Coral TPU v5p</li>
+<li data-bai-block="758">Coral TPU v5e</li>
+<li data-bai-block="759">TPU v4</li>
 </ul>
 </li>
-<li data-bai-block="757"><strong>Graphcore</strong><ul>
-<li data-bai-block="758">C600 IPU</li>
-<li data-bai-block="759">Bow IPU</li>
+<li data-bai-block="760"><strong>Graphcore</strong><ul>
+<li data-bai-block="761">C600 IPU</li>
+<li data-bai-block="762">Bow IPU</li>
 </ul>
 </li>
-<li data-bai-block="760"><strong>HyperAccel</strong><ul>
-<li data-bai-block="761">LPU</li>
+<li data-bai-block="763"><strong>HyperAccel</strong><ul>
+<li data-bai-block="764">LPU</li>
 </ul>
 </li>
-<li data-bai-block="762"><strong>Groq</strong><ul>
-<li data-bai-block="763">LPU</li>
+<li data-bai-block="765"><strong>Groq</strong><ul>
+<li data-bai-block="766">LPU</li>
 </ul>
 </li>
-<li data-bai-block="764"><strong>Cerebras</strong><ul>
-<li data-bai-block="765">WSE-3</li>
+<li data-bai-block="767"><strong>Cerebras</strong><ul>
+<li data-bai-block="768">WSE-3</li>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="766" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.94</figcaption></figure>
+<p><figure data-bai-block="769" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.94</figcaption></figure>
 </p>
-<p data-bai-block="767"><strong>SSO プロバイダー</strong> セクションでは、ManagerのSSOプラグインを設定します。
+<p data-bai-block="770"><strong>SSO プロバイダー</strong> セクションでは、ManagerのSSOプラグインを設定します。
 <strong>OpenID Connect</strong> の <strong>構成</strong> をクリックすると、Keycloak、Microsoft Entra ID、Okta などの
 OpenID Connect ID プロバイダーによるサインインを設定できます。プロバイダーのディスカバリー
 URLまたは個別のエンドポイント、クライアント資格情報、サインイン後にユーザーが戻るWebUIの
 アドレス、トークン署名シークレット、そしてサインインしたユーザーをドメインとプロジェクトに
 割り当てるプロバイダーグループのマッピングを指定します。ログインページに表示されるSSOサイン
 インボタンは、<strong>システム設定</strong> タブで別途設定します。</p>
-<p><figure data-bai-block="768" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 23.95</figcaption></figure>
+<p><figure data-bai-block="771" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 23.95</figcaption></figure>
 </p>
-<p data-bai-block="769">ユーザーがマルチノードクラスターセッションを起動すると、
+<p data-bai-block="772">ユーザーがマルチノードクラスターセッションを起動すると、
 Backend.AIはプライベートなノード間通信をサポートするためにオーバーレイネットワークを
 動的に作成します。管理者は、MTU（Maximum Transmission Unit）の値がネットワーク速度の
 向上に確実に寄与する場合、オーバーレイネットワークのMTU値を設定できます。</p>
-<p><figure data-bai-block="770" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 23.96</figcaption></figure>
+<p><figure data-bai-block="773" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 23.96</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="771" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="774" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="772">Backend.AIクラスターセッションの詳細については、
+<p data-bai-block="775">Backend.AIクラスターセッションの詳細については、
 <a href="./cluster_session.html#backendai-cluster-compute-session">Backend.AIクラスターコンピュートセッション</a>
 セクションを参照してください。</p>
 </div></div>
 
 
-<p data-bai-block="773">スケジューラーの設定ボタンをクリックすると、ジョブスケジューラごとの構成を編集できます。
+<p data-bai-block="776">スケジューラーの設定ボタンをクリックすると、ジョブスケジューラごとの構成を編集できます。
 スケジューラ設定の値は、各<a href="#scheduling-methods">リソースグループ</a>にスケジューラ設定が
 ない場合に使用されるデフォルト値です。リソースグループ固有の設定がある場合、この値は
 無視されます。</p>
-<p data-bai-block="774">現在サポートされているスケジューリング方式は、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>Fair Share</code>です。各スケジューリング
+<p data-bai-block="777">現在サポートされているスケジューリング方式は、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>Fair Share</code>です。各スケジューリング
 方式は、上記の<a href="#scheduling-methods">スケジューリング方式</a>と同じです。スケジューラ
 オプションにはセッション作成再試行が含まれます。セッション作成再試行とは、セッション
 作成に失敗した場合の再試行回数を指します。試行回数内にセッションを作成できない場合、
 リクエストは無視され、Backend.AIは次のリクエストを処理します。現在、変更が可能なのは
 スケジューラがFIFOの場合のみです。</p>
-<p><figure data-bai-block="775" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 23.97</figcaption></figure>
+<p><figure data-bai-block="778" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 23.97</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="776" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="779" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="777">今後も、より広範な設定コントロールを追加していきます。</p>
+<p data-bai-block="780">今後も、より広範な設定コントロールを追加していきます。</p>
 </div></div>
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="778" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="781" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="779">システム設定はデフォルト設定です。リソースグループに特定の値がある場合、システム設定で
+<p data-bai-block="782">システム設定はデフォルト設定です。リソースグループに特定の値がある場合、システム設定で
 構成された値はそれによって上書きされます。</p>
 </div></div>
 
 
 <p><a id="server-management"></a></p>
-<h2 data-bai-block="780" id="admin_menu-サーバー管理">サーバー管理<a class="hash-link" href="#admin_menu-サーバー管理" aria-label="Direct link to サーバー管理">#</a></h2>
-<p data-bai-block="781">補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで
+<h2 data-bai-block="783" id="admin_menu-サーバー管理">サーバー管理<a class="hash-link" href="#admin_menu-サーバー管理" aria-label="Direct link to サーバー管理">#</a></h2>
+<p data-bai-block="784">補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで
 目的の項目を素早く絞り込めます。</p>
-<p><figure data-bai-block="782" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.98</figcaption></figure>
+<p><figure data-bai-block="785" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.98</figcaption></figure>
 </p>
-<p data-bai-block="783"><strong>修正</strong></p>
+<p data-bai-block="786"><strong>修正</strong></p>
 <ul>
-<li data-bai-block="784"><strong>使用状況データベースを現在の状態と照合する</strong>: ネットワーク接続が不安定な場合やDockerデーモンのコンテナ管理に
+<li data-bai-block="787"><strong>使用状況データベースを現在の状態と照合する</strong>: ネットワーク接続が不安定な場合やDockerデーモンのコンテナ管理に
 問題がある場合、Backend.AIが占有しているリソースとコンテナが実際に使用しているリソースが
 一致しないことがあります。その場合、<strong>使用量を再計算する</strong> をクリックすることで、
 リソースの占有状況を手動で修正できます。</li>
 </ul>
-<p data-bai-block="785"><strong>画像/環境</strong></p>
+<p data-bai-block="788"><strong>画像/環境</strong></p>
 <ul>
-<li data-bai-block="786"><strong>リポジトリから画像リストを再スキャンします</strong>: <strong>画像を再スキャンする</strong> をクリックすると、登録されているすべての
+<li data-bai-block="789"><strong>リポジトリから画像リストを再スキャンします</strong>: <strong>画像を再スキャンする</strong> をクリックすると、登録されているすべての
 Dockerレジストリからイメージのメタ情報を更新します。Backend.AIに接続されたDockerレジストリに新しいイメージが
 プッシュされた場合に使用できます。スキャンには時間がかかる場合があり、進行状況は通知領域に表示されます。</li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="787" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="790" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="788">未使用のイメージの削除や定期メンテナンススケジュールの登録など、管理に必要な
+<p data-bai-block="791">未使用のイメージの削除や定期メンテナンススケジュールの登録など、管理に必要な
 その他の設定も継続的に追加していきます。</p>
 </div></div>
 
 
 <p><a id="system-announcement"></a></p>
-<h3 data-bai-block="789" id="admin_menu-システムのお知らせ">システムのお知らせ<a class="hash-link" href="#admin_menu-システムのお知らせ" aria-label="Direct link to システムのお知らせ">#</a></h3>
-<p data-bai-block="790">スーパー管理者は、予定されているメンテナンスの案内などの短いメッセージを、すべてのユーザーに
+<h3 data-bai-block="792" id="admin_menu-システムのお知らせ">システムのお知らせ<a class="hash-link" href="#admin_menu-システムのお知らせ" aria-label="Direct link to システムのお知らせ">#</a></h3>
+<p data-bai-block="793">スーパー管理者は、予定されているメンテナンスの案内などの短いメッセージを、すべてのユーザーに
 すべてのページの上部のバナーとして表示できます。お知らせはマークダウンで記述し、これまでに公開したものが
 あるかどうかにかかわらず、すべて WebUI から管理できます。</p>
-<p data-bai-block="791">エディターは次の2つの方法で開けます。</p>
+<p data-bai-block="794">エディターは次の2つの方法で開けます。</p>
 <ul>
-<li data-bai-block="792">システム設定ページの <strong>システム設定</strong> タブで、<strong>システムのお知らせ</strong> 行にある <strong>発表を編集</strong> をクリックします。
+<li data-bai-block="795">システム設定ページの <strong>システム設定</strong> タブで、<strong>システムのお知らせ</strong> 行にある <strong>発表を編集</strong> をクリックします。
 お知らせがまだない場合でも利用できるため、最初のお知らせを公開するときはこの方法を使います。</li>
-<li data-bai-block="793">すでに公開済みのお知らせがある場合は、お知らせバナーから直接開きます。バナーはすべてのページの上部に表示されるため、
+<li data-bai-block="796">すでに公開済みのお知らせがある場合は、お知らせバナーから直接開きます。バナーはすべてのページの上部に表示されるため、
 スーパー管理者は WebUI のどの画面からでもエディターを開けます。</li>
 </ul>
-<p><figure data-bai-block="794" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2668" height="1452" /><figcaption>図 23.99</figcaption></figure>
+<p><figure data-bai-block="797" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2668" height="1452" /><figcaption>図 23.99</figcaption></figure>
 </p>
-<p data-bai-block="795">お知らせの <strong>タイトル</strong> を入力します。タイトルはバナーに常に表示される短いプレーンテキストです。その下の
+<p data-bai-block="798">お知らせの <strong>タイトル</strong> を入力します。タイトルはバナーに常に表示される短いプレーンテキストです。その下の
 メッセージは任意で、ユーザーがバナーを展開すると表示されます。メッセージは次の2つの領域で作成します。</p>
 <ul>
-<li data-bai-block="796"><strong>メッセージ</strong>: 書式ツールバー付きのマークダウンエディターです。ツールバーでは見出し（H1〜H3）、太字、斜体、
+<li data-bai-block="799"><strong>メッセージ</strong>: 書式ツールバー付きのマークダウンエディターです。ツールバーでは見出し（H1〜H3）、太字、斜体、
 取り消し線、引用、コード、リンク、画像、箇条書きリスト、番号付きリストを利用できます。各ボタンは現在の選択範囲に
 適用され、選択範囲がない場合はそのまま上書き入力できるプレースホルダーを挿入します。</li>
-<li data-bai-block="797"><strong>プレビュー</strong>: ユーザーに見えるとおりにメッセージをリアルタイムで表示します。</li>
+<li data-bai-block="800"><strong>プレビュー</strong>: ユーザーに見えるとおりにメッセージをリアルタイムで表示します。</li>
 </ul>
-<p data-bai-block="798">フッターには4つの操作があります。</p>
+<p data-bai-block="801">フッターには4つの操作があります。</p>
 <ul>
-<li data-bai-block="799"><strong>公開</strong>: お知らせを保存し、すべてのユーザーにバナーを表示します。</li>
-<li data-bai-block="800"><strong>下書きとして保存</strong>: <strong>公開</strong> のメニューにある項目です。ユーザーに表示せずにお知らせを保存し、保存した
+<li data-bai-block="802"><strong>公開</strong>: お知らせを保存し、すべてのユーザーにバナーを表示します。</li>
+<li data-bai-block="803"><strong>下書きとして保存</strong>: <strong>公開</strong> のメニューにある項目です。ユーザーに表示せずにお知らせを保存し、保存した
 下書きはダイアログに <strong>下書き</strong> と表示されます。</li>
-<li data-bai-block="801"><strong>キャンセル</strong>: 保存せずにダイアログを閉じます。</li>
-<li data-bai-block="802"><strong>削除</strong>: 公開中のお知らせを削除し、すべてのユーザーからバナーを消します。先に確認ダイアログが表示されます。</li>
+<li data-bai-block="804"><strong>キャンセル</strong>: 保存せずにダイアログを閉じます。</li>
+<li data-bai-block="805"><strong>削除</strong>: 公開中のお知らせを削除し、すべてのユーザーからバナーを消します。先に確認ダイアログが表示されます。</li>
 </ul>
 <p><a id="data-retention"></a></p>
-<h3 data-bai-block="803" id="admin_menu-データ保持">データ保持<a class="hash-link" href="#admin_menu-データ保持" aria-label="Direct link to データ保持">#</a></h3>
-<p data-bai-block="804">スーパー管理者は、補修(メンテナンス)ページの<strong>データ保持ポリシー</strong>タブで、Backend.AIが対象ごとにデータを
+<h3 data-bai-block="806" id="admin_menu-データ保持">データ保持<a class="hash-link" href="#admin_menu-データ保持" aria-label="Direct link to データ保持">#</a></h3>
+<p data-bai-block="807">スーパー管理者は、補修(メンテナンス)ページの<strong>データ保持ポリシー</strong>タブで、Backend.AIが対象ごとにデータを
 どのくらいの期間保持するかを設定できます。
 ポリシーが有効な対象のみ、保持期間を過ぎたデータがクリーンアップされます。選択できるポリシー対象は、ログ、
 ログイン履歴、調整履歴、ロールと招待、デプロイメント、セッション、使用量記録、使用量バケットです。</p>
-<p><figure data-bai-block="805" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 23.100</figcaption></figure>
+<p><figure data-bai-block="808" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 23.100</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="806"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>を選択して1日以上の保持期間を入力し、
-<strong>有効</strong>を設定します。新しいポリシーでは<strong>有効</strong>が最初からオンになっているため、まだ何も削除してはいけない場合は
-オフにしてください。1つの対象につきポリシーは1つだけ作成できます。</li>
-<li data-bai-block="807"><strong>編集</strong>: 行の編集操作で、<strong>ポリシー対象</strong>、保持期間、または有効設定を変更します。</li>
-<li data-bai-block="808"><strong>削除</strong>: 行の削除操作を使用します。</li>
+<li data-bai-block="809"><strong>編集</strong>: 一覧には対象ごとのポリシーがすでにあり、最初はオフになっています。ある対象のクリーンアップを
+始めるには、その行の<strong>編集</strong>をクリックし、1日以上の保持期間を設定して<strong>有効</strong>をオンにします。</li>
+<li data-bai-block="810"><strong>ポリシーを作成</strong>: 1つの対象に設定できるポリシーは1つだけなので、ポリシーを削除した対象にのみ必要です。
+<strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>を選択して保持期間を入力します。新しいポリシーでは<strong>有効</strong>が
+最初からオンになっているため、まだ何も削除してはいけない場合はオフにしてください。</li>
+<li data-bai-block="811"><strong>削除</strong>: 行の削除操作を使用します。</li>
 </ul>
 <div class="admonition admonition-danger">
-<div data-bai-block="809" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="812" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="810">一覧には<strong>PROJECTS</strong>ポリシーもあり、最初はオフになっています。このポリシーをオンにすると、完全に削除された
-ユーザーの個人プロジェクトが、保持期間を過ぎた後に削除されます。そのプロジェクトのセッション、デプロイメント、
-フォルダも、フォルダ内のファイルを含めて一緒に削除されます。この操作は元に戻せません。</p>
+<p data-bai-block="813">一覧には<strong>PROJECTS</strong>ポリシーもあり、最初はオフになっています。このポリシーをオンにすると、完全に削除された
+ユーザーの個人プロジェクトが、保持期間を過ぎた後に削除されます。そのプロジェクトのすべてのフォルダも、
+中のファイルを含めて一緒に削除されます。ユーザーを完全に削除したときに管理者が引き継いだ共有フォルダも
+含まれます。そのプロジェクトで作成されたセッションとデプロイメントも削除されます。この操作は元に戻せません。</p>
+<p data-bai-block="814">保持期間は、ユーザーを完全に削除した日から数えます。26.10へのアップグレードより前に削除した場合は、
+アップグレードした日から数えます。期間がすでに過ぎている場合は、ポリシーをオンにした後、まもなく
+プロジェクトが削除されます。</p>
+<p data-bai-block="815">実行中のデプロイメントがあるプロジェクトは、そのデプロイメントを終了した後にのみ削除されます。</p>
 </div></div>
 
 
 <p><a id="client-ip-masking"></a></p>
-<h3 data-bai-block="811" id="admin_menu-クライアントipマスキング">クライアントIPマスキング<a class="hash-link" href="#admin_menu-クライアントipマスキング" aria-label="Direct link to クライアントIPマスキング">#</a></h3>
-<p data-bai-block="812">スーパー管理者は、補修(メンテナンス)ページの<strong>クライアントIPマスキング</strong>タブで、クライアントIPアドレスを保存する
+<h3 data-bai-block="816" id="admin_menu-クライアントipマスキング">クライアントIPマスキング<a class="hash-link" href="#admin_menu-クライアントipマスキング" aria-label="Direct link to クライアントIPマスキング">#</a></h3>
+<p data-bai-block="817">スーパー管理者は、補修(メンテナンス)ページの<strong>クライアントIPマスキング</strong>タブで、クライアントIPアドレスを保存する
 前にどのようにマスキングするかを設定できます。選択できるポリシー対象は、デフォルト、ログイン履歴、監査ログです。
 独自のポリシーがない対象はデフォルトポリシーに従い、デフォルトポリシーがない場合はアドレスがそのまま保存されます。</p>
-<p><figure data-bai-block="813" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 23.101</figcaption></figure>
+<p><figure data-bai-block="818" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 23.101</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="814"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>と<strong>マスキング方式</strong>を選択します。1つの
+<li data-bai-block="819"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>と<strong>マスキング方式</strong>を選択します。1つの
 対象につきポリシーは1つだけ作成できます。<ul>
-<li data-bai-block="815">なし: クライアントIPをそのまま保存します。</li>
-<li data-bai-block="816">切り詰め: ホストビットをゼロにし、ネットワークプレフィックスのみを残します。<strong>IPv4プレフィックス長</strong>と
+<li data-bai-block="820">なし: クライアントIPをそのまま保存します。</li>
+<li data-bai-block="821">切り詰め: ホストビットをゼロにし、ネットワークプレフィックスのみを残します。<strong>IPv4プレフィックス長</strong>と
 <strong>IPv6プレフィックス長</strong>で、先頭ビットをどこまで保持するかを指定します。</li>
-<li data-bai-block="817">破棄: クライアントIPを記録しません。</li>
+<li data-bai-block="822">破棄: クライアントIPを記録しません。</li>
 </ul>
 </li>
-<li data-bai-block="818"><strong>編集</strong>: 行の編集操作で、マスキング方式またはプレフィックス長を変更します。</li>
-<li data-bai-block="819"><strong>削除</strong>: 行の削除操作を使用します。その対象は以降デフォルトポリシーに従います。デフォルトポリシー自体を削除すると、独自のポリシーがない対象では、クライアントIPアドレスがマスクされずにそのまま保存されます。</li>
+<li data-bai-block="823"><strong>編集</strong>: 行の編集操作で、マスキング方式またはプレフィックス長を変更します。</li>
+<li data-bai-block="824"><strong>削除</strong>: 行の削除操作を使用します。その対象は以降デフォルトポリシーに従います。デフォルトポリシー自体を削除すると、独自のポリシーがない対象では、クライアントIPアドレスがマスクされずにそのまま保存されます。</li>
 </ul>
 <p><a id="detailed-information"></a></p>
-<h2 data-bai-block="820" id="admin_menu-詳細情報">詳細情報<a class="hash-link" href="#admin_menu-詳細情報" aria-label="Direct link to 詳細情報">#</a></h2>
-<p data-bai-block="821">情報ページには、Backend.AIのインストールに関する詳細情報が表示されます。</p>
+<h2 data-bai-block="825" id="admin_menu-詳細情報">詳細情報<a class="hash-link" href="#admin_menu-詳細情報" aria-label="Direct link to 詳細情報">#</a></h2>
+<p data-bai-block="826">情報ページには、Backend.AIのインストールに関する詳細情報が表示されます。</p>
 <ul>
-<li data-bai-block="822"><strong>芯</strong>: Managerのバージョンと API のバージョンです。</li>
-<li data-bai-block="823"><strong>セキュリティ</strong>: デフォルトの管理者アカウントが変更されているかどうかと、接続に SSL を使用しているかどうかです。</li>
-<li data-bai-block="824"><strong>成分</strong>: Backend.AIが使用するコンポーネント（Docker、PostgreSQL、ETCD、Redis）です。</li>
-<li data-bai-block="825"><strong>ライセンス</strong>: ライセンスが有効かどうかと、その種類、ライセンシー、キー、有効期限です。</li>
+<li data-bai-block="827"><strong>芯</strong>: Managerのバージョンと API のバージョンです。</li>
+<li data-bai-block="828"><strong>セキュリティ</strong>: デフォルトの管理者アカウントが変更されているかどうかと、接続に SSL を使用しているかどうかです。</li>
+<li data-bai-block="829"><strong>成分</strong>: Backend.AIが使用するコンポーネント（Docker、PostgreSQL、ETCD、Redis）です。</li>
+<li data-bai-block="830"><strong>ライセンス</strong>: ライセンスが有効かどうかと、その種類、ライセンシー、キー、有効期限です。</li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="826" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="831" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="827">このページは現在の情報を表示する専用のページです。</p>
+<p data-bai-block="832">このページは現在の情報を表示する専用のページです。</p>
 </div></div>
 
 
-<p><figure data-bai-block="828" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.102</figcaption></figure>
+<p><figure data-bai-block="833" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.102</figcaption></figure>
 </p>
 <p><a id="manage-projects"></a></p>
-<h2 data-bai-block="829" id="admin_menu-プロジェクト管理">プロジェクト管理<a class="hash-link" href="#admin_menu-プロジェクト管理" aria-label="Direct link to プロジェクト管理">#</a></h2>
-<p data-bai-block="830">スーパー管理者はプロジェクトページでクラスター内のすべてのプロジェクトを確認し、作成、編集、無効化、有効化、
+<h2 data-bai-block="834" id="admin_menu-プロジェクト管理">プロジェクト管理<a class="hash-link" href="#admin_menu-プロジェクト管理" aria-label="Direct link to プロジェクト管理">#</a></h2>
+<p data-bai-block="835">スーパー管理者はプロジェクトページでクラスター内のすべてのプロジェクトを確認し、作成、編集、無効化、有効化、
 完全削除を行えます。各行には、プロジェクト管理者権限を付与するためのショートカットもあります。</p>
-<p data-bai-block="831">既定では個人プロジェクトは一覧に表示されず、あらかじめ適用されている <strong>タイプ</strong> フィルターを削除すると表示されます。</p>
-<p><figure data-bai-block="832" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.103</figcaption></figure>
+<p data-bai-block="836">既定では個人プロジェクトは一覧に表示されず、あらかじめ適用されている <strong>タイプ</strong> フィルターを削除すると表示されます。</p>
+<p><figure data-bai-block="837" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.103</figcaption></figure>
 </p>
-<p data-bai-block="833">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するプロジェクトを切り替えられます。その隣の
+<p data-bai-block="838">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するプロジェクトを切り替えられます。その隣の
 プロパティフィルターでは、<strong>名前</strong>、<strong>リソースポリシー</strong>、<strong>プロジェクトID</strong>、<strong>作成日</strong>、
 <strong>更新日</strong> で一覧を絞り込めます。<strong>プロジェクトID</strong> には完全なUUIDを入力する必要があり、<strong>作成日</strong> と
 <strong>更新日</strong> には日付と時刻を指定します。</p>
-<p data-bai-block="834"><strong>更新日時</strong> と <strong>ステータス</strong> 列は既定で非表示になっており、テーブル下部のページ送りコントロールの横にある列設定（⚙）ボタンで表示
+<p data-bai-block="839"><strong>更新日時</strong> と <strong>ステータス</strong> 列は既定で非表示になっており、テーブル下部のページ送りコントロールの横にある列設定（⚙）ボタンで表示
 できます。<strong>ステータス</strong> 列にはプロジェクトが <strong>アクティブ</strong> か <strong>非アクティブ</strong> かが表示されます。選択した列
 構成はブラウザごとにセッションをまたいで保持されます。</p>
 <p><a id="set-project-admin"></a></p>
-<h3 data-bai-block="835" id="admin_menu-プロジェクト管理者を設定する">プロジェクト管理者を設定する<a class="hash-link" href="#admin_menu-プロジェクト管理者を設定する" aria-label="Direct link to プロジェクト管理者を設定する">#</a></h3>
-<p data-bai-block="836">RBAC管理ページでプロジェクトのロールを探さなくても、プロジェクト一覧から直接そのプロジェクトの管理者を管理できます。</p>
+<h3 data-bai-block="840" id="admin_menu-プロジェクト管理者を設定する">プロジェクト管理者を設定する<a class="hash-link" href="#admin_menu-プロジェクト管理者を設定する" aria-label="Direct link to プロジェクト管理者を設定する">#</a></h3>
+<p data-bai-block="841">RBAC管理ページでプロジェクトのロールを探さなくても、プロジェクト一覧から直接そのプロジェクトの管理者を管理できます。</p>
 <ol>
-<li data-bai-block="837">プロジェクト一覧で対象のプロジェクトを見つけます。</li>
-<li data-bai-block="838">行の <strong>プロジェクト管理者を設定</strong>（盾）アクションをクリックします。モデルストアのプロジェクトではこのアクションは
+<li data-bai-block="842">プロジェクト一覧で対象のプロジェクトを見つけます。</li>
+<li data-bai-block="843">行の <strong>プロジェクト管理者を設定</strong>（盾）アクションをクリックします。モデルストアのプロジェクトではこのアクションは
 利用できません。</li>
-<li data-bai-block="839"><strong>プロジェクト管理者を設定</strong> ダイアログが開きます。</li>
+<li data-bai-block="844"><strong>プロジェクト管理者を設定</strong> ダイアログが開きます。</li>
 </ol>
-<p><figure data-bai-block="840" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>図 23.104</figcaption></figure>
+<p><figure data-bai-block="845" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>図 23.104</figcaption></figure>
 </p>
-<p data-bai-block="841">ダイアログは次の要素で構成されます。</p>
+<p data-bai-block="846">ダイアログは次の要素で構成されます。</p>
 <ul>
-<li data-bai-block="842">プロジェクト管理者権限を付与すると、そのプロジェクトがユーザーの許可されたプロジェクトリストに自動的に追加され、
+<li data-bai-block="847">プロジェクト管理者権限を付与すると、そのプロジェクトがユーザーの許可されたプロジェクトリストに自動的に追加され、
 以降そのユーザーがそのプロジェクトにアクセスできるようになる旨の情報アラート。</li>
-<li data-bai-block="843">1人以上のアカウントを選べる <strong>ユーザーを検索して選択</strong> フィールドと、選択したユーザーにプロジェクト管理者権限を
+<li data-bai-block="848">1人以上のアカウントを選べる <strong>ユーザーを検索して選択</strong> フィールドと、選択したユーザーにプロジェクト管理者権限を
 付与する <strong>追加</strong> ボタン。</li>
-<li data-bai-block="844">現在この権限を持つユーザーの一覧テーブル。各ユーザーのメールアドレスとIDが表示され、行末に
+<li data-bai-block="849">現在この権限を持つユーザーの一覧テーブル。各ユーザーのメールアドレスとIDが表示され、行末に
 <strong>管理者権限を無効化</strong> アクションがあります。</li>
 </ul>
-<p data-bai-block="845">変更のたびにダイアログが閉じることはないため、複数のユーザーに対してまとめて付与・解除できます。一部だけ成功した
+<p data-bai-block="850">変更のたびにダイアログが閉じることはないため、複数のユーザーに対してまとめて付与・解除できます。一部だけ成功した
 場合は、失敗したユーザーごとにエラーが報告されます。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="846" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="851" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="847">プロジェクト管理者権限を解除しても、そのプロジェクトはユーザーの許可されたプロジェクトリストから
+<p data-bai-block="852">プロジェクト管理者権限を解除しても、そのプロジェクトはユーザーの許可されたプロジェクトリストから
 <strong>自動的には削除されません</strong>。プロジェクトへのアクセスも取り消すには、リストから手動で削除してください。
 <a href="#create-and-update-users">ユーザー一覧の参照と管理</a>セクションを参照してください。</p>
 </div></div>
 
 
-<p data-bai-block="848">このショートカットの背後にあるロールと権限のモデル、およびRBAC管理ページでの同等の手順については、
+<p data-bai-block="853">このショートカットの背後にあるロールと権限のモデル、およびRBAC管理ページでの同等の手順については、
 <a href="./rbac_management.html#grant-project-admin">プロジェクト管理者権限の付与</a>セクションを参照してください。</p>
-<h2 data-bai-block="849" id="admin_menu-rbac管理">RBAC管理<a class="hash-link" href="#admin_menu-rbac管理" aria-label="Direct link to RBAC管理">#</a></h2>
-<p data-bai-block="850">RBAC（ロールベースアクセス制御）管理では、スーパー管理者がきめ細かい権限を持つロールを定義し、ユーザーに割り当てることができます。Backend.AIシステム全体で特定のユーザーがさまざまなリソースに対して実行できる操作を制御できます。</p>
-<p data-bai-block="851">ロール、権限、ユーザー割り当ての管理の詳細については、<a href="./rbac_management.html#rbac-management">RBAC管理</a>ページを参照してください。</p>
+<h2 data-bai-block="854" id="admin_menu-rbac管理">RBAC管理<a class="hash-link" href="#admin_menu-rbac管理" aria-label="Direct link to RBAC管理">#</a></h2>
+<p data-bai-block="855">RBAC（ロールベースアクセス制御）管理では、スーパー管理者がきめ細かい権限を持つロールを定義し、ユーザーに割り当てることができます。Backend.AIシステム全体で特定のユーザーがさまざまなリソースに対して実行できる操作を制御できます。</p>
+<p data-bai-block="856">ロール、権限、ユーザー割り当ての管理の詳細については、<a href="./rbac_management.html#rbac-management">RBAC管理</a>ページを参照してください。</p>
 <p><a id="diagnostics"></a></p>
-<h2 data-bai-block="852" id="admin_menu-診断">診断<a class="hash-link" href="#admin_menu-診断" aria-label="Direct link to 診断">#</a></h2>
-<p data-bai-block="853">スーパー管理者は、管理者サイドバーから <strong>診断</strong> ページを開いて、WebUI デプロイメントに対する自動状態チェックを実行できます。このページはブラウザーとサーバー間の構成を評価し、誤った設定を報告することで、接続またはセキュリティの問題がユーザーに影響を与える前に把握できるようにします。</p>
-<p><figure data-bai-block="854" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>図 23.105</figcaption></figure>
+<h2 data-bai-block="857" id="admin_menu-診断">診断<a class="hash-link" href="#admin_menu-診断" aria-label="Direct link to 診断">#</a></h2>
+<p data-bai-block="858">スーパー管理者は、管理者サイドバーから <strong>診断</strong> ページを開いて、WebUI デプロイメントに対する自動状態チェックを実行できます。このページはブラウザーとサーバー間の構成を評価し、誤った設定を報告することで、接続またはセキュリティの問題がユーザーに影響を与える前に把握できるようにします。</p>
+<p><figure data-bai-block="859" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>図 23.105</figcaption></figure>
 </p>
-<p data-bai-block="855">ページ上部のツールバーには、次のコントロールがあります。</p>
+<p data-bai-block="860">ページ上部のツールバーには、次のコントロールがあります。</p>
 <ul>
-<li data-bai-block="856"><strong>失敗した項目のみ表示</strong>: 成功したチェックをすべて非表示にし、警告またはエラーがあるセクションのみを表示するトグルです。</li>
-<li data-bai-block="857"><code>診断を再実行</code>: すべてのチェックを再評価し、結果を更新します。</li>
-<li data-bai-block="858"><code>CSVエクスポート</code>: アクションドロップダウンメニューから利用でき、すべての診断結果を <code>diagnostics-YYYY-MM-DD.csv</code> ファイルにエクスポートします。</li>
+<li data-bai-block="861"><strong>失敗した項目のみ表示</strong>: 成功したチェックをすべて非表示にし、警告またはエラーがあるセクションのみを表示するトグルです。</li>
+<li data-bai-block="862"><code>診断を再実行</code>: すべてのチェックを再評価し、結果を更新します。</li>
+<li data-bai-block="863"><code>CSVエクスポート</code>: アクションドロップダウンメニューから利用でき、すべての診断結果を <code>diagnostics-YYYY-MM-DD.csv</code> ファイルにエクスポートします。</li>
 </ul>
 <div class="admonition admonition-tip">
-<div data-bai-block="859" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
+<div data-bai-block="864" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
 <div class="admonition-content">
 
-<p data-bai-block="860">エクスポートされた CSV ファイルのファイル先頭には UTF-8 BOM（バイト順マーク）が含まれています。これにより、UTF-8 以外のシステム（例：CP949 を使用する韓国語 Windows）の Microsoft Excel でも文字コードが正しく認識され、マルチバイト文字が文字化けせずに表示されます。</p>
+<p data-bai-block="865">エクスポートされた CSV ファイルのファイル先頭には UTF-8 BOM（バイト順マーク）が含まれています。これにより、UTF-8 以外のシステム（例：CP949 を使用する韓国語 Windows）の Microsoft Excel でも文字コードが正しく認識され、マルチバイト文字が文字化けせずに表示されます。</p>
 </div></div>
 
 
-<p data-bai-block="861">診断は次の折りたたみ可能なセクションで構成され、各セクションは個々のチェック結果を合格、警告、重大の重要度で表示します。</p>
+<p data-bai-block="866">診断は次の折りたたみ可能なセクションで構成され、各セクションは個々のチェック結果を合格、警告、重大の重要度で表示します。</p>
 <ul>
-<li data-bai-block="862"><strong>コンテンツセキュリティポリシー</strong>: アプリケーションが必要なリソースにアクセスできるよう、コンテンツセキュリティポリシーヘッダー（<code>connect-src</code>、<code>frame-src</code>、<code>script-src</code>、<code>style-src</code> など）を確認します。</li>
-<li data-bai-block="863"><strong>ストレージプロキシ</strong>: ストレージボリュームの一覧と、ストレージプロキシの到達可能性および使用状況の指標をチェックします。</li>
-<li data-bai-block="864"><strong>エンドポイント接続</strong>: API エンドポイントに到達可能か、接続を確立できるかを検証します。</li>
-<li data-bai-block="865"><strong>Webサーバー設定</strong>: <strong>システム設定</strong> の値と残りの <code>config.toml</code> の項目を含む Web サーバーの設定を、URL の形式、SSL/プロトコルの整合性、接続モードなどの観点で検証します。</li>
-<li data-bai-block="866"><strong>アプリ設定</strong>: サーバーに登録されたアプリ設定の項目が WebUI の想定と一致するかを確認します。<strong>アプリ設定を修復</strong> は、不足している項目を登録し、誤ったランクを修正し、想定外の項目をその配下に保存された設定とともに削除します。</li>
+<li data-bai-block="867"><strong>コンテンツセキュリティポリシー</strong>: アプリケーションが必要なリソースにアクセスできるよう、コンテンツセキュリティポリシーヘッダー（<code>connect-src</code>、<code>frame-src</code>、<code>script-src</code>、<code>style-src</code> など）を確認します。</li>
+<li data-bai-block="868"><strong>ストレージプロキシ</strong>: ストレージボリュームの一覧と、ストレージプロキシの到達可能性および使用状況の指標をチェックします。</li>
+<li data-bai-block="869"><strong>エンドポイント接続</strong>: API エンドポイントに到達可能か、接続を確立できるかを検証します。</li>
+<li data-bai-block="870"><strong>Webサーバー設定</strong>: <strong>システム設定</strong> の値と残りの <code>config.toml</code> の項目を含む Web サーバーの設定を、URL の形式、SSL/プロトコルの整合性、接続モードなどの観点で検証します。</li>
+<li data-bai-block="871"><strong>アプリ設定</strong>: サーバーに登録されたアプリ設定の項目が WebUI の想定と一致するかを確認します。<strong>アプリ設定を修復</strong> は、不足している項目を登録し、誤ったランクを修正し、想定外の項目をその配下に保存された設定とともに削除します。</li>
 </ul>
-<p data-bai-block="867"><strong>失敗した項目のみ表示</strong> をオンにした状態ですべてのチェックに合格すると、画面が空白になることはありません。
+<p data-bai-block="872"><strong>失敗した項目のみ表示</strong> をオンにした状態ですべてのチェックに合格すると、画面が空白になることはありません。
 <code>失敗した項目はありません。すべての診断に合格しました。</code> というプレースホルダーが表示され、結果が正常であることが
 はっきりわかります。</p>
-<p><figure data-bai-block="868" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.106</figcaption></figure>
+<p><figure data-bai-block="873" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.106</figcaption></figure>
 </p>
 <div class="admonition admonition-tip">
-<div data-bai-block="869" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
+<div data-bai-block="874" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
 <div class="admonition-content">
 
-<p data-bai-block="870">接続の問題をトラブルシューティングする際は、まず <strong>失敗した項目のみ表示</strong> をオンにして <code>診断を再実行</code> を実行してください。対応が必要なチェックだけを素早く確認できます。</p>
+<p data-bai-block="875">接続の問題をトラブルシューティングする際は、まず <strong>失敗した項目のみ表示</strong> をオンにして <code>診断を再実行</code> を実行してください。対応が必要なチェックだけを素早く確認できます。</p>
 </div></div>
 
 
 <p><a id="branding"></a></p>
-<h2 data-bai-block="871" id="admin_menu-ブランディング">ブランディング<a class="hash-link" href="#admin_menu-ブランディング" aria-label="Direct link to ブランディング">#</a></h2>
-<p data-bai-block="872"><strong>ブランディング</strong> ページでは、スーパー管理者が組織のコーポレートアイデンティティに合わせて、WebUI の視覚的要素（色、ロゴ、フォント）をカスタマイズできます。管理者サイドバーからアクセスできます。</p>
-<p><figure data-bai-block="873" class="doc-figure"><img src="./images/branding_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>図 23.107</figcaption></figure>
+<h2 data-bai-block="876" id="admin_menu-ブランディング">ブランディング<a class="hash-link" href="#admin_menu-ブランディング" aria-label="Direct link to ブランディング">#</a></h2>
+<p data-bai-block="877"><strong>ブランディング</strong> ページでは、スーパー管理者が組織のコーポレートアイデンティティに合わせて、WebUI の視覚的要素（色、ロゴ、フォント）をカスタマイズできます。管理者サイドバーからアクセスできます。</p>
+<p><figure data-bai-block="878" class="doc-figure"><img src="./images/branding_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>図 23.107</figcaption></figure>
 </p>
-<p data-bai-block="874">このページでの変更は下書きです。<code>プレビュー</code> で結果を確認してから <code>応募する</code> をクリックすると、テーマが保存され、ドメイン内のすべてのユーザーに適用されます。</p>
-<p data-bai-block="875">ツールバーには次の機能があります。</p>
+<p data-bai-block="879">このページでの変更は下書きです。<code>プレビュー</code> で結果を確認してから <code>応募する</code> をクリックすると、テーマが保存され、ドメイン内のすべてのユーザーに適用されます。</p>
+<p data-bai-block="880">ツールバーには次の機能があります。</p>
 <ul>
-<li data-bai-block="876"><code>応募する</code>: 現在の設定をテーマとして保存します。</li>
-<li data-bai-block="877"><code>プレビュー</code>: 現在のテーマ変更をプレビューする新しいウィンドウを開きます。</li>
-<li data-bai-block="878"><code>JSON設定</code>: テーマ構成を JSON として直接編集し、エクスポートできるモーダルを開きます。インポートしたファイルは編集中の下書きに読み込まれ、<code>応募する</code> で保存します。</li>
-<li data-bai-block="879">すべてのブランディング設定を既定値に戻すリセットコントロール。</li>
-<li data-bai-block="880">設定を絞り込む検索バー。</li>
+<li data-bai-block="881"><code>応募する</code>: 現在の設定をテーマとして保存します。</li>
+<li data-bai-block="882"><code>プレビュー</code>: 現在のテーマ変更をプレビューする新しいウィンドウを開きます。</li>
+<li data-bai-block="883"><code>JSON設定</code>: テーマ構成を JSON として直接編集し、エクスポートできるモーダルを開きます。インポートしたファイルは編集中の下書きに読み込まれ、<code>応募する</code> で保存します。</li>
+<li data-bai-block="884">すべてのブランディング設定を既定値に戻すリセットコントロール。</li>
+<li data-bai-block="885">設定を絞り込む検索バー。</li>
 </ul>
-<p data-bai-block="881">設定は次のグループに分かれています。</p>
+<p data-bai-block="886">設定は次のグループに分かれています。</p>
 <ul>
-<li data-bai-block="882"><strong>テーマ</strong>: 主要色、ヘッダー背景色、リンク色、情報色、エラー色、成功色のカラーピッカーです。各色はライトモードとダークモードで個別に設定し、リセットできます。</li>
-<li data-bai-block="883"><strong>CIロゴ</strong>: ライトモードとダークモードのメインサイドバーロゴ、折りたたみ時のサイドバーロゴをアップロードし、表示サイズを設定します。</li>
-<li data-bai-block="884"><strong>詳細ロゴ CI</strong>: ログインページと About モーダルに表示されるロゴを、ライト/ダークモードごとにアップロードし、サイズを設定します。</li>
-<li data-bai-block="885"><strong>フォント</strong>: インターフェイス全体で使用されるフォントファミリーを選択します。</li>
+<li data-bai-block="887"><strong>テーマ</strong>: 主要色、ヘッダー背景色、リンク色、情報色、エラー色、成功色のカラーピッカーです。各色はライトモードとダークモードで個別に設定し、リセットできます。</li>
+<li data-bai-block="888"><strong>CIロゴ</strong>: ライトモードとダークモードのメインサイドバーロゴ、折りたたみ時のサイドバーロゴをアップロードし、表示サイズを設定します。</li>
+<li data-bai-block="889"><strong>詳細ロゴ CI</strong>: ログインページと About モーダルに表示されるロゴを、ライト/ダークモードごとにアップロードし、サイズを設定します。</li>
+<li data-bai-block="890"><strong>フォント</strong>: インターフェイス全体で使用されるフォントファミリーを選択します。</li>
 </ul>
 
 </section>
