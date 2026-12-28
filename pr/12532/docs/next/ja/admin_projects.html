@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="プロジェクト" />
   <meta name="twitter:description" content="スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 &gt; プロジェクトを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト","inLanguage":"ja","description":"スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 > プロジェクトを開きます。","dateModified":"2026-12-28T18:17:35.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト","inLanguage":"ja","description":"スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 > プロジェクトを開きます。","dateModified":"2026-12-28T19:26:43.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d392705)">v26.11.0-alpha.0 (d392705)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -279,7 +279,7 @@
 
 <p data-bai-block="38">パージできるのは、非アクティブなプロジェクトだけです。</p>
 <ol>
-<li data-bai-block="39">プロジェクトの<a href="./admin_deployments.html#admin-delete-a-deployment">デプロイを削除</a>し、<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>します。セッションを探すには、プロジェクトで絞り込みます。デプロイや、プロジェクトのフォルダをマウントしているセッションが残っていると、パージできません。</li>
+<li data-bai-block="39">プロジェクトの<a href="./admin_deployments.html#admin-delete-a-deployment">デプロイを削除</a>し、<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>して、すべて終了するまで待ちます。セッションを探すには、プロジェクトで絞り込みます。プロジェクトのセッション（デプロイのセッションを含む）がまだ実行中の場合や、デプロイがまだ削除中の場合、パージは拒否されます。デプロイを作成したことのあるプロジェクトでは、残っているデプロイの記録が原因で、パージが拒否されることもあります。その場合は何も削除されません。プロジェクトは非アクティブのままにしておけます。</li>
 <li data-bai-block="40"><strong>非アクティブ</strong>の一覧を開き、プロジェクト名の横の<strong>パージ</strong>（ゴミ箱アイコン）をクリックします。</li>
 <li data-bai-block="41">プロジェクト名を入力し、<strong>パージ</strong>をクリックします。</li>
 </ol>

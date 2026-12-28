@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ユーザー管理" />
   <meta name="twitter:description" content="スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 &gt; ユーザー管理を開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T18:21:47.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T19:18:33.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d392705)">v26.11.0-alpha.0 (d392705)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -521,26 +521,27 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">この操作は元に戻せません。アカウントと一緒にキーペアとフォルダも削除され、実行中のセッションは終了します。セッションの記録は、所有者のない状態で残ります。残せるのは、ほかのユーザーが招待を承諾したフォルダだけです。残すかどうかは、手順3で選択します。招待にまだ返事がないフォルダは削除されます。</p>
+<p data-bai-block="127">この操作は元に戻せません。アカウントと一緒にキーペアとフォルダも削除され、実行中のセッションは終了します。セッションの記録は、所有者のない状態で残ります。残せるのは、ほかのユーザーが招待を承諾したフォルダだけです。残すかどうかは、手順4で選択します。招待にまだ返事がないフォルダは削除されます。</p>
 </div></div>
 
 
 <p data-bai-block="128">ユーザーのフォルダのファイルが必要な場合は、<strong>アカウントを非アクティブにする前に</strong>、別の場所にコピーします。フォルダは<a href="#use-as-this-user">このユーザーとして利用</a>で開けますが、使えるのはアカウントがアクティブな間だけです。すでに非アクティブな場合は、先にアクティブに戻します。</p>
-<p data-bai-block="129">実行中のセッションにフォルダがマウントされているユーザーは、削除できません。先に<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>します。</p>
+<p data-bai-block="129">フォルダは、セッションが使っている間でも削除されます。ほかのユーザーのセッションが使っている場合も同じです。デプロイが残っているユーザーの削除は、拒否されることがあります。拒否された時点で、すでにセッションは終了し、フォルダの削除も始まっています。手順1を先に行うと、どちらも防げます。</p>
 <p data-bai-block="130">削除できるのは、<strong>非アクティブ</strong>の一覧にあるアカウントだけです。この一覧には<strong>確認前</strong>のアカウントも含まれるため、承認を待っている人を選択していないか確認してください。</p>
 <ol>
-<li data-bai-block="131"><strong>非アクティブ</strong>の一覧を開きます。</li>
-<li data-bai-block="132">1人の場合は、メールアドレスの横の<strong>完全に削除</strong>（ゴミ箱アイコン）をクリックします。複数の場合は、チェックボックスで選択し、表の上のゴミ箱ボタンをクリックします。</li>
-<li data-bai-block="133">ユーザーの共有フォルダとデプロイをどうするかを選択します。<ul>
-<li data-bai-block="134"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーが招待を承諾したフォルダも削除されます。選択しないと、所有者は自分になりますが、フォルダは削除されたユーザーの個人プロジェクトに残ります。<strong>PROJECTS</strong>の<a href="./admin_maintenance.html#data-retention">保持ポリシー</a>がオンになっていると、後でこのプロジェクトが削除され、フォルダとその中のファイルも一緒に削除されます。このフォルダは、ユーザーコンソールの<strong>データ</strong>ページではなく、<a href="./admin_storage.html#admin-storage-folders">管理者コンソールの<strong>データ</strong>ページ</a>に表示されます。残したいファイルは、そこでフォルダを開いてダウンロードし、自分で作成したフォルダにアップロードしてください。</li>
-<li data-bai-block="135"><strong>作成されたデプロイも削除しますか？</strong> 選択すると、そのユーザーのデプロイも削除されます。選択しないと、自分のデプロイになります。そのうち、ユーザーが個人プロジェクトで作成したものは、<strong>PROJECTS</strong>のポリシーでも削除されます。</li>
+<li data-bai-block="131">ユーザーの<a href="./admin_deployments.html#admin-delete-a-deployment">デプロイを削除</a>します。一時停止中のデプロイも削除します。次に、ユーザーの<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>し、ユーザーのフォルダを使っているほかのセッションも終了します。デプロイとセッションがすべて終了するまで、次の手順に進まないでください。</li>
+<li data-bai-block="132"><strong>非アクティブ</strong>の一覧を開きます。</li>
+<li data-bai-block="133">1人の場合は、メールアドレスの横の<strong>完全に削除</strong>（ゴミ箱アイコン）をクリックします。複数の場合は、チェックボックスで選択し、表の上のゴミ箱ボタンをクリックします。</li>
+<li data-bai-block="134">ユーザーの共有フォルダとデプロイをどうするかを選択します。<ul>
+<li data-bai-block="135"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーが招待を承諾したフォルダも削除されます。選択しないと、所有者は自分になりますが、フォルダは削除されたユーザーの個人プロジェクトに残ります。<strong>PROJECTS</strong>の<a href="./admin_maintenance.html#data-retention">保持ポリシー</a>がオンになっていると、後でこのプロジェクトが削除され、フォルダとその中のファイルも一緒に削除されます。このフォルダは、ユーザーコンソールの<strong>データ</strong>ページではなく、<a href="./admin_storage.html#admin-storage-folders">管理者コンソールの<strong>データ</strong>ページ</a>に表示されます。残したいファイルは、そこでフォルダを開いてダウンロードし、自分で作成したフォルダにアップロードしてください。</li>
+<li data-bai-block="136"><strong>作成されたデプロイも削除しますか？</strong> 手順1を終えていれば、デプロイは残っていません。まだデプロイが残っているユーザーがいる場合は、選択してください。選択しないと、そのユーザーは削除されないのに、セッションは終了し、フォルダは削除されます。デプロイが自分のアカウントに移ることはありません。</li>
 </ul>
 </li>
-<li data-bai-block="136">ダイアログに表示された語句を入力し、<strong>完全に削除</strong>をクリックします。</li>
+<li data-bai-block="137">ダイアログに表示された語句を入力し、<strong>完全に削除</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="137" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 34.11</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 34.11</figcaption></figure>
 </p>
-<p data-bai-block="138">削除できなかったユーザーがいる場合は、アドレスと理由が一覧で表示されます。ほかのユーザーは削除されます。</p>
+<p data-bai-block="139">削除できなかったユーザーがいる場合は、アドレスと理由が一覧で表示されます。ほかのユーザーは削除されます。</p>
 
 </section>
     <div class="page-footer">

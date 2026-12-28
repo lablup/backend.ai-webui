@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="사용자" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 &gt; 사용자를 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T18:21:47.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T19:18:33.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d392705)">v26.11.0-alpha.0 (d392705)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -521,26 +521,27 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">되돌릴 수 없습니다. 계정과 함께 키페어와 폴더가 삭제되고, 실행 중인 세션은 종료됩니다. 세션 기록은 소유자 없이 남습니다. 다른 사용자가 공유를 수락한 폴더만 3단계에서 남길 수 있습니다. 상대가 공유 초대에 아직 답하지 않은 폴더는 삭제됩니다.</p>
+<p data-bai-block="127">되돌릴 수 없습니다. 계정과 함께 키페어와 폴더가 삭제되고, 실행 중인 세션은 종료됩니다. 세션 기록은 소유자 없이 남습니다. 다른 사용자가 공유를 수락한 폴더만 4단계에서 남길 수 있습니다. 상대가 공유 초대에 아직 답하지 않은 폴더는 삭제됩니다.</p>
 </div></div>
 
 
 <p data-bai-block="128">사용자의 폴더에 필요한 파일이 있으면 <strong>계정을 비활성화하기 전에</strong> 다른 곳으로 복사해 두세요. 폴더는 <a href="#use-as-this-user">이 사용자로 이용하기</a>로 열 수 있는데, 활성 계정에만 쓸 수 있습니다. 이미 비활성화했다면 먼저 다시 활성화합니다.</p>
-<p data-bai-block="129">실행 중인 세션에 폴더가 마운트된 사용자는 삭제할 수 없습니다. 먼저 <a href="./admin_sessions.html#terminate-any-session">세션을 종료</a>합니다.</p>
+<p data-bai-block="129">사용자의 폴더는 세션이 쓰고 있어도 삭제됩니다. 다른 사용자의 세션이 쓰고 있을 때도 같습니다. 배포가 남아 있는 사용자는 삭제가 거절될 수 있습니다. 그때는 이미 세션이 종료되고 폴더 삭제가 시작된 뒤입니다. 1단계를 먼저 하면 둘 다 막을 수 있습니다.</p>
 <p data-bai-block="130"><strong>비활성</strong> 목록에 있는 계정만 삭제할 수 있습니다. 이 목록에는 <strong>검증 필요</strong> 상태의 계정도 있으므로, 승인을 기다리는 사용자를 고르지 않았는지 확인하세요.</p>
 <ol>
-<li data-bai-block="131"><strong>비활성</strong> 목록을 엽니다.</li>
-<li data-bai-block="132">한 명이면 이메일 옆의 <strong>영구 삭제</strong>(휴지통 아이콘)를 클릭합니다. 여러 명이면 체크박스로 선택하고 표 위의 휴지통 버튼을 클릭합니다.</li>
-<li data-bai-block="133">사용자의 공유 폴더와 배포를 어떻게 할지 정합니다.<ul>
-<li data-bai-block="134"><strong>공유된 가상 폴더도 함께 삭제하시겠습니까?</strong> 선택하면 다른 사용자가 공유를 수락한 폴더도 삭제됩니다. 선택하지 않으면 소유자는 내가 되지만, 폴더는 삭제된 사용자의 개인 프로젝트에 그대로 남습니다. <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 켜져 있으면 나중에 그 프로젝트와 함께 폴더와 파일도 삭제됩니다. 이 폴더는 사용자 콘솔의 <strong>데이터</strong> 페이지가 아니라 <a href="./admin_storage.html#admin-storage-folders">관리자 콘솔의 <strong>데이터</strong> 페이지</a>에 나옵니다. 계속 쓸 파일은 거기서 폴더를 열어 다운로드한 뒤 직접 만든 폴더에 업로드하세요.</li>
-<li data-bai-block="135"><strong>생성된 배포도 함께 삭제하시겠습니까?</strong> 선택하면 사용자가 만든 배포도 삭제됩니다. 선택하지 않으면 배포는 내 소유가 됩니다. 그중 사용자가 개인 프로젝트에서 만든 배포는 <strong>PROJECTS</strong> 정책이 함께 삭제합니다.</li>
+<li data-bai-block="131">사용자의 <a href="./admin_deployments.html#admin-delete-a-deployment">배포를 삭제</a>합니다. 일시 중지된 배포도 포함합니다. 그런 다음 사용자의 세션과 사용자의 폴더를 쓰는 다른 세션을 <a href="./admin_sessions.html#terminate-any-session">종료</a>합니다. 모두 끝난 뒤에 다음 단계로 넘어갑니다.</li>
+<li data-bai-block="132"><strong>비활성</strong> 목록을 엽니다.</li>
+<li data-bai-block="133">한 명이면 이메일 옆의 <strong>영구 삭제</strong>(휴지통 아이콘)를 클릭합니다. 여러 명이면 체크박스로 선택하고 표 위의 휴지통 버튼을 클릭합니다.</li>
+<li data-bai-block="134">사용자의 공유 폴더와 배포를 어떻게 할지 정합니다.<ul>
+<li data-bai-block="135"><strong>공유된 가상 폴더도 함께 삭제하시겠습니까?</strong> 선택하면 다른 사용자가 공유를 수락한 폴더도 삭제됩니다. 선택하지 않으면 소유자는 내가 되지만, 폴더는 삭제된 사용자의 개인 프로젝트에 그대로 남습니다. <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 켜져 있으면 나중에 그 프로젝트와 함께 폴더와 파일도 삭제됩니다. 이 폴더는 사용자 콘솔의 <strong>데이터</strong> 페이지가 아니라 <a href="./admin_storage.html#admin-storage-folders">관리자 콘솔의 <strong>데이터</strong> 페이지</a>에 나옵니다. 계속 쓸 파일은 거기서 폴더를 열어 다운로드한 뒤 직접 만든 폴더에 업로드하세요.</li>
+<li data-bai-block="136"><strong>생성된 배포도 함께 삭제하시겠습니까?</strong> 1단계를 마쳤으면 남은 배포가 없습니다. 아직 남아 있으면 선택하세요. 선택하지 않으면 그 사용자는 삭제되지 않는데도 세션은 종료되고 폴더는 삭제됩니다. 배포가 내 계정으로 옮겨지지는 않습니다.</li>
 </ul>
 </li>
-<li data-bai-block="136">창에 나온 문구를 입력하고 <strong>영구 삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="137">창에 나온 문구를 입력하고 <strong>영구 삭제</strong>를 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="137" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>그림 34.11</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>그림 34.11</figcaption></figure>
 </p>
-<p data-bai-block="138">일부 사용자를 삭제하지 못하면 이메일과 이유가 목록으로 나오고, 나머지는 삭제됩니다.</p>
+<p data-bai-block="139">일부 사용자를 삭제하지 못하면 이메일과 이유가 목록으로 나오고, 나머지는 삭제됩니다.</p>
 
 </section>
     <div class="page-footer">

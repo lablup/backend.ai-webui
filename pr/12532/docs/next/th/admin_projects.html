@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="โครงการ" />
   <meta name="twitter:description" content="ผู้ดูแลระบบสูงสุดใช้หน้านี้สร้างและจัดการโปรเจกต์ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน &gt; โครงการ" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โครงการ","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้สร้างและจัดการโปรเจกต์ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > โครงการ","dateModified":"2026-12-28T18:17:35.000Z","url":"https://webui.docs.backend.ai/next/th/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โครงการ","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้สร้างและจัดการโปรเจกต์ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > โครงการ","dateModified":"2026-12-28T19:26:43.000Z","url":"https://webui.docs.backend.ai/next/th/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d392705)">v26.11.0-alpha.0 (d392705)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -279,7 +279,7 @@
 
 <p data-bai-block="38">ลบถาวรได้เฉพาะโปรเจกต์ที่ปิดใช้งานแล้ว</p>
 <ol>
-<li data-bai-block="39"><a href="./admin_deployments.html#admin-delete-a-deployment">ลบการปรับใช้</a>และ<a href="./admin_sessions.html#terminate-any-session">ยุติเซสชัน</a>ของโปรเจกต์ หากต้องการหาเซสชัน ให้กรองตามโปรเจกต์ หากยังมีการปรับใช้ หรือมีเซสชันที่เมานต์โฟลเดอร์ของโปรเจกต์อยู่ จะลบโปรเจกต์ถาวรไม่ได้</li>
+<li data-bai-block="39"><a href="./admin_deployments.html#admin-delete-a-deployment">ลบการปรับใช้</a>และ<a href="./admin_sessions.html#terminate-any-session">ยุติเซสชัน</a>ของโปรเจกต์ แล้วรอจนจบลงครบทุกรายการ หากต้องการหาเซสชัน ให้กรองตามโปรเจกต์ จะลบโปรเจกต์ถาวรไม่ได้หากยังมีเซสชันของโปรเจกต์ทำงานอยู่ ซึ่งรวมถึงเซสชันของการปรับใช้ หรือหากยังมีการปรับใช้ที่กำลังลบไม่เสร็จ หากโปรเจกต์เคยมีการปรับใช้ แม้จะลบการปรับใช้นั้นไปแล้ว ระบบก็อาจยังปฏิเสธการลบโปรเจกต์ถาวร เพราะข้อมูลที่บันทึกไว้ของการปรับใช้ยังเหลืออยู่ ในกรณีนี้ ระบบจะไม่ลบสิ่งใดเลย คุณปล่อยให้โปรเจกต์ปิดใช้งานอยู่ต่อไปได้</li>
 <li data-bai-block="40">เปิดรายการ <strong>ไม่ทำงาน</strong> แล้วคลิก <strong>ลบถาวร</strong> (ไอคอนถังขยะ) ข้างชื่อโปรเจกต์</li>
 <li data-bai-block="41">พิมพ์ชื่อโปรเจกต์ แล้วคลิก <strong>ลบถาวร</strong></li>
 </ol>

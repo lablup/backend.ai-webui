@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T18:23:34.310Z",
+  "generatedAt": "2026-12-28T19:28:47.272Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 12,
-        "changes": 906,
-        "added": 432,
+        "changes": 907,
+        "added": 433,
         "modified": 27,
         "removed": 447,
         "images": 30,
@@ -187,7 +187,7 @@
             "a95111b7daa6",
             "596fa5ebd97c",
             "e1850fa8b01f",
-            "84417bdbc79e",
+            "230fe2ae3199",
             "267a2c1650be",
             "1a0510437147",
             "b2ac338d86a1-2",
@@ -506,7 +506,7 @@
             "20a744f3d1d5",
             "8fd0a5bba6bf",
             "42a9fc524ef1",
-            "75445ccddc0f",
+            "4dc0f273e28a",
             "d0bbf92351fc",
             "548108fbc01e"
           ]
@@ -732,11 +732,11 @@
           "url": "next/en/admin_users.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md",
           "counts": {
-            "added": 119,
+            "added": 120,
             "modified": 6,
             "removed": 107,
             "images": 13,
-            "total": 232
+            "total": 233
           },
           "fingerprints": [
             "8307018bb9e5",
@@ -959,15 +959,16 @@
             "90be000de450",
             "a4301519debf",
             "a179143cdf1e",
-            "fbe115c02a14",
+            "2282120d4dad",
             "2e9c928951aa",
-            "cdb6d64e0d6b",
+            "0a630c1c4c40",
             "e831a8220130",
+            "3924e9a451fb",
             "42ec879e65f5-2",
             "95f3c2e77a92",
             "90a640cf94d0",
             "18a7a0f43663",
-            "85bbee90dcb3",
+            "b9b960206411",
             "6014d4b99429",
             "d542f5ee7a89",
             "aa0dce59b111"
@@ -1125,8 +1126,8 @@
     "ja": {
       "totals": {
         "pages": 12,
-        "changes": 886,
-        "added": 414,
+        "changes": 887,
+        "added": 415,
         "modified": 43,
         "removed": 429,
         "images": 29,
@@ -1287,7 +1288,7 @@
             "79145fcae511",
             "72a525e9ea2a",
             "624d81b4f783",
-            "cef57409933c",
+            "c5d54653aa20",
             "ab8511db5cf1",
             "cb694d058837",
             "a6db6f7a75a7-2",
@@ -1607,7 +1608,7 @@
             "4daa228490de",
             "bc6fde3bdb26",
             "73de32e28b5f",
-            "1583626faaf6",
+            "67d754ba02c5",
             "aae2112ba95a",
             "86f5fba25b11"
           ]
@@ -1833,11 +1834,11 @@
           "url": "next/ja/admin_users.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_users/admin_users.md",
           "counts": {
-            "added": 115,
+            "added": 116,
             "modified": 10,
             "removed": 103,
             "images": 12,
-            "total": 228
+            "total": 229
           },
           "fingerprints": [
             "120df92ce601",
@@ -2056,15 +2057,16 @@
             "157e73d937f2",
             "68fff7189f0c",
             "b84fa740089f",
-            "38c83b60ffab",
+            "f5129dcb15c1",
             "369a99354172",
-            "4fbcc4a877f7",
+            "ccd6d3f34b8e",
             "990c3d0e44f1",
+            "6921bea7353d",
             "f83bde3ebad6-2",
             "bf9dbf75cbf6",
             "fad4a5b86d1c",
             "8dbac7722d79",
-            "21513b3797e9",
+            "e9ac2b8e41a9",
             "fb09b381da73",
             "cc85af27bc12",
             "e8c8b4fcc8d2"
@@ -2217,8 +2219,8 @@
     "ko": {
       "totals": {
         "pages": 12,
-        "changes": 896,
-        "added": 421,
+        "changes": 897,
+        "added": 422,
         "modified": 38,
         "removed": 437,
         "images": 29,
@@ -2390,7 +2392,7 @@
             "98cda617398d",
             "ab912ac8921d",
             "e55eef983cc4",
-            "acd5a099b80f",
+            "4705c3d13a51",
             "fda6a85b28ce",
             "f70eab43a1c4",
             "883188c50358-2",
@@ -2702,7 +2704,7 @@
             "dc409688e7b4",
             "865c9efd058f",
             "874b7bc57d0f",
-            "8e82f5f7ecb4",
+            "f8634c5527c3",
             "cfde54bcad7e",
             "302e51a3f7b8"
           ]
@@ -2931,11 +2933,11 @@
           "url": "next/ko/admin_users.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_users/admin_users.md",
           "counts": {
-            "added": 118,
+            "added": 119,
             "modified": 6,
             "removed": 106,
             "images": 12,
-            "total": 230
+            "total": 231
           },
           "fingerprints": [
             "4992650bc8e4",
@@ -3156,15 +3158,16 @@
             "d989cfe7fb1d",
             "ab390e94bdd5",
             "728124ba77b2",
-            "07ed2d437289",
+            "3ea105f3547f",
             "2bdd2f1150cf",
-            "22ae25a4e0aa",
+            "0d6259382950",
             "c884a3d62b43",
+            "fedcfc7eef33",
             "4819bd99f1ea-2",
             "2907823936b4",
             "e8017b9da104",
             "38002e4ffe49",
-            "1249f01f2599",
+            "cf45cd4fc965",
             "e3abc89f29d1",
             "8f4c7993fd8b",
             "ed976e18258b"
@@ -3319,8 +3322,8 @@
     "th": {
       "totals": {
         "pages": 12,
-        "changes": 894,
-        "added": 417,
+        "changes": 895,
+        "added": 418,
         "modified": 45,
         "removed": 432,
         "images": 30,
@@ -3493,7 +3496,7 @@
             "db7c1b197b7d",
             "6b290a1b7e1e",
             "4ff3c757028b",
-            "54e0fbac62fc",
+            "7090408068d3",
             "b8b3dfc3d2d4",
             "3a5fc47ac04b",
             "c11589ffc143-2",
@@ -3809,7 +3812,7 @@
             "2b636fd077dc",
             "9c9beb1d6e24",
             "da5c8cd16cdf",
-            "f85f90a15061",
+            "1803509599cb",
             "b8476dac391a",
             "0958ad16a77f"
           ]
@@ -4039,11 +4042,11 @@
           "url": "next/th/admin_users.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_users/admin_users.md",
           "counts": {
-            "added": 116,
+            "added": 117,
             "modified": 8,
             "removed": 104,
             "images": 13,
-            "total": 228
+            "total": 229
           },
           "fingerprints": [
             "99b8763c2b8a",
@@ -4262,15 +4265,16 @@
             "d0e9bcd0fdcd",
             "f1318a46f634",
             "3f0b207d16e2",
-            "278471f90a48",
+            "1622f1aec928",
             "d37ed5435bbd",
-            "b50e6260a567",
+            "66c448b04fbb",
             "efefa6d47e01",
+            "730b376c7462",
             "fc2bd86cbf68-2",
             "5e7566f3873f",
             "92f6bc91ef73",
             "b5d610366cce",
-            "d88da6ba0bd0",
+            "7448f7999cde",
             "f5e4a9a2cfd4",
             "1d94c1f381d3",
             "4cc4bcc7e6c4"
