@@ -565,9 +565,13 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               projectId={effectiveProject.id}
               onResolved={(canCreate) => {
                 createPermission.report(effectiveProject.id, canCreate);
-                // Show a known answer before a press; a pressed run shows its own.
-                if (_.isBoolean(canCreate) && !createPressRef.current) {
+                // A pressed run shows its own answer.
+                if (createPressRef.current) return;
+                if (_.isBoolean(canCreate)) {
                   formRef.current?.validateFields(['group']).catch(() => {});
+                } else {
+                  // An unknown answer must not leave an earlier error behind.
+                  formRef.current?.setFields([{ name: 'group', errors: [] }]);
                 }
               }}
             />

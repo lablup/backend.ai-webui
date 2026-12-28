@@ -502,6 +502,26 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       );
     });
 
+    it('drops a missing-permission error when a later answer is empty', async () => {
+      const { environment } = renderModal(FIXED);
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      const check = pendingCheck(environment);
+      const respond = (item: { permissions: string[] } | null) =>
+        act(async () => {
+          environment.mock.nextValue(check, {
+            data: { myScopePermissions: item && { item } },
+          });
+        });
+
+      await respond({ permissions: ['READ'] });
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      await respond(null);
+      await waitFor(() =>
+        expect(screen.queryByText(NO_PERMISSION)).not.toBeInTheDocument(),
+      );
+      expectCreateIsIdle();
+    });
+
     it('drops the waiting press when another project is picked', async () => {
       const user = userEvent.setup();
       const { environment } = renderWithOptions();
