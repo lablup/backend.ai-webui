@@ -149,13 +149,13 @@ In **Exec** mode the same line is split into arguments and executed directly, so
 
 The **Enable Health Check** and **Pre-Start Actions** fields follow the Service Configuration section and are shown for every runtime variant.
 
-- **Enable Health Check**: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. When disabled (the default for new revisions), no health check is configured and unhealthy replicas are not automatically detected. Turn this on for production deployments. When **Enable Health Check** is checked, the following additional fields appear, all of them optional — a field left blank keeps its default value:
+- **Enable Health Check**: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. The checkbox is off for a new revision. `vLLM` and `SGLang` are checked even so, but not if you add a pre-start action and leave the checkbox off. For `Custom`, turn it on so that a replica that stops responding is detected. When **Enable Health Check** is checked, the following additional fields appear, all of them optional — a field left blank keeps its default value:
    * **Path**: The HTTP endpoint path called during service health checks (default: `/health`).
    * **Interval**: Seconds between consecutive health checks.
    * **Max Retries**: Maximum consecutive health check failures before the replica is marked `UNHEALTHY`.
    * **Max Wait Time**: Timeout in seconds for each individual health check request.
    * **Expected Status Code**: The HTTP response status code that indicates a healthy service.
-   * **Startup Grace Period**: Grace period in seconds after container startup during which failed health checks are tolerated; the replica becomes active on the first successful check. Increase this for large models that take longer to load.
+   * **Startup Grace Period**: Grace period in seconds after container startup during which failed health checks are tolerated; the replica becomes active on the first successful check. If you leave it blank, it is 1800 seconds for `vLLM`, `SGLang`, and `Custom`. Increase this for large models that take longer to load.
 - **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** (the action name, for example `run_command`) and **Args (JSON)** (its arguments as a JSON object, for example `{"command": ["echo", "ready"]}`). Both fields are required on every row, and the arguments must be valid JSON. For the list of supported actions, refer to [Description for Service Action Supported in Backend.AI Model Serving](#prestart-actions).
 
 The path to the model definition file itself lives in the **Advanced Settings** panel at the bottom of the form. For instructions on creating that file, refer to the [Creating a Model Definition File](#model-definition-guide) section.
@@ -327,15 +327,15 @@ Fields without "(Required)" mark are optional.
 
       - `path` (Required): HTTP endpoint path for health check requests (e.g., `/health`, `/v1/health`).
       - `interval` (default: `10.0`): Time in seconds between consecutive health checks.
-      - `max_retries` (default: `10`): Number of consecutive failures allowed before marking
-        the service as `UNHEALTHY`. The service continues receiving traffic until this threshold is exceeded.
+      - `max_retries` (default: `10`): Number of consecutive failures after which the service
+        is marked as `UNHEALTHY`. The service continues receiving traffic until this number is reached.
       - `max_wait_time` (default: `15.0`): Timeout in seconds for each health check HTTP request.
         If no response is received within this time, the check is considered failed.
       - `expected_status_code` (default: `200`): HTTP status code that indicates a healthy response.
         Common values: `200` (OK), `204` (No Content).
-      - `initial_delay` (default: `60.0`): Time in seconds that a new replica has to pass its first
+      - `initial_delay` (default: `1800.0`): Time in seconds that a new replica has to pass its first
         health check. Checks start right away, and failed checks are tolerated during this time.
-        Set higher values for large models (e.g., `300.0` for 70B+ LLMs).
+        If no check passes in this time, the replica is stopped. Set a higher value for a model that takes longer to load.
 
 **Understanding Health Check Behavior**
 
@@ -357,9 +357,9 @@ synchronized with the status displayed in the user interface.
 
 **Time to UNHEALTHY**:
 
-- During operation (after healthy): `interval × (max_retries + 1)`
+- During operation (after healthy): about `interval × max_retries`
 
-  Example with defaults: 10 × 11 = **110 seconds** (about 2 minutes)
+  Example with defaults: 10 × 10 = about **100 seconds**
 
 <a id="prestart-actions"></a>
 
@@ -369,7 +369,7 @@ synchronized with the status displayed in the user interface.
   file name and append control to it. the default access permission is `644`.
 
    - `arg/filename`: Specify the file name
-   - `body`: Specify the content to be added to the file.
+   - `body`: Specify the content as a list of lines. Each item becomes one line of the file.
    - `mode`: Specify the file's access permissions.
    - `append`: Set whether to overwrite or append content to the file as `True` or `False` .
 
