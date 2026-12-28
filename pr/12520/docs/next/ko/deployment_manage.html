@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 관리" />
   <meta name="twitter:description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T18:10:59.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T19:27:47.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (665381c)">v26.11.0-alpha.0 (665381c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3822b9a)">v26.11.0-alpha.0 (3822b9a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
 <p><a id="deployment-detail-page"></a></p>
 <h1 data-bai-block="0" id="deployment_manage-배포-관리">배포 관리<a class="hash-link" href="#deployment_manage-배포-관리" aria-label="Direct link to 배포 관리">#</a></h1>
 <p data-bai-block="1">배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. <strong>배포</strong> 페이지에서 배포 이름을 클릭하면 열립니다.</p>
-<p data-bai-block="2">오토스케일링 규칙과 액세스 토큰은 배포 소유자만 관리할 수 있습니다.</p>
+<p data-bai-block="2">이 페이지에서 오토스케일링 규칙과 액세스 토큰은 배포 소유자만 관리할 수 있습니다.</p>
 <p><a id="deployment-alerts"></a></p>
 <h2 data-bai-block="3" id="deployment_manage-동작-상태-확인하기">동작 상태 확인하기<a class="hash-link" href="#deployment_manage-동작-상태-확인하기" aria-label="Direct link to 동작 상태 확인하기">#</a></h2>
 <p data-bai-block="4">페이지 위쪽의 배너에 지금 상태와 다음에 할 일이 나옵니다.</p>
@@ -323,7 +323,7 @@
 <li data-bai-block="72">배포 이름을 입력합니다.</li>
 <li data-bai-block="73"><strong>삭제</strong>를 클릭합니다.</li>
 </ol>
-<p data-bai-block="74">삭제한 배포는 <strong>배포</strong> 페이지의 <strong>종료됨</strong> 탭에 남습니다.</p>
+<p data-bai-block="74">삭제한 배포는 <strong>배포</strong> 페이지의 <strong>종료됨</strong> 탭에 남아 있다가, 관리자가 정한 <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 있으면 그에 따라 삭제됩니다.</p>
 <p><a id="deployment-reference"></a></p>
 <p><a id="audit-log-tab"></a></p>
 <h2 data-bai-block="75" id="deployment_manage-화면-항목-설명">화면 항목 설명<a class="hash-link" href="#deployment_manage-화면-항목-설명" aria-label="Direct link to 화면 항목 설명">#</a></h2>
