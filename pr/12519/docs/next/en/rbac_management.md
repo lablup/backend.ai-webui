@@ -1,0 +1,175 @@
+---
+navTitle: RBAC Management
+---
+
+<a id="rbac-management"></a>
+
+# RBAC Management
+
+Allow selected users to do more than ordinary users can, without making them superadmins. You do this with roles (role-based access control). Only superadmins can open this page. In the admin console, click **RBAC Management** in the sidebar.
+
+![](images/rbac_role_list_page.webp)
+
+A role consists of three things:
+
+- a scope: one domain, project or user the role is valid for,
+- permissions: what may be done there, for example create folders,
+- the users who have the role.
+
+To let a user manage a project, you do not need a role of your own. Use [Set Project Admin](project_admin.md#set-project-admin).
+
+<a id="system-vs-custom-roles"></a>
+
+## System roles and custom roles
+
+The column **Source** on the **Roles** tab shows where a role comes from.
+
+| | **System** | **Custom** |
+|---|---|---|
+| Created | Automatically, from a [role preset](#role-presets) | By a superadmin |
+| Name, description, auto assign | Fixed | Can be edited |
+| Permissions | Changed in the preset | Can be edited |
+| Users | Can be added and revoked, except for the [admin role of a project](#system-roles-and-assignment-restrictions) | Can be added and revoked |
+
+<a id="create-a-role"></a>
+
+## Create a role
+
+A new role has no permissions and no users. You add both after you have created it.
+
+:::warning
+You cannot change the scope later. For another scope, create another role.
+:::
+
+1. On the **Roles** tab, click **Create Role**.
+2. Enter a **Role Name** that no other role has, and a **Description** if you like.
+3. To give the role to everyone who joins its scope from now on, select **Enable** under **Auto Assign**.
+4. In **Scope Type**, select domain, project or user.
+5. In **Target**, select the project or the user. For a domain, this field is missing, and the role belongs to the current domain.
+6. Click **OK**.
+
+![](images/rbac_create_role_modal.webp)
+
+Next, [set the permissions](#manage-permissions) and [add users](#add-users-to-a-role).
+
+<a id="manage-permissions"></a>
+<a id="view-role-scopes"></a>
+
+## Set the permissions of a role
+
+1. On the **Roles** tab, click the name of the role.
+2. On the **Permissions** tab, select what the role allows. Each row is a type of object. **Read** lets users see it; the boxes under **Write** let them create, change or delete it.
+3. Click **Save**.
+
+![](images/rbac_permissions_tab.webp)
+
+The permissions are valid only in the scope of the role. A box you cannot select is not available for that type.
+
+For a system role, the tab is read-only. Click **View Presets** to go to the preset it was made from.
+
+<a id="permission-examples"></a>
+
+### Examples
+
+| Goal | Scope of the role | Row | Boxes |
+|---|---|---|---|
+| Create storage folders in one project | Project | **Folder** | **Create** |
+| See all sessions of a domain | Domain | **Session** | **Read** |
+| Manage the deployments of a domain | Domain | **Deployment** | **Create**, **Read**, **Update** |
+| Delete container images of a domain | Domain | **Image** | **Soft Delete** |
+
+<a id="manage-user-assignments"></a>
+
+## Give a role to users
+
+<a id="add-users-to-a-role"></a>
+
+### Add users
+
+1. On the **Roles** tab, click the name of the role.
+2. On the **Role Assignments** tab, click **Add User**.
+3. Search for the users and select them.
+4. Click **Add**.
+
+![](images/rbac_add_user_modal.webp)
+
+Users who already have the role are skipped. If some users could not be added, a list shows them with the reason. They stay selected, so you can click **Add** again.
+
+<a id="revoke-users-from-a-role"></a>
+
+### Take the role away
+
+1. On the **Role Assignments** tab, click the trash icon next to the user. For several users, select them and click the trash icon above the table.
+2. Check the names and click **Revoke User**.
+
+![=520px](images/rbac_revoke_confirm_modal.webp)
+
+The role itself and its other users stay as they are.
+
+<a id="system-roles-and-assignment-restrictions"></a>
+<a id="grant-project-admin"></a>
+
+### Admin roles of projects
+
+The admin role of a project is a system role. Here you can see who has it, but you cannot add or revoke users. Do that on the **Projects** page with [Set Project Admin](project_admin.md#set-project-admin).
+
+![=800px](images/rbac_system_role_assignments_readonly.webp)
+
+<a id="edit-a-role"></a>
+
+## Edit a role
+
+You can change the name, the description and **Auto Assign** of a custom role.
+
+1. On the **Roles** tab, click the name of the role.
+2. Click **Edit Role**, the pencil icon at the top.
+3. Change the fields and click **OK**.
+
+<a id="deactivate-activate-purge-role"></a>
+
+## Deactivate or delete a role
+
+To stop a role from being used, click **Deactivate** in its row and confirm. The role moves to the **Inactive** list. There, **Activate** brings it back.
+
+Only an inactive role can be deleted.
+
+:::danger
+A purged role cannot be restored.
+:::
+
+1. On the **Roles** tab, select **Inactive**.
+2. In the row of the role, click **Purge Role**.
+3. Type the name of the role and confirm.
+
+<a id="role-presets"></a>
+
+## Change the permissions of system roles
+
+The **Presets** tab lists the templates from which Backend.AI creates system roles. You can change their permissions, but you cannot create or delete a preset here.
+
+:::warning
+A change applies to every system role that was made from the preset.
+:::
+
+1. On the **Presets** tab, click the name of the preset.
+2. Select or clear the boxes.
+3. Click **Save**.
+
+![](images/rbac_preset_detail_drawer.webp)
+
+<a id="role-list"></a>
+<a id="view-role-details"></a>
+
+## Find a role
+
+The **Roles** tab shows the active roles. For the others, select **Inactive**. You can filter by these properties:
+
+| Filter | Finds |
+|---|---|
+| **Role Name** | Roles whose name contains the text |
+| **Source** | **System** or **Custom** roles |
+| **Assigned User** | Roles that a certain user has |
+| **Scope Type** | Roles for domains, projects or users |
+| **Scope ID** | Roles for exactly one domain, project or user |
+
+For a system role, the column **Role Preset** shows the preset it was made from. Click the name of a role to see its details, permissions and users.

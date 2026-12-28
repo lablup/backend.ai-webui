@@ -1,0 +1,65 @@
+---
+navTitle: Maintenance
+---
+
+# Maintenance
+
+Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click **Maintenance** in the sidebar. Everything on it applies to the whole server.
+
+![](images/maintenance_page.webp)
+
+<a id="server-management"></a>
+
+## Run a maintenance task
+
+On the **Maintenance** tab, click the button of the task. It runs in the background, and a notification shows the progress.
+
+| Task | Button | When you need it |
+|---|---|---|
+| **Match usage database with current state** | **Recalculate Usage** | The resources shown as in use do not match the running sessions, for example after a network or Docker failure. |
+| **Rescan image list from repository** | **Rescan Images** | New images were pushed to a registered container registry and do not show up yet. This can take long. |
+
+To write an announcement for all users, see [Publish an announcement](admin_system_settings.md#system-announcement).
+
+<a id="data-retention"></a>
+
+## Set how long data is kept
+
+A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise.
+
+:::danger
+Data that is older than the retention period is deleted for good, soon after you save an enabled policy.
+:::
+
+1. On the **Data Retention Policy** tab, click **Create Policy**.
+2. In **Policy Target**, select the kind of data: **Logs**, **Login History**, **Reconcile History**, **Roles & Invitations**, **Deployments**, **Sessions**, **Usage Records** or **Usage Buckets**. Each kind can have one policy.
+3. Enter the **Retention Period (Days)**, 1 or more.
+4. Turn on **Enabled**. While it is off, nothing is deleted.
+5. Click **Create**.
+
+![](images/admin_data_retention_policy_list.webp)
+
+To change a policy, click **Edit** in its row. To remove it, click **Delete** and type the name of the target. From then on, data of this kind is kept.
+
+<a id="client-ip-masking"></a>
+
+## Mask client IP addresses
+
+Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.
+
+1. On the **Client IP Masking** tab, click **Create Policy**.
+2. In **Policy Target**, select **Login History**, **Audit Logs**, or **Default** for every target without a policy of its own. Each target can have one policy.
+3. In **Masking Mode**, select what is stored:
+
+   | Mode | What is stored |
+   |---|---|
+   | **None** | The full address |
+   | **Truncate** | The first part of the address, the rest as zeros |
+   | **Drop** | No address |
+
+4. For **Truncate**, enter how many leading bits to keep, up to 32 in **IPv4 Prefix Length** and 128 in **IPv6 Prefix Length**. Empty fields mean 24 and 48.
+5. Click **Create**.
+
+![](images/admin_client_ip_masking_policy_list.webp)
+
+To change a policy, click **Edit** in its row; the target stays the same. To remove it, click **Delete** and confirm. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.

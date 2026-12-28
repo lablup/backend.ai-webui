@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Environments - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Admins can manage images, which are used in creating a compute session, in the Images tab of the Environments page." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_environments.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Environments" />
+  <meta property="og:description" content="Admins can manage images, which are used in creating a compute session, in the Images tab of the Environments page." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_environments.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Environments" />
+  <meta name="twitter:description" content="Admins can manage images, which are used in creating a compute session, in the Images tab of the Environments page." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Environments","inLanguage":"en","description":"Admins can manage images, which are used in creating a compute session, in the Images tab of the Environments page.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_environments.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_environments.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_environments.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_environments.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_environments.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_environments.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_environments"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (832b01b)">v26.11.0-alpha.0 (832b01b)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_environments.html" lang="ko">한국어</option><option value="../en/admin_environments.html" lang="en" selected>English</option><option value="../ja/admin_environments.html" lang="ja">日本語</option><option value="../th/admin_environments.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="admin_environments"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Administration</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">Project Admin Features</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">Admin Features</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">Operations</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">Users</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under Users"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">Credentials</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">Projects</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">Sessions of All Users</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">Deployments of All Projects</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="Pages under Deployments of All Projects"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">Model Store Management</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">Deployment Presets</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">Runtime Parameters</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">Prometheus Preset</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html" aria-current="page">Environments</a></li>
+      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">Infrastructure</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">Agents and Resource Groups</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">Storage Hosts and Quotas</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">Maintenance</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">Diagnostics and Information</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">System</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC Management</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">Branding</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">System Settings</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">Administration</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">Operations</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Environments</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_environments">
+<h1 data-bai-block="0" id="admin_environments-environments">Environments<a class="hash-link" href="#admin_environments-environments" aria-label="Direct link to Environments">#</a></h1>
+<p><a id="manage-images"></a></p>
+<h2 data-bai-block="1" id="admin_environments-manage-images">Manage images<a class="hash-link" href="#admin_environments-manage-images" aria-label="Direct link to Manage images">#</a></h2>
+<p data-bai-block="2">Admins can manage images, which are used in creating a compute session, in the
+Images tab of the Environments page. In the tab, meta information of all images
+currently in the Backend.AI server is displayed. You can check information such
+as registry, architecture, namespace, image name, digest, and minimum
+resources required for each image. For images downloaded to one or more agent
+nodes, there will be an <code>installed</code> tag in the Status column. Private images
+additionally show a <code>Private</code> tag in the Status column, and a private image
+cannot be selected in the session launcher even when it is installed.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="3" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="4">The feature to install images by selecting specific agents is currently
+under development.</p>
+</div></div>
+
+
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.1</figcaption></figure>
+</p>
+<p data-bai-block="6">The image list displays additional columns for more detailed image information:</p>
+<ul>
+<li data-bai-block="7"><strong>Architecture</strong>: The CPU architecture of the image (e.g., x86_64, aarch64).</li>
+<li data-bai-block="8"><strong>Namespace</strong>: The namespace of the image within the registry.</li>
+<li data-bai-block="9"><strong>Base Image Name</strong>: The base name of the image, with alias tags for easier identification.</li>
+<li data-bai-block="10"><strong>Version</strong>: The version tag of the image.</li>
+<li data-bai-block="11"><strong>Tags</strong>: Detailed tags associated with the image, displayed as double tags with aliases.</li>
+<li data-bai-block="12"><strong>Image Status</strong>: The image&#39;s lifecycle status — <code>ALIVE</code>, <code>DELETED</code>, <code>PURGING</code>, or <code>PURGE_ERROR</code>.</li>
+<li data-bai-block="13"><strong>Type</strong>: The image&#39;s type — <code>COMPUTE</code>, <code>SERVICE</code>, or <code>SYSTEM</code>.</li>
+<li data-bai-block="14"><strong>Local</strong>: Whether the image comes from an agent&#39;s local Docker daemon instead of a registry.</li>
+<li data-bai-block="15"><strong>Size</strong>: The image size, shown in binary units.</li>
+<li data-bai-block="16"><strong>Aliases</strong>: The aliases registered for the image.</li>
+<li data-bai-block="17"><strong>Supported Accelerators</strong>: The accelerator types the image can run on.</li>
+</ul>
+<p data-bai-block="18">You can select multiple uninstalled images and click the <strong>Install Image</strong> button to install them in
+bulk. Installing an image enqueues a short-lived session that pulls the image, so the dialog asks
+where that session runs:</p>
+<ul>
+<li data-bai-block="19"><strong>Install Session Project</strong>: The project the install session runs in. The session is created in this
+project as your own session, so only projects you belong to are listed.</li>
+<li data-bai-block="20"><strong>Target Resource Group</strong>: The resource group the image is pulled into. Only resource groups
+accessible from the selected project are listed.</li>
+</ul>
+<p data-bai-block="21">Both fields are required, and the dialog&#39;s own button — which reads <strong>Install</strong> — stays disabled until
+you have chosen a project and a resource group. Images in your selection that are already installed
+are excluded from the request.</p>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>Figure 44.2</figcaption></figure>
+</p>
+<p data-bai-block="23">Superadmins can register specific images without rescanning a whole registry. Click <strong>Import Image</strong>
+to open the <strong>Import Image from Registry</strong> dialog, enter one full image reference per line — tag
+included — under <strong>Image references</strong>, choose the <strong>Architecture</strong> to look up, review the
+<strong>Images to import</strong> list, and click <strong>Import Image</strong>. An NVIDIA NGC catalog container URL can be
+pasted in place of a reference.</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>Figure 44.3</figcaption></figure>
+</p>
+<p data-bai-block="25">Superadmins can also refresh a single image&#39;s metadata from its registry with the <strong>Rescan</strong> action
+in the image&#39;s row.</p>
+<p data-bai-block="26">You can change the minimum resource requirements for each image by clicking the
+<strong>Edit</strong> (pencil) action in the <strong>Control</strong> column, which opens the
+<strong>Edit Minimum Image Resource Limit</strong> dialog. Each image has hardware and resource
+requirements for minimal operation. (For example, for GPU-only images, there
+must be a minimum allocated GPU.) The default value for the minimum resource
+amount is provided as embedded in the image&#39;s metadata. If an attempt is made to
+create a compute session with a resource that is less than the amount of
+resources specified in each image, the request is automatically adjusted to the
+minimum resource requirements for the image and then generated, not cancelled.</p>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>Figure 44.4</figcaption></figure>
+</p>
+<div class="admonition admonition-note">
+<div data-bai-block="28" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="29">The minimum resource requirements included in the image metadata are values
+that have been tested and determined, so unless you have a clear reason to
+change the minimum resource amounts, it is recommended to keep the default values.
+A changed limit applies to newly created sessions only.</p>
+</div></div>
+
+
+<p data-bai-block="30">Additionally, you can add or modify the supported apps for each image by clicking the <code>Apps</code> icon located in the <strong>Control</strong> column.
+Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.</p>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>Figure 44.5</figcaption></figure>
+</p>
+<p data-bai-block="32">In this interface, you can add supported custom applications by clicking the <strong>Add app</strong> button. To delete an application, click the <strong>Remove</strong> button on the row.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="33" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="34">App and port changes apply to newly created sessions only. Sessions that are already running are not affected.</p>
+</div></div>
+
+
+<p><a id="manage-docker-registry"></a></p>
+<h2 data-bai-block="35" id="admin_environments-manage-docker-registry">Manage docker registry<a class="hash-link" href="#admin_environments-manage-docker-registry" aria-label="Direct link to Manage docker registry">#</a></h2>
+<p data-bai-block="36">You can click on the Registries tab in Environments page to see the information
+of the docker registry that are currently connected. <code>cr.backend.ai</code> is
+registered by default, and it is a registry provided by Harbor.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="38">In the offline environment, the default registry is not accessible, so
+click the <strong>Delete</strong> (trash can) action in its <strong>Registry Name</strong> column and type the
+confirmation text to delete it.</p>
+</div></div>
+
+
+<p data-bai-block="39">Click the <strong>Rescan Images</strong> action in the <strong>Registry Name</strong> column to update image metadata for Backend.AI from
+the connected registry. Image information which does not have labels for
+Backend.AI among the images stored in the registry is not updated.</p>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.6</figcaption></figure>
+</p>
+<p data-bai-block="41">You can add your own private docker registry by clicking the <strong>Add Registry</strong>
+button. The registry creation dialog contains the following fields:</p>
+<ul>
+<li data-bai-block="42"><strong>Registry Name</strong>: A unique name for the registry (up to 50 characters). Must match the prefix used in image names stored in the registry.</li>
+<li data-bai-block="43"><strong>Registry URL</strong>: The URL of the registry. A scheme such as <code>http://</code> or <code>https://</code> must be explicitly included.</li>
+<li data-bai-block="44"><strong>Username</strong>: Optional. Fill in if you have separate authentication settings in the registry.</li>
+<li data-bai-block="45"><strong>Password</strong>: Optional. When editing an existing registry, check the &quot;Change Password&quot; checkbox to modify it.</li>
+<li data-bai-block="46"><strong>Registry Type</strong>: Select the type of registry. Supported types include: <code>docker</code>, <code>harbor</code>, <code>harbor2</code>, <code>github</code>, <code>gitlab</code>, <code>ecr</code>, and <code>ecr-public</code>.</li>
+<li data-bai-block="47"><strong>Project Name</strong>: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.</li>
+<li data-bai-block="48"><strong>Extra Information</strong>: A JSON string for additional configuration needed for each registry type.</li>
+<li data-bai-block="49"><strong>SSL Verification</strong>: Toggles whether Backend.AI verifies the registry&#39;s SSL certificate when connecting. <strong>Enabled by default</strong>, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.</li>
+<li data-bai-block="50"><strong>Allowed Projects</strong>: Select the projects allowed to use the registry.</li>
+</ul>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>Figure 44.7</figcaption></figure>
+</p>
+<h3 data-bai-block="52" id="admin_environments-gitlab-container-registry-configuration">GitLab container registry configuration<a class="hash-link" href="#admin_environments-gitlab-container-registry-configuration" aria-label="Direct link to GitLab container registry configuration">#</a></h3>
+<p data-bai-block="53">When adding a GitLab container registry, you must specify the <code>api_endpoint</code>
+in the Extra Information field. This is required because GitLab uses separate
+endpoints for the container registry and the GitLab API.</p>
+<p data-bai-block="54">For <strong>GitLab.com (public instance)</strong>:</p>
+<ul>
+<li data-bai-block="55">Registry URL: <code>https://registry.gitlab.com</code></li>
+<li data-bai-block="56">Extra Information: <code>{&quot;api_endpoint&quot;: &quot;https://gitlab.com&quot;}</code></li>
+</ul>
+<p data-bai-block="57">For <strong>self-hosted (on-premise) GitLab</strong>:</p>
+<ul>
+<li data-bai-block="58">Registry URL: Your GitLab registry URL (e.g., <code>https://registry.example.com</code>)</li>
+<li data-bai-block="59">Extra Information: <code>{&quot;api_endpoint&quot;: &quot;https://gitlab.example.com&quot;}</code></li>
+</ul>
+<div class="admonition admonition-note">
+<div data-bai-block="60" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="61">The <code>api_endpoint</code> should point to your GitLab instance URL, not the registry URL.</p>
+</div></div>
+
+
+<p data-bai-block="62">Additional configuration notes:</p>
+<ul>
+<li data-bai-block="63"><p><strong>Project path format</strong>: When specifying the project, use the full path including
+namespace and project name (e.g., <code>namespace/project-name</code>). Both components
+are required for the registry to function correctly.</p>
+</li>
+<li data-bai-block="64"><p><strong>Access token permissions</strong>: The access token used for the registry must have
+both <code>read_registry</code> and <code>read_api</code> scopes. The <code>read_api</code> scope is
+required for Backend.AI to query the GitLab API for image metadata during
+rescan operations.</p>
+</li>
+</ul>
+<p data-bai-block="65">You can also change the settings of an existing registry, except the
+Registry Name, from the <strong>Edit Registry</strong> dialog.</p>
+<p data-bai-block="66">After creating a registry and updating the image metadata, users still cannot
+use the images immediately. You must enable the registry by toggling the
+Enabled switch in the registry list to allow users to access images from
+the registry.</p>
+<p><a id="manage-resource-preset"></a></p>
+<h2 data-bai-block="67" id="admin_environments-manage-resource-preset">Manage resource preset<a class="hash-link" href="#admin_environments-manage-resource-preset" aria-label="Direct link to Manage resource preset">#</a></h2>
+<p data-bai-block="68">The following predefined resource presets are displayed in the Resource
+allocation panel when creating a compute session. Superadmin can manage these
+resource presets.</p>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>Figure 44.8</figcaption></figure>
+</p>
+<p data-bai-block="70">Go to the Resource Presets tab on the Environments page. You can check the list
+of currently defined resource presets.</p>
+<p><figure data-bai-block="71" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.9</figcaption></figure>
+</p>
+<p data-bai-block="72">You can set resources such as CPU, RAM, fGPU, etc. to be provided by the
+resource preset by clicking the <strong>Edit</strong> (pencil) action in the Name column.
+The <strong>Create Resource Preset</strong> / <strong>Edit Resource Preset</strong> modal shows fields of the resources currently
+available. Depending on your server&#39;s settings, certain resources may not be visible.
+After setting the resources with the desired values, click <strong>Save</strong> and check if the corresponding preset is displayed
+when creating a compute session. If available resources are less
+than the amount of resources defined in the preset, the corresponding preset
+would not be shown.</p>
+<p data-bai-block="73">The resource preset dialog includes:</p>
+<ul>
+<li data-bai-block="74"><strong>Preset Name</strong>: A unique name for the preset (only alphanumeric characters, periods, hyphens, and underscores allowed).</li>
+<li data-bai-block="75"><strong>Resource Group</strong>: Associate the preset with a specific resource group. This field is optional — leave it empty (or clear it) to keep the preset global, so it applies regardless of the resource group.</li>
+<li data-bai-block="76"><strong>Resource Preset</strong>: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (<code>MiB</code>, <code>GiB</code>, <code>TiB</code>, <code>PiB</code>).</li>
+<li data-bai-block="77"><strong>Shared Memory</strong>: The amount of shared memory allocated for the preset. This value must be less than the <strong>Memory</strong> value.</li>
+</ul>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 44.10</figcaption></figure>
+</p>
+<p data-bai-block="79">You can also create a resource preset by clicking the <strong>Create Preset</strong> button in the
+right top of the Resource Presets tab. Resource preset names must still be
+unique. If you enter a name that already exists, the server rejects the request
+when you click <strong>Create</strong> and an error message is displayed.</p>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 44.11</figcaption></figure>
+</p>
+<p data-bai-block="81">To delete a resource preset, click the <strong>Delete</strong> (trash can) action in the Name column and type the
+preset name to confirm.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_environments/admin_environments.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 28, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_prometheus_presets.html">
+        <div class="pagination-nav__sublabel">Previous</div>
+        <div class="pagination-nav__label">&laquo; Prometheus Preset</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_reservoir.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Reservoir &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_environments-manage-images" data-toc-target="admin_environments-manage-images">Manage images</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_environments-manage-docker-registry" data-toc-target="admin_environments-manage-docker-registry">Manage docker registry</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_environments-gitlab-container-registry-configuration" data-toc-target="admin_environments-gitlab-container-registry-configuration">GitLab container registry configuration</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_environments-manage-resource-preset" data-toc-target="admin_environments-manage-resource-preset">Manage resource preset</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_environments/admin_environments.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>
