@@ -2,13 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { getChatById, useHistory } from './ChatHistory';
+import { useHistory } from './ChatHistory';
 import type { ChatMessage } from './ChatModel';
+import { createChatHistoryStore } from './chatHistoryStore';
 import { act, renderHook } from '@testing-library/react';
+import 'fake-indexeddb/auto';
 
 const mockNavigate = vi.fn();
 
-vi.mock('../../hooks', () => ({ useWebUINavigate: () => mockNavigate }));
+vi.mock('../../hooks', () => ({
+  useSuspendedBackendaiClient: () => ({}),
+  useWebUINavigate: () => mockNavigate,
+}));
 vi.mock('../../hooks/useRouteScope', () => ({
   useProjectPath: () => (path: string) => `/project/default/${path}`,
 }));
@@ -22,23 +27,27 @@ const textMessage = (
 const question = textMessage('m1', 'user', 'hello');
 const answer = textMessage('m2', 'assistant', 'hi there');
 
+const store = createChatHistoryStore('https://server.example|user');
+
 const renderHistory = (id: string) =>
-  renderHook(() => useHistory(id, { basePath: 'v1', modelId: 'model-a' }));
+  renderHook(() =>
+    useHistory(store, id, { basePath: 'v1', modelId: 'model-a' }),
+  );
 
 /**
  * A chat whose question is stored. `stale` holds the callbacks of the render
  * that has not seen anything saved afterwards.
  */
 const setupStoredChat = () => {
-  const { result } = renderHistory('new');
+  const { result, unmount } = renderHistory('new');
   const panelId = result.current.chat!.chats[0].id;
   act(() => result.current.saveChatMessage(panelId, question));
   const stale = result.current;
-  return { result, stale, panelId, chatId: stale.chat!.id };
+  return { result, unmount, stale, panelId, chatId: stale.chat!.id };
 };
 
 const storedMessageIds = (chatId: string, panelIndex = 0) =>
-  getChatById(chatId)?.chats[panelIndex].messages.map(({ id }) => id);
+  store.get(chatId)?.chats[panelIndex].messages.map(({ id }) => id);
 
 describe('useHistory', () => {
   beforeEach(() => {
@@ -54,8 +63,8 @@ describe('useHistory', () => {
     });
 
     expect(storedMessageIds(chatId)).toEqual(['m1', 'm2']);
-    expect(getChatById(chatId)?.chats[0].provider.modelId).toBe('model-b');
-    expect(result.current.chat).toEqual(getChatById(chatId));
+    expect(store.get(chatId)?.chats[0].provider.modelId).toBe('model-b');
+    expect(result.current.chat).toEqual(store.get(chatId));
   });
 
   it('keeps an answer saved just before the chat is renamed', () => {
@@ -67,7 +76,7 @@ describe('useHistory', () => {
     });
 
     expect(storedMessageIds(chatId)).toEqual(['m1', 'm2']);
-    expect(getChatById(chatId)?.label).toBe('My chat');
+    expect(store.get(chatId)?.label).toBe('My chat');
   });
 
   it('keeps an answer saved just before a panel is added', () => {
@@ -78,7 +87,7 @@ describe('useHistory', () => {
       stale.addChatData(panelId);
     });
 
-    expect(getChatById(chatId)?.chats).toHaveLength(2);
+    expect(store.get(chatId)?.chats).toHaveLength(2);
     expect(storedMessageIds(chatId)).toEqual(['m1', 'm2']);
     expect(storedMessageIds(chatId, 1)).toEqual([]);
   });
@@ -91,7 +100,7 @@ describe('useHistory', () => {
       stale.addChatData(panelId);
     });
 
-    expect(getChatById(chatId)?.chats[1].provider.modelId).toBe('model-b');
+    expect(store.get(chatId)?.chats[1].provider.modelId).toBe('model-b');
   });
 
   it('keeps an answer saved just before another panel is removed', () => {
@@ -105,7 +114,7 @@ describe('useHistory', () => {
       stale.removeChatData(otherPanelId);
     });
 
-    expect(getChatById(chatId)?.chats.map(({ id }) => id)).toEqual([panelId]);
+    expect(store.get(chatId)?.chats.map(({ id }) => id)).toEqual([panelId]);
     expect(storedMessageIds(chatId)).toEqual(['m1', 'm2']);
   });
 
@@ -125,17 +134,48 @@ describe('useHistory', () => {
     expect(storedMessageIds(chatId, 1)).toEqual([]);
   });
 
+  it('titles a chat with the first non-empty line of its first message', () => {
+    const { result } = renderHistory('new');
+    const { id, chats } = result.current.chat!;
+    const longQuestion = textMessage(
+      'm1',
+      'user',
+      '\n  \r\n  Review this file \r\nline 2\nline 3',
+    );
+
+    act(() => result.current.saveChatMessage(chats[0].id, longQuestion));
+    act(() => result.current.saveChatMessage(chats[0].id, answer));
+
+    expect(store.get(id)?.label).toBe('Review this file');
+  });
+
   it('stores a new chat on its first change and opens its own URL', () => {
     const { result } = renderHistory('new');
     const { id, chats } = result.current.chat!;
-    expect(getChatById(id)).toBeUndefined();
+    expect(store.get(id)).toBeUndefined();
 
     act(() => result.current.updateChatData(chats[0].id, { sync: false }));
 
-    expect(getChatById(id)?.chats[0].sync).toBe(false);
+    expect(store.get(id)?.chats[0].sync).toBe(false);
     expect(mockNavigate).toHaveBeenCalledWith(`/project/default/chat/${id}`, {
       replace: true,
     });
+  });
+
+  it('shows an answer that lands after the page was left and opened again', () => {
+    const { unmount, stale, panelId, chatId } = setupStoredChat();
+    unmount();
+    const { result: reopened } = renderHistory(chatId);
+    const { result: other } = renderHistory('new');
+    const otherChatId = other.current.chat!.id;
+
+    act(() => stale.saveChatMessage(panelId, answer));
+
+    expect(
+      reopened.current.chat?.chats[0].messages.map(({ id }) => id),
+    ).toEqual(['m1', 'm2']);
+    expect(reopened.current.chat).toEqual(store.get(chatId));
+    expect(other.current.chat?.id).toBe(otherChatId);
   });
 
   it('does not bring back a chat removed from the history', () => {
@@ -146,6 +186,6 @@ describe('useHistory', () => {
       stale.updateChatData(panelId, { sync: false });
     });
 
-    expect(getChatById(chatId)).toBeUndefined();
+    expect(store.get(chatId)).toBeUndefined();
   });
 });

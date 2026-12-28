@@ -437,6 +437,7 @@
     "Yes": "네"
   },
   "chatui": {
+    "AttachmentNotStored": "브라우저 저장 공간 제한으로 첨부 파일이 저장되지 않았습니다",
     "Attachments": "첨부파일",
     "CannotFindModel": "LLM 모델 정보를 찾을 수 없습니다. OpenAI 호환 기본 경로와 토큰을 확인한 후 '모델 정보 새로고침' 버튼을 눌러주세요.",
     "ChatTitle": "채팅 제목",
@@ -447,6 +448,9 @@
     "Deployment": "배포",
     "DeploymentModels": "{{name}}의 모델",
     "History": "히스토리",
+    "HistoryAttachmentsNotStored": "채팅 기록용 브라우저 저장 공간이 가득 찼습니다. 일부 첨부 파일은 채팅 기록에 저장되지 않습니다.",
+    "HistoryCannotBeStored": "이 브라우저에 채팅 기록을 저장할 수 없습니다. 이 채팅의 최근 변경 사항은 새로고침 후에 사라집니다.",
+    "HistoryOldestChatsRemoved": "채팅 기록용 브라우저 저장 공간이 가득 찼습니다. 가장 오래된 채팅이 삭제되었습니다.",
     "NewChat": "새 채팅",
     "NoDesiredReplicas": "이 배포의 목표 복제본 수가 0이라 응답할 수 없습니다. 목표 복제본 수를 1 이상으로 설정해 주세요.",
     "SelectAgent": "에이전트 선택",
@@ -532,7 +536,8 @@
     "RevealSessionId": "세션 ID 표시",
     "SessionIdMasked": "숨김 - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI 로그인",
-    "VerificationCode": "확인 코드"
+    "VerificationCode": "확인 코드",
+    "VerificationCodeUnavailable": "브라우저는 HTTPS 또는 localhost에서만 확인 코드를 계산할 수 있어, 이 페이지에서는 세션을 전달할 수 없습니다. HTTPS로 WebUI를 열어 로그인을 다시 시작하거나(bai-agent login --endpoint … --webui https://…), 아래 안내대로 세션 ID를 CLI에 붙여넣으세요."
   },
   "clientIpMasking": {
     "ClientIpMasking": "클라이언트 IP 마스킹",
@@ -1013,6 +1018,7 @@
     "User": "사용자",
     "explorer": {
       "Actions": "작업",
+      "CouldNotCheckPermission": "권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "EditFile": "파일 편집",
       "EditFileUnsavedChangesDescription": "저장하지 않으면 변경 사항이 손실됩니다.",
       "EditFileUnsavedChangesTitle": "{{fileName}}의 변경 사항을 저장하시겠습니까?",
@@ -1038,6 +1044,7 @@
       "CannotDeletePipelineFolder": "파이프라인 폴더는 삭제할 수 없습니다.",
       "CannotDeployFromAdminMenu": "배포는 프로젝트의 데이터 페이지에서 생성할 수 있습니다. 관리자 메뉴에서는 지원하지 않습니다.",
       "CannotRestorePipelineFolder": "파이프라인 폴더는 복원할 수 없습니다.",
+      "CheckingCreatePermission": "이 프로젝트에 폴더를 만들 권한을 확인하는 중입니다…",
       "Cloneable": "복사 가능 여부",
       "ConfirmCreateFolderVisibleToMembers": "이 폴더는 이 프로젝트({{projectName}})의 다른 멤버도 함께 볼 수 있습니다. 이 프로젝트에 폴더를 생성할까요?",
       "Control": "제어",
@@ -1055,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "이메일 초대에는 폴더의 공유 마운트 권한({{permission}})이 적용됩니다. 사용자가 수락한 뒤에 바꿀 수 있습니다.",
       "ErrorMessage": "오류 메시지",
       "ExcludedFolders": "삭제 권한이 없는 다음 폴더는 제외됩니다.",
+      "FailedToCheckCreatePermission": "이 프로젝트에 폴더를 만들 권한을 확인하지 못했습니다. ‘{{createLabel}}’ 버튼을 다시 누르면 다시 확인합니다.",
       "FailedToDeleteFolders": "다음 폴더를 삭제하지 못했습니다: {{folderNames}}",
       "FileRenamed": "파일명이 변경되었습니다",
       "FolderCreated": "폴더를 생성했습니다",
@@ -2011,6 +2019,7 @@
     "PleaseInputLoginInfo": "로그인을 위한 이메일(또는 사용자 이름)과 비밀번호를 입력해 주세요.",
     "PleaseInputOTPCode": "이중 인증 코드를 입력해 주세요.",
     "PleaseWait": "로그인하고 있습니다. 잠시만 기다려주세요.",
+    "ReloadToContinue": "이미 로그인되어 있습니다. 계속하려면 페이지를 새로 고쳐 주세요.",
     "SecretKey": "비밀 키",
     "SendChangePasswordEmail": "비밀번호 재설정 이메일 보내기",
     "ServerMaintenance": "서버가 현재 점검 중입니다. 잠시 후 다시 시도해 주세요.",

@@ -84,7 +84,7 @@ const SchedulerSettingModal = ({
                   }
                 }
               } catch (e: any) {
-                message.error(e?.message ?? t('settings.FailedToSaveSettings'));
+                message.error(e?.message || t('settings.FailedToSaveSettings'));
               }
             })
             .catch(() => {});

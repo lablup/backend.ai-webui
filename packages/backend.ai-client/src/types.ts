@@ -85,6 +85,8 @@ export type requestInfo = {
   headers: Headers;
   mode?: RequestMode | undefined;
   body?: BodyInit | null;
+  /** What the request log stores in place of `body`. */
+  loggedBody?: string;
   cache?: RequestCache | undefined;
   uri: string;
   credentials?: RequestCredentials | undefined;

@@ -33,6 +33,9 @@ interface FileNameCellProps {
   enableDownload?: boolean;
   enableDelete?: boolean;
   enableEdit?: boolean;
+  disabledReason?: string;
+  /** Downloads and edits are never offered there, whatever the permission. */
+  isDirectoryPicker?: boolean;
   isPendingDelete?: boolean;
 }
 
@@ -47,6 +50,8 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
   enableDownload = false,
   enableDelete = false,
   enableEdit = false,
+  disabledReason,
+  isDirectoryPicker = false,
   isPendingDelete = false,
 }) => {
   const { t } = useBAIi18n();
@@ -95,6 +100,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
   });
 
   const isDirectory = selectedItem.type === 'DIRECTORY';
+  const disabledState = disabledReason ? { reason: disabledReason } : true;
   const isFileTooLarge = selectedItem.size > MAX_EDITABLE_FILE_SIZE;
 
   const actions: Array<BAINameActionCellAction> = [
@@ -102,7 +108,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       key: 'download',
       title: t('comp:FileExplorer.Download'),
       icon: <DownloadIcon size="1em" />,
-      disabled: !enableDownload,
+      disabled: enableDownload ? false : isDirectoryPicker || disabledState,
       action: async () => {
         // onError already toasted; an escaping rejection would hit the
         // page's error boundary and unmount the modal.
@@ -121,27 +127,29 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       title: t('general.button.Delete'),
       icon: <Trash2 size="1em" />,
       type: 'danger',
-      disabled: !enableDelete,
+      disabled: enableDelete ? false : disabledState,
       loading: isPendingDelete,
       onClick: onClickDelete,
     },
     // Only offered for files where editing is permitted at all — a permanently
     // disabled row would be the whole menu otherwise.
-    ...(enableEdit && !isDirectory
+    ...((enableEdit || disabledReason) && !isDirectory && !isDirectoryPicker
       ? [
           {
             key: 'edit',
             title: t('comp:FileExplorer.EditFile'),
             icon: <EditIcon size="1em" />,
             showInMenu: 'always' as const,
-            disabled: isFileTooLarge
-              ? {
-                  reason: t('comp:FileExplorer.FileTooLargeToEdit', {
-                    size: convertToBinaryUnit(MAX_EDITABLE_FILE_SIZE, 'auto')
-                      ?.numberFixed,
-                  }),
-                }
-              : false,
+            disabled: !enableEdit
+              ? disabledState
+              : isFileTooLarge
+                ? {
+                    reason: t('comp:FileExplorer.FileTooLargeToEdit', {
+                      size: convertToBinaryUnit(MAX_EDITABLE_FILE_SIZE, 'auto')
+                        ?.numberFixed,
+                    }),
+                  }
+                : false,
             onClick: onClickEdit,
           },
         ]

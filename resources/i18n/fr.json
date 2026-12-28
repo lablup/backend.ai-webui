@@ -437,6 +437,7 @@
     "Yes": "Oui"
   },
   "chatui": {
+    "AttachmentNotStored": "Pièce jointe non enregistrée en raison de la limite de stockage du navigateur",
     "Attachments": "Pièces jointes",
     "CannotFindModel": "Les modèles LLM ne sont pas trouvés. Vérifiez le chemin de base et la compatibilité des jetons avec OpenAI, puis cliquez sur \"Actualiser les informations sur le modèle\".",
     "ChatTitle": "Titre de la discussion",
@@ -447,6 +448,9 @@
     "Deployment": "Déploiement",
     "DeploymentModels": "Modèles de {{name}}",
     "History": "L'histoire",
+    "HistoryAttachmentsNotStored": "Le stockage du navigateur réservé à l'historique des conversations est plein. Certaines pièces jointes ne sont pas enregistrées dans l'historique des conversations.",
+    "HistoryCannotBeStored": "Ce navigateur ne peut pas enregistrer l'historique des conversations. Les modifications récentes de cette conversation disparaîtront après un rechargement.",
+    "HistoryOldestChatsRemoved": "Le stockage du navigateur réservé à l'historique des conversations est plein. Les conversations les plus anciennes ont été supprimées.",
     "NewChat": "Nouvelle discussion",
     "NoDesiredReplicas": "Le nombre de répliques souhaité pour ce déploiement est de 0, il ne peut donc pas répondre. Définissez le nombre de répliques souhaité sur 1 ou plus pour l'utiliser.",
     "SelectAgent": "Sélectionner un agent",
@@ -532,7 +536,8 @@
     "RevealSessionId": "Afficher l'identifiant de session",
     "SessionIdMasked": "Masqué - {{masked}}",
     "Title": "Connecter la Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Code de vérification"
+    "VerificationCode": "Code de vérification",
+    "VerificationCodeUnavailable": "Le navigateur ne calcule le code de vérification que sur HTTPS ou localhost ; cette page ne peut donc pas transmettre la session. Ouvrez la WebUI en HTTPS et recommencez la connexion (bai-agent login --endpoint … --webui https://…), ou collez l'identifiant de session dans la CLI comme indiqué ci-dessous."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Masquage de l'IP client",
@@ -1013,6 +1018,7 @@
     "User": "Utilisateur",
     "explorer": {
       "Actions": "Actions",
+      "CouldNotCheckPermission": "Impossible de vérifier votre autorisation. Réessayez plus tard.",
       "EditFile": "Modifier le fichier",
       "EditFileUnsavedChangesDescription": "Vos modifications seront perdues si vous ne les enregistrez pas.",
       "EditFileUnsavedChangesTitle": "Voulez-vous enregistrer les modifications apportées à {{fileName}} ?",
@@ -1038,6 +1044,7 @@
       "CannotDeletePipelineFolder": "Vous ne pouvez pas supprimer les dossiers du pipeline.",
       "CannotDeployFromAdminMenu": "Les déploiements sont créés depuis la page Données d'un projet ; le menu d'administration ne le permet pas.",
       "CannotRestorePipelineFolder": "Vous ne pouvez pas restaurer les dossiers du pipeline.",
+      "CheckingCreatePermission": "Vérification de votre autorisation de créer des dossiers dans ce projet…",
       "Cloneable": "Clonable",
       "ConfirmCreateFolderVisibleToMembers": "Le dossier que vous créez sera visible par les autres membres de ce projet ({{projectName}}). Voulez-vous vraiment le créer dans ce projet ?",
       "Control": "Contrôler",
@@ -1055,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "Une invitation par e-mail reçoit l'autorisation de montage partagée du dossier ({{permission}}). Elle peut être modifiée après l'acceptation de l'utilisateur.",
       "ErrorMessage": "Message d'erreur",
       "ExcludedFolders": "Les dossiers suivants sans autorisation de suppression seront exclus.",
+      "FailedToCheckCreatePermission": "Impossible de vérifier si vous pouvez créer des dossiers dans ce projet. Appuyez à nouveau sur « {{createLabel}} » pour relancer la vérification.",
       "FailedToDeleteFolders": "Impossible de supprimer les dossiers : {{folderNames}}",
       "FileRenamed": "Fichier renommé",
       "FolderCreated": "Dossier créé",
@@ -2011,6 +2019,7 @@
     "PleaseInputLoginInfo": "Veuillez saisir l'identifiant et le mot de passe pour vous connecter.",
     "PleaseInputOTPCode": "Veuillez saisir votre code 2FA pour la connexion.",
     "PleaseWait": "Veuillez patienter pour vous connecter.",
+    "ReloadToContinue": "Vous êtes déjà connecté. Rechargez la page pour continuer.",
     "SecretKey": "Clef secrète",
     "SendChangePasswordEmail": "Envoyer un e-mail de changement de mot de passe",
     "ServerMaintenance": "Le serveur est actuellement en maintenance. Veuillez réessayer ultérieurement.",

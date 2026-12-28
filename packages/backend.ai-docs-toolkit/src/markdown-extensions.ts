@@ -5,6 +5,7 @@
  */
 
 import { parse as parseYamlBlock } from 'yaml';
+import { fencedCodeLines } from './code-fences.js';
 
 export const ADMONITION_TYPES = ['note', 'tip', 'info', 'warning', 'caution', 'danger'] as const;
 export type AdmonitionType = (typeof ADMONITION_TYPES)[number];
@@ -49,6 +50,28 @@ export const ADMONITION_ICONS: Record<AdmonitionType, string> = {
   danger: '<svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg>',
 };
 
+/** The lines of one admonition; its content stays Markdown. */
+export function admonitionLines(
+  type: AdmonitionType,
+  customTitle: string | null,
+  content: string,
+  lang?: string,
+  customAdmonitionTitles?: Record<string, Record<string, string>>,
+  headingAttrs = '',
+): string[] {
+  const title = customTitle || getAdmonitionTitle(type, lang, customAdmonitionTitles);
+  return [
+    `<div class="admonition admonition-${type}">`,
+    `<div class="admonition-heading"${headingAttrs}><span class="admonition-icon">${ADMONITION_ICONS[type]}</span>${escapeHtml(title)}</div>`,
+    `<div class="admonition-content">`,
+    '',
+    content,
+    '',
+    `</div></div>`,
+    '',
+  ];
+}
+
 /**
  * Parse admonition blocks.
  * Converts :::type[title] blocks to HTML admonition divs.
@@ -59,26 +82,25 @@ export function processAdmonitions(
   customAdmonitionTitles?: Record<string, Record<string, string>>,
 ): string {
   const lines = markdown.split('\n');
+  const inCode = fencedCodeLines(lines);
   const result: string[] = [];
   let i = 0;
 
   while (i < lines.length) {
-    const openMatch = lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
+    const openMatch = !inCode[i] && lines[i].match(/^:::(\w+)(?:\[([^\]]+)\])?\s*$/);
     if (openMatch) {
       const type = openMatch[1].toLowerCase() as string;
       const customTitle = openMatch[2] || null;
 
       if (ADMONITION_TYPES.includes(type as AdmonitionType)) {
-        const admonitionType = type as AdmonitionType;
-        const title = customTitle || getAdmonitionTitle(admonitionType, lang, customAdmonitionTitles);
-        const icon = ADMONITION_ICONS[admonitionType];
-
         // Collect content until closing :::
         const contentLines: string[] = [];
         i++;
         let depth = 1;
         while (i < lines.length && depth > 0) {
-          if (/^:::(\w+)/.test(lines[i])) {
+          if (inCode[i]) {
+            contentLines.push(lines[i]);
+          } else if (/^:::(\w+)/.test(lines[i])) {
             depth++;
             contentLines.push(lines[i]);
           } else if (lines[i].trim() === ':::') {
@@ -92,15 +114,9 @@ export function processAdmonitions(
           i++;
         }
 
-        const content = contentLines.join('\n');
-        result.push(`<div class="admonition admonition-${admonitionType}">`);
-        result.push(`<div class="admonition-heading"><span class="admonition-icon">${icon}</span>${escapeHtml(title)}</div>`);
-        result.push(`<div class="admonition-content">`);
-        result.push('');
-        result.push(content);
-        result.push('');
-        result.push(`</div></div>`);
-        result.push('');
+        result.push(
+          ...admonitionLines(type as AdmonitionType, customTitle, contentLines.join('\n'), lang, customAdmonitionTitles),
+        );
         continue;
       }
     }
@@ -114,8 +130,10 @@ export function processAdmonitions(
 
 /** Process code block metadata (title and line highlighting). */
 export function processCodeBlockMeta(markdown: string): string {
-  return markdown.replace(
-    /^```(\w+)[ \t]+(.+)$/gm,
+  const lines = markdown.split('\n');
+  const kinds = fencedCodeLines(lines);
+  return lines.map((line, i) => kinds[i] !== 'open' ? line : line.replace(
+    /^```(\w+)[ \t]+([^ \t].*)$/m,
     (_match, lang, meta) => {
       const titleMatch = meta.match(/title="([^"]+)"/);
       const highlightMatch = meta.match(/\{([\d,\s-]+)\}/);
@@ -128,7 +146,7 @@ export function processCodeBlockMeta(markdown: string): string {
       }
       return _match;
     },
-  );
+  )).join('\n');
 }
 
 /** Parse highlight line specification like "1,3-5,7" into a Set of line numbers. */
@@ -183,8 +201,9 @@ export function parseImageSizeHint(alt: string): {
  * One row inside a `shellsession` (a.k.a. `console`) fenced block.
  * `cmd` rows had a `$` or `#` prompt at column 0 (followed by a space or
  * tab) — the prompt has been stripped from `text`, leaving the bare
- * command. `output` rows are everything else (program output, blank
- * separator lines, etc.).
+ * command. A row after a `cmd` row that ends with `\` continues the command
+ * and is a `cmd` row without a prompt. `output` rows are everything else
+ * (program output, blank separator lines, etc.).
  *
  * The renderer emits `cmd` rows as `<span class="line cmd-line"
  * data-prompt="$">…</span>` so the prompt is restored visually via a CSS
@@ -193,7 +212,7 @@ export function parseImageSizeHint(alt: string): {
  */
 export interface ShellSessionLine {
   type: 'cmd' | 'output';
-  /** `$` or `#` — only set when type === 'cmd'. */
+  /** `$` or `#` — unset for output and for a continued command. */
   prompt?: '$' | '#';
   /** Line text with the prompt+space stripped (for cmd) or as-authored (for output). */
   text: string;
@@ -216,8 +235,12 @@ export function parseShellSessionLines(code: string): ShellSessionLine[] {
   const trimmed = code.replace(/\n$/, '');
   if (trimmed === '') return [];
   const promptRe = /^([$#])[ \t]+(.*)$/;
+  let continues = false;
   return trimmed.split('\n').map((line) => {
     const m = line.match(promptRe);
+    const isContinuation = continues;
+    continues = (isContinuation || m !== null) && line.endsWith('\\');
+    if (isContinuation) return { type: 'cmd', text: line };
     if (m) return { type: 'cmd', prompt: m[1] as '$' | '#', text: m[2] };
     return { type: 'output', text: line };
   });

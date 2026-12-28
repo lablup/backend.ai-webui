@@ -175,7 +175,9 @@ export function useRuntimeParameterSchema(
           { name: { equals: '__none__' } },
       orderBy: [{ field: 'RANK', direction: 'ASC' }],
     },
-    { fetchPolicy: 'store-or-network' },
+    // Not `store-and-network`: a list that changes after the first render makes
+    // `RuntimeParameterFormSection` start over and drop what the user typed.
+    { fetchPolicy: 'network-only' },
   );
 
   if (!runtimeVariant || !variantId) return null;

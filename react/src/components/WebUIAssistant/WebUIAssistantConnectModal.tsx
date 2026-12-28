@@ -11,6 +11,7 @@ import { useProjectPath } from '../../hooks/useRouteScope';
 import DeploymentTokenSelect from '../Chat/DeploymentTokenSelect';
 import MyDeploymentSelect from '../Chat/MyDeploymentSelect';
 import {
+  getCustomEndpointApiKey,
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
 } from '../Chat/customEndpointKeyStore';
@@ -18,10 +19,13 @@ import { fetchOpenAIModels } from '../Chat/openAIModels';
 import WebUIAssistantEndpointForm, {
   type WebUIAssistantEndpointFormHandle,
 } from './WebUIAssistantEndpointForm';
-import { setCustomConnectionThisLoad } from './customConnectionThisLoad';
+import {
+  setCustomConnectionThisLoad,
+  useCustomConnectionThisLoad,
+} from './customConnectionThisLoad';
 import {
   WEBUI_ASSISTANT_CONFIG_KEY,
-  WEBUI_ASSISTANT_KEY_ID,
+  getAssistantKeyId,
   isAuthRejected,
   type WebUIAssistantConnection,
 } from './webUIAssistantPrompt';
@@ -85,7 +89,10 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     'userConfig',
     WEBUI_ASSISTANT_CONFIG_KEY,
   );
-  const savedApiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
+  const savedApiKey = useCustomEndpointApiKey(
+    getAssistantKeyId(saved?.baseURL),
+  );
+  const customBaseURLThisLoad = useCustomConnectionThisLoad();
 
   const [isCustom, setIsCustom] = useState(
     !!saved?.baseURL && !saved.deploymentId,
@@ -117,8 +124,16 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     apiKey,
     ...connection
   }: WebUIAssistantConnection & { apiKey?: string }) => {
-    await setSaved({ ...connection, hasApiKey: !!apiKey });
-    setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, apiKey);
+    const keyId = getAssistantKeyId(connection.baseURL);
+    const previousKey = getCustomEndpointApiKey(keyId);
+    // Before the address, which `setSaved` shows at once.
+    setCustomEndpointApiKey(keyId, apiKey);
+    try {
+      await setSaved({ ...connection, hasApiKey: !!apiKey });
+    } catch (error) {
+      setCustomEndpointApiKey(keyId, previousKey);
+      throw error;
+    }
     message.success(t('webuiAssistant.Connected'));
     onRequestClose();
   };
@@ -163,8 +178,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     setIsConnecting(true);
     try {
       await endpointFormRef.current?.submit();
-    } catch (error) {
-      message.error(getErrorMessage(error));
     } finally {
       setIsConnecting(false);
     }
@@ -328,8 +341,8 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
               try {
                 await save({ baseURL: values.baseURL, apiKey: values.apiKey });
               } catch (error) {
-                setCustomConnectionThisLoad(undefined);
-                throw error;
+                setCustomConnectionThisLoad(customBaseURLThisLoad);
+                message.error(getErrorMessage(error));
               }
             }}
           />

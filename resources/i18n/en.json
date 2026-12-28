@@ -437,6 +437,7 @@
     "Yes": "Yes"
   },
   "chatui": {
+    "AttachmentNotStored": "Attachment not stored due to the browser storage limit",
     "Attachments": "Attachments",
     "CannotFindModel": "LLM models not found. Verify the base path and token compatibility with OpenAI, then press 'Refresh Model Information'",
     "ChatTitle": "Chat title",
@@ -447,6 +448,9 @@
     "Deployment": "Deployment",
     "DeploymentModels": "{{name}}'s Models",
     "History": "History",
+    "HistoryAttachmentsNotStored": "The browser storage for chat history is full. Some attachments are not saved with your chat history.",
+    "HistoryCannotBeStored": "This browser cannot store the chat history. Recent changes to this chat will be gone after a reload.",
+    "HistoryOldestChatsRemoved": "The browser storage for chat history is full. The oldest chats were removed.",
     "NewChat": "New Chat",
     "NoDesiredReplicas": "The desired replica count for this deployment is 0, so it cannot respond. Set the desired replica count to 1 or more to use it.",
     "SelectAgent": "Select Agent",
@@ -532,7 +536,8 @@
     "RevealSessionId": "Show session ID",
     "SessionIdMasked": "Hidden - {{masked}}",
     "Title": "Sign in the Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Verification code"
+    "VerificationCode": "Verification code",
+    "VerificationCodeUnavailable": "The browser computes the verification code only on HTTPS or localhost, so this page cannot hand off the session. Open the WebUI over HTTPS and start the login again (bai-agent login --endpoint … --webui https://…), or paste the session ID into the CLI as shown below."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Client IP Masking",
@@ -1013,6 +1018,7 @@
     "User": "User",
     "explorer": {
       "Actions": "Actions",
+      "CouldNotCheckPermission": "Couldn't check your permission. Try again later.",
       "EditFile": "Edit File",
       "EditFileUnsavedChangesDescription": "Your changes will be lost if you don't save them.",
       "EditFileUnsavedChangesTitle": "Do you want to save the changes you made to {{fileName}}?",
@@ -1038,6 +1044,7 @@
       "CannotDeletePipelineFolder": "You can't delete pipeline folders.",
       "CannotDeployFromAdminMenu": "Create deployments from a project's Data page - the admin menu does not support it.",
       "CannotRestorePipelineFolder": "You can't restore pipeline folders.",
+      "CheckingCreatePermission": "Checking whether you can create folders in this project…",
       "Cloneable": "Cloneable",
       "ConfirmCreateFolderVisibleToMembers": "Other members of this project ({{projectName}}) will also be able to see this folder. Do you want to create it in this project?",
       "Control": "Controls",
@@ -1055,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "An e-mail invite gets the folder's shared mount permission ({{permission}}). It can be changed after the user accepts.",
       "ErrorMessage": "Error Message",
       "ExcludedFolders": "The following folder(s) without delete permission will be excluded.",
+      "FailedToCheckCreatePermission": "Could not check whether you can create folders in this project. Press {{createLabel}} again to check again.",
       "FailedToDeleteFolders": "Failed to delete folders: {{folderNames}}",
       "FileRenamed": "File renamed",
       "FolderCreated": "Folder created",
@@ -2011,6 +2019,7 @@
     "PleaseInputLoginInfo": "Please input ID and password for login.",
     "PleaseInputOTPCode": "Please enter your 2FA code for login.",
     "PleaseWait": "Please wait to login.",
+    "ReloadToContinue": "You are already logged in. Reload the page to continue.",
     "SecretKey": "Secret Key",
     "SendChangePasswordEmail": "Send change password email",
     "ServerMaintenance": "The server is currently under maintenance. Please try again later.",

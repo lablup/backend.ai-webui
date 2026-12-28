@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useWebUINavigate } from '../../hooks';
+import { App } from '../../app-shim';
+import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import {
   DEFAULT_CHAT_PARAMETERS,
@@ -10,11 +11,27 @@ import {
   type ChatProviderData,
   type ChatMessage,
 } from './ChatModel';
+import type { ChatSummary } from './chatHistoryDB';
+import {
+  getChatHistoryOwner,
+  getChatHistoryStore,
+  type ChatHistoryStore,
+  type SaveResult,
+  type SaveStatus,
+} from './chatHistoryStore';
 import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
-import { useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  use,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -29,6 +46,13 @@ const generateChatDataId = createIdGenerator();
 
 const DEFAULT_CHAT_LABEL = 'Chat';
 
+function getFirstLine(text: string) {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+}
+
 export function generateChatId(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
@@ -37,49 +61,6 @@ export function generateChatId(): string {
   });
 }
 
-function createLocalStorageCache<T>(cacheName: string) {
-  const cache = new Map<string, T>(
-    JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
-  );
-
-  return {
-    cache,
-    set(key: string, value: T) {
-      cache.set(key, value);
-
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
-    },
-    get(key: string) {
-      return cache.get(key);
-    },
-    size() {
-      return cache.size;
-    },
-    delete(key: string) {
-      cache.delete(key);
-
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
-    },
-    clear: () => {
-      cache.clear();
-      localStorage.removeItem(cacheName);
-    },
-    getAll() {
-      return Array.from(cache.entries()).map(([key, value]) => ({
-        id: key,
-        ...value,
-      }));
-    },
-  };
-}
-
-// Chat history cache and hook to manage chat list and update chat history
 export interface ChatHistoryData {
   id: string;
   label: string;
@@ -87,13 +68,31 @@ export interface ChatHistoryData {
   updatedAt: string;
 }
 
-const chatHistoryCache = createLocalStorageCache<ChatHistoryData>(
-  'backendaiwebui.cache.chat_history',
-);
+const NOTICE_I18N_KEYS: Partial<Record<SaveStatus, string>> = {
+  'attachments-removed': 'chatui.HistoryAttachmentsNotStored',
+  'chats-removed': 'chatui.HistoryOldestChatsRemoved',
+  failed: 'chatui.HistoryCannotBeStored',
+};
 
-export function useHistory(id: string, provider: ChatProviderData) {
+/** The history of the signed-in account. Suspends until `id` can be shown. */
+export function useChatHistoryStore(id?: string) {
+  const client = useSuspendedBackendaiClient();
+  const store = getChatHistoryStore(
+    getChatHistoryOwner(client._config.endpoint, client.user_uuid),
+  );
+  use(store.load(id));
+  return store;
+}
+
+export function useHistory(
+  store: ChatHistoryStore,
+  id: string,
+  provider: ChatProviderData,
+) {
   const { logger } = useBAILogger();
-  const [history, setHistory] = useState<ChatHistoryData[]>([]);
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const [history, setHistory] = useState<ChatSummary[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -105,14 +104,27 @@ export function useHistory(id: string, provider: ChatProviderData) {
     [],
   );
 
+  const reportSaved = async (saving: Promise<SaveResult>) => {
+    const { status, error } = await saving;
+    if (status === 'ok') return;
+    if (status === 'failed') {
+      logger.error('Chat history could not be stored', error);
+    } else {
+      logger.warn('Chat history reached its storage limit:', status);
+    }
+    const noticeKey = NOTICE_I18N_KEYS[status];
+    if (noticeKey && store.shouldNotify(status)) message.warning(t(noticeKey));
+  };
+
   const removeHistory = (id: string) => {
-    chatHistoryCache.delete(id);
+    reportSaved(store.delete(id));
     if (activeChatIdRef.current === id) {
       activeChatIdRef.current = undefined;
     }
-    setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    const remaining = store.getSummaries();
+    setHistory(remaining);
 
-    return chatHistoryCache.size();
+    return remaining.length;
   };
 
   const updateHistory = (
@@ -123,12 +135,14 @@ export function useHistory(id: string, provider: ChatProviderData) {
       updatedAt: new Date().toISOString(),
     });
 
-    chatHistoryCache.set(data.id, mergedData);
+    reportSaved(store.set(mergedData));
     if (select) {
       activeChatIdRef.current = mergedData.id;
       setChat({ ...mergedData });
+    } else {
+      store.notifyPages(mergedData);
     }
-    setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    setHistory(store.getSummaries());
   };
 
   // Builds the next state from the stored record: this render's `chat` can miss
@@ -141,7 +155,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
       return;
     }
 
-    const storedChat = getChatById(chat.id);
+    const storedChat = store.get(chat.id);
     const isActiveChat = activeChatIdRef.current === chat.id;
     // Removed from the history, or left before it was ever stored.
     if (!storedChat && !isActiveChat) return;
@@ -235,19 +249,20 @@ export function useHistory(id: string, provider: ChatProviderData) {
         message.role === 'assistant' &&
         latestChat.label === DEFAULT_CHAT_LABEL
       ) {
-        const textContent = messages
+        const title = messages
           .filter((item) => item.role === 'user')
           .map((item) =>
-            (item.parts ?? [])
-              .filter((part) => part.type === 'text')
-              .map((part) => part.text)
-              .join('')
-              .trim(),
+            getFirstLine(
+              (item.parts ?? [])
+                .filter((part) => part.type === 'text')
+                .map((part) => part.text)
+                .join(''),
+            ),
           )
           .find(Boolean);
 
-        if (textContent) {
-          label = textContent;
+        if (title) {
+          label = title;
         }
       }
 
@@ -264,17 +279,58 @@ export function useHistory(id: string, provider: ChatProviderData) {
     }));
   };
 
+  // A reply can be saved through a page that was left while it streamed, and
+  // another tab can change the chat, so the page listens for such changes.
+  useEffect(
+    () =>
+      store.openPage({
+        getActiveChatId: () => activeChatIdRef.current,
+        onChange: (savedChat) => {
+          if (savedChat && activeChatIdRef.current === savedChat.id) {
+            setChat(savedChat);
+          }
+          setHistory(store.getSummaries());
+        },
+      }),
+    [store],
+  );
+
   useEffect(() => {
+    const loadError = store.getLoadError();
+    if (loadError) logger.error('Stored chats could not be read', loadError);
+
     // Create a new chat history if it doesn't exist
-    const cachedChat = getChatById(id);
+    const cachedChat = store.get(id);
     const chat = cachedChat ? cachedChat : createChat({ provider });
 
     activeChatIdRef.current = chat.id;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy id-change re-init kept as-is
     setChat(chat);
-    setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    setHistory(store.getSummaries());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Only a new chat that is not stored yet takes a changed default deployment.
+  const applyDefaultProvider = useEffectEvent(() => {
+    startTransition(() =>
+      setChat((shownChat) => {
+        if (
+          !shownChat ||
+          store.get(shownChat.id) ||
+          shownChat.chats[0]?.provider.deploymentId === provider.deploymentId
+        ) {
+          return shownChat;
+        }
+        return {
+          ...shownChat,
+          chats: shownChat.chats.map((item) => ({ ...item, provider })),
+        };
+      }),
+    );
+  });
+  useEffect(() => {
+    applyDefaultProvider();
+  }, [provider.deploymentId]);
 
   return {
     chat,
@@ -287,10 +343,6 @@ export function useHistory(id: string, provider: ChatProviderData) {
     removeHistory,
     renameChat,
   };
-}
-
-export function getChatById(id: string) {
-  return chatHistoryCache.get(id);
 }
 
 function createChatData({ provider }: { provider: ChatProviderData }) {
@@ -321,8 +373,4 @@ function createChat({
   };
 
   return newChats;
-}
-
-function sortHistoryByUpdatedAt(a: ChatHistoryData, b: ChatHistoryData) {
-  return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
 }

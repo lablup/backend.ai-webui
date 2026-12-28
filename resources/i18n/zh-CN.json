@@ -437,6 +437,7 @@
     "Yes": "是的"
   },
   "chatui": {
+    "AttachmentNotStored": "由于浏览器存储限制，附件未被保存",
     "Attachments": "附件",
     "CannotFindModel": "未找到 LLM 模型。验证基本路径和令牌与 OpenAI 的兼容性，然后按 \"刷新机型信息\"",
     "ChatTitle": "聊天标题",
@@ -447,6 +448,9 @@
     "Deployment": "部署",
     "DeploymentModels": "{{name}}的模型",
     "History": "历史",
+    "HistoryAttachmentsNotStored": "聊天记录的浏览器存储空间已满。部分附件不会保存到聊天记录中。",
+    "HistoryCannotBeStored": "此浏览器无法保存聊天记录。此聊天的最近更改将在重新加载后丢失。",
+    "HistoryOldestChatsRemoved": "聊天记录的浏览器存储空间已满。最早的聊天已被删除。",
     "NewChat": "新聊天",
     "NoDesiredReplicas": "该部署的目标副本数为 0，因此无法响应。请将目标副本数设置为 1 或更多以使用它。",
     "SelectAgent": "选择代理",
@@ -532,7 +536,8 @@
     "RevealSessionId": "显示会话 ID",
     "SessionIdMasked": "已隐藏 - {{masked}}",
     "Title": "登录 Backend.AI WebUI Agent CLI",
-    "VerificationCode": "验证码"
+    "VerificationCode": "验证码",
+    "VerificationCodeUnavailable": "浏览器仅在 HTTPS 或 localhost 上计算验证码，因此无法从此页面移交会话。请通过 HTTPS 打开 WebUI 并重新开始登录（bai-agent login --endpoint … --webui https://…），或按下方说明将会话 ID 粘贴到 CLI。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "客户端 IP 掩码",
@@ -1013,6 +1018,7 @@
     "User": "用户",
     "explorer": {
       "Actions": "行动",
+      "CouldNotCheckPermission": "无法确认您的权限。请稍后重试。",
       "EditFile": "编辑文件",
       "EditFileUnsavedChangesDescription": "如果您不保存，您的更改将会丢失。",
       "EditFileUnsavedChangesTitle": "您要保存对 {{fileName}} 所做的更改吗？",
@@ -1038,6 +1044,7 @@
       "CannotDeletePipelineFolder": "您无法删除管道文件夹。",
       "CannotDeployFromAdminMenu": "部署需要在项目的数据页面中创建；管理员菜单不支持此操作。",
       "CannotRestorePipelineFolder": "您无法还原管道文件夹。",
+      "CheckingCreatePermission": "正在检查您是否可以在此项目中创建文件夹…",
       "Cloneable": "可克隆",
       "ConfirmCreateFolderVisibleToMembers": "创建的文件夹将对此项目（{{projectName}}）的其他成员可见。确定要在此项目中创建吗？",
       "Control": "控制",
@@ -1055,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "电子邮件邀请将使用文件夹的共享挂载权限（{{permission}}）。用户接受后可以更改。",
       "ErrorMessage": "错误信息",
       "ExcludedFolders": "以下没有删除权限的文件夹将被排除在外。",
+      "FailedToCheckCreatePermission": "无法检查您是否可以在此项目中创建文件夹。再次点击“{{createLabel}}”即可重新检查。",
       "FailedToDeleteFolders": "无法删除文件夹：{{folderNames}}",
       "FileRenamed": "文件重命名",
       "FolderCreated": "文件夹已创建",
@@ -2011,6 +2019,7 @@
     "PleaseInputLoginInfo": "请输入用户名和密码进行登录。",
     "PleaseInputOTPCode": "请输入您的2FA代码以进行登录。",
     "PleaseWait": "请等待登录。",
+    "ReloadToContinue": "您已登录。请重新加载页面以继续。",
     "SecretKey": "密钥",
     "SendChangePasswordEmail": "发送修改密码邮件",
     "ServerMaintenance": "服务器当前正在维护中。请稍后再试。",

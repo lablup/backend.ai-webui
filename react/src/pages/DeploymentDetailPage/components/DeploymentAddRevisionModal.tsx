@@ -812,7 +812,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         }
       `,
       {},
-      { fetchPolicy: 'store-or-network' },
+      { fetchPolicy: 'network-only' },
     )
       .toPromise()
       .then((result) => {

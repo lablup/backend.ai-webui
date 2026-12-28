@@ -2,19 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useBaiSignedRequestWithPromise } from '../helper';
+import { useLoginSessionExpiration } from '../hooks/useLoginSessionExpiration';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import {
-  BAIFlex,
-  BAIIntervalView,
-  useBAIBreakpoint,
-  useUpdatableState,
-  useSuspenseTanQuery,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIIntervalView, useBAIBreakpoint } from 'backend.ai-ui';
 import { default as dayjs } from 'dayjs';
-import { atom, useAtom } from 'jotai';
 import { Clock, Repeat2Icon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,49 +18,30 @@ interface LoginSessionExtendButtonProps {
   isCompact?: boolean;
 }
 
-export const isLoginSessionExpiredState = atom(false);
-
 const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
   isCompact,
   ...props
 }) => {
   const { t } = useTranslation();
-  const baiRequestWithPromise = useBaiSignedRequestWithPromise();
-  const [fetchKey, updateFetchKey] = useUpdatableState('first');
+  const { expiresAt, isExpired, isExtending, extend } =
+    useLoginSessionExpiration();
 
   // ADR 0020 R3: `useBAIBreakpoint()`, not Astryx `useMediaQuery` (which
   // reports `false` on first render).
   const gridBreakpoint = useBAIBreakpoint();
 
-  const [isLoginSessionExpired, setIsLoginSessionExpired] = useAtom(
-    isLoginSessionExpiredState,
-  );
-
-  const { data } = useSuspenseTanQuery<{
-    expires: string;
-  }>({
-    queryKey: ['TimeContainerExpires', fetchKey],
-    queryFn: () => {
-      return baiRequestWithPromise({
-        method: 'POST',
-        url: `/server/extend-login-session`,
-      });
-    },
-    staleTime: 1000,
-  });
-
-  if (isLoginSessionExpired) {
+  if (isExpired) {
     const error = new Error('Login session expired');
     error.name = 'AuthorizationError';
     throw error;
   }
+  // The server cannot extend a session, so there is nothing to show.
+  if (expiresAt === null) return null;
 
   const getRemainingText = () => {
-    const diff = dayjs(data?.expires).diff(dayjs(), 'seconds');
+    const diff = dayjs(expiresAt).diff(dayjs(), 'seconds');
     const duration = dayjs.duration(Math.max(0, diff), 'seconds');
     const days = Math.floor(duration.asDays());
-    const isExpired = duration.asMilliseconds() <= 0;
-    setIsLoginSessionExpired(isExpired);
     return gridBreakpoint.xl
       ? `${days ? `${days} d ` : ''}${duration.format('HH:mm:ss')}`
       : days
@@ -79,7 +53,8 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
     return (
       <BAIIntervalView
         callback={getRemainingText}
-        delay={isLoginSessionExpired ? null : 100}
+        triggerKey={String(expiresAt)}
+        delay={100}
         render={(text) => (
           <Button
             data-testid={props['data-testid']}
@@ -88,8 +63,8 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
             icon={<Repeat2Icon size="1em" />}
             label={t('general.ExtendLoginSession')}
             tooltip={t('general.ExtendLoginSession')}
-            isDisabled={isLoginSessionExpired}
-            clickAction={() => updateFetchKey()}
+            isLoading={isExtending}
+            onClick={extend}
           >
             {text}
           </Button>
@@ -102,7 +77,8 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
     <BAIFlex direction="row" gap="xs">
       <BAIIntervalView
         callback={getRemainingText}
-        delay={isLoginSessionExpired ? null : 100}
+        triggerKey={String(expiresAt)}
+        delay={100}
         render={(text) => {
           return (
             <Tooltip content={t('general.RemainingLoginSessionTime')}>
@@ -126,9 +102,9 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
         variant="primary"
         tooltip={t('general.ExtendLoginSession')}
         label={t('general.ExtendLoginSession')}
-        clickAction={() => updateFetchKey()}
+        isLoading={isExtending}
+        onClick={extend}
         icon={<Repeat2Icon size="1em" />}
-        isDisabled={isLoginSessionExpired}
       />
     </BAIFlex>
   );

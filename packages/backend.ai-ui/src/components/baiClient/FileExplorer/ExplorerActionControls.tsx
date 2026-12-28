@@ -46,6 +46,8 @@ interface ExplorerActionControlsProps {
   // Gates the upload entry points. "Create File" also needs it: it writes
   // through the upload API.
   enableUpload?: boolean;
+  /** Shown on the actions that are off instead of the default text. */
+  disabledReason?: string;
   // 'directoryPicker' keeps only the directory-relevant actions (create
   // folder); file creation and upload entry points are hidden entirely
   // instead of rendered disabled.
@@ -67,6 +69,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   enableDelete = false,
   enableCreate = false,
   enableUpload = false,
+  disabledReason,
   mode = 'explorer',
   onFolderCreated,
   extra,
@@ -81,20 +84,11 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   const { targetVFolderId, targetVFolderName, currentPath } =
     use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
-  // QA-FINDINGS Q-28: the upload menu is driven by `set`, not `toggle`.
-  // `useToggle`'s `toggle` takes no argument — it flips whatever the current
-  // state is and ignores the boolean `onOpenChange` hands it. Astryx's
-  // `DropdownMenu` fires `onOpenChange` TWICE for one pointer transition (once
-  // from the trigger's own click handler, once from the popover lifecycle), so
-  // an argument-blind toggle flips twice and lands back where it started —
-  // and because each flip re-renders `isMenuOpen`, the lifecycle fires again
-  // and the menu oscillates open/closed indefinitely. `set(value)` is
-  // idempotent, so a duplicate notification with the same value is a no-op.
-  // (The keyboard path was never affected: it calls `popover.show()` directly
-  // and notifies once, which is why Enter always worked.)
+  // `set`, not `toggle`: the menu reports one change twice (Q-28), and a create
+  // dialog reports its close again when a save ends after Cancel (#11799).
   const [openUploadDropdown, { set: setUploadDropdownOpen }] = useToggle(false);
-  const [openCreateModal, { toggle: toggleCreateModal }] = useToggle(false);
-  const [openCreateFileModal, { toggle: toggleCreateFileModal }] =
+  const [openCreateModal, { set: setCreateModalOpen }] = useToggle(false);
+  const [openCreateFileModal, { set: setCreateFileModalOpen }] =
     useToggle(false);
   const [openDeleteModal, { toggle: toggleDeleteModal }] = useToggle(false);
   const lastFileListRef = useRef<Array<RcFile>>([]);
@@ -163,7 +157,9 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               onClearSelection={onClearSelection}
             />
             <Tooltip
-              content={t('general.button.Delete')}
+              content={
+                (!enableDelete && disabledReason) || t('general.button.Delete')
+              }
               placement="above"
               alignment="start"
             >
@@ -186,7 +182,10 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               />
             </Tooltip>
             <Tooltip
-              content={t('comp:FileExplorer.DownloadSelected')}
+              content={
+                (!enableDownload && disabledReason) ||
+                t('comp:FileExplorer.DownloadSelected')
+              }
               placement="above"
               alignment="start"
             >
@@ -218,26 +217,40 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             </Tooltip>
           </>
         )}
-        <Tooltip content={t('comp:FileExplorer.CreateFolder')} isEnabled={!lg}>
+        <Tooltip
+          content={
+            (!enableCreate && disabledReason) ||
+            t('comp:FileExplorer.CreateFolder')
+          }
+          isEnabled={!lg || (!enableCreate && !!disabledReason)}
+        >
           <BAIButton
             disabled={!enableCreate}
             aria-label={t('comp:FileExplorer.CreateFolder')}
             icon={<FolderPlus size="1em" />}
             onClick={() => {
-              toggleCreateModal();
+              setCreateModalOpen(true);
             }}
           >
             {lg ? t('comp:FileExplorer.CreateFolder') : undefined}
           </BAIButton>
         </Tooltip>
         {mode !== 'directoryPicker' && (
-          <Tooltip content={t('comp:FileExplorer.CreateFile')} isEnabled={!lg}>
+          <Tooltip
+            content={
+              (!(enableCreate && enableUpload) && disabledReason) ||
+              t('comp:FileExplorer.CreateFile')
+            }
+            isEnabled={
+              !lg || (!(enableCreate && enableUpload) && !!disabledReason)
+            }
+          >
             <BAIButton
               disabled={!enableCreate || !enableUpload}
               aria-label={t('comp:FileExplorer.CreateFile')}
               icon={<FilePlus size="1em" />}
               onClick={() => {
-                toggleCreateFileModal();
+                setCreateFileModalOpen(true);
               }}
             >
               {lg ? t('comp:FileExplorer.CreateFile') : undefined}
@@ -283,7 +296,6 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             />
             <DropdownMenu
               isMenuOpen={openUploadDropdown}
-              // Q-28: pass the value through; see the `useToggle` note above.
               onOpenChange={setUploadDropdownOpen}
               items={[
                 {
@@ -303,7 +315,8 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
                 isIconOnly: !lg,
                 isDisabled: !enableUpload,
                 tooltip: !enableUpload
-                  ? t('comp:FileExplorer.NoUploadPermissionForHost')
+                  ? (disabledReason ??
+                    t('comp:FileExplorer.NoUploadPermissionForHost'))
                   : t('general.button.Upload'),
               }}
               hasChevron={false}
@@ -332,7 +345,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
                 onFolderCreated?.(createdFolderName);
               }
             }
-            toggleCreateModal();
+            setCreateModalOpen(false);
           }}
         />
       </BAIUnmountAfterClose>
@@ -343,7 +356,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             if (success) {
               onRequestClose(true);
             }
-            toggleCreateFileModal();
+            setCreateFileModalOpen(false);
           }}
         />
       </BAIUnmountAfterClose>

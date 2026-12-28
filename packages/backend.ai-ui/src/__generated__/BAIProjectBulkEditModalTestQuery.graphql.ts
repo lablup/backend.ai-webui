@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ce51f7f43d94e9f55f4a7f2597582f9d>>
+ * @generated SignedSource<<204310b54e9b23dce31f3535f1fcecef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,8 +12,12 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIProjectBulkEditModalTestQuery$variables = Record<PropertyKey, never>;
 export type BAIProjectBulkEditModalTestQuery$data = {
-  readonly group_node: {
-    readonly " $fragmentSpreads": FragmentRefs<"BAIProjectBulkEditModalFragment">;
+  readonly group_nodes: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly " $fragmentSpreads": FragmentRefs<"BAIProjectBulkEditModalFragment">;
+      } | null | undefined;
+    } | null | undefined>;
   } | null | undefined;
 };
 export type BAIProjectBulkEditModalTestQuery = {
@@ -25,8 +29,8 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "id",
-    "value": "global-1"
+    "name": "first",
+    "value": 2
   }
 ];
 return {
@@ -39,18 +43,40 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "GroupNode",
+        "concreteType": "GroupConnection",
         "kind": "LinkedField",
-        "name": "group_node",
+        "name": "group_nodes",
         "plural": false,
         "selections": [
           {
+            "alias": null,
             "args": null,
-            "kind": "FragmentSpread",
-            "name": "BAIProjectBulkEditModalFragment"
+            "concreteType": "GroupEdge",
+            "kind": "LinkedField",
+            "name": "edges",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "GroupNode",
+                "kind": "LinkedField",
+                "name": "node",
+                "plural": false,
+                "selections": [
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIProjectBulkEditModalFragment"
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
           }
         ],
-        "storageKey": "group_node(id:\"global-1\")"
+        "storageKey": "group_nodes(first:2)"
       }
     ],
     "type": "Query",
@@ -65,61 +91,95 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "GroupNode",
+        "concreteType": "GroupConnection",
         "kind": "LinkedField",
-        "name": "group_node",
+        "name": "group_nodes",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "row_id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
+            "concreteType": "GroupEdge",
+            "kind": "LinkedField",
+            "name": "edges",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "GroupNode",
+                "kind": "LinkedField",
+                "name": "node",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "id",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "name",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "row_id",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
-        "storageKey": "group_node(id:\"global-1\")"
+        "storageKey": "group_nodes(first:2)"
       }
     ]
   },
   "params": {
-    "cacheID": "9184ca1915ca46169bbbf566099fbb5d",
+    "cacheID": "d41ab250238195152dac4f7d68aa0e7d",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "group_node": {
+        "group_nodes": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "GroupConnection"
+        },
+        "group_nodes.edges": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "GroupEdge"
+        },
+        "group_nodes.edges.node": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "GroupNode"
         },
-        "group_node.id": {
+        "group_nodes.edges.node.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
         },
-        "group_node.name": {
+        "group_nodes.edges.node.name": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "String"
         },
-        "group_node.row_id": {
+        "group_nodes.edges.node.row_id": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
@@ -129,11 +189,11 @@ return {
     },
     "name": "BAIProjectBulkEditModalTestQuery",
     "operationKind": "query",
-    "text": "query BAIProjectBulkEditModalTestQuery {\n  group_node(id: \"global-1\") {\n    ...BAIProjectBulkEditModalFragment\n    id\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on GroupNode {\n  name\n  row_id\n}\n"
+    "text": "query BAIProjectBulkEditModalTestQuery {\n  group_nodes(first: 2) {\n    edges {\n      node {\n        ...BAIProjectBulkEditModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on GroupNode {\n  id\n  name\n  row_id\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8e4ea876681a8992021da9059238e27c";
+(node as any).hash = "927feb6d681d7b785ba6726cf8bb831e";
 
 export default node;
