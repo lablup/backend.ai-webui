@@ -4,11 +4,13 @@ navTitle: 付録
 
 # 付録
 
-Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。
+Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。
 
 <a id="backend-ai-feature-details"></a>
 
 ## Backend.AIの機能の詳細
+
+（エンタープライズ）と書かれた機能は、エンタープライズ版でだけ使えます。
 
 **アクセラレータサポート**
 
@@ -77,6 +79,5 @@ Backend.AIが対応しているものと、WebUI以外の部分についての�
 
 ## 参考資料
 
-- [Backend.AIのドキュメント](https://docs.backend.ai/en/latest/): サーバーのインストールと運用（英語）
 - [Python用クライアントSDK](https://client-py.docs.backend.ai/en/latest/): Pythonとコマンドラインからの利用（英語）
 - [WebUIのリリース](https://github.com/lablup/backend.ai-webui/releases): バージョンごとの変更点（英語）
