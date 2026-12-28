@@ -146,6 +146,7 @@ navTitle: แถบด้านบน
 - `ออกจากระบบ`: ออกจากระบบ WebUI
 
 <a id="downloads"></a>
+<a id="download-the-app"></a>
 
 ### ดาวน์โหลด
 

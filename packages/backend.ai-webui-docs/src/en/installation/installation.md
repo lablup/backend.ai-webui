@@ -25,7 +25,7 @@ In an older browser, a message appears instead of the WebUI. Update the browser.
 
 ## Install the desktop app
 
-1. Get the file. If you can log in with a browser, use [Downloads](#downloads) in the user menu. Otherwise take the latest version from the [release page](https://github.com/lablup/backend.ai-webui/releases).
+1. Get the file. If you can log in with a browser, use [Downloads](#download-the-app) in the user menu. Otherwise take the latest version from the [release page](https://github.com/lablup/backend.ai-webui/releases).
 2. If you use the release page, pick the file for your computer. Its name starts with `backend.ai-desktop`.
 
    | Operating system | Name contains | File type |
@@ -37,6 +37,6 @@ In an older browser, a message appears instead of the WebUI. Update the browser.
    Choose `arm64` for Apple silicon and other ARM processors, and `x64` for Intel and AMD.
 
 3. Open the `.dmg` or `.deb` file and install the app, or unpack the `.zip` file.
-4. Start **Backend.AI Desktop**, then [log in](#log-in).
+4. Start **Backend.AI Desktop**, then [log in](#log-in-to-the-webui).
 
 Your computer may warn that it does not know the developer. If the file came from one of the two places above, allow it in the security settings of your computer.

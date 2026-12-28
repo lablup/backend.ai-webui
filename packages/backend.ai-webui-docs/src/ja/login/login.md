@@ -7,6 +7,7 @@ navTitle: ログイン
 ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、[サインアップする](#sign-up)をご覧ください。
 
 <a id="log-in"></a>
+<a id="log-in-to-the-webui"></a>
 
 ## ログインする
 

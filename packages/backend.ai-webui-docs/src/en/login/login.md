@@ -7,6 +7,7 @@ navTitle: Login
 To log in you need the address of your WebUI and an account. If you have no account, see [Sign up](#sign-up).
 
 <a id="log-in"></a>
+<a id="log-in-to-the-webui"></a>
 
 ## Log in
 

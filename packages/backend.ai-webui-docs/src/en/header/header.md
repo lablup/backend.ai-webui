@@ -111,10 +111,11 @@ Click your name in the upper-right corner. The menu shows your name, your email 
 | **About Backend.AI** | Shows the versions of the WebUI and the server, and the license. |
 | **My Account** | [Changes your name, password, 2FA and keypairs](#my-account). |
 | **Preferences** | [Changes the settings of the WebUI and shows its logs](#user-settings). |
-| **Downloads** | [Downloads the desktop app or the command-line client](#downloads). Your administrator decides whether it appears. |
+| **Downloads** | [Downloads the desktop app or the command-line client](#download-the-app). Your administrator decides whether it appears. |
 | **Log Out** | Logs you out. |
 
 <a id="downloads"></a>
+<a id="download-the-app"></a>
 
 ### Downloads
 
