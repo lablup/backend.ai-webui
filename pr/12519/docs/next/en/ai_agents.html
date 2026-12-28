@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="AI Agents is an experimental feature that is off by default; you turn it on in your user settings." />
+  <meta name="description" content="Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/ai_agents.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="AI Agents" />
-  <meta property="og:description" content="AI Agents is an experimental feature that is off by default; you turn it on in your user settings." />
+  <meta property="og:description" content="Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/ai_agents.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="AI Agents" />
-  <meta name="twitter:description" content="AI Agents is an experimental feature that is off by default; you turn it on in your user settings." />
+  <meta name="twitter:description" content="Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI Agents","inLanguage":"en","description":"AI Agents is an experimental feature that is off by default; you turn it on in your user settings.","dateModified":"2026-12-28T15:45:45.000Z","url":"https://webui.docs.backend.ai/next/en/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI Agents","inLanguage":"en","description":"Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/en/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (832b01b)">v26.11.0-alpha.0 (832b01b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ae51eb4)">v26.11.0-alpha.0 (ae51eb4)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
     <section class="chapter" id="chapter-ai_agents">
 <p><a id="ai-agents"></a></p>
 <h1 data-bai-block="0" id="ai_agents-ai-agents">AI Agents<a class="hash-link" href="#ai_agents-ai-agents" aria-label="Direct link to AI Agents">#</a></h1>
-<p data-bai-block="1">AI Agents is an experimental feature that is off by default; you turn it on in your user settings. With it, you chat with a model that follows prepared instructions, for example as a code reviewer or a translator. The feature may change or be removed.</p>
+<p data-bai-block="1">Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator. AI Agents is an experimental feature: it is off until you turn it on in your user settings, and it may change or be removed.</p>
 <p data-bai-block="2">An agent is a system prompt with a name. It only answers in the chat and cannot use tools or work in your sessions.</p>
 <p><a id="turn-on-ai-agents"></a></p>
 <h2 data-bai-block="3" id="ai_agents-turn-on-ai-agents">Turn on AI Agents<a class="hash-link" href="#ai_agents-turn-on-ai-agents" aria-label="Direct link to Turn on AI Agents">#</a></h2>
@@ -175,11 +175,11 @@
 <p data-bai-block="11">In <strong>Chat</strong>, you can also change the agent at the top of the chat.</p>
 <p><a id="create-an-agent"></a></p>
 <h2 data-bai-block="12" id="ai_agents-create-an-agent">Create an agent<a class="hash-link" href="#ai_agents-create-an-agent" aria-label="Direct link to Create an agent">#</a></h2>
-<p data-bai-block="13">You can start from an agent that comes with the WebUI or from an empty form. To start from an existing one, open the menu on its card, click <strong>Edit</strong>, and then <strong>Save as Copy</strong>. After that, edit the copy.</p>
+<p data-bai-block="13">Your own agents and their API keys are saved only in this browser. In another browser, you do not see them.</p>
 <ol>
 <li data-bai-block="14">On <strong>AI Agents</strong>, click <strong>Add</strong>.</li>
 <li data-bai-block="15">Enter a <strong>Name</strong> and a <strong>System Prompt</strong>. The system prompt tells the model how to behave.</li>
-<li data-bai-block="16">In <strong>Connection Type</strong>, select where the model runs:<ul>
+<li data-bai-block="16">In <strong>Connection Type</strong>, select where the model runs. <strong>External Deployment</strong> is selected at first.<ul>
 <li data-bai-block="17"><strong>Backend.AI Deployment</strong>: enter the name and the ID of the deployment, or leave both empty and choose the deployment in the chat.</li>
 <li data-bai-block="18"><strong>External Deployment</strong>: enter the <strong>Endpoint URL</strong> and, if it needs one, the <strong>API Key</strong>.</li>
 </ul>
@@ -187,15 +187,15 @@
 <li data-bai-block="19">If the agent should use a certain model, enter its <strong>Preferred Model ID</strong>.</li>
 <li data-bai-block="20">Click <strong>Create</strong>.</li>
 </ol>
-<div class="admonition admonition-warning">
-<div data-bai-block="21" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
-<div class="admonition-content">
-
-<p data-bai-block="22">Your own agents and their API keys are saved only in this browser. In another browser, you do not see them.</p>
-</div></div>
-
-
-<p data-bai-block="23">Agents that come with the WebUI cannot be changed. Your own are marked <strong>Custom</strong>; you can edit them, or delete them by typing their name.</p>
+<p data-bai-block="21">Your own agents are marked <strong>Custom</strong>. You can edit them, or delete them by typing their name.</p>
+<p><a id="copy-an-agent"></a></p>
+<h3 data-bai-block="22" id="ai_agents-start-from-an-agent-that-comes-with-the-webui">Start from an agent that comes with the WebUI<a class="hash-link" href="#ai_agents-start-from-an-agent-that-comes-with-the-webui" aria-label="Direct link to Start from an agent that comes with the WebUI">#</a></h3>
+<p data-bai-block="23">These agents cannot be changed, but you can change a copy.</p>
+<ol>
+<li data-bai-block="24">Open the menu on the agent&#39;s card and click <strong>Edit</strong>.</li>
+<li data-bai-block="25">Click <strong>Save as Copy</strong>.</li>
+<li data-bai-block="26">Open the menu on the card of the copy, click <strong>Edit</strong>, and change what you want.</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -222,6 +222,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ai_agents-turn-on-ai-agents" data-toc-target="ai_agents-turn-on-ai-agents">Turn on AI Agents</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ai_agents-chat-with-an-agent" data-toc-target="ai_agents-chat-with-an-agent">Chat with an agent</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ai_agents-create-an-agent" data-toc-target="ai_agents-create-an-agent">Create an agent</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ai_agents-start-from-an-agent-that-comes-with-the-webui" data-toc-target="ai_agents-start-from-an-agent-that-comes-with-the-webui">Start from an agent that comes with the WebUI</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

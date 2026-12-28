@@ -6,7 +6,7 @@ navTitle: AI Agents
 
 # AI Agents
 
-AI Agents is an experimental feature that is off by default; you turn it on in your user settings. With it, you chat with a model that follows prepared instructions, for example as a code reviewer or a translator. The feature may change or be removed.
+Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator. AI Agents is an experimental feature: it is off until you turn it on in your user settings, and it may change or be removed.
 
 An agent is a system prompt with a name. It only answers in the chat and cannot use tools or work in your sessions.
 
@@ -33,18 +33,24 @@ In **Chat**, you can also change the agent at the top of the chat.
 
 ## Create an agent
 
-You can start from an agent that comes with the WebUI or from an empty form. To start from an existing one, open the menu on its card, click **Edit**, and then **Save as Copy**. After that, edit the copy.
+Your own agents and their API keys are saved only in this browser. In another browser, you do not see them.
 
 1. On **AI Agents**, click **Add**.
 2. Enter a **Name** and a **System Prompt**. The system prompt tells the model how to behave.
-3. In **Connection Type**, select where the model runs:
+3. In **Connection Type**, select where the model runs. **External Deployment** is selected at first.
    - **Backend.AI Deployment**: enter the name and the ID of the deployment, or leave both empty and choose the deployment in the chat.
    - **External Deployment**: enter the **Endpoint URL** and, if it needs one, the **API Key**.
 4. If the agent should use a certain model, enter its **Preferred Model ID**.
 5. Click **Create**.
 
-:::warning
-Your own agents and their API keys are saved only in this browser. In another browser, you do not see them.
-:::
+Your own agents are marked **Custom**. You can edit them, or delete them by typing their name.
 
-Agents that come with the WebUI cannot be changed. Your own are marked **Custom**; you can edit them, or delete them by typing their name.
+<a id="copy-an-agent"></a>
+
+### Start from an agent that comes with the WebUI
+
+These agents cannot be changed, but you can change a copy.
+
+1. Open the menu on the agent's card and click **Edit**.
+2. Click **Save as Copy**.
+3. Open the menu on the card of the copy, click **Edit**, and change what you want.

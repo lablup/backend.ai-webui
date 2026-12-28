@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Branding" />
   <meta name="twitter:description" content="Give the WebUI the colors, logos and font of your organization. The theme applies to every user of your domain. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"Give the WebUI the colors, logos and font of your organization. The theme applies to every user of your domain. Only superadmins can open this page.","dateModified":"2026-12-28T15:45:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"Give the WebUI the colors, logos and font of your organization. The theme applies to every user of your domain. Only superadmins can open this page.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_branding.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_branding.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_branding.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (832b01b)">v26.11.0-alpha.0 (832b01b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ae51eb4)">v26.11.0-alpha.0 (ae51eb4)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,23 +189,23 @@
 </p>
 <p><a id="change-the-theme"></a></p>
 <h2 data-bai-block="3" id="admin_branding-change-the-theme">Change the theme<a class="hash-link" href="#admin_branding-change-the-theme" aria-label="Direct link to Change the theme">#</a></h2>
+<p data-bai-block="4">Before a larger change, keep a copy of the theme: click <strong>JSON Config</strong>, then <strong>Export JSON</strong>.</p>
 <ol>
-<li data-bai-block="4">Change the <a href="#branding-settings">settings</a> you want. The changes are a draft that only you see.</li>
-<li data-bai-block="5">Click <strong>Preview</strong>. A new window opens the WebUI with your draft.</li>
-<li data-bai-block="6">In the first window, click <strong>Apply</strong> and confirm. The theme is saved for the domain, and the page reloads.</li>
+<li data-bai-block="5">Change the <a href="#branding-settings">settings</a> you want. The changes are a draft that only you see.</li>
+<li data-bai-block="6">Click <strong>Preview</strong>. A new tab opens the WebUI with your draft.</li>
+<li data-bai-block="7">In the first tab, click <strong>Apply</strong> and confirm. The theme is saved for the domain, and the page reloads.</li>
 </ol>
-<p data-bai-block="7">If you leave the page before you apply, a dialog asks whether to discard the draft.</p>
-<p data-bai-block="8">To undo a change in the draft, use the reset button of the setting, or <strong>Reset</strong> for all settings. Both go back to the theme that is applied now, not to the original Backend.AI theme.</p>
+<p data-bai-block="8">If you leave the page before you apply, a dialog asks whether to discard the draft.</p>
+<p data-bai-block="9">To undo a change in the draft, use the reset button of the setting, or <strong>Reset</strong> for all settings. Both go back to the theme that is applied now, not to the original Backend.AI theme.</p>
 <p><a id="theme-json"></a></p>
-<h2 data-bai-block="9" id="admin_branding-copy-a-theme-as-a-file">Copy a theme as a file<a class="hash-link" href="#admin_branding-copy-a-theme-as-a-file" aria-label="Direct link to Copy a theme as a file">#</a></h2>
-<p data-bai-block="10">With a JSON file, you can keep a copy of a theme or use it in another domain.</p>
+<h2 data-bai-block="10" id="admin_branding-load-a-theme-from-a-file">Load a theme from a file<a class="hash-link" href="#admin_branding-load-a-theme-from-a-file" aria-label="Direct link to Load a theme from a file">#</a></h2>
+<p data-bai-block="11">With an exported theme, you can go back to it later or use it in another domain.</p>
 <ol>
-<li data-bai-block="11">Click <strong>JSON Config</strong>.</li>
-<li data-bai-block="12">To save the current theme, click <strong>Export JSON</strong>. To load a file, click <strong>Import JSON</strong>.</li>
-<li data-bai-block="13">After an import, click <strong>OK</strong>. The theme becomes your draft.</li>
-<li data-bai-block="14">Click <strong>Apply</strong> on the page to save it for the domain.</li>
+<li data-bai-block="12">Click <strong>JSON Config</strong>.</li>
+<li data-bai-block="13">Click <strong>Import JSON</strong> and select the file.</li>
+<li data-bai-block="14">Click <strong>OK</strong>. The theme becomes your draft.</li>
+<li data-bai-block="15">Click <strong>Apply</strong> on the page to save it for the domain.</li>
 </ol>
-<p data-bai-block="15">Before a larger change, export the theme, so that you can go back to it.</p>
 <p><a id="branding-settings"></a></p>
 <h2 data-bai-block="16" id="admin_branding-settings">Settings<a class="hash-link" href="#admin_branding-settings" aria-label="Direct link to Settings">#</a></h2>
 <p data-bai-block="17">Colors and logos have separate values for light mode and dark mode.</p>
@@ -229,46 +229,61 @@
 </tr>
 <tr data-bai-block="21">
 <td></td>
-<td><strong>Link Color</strong>, <strong>Info Color</strong>, <strong>Error Color</strong>, <strong>Success Color</strong></td>
-<td>Links, notes, errors and dangerous actions, success messages</td>
+<td><strong>Link Color</strong></td>
+<td>Links</td>
 </tr>
 <tr data-bai-block="22">
+<td></td>
+<td><strong>Info Color</strong></td>
+<td>Notes</td>
+</tr>
+<tr data-bai-block="23">
+<td></td>
+<td><strong>Error Color</strong></td>
+<td>Errors and dangerous actions</td>
+</tr>
+<tr data-bai-block="24">
+<td></td>
+<td><strong>Success Color</strong></td>
+<td>Success messages</td>
+</tr>
+<tr data-bai-block="25">
 <td><strong>Logo CI</strong></td>
 <td><strong>Logo Size</strong></td>
 <td>The logo in the sidebar. 180 × 30 pixels is recommended, 180 × 60 is the maximum.</td>
 </tr>
-<tr data-bai-block="23">
+<tr data-bai-block="26">
 <td></td>
 <td><strong>Light Mode Logo</strong>, <strong>Dark Mode Logo</strong></td>
 <td>The logo in the sidebar</td>
 </tr>
-<tr data-bai-block="24">
+<tr data-bai-block="27">
 <td></td>
 <td><strong>Collapsed Sider Logo Size</strong></td>
 <td>The logo in the collapsed sidebar. 35 × 35 pixels is recommended, 74 × 60 is the maximum.</td>
 </tr>
-<tr data-bai-block="25">
+<tr data-bai-block="28">
 <td></td>
 <td><strong>Collapsed Sider Logo (light mode)</strong>, <strong>Collapsed Sider Logo (dark mode)</strong></td>
 <td>The logo in the collapsed sidebar</td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="29">
 <td><strong>Detail Logo CI</strong></td>
 <td><strong>Login Logo Size</strong>, <strong>Login Logo (light mode)</strong>, <strong>Login Logo (dark mode)</strong></td>
 <td>The logo on the sign-in page</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="30">
 <td></td>
 <td><strong>About Backend.AI Modal Logo Size</strong>, <strong>About Backend.AI Modal Logo (light mode)</strong>, <strong>About Backend.AI Modal Logo (dark mode)</strong></td>
 <td>The logo in the <strong>About Backend.AI</strong> dialog</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="31">
 <td><strong>Font</strong></td>
 <td><strong>Font Family</strong></td>
 <td>The font of the WebUI. Users see it only if it is installed on their computer.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="29">For a logo, enter the path or address of an image, or click <strong>Create path from image</strong> and select a file of up to 2 MB. An empty logo under <strong>Detail Logo CI</strong> uses the logo from <strong>Logo CI</strong>.</p>
+<p data-bai-block="32">For a logo, enter the path or address of an image, or click <strong>Create path from image</strong> and select a file of up to 2 MB. If a logo under <strong>Detail Logo CI</strong> is empty, the sidebar logo of the other mode is used: <strong>Dark Mode Logo</strong> in light mode, and <strong>Light Mode Logo</strong> in dark mode.</p>
 
 </section>
     <div class="page-footer">
@@ -293,7 +308,7 @@
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-change-the-theme" data-toc-target="admin_branding-change-the-theme">Change the theme</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-copy-a-theme-as-a-file" data-toc-target="admin_branding-copy-a-theme-as-a-file">Copy a theme as a file</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-load-a-theme-from-a-file" data-toc-target="admin_branding-load-a-theme-from-a-file">Load a theme from a file</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-settings" data-toc-target="admin_branding-settings">Settings</a></li>
   </ul>
   <div class="doc-toc__divider"></div>

@@ -62,4 +62,4 @@ Backend.AI stores the IP addresses of clients in the login history and in the au
 
 ![](images/admin_client_ip_masking_policy_list.webp)
 
-To change a policy, click **Edit** in its row; the target stays the same. To remove it, click **Delete** and confirm. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.
+To change a policy, click **Edit** in its row; the target stays the same. To remove it, click **Delete** and type the name of the target. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.

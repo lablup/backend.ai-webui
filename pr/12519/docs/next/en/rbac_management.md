@@ -37,14 +37,10 @@ The column **Source** on the **Roles** tab shows where a role comes from.
 
 A new role has no permissions and no users. You add both after you have created it.
 
-:::warning
-You cannot change the scope later. For another scope, create another role.
-:::
-
 1. On the **Roles** tab, click **Create Role**.
 2. Enter a **Role Name** that no other role has, and a **Description** if you like.
 3. To give the role to everyone who joins its scope from now on, select **Enable** under **Auto Assign**.
-4. In **Scope Type**, select domain, project or user.
+4. In **Scope Type**, select domain, project or user. You cannot change the scope later; for another scope, create another role.
 5. In **Target**, select the project or the user. For a domain, this field is missing, and the role belongs to the current domain.
 6. Click **OK**.
 

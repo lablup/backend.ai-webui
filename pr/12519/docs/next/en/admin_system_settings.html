@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to sign in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to sign in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T15:48:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to sign in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (832b01b)">v26.11.0-alpha.0 (832b01b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ae51eb4)">v26.11.0-alpha.0 (ae51eb4)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,26 +192,26 @@
 <h2 data-bai-block="4" id="admin_system_settings-change-a-setting">Change a setting<a class="hash-link" href="#admin_system_settings-change-a-setting" aria-label="Direct link to Change a setting">#</a></h2>
 <ol>
 <li data-bai-block="5">On the <strong>System Settings</strong> tab, find the setting. The search box looks in names and descriptions.</li>
-<li data-bai-block="6">Change the value. A switch or a selection is saved at once. A number or a text is saved when you press Enter or leave the field.</li>
+<li data-bai-block="6">Change the value. A switch or a selection is saved at once. A number or a text is saved when you press <code>Enter</code> or leave the field.</li>
 </ol>
 <p data-bai-block="7">You see the change right away. Other users of the domain get it the next time they load the page. Plugins are loaded only at that moment, for you too.</p>
 <p data-bai-block="8">If a value cannot be saved, it goes back to the previous one and a message appears.</p>
 <p data-bai-block="9">In an installation with several domains, everything that shows before sign-in follows one domain: the one named by <code>general.apiDomainName</code> in <code>config.toml</code>. This covers the <strong>Sign-in</strong> and <strong>Plugins</strong> groups and the two settings for the user manual.</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-reset-settings">Reset settings<a class="hash-link" href="#admin_system_settings-reset-settings" aria-label="Direct link to Reset settings">#</a></h2>
-<ul>
-<li data-bai-block="11">To reset one setting, click the reset button in its row.</li>
-<li data-bai-block="12">To see what differs from the defaults, select <strong>Display Only Changes</strong>.</li>
-<li data-bai-block="13">To reset everything, click <strong>Reset</strong>, type the confirmation text, and confirm.</li>
-</ul>
 <div class="admonition admonition-warning">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="15"><strong>Reset</strong> deletes every value saved for the domain. To be able to go back, export the settings first. The system announcement is kept.</p>
+<p data-bai-block="12"><strong>Reset</strong> deletes every value saved for the domain. To be able to go back, export the settings first. The system announcement is kept.</p>
 </div></div>
 
 
+<ul>
+<li data-bai-block="13">To reset one setting, click the reset button in its row.</li>
+<li data-bai-block="14">To see what differs from the defaults, select <strong>Display Only Changes</strong>.</li>
+<li data-bai-block="15">To reset everything, click <strong>Reset</strong>, type the confirmation text, and confirm.</li>
+</ul>
 <p><a id="system-settings-json"></a></p>
 <h2 data-bai-block="16" id="admin_system_settings-export-or-import-settings">Export or import settings<a class="hash-link" href="#admin_system_settings-export-or-import-settings" aria-label="Direct link to Export or import settings">#</a></h2>
 <ol>
@@ -752,91 +752,83 @@
 <li data-bai-block="144">In <strong>Discovery URL (well-known)</strong>, enter the address of your provider. Without it, fill in the issuer and the endpoints below.</li>
 <li data-bai-block="145">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
 <li data-bai-block="146">In <strong>WebUI Address</strong>, enter the address users return to after they sign in.</li>
-<li data-bai-block="147">If users may return to other hosts too, list them in <strong>Allowed Redirect Hosts</strong>. An empty field accepts any host.</li>
+<li data-bai-block="147">If users may return to other hosts too, list them in <strong>Allowed Redirect Hosts</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. An empty field accepts any host.</li>
 <li data-bai-block="148">Enter a <strong>Token Signing Secret</strong>.</li>
-<li data-bai-block="149">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts.</li>
+<li data-bai-block="149">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot sign in with OpenID Connect.</li>
 <li data-bai-block="150">Click <strong>Save</strong>.</li>
 <li data-bai-block="151">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>
 <li data-bai-block="152">On the <strong>System Settings</strong> tab, select <strong>OpenID</strong> in <strong>SSO sign-in</strong>. This shows the button on the sign-in page.</li>
 </ol>
-<div class="admonition admonition-warning">
-<div data-bai-block="153" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
-<div class="admonition-content">
-
-<p data-bai-block="154">A user who is in none of the mapped groups cannot sign in with OpenID Connect.</p>
-</div></div>
-
-
-<p><figure data-bai-block="155" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 54.6</figcaption></figure>
+<p><figure data-bai-block="153" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 54.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
-<h3 data-bai-block="156" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
-<p data-bai-block="157"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
-<p><figure data-bai-block="158" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 54.7</figcaption></figure>
+<h3 data-bai-block="154" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
+<p data-bai-block="155"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
+<p><figure data-bai-block="156" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 54.7</figcaption></figure>
 </p>
-<p data-bai-block="159">Backend.AI supports accelerators from these vendors:</p>
+<p data-bai-block="157">Backend.AI supports accelerators from these vendors:</p>
 <ul>
-<li data-bai-block="160"><strong>NVIDIA</strong><ul>
-<li data-bai-block="161">Spark (GB10)</li>
-<li data-bai-block="162">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
-<li data-bai-block="163">Hopper (H200, H100 NVL, etc.)</li>
-<li data-bai-block="164">Grace Superchip (GB300, GB200, GH200, etc.)</li>
-<li data-bai-block="165">Turing (Titan RTX, RTX 8000, T4)</li>
-<li data-bai-block="166">Ampere (A100, A40, A10, etc.)</li>
-<li data-bai-block="167">Ada Lovelace (L40S, L4)</li>
-<li data-bai-block="168">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
+<li data-bai-block="158"><strong>NVIDIA</strong><ul>
+<li data-bai-block="159">Spark (GB10)</li>
+<li data-bai-block="160">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
+<li data-bai-block="161">Hopper (H200, H100 NVL, etc.)</li>
+<li data-bai-block="162">Grace Superchip (GB300, GB200, GH200, etc.)</li>
+<li data-bai-block="163">Turing (Titan RTX, RTX 8000, T4)</li>
+<li data-bai-block="164">Ampere (A100, A40, A10, etc.)</li>
+<li data-bai-block="165">Ada Lovelace (L40S, L4)</li>
+<li data-bai-block="166">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
 </ul>
 </li>
-<li data-bai-block="169"><strong>Intel</strong><ul>
-<li data-bai-block="170">Gaudi 3</li>
-<li data-bai-block="171">Gaudi 2</li>
-<li data-bai-block="172">Gaudi 1</li>
-<li data-bai-block="173">Arc</li>
+<li data-bai-block="167"><strong>Intel</strong><ul>
+<li data-bai-block="168">Gaudi 3</li>
+<li data-bai-block="169">Gaudi 2</li>
+<li data-bai-block="170">Gaudi 1</li>
+<li data-bai-block="171">Arc</li>
 </ul>
 </li>
-<li data-bai-block="174"><strong>AMD</strong><ul>
-<li data-bai-block="175">Instinct MI Series (including MI300X)</li>
-<li data-bai-block="176">MI300A</li>
-<li data-bai-block="177">MI250</li>
+<li data-bai-block="172"><strong>AMD</strong><ul>
+<li data-bai-block="173">Instinct MI Series (including MI300X)</li>
+<li data-bai-block="174">MI300A</li>
+<li data-bai-block="175">MI250</li>
 </ul>
 </li>
-<li data-bai-block="178"><strong>Rebellions</strong><ul>
-<li data-bai-block="179">ATOM Max</li>
-<li data-bai-block="180">ATOM+</li>
-<li data-bai-block="181">REBEL</li>
+<li data-bai-block="176"><strong>Rebellions</strong><ul>
+<li data-bai-block="177">ATOM Max</li>
+<li data-bai-block="178">ATOM+</li>
+<li data-bai-block="179">REBEL</li>
 </ul>
 </li>
-<li data-bai-block="182"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="183">RNGD</li>
+<li data-bai-block="180"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="181">RNGD</li>
 </ul>
 </li>
-<li data-bai-block="184"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="185">Wormhole n150s</li>
-<li data-bai-block="186">Wormhole n300s</li>
+<li data-bai-block="182"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="183">Wormhole n150s</li>
+<li data-bai-block="184">Wormhole n300s</li>
 </ul>
 </li>
-<li data-bai-block="187"><strong>Google</strong><ul>
-<li data-bai-block="188">TPU v7 (Ironwood)</li>
-<li data-bai-block="189">Coral TPU v5p</li>
-<li data-bai-block="190">Coral TPU v5e</li>
-<li data-bai-block="191">TPU v4</li>
+<li data-bai-block="185"><strong>Google</strong><ul>
+<li data-bai-block="186">TPU v7 (Ironwood)</li>
+<li data-bai-block="187">Coral TPU v5p</li>
+<li data-bai-block="188">Coral TPU v5e</li>
+<li data-bai-block="189">TPU v4</li>
 </ul>
 </li>
-<li data-bai-block="192"><strong>Graphcore</strong><ul>
-<li data-bai-block="193">C600 IPU</li>
-<li data-bai-block="194">Bow IPU</li>
+<li data-bai-block="190"><strong>Graphcore</strong><ul>
+<li data-bai-block="191">C600 IPU</li>
+<li data-bai-block="192">Bow IPU</li>
 </ul>
 </li>
-<li data-bai-block="195"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193"><strong>HyperAccel</strong><ul>
+<li data-bai-block="194">LPU</li>
+</ul>
+</li>
+<li data-bai-block="195"><strong>Groq</strong><ul>
 <li data-bai-block="196">LPU</li>
 </ul>
 </li>
-<li data-bai-block="197"><strong>Groq</strong><ul>
-<li data-bai-block="198">LPU</li>
-</ul>
-</li>
-<li data-bai-block="199"><strong>Cerebras</strong><ul>
-<li data-bai-block="200">WSE-3</li>
+<li data-bai-block="197"><strong>Cerebras</strong><ul>
+<li data-bai-block="198">WSE-3</li>
 </ul>
 </li>
 </ul>

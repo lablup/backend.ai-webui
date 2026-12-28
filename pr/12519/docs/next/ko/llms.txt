@@ -46,12 +46,12 @@
 - [채팅](chat.md)
 - [AI 에이전트](ai_agents.md)
 
-## 관리
+## 관리자
 
 - [프로젝트 관리자 기능](project_admin.md)
 - [관리자 기능](admin_menu.md)
 
-## 관리: 운영
+## 관리자: 운영
 
 - [사용자](admin_users.md)
 - [자격증명](admin_credentials.md)
@@ -67,14 +67,14 @@
 - [스케줄러](admin_scheduler.md)
 - [자원 정책](admin_resource_policies.md)
 
-## 관리: 인프라
+## 관리자: 인프라
 
 - [에이전트와 자원 그룹](admin_resources.md)
 - [스토리지 호스트와 쿼터](admin_storage.md)
 - [관리](admin_maintenance.md)
 - [진단과 정보](admin_diagnostics.md)
 
-## 관리: 시스템
+## 관리자: 시스템
 
 - [RBAC 관리](rbac_management.md)
 - [브랜딩](admin_branding.md)
