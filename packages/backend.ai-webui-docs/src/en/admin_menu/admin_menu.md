@@ -56,9 +56,9 @@ Project admins do not use this console. They manage their project under [**Proje
 | Menu | Use it to |
 |---|---|
 | **RBAC Management** | [Define roles and give them to users](#rbac-management) |
-| **Branding** | [Change logos, colors, and names](#branding) |
-| **Information** | [See versions and connection details](#detailed-information) |
-| **System Settings** | [Change settings of the whole cluster](#system-settings) |
+| **Branding** | [Change colors, logos, and the font](#branding) |
+| **Information** | [See versions and the license](#detailed-information) |
+| **System Settings** | [Change settings for the users of your domain, and settings of the server](#system-settings) |
 
 Your organization can hide menus, or add its own through plugins.
 
@@ -70,6 +70,6 @@ Your organization can hide menus, or add its own through plugins.
 
 ![](../images/admin_dashboard.webp)
 
-**GPU Utilization by Node** draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a [Prometheus query preset](#prometheus-query-presets). If the card is empty because there is no such preset, click **Create Preset** on it. The dialog opens with a working query already filled in.
+**GPU Utilization by Node** draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a [Prometheus preset](#prometheus-query-presets). If the card is empty because there is no such preset, click **Create Preset** on it. The dialog opens with a working query already filled in.
 
 ![=775px](../images/admin_dashboard_gpu_utilization_card.webp)

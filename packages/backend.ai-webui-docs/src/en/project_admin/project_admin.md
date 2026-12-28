@@ -13,7 +13,7 @@ As a project admin, you can see the users of your project and manage its session
 
 ## Open the settings of your project
 
-1. In the header, open the project list. A shield marks the projects you are an admin of.
+1. In the top bar, open the project list. A shield marks the projects you are an admin of.
 2. Select one of these projects.
 3. In the sidebar, click **Project Settings**. The sidebar now shows the menus for this project.
 
@@ -69,7 +69,7 @@ The session name does not open the details here.
 
 ### Terminate sessions
 
-:::warning
+:::danger
 Terminating a session cannot be undone. Files outside mounted folders are lost, so tell the owner first.
 :::
 
@@ -85,7 +85,7 @@ Use **Force Terminate** in the dialog only when the status of a session has not 
 
 **Deployments** lists the deployments of the project, with the owner of each.
 
-- **Serving**, **Paused**, and **Terminated** switch between the lists. A paused deployment has no replicas.
+- **Serving**, **Paused**, and **Terminated** switch between the lists. A paused deployment has its number of replicas set to 0.
 - The filter searches by name, endpoint URL, and whether the deployment is public.
 - To see the details of a deployment, click its name. To see the settings it runs with, click the number in the **Revision** column.
 - To change a deployment, click **Edit Deployment** (pencil icon). [Deployments](#model-serving) explains the settings.
@@ -94,7 +94,7 @@ Use **Force Terminate** in the dialog only when the status of a session has not 
 
 ### Delete a deployment
 
-:::warning
+:::danger
 A deleted deployment cannot be restored, and its endpoint stops answering.
 :::
 

@@ -53,7 +53,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 
 | Field | What it does |
 |---|---|
-| **Startup Command** | Prepares the environment before the model server starts, for example `pip install vllm`. It runs in `/bin/bash`, so you can use `;`, `|`, and `&&` |
+| **Startup Command** | Prepares the environment before the model server starts, for example `pip install vllm`. It runs in `/bin/bash`, so you can join commands, for example with `&&` |
 | **Bootstrap Script** | A script that runs before startup |
 | **Environment Variables** | Names and values for the replicas |
 | **Model Definition** | When you turn it on, **Model Name** and **Model Path** are required. In **Metadata** you can describe the model |

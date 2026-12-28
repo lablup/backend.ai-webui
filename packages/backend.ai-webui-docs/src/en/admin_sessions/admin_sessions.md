@@ -27,7 +27,7 @@ If you turned on **Session resource grid view** under [experimental features](#e
 
 ## Terminate sessions
 
-:::warning
+:::danger
 Terminating a session cannot be undone. Files outside mounted folders are lost, so tell the owner first.
 :::
 

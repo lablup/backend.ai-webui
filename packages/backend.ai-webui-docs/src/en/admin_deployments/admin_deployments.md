@@ -23,7 +23,7 @@ The other tabs of this page prepare what users deploy with:
 ## Find a deployment
 
 1. Open the **Deployments** tab. It shows the deployments in **Serving**.
-2. If the deployment is missing, switch to **Paused** or **Terminated**. A paused deployment has no replicas.
+2. If the deployment is missing, switch to **Paused** or **Terminated**. A paused deployment has its number of replicas set to 0.
 3. Use the filter, for example by name or endpoint URL, or click a label in the **Labels** column.
 
 To see the resource group, the domain, or the project of each deployment, turn on these columns in the table settings.
@@ -40,7 +40,7 @@ To see the resource group, the domain, or the project of each deployment, turn o
 
 ## Delete a deployment
 
-:::warning
+:::danger
 A deleted deployment cannot be restored, and its endpoint stops answering. Tell the owner first.
 :::
 

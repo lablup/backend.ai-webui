@@ -6,11 +6,11 @@ navTitle: Prometheus Preset
 <a id="prometheus-preset-list-and-filter"></a>
 <a id="prometheus-preset-column-settings"></a>
 
-# Prometheus query presets
+# Prometheus presets
 
-With a Prometheus query preset, an [auto-scaling rule](#auto-scaling-rules) can use a metric from Prometheus without anyone writing the query again. Superadmins define the presets here. In the admin console, open **Deployments** and select the **Prometheus Preset** tab.
+With a Prometheus preset, an [auto-scaling rule](#auto-scaling-rules) can use a metric from Prometheus without anyone writing the query again. Superadmins define the presets here. In the admin console, open **Deployments** and select the **Prometheus Preset** tab.
 
-The **GPU Utilization by Node** card on the [admin dashboard](#admin-dashboard) also reads its data from such a preset.
+The **GPU Utilization by Node** card on the [admin dashboard](#admin-dashboard) also reads its data from such a preset. If none fits, the card offers to create one.
 
 ![](../images/admin_prometheus_preset_list.webp)
 

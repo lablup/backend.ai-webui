@@ -42,7 +42,7 @@ All of these are optional.
 | **Task** | What the model does | `text-generation` |
 | **Category** | The kind of model | `LLM` |
 | **Architecture** | The architecture of the model | `Transformer` |
-| **Framework**, **Label** | One or more entries. Press `Enter` after each one | `PyTorch` |
+| **Framework**, **Label** | One or more entries. A space, a comma, or `Enter` ends an entry | `PyTorch` |
 | **License** | The license of the model | `Apache-2.0` |
 | **README.md** | A longer text in Markdown, shown with the card | |
 
@@ -50,13 +50,13 @@ All of these are optional.
 
 ## Delete model cards
 
-:::warning
+:::danger
 A deleted model card cannot be restored. If you also delete the model folder, every other card that uses the folder is deleted too.
 :::
 
 1. For one card, click the trash icon next to its name. For several, select them with the checkboxes and click the trash button above the list.
 2. Decide about the files. If you select **Also delete the associated model folder**, the folder moves to the trash. If not, it stays, and you can use it for another card.
-3. For one card, type the text shown in the dialog. Then click **Delete**.
+3. For one card, type its name. Then click **Delete**.
 
 ![=520px](../images/model_card_delete_with_folder.webp)
 

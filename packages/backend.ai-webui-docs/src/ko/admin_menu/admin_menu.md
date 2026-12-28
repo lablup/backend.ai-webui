@@ -56,9 +56,9 @@ navTitle: 관리자 기능
 | 메뉴 | 하는 일 |
 |---|---|
 | **RBAC 관리** | [역할을 만들어 사용자에게 할당](#rbac-management) |
-| **브랜딩** | [로고, 색상, 이름 바꾸기](#branding) |
-| **정보** | [버전과 연결 정보 보기](#detailed-information) |
-| **시스템 설정** | [클러스터 전체의 설정 바꾸기](#system-settings) |
+| **브랜딩** | [색상, 로고, 폰트 바꾸기](#branding) |
+| **정보** | [버전과 사용권 보기](#detailed-information) |
+| **시스템 설정** | [도메인 사용자에게 적용되는 설정과 서버 설정 바꾸기](#system-settings) |
 
 조직에 따라 일부 메뉴가 보이지 않거나, 플러그인으로 추가한 메뉴가 있을 수 있습니다.
 
@@ -70,6 +70,6 @@ navTitle: 관리자 기능
 
 ![](../images/admin_dashboard.webp)
 
-**노드별 GPU 사용률** 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 [프로메테우스 쿼리 프리셋](#prometheus-query-presets)에서 읽습니다. 프리셋이 없어서 카드가 비어 있으면 카드의 **프리셋 생성**을 클릭합니다. 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다.
+**노드별 GPU 사용률** 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 [프로메테우스 프리셋](#prometheus-query-presets)에서 읽습니다. 프리셋이 없어서 카드가 비어 있으면 카드의 **프리셋 생성**을 클릭합니다. 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다.
 
 ![=775px](../images/admin_dashboard_gpu_utilization_card.webp)

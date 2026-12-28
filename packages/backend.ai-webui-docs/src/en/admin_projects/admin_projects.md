@@ -77,6 +77,6 @@ Purging a project cannot be undone. Its folders, deployments, and session record
 
 To remove an inactive project permanently:
 
-1. End its deployments, and the sessions that mount its folders. While any of them is active, the project cannot be purged.
+1. End the deployments and sessions of the project. A deployment, or a session that mounts a project folder, blocks the purge.
 2. Open the **Inactive** list and click **Purge** (trash icon) next to the project's name.
 3. Type the project name and click **Purge**.

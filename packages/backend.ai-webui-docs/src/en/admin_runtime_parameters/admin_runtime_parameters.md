@@ -31,14 +31,14 @@ To change a parameter later, click the pencil icon next to its name. You cannot 
 | Field | What it does |
 |---|---|
 | **Runtime Variant** | Required. The runtime the parameter belongs to |
-| **Name** | Required. A readable name |
+| **Name** | Required. A readable name for administrators |
 | **Description** | Shown under the parameter in the deployment form |
 | **Category** | A word shown next to the parameter in the search list. Type it exactly as the other parameters have it |
 | **Display Name** | Shown in place of the name in the details of a revision |
 | **Parameter Target** | Required. How the value reaches the runtime: **Environment Variable** or **Command-line Argument** |
 | **Value Type** | Required. **String**, **Integer**, **Float**, **Boolean**, or **Flag** |
 | **UI Type** | The [control](#runtime-parameter-ui-types) in the deployment form. Without one, users get a text field |
-| **Key** | Required. The name of the variable or argument, for example `TENSOR_PARALLEL_SIZE` |
+| **Key** | Required. The name of the variable or argument, for example `TENSOR_PARALLEL_SIZE`. The deployment form shows it as the title of the parameter |
 | **Default Value** | The value the runtime uses if the user sets none. The form shows it as grey text |
 | **Required** | The parameter is in every new form of this runtime, and users must enter a value |
 | **Rank** | Only when you edit. Parameters with a lower number come first |
@@ -55,7 +55,7 @@ You can choose only the types that fit the value type.
 | **Number Input** | Integer, Float | **Minimum** and **Maximum**. A value outside them causes a warning, but users can still send it |
 | **Checkbox** | Boolean, Flag | None |
 | **Select** | String | **Choices**: at least one, each with a value and a label |
-| **Slider** | Integer, Float | **Minimum** and **Maximum**, both required, and **Step**, 1 if empty |
+| **Slider** | Integer, Float | **Minimum** and **Maximum**, both required, and **Step**, 1 if empty. It starts at the default value, or at **Minimum** if there is none |
 
 If an old entry has a UI type that does not fit its value type, a warning appears when you open it. Change one of the two before you save.
 
