@@ -5,7 +5,7 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -48,8 +48,14 @@ vi.mock('../../../hooks', async (importOriginal) => ({
   }),
 }));
 
+const scheduler = vi.hoisted(() => ({ close: () => {} }));
 vi.mock('./OverlayNetworkSettingModal', () => ({ default: () => null }));
-vi.mock('./SchedulerSettingModal', () => ({ default: () => null }));
+vi.mock('./SchedulerSettingModal', () => ({
+  default: (props: { open?: boolean; onRequestClose: () => void }) => {
+    scheduler.close = props.onRequestClose;
+    return props.open ? <div role="dialog" /> : null;
+  },
+}));
 vi.mock('./OpenIDConnectSettingModal', () => ({ default: () => null }));
 
 // Mirrors the tab in WebUISettingsPage: Suspense outside an error boundary.
@@ -149,5 +155,22 @@ describe('ConfigurationsSettingList', () => {
       expect(select).toHaveTextContent('settings.image.None'),
     );
     expect(getSetting).toHaveBeenCalledTimes(1);
+  });
+
+  // A save that ends after the dialog was cancelled reports the close again (#11799).
+  it('keeps the scheduler dialog closed when it reports the close twice', async () => {
+    getResourceSlots.mockResolvedValue({});
+    renderTab();
+    const [, schedulerButton] = await screen.findAllByRole('button', {
+      name: 'settings.Config',
+    });
+    fireEvent.click(schedulerButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const { close } = scheduler;
+
+    act(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
