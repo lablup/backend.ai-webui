@@ -36,7 +36,7 @@ On the **Storages** tab, click the name of a host. **Storage Host Info** opens w
 | **Invite** | Invite others to a user folder |
 | **Set Permission** | Set the permission of single users on a project folder |
 
-If **Mount** is on and **Download** or **Upload** is off, users can work with the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
+If **Mount** is on and **Download** or **Upload** is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
 
 <a id="project-folder-permission"></a>
 
@@ -46,7 +46,7 @@ A project folder has every permission that its domain or its project grants. To 
 
 ![](../images/project_folder_permission_tab.webp)
 
-1. Open the **Project Folder Permissions** tab. It shows your current domain and its projects.
+1. Open the **Project Folder Permissions** tab. It shows your current domain and its projects, not those of other domains.
 2. Click **Edit Permissions** next to the domain or a project.
 3. Select the permissions.
 4. Click **Save**.
@@ -65,11 +65,11 @@ For several projects, the dialog starts with everything selected. Saving replace
 
 For their own folders, users have every permission that at least one of these grants:
 
-- the [keypair resource policy](#keypair-resource-policy) of their main access key
+- the [keypair resource policy](#keypair-resource-policy) of their [main access key](#create-and-update-users)
 - their domain
 - a project they belong to
 
-This tab changes the keypair resource policies. To take a permission away, remove it from all three.
+This tab changes the keypair resource policies. To take a permission away, remove it from all three. Those of the domain and the projects are on the **Project Folder Permissions** tab. Removing them there also affects project folders.
 
 ![](../images/user_folder_permission_tab.webp)
 
@@ -79,7 +79,7 @@ This tab changes the keypair resource policies. To take a permission away, remov
 4. Select the permissions.
 5. Click **Save**.
 
-The change applies to everyone with that policy.
+The change applies to everyone with that policy. To change one person only, [create another policy](#create-a-resource-policy) and assign it to that person's main access key.
 
 <a id="quota-settings"></a>
 
@@ -87,7 +87,7 @@ The change applies to everyone with that policy.
 
 A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the **Capacity** tab says that quotas are not supported.
 
-Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](#user-resource-policy) or [project policy](#project-resource-policy).
+Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](#user-resource-policy) or [project policy](#project-resource-policy). That limit is for all its folders together.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
@@ -98,7 +98,7 @@ Without a quota of its own, a user or project has the **Max Folder Size** of its
 2. Choose **For User** or **For Project**.
 3. Choose the user or project. The list of users has only those of your current domain.
 4. Click **Edit** next to the quota scope ID. **Quota Settings** opens.
-5. Enter the **Hard Limit** in GB (10⁹ bytes).
+5. Enter the **Hard Limit** in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.
 6. Click **OK**.
 
 ![](../images/per_user_quota.webp)
@@ -119,6 +119,6 @@ The **Max Folder Size** of the policy applies again.
 **Data** in the **Operations** group of the admin console lists every storage folder of the cluster. The **Data** page of the user console shows only the folders you can use yourself.
 
 - To find a folder, choose the usage mode, such as **General** or **Models**, or add a filter, for example on **Name**, **Location** or **Status**.
-- To delete a folder, move it to the trash first. **Restore** and **Delete** are then on the **Trash** tab. The [Data page](#vfolders) describes these steps.
+- To delete a folder, move it to the trash first. **Restore** and **Delete** are then on the **Trash** tab. A folder that you delete there cannot be restored. The [Data page](#vfolders) describes these steps.
 - **Create Folder** always creates a project folder here, so you choose the project in the dialog.
 - You cannot deploy a model from this list. To deploy one, use the **Data** page of the project that the folder belongs to.

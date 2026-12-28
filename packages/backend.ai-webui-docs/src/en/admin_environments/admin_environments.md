@@ -34,7 +34,7 @@ The **Status** column shows these marks:
 
 - **installed**: at least one agent has already downloaded the image.
 - **installing**: an installation that you started here is running.
-- **Private**: the image cannot be selected in the session launcher, even when it is installed.
+- **Private**: the image cannot be selected in the session launcher, even when it is installed. A label inside the image decides this.
 
 The list leaves out deleted images. To see them, add a filter on **Image Status**. To show more columns, such as **Type**, **Aliases** or **Supported Accelerators**, click **Table Setting**.
 
@@ -46,7 +46,7 @@ Installing downloads an image to one agent, and the session launcher then offers
 
 1. On the **Images** tab, select the images.
 2. Click **Install Image**.
-3. In **Install Session Project**, choose the project the session runs in. Only your own projects are listed.
+3. In **Install Session Project**, choose the project the session runs in. It must be one that can use the image's registry. Only your own projects are listed, so if the list is empty, first add yourself to a [project](#manage-projects).
 4. In **Target Resource Group**, choose the resource group whose agent downloads the images.
 5. Click **Install**.
 
@@ -62,7 +62,7 @@ An image that any agent already has is skipped, even if no agent of the chosen r
 2. In **Image references**, enter one image per line, with the registry host and the tag. For example: `nvcr.io/nvidia/pytorch:26.09-py3`. The address of a container page in the NVIDIA NGC catalog works too, but you may have to add the tag.
 3. Choose the **Architecture**.
 4. Check the list under **Images to import**. If a registry is missing or turned off, use **Add Registry** or **Enable Registry** in that line.
-5. Click **Import Image**.
+5. Click **Import Image**. This only adds the images to the list. To let people select them, [install them](#install-images).
 
 ![=720px](../images/import_image_modal.webp)
 
@@ -91,13 +91,13 @@ The apps of an image are the buttons people see when they open an app in a sessi
 1. On the **Images** tab, click **Manage Apps** in the row of the image.
 2. Click **Add app**.
 3. Enter the **App Name**.
-4. Enter the **Protocol**: `http`, `tcp`, `preopen` or `pty`.
+4. Enter the **Protocol**: `http` for a web app, `tcp` for another app, or `preopen` for an app that the image starts by itself. An app with `pty` is ignored.
 5. Enter the **Port** that the app listens on in the container.
 6. Click **OK**.
 
 ![=800px](../images/manage_app_dialog.webp)
 
-Each app needs a port of its own, from 0 to 65534. The ports 2000 to 2003, 2200 and 7681 are reserved.
+Each app needs a port of its own, from 1025 to 65534. The ports 2000 to 2003, 2200 and 7681 are reserved.
 
 <a id="manage-docker-registry"></a>
 
@@ -108,9 +108,10 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 ![](../images/image_registries_page.webp)
 
 - To change a registry, click **Edit** next to its name. The name itself cannot be changed.
-- When new images have been pushed to the registry, click **Rescan Images**. Images without Backend.AI labels are not updated.
+- When new images have been pushed to the registry, click **Rescan Images**.
 - To hide the images of a registry from your current domain, turn off **Enabled**.
-- To remove a registry, click **Delete** and type the registry name. On a site without internet access, remove `cr.backend.ai`, because it cannot be reached.
+- To remove a registry, click **Delete** and type the registry name. A registry cannot be deleted while Backend.AI still has images from it, deleted ones included. Turn off **Enabled** instead.
+- On a site without internet access, `cr.backend.ai` cannot be reached. Delete it or turn it off.
 
 <a id="registry-settings"></a>
 
@@ -120,11 +121,11 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 
 | Setting | What to enter |
 |---|---|
-| **Registry Name** | Up to 50 characters. It must match the first part of the image names in the registry. It cannot be changed later. |
+| **Registry Name** | Up to 50 characters. It must match the first part of the image names in the registry, for example `nvcr.io` for `nvcr.io/nvidia/pytorch`. It cannot be changed later. |
 | **Registry URL** | The address, with `http://` or `https://`. |
 | **Username**, **Password** | Only if the registry asks for them. A password needs a username. To replace the password of an existing registry, select **Change Password** first. |
-| **Registry Type** | `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr` or `ecr-public`. |
-| **Project Name** | The project or namespace in the registry. Required. |
+| **Registry Type** | `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr` or `ecr-public`. Use `harbor2` for Harbor 2 or later, and `docker` for a registry that has no type of its own here. |
+| **Project Name** | The project or namespace in the registry. Required. For several projects, add the registry once for each. |
 | **SSL Verification** | Whether Backend.AI checks the certificate of the registry. Keep it on. Turn it off only for a registry with a self-signed certificate on a network you trust, because the connection can then be intercepted. |
 | **Allowed Projects** | The projects that can use the registry. Only active projects of your current domain are listed. A project must also be on this list before the registry can store the images that its members commit. |
 | **Extra Information** | More settings as JSON. GitLab needs them: see [Connect a GitLab registry](#gitlab-container-registry-configuration). |

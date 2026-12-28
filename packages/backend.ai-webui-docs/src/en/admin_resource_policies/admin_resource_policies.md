@@ -6,7 +6,7 @@ navTitle: Resource Policies
 
 # Resource Policies
 
-A resource policy limits what a keypair, a user or a project can use. To give people different limits, create several policies and assign each one where it fits.
+A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several. To give people different limits, create several policies and assign each one where it fits.
 
 Superadmins manage policies here. In the admin console, open **Operations** > **Resource Policies**.
 
@@ -32,9 +32,9 @@ In the lists, `∞` means that there is no limit.
 4. Set the limits. They are described below for each kind: [keypair](#keypair-resource-policy), [user](#user-resource-policy) and [project](#project-resource-policy).
 5. Click **Create**.
 
-A new policy limits nobody until you assign it.
+A new policy limits nobody until you assign it. A new user normally starts with the policies named `default`, so changing those affects many people.
 
-- **Keypair**: on the **Users** page, open the **Credentials** tab, click **Edit** next to the keypair and choose the policy in **Resource Policy**.
+- **Keypair**: on the **Users** page, open the **Credentials** tab, click **Edit** next to the keypair and choose the policy in **Resource Policy**. Limits on resources count only in the policy of the user's [main access key](#create-and-update-users).
 - **User**: choose the policy when you [edit the user](#create-and-update-users).
 - **Project**: choose the policy when you [edit the project](#manage-projects).
 
@@ -46,13 +46,13 @@ A new policy limits nobody until you assign it.
 2. Change the limits.
 3. Click **Save**.
 
-The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them.
+The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them. A shorter **Session Lifetime (s)** or **Idle timeout (s)** also applies to running sessions and can end them.
 
 <a id="delete-a-resource-policy"></a>
 
 ## Delete a policy
 
-A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first.
+A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first. To find the keypairs, filter the **Credentials** tab by **Resource Policy**.
 
 :::danger
 A deleted policy cannot be restored.
@@ -76,11 +76,11 @@ To save the list as a CSV file, click the **Export CSV** button next to the page
 
 To enter a limit, clear its **Unlimited** checkbox. **Cluster Size** always needs a number. A new policy starts with no limits, a cluster size of 1 and no storage host, so choose the **Allowed hosts** as well.
 
-In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)** and **Max Concurrent SFTP Sessions**, 0 also means no limit. You cannot block sessions with 0.
+In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)**, **Max Concurrent SFTP Sessions** and **Max Pending Session Count**, 0 also means no limit. You cannot block sessions with 0. For a resource such as CPU, 0 means that it cannot be used.
 
 | Setting | What it does |
 |---|---|
-| **Default For Unspecified** | What applies to a resource that has no limit in this policy. With `UNLIMITED` it can be used without a limit. With `LIMITED` it cannot be used at all. `UNLIMITED` suits most cases. |
+| **Default For Unspecified** | What applies to a resource left at **Unlimited** in this policy. With `UNLIMITED` it can be used without a limit. With `LIMITED` it cannot be used at all. `UNLIMITED` suits most cases. |
 | **Resource Policy** | How much of each resource, such as CPU, memory and accelerators, can be in use at the same time. Everything the user runs counts together, against the policy of the user's main access key. Memory can be at most 300 PiB. |
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
@@ -90,9 +90,9 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)** and *
 | **Max Concurrent SFTP Sessions** | How many SFTP sessions the keypair can have at the same time. |
 | **Allowed hosts** | The storage hosts that the keypair can use. In the table, this is the column **Storage Nodes**. |
 
-Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect.
+Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect, so set the one for fGPU. The resources of an [agent](#manage-agent-nodes) show which kind it has.
 
-A host that you add to **Allowed hosts** comes with every folder permission. To allow less, change the [user folder permissions](#user-folder-permission) of the host. Removing a host here does not block it for users whose domain or project also allows it.
+A host that you add to **Allowed hosts** comes with every folder permission. To allow less, change the [user folder permissions](#user-folder-permission) of the host. Removing a host here does not block it for users whose domain or project also allows it. Take it away there in the [project folder permissions](#project-folder-permission).
 
 The table also has the column **Max Pending Session Resource Slots**, the resources that waiting sessions can hold. You cannot change this value in the WebUI.
 
@@ -105,8 +105,8 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the user can create. 0 means no limit. |
-| **Max Folder Size** | How much storage the user's folders can take, in GB (10⁹ bytes). A [quota set for the user](#set-user-quota) on a storage host replaces this value. |
-| **Max Concurrent Logins** | How many login sessions the user can have at the same time. |
+| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). A [quota set for the user](#set-user-quota) on a storage host replaces this value. |
+| **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
 | **Max Session Count Per Model Session** | How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](#my-environments) the user can create. |
 
@@ -123,5 +123,5 @@ The limits count for the project as a whole, not for each member. All of them ha
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the project can have. 0 means no limit. |
-| **Max Folder Size** | How much storage the project's folders can take, in GB (10⁹ bytes). A [quota set for the project](#set-project-quota) on a storage host replaces this value. |
+| **Max Folder Size** | How much storage all folders of the project can take together, in GB (10⁹ bytes). A [quota set for the project](#set-project-quota) on a storage host replaces this value. |
 | **Max Network Count** | How many networks the project can have. |
