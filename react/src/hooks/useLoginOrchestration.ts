@@ -25,14 +25,10 @@
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
-import {
-  INTENTIONAL_LOGOUT_FLAG,
-  SERVER_LOGOUT_FAILED_FLAG,
-} from './useLogout';
+import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
 import { autoLogoutState, configLoadedState } from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 
 /**
  * Detect whether the current page load is a browser reload.
@@ -137,7 +133,6 @@ export function useLoginOrchestration({
   apiEndpoint,
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
-  const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
@@ -153,9 +148,6 @@ export function useLoginOrchestration({
     const wasIntentionalLogout =
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
     sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
-    const serverLogoutFailed =
-      sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG) === '1';
-    sessionStorage.removeItem(SERVER_LOGOUT_FAILED_FLAG);
 
     // Edu-applauncher and applauncher pages are handled by React Router
     // routes that perform their own login flow.
@@ -166,17 +158,6 @@ export function useLoginOrchestration({
 
     if (wasIntentionalLogout) {
       onOpen();
-      if (serverLogoutFailed) {
-        document.dispatchEvent(
-          new CustomEvent('add-bai-notification', {
-            detail: {
-              open: true,
-              type: 'warning',
-              message: t('webui.ServerLogoutFailed'),
-            },
-          }),
-        );
-      }
       return;
     }
 
@@ -217,7 +198,7 @@ export function useLoginOrchestration({
 
           if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
             // Stale session: logged in but window was closed more than 3s ago
-            await onLogoutSession();
+            await onLogoutSession().catch(() => {});
             onOpen();
           } else if (isLoggedIn) {
             // Recently closed window - try to re-login silently

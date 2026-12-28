@@ -5,14 +5,11 @@
 import { WebUIAssistantKeyRestorerQuery } from '../../__generated__/WebUIAssistantKeyRestorerQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
 import { setCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
-import {
-  WEBUI_ASSISTANT_KEY_ID,
-  type WebUIAssistantConnection,
-} from './webUIAssistantPrompt';
+import { getAssistantKeyId } from './webUIAssistantPrompt';
 import { filterOutNullAndUndefined, toGlobalId } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { maxBy } from 'lodash-es';
-import { Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
@@ -21,21 +18,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * again. Renders nothing.
  */
 const WebUIAssistantKeyRestorer: React.FC<{
-  connection: WebUIAssistantConnection;
-}> = ({ connection }) => {
-  'use memo';
-
-  const { deploymentId } = connection;
-  return deploymentId ? (
-    <Suspense fallback={null}>
-      <DeploymentTokenRestorer deploymentId={deploymentId} />
-    </Suspense>
-  ) : null;
-};
-
-const DeploymentTokenRestorer: React.FC<{ deploymentId: string }> = ({
-  deploymentId,
-}) => {
+  baseURL: string;
+  deploymentId: string;
+}> = ({ baseURL, deploymentId }) => {
   'use memo';
 
   const { deployment } = useLazyLoadQuery<WebUIAssistantKeyRestorerQuery>(
@@ -78,8 +63,8 @@ const DeploymentTokenRestorer: React.FC<{ deploymentId: string }> = ({
   const latestToken = maxBy(tokens, 'createdAt')?.token ?? undefined;
 
   useEffect(() => {
-    setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, latestToken);
-  }, [latestToken]);
+    setCustomEndpointApiKey(getAssistantKeyId(baseURL), latestToken);
+  }, [baseURL, latestToken]);
 
   return null;
 };
