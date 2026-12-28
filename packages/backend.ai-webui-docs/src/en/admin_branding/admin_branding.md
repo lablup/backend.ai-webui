@@ -28,7 +28,7 @@ To undo a change in the draft, use the reset button of the setting, or **Reset**
 
 ## Load a theme from a file
 
-With an exported theme, you can go back to it later or use it in another domain.
+You can go back to an exported theme later, or use it in another domain.
 
 1. Click **JSON Config**.
 2. Click **Import JSON** and select the file.
@@ -49,9 +49,9 @@ Colors and logos have separate values for light mode and dark mode.
 | | **Info Color** | Notes |
 | | **Error Color** | Errors and dangerous actions |
 | | **Success Color** | Success messages |
-| **Logo CI** | **Logo Size** | The logo in the sidebar. 180 × 30 pixels is recommended, 180 × 60 is the maximum. |
+| **Logo CI** | **Logo Size** | The size of the logo in the sidebar. 180 × 30 pixels is recommended, 180 × 60 is the maximum. |
 | | **Light Mode Logo**, **Dark Mode Logo** | The logo in the sidebar |
-| | **Collapsed Sider Logo Size** | The logo in the collapsed sidebar. 35 × 35 pixels is recommended, 74 × 60 is the maximum. |
+| | **Collapsed Sider Logo Size** | The size of the logo in the collapsed sidebar. 35 × 35 pixels is recommended, 74 × 60 is the maximum. |
 | | **Collapsed Sider Logo (light mode)**, **Collapsed Sider Logo (dark mode)** | The logo in the collapsed sidebar |
 | **Detail Logo CI** | **Login Logo Size**, **Login Logo (light mode)**, **Login Logo (dark mode)** | The logo on the login page |
 | | **About Backend.AI Modal Logo Size**, **About Backend.AI Modal Logo (light mode)**, **About Backend.AI Modal Logo (dark mode)** | The logo in the **About Backend.AI** dialog |

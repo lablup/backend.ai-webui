@@ -19,7 +19,7 @@ The page has two tabs. **System Settings** holds the options of the WebUI and is
 1. On the **System Settings** tab, find the setting. The search box looks in names and descriptions.
 2. Change the value. A switch or a selection is saved at once. A number or a text is saved when you press `Enter` or leave the field.
 
-You see the change right away. Other users of the domain get it the next time they load the page. Plugins are loaded only at that moment, for you too.
+You see the change right away. Other users of the domain get it the next time they load the page. Changes to plugins show only after the page is loaded again, for you too.
 
 If a value cannot be saved, it goes back to the previous one and a message appears.
 
@@ -51,7 +51,7 @@ Entries the WebUI does not know or cannot use are left out and listed.
 
 ## Settings
 
-The groups and names follow the page. "Default" is the value while nothing is saved.
+"Default" is the value while nothing is saved.
 
 <a id="system-settings-sign-in"></a>
 
@@ -61,7 +61,7 @@ The groups and names follow the page. "Default" is the value while nothing is sa
 |---|---|---|---|
 | **Automatic sign-out** | Users who close the last WebUI tab have to log in again. Reloading the page does not log them out. | On, off | Off |
 | **API key sign-in** | Adds a choice between **Session** and **API** to the login form. **API** stays unavailable while `general.apiEndpoint` is set in `config.toml`. | On, off | Off |
-| **Password reset** | Adds a link to the login form that sends a password change e-mail. Needs a manager plugin. | On, off | Off |
+| **Password reset** | Adds a link to the login form that sends a password change email. Needs a manager plugin. | On, off | Off |
 | **Auto-approve sign-ups** | On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on in `config.toml`. | On, off | Off |
 | **Account switch on SSO sign-in to an external service** | When users confirm logging in to another service with their Backend.AI account, they can choose a different account. | On, off | On |
 | **SSO sign-in** | Shows the SSO buttons on the login form. Needs a manager plugin; for OpenID, see [how to set it up](#set-up-openid-connect). | SAML, OpenID | None |
@@ -112,7 +112,7 @@ For an accelerator, enter 1 or more. With 0, the limit is 8. To keep users from 
 | **System SSH image** | The image of the SFTP session that a storage folder opens. | Image name | Empty: the first installed system image |
 | **Default file browser image** | The image of the file browser session that a storage folder opens. | Image name | Empty: the first installed image with a file browser |
 
-While neither the setting nor an installed image provides one, the SFTP button or the file browser button of the folder is disabled.
+If the setting is empty and no suitable image is installed, the SFTP button or the file browser button of the folder is disabled.
 
 <a id="system-settings-data"></a>
 
@@ -166,11 +166,11 @@ A copy of the manual on your own server needs the same layout as the original, `
 | **Show CLI downloads** | Shows the command-line client in **Downloads**. | On, off | On |
 | **CLI download URL** | Where the command-line client files are. | URL | The latest Backend.AI release on GitHub |
 
-If both are off, **Downloads** leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row; an emptied field gives no address.
+If both are off, **Downloads** leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row. If you only empty the field, no address is set.
 
 Files on your own server need these names under the address:
 
-- Desktop app: `/v<version>/backend.ai-desktop-<version>-<os>-<arch>.<extension>`, with the version of the WebUI, `linux`, `macos` or `win`, and `arm64` or `x64`. The extension is `dmg` for macOS and `zip` for the others.
+- Desktop app: `/v<version>/backend.ai-desktop-<version>-<os>-<arch>.<extension>`. `<version>` is the version of the WebUI, `<os>` is `linux`, `macos` or `win`, and `<arch>` is `arm64` or `x64`. `<extension>` is `dmg` for macOS and `zip` for the others.
 - Command-line client: `/backendai-client-<os>-<arch>`, for `linux-x86_64`, `linux-aarch64` and `macos-aarch64`.
 
 <a id="system-settings-account"></a>
@@ -179,7 +179,7 @@ Files on your own server need these names under the address:
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
-| **Mask user information** | Hides the logged-in user's own name and e-mail address except the first two characters and the mail domain. Other people's names in admin lists stay readable. | On, off | Off |
+| **Mask user information** | Hides the logged-in user's own name and email address except the first two characters and the mail domain. Other people's names in admin lists stay readable. | On, off | Off |
 | **Leaving the service** | Shows **Leave Service** at the bottom of the sidebar. Needs a manager plugin. | On, off | Off |
 | **Theme customization** | Users can choose a **Theme** in their settings, if the installed theme offers more than one. Light and dark mode are always available. | On, off | Off |
 | **Enable login session extension** | Shows the time left until logout in the top bar, with a button to extend it, if the server supports it. | On, off | Off |
@@ -244,7 +244,7 @@ In **Image auto install / update rule**, select when an agent downloads the imag
 
 ### Set the MTU of the overlay network
 
-Sessions on several nodes talk to each other over an overlay network. See [cluster sessions](#backendai-cluster-compute-session).
+Sessions on several nodes talk to each other over an overlay network. See [cluster sessions](#backendai-cluster-compute-session). Change the MTU only if you know the value your network supports.
 
 1. Next to **Overlay Network**, click **Config**.
 2. Enter the **MTU**, up to 15000, or select **Unset** to leave it to the server.
@@ -252,16 +252,14 @@ Sessions on several nodes talk to each other over an overlay network. See [clust
 
 ![=360px](../images/overlay_network_setting_dialog.webp)
 
-Change the MTU only if you know the value your network supports.
-
 <a id="scheduler-default-options"></a>
 
 ### Set how often a session is retried
 
-If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue. A [resource group](#scheduling-methods) with a value of its own ignores this one.
+If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A [resource group](#scheduling-methods) with a value of its own ignores this one.
 
 1. Next to **Scheduler**, click **Config**.
-2. Select the scheduler: **FIFO**, **LIFO**, **DRF** or **Fair Share**.
+2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**.
 3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only 0 and **Unset** are accepted.
 4. Click **Save**.
 

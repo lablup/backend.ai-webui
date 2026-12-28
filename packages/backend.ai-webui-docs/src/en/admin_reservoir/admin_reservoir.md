@@ -45,7 +45,7 @@ To stop, click **Cancel** in the notice on the page of the artifact, and confirm
 
 ## Import a version to a folder
 
-This downloads the files of a version to a model folder in a model store project. The version must be **SCANNED**, and the server needs a model store project.
+Importing downloads the files of a version to a model folder in a model store project. The version must be **SCANNED**, and the server needs a model store project.
 
 :::warning
 Files in the folder that have the same name are overwritten.
@@ -62,7 +62,7 @@ A notification shows the progress and has a link to the folder.
 
 ## Remove a version
 
-This deletes the downloaded files of a version. The version stays in the list as **SCANNED**, so you can pull it again.
+Removing a version deletes its downloaded files. The version stays in the list as **SCANNED**, so you can pull it again.
 
 1. On the page of the artifact, click **Remove this version** in the row of the version. To remove several, select them and click **Remove Selected Versions**.
 2. Check the versions and click **Remove**.
@@ -71,7 +71,7 @@ This deletes the downloaded files of a version. The version stays in the list as
 
 ## Deactivate or activate a model
 
-To take a model out of the list without deleting it, click **Deactivate** in its row and confirm. You can also select several models first. The model moves to the **Inactive** list, where **Activate** brings it back.
+To take a model out of the list without deleting it, click **Deactivate** in its row and confirm. To deactivate several, select them and click **Deactivate**. The model moves to the **Inactive** list, where **Activate** brings it back.
 
 <a id="reservoir-version-status"></a>
 
