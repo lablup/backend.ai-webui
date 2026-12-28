@@ -8,7 +8,7 @@ navTitle: Resource Policies
 
 A resource policy limits what a keypair, a user or a project can use. To give people different limits, create several policies and assign each one where it fits.
 
-**Who**: superadmin. **Where**: **Resource Policies** in the **Operations** group of the admin console. **Affects**: everyone the policy is assigned to.
+Superadmins manage policies here. In the admin console, open **Operations** > **Resource Policies**.
 
 There are three kinds of policy, one on each tab.
 
@@ -66,7 +66,7 @@ A deleted policy cannot be restored.
 
 ## Export the list
 
-Below each table, next to the page numbers, there is a button that exports the list to a CSV file. The file holds the policies that match the current filter, in the current order, up to 1,000 rows. The gear button beside it chooses which columns the table shows.
+To save the list as a CSV file, click the export button next to the page numbers below the table. The file holds the policies that match the current filter, up to 1,000 rows.
 
 <a id="keypair-resource-policy"></a>
 
@@ -82,7 +82,7 @@ Every limit except **Cluster Size** has an **Unlimited** checkbox. Clear it to e
 | **Resource Policy** | The total of each resource that the keypair can use at the same time, such as CPU, memory and accelerators. Memory can be at most 300 PiB. |
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
-| **Max Pending Session Count** | How many sessions can wait in the `PENDING` status at the same time. |
+| **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
 | **Concurrent Sessions** | How many sessions the keypair can have at the same time. |
 | **Idle timeout (s)** | How long a session can stay idle, in seconds, before it is terminated. |
 | **Max Concurrent SFTP Sessions** | How many SFTP sessions the keypair can have at the same time. |

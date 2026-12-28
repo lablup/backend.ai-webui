@@ -6,7 +6,7 @@ navTitle: Environments
 
 On this page you decide which images people can start sessions from, which registries those images come from, and which resource presets the session launcher offers.
 
-**Who**: superadmin. **Where**: **Environments** in the **Operations** group of the admin console. **Affects**: new sessions only. Running sessions keep what they started with.
+Only superadmins can open it: in the admin console, **Operations** > **Environments**. Changes apply to new sessions. Running sessions keep what they started with.
 
 <a id="make-registry-images-available"></a>
 
@@ -20,7 +20,7 @@ On this page you decide which images people can start sessions from, which regis
 
 The images are now on the **Images** tab. To prepare them on the agents before the first session needs them, [install them](#install-images).
 
-If you need only a few images of a large registry, [import them one by one](#import-images) instead of rescanning.
+If you need only a few images of a large registry, [import only those](#import-images) instead of rescanning.
 
 <a id="manage-images"></a>
 
@@ -55,7 +55,7 @@ Images that are already installed are skipped.
 
 <a id="import-images"></a>
 
-## Import single images
+## Import only the images you need
 
 1. On the **Images** tab, click **Import Image**.
 2. In **Image references**, enter one image per line, with the registry host and the tag. For example: `nvcr.io/nvidia/pytorch:26.09-py3`. The address of a container page in the NVIDIA NGC catalog works too.
@@ -126,7 +126,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 | **Project Name** | The project or namespace in the registry. Required. |
 | **SSL Verification** | Whether Backend.AI checks the certificate of the registry. Keep it on. Turn it off only for a registry with a self-signed certificate on a network you trust, because the connection can then be intercepted. |
 | **Allowed Projects** | The projects that can use the registry. A project must also be on this list before the registry can store the images that its members commit. |
-| **Extra Information** | More settings as JSON. GitLab needs them, as described below. |
+| **Extra Information** | More settings as JSON. GitLab needs them: see [Connect a GitLab registry](#gitlab-container-registry-configuration). |
 
 <a id="gitlab-container-registry-configuration"></a>
 
@@ -162,7 +162,7 @@ A preset that needs more than the person can use now is listed but cannot be sel
 
 ![=520px](../images/create_resource_preset_dialog.webp)
 
-The same name can exist once among the presets for everyone and once in each resource group.
+Two presets of the same resource group cannot have the same name, and neither can two presets that are offered everywhere.
 
 To change a preset, click **Edit** next to its name.
 

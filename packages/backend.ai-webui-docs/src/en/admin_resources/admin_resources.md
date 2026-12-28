@@ -6,7 +6,7 @@ navTitle: Resources
 
 An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you look after both.
 
-**Who**: superadmin. **Where**: **Resources** in the **Infrastructure** group of the admin console, tabs **Agent** and **Resource Group**. **Affects**: where new sessions can run. Stopping or restarting an agent also affects the sessions running on it.
+Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**. This page covers the tabs **Agent** and **Resource Group**.
 
 The third tab, **Storages**, has [a page of its own](#storages).
 

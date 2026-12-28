@@ -6,11 +6,13 @@ navTitle: Scheduler
 
 # Scheduler
 
-On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever used less recently starts sessions first, and weights shift that balance.
+On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever used less recently starts sessions first. A higher weight raises the priority.
 
-**Who**: superadmin. **Where**: **Scheduler** in the **Operations** group of the admin console. **Affects**: the order in which waiting sessions start. Changes can take about 5 minutes to show.
+Only superadmins can open it: in the admin console, **Operations** > **Scheduler**. Changes can take about 5 minutes to show.
 
 You can open and edit every resource group here, but the settings take effect only where **Scheduler** is set to `Fair Share`. You choose it in the [resource group settings](#scheduling-methods).
+
+The page has four steps: **Resource Group**, **Domain**, **Project** and **User**. Click a name to go one step down. Click an earlier step at the top to go back.
 
 <a id="how-priority-is-decided"></a>
 
@@ -43,8 +45,6 @@ You can open and edit every resource group here, but the settings take effect on
 
 ## Set the weight of a domain, project or user
 
-The page has four steps: **Resource Group**, **Domain**, **Project** and **User**. Click a name to go one step down. Click an earlier step at the top to go back.
-
 ![](../images/fair_share_domain_page.webp)
 
 1. Go to the step of the domain, project or user.
@@ -62,10 +62,10 @@ To give several rows the same weight, select them and click **Bulk Edit**.
 
 A weight has no effect when the resource group cannot be used. The page points this out, and the dialog for a single weight repeats it:
 
-- The scheduler is not enabled for the resource group: the group uses another scheduler. Change it in the [resource group settings](#scheduling-methods).
-- A warning icon next to a domain: the domain cannot use the resource group. Its projects may still be allowed to.
-- A warning icon next to a project: the project cannot use the resource group.
-- A message in the User step: users of the project cannot use the resource group.
+- **The Fair Share Scheduler is not enabled for the selected resource group**: the group uses another scheduler. Change it in the [resource group settings](#scheduling-methods).
+- A warning icon next to the name in the **Domain** step: the domain cannot use the resource group. Its projects may still be allowed to.
+- A warning icon next to the name in the **Project** step: the project cannot use the resource group.
+- A message in the **User** step: users of the project cannot use the resource group.
 
 <a id="fair-share-user"></a>
 

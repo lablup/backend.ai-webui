@@ -8,7 +8,7 @@ navTitle: Storages
 
 A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how much space they get.
 
-**Who**: superadmin. **Where**: **Resources** in the **Infrastructure** group of the admin console, tab **Storages**. **Affects**: the folders of users and projects on that host.
+Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**, tab **Storages**.
 
 <a id="storage-host-detail-drawer"></a>
 
