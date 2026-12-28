@@ -108,7 +108,7 @@ Click your name in the upper-right corner. The menu shows your name, your email 
 | Item | What it does |
 |---|---|
 | **Switch to Admin Console**, **Switch to User Console** | Moves between the admin pages and the normal pages. Only superadmins see it. |
-| **About Backend.AI** | Shows the versions of the WebUI and the server, and the licence. |
+| **About Backend.AI** | Shows the versions of the WebUI and the server, and the license. |
 | **My Account** | [Changes your name, password, 2FA and keypairs](#my-account). |
 | **Preferences** | [Changes the settings of the WebUI and shows its logs](#user-settings). |
 | **Downloads** | [Downloads the desktop app or the command-line client](#downloads). Your administrator decides whether it appears. |
@@ -130,7 +130,7 @@ To get the desktop app, which is the WebUI without a browser:
 To use Backend.AI from the command line, open the **CLI** tab and choose one of two ways:
 
 - **Download standalone executable** needs no Python. Select your operating system, click the button for your processor, then run the commands shown below the buttons.
-- **Install via pip** shows commands that install the client version of your server. Copy them, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-account) before you run them.
+- **Install via pip** shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-account) before you run them.
 
 <a id="session-monitor"></a>
 
@@ -148,6 +148,6 @@ If **Nearest idle termination, with alerts** is on in its settings, you get a no
 
 ## Announcement banner
 
-A banner at the top of the page is a message from your administrator. Click **See Details** to read all of it. After you close it, it stays hidden until you open the browser again or the announcement changes.
+A banner at the top of the page is a message from your administrator. If **See Details** is shown, click it to read all of it. After you close the banner, it stays hidden in this browser tab until the announcement changes.
 
 A superadmin can change the message with **Edit** on the banner. See [System announcement](#system-announcement).

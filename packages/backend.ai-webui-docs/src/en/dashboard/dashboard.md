@@ -49,7 +49,7 @@ Start new work here, and see your sessions and the resources that are still free
 
 - To move a card, drag its header.
 - To resize a card, drag its bottom-right corner.
-- To choose which cards you see, click **Edit**. Select a card in the sidebar to add it, or clear it to take it off.
+- To choose which cards you see, click **Edit**. A sidebar with all cards opens. Select a card there to add it, or clear it to take it off.
 
 ![](../images/dashboard_edit_mode.webp)
 
@@ -65,7 +65,7 @@ Some cards show one resource group or one time range. The selector on the card c
 
 ### Refresh the cards
 
-Click the refresh button at the top of the dashboard to load all cards again. The menu next to it turns automatic refresh **Off** or sets it to between 5 seconds and 10 minutes.
+The cards refresh every minute. To change this, open the menu next to the refresh button and select **Off** or a time from 5 seconds to 10 minutes. To refresh at once, click the button.
 
 <a id="custom-panels"></a>
 
@@ -74,10 +74,10 @@ Click the refresh button at the top of the dashboard to load all cards again. Th
 A custom panel lists, counts or charts the items that match a condition you set, for example the sessions that ended with an error.
 
 1. Click **Edit**, then **Add** under **Custom panels** in the sidebar. **Add panel** opens.
-2. In **Data source**, select what the panel is about.
-3. In **Panel type**, select how it is shown.
-4. In **Condition**, narrow down the items. The preview below shows what matches. Click a column there to sort.
-5. In **Title**, describe the condition. The panel shows no other hint of it.
+2. In **Panel type**, select how the panel shows the items.
+3. In **Data source**, select what it is about.
+4. In **Title**, describe the condition you are going to set, because the panel does not show it. Without a title, the panel has the name of the data source.
+5. In **Condition**, narrow down the items. The preview below shows what matches. Click a column there to sort.
 6. Click **Add**.
 
 ![](../images/dashboard_panel_modal.webp)
@@ -95,8 +95,8 @@ To change or remove a panel later, click **Edit** or **Delete** next to it in th
 |---|---|
 | **Table** | The matching items |
 | **Count** | Their number |
-| **Chart** | Their number per group (**Compare groups**) or over time (**Created over time**). **Show table** adds the list below. |
-| **Grid** | For sessions only: up to 100 sessions, with their resources as cells coloured by use |
+| **Chart** | Their number per group (**Compare groups**) or over time (**Created over time**). To compare groups, select a property in **Group by**. **Show table** adds the list below. |
+| **Grid** | For sessions only: up to 100 sessions, with their resources as cells colored by use |
 
 **Grid** is offered only while **Session resource grid view** is on in the [experimental features](#experimental-features). If you turn it off, existing grids are shown as tables. A grid's display settings are chosen in the preview, not on the panel.
 

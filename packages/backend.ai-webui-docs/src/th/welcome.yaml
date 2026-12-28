@@ -11,21 +11,21 @@ sections:
   - type: steps
     half: true
     title: เซสชันแรกของคุณ
-    description: ตั้งแต่เข้าสู่ระบบจนถึงการคืนทรัพยากร ตามลำดับการใช้งานจริง
+    description: ลำดับตั้งแต่เข้าสู่ระบบจนถึงยุติเซสชัน ดูรายละเอียดแต่ละขั้นได้ในเริ่มต้นอย่างรวดเร็ว
     items:
       - { title: เข้าสู่ระบบ, description: สมัครก่อนหากยังไม่มีบัญชี, link: login/login.md }
-      - { title: สร้างโฟลเดอร์จัดเก็บ, description: ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันสิ้นสุด, link: vfolder/vfolder.md#create-storage-folder }
-      - { title: เริ่มเซสชัน, description: เลือกสภาพแวดล้อมและทรัพยากร แล้วเมาท์โฟลเดอร์, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: ทำงานในเซสชัน, description: เปิดแอป เช่น Jupyter Notebook หรือเทอร์มินัล, link: session_apps/session_apps.md#use_session }
-      - { title: ยุติเซสชัน, description: คืนทรัพยากรที่ใช้อยู่, link: session_page/session_page.md#delete_session }
+      - { title: สร้างโฟลเดอร์, description: ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันสิ้นสุด, link: vfolder/vfolder.md#create-storage-folder }
+      - { title: เริ่มเซสชัน, description: เลือกสภาพแวดล้อมแล้วเมาท์โฟลเดอร์, link: sessions_all/sessions_all.md#start-a-new-session }
+      - { title: รันโค้ด, description: เปิดแอป เช่น Jupyter Notebook, link: session_apps/session_apps.md#use_session }
+      - { title: ยุติเซสชันเมื่อใช้เสร็จ, description: คืนทรัพยากรที่ใช้อยู่, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: ก่อนเริ่มต้น
     description: อ่านสักครั้งหากคุณเพิ่งเริ่มใช้ Backend.AI
     items:
-      - { icon: play, title: เริ่มต้นอย่างรวดเร็ว, description: รายการคู่มือพื้นฐานและขั้นสูง, link: quickstart.md }
+      - { icon: play, title: เริ่มต้นอย่างรวดเร็ว, description: "ทำเซสชันแรกทีละขั้นตอนพร้อมรันโค้ดสั้น ๆ", link: quickstart.md }
       - { icon: book, title: แนวคิดหลัก, description: ผู้ใช้ โปรเจกต์ โดเมน เซสชัน และโฟลเดอร์, link: overview/overview.md#key-concepts }
-      - { icon: terminal, title: การติดตั้ง, description: วิธีเปิด WebUI, link: installation/installation.md }
+      - { icon: terminal, title: การติดตั้ง, description: "ใช้ในเบราว์เซอร์หรือติดตั้งแอปเดสก์ท็อป", link: installation/installation.md }
       - { icon: settings, title: แถบด้านบน, description: การเลือกโปรเจกต์ การแจ้งเตือน และเมนูผู้ใช้, link: header/header.md }
   - type: cards
     title: ค้นหาตามฟีเจอร์

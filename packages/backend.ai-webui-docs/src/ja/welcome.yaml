@@ -11,21 +11,21 @@ sections:
   - type: steps
     half: true
     title: 最初のセッションを実行する
-    description: ログインから後片付けまで、実際の順番で案内します。
+    description: ログインから後片付けまでの流れです。詳しい手順はクイックスタートにあります。
     items:
-      - { title: ログイン, description: アカウントがない場合は先にサインアップします, link: login/login.md }
-      - { title: ストレージフォルダを作成, description: セッションが終わってもフォルダのファイルは残ります, link: vfolder/vfolder.md#create-storage-folder }
-      - { title: セッションを開始, description: 環境とリソースを選び、フォルダをマウントします, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: セッションで作業, description: Jupyter Notebook やターミナルなどのアプリを開きます, link: session_apps/session_apps.md#use_session }
-      - { title: セッションを終了, description: 使っていたリソースを返却します, link: session_page/session_page.md#delete_session }
+      - { title: ログインする, description: アカウントがない場合は先にサインアップします, link: login/login.md }
+      - { title: フォルダを作成する, description: セッションが終わってもフォルダのファイルは残ります, link: vfolder/vfolder.md#create-storage-folder }
+      - { title: セッションを開始する, description: 環境を選び、フォルダをマウントします, link: sessions_all/sessions_all.md#start-a-new-session }
+      - { title: コードを実行する, description: Jupyter Notebook などのアプリを開きます, link: session_apps/session_apps.md#use_session }
+      - { title: 後片付けをする, description: セッションを終了してリソースを返却します, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: はじめる前に
     description: Backend.AI が初めての方は一度お読みください。
     items:
-      - { icon: play, title: クイックスタート, description: 基本ガイドと応用ガイドの一覧, link: quickstart.md }
+      - { icon: play, title: クイックスタート, description: "短いコードを実行しながら、最初のセッションを順番に体験します", link: quickstart.md }
       - { icon: book, title: 主な概念, description: ユーザー、プロジェクト、ドメイン、セッション、フォルダ, link: overview/overview.md#key-concepts }
-      - { icon: terminal, title: インストール, description: WebUI を開く方法, link: installation/installation.md }
+      - { icon: terminal, title: インストール, description: "ブラウザで使うか、デスクトップアプリをインストールします", link: installation/installation.md }
       - { icon: settings, title: トップバー, description: プロジェクトの選択、通知、ユーザーメニュー, link: header/header.md }
   - type: cards
     title: 機能から探す
