@@ -7,6 +7,7 @@ import '../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -43,6 +44,7 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const mockNavigate = vi.fn();
 vi.mock('../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
@@ -51,7 +53,7 @@ vi.mock('../hooks', async (importOriginal) => {
       supports: () => false,
       _config: { blockList: [] },
     }),
-    useWebUINavigate: () => vi.fn(),
+    useWebUINavigate: () => mockNavigate,
   };
 });
 
@@ -301,5 +303,22 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
     const button = await waitFor(addAccessTokenButton);
     expect(button).not.toHaveAttribute('aria-disabled');
     expect(button).not.toBeDisabled();
+  });
+});
+
+describe('DeploymentDetailPage chat test button', () => {
+  it('opens the chat with this deployment chosen', async () => {
+    mockIsProjectAgnosticPage = true;
+    renderPage();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /deployment\.StartChatTest/ }),
+    );
+
+    // ChatPage reads the deployment from this parameter.
+    const { search } = mockNavigate.mock.lastCall![0];
+    expect(new URLSearchParams(search).get('deploymentId')).toBe(
+      'deployment-0000',
+    );
   });
 });
