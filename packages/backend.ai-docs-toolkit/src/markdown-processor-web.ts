@@ -95,7 +95,8 @@ export interface LinkDiagnostic {
     | "ambiguous-link"
     | "duplicate-page"
     | "markdown-file-link"
-    | "missing-image";
+    | "missing-image"
+    | "moved-address";
   /**
    * The anchor; for `markdown-file-link` and `missing-image`, the URL; for
    * `duplicate-page`, the slug the pages share.
@@ -513,6 +514,11 @@ export function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
   const missingImages = diagnostics.filter((d) => d.type === "missing-image");
   const duplicatePages = diagnostics.filter((d) => d.type === "duplicate-page");
 
+  const moved = diagnostics.filter((d) => d.type === "moved-address");
+  if (moved.length > 0) {
+    console.warn(`\n⚠ Old addresses that lead nowhere (${moved.length}):`);
+    for (const d of moved) console.warn(`  ${d.message}`);
+  }
   if (duplicatePages.length > 0) {
     console.warn(
       `\n⚠ Pages with the same address (${duplicatePages.length}) — only the last one is published, rename the others:`,
@@ -719,6 +725,8 @@ export interface WebProcessingOptions {
   diagnosticsSink?: LinkDiagnostic[];
   /** Receives the anchor registry the cross-page link rewrite used. */
   onAnchorRegistry?: (registry: AnchorRegistry) => void;
+  /** Do not print the diagnostics. */
+  silent?: boolean;
 }
 
 /**
@@ -1058,7 +1066,7 @@ export async function processMarkdownFilesForWeb(
   }
 
   // ── Report diagnostics ───────────────────────────────────────
-  if (diagnostics.length > 0) {
+  if (diagnostics.length > 0 && !options?.silent) {
     reportLinkDiagnostics(diagnostics);
   }
 

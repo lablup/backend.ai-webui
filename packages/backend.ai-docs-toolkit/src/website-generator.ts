@@ -26,6 +26,7 @@ import {
   buildHomePage,
   buildRootRedirectIndexPage,
   buildLangRedirectStubPage,
+  buildAnchorForwardScript,
   applyImageAttributes,
 } from "./website-builder.js";
 import {
@@ -37,6 +38,7 @@ import {
   langRoot,
   markdownRoot,
   pageFile,
+  pageHref,
   pageSlug,
   pageUrl,
   parseFileLink,
@@ -53,6 +55,12 @@ import { hasSubpages, sectionTitleBySlug } from "./nav-sections.js";
 import { withResolvedAssistant } from "./assistant.js";
 import { isExternalLink, pageLookup } from "./site-links.js";
 import { loadWelcomePage } from "./welcome-page.js";
+import {
+  loadMovedAddresses,
+  MOVED_FILE,
+  resolveForwards,
+  type Target,
+} from "./moved-addresses.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -753,6 +761,11 @@ export async function generateWebsite(
           }
         }
       }
+      // An old address forwards, so the version switcher may use it.
+      const moved = loadMovedAddresses(versionConfig.srcDir, pageUrls);
+      for (const slug of Object.keys(moved?.addresses ?? {})) {
+        pageRegistry.declareSlug(v.label, slug);
+      }
     }
   }
 
@@ -1229,6 +1242,36 @@ async function buildLanguage(args: {
   );
   for (const d of langDiagnostics) allDiagnostics.push(d);
 
+  const moved = loadMovedAddresses(config.srcDir, pageUrls);
+  const { forwards, problems } = moved
+    ? resolveForwards({
+        moved,
+        lang,
+        chapters,
+        sourceIds: config.markdown?.headingIds === "source",
+      })
+    : { forwards: undefined, problems: [] };
+  const movedDiagnostics = problems.map(
+    (problem): LinkDiagnostic => ({
+      type: "moved-address",
+      anchorId: "",
+      sourceFile: MOVED_FILE,
+      message: `[${lang}] ${problem}`,
+    }),
+  );
+  reportLinkDiagnostics(movedDiagnostics);
+  allDiagnostics.push(...movedDiagnostics);
+  const forwardHref = (fromSlug: string, { slug, anchor }: Target): string =>
+    (slug === fromSlug ? "" : pageHref(fromSlug, slug, pageUrls)) +
+    (anchor === undefined ? "" : `#${encodeURIComponent(anchor)}`);
+  const anchorHrefs = (fromSlug: string): Record<string, string> =>
+    Object.fromEntries(
+      Array.from(forwards?.get(fromSlug)?.anchors ?? [], ([id, target]) => [
+        id,
+        forwardHref(fromSlug, target),
+      ]),
+    );
+
   const availableLanguages = bookConfig.languages;
   // FR-2754 Fix 2: choose what the brand version pill shows for THIS
   // version. See `pickDisplayVersion` for the exact rule.
@@ -1701,9 +1744,44 @@ async function buildLanguage(args: {
     imageStats.total += imgStatsForPage.total;
     imageStats.withDims += imgStatsForPage.withDims;
 
+    const movedAnchors = anchorHrefs(chapters[i].slug);
+    if (Object.keys(movedAnchors).length > 0) {
+      const end = pageHtml.lastIndexOf("</body>");
+      pageHtml =
+        pageHtml.slice(0, end) +
+        buildAnchorForwardScript(movedAnchors) +
+        pageHtml.slice(end);
+    }
+
     const outputPath = path.join(langDir, pageFile(chapters[i].slug, pageUrls));
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(outputPath, pageHtml, "utf-8");
+  }
+
+  for (const [slug, { page }] of forwards ?? []) {
+    if (!page) continue;
+    const target = forwardHref(slug, page);
+    const pageTitle =
+      chapters.find((c) => c.slug === page.slug)?.title ?? title;
+    const outputPath = path.join(langDir, pageFile(slug, pageUrls));
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(
+      outputPath,
+      buildLangRedirectStubPage({
+        title: pageTitle,
+        lang,
+        target,
+        anchors: anchorHrefs(slug),
+      }),
+      "utf-8",
+    );
+    const markdownPath = path.join(langDir, `${slug}.md`);
+    fs.mkdirSync(path.dirname(markdownPath), { recursive: true });
+    fs.writeFileSync(
+      markdownPath,
+      `[${pageTitle}](${markdownRoot(slug)}${page.slug}.md)\n`,
+      "utf-8",
+    );
   }
 
   reportLinkDiagnostics(imageDiagnostics);

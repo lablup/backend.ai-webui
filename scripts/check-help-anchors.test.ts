@@ -23,6 +23,7 @@ import {
   buildManualIndex,
   checkEntries,
   checkWelcomeLinks,
+  readKeptAddresses,
   stripHtmlTags,
   decodeHtmlEntities,
   // @ts-expect-error -- plain-JS ESM checker, no type declarations
@@ -366,6 +367,42 @@ describe("readNavigationPaths", () => {
   });
 });
 
+const ADDRESSES = readFileSync(`${DOCS_SRC}addresses.json`, "utf8");
+
+describe("readKeptAddresses", () => {
+  const kept = JSON.stringify({
+    old: [
+      { id: "roles", headings: { en: "roles", ko: "역할" } },
+      { id: "extra", idLanguages: ["ko"] },
+    ],
+  });
+
+  it("lists the ids of one language as they were on the old page", () => {
+    expect([...readKeptAddresses(kept, "ko").get("old.html")]).toEqual([
+      "roles",
+      "old-역할",
+      "extra",
+    ]);
+    expect([...readKeptAddresses(kept, "en").get("old.html")]).toEqual([
+      "roles",
+      "old-roles",
+    ]);
+  });
+
+  it("lets an entry point at an address that moved, and at no other", () => {
+    const check = (docPage: string, anchor?: string) =>
+      checkEntries(
+        [{ path: "x", docPage, anchor }],
+        new Map(),
+        readKeptAddresses(kept, "en"),
+      ).length;
+    expect(check("old.html")).toBe(0);
+    expect(check("old.html", "roles")).toBe(0);
+    expect(check("old.html", "extra")).toBe(1);
+    expect(check("other.html")).toBe(1);
+  });
+});
+
 describe("checkEntries", () => {
   const indexes = new Map(
     PUBLISHED_DOCS_LANGUAGES.map((lang) => [lang, buildManualIndex({ lang })]),
@@ -384,7 +421,9 @@ describe("checkEntries", () => {
           "utf8",
         ),
       );
-      expect(checkEntries(entries, index!)).toEqual([]);
+      expect(
+        checkEntries(entries, index!, readKeptAddresses(ADDRESSES, lang)),
+      ).toEqual([]);
     },
   );
 
