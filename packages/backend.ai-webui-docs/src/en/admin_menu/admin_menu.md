@@ -903,8 +903,8 @@ Count Per Model Session and Max Customized Image Count.
 Max Folder Count and Max Folder Size of this policy apply to the folders created without choosing a
 project: by importing a GitHub or GitLab repository, or by creating a folder through the API without
 naming a project. Max Folder Count also counts the folders cloned through the API and the folders that
-users created for themselves before version 26.10. Max Folder Size is used only when the first of a user's
-folders is created on a storage host. After that, [set a quota](#set-user-quota). For the folders created in
+users created for themselves before version 26.10. Max Folder Size is used only when the first folder
+without a chosen project is created on a storage host. After that, [set a quota](#set-user-quota). For the folders created in
 **My Project**, use the [project resource policy](#project-resource-policy) of the user's personal project.
 
 ![](../images/user_resource_policy_list.webp)
@@ -1775,7 +1775,8 @@ is used as the default value.
 The folders created in **My Project** use the quota of the user's personal project. To set it, select
 `For Project` and then the personal project of the user. The folders that users created for themselves
 before version 26.10, and the folders created without choosing a project, use the quota under `For User`.
-They are also listed in **My Project**, and their **Quota Scope ID** starts with `user`.
+They are also listed in **My Project**. Their **Quota Scope ID**, a column that is hidden at first on the
+**Data** page, starts with `user`.
 
 <a id="system-settings"></a>
 
