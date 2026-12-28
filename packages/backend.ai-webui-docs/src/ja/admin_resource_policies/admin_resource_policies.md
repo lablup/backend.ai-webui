@@ -70,7 +70,7 @@ navTitle: リソースポリシー
 
 <a id="keypair-resource-policy"></a>
 
-## キーペアポリシーの設定
+## キーペアリソースポリシーの設定
 
 ![=640px](../images/update_resource_policy.webp)
 
@@ -98,7 +98,7 @@ GPUを分割して使うサーバーでは、GPUをfGPU単位で数えます。�
 
 <a id="user-resource-policy"></a>
 
-## ユーザーポリシーの設定
+## ユーザーリソースポリシーの設定
 
 ![=520px](../images/create_user_resource_policy.webp)
 
@@ -114,7 +114,7 @@ GPUを分割して使うサーバーでは、GPUをfGPU単位で数えます。�
 
 <a id="project-resource-policy"></a>
 
-## プロジェクトポリシーの設定
+## プロジェクトリソースポリシーの設定
 
 ![=520px](../images/create_project_resource_policy.webp)
 
