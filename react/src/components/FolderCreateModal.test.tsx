@@ -4,9 +4,10 @@
  */
 import FolderCreateModal from './FolderCreateModal';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BackgroundRefreshProvider } from 'backend.ai-ui';
+import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -109,8 +110,16 @@ vi.mock('../hooks/useCurrentUserProjectRoles', async (importOriginal) => {
 vi.mock('./StorageSelect', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-storage-select' }),
+    default: (props: any) =>
+      React.createElement(
+        'button',
+        {
+          'data-testid': 'mock-storage-select',
+          type: 'button',
+          onClick: () => props.onChange?.('other-host'),
+        },
+        'select-host',
+      ),
   };
 });
 
@@ -260,43 +269,384 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     ).toBe('fixed-project-id');
   });
 
-  it('disables Create and points to the personal project without CREATE on the project', async () => {
-    clientState.isSuperadmin = false;
-    try {
-      const { environment } = renderModal({
-        id: 'fixed-project-id',
-        name: 'fixed-project-name',
-      });
+  describe('CREATE permission on a shared project', () => {
+    const FIXED = { id: 'fixed-project-id', name: 'fixed-project-name' };
+    const PERSONAL = { id: 'personal-project-id', name: 'me' };
+    const CHECKING = 'data.folders.CheckingCreatePermission';
+    const FAILED = 'data.folders.FailedToCheckCreatePermission';
+    const NO_PERMISSION = 'data.folders.NoPermissionToCreateFolderInProject';
 
-      await waitFor(() => {
-        expect(folderOperations(environment)).toHaveLength(1);
-      });
-      const operation = environment.mock.getMostRecentOperation();
-      expect(operation.request.node.params.name).toBe(
-        'FolderCreateModalPermissionQuery',
+    beforeEach(() => {
+      clientState.isSuperadmin = false;
+    });
+    afterEach(() => {
+      clientState.isSuperadmin = true;
+      clientState.skipSharedConfirm = true;
+    });
+
+    const operationNames = (environment: RelayMockEnvironment) =>
+      folderOperations(environment).map(
+        (operation) => operation.request.node.params.name,
       );
-      expect(operation.request.variables.projectId).toBe('fixed-project-id');
-      environment.mock.resolveMostRecentOperation({
-        data: { myScopePermissions: { item: { permissions: ['READ'] } } },
+    const pendingCheck = (environment: RelayMockEnvironment) =>
+      folderOperations(environment).find(
+        (operation) =>
+          operation.request.node.params.name ===
+          'FolderCreateModalPermissionQuery',
+      )!;
+    const answer = async (
+      environment: RelayMockEnvironment,
+      permissions: string[] | null,
+    ) => {
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      await act(async () => {
+        environment.mock.resolve(pendingCheck(environment), {
+          data: {
+            myScopePermissions: permissions ? { item: { permissions } } : null,
+          },
+        });
       });
+    };
+    const settle = () =>
+      act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    const expectCreateIsIdle = () => {
+      const button = screen.getByTestId('create-folder-button');
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+      expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    };
 
+    const renderWithOptions = () => {
+      const environment: RelayMockEnvironment = createMockEnvironment();
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <FolderCreateModal
+            open
+            project={FIXED}
+            projectOptions={[
+              { ...FIXED, label: 'current-project' },
+              { ...PERSONAL, label: 'my-project' },
+            ]}
+            onRequestClose={vi.fn()}
+          />
+        </RelayEnvironmentProvider>,
+      );
+      return { environment };
+    };
+
+    it('holds a press until a late answer, then creates once without another press', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await user.click(screen.getByTestId('create-folder-button'));
+      await settle();
+      expect(operationNames(environment)).toEqual([
+        'FolderCreateModalPermissionQuery',
+      ]);
+      expect(pendingCheck(environment).request.variables.projectId).toBe(
+        FIXED.id,
+      );
+      // The wait is told at the target project, not as a saving button.
+      expect(screen.getByText(CHECKING)).toBeInTheDocument();
+      expectCreateIsIdle();
       expect(
-        await screen.findByText(
-          'data.folders.NoPermissionToCreateFolderInProject',
-        ),
+        screen.getByRole('button', { name: 'general.button.Cancel' }),
+      ).not.toHaveAttribute('aria-disabled', 'true');
+
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([
+        'FolderCreateModalProjectMutation',
+      ]);
+      expect(screen.queryByText(CHECKING)).not.toBeInTheDocument();
+    });
+
+    it('still asks for the confirmation after a late answer', async () => {
+      clientState.skipSharedConfirm = false;
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([]);
+      expect(
+        screen.getByText('data.folders.ConfirmCreateFolderVisibleToMembers'),
       ).toBeInTheDocument();
+    });
+
+    it('shows a missing permission before a press, and a press creates nothing', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await answer(environment, ['READ']);
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
       expect(
         screen.getByText('data.folders.FolderCreationOpenPersonalProject'),
       ).toBeInTheDocument();
-      await waitFor(() => {
-        expect(screen.getByTestId('create-folder-button')).toHaveAttribute(
-          'aria-disabled',
-          'true',
-        );
+      expectCreateIsIdle();
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await settle();
+      expect(screen.getAllByText(NO_PERMISSION)).toHaveLength(1);
+      expect(operationNames(environment)).toEqual([]);
+    });
+
+    it('shows an empty answer as an error of the press and asks again on the next one', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await answer(environment, null);
+      expect(await screen.findByText(FAILED)).toBeInTheDocument();
+      expectCreateIsIdle();
+      expect(operationNames(environment)).toEqual([]);
+
+      const createButton = screen.getByTestId('create-folder-button');
+      await user.click(createButton);
+      expect(await screen.findByText(CHECKING)).toBeInTheDocument();
+      expectCreateIsIdle();
+      await answer(environment, null);
+      expect(await screen.findByText(FAILED)).toBeInTheDocument();
+
+      await user.click(createButton);
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(screen.queryByText(FAILED)).not.toBeInTheDocument();
+      expect(operationNames(environment)).toEqual([
+        'FolderCreateModalProjectMutation',
+      ]);
+    });
+
+    it('asks again on the first press when the answer was already empty', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await answer(environment, null);
+      await settle();
+      expect(screen.queryByText(FAILED)).not.toBeInTheDocument();
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([
+        'FolderCreateModalProjectMutation',
+      ]);
+    });
+
+    it('withdraws the waiting press when the form is edited', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      expect(await screen.findByText(CHECKING)).toBeInTheDocument();
+      await user.type(screen.getByPlaceholderText('maxLength.64chars'), '-2');
+      expect(screen.queryByText(CHECKING)).not.toBeInTheDocument();
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([]);
+
+      await user.click(screen.getByTestId('create-folder-button'));
+      await waitFor(() =>
+        expect(operationNames(environment)).toEqual([
+          'FolderCreateModalProjectMutation',
+        ]),
+      );
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.input.name,
+      ).toBe('contract-folder-2');
+    });
+
+    it('withdraws the waiting press when another location is picked', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED, vi.fn(), {
+        host: 'first-host',
       });
-    } finally {
-      clientState.isSuperadmin = true;
-    }
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      expect(await screen.findByText(CHECKING)).toBeInTheDocument();
+      await user.click(screen.getByTestId('mock-storage-select'));
+      expect(screen.queryByText(CHECKING)).not.toBeInTheDocument();
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([]);
+    });
+
+    it('creates right after the confirmation even when a refetch came back empty', async () => {
+      clientState.skipSharedConfirm = false;
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      const check = pendingCheck(environment);
+      const respond = (permissions: string[] | null) =>
+        act(async () => {
+          environment.mock.nextValue(check, {
+            data: {
+              myScopePermissions: permissions
+                ? { item: { permissions } }
+                : null,
+            },
+          });
+        });
+
+      await respond(['CREATE']);
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      const confirm = await screen.findByTestId('shared-folder-confirm-modal');
+      await respond(null);
+      await user.click(
+        within(confirm).getByRole('button', { name: 'data.Create' }),
+      );
+      await waitFor(() =>
+        expect(operationNames(environment)).toContain(
+          'FolderCreateModalProjectMutation',
+        ),
+      );
+    });
+
+    it('drops a missing-permission error when a later answer is empty', async () => {
+      const { environment } = renderModal(FIXED);
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      const check = pendingCheck(environment);
+      const respond = (item: { permissions: string[] } | null) =>
+        act(async () => {
+          environment.mock.nextValue(check, {
+            data: { myScopePermissions: item && { item } },
+          });
+        });
+
+      await respond({ permissions: ['READ'] });
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      await respond(null);
+      await waitFor(() =>
+        expect(screen.queryByText(NO_PERMISSION)).not.toBeInTheDocument(),
+      );
+      expectCreateIsIdle();
+    });
+
+    it('drops the waiting press when another project is picked', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderWithOptions();
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      expect(await screen.findByText(CHECKING)).toBeInTheDocument();
+      const check = pendingCheck(environment);
+      await user.click(screen.getByRole('radio', { name: 'my-project' }));
+      expect(screen.queryByText(CHECKING)).not.toBeInTheDocument();
+      await act(async () => {
+        environment.mock.resolve(check, {
+          data: { myScopePermissions: { item: { permissions: ['CREATE'] } } },
+        });
+      });
+      await settle();
+      expect(operationNames(environment)).not.toContain(
+        'FolderCreateModalProjectMutation',
+      );
+
+      await user.click(screen.getByTestId('create-folder-button'));
+      await waitFor(() =>
+        expect(operationNames(environment)).toContain(
+          'FolderCreateModalProjectMutation',
+        ),
+      );
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.projectId,
+      ).toBe(PERSONAL.id);
+    });
+
+    it('clears a missing permission when the personal project is picked, and shows it again on the way back', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderWithOptions();
+      const message = 'data.folders.NoPermissionToCreateFolderPickPersonal';
+
+      await answer(environment, ['READ']);
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      await user.click(screen.getByRole('radio', { name: 'my-project' }));
+      await waitFor(() =>
+        expect(screen.queryByText(message)).not.toBeInTheDocument(),
+      );
+      await user.click(screen.getByRole('radio', { name: 'current-project' }));
+      expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
+    it('drops the waiting press when the modal is closed', async () => {
+      const user = userEvent.setup();
+      const environment: RelayMockEnvironment = createMockEnvironment();
+      const modal = (open: boolean) => (
+        <RelayEnvironmentProvider environment={environment}>
+          <FolderCreateModal
+            open={open}
+            project={FIXED}
+            onRequestClose={vi.fn()}
+          />
+        </RelayEnvironmentProvider>
+      );
+      const { rerender } = render(modal(true));
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      const check = pendingCheck(environment);
+      rerender(modal(false));
+      await settle();
+      rerender(modal(true));
+      await act(async () => {
+        environment.mock.resolve(check, {
+          data: { myScopePermissions: { item: { permissions: ['CREATE'] } } },
+        });
+      });
+      await settle();
+      expect(operationNames(environment)).not.toContain(
+        'FolderCreateModalProjectMutation',
+      );
+    });
+
+    it('checks the project chosen in the in-modal selector', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(null);
+
+      await user.click(screen.getByTestId('mock-project-select'));
+      await answer(environment, ['READ']);
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await settle();
+      expect(operationNames(environment)).toEqual([]);
+    });
+
+    it('leaves a failed request to the boundary around it and creates nothing', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const environment: RelayMockEnvironment = createMockEnvironment();
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <ErrorBoundary fallback={<div>page-error</div>}>
+            <FolderCreateModal
+              open
+              project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+              onRequestClose={vi.fn()}
+            />
+          </ErrorBoundary>
+        </RelayEnvironmentProvider>,
+      );
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      act(() =>
+        environment.mock.reject(
+          pendingCheck(environment),
+          new Error('Network down'),
+        ),
+      );
+      expect(await screen.findByText('page-error')).toBeInTheDocument();
+      expect(operationNames(environment)).toEqual([]);
+    });
+
+    it('does not check or hold a personal folder', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal({
+        id: 'personal-project-id',
+        name: 'me',
+      });
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      await waitFor(() =>
+        expect(operationNames(environment)).toEqual([
+          'FolderCreateModalProjectMutation',
+        ]),
+      );
+    });
   });
 
   it('shows the visibility notice with the personal project shortcut and holds Create for a confirm in a general project', async () => {
@@ -561,21 +911,24 @@ describe('FolderCreateModal after a failed permission refresh', () => {
         />
       </BackgroundRefreshProvider>,
     );
-    const allowAll = async () => {
+    const answerAll = async (permissions: string[]) => {
       for (const operation of [...environment.mock.getAllOperations()]) {
         await act(async () =>
           environment.mock.resolve(operation, {
-            data: { myScopePermissions: { item: { permissions: ['CREATE'] } } },
+            data: { myScopePermissions: { item: { permissions } } },
           }),
         );
       }
     };
-    const failRefresh = () =>
+    const allowAll = () => answerAll(['CREATE']);
+    const setFailed = (next: boolean) =>
       act(async () => {
-        isFailed = true;
+        isFailed = next;
         listeners.forEach((listener) => listener());
       });
-    return { environment, allowAll, failRefresh };
+    const failRefresh = () => setFailed(true);
+    const recover = () => setFailed(false);
+    return { environment, allowAll, answerAll, failRefresh, recover };
   };
 
   it('turns Create off and says that the permission is not known', async () => {
@@ -601,6 +954,42 @@ describe('FolderCreateModal after a failed permission refresh', () => {
     } finally {
       clientState.isSuperadmin = true;
       clientState.skipSharedConfirm = true;
+    }
+  });
+
+  it('replaces the missing-permission error with the notice until a refresh succeeds', async () => {
+    const NO_PERMISSION = 'data.folders.NoPermissionToCreateFolderInProject';
+    const CHECK_FAILED = 'data.explorer.CouldNotCheckPermission';
+    clientState.isSuperadmin = false;
+    try {
+      const { environment, answerAll, failRefresh, recover } =
+        renderWithRefreshState();
+      await waitFor(() =>
+        expect(environment.mock.getAllOperations()).toHaveLength(2),
+      );
+      await answerAll(['READ']);
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('refresh-failure-notice'),
+      ).not.toBeInTheDocument();
+
+      await failRefresh();
+      expect(screen.getByTestId('refresh-failure-notice')).toHaveTextContent(
+        CHECK_FAILED,
+      );
+      expect(screen.queryByText(NO_PERMISSION)).not.toBeInTheDocument();
+      const button = screen.getByTestId('create-folder-button');
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+
+      await recover();
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('refresh-failure-notice'),
+      ).not.toBeInTheDocument();
+      expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    } finally {
+      clientState.isSuperadmin = true;
     }
   });
 
