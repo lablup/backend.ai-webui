@@ -156,7 +156,7 @@ Commands are registered in one table (`src/registry.ts`), so `--help` and
 
 The index is **English only** and is built by parsing the manual markdown live
 on every query — no build step, no cached index on disk. The result unit is the
-deepest heading (h2–h4); the h1 is the page container. Every hit carries
+deepest heading (h1–h4); an h1 covers the page's introduction. Every hit carries
 `{ id, domain, score, reason, title, path?, url, command }`, so the follow-up is
 already written out:
 
