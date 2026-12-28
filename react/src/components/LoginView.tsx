@@ -358,7 +358,7 @@ const LoginView: React.FC<{
   // origin into `config.toml`), and a webserver cannot serve API-mode sign-in.
   // Derived, never stored: a config refresh re-applies the configured mode at
   // any time, so a value pinned once here would be silently reverted.
-  // Electron also signs in by session unless the confirmed server allows API
+  // The endpoint step also signs in by session unless the confirmed server allows API
   // sign-in, so a mode stored from an earlier version cannot strand the user.
   const isApiSigninBlocked =
     !!loginConfig.api_endpoint ||
@@ -1150,8 +1150,8 @@ const LoginView: React.FC<{
     const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
     reloginAfterPasswordChangeRef.current = false;
 
-    // Electron signs in by session against the confirmed webserver; the form
-    // field is the manager for API mode.
+    // With the endpoint step, session sign-in goes to the confirmed webserver;
+    // the form field is the manager for API mode.
     const epInput =
       usesEndpointStep && effectiveConnectionMode === 'SESSION'
         ? serverEndpoint
