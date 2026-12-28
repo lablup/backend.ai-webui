@@ -405,6 +405,12 @@ const DEPLOYMENT_METADATA: DeploymentMetadataMock = {
   projectV2: { basicInfo: { name: 'deployment-project-name' } },
 };
 
+// jsdom has no scrollIntoView; a test that shows a field stubs it.
+const originalScrollIntoView = Element.prototype.scrollIntoView;
+afterEach(() => {
+  Element.prototype.scrollIntoView = originalScrollIntoView;
+});
+
 describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', () => {
   afterEach(() => {
     mockMode = 'preset';
@@ -847,8 +853,6 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
   });
 
   it("focuses a changed setting's field from its review row", async () => {
-    // jsdom has no scrollIntoView; showing the field scrolls to it first.
-    const { scrollIntoView } = Element.prototype;
     Element.prototype.scrollIntoView = vi.fn();
     const user = userEvent.setup();
     renderModal(DEPLOYMENT_METADATA, {
@@ -876,11 +880,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
     ).not.toBeNull();
     await waitFor(() => expect(mountDestination).toHaveFocus());
-    Element.prototype.scrollIntoView = scrollIntoView;
   });
 
   it("focuses the manual image name from the image's review row when one is typed", async () => {
-    const { scrollIntoView } = Element.prototype;
     Element.prototype.scrollIntoView = vi.fn();
     const user = userEvent.setup();
     renderModal(DEPLOYMENT_METADATA, {
@@ -907,7 +909,6 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
     ).not.toBeNull();
     await waitFor(() => expect(manualImage).toHaveFocus());
-    Element.prototype.scrollIntoView = scrollIntoView;
   });
 
   it('keeps Apply disabled until the runtime parameters have loaded', async () => {

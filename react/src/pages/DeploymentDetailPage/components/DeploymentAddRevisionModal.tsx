@@ -560,13 +560,12 @@ const SettingGroupHeader: React.FC<{
   changedCount?: number;
 }> = ({ label, changedCount }) => {
   const { t } = useTranslation();
-  const { token } = useTheme();
   if (changedCount === undefined) return <Divider label={label} />;
   return (
     <BAIFlex
       gap="sm"
       align="center"
-      style={{ marginBottom: token('--spacing-5') }}
+      style={{ marginBottom: 'var(--spacing-5)' }}
     >
       <Heading level={4}>{label}</Heading>
       {changedCount > 0 ? (

@@ -560,6 +560,7 @@ const DeploymentDetailPage: React.FC = () => {
     closeAddRevision();
     disposePresetCount();
     setAddRevisionSourceFrgmt(null);
+    setAddRevisionInitialGroup(undefined);
     if (success) {
       // Open the detail drawer for the revision that was just created so the
       // user immediately sees the persisted configuration (FR-3005). The
