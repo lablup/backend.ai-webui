@@ -137,7 +137,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:agent',
     reason: 'exact-title',
     contains: [
-      'docs:admin_resources#admin_resources-manage-agent-nodes',
+      'docs:admin_resources#admin_resources-query-agent-nodes',
       'schema:Agent',
     ],
     uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
