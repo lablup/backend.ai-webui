@@ -580,7 +580,7 @@ describe('general deployment window', () => {
         clusterMode: 'SINGLE_NODE',
         clusterSize: 1,
         resourceSlots: [
-          { slotName: 'cpu', quantity: '0' },
+          { slotName: 'cpu', quantity: '1' },
           { slotName: 'mem', quantity: '134217728' },
         ],
         resourceOpts: { shmem: '67108864' },
@@ -948,7 +948,7 @@ describe('general deployment window', () => {
       clusterMode: 'SINGLE_NODE',
       clusterSize: 1,
       resourceSlots: [
-        { slotName: 'cpu', quantity: '0' },
+        { slotName: 'cpu', quantity: '1' },
         { slotName: 'mem', quantity: '134217728' },
       ],
       resourceOpts: { shmem: '67108864' },
