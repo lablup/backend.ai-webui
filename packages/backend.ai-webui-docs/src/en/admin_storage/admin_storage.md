@@ -87,7 +87,7 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported.
 
-When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](#user-resource-policy) or [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit, so set a quota here instead. On storage without quota support, there is no limit.
+When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](#user-resource-policy) or [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit. To change it, set a quota here. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
