@@ -45,7 +45,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 | **Resource Options** | Extra options as name and value, for example the name `shmem` with the value `8g` for shared memory |
 | **Cluster Mode**, **Cluster Size** | Required. If you are not sure, choose **Single Node**. If you choose **Multi Node** and your cluster is not set up for it, deployments made with the preset fail to start |
 | **Replica Count** | Required. The number of replicas of a new deployment |
-| **Revision History Limit** | How many earlier revisions a deployment keeps |
+| **Revision History Limit** | How many revisions a deployment keeps, the newest one included. When a revision is added, older ones over this number are deleted, except the running one |
 | **Open to Public** | Whether the endpoint works without an access token |
 
 <a id="preset-model-and-execution"></a>
