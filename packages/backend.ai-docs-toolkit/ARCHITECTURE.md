@@ -454,7 +454,7 @@ also writes, per version and language (`src/llms-txt.ts` builds the index,
 | Output | Content |
 |---|---|
 | `<v>/<lang>/<slug>.md` | The Markdown source with its links rewritten for the published location: image paths resolved from the language root, `#anchor` links owned by another page pointed at `<other-slug>.md#anchor`, `|version|` variables substituted as in HTML. Front matter, `<a id>` lines, directives and headings are untouched |
-| `<v>/<lang>/llms.txt` | H1 = language title, `>` = `summary` (falls back to `description`), one H2 per navigation category listing `[title](<slug>.md)` |
+| `<v>/<lang>/llms.txt` | H1 = language title, `>` = `summary` (falls back to `description`), one H2 per navigation category (`Section: Category` on a site with sections) listing `[title](<slug>.md)` |
 | `dist/web/llms.txt` | H1, `>`, and links to each language's `llms.txt` in the version the root redirect targets |
 
 Every page's `<head>` carries `<link rel="alternate" type="text/markdown" href="./<slug>.md">`
@@ -636,6 +636,8 @@ navigation:
 |------------------------|------------------------------------|---------------------------------------------------------------------------------|
 | `navigation`           | `Record<lang, NavItem[]>` (flat)   | PDF pipeline; web cross-language slug map; backward-compat consumers            |
 | `navigationGroups`     | `Record<lang, NavGroup[]>`         | F3 web sidebar groups, breadcrumb category resolution                            |
+
+With top-level sections (`- section: …` entries) every group carries `section`, pages outside a category sit in groups with `category: ""`, and the written order is kept. `nav-sections.ts` reads the sections back from the groups; a site without them has none. The tab row, the drawer menu and the home cards come from `buildSectionLinks` in `website-builder.ts`, and `templates/assets/sections.css` is written and linked only for a language with sections. A group's `indexPath` is the page its category name opens.
 
 When the input is the legacy flat form, `navigationGroups[lang]` contains a single group with `category: ""` (anonymous). The web sidebar renders an anonymous group as a flat list (no `<details>` drawer) so a config that hasn't migrated to grouped form looks identical to F1's sidebar — no breadcrumb middle segment, no group headers.
 

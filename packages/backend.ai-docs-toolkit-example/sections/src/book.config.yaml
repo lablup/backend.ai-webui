@@ -1,0 +1,42 @@
+title: Sections Example
+description: Example of a site with top-level sections.
+type: document
+languages:
+  - en
+  - ko
+
+# Each section is a tab in the header and opens its first page. Pages and
+# categories may be mixed; a category with a `path` has a page of its own.
+navigation:
+  en:
+    - section: Get started
+      items:
+        - path: start/install.md
+        - path: start/first-run.md
+    - section: Operations
+      items:
+        - path: operations/deployment.md
+        - category: Runbooks
+          path: operations/runbooks/index.md
+          items:
+            - path: operations/runbooks/full-disk.md
+        - path: operations/backup.md
+    - section: Release notes
+      items:
+        - path: release-notes.md
+  ko:
+    - section: 시작하기
+      items:
+        - path: start/install.md
+        - path: start/first-run.md
+    - section: 운영
+      items:
+        - path: operations/deployment.md
+        - category: 대응 절차
+          path: operations/runbooks/index.md
+          items:
+            - path: operations/runbooks/full-disk.md
+        - path: operations/backup.md
+    - section: 릴리스 노트
+      items:
+        - path: release-notes.md
