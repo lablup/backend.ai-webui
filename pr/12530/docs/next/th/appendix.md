@@ -10,62 +10,62 @@ navTitle: ภาคผนวก
 
 ## รายละเอียดฟีเจอร์ของ Backend.AI
 
-**Accelerator Support**
+**การสนับสนุนตัวเร่งความเร็ว**
 
-| Category | Minimum | Dedicated features |
+| หมวดหมู่ | ความต้องการขั้นต่ำ | ฟีเจอร์เฉพาะ |
 | --- | --- | --- |
-| AMD | MI250X or later |  |
+| AMD | MI250X ขึ้นไป |  |
 | Furiosa | Warboy / RNGD |  |
 | Google | TPU |  |
 | Graphcore | IPU |  |
 | Groq | Groqcard |  |
 | HyperAccel | LPU |  |
-| Intel | Gaudi 2 and 3 | Memory usage based automatic idle resource reclamation |
-| NVIDIA support | CUDA compute capability 7.5 or later<br>- Model inference: NVIDIA Hopper or later (depending on the target quantization)<br>- Model training: NVIDIA Ampere or later | (Enterprise) Fractional GPU virtualization and sharing for containers<br>Container-level multi GPU<br>Multiple CUDA library version support<br>GPUDirect storage support<br>NGC (NVIDIA GPU Cloud) image integration<br>GPU-GPU Network auto configuration |
-| Rebellions           | ATOM / ATOM+ / ATOM-Max                             |                                                       |
-| Sapeon               | X220 / X330                              |                                                       |
-| Tenstorrent          | Wormhole                                 |                                                       |
+| Intel | Gaudi 2 และ 3 | การเรียกคืนทรัพยากรที่ไม่ได้ใช้งานอัตโนมัติตามการใช้หน่วยความจำ |
+| การสนับสนุน NVIDIA | CUDA compute capability 7.5 ขึ้นไป<br>- การอนุมานโมเดล: NVIDIA Hopper ขึ้นไป (ขึ้นอยู่กับการควอนไทซ์เป้าหมาย)<br>- การฝึกโมเดล: NVIDIA Ampere ขึ้นไป | (องค์กร) การจำลองเสมือนและการแชร์ GPU แบบเศษส่วน (fGPU) สำหรับคอนเทนเนอร์<br>มัลติ GPU ระดับคอนเทนเนอร์<br>รองรับ CUDA หลายเวอร์ชัน<br>รองรับ GPUDirect Storage<br>การรวม NGC (NVIDIA GPU Cloud)<br>การกำหนดค่าเครือข่าย GPU-GPU อัตโนมัติ |
+| Rebellions | ATOM / ATOM+ / ATOM-Max |  |
+| Sapeon | X220 / X330 |  |
+| Tenstorrent | Wormhole |  |
 
-**Other Features**
+**ฟีเจอร์อื่นๆ**
 
-| Category | Feature |
+| หมวดหมู่ | ฟีเจอร์ |
 | --- | --- |
-| Scaling | On-premise installation on both bare-metal / VM |
-|  | Hybrid cloud (on-premise + cloud) |
-|  | Polycloud (multi-cloud federation) |
-| Scheduling | Unified scheduling & monitoring with GUI admin |
-|  | Per-user resource policy |
-|  | Per-keypair resource policy |
-|  | Per-project resource policy |
-|  | Availability-slot based scheduling |
-|  | (Enterprise) Utilization based resource management |
-| Cluster partitioning | Resource groups by H/W spec and usage |
-|                      | (Enterprise) Access control of users to resource group |
-|                      | (Enterprise) Access control of project to resource group |
-| Security             | Sandboxing via hypervisor/container |
-|                      | Access logs for each user |
-|                      | Per session (container) logs |
-| UI / UX              | GUI web interface |
-|                      | (Enterprise) Admin GUI web interface |
-|                      | (Enterprise) MLOps pipeline web interface |
-| Data management      | EFS, NFS, SMB and distributed file system (CephFS, GlusterFS, HDFS, etc) |
-|                      | (Enterprise) Storage solution integration: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA |
-|                      | Fine-grained Access control to data by user/project |
-|                      | Per user/project based storage quota management* |
-| Developer support    | Universal programming languages (Python, C/C++, etc) |
-|                      | Interactive web apps (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio, etc) |
-|                      | Offering various type of computing sessions (Interactive, Batch, Inference) |
-| For data scientists  | User running multiple versions of libraries (e.g., TensorFlow, PyTorch) |
-|                      | Concurrent user of multiple versions of libraries |
-|                      | Periodic update of ML libraries |
-| Customer support (Enterprise) | On-site installation (bare-metal / VM) |
-|                      | Configuration support (on-premise + cloud) |
-|                      | Admin / user training |
-|                      | Support for updating to latest version |
-|                      | Priority development and escalation |
-|                      | Customized container image / kernel or kernel repository |
+| การขยายขนาด | การติดตั้งในสถานที่บนเซิร์ฟเวอร์เปล่าหรือ VM |
+|  | ไฮบริดคลาวด์ (ภายในองค์กร + คลาวด์) |
+|  | โพลีคลาวด์ (การรวมกลุ่มคลาวด์หลายแห่ง) |
+| การจัดตารางเวลา | การจัดตารางเวลาและการติดตามที่รวมกันด้วย GUI ผู้ดูแลระบบ |
+|  | นโยบายทรัพยากรต่อผู้ใช้ |
+|  | นโยบายทรัพยากรต่อคีย์แพร์ |
+|  | นโยบายทรัพยากรต่อโปรเจกต์ |
+|  | การจัดตารางเวลาตามช่องว่างในการให้บริการ |
+|  | (องค์กร) การจัดการทรัพยากรตามการใช้งาน |
+| การแบ่งกลุ่มคลัสเตอร์ | กลุ่มทรัพยากรตามสเปค H/W และการใช้งาน |
+|  | (องค์กร) การควบคุมการเข้าถึงของผู้ใช้ไปยังกลุ่มทรัพยากร |
+|  | (องค์กร) การควบคุมการเข้าถึงโปรเจกต์ไปยังกลุ่มทรัพยากร |
+| ความปลอดภัย | การสร้าง Sandbox ผ่าน hypervisor/container |
+|  | บันทึกการเข้าถึงสำหรับแต่ละผู้ใช้ |
+|  | บันทึกการใช้งานต่อเซสชัน (คอนเทนเนอร์) |
+| UI / UX | อินเทอร์เฟซเว็บ GUI |
+|  | (องค์กร) อินเทอร์เฟซเว็บ GUI ของผู้ดูแลระบบ |
+|  | (องค์กร) อินเตอร์เฟซเว็บ MLOps pipeline |
+| การจัดการข้อมูล | EFS, NFS, SMB และระบบไฟล์ที่กระจาย (CephFS, GlusterFS, HDFS ฯลฯ) |
+|  | (องค์กร) การรวมโซลูชันการจัดเก็บ: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA |
+|  | การควบคุมการเข้าถึงข้อมูลอย่างละเอียดตามผู้ใช้/โปรเจกต์ |
+|  | การจัดการโควตาพื้นที่จัดเก็บต่อผู้ใช้/โปรเจกต์* |
+| การสนับสนุนนักพัฒนา | ภาษาการเขียนโปรแกรมทั่วไป (Python, C/C++ ฯลฯ) |
+|  | แอปเว็บแบบโต้ตอบ (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio ฯลฯ) |
+|  | การให้บริการเซสชันการคำนวณหลายประเภท (แบบโต้ตอบ, แบบแบตช์, แบบอนุมาน) |
+| สำหรับนักวิทยาศาสตร์ข้อมูล | ผู้ใช้ที่รันไลบรารีหลายเวอร์ชัน (เช่น TensorFlow, PyTorch) |
+|  | ผู้ใช้พร้อมกันของไลบรารีหลายเวอร์ชัน |
+|  | การอัปเดตไลบรารี ML เป็นระยะ |
+| การสนับสนุนลูกค้า (องค์กร) | การติดตั้งในสถานที่ (bare-metal / VM) |
+|  | การสนับสนุนการกำหนดค่า (ภายในองค์กร + คลาวด์) |
+|  | การฝึกอบรมผู้ดูแลระบบ / ผู้ใช้ |
+|  | การสนับสนุนสำหรับการอัปเดตเป็นเวอร์ชันล่าสุด |
+|  | การพัฒนาลำดับความสำคัญและการยกระดับ |
+|  | อิมเมจคอนเทนเนอร์ที่ปรับแต่ง / เคอร์เนลหรือที่เก็บเคอร์เนล |
 
-\* ONLY Available on storage supports directory quota management
+\* สามารถใช้ได้เฉพาะกับพื้นที่เก็บข้อมูลที่รองรับการจัดการโควตาไดเรกทอรีเท่านั้น
 
 <a id="backend-ai-server-installation-guide"></a>
 

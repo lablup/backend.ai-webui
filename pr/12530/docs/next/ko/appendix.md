@@ -4,11 +4,13 @@ navTitle: 부록
 
 # 부록
 
-Backend.AI가 지원하는 것과, 다른 부분을 설명하는 문서를 찾아봅니다.
+Backend.AI가 지원하는 가속기와 기능, 서버와 Python 클라이언트의 문서로 가는 링크를 모았습니다.
 
 <a id="backend-ai-feature-details"></a>
 
 ## Backend.AI 기능 상세
+
+(엔터프라이즈)가 붙은 기능은 엔터프라이즈 버전에서만 쓸 수 있습니다.
 
 **가속기 지원**
 
@@ -77,6 +79,5 @@ Backend.AI가 지원하는 것과, 다른 부분을 설명하는 문서를 찾�
 
 ## 참고 자료
 
-- [Backend.AI 문서](https://docs.backend.ai/en/latest/)(영문): 서버 설치와 운영
 - [Python 클라이언트 SDK](https://client-py.docs.backend.ai/en/latest/)(영문): Python과 명령줄에서 Backend.AI 사용하기
 - [WebUI 릴리스](https://github.com/lablup/backend.ai-webui/releases)(영문): 버전별 변경 사항

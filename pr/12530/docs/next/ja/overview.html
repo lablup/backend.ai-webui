@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="概要" />
   <meta name="twitter:description" content="Backend.AIでは、多くの人が同じサーバーとGPUを共有します。必要なツールがそろった環境を開始し、ブラウザから作業し、終わったらリソースを返却します。そのすべてを行う場所がBackend.AI WebUIです。ブラウザでも、デスクトップアプリでも使えます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"概要","inLanguage":"ja","description":"Backend.AIでは、多くの人が同じサーバーとGPUを共有します。必要なツールがそろった環境を開始し、ブラウザから作業し、終わったらリソースを返却します。そのすべてを行う場所がBackend.AI WebUIです。ブラウザでも、デスクトップアプリでも使えます。","dateModified":"2026-12-28T16:05:58.000Z","url":"https://webui.docs.backend.ai/next/ja/overview.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"概要","inLanguage":"ja","description":"Backend.AIでは、多くの人が同じサーバーとGPUを共有します。必要なツールがそろった環境を開始し、ブラウザから作業し、終わったらリソースを返却します。そのすべてを行う場所がBackend.AI WebUIです。ブラウザでも、デスクトップアプリでも使えます。","dateModified":"2026-12-28T16:31:58.000Z","url":"https://webui.docs.backend.ai/next/ja/overview.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/overview.html" />
   <link rel="alternate" hreflang="en" href="../en/overview.html" />
   <link rel="alternate" hreflang="ja" href="../ja/overview.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3f80ca2)">v26.11.0-alpha.0 (3f80ca2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -179,6 +179,7 @@
 <p data-bai-block="9">WebUIに、ドメイン管理者専用のページはありません。</p>
 <p><a id="key-concepts"></a></p>
 <h2 data-bai-block="10" id="overview-主な概念">主な概念<a class="hash-link" href="#overview-主な概念" aria-label="Direct link to 主な概念">#</a></h2>
+<p><a id="where-you-work"></a></p>
 <h3 data-bai-block="11" id="overview-作業に使うもの">作業に使うもの<a class="hash-link" href="#overview-作業に使うもの" aria-label="Direct link to 作業に使うもの">#</a></h3>
 <table>
 <thead>
@@ -208,6 +209,7 @@
 <td>人やプログラムが使えるように、アドレスを付けて実行しているモデル</td>
 </tr>
 </tbody></table>
+<p><a id="what-you-belong-to"></a></p>
 <h3 data-bai-block="18" id="overview-所属するもの">所属するもの<a class="hash-link" href="#overview-所属するもの" aria-label="Direct link to 所属するもの">#</a></h3>
 <table>
 <thead>
@@ -229,6 +231,7 @@
 <td>会社など、プロジェクトが属する組織。1人が属するドメインは1つです。</td>
 </tr>
 </tbody></table>
+<p><a id="what-your-work-runs-on"></a></p>
 <h3 data-bai-block="23" id="overview-作業を動かすもの">作業を動かすもの<a class="hash-link" href="#overview-作業を動かすもの" aria-label="Direct link to 作業を動かすもの">#</a></h3>
 <table>
 <thead>
@@ -258,6 +261,7 @@
 <td>GPUの一部。複数のセッションで<a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">1つのGPUを共有</a>できます。エンタープライズ版が必要です。</td>
 </tr>
 </tbody></table>
+<p><a id="how-programs-log-in"></a></p>
 <h3 data-bai-block="30" id="overview-プログラムのログインに使うもの">プログラムのログインに使うもの<a class="hash-link" href="#overview-プログラムのログインに使うもの" aria-label="Direct link to プログラムのログインに使うもの">#</a></h3>
 <table>
 <thead>

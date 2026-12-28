@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Quickstart" />
   <meta name="twitter:description" content="Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","inLanguage":"en","description":"Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account.","dateModified":"2026-12-28T15:45:29.000Z","url":"https://webui.docs.backend.ai/next/en/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","inLanguage":"en","description":"Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account.","dateModified":"2026-12-28T16:31:58.000Z","url":"https://webui.docs.backend.ai/next/en/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/quickstart.html" />
   <link rel="alternate" hreflang="en" href="../en/quickstart.html" />
   <link rel="alternate" hreflang="ja" href="../ja/quickstart.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3f80ca2)">v26.11.0-alpha.0 (3f80ca2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -152,12 +152,12 @@
     <section class="chapter" id="chapter-quickstart">
 <h1 data-bai-block="0" id="quickstart-quickstart">Quickstart<a class="hash-link" href="#quickstart-quickstart" aria-label="Direct link to Quickstart">#</a></h1>
 <p data-bai-block="1">Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account. If you do not have them, ask your administrator.</p>
-<p data-bai-block="2">You will make two things: a <strong>storage folder</strong>, which keeps your files, and a <strong>compute session</strong>, which runs your code. A session is temporary. When it ends, only the files in a folder are left.</p>
+<p data-bai-block="2">You will make two things: a storage folder, which keeps your files, and a compute session, which runs your code. A session is temporary. When it ends, only the files in a folder are left.</p>
 <p><a id="quickstart-log-in"></a></p>
 <h2 data-bai-block="3" id="quickstart-1-log-in">1. Log in<a class="hash-link" href="#quickstart-1-log-in" aria-label="Direct link to 1. Log in">#</a></h2>
 <ol>
 <li data-bai-block="4">Open the address of your WebUI in a browser.</li>
-<li data-bai-block="5">If you are asked for a <strong>Login Endpoint</strong>, enter the server address your administrator gave you and click <strong>Continue</strong>.</li>
+<li data-bai-block="5">If you are asked for a <strong>Login Endpoint</strong>, enter the address of the Backend.AI server and click <strong>Continue</strong>. If you do not have it, ask your administrator.</li>
 <li data-bai-block="6">Enter your email or username and your password, then click <strong>Login</strong>.</li>
 </ol>
 <p data-bai-block="7">If the login form has a <strong>Sign up</strong> link, you can <a href="./login.html#sign-up">create an account yourself</a>. If you are asked for a one-time password, see <a href="./login.html#otp-login">how to log in with 2FA</a>.</p>
@@ -189,86 +189,85 @@
 </li>
 <li data-bai-block="22"><p>Click <strong>Skip to review</strong>.</p>
 </li>
-<li data-bai-block="23"><p>Check that <code>my-first-folder</code> is listed under <strong>Data &amp; Storage</strong>, then click <strong>Launch</strong>. The list of sessions opens, and a notification shows the state of your session.</p>
+<li data-bai-block="23"><p>Check that <code>my-first-folder</code> is listed under <strong>Data &amp; Storage</strong>, then click <strong>Launch</strong>. If a dialog says <strong>No storage folder is mounted</strong>, click <strong>Cancel</strong>, go back to <strong>Data &amp; Storage</strong>, and select the folder. The list of sessions opens, and a notification shows the state of your session.</p>
 </li>
 <li data-bai-block="24"><p>Wait until the notification says <strong>RUNNING</strong>. The first start can take longer, because the server may have to download the environment.</p>
 </li>
 </ol>
-<p data-bai-block="25">If a dialog says <strong>No storage folder is mounted</strong>, click <strong>Cancel</strong>, go back to <strong>Data &amp; Storage</strong>, and select the folder.</p>
-<p data-bai-block="26"><strong>PENDING</strong> means that the session waits for free resources. If it stays that way, <a href="./sessions_all.html#environments-and-resource-allocation">start it again with a smaller preset</a>.</p>
+<p data-bai-block="25"><strong>PENDING</strong> means that the session waits for free resources. If it stays that way, <a href="#quickstart-clean-up">terminate the session</a> and <a href="./sessions_all.html#environments-and-resource-allocation">start it again with a smaller preset</a>.</p>
 <p><a id="quickstart-open-an-app"></a></p>
-<h2 data-bai-block="27" id="quickstart-4-run-code-in-jupyter-notebook">4. Run code in Jupyter Notebook<a class="hash-link" href="#quickstart-4-run-code-in-jupyter-notebook" aria-label="Direct link to 4. Run code in Jupyter Notebook">#</a></h2>
+<h2 data-bai-block="26" id="quickstart-4-run-code-in-jupyter-notebook">4. Run code in Jupyter Notebook<a class="hash-link" href="#quickstart-4-run-code-in-jupyter-notebook" aria-label="Direct link to 4. Run code in Jupyter Notebook">#</a></h2>
 <ol>
-<li data-bai-block="28"><p>In the notification, click <strong>See App Dialog</strong>, the first of the four buttons. If the notification is gone, click the name of your session in the list. You find the button at the top of <strong>Session Info</strong> too.</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>Figure 1.2</figcaption></figure>
+<li data-bai-block="27"><p>In the notification, click <strong>See App Dialog</strong>, the first of the four buttons. If the notification is gone, click the name of your session in the list and click the same button at the top of <strong>Session Info</strong>.</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>Figure 1.2</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="30"><p>Click <strong>Jupyter Notebook</strong>. It opens in a new browser tab. If no tab opens, allow pop-ups for the WebUI in your browser and click again.</p>
+<li data-bai-block="29"><p>Click <strong>Jupyter Notebook</strong>. It opens in a new browser tab. If no tab opens, allow pop-ups for the WebUI in your browser and click again. If <strong>Jupyter Notebook</strong> is not there, the environment does not include it. Terminate the session and start one with another Python environment.</p>
 </li>
-<li data-bai-block="31"><p>In Jupyter, open <code>my-first-folder</code>. What you save outside it is lost when the session ends.</p>
+<li data-bai-block="30"><p>In Jupyter, open <code>my-first-folder</code>. What you save outside it is lost when the session ends.</p>
 </li>
-<li data-bai-block="32"><p>Click <strong>New</strong> and select the notebook environment at the top of the menu.</p>
+<li data-bai-block="31"><p>Click <strong>New</strong> and select the notebook environment at the top of the menu.</p>
 </li>
-<li data-bai-block="33"><p>Enter the code below and press <code>Shift+Enter</code>. The result appears under the cell.</p>
-<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">python</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-python shiki-host"><code><span class="line"><span style="color:#F97583">with</span><span style="color:#79B8FF"> open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"w"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> f:</span></span>
+<li data-bai-block="32"><p>Enter the code below and press <code>Shift+Enter</code>. The result appears under the cell.</p>
+<div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">python</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-python shiki-host"><code><span class="line"><span style="color:#F97583">with</span><span style="color:#79B8FF"> open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"w"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> f:</span></span>
 <span class="line"><span style="color:#E1E4E8">    f.write(</span><span style="color:#9ECBFF">"Hello, Backend.AI!"</span><span style="color:#E1E4E8">)</span></span>
 <span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">).read())</span></span></code></pre></div>
 </li>
-<li data-bai-block="35"><p>Save the notebook and close the tab. The session keeps running.</p>
+<li data-bai-block="34"><p>Save the notebook and close the tab. The session keeps running, but the server may end it if you <a href="./session_idle_checks.html#idleness-checks">do not use it for a long time</a>.</p>
 </li>
 </ol>
 <p><a id="quickstart-clean-up"></a></p>
-<h2 data-bai-block="36" id="quickstart-5-clean-up">5. Clean up<a class="hash-link" href="#quickstart-5-clean-up" aria-label="Direct link to 5. Clean up">#</a></h2>
-<p data-bai-block="37">A running session holds its CPU, memory and GPU even when you do nothing. End it when you are done.</p>
+<h2 data-bai-block="35" id="quickstart-5-clean-up">5. Clean up<a class="hash-link" href="#quickstart-5-clean-up" aria-label="Direct link to 5. Clean up">#</a></h2>
+<p data-bai-block="36">A running session holds its CPU, memory and GPU even when you do nothing. End it when you are done.</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="38" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="39">Ending a session cannot be undone. Files outside your storage folders are deleted.</p>
+<p data-bai-block="38">Ending a session cannot be undone. Files outside your storage folders are deleted.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="40">In the sidebar, click <strong>Sessions</strong>, then click the name of your session. <strong>Session Info</strong> opens.</li>
-<li data-bai-block="41">Click <strong>Terminate Session</strong>, the red power button.</li>
-<li data-bai-block="42">In the dialog, click <strong>Terminate</strong>. Leave <strong>Force Terminate</strong> cleared.</li>
-<li data-bai-block="43">In the sidebar, click <strong>Data</strong>, then click <code>my-first-folder</code>. The notebook and <code>hello.txt</code> are still there.</li>
+<li data-bai-block="39">In the sidebar, click <strong>Sessions</strong>, then click the name of your session. <strong>Session Info</strong> opens.</li>
+<li data-bai-block="40">Click <strong>Terminate Session</strong>, the red power button.</li>
+<li data-bai-block="41">In the dialog, click <strong>Terminate</strong>. Leave <strong>Force Terminate</strong> cleared.</li>
+<li data-bai-block="42">In the sidebar, click <strong>Data</strong>, then click <code>my-first-folder</code>. The notebook and <code>hello.txt</code> are still there.</li>
 </ol>
-<p data-bai-block="44">Keep the folder for your next session. To remove it, <a href="./vfolder.html#vfolders">move it to the trash and delete it</a>.</p>
+<p data-bai-block="43">Keep the folder for your next session. To remove it, <a href="./vfolder.html#vfolders">move it to the trash and delete it</a>.</p>
 <p><a id="quickstart-next-steps"></a></p>
-<h2 data-bai-block="45" id="quickstart-next-steps">Next steps<a class="hash-link" href="#quickstart-next-steps" aria-label="Direct link to Next steps">#</a></h2>
+<h2 data-bai-block="44" id="quickstart-next-steps">Next steps<a class="hash-link" href="#quickstart-next-steps" aria-label="Direct link to Next steps">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="46">
+<tr data-bai-block="45">
 <th>When you want to …</th>
 <th>Read</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="47">
-<td>choose a GPU, or run a job without watching it</td>
+<tbody><tr data-bai-block="46">
+<td>choose a GPU, or run a batch job that ends by itself</td>
 <td><a href="./sessions_all.html#create_session">Start a new session</a></td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="47">
 <td>upload files from your computer</td>
 <td><a href="./vfolder.html#explore-folder">Explore a folder</a></td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="48">
 <td>keep installed Python packages</td>
 <td><a href="./mount_vfolder.html#using-pip-with-automountfolder">Install pip packages in a folder</a></td>
 </tr>
-<tr data-bai-block="50">
+<tr data-bai-block="49">
 <td>work from your own editor or terminal</td>
 <td><a href="./sftp_to_container.html#ssh-sftp-container">Connect with SSH or SFTP</a></td>
 </tr>
-<tr data-bai-block="51">
+<tr data-bai-block="50">
 <td>keep programs running in the terminal</td>
 <td><a href="./session_apps.html#tmux_guide">Use tmux</a></td>
 </tr>
-<tr data-bai-block="52">
+<tr data-bai-block="51">
 <td>let other programs call a model</td>
 <td><a href="./deployment.html#create-deployment">Create a deployment</a></td>
 </tr>
-<tr data-bai-block="53">
+<tr data-bai-block="52">
 <td>learn the words used in this manual</td>
 <td><a href="./overview.html#key-concepts">Key concepts</a></td>
 </tr>

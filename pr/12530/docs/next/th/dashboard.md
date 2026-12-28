@@ -3,6 +3,7 @@ navTitle: แดชบอร์ด
 ---
 
 <a id="dashboard"></a>
+<a id="user-dashboard"></a>
 
 # แดชบอร์ด
 

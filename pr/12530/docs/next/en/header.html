@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Top Bar" />
   <meta name="twitter:description" content="The sidebar on the left opens the pages of the WebUI. The top bar holds what you need on every page: the project you work in, search, notifications, help,…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Top Bar","inLanguage":"en","description":"The sidebar on the left opens the pages of the WebUI. The top bar holds what you need on every page: the project you work in, search, notifications, help,…","dateModified":"2026-12-28T16:02:47.000Z","url":"https://webui.docs.backend.ai/next/en/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Top Bar","inLanguage":"en","description":"The sidebar on the left opens the pages of the WebUI. The top bar holds what you need on every page: the project you work in, search, notifications, help,…","dateModified":"2026-12-28T16:31:58.000Z","url":"https://webui.docs.backend.ai/next/en/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/header.html" />
   <link rel="alternate" hreflang="en" href="../en/header.html" />
   <link rel="alternate" hreflang="ja" href="../ja/header.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3f80ca2)">v26.11.0-alpha.0 (3f80ca2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 </thead>
 <tbody><tr data-bai-block="5">
 <td><strong>Dashboard</strong></td>
-<td><a href="./dashboard.html#dashboard">See your sessions and free resources</a>, and start something new</td>
+<td><a href="./dashboard.html#user-dashboard">See your sessions and free resources</a>, and start something new</td>
 </tr>
 <tr data-bai-block="6">
 <td><strong>Data</strong></td>
@@ -196,7 +196,7 @@
 <td><a href="./statistics.html#allocation-history">Look up what you used</a></td>
 </tr>
 </tbody></table>
-<p data-bai-block="13">Your administrator decides whether <strong>Agent Summary</strong> and <strong>FastTrack</strong> appear too. <strong>AI Agents</strong> appears when you turn on that <a href="./user_settings.html#experimental-features">experimental feature</a>.</p>
+<p data-bai-block="13">Your administrator decides whether <strong>Agent Summary</strong> (the free resources of each agent) and <strong>FastTrack</strong> (a separate product for pipelines) appear too. <strong>AI Agents</strong> appears when you turn on that <a href="./user_settings.html#experimental-features">experimental feature</a>.</p>
 <p data-bai-block="14">To make the sidebar narrow or wide again, click the arrow on its right edge or press <code>[</code>.</p>
 <p><a id="menus-available-to-your-role"></a></p>
 <h3 data-bai-block="15" id="header-administrator-menus">Administrator menus<a class="hash-link" href="#header-administrator-menus" aria-label="Direct link to Administrator menus">#</a></h3>
@@ -206,104 +206,107 @@
 <h2 data-bai-block="18" id="header-project-selector">Project selector<a class="hash-link" href="#header-project-selector" aria-label="Direct link to Project selector">#</a></h2>
 <p data-bai-block="19">Your sessions, deployments and project folders belong to a project, and each project has its own resource limits. Check the project here before you create something.</p>
 <p data-bai-block="20">To switch, click the project name in the top bar and select another one. <strong>My Project</strong> is your personal project. When you log in, the project you used last is selected.</p>
-<p data-bai-block="21">If you are on a project admin page and select a project you do not manage, <strong>Leave admin mode?</strong> opens. Click <strong>Confirm</strong> to go on to that project&#39;s normal pages.</p>
-<p data-bai-block="22">The admin console has no project selector, because its pages cover all projects.</p>
-<p data-bai-block="23">If a page says that a project was not found, see <a href="./trouble_shooting.html#route-error-pages">what the error pages mean</a>.</p>
+<p data-bai-block="21">The pages then show what belongs to the selected project. Sessions in your other projects keep running.</p>
+<p data-bai-block="22">If you are on a project admin page and select a project you do not manage, <strong>Leave admin mode?</strong> opens. Click <strong>Confirm</strong> to go on to that project&#39;s normal pages.</p>
+<p data-bai-block="23">The admin console has no project selector, because its pages cover all projects.</p>
+<p data-bai-block="24">If a page says that a project was not found, see <a href="./trouble_shooting.html#route-error-pages">what the error pages mean</a>.</p>
 <p><a id="search"></a></p>
-<h2 data-bai-block="24" id="header-search">Search<a class="hash-link" href="#header-search" aria-label="Direct link to Search">#</a></h2>
-<p data-bai-block="25">Search finds pages, tabs and settings by name, and runs a few common actions.</p>
+<h2 data-bai-block="25" id="header-search">Search<a class="hash-link" href="#header-search" aria-label="Direct link to Search">#</a></h2>
+<p data-bai-block="26">Search finds pages, tabs and settings by name, and runs a few common actions.</p>
 <ol>
-<li data-bai-block="26">Click the magnifier in the top bar, or press <code>Ctrl+K</code> (<code>Cmd+K</code> on macOS).</li>
-<li data-bai-block="27">Type a word. <strong>Found in</strong> under a result means that the word is in its description, not in its name.</li>
-<li data-bai-block="28">Select a result with the arrow keys and press <code>Enter</code>.</li>
+<li data-bai-block="27">Click the magnifier in the top bar, or press <code>Ctrl+K</code> (<code>Cmd+K</code> on macOS).</li>
+<li data-bai-block="28">Type a word. <strong>Found in</strong> under a result means that the word is in its description, not in its name.</li>
+<li data-bai-block="29">Select a result with the arrow keys and press <code>Enter</code>.</li>
 </ol>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/global_search_palette.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="960" /><figcaption>Figure 5.2</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/global_search_palette.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="960" /><figcaption>Figure 5.2</figcaption></figure>
 </p>
-<p data-bai-block="30">Without a word, it lists what you opened last and these actions:</p>
+<p data-bai-block="31">Before you type, the search lists what you opened last and these actions:</p>
 <ul>
-<li data-bai-block="31"><strong>Create</strong>: start a session, create a folder, or create a deployment.</li>
-<li data-bai-block="32"><strong>Appearance</strong>: change the display mode or the language.</li>
-<li data-bai-block="33"><strong>Panels &amp; help</strong>: open your settings, the notifications or the manual, or fold the sidebar.</li>
+<li data-bai-block="32"><strong>Create</strong>: start a session, create a folder, or create a deployment.</li>
+<li data-bai-block="33"><strong>Appearance</strong>: change the display mode or the language.</li>
+<li data-bai-block="34"><strong>Panels &amp; help</strong>: open your settings, the notifications or the manual, or fold the sidebar.</li>
 </ul>
 <p><a id="notification"></a></p>
-<h2 data-bai-block="34" id="header-notifications">Notifications<a class="hash-link" href="#header-notifications" aria-label="Direct link to Notifications">#</a></h2>
-<p data-bai-block="35">Click the bell or press <code>]</code> to see what the WebUI is doing for you, for example a session that is starting. Press <code>]</code> again to close the panel.</p>
+<h2 data-bai-block="35" id="header-notifications">Notifications<a class="hash-link" href="#header-notifications" aria-label="Direct link to Notifications">#</a></h2>
+<p data-bai-block="36">Click the bell or press <code>]</code> to see what the WebUI is doing for you, for example a session that is starting. Press <code>]</code> again to close the panel.</p>
 <p><a id="login-session-timer"></a></p>
-<h2 data-bai-block="36" id="header-login-session-timer">Login session timer<a class="hash-link" href="#header-login-session-timer" aria-label="Direct link to Login session timer">#</a></h2>
-<p data-bai-block="37">If the server limits how long you stay logged in, the top bar shows the time left. At zero you are logged out. To start the time again, click <strong>Extend login session</strong> next to it.</p>
+<h2 data-bai-block="37" id="header-login-session-timer">Login session timer<a class="hash-link" href="#header-login-session-timer" aria-label="Direct link to Login session timer">#</a></h2>
+<p data-bai-block="38">If your administrator has turned the timer on, the top bar shows how long you stay logged in. At zero you are logged out, but your compute sessions keep running. To restart the timer, click <strong>Extend login session</strong> next to it.</p>
+<p data-bai-block="39">Without the timer, the server can still log you out after a while.</p>
 <p><a id="theme-mode"></a></p>
-<h2 data-bai-block="38" id="header-display-mode">Display mode<a class="hash-link" href="#header-display-mode" aria-label="Direct link to Display mode">#</a></h2>
-<p data-bai-block="39">Click the sun or moon button to switch between light and dark mode. When the <strong>WebUI Assistant</strong> <a href="./user_settings.html#experimental-features">experimental feature</a> is on, its button takes this place. Change the mode with <a href="#search">Search</a> instead.</p>
+<h2 data-bai-block="40" id="header-display-mode">Display mode<a class="hash-link" href="#header-display-mode" aria-label="Direct link to Display mode">#</a></h2>
+<p data-bai-block="41">Click the sun or moon button to switch between light and dark mode. When the <strong>WebUI Assistant</strong> <a href="./user_settings.html#experimental-features">experimental feature</a> is on, its button replaces the sun or moon button. You then change the mode with <a href="#search">Search</a>.</p>
 <p><a id="help"></a></p>
-<h2 data-bai-block="40" id="header-help">Help<a class="hash-link" href="#header-help" aria-label="Direct link to Help">#</a></h2>
-<p data-bai-block="41">Click the question mark to open this manual at the page about your current screen. It opens in a new tab, in your language if the manual has it and in English otherwise. Your administrator can point the button to another address or hide it.</p>
+<h2 data-bai-block="42" id="header-help">Help<a class="hash-link" href="#header-help" aria-label="Direct link to Help">#</a></h2>
+<p data-bai-block="43">Click the question mark to open this manual at the page about your current screen. It opens in a new tab, in your language if the manual has it and in English otherwise. Your administrator can point the button to another address or hide it.</p>
 <p><a id="responsive-layout"></a></p>
-<h2 data-bai-block="42" id="header-on-a-narrow-screen">On a narrow screen<a class="hash-link" href="#header-on-a-narrow-screen" aria-label="Direct link to On a narrow screen">#</a></h2>
-<p data-bai-block="43">The sidebar is hidden behind a menu button in the top bar. <strong>Dark mode</strong> (or <strong>Light mode</strong>) and <strong>Help</strong> move into the user menu.</p>
+<h2 data-bai-block="44" id="header-on-a-narrow-screen">On a narrow screen<a class="hash-link" href="#header-on-a-narrow-screen" aria-label="Direct link to On a narrow screen">#</a></h2>
+<p data-bai-block="45">The sidebar is hidden behind a menu button in the top bar. <strong>Dark mode</strong> (or <strong>Light mode</strong>) and <strong>Help</strong> move into the user menu.</p>
 <p><a id="user-menu"></a></p>
-<h2 data-bai-block="44" id="header-user-menu">User menu<a class="hash-link" href="#header-user-menu" aria-label="Direct link to User menu">#</a></h2>
-<p data-bai-block="45">Click your name in the upper-right corner. The menu shows your name, your email address and your role, and these items:</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_drop_down.webp" alt="" class="doc-image" style="width:212px" loading="lazy" decoding="async" width="424" height="628" /><figcaption>Figure 5.3</figcaption></figure>
+<h2 data-bai-block="46" id="header-user-menu">User menu<a class="hash-link" href="#header-user-menu" aria-label="Direct link to User menu">#</a></h2>
+<p data-bai-block="47">Click your name in the upper-right corner. The menu shows your name, your email address and your role, and these items:</p>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/user_drop_down.webp" alt="" class="doc-image" style="width:212px" loading="lazy" decoding="async" width="424" height="628" /><figcaption>Figure 5.3</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="47">
+<tr data-bai-block="49">
 <th>Item</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="48">
+<tbody><tr data-bai-block="50">
 <td><strong>Switch to Admin Console</strong>, <strong>Switch to User Console</strong></td>
 <td>Moves between the admin pages and the normal pages. Only superadmins see it.</td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="51">
 <td><strong>About Backend.AI</strong></td>
 <td>Shows the versions of the WebUI and the server, and the license.</td>
 </tr>
-<tr data-bai-block="50">
-<td><strong>My Account</strong></td>
-<td><a href="./my_account.html#my-account">Changes your name, password, 2FA and keypairs</a>.</td>
-</tr>
-<tr data-bai-block="51">
-<td><strong>Preferences</strong></td>
-<td><a href="./user_settings.html#user-settings">Changes the settings of the WebUI and shows its logs</a>.</td>
-</tr>
 <tr data-bai-block="52">
+<td><strong>My Account</strong></td>
+<td><a href="./my_account.html#my-account">Changes your name, password and 2FA</a>.</td>
+</tr>
+<tr data-bai-block="53">
+<td><strong>Preferences</strong></td>
+<td><a href="./user_settings.html#user-settings">Changes the settings of the WebUI and your keypairs, and shows the logs</a>.</td>
+</tr>
+<tr data-bai-block="54">
 <td><strong>Downloads</strong></td>
 <td><a href="#download-the-app">Downloads the desktop app or the command-line client</a>. Your administrator decides whether it appears.</td>
 </tr>
-<tr data-bai-block="53">
+<tr data-bai-block="55">
 <td><strong>Log Out</strong></td>
 <td>Logs you out.</td>
 </tr>
 </tbody></table>
 <p><a id="downloads"></a>
 <a id="download-the-app"></a></p>
-<h3 data-bai-block="54" id="header-downloads">Downloads<a class="hash-link" href="#header-downloads" aria-label="Direct link to Downloads">#</a></h3>
-<p data-bai-block="55"><strong>Downloads</strong> opens a dialog with a tab for each download your administrator offers.</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/downloads_desktop_app_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="412" /><figcaption>Figure 5.4</figcaption></figure>
+<h3 data-bai-block="56" id="header-downloads">Downloads<a class="hash-link" href="#header-downloads" aria-label="Direct link to Downloads">#</a></h3>
+<p data-bai-block="57"><strong>Downloads</strong> opens a dialog with a tab for each download your administrator offers.</p>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/downloads_desktop_app_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="412" /><figcaption>Figure 5.4</figcaption></figure>
 </p>
-<p data-bai-block="57">To get the desktop app, which is the WebUI without a browser:</p>
+<p data-bai-block="59">To get the desktop app, which is the WebUI without a browser:</p>
 <ol>
-<li data-bai-block="58">On the <strong>Desktop App</strong> tab, select your operating system in <strong>OS</strong>.</li>
-<li data-bai-block="59">Click the button for the processor of your computer.</li>
+<li data-bai-block="60">On the <strong>Desktop App</strong> tab, select your operating system in <strong>OS</strong>.</li>
+<li data-bai-block="61">Click the button for the processor of your computer.</li>
+<li data-bai-block="62"><a href="./installation.html#install-the-desktop-app">Install the app</a>.</li>
 </ol>
-<p data-bai-block="60">To use Backend.AI from the command line, open the <strong>CLI</strong> tab and choose one of two ways:</p>
+<p data-bai-block="63">To use Backend.AI from the command line, open the <strong>CLI</strong> tab and choose one of two ways:</p>
 <ul>
-<li data-bai-block="61"><strong>Download standalone executable</strong> needs no Python. Select your operating system, click the button for your processor, then run the commands shown below the buttons.</li>
-<li data-bai-block="62"><strong>Install via pip</strong> shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace <code>&lt;your-access-key&gt;</code> and <code>&lt;your-secret-key&gt;</code> with <a href="./my_account.html#my-account">your own keypair</a> before you run them.</li>
+<li data-bai-block="64"><strong>Download standalone executable</strong> needs no Python. Select your operating system, click the button for your processor, then run the commands shown below the buttons.</li>
+<li data-bai-block="65"><strong>Install via pip</strong> shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace <code>&lt;your-access-key&gt;</code> and <code>&lt;your-secret-key&gt;</code> with <a href="./my_account.html#my-keypair-information">your own keypair</a> before you run them.</li>
 </ul>
 <p><a id="session-monitor"></a></p>
-<h2 data-bai-block="63" id="header-session-monitor">Session monitor<a class="hash-link" href="#header-session-monitor" aria-label="Direct link to Session monitor">#</a></h2>
-<p data-bai-block="64">The session monitor counts your sessions in the top bar on every page. Click it to open the list of those sessions. To choose what it watches and shows, click the gear in that list.</p>
-<p data-bai-block="65">It is an <a href="./user_settings.html#experimental-features">experimental feature</a>. Turn on <strong>Session monitor</strong> in <strong>Preferences</strong> to use it.</p>
-<p><figure data-bai-block="66" class="doc-figure"><img src="./images/session_monitor_popover.webp" alt="" class="doc-image" style="width:618px" loading="lazy" decoding="async" width="1236" height="1000" /><figcaption>Figure 5.5</figcaption></figure>
+<h2 data-bai-block="66" id="header-session-monitor">Session monitor<a class="hash-link" href="#header-session-monitor" aria-label="Direct link to Session monitor">#</a></h2>
+<p data-bai-block="67">The session monitor is an <a href="./user_settings.html#experimental-features">experimental feature</a>. Turn on <strong>Session monitor</strong> in <strong>Preferences</strong> to use it.</p>
+<p data-bai-block="68">It counts your sessions in the top bar on every page. Click it to open the list of those sessions. To choose what it watches and shows, click the gear in that list.</p>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/session_monitor_popover.webp" alt="" class="doc-image" style="width:618px" loading="lazy" decoding="async" width="1236" height="1000" /><figcaption>Figure 5.5</figcaption></figure>
 </p>
-<p data-bai-block="67">If <strong>Nearest idle termination, with alerts</strong> is on in its settings, you get a notification 30 and 10 minutes before the server ends an idle session.</p>
+<p data-bai-block="70">If <strong>Nearest idle termination, with alerts</strong> is on in its settings, you get a notification 30 and 10 minutes before the server ends an <a href="./session_idle_checks.html#idleness-checks">idle session</a>.</p>
 <p><a id="announcement-banner"></a></p>
-<h2 data-bai-block="68" id="header-announcement-banner">Announcement banner<a class="hash-link" href="#header-announcement-banner" aria-label="Direct link to Announcement banner">#</a></h2>
-<p data-bai-block="69">A banner at the top of the page is a message from your administrator. If <strong>See Details</strong> is shown, click it to read all of it. After you close the banner, it stays hidden in this browser tab until the announcement changes.</p>
-<p data-bai-block="70">A superadmin can change the message with <strong>Edit</strong> on the banner. See <a href="./admin_maintenance.html#system-announcement">System announcement</a>.</p>
+<h2 data-bai-block="71" id="header-announcement-banner">Announcement banner<a class="hash-link" href="#header-announcement-banner" aria-label="Direct link to Announcement banner">#</a></h2>
+<p data-bai-block="72">A banner at the top of the page is a message from your administrator. If <strong>See Details</strong> is shown, click it to read all of it. After you close the banner, it stays hidden in this browser tab until the announcement changes.</p>
+<p data-bai-block="73">A superadmin can change the message with <strong>Edit</strong> on the banner. See <a href="./admin_maintenance.html#system-announcement">System announcement</a>.</p>
 
 </section>
     <div class="page-footer">

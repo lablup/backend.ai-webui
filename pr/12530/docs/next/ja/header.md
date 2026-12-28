@@ -14,7 +14,7 @@ navTitle: トップバー
 
 | メニュー | できること |
 |---|---|
-| **ダッシュボード** | [自分のセッションと空いているリソースを確認](dashboard.md#dashboard)し、新しい作業を始める |
+| **ダッシュボード** | [自分のセッションと空いているリソースを確認](dashboard.md#user-dashboard)し、新しい作業を始める |
 | **データ** | [ストレージフォルダにファイルを保管、共有する](vfolder.md#vfolders) |
 | **セッション** | [コンピュートセッションを開始、管理する](session_page.md#session-page) |
 | **利用環境** | [セッションから保存したイメージを管理する](my_environments.md#my-environments) |

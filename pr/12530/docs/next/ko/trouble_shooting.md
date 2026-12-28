@@ -4,13 +4,13 @@ navTitle: 문제 해결
 
 # 문제 해결
 
-이 페이지에서 지금 겪는 증상을 찾아 해결합니다. 다음 문제는 그 일이 생기는 페이지에 설명이 있습니다.
+아래 제목에서 증상을 찾으세요. 다음 문제는 다른 페이지에서 설명합니다.
 
 - [로그인할 수 없을 때](login.md#if-you-cannot-log-in)
 - [SSH나 SFTP가 연결되지 않을 때](sftp_to_container.md#connection-errors)
 - [채팅 모델이 답하지 않을 때](chat.md#model-connection-settings)
 
-다른 문제라면 [설정 및 로그](user_settings.md#logs-tab)의 **로그**를 엽니다. 서버가 보낸 응답을 볼 수 있습니다. 그 내용을 관리자에게 전합니다.
+다른 문제라면 언제 무엇을 하다가 어떤 메시지가 나왔는지 관리자에게 알립니다.
 
 <a id="offline-banner"></a>
 
@@ -26,7 +26,7 @@ navTitle: 문제 해결
 <a id="route-error-pages"></a>
 <a id="pages-you-cannot-open"></a>
 
-## 원하는 페이지 대신 오류 페이지가 열릴 때
+## 페이지 대신 오류 화면이 열릴 때
 
 | 메시지 | 뜻 | 할 일 |
 |---|---|---|
@@ -37,7 +37,7 @@ navTitle: 문제 해결
 
 ![](images/project_not_found_or_no_access.webp)
 
-페이지를 찾을 수 없거나 접근이 허가되지 않은 때에는 내가 쓸 수 있는 첫 페이지로 가는 버튼도 있습니다.
+**요청하신 페이지를 찾을 수 없습니다.** 화면과 **허가되지 않은 접근입니다.** 화면에는 내가 쓸 수 있는 첫 페이지로 가는 버튼도 나옵니다.
 
 <a id="reload-the-page"></a>
 
@@ -53,16 +53,17 @@ navTitle: 문제 해결
 
 터미널 같은 다른 앱이 열린다면 직접 설치한 Jupyter가 방해하는 것일 수 있습니다. 모든 세션의 `/home/work/.local`에 마운트되는 폴더에 pip로 Jupyter를 설치하면 이런 일이 생깁니다.
 
-1. 그 폴더의 [자동 마운트](mount_vfolder.md#automount-folder)를 끕니다.
+1. 세션의 터미널을 열고 `pip uninstall jupyter notebook jupyterlab`을 실행합니다. 폴더에 있는 다른 패키지는 그대로 남습니다.
 2. 새 세션을 시작하고 거기서 Jupyter Notebook을 엽니다.
+3. 그래도 열리지 않으면 그 폴더의 [자동 마운트](mount_vfolder.md#automount-folder)를 끄고 세션을 다시 시작합니다. 이때는 폴더에 있는 다른 패키지도 세션에서 쓸 수 없습니다.
 
-어느 세션에서도 앱이 열리지 않으면 관리자에게 알립니다.
+Jupyter를 설치한 적이 없거나 다른 앱도 열리지 않으면 관리자에게 알립니다.
 
 <a id="install_pip_pkg"></a>
 
 ## 설치한 Python 패키지가 다음 세션에 없을 때
 
-pip로 설치한 패키지는 `~/.local`에 들어가고, 이곳은 세션과 함께 삭제됩니다. 모든 세션에 마운트되는 [폴더에 패키지를 보관](mount_vfolder.md#using-pip-with-automountfolder)합니다.
+pip로 설치한 패키지는 `/home/work/.local`에 들어가고, 이곳은 세션과 함께 삭제됩니다. 모든 세션에 마운트되는 [폴더에 패키지를 보관](mount_vfolder.md#using-pip-with-automountfolder)합니다.
 
 <a id="installing_apt_pkg"></a>
 
@@ -77,7 +78,7 @@ pip로 설치한 패키지는 `~/.local`에 들어가고, 이곳은 세션과 �
 
 ## SFTP 전송이 중간에 멈출 때
 
-데스크톱 앱에서 연 연결은 앱을 거칩니다. 앱을 닫으면 전송도 멈춥니다.
+데스크톱 앱에서 연 연결은 앱을 거칩니다. 앱을 닫으면 전송도 멈춥니다. 앱을 닫지 않았다면 [연결 오류](sftp_to_container.md#connection-errors)를 보세요.
 
 1. 데스크톱 앱을 다시 실행하고 로그인합니다.
 2. 세션에서 [SSH / SFTP](sftp_to_container.md#ssh-sftp-container)를 다시 엽니다. 연결은 저절로 돌아오지 않습니다.
@@ -91,13 +92,13 @@ pip로 설치한 패키지는 `~/.local`에 들어가고, 이곳은 세션과 �
 
 ### 사용자가 앱을 열 수 없을 때
 
-아무도 앱을 열 수 없다면 App Proxy를 먼저 확인합니다. 서버에서 App Proxy를 다시 시작합니다. SSH나 SFTP만 안 된다면 정확한 메시지를 물어보고 [연결 오류](sftp_to_container.md#connection-errors)에서 찾습니다.
+아무도 앱을 열 수 없다면 App Proxy를 먼저 확인합니다. App Proxy는 세션의 앱을 브라우저에 연결하는 서버 프로그램입니다. 다시 시작하거나, 서버를 설치한 사람에게 요청합니다. SSH나 SFTP만 안 된다면 정확한 메시지를 물어보고 [연결 오류](sftp_to_container.md#connection-errors)에서 찾습니다.
 
 <a id="used-resources-do-not-match"></a>
 
 ### 사용 중인 자원이 실행 중인 세션과 맞지 않을 때
 
-컨테이너나 네트워크에 문제가 생긴 뒤에 이럴 수 있습니다. 슈퍼 관리자로 **관리** 페이지를 열고 [**사용량 재계산**](admin_maintenance.md#server-management)을 클릭합니다.
+컨테이너나 네트워크에 문제가 생긴 뒤에 수치가 어긋날 수 있습니다. 슈퍼 관리자로 **관리** 페이지를 열고 [**사용량 재계산**](admin_maintenance.md#server-management)을 클릭합니다.
 
 <a id="pushed-image-does-not-appear"></a>
 

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Change your name and password, protect your login, and manage your keys. Everything here starts from the user menu at the right end of the top bar." />
+  <meta name="description" content="Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/my_account.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Account and Security" />
-  <meta property="og:description" content="Change your name and password, protect your login, and manage your keys. Everything here starts from the user menu at the right end of the top bar." />
+  <meta property="og:description" content="Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/my_account.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Account and Security" />
-  <meta name="twitter:description" content="Change your name and password, protect your login, and manage your keys. Everything here starts from the user menu at the right end of the top bar." />
+  <meta name="twitter:description" content="Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Account and Security","inLanguage":"en","description":"Change your name and password, protect your login, and manage your keys. Everything here starts from the user menu at the right end of the top bar.","dateModified":"2026-12-28T15:59:25.000Z","url":"https://webui.docs.backend.ai/next/en/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Account and Security","inLanguage":"en","description":"Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key.","dateModified":"2026-12-28T16:35:45.000Z","url":"https://webui.docs.backend.ai/next/en/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
   <link rel="alternate" hreflang="en" href="../en/my_account.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3f80ca2)">v26.11.0-alpha.0 (3f80ca2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -151,57 +151,57 @@
 </nav>
     <section class="chapter" id="chapter-my_account">
 <h1 data-bai-block="0" id="my_account-account-and-security">Account and Security<a class="hash-link" href="#my_account-account-and-security" aria-label="Direct link to Account and Security">#</a></h1>
-<p data-bai-block="1">Change your name and password, protect your login, and manage your keys. Everything here starts from the user menu at the right end of the top bar.</p>
+<p data-bai-block="1">Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key. Everything here starts from the user menu at the right end of the top bar.</p>
 <p><a id="my-account"></a></p>
 <h2 data-bai-block="2" id="my_account-change-your-name-password-or-allowed-addresses">Change your name, password or allowed addresses<a class="hash-link" href="#my_account-change-your-name-password-or-allowed-addresses" aria-label="Direct link to Change your name, password or allowed addresses">#</a></h2>
+<p data-bai-block="3">If you fill in <strong>Allowed client IPs</strong>, include the address you use now, which is shown below the field. Otherwise the list is not saved. If your address changes later, you cannot log in, and an administrator has to change the list.</p>
 <ol>
-<li data-bai-block="3"><p>In the user menu, click <strong>My Account</strong>. <strong>My Account Information</strong> opens.</p>
+<li data-bai-block="4"><p>In the user menu, click <strong>My Account</strong>. <strong>My Account Information</strong> opens.</p>
 </li>
-<li data-bai-block="4"><p>Change what you need:</p>
+<li data-bai-block="5"><p>Change what you need:</p>
 <table>
 <thead>
-<tr data-bai-block="5">
+<tr data-bai-block="6">
 <th>Field</th>
 <th>What to enter</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="6">
+<tbody><tr data-bai-block="7">
 <td><strong>Full Name</strong></td>
 <td>Up to 64 characters</td>
 </tr>
-<tr data-bai-block="7">
+<tr data-bai-block="8">
 <td><strong>Original password</strong></td>
 <td>Your current password. Needed only for a new password.</td>
 </tr>
-<tr data-bai-block="8">
-<td><strong>New Password</strong></td>
-<td>At least 8 characters, with a letter, a number and a symbol</td>
-</tr>
 <tr data-bai-block="9">
+<td><strong>New Password</strong></td>
+<td>At least 8 characters, with an English letter, a number and a symbol</td>
+</tr>
+<tr data-bai-block="10">
 <td><strong>New password (again)</strong></td>
 <td>The new password once more</td>
 </tr>
-<tr data-bai-block="10">
+<tr data-bai-block="11">
 <td><strong>Allowed client IPs</strong></td>
 <td>The addresses you may log in from, such as <code>10.20.30.40</code> or <code>10.20.30.0/24</code>. Empty means anywhere.</td>
 </tr>
-<tr data-bai-block="11">
+<tr data-bai-block="12">
 <td><strong>2FA Enabled</strong></td>
 <td>See <a href="#2fa-setup">Turn on two-factor authentication</a></td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/my_account_information.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="514" /><figcaption>Figure 7.1</figcaption></figure>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/my_account_information.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="514" /><figcaption>Figure 7.1</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="13"><p>Click <strong>Update</strong>.</p>
+<li data-bai-block="14"><p>Click <strong>Update</strong>.</p>
 </li>
-<li data-bai-block="14"><p>If you entered a new password, click <strong>Confirm</strong>. You are logged out. Log in with the new password.</p>
+<li data-bai-block="15"><p>If you entered a new password, click <strong>Confirm</strong>. You are logged out. Log in with the new password.</p>
 </li>
 </ol>
-<p data-bai-block="15">A list of allowed addresses must include the address you use now, which is shown below the field. Otherwise it is not saved. If your address changes later, you cannot log in, and an administrator has to change the list.</p>
 <p><a id="2fa-setup"></a></p>
 <h2 data-bai-block="16" id="my_account-turn-on-two-factor-authentication">Turn on two-factor authentication<a class="hash-link" href="#my_account-turn-on-two-factor-authentication" aria-label="Direct link to Turn on two-factor authentication">#</a></h2>
-<p data-bai-block="17">With two-factor authentication (2FA), logging in also takes a code from an app on your phone or computer. Google Authenticator, 1Password and Bitwarden are such apps.</p>
+<p data-bai-block="17">With two-factor authentication (2FA), logging in also takes a code from an authenticator app on your phone or computer, such as Google Authenticator, 1Password or Bitwarden. If <strong>My Account Information</strong> does not show <strong>2FA Enabled</strong>, your server does not offer it. Ask your administrator.</p>
 <ol>
 <li data-bai-block="18"><p>In <strong>My Account Information</strong>, turn on <strong>2FA Enabled</strong>. <strong>2FA Setup</strong> opens.</p>
 </li>
@@ -209,15 +209,15 @@
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/2fa_setup.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1124" /><figcaption>Figure 7.2</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="21"><p>Enter the 6-digit code that the app shows, and confirm. The message <strong>Enabled 2FA</strong> appears.</p>
+<li data-bai-block="21"><p>Enter the 6-digit code that the app shows and click <strong>OK</strong>. The message <strong>Enabled 2FA</strong> appears.</p>
 </li>
 </ol>
-<p data-bai-block="22">From now on, <a href="./login.html#otp-login">log in with a one-time password</a>. If you do not see <strong>2FA Enabled</strong>, your server does not offer it. Ask your administrator.</p>
+<p data-bai-block="22">From now on, <a href="./login.html#otp-login">log in with a one-time password</a>. If you lose your authenticator app, ask your administrator to turn 2FA off.</p>
 <p><a id="turn-off-2fa"></a></p>
 <h3 data-bai-block="23" id="my_account-turn-off-two-factor-authentication">Turn off two-factor authentication<a class="hash-link" href="#my_account-turn-off-two-factor-authentication" aria-label="Direct link to Turn off two-factor authentication">#</a></h3>
 <ol>
 <li data-bai-block="24">In <strong>My Account Information</strong>, turn off <strong>2FA Enabled</strong>. A dialog asks whether you are sure.</li>
-<li data-bai-block="25">Click <strong>Yes</strong>. Your password alone is enough to log in again.</li>
+<li data-bai-block="25">Click <strong>Yes</strong>. From now on, your password alone is enough to log in.</li>
 </ol>
 <p><a id="my-keypair-information"></a></p>
 <h2 data-bai-block="26" id="my_account-manage-your-keypairs">Manage your keypairs<a class="hash-link" href="#my_account-manage-your-keypairs" aria-label="Direct link to Manage your keypairs">#</a></h2>
@@ -247,119 +247,121 @@
 </ol>
 <p><a id="managing-active-keypairs"></a></p>
 <h3 data-bai-block="37" id="my_account-change-the-main-access-key">Change the main access key<a class="hash-link" href="#my_account-change-the-main-access-key" aria-label="Direct link to Change the main access key">#</a></h3>
+<p data-bai-block="38">Do this, for example, before you deactivate or delete the keypair that is the main one now.</p>
 <ol>
-<li data-bai-block="38">Save your work in the WebUI. This change logs you out.</li>
-<li data-bai-block="39">Click <strong>Set as Main</strong> on the keypair you want, and confirm. <strong>Re-Login Required</strong> appears.</li>
-<li data-bai-block="40">Click <strong>Confirm</strong>. You are logged out.</li>
-<li data-bai-block="41">Log in again.</li>
+<li data-bai-block="39">Save your work in the WebUI. This change logs you out.</li>
+<li data-bai-block="40">Click <strong>Set as Main</strong> on the keypair that is to be the main one, and confirm. <strong>Re-Login Required</strong> appears.</li>
+<li data-bai-block="41">Click <strong>Confirm</strong>. You are logged out.</li>
+<li data-bai-block="42">Log in again.</li>
 </ol>
 <p><a id="managing-inactive-keypairs"></a></p>
-<h3 data-bai-block="42" id="my_account-deactivate-or-delete-a-keypair">Deactivate or delete a keypair<a class="hash-link" href="#my_account-deactivate-or-delete-a-keypair" aria-label="Direct link to Deactivate or delete a keypair">#</a></h3>
-<p data-bai-block="43">Deactivate a keypair when nothing should log in with it any more. You can bring it back later.</p>
+<h3 data-bai-block="43" id="my_account-deactivate-or-delete-a-keypair">Deactivate or delete a keypair<a class="hash-link" href="#my_account-deactivate-or-delete-a-keypair" aria-label="Direct link to Deactivate or delete a keypair">#</a></h3>
+<p data-bai-block="44">Deactivate a keypair when nothing should log in with it any more.</p>
 <ol>
-<li data-bai-block="44">Click <strong>Deactivate</strong> on the keypair and confirm. It moves to the <strong>Inactive</strong> list. The main access key cannot be deactivated, so choose another main key first.</li>
-<li data-bai-block="45">To use it again, select <strong>Inactive</strong> and click <strong>Restore</strong>.</li>
+<li data-bai-block="45">The main access key cannot be deactivated. If the keypair has it, <a href="#managing-active-keypairs">change the main access key</a> first.</li>
+<li data-bai-block="46">Click <strong>Deactivate</strong> on the keypair and confirm. It moves to the <strong>Inactive</strong> list.</li>
 </ol>
-<p data-bai-block="46">To remove a deactivated keypair for good:</p>
+<p data-bai-block="47">To bring it back later, select <strong>Inactive</strong> and click <strong>Restore</strong>. You can also delete a deactivated keypair for good:</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="47" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="48">A deleted keypair cannot be brought back.</p>
+<p data-bai-block="49">A deleted keypair cannot be brought back.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="49">Select <strong>Inactive</strong> and click <strong>Delete Keypair</strong>.</li>
-<li data-bai-block="50">Type <code>Permanently Delete</code> and confirm.</li>
+<li data-bai-block="50">Select <strong>Inactive</strong> and click <strong>Delete Keypair</strong>.</li>
+<li data-bai-block="51">Type <code>Permanently Delete</code> and confirm.</li>
 </ol>
 <p><a id="user-ssh-keypair-management"></a></p>
-<h2 data-bai-block="51" id="my_account-register-your-ssh-public-key">Register your SSH public key<a class="hash-link" href="#my_account-register-your-ssh-public-key" aria-label="Direct link to Register your SSH public key">#</a></h2>
-<p data-bai-block="52">With your own key registered, you can connect to your sessions <a href="./sftp_to_container.html#ssh-sftp-container">with SSH or SFTP</a>. Keep the private key on your computer. Only the public key goes to Backend.AI.</p>
+<h2 data-bai-block="52" id="my_account-register-your-ssh-public-key">Register your SSH public key<a class="hash-link" href="#my_account-register-your-ssh-public-key" aria-label="Direct link to Register your SSH public key">#</a></h2>
+<p data-bai-block="53">With your own key registered, you can connect to your sessions <a href="./sftp_to_container.html#ssh-sftp-container">with SSH or SFTP</a>. Keep the private key on your computer. Only the public key goes to Backend.AI. If you have no key yet, run <code>ssh-keygen -t ed25519</code> in a terminal on your computer. The public key is then in the file <code>id_ed25519.pub</code> in the <code>.ssh</code> folder.</p>
+<p data-bai-block="54">Backend.AI keeps one public key. A new one replaces it, so a computer that has only the old key can no longer connect to new sessions.</p>
 <ol>
-<li data-bai-block="53"><p>In the user menu, click <strong>Preferences</strong>.</p>
+<li data-bai-block="55"><p>In the user menu, click <strong>Preferences</strong>.</p>
 </li>
-<li data-bai-block="54"><p>Click <strong>Config</strong> next to <strong>SSH Keypair Management</strong>.</p>
+<li data-bai-block="56"><p>Click <strong>Config</strong> next to <strong>SSH Keypair Management</strong>.</p>
 </li>
-<li data-bai-block="55"><p><strong>Public Key</strong> shows the key registered now, if there is one. Replace it with your public key, which is one line in OpenSSH format and starts with, for example, <code>ssh-ed25519</code>.</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/ssh_keypair_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 7.5</figcaption></figure>
+<li data-bai-block="57"><p><strong>Public Key</strong> shows the key registered now, if there is one. Replace it with your public key, which is one line in OpenSSH format and starts with, for example, <code>ssh-ed25519</code>.</p>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/ssh_keypair_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 7.5</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="57"><p>Click <strong>Save</strong>. If the key is not accepted, the dialog stays open and says why.</p>
+<li data-bai-block="59"><p>Click <strong>Save</strong>. If the key is not accepted, the dialog stays open and says why.</p>
 </li>
 </ol>
-<p data-bai-block="58">Some Windows programs, such as PuTTY, need the private key in PPK format. Convert it on your computer.</p>
+<p data-bai-block="60">Some Windows programs, such as PuTTY, need the private key in PPK format. Convert it <a href="./sftp_to_container.html#for-windows-filezilla">with PuTTYgen</a> on your computer.</p>
 <p><a id="login-sessions-tab"></a></p>
-<h2 data-bai-block="59" id="my_account-see-where-you-are-logged-in">See where you are logged in<a class="hash-link" href="#my_account-see-where-you-are-logged-in" aria-label="Direct link to See where you are logged in">#</a></h2>
-<p data-bai-block="60"><strong>Login Sessions</strong> in <strong>Preferences</strong> lists every place where your account is logged in, and when it was last used there.</p>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/login_sessions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 7.6</figcaption></figure>
+<h2 data-bai-block="61" id="my_account-see-where-you-are-logged-in">See where you are logged in<a class="hash-link" href="#my_account-see-where-you-are-logged-in" aria-label="Direct link to See where you are logged in">#</a></h2>
+<p data-bai-block="62"><strong>Login Sessions</strong> in <strong>Preferences</strong> lists every place where your account is logged in, and when it was last used there.</p>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/login_sessions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 7.6</figcaption></figure>
 </p>
 <p><a id="revoking-a-login-session"></a></p>
-<h3 data-bai-block="62" id="my_account-end-a-login">End a login<a class="hash-link" href="#my_account-end-a-login" aria-label="Direct link to End a login">#</a></h3>
+<h3 data-bai-block="64" id="my_account-end-a-login">End a login<a class="hash-link" href="#my_account-end-a-login" aria-label="Direct link to End a login">#</a></h3>
 <ol>
-<li data-bai-block="63">Click <strong>Revoke Session</strong> on the login you do not need or do not recognize.</li>
-<li data-bai-block="64">Check the access key and click <strong>Revoke</strong>. That place is logged out at once.</li>
+<li data-bai-block="65">Click <strong>Revoke Session</strong> on the login you do not need or do not recognize.</li>
+<li data-bai-block="66">Click <strong>Revoke</strong>. That place is logged out at once.</li>
 </ol>
-<p data-bai-block="65">If it is the login you are using now, you have to log in again. If you did not recognize it, <a href="#my-account">change your password</a> too.</p>
+<p data-bai-block="67">If it is the login you are using now, you have to log in again. If you did not recognize it, <a href="#my-account">change your password</a> too.</p>
 <p><a id="login-history-tab"></a></p>
-<h2 data-bai-block="66" id="my_account-check-your-login-history">Check your login history<a class="hash-link" href="#my_account-check-your-login-history" aria-label="Direct link to Check your login history">#</a></h2>
-<p data-bai-block="67"><strong>Login History</strong> in <strong>Preferences</strong> lists the logins to your account and the failed attempts, with the address each came from. An address may be partly hidden if your administrator chose so. <strong>Failure Reason</strong> may say more about a failed attempt.</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/login_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 7.7</figcaption></figure>
+<h2 data-bai-block="68" id="my_account-check-your-login-history">Check your login history<a class="hash-link" href="#my_account-check-your-login-history" aria-label="Direct link to Check your login history">#</a></h2>
+<p data-bai-block="69"><strong>Login History</strong> in <strong>Preferences</strong> lists the logins to your account and the failed attempts, with the address each came from. An address may be partly hidden if your administrator chose so. <strong>Failure Reason</strong> may say more about a failed attempt.</p>
+<p><figure data-bai-block="70" class="doc-figure"><img src="./images/login_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 7.7</figcaption></figure>
 </p>
 <p><a id="result-values"></a></p>
-<h3 data-bai-block="69" id="my_account-what-the-results-mean">What the results mean<a class="hash-link" href="#my_account-what-the-results-mean" aria-label="Direct link to What the results mean">#</a></h3>
+<h3 data-bai-block="71" id="my_account-what-the-results-mean">What the results mean<a class="hash-link" href="#my_account-what-the-results-mean" aria-label="Direct link to What the results mean">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="70">
+<tr data-bai-block="72">
 <th>Result</th>
 <th>What happened</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="71">
+<tbody><tr data-bai-block="73">
 <td><strong>SUCCESS</strong></td>
 <td>You logged in.</td>
 </tr>
-<tr data-bai-block="72">
+<tr data-bai-block="74">
 <td><strong>FAILED_INVALID_CREDENTIALS</strong></td>
 <td>The email address or password was wrong.</td>
 </tr>
-<tr data-bai-block="73">
+<tr data-bai-block="75">
 <td><strong>FAILED_USER_INACTIVE</strong></td>
 <td>The account is not active.</td>
 </tr>
-<tr data-bai-block="74">
+<tr data-bai-block="76">
 <td><strong>FAILED_BLOCKED</strong></td>
-<td>The login was blocked.</td>
+<td>Logins were blocked for a while after too many failed attempts.</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="77">
 <td><strong>FAILED_PASSWORD_EXPIRED</strong></td>
 <td>The password has expired.</td>
 </tr>
-<tr data-bai-block="76">
+<tr data-bai-block="78">
 <td><strong>FAILED_REJECTED_BY_HOOK</strong></td>
 <td>An extra check on the server refused the login.</td>
 </tr>
-<tr data-bai-block="77">
+<tr data-bai-block="79">
 <td><strong>FAILED_SESSION_ALREADY_EXISTS</strong></td>
-<td>The account was already logged in.</td>
+<td>The account was already logged in <a href="./login.html#concurrent-session-detection">elsewhere</a>.</td>
 </tr>
-<tr data-bai-block="78">
+<tr data-bai-block="80">
 <td><strong>LOGOUT</strong></td>
 <td>You logged out.</td>
 </tr>
-<tr data-bai-block="79">
+<tr data-bai-block="81">
 <td><strong>REVOKED_BY_USER</strong></td>
 <td>You ended the login yourself.</td>
 </tr>
-<tr data-bai-block="80">
+<tr data-bai-block="82">
 <td><strong>REVOKED_BY_ADMIN</strong></td>
 <td>An administrator ended it.</td>
 </tr>
-<tr data-bai-block="81">
+<tr data-bai-block="83">
 <td><strong>EVICTED</strong></td>
 <td>The server ended it.</td>
 </tr>
-<tr data-bai-block="82">
+<tr data-bai-block="84">
 <td><strong>EXPIRED</strong></td>
 <td>It ran out of time.</td>
 </tr>

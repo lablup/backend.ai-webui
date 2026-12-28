@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ภาคผนวก" />
   <meta name="twitter:description" content="ดูว่า Backend.AI รองรับอะไรบ้าง และอ่านเรื่องส่วนอื่น ๆ ได้จากที่ใด" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ภาคผนวก","inLanguage":"th","description":"ดูว่า Backend.AI รองรับอะไรบ้าง และอ่านเรื่องส่วนอื่น ๆ ได้จากที่ใด","dateModified":"2026-12-28T16:05:34.000Z","url":"https://webui.docs.backend.ai/next/th/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ภาคผนวก","inLanguage":"th","description":"ดูว่า Backend.AI รองรับอะไรบ้าง และอ่านเรื่องส่วนอื่น ๆ ได้จากที่ใด","dateModified":"2026-12-28T16:31:58.000Z","url":"https://webui.docs.backend.ai/next/th/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/appendix.html" />
   <link rel="alternate" hreflang="en" href="../en/appendix.html" />
   <link rel="alternate" hreflang="ja" href="../ja/appendix.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3f80ca2)">v26.11.0-alpha.0 (3f80ca2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -150,18 +150,18 @@
 <p data-bai-block="1">ดูว่า Backend.AI รองรับอะไรบ้าง และอ่านเรื่องส่วนอื่น ๆ ได้จากที่ใด</p>
 <p><a id="backend-ai-feature-details"></a></p>
 <h2 data-bai-block="2" id="appendix-รายละเอยดฟเจอรของ-backendai">รายละเอียดฟีเจอร์ของ Backend.AI<a class="hash-link" href="#appendix-รายละเอยดฟเจอรของ-backendai" aria-label="Direct link to รายละเอียดฟีเจอร์ของ Backend.AI">#</a></h2>
-<p data-bai-block="3"><strong>Accelerator Support</strong></p>
+<p data-bai-block="3"><strong>การสนับสนุนตัวเร่งความเร็ว</strong></p>
 <table>
 <thead>
 <tr data-bai-block="4">
-<th>Category</th>
-<th>Minimum</th>
-<th>Dedicated features</th>
+<th>หมวดหมู่</th>
+<th>ความต้องการขั้นต่ำ</th>
+<th>ฟีเจอร์เฉพาะ</th>
 </tr>
 </thead>
 <tbody><tr data-bai-block="5">
 <td>AMD</td>
-<td>MI250X or later</td>
+<td>MI250X ขึ้นไป</td>
 <td></td>
 </tr>
 <tr data-bai-block="6">
@@ -191,13 +191,13 @@
 </tr>
 <tr data-bai-block="11">
 <td>Intel</td>
-<td>Gaudi 2 and 3</td>
-<td>Memory usage based automatic idle resource reclamation</td>
+<td>Gaudi 2 และ 3</td>
+<td>การเรียกคืนทรัพยากรที่ไม่ได้ใช้งานอัตโนมัติตามการใช้หน่วยความจำ</td>
 </tr>
 <tr data-bai-block="12">
-<td>NVIDIA support</td>
-<td>CUDA compute capability 7.5 or later<br>- Model inference: NVIDIA Hopper or later (depending on the target quantization)<br>- Model training: NVIDIA Ampere or later</td>
-<td>(Enterprise) Fractional GPU virtualization and sharing for containers<br>Container-level multi GPU<br>Multiple CUDA library version support<br>GPUDirect storage support<br>NGC (NVIDIA GPU Cloud) image integration<br>GPU-GPU Network auto configuration</td>
+<td>การสนับสนุน NVIDIA</td>
+<td>CUDA compute capability 7.5 ขึ้นไป<br>- การอนุมานโมเดล: NVIDIA Hopper ขึ้นไป (ขึ้นอยู่กับการควอนไทซ์เป้าหมาย)<br>- การฝึกโมเดล: NVIDIA Ampere ขึ้นไป</td>
+<td>(องค์กร) การจำลองเสมือนและการแชร์ GPU แบบเศษส่วน (fGPU) สำหรับคอนเทนเนอร์<br>มัลติ GPU ระดับคอนเทนเนอร์<br>รองรับ CUDA หลายเวอร์ชัน<br>รองรับ GPUDirect Storage<br>การรวม NGC (NVIDIA GPU Cloud)<br>การกำหนดค่าเครือข่าย GPU-GPU อัตโนมัติ</td>
 </tr>
 <tr data-bai-block="13">
 <td>Rebellions</td>
@@ -215,152 +215,152 @@
 <td></td>
 </tr>
 </tbody></table>
-<p data-bai-block="16"><strong>Other Features</strong></p>
+<p data-bai-block="16"><strong>ฟีเจอร์อื่นๆ</strong></p>
 <table>
 <thead>
 <tr data-bai-block="17">
-<th>Category</th>
-<th>Feature</th>
+<th>หมวดหมู่</th>
+<th>ฟีเจอร์</th>
 </tr>
 </thead>
 <tbody><tr data-bai-block="18">
-<td>Scaling</td>
-<td>On-premise installation on both bare-metal / VM</td>
+<td>การขยายขนาด</td>
+<td>การติดตั้งในสถานที่บนเซิร์ฟเวอร์เปล่าหรือ VM</td>
 </tr>
 <tr data-bai-block="19">
 <td></td>
-<td>Hybrid cloud (on-premise + cloud)</td>
+<td>ไฮบริดคลาวด์ (ภายในองค์กร + คลาวด์)</td>
 </tr>
 <tr data-bai-block="20">
 <td></td>
-<td>Polycloud (multi-cloud federation)</td>
+<td>โพลีคลาวด์ (การรวมกลุ่มคลาวด์หลายแห่ง)</td>
 </tr>
 <tr data-bai-block="21">
-<td>Scheduling</td>
-<td>Unified scheduling &amp; monitoring with GUI admin</td>
+<td>การจัดตารางเวลา</td>
+<td>การจัดตารางเวลาและการติดตามที่รวมกันด้วย GUI ผู้ดูแลระบบ</td>
 </tr>
 <tr data-bai-block="22">
 <td></td>
-<td>Per-user resource policy</td>
+<td>นโยบายทรัพยากรต่อผู้ใช้</td>
 </tr>
 <tr data-bai-block="23">
 <td></td>
-<td>Per-keypair resource policy</td>
+<td>นโยบายทรัพยากรต่อคีย์แพร์</td>
 </tr>
 <tr data-bai-block="24">
 <td></td>
-<td>Per-project resource policy</td>
+<td>นโยบายทรัพยากรต่อโปรเจกต์</td>
 </tr>
 <tr data-bai-block="25">
 <td></td>
-<td>Availability-slot based scheduling</td>
+<td>การจัดตารางเวลาตามช่องว่างในการให้บริการ</td>
 </tr>
 <tr data-bai-block="26">
 <td></td>
-<td>(Enterprise) Utilization based resource management</td>
+<td>(องค์กร) การจัดการทรัพยากรตามการใช้งาน</td>
 </tr>
 <tr data-bai-block="27">
-<td>Cluster partitioning</td>
-<td>Resource groups by H/W spec and usage</td>
+<td>การแบ่งกลุ่มคลัสเตอร์</td>
+<td>กลุ่มทรัพยากรตามสเปค H/W และการใช้งาน</td>
 </tr>
 <tr data-bai-block="28">
 <td></td>
-<td>(Enterprise) Access control of users to resource group</td>
+<td>(องค์กร) การควบคุมการเข้าถึงของผู้ใช้ไปยังกลุ่มทรัพยากร</td>
 </tr>
 <tr data-bai-block="29">
 <td></td>
-<td>(Enterprise) Access control of project to resource group</td>
+<td>(องค์กร) การควบคุมการเข้าถึงโปรเจกต์ไปยังกลุ่มทรัพยากร</td>
 </tr>
 <tr data-bai-block="30">
-<td>Security</td>
-<td>Sandboxing via hypervisor/container</td>
+<td>ความปลอดภัย</td>
+<td>การสร้าง Sandbox ผ่าน hypervisor/container</td>
 </tr>
 <tr data-bai-block="31">
 <td></td>
-<td>Access logs for each user</td>
+<td>บันทึกการเข้าถึงสำหรับแต่ละผู้ใช้</td>
 </tr>
 <tr data-bai-block="32">
 <td></td>
-<td>Per session (container) logs</td>
+<td>บันทึกการใช้งานต่อเซสชัน (คอนเทนเนอร์)</td>
 </tr>
 <tr data-bai-block="33">
 <td>UI / UX</td>
-<td>GUI web interface</td>
+<td>อินเทอร์เฟซเว็บ GUI</td>
 </tr>
 <tr data-bai-block="34">
 <td></td>
-<td>(Enterprise) Admin GUI web interface</td>
+<td>(องค์กร) อินเทอร์เฟซเว็บ GUI ของผู้ดูแลระบบ</td>
 </tr>
 <tr data-bai-block="35">
 <td></td>
-<td>(Enterprise) MLOps pipeline web interface</td>
+<td>(องค์กร) อินเตอร์เฟซเว็บ MLOps pipeline</td>
 </tr>
 <tr data-bai-block="36">
-<td>Data management</td>
-<td>EFS, NFS, SMB and distributed file system (CephFS, GlusterFS, HDFS, etc)</td>
+<td>การจัดการข้อมูล</td>
+<td>EFS, NFS, SMB และระบบไฟล์ที่กระจาย (CephFS, GlusterFS, HDFS ฯลฯ)</td>
 </tr>
 <tr data-bai-block="37">
 <td></td>
-<td>(Enterprise) Storage solution integration: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA</td>
+<td>(องค์กร) การรวมโซลูชันการจัดเก็บ: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA</td>
 </tr>
 <tr data-bai-block="38">
 <td></td>
-<td>Fine-grained Access control to data by user/project</td>
+<td>การควบคุมการเข้าถึงข้อมูลอย่างละเอียดตามผู้ใช้/โปรเจกต์</td>
 </tr>
 <tr data-bai-block="39">
 <td></td>
-<td>Per user/project based storage quota management*</td>
+<td>การจัดการโควตาพื้นที่จัดเก็บต่อผู้ใช้/โปรเจกต์*</td>
 </tr>
 <tr data-bai-block="40">
-<td>Developer support</td>
-<td>Universal programming languages (Python, C/C++, etc)</td>
+<td>การสนับสนุนนักพัฒนา</td>
+<td>ภาษาการเขียนโปรแกรมทั่วไป (Python, C/C++ ฯลฯ)</td>
 </tr>
 <tr data-bai-block="41">
 <td></td>
-<td>Interactive web apps (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio, etc)</td>
+<td>แอปเว็บแบบโต้ตอบ (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio ฯลฯ)</td>
 </tr>
 <tr data-bai-block="42">
 <td></td>
-<td>Offering various type of computing sessions (Interactive, Batch, Inference)</td>
+<td>การให้บริการเซสชันการคำนวณหลายประเภท (แบบโต้ตอบ, แบบแบตช์, แบบอนุมาน)</td>
 </tr>
 <tr data-bai-block="43">
-<td>For data scientists</td>
-<td>User running multiple versions of libraries (e.g., TensorFlow, PyTorch)</td>
+<td>สำหรับนักวิทยาศาสตร์ข้อมูล</td>
+<td>ผู้ใช้ที่รันไลบรารีหลายเวอร์ชัน (เช่น TensorFlow, PyTorch)</td>
 </tr>
 <tr data-bai-block="44">
 <td></td>
-<td>Concurrent user of multiple versions of libraries</td>
+<td>ผู้ใช้พร้อมกันของไลบรารีหลายเวอร์ชัน</td>
 </tr>
 <tr data-bai-block="45">
 <td></td>
-<td>Periodic update of ML libraries</td>
+<td>การอัปเดตไลบรารี ML เป็นระยะ</td>
 </tr>
 <tr data-bai-block="46">
-<td>Customer support (Enterprise)</td>
-<td>On-site installation (bare-metal / VM)</td>
+<td>การสนับสนุนลูกค้า (องค์กร)</td>
+<td>การติดตั้งในสถานที่ (bare-metal / VM)</td>
 </tr>
 <tr data-bai-block="47">
 <td></td>
-<td>Configuration support (on-premise + cloud)</td>
+<td>การสนับสนุนการกำหนดค่า (ภายในองค์กร + คลาวด์)</td>
 </tr>
 <tr data-bai-block="48">
 <td></td>
-<td>Admin / user training</td>
+<td>การฝึกอบรมผู้ดูแลระบบ / ผู้ใช้</td>
 </tr>
 <tr data-bai-block="49">
 <td></td>
-<td>Support for updating to latest version</td>
+<td>การสนับสนุนสำหรับการอัปเดตเป็นเวอร์ชันล่าสุด</td>
 </tr>
 <tr data-bai-block="50">
 <td></td>
-<td>Priority development and escalation</td>
+<td>การพัฒนาลำดับความสำคัญและการยกระดับ</td>
 </tr>
 <tr data-bai-block="51">
 <td></td>
-<td>Customized container image / kernel or kernel repository</td>
+<td>อิมเมจคอนเทนเนอร์ที่ปรับแต่ง / เคอร์เนลหรือที่เก็บเคอร์เนล</td>
 </tr>
 </tbody></table>
-<p data-bai-block="52">* ONLY Available on storage supports directory quota management</p>
+<p data-bai-block="52">* สามารถใช้ได้เฉพาะกับพื้นที่เก็บข้อมูลที่รองรับการจัดการโควตาไดเรกทอรีเท่านั้น</p>
 <p><a id="backend-ai-server-installation-guide"></a></p>
 <h2 data-bai-block="53" id="appendix-ตดตงเซรฟเวอร-backendai">ติดตั้งเซิร์ฟเวอร์ Backend.AI<a class="hash-link" href="#appendix-ตดตงเซรฟเวอร-backendai" aria-label="Direct link to ติดตั้งเซิร์ฟเวอร์ Backend.AI">#</a></h2>
 <p data-bai-block="54">คู่มือนี้อธิบายเฉพาะ WebUI ดูวิธีติดตั้งและดูแลเซิร์ฟเวอร์ได้ใน<a href="https://docs.backend.ai/en/latest/">เอกสาร Backend.AI</a> (ภาษาอังกฤษ)</p>

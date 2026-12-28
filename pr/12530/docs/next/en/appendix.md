@@ -4,11 +4,13 @@ navTitle: Appendix
 
 # Appendix
 
-Look up what Backend.AI supports, and where to read about its other parts.
+See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client.
 
 <a id="backend-ai-feature-details"></a>
 
 ## Backend.AI feature details
+
+Features marked (Enterprise) are only in the Enterprise edition.
 
 **Accelerator Support**
 
@@ -77,6 +79,5 @@ This manual is about the WebUI. To install and run the server, read the [Backend
 
 ## References
 
-- [Backend.AI documentation](https://docs.backend.ai/en/latest/): installing and running the server
 - [Client SDK for Python](https://client-py.docs.backend.ai/en/latest/): using Backend.AI from Python and from the command line
 - [WebUI releases](https://github.com/lablup/backend.ai-webui/releases): what changed in each version
