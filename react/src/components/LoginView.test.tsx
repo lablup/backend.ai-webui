@@ -101,7 +101,10 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   useConfigRefreshPageEffect: () => {},
 }));
 
-vi.mock('../helper/electronEndpoint', () => ({ checkEndpoint: vi.fn() }));
+vi.mock('../helper/electronEndpoint', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../helper/electronEndpoint')>()),
+  checkEndpoint: vi.fn(),
+}));
 
 vi.mock('../hooks/useElectronEndpointStep', async (importOriginal) => {
   const { useElectronEndpointStep } =
@@ -400,5 +403,28 @@ describe('LoginView with an unreachable stored endpoint', () => {
     await userEvent.click(screen.getByTestId('login-endpoint-step-continue'));
     expect(checkEndpoint).toHaveBeenCalledTimes(1);
     expect(checkEndpoint).toHaveBeenCalledWith(ENDPOINT);
+  });
+
+  it('still checks the webserver on Go to login when only the manager of an API-mode sign-in failed', async () => {
+    const webserver = 'https://webserver.example.com';
+    localStorage.setItem('backendaiwebui.electron_server_endpoint', webserver);
+    vi.mocked(checkEndpoint).mockResolvedValue({
+      ok: true,
+      endpoint: webserver,
+      hasDomain: true,
+    });
+    renderLoginView();
+    await act(async () => orchestration.onLogin(false));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'login.GoToLogin' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('login-endpoint-step-input'),
+      ).not.toBeInTheDocument(),
+    );
+    expect(checkEndpoint).toHaveBeenCalledTimes(1);
+    expect(checkEndpoint).toHaveBeenCalledWith(webserver);
   });
 });

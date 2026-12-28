@@ -34,6 +34,7 @@ import {
   devEmailOverride,
   devPasswordOverride,
 } from '../helper/devLoginOverrides';
+import { normalizeEndpoint } from '../helper/electronEndpoint';
 import {
   LoginBootstrapIncompleteError,
   SessionAuthFailureError,
@@ -1621,8 +1622,13 @@ const LoginView: React.FC<{
                 loginAttemptRef.current += 1;
                 sessionProbeRef.current = null;
                 open();
-                // The endpoint just failed, so the step shows that instead of checking it again.
-                if (usesEndpointStep) {
+                // The step's endpoint just failed, so show that instead of checking it again.
+                // After an API-mode sign-in the one that failed is a manager, not this server.
+                if (
+                  usesEndpointStep &&
+                  normalizeEndpoint(apiEndpoint) ===
+                    normalizeEndpoint(serverEndpoint)
+                ) {
                   endpointStep.changeEndpoint('unreachable');
                 } else {
                   notification(t('error.CannotConnectToServer'));
