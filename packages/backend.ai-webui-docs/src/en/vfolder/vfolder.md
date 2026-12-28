@@ -218,7 +218,7 @@ folder that failed with the reason in the **Error Message** column.
 ### Restore or permanently delete
 
 In this status, you can restore the folder by clicking the restore button on the folder's row in the **Name** column. If you want to permanently delete the folder,
-please click the `trash bin` button on the same row. A pipeline folder cannot be restored. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
+please click the `trash bin` button on the same row. The restore button on the row is disabled for a pipeline folder. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
 
 ![](../images/vfolder_trash_list.webp)
 
