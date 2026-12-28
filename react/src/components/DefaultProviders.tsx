@@ -34,6 +34,7 @@ import {
   BAIMetaDataProvider,
   BAIText,
   BAIWebMCPProvider,
+  BackgroundRefreshProvider,
   useUpdateEffect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -57,7 +58,6 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import { useTranslation, initReactI18next } from 'react-i18next';
-import { RelayEnvironmentProvider } from 'react-relay/hooks';
 import { useLocation } from 'react-router-dom';
 
 export const jotaiStore = createStore();
@@ -288,7 +288,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
   return (
     <>
       {relayEnvironment && (
-        <RelayEnvironmentProvider environment={relayEnvironment}>
+        <BackgroundRefreshProvider environment={relayEnvironment}>
           <QueryClientProvider client={queryClient}>
             <WebUIThemeProvider
               theme={brand}
@@ -394,7 +394,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
               </BAIConfigProvider>
             </WebUIThemeProvider>
           </QueryClientProvider>
-        </RelayEnvironmentProvider>
+        </BackgroundRefreshProvider>
       )}
     </>
   );

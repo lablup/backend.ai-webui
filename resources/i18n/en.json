@@ -1017,6 +1017,7 @@
     "User": "User",
     "explorer": {
       "Actions": "Actions",
+      "CouldNotCheckPermission": "Couldn't check your permission. Try again later.",
       "EditFile": "Edit File",
       "EditFileUnsavedChangesDescription": "Your changes will be lost if you don't save them.",
       "EditFileUnsavedChangesTitle": "Do you want to save the changes you made to {{fileName}}?",

@@ -1017,6 +1017,7 @@
     "User": "Kullanıcı",
     "explorer": {
       "Actions": "Hareketler",
+      "CouldNotCheckPermission": "İzniniz kontrol edilemedi. Daha sonra tekrar deneyin.",
       "EditFile": "Dosyayı düzenle",
       "EditFileUnsavedChangesDescription": "Kaydetmezseniz değişiklikleriniz kaybolacak.",
       "EditFileUnsavedChangesTitle": "{{fileName}} dosyasında yaptığınız değişiklikleri kaydetmek istiyor musunuz?",

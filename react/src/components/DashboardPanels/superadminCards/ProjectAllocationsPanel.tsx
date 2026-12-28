@@ -27,6 +27,7 @@ import {
   BAITable,
   filterOutNullAndUndefined,
   useBAIResourceSlots,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue } from 'react';
@@ -50,6 +51,24 @@ const CellError: React.FC = () => {
   return <Text type="supporting">{t('dashboard.card.Error')}</Text>;
 };
 
+const allocationQuery = graphql`
+  query ProjectAllocationsPanelAllocationQuery($projectId: UUID!) {
+    projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
+      project {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 /** One slot of one project: used against the limit, and what is left. */
 const AllocationCell: React.FC<{
   projectId: string;
@@ -61,26 +80,16 @@ const AllocationCell: React.FC<{
   const formatAmount = useFormatSlotAmount();
   // Every cell of a row shares this request: same query, variables and fetchKey.
   const data = useLazyLoadQuery<ProjectAllocationsPanelAllocationQuery>(
-    graphql`
-      query ProjectAllocationsPanelAllocationQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    allocationQuery,
     { projectId },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  const isRefreshFailed =
+    useIsRefreshFailed<ProjectAllocationsPanelAllocationQuery>(
+      allocationQuery,
+      { projectId },
+    );
+  if (isRefreshFailed) return <CellError />;
   const result = data.projectResourceAllocationV2;
   if (result && !result.ok) {
     return isPermissionDenied(result.errors) ? (

@@ -1017,6 +1017,7 @@
     "User": "Pengguna",
     "explorer": {
       "Actions": "Tindakan",
+      "CouldNotCheckPermission": "Tidak dapat menyemak kebenaran anda. Cuba lagi nanti.",
       "EditFile": "Edit fail",
       "EditFileUnsavedChangesDescription": "Perubahan anda akan hilang jika anda tidak menyimpannya.",
       "EditFileUnsavedChangesTitle": "Adakah anda ingin menyimpan perubahan yang anda buat pada {{fileName}}?",

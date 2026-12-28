@@ -45,6 +45,7 @@ import {
   BAIAppShell,
   BAIFlex,
   BAIOverlayScrollbar,
+  BAIRefreshFailureNotice,
   BAIResourceSlotsProvider,
   BAISkeleton,
   useBAIBreakpoint,
@@ -378,6 +379,14 @@ function MainLayout() {
                             style={{ flexGrow: 1 }}
                           >
                             <BAIErrorBoundary>
+                              <BAIRefreshFailureNotice
+                                style={{
+                                  position: 'sticky',
+                                  top: 0,
+                                  zIndex: 1,
+                                  marginBottom: token('--spacing-4'),
+                                }}
+                              />
                               <AutoAdminPrimaryColorProvider>
                                 <ResourceSlotsWrapper>
                                   <Outlet />

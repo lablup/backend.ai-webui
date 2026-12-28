@@ -4,10 +4,10 @@
  */
 import { transformQueryWithClientDirectives } from './helper/graphqlClientDirectives';
 import type { BackendAIClient } from './hooks';
+import { BackgroundRefreshEnvironment } from 'backend.ai-ui';
 import type { GraphQLFormattedError } from 'graphql';
 import type { Client as SSEClient } from 'graphql-sse';
 import {
-  Environment,
   Network,
   RecordSource,
   Store,
@@ -228,7 +228,7 @@ export function createRelayEnvironment(
   fetch: FetchFunction = fetchFn,
   subscribe: SubscribeFunction | null = fetchForSubscribe,
 ) {
-  return new Environment({
+  return new BackgroundRefreshEnvironment({
     network: Network.create(fetch, subscribe ?? undefined),
     // Results kept after their component unmounts, without an age limit (ADR 0063).
     store: new Store(new RecordSource(), {
