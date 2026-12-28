@@ -23,7 +23,8 @@ const JOINED = new RegExp(
 );
 
 /** Parts whose line breaks are shown or are code. */
-const KEPT = /(<(pre|script|style|svg|textarea)\b[\s\S]*?<\/\2>|<!--[\s\S]*?-->)/i;
+const KEPT =
+  /<(pre|script|style|svg|textarea)\b[\s\S]*?<\/\1\b[^>]*>|<!--[\s\S]*?--!?>/i;
 
 export function joinWideLines(html: string): string {
   let out = "";
