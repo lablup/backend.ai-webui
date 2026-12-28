@@ -6,7 +6,7 @@ navTitle: Agent Summary
 
 You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions.
 
-The page is hidden by default. If **Agent Summary** is not in the sidebar, ask your administrator to turn off **Hide agents** in the [system settings](admin_system_settings.md#system-settings).
+The page is hidden by default. If **Agent Summary** is not in the sidebar, ask your administrator to turn off **Hide agents** in the [system settings](admin_system_settings.md#system-settings). If the page is there but the list stays empty, the server may hide agents from users: ask your administrator.
 
 ![](images/agent_summary.webp)
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์" />
   <meta name="twitter:description" content="บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า","dateModified":"2026-12-28T18:14:45.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า","dateModified":"2026-12-28T21:04:52.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5b3be72)">v26.11.0-alpha.0 (5b3be72)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -199,28 +199,30 @@
 <p><a id="sshscp-connection-to-computation-session"></a></p>
 <h2 data-bai-block="18" id="ssh_client_package-เชอมตอกบเซสชน">เชื่อมต่อกับเซสชัน<a class="hash-link" href="#ssh_client_package-เชอมตอกบเซสชน" aria-label="Direct link to เชื่อมต่อกับเซสชัน">#</a></h2>
 <p data-bai-block="19">ต้องใช้ชื่อของเซสชันที่กำลังทำงาน ในตัวอย่างต่อไปนี้คือ <code>my-session</code> ดูชื่อได้ในหน้า <strong>เซสชัน</strong> หากต้องการเก็บไฟล์ที่คัดลอก ให้เริ่มเซสชันพร้อม<a href="./sessions_all.html#data-and-storage">โฟลเดอร์ที่เมานต์ไว้</a></p>
-<p data-bai-block="20">หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ โดยไม่ต้องลงทะเบียนคีย์</p>
+<p data-bai-block="20">หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ ใช้ได้แม้ไม่ได้ลงทะเบียนคีย์</p>
 <div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
+<p data-bai-block="22">หากลงทะเบียนคีย์สาธารณะไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a>แล้ว ให้เพิ่มพาธของคีย์ส่วนตัว</p>
+<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span></span></code></pre></div>
 <p><a id="use-your-own-ssh-and-scp-commands"></a></p>
-<h3 data-bai-block="22" id="ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง">ใช้คำสั่ง SSH และ SCP ของคุณเอง<a class="hash-link" href="#ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง" aria-label="Direct link to ใช้คำสั่ง SSH และ SCP ของคุณเอง">#</a></h3>
-<p data-bai-block="23">คีย์ส่วนตัวต้องเป็นคู่กับคีย์สาธารณะที่ลงทะเบียนไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a> ลงทะเบียนคีย์ก่อนเริ่มเซสชัน</p>
+<h3 data-bai-block="24" id="ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง">ใช้คำสั่ง SSH และ SCP ของคุณเอง<a class="hash-link" href="#ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง" aria-label="Direct link to ใช้คำสั่ง SSH และ SCP ของคุณเอง">#</a></h3>
+<p data-bai-block="25">คีย์ส่วนตัวต้องเป็นคู่กับคีย์สาธารณะที่ลงทะเบียนไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a> ลงทะเบียนคีย์ก่อนเริ่มเซสชัน</p>
 <ol>
-<li data-bai-block="24"><p>เปิดอุโมงค์ไปยังเซสชันที่พอร์ต 9922 ของคอมพิวเตอร์ แล้วปล่อยให้ทำงานต่อไป</p>
-<div data-bai-block="25" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
+<li data-bai-block="26"><p>เปิดอุโมงค์ไปยังเซสชันที่พอร์ต 9922 ของคอมพิวเตอร์ แล้วปล่อยให้ทำงานต่อไป</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
 </li>
-<li data-bai-block="26"><p>ในเทอร์มินัลอีกหน้าต่างหนึ่ง เชื่อมต่อกับพอร์ตนั้นด้วยผู้ใช้ <code>work</code></p>
-<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<li data-bai-block="28"><p>ในเทอร์มินัลอีกหน้าต่างหนึ่ง เชื่อมต่อกับพอร์ตนั้นด้วยผู้ใช้ <code>work</code></p>
+<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#9ECBFF">  work@127.0.0.1</span></span></code></pre></div>
 </li>
-<li data-bai-block="28"><p>หากต้องการคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ไว้ ให้ใช้ <code>scp</code> กับพอร์ตเดียวกัน โดยแทนที่ <code>myfolder</code> ด้วยชื่อโฟลเดอร์ของคุณ</p>
-<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<li data-bai-block="30"><p>หากต้องการคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ไว้ ให้ใช้ <code>scp</code> กับพอร์ตเดียวกัน โดยแทนที่ <code>myfolder</code> ด้วยชื่อโฟลเดอร์ของคุณ</p>
+<div data-bai-block="31" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
 <span class="line"><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span></code></pre></div>
 </li>
-<li data-bai-block="30"><p>เมื่อใช้เสร็จแล้ว กด <code>Ctrl+C</code> ในเทอร์มินัลแรกเพื่อปิดอุโมงค์</p>
+<li data-bai-block="32"><p>เมื่อใช้เสร็จแล้ว กด <code>Ctrl+C</code> ในเทอร์มินัลแรกเพื่อปิดอุโมงค์</p>
 </li>
 </ol>
 

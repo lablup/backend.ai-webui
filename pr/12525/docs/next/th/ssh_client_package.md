@@ -72,10 +72,16 @@ docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 
 ต้องใช้ชื่อของเซสชันที่กำลังทำงาน ในตัวอย่างต่อไปนี้คือ `my-session` ดูชื่อได้ในหน้า **เซสชัน** หากต้องการเก็บไฟล์ที่คัดลอก ให้เริ่มเซสชันพร้อม[โฟลเดอร์ที่เมานต์ไว้](sessions_all.md#data-and-storage)
 
-หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ โดยไม่ต้องลงทะเบียนคีย์
+หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ ใช้ได้แม้ไม่ได้ลงทะเบียนคีย์
 
 ```bash
 backend.ai ssh my-session
+```
+
+หากลงทะเบียนคีย์สาธารณะไว้ใน[การตั้งค่าผู้ใช้](my_account.md#user-ssh-keypair-management)แล้ว ให้เพิ่มพาธของคีย์ส่วนตัว
+
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
 <a id="use-your-own-ssh-and-scp-commands"></a>

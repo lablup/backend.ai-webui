@@ -119,7 +119,7 @@ By default, every process in a session starts as many OpenMP and OpenBLAS thread
 
 Only files in a mounted folder survive the session. You can mount the same folder in other sessions.
 
-1. In **Select Folder**, select one or more folders. To make a new one, click **Create a new storage folder** beside the list.
+1. In **Select Folder**, select one or more folders. To make a new one, click **Create a new storage folder** beside the list. The other members of the current project can see it. For a folder of your own, create it in **My Project** on the Data page first.
 2. To mount only a part of a folder, select a subfolder in **Path in folder (source)**.
 3. To choose where the folder appears in the session, enter a path in **Container path (destination)**:
    - empty: `/home/work/<folder name>`
@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](images/launch_session_data.webp)
 
-Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The launcher does not warn you, but the session does not start. If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
+Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The field accepts such a path, but when you click **Launch**, an error appears and the session does not start. If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](vfolder.md#explore-folder) opens.
 
@@ -145,11 +145,11 @@ To reach a server that you run inside the session, enter its port in **Preopen P
 
 - Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press `Enter`, or type a comma or a space, after each one.
 - The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
-- Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.
+- Do not enter ports 2000, 2001, 2200, 7681 and 7682: the system uses them. The field does not warn you, but **Launch** can fail with an error.
 
 ![=700px](images/launch_session_network.webp)
 
-When the session runs, each port is listed in the [app launcher](session_apps.md#use_session). A port opens an empty page until your server listens on it. The server must listen on `0.0.0.0`, not only on `127.0.0.1`.
+When the session runs, each port is listed in the [app launcher](session_apps.md#use_session). A port opens an error page until your server listens on it. The server must listen on `0.0.0.0`, not only on `127.0.0.1`.
 
 <a id="confirm-and-launch"></a>
 

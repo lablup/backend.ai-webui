@@ -42,18 +42,18 @@ ssh sub1
 
 There is no firewall between the containers.
 
-Start your program in every container. It can read the shape of the cluster from the environment variables below. As the rank of a container, use the position of `BACKENDAI_CLUSTER_HOST` in `BACKENDAI_CLUSTER_HOSTS`.
+Start your program in every container. It can read the shape of the cluster from the environment variables below. As the rank of a container, use `BACKENDAI_CLUSTER_LOCAL_RANK`.
 
 | Variable | Value | Example |
 |---|---|---|
 | `BACKENDAI_CLUSTER_HOST` | Name of this container | `main1` |
-| `BACKENDAI_CLUSTER_HOSTS` | Names of all containers | `main1,sub1,sub2` |
+| `BACKENDAI_CLUSTER_HOSTS` | Names of all containers. The order can differ between sessions. | `main1,sub1,sub2` |
 | `BACKENDAI_CLUSTER_IDX` | Number of this container within its role. `main1` and `sub1` both have `1`, so do not use it as a rank. | `1` |
-| `BACKENDAI_CLUSTER_MODE` | Cluster mode | `single-node` |
+| `BACKENDAI_CLUSTER_LOCAL_RANK` | Rank of this container in the whole session. It starts at `0`, and `main1` has `0`. | `0` |
 | `BACKENDAI_CLUSTER_ROLE` | Role of this container | `main` |
 | `BACKENDAI_CLUSTER_SIZE` | Number of containers | `3` |
 | `BACKENDAI_KERNEL_ID` | ID of this container | `3614fdf3-0e04-...` |
-| `BACKENDAI_SESSION_ID` | ID of the session. It equals the ID of the main container. | `3614fdf3-0e04-...` |
+| `BACKENDAI_SESSION_ID` | ID of the session, the same in every container | `cb8ca604-639e-...` |
 
 <a id="see-logs-per-container"></a>
 

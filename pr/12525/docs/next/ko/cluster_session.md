@@ -42,18 +42,18 @@ ssh sub1
 
 컨테이너 사이에는 방화벽이 없습니다.
 
-프로그램은 모든 컨테이너에서 실행합니다. 프로그램에서는 다음 환경 변수로 클러스터의 구성을 알 수 있습니다. 컨테이너의 순위(rank)로는 `BACKENDAI_CLUSTER_HOSTS`에서 `BACKENDAI_CLUSTER_HOST`가 있는 위치를 쓰세요.
+프로그램은 모든 컨테이너에서 실행합니다. 프로그램에서는 다음 환경 변수로 클러스터의 구성을 알 수 있습니다. 컨테이너의 순위(rank)로는 `BACKENDAI_CLUSTER_LOCAL_RANK`를 쓰세요.
 
 | 변수 | 값 | 예 |
 |---|---|---|
 | `BACKENDAI_CLUSTER_HOST` | 이 컨테이너의 이름 | `main1` |
-| `BACKENDAI_CLUSTER_HOSTS` | 모든 컨테이너의 이름 | `main1,sub1,sub2` |
+| `BACKENDAI_CLUSTER_HOSTS` | 모든 컨테이너의 이름. 순서는 세션마다 다를 수 있습니다. | `main1,sub1,sub2` |
 | `BACKENDAI_CLUSTER_IDX` | 같은 역할 안에서 이 컨테이너의 번호. `main1`과 `sub1`이 모두 `1`이므로 순위(rank)로 쓰지 마세요. | `1` |
-| `BACKENDAI_CLUSTER_MODE` | 클러스터 모드 | `single-node` |
+| `BACKENDAI_CLUSTER_LOCAL_RANK` | 세션 전체에서 이 컨테이너의 순위(rank). `0`부터 시작하고 `main1`이 `0`입니다. | `0` |
 | `BACKENDAI_CLUSTER_ROLE` | 이 컨테이너의 역할 | `main` |
 | `BACKENDAI_CLUSTER_SIZE` | 컨테이너 수 | `3` |
 | `BACKENDAI_KERNEL_ID` | 이 컨테이너의 ID | `3614fdf3-0e04-...` |
-| `BACKENDAI_SESSION_ID` | 세션의 ID. 메인 컨테이너의 ID와 같습니다. | `3614fdf3-0e04-...` |
+| `BACKENDAI_SESSION_ID` | 세션의 ID. 모든 컨테이너에서 같습니다. | `cb8ca604-639e-...` |
 
 <a id="see-logs-per-container"></a>
 

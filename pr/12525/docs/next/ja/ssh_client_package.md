@@ -72,10 +72,16 @@ docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 
 実行中のセッションの名前が必要です。ここの例では`my-session`とします。名前は**セッション**ページで確認できます。コピーしたファイルを残すには、[マウントしたフォルダ](sessions_all.md#data-and-storage)のあるセッションを使います。
 
-セッションでシェルを開くには、次のコマンドを実行します。鍵の登録は不要です。
+セッションでシェルを開くには、次のコマンドを実行します。鍵を登録していなくても接続できます。
 
 ```bash
 backend.ai ssh my-session
+```
+
+[ユーザー設定](my_account.md#user-ssh-keypair-management)で公開鍵を登録した場合は、秘密鍵のパスを付けます。
+
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
 <a id="use-your-own-ssh-and-scp-commands"></a>

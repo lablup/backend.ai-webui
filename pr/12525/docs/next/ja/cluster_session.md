@@ -42,18 +42,18 @@ ssh sub1
 
 コンテナの間にファイアウォールはありません。
 
-プログラムは、コンテナごとに自分で起動してください。クラスターの構成は、次の環境変数から読み取れます。コンテナのランクには、`BACKENDAI_CLUSTER_HOSTS`の中での`BACKENDAI_CLUSTER_HOST`の位置を使います。
+プログラムは、コンテナごとに自分で起動してください。クラスターの構成は、次の環境変数から読み取れます。コンテナのランクには、`BACKENDAI_CLUSTER_LOCAL_RANK`を使います。
 
 | 変数 | 値 | 例 |
 |---|---|---|
 | `BACKENDAI_CLUSTER_HOST` | このコンテナの名前 | `main1` |
-| `BACKENDAI_CLUSTER_HOSTS` | すべてのコンテナの名前 | `main1,sub1,sub2` |
+| `BACKENDAI_CLUSTER_HOSTS` | すべてのコンテナの名前。順序はセッションによって異なることがあります。 | `main1,sub1,sub2` |
 | `BACKENDAI_CLUSTER_IDX` | 同じ役割の中での、このコンテナの番号。`main1`も`sub1`も`1`になるため、ランクとしては使えません。 | `1` |
-| `BACKENDAI_CLUSTER_MODE` | クラスターモード | `single-node` |
+| `BACKENDAI_CLUSTER_LOCAL_RANK` | セッション全体での、このコンテナのランク。`0`から始まり、`main1`が`0`です。 | `0` |
 | `BACKENDAI_CLUSTER_ROLE` | このコンテナの役割 | `main` |
 | `BACKENDAI_CLUSTER_SIZE` | コンテナの数 | `3` |
 | `BACKENDAI_KERNEL_ID` | このコンテナのID | `3614fdf3-0e04-...` |
-| `BACKENDAI_SESSION_ID` | セッションのID。メインのコンテナのIDと同じです。 | `3614fdf3-0e04-...` |
+| `BACKENDAI_SESSION_ID` | セッションのID。すべてのコンテナで同じです。 | `cb8ca604-639e-...` |
 
 <a id="see-logs-per-container"></a>
 

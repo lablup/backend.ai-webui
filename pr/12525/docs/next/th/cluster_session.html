@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เซสชันคลัสเตอร์" />
   <meta name="twitter:description" content="เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T21:04:52.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5b3be72)">v26.11.0-alpha.0 (5b3be72)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -186,7 +186,7 @@
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>รูปที่ 14.2</figcaption></figure>
 </p>
 <p data-bai-block="19">ระหว่างคอนเทนเนอร์ไม่มีไฟร์วอลล์</p>
-<p data-bai-block="20">ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ลำดับของ <code>BACKENDAI_CLUSTER_HOST</code> ใน <code>BACKENDAI_CLUSTER_HOSTS</code></p>
+<p data-bai-block="20">ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ <code>BACKENDAI_CLUSTER_LOCAL_RANK</code></p>
 <table>
 <thead>
 <tr data-bai-block="21">
@@ -202,7 +202,7 @@
 </tr>
 <tr data-bai-block="23">
 <td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
-<td>ชื่อของทุกคอนเทนเนอร์</td>
+<td>ชื่อของทุกคอนเทนเนอร์ ลำดับอาจต่างกันในแต่ละเซสชัน</td>
 <td><code>main1,sub1,sub2</code></td>
 </tr>
 <tr data-bai-block="24">
@@ -211,9 +211,9 @@
 <td><code>1</code></td>
 </tr>
 <tr data-bai-block="25">
-<td><code>BACKENDAI_CLUSTER_MODE</code></td>
-<td>โหมดคลัสเตอร์</td>
-<td><code>single-node</code></td>
+<td><code>BACKENDAI_CLUSTER_LOCAL_RANK</code></td>
+<td>rank ของคอนเทนเนอร์นี้ในทั้งเซสชัน เริ่มจาก <code>0</code> และ <code>main1</code> มีค่าเป็น <code>0</code></td>
+<td><code>0</code></td>
 </tr>
 <tr data-bai-block="26">
 <td><code>BACKENDAI_CLUSTER_ROLE</code></td>
@@ -232,8 +232,8 @@
 </tr>
 <tr data-bai-block="29">
 <td><code>BACKENDAI_SESSION_ID</code></td>
-<td>ID ของเซสชัน ซึ่งตรงกับ ID ของคอนเทนเนอร์หลัก</td>
-<td><code>3614fdf3-0e04-...</code></td>
+<td>ID ของเซสชัน ซึ่งเหมือนกันในทุกคอนเทนเนอร์</td>
+<td><code>cb8ca604-639e-...</code></td>
 </tr>
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>

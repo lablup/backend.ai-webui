@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="新規セッション開始" />
   <meta name="twitter:description" content="コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"新規セッション開始","inLanguage":"ja","description":"コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。","dateModified":"2026-12-28T18:21:31.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"新規セッション開始","inLanguage":"ja","description":"コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。","dateModified":"2026-12-28T21:04:52.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5b3be72)">v26.11.0-alpha.0 (5b3be72)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -277,7 +277,7 @@
 <h2 data-bai-block="57" id="sessions_all-データストレージ選択">データストレージ選択<a class="hash-link" href="#sessions_all-データストレージ選択" aria-label="Direct link to データストレージ選択">#</a></h2>
 <p data-bai-block="58">セッションが終了しても残るのは、マウントしたフォルダの中のファイルだけです。同じフォルダを、ほかのセッションにもマウントできます。</p>
 <ol>
-<li data-bai-block="59"><strong>フォルダを選択</strong>で、フォルダを1つ以上選択します。新しく作成するには、一覧の横の<strong>新規ストレージフォルダー作成</strong>をクリックします。</li>
+<li data-bai-block="59"><strong>フォルダを選択</strong>で、フォルダを1つ以上選択します。新しく作成するには、一覧の横の<strong>新規ストレージフォルダー作成</strong>をクリックします。このフォルダは、現在のプロジェクトのほかのメンバーにも表示されます。自分だけのフォルダを使う場合は、先にデータページで、<strong>マイプロジェクト</strong>に作成しておきます。</li>
 <li data-bai-block="60">フォルダの一部だけをマウントするには、<strong>フォルダ内のパス (source)</strong> でサブフォルダを選択します。</li>
 <li data-bai-block="61">セッションの中でフォルダを置く場所を決めるには、<strong>コンテナのパス (destination)</strong> にパスを入力します。<ul>
 <li data-bai-block="62">空欄の場合: <code>/home/work/&lt;フォルダ名&gt;</code></li>
@@ -288,7 +288,7 @@
 </ol>
 <p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>図 9.8</figcaption></figure>
 </p>
-<p data-bai-block="66"><code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力時にエラーは表示されませんが、セッションは開始されません。2つのフォルダのコンテナのパスが同じ場合は、どちらかを変更するまで、ランチャーにエラーが表示されます。自動マウントフォルダも対象です。</p>
+<p data-bai-block="66"><code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力時にエラーは表示されませんが、最後に<strong>ローンチ</strong>をクリックするとエラーが表示され、セッションは開始されません。2つのフォルダのコンテナのパスが同じ場合は、どちらかを変更するまで、ランチャーにエラーが表示されます。自動マウントフォルダも対象です。</p>
 <p data-bai-block="67">一覧の<strong>招待済み</strong>は、共有されたフォルダのうち、現在のプロジェクトにも<strong>マイプロジェクト</strong>にも属さないものを示します。選択したフォルダの中を見たり、ファイルをアップロードしたりするには、フォルダ名をクリックします。<a href="./vfolder.html#explore-folder">フォルダエクスプローラー</a>が開きます。</p>
 <p data-bai-block="68"><a href="./mount_vfolder.html#automount-folder">自動マウント</a>を設定したフォルダは、選択しなくてもマウントされます。対象のフォルダは<strong>自動マウントフォルダ</strong>に表示されます。</p>
 <p data-bai-block="69">共有が終了したなどの理由でマウントできなくなったフォルダは、選択から外れ、通知が表示されます。</p>
@@ -299,11 +299,11 @@
 <ul>
 <li data-bai-block="72">1024～65535のポート、または<code>8000:8005</code>のような範囲を入力します。1つ入力するごとに、<code>Enter</code>、カンマ、スペースのいずれかを押します。</li>
 <li data-bai-block="73">同じポートは2回入力できません。開けるポートの数は管理者が決めます。範囲で指定した場合は、1つずつ数えます。</li>
-<li data-bai-block="74">ポート2000、2001、2200、7681、7682はシステムが使うため、開けません。</li>
+<li data-bai-block="74">ポート2000、2001、2200、7681、7682はシステムが使うため、入力しないでください。入力時にエラーは表示されませんが、<strong>ローンチ</strong>をクリックしたときにエラーになることがあります。</li>
 </ul>
 <p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>図 9.9</figcaption></figure>
 </p>
-<p data-bai-block="76">セッションが実行されると、それぞれのポートが<a href="./session_apps.html#use_session">アプリランチャー</a>に表示されます。サーバーがポートで待ち受けを始めるまで、そのポートを開いても空のページが表示されます。サーバーは、<code>127.0.0.1</code>だけでなく<code>0.0.0.0</code>で待ち受ける必要があります。</p>
+<p data-bai-block="76">セッションが実行されると、それぞれのポートが<a href="./session_apps.html#use_session">アプリランチャー</a>に表示されます。サーバーがポートで待ち受けを始めるまでは、そのポートを開くとエラーのページが表示されます。サーバーは、<code>127.0.0.1</code>だけでなく<code>0.0.0.0</code>で待ち受ける必要があります。</p>
 <p><a id="confirm-and-launch"></a></p>
 <h2 data-bai-block="77" id="sessions_all-レビューと開始">レビューと開始<a class="hash-link" href="#sessions_all-レビューと開始" aria-label="Direct link to レビューと開始">#</a></h2>
 <p data-bai-block="78">カードにエラーが表示されている場合は、そのカードの<strong>編集</strong>をクリックします。エラーがすべてなくなるまで、<strong>ローンチ</strong>は無効のままです。カードにエラーがないのに無効になっている場合は、各ステップに戻り、入力欄の下のメッセージを探します。</p>

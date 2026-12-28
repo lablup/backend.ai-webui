@@ -10,6 +10,8 @@ You can bring a notebook, a repository or a model into Backend.AI from its web a
 
 On the [dashboard](dashboard.md#dashboard), click **Start Now** on the **Start From URL** card, and choose the tab for your source.
 
+If an import fails with **No such environment image.**, ask your administrator to set **Default import environment** in the [system settings](admin_system_settings.md#system-settings). You can run a notebook without that setting: use **Start with options** and select an environment.
+
 <a id="import-notebook"></a>
 
 ## Run a notebook
@@ -18,7 +20,7 @@ The session downloads the notebook, not your browser. The address must be reacha
 
 1. In **Import Notebook**, enter the address of the notebook in **Notebook URL**. It must end with `.ipynb`. The address of a notebook page on GitHub works too.
 2. Click **Import & Run**. A session starts and downloads the notebook to `/home/work`. To choose the environment and resources yourself, or to mount a folder where you can keep the notebook, open the menu next to the button and click **Start with options**.
-3. When the session runs, click **Launch Jupyter Notebook** in the notification. If you closed it, open Jupyter from the [app launcher](session_apps.md#use_session) of the session.
+3. When the session runs, open **Jupyter Notebook** from the [app launcher](session_apps.md#use_session) of the session and click the notebook. The Jupyter button in the notification can open an error page instead.
 
 The notebook is deleted when the session ends. To keep it, copy it to a mounted folder. If the session has none, download it to your computer in Jupyter.
 
@@ -37,7 +39,7 @@ Only public repositories on github.com and gitlab.com work. GitLab projects in a
 3. If **Folder Usage Mode** is shown, select **General**, or **Models** for a model you want to deploy.
 4. Click **Get To Folder**.
 
-A new folder is created and a batch session copies the files into it. When the session has finished, open the folder to check that the files are there. You can then [mount it](sessions_all.md#data-and-storage). It has no Git history, and hidden files at the top level, such as `.gitignore`, are missing.
+A new folder is created in **My Project**, and a batch session copies the files into it. When the session has finished, open the folder to check that the files are there. You can then [mount it](sessions_all.md#data-and-storage). It has no Git history, and hidden files at the top level, such as `.gitignore`, are missing.
 
 <a id="import-gitlab-repository"></a>
 

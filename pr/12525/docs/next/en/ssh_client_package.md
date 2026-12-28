@@ -72,10 +72,16 @@ Follow the steps below inside the container. The container and the files in it a
 
 You need the name of a running session. In these examples it is `my-session`. You find the name on the **Sessions** page. To keep the files you copy, start the session with a [mounted folder](sessions_all.md#data-and-storage).
 
-To open a shell in the session, run this command. You do not have to register a key for it.
+To open a shell in the session, run this command. It works without a registered key.
 
 ```bash
 backend.ai ssh my-session
+```
+
+If you registered a public key in the [user settings](my_account.md#user-ssh-keypair-management), add the path of your private key:
+
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
 <a id="use-your-own-ssh-and-scp-commands"></a>

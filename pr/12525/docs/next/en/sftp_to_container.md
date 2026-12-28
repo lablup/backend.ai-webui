@@ -106,7 +106,7 @@ If the connection cannot be opened, a notification says why. Wait a moment and c
 | **Proxy direct TCP connection is not supported yet** | The App Proxy of this resource group cannot relay SSH. Jupyter and the terminal still work. | Ask your administrator for an App Proxy that supports TCP. |
 | **The app cannot be launched due to an invalid URL.** | The App Proxy returned an address the WebUI cannot read. | Tell your administrator. |
 | **Failed to start the app service.** | The session could not start the SSH service. Often the message of the server is shown instead of this one. | Tell your administrator. |
-| **Worker not available.** | The App Proxy has no free connection left for SSH. | Terminate sessions you do not need, or tell your administrator. |
+| **Worker not available.** | The App Proxy has no server for SSH, or no free connection left. | Terminate sessions you do not need. If that does not help, ask your administrator to check the App Proxy. |
 | **This session is not accessible under the current access key.** | The session has ended, or it was started with another access key. | Check that the session is still running. If it is, make the access key that started it your main access key. |
 
 The first three messages can also appear while the session is being [saved as an image](my_environments.md#save-session-commit). Try again when that has finished.

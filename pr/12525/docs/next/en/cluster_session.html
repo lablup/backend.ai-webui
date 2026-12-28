@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Cluster Sessions" />
   <meta name="twitter:description" content="A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T21:04:52.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5b3be72)">v26.11.0-alpha.0 (5b3be72)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -186,7 +186,7 @@
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>Figure 14.2</figcaption></figure>
 </p>
 <p data-bai-block="19">There is no firewall between the containers.</p>
-<p data-bai-block="20">Start your program in every container. It can read the shape of the cluster from the environment variables below. As the rank of a container, use the position of <code>BACKENDAI_CLUSTER_HOST</code> in <code>BACKENDAI_CLUSTER_HOSTS</code>.</p>
+<p data-bai-block="20">Start your program in every container. It can read the shape of the cluster from the environment variables below. As the rank of a container, use <code>BACKENDAI_CLUSTER_LOCAL_RANK</code>.</p>
 <table>
 <thead>
 <tr data-bai-block="21">
@@ -202,7 +202,7 @@
 </tr>
 <tr data-bai-block="23">
 <td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
-<td>Names of all containers</td>
+<td>Names of all containers. The order can differ between sessions.</td>
 <td><code>main1,sub1,sub2</code></td>
 </tr>
 <tr data-bai-block="24">
@@ -211,9 +211,9 @@
 <td><code>1</code></td>
 </tr>
 <tr data-bai-block="25">
-<td><code>BACKENDAI_CLUSTER_MODE</code></td>
-<td>Cluster mode</td>
-<td><code>single-node</code></td>
+<td><code>BACKENDAI_CLUSTER_LOCAL_RANK</code></td>
+<td>Rank of this container in the whole session. It starts at <code>0</code>, and <code>main1</code> has <code>0</code>.</td>
+<td><code>0</code></td>
 </tr>
 <tr data-bai-block="26">
 <td><code>BACKENDAI_CLUSTER_ROLE</code></td>
@@ -232,8 +232,8 @@
 </tr>
 <tr data-bai-block="29">
 <td><code>BACKENDAI_SESSION_ID</code></td>
-<td>ID of the session. It equals the ID of the main container.</td>
-<td><code>3614fdf3-0e04-...</code></td>
+<td>ID of the session, the same in every container</td>
+<td><code>cb8ca604-639e-...</code></td>
 </tr>
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>

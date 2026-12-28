@@ -42,18 +42,18 @@ ssh sub1
 
 ระหว่างคอนเทนเนอร์ไม่มีไฟร์วอลล์
 
-ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ลำดับของ `BACKENDAI_CLUSTER_HOST` ใน `BACKENDAI_CLUSTER_HOSTS`
+ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ `BACKENDAI_CLUSTER_LOCAL_RANK`
 
 | ตัวแปร | ค่า | ตัวอย่าง |
 |---|---|---|
 | `BACKENDAI_CLUSTER_HOST` | ชื่อของคอนเทนเนอร์นี้ | `main1` |
-| `BACKENDAI_CLUSTER_HOSTS` | ชื่อของทุกคอนเทนเนอร์ | `main1,sub1,sub2` |
+| `BACKENDAI_CLUSTER_HOSTS` | ชื่อของทุกคอนเทนเนอร์ ลำดับอาจต่างกันในแต่ละเซสชัน | `main1,sub1,sub2` |
 | `BACKENDAI_CLUSTER_IDX` | หมายเลขของคอนเทนเนอร์นี้ภายในบทบาทเดียวกัน ทั้ง `main1` และ `sub1` มีค่าเป็น `1` จึงใช้เป็น rank ไม่ได้ | `1` |
-| `BACKENDAI_CLUSTER_MODE` | โหมดคลัสเตอร์ | `single-node` |
+| `BACKENDAI_CLUSTER_LOCAL_RANK` | rank ของคอนเทนเนอร์นี้ในทั้งเซสชัน เริ่มจาก `0` และ `main1` มีค่าเป็น `0` | `0` |
 | `BACKENDAI_CLUSTER_ROLE` | บทบาทของคอนเทนเนอร์นี้ | `main` |
 | `BACKENDAI_CLUSTER_SIZE` | จำนวนคอนเทนเนอร์ | `3` |
 | `BACKENDAI_KERNEL_ID` | ID ของคอนเทนเนอร์นี้ | `3614fdf3-0e04-...` |
-| `BACKENDAI_SESSION_ID` | ID ของเซสชัน ซึ่งตรงกับ ID ของคอนเทนเนอร์หลัก | `3614fdf3-0e04-...` |
+| `BACKENDAI_SESSION_ID` | ID ของเซสชัน ซึ่งเหมือนกันในทุกคอนเทนเนอร์ | `cb8ca604-639e-...` |
 
 <a id="see-logs-per-container"></a>
 
