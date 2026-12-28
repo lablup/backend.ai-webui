@@ -17,6 +17,17 @@ const ARCHIVE_REF = "docs-archive/26.4";
 const NEXT_DAY = "2025-03-04T12:00:00.000Z";
 const ARCHIVE_DAY = "2025-01-02T12:00:00.000Z";
 
+// Git sets these for hooks and `rebase --exec`, and they win over `cwd`:
+// without this, the commits below would land in the developer's repository.
+for (const name of [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+]) {
+  delete process.env[name];
+}
+
 let root: string;
 
 function write(rel: string, content: string): void {
