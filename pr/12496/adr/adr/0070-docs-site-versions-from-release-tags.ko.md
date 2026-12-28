@@ -80,11 +80,11 @@ flowchart LR
 ### 4. workflow 하나가 site와 저장소를 비교한다
 
 - **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`에서 site의 재료가 되는 모든 것의 id를 담는다.
-- **Site inputs**: `site-versions.mjs`의 `SITE_INPUTS`가 통째로 비교하는 path를 나열한다. docs package, toolkit, `manifest/`의 logo 두 개, `amplify.yml`, `customHttp.yml`, `.github/scripts/lfs`, `.nvmrc`다. 두 파일은 일부만 비교한다. `next` page가 표시하는 루트 `package.json`의 `version`과, `pnpm-lock.yaml`에서 docs package와 toolkit이 설치하는 package다. site의 재료가 되는 새 파일은 `SITE_INPUTS`와 workflow의 `paths`에 함께 더한다. test가 두 목록을 같게 유지한다.
+- **Site inputs**: `site-versions.mjs`의 `SITE_INPUTS`가 통째로 비교하는 path를 나열한다. docs package, toolkit, `manifest/`의 logo 두 개, `amplify.yml`, `customHttp.yml`, `.github/scripts/lfs`, `.nvmrc`다. 두 파일은 일부만 비교한다. `next` page가 표시하는 루트 `package.json`의 `version`과, `pnpm-lock.yaml`에서 docs package와 toolkit이 설치하는 package와 그 사이의 의존 관계다. site의 재료가 되는 새 파일은 `SITE_INPUTS`와 workflow의 `paths`에 함께 더한다. test가 두 목록을 같게 유지한다.
 - **Runs**: `docs-site-sync.yml`은 site의 재료를 건드린 `main` push, release의 `package.yml` 완료, 6시간마다, 그리고 손으로 실행된다. 자동 event는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
 - **Amplify's automatic build**: Amplify console에서 docs app의 `main` branch의 자동 build를 꺼 둔다. 켜져 있는 동안에는 모든 push가 여전히 배포되고, site를 바꾸는 push는 두 번 배포된다.
 - **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
-- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 나중의 push는 자기 실행을 시작하기 때문이다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
+- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 기다리는 동안 push가 site의 재료를 바꾸면 실행은 오류 없이 끝난다. 그래야 그 push의 실행이 자기 build를 요청할 수 있다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
 ### 5. 봇 PR workflow를 없앤다
