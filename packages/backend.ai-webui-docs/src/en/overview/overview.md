@@ -52,7 +52,7 @@ A domain admin has no pages of its own in the WebUI.
 | **Resource group** | Agents that are managed together, for example all servers with the same GPU. You choose one when you start a session. |
 | **Resource policy** | The limits set by your administrator: how much you, your keypair or your project can use at the same time |
 | **Resource preset** | A ready-made set of CPU, memory and GPU to choose when you start a session |
-| **Fractional GPU** | A part of a GPU, so that several sessions [share one](#gpu-virtualization-and-fractional-gpu-allocation) |
+| **Fractional GPU** | A part of a GPU, so that several sessions [share one](#gpu-virtualization-and-fractional-gpu-allocation). It needs the Enterprise edition. |
 
 ### How programs log in
 

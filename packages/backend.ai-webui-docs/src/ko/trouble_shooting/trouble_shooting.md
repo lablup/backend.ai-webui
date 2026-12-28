@@ -37,7 +37,7 @@ navTitle: 문제 해결
 
 ![](../images/project_not_found_or_no_access.webp)
 
-오류 페이지의 버튼을 클릭하면 내가 쓸 수 있는 첫 페이지로 이동합니다.
+페이지를 찾을 수 없거나 접근이 허가되지 않은 때에는 내가 쓸 수 있는 첫 페이지로 가는 버튼도 있습니다.
 
 <a id="reload-the-page"></a>
 

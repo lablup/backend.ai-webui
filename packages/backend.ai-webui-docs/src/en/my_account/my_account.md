@@ -73,7 +73,7 @@ The secret key is shown only once, right after you issue the keypair. If you los
 
    ![=640px](../images/keypair_credential_info.webp)
 
-2. Click **Download CSV**, or copy the **Secret Key** to a safe place.
+2. Click **Download CSV**, or copy the **Access Key** and the **Secret Key** to a safe place.
 3. Close the dialog.
 
 <a id="managing-active-keypairs"></a>
@@ -111,7 +111,7 @@ With your own key registered, you can connect to your sessions [with SSH or SFTP
 
 1. In the user menu, click **Preferences**.
 2. Click **Config** next to **SSH Keypair Management**.
-3. In **Public Key**, paste your public key. It is one line in OpenSSH format and starts with, for example, `ssh-ed25519`.
+3. **Public Key** shows the key registered now, if there is one. Replace it with your public key, which is one line in OpenSSH format and starts with, for example, `ssh-ed25519`.
 
    ![=520px](../images/ssh_keypair_dialog.webp)
 
@@ -140,7 +140,7 @@ If it is the login you are using now, you have to log in again. If you did not r
 
 ## Check your login history
 
-**Login History** in **Preferences** lists the logins to your account and the failed attempts, with the address each came from. An address may be partly hidden if your administrator chose so.
+**Login History** in **Preferences** lists the logins to your account and the failed attempts, with the address each came from. An address may be partly hidden if your administrator chose so. **Failure Reason** may say more about a failed attempt.
 
 ![](../images/login_history_tab.webp)
 

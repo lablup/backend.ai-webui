@@ -26,7 +26,6 @@ In **General**, a change takes effect at once. There is nothing to save, except 
 | **Set Compact Sidebar as Default** | Starts with the narrow sidebar |
 | **Language** | The language of the WebUI. Languages other than English and Korean are machine translations. |
 | **Keep Login Session Information while Logout** | Desktop app only. Keeps your login information for the next start. |
-| **Automatic Update Check** | Tells you when a new WebUI version is out. It needs internet access. If it turned itself off, turn it on again. |
 | **My Keypair Information** | [Your access keys](#my-keypair-information) |
 | **SSH Keypair Management** | [Your SSH public key](#user-ssh-keypair-management) |
 | **Max Concurrent File Upload Limit** | How many files upload at the same time, from 2 to 5 |
@@ -48,16 +47,16 @@ A bootstrap script runs once in every new session, for example to install a pack
 1. In **General**, click **Config** under **Edit Bootstrap Script**.
 2. Write the script and click **Save And Close**. It applies to sessions you start from now on.
 
-Keep it short. For work that takes long, use a terminal in the running session.
+Keep it short: you cannot use the session until the script has ended. For work that takes long, use a terminal in the running session.
 
 <a id="edit-user-config-script"></a>
 
 ## Bring your shell and editor settings
 
-Files such as `.bashrc` or `.vimrc` can be the same in all your sessions, for example with your own command aliases.
+Your `.bashrc` and a few other settings files can be the same in all your sessions, for example with your own command aliases.
 
 1. In **General**, click **Config** under **Edit User Config Script**.
-2. In **User Config Script**, select the file.
+2. In **User Config Script**, select the file: `.bashrc`, `.zshrc`, `.tmux.conf.local`, `.vimrc` or `.Renviron`.
 
    ![](../images/edit_user_config_script.webp)
 
@@ -70,7 +69,7 @@ Files such as `.bashrc` or `.vimrc` can be the same in all your sessions, for ex
 1. Open the script and click the trash can button.
 2. Type the name of the file, or `Delete` for the bootstrap script, and confirm.
 
-**Reset**, in the menu next to the trash can, empties the editor. It does not bring back the saved script. To get that back, close the dialog without saving.
+**Reset**, the arrow button next to the trash can, empties the editor after you confirm. It does not bring back the saved script. To get that back, close the dialog without saving.
 
 <a id="experimental-features"></a>
 

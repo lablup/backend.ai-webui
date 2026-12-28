@@ -37,7 +37,7 @@ If pages show errors and there is no banner, the server itself may be down. Ask 
 
 ![](../images/project_not_found_or_no_access.webp)
 
-The button on the error page takes you to the first page you can use.
+The pages **Page not Found...** and **Unauthorized Access** have a button that takes you to the first page you can use.
 
 <a id="reload-the-page"></a>
 
