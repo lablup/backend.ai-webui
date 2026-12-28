@@ -636,7 +636,7 @@ test(
     await expect(
       dialog.getByRole("button", "Add environment variables"),
     ).toBeVisible();
-    await expect(dialog.getByText("Cluster & Resources")).toBeVisible({
+    await expect(dialog.getByText("Environment & Resources")).toBeVisible({
       timeout: 20_000,
     });
     await expect(dialog.getByRole("button", /^Resource Presets/)).toBeVisible({
