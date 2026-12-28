@@ -63,6 +63,9 @@ export async function gqlAdmin<T = any>(
   return json.data as T;
 }
 
+/** Ends a sweep before the teardown's 600s timeout would fail the whole run. */
+const SWEEP_BUDGET_MS = 8 * 60 * 1000;
+
 /**
  * True only when `createdAt` is a readable time more than `minAgeMs` ago. A
  * missing or unreadable time counts as new, so a sweep keeps what it cannot date.
@@ -154,10 +157,18 @@ export async function sweepStaleUsersViaApi(
   pattern: RegExp,
   minAgeMs = 24 * 60 * 60 * 1000,
 ): Promise<number> {
-  const matches = await listUsersByPattern(api, pattern);
+  const stale = (await listUsersByPattern(api, pattern)).filter((user) =>
+    isOlderThan(user.created_at, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
   let purged = 0;
-  for (const { email, created_at } of matches) {
-    if (!isOlderThan(created_at, minAgeMs)) continue;
+  for (const [index, { email }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepStaleUsers] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
     if (await purgeUserViaApi(api, email)) purged++;
   }
   return purged;
@@ -363,14 +374,23 @@ export async function sweepStaleE2EVFoldersViaApi(
   api: APIRequestContext,
   minAgeMs = 24 * 60 * 60 * 1000,
 ): Promise<number> {
-  let removed = 0;
   const folders = await listVFolders(
     api,
     '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
   );
-  for (const folder of folders) {
-    if (PURGED_VFOLDER_STATUSES.has(folder.status)) continue;
-    if (!isOlderThan(folder.created_at, minAgeMs)) continue;
+  const stale = folders.filter(
+    ({ status, created_at }) =>
+      !PURGED_VFOLDER_STATUSES.has(status) && isOlderThan(created_at, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
+  let removed = 0;
+  for (const [index, folder] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepStaleE2EVFolders] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
     try {
       await purgeVFolderViaApi(api, folder);
       removed++;
