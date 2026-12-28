@@ -141,6 +141,8 @@ export interface BAISelectProps<ValueType = any, OptionType = BAISelectOption> {
   /** antd's multi-value modes. */
   mode?: 'multiple' | 'tags';
   disabled?: boolean;
+  /** Tooltip on the trigger while it is disabled, saying why. */
+  disabledMessage?: string;
   loading?: boolean;
   allowClear?: boolean;
   /**
