@@ -66,7 +66,7 @@ Backend.AIのサーバーでPythonのコードを実行し、結果を残しま�
    print(open("hello.txt").read())
    ```
 
-6. ノートブックを保存してタブを閉じます。タブを閉じても、セッションは実行されたままです。ただし、[長い間使わない](session_idle_checks.md#idleness-checks)と、サーバーが終了することがあります。
+6. ノートブックを保存してタブを閉じます。タブを閉じても、セッションは実行されたままです。ただし、[長い間使わない](session_idle_checks.md#idleness-checks)と、セッションが自動的に終了することがあります。
 
 <a id="quickstart-clean-up"></a>
 
