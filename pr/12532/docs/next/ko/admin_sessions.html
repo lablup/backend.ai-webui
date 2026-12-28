@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="세션" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T17:07:02.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T17:13:26.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (691dcdd)">v26.11.0-alpha.0 (691dcdd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -209,7 +209,7 @@
 <li data-bai-block="13">선택한 세션 수 옆의 <strong>세션 종료하기</strong>(전원 아이콘)를 클릭합니다.</li>
 <li data-bai-block="14">세션 수가 맞는지 확인하고 <strong>종료</strong>를 클릭합니다. 세션을 하나만 선택했을 때는 이름이 나옵니다.</li>
 </ol>
-<p data-bai-block="15">먼저 보통의 <strong>종료</strong>를 클릭하고 기다리세요. 컨테이너를 정리하는 데 시간이 걸릴 수 있습니다. 그래도 세션 상태가 지나치게 오래 바뀌지 않을 때만 같은 창의 <strong>강제 종료</strong>를 사용합니다. 강제 종료하면 컨테이너는 삭제되지 않습니다. <strong>강제 종료</strong> 체크박스를 선택하면 창에 에이전트와 컨테이너 ID의 목록이 나옵니다. 목록을 적어 두고 <strong>강제 종료</strong> 버튼을 클릭한 다음, 그 에이전트(세션을 실행하는 서버)에 접속해 컨테이너를 직접 삭제합니다. 서버의 주소는 <a href="./admin_resources.html#manage-agent-nodes">에이전트</a>의 상세 정보에 나옵니다.</p>
+<p data-bai-block="15">먼저 보통의 <strong>종료</strong>를 클릭하고 기다리세요. 컨테이너를 정리하는 데 시간이 걸릴 수 있습니다. 그래도 세션 상태가 지나치게 오래 바뀌지 않을 때만 같은 창의 <strong>강제 종료</strong>를 사용합니다. 강제 종료하면 컨테이너가 에이전트에 남을 수 있습니다. <strong>강제 종료</strong> 체크박스를 선택하면 창에 에이전트와 컨테이너 ID의 목록이 나옵니다. 목록을 적어 두고 <strong>강제 종료</strong> 버튼을 클릭한 다음, 그 에이전트(세션을 실행하는 서버)에 접속해 남아 있는 컨테이너를 직접 삭제합니다. 서버의 주소는 <a href="./admin_resources.html#manage-agent-nodes">에이전트</a>의 상세 정보에 나옵니다.</p>
 <p><a id="unified-view-for-pending-sessions"></a></p>
 <h2 data-bai-block="16" id="admin_sessions-대기-중인-세션-관리하기">대기 중인 세션 관리하기<a class="hash-link" href="#admin_sessions-대기-중인-세션-관리하기" aria-label="Direct link to 대기 중인 세션 관리하기">#</a></h2>
 <p data-bai-block="17"><strong>대기 세션</strong> 탭은 자원 그룹 하나의 대기열을 보여 줍니다.</p>
