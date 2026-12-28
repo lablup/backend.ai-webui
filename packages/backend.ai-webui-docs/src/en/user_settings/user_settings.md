@@ -96,9 +96,9 @@ enabled in system settings.
 ### Set compact sidebar as default
 
 When this option is on, the left sidebar will be shown in a compact form
-(narrower width). The change is applied when the browser is refreshed. If you
-want to immediately change the sidebar type without refreshing the page, click
-the leftmost icon at the top of the header.
+(narrower width). The change is applied immediately. The `[` shortcut key
+also switches the sidebar width while no dialog is open and no input field is
+focused.
 
 ### Language
 
@@ -142,8 +142,9 @@ automatically disabled, clicking the toggle again will resume update checks.
 
 ### My keypair information
 
-Every user has at least one keypair. You can view your access key and secret key
-by clicking the `Config` button. Remember that only one main access keypair exists.
+Every user has at least one keypair. Click the `Config` button to view and
+manage your access keys. The secret key is shown only once, right after a
+keypair is issued. Remember that only one main access keypair exists.
 
 ![](../images/my_keypair_management.webp)
 
@@ -308,16 +309,14 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 
 ![](../images/experimental_features.webp)
 
-- **AI Agents**: Enable the AI Agents feature, which provides agent-based AI
-  capabilities within the WebUI. When turned on, AI agent functionality becomes
-  available for use in your sessions.
+- **AI Agents**: Adds the **AI Agents** menu to the sidebar.
 - **Import from Hugging Face**: Adds an **Import Hugging Face Model** tab to the
   dialog opened by the Dashboard's **Start From URL** card, so you can import a
   model from Hugging Face directly into a model folder. The tab appears only
   when model deployment is also available in your installation.
 - **Session resource grid view**: Adds a **View mode** toggle -- **Table** or
-  **Grid** -- above the session list on the Sessions page, on the Admin
-  Session page, and on the **Sessions** tab of the **Agent Info** drawer on
+  **Grid** -- above the session list on the Sessions page, on the
+  **Sessions** page of the admin console, and on the **Sessions** tab of the **Agent Info** drawer on
   the Resources page. **Grid** replaces the table with one cell per session,
   colored by the session's live resource utilization. The toggle appears only
   while this feature is enabled; for the grid's own controls, see
