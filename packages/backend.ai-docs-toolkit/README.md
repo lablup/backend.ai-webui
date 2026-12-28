@@ -217,18 +217,15 @@ leaves the blocks as they are.
 <!-- /diagram -->
 ```
 
-### Welcome page, third level, footer and question panel
+### Third level, footer and question panel
 
-Four parts of a page, website only. Each is off until you set it, and a site without
+Three parts of a page, website only. Each is off until you set it, and a site without
 them builds to the same files as before
 ([ADR 0072](../../docs/adr/0072-optional-page-parts-in-the-docs-toolkit.md)).
-`packages/backend.ai-docs-toolkit-example/sections` uses the first three.
+`packages/backend.ai-docs-toolkit-example/sections` uses the first two.
 
 ```yaml
 website:
-  # src/<lang>/welcome.yaml replaces the generated home page, across the full width.
-  # A language or an archived version without the file keeps the generated one.
-  welcomePage: welcome.yaml
   # Groups of links at the end of every page. `link` is a navigation path, with an
   # optional #anchor, or an https:// address. Texts are one string or one per language.
   footer:
@@ -242,12 +239,8 @@ website:
             }
 ```
 
-**Welcome page.** `src/welcome-page.ts` describes the file: a title, a list of `tasks`
-with an optional heading (`tasksTitle`), an optional line above the title (`eyebrow`),
-and `sections` of the types `cards`, `goals`, `steps` and `links`. An unknown key, type
-or icon stops the build. A link to a page or an anchor that the language does not have
-is reported as a broken link, and the item is left out. `index.md` is the home page.
-The browser tab shows the document title, and share cards show it after the page title.
+**Footer.** A link to a page or an anchor that the language or version does not have is
+left out. `index.md` is the home page. Any other form of link stops the build.
 
 **Third level.** A page in `src/book.config.yaml` may have `items`, the pages under it:
 

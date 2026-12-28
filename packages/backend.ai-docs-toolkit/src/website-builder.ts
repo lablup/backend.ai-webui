@@ -28,7 +28,6 @@ import {
 import { buildAssistantButton, buildAssistantPanel } from "./assistant.js";
 import { buildSiteFooter } from "./site-footer.js";
 import { pageLookup } from "./site-links.js";
-import { renderWelcomePage, type WelcomePage } from "./welcome-page.js";
 import type { ResolvedBrandingConfig, ResolvedDocConfig } from "./config.js";
 import {
   DEFAULT_PRIMARY_COLOR,
@@ -2370,8 +2369,6 @@ export interface HomePageContext {
   /** Per-page SEO context. Optional. */
   seo?: PageSeoContext;
   llmsLinks?: LlmsHeadLinks;
-  /** Takes the place of the generated content, across the full width. */
-  welcome?: WelcomePage;
 }
 
 /**
@@ -2404,7 +2401,6 @@ export function buildHomePage(context: HomePageContext): string {
     assets,
     peers,
     versionContext,
-    welcome,
   } = context;
 
   // Merge consumer overrides from `config.localizedStrings.<lang>` over the
@@ -2485,8 +2481,7 @@ export function buildHomePage(context: HomePageContext): string {
     metadata,
     config,
     navGroups,
-    // The welcome page shows its sidebar only as the narrow-screen drawer.
-    welcome ? "" : versionSwitcherHtml,
+    versionSwitcherHtml,
     hrefTo,
     sectionLinks,
   );
@@ -2602,10 +2597,8 @@ export function buildHomePage(context: HomePageContext): string {
     metadata,
     langLabel,
     pageTitle,
-    welcome
-      ? `${welcome.title} - ${metadata.title}`
-      : (labels.homeWelcome ?? metadata.title),
-    `<p>${escapeHtml((welcome ? welcome.description : labels.homeIntro) ?? "")}</p>`,
+    labels.homeWelcome ?? metadata.title,
+    `<p>${escapeHtml(labels.homeIntro ?? "")}</p>`,
     assets,
     prefix,
     context.seo,
@@ -2625,28 +2618,6 @@ export function buildHomePage(context: HomePageContext): string {
       : []),
   ].join(" ");
 
-  const mainHtml = welcome
-    ? `<main class="welcome">
-    ${versionNotice}
-    ${renderWelcomePage(
-      welcome,
-      metadata.lang,
-      versionSwitcherHtml
-        ? `<div class="doc-sidebar-version welcome-version"><span class="doc-sidebar-version__label">${escapeHtml(labels.versionLabel ?? "Version")}</span>${versionSwitcherHtml}</div>`
-        : "",
-    )}
-    ${articleFooter}
-  </main>`
-    : `<main class="doc-main doc-main--home">
-    ${versionNotice}
-    <article class="home-article">
-      ${heroHtml}
-      ${aboutHtml}
-      ${browseHtml}
-    </article>
-    ${articleFooter}
-  </main>`;
-
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(metadata.lang)}">
 <head>
@@ -2655,9 +2626,17 @@ export function buildHomePage(context: HomePageContext): string {
 <body ${copyDataAttrs}${sectionLinks.length > 0 ? " data-sections" : ""} data-page="home">
 ${topbar}
 ${versionBanner}
-<div class="doc-page doc-page--${welcome ? "welcome" : "home"}">
+<div class="doc-page doc-page--home">
   ${sidebar}
-  ${mainHtml}
+  <main class="doc-main doc-main--home">
+    ${versionNotice}
+    <article class="home-article">
+      ${heroHtml}
+      ${aboutHtml}
+      ${browseHtml}
+    </article>
+    ${articleFooter}
+  </main>
 </div>${siteFooter && `\n${siteFooter}`}
 ${searchPalette}${buildAssistantPanel(config, metadata.lang)}
 ${searchScript}
