@@ -2,6 +2,7 @@ import {
   formatResourceSlotAmount,
   resourceSlotUnit,
   toResourceSlotAmount,
+  toResourceSlotQuantity,
 } from './resourceSlot';
 import { describe, expect, it } from 'vitest';
 
@@ -32,5 +33,24 @@ describe('resource slot amounts', () => {
       '80',
     );
     expect(resourceSlotUnit('cuda.mem', undefined)).toBe('GiB');
+  });
+});
+
+describe('resource slot quantities', () => {
+  it('sends 16 GiB of GPU memory in bytes', () => {
+    expect(toResourceSlotQuantity('cuda.mem', 16, slots)).toBe('17179869184');
+    expect(toResourceSlotQuantity('cuda.mem', 16, undefined)).toBe(
+      '17179869184',
+    );
+  });
+
+  it('sends a whole number of bytes, and gives back what was read', () => {
+    expect(toResourceSlotQuantity('cuda.mem', 0.1, slots)).toBe('107374182');
+    const shown = toResourceSlotAmount('cuda.mem', '100000001', slots);
+    expect(toResourceSlotQuantity('cuda.mem', shown, slots)).toBe('100000001');
+  });
+
+  it('leaves a count as it is', () => {
+    expect(toResourceSlotQuantity('cuda.shares', 2.5, slots)).toBe('2.5');
   });
 });

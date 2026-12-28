@@ -115,13 +115,13 @@ vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
           'data-project-name': props.project?.name ?? '',
         },
         'resource-allocation-form',
-        ['cpu', 'mem', 'shmem'].map((key) =>
+        ['cpu', 'mem', 'shmem', 'accelerator', 'acceleratorType'].map((key) =>
           React.createElement(
             BAIFormItem,
             {
               key,
               name: ['resource', key],
-              initialValue: key === 'cpu' ? 1 : '1g',
+              initialValue: { cpu: 1, mem: '1g', shmem: '1g' }[key],
             },
             React.createElement('input', { 'aria-label': `resource-${key}` }),
           ),
@@ -1016,13 +1016,18 @@ describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () =
     source: 'revision' | 'preset',
     memBytes: number,
     shmem: string | undefined,
+    accelerators: Array<{ slotName: string; quantity: string }> = [],
+    checkForm?: () => void,
   ) => {
     mockMode = source === 'revision' ? 'custom' : 'preset';
     const user = userEvent.setup();
     const loaded = {
       clusterMode: 'SINGLE_NODE',
       clusterSize: 1,
-      resourceSlots: [{ slotName: 'mem', quantity: String(memBytes) }],
+      resourceSlots: [
+        { slotName: 'mem', quantity: String(memBytes) },
+        ...accelerators,
+      ],
       resourceOpts: shmem === undefined ? {} : { shmem },
     };
     const environment: RelayMockEnvironment = createMockEnvironment();
@@ -1087,6 +1092,7 @@ describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () =
       });
     }
     await user.click(await screen.findByTestId('mock-runtime-variant-select'));
+    checkForm?.();
     await user.type(
       screen.getByLabelText('manual-image-name'),
       'cr.backend.ai/stable/python:3.9@aarch64',
@@ -1131,6 +1137,30 @@ describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () =
         quantity: String(memBytes),
       });
       expect(input.resourceOpts).toEqual({ shmem: sentShmem });
+    },
+  );
+
+  it.each([
+    ['revision', 'cuda.mem', '17179869184', '16'],
+    ['preset', 'cuda.mem', '17179869184', '16'],
+    ['revision', 'cuda.device', '2', '2'],
+    ['preset', 'cuda.shares', '2.5', '2.5'],
+  ] as const)(
+    'loads a %s with %s %s as %s and sends it back',
+    async (source, slotName, quantity, shown) => {
+      const accelerator = { slotName, quantity };
+      const input = await submitSizes(
+        source,
+        1024 * MiB,
+        '64m',
+        [accelerator],
+        () =>
+          expect(screen.getByLabelText('resource-accelerator')).toHaveValue(
+            shown,
+          ),
+      );
+
+      expect(input.resourceSlots).toContainEqual(accelerator);
     },
   );
 });

@@ -14,6 +14,8 @@ import {
   addNumberWithUnits,
   compareNumberWithUnits,
   convertToBinaryUnit,
+  toResourceSlotAmount,
+  type useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
@@ -111,6 +113,8 @@ export interface RuleContext {
   slotsInRG: string[] | undefined;
   /** `slotsInRG` minus cpu / mem / shmem, in the order the type select lists them. */
   acceleratorSlotsInRG: string[];
+  /** Slot information, which tells a byte count (GiB in the form) from a device count. */
+  slots?: ReturnType<typeof useBAIResourceSlots>['mergedResourceSlots'];
   presets: ResourcePreset[] | undefined;
   allocatablePresetIds: string[];
   resourceLimits: MergedResourceLimits;
@@ -284,7 +288,11 @@ export const getPresetResourceFields = (
       ? toExactSizeInput(preset.shared_memory as string)
       : getAutomaticShmem(mem, ctx.imageMinMem, ctx.resourceLimits.shmem?.max),
     accelerator: acceleratorType
-      ? Number(acceleratorSlots[acceleratorType] || 0)
+      ? toResourceSlotAmount(
+          acceleratorType,
+          acceleratorSlots[acceleratorType] || 0,
+          ctx.slots,
+        )
       : 0,
     ...(acceleratorType ? { acceleratorType } : {}),
   };

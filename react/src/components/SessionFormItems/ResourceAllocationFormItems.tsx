@@ -73,6 +73,8 @@ import {
   formatNumberWithUnit,
   compareNumberWithUnits,
   convertToBinaryUnit,
+  isBytesResourceSlot,
+  toResourceSlotAmount,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw } from 'lucide-react';
@@ -315,6 +317,7 @@ const ResourceAllocationFormItems: React.FC<
       resourceLimits,
       currentImage,
       slotNamesInRG,
+      mergedResourceSlots,
     ),
   );
   const allocatablePresetIds: string[] = JSON.parse(allocatablePresetIdsKey);
@@ -332,6 +335,7 @@ const ResourceAllocationFormItems: React.FC<
     manualImage: isManualImage,
     slotsInRG: slotNamesInRG,
     acceleratorSlotsInRG: _.keys(acceleratorSlotsInRG),
+    slots: mergedResourceSlots,
     presets: sessionPresets,
     allocatablePresetIds,
     resourceLimits,
@@ -613,10 +617,8 @@ const ResourceAllocationFormItems: React.FC<
                           if (
                             _.isNumber(resourceLimits.cpu?.min) &&
                             _.isNumber(resourceLimits.cpu?.max) &&
-                            isMinOversMaxValue(
-                              resourceLimits.cpu?.min,
-                              resourceLimits.cpu?.max,
-                            )
+                            // A cap equal to the minimum can still run.
+                            resourceLimits.cpu.min > resourceLimits.cpu.max
                           ) {
                             return Promise.reject(
                               t(
@@ -927,7 +929,16 @@ const ResourceAllocationFormItems: React.FC<
                       form.getFieldValue('cluster_size') < 2;
                     // The resource group has no accelerator quantum size in v2.
                     let currentAcceleratorStep;
-                    if (isSharesType && isSingleCluster) {
+                    if (
+                      currentAcceleratorType &&
+                      isBytesResourceSlot(
+                        currentAcceleratorType,
+                        mergedResourceSlots,
+                      )
+                    ) {
+                      // GiB of memory: any amount, and no step to round it to.
+                      currentAcceleratorStep = undefined;
+                    } else if (isSharesType && isSingleCluster) {
                       // For single cluster with shares type, use a step of 0.1
                       currentAcceleratorStep = 0.1;
                     } else {
@@ -937,14 +948,14 @@ const ResourceAllocationFormItems: React.FC<
 
                     // Calculates the adjusted remaining value for a specific accelerator type,
                     // aligned to the accelerator's step size.
-                    const adjustedRemainingMarkValue = _.isNumber(
-                      remaining.accelerators[currentAcceleratorType],
-                    )
-                      ? Math.floor(
-                          remaining.accelerators[currentAcceleratorType] /
-                            currentAcceleratorStep,
-                        ) * currentAcceleratorStep
-                      : undefined;
+                    const remainingAccelerator =
+                      remaining.accelerators[currentAcceleratorType];
+                    const adjustedRemainingMarkValue =
+                      _.isNumber(remainingAccelerator) && currentAcceleratorStep
+                        ? Math.floor(
+                            remainingAccelerator / currentAcceleratorStep,
+                          ) * currentAcceleratorStep
+                        : remainingAccelerator;
 
                     const maxAccelerator = isUniqueType
                       ? 1
@@ -1553,6 +1564,7 @@ export const getAllocatablePresetIds = (
   currentImage: Image | undefined,
   // Slots the resource group's agents provide; `undefined` skips the check.
   slotNamesInRG?: string[],
+  slots?: RuleContext['slots'],
 ) => {
   const currentImageAcceleratorLimits =
     getImageAcceleratorLimits(currentImage) ?? [];
@@ -1611,7 +1623,7 @@ export const getAllocatablePresetIds = (
         );
         return isNoLimit
           ? true
-          : (_.toNumber(preset.resource_slots[key]) || 0) <=
+          : toResourceSlotAmount(key, preset.resource_slots[key] || 0, slots) <=
               _.toNumber(resourceLimits.accelerators[key]?.max);
       }
     });
@@ -1639,8 +1651,11 @@ export const getAllocatablePresetIds = (
           return (
             limit?.key &&
             acceleratorResourceOfPreset[limit?.key] &&
-            _.toNumber(acceleratorResourceOfPreset[limit?.key]) >=
-              _.toNumber(limit?.min)
+            toResourceSlotAmount(
+              limit.key,
+              acceleratorResourceOfPreset[limit.key] as string,
+              slots,
+            ) >= toResourceSlotAmount(limit.key, limit.min || 0, slots)
           );
         })
       );

@@ -1427,3 +1427,124 @@ describe('general deployment window', () => {
     ]);
   });
 });
+
+describe('general deployment window with GPU memory', () => {
+  const slots = RESOURCE_SLOTS as Record<string, object>;
+  const kept = { ...slots };
+
+  beforeAll(() => {
+    delete slots['cuda.device'];
+    delete slots['rocm.device'];
+    slots['cuda.mem'] = {
+      human_readable_name: 'GPU memory',
+      display_unit: 'GiB',
+      number_format: { binary: true },
+    };
+  });
+  afterAll(() => {
+    delete slots['cuda.mem'];
+    Object.assign(slots, kept);
+  });
+
+  const gpuMemory = (quantity: string) => ({
+    ...REVISION,
+    resourceSlots: [
+      ...REVISION.resourceSlots.slice(0, 2),
+      { slotName: 'cuda.mem', quantity },
+    ],
+  });
+  const typeGiB = async (
+    user: ReturnType<typeof userEvent.setup>,
+    amount: string,
+  ) => {
+    await user.clear(acceleratorInput());
+    await user.type(acceleratorInput(), amount);
+    await user.tab();
+    await settle();
+  };
+  const sentGpuMemory = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+    button: string,
+    mutation: string,
+  ) => {
+    await user.click(screen.getByRole('button', { name: button }));
+    const { input } = await sentInput(environment, mutation);
+    return (input.initialRevision ?? input).resourceSlots.find(
+      (slot: { slotName: string }) => slot.slotName === 'cuda.mem',
+    );
+  };
+
+  it('creates a deployment with 16 GiB sent in bytes', async () => {
+    const user = userEvent.setup();
+    const environment = renderCreate();
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'docs-web',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await imageVersionSelected();
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'deployment.Port 1' }),
+      '8080',
+    );
+    await resourcesShown();
+    await settle();
+    await typeGiB(user, '16');
+
+    expect(
+      await sentGpuMemory(
+        user,
+        environment,
+        'button.Create',
+        'GeneralDeploymentModalCreateMutation',
+      ),
+    ).toEqual({ slotName: 'cuda.mem', quantity: '17179869184' });
+  });
+
+  it.each([
+    ['17179869184', '16'],
+    ['1610612736', '1.5'],
+  ])(
+    'shows %s bytes of the previous revision as %s GiB and sends them unchanged',
+    async (quantity, shown) => {
+      const user = userEvent.setup();
+      const environment = await renderAddRevision({
+        currentRevision: gpuMemory(quantity),
+      });
+      await imageVersionSelected();
+      await resourcesShown();
+      await settle();
+      expect(acceleratorInput()).toHaveValue(shown);
+
+      expect(
+        await sentGpuMemory(
+          user,
+          environment,
+          'deployment.AddRevision',
+          'GeneralDeploymentModalAddMutation',
+        ),
+      ).toEqual({ slotName: 'cuda.mem', quantity });
+    },
+  );
+
+  it('sends a changed amount in bytes', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({
+      currentRevision: gpuMemory('8589934592'),
+    });
+    await imageVersionSelected();
+    await resourcesShown();
+    await settle();
+    await typeGiB(user, '16');
+
+    expect(
+      await sentGpuMemory(
+        user,
+        environment,
+        'deployment.AddRevision',
+        'GeneralDeploymentModalAddMutation',
+      ),
+    ).toEqual({ slotName: 'cuda.mem', quantity: '17179869184' });
+  });
+});

@@ -26,7 +26,12 @@ import {
 } from './useCurrentProject';
 import { useResolveImageReference } from './useDefaultImagesWithFallback';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import { generateRandomString, resolveVFolderMounts } from 'backend.ai-ui';
+import {
+  generateRandomString,
+  resolveVFolderMounts,
+  toResourceSlotQuantity,
+  useBAIResourceSlots,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import {
@@ -190,6 +195,7 @@ export const useStartSession = () => {
   const resolveImageReference = useResolveImageReference();
   const relayEnv = useRelayEnvironment();
   const loginConfig = useEffectiveLoginConfig();
+  const { mergedResourceSlots } = useBAIResourceSlots();
 
   const [currentGlobalResourceGroup] = useCurrentResourceGroupState();
 
@@ -321,7 +327,11 @@ export const useStartSession = () => {
         values.resource?.accelerator > 0 &&
         !isUnifiedAcceleratorSlot(values.resource.acceleratorType) && {
           slotName: values.resource.acceleratorType,
-          quantity: String(values.resource.accelerator),
+          quantity: toResourceSlotQuantity(
+            values.resource.acceleratorType,
+            values.resource.accelerator,
+            mergedResourceSlots,
+          ),
         },
     ]);
     const isBatch = values.sessionType === 'batch';

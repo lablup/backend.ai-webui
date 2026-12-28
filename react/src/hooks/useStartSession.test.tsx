@@ -104,3 +104,47 @@ describe('useStartSession image lookup by name', () => {
     expect(environment.mock.getAllOperations()).toHaveLength(0);
   });
 });
+
+describe('useStartSession accelerator quantity', () => {
+  it.each([
+    ['cuda.mem', 16, '17179869184'],
+    ['cuda.device', 2, '2'],
+    ['cuda.shares', 2.5, '2.5'],
+  ])('sends %s %s as %s', async (acceleratorType, accelerator, quantity) => {
+    const environment = createMockEnvironment();
+    const { result } = renderHook(() => useStartSession(), {
+      wrapper: ({ children }) => (
+        <RelayEnvironmentProvider environment={environment}>
+          {children}
+        </RelayEnvironmentProvider>
+      ),
+    });
+
+    result.current
+      .startSessionWithDefault({
+        sessionName: 'my-session',
+        environments: { manual: 'cr.backend.ai/stable/python:3.9' },
+        resource: { cpu: 1, mem: '1g', acceleratorType, accelerator },
+      })
+      .catch(() => {});
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    const lookup = environment.mock.getMostRecentOperation();
+    environment.mock.resolve(
+      lookup,
+      MockPayloadGenerator.generate(lookup, {
+        ImagePage: () => ({
+          items: [{ id: 'image-node-id', entityId: 'image-entity-id' }],
+        }),
+      }),
+    );
+
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.input
+          ?.resources,
+      ).toContainEqual({ slotName: acceleratorType, quantity }),
+    );
+  });
+});
