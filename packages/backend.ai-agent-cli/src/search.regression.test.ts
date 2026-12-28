@@ -165,7 +165,7 @@ const EXPECTATIONS: Expectation[] = [
     // (the trailing `v2` does not count), but the manual's own heading carries
     // all three too and wins at 75.
     query: 'resource policy keypair',
-    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy',
+    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy-settings',
     reason: 'heading-tokens',
     contains: ['schema:KeypairResourcePolicyV2'],
   },
