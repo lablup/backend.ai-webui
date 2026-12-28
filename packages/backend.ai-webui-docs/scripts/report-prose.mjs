@@ -4,7 +4,7 @@
  * Delete" table in DOCUMENTATION-STYLE-GUIDE.md and long English sentences.
  * Report only: a hit is not an error, and the exit code is 0.
  *
- * Usage: node scripts/report-prose.mjs [file.md…]   (default: the pages the branch changed)
+ * Usage: node scripts/report-prose.mjs [file.md | folder…]   (default: the pages the branch changed)
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -17,6 +17,9 @@ const pkgRoot = path.resolve(
 );
 const LANGS = ["en", "ko", "ja", "th"];
 const MAX_WORDS = 30;
+// Phrases that are also the end or the start of another word: ถูกต้อง is "correct",
+// 지원하는 is "that supports".
+const WHOLE = { ถูก: "ถูก(?!ต้อง)", 원하는: "(?<!지)원하는" };
 
 /** `{ en: [...], ko: [...], … }` from the guide's table; hints in parentheses are dropped. */
 export function readPhrases(guide) {
@@ -37,15 +40,13 @@ export function readPhrases(guide) {
 /** Hits of one page: `{ line, text }`, code blocks skipped. */
 export function reportPage(markdown, lang, phrases) {
   const patterns = phrases.map((phrase) => {
-    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    // ถูกต้อง ("correct") is not the passive ถูก.
+    // A phrase may be split over two lines.
+    const escaped = phrase
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\s+/g, "\\s+");
     const source =
-      lang === "en"
-        ? `\\b${escaped}\\b`
-        : phrase === "ถูก"
-          ? "ถูก(?!ต้อง)"
-          : escaped;
-    return [phrase, new RegExp(source, "i")];
+      lang === "en" ? `\\b${escaped}\\b` : (WHOLE[phrase] ?? escaped);
+    return [phrase, new RegExp(source, "gi")];
   });
   const hits = [];
   let fence = null;
@@ -53,13 +54,25 @@ export function reportPage(markdown, lang, phrases) {
   let start = 0;
 
   const flush = () => {
-    if (lang === "en" && paragraph.length > 0) {
-      for (const sentence of paragraph.join(" ").split(/(?<=[.!?:])\s+/)) {
-        const words = sentence.split(/\s+/).filter(Boolean).length;
-        if (words > MAX_WORDS) {
+    const text = paragraph.join("\n");
+    const lineAt = (index) =>
+      start + text.slice(0, index).split("\n").length - 1;
+    for (const [phrase, pattern] of patterns) {
+      const lines = [...text.matchAll(pattern)].map((m) => lineAt(m.index));
+      for (const line of new Set(lines)) hits.push({ line, text: phrase });
+    }
+    if (lang === "en" && !/^\s*(#|\||:::|<|!\[)/.test(text)) {
+      // The list mark and a leading "**Field**:" are not part of the sentence.
+      const label = text.match(/^\s*([-*]\s+|\d+\.\s+)?(\*\*[^*]+\*\*:)?/)[0];
+      const body = text.slice(label.length);
+      for (const { 0: sentence, index } of body.matchAll(
+        /\S[\s\S]*?(?:[.!?](?=\s)|$)/g,
+      )) {
+        const words = sentence.split(/\s+/).filter(Boolean);
+        if (words.length > MAX_WORDS) {
           hits.push({
-            line: start,
-            text: `${words} words: ${sentence.slice(0, 60)}…`,
+            line: lineAt(label.length + index),
+            text: `${words.length} words: ${words.join(" ").slice(0, 60)}…`,
           });
         }
       }
@@ -75,16 +88,11 @@ export function reportPage(markdown, lang, phrases) {
       return;
     }
     if (fence) return;
-    for (const [phrase, pattern] of patterns) {
-      if (pattern.test(line)) hits.push({ line: index + 1, text: phrase });
-    }
-    if (/^\s*(#|\||:::|<|!\[|$)/.test(line)) {
-      flush();
-      return;
-    }
-    if (/^\s*([-*]|\d+\.)\s/.test(line)) flush();
+    const alone = /^\s*(#|\||:::|<|!\[|$)/.test(line);
+    if (alone || /^\s*([-*]|\d+\.)\s/.test(line)) flush();
     if (paragraph.length === 0) start = index + 1;
-    paragraph.push(line.trim());
+    paragraph.push(line);
+    if (alone) flush();
   });
   flush();
   return hits.sort((a, b) => a.line - b.line);
@@ -123,14 +131,23 @@ function main(args) {
   // pnpm runs scripts in the package folder; INIT_CWD is where the user typed.
   const cwd = process.env.INIT_CWD ?? process.cwd();
   const files = args.length
-    ? args.map((file) => path.resolve(cwd, file))
+    ? args.flatMap((arg) => {
+        const file = path.resolve(cwd, arg);
+        if (!fs.statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
+          return [file];
+        }
+        return fs
+          .readdirSync(file, { recursive: true })
+          .filter((name) => name.endsWith(".md"))
+          .map((name) => path.join(file, name));
+      })
     : changedPages();
   let total = 0;
   for (const file of files) {
     const lang = path
       .relative(path.join(pkgRoot, "src"), file)
       .split(path.sep)[0];
-    if (!phrases[lang] || !fs.existsSync(file)) {
+    if (!phrases[lang] || !file.endsWith(".md") || !fs.existsSync(file)) {
       console.log(
         `${file}: skipped, not a page under src/{${LANGS.join(",")}}`,
       );

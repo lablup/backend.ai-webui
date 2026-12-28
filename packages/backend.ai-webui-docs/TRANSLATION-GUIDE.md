@@ -84,11 +84,11 @@ The [writing rules](DOCUMENTATION-STYLE-GUIDE.md#writing-rules) and the [phrases
 - **K1. Is the action a verb, not a noun plus 수행/진행/제공?**
   Bad: "일괄 삭제를 수행할 수 있습니다" Good: "행 체크박스로 프로젝트를 선택하고 **일괄 수정**을 클릭합니다."
 - **K2. Is it free of 를 통해, 에 의해, 에 대한, 를 가지다 where a plain particle works?**
-  Bad: "각 사용자 계정은 일반적으로 하나 이상의 키페어를 가지고 있습니다." Good: "사용자 계정마다 보통 키페어가 하나 이상 있습니다."
+  Bad: "각 사용자 계정은 일반적으로 하나 이상의 키페어를 가지고 있습니다." Good (rewrite): "사용자 계정마다 보통 키페어가 하나 이상 있습니다."
 - **K3. Does "can" (할 수 있습니다) stay only where there is a real choice or permission?**
   Bad: "목록 새로고침을 수행할 수 있습니다." Good: "여러 호스트가 있으면 그중 하나를 선택합니다."
 - **K4. One ending?** Text and steps end in 합니다 (클릭합니다), with a period. Advice may use 하세요. Never 하십시오, and no 해요체.
-  Bad: "다른 이메일과 사용자 이름을 사용해 보십시오." Good: "사용하기 전에 해당 포트에 서버를 바인딩하세요."
+  Bad: "다른 이메일과 사용자 이름을 사용해 보십시오." Good: "진행하기 전에 이 목록을 꼭 확인하세요."
 
 Keep common technical terms in English: GPU, API, CPU, RAM, fGPU.
 
@@ -97,10 +97,10 @@ Keep common technical terms in English: GPU, API, CPU, RAM, fGPU.
 - **J1. Is it free of することができます, and is できます kept for a real choice?**
   Bad: "さまざまなLLMモデルを一か所で便利に比較し、対話することができます。" Good: "既存のポリシーを変更するには、名前列の **編集**（鉛筆）アクションをクリックします。"
 - **J2. Is it free of を通じて, あなた, ユーザーは for the reader, and かもしれません for "may"?**
-  Bad: "共同作業を行う必要があるかもしれません。" Good: "フォルダを共有すると、ほかのユーザーと同じファイルを使えます。"
+  Bad: "共同作業を行う必要があるかもしれません。" Good (rewrite): "フォルダを共有すると、ほかのユーザーと同じファイルを使えます。"
 - **J3. Do descriptions and steps end in ます, with ください only for advice?** A task heading ends in a verb (〜する), a concept heading in a noun.
-  Bad: "共有する方法を学びましょう。" Good: "リストの`tests`フォルダ名の横にある共有ボタンをクリックします。"
-- **J4. Does the notation follow the JTF style guide?** サーバー and ユーザー with ー (but フォルダ and パラメータ, as in `terminology.json`), half-width letters and digits, no space between Japanese and Latin text. A space next to `**` may stay where the bold text does not render without it.
+  Bad: "共有する方法を学びましょう。" Good: "新しいユーザーリソースポリシーを作成するには、**作成** ボタンをクリックします。"
+- **J4. Does the notation follow the JTF style guide?** サーバー and ユーザー with ー (but フォルダ and パラメータ, as in `terminology.json`), half-width letters and digits, no space between Japanese and Latin text. A space next to `**` may stay where the bold text does not render without it. Names on the screen and terms in `terminology.json` keep their own spelling and spaces (**Revision 履歴**).
 
 Keep acronyms in Roman letters: GPU, CPU, API, fGPU, RAM.
 
@@ -111,7 +111,7 @@ Keep acronyms in Roman letters: GPU, CPU, API, fGPU, RAM.
 - **T2. Is the verb bare, without ทำการ, ดำเนินการ or มีความ?**
   Bad: "ผู้ใช้จะทำการทำลายเซสชันอย่างชัดเจน" Good: "คลิก **ตกลง** เพื่อบันทึกการเปลี่ยนแปลง"
 - **T3. Is ถูก kept for something bad that happens to someone?**
-  Bad: "ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติ" Good: "ระบบจะสร้างชื่อผู้ใช้และที่อยู่อีเมลให้อัตโนมัติ"
+  Bad: "ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติ" Good (rewrite): "ระบบจะสร้างชื่อผู้ใช้และที่อยู่อีเมลให้อัตโนมัติ"
 - **T4. Is there at most one ซึ่ง or ที่ clause per sentence, no ครับ/ค่ะ, and a space on both sides of Latin text?** The name of a button or field has no English in brackets after it. The tone is semi-formal: correct written Thai without official wording.
 
 Keep common IT terms in English: GPU, API, CPU.

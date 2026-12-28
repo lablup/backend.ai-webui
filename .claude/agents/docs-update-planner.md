@@ -145,9 +145,8 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 **Proposed file**: `{lang}/new_section/new_section.md`
 **Reason**: [Why a new section is needed]
 **Outline**:
-1. Introduction
-2. [Sub-section 1]
-3. [Sub-section 2]
+1. [Section 1: its page pattern and what the reader can do after it]
+2. [Section 2]
 
 **Navigation update**: Add to `book.config.yaml` under each language
 
@@ -163,7 +162,7 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 - [ ] Thai (`th/`)
 
 ## Checklist
-- [ ] All user-facing changes are covered
+- [ ] Every change that alters what a reader can do or must decide is covered
 - [ ] Existing content accuracy verified
 - [ ] Navigation structure updated (if new pages)
 - [ ] Cross-references updated

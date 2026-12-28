@@ -39,13 +39,13 @@ The examples come from our manual; "rewrite" marks a line written for this guide
    - Good: "A new folder's **Default mount permission** is **Read only**."
 10. **Is each admonition something the reader could miss and regret?** At most one per section, never two in a row. Links, prerequisites and steps are normal text. What cannot be undone is a `:::danger` **before** the step; a loss the reader can repair is a `:::warning`.
     - Bad: a note about the `+` button directly after a note about the folder name.
-    - Good: "Checking **Force Terminate** in the dialog terminates or cancels the session regardless of its current status." (a `:::warning`)
+    - Good: "The secret key is displayed only once. Copy or download it before you close the dialog." (a `:::warning`: the reader can create another keypair)
 11. **Does a link say in its own words where it goes?** One short sentence, no "for more information, please refer to".
     - Bad: "For more detailed instructions related to folders, please refer [Explore Folder](#explore-folder) section."
-    - Good: "To change the resource group of an agent, see [Manage agent nodes](#manage-agent-nodes)."
+    - Good: "To change the resource group of an agent, see [Set schedulable status of agent nodes](#set-schedulable-status-of-agent-nodes)."
 12. **Does each picture help the reader find or recognize something?** At most one per dialog, none that only proves a step worked. The sentence before the picture must work without it.
     - Bad: "Inside the `tests` folder you can see files and directories" (then a picture of them)
-    - Good: "Fill in the fields in the creation dialog as follows:" (then the dialog)
+    - Good (rewrite): "Click **See App Dialog**. It lists the apps you can open." (then the dialog)
 13. **Are headings in sentence case, and does a task heading start with a verb?** No "How to", no "-ing", no question. Product and screen names keep their capitals. A page about one screen is named with the UI label of that screen, in every language.
     - Bad: "How to add environment variable before creating a session"
     - Good: "Delete a compute session"
@@ -61,8 +61,8 @@ Remove the phrase, then read the sentence again. If nothing is left, the sentenc
 
 | | Phrases |
 |---|---|
-| en | please; please note that; note that; simply, easily, just, conveniently; let's; in this section we will, this document will cover; as shown below, as follows; in order to; allows you to, allows users to, enables you to, enables users to, lets you; provides a feature that; various, a variety of, and so on; for more information, please refer to; by using this feature, this way; desired; utilize, leverage; powerful, flexible, seamless, robust; currently, at this time |
-| ko | 알아보겠습니다, 살펴보겠습니다, 해 보겠습니다; 이를 위해, 이를 통해, 이처럼, 이렇게; 를 통해; 에 의해; 에 대한, 에 대해; 수행합니다, 수행할 수, 진행합니다, 진행할 수; 기능을 제공합니다; 할 수 있도록 지원합니다; 해당 (→ 이, 그, or the name); 다양한, 유연한, 손쉽게, 효율적으로; 를 가지고 있습니다; 되어집니다; 사용자들; 원하는; 하십시오; 자세한 내용은 … 섹션을 참고하세요 (→ a link in its own words) |
+| en | please; please note that; note that; simply, easily, just, conveniently; let's; in this section, this document will cover; as shown below, as follows; in order to; allows you to, allows users to, enables you to, enables users to, lets you; provides a feature that; various, a variety of, and so on; for more information, please refer to; by using this feature, this way; desired; utilize, leverage; powerful, flexible, seamless, robust; currently, at this time |
+| ko | 알아보겠습니다, 살펴보겠습니다, 해 보겠습니다; 이를 위해, 이처럼, 이렇게; 통해; 에 의해; 에 대한, 에 대해; 수행합니다, 수행할 수, 진행합니다, 진행할 수; 기능을 제공합니다; 할 수 있도록 지원합니다; 해당 (→ 이, 그, or the name); 다양한, 유연한, 손쉽게, 효율적으로; 가지고 있습니다; 되어집니다; 사용자들; 원하는; 하십시오; 자세한 내용은 … 섹션을 참고하세요 (→ a link in its own words) |
 | ja | することができます; を通じて, を通して; することにより; 〜を行います (→ the verb); 〜に対して, 〜に関して; 様々な, 多様な; 便利に, 簡単に, 柔軟な; この目的のために; 見ていきます, 学びましょう, しましょう; あなた; かもしれません; 機能を提供します; 詳細については…を参照してください (→ a link in its own words) |
 | th | คุณสามารถ; ทำการ; ดำเนินการ (before a verb); โดยการ; ในการ (→ เพื่อ, or nothing); มีความ + adjective; ถูก (neutral passive); เพื่อให้แน่ใจว่า, เพื่อให้มั่นใจว่า; สำหรับวัตถุประสงค์นี้; มาเรียนรู้; ไม่ว่าจะเป็น; นอกจากนี้; หลากหลาย, ยืดหยุ่น, อย่างง่ายดาย; กรุณา, โปรด (keep in warnings) |
 
@@ -143,12 +143,12 @@ When only part of a page is for administrators, put it in a section of its own a
 
 | Level | Usage | Example |
 |-------|-------|---------|
-| H1 `#` | Page title. **Exactly one** per file | `# Session page` |
+| H1 `#` | Page title. **Exactly one** per file | `# Sessions` |
 | H2 `##` | Major sections within the page | `## Create a storage folder` |
 | H3 `###` | Subsections under H2 | `### Manage SSH keypairs` |
 
 - Use sentence case (rule 13). A heading in the old Title Case changes when its page is rewritten
-- When you reword a heading, keep its old id in front of it: `<a id="old-id"></a>` (see [HTML Anchors](#html-anchors-for-non-heading-targets))
+- When you reword a heading, keep its published address. The site builds it from the page and the heading, in each language: `## Create storage folder` in `vfolder.md` is `vfolder.html#vfolder-create-storage-folder`. Put that address in front of the new heading as `<a id="vfolder-create-storage-folder"></a>`, and leave an `<a id>` that is already there (see [HTML Anchors](#html-anchors-for-non-heading-targets))
 - Always leave a blank line before and after headings
 - Never skip heading levels (e.g., H1 directly to H3)
 
@@ -275,8 +275,8 @@ Content here.
 The folder is mounted read-only until its owner changes the permission.
 :::
 
-:::warning[Unsaved files are lost]
-Ending the session deletes every file outside a mounted folder.
+:::warning[Copy the secret key now]
+It is displayed only once. If you lose it, you have to create another keypair.
 :::
 
 :::danger
@@ -425,7 +425,7 @@ In translated documents, heading anchors are auto-generated from the translated 
 Rules:
 - Place `<a id="..."></a>` on its own line **before** the target content
 - Leave a blank line between the anchor tag and the content
-- Anchor IDs must always be in English, even in translated documents
+- Anchor IDs must always be in English, even in translated documents. The one exception is the old address of a reworded heading, which stays in the language of its page
 - Only translate the display text in cross-reference links, never the anchor
 
 ### Code Blocks

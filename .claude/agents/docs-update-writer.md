@@ -80,7 +80,7 @@ Write the documentation following these rules:
 Follow "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md`: every rule is a yes/no question, and every answer must be yes. Pick the page pattern (task, concept, reference, administration) from "Page Patterns" in the same file before you write, and use its skeleton. Do not mix patterns inside a section.
 
 - **UI names** are bold and spelled as in `resources/i18n/{lang}.json`; code font is only for what the reader types or reads as code.
-- **Headings** are in sentence case. When you reword one, keep its old id in front of it as `<a id="…"></a>`.
+- **Headings** are in sentence case. When you reword one, keep its published address in front of it as `<a id="…"></a>` ("Heading Rules" in the style guide).
 - **Terms** come from `TERMINOLOGY.md` (compute session, storage folder, vfolder, resource group, keypair, etc.).
 - **Fields** of a dialog are described only when the name does not tell the reader what to enter or what follows from the choice.
 - **Pictures** only where they help the reader find or recognize something, at most one per dialog.
@@ -162,7 +162,7 @@ When updating an existing section, preserve the surrounding content and only mod
 
 ### New Sub-section for Updated Feature
 
-[Add new content here following the same style as surrounding sections]
+[Add new content here. It follows the Writing Rules even where the text around it does not]
 
 [Keep remaining existing content unchanged]
 ```
@@ -172,6 +172,6 @@ When updating an existing section, preserve the surrounding content and only mod
 1. **Accuracy**: All described steps must match actual application behavior
 2. **Completeness**: A reader can finish every task the feature is for, not: every widget is described
 3. **Clarity**: A first-time user should be able to follow the instructions
-4. **Consistency**: Match the style and formatting of existing documentation
+4. **Consistency**: Use the terms and the structure of the existing pages; for the wording, the Writing Rules come first
 5. **Multilingual parity**: All languages should have equivalent content
 6. **Prose**: Run `pnpm --filter backend.ai-webui-docs run report:prose <files>` and read every line it lists again. A hit is not an error by itself

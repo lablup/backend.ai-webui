@@ -153,7 +153,7 @@ When converting from reST to Markdown, follow these general steps:
 
 ### Content Quality
 
-- Write from the user's perspective (second person: "You can...")
+- Write to the reader as "you", or with a command ("Click **Create**."). "You can" is only for a real choice or permission
 - Use active voice
 - Say who may do it and what must be true first, before the steps
 - Describe a form field only when its name is not enough

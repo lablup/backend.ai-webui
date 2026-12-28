@@ -48,3 +48,22 @@ test("counts the words of a sentence across wrapped lines", () => {
   const long = `${"word ".repeat(20)}\n${"word ".repeat(11)}end.`;
   assert.match(texts(`Short.\n\n${long}`, "en")[0], /^3: 32 words/);
 });
+
+test("finds a phrase that is split over two lines, at its first line", () => {
+  assert.deepEqual(texts("Press it. Please\nnote that it ends.", "en"), [
+    "1: please",
+    "1: please note that",
+    "2: note that",
+  ]);
+});
+
+test("a colon does not end a sentence, but a field label is left out", () => {
+  const words = "word ".repeat(20);
+  assert.match(texts(`${words}one: ${words}end.`, "en")[0], /^1: 42 words/);
+  assert.deepEqual(texts(`- **Field**: ${"word ".repeat(29)}end.`, "en"), []);
+});
+
+test("the Korean word for support is not the listed phrase", () => {
+  assert.deepEqual(texts("GPU를 지원하는 이미지", "ko"), []);
+  assert.deepEqual(texts("원하는 이미지", "ko"), ["1: 원하는"]);
+});

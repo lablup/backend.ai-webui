@@ -95,8 +95,8 @@ Check for consistency across the documentation:
 - [ ] Image format: `![](images/filename.webp)`
 - [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.webp)`
 - [ ] Cross-reference format: `[Display Text](#anchor-id)`
-- [ ] Every question under "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md` is answered with yes. Report a "no" with the number of the rule, the line and a better line
-- [ ] Each section follows one of the "Page Patterns" in the same file
+- [ ] In the sections the diff changes, every question under "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md` is answered with yes. Report a "no" with the number of the rule, the line and a better line
+- [ ] Each changed section follows one of the "Page Patterns" in the same file
 - [ ] The lines listed by `pnpm --filter backend.ai-webui-docs run report:prose <files>` were read again (a hit is not an error by itself)
 
 #### Terminology Consistency
@@ -110,7 +110,7 @@ Honor each entry's `context` qualifier when deciding whether a match is a true v
 
 #### Format Consistency
 - Check that similar features are documented in similar ways
-- Verify that dialog/form documentation follows the same pattern (field list with descriptions)
+- Verify that a dialog or form describes only the fields whose name is not enough, in the same way on every page
 - Ensure procedure steps have consistent granularity
 
 ### Step 5: Completeness Review
@@ -240,7 +240,7 @@ Create a review report summarizing findings:
 
 #### Apply Fixes
 
-After generating the report, **automatically fix all identified issues**:
+After generating the report, **automatically fix the issues in the sections the diff changes**. List what you find in the rest of the page under "Older text" and leave it as it is:
 
 1. **Critical issues**: Fix immediately using Edit tool
 2. **Warnings**: Fix with appropriate corrections
