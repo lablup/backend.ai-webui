@@ -66,7 +66,7 @@ A deleted policy cannot be restored.
 
 ## Export the list
 
-To save the list as a CSV file, click the export button next to the page numbers below the table and choose the columns. The file holds the policies that match the current filter, up to 1,000 rows.
+To save the list as a CSV file, click the **Export CSV** button next to the page numbers below the table and choose the columns. The file holds the policies that match the current filter, up to 1,000 rows.
 
 <a id="keypair-resource-policy"></a>
 
