@@ -6,8 +6,9 @@ import '../../../__test__/matchMedia.mock.js';
 import type { ChatData } from '../../components/Chat/ChatModel';
 import ChatPage from './ChatPage';
 import '@testing-library/jest-dom';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import 'fake-indexeddb/auto';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -44,6 +45,7 @@ vi.mock('../../components/Chat/ChatCard', () => ({
 vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
   useCurrentDomain: () => ({ id: undefined, name: 'default' }),
+  useSuspendedBackendaiClient: () => mockClient,
 }));
 vi.mock('../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [true, vi.fn()],
@@ -56,10 +58,15 @@ vi.mock('../../hooks/useUrlProjectValidity', () => ({
   useUrlProjectValidity: () => ({}),
 }));
 
+const mockClient = {
+  _config: { endpoint: 'https://server.example' },
+  user_uuid: 'user',
+};
+
 const setup = () => {
   const environment = createMockEnvironment();
-  const openChat = () =>
-    act(async () => {
+  const openChat = async () => {
+    const view = await act(async () => {
       const router = createMemoryRouter(
         [
           {
@@ -81,6 +88,11 @@ const setup = () => {
         </RelayEnvironmentProvider>,
       );
     });
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    return view;
+  };
   const answerRunning = (...ids: string[]) =>
     act(async () => {
       environment.mock.resolveMostRecentOperation({
