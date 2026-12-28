@@ -6,6 +6,11 @@ deployment.md#deployments-page: deployment.md#deployments-page
 deployment.md#create-deployment-modal: deployment.md#create-deployment
 deployment.md#preset-mode: deployment.md#preset-mode
 deployment.md#advanced-mode: deployment.md#advanced-mode
+deployment.md#add-revision-field-reference: deployment_settings.md#add-revision-field-reference
+deployment.md#model-folder-mount: deployment_settings.md#model-folder-mount
+deployment.md#entering-an-image-name-manually: deployment_settings.md#entering-an-image-name-manually
+deployment.md#cluster-and-resources: deployment_settings.md#cluster-and-resources
+deployment.md#uploading-model-definition-file-to-model-type-folder: deployment_files.md#uploading-model-definition-file-to-model-type-folder
 deployment.md#deployment-alerts: deployment_manage.md#deployment-alerts
 deployment.md#basic-information: deployment_manage.md#deployment-detail-page
 deployment.md#more-menu-edit-and-delete: deployment_manage.md#more-menu-edit-and-delete

@@ -4,29 +4,22 @@ navTitle: Deployment Configuration Files
 
 <a id="custom-runtime-config-files"></a>
 
-# Configuration files for custom runtime
+# Deployment configuration files
+
+You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to fill in. Both files are optional.
+
+| File | What it says |
+|---|---|
+| `model-definition.yaml` | How your server is started and checked: command, port, health check |
+| `deployment-config.yaml` | What it runs on: image, resources, environment variables |
+
+Only runtimes that read files from the model folder use them, such as **Custom**. vLLM and SGLang ignore both.
 
 <a id="model-definition-guide"></a>
 
-## Creating a model definition file
+## Write a model definition file
 
-:::note
-You can configure the model definition file name. But if you don't
-input any other input field in model definition file path, then the system will
-regard it as `model-definition.yml` or `model-definition.yaml`.
-:::
-
-The model definition file contains the configuration information
-required by the Backend.AI system to automatically start, initialize,
-and scale the inference session. It is stored in the model type folder
-independently from the container image that contains the inference
-service engine. This allows the engine to serve different models based on
-specific requirements and eliminates the need to build and deploy a new
-container image every time the model changes. By loading the model
-definition and model data from the network storage, the deployment
-process can be simplified and optimized during automatic scaling.
-
-The model definition file follows the following format:
+This example starts a small web server and checks it every 10 seconds:
 
 ```yaml
 models:
@@ -50,170 +43,138 @@ models:
         initial_delay: 60.0
 ```
 
-**Key-Value Descriptions for Model Definition File**
+1. Save your version as `model-definition.yaml`. The name `model-definition.yml` works too.
+2. [Upload it](#uploading-model-definition-file-to-model-type-folder) to the top level of the model folder.
+3. [Add a revision](#add-revision) with the **Custom** runtime, and leave **Command** and **Port** empty.
 
-:::note
-Fields without "(Required)" mark are optional.
-:::
+For a file with another name or in another place, enter its path in [Model Definition File Path](#advanced-settings).
 
-- `name` (Required): Defines the name of the model.
-- `model_path` (Required): Addresses the path of where model is defined.
-- `service`: Item for organizing information about the files to be served
-  (includes command scripts and code).
+<a id="model-definition-fields"></a>
 
-   - `pre_start_actions`: Actions to be executed before the `start_command`. These actions
-     prepare the environment by creating configuration files, setting up directories, or
-     running initialization scripts. Actions are executed sequentially in the order defined.
+### Fields
 
-      - `action`: The type of action to perform. See [Prestart Actions](#prestart-actions)
-        for available action types and their parameters.
-      - `args`: Action-specific parameters. Each action type has different required arguments.
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The name of the model |
+| `model_path` | yes | Where the model is in the replica |
+| `service` | to serve the model | Holds the fields below |
+| `service.start_command` | yes | The command that starts your server. As text, it runs through a shell. As a list, it runs without one. |
+| `service.shell` | no | The shell for a command written as text, `/bin/bash` if you leave it out |
+| `service.port` | yes | The port your server listens on |
+| `service.pre_start_actions` | no | [Actions](#prestart-actions) that run before the server starts, one after another |
+| `service.health_check` | no | Holds the fields below. Without it, replicas are not checked. |
 
-   - `start_command` (Required): Specify the command to be executed in model serving.
-     Can be a string or a list of strings.
-   - `port` (Required): Container port for the model service (e.g., `8000`, `8080`).
-   - `health_check`: Configuration for periodic health monitoring of the model service.
-     When configured, the system automatically checks if the service is responding correctly
-     and removes unhealthy instances from traffic routing.
+Under `health_check`:
 
-      - `path` (Required): HTTP endpoint path for health check requests (e.g., `/health`, `/v1/health`).
-      - `interval` (default: `10.0`): Time in seconds between consecutive health checks.
-      - `max_retries` (default: `10`): Number of consecutive failures allowed before marking
-        the service as `UNHEALTHY`. The service continues receiving traffic until this threshold is exceeded.
-      - `max_wait_time` (default: `15.0`): Timeout in seconds for each health check HTTP request.
-        If no response is received within this time, the check is considered failed.
-      - `expected_status_code` (default: `200`): HTTP status code that indicates a healthy response.
-        Common values: `200` (OK), `204` (No Content).
-      - `initial_delay` (default: `60.0`): Time in seconds to wait after container creation
-        before starting health checks. This allows time for model loading, GPU initialization,
-        and service warmup. Set higher values for large models (e.g., `300.0` for 70B+ LLMs).
+| Field | Default | Meaning |
+|---|---|---|
+| `path` | required | The path that is called, for example `/health` |
+| `interval` | 10 | Seconds between two checks |
+| `max_retries` | 10 | Failed checks in a row that are allowed |
+| `max_wait_time` | 15 | Seconds to wait for one answer |
+| `expected_status_code` | 200 | The HTTP status of a healthy answer |
+| `initial_delay` | 60 | Seconds the server gets to start. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
 
-**Understanding Health Check Behavior**
+<a id="understanding-health-check-behavior"></a>
 
-The health check system monitors individual model service containers and automatically
-manages traffic routing based on their health status.
+### What a health check does
 
-**① AppProxy: Traffic Routing Control**
+Users' requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again.
 
 ![](../images/health_check_app_proxy.svg)
 
-**② Manager: Health State Management and Eviction**
+Each replica goes through these states:
 
 ![](../images/health_check_state_machine.svg)
 
-:::note
-The internal health status (used for traffic routing) may not be immediately
-synchronized with the status displayed in the user interface.
-:::
+The state on the screen can lag behind the one that decides about requests.
 
-**Time to UNHEALTHY**:
+<a id="time-to-unhealthy"></a>
 
-- Initial startup: `initial_delay + interval × (max_retries + 1)`
+With the default values, a replica counts as unhealthy after this time:
 
-  Example with defaults: 60 + 10 × 11 = **170 seconds** (about 3 minutes)
-
-- During operation (after healthy): `interval × (max_retries + 1)`
-
-  Example with defaults: 10 × 11 = **110 seconds** (about 2 minutes)
+| When | Formula | Default |
+|---|---|---|
+| While it starts | `initial_delay + interval × (max_retries + 1)` | 170 seconds |
+| After it was healthy | `interval × (max_retries + 1)` | 110 seconds |
 
 <a id="prestart-actions"></a>
 
-**Description for Service Action Supported in Backend.AI Model Serving**
+### Pre-start actions
 
-- `write_file`: This is an action to create a file with the given
-  file name and append control to it. the default access permission is `644`.
+Each action has a name in `action` and its arguments in `args`:
 
-   - `arg/filename`: Specify the file name
-   - `body`: Specify the content to be added to the file.
-   - `mode`: Specify the file's access permissions.
-   - `append`: Set whether to overwrite or append content to the file as `True` or `False` .
+```yaml
+pre_start_actions:
+  - action: mkdir
+    args:
+      path: /models/tmp
+```
 
-- `write_tempfile`: This is an action to create a file with
-  a temporary file name (`.py`) and append content to it. If no value is specified for the mode, the default access permission is `644`.
-
-   - `body`: Specify the content to be added to the file.
-   - `mode`: Specify the file's access permissions.
-
-- `run_command`: The result of executing a command,
-  including any errors, will be returned in following format
-  ( `out`: Output of the command execution, `err`: Error message if an error occurs during command execution)
-
-   - `args/command`: Specify the command to executed as an array. (e.g. `python3 -m http.server 8080` command goes to ["python3", "-m", "http.server", "8080"] )
-
-- `mkdir`: This is an action to create a directory by input path
-
-   - `args/path`: Specify the path to create a directory
-
-- `log`: This is an action to print out log by input message
-
-   - `args/message`: Specify the message to be displayed in the logs.
-   -  `debug`: Set to `True` if it is in debug mode, otherwise set to `False`.
-
-## Uploading model definition file to model type folder
-
-To upload the model definition file (`model-definition.yml`) to the
-model type folder, you need to create a virtual folder. When creating
-the virtual folder, select the `model` type instead of the default
-`general` type. Refer to the section on [creating a storage folder](#create-storage-folder) in the Data page for
-instructions on how to create a folder.
-
-![=650px](../images/model_type_folder_creation.webp)
-
-After creating the folder, set the **Usage Mode** property of the search filter
-on the Data page to **Models**, click the recently created model type folder
-icon to open the folder explorer, and upload the model definition file. The
-For more information on how to use the folder explorer,
-please refer to the [Explore Folder](#explore-folder) section.
-
-![](../images/model_type_folder_list.webp)
-
-![](../images/model_definition_file_upload.webp)
+| Action | What it does | Arguments |
+|---|---|---|
+| `write_file` | Writes a file | `filename`, `body` (the content), `mode` (permissions, `644` if left out), `append` (`true` adds to the file, `false` replaces it) |
+| `write_tempfile` | Writes a file with a temporary name that ends in `.py` | `body`, `mode` (`644` if left out) |
+| `run_command` | Runs a command and returns its output and errors | `command` as a list, for example `["python3", "-m", "http.server", "8080"]` |
+| `mkdir` | Creates a folder | `path` |
+| `log` | Writes a message to the log | `message`, `debug` (`true` for a debug message) |
 
 <a id="service-definition-file"></a>
 
-## Pre-configuring a deployment (`deployment-config.yaml`)
+## Set defaults with deployment-config.yaml
 
-You can place a `deployment-config.yaml` file in a model folder to pre-configure the resources, environment, and runtime settings used when a deployment is created from that model. When the file is present, its values are used as **defaults**; anything you set at deployment time (in the Add Revision form or the API request) overrides them.
+1. Save a file like this one as `deployment-config.yaml`:
 
-:::note
-A `service-definition.toml` file (TOML format) in the same folder is still read as a fallback, but it is **deprecated** — use `deployment-config.yaml` for your model folders.
-:::
+   ```yaml title="deployment-config.yaml"
+   image: "example.com/model-server:latest"
+   architecture: "x86_64"
 
-The file is read only for runtime variants that read their configuration from the model folder, such as **Custom**. Other variants, such as `vLLM` and `SGLang`, ignore it.
+   resource_slots:
+     cpu: 4
+     mem: "16gb"
+     "cuda.shares": "0.5"
 
-`deployment-config.yaml` is **optional**: you can deploy a model without it. If the file is present but has a syntax error or a value of the wrong type, the revision cannot be created. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
+   environ:
+     MODEL_NAME: "example-model-name"
 
-Values are resolved in the following order, from lowest to highest priority:
+   resource_opts:
+     shmem: "8g"
+   ```
 
-1. **Deployment preset** — the values of the preset, if you use one.
-2. **`deployment-config.yaml`** — overrides the preset.
-3. **Deployment-time input** (Add Revision form / API request) — overrides everything.
+2. [Upload it](#uploading-model-definition-file-to-model-type-folder) to the top level of the model folder.
 
-`resource_slots`, `resource_opts`, and `environ` are merged key by key, so a key that you do not override keeps its value.
+| Field | Meaning |
+|---|---|
+| `image` | The full name of the image. It counts only together with `architecture`. |
+| `architecture` | The CPU architecture of the image, for example `x86_64` or `aarch64` |
+| `resource_slots` | Resources for each replica: `cpu`, `mem` with a unit, and accelerators such as `"cuda.shares"` (parts of a GPU) or `"cuda.device"` (whole GPUs). Put quotes around a name that contains a dot. |
+| `environ` | Environment variables. Every value must be text, so put quotes around numbers. |
+| `resource_opts` | More options, such as `shmem` for the size of the shared memory |
 
-```yaml title="deployment-config.yaml"
-image: "example.com/model-server:latest"
-architecture: "x86_64"
+If the file has a syntax error or a value of the wrong type, no revision can be created from the folder.
 
-resource_slots:
-  cpu: 4
-  mem: "16gb"
-  "cuda.shares": "0.5"
+<a id="deployment-config-priority"></a>
 
-environ:
-  MODEL_NAME: "example-model-name"
+### Which value counts
 
-resource_opts:
-  shmem: "8g"
-```
+If a value is set in more than one place, the later one in this list counts:
 
-**Field reference**
+1. The deployment preset
+2. `deployment-config.yaml`
+3. What you enter when you add the revision, or send through the API
 
-- `image`: Full path of the container image (e.g., `example.com/model-server:latest`). Takes effect only when `architecture` is also set.
-- `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
-- `resource_slots`: Compute resources allocated to each replica.
-   - `cpu`: Number of CPU cores (e.g., `4`, `8`).
-   - `mem`: Memory amount with a unit suffix (e.g., `"16gb"`).
-   - `"cuda.shares"` / `"cuda.device"`: Fractional or whole GPU allocation. Quote keys that contain a dot.
-- `environ`: Environment variables passed to the inference service container.
-- `resource_opts`: Additional resource options such as `shmem` (shared memory size).
+`resource_slots`, `resource_opts` and `environ` are combined entry by entry. An entry you do not set again keeps its value.
+
+A `service-definition.toml` file from an older setup is still read if there is no `deployment-config.yaml`. Use `deployment-config.yaml` for new folders.
+
+<a id="uploading-model-definition-file-to-model-type-folder"></a>
+
+## Upload the files
+
+1. If you have no model folder yet, [create one](#create-storage-folder) with **Usage Mode** set to **Models**.
+2. On the **Data** page, click the folder's name. To find it, set the **Usage Mode** filter to **Models**.
+3. [Upload the files](#explore-folder) to the top level of the folder.
+
+![](../images/model_definition_file_upload.webp)
+
+You can also edit the files there. When you save one of them in the editor of the WebUI, mistakes in its structure are shown first.

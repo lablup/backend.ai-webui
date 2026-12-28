@@ -30,10 +30,10 @@ If the page says **Model Store project not found**, the Model Store is not set u
 
 ## Read the model card
 
-The card opens in a drawer with the description, the labels and the license. Before you deploy, look at two items:
+The card opens on the right with the description, the labels and the license. Before you deploy, look at two items:
 
 - **Min Resource** is the least CPU, memory and GPU the model needs.
-- **Model Folder** opens the folder that holds the model's files.
+- **Model Folder** opens the folder, where you can see the files the model consists of.
 
 If the model has a README, it is shown at the bottom.
 
@@ -47,7 +47,7 @@ If the model has a README, it is shown at the bottom.
 If only one preset fits the model and your project has only one resource group, the deployment is created as soon as you click **Deploy**. No dialog asks first.
 :::
 
-1. In the drawer, click **Deploy**. **Create New Deployment with Preset** opens.
+1. In the model card, click **Deploy**. **Create New Deployment with Preset** opens.
 2. Check **Preset** and **Resource Group**. Both are already filled in. The ⓘ button next to **Preset** shows what the preset sets.
 3. Click **Deploy**. The page of the new deployment opens.
 
@@ -61,5 +61,5 @@ The preset decides whether the deployment is open to the public. If the preset d
 
 ## If you cannot deploy
 
-- **The dialog says "No deployment presets available."** No preset fits this model. Click the **Deployments page** link in the message and create the deployment there with your own settings.
-- **The Deploy button in the drawer is disabled.** Your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.
+- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and create the deployment there with your own settings.
+- If **Deploy** is disabled in the model card, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.

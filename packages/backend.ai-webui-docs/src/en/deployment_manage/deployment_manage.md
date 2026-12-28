@@ -61,7 +61,7 @@ You cannot edit a revision. To change the model, the image, the resources or the
 ### Go back to an earlier revision
 
 1. In **Revision History**, click **Apply** in the row of the revision.
-2. Confirm. The revision is marked **Applying** while the change is under way, and **Current** when it is done.
+2. Click **Apply** again to confirm. The revision is marked **Applying** while the change is under way, and **Current** when it is done.
 
 ![](../images/revision_history_tab.webp)
 
@@ -103,16 +103,16 @@ A rule adds or removes replicas when a measured value crosses a threshold.
 2. In **Metric Source**, select where the value comes from.
    - **Kernel** measures the replicas themselves. Enter a **Metric Name** such as `cpu_util` or `mem`.
    - **Prometheus** uses a query that an administrator has prepared. Select it from the list.
-3. In **Condition**, select **Scale In**, **Scale Out** or **Scale In & Out**, and enter the threshold.
+3. In **Condition**, select when the rule acts, and enter the threshold:
+   - **Scale In** removes replicas when the value is below the threshold.
+   - **Scale Out** adds replicas when the value is above the threshold.
+   - **Scale In & Out** removes them below the lower threshold and adds them above the upper one.
 4. Set the remaining fields and click **OK**.
 
 ![=520px](../images/auto_scaling_rules_modal_v2.webp)
 
 | Field | Meaning | At the start |
 |---|---|---|
-| **Scale In** | Removes replicas when the value is below the threshold | |
-| **Scale Out** | Adds replicas when the value is above the threshold | |
-| **Scale In & Out** | Removes below the lower threshold, adds above the upper one | |
 | **Step Size** | How many replicas are added or removed each time | 1 |
 | **Cooldown (s)** | Seconds to wait after a change before the next one | 300 |
 | **Min Replicas** | The rule never goes below this number | 0 |
@@ -124,7 +124,7 @@ A rule does not change **Desired Replicas**. **Last Triggered** in the list tell
 
 ## Delete a deployment
 
-:::warning
+:::danger
 Deleting a deployment stops all its replicas, and its address no longer answers. You cannot undo this. To stop it only for a while, set **Desired Replicas** to 0 instead.
 :::
 
@@ -135,6 +135,8 @@ Deleting a deployment stops all its replicas, and its address no longer answers.
 The deployment stays visible under **Terminated** on the **Deployments** page.
 
 <a id="deployment-reference"></a>
+
+<a id="audit-log-tab"></a>
 
 ## Reference
 
@@ -164,16 +166,10 @@ This tab shows all settings of the revision that is serving. **Runtime Parameter
 
 ### Scheduling history
 
-Click **Scheduling History** next to **Lifecycle** in the **Basic Information** card. **Deployment Scheduling History** lists what the system did to run this deployment, newest first. You need it when the deployment stays in one state and the replicas do not tell you why.
+If the deployment stays in one state and the replicas do not tell you why, click **Scheduling History** next to **Lifecycle** in the **Basic Information** card. **Deployment Scheduling History** lists what the system did, newest first.
 
 ![](../images/deployment_scheduling_history.webp)
 
 <a id="scheduling-history-substeps"></a>
 
 If a row has an arrow, click it to see the steps inside, each with its duration, error code and message.
-
-<a id="audit-log-tab"></a>
-
-### Audit Log
-
-This tab shows who changed the deployment, what they did and when.

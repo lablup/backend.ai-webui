@@ -41,16 +41,16 @@ The button is there only for folders whose usage mode is **Models**. It is disab
 
 Click the ⓘ button next to **Preset**. **Deployment Preset Detail** lists the image, runtime, resources, number of replicas, public access and health check that the deployment will get.
 
-If the preset does not say whether the deployment is open to the public, the deployment is private. You cannot change this later. To choose it yourself, create the deployment as described in the next section.
+If the preset does not say whether the deployment is open to the public, the deployment is private. You cannot change this later. To choose it yourself, [create the deployment](#create-deployment) without this shortcut.
 
 <a id="create-deployment"></a>
 
 ## Create a deployment
 
-This takes two steps. The deployment has the name and the address. A revision says what runs: the model, the runtime and the resources. Nothing runs until you add the first revision.
+A deployment has two parts. The deployment itself has the name and the address. A revision says what runs: the model, the runtime and the resources. Nothing runs until you add the first revision.
 
 1. In the sidebar, click **Deployments**, then **Create Deployment**.
-2. Fill in the dialog. Only **Deployment Name** starts empty.
+2. Fill in the dialog. **Deployment Name** is the only required field that starts empty.
 3. Click **Create**. The page of the new deployment opens and asks for a first revision.
 4. Click **Add Revision** and [add the revision](#add-revision). To do it later, click **Later**.
 
@@ -59,10 +59,10 @@ This takes two steps. The deployment has the name and the address. A revision sa
 | Field | What to enter |
 |---|---|
 | **Deployment Name** | A unique name of up to 91 characters. It is also used in the endpoint URL. |
-| **Resource Group** | Where the deployment runs. **You cannot change it later**, not even with a new revision. |
+| **Resource Group** | Where the deployment runs. You cannot change it later, not even with a new revision. |
 | **Desired Replicas** | How many copies of the model run. At least 1. |
 | **Tags** | Optional words to describe the deployment. Press Enter or type a comma after each one. |
-| **Open to Public** | On: anyone who can reach the address can use it. Off: every request needs [an access token](#generating-tokens). **You cannot change it later.** |
+| **Open to Public** | On: anyone who can reach the address can use it. Off: every request needs [an access token](#generating-tokens). You cannot change it later. |
 
 If **Create Deployment** is disabled, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to [assign one](#manage-resource-group).
 
@@ -84,7 +84,7 @@ To start from the revision that is running now, click **Load current revision** 
 
 <a id="preset-mode"></a>
 
-### Which presets you can choose
+### Presets you can choose
 
 For a model folder, the list has every preset. For a model card, it has only those that fit the card. A preset may ask for more than your resource group has, so check it with the ⓘ button first.
 
@@ -100,7 +100,7 @@ Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form k
 
 ## Find your deployments
 
-The **Deployments** page lists your own deployments in the current project. You can copy an endpoint URL from the list, and edit or delete a deployment with the buttons next to its name.
+The **Deployments** page lists your own deployments in the current project. To edit or delete one, use the buttons next to its name.
 
 ![](../images/serving_list_page.webp)
 

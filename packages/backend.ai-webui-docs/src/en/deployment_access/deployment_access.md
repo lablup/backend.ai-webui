@@ -58,13 +58,13 @@ If the address does not answer at all, check the network first. The caller must 
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-For a private deployment, Chat uses the newest valid token by itself. How to choose another one is explained in [Model connection settings](#model-connection-settings).
+For a private deployment, Chat uses the newest valid token by itself. To use another one, change the [model connection settings](#model-connection-settings).
 
 <a id="deleting-an-access-token"></a>
 
 ## Delete an access token
 
-:::warning
+:::danger
 Apps that still send the token are refused as soon as it is deleted. You cannot undo this.
 :::
 
