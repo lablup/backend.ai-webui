@@ -231,7 +231,7 @@ Only accounts in the **Inactive** list can be deleted. The list also holds accou
 1. Open the **Inactive** list.
 2. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
 3. Choose what happens to the users' shared folders and deployments:
-   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user's personal project. If the **PROJECTS** [retention policy](admin_maintenance.md#data-retention) is turned on, that project is deleted later, together with these folders and their files. Copy the files you want to keep to a folder that you create yourself.
+   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user's personal project. If the **PROJECTS** [retention policy](admin_maintenance.md#data-retention) is turned on, that project is deleted later, together with these folders and their files. You find these folders on the [**Data** page of the admin console](admin_storage.md#admin-storage-folders), not on the **Data** page of the user console. To keep files, open the folder there, download them, and upload them to a folder that you create yourself.
    - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours. The **PROJECTS** policy also deletes the ones that the user created in their personal project.
 4. Type the phrase shown in the dialog and click **Permanently Delete**.
 

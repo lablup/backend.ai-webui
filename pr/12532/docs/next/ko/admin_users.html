@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="사용자" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 &gt; 사용자를 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T18:17:35.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T18:21:47.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c04e13f)">v26.11.0-alpha.0 (c04e13f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d392705)">v26.11.0-alpha.0 (d392705)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -532,7 +532,7 @@
 <li data-bai-block="131"><strong>비활성</strong> 목록을 엽니다.</li>
 <li data-bai-block="132">한 명이면 이메일 옆의 <strong>영구 삭제</strong>(휴지통 아이콘)를 클릭합니다. 여러 명이면 체크박스로 선택하고 표 위의 휴지통 버튼을 클릭합니다.</li>
 <li data-bai-block="133">사용자의 공유 폴더와 배포를 어떻게 할지 정합니다.<ul>
-<li data-bai-block="134"><strong>공유된 가상 폴더도 함께 삭제하시겠습니까?</strong> 선택하면 다른 사용자가 공유를 수락한 폴더도 삭제됩니다. 선택하지 않으면 소유자는 내가 되지만, 폴더는 삭제된 사용자의 개인 프로젝트에 그대로 남습니다. <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 켜져 있으면 나중에 그 프로젝트와 함께 폴더와 파일도 삭제됩니다. 계속 쓸 파일은 직접 만든 폴더로 복사하세요.</li>
+<li data-bai-block="134"><strong>공유된 가상 폴더도 함께 삭제하시겠습니까?</strong> 선택하면 다른 사용자가 공유를 수락한 폴더도 삭제됩니다. 선택하지 않으면 소유자는 내가 되지만, 폴더는 삭제된 사용자의 개인 프로젝트에 그대로 남습니다. <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 켜져 있으면 나중에 그 프로젝트와 함께 폴더와 파일도 삭제됩니다. 이 폴더는 사용자 콘솔의 <strong>데이터</strong> 페이지가 아니라 <a href="./admin_storage.html#admin-storage-folders">관리자 콘솔의 <strong>데이터</strong> 페이지</a>에 나옵니다. 계속 쓸 파일은 거기서 폴더를 열어 다운로드한 뒤 직접 만든 폴더에 업로드하세요.</li>
 <li data-bai-block="135"><strong>생성된 배포도 함께 삭제하시겠습니까?</strong> 선택하면 사용자가 만든 배포도 삭제됩니다. 선택하지 않으면 배포는 내 소유가 됩니다. 그중 사용자가 개인 프로젝트에서 만든 배포는 <strong>PROJECTS</strong> 정책이 함께 삭제합니다.</li>
 </ul>
 </li>
