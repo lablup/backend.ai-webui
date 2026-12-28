@@ -101,7 +101,7 @@ const ProjectPage = () => {
   );
   const supportsTypeFilter = baiClient.supports('group-nodes-type-filter');
   const [openSettingModal, { toggle: toggleSettingModal }] = useToggle(false);
-  const [openBulkEditModal, { toggle: toggleBulkEditModal }] = useToggle(false);
+  const [openBulkEditModal, setOpenBulkEditModal] = useState(false);
   const [selectedProjectList, setSelectedProjectList] = useState<ProjectNode[]>(
     [],
   );
@@ -501,7 +501,7 @@ const ProjectPage = () => {
                 <BAIButton
                   title={t('project.BulkEdit')}
                   icon={<SquarePenIcon style={{ color: token.colorInfo }} />}
-                  onClick={toggleBulkEditModal}
+                  onClick={() => setOpenBulkEditModal(true)}
                 />
               </>
             )}
@@ -684,18 +684,24 @@ const ProjectPage = () => {
           }}
           projectFragment={selectedProject}
         />
-        <BAIProjectBulkEditModal
-          open={openBulkEditModal}
-          selectedProjectFragments={selectedProjectList}
-          onOk={() => {
-            updateFetchKey();
-            toggleBulkEditModal();
-            setSelectedProjectList([]);
-          }}
-          onCancel={() => {
-            toggleBulkEditModal();
-          }}
-        />
+        <BAIUnmountAfterClose>
+          <BAIProjectBulkEditModal
+            open={openBulkEditModal}
+            selectedProjectFragments={selectedProjectList}
+            onOk={() => {
+              updateFetchKey();
+              setOpenBulkEditModal(false);
+              setSelectedProjectList([]);
+            }}
+            onCancelAfterPartialSave={(savedProjectIds) => {
+              updateFetchKey();
+              savedProjectIds.forEach(removeFromSelection);
+            }}
+            onCancel={() => {
+              setOpenBulkEditModal(false);
+            }}
+          />
+        </BAIUnmountAfterClose>
         {projectAdminQueryRef != null && (
           <BAIUnmountAfterClose>
             <ProjectAdminSettingModal

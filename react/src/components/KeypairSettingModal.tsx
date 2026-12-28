@@ -16,6 +16,7 @@ import {
   type BAIModalProps,
   BAISelect,
   BAIUserSelect,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +40,7 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance<KeypairSettingModalFormInput>>(null);
 
   const keypair = useFragment(
@@ -101,17 +103,19 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
                     },
                   },
                   onCompleted: (res, errors) => {
-                    if (!res.modify_keypair?.ok || errors) {
-                      message.error(res?.modify_keypair?.msg);
-                      onRequestClose(false);
+                    if (!res.modify_keypair?.ok || errors?.length) {
+                      message.error(
+                        errors?.[0]?.message ||
+                          res.modify_keypair?.msg ||
+                          t('general.ErrorOccurred'),
+                      );
                       return;
                     }
                     message.success(t('notification.SuccessfullyUpdated'));
                     onRequestClose(true);
                   },
                   onError: (error) => {
-                    message.error(error.message);
-                    onRequestClose(false);
+                    message.error(getErrorMessage(error));
                   },
                 })
               : commitCreateKeypair({
@@ -123,17 +127,19 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
                     },
                   },
                   onCompleted: (res, errors) => {
-                    if (!res.create_keypair?.ok || errors) {
-                      message.error(res?.create_keypair?.msg);
-                      onRequestClose(false);
+                    if (!res.create_keypair?.ok || errors?.length) {
+                      message.error(
+                        errors?.[0]?.message ||
+                          res.create_keypair?.msg ||
+                          t('general.ErrorOccurred'),
+                      );
                       return;
                     }
                     message.success(t('credential.KeypairCreated'));
                     onRequestClose(true);
                   },
                   onError: (error) => {
-                    message.error(error.message);
-                    onRequestClose(false);
+                    message.error(getErrorMessage(error));
                   },
                 });
           })
