@@ -45,7 +45,7 @@ Server listening on http://localhost:3458
 
 ## Where to next
 
-Read the [Features](features.md) chapter for a walkthrough of the toolkit's
+Read the [Features](#features) chapter for a walkthrough of the toolkit's
 content blocks (admonitions, code-blocks, images), then
-[Customization](customization.md) to see how to override the brand color,
+[Customization](#customization) to see how to override the brand color,
 logo, and version list.

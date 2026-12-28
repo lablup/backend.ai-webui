@@ -46,20 +46,37 @@ function escapeLinkUrl(value: string): string {
 export function llmsSectionsFromNav(
   navGroups: ReadonlyArray<{
     category: string;
+    section?: string;
     items: ReadonlyArray<{ path: string }>;
   }>,
   publishedTitleBySlug: ReadonlyMap<string, string>,
   slugFor: (navPath: string) => string,
   fallbackCategory: string,
 ): LlmsTxtSection[] {
-  return navGroups.map((group) => ({
-    title: group.category || fallbackCategory,
-    links: group.items.flatMap((item) => {
+  const sections: LlmsTxtSection[] = [];
+  const looseBySection = new Map<string, LlmsTxtSection>();
+  for (const { category, section, items } of navGroups) {
+    const links = items.flatMap((item) => {
       const slug = slugFor(item.path);
       const title = publishedTitleBySlug.get(slug);
       return title === undefined ? [] : [{ title, url: `${slug}.md` }];
-    }),
-  }));
+    });
+    const title = [section, category].filter(Boolean).join(": ");
+    if (section === undefined || category) {
+      sections.push({ title: title || fallbackCategory, links });
+      continue;
+    }
+    // Pages outside a category form one list, however the categories split them.
+    const loose = looseBySection.get(section);
+    if (loose) {
+      loose.links.push(...links);
+    } else {
+      const entry = { title, links };
+      looseBySection.set(section, entry);
+      sections.push(entry);
+    }
+  }
+  return sections;
 }
 
 export function buildLlmsTxt(opts: BuildLlmsTxtOptions): string {

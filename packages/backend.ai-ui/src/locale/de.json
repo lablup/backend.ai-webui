@@ -1317,6 +1317,11 @@
     "WARNING": "WARNUNG",
     "YouAreAboutToCancelThisVersion": "Sie sind kurz davor, diese Version abzusagen"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Dieser Inhalt konnte nicht aktualisiert werden.",
+    "ShowingPreviousContent": "Einige Inhalte konnten nicht aktualisiert werden. Es wird der vorherige Inhalt angezeigt.",
+    "TryAgain": "Erneut versuchen"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Ressourcengruppe auswählen"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "Der Download von {{count}} Element(en) wurde gestartet.",
     "ChangeFileExtension": "Dateierweiterung ändern",
     "ChangeFileExtensionDesc": "Das Ändern der Dateierweiterung kann dazu führen, dass die Datei unbrauchbar oder falsch geöffnet wird. \nMöchten Sie fortfahren?",
+    "CouldNotCheckPermission": "Ihre Berechtigung konnte nicht geprüft werden. Versuchen Sie es später erneut.",
     "CreateANewFile": "Neue Datei erstellen",
     "CreateANewFolder": "Erstellen Sie einen neuen Ordner",
     "CreateFile": "Datei erstellen",

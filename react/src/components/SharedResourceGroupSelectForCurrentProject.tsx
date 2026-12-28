@@ -10,11 +10,15 @@ import {
 } from '../hooks/useCurrentProject';
 import { cardResourceGroup } from './DashboardPanels/dashboardScope';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { BAIFlex, BAIScopedResourceGroupSelect } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAIScopedResourceGroupSelect,
+  useRefreshedLazyLoadQuery,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useEffect, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 const PAGE_SIZE = 100;
 
@@ -43,7 +47,7 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
     ? undefined
     : { name: { notIn: _.compact(sftpResourceGroups) } };
   const data =
-    useLazyLoadQuery<SharedResourceGroupSelectForCurrentProjectQuery>(
+    useRefreshedLazyLoadQuery<SharedResourceGroupSelectForCurrentProjectQuery>(
       graphql`
         query SharedResourceGroupSelectForCurrentProjectQuery(
           $scope: ResourceGroupScope!
@@ -72,7 +76,6 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
         limit: PAGE_SIZE,
         hasScope: !!currentProject.id,
       },
-      { fetchPolicy: 'store-or-network' },
     );
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value

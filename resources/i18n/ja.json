@@ -437,6 +437,7 @@
     "Yes": "はい"
   },
   "chatui": {
+    "AttachmentNotStored": "ブラウザのストレージ制限のため、添付ファイルは保存されませんでした",
     "Attachments": "添付ファイル",
     "CannotFindModel": "LLM モデルが見つかりません。ベースパスと OpenAI とのトークンの互換性を確認し、「モデル情報の更新」を押してください。",
     "ChatTitle": "チャットタイトル",
@@ -447,6 +448,9 @@
     "Deployment": "デプロイ",
     "DeploymentModels": "{{name}}のモデル",
     "History": "歴史",
+    "HistoryAttachmentsNotStored": "チャット履歴用のブラウザストレージがいっぱいです。一部の添付ファイルはチャット履歴に保存されません。",
+    "HistoryCannotBeStored": "このブラウザにはチャット履歴を保存できません。このチャットの最近の変更は再読み込み後に失われます。",
+    "HistoryOldestChatsRemoved": "チャット履歴用のブラウザストレージがいっぱいです。最も古いチャットが削除されました。",
     "NewChat": "新しいチャット",
     "NoDesiredReplicas": "このデプロイの目標レプリカ数が0のため、応答できません。目標レプリカ数を1以上に設定してください。",
     "SelectAgent": "エージェントを選択",
@@ -532,7 +536,8 @@
     "RevealSessionId": "セッション ID を表示",
     "SessionIdMasked": "非表示 - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI にサインイン",
-    "VerificationCode": "確認コード"
+    "VerificationCode": "確認コード",
+    "VerificationCodeUnavailable": "ブラウザーは HTTPS または localhost でのみ確認コードを計算できるため、このページからはセッションを引き渡せません。HTTPS で WebUI を開いてログインをやり直すか(bai-agent login --endpoint … --webui https://…)、以下の手順でセッション ID を CLI に貼り付けてください。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "クライアントIPマスキング",
@@ -1013,6 +1018,7 @@
     "User": "ユーザー",
     "explorer": {
       "Actions": "操作",
+      "CouldNotCheckPermission": "権限を確認できませんでした。しばらくしてからもう一度お試しください。",
       "EditFile": "ファイルを編集",
       "EditFileUnsavedChangesDescription": "保存しないと変更が失われます。",
       "EditFileUnsavedChangesTitle": "{{fileName}} に加えた変更を保存しますか？",
@@ -1038,6 +1044,7 @@
       "CannotDeletePipelineFolder": "パイプラインフォルダーを削除することはできません。",
       "CannotDeployFromAdminMenu": "デプロイはプロジェクトのデータページから作成します。管理者メニューでは対応していません。",
       "CannotRestorePipelineFolder": "パイプラインフォルダーを復元することはできません。",
+      "CheckingCreatePermission": "このプロジェクトにフォルダーを作成する権限を確認しています…",
       "Cloneable": "クローン可能",
       "ConfirmCreateFolderVisibleToMembers": "作成したフォルダーはこのプロジェクト（{{projectName}}）の他のメンバーにも表示されます。このプロジェクトに作成してもよろしいですか？",
       "Control": "コントロール",
@@ -1055,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "メール招待にはフォルダの共有マウント許可（{{permission}}）が適用されます。ユーザーが承諾した後に変更できます。",
       "ErrorMessage": "エラーメッセージ",
       "ExcludedFolders": "以下の削除権限のないフォルダーは除外されます。",
+      "FailedToCheckCreatePermission": "このプロジェクトにフォルダーを作成する権限を確認できませんでした。「{{createLabel}}」をもう一度押すと再確認します。",
       "FailedToDeleteFolders": "次のフォルダの削除に失敗しました: {{folderNames}}",
       "FileRenamed": "ファイルの名前が変更されました",
       "FolderCreated": "作成されたフォルダ",
@@ -2011,6 +2019,7 @@
     "PleaseInputLoginInfo": "ログイン用のIDとパスワードを入力してください。",
     "PleaseInputOTPCode": "ログインのために2FAコードを入力してください。",
     "PleaseWait": "ログインするまでお待ちください。",
+    "ReloadToContinue": "すでにログインしています。続けるにはページを再読み込みしてください。",
     "SecretKey": "シークレットキー",
     "SendChangePasswordEmail": "パスワード変更メールを送信する",
     "ServerMaintenance": "サーバーは現在メンテナンス中です。後でもう一度お試しください。",

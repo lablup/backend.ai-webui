@@ -15,6 +15,7 @@ import {
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
+import { BAIRefreshFailureNotice, useIsRefreshFailed } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -32,32 +33,42 @@ const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
   );
 };
 
+const resourceAllocationPanelProjectQuery = graphql`
+  query ResourceAllocationPanelProjectQuery($projectId: UUID!) {
+    projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
+      project {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
   const variables = useDeferredValue({ projectId });
   const data = useLazyLoadQuery<ResourceAllocationPanelProjectQuery>(
-    graphql`
-      query ResourceAllocationPanelProjectQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourceAllocationPanelProjectQuery,
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceAllocationPanelProjectQuery>(
+      resourceAllocationPanelProjectQuery,
+      variables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   return (
     <ScopeUsage
       rows={toLimitUsageRows(
@@ -67,33 +78,43 @@ const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
   );
 };
 
+const resourceAllocationPanelDomainQuery = graphql`
+  query ResourceAllocationPanelDomainQuery($domainName: String!) {
+    adminDomainResourceAllocationV2(domainName: $domainName)
+      @catch(to: RESULT) {
+      domain {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 const DomainAllocation: React.FC<{ domainName: string; fetchKey: string }> = ({
   domainName,
   fetchKey,
 }) => {
   const variables = useDeferredValue({ domainName });
   const data = useLazyLoadQuery<ResourceAllocationPanelDomainQuery>(
-    graphql`
-      query ResourceAllocationPanelDomainQuery($domainName: String!) {
-        adminDomainResourceAllocationV2(domainName: $domainName)
-          @catch(to: RESULT) {
-          domain {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourceAllocationPanelDomainQuery,
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceAllocationPanelDomainQuery>(
+      resourceAllocationPanelDomainQuery,
+      variables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   return (
     <ScopeUsage
       rows={toLimitUsageRows(

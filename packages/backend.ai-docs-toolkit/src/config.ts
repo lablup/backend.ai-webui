@@ -140,6 +140,69 @@ export interface WebsiteConfig {
    * pill stays a plain non-link span.
    */
   releaseNotesUrl?: string;
+  /**
+   * `filename` (default): a page is `<lang>/<file name>.html`.
+   * `folder`: a page keeps its source path, `<lang>/user-guide/fleet/`; an
+   * `index.md` is its folder's page and the root one replaces the home page.
+   */
+  pageUrls?: "filename" | "folder";
+  /**
+   * Image folders that languages and pages share, such as `shared/images`. The
+   * site gets `src/<folder>` with its subfolders as `<lang>/<folder>`, and a
+   * file in `src/<lang>/<folder>` takes the place of the shared one.
+   */
+  sharedImageDirs?: string[];
+  /**
+   * `page` (default): one search entry per page, with the start of its text.
+   * `section`: one per heading, with all of its text; a result opens there.
+   */
+  searchUnit?: "page" | "section";
+  /** Groups of links at the end of every page. Off when unset. See `site-footer.ts`. */
+  footer?: FooterConfig;
+  /**
+   * Panel that sends a reader's question to an API. Off without an endpoint,
+   * here or in the environment variable `DOCS_ASSISTANT_ENDPOINT`. Everything
+   * here ends up in public files, so it takes no key. See `assistant.ts`.
+   */
+  assistant?: AssistantConfig;
+}
+
+/** One text for every language, or a map with an optional `default` key. */
+export type LocalizedText = string | Record<string, string>;
+
+export interface FooterConfig {
+  groups: Array<{
+    title: LocalizedText;
+    /** `link` is a navigation path (`quickstart.md`) or an `https://` address. */
+    links: Array<{ label: LocalizedText; link: string }>;
+  }>;
+}
+
+export interface AssistantConfig {
+  /** `https://` address, or a path on the site's own server such as `/api/ask`. */
+  endpoint?: string;
+  /** Seconds without a sign of the answer before the panel gives up. Default: 60. */
+  timeoutSeconds?: number;
+}
+
+/** How the website build reads Markdown. PDF builds ignore it. */
+export interface MarkdownConfig {
+  /**
+   * `prefixed` (default): heading ids start with the page name.
+   * `source`: `## Title {#id}` sets the id as written, other headings use the
+   * title alone, and any element's `id` can be linked to.
+   */
+  headingIds?: "prefixed" | "source";
+  /** Rewrite links to other Markdown files (`fleet.md#pools`) to their pages. Default: false. */
+  fileLinks?: boolean;
+  /** Read `!!! info "Title"` with an indented body as a callout. Default: false. */
+  callouts?: boolean;
+  /**
+   * Folder of the files named by `<!-- diagram: a.svg alt="…" -->` blocks, for
+   * example `shared/images`; it is published like `sharedImageDirs`. Unset
+   * (default) leaves the blocks as they are.
+   */
+  diagrams?: string;
 }
 
 // ── SEO / Open Graph schema (F2 / FR-2714) ────────────────────────
@@ -215,6 +278,21 @@ export interface VersionEntry {
   pdfTag?: string;
 }
 
+/** The primary color fields of `BrandingConfig`, for the dark theme. */
+export interface DarkBrandingColors {
+  /**
+   * Links and other accents. Text on a surface filled with it takes the dark
+   * page color instead of white.
+   */
+  primaryColor?: string;
+  /** Hover variant; also the color of inline code in the dark theme. */
+  primaryColorHover?: string;
+  /** Active/pressed variant; also the color of a hovered link. */
+  primaryColorActive?: string;
+  /** Soft tinted fill. */
+  primaryColorSoft?: string;
+}
+
 /**
  * Branding config (FR-2726 — production-quality docs site).
  *
@@ -258,6 +336,11 @@ export interface BrandingConfig {
    * the resolved primary so it reads on dark backgrounds.
    */
   primaryColorSoft?: string;
+  /**
+   * Brand colors for the dark theme. A field left out keeps its light theme
+   * value, except `primaryColorSoft`, which is derived from the primary color.
+   */
+  dark?: DarkBrandingColors;
   /** Path to light-theme logo SVG, relative to `projectRoot`. */
   logoLight?: string;
   /** Path to dark-theme logo SVG, relative to `projectRoot`. Falls back to `logoLight` when omitted. */
@@ -295,6 +378,7 @@ export interface CodeConfig {
 export interface ToolkitConfig extends DocConfig {
   agents?: AgentConfig;
   website?: WebsiteConfig;
+  markdown?: MarkdownConfig;
   /**
    * Optional minor-grained version list. When omitted, the build emits
    * the legacy single-version flat layout. See `versions.ts` for the
@@ -433,6 +517,7 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
     searchPlaceholder: "Search docs...",
     noResults: "No results found",
     home: "Home",
+    sections: "Sections",
     sidebarIntroduction: "Introduction",
     onThisPage: "On this page",
     tocToggle: "On this page",
@@ -469,6 +554,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "First time here? Start with the Quickstart chapter to set up your first session.",
     homeViewOnGitHub: "View source on GitHub",
     homePagesSuffix: "pages",
+    subpagesOf: "Pages under {title}",
+    opensInNewTab: "opens in a new tab",
   },
   ko: {
     previous: "이전",
@@ -478,6 +565,7 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
     searchPlaceholder: "문서 검색...",
     noResults: "검색 결과가 없습니다",
     home: "홈",
+    sections: "섹션",
     sidebarIntroduction: "소개",
     onThisPage: "이 페이지의 목차",
     tocToggle: "이 페이지의 목차",
@@ -510,6 +598,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "처음 방문하셨다면 빠른 시작 챕터에서 첫 세션을 만들어 보세요.",
     homeViewOnGitHub: "GitHub에서 소스 보기",
     homePagesSuffix: "개 페이지",
+    subpagesOf: "{title}의 하위 페이지",
+    opensInNewTab: "새 탭에서 열림",
   },
   ja: {
     previous: "前へ",
@@ -519,6 +609,7 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
     searchPlaceholder: "ドキュメント検索...",
     noResults: "結果が見つかりません",
     home: "ホーム",
+    sections: "セクション",
     sidebarIntroduction: "はじめに",
     onThisPage: "このページの目次",
     tocToggle: "このページの目次",
@@ -552,6 +643,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "はじめてご利用の方は、クイックスタートから読み始めてください。",
     homeViewOnGitHub: "ソースを GitHub で表示",
     homePagesSuffix: "ページ",
+    subpagesOf: "「{title}」の下位ページ",
+    opensInNewTab: "新しいタブで開く",
   },
   th: {
     previous: "ก่อนหน้า",
@@ -561,6 +654,7 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
     searchPlaceholder: "ค้นหาเอกสาร...",
     noResults: "ไม่พบผลลัพธ์",
     home: "หน้าแรก",
+    sections: "ส่วน",
     sidebarIntroduction: "บทนำ",
     onThisPage: "หัวข้อในหน้านี้",
     tocToggle: "หัวข้อในหน้านี้",
@@ -594,6 +688,8 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "หากเข้ามาครั้งแรก ขอแนะนำให้เริ่มจากบท เริ่มต้นอย่างรวดเร็ว เพื่อสร้างเซสชันแรกของคุณ",
     homeViewOnGitHub: "ดูซอร์สโค้ดบน GitHub",
     homePagesSuffix: "หน้า",
+    subpagesOf: "หน้าย่อยของ {title}",
+    opensInNewTab: "เปิดในแท็บใหม่",
   },
 };
 
@@ -649,6 +745,7 @@ export interface ResolvedDocConfig {
 
   agents?: AgentConfig;
   website?: WebsiteConfig;
+  markdown?: MarkdownConfig;
   /**
    * Raw `versions` from `docs-toolkit.config.yaml`. Left unnormalized
    * here so the website generator can apply F6's eligibility rules
@@ -691,6 +788,8 @@ export interface ResolvedBrandingConfig {
   primaryColorActive: string;
   /** Soft tinted fill (used for active sider items, hovered links, etc.). */
   primaryColorSoft: string;
+  /** Dark theme overrides; only the configured fields are set. */
+  dark?: DarkBrandingColors;
   /** Absolute path to light-theme logo SVG, or `null` when not configured. */
   logoLight: string | null;
   /** Absolute path to dark-theme logo SVG, or `null` when not configured. */
@@ -932,6 +1031,7 @@ export function resolveConfig(config: ToolkitConfig): ResolvedDocConfig {
 
     agents: config.agents,
     website: config.website,
+    markdown: config.markdown,
     versions: config.versions,
     legacyDocsUrl: resolveLegacyDocsUrl(config.legacyDocsUrl),
     og: config.og,
@@ -969,6 +1069,17 @@ export function resolveBranding(
   ): string =>
     value ? validateCssColor(value, `branding.${field}`) : fallback;
 
+  const dark: DarkBrandingColors = {};
+  for (const field of [
+    "primaryColor",
+    "primaryColorHover",
+    "primaryColorActive",
+    "primaryColorSoft",
+  ] as const) {
+    const value = raw?.dark?.[field];
+    if (value) dark[field] = validateCssColor(value, `branding.dark.${field}`);
+  }
+
   return {
     primaryColor: resolveColor(
       raw?.primaryColor,
@@ -990,6 +1101,7 @@ export function resolveBranding(
       "primaryColorSoft",
       DEFAULT_PRIMARY_COLOR_SOFT,
     ),
+    dark,
     logoLight,
     logoDark,
     subLabel,

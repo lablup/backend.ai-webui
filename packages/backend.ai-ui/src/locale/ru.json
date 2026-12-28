@@ -1317,6 +1317,11 @@
     "WARNING": "ПРЕДУПРЕЖДЕНИЕ",
     "YouAreAboutToCancelThisVersion": "Вы собираетесь отменить эту версию"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Не удалось обновить это содержимое.",
+    "ShowingPreviousContent": "Не удалось обновить часть содержимого. Показано предыдущее содержимое.",
+    "TryAgain": "Повторить"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Выберите группу ресурсов"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "Началась загрузка {{count}} элементов.",
     "ChangeFileExtension": "Изменить расширение файла",
     "ChangeFileExtensionDesc": "Изменение расширения файла может привести к тому, что файл станет непригодным для использования или неверно открытым. \nВы хотите продолжить?",
+    "CouldNotCheckPermission": "Не удалось проверить ваши права. Повторите попытку позже.",
     "CreateANewFile": "Создать новый файл",
     "CreateANewFolder": "Создать новую папку",
     "CreateFile": "Создать файл",

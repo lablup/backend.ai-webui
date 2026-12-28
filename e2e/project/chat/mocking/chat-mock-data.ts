@@ -363,7 +363,7 @@ export async function setupChatPage(
   options: ChatPageOptions = {},
 ): Promise<void> {
   await page.addInitScript(() => {
-    localStorage.removeItem('backendaiwebui.cache.chat_history');
+    indexedDB.deleteDatabase('backendaiwebui.chat_history');
   });
 
   await setupGraphQLMocks(page, {

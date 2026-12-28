@@ -8,7 +8,11 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
-import { processMarkdownFilesForWeb } from "./markdown-processor-web.js";
+import {
+  processMarkdownFilesForWeb,
+  reportLinkDiagnostics,
+} from "./markdown-processor-web.js";
+import { findMissingImages } from "./link-check.js";
 import type {
   AnchorRegistry,
   LinkDiagnostic,
@@ -16,7 +20,6 @@ import type {
 import {
   RESERVED_HOME_SLUG,
   resolveMarkdownPath,
-  slugFromNavPath,
 } from "./markdown-processor.js";
 import {
   buildWebPage,
@@ -25,7 +28,20 @@ import {
   buildLangRedirectStubPage,
   applyImageAttributes,
 } from "./website-builder.js";
-import { buildSearchIndex } from "./search-index-builder.js";
+import {
+  buildSearchIndex,
+  buildSectionSearchIndex,
+} from "./search-index-builder.js";
+import { imageFolder, sharedFolders } from "./site-syntax.js";
+import {
+  langRoot,
+  markdownRoot,
+  pageFile,
+  pageSlug,
+  pageUrl,
+  parseFileLink,
+  resolvePageUrls,
+} from "./page-address.js";
 import type {
   LanguagePeer,
   PageAssets,
@@ -33,6 +49,9 @@ import type {
   PageVersionContext,
   WebsiteMetadata,
 } from "./website-builder.js";
+import { hasSubpages, sectionTitleBySlug } from "./nav-sections.js";
+import { withResolvedAssistant } from "./assistant.js";
+import { isExternalLink } from "./site-links.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -55,7 +74,7 @@ import {
   type NavGroup,
   type NormalizedBookConfig,
 } from "./book-config.js";
-import type { ResolvedDocConfig } from "./config.js";
+import type { FooterConfig, ResolvedDocConfig } from "./config.js";
 import { writeHashedAsset, type AssetManifest } from "./asset-hasher.js";
 import { readImageDimensions } from "./image-meta.js";
 import { assertNoLfsPointers } from "./lfs-pointer.js";
@@ -83,8 +102,9 @@ import {
 export interface GenerateWebsiteOptions {
   lang: string;
   /**
-   * When true (the default for production `build:web`), broken links and
-   * missing-image diagnostics cause the build to exit with a non-zero
+   * When true (the default for production `build:web`), broken links, links
+   * to `.md` files, missing images and pages with the same address cause the
+   * build to exit with a non-zero
    * status. When false, diagnostics are still printed but the build
    * succeeds — used by preview / dev paths to preserve the legacy
    * warning-only behavior.
@@ -114,6 +134,19 @@ export interface GenerateWebsiteOptions {
   standalone?: { label: string };
 }
 
+/** The footer with only the links that stay inside the site. */
+function withoutExternalLinks(
+  footer: FooterConfig | undefined,
+): FooterConfig | undefined {
+  if (!Array.isArray(footer?.groups)) return footer;
+  return {
+    groups: footer.groups.map((group) => ({
+      ...group,
+      links: (group.links ?? []).filter((entry) => !isExternalLink(entry.link)),
+    })),
+  };
+}
+
 /**
  * The config a standalone build renders with: everything that links to
  * another version, the public site or GitHub is dropped.
@@ -133,6 +166,8 @@ export function toStandaloneConfig(
       editBaseUrl: undefined,
       repoUrl: undefined,
       releaseNotesUrl: undefined,
+      assistant: undefined,
+      footer: withoutExternalLinks(config.website?.footer),
     },
   };
 }
@@ -284,6 +319,8 @@ export async function generateWebsite(
   options?: Partial<GenerateWebsiteOptions>,
 ): Promise<GenerateWebsiteResult> {
   const standalone = options?.standalone;
+  // Checked for a standalone build too, although that one has no panel.
+  config = withResolvedAssistant(config);
   if (standalone) config = toStandaloneConfig(config);
   // Single-line `title` is used for `<title>`, sidebar headers, and console
   // output. `book.config.yaml`'s `title: |` block scalar is collapsed at
@@ -340,7 +377,7 @@ export async function generateWebsite(
   console.log(`Version: ${version}`);
   console.log(`Languages: ${languages.join(", ")}`);
   console.log(
-    `Strict: ${strict ? "on (broken links fail the build)" : "off (warnings only)"}`,
+    `Strict: ${strict ? "on (broken links, missing images and duplicate pages fail the build)" : "off (warnings only)"}`,
   );
   if (optimizeImages) {
     console.log(
@@ -379,6 +416,7 @@ export async function generateWebsite(
     primaryColorHover: config.branding.primaryColorHover,
     primaryColorActive: config.branding.primaryColorActive,
     primaryColorSoft: config.branding.primaryColorSoft,
+    dark: config.branding.dark,
   });
   // Offline readers get the font stack's local fallbacks instead.
   const cssContent = standalone
@@ -572,7 +610,14 @@ export async function generateWebsite(
   // Track every (version, lang, slug) row this build emits. F2 (sitemap +
   // canonical) reads this list to enumerate URLs.
   const pageRegistry = new VersionPageRegistry();
+  const pageUrls = resolvePageUrls(config);
   const versionsBuilt: Version[] = [];
+  const searchUnit = config.website?.searchUnit ?? "page";
+  if (searchUnit !== "page" && searchUnit !== "section") {
+    throw new Error(
+      `website.searchUnit must be "page" or "section", got ${JSON.stringify(searchUnit)}`,
+    );
+  }
 
   // Per-page asset manifest is identical for every page in every layout.
   // `versionBanner` is only present in versioned mode (asset is only
@@ -703,7 +748,7 @@ export async function generateWebsite(
             } catch {
               continue;
             }
-            pageRegistry.declareSlug(v.label, slugFromNavPath(item.path));
+            pageRegistry.declareSlug(v.label, pageSlug(item.path, pageUrls));
           }
         }
       }
@@ -767,6 +812,7 @@ export async function generateWebsite(
           versionLabel: v.label,
           loadedVersions,
           pageAssets,
+          assetsDir,
           assetManifest,
           allDiagnostics,
           imageStats,
@@ -804,6 +850,7 @@ export async function generateWebsite(
         versionLabel: null,
         loadedVersions,
         pageAssets,
+        assetsDir,
         assetManifest,
         allDiagnostics,
         imageStats,
@@ -874,16 +921,14 @@ export async function generateWebsite(
     if (summary) console.log(summary);
   }
 
-  // Strict-mode gate: any broken-link / ambiguous-link diagnostic fails the build.
-  const broken = allDiagnostics.filter(
-    (d) => d.type === "broken-link" || d.type === "ambiguous-link",
-  );
+  // Strict-mode gate: every diagnostic but a duplicate anchor fails the build.
+  const broken = allDiagnostics.filter((d) => d.type !== "duplicate-anchor");
   if (strict && broken.length > 0) {
     console.error("");
     console.error(
-      `Strict mode: build failed — ${broken.length} broken / ambiguous link diagnostic(s).`,
+      `Strict mode: build failed — ${broken.length} link / image problem(s) or duplicate page(s), listed above.`,
     );
-    console.error("Re-run without --strict to allow warnings to pass.");
+    console.error("Re-run with --no-strict to only warn about them.");
     process.exit(1);
   }
 
@@ -931,6 +976,7 @@ export async function generateWebsite(
       languages: peerLangsForRedirect,
       fallback: redirectLanguages.includes("en") ? "en" : redirectLanguages[0],
       latestVersion: loadedVersions.latest?.label,
+      pageUrls,
       seo: redirectSeoFor(""),
       ...(standalone ? { anyMountPoint: true } : {}),
     });
@@ -996,7 +1042,7 @@ export async function generateWebsite(
           lang: stubLang,
           // canonicalPathFor owns the versioned layout; the stub sits
           // one level below the site root, hence the single `../`.
-          target: `../${canonicalPathFor(loadedVersions, stubLang, "index")}`,
+          target: `../${canonicalPathFor(loadedVersions, stubLang, "index", pageUrls)}`,
           seo: redirectSeoFor(`${stubLang}/`),
         }),
         "utf-8",
@@ -1031,6 +1077,7 @@ export async function generateWebsite(
           : redirectLanguages[0],
         latestVersion: loadedVersions.latest.label,
         basePath: "latest",
+        pageUrls,
         seo: redirectSeoFor("latest/"),
       }),
       "utf-8",
@@ -1044,7 +1091,7 @@ export async function generateWebsite(
           title,
           lang: stubLang,
           // Two levels below the site root (latest/<lang>/), hence ../../.
-          target: `../../${canonicalPathFor(loadedVersions, stubLang, "index")}`,
+          target: `../../${canonicalPathFor(loadedVersions, stubLang, "index", pageUrls)}`,
           seo: redirectSeoFor(`latest/${stubLang}/`),
         }),
         "utf-8",
@@ -1087,6 +1134,19 @@ interface SeoBaseContext {
   ogImageRelUrl: string | undefined;
 }
 
+/** Written by the first page that uses it, so other sites get no file. */
+function optionalAsset(
+  assetsDir: string,
+  manifest: AssetManifest,
+  name: string,
+): string {
+  const template = new URL(`../templates/assets/${name}`, import.meta.url);
+  return (
+    manifest[name] ??
+    writeHashedAsset(assetsDir, name, fs.readFileSync(template), manifest)
+  );
+}
+
 async function buildLanguage(args: {
   lang: string;
   version: string;
@@ -1098,6 +1158,7 @@ async function buildLanguage(args: {
   versionLabel: string | null;
   loadedVersions: LoadedVersions;
   pageAssets: PageAssets;
+  assetsDir: string;
   assetManifest: AssetManifest;
   allDiagnostics: LinkDiagnostic[];
   imageStats: { total: number; withDims: number };
@@ -1119,7 +1180,6 @@ async function buildLanguage(args: {
     rootDepth,
     versionLabel,
     loadedVersions,
-    pageAssets,
     allDiagnostics,
     imageStats,
     pageRegistry,
@@ -1140,6 +1200,8 @@ async function buildLanguage(args: {
     console.warn(`${labelPrefix} No navigation found, skipping`);
     return;
   }
+
+  const pageUrls = resolvePageUrls(config);
 
   // Create language output directory
   const langDir = path.join(outRoot, lang);
@@ -1190,6 +1252,25 @@ async function buildLanguage(args: {
   // resolution is O(1). Empty-string category (anonymous group) means
   // the breadcrumb omits the middle segment for that page.
   const navGroups: NavGroup[] = bookConfig.navigationGroups[lang] ?? [];
+  const asset = (name: string): string =>
+    optionalAsset(args.assetsDir, args.assetManifest, name);
+  const isTree = hasSubpages(navGroups);
+  const hasAssistant = config.website?.assistant?.endpoint !== undefined;
+  const pageAssets: PageAssets = {
+    ...args.pageAssets,
+    ...(navGroups.some(
+      (group) => group.section !== undefined || group.indexPath,
+    ) && { sections: asset("sections.css") }),
+    extraStyles: [
+      ...(isTree ? [asset("nav-tree.css")] : []),
+      ...(config.website?.footer ? [asset("site-footer.css")] : []),
+      ...(hasAssistant ? [asset("assistant.css")] : []),
+    ],
+    extraScripts: [
+      ...(isTree ? [asset("nav-tree.js")] : []),
+      ...(hasAssistant ? [asset("assistant.js")] : []),
+    ],
+  };
   const categoryByPath = new Map<string, string>();
   for (const group of navGroups) {
     for (const item of group.items) {
@@ -1211,7 +1292,7 @@ async function buildLanguage(args: {
     const peerNav = bookConfig.navigation[peerLang] ?? [];
     const map = new Map<string, string>();
     for (const entry of peerNav) {
-      map.set(entry.path, slugFromNavPath(entry.path));
+      map.set(entry.path, pageSlug(entry.path, pageUrls));
     }
     slugByPathPerLang[peerLang] = map;
   }
@@ -1248,6 +1329,9 @@ async function buildLanguage(args: {
     lang,
     labelPrefix,
   );
+  for (const folder of sharedFolders(config)) {
+    chapterImageDirs.push(...sharedImageDirs(config.srcDir, lang, folder));
+  }
   for (const { srcDir: chapterImagesDir, urlPrefix } of chapterImageDirs) {
     const chapterDims = collectImageDimensions(chapterImagesDir, urlPrefix);
     for (const [k, v] of chapterDims) imageDims.set(k, v);
@@ -1268,11 +1352,12 @@ async function buildLanguage(args: {
   // HTML would target the same file — only the last writer would
   // win, silently. Fail the build with an actionable error instead
   // of producing a broken site.
-  const collidingSlug = chapters.find((c) => c.slug === RESERVED_HOME_SLUG);
-  if (collidingSlug) {
+  // With folder addresses the root `index.md` is meant to be the home page.
+  const homeChapter = chapters.find((c) => c.slug === RESERVED_HOME_SLUG);
+  if (homeChapter && pageUrls === "filename") {
     throw new Error(
       `Chapter slug "${RESERVED_HOME_SLUG}" is reserved for the home page. ` +
-        `The chapter titled "${collidingSlug.title}" sanitizes to that ` +
+        `The chapter titled "${homeChapter.title}" sanitizes to that ` +
         `slug — rename the source file or move it under a sub-folder ` +
         `(e.g. "overview/index.md") in book.config.yaml.`,
     );
@@ -1298,8 +1383,8 @@ async function buildLanguage(args: {
       slug,
       path:
         versionLabel !== null
-          ? `${versionLabel}/${lang}/${slug}.html`
-          : `${lang}/${slug}.html`,
+          ? `${versionLabel}/${lang}/${pageUrl(slug, pageUrls)}`
+          : `${lang}/${pageUrl(slug, pageUrls)}`,
       isLatest:
         versionLabel === null
           ? true
@@ -1316,6 +1401,8 @@ async function buildLanguage(args: {
   // Empty when --optimize-images is off; the rewrite is a no-op in that case.
   const variantAvailability = new Map<string, ImageVariantInfo>();
   let totalImagesCopied = 0;
+  // Paths relative to the language root.
+  const copiedImages = new Set<string>();
 
   // Helper that copies a single `images/` directory to its mirror under
   // `langDir`, optionally optimizing PNGs inline. The `urlPrefix` parameter
@@ -1335,6 +1422,7 @@ async function buildLanguage(args: {
       const srcPath = path.join(srcDirAbs, file);
       if (!fs.statSync(srcPath).isFile()) continue;
       fs.copyFileSync(srcPath, path.join(destDirAbs, file));
+      copiedImages.add(path.posix.normalize(`${urlPrefix}${file}`));
       count++;
 
       if (optimizeImages && /\.png$/i.test(file)) {
@@ -1382,12 +1470,12 @@ async function buildLanguage(args: {
   // by the time we get here `navDir` is guaranteed to stay inside
   // `<srcDir>/<lang>/...`.
   for (const {
-    navDir,
+    outDir: chapterImagesOut,
     srcDir: srcChapterImagesDir,
     urlPrefix,
   } of chapterImageDirs) {
     if (!fs.existsSync(srcChapterImagesDir)) continue;
-    const destChapterImagesDir = path.join(langDir, navDir, "images");
+    const destChapterImagesDir = path.join(langDir, chapterImagesOut);
     totalImagesCopied += await copyImagesDir(
       srcChapterImagesDir,
       destChapterImagesDir,
@@ -1399,13 +1487,29 @@ async function buildLanguage(args: {
     console.log(`${labelPrefix} Copied ${totalImagesCopied} images`);
   }
 
+  // `../<other language>/images/…` works on the site too. That language may not
+  // be built yet, so look in the source folders its build copies.
+  const peerImageDirs = new Set(
+    availableLanguages.flatMap((l) => [
+      `../${l}/images`,
+      ...(bookConfig.navigation[l] ?? []).map((n) =>
+        path.posix.join("..", l, path.posix.dirname(n.path), "images"),
+      ),
+    ]),
+  );
+  const isServedImage = (relPath: string): boolean =>
+    copiedImages.has(relPath) ||
+    (peerImageDirs.has(path.posix.dirname(relPath)) &&
+      fs.existsSync(path.join(config.srcDir, lang, relPath)));
+  const imageDiagnostics: LinkDiagnostic[] = [];
+
   // Generate individual HTML pages
   console.log(`${labelPrefix} Generating ${chapters.length} pages...`);
   const publishedTitleBySlug = new Map<string, string>();
   let crossPageMarkdownLinks = 0;
   for (let i = 0; i < chapters.length; i++) {
     const navEntry = navigation.find(
-      (n) => slugFromNavPath(n.path) === chapters[i].slug,
+      (n) => pageSlug(n.path, pageUrls) === chapters[i].slug,
     );
     if (!navEntry) {
       console.warn(
@@ -1431,12 +1535,13 @@ async function buildLanguage(args: {
     // non-latest versions point at the latest version's same slug.
     const pagePath =
       versionLabel !== null
-        ? `${versionLabel}/${lang}/${chapters[i].slug}.html`
-        : `${lang}/${chapters[i].slug}.html`;
+        ? `${versionLabel}/${lang}/${pageUrl(chapters[i].slug, pageUrls)}`
+        : `${lang}/${pageUrl(chapters[i].slug, pageUrls)}`;
     const canonicalPath = canonicalPathFor(
       loadedVersions,
       lang,
       chapters[i].slug,
+      pageUrls,
     );
     const seo: PageSeoContext = {
       baseUrl: seoBase.baseUrl,
@@ -1455,6 +1560,8 @@ async function buildLanguage(args: {
     // (e.g. a page only translated into a subset of languages) are still
     // listed in the switcher but link to that language's index page so
     // users always have an escape hatch.
+    const toLangRoot = langRoot(chapters[i].slug, pageUrls);
+    const toPeers = toLangRoot === "./" ? "../" : `${toLangRoot}../`;
     const peers: LanguagePeer[] = availableLanguages.map((peerLang) => {
       const peerSlug = navEntry
         ? slugByPathPerLang[peerLang]?.get(navEntry.path)
@@ -1464,14 +1571,14 @@ async function buildLanguage(args: {
         return {
           lang: peerLang,
           label: langLabelPeer,
-          href: `../${peerLang}/${peerSlug}.html`,
+          href: `${toPeers}${peerLang}/${pageUrl(peerSlug, pageUrls)}`,
           available: true,
         };
       }
       return {
         lang: peerLang,
         label: langLabelPeer,
-        href: `../${peerLang}/index.html`,
+        href: `${toPeers}${peerLang}/${pageUrl(RESERVED_HOME_SLUG, pageUrls)}`,
         available: false,
       };
     });
@@ -1490,26 +1597,38 @@ async function buildLanguage(args: {
           config.srcDir,
           config.pathFallbacks ?? {},
         );
+        const sourceFile = path
+          .relative(path.join(config.srcDir, lang), sourcePath)
+          .split(path.sep)
+          .join("/");
         const published = rewriteMarkdownForPublish(
           fs.readFileSync(sourcePath, "utf-8"),
           {
-            sourcePath: path
-              .relative(path.join(config.srcDir, lang), sourcePath)
-              .split(path.sep)
-              .join("/"),
+            sourcePath: sourceFile,
             version,
-            resolveAnchorPage: anchorRegistry
-              ? anchorPageResolver(anchorRegistry, chapters[i].slug)
-              : () => undefined,
+            // With ids as written, `#id` means the page itself.
+            resolveAnchorPage:
+              anchorRegistry && config.markdown?.headingIds !== "source"
+                ? anchorPageResolver(anchorRegistry, chapters[i].slug)
+                : () => undefined,
+            rootPrefix: markdownRoot(chapters[i].slug),
+            callouts: config.markdown?.callouts,
+            sharedFolders: sharedFolders(config),
+            diagramFolder:
+              config.markdown?.diagrams &&
+              imageFolder("markdown.diagrams", config.markdown.diagrams),
+            resolveFileLink:
+              config.markdown?.fileLinks && anchorRegistry
+                ? (href) =>
+                    parseFileLink(href, sourceFile, anchorRegistry!.slugByPath)
+                : undefined,
           },
         );
-        fs.writeFileSync(
-          path.join(langDir, `${chapters[i].slug}.md`),
-          published.markdown,
-          "utf-8",
-        );
+        const markdownPath = path.join(langDir, `${chapters[i].slug}.md`);
+        fs.mkdirSync(path.dirname(markdownPath), { recursive: true });
+        fs.writeFileSync(markdownPath, published.markdown, "utf-8");
         crossPageMarkdownLinks += published.crossPageLinks;
-        markdownHref = `./${chapters[i].slug}.md`;
+        markdownHref = `${toLangRoot}${chapters[i].slug}.md`;
         publishedTitleBySlug.set(chapters[i].slug, chapters[i].title);
       } catch {
         console.warn(
@@ -1532,8 +1651,23 @@ async function buildLanguage(args: {
       category,
       versionContext,
       seo,
-      llmsLinks: { markdown: markdownHref, llmsTxt: "./llms.txt" },
+      llmsLinks: {
+        markdown: markdownHref,
+        llmsTxt: `${toLangRoot}llms.txt`,
+      },
     });
+
+    for (const url of findMissingImages(
+      rewriteImagePathsForStaticSite(chapters[i].htmlContent),
+      isServedImage,
+    )) {
+      imageDiagnostics.push({
+        type: "missing-image",
+        anchorId: url,
+        sourceFile: navEntry?.path ?? chapters[i].slug,
+        message: `Missing image: ${url}`,
+      });
+    }
 
     // Fix image paths for static site (./images/foo.png).
     pageHtml = rewriteImagePathsForStaticSite(pageHtml);
@@ -1548,14 +1682,28 @@ async function buildLanguage(args: {
       pageHtml = rewriteImageTagsToPicture(pageHtml, variantAvailability);
     }
 
+    // The lookups above use `./images/x.png`, seen from the language folder.
+    if (toLangRoot !== "./") {
+      pageHtml = pageHtml.replace(/<(?:img|source|a)\s[^>]*>/gi, (tag) =>
+        tag.replace(
+          /\b(src|srcset|href)="\.\/([^"]+\.(?:png|jpe?g|gif|svg|webp|avif))"/gi,
+          (_match, attr, imgPath) => `${attr}="${toLangRoot}${imgPath}"`,
+        ),
+      );
+    }
+
     // Track image-attribute coverage for the post-build report.
     const imgStatsForPage = countImageAttrs(pageHtml);
     imageStats.total += imgStatsForPage.total;
     imageStats.withDims += imgStatsForPage.withDims;
 
-    const outputPath = path.join(langDir, `${chapters[i].slug}.html`);
+    const outputPath = path.join(langDir, pageFile(chapters[i].slug, pageUrls));
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(outputPath, pageHtml, "utf-8");
   }
+
+  reportLinkDiagnostics(imageDiagnostics);
+  allDiagnostics.push(...imageDiagnostics);
 
   // Generate index.html. FR-2737 replaces the legacy meta-refresh
   // redirect with a real Home page — production-quality intro to
@@ -1564,8 +1712,10 @@ async function buildLanguage(args: {
   // empty-navigation case (a language declared in book.config.yaml
   // with no chapters yet) so partial translations still produce a
   // visible page rather than crashing the build.
-  let indexHtml: string;
-  if (chapters.length === 0) {
+  let indexHtml: string | undefined;
+  if (homeChapter) {
+    // Written above, as one of the pages.
+  } else if (chapters.length === 0) {
     indexHtml = `<!DOCTYPE html>
 <html lang="${lang}">
 <head><meta charset="utf-8" /><title>${title}</title></head>
@@ -1579,7 +1729,7 @@ async function buildLanguage(args: {
     const homePeers: LanguagePeer[] = availableLanguages.map((peerLang) => ({
       lang: peerLang,
       label: config.languageLabels[peerLang] ?? peerLang,
-      href: `../${peerLang}/index.html`,
+      href: `../${peerLang}/${pageUrl(RESERVED_HOME_SLUG, pageUrls)}`,
       available: true,
     }));
     // Version context for the home page. Reuses the per-page builder
@@ -1598,10 +1748,10 @@ async function buildLanguage(args: {
     // versioned mode so the OG / canonical URLs are accurate.
     const homePagePath =
       versionLabel !== null
-        ? `${versionLabel}/${lang}/index.html`
-        : `${lang}/index.html`;
+        ? `${versionLabel}/${lang}/${pageUrl(RESERVED_HOME_SLUG, pageUrls)}`
+        : `${lang}/${pageUrl(RESERVED_HOME_SLUG, pageUrls)}`;
     const homeCanonicalPath = loadedVersions.latest
-      ? `${loadedVersions.latest.label}/${lang}/index.html`
+      ? canonicalPathFor(loadedVersions, lang, RESERVED_HOME_SLUG, pageUrls)
       : homePagePath;
     const homeSeo: PageSeoContext = {
       baseUrl: seoBase.baseUrl,
@@ -1632,7 +1782,9 @@ async function buildLanguage(args: {
       indexHtml = rewriteImageTagsToPicture(indexHtml, variantAvailability);
     }
   }
-  fs.writeFileSync(path.join(langDir, "index.html"), indexHtml, "utf-8");
+  if (indexHtml !== undefined) {
+    fs.writeFileSync(path.join(langDir, "index.html"), indexHtml, "utf-8");
+  }
 
   if (chapters.length > 0) {
     const llmsTxt = buildLlmsTxt({
@@ -1641,7 +1793,7 @@ async function buildLanguage(args: {
       sections: llmsSectionsFromNav(
         navGroups,
         publishedTitleBySlug,
-        slugFromNavPath,
+        (navPath) => pageSlug(navPath, pageUrls),
         title,
       ),
     });
@@ -1653,7 +1805,11 @@ async function buildLanguage(args: {
 
   // Build search index — partitioned per (version × lang) so search
   // results never leak across versions.
-  const searchIndex = buildSearchIndex(chapters, lang);
+  const bySection = config.website?.searchUnit === "section";
+  const sectionBySlug = sectionTitleBySlug(navGroups, pageUrls);
+  const searchIndex = bySection
+    ? buildSectionSearchIndex(chapters, lang, pageUrls, sectionBySlug)
+    : buildSearchIndex(chapters, lang, pageUrls, sectionBySlug);
   const searchIndexJson = JSON.stringify(searchIndex);
   fs.writeFileSync(
     path.join(langDir, "search-index.json"),
@@ -1662,7 +1818,9 @@ async function buildLanguage(args: {
   );
   const indexSizeKb = (Buffer.byteLength(searchIndexJson) / 1024).toFixed(0);
   console.log(
-    `${labelPrefix} Search index: ${Object.keys(searchIndex.index).length} terms (${indexSizeKb} KB)`,
+    "sections" in searchIndex
+      ? `${labelPrefix} Search index: ${searchIndex.sections.length} sections (${indexSizeKb} KB)`
+      : `${labelPrefix} Search index: ${Object.keys(searchIndex.index).length} terms (${indexSizeKb} KB)`,
   );
 
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
@@ -1752,8 +1910,8 @@ function buildPageVersionContext(args: {
  * disagree about which chapters have nested images.
  */
 interface ChapterImageDir {
-  /** Chapter directory relative to `<srcDir>/<lang>` (e.g. `rbac_management`). */
-  navDir: string;
+  /** Folder below the language's output (e.g. `rbac_management/images`). */
+  outDir: string;
   /** Absolute path to that chapter's `images/` folder. */
   srcDir: string;
   /**
@@ -1820,13 +1978,44 @@ function collectChapterImageDirs(
     }
 
     result.push({
-      navDir,
+      outDir: path.join(navDir, "images"),
       srcDir: path.join(resolvedSrc, "images"),
       urlPrefix: `./${navDir.split(path.sep).join("/")}/images/`,
     });
   }
 
   return result;
+}
+
+/** A shared image folder with its subfolders, then the language's own files over it. */
+function sharedImageDirs(
+  srcDir: string,
+  lang: string,
+  folder: string,
+): ChapterImageDir[] {
+  const roots = [
+    path.join(srcDir, folder),
+    path.join(srcDir, lang, folder),
+  ].filter((root) => fs.existsSync(root));
+  if (roots.length === 0) {
+    console.warn(`No shared image folder ${folder} for ${lang}`);
+  }
+  return roots.flatMap((root) => {
+    const subfolders = fs
+      .readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) =>
+        path.relative(root, path.join(entry.parentPath, entry.name)),
+      );
+    return ["", ...subfolders].map((sub) => {
+      const outDir = path.join(folder, sub);
+      return {
+        outDir,
+        srcDir: path.join(root, sub),
+        urlPrefix: `./${outDir.split(path.sep).join("/")}/`,
+      };
+    });
+  });
 }
 
 /**

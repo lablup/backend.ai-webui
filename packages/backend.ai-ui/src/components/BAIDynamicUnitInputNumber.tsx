@@ -14,7 +14,9 @@
  switches the unit when a unit letter is typed. `handleBlur` clamps an
  out-of-range entry, which `NumberInput` would otherwise reject outright.
 */
+import { FormItemInputContext } from '../form-engine';
 import { convertToBinaryUnit, parseValueWithUnit, SizeUnit } from '../helper';
+import { resolveAccessibleLabel } from '../helper/astryxLabel';
 import { useControllableValue, usePrevious } from '../hooks';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import BAINumberInput, { type BAINumberInputProps } from './BAINumberInput';
@@ -68,7 +70,10 @@ export interface BAIDynamicUnitInputNumberProps extends Omit<
   placeholder?: string;
   /** antd's `SizeType`, kept for the call sites that already pass it. */
   size?: 'small' | 'middle' | 'large';
-  /** Accessible name. Hidden when absent (the field usually sits under one). */
+  /**
+   * Accessible name; falls back to `aria-label`, the enclosing Form.Item's
+   * label, then `placeholder`. Hidden when absent.
+   */
   label?: string;
   isLabelHidden?: boolean;
   /** Width of the input group, as `NumberInput`'s `width` takes it. */
@@ -93,6 +98,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   placeholder,
   size,
   label,
+  'aria-label': ariaLabel,
   isLabelHidden,
   width,
   style,
@@ -100,6 +106,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   ...restProps
 }) => {
   const { t } = useBAIi18n();
+  const formItem = React.useContext(FormItemInputContext);
   const [value, setValue] = useControllableValue<string | null | undefined>(
     restProps,
     {
@@ -243,51 +250,63 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     }
   };
 
-  const accessibleLabel = label ?? placeholder ?? t('general.Select');
+  const accessibleLabel =
+    resolveAccessibleLabel(label, ariaLabel, formItem.label, placeholder) ||
+    t('general.Select');
+  const isGroupLabelHidden = isLabelHidden ?? label === undefined;
 
   return (
     <InputGroup
       className={className}
-      label={accessibleLabel}
-      isLabelHidden={isLabelHidden ?? label === undefined}
+      // Astryx prefixes each control's name with the group's label, which would
+      // read "Memory Memory": a hidden label goes on the controls instead.
+      label={isGroupLabelHidden ? '' : accessibleLabel}
+      aria-label={isGroupLabelHidden ? accessibleLabel : undefined}
+      isLabelHidden={isGroupLabelHidden}
       isDisabled={disabled}
       size={size ? ASTRYX_SIZE[size] : undefined}
       style={width === undefined ? style : { ...style, width }}
     >
       {addonPrefix ? <InputGroupText>{addonPrefix}</InputGroupText> : null}
-      <BAINumberInput
-        {..._.omit(restProps, ['value', 'onChange', 'defaultValue'])}
-        aria-label={accessibleLabel}
-        value={numValue}
-        onChange={(next: number | null) =>
-          setValue(_.isNil(next) ? undefined : `${next}${unit}`)
-        }
-        onBlur={handleBlur}
-        onKeyDown={handleKeyDown}
-        // TODO: when min and max carry different units they should be
-        // converted first — carried over from the antd implementation.
-        max={
-          maxUnit === unit
-            ? maxNumValue
-            : convertToBinaryUnit(max, unit as SizeUnit)?.number
-        }
-        min={
-          minUnit === unit
-            ? minNumValue
-            : convertToBinaryUnit(min, unit as SizeUnit)?.number
-        }
-        hasClear={hasClear ?? false}
-        placeholder={placeholder}
-        disabled={disabled}
-        width="100%"
-      />
+      <FormItemInputContext.Provider value={{ ...formItem, label: undefined }}>
+        <BAINumberInput
+          {..._.omit(restProps, ['value', 'onChange', 'defaultValue'])}
+          aria-label={isGroupLabelHidden ? accessibleLabel : ''}
+          value={numValue}
+          onChange={(next: number | null) =>
+            setValue(_.isNil(next) ? undefined : `${next}${unit}`)
+          }
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          // TODO: when min and max carry different units they should be
+          // converted first — carried over from the antd implementation.
+          max={
+            maxUnit === unit
+              ? maxNumValue
+              : convertToBinaryUnit(max, unit as SizeUnit)?.number
+          }
+          min={
+            minUnit === unit
+              ? minNumValue
+              : convertToBinaryUnit(min, unit as SizeUnit)?.number
+          }
+          hasClear={hasClear ?? false}
+          placeholder={placeholder}
+          disabled={disabled}
+          width="100%"
+        />
+      </FormItemInputContext.Provider>
       <NumberStepper onStep={handleStep} isDisabled={disabled} />
       {/* A single available unit is a static label, not a choice — antd faked
           that with `suffixIcon={null} open={false}` on a Select. */}
       {units.length > 1 ? (
         <BAISelect
           showSearch={false}
-          aria-label={t('general.Unit')}
+          aria-label={
+            isGroupLabelHidden
+              ? `${accessibleLabel} ${t('general.Unit')}`
+              : t('general.Unit')
+          }
           value={unit}
           options={units.map((u) => ({
             value: u,
