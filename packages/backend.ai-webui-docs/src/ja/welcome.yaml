@@ -35,7 +35,7 @@ sections:
       - { icon: folder, title: ストレージフォルダ, description: セッションが終わっても残るファイルをアップロード、編集、共有します。, action: ストレージフォルダについて, link: vfolder/vfolder.md }
       - { icon: server, title: デプロイ, description: 他のプログラムから呼び出せるアドレスでモデルを提供します。, action: デプロイについて, link: deployment/deployment.md }
       - { icon: chat, title: チャット, description: デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。, action: チャットについて, link: chat/chat.md }
-      - { icon: box, title: マイ環境, description: 自分のセッションから作ったイメージを管理します。, action: マイ環境について, link: my_environments/my_environments.md }
+      - { icon: box, title: 利用環境, description: 自分のセッションから作ったイメージを管理します。, action: 利用環境について, link: my_environments/my_environments.md }
       - { icon: chart, title: ダッシュボード, description: 使用中のリソースと最近のセッションを一か所で確認します。, action: ダッシュボードについて, link: dashboard/dashboard.md }
   - type: goals
     title: やりたいことから探す
