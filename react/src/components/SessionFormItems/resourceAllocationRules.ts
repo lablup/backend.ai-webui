@@ -259,17 +259,30 @@ export const acceleratorTypeErrorTarget = (
     : undefined;
 };
 
-/** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
+/**
+ * What selecting `preset` writes: its slots the group has, in `g`, plus the
+ * shmem rule. Until the group's slots load, every slot the preset requests;
+ * writing none would leave 0/0, which reads `custom` once they do.
+ */
 const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
-  const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
+  const slots: Partial<ResourcePreset['resource_slots']> = ctx.slotsInRG
+    ? _.pick(preset.resource_slots, ctx.slotsInRG)
+    : preset.resource_slots;
   const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
     NON_ACCELERATOR_SLOTS,
   );
-  const acceleratorType = _.find(
-    ctx.acceleratorSlotsInRG,
-    (name) => acceleratorSlots[name] !== undefined,
-  );
+  const acceleratorType = ctx.slotsInRG
+    ? _.find(
+        ctx.acceleratorSlotsInRG,
+        (name) => acceleratorSlots[name] !== undefined,
+      )
+    : (_.findKey(acceleratorSlots, (value) => Number(value) > 0) ??
+      // A unified type tags the session even with no amount.
+      _.find(
+        _.keys(acceleratorSlots),
+        (name) => !isUnifiedAcceleratorSlot(name),
+      ));
   const mem = convertToBinaryUnit(slots.mem || 0, 'g', 2)?.value;
   const hasPresetShmem =
     !!preset.shared_memory && Number(preset.shared_memory) > 0;
@@ -528,7 +541,13 @@ const deriveAllocationPreset = (
   }
   const preset = _.find(ctx.presets, (preset) => preset.id === label);
   if (!preset) return label;
-  return matchesPreset(resource, preset, ctx) === false ? 'custom' : label;
+  if (matchesPreset(resource, preset, ctx) !== false) return label;
+  // A pick made while the slots loaded may hold another of the preset's slots.
+  const earlyPick = getPresetResourceFields(preset, {
+    ...ctx,
+    slotsInRG: undefined,
+  }).resource;
+  return matchesFields(resource, _.omit(earlyPick, 'shmem')) ? label : 'custom';
 };
 
 const diff = (values: ResourceValues, draft: Draft): RulePatch => {

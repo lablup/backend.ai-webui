@@ -439,6 +439,172 @@ describe('applyRule — user events', () => {
     });
   });
 
+  it('a preset picked before the slots load writes its values and keeps its label once they do', () => {
+    const slotsLoading = { slotsInRG: undefined, acceleratorSlotsInRG: [] };
+    for (const mode of ['free', 'preset-only'] as const) {
+      for (const [id, expected] of [
+        ['p-gpu', onGpuPreset().resource],
+        ['p-cpu', { cpu: 2, mem: '4g', shmem: '1g', accelerator: 0 }],
+      ] as const) {
+        const values = makeValues({
+          resource: { cpu: 0, mem: '0g', shmem: '0g', accelerator: 0 },
+          allocationPreset: id,
+        });
+        const picked = written(
+          values,
+          applyRule(
+            values,
+            { type: 'user.selectPreset', id },
+            makeCtx({ mode, image: cpuImage, ...slotsLoading }),
+          ),
+        );
+        expect(picked.resource).toEqual(expected);
+        const settled = written(
+          picked,
+          applyRule(picked, dataChanged, makeCtx({ mode, image: cpuImage })),
+        );
+        expect(settled.allocationPreset).toBe(id);
+        expect(settled.resource).toMatchObject({ ...expected });
+      }
+    }
+  });
+
+  it('a preset picked before the slots load keeps its label and its accelerator amount', () => {
+    const cases: Array<[Record<string, string>, string[], number | undefined]> =
+      [
+        [{ 'cuda.device': '0' }, ['cuda.shares', 'cuda.device'], 0],
+        [{ 'cuda.device': '0' }, ['cuda.shares'], 0],
+        [
+          { 'cuda.device': '0', 'cuda.shares': '0' },
+          ['cuda.shares', 'cuda.device'],
+          0,
+        ],
+        [
+          { 'cuda.shares': '0', 'cuda.device': '2' },
+          ['cuda.shares', 'cuda.device'],
+          2,
+        ],
+        [
+          { 'cuda.device': '2', 'cuda.shares': '1' },
+          ['cuda.shares', 'cuda.device'],
+          2,
+        ],
+        [{ 'cuda.unified': '1' }, ['cuda.shares', 'cuda.unified'], undefined],
+      ];
+    for (const [accelerators, acceleratorSlotsInRG, amount] of cases) {
+      for (const mode of ['free', 'preset-only'] as const) {
+        const preset = {
+          id: 'p-picked',
+          name: 'e-picked',
+          resource_slots: { cpu: '2', mem: String(4 * GiB), ...accelerators },
+          shared_memory: null,
+          allocatable: true,
+        } as ResourcePreset;
+        const ctx = { mode, image: cpuImage, presets: [preset] };
+        // The type of the preset picked before must not stay behind.
+        const values = makeValues({
+          resource: {
+            cpu: 1,
+            mem: '1g',
+            shmem: '64m',
+            acceleratorType: 'cuda.unified',
+          },
+          allocationPreset: 'p-picked',
+        });
+        const picked = written(
+          values,
+          applyRule(
+            values,
+            { type: 'user.selectPreset', id: 'p-picked' },
+            makeCtx({ ...ctx, slotsInRG: undefined, acceleratorSlotsInRG: [] }),
+          ),
+        );
+        const settled = written(
+          picked,
+          applyRule(
+            picked,
+            dataChanged,
+            makeCtx({
+              ...ctx,
+              slotsInRG: ['cpu', 'mem', ...acceleratorSlotsInRG],
+              acceleratorSlotsInRG,
+            }),
+          ),
+        );
+        expect(settled.allocationPreset).toBe('p-picked');
+        expect(settled.resource).toMatchObject({ cpu: 2, mem: '4g' });
+        expect(settled.resource?.accelerator).toBe(amount);
+        expect(settled.resource?.acceleratorType === 'cuda.unified').toBe(
+          'cuda.unified' in accelerators,
+        );
+      }
+    }
+  });
+
+  it('a preset label turns custom on an accelerator that no pick of it writes', () => {
+    const labelOn = (
+      accelerators: Record<string, string>,
+      acceleratorType: string,
+      accelerator?: number,
+    ) => {
+      const preset = {
+        id: 'p-picked',
+        name: 'e-picked',
+        resource_slots: { cpu: '2', mem: String(4 * GiB), ...accelerators },
+        shared_memory: null,
+        allocatable: true,
+      } as ResourcePreset;
+      const values = makeValues({
+        resource: {
+          cpu: 2,
+          mem: '4g',
+          shmem: '1g',
+          acceleratorType,
+          accelerator,
+        },
+        allocationPreset: 'p-picked',
+      });
+      return written(
+        values,
+        applyRule(
+          values,
+          { type: 'user.toggleAutoShmem', on: false },
+          makeCtx({
+            image: cpuImage,
+            presets: [preset],
+            slotsInRG: [
+              'cpu',
+              'mem',
+              'cuda.shares',
+              'cuda.device',
+              'cuda.unified',
+            ],
+            acceleratorSlotsInRG: [
+              'cuda.shares',
+              'cuda.device',
+              'cuda.unified',
+            ],
+          }),
+        ),
+      ).allocationPreset;
+    };
+    const two = { 'cuda.device': '2', 'cuda.shares': '1' };
+    expect(labelOn(two, 'cuda.shares', 1)).toBe('p-picked');
+    expect(labelOn(two, 'cuda.device', 2)).toBe('p-picked');
+    expect(labelOn(two, 'cuda.device', 1)).toBe('custom');
+    expect(labelOn(two, 'cuda.shares', 0)).toBe('custom');
+    expect(labelOn({ 'cuda.device': '0' }, 'cuda.unified')).toBe('custom');
+  });
+
+  it('a value edited after an early pick still turns the preset into custom', () => {
+    const values = onGpuPreset({
+      resource: { ...onGpuPreset().resource, cpu: 6 },
+    });
+    expect(applyRule(values, dataChanged, makeCtx()).allocationPreset).toBe(
+      'custom',
+    );
+  });
+
   it('selecting an id the check-presets response lacks writes only the label', () => {
     const values = makeValues({ allocationPreset: 'p-unknown' });
     expect(
