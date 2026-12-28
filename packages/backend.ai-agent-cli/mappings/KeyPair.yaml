@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=./schema.json
 type: KeyPair
 concept: keypair
-docs: admin_credentials#manage-users-keypairs
+docs: admin_credentials#credentials
 meaning: One credential — the access key and secret key a user or a client authenticates the API with.
 fields:
   access_key:
     label: Access Key
     meaning: The public half of the credential, which identifies who a request is made as.
-    docs: admin_credentials#manage-users-keypairs
+    docs: admin_credentials#view-a-keypair
   secret_key:
     label: Secret Key
     meaning: The private half of the credential, shown once and used to sign API requests.
@@ -15,7 +15,7 @@ fields:
   is_active:
     label: Status
     meaning: Whether the credential is accepted; deactivating it blocks the key without deleting it.
-    docs: admin_credentials#activate-or-deactivate-several-credentials-at-once
+    docs: admin_credentials#deactivate-or-reactivate-credentials
     values:
       'true':
         label: Active
@@ -29,7 +29,7 @@ fields:
     label: Admin
     meaning: Whether requests made with this credential carry administrator authority.
     concept: rbac-role
-    docs: admin_credentials#manage-users-keypairs
+    docs: admin_credentials#view-a-keypair
   resource_policy:
     label: Resource Policy
     meaning: The keypair resource policy capping what sessions made with this credential may allocate.
@@ -47,7 +47,7 @@ fields:
   num_queries:
     label: Number of Queries
     meaning: How many API requests have ever been made with this credential.
-    docs: admin_credentials#manage-users-keypairs
+    docs: admin_credentials#view-a-keypair
   ssh_public_key:
     label: SSH Public Key
     meaning: The public key the user's sessions accept SSH and SFTP connections with.

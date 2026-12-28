@@ -715,6 +715,8 @@ function buildWebRenderer(
 }
 
 export interface WebProcessingOptions {
+  /** Do not print the diagnostics. */
+  silent?: boolean;
   /** Enable multi-page link resolution (default: false) */
   multiPage?: boolean;
   /**
@@ -725,8 +727,6 @@ export interface WebProcessingOptions {
   diagnosticsSink?: LinkDiagnostic[];
   /** Receives the anchor registry the cross-page link rewrite used. */
   onAnchorRegistry?: (registry: AnchorRegistry) => void;
-  /** Do not print the diagnostics. */
-  silent?: boolean;
 }
 
 /**

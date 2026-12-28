@@ -48,6 +48,7 @@ export async function checkAddresses(
   }
 
   const languagesOf = new Map<string, string[]>();
+  const unusedIn = new Map<string, string[]>();
   let kept = 0;
   let forwarded = 0;
   for (const [lang, chapters] of chaptersByLang) {
@@ -56,10 +57,17 @@ export async function checkAddresses(
     for (const problem of result.problems) {
       languagesOf.set(problem, [...(languagesOf.get(problem) ?? []), lang]);
     }
+    for (const line of result.unused) {
+      unusedIn.set(line, [...(unusedIn.get(line) ?? []), lang]);
+    }
     kept += result.kept;
     for (const { page, anchors } of result.forwards.values()) {
       forwarded += (page ? 1 : 0) + anchors.size;
     }
+  }
+  // A page may leave the navigation of one language only.
+  for (const [line, langs] of unusedIn) {
+    if (langs.length === chaptersByLang.size) languagesOf.set(line, langs);
   }
   const problems = Array.from(
     languagesOf,
