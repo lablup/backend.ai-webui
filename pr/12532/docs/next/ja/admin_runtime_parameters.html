@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="管理者デプロイページ（/admin/deployments）の ランタイムパラメータ タブでは、ランタイムが提供する個々のパラメータを定義します。各エントリは 1 つのパラメータを表し、コンテナに渡されるキー、値の型、デフォルト値、そして画面上での表示方法を持ちます。" />
+  <meta name="description" content="スーパー管理者は、ユーザーがデプロイで検索して設定できるランタイムのパラメータを、このページで決めます。管理者コンソールでデプロイを開き、ランタイムパラメータタブを選択します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_runtime_parameters.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ランタイムパラメータ" />
-  <meta property="og:description" content="管理者デプロイページ（/admin/deployments）の ランタイムパラメータ タブでは、ランタイムが提供する個々のパラメータを定義します。各エントリは 1 つのパラメータを表し、コンテナに渡されるキー、値の型、デフォルト値、そして画面上での表示方法を持ちます。" />
+  <meta property="og:description" content="スーパー管理者は、ユーザーがデプロイで検索して設定できるランタイムのパラメータを、このページで決めます。管理者コンソールでデプロイを開き、ランタイムパラメータタブを選択します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_runtime_parameters.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ランタイムパラメータ" />
-  <meta name="twitter:description" content="管理者デプロイページ（/admin/deployments）の ランタイムパラメータ タブでは、ランタイムが提供する個々のパラメータを定義します。各エントリは 1 つのパラメータを表し、コンテナに渡されるキー、値の型、デフォルト値、そして画面上での表示方法を持ちます。" />
+  <meta name="twitter:description" content="スーパー管理者は、ユーザーがデプロイで検索して設定できるランタイムのパラメータを、このページで決めます。管理者コンソールでデプロイを開き、ランタイムパラメータタブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ランタイムパラメータ","inLanguage":"ja","description":"管理者デプロイページ（/admin/deployments）の ランタイムパラメータ タブでは、ランタイムが提供する個々のパラメータを定義します。各エントリは 1 つのパラメータを表し、コンテナに渡されるキー、値の型、デフォルト値、そして画面上での表示方法を持ちます。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_runtime_parameters.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ランタイムパラメータ","inLanguage":"ja","description":"スーパー管理者は、ユーザーがデプロイで検索して設定できるランタイムのパラメータを、このページで決めます。管理者コンソールでデプロイを開き、ランタイムパラメータタブを選択します。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_runtime_parameters.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_runtime_parameters.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_runtime_parameters.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_runtime_parameters.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb4ec6f)">v26.11.0-alpha.0 (fb4ec6f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9600c1f)">v26.11.0-alpha.0 (9600c1f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -131,15 +131,15 @@
     <p class="doc-tree__heading" id="doc-tree-group-1">運用</p>
     <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー管理</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー管理」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./admin_credentials.html">資格情報</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_projects.html">プロジェクト</a></li>
-      <li><a class="doc-tree__link" href="./admin_sessions.html">全ユーザーのセッション</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">セッション</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">全プロジェクトのデプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「全プロジェクトのデプロイ」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-1">
           <li><a class="doc-tree__link" href="./admin_model_store.html">モデルストア管理</a></li>
           <li><a class="doc-tree__link" href="./admin_deployment_presets.html">デプロイメントプリセット</a></li>
@@ -177,74 +177,137 @@
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">管理</a></li>
     <li class="breadcrumb__item breadcrumb__item--category">運用</li>
-    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">全プロジェクトのデプロイ</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">デプロイ</a></li>
     <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ランタイムパラメータ</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-admin_runtime_parameters">
 <p><a id="runtime-variant-presets"></a></p>
-<h1 data-bai-block="0" id="admin_runtime_parameters-ランタイムパラメータの管理">ランタイムパラメータの管理<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータの管理" aria-label="Direct link to ランタイムパラメータの管理">#</a></h1>
-<p data-bai-block="1">管理者デプロイページ（<code>/admin/deployments</code>）の <strong>ランタイムパラメータ</strong> タブでは、ランタイムが提供する個々のパラメータを定義します。各エントリは 1 つのパラメータを表し、コンテナに渡されるキー、値の型、デフォルト値、そして画面上での表示方法を持ちます。これらのエントリが集まって、ユーザーがデプロイメントの Revision を追加する際に <strong>ランタイムパラメータ</strong> セクションで追加できるパラメータを構成します（デプロイページの <a href="./deployment_settings.html#runtime-parameters">ランタイムパラメータ</a> を参照）。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/runtime_variant_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3124" height="1080" /><figcaption>図 41.1</figcaption></figure>
+<h1 data-bai-block="0" id="admin_runtime_parameters-ランタイムパラメータ">ランタイムパラメータ<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータ" aria-label="Direct link to ランタイムパラメータ">#</a></h1>
+<p data-bai-block="1">スーパー管理者は、ユーザーがデプロイで検索して設定できるランタイムのパラメータを、このページで決めます。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>ランタイムパラメータ</strong>タブを選択します。</p>
+<p data-bai-block="2">ランタイムは、vLLMなど、モデルを提供するプログラムです。1つの項目が、そのパラメータの1つを表します。ユーザーがリビジョンを追加するときに、選択したランタイムの項目が<a href="./deployment_settings.html#runtime-parameters">ランタイムパラメータ</a>に表示されます。</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/runtime_variant_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3124" height="1080" /><figcaption>図 41.1</figcaption></figure>
 </p>
-<p data-bai-block="3">表の上部には、プロパティフィルター（<strong>名前</strong>、<strong>ランタイム</strong>）、更新ボタン、<strong>パラメータを作成</strong> ボタンがあります。<strong>ランタイム</strong> の値は ID を入力するのではなく、このサーバーに定義されたランタイムのドロップダウンから選択し、適用されたフィルタータグにはランタイム名が表示されます。既定で表示される列は次のとおりです。</p>
-<ul>
-<li data-bai-block="4"><strong>名前</strong>：パラメータの名前です。この列には行ごとの編集・削除ボタンも表示されます。</li>
-<li data-bai-block="5"><strong>ランタイムバリアント (ID)</strong>：パラメータが属するランタイムです。ランタイムの名前に続けて、その ID が括弧内に表示されます。ID の横にはコピーボタンがあります。</li>
-<li data-bai-block="6"><strong>パラメータ対象</strong>：値がコンテナに渡される方法で、<strong>環境変数</strong> または <strong>コマンドライン引数</strong> です。</li>
-<li data-bai-block="7"><strong>値の型</strong>：<strong>文字列</strong>、<strong>整数</strong>、<strong>浮動小数点数</strong>、<strong>ブール値</strong>、<strong>フラグ</strong> のいずれかです。</li>
-<li data-bai-block="8"><strong>UIタイプ</strong>：デプロイメントフォームでこのパラメータを表示する際に使用するコントロールで、<strong>テキスト入力</strong>、<strong>数値入力</strong>、<strong>チェックボックス</strong>、<strong>セレクト</strong>、<strong>スライダー</strong> のいずれかです。このバージョンの WebUI が認識できないコントロールは保存された値がそのまま表示され、<code>-</code> はコントロールが設定されていないことを示します。デプロイメントフォームでは、設定されたコントロールが値の型を表示できない場合、通常のテキスト入力に切り替わります。</li>
-<li data-bai-block="9"><strong>キー</strong>：値が渡される環境変数名またはコマンドライン引数です。</li>
-<li data-bai-block="10"><strong>デフォルト値</strong>：ユーザーがパラメータを変更しなかった場合にランタイムが使用する値です。</li>
-<li data-bai-block="11"><strong>必須</strong>：このランタイムで Revision を作成する際に、このパラメータの指定が必須かどうかです。</li>
-<li data-bai-block="12"><strong>ランク</strong>：同じランタイムのパラメータ間の表示順序です。値が小さいほど先に表示されます。</li>
-<li data-bai-block="13"><strong>作成日</strong>：パラメータが作成された日時です。</li>
-</ul>
-<p data-bai-block="14"><strong>説明</strong>、<strong>カテゴリ</strong>、<strong>表示名</strong>、<strong>更新日</strong> の列は既定で非表示になっており、表ヘッダー右側の列表示設定（歯車）ボタン（⚙）で表示できます。</p>
-<h2 data-bai-block="15" id="admin_runtime_parameters-ランタイムパラメータの作成と編集">ランタイムパラメータの作成と編集<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータの作成と編集" aria-label="Direct link to ランタイムパラメータの作成と編集">#</a></h2>
-<p data-bai-block="16">表の上部にある <strong>パラメータを作成</strong> をクリックすると <strong>パラメータを作成</strong> モーダルが開き、行の編集ボタンをクリックすると現在の値が入力された <strong>パラメータを編集</strong> モーダルが開きます。既存パラメータのランタイムバリアントは変更できません。</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/deployment_create_parameter_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="2620" /><figcaption>図 41.2</figcaption></figure>
+<p><a id="create-a-runtime-parameter"></a></p>
+<h2 data-bai-block="4" id="admin_runtime_parameters-ランタイムパラメータを作成する">ランタイムパラメータを作成する<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータを作成する" aria-label="Direct link to ランタイムパラメータを作成する">#</a></h2>
+<ol>
+<li data-bai-block="5"><strong>パラメータを作成</strong>をクリックします。</li>
+<li data-bai-block="6"><a href="#runtime-parameter-fields">各項目</a>を入力します。<strong>値の型</strong>は<strong>UIタイプ</strong>より先に選択します。値の型を変えると、UIタイプの選択が消えるためです。</li>
+<li data-bai-block="7"><strong>作成</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/deployment_create_parameter_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="2620" /><figcaption>図 41.2</figcaption></figure>
 </p>
-<p data-bai-block="18">モーダルには、表示される順に次のフィールドがあります。</p>
-<ul>
-<li data-bai-block="19"><strong>ランタイムバリアント</strong>：このパラメータが属するランタイムです。必須項目です。</li>
-<li data-bai-block="20"><strong>名前</strong>：パラメータの読みやすい名前です（例：<code>Tensor Parallel Size</code>）。必須項目です。</li>
-<li data-bai-block="21"><strong>説明</strong>：このパラメータが制御する内容と、推論の動作に与える影響です。デプロイメントフォームでは該当フィールドのツールチップとして表示されます。</li>
-<li data-bai-block="22"><strong>カテゴリ</strong>：関連するパラメータをまとめるために使用される UI カテゴリです。デプロイメントフォームでは、<strong>ランタイムパラメータ</strong> の検索リストでパラメータの横にタグとして表示されます。このフィールドは自由入力で、すでに使われているカテゴリが候補として表示されます。</li>
-<li data-bai-block="23"><strong>表示名</strong>：デプロイメントフォームでパラメータ名の代わりに表示される、読みやすいラベルです。</li>
-<li data-bai-block="24"><strong>パラメータ対象</strong>：<strong>環境変数</strong> または <strong>コマンドライン引数</strong> です。必須項目です。</li>
-<li data-bai-block="25"><strong>値の型</strong>：<strong>文字列</strong>、<strong>整数</strong>、<strong>浮動小数点数</strong>、<strong>ブール値</strong>、<strong>フラグ</strong> のいずれかです。必須項目です。以下の <strong>UIタイプ</strong> より先に選択してください。値の型を変更すると、選択済みのコントロールは解除されます。以前の型に合わせて選んだコントロールが、新しい型を表示できるとは限らないためです。</li>
-<li data-bai-block="26"><strong>UIタイプ</strong>：デプロイメントフォームでこのパラメータを表示する際に使用するコントロールです。空のままにすると、通常のテキスト入力として表示されます。選択した <strong>値の型</strong> を表示できるコントロールのみ選択でき、それ以外は無効になります。タイプを選択すると、そのタイプ固有の設定が表示されます。<ul>
-<li data-bai-block="27"><strong>テキスト入力</strong>（文字列、整数、浮動小数点数）：<strong>入力プレースホルダー</strong> — フィールドが空のときに表示されるヒント文です。</li>
-<li data-bai-block="28"><strong>数値入力</strong>（整数、浮動小数点数）：<strong>最小値</strong> と <strong>最大値</strong>。範囲外の値はデプロイメントフォームで検証エラーとして表示されます。</li>
-<li data-bai-block="29"><strong>チェックボックス</strong>（ブール値、フラグ）：追加設定はありません。</li>
-<li data-bai-block="30"><strong>セレクト</strong>（文字列）：<strong>選択肢</strong> — 選択肢ごとに <strong>値</strong> / <strong>ラベル</strong> を 1 行ずつ入力します。<strong>選択肢を追加</strong> をクリックして行を追加し、ゴミ箱ボタンで削除します。少なくとも 1 つの選択肢が必要です。</li>
-<li data-bai-block="31"><strong>スライダー</strong>（整数、浮動小数点数）：<strong>最小値</strong> と <strong>最大値</strong>（いずれも必須で、最大値は最小値より大きくする必要があります）、およびスライダーの増分である <strong>ステップ</strong> です（既定値は <code>1</code>）。</li>
-</ul>
-</li>
-<li data-bai-block="32"><strong>キー</strong>：値が渡される環境変数名またはコマンドライン引数です（例：<code>TENSOR_PARALLEL_SIZE</code>）。必須項目です。</li>
-<li data-bai-block="33"><strong>デフォルト値</strong>：ユーザーがパラメータを変更しなかった場合にランタイムが使用する値です。デプロイメントフォームでは事前入力されずプレースホルダーとして表示されるため、必須パラメータは明示的な入力を求めます。ただしスライダーは例外で、デフォルト値（デフォルト値がない場合は最小値）で始まります。</li>
-<li data-bai-block="34"><strong>必須の有無</strong>：<strong>必須</strong> チェックボックスをオンにすると、ユーザーが Revision を作成する際にこのパラメータの指定が必須になります。必須パラメータは、デプロイメントフォームの <strong>ランタイムパラメータ</strong> セクションにあらかじめ表示され、赤いアスタリスク（*）が付きます。値を入力するまでフォームを送信できません。</li>
-<li data-bai-block="35"><strong>ランク</strong> <em>(編集時のみ)</em>：同じランタイムのパラメータ間の表示順序です。値が小さいほど先に表示されます。</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="37">API などで作成され、互いに適合しないコントロールと値の型が保存されているパラメータを開くと、保存された値の型を保存された UI タイプでは表示できないという警告が表示され、該当のフィールドに <strong>選択した UI タイプではこの値の型を表示できません。</strong> というメッセージが表示されます。保存する前にどちらか一方を変更してください。</p>
-</div></div>
-
-
-<p data-bai-block="38"><strong>作成</strong>（編集時は <strong>保存</strong>）をクリックするとパラメータが保存されます。ランタイムパラメータが作成または更新されたことを知らせる通知が表示され、一覧が更新されます。</p>
-<h2 data-bai-block="39" id="admin_runtime_parameters-ランタイムパラメータの削除">ランタイムパラメータの削除<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータの削除" aria-label="Direct link to ランタイムパラメータの削除">#</a></h2>
-<p data-bai-block="40">パラメータ行の削除ボタンをクリックします。パラメータ名を入力して確認するダイアログが開き、入力した値が完全に一致するまで <strong>削除</strong> ボタンは無効のままです。</p>
+<p data-bai-block="9">後でパラメータを変更するには、名前の横の鉛筆アイコンをクリックします。別のランタイムに移すことはできません。</p>
+<p><a id="runtime-parameter-fields"></a></p>
+<h3 data-bai-block="10" id="admin_runtime_parameters-ランタイムパラメータの項目">ランタイムパラメータの項目<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータの項目" aria-label="Direct link to ランタイムパラメータの項目">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="11">
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="12">
+<td><strong>ランタイムバリアント</strong></td>
+<td>必須。パラメータが属するランタイム</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>名前</strong></td>
+<td>必須。管理者にわかりやすい名前</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>説明</strong></td>
+<td>デプロイのフォームで、パラメータの下に表示されます</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>カテゴリ</strong></td>
+<td>検索の一覧で、パラメータの横に表示される語。ほかのパラメータと同じ表記で入力します</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>表示名</strong></td>
+<td>リビジョンの詳細で、名前の代わりに表示されます</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>パラメータ対象</strong></td>
+<td>必須。ランタイムへの値の渡し方。<strong>環境変数</strong>または<strong>コマンドライン引数</strong></td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>値の型</strong></td>
+<td>必須。<strong>文字列</strong>、<strong>整数</strong>、<strong>浮動小数点数</strong>、<strong>ブール値</strong>、<strong>フラグ</strong>のいずれか</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>UIタイプ</strong></td>
+<td>デプロイのフォームに表示される<a href="#runtime-parameter-ui-types">入力方法</a>。設定しないと、テキストの入力欄になります</td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>キー</strong></td>
+<td>必須。<code>TENSOR_PARALLEL_SIZE</code>など、変数または引数の名前。デプロイのフォームでは、パラメータの見出しになります</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>デフォルト値</strong></td>
+<td>ユーザーが設定しないときにランタイムが使う値。フォームには灰色の文字で表示されます</td>
+</tr>
+<tr data-bai-block="22">
+<td><strong>必須</strong></td>
+<td>このランタイムの新しいフォームに必ず表示され、ユーザーは値を入力しなければなりません</td>
+</tr>
+<tr data-bai-block="23">
+<td><strong>ランク</strong></td>
+<td>編集するときにだけ表示されます。数字の小さいパラメータが先に表示されます</td>
+</tr>
+</tbody></table>
+<p><a id="runtime-parameter-ui-types"></a></p>
+<h3 data-bai-block="24" id="admin_runtime_parameters-uiタイプ">UIタイプ<a class="hash-link" href="#admin_runtime_parameters-uiタイプ" aria-label="Direct link to UIタイプ">#</a></h3>
+<p data-bai-block="25">選択できるのは、値の型に合うものだけです。</p>
+<table>
+<thead>
+<tr data-bai-block="26">
+<th>UIタイプ</th>
+<th>対象の型</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="27">
+<td><strong>テキスト入力</strong></td>
+<td>文字列、整数、浮動小数点数</td>
+<td><strong>入力プレースホルダー</strong>: デフォルト値がないときに表示される灰色の文字</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>数値入力</strong></td>
+<td>整数、浮動小数点数</td>
+<td><strong>最小値</strong>と<strong>最大値</strong>。範囲外の値には警告が表示されますが、そのまま送信できます</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>チェックボックス</strong></td>
+<td>ブール値、フラグ</td>
+<td>なし</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>セレクト</strong></td>
+<td>文字列</td>
+<td><strong>選択肢</strong>: 1つ以上。それぞれに値とラベルを入力します</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>スライダー</strong></td>
+<td>整数、浮動小数点数</td>
+<td><strong>最小値</strong>と<strong>最大値</strong>（どちらも必須）、<strong>ステップ</strong>（空欄の場合は1）。最初の位置はデフォルト値です。ない場合は<strong>最小値</strong>になります</td>
+</tr>
+</tbody></table>
+<p data-bai-block="32">以前に作成した項目で、UIタイプが値の型に合わない場合は、開いたときに警告が表示されます。どちらかを変更してから保存します。</p>
+<p><a id="delete-a-runtime-parameter"></a></p>
+<h2 data-bai-block="33" id="admin_runtime_parameters-ランタイムパラメータを削除する">ランタイムパラメータを削除する<a class="hash-link" href="#admin_runtime_parameters-ランタイムパラメータを削除する" aria-label="Direct link to ランタイムパラメータを削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="41" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="42">ランタイムパラメータの削除は <strong>元に戻せません</strong>。このランタイムバリアントを使用するすべてのデプロイメントフォームの <strong>ランタイムパラメータ</strong> セクションから、このパラメータが消えます。</p>
+<p data-bai-block="35">削除したパラメータは復元できません。デプロイのフォームにも表示されなくなります。</p>
 </div></div>
 
+
+<ol>
+<li data-bai-block="36">パラメータの名前の横のゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="37">名前を入力し、<strong>削除</strong>をクリックします。</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -268,8 +331,10 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%81%AE%E4%BD%9C%E6%88%90%E3%81%A8%E7%B7%A8%E9%9B%86" data-toc-target="admin_runtime_parameters-ランタイムパラメータの作成と編集">ランタイムパラメータの作成と編集</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%81%AE%E5%89%8A%E9%99%A4" data-toc-target="admin_runtime_parameters-ランタイムパラメータの削除">ランタイムパラメータの削除</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="admin_runtime_parameters-ランタイムパラメータを作成する">ランタイムパラメータを作成する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_runtime_parameters-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%81%AE%E9%A0%85%E7%9B%AE" data-toc-target="admin_runtime_parameters-ランタイムパラメータの項目">ランタイムパラメータの項目</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_runtime_parameters-ui%E3%82%BF%E3%82%A4%E3%83%97" data-toc-target="admin_runtime_parameters-uiタイプ">UIタイプ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="admin_runtime_parameters-ランタイムパラメータを削除する">ランタイムパラメータを削除する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

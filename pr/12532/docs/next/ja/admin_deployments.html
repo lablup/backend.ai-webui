@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>全プロジェクトのデプロイ - Backend.AI WebUI User Guide - 日本語</title>
+  <title>デプロイ - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="管理者デプロイページには最大 5 つのタブがあります:" />
+  <meta name="description" content="スーパー管理者は、このページですべてのプロジェクトのデプロイを探し、編集、削除できます。管理者コンソールでデプロイを開きます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_deployments.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="全プロジェクトのデプロイ" />
-  <meta property="og:description" content="管理者デプロイページには最大 5 つのタブがあります:" />
+  <meta property="og:title" content="デプロイ" />
+  <meta property="og:description" content="スーパー管理者は、このページですべてのプロジェクトのデプロイを探し、編集、削除できます。管理者コンソールでデプロイを開きます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_deployments.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="全プロジェクトのデプロイ" />
-  <meta name="twitter:description" content="管理者デプロイページには最大 5 つのタブがあります:" />
+  <meta name="twitter:title" content="デプロイ" />
+  <meta name="twitter:description" content="スーパー管理者は、このページですべてのプロジェクトのデプロイを探し、編集、削除できます。管理者コンソールでデプロイを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"全プロジェクトのデプロイ","inLanguage":"ja","description":"管理者デプロイページには最大 5 つのタブがあります:","dateModified":"2026-12-28T15:57:40.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"スーパー管理者は、このページですべてのプロジェクトのデプロイを探し、編集、削除できます。管理者コンソールでデプロイを開きます。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_deployments.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_deployments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_deployments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb4ec6f)">v26.11.0-alpha.0 (fb4ec6f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9600c1f)">v26.11.0-alpha.0 (9600c1f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -131,15 +131,15 @@
     <p class="doc-tree__heading" id="doc-tree-group-1">運用</p>
     <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー管理</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー管理」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./admin_credentials.html">資格情報</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_projects.html">プロジェクト</a></li>
-      <li><a class="doc-tree__link" href="./admin_sessions.html">全ユーザーのセッション</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">セッション</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html" aria-current="page">全プロジェクトのデプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「全プロジェクトのデプロイ」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html" aria-current="page">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-1">
           <li><a class="doc-tree__link" href="./admin_model_store.html">モデルストア管理</a></li>
           <li><a class="doc-tree__link" href="./admin_deployment_presets.html">デプロイメントプリセット</a></li>
@@ -177,52 +177,68 @@
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">管理</a></li>
     <li class="breadcrumb__item breadcrumb__item--category">運用</li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">全プロジェクトのデプロイ</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">デプロイ</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-admin_deployments">
-<h1 data-bai-block="0" id="admin_deployments-モデルデプロイ">モデルデプロイ<a class="hash-link" href="#admin_deployments-モデルデプロイ" aria-label="Direct link to モデルデプロイ">#</a></h1>
 <p><a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a></p>
-<h2 data-bai-block="1" id="admin_deployments-管理者デプロイページ">管理者デプロイページ<a class="hash-link" href="#admin_deployments-管理者デプロイページ" aria-label="Direct link to 管理者デプロイページ">#</a></h2>
-<p data-bai-block="2">管理者デプロイページには最大 5 つのタブがあります:</p>
+<h1 data-bai-block="0" id="admin_deployments-デプロイ">デプロイ<a class="hash-link" href="#admin_deployments-デプロイ" aria-label="Direct link to デプロイ">#</a></h1>
+<p data-bai-block="1">スーパー管理者は、このページですべてのプロジェクトのデプロイを探し、編集、削除できます。管理者コンソールで<strong>デプロイ</strong>を開きます。</p>
+<p data-bai-block="2">このページのほかのタブでは、ユーザーがデプロイするときに使うものを準備します。</p>
+<table>
+<thead>
+<tr data-bai-block="3">
+<th>タブ</th>
+<th>できること</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="4">
+<td><strong>モデルストア管理</strong></td>
+<td>モデルストアで<a href="./admin_model_store.html#admin-model-store-management">モデルを公開する</a></td>
+</tr>
+<tr data-bai-block="5">
+<td><strong>Prometheusプリセット</strong></td>
+<td>自動スケーリングルールで使う<a href="./admin_prometheus_presets.html#prometheus-query-presets">メトリックを定義する</a></td>
+</tr>
+<tr data-bai-block="6">
+<td><strong>デプロイメントプリセット</strong></td>
+<td>ユーザーがモデルのデプロイに使う<a href="./admin_deployment_presets.html#deployment-presets">設定を準備する</a></td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>ランタイムパラメータ</strong></td>
+<td>ランタイムごとに<a href="./admin_runtime_parameters.html#runtime-variant-presets">パラメータを定義する</a></td>
+</tr>
+</tbody></table>
+<p><a id="find-a-deployment"></a></p>
+<h2 data-bai-block="8" id="admin_deployments-デプロイを探す">デプロイを探す<a class="hash-link" href="#admin_deployments-デプロイを探す" aria-label="Direct link to デプロイを探す">#</a></h2>
+<ol>
+<li data-bai-block="9"><strong>デプロイ</strong>タブを開きます。<strong>サービス中</strong>のデプロイが表示されます。</li>
+<li data-bai-block="10">見つからない場合は、<strong>一時停止中</strong>または<strong>終了</strong>に切り替えます。一時停止中のデプロイは、レプリカ数が0に設定されたデプロイです。</li>
+<li data-bai-block="11">名前やエンドポイントURLなどのフィルターを使うか、<strong>ラベル</strong>列のラベルをクリックします。</li>
+</ol>
+<p data-bai-block="12">各デプロイのリソースグループ、ドメイン、プロジェクトを見るには、テーブルの設定でその列を表示します。</p>
+<p><a id="admin-deployment-detail-page"></a></p>
+<h2 data-bai-block="13" id="admin_deployments-デプロイを確認変更する">デプロイを確認、変更する<a class="hash-link" href="#admin_deployments-デプロイを確認変更する" aria-label="Direct link to デプロイを確認、変更する">#</a></h2>
 <ul>
-<li data-bai-block="3"><strong>デプロイ</strong>: すべてのプロジェクトのデプロイメント一覧を表示します。</li>
-<li data-bai-block="4"><strong>モデルストア管理</strong>: 下記の<a href="./admin_model_store.html#admin-model-store-management">管理者モデルストア管理</a>セクションを参照してください。</li>
-<li data-bai-block="5"><strong>Prometheusプリセット</strong>: 管理者が再利用可能な Prometheus クエリプリセットを管理できるタブです。詳細は下記の<a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheusクエリプリセット</a>セクションを参照してください。</li>
-<li data-bai-block="6"><strong>デプロイメントプリセット</strong>: 管理者がエンドユーザーのデプロイ時に適用できる、再利用可能なデプロイメントプリセットを管理できるタブです。詳細は下記の<a href="./admin_deployment_presets.html#deployment-presets">デプロイメントプリセット</a>セクションを参照してください。</li>
-<li data-bai-block="7"><strong>ランタイムパラメータ</strong>: ユーザーがデプロイメントの Revision を追加する際に各ランタイムが提供する個々のパラメータを、管理者が定義できるタブです。詳細は下記の<a href="./admin_runtime_parameters.html#runtime-variant-presets">ランタイムパラメータの管理</a>セクションを参照してください。</li>
+<li data-bai-block="14">レプリカ、リビジョン、監査ログを見るには、名前をクリックします。開いたページについては、<a href="./deployment_manage.html#deployment-detail-page">デプロイを管理する</a>で説明しています。</li>
+<li data-bai-block="15">現在使われている設定を見るには、<strong>リビジョン</strong>列の番号をクリックします。</li>
+<li data-bai-block="16">変更するには、<strong>デプロイを編集</strong>（鉛筆アイコン）をクリックします。</li>
 </ul>
-<p data-bai-block="8"><strong>デプロイ</strong> タブには、各デプロイメントの <strong>エンドポイントURL</strong> が所有者やラベルとともに表示されます。デプロイメントが属する <strong>リソースグループ</strong>、<strong>ドメイン</strong>、<strong>プロジェクト</strong> を確認するには、列設定でこれらの列を表示してください。</p>
-<p data-bai-block="9">各デプロイメントのキーと値のラベルは <strong>ラベル</strong> 列に表示され、行の <strong>ラベルを編集</strong> で変更できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p><a id="admin-delete-a-deployment"></a></p>
+<h2 data-bai-block="17" id="admin_deployments-デプロイを削除する">デプロイを削除する<a class="hash-link" href="#admin_deployments-デプロイを削除する" aria-label="Direct link to デプロイを削除する">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="11">各管理者向けデプロイメントは、管理者デプロイページ配下のアドレス <code>/admin/deployments/&lt;デプロイメントID&gt;</code> を持ちます。管理者デプロイページからデプロイメントを開くと URL がこのパスに切り替わるため、デプロイメント詳細ページを直接リンクしたりブックマークしたりできます。</p>
+<p data-bai-block="19">削除したデプロイは復元できません。エンドポイントも応答しなくなるため、先に所有者に知らせてください。</p>
 </div></div>
 
 
-<p><a id="admin-deployment-detail-page"></a></p>
-<h3 data-bai-block="12" id="admin_deployments-デプロイメント詳細ページ">デプロイメント詳細ページ<a class="hash-link" href="#admin_deployments-デプロイメント詳細ページ" aria-label="Direct link to デプロイメント詳細ページ">#</a></h3>
-<p data-bai-block="13">管理者デプロイページからデプロイメントを開くと、デプロイメント詳細ページの <strong>Revisions</strong> カードに <strong>現在の Revision</strong>、<strong>Revision 履歴</strong>、<strong>監査ログ</strong> の 3 つのタブが表示されます。これらはユーザー向けのデプロイページと同じように動作します。各タブの詳しい説明については、モデルデプロイのドキュメントの <a href="./deployment_manage.html#revisions-tab">Revisions タブ</a> セクションを参照してください。</p>
-<ul>
-<li data-bai-block="14"><strong>現在の Revision</strong>: 現在稼働中のリビジョンの構成を表示します。イメージ、リソース、クラスター設定などに加え、vLLM／SGLang のリビジョンでは <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示され、このリビジョンに設定されたランタイムパラメータを確認できます。</li>
-<li data-bai-block="15"><strong>Revision 履歴</strong>: 過去のリビジョンを一覧表示します。任意のリビジョンをクリックすると詳細ビューが開き、そのリビジョンの構成全体を確認できます。vLLM／SGLang のリビジョンでは、こちらにも <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示されます。</li>
-<li data-bai-block="16"><strong>監査ログ</strong>: このデプロイメントに対して実行されたアクションの記録を表示します。</li>
-</ul>
-<p data-bai-block="17"><strong>監査ログ</strong>タブはデプロイメントに関するすべてのアクション履歴を追跡します。各エントリには次の情報が含まれます。</p>
-<ul>
-<li data-bai-block="18"><strong>時刻（Time）</strong>: アクションが実行されたタイムスタンプです。</li>
-<li data-bai-block="19"><strong>アクション（Action）</strong>: 記録を書き込んだアクションの名前です。</li>
-<li data-bai-block="20"><strong>操作（Operation）</strong>: 実行されたアクションの種類です。</li>
-<li data-bai-block="21"><strong>結果（Result）</strong>: 操作の結果で、<strong>成功</strong>、<strong>失敗</strong>、<strong>拒否</strong>、<strong>実行中</strong>、<strong>不明</strong>のいずれかです。</li>
-<li data-bai-block="22"><strong>説明（Description）</strong>: エラーまたは拒否の詳細で、結果が<strong>失敗</strong>または<strong>拒否</strong>の場合にのみ表示され、それ以外の行は<code>-</code>と表示されます。</li>
-<li data-bai-block="23"><strong>所要時間（Duration）</strong>: 操作が完了するまでにかかった時間です。</li>
-<li data-bai-block="24"><strong>起動者（Triggered By）</strong>: アクションを開始したユーザーです。</li>
-<li data-bai-block="25"><strong>クライアントIP（Client IP）</strong>: アクションを要求したIPアドレスです。サーバーが報告したまま表示され、管理者のクライアントIPマスキングポリシーによっては一部がマスクされ、記録されていない場合は<code>-</code>と表示されます。</li>
-</ul>
-<p data-bai-block="26"><strong>結果</strong>（Result）、<strong>アクション</strong>（Action）、<strong>操作</strong>（Operation）、<strong>実行者</strong>（Triggered By）、および<strong>時間</strong>（Time）の日付範囲フィルターで表示を絞り込めます。</p>
+<ol>
+<li data-bai-block="20">名前の横の<strong>デプロイを削除</strong>（ゴミ箱アイコン）をクリックします。</li>
+<li data-bai-block="21">デプロイの名前を入力し、<strong>削除</strong>をクリックします。</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -233,7 +249,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_sessions.html">
         <div class="pagination-nav__sublabel">前へ</div>
-        <div class="pagination-nav__label">&laquo; 全ユーザーのセッション</div>
+        <div class="pagination-nav__label">&laquo; セッション</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./admin_model_store.html">
         <div class="pagination-nav__sublabel">次へ</div>
@@ -246,8 +262,9 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployments-%E7%AE%A1%E7%90%86%E8%80%85%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%9A%E3%83%BC%E3%82%B8" data-toc-target="admin_deployments-管理者デプロイページ">管理者デプロイページ</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployments-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E8%A9%B3%E7%B4%B0%E3%83%9A%E3%83%BC%E3%82%B8" data-toc-target="admin_deployments-デプロイメント詳細ページ">デプロイメント詳細ページ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployments-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%92%E6%8E%A2%E3%81%99" data-toc-target="admin_deployments-デプロイを探す">デプロイを探す</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployments-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%92%E7%A2%BA%E8%AA%8D%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="admin_deployments-デプロイを確認変更する">デプロイを確認、変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployments-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="admin_deployments-デプロイを削除する">デプロイを削除する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

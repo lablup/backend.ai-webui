@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="デプロイメントプリセット（Deployment Preset） は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。" />
+  <meta name="description" content="デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_deployment_presets.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="デプロイメントプリセット" />
-  <meta property="og:description" content="デプロイメントプリセット（Deployment Preset） は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。" />
+  <meta property="og:description" content="デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_deployment_presets.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="デプロイメントプリセット" />
-  <meta name="twitter:description" content="デプロイメントプリセット（Deployment Preset） は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。" />
+  <meta name="twitter:description" content="デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイメントプリセット","inLanguage":"ja","description":"デプロイメントプリセット（Deployment Preset） は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployment_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイメントプリセット","inLanguage":"ja","description":"デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployment_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_deployment_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_deployment_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_deployment_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb4ec6f)">v26.11.0-alpha.0 (fb4ec6f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9600c1f)">v26.11.0-alpha.0 (9600c1f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -131,15 +131,15 @@
     <p class="doc-tree__heading" id="doc-tree-group-1">運用</p>
     <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー管理</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー管理」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./admin_credentials.html">資格情報</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_projects.html">プロジェクト</a></li>
-      <li><a class="doc-tree__link" href="./admin_sessions.html">全ユーザーのセッション</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">セッション</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">全プロジェクトのデプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「全プロジェクトのデプロイ」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-1">
           <li><a class="doc-tree__link" href="./admin_model_store.html">モデルストア管理</a></li>
           <li><a class="doc-tree__link" href="./admin_deployment_presets.html" aria-current="page">デプロイメントプリセット</a></li>
@@ -177,133 +177,142 @@
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">管理</a></li>
     <li class="breadcrumb__item breadcrumb__item--category">運用</li>
-    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">全プロジェクトのデプロイ</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">デプロイ</a></li>
     <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">デプロイメントプリセット</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-admin_deployment_presets">
-<p><a id="deployment-presets"></a></p>
+<p><a id="deployment-presets"></a>
+<a id="managing-deployment-presets"></a></p>
 <h1 data-bai-block="0" id="admin_deployment_presets-デプロイメントプリセット">デプロイメントプリセット<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセット" aria-label="Direct link to デプロイメントプリセット">#</a></h1>
-<p data-bai-block="1"><strong>デプロイメントプリセット（Deployment Preset）</strong> は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。エンドユーザーはストレージフォルダからモデルをデプロイする際にこのプリセットを適用でき、管理者は <em>vLLM-GPU-Large</em> や <em>SGLang-CPU-Small</em> のように組織が検証済みのデプロイ構成を提供できます。ユーザーは高度なオプションをすべて手動で入力することなく、モデルを素早くデプロイできます。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 40.1</figcaption></figure>
+<p data-bai-block="1">デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>デプロイメントプリセット</strong>タブを選択します。</p>
+<p data-bai-block="2">プリセットには、イメージ、ランタイム、リソースなど、デプロイの設定が入っています。ユーザーは、<a href="./deployment.html#using-a-preset-when-deploying-a-model">モデルフォルダをデプロイ</a>するときや、<a href="./model_store.html#model-store">モデルストア</a>のモデルをデプロイするときに、プリセットを選択します。</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 40.1</figcaption></figure>
 </p>
-<h2 data-bai-block="3" id="admin_deployment_presets-デプロイメントプリセットとは">デプロイメントプリセットとは<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットとは" aria-label="Direct link to デプロイメントプリセットとは">#</a></h2>
-<p data-bai-block="4">デプロイメントプリセットはモデルデプロイの既定値を保存することで、次のような利点をもたらします。</p>
-<ul>
-<li data-bai-block="5"><strong>管理者</strong>：組織のハードウェアやポリシーに合った検証済みのデプロイ構成カタログをユーザーに提供できます。</li>
-<li data-bai-block="6"><strong>エンドユーザー</strong>：データページの <em>プリセットで新規デプロイメント作成</em> フローでプリセットを選択すれば、高度なフィールドを手動で入力する必要がありません。</li>
-<li data-bai-block="7"><strong>運用担当者</strong>：組織全体でリソース割り当て、ランタイム、公開可否の既定値を一貫して適用できます。</li>
-</ul>
-<p data-bai-block="8">プリセットから作成したデプロイメントには、プリセットの値が使用されます。特定のデプロイメントだけ値を調整したい場合は、デプロイページから <strong>高度な設定モード</strong> で Revision を追加します。このモードではプリセットの値がフォームに事前入力されます（<a href="./deployment.html#using-a-preset-when-deploying-a-model">モデルをデプロイする際にプリセットを使う</a> を参照）。</p>
-<p data-bai-block="9">各プリセットには次のデプロイ既定値が保存されます。</p>
-<ul>
-<li data-bai-block="10"><strong>基本情報</strong>：名前、説明、ランタイムバリアント。</li>
-<li data-bai-block="11"><strong>イメージ</strong>：デプロイするコンテナイメージ。<code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> 形式で表示されます。</li>
-<li data-bai-block="12"><strong>ランタイムパラメータ</strong>：vLLM または SGLang ランタイム向けのサービングフレームワークのパラメータ（Custom ランタイムでは表示されません）。パラメータ自体は <strong>ランタイムパラメータ</strong> タブで定義します。<a href="./admin_runtime_parameters.html#runtime-variant-presets">ランタイムパラメータの管理</a> を参照してください。</li>
-<li data-bai-block="13"><strong>リソース</strong>：リソーススロット（CPU、メモリ、GPU）、共有メモリ（SHM）、リソースオプション。</li>
-<li data-bai-block="14"><strong>クラスター</strong>：クラスターモード（Single Node または Multi Node）とクラスターサイズ。</li>
-<li data-bai-block="15"><strong>実行</strong>：スタートアップコマンド、環境変数、ブートストラップスクリプト。</li>
-<li data-bai-block="16"><strong>サービス構成</strong>：実行方式（Shell または Exec）、シェル、コマンド、ポート。Custom のようにモデルフォルダから設定を読み込むランタイム向けに保存されます。</li>
-<li data-bai-block="17"><strong>デプロイメントデフォルト</strong>：レプリカ数、リビジョン履歴の上限、<strong>一般公開</strong>（公開可否）の既定値。</li>
-<li data-bai-block="18"><strong>ヘルスチェック</strong>：任意の定期ヘルスチェック。<em>ヘルスチェックを有効化</em> トグルで有効にします。</li>
-<li data-bai-block="19"><strong>事前起動アクション</strong>：モデルサービスの起動前に実行するアクション。</li>
-<li data-bai-block="20"><strong>モデル定義</strong>（任意）：サービングするモデルの名前とパス、および任意のメタデータ。</li>
-</ul>
-<p><a id="managing-deployment-presets"></a></p>
-<h2 data-bai-block="21" id="admin_deployment_presets-デプロイメントプリセットの管理">デプロイメントプリセットの管理<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットの管理" aria-label="Direct link to デプロイメントプリセットの管理">#</a></h2>
-<p data-bai-block="22">デプロイメントプリセットを作成・編集・削除できるのは管理者だけです。管理者は、管理者デプロイページ（<code>/admin/deployments</code>）の <strong>デプロイメントプリセット</strong> タブからプリセットを管理します。</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 40.2</figcaption></figure>
-</p>
-<p data-bai-block="24">リストには各プリセットの主要な項目が表示されます。管理者はこの画面で次の操作を行えます。</p>
-<ul>
-<li data-bai-block="25">名前またはランタイムでプリセットをフィルターします。</li>
-<li data-bai-block="26"><strong>ラベル</strong> 列のラベルをクリックすると、同じラベルを持つプリセットだけに一覧を絞り込みます。</li>
-<li data-bai-block="27">プリセットを作成、編集、削除します。</li>
-</ul>
-<p data-bai-block="28">既定では次の列が表示されます：<strong>名前</strong>（インラインの編集・削除アクション付き）、<strong>ランタイム</strong>、<strong>ランク</strong>（同じランタイムのプリセット間での表示順。値が小さいほど先に表示され、この列で並べ替えできます）、<strong>イメージ</strong>（<code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> 形式で表示され、コピー可能）、<strong>レプリカ数</strong>、<strong>作成日時</strong>、<strong>変更日時</strong>、<strong>ラベル</strong>（サーバーがデプロイメントプリセットのラベルに対応している場合のみ表示）。</p>
-<p data-bai-block="29">次の列は既定で非表示になっており、テーブルヘッダー右側の列表示設定（歯車）ボタン（⚙）で表示できます：<strong>説明</strong>、<strong>スタートアップコマンド</strong>、<strong>クラスター</strong>、<strong>デプロイメント戦略（Strategy）</strong>、<strong>一般公開</strong>（公開／非公開 タグで表示）、<strong>リビジョン履歴の上限</strong>。列の表示設定はブラウザごとに保存され、セッションをまたいで維持されます。</p>
-<h3 data-bai-block="30" id="admin_deployment_presets-デプロイメントプリセットを作成する">デプロイメントプリセットを作成する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを作成する" aria-label="Direct link to デプロイメントプリセットを作成する">#</a></h3>
+<p data-bai-block="4">すでにうまく動いているデプロイがあれば、それをもとに作成できます。デプロイの<strong>Revision 履歴</strong>で、<strong>このリビジョンからプリセットを作成</strong>をクリックします。</p>
+<p><a id="create-a-deployment-preset"></a></p>
+<h2 data-bai-block="5" id="admin_deployment_presets-デプロイメントプリセットを作成する">デプロイメントプリセットを作成する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを作成する" aria-label="Direct link to デプロイメントプリセットを作成する">#</a></h2>
 <ol>
-<li data-bai-block="31"><p>プリセット一覧の右上にある <strong>プリセットを作成</strong> ボタンをクリックします。<code>/admin/deployments/deployment-presets/new</code> のプリセット入力画面が開きます。</p>
-</li>
-<li data-bai-block="32"><p>各フィールドに入力します。この画面は <strong>基本情報</strong>、<strong>モデル &amp; 実行</strong>、<strong>レビュー</strong> の 3 ステップからなるウィザードで、右側にステップ一覧、下部に <strong>前へ</strong> / <strong>次のページ</strong> のナビゲーションが表示されます。<strong>レビューへスキップ</strong> をクリックすると最後のステップへ直接移動できます。</p>
-<p><strong>基本情報</strong> ステップには次のカードがあります。</p>
-<ul>
-<li data-bai-block="33"><strong>基本情報</strong>：<ul>
-<li data-bai-block="34"><strong>名前</strong>（必須）：一意のプリセット名（例：<code>vLLM-GPU-Large</code>）。名前に空白を含めることはできません。</li>
-<li data-bai-block="35"><strong>説明</strong>：プリセットの用途を簡潔に説明します。</li>
-<li data-bai-block="36"><strong>ランタイム</strong>（必須）：ランタイムバリアント（例：vLLM、SGLang、Custom）。</li>
-<li data-bai-block="37"><strong>ランタイムパラメータ</strong>（<strong>vLLM</strong> や <strong>SGLang</strong> など Custom 以外のランタイムを選択した場合にのみ表示）：このプリセットで使用するサービングフレームワークのパラメータです。フラグ、名前、説明でパラメータを検索して追加し、追加された行で値を設定します。追加しなかったパラメータにはランタイムのデフォルト値が使用されます。</li>
-<li data-bai-block="38"><strong>サービス構成</strong>（選択したランタイムが Custom のようにモデルフォルダから設定を読み込む場合に表示）：<strong>実行方式</strong>（<strong>Shell</strong> または <strong>Exec</strong>）、<strong>シェル</strong>、<strong>コマンド</strong> / <strong>コマンド (argv)</strong>、<strong>ポート</strong> — Revision 追加モーダルと同じフィールドで、デプロイページの <a href="./deployment_settings.html#service-configuration">サービス構成</a> で説明しています。<strong>ポート</strong> を空欄にすると、このプリセットから作成されたデプロイメントはランタイムバリアントの既定ポートを引き継ぎます。</li>
-<li data-bai-block="39"><strong>ヘルスチェック</strong>：<strong>ヘルスチェックを有効化</strong> トグルがあり、既定は <strong>オフ</strong> です。オンにすると、パス、間隔、最大リトライ回数、最大待機時間、ステータスコード、起動猶予期間の各フィールドが表示されます。各フィールドはいずれも任意で、空欄のままにするとデフォルト値が適用されます。</li>
-<li data-bai-block="40"><strong>事前起動アクション</strong>：モデルサービスの起動前に実行するアクションです。<strong>起動前アクションを追加</strong> をクリックして行を追加し、<strong>アクション</strong> と <strong>引数 (JSON)</strong> を入力します。</li>
-<li data-bai-block="41"><strong>イメージ</strong>（必須）：デプロイに使用するコンテナイメージ。イメージは <code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> 形式で一覧表示されます（例：<code>cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64</code>）。この形式は、複数アーキテクチャが混在するクラスターで CPU アーキテクチャごとにイメージを区別するのに役立ちます。</li>
-</ul>
-</li>
-<li data-bai-block="42"><strong>リソース</strong>：リソーススロット（CPU、メモリ、GPU）、共有メモリ、リソースオプション（キー／値ペア）、クラスターモード、クラスターサイズ。新規プリセットの既定値は <strong>シングルノード</strong> です。<strong>マルチノード</strong> を選択すると、<em>「クラスターにマルチノードが設定されていない場合、このプリセットで作成したセッションの起動に失敗します。」</em> という警告が表示されます。この警告は保存を妨げないため、クラスターがマルチノード構成の場合にのみ選択してください。</li>
-<li data-bai-block="43"><strong>デプロイメント</strong>：<ul>
-<li data-bai-block="44"><strong>レプリカ数</strong>（必須）：このプリセットから生成されるデプロイの既定レプリカ数。</li>
-<li data-bai-block="45"><strong>リビジョン履歴の上限</strong>：このプリセットから生成された各デプロイで保持される過去リビジョンの数。</li>
-<li data-bai-block="46"><strong>一般公開</strong>：このプリセットから生成されたデプロイのエンドポイントを、アクセストークンなしで到達可能にするかの既定値（チェックボックス）。</li>
-</ul>
-</li>
-</ul>
-<p><strong>モデル &amp; 実行</strong> ステップには次のカードがあります。</p>
-<ul>
-<li data-bai-block="47"><strong>モデル &amp; 実行</strong>：<strong>スタートアップコマンド</strong>、ブートストラップスクリプト、環境変数。スタートアップコマンドのフィールドにはシェル構文のヒント（<code>シェル構文: /bin/bash -c &quot;cmd1; cmd2&quot;</code>）が表示されます。コマンドは <code>/bin/bash -c &lt;コマンド&gt;</code> として実行されるため、<code>;</code>、<code>|</code>、<code>&amp;&amp;</code> などのシェル演算子をそのまま使用できます。</li>
-<li data-bai-block="48"><strong>モデル定義</strong>（任意）：カードヘッダーのスイッチでモデル定義を有効にします。有効にした場合は <strong>モデル名</strong> と <strong>モデルパス</strong>（どちらも必須）を入力し、必要に応じて <strong>メタデータ</strong> セクションを展開して、サービングするモデルのタイトル、作成者、バージョン、ライセンス、説明、タスク、カテゴリ、アーキテクチャ、フレームワーク、ラベルを入力します。</li>
-</ul>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 40.3</figcaption></figure>
-</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>図 40.4</figcaption></figure>
-</p>
-</li>
-<li data-bai-block="51"><p><strong>レビュー</strong> ステップで内容を確認し、<strong>作成</strong> をクリックして保存します。成功通知が表示されます。</p>
-</li>
+<li data-bai-block="6"><strong>プリセットを作成</strong>をクリックします。</li>
+<li data-bai-block="7"><strong>基本情報</strong>を入力し、<strong>次のページ</strong>をクリックします。</li>
+<li data-bai-block="8">必要に応じて<strong>モデル &amp; 実行</strong>を入力し、<strong>次のページ</strong>をクリックします。</li>
+<li data-bai-block="9"><strong>レビュー</strong>で値を確認します。カードにエラーが表示されている場合は、そのカードの<strong>編集</strong>をクリックします。</li>
+<li data-bai-block="10"><strong>作成</strong>をクリックします。</li>
 </ol>
-<div class="admonition admonition-note">
-<div data-bai-block="52" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>スタートアップコマンドはコマンドとは別のものです</div>
-<div class="admonition-content">
-
-<p data-bai-block="53"><strong>スタートアップコマンド</strong>（<strong>モデル &amp; 実行</strong> カード）は、モデルフレームワークを起動する前に環境を準備するコマンドです。パッケージのインストール、アセットの取得、設定ファイルの作成などに使用します（例：<code>pip install vllm</code>）。<strong>コマンド</strong>（サービス構成のフィールド。Exec 方式では <strong>コマンド (argv)</strong>）は、モデルサービングプロセス自体を起動するコマンドです（例：<code>vllm serve /models --tp 2</code>）。各フィールドのプレースホルダーにも、それぞれに適したコマンドの例が表示されます。</p>
-</div></div>
-
-
-<div class="admonition admonition-tip">
-<div data-bai-block="54" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
-<div class="admonition-content">
-
-<p data-bai-block="55">必須フィールドが未入力または不正な場合、レビューステップの <strong>作成</strong> ボタンは無効のままになります。必須フィールドには入力中にインラインの検証メッセージが表示されます。</p>
-</div></div>
-
-
-<p><a id="preset-review-step"></a></p>
-<h3 data-bai-block="56" id="admin_deployment_presets-レビューステップ">レビューステップ<a class="hash-link" href="#admin_deployment_presets-レビューステップ" aria-label="Direct link to レビューステップ">#</a></h3>
-<p data-bai-block="57">最後のステップでは、入力した内容がこれまでのステップと同じカード単位で要約表示されるので、保存する前に確認できます。未入力または不正な値がある場合は該当するカードにエラーが表示され、そのカードの <strong>編集</strong> をクリックすると該当の入力に戻って入力し直せます。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>図 40.5</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 40.2</figcaption></figure>
 </p>
-<h3 data-bai-block="59" id="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを編集する" aria-label="Direct link to デプロイメントプリセットを編集する">#</a></h3>
+<p><a id="preset-basic-info"></a></p>
+<h3 data-bai-block="12" id="admin_deployment_presets-基本情報の項目">基本情報の項目<a class="hash-link" href="#admin_deployment_presets-基本情報の項目" aria-label="Direct link to 基本情報の項目">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="13">
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="14">
+<td><strong>名前</strong></td>
+<td>必須。スペースは使えません。<code>vLLM-GPU-Large</code>のような名前にすると、ユーザーが選びやすくなります</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>説明</strong></td>
+<td>プリセットの用途</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>ランタイム</strong></td>
+<td>必須。vLLMやSGLangなど、モデルを提供するプログラム</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>ランタイムパラメータ</strong></td>
+<td><a href="./admin_runtime_parameters.html#runtime-variant-presets">ランタイムのパラメータ</a>の値。<strong>Custom</strong>では表示されません</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>サービス構成</strong></td>
+<td><a href="./deployment_settings.html#service-configuration">サーバーの起動方法</a>。<strong>Custom</strong>など、モデルフォルダのファイルを読み込むランタイムで表示されます</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>ヘルスチェックを有効化</strong>、<strong>事前起動アクション</strong></td>
+<td><a href="./deployment_settings.html#health-check-and-pre-start-actions">リビジョン設定</a>と同じです。ヘルスチェックは、最初はオフです</td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>イメージ</strong></td>
+<td>必須。レプリカを実行するイメージ</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>リソーススロット</strong></td>
+<td>CPUとメモリは必須です。アクセラレータは<strong>リソーススロットを追加</strong>で追加します</td>
+</tr>
+<tr data-bai-block="22">
+<td><strong>リソースオプション</strong></td>
+<td>名前と値で指定する追加のオプション。たとえば、共有メモリは<code>shmem</code>です</td>
+</tr>
+<tr data-bai-block="23">
+<td><strong>クラスターモード</strong>、<strong>クラスターサイズ</strong></td>
+<td>必須。<strong>マルチノード</strong>は、クラスターが対応している場合にだけ選択します。対応していないと、プリセットから作成したデプロイを起動できません</td>
+</tr>
+<tr data-bai-block="24">
+<td><strong>レプリカ数</strong></td>
+<td>必須。新しいデプロイのレプリカの数</td>
+</tr>
+<tr data-bai-block="25">
+<td><strong>リビジョン履歴の上限</strong></td>
+<td>デプロイに残す以前のリビジョンの数</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>一般公開</strong></td>
+<td>アクセストークンなしでエンドポイントを使えるかどうか</td>
+</tr>
+</tbody></table>
+<p><a id="preset-model-and-execution"></a></p>
+<h3 data-bai-block="27" id="admin_deployment_presets-モデル-実行の項目">モデル &amp; 実行の項目<a class="hash-link" href="#admin_deployment_presets-モデル-実行の項目" aria-label="Direct link to モデル &amp; 実行の項目">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="28">
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="29">
+<td><strong>スタートアップコマンド</strong></td>
+<td>モデルサーバーが起動する前に、<code>pip install vllm</code>などで環境を準備します。<code>/bin/bash</code>で実行されるため、<code>&amp;&amp;</code>などで複数のコマンドをつなげられます</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>ブートストラップスクリプト</strong></td>
+<td>起動の前に実行するスクリプト</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>環境変数</strong></td>
+<td>レプリカに設定する名前と値</td>
+</tr>
+<tr data-bai-block="32">
+<td><strong>モデル定義</strong></td>
+<td>オンにすると、<strong>モデル名</strong>と<strong>モデルパス</strong>が必須になります。<strong>メタデータを追加</strong>では、モデルの説明を入力できます</td>
+</tr>
+</tbody></table>
+<p data-bai-block="33">モデルサーバーそのものを起動するコマンドは、<strong>スタートアップコマンド</strong>ではなく、<strong>サービス構成</strong>に入力します。</p>
+<p><a id="preset-review-step"></a>
+<a id="edit-a-deployment-preset"></a></p>
+<h2 data-bai-block="34" id="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを編集する" aria-label="Direct link to デプロイメントプリセットを編集する">#</a></h2>
 <ol>
-<li data-bai-block="60">プリセット一覧で、プリセットの <strong>名前</strong> セルにある編集ボタンをクリックします。</li>
-<li data-bai-block="61"><code>/admin/deployments/deployment-presets/{presetId}/edit</code> のプリセット入力画面が、現在の値で事前に入力された状態で開きます。ステップとカードの構成は作成フローと同じです。</li>
-<li data-bai-block="62">必要な値を変更します。<strong>レビュー</strong> ステップで要約（<strong>ランタイム</strong> の行を含む）を確認してから <strong>保存</strong> をクリックして変更を保存します。</li>
+<li data-bai-block="35">プリセットの名前の横の鉛筆アイコンをクリックします。</li>
+<li data-bai-block="36">値を変更します。ステップは、作成するときと同じです。</li>
+<li data-bai-block="37"><strong>レビュー</strong>で<strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>図 40.6</figcaption></figure>
-</p>
-<p data-bai-block="64">プリセットを編集すると、<strong>今後</strong> 作成されるデプロイの既定値のみが変更されます。すでにこのプリセットから作成された既存のデプロイには影響しません。</p>
-<h3 data-bai-block="65" id="admin_deployment_presets-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを削除する" aria-label="Direct link to デプロイメントプリセットを削除する">#</a></h3>
-<ol>
-<li data-bai-block="66">プリセット一覧で、プリセットの <strong>名前</strong> セルにある削除ボタンをクリックします。</li>
-<li data-bai-block="67">プリセット名を入力して確認するタイプ確認ダイアログが表示されます。入力した値がプリセット名と完全に一致するまで <strong>削除</strong> ボタンは無効のままです。</li>
-<li data-bai-block="68">プリセット名を入力し、<strong>削除</strong> をクリックします。</li>
-</ol>
+<p data-bai-block="38">変更は、それ以降に作成されるデプロイに適用されます。</p>
+<p><a id="delete-a-deployment-preset"></a></p>
+<h2 data-bai-block="39" id="admin_deployment_presets-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを削除する" aria-label="Direct link to デプロイメントプリセットを削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="70">デプロイメントプリセットの削除は <strong>元に戻せません</strong>。プリセット自体は削除されますが、すでにそのプリセットから作成されたデプロイは影響を受けずに動作し続けます。今後はこのプリセットを参照できません。</p>
+<p data-bai-block="41">削除したプリセットは復元できません。</p>
 </div></div>
 
+
+<ol>
+<li data-bai-block="42">プリセットの名前の横のゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="43">名前を入力し、<strong>削除</strong>をクリックします。</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -327,12 +336,11 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%A8%E3%81%AF" data-toc-target="admin_deployment_presets-デプロイメントプリセットとは">デプロイメントプリセットとは</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%AE%E7%AE%A1%E7%90%86" data-toc-target="admin_deployment_presets-デプロイメントプリセットの管理">デプロイメントプリセットの管理</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを作成する">デプロイメントプリセットを作成する</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B9%E3%83%86%E3%83%83%E3%83%97" data-toc-target="admin_deployment_presets-レビューステップ">レビューステップ</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E7%B7%A8%E9%9B%86%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを作成する">デプロイメントプリセットを作成する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E3%81%AE%E9%A0%85%E7%9B%AE" data-toc-target="admin_deployment_presets-基本情報の項目">基本情報の項目</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%A2%E3%83%87%E3%83%AB-%E5%AE%9F%E8%A1%8C%E3%81%AE%E9%A0%85%E7%9B%AE" data-toc-target="admin_deployment_presets-モデル-実行の項目">モデル &amp; 実行の項目</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E7%B7%A8%E9%9B%86%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88%E3%83%97%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="admin_deployment_presets-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

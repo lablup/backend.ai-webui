@@ -52,11 +52,11 @@
 
 ## 管理: 運用
 
-- [ユーザー](admin_users.md)
+- [ユーザー管理](admin_users.md)
 - [資格情報](admin_credentials.md)
 - [プロジェクト](admin_projects.md)
-- [全ユーザーのセッション](admin_sessions.md)
-- [全プロジェクトのデプロイ](admin_deployments.md)
+- [セッション](admin_sessions.md)
+- [デプロイ](admin_deployments.md)
 - [モデルストア管理](admin_model_store.md)
 - [デプロイメントプリセット](admin_deployment_presets.md)
 - [ランタイムパラメータ](admin_runtime_parameters.md)
