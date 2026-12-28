@@ -134,7 +134,7 @@ New sessions mount the folder under its new name. If your scripts contain the ol
 
 ## Delete a folder
 
-A deleted folder goes to the **Trash** tab first. You can restore it until it is deleted forever. Others who may delete it can do that too: in a project folder, by default every member of the project. To free the space its files take, [delete it permanently](#delete-a-folder-permanently).
+A deleted folder goes to the **Trash** tab first. You can restore it until it is deleted forever. Anyone else who may delete the folder can also delete it forever: in a project folder, by default every member of the project. To free the space its files take, [delete it permanently](#delete-a-folder-permanently).
 
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
