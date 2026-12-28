@@ -2,7 +2,7 @@
   "base": "feat/gh-12323-docs-site-sync",
   "head": "feat/gh-12494-docs-deploy-on-change",
   "baseSha": "4c09d8068bdfb98ae55af4d2c7e10f9ac5176e0e",
-  "headSha": "5bce52ffc863c686e515f689fb21e2b3c2151d8c",
+  "headSha": "1b00e91f4f7d07fd39b853fd14aefe2fec8af10a",
   "adrs": [
     {
       "id": "0023",
