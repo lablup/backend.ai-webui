@@ -108,7 +108,7 @@ To sort groups with labels of your own, point to the label cell of a row and cli
 | **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair. |
 | **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: that of whoever has used less lately, as set on the [Scheduler page](#fair-share-scheduler). |
 | **Pending Timeout** | How long a session can wait, in seconds, before it is cancelled. 0 means no limit. |
-| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. Empty means the [value of the whole installation](#scheduler-default-options), normally 3. |
+| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. Empty means the value of the whole installation from the [System Settings](#system-settings), normally 3. |
 
 <a id="default-options-of-a-resource-group"></a>
 
