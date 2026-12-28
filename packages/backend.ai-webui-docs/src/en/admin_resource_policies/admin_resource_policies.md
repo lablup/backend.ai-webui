@@ -66,7 +66,7 @@ A deleted policy cannot be restored.
 
 ## Export the list
 
-To save the list as a CSV file, click the export button next to the page numbers below the table. The file holds the policies that match the current filter, up to 1,000 rows.
+To save the list as a CSV file, click the export button next to the page numbers below the table and choose the columns. The file holds the policies that match the current filter, up to 1,000 rows.
 
 <a id="keypair-resource-policy"></a>
 
@@ -74,19 +74,21 @@ To save the list as a CSV file, click the export button next to the page numbers
 
 ![=640px](../images/update_resource_policy.webp)
 
-Every limit except **Cluster Size** has an **Unlimited** checkbox. Clear it to enter a value. A new policy starts with everything unlimited and a cluster size of 1.
+To enter a limit, clear its **Unlimited** checkbox. **Cluster Size** always needs a number. A new policy starts with no limits, a cluster size of 1 and no storage host, so choose the **Allowed hosts** as well.
+
+In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)** and **Max Concurrent SFTP Sessions**, 0 also means no limit. You cannot block sessions with 0.
 
 | Setting | What it does |
 |---|---|
-| **Default For Unspecified** | What happens when a session does not say how much CPU or memory it needs. `UNLIMITED` lets it use up to the capacity of the agent. `LIMITED` gives it nothing that was not requested. `UNLIMITED` suits most cases. |
-| **Resource Policy** | The total of each resource that the keypair can use at the same time, such as CPU, memory and accelerators. Memory can be at most 300 PiB. |
+| **Default For Unspecified** | What applies to a resource that has no limit in this policy. With `UNLIMITED` it can be used without a limit. With `LIMITED` it cannot be used at all. `UNLIMITED` suits most cases. |
+| **Resource Policy** | The total of each resource that can be in use at the same time, such as CPU, memory and accelerators. It counts everything the user runs, against the policy of the user's default keypair. Memory can be at most 300 PiB. |
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
 | **Concurrent Sessions** | How many sessions the keypair can have at the same time. |
 | **Idle timeout (s)** | How long a session can stay idle, in seconds, before it is terminated. |
 | **Max Concurrent SFTP Sessions** | How many SFTP sessions the keypair can have at the same time. |
-| **Allowed hosts** | The storage hosts that the keypair can use. |
+| **Allowed hosts** | The storage hosts that the keypair can use. In the table, this is the column **Storage Nodes**. |
 
 Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect.
 
@@ -102,7 +104,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 | Setting | What it does |
 |---|---|
-| **Max Folder Count** | How many folders the user can create. |
+| **Max Folder Count** | How many folders the user can create. 0 means no limit. |
 | **Max Folder Size** | How much storage the user's folders can take, in GB (10⁹ bytes). A [quota set for the user](#set-user-quota) on a storage host replaces this value. |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. |
 | **Max Session Count Per Model Session** | How many sessions one model service of the user can have. A high value can overload the scheduler. |
@@ -120,6 +122,6 @@ The limits count for the project as a whole, not for each member. All of them ha
 
 | Setting | What it does |
 |---|---|
-| **Max Folder Count** | How many folders the project can have. |
+| **Max Folder Count** | How many folders the project can have. 0 means no limit. |
 | **Max Folder Size** | How much storage the project's folders can take, in GB (10⁹ bytes). A [quota set for the project](#set-project-quota) on a storage host replaces this value. |
 | **Max Network Count** | How many networks the project can have. |

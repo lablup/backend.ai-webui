@@ -18,7 +18,7 @@ Only superadmins can open it: in the admin console, **Operations** > **Environme
 4. Turn on the **Enabled** switch of the registry. The switch counts for your current domain only.
 5. Click **Rescan Images** next to the registry name. Backend.AI reads the list of images from the registry.
 
-The images are now on the **Images** tab. To prepare them on the agents before the first session needs them, [install them](#install-images).
+The images are now on the **Images** tab. The session launcher offers only images that an agent has already downloaded, so [install the ones people need](#install-images). To offer every image instead, turn on **Show non-installed images** in the [system settings](#system-settings).
 
 If you need only a few images of a large registry, [import only those](#import-images) instead of rescanning.
 
@@ -30,9 +30,10 @@ The **Images** tab lists the images of your current domain, newest first. To see
 
 ![](../images/image_list_page.webp)
 
-The **Status** column shows two marks:
+The **Status** column shows these marks:
 
 - **installed**: at least one agent has already downloaded the image.
+- **installing**: an installation that you started here is running.
 - **Private**: the image cannot be selected in the session launcher, even when it is installed.
 
 The list leaves out deleted images. To see them, add a filter on **Image Status**. To show more columns, such as **Type**, **Aliases** or **Supported Accelerators**, click **Table Setting**.
@@ -41,24 +42,24 @@ The list leaves out deleted images. To see them, add a filter on **Image Status*
 
 ## Install images
 
-An image is downloaded to an agent when the first session needs it, which makes that session slow to start. Installing the image beforehand avoids the wait. It runs a short session of your own that downloads the image.
+Installing downloads an image to one agent, and the session launcher then offers the image. It runs a short session of your own for each image. Other agents download the image when a session first needs it there, and that session starts slowly.
 
 1. On the **Images** tab, select the images.
 2. Click **Install Image**.
 3. In **Install Session Project**, choose the project the session runs in. Only your own projects are listed.
-4. In **Target Resource Group**, choose the resource group that needs the images.
+4. In **Target Resource Group**, choose the resource group whose agent downloads the images.
 5. Click **Install**.
 
 ![=520px](../images/image_install_modal.webp)
 
-Images that are already installed are skipped.
+An image that any agent already has is skipped, even if no agent of the chosen resource group has it.
 
 <a id="import-images"></a>
 
 ## Import only the images you need
 
 1. On the **Images** tab, click **Import Image**.
-2. In **Image references**, enter one image per line, with the registry host and the tag. For example: `nvcr.io/nvidia/pytorch:26.09-py3`. The address of a container page in the NVIDIA NGC catalog works too.
+2. In **Image references**, enter one image per line, with the registry host and the tag. For example: `nvcr.io/nvidia/pytorch:26.09-py3`. The address of a container page in the NVIDIA NGC catalog works too, but you may have to add the tag.
 3. Choose the **Architecture**.
 4. Check the list under **Images to import**. If a registry is missing or turned off, use **Add Registry** or **Enable Registry** in that line.
 5. Click **Import Image**.
@@ -76,7 +77,7 @@ To read the details of one listed image again, click **Rescan** in its row.
 A session that asks for less than the minimum of its image is refused. The minimum comes with the image and was tested with it, so change it only for a clear reason.
 
 1. On the **Images** tab, click **Edit Minimum Image Resource Limit** in the row of the image.
-2. Enter the new values.
+2. Enter the new values. CPU must be at least 1 and memory at least 1 GiB.
 3. Click **Save**.
 
 ![=640px](../images/update_image_resource_setting.webp)
@@ -109,7 +110,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 - To change a registry, click **Edit** next to its name. The name itself cannot be changed.
 - After new images were pushed to the registry, click **Rescan Images**. Images without Backend.AI labels are not updated.
 - To hide the images of a registry from your current domain, turn off **Enabled**.
-- To remove a registry, click **Delete** and type the confirmation text. On a site without internet access, remove `cr.backend.ai`, because it cannot be reached.
+- To remove a registry, click **Delete** and type the registry name. On a site without internet access, remove `cr.backend.ai`, because it cannot be reached.
 
 <a id="registry-settings"></a>
 
@@ -125,7 +126,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 | **Registry Type** | `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr` or `ecr-public`. |
 | **Project Name** | The project or namespace in the registry. Required. |
 | **SSL Verification** | Whether Backend.AI checks the certificate of the registry. Keep it on. Turn it off only for a registry with a self-signed certificate on a network you trust, because the connection can then be intercepted. |
-| **Allowed Projects** | The projects that can use the registry. A project must also be on this list before the registry can store the images that its members commit. |
+| **Allowed Projects** | The projects that can use the registry. Only active projects of your current domain are listed. A project must also be on this list before the registry can store the images that its members commit. |
 | **Extra Information** | More settings as JSON. GitLab needs them: see [Connect a GitLab registry](#gitlab-container-registry-configuration). |
 
 <a id="gitlab-container-registry-configuration"></a>
