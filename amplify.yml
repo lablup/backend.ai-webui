@@ -133,8 +133,8 @@ applications:
             # without re-testing `corepack enable` + `pnpm --version` here.
             - corepack enable
             # Reproducible installs only — never `--no-frozen-lockfile`.
-            # The filter installs this package and the workspace packages it
-            # depends on (the toolkit), not the whole monorepo.
+            # The filter installs this package, the toolkit it depends on and,
+            # as pnpm always does, the root project; not the other packages.
             - pnpm install --frozen-lockfile --filter "backend.ai-webui-docs..."
             # The `docs-toolkit` command is a committed file that loads the
             # toolkit's `dist/`, so the install links it before `tsc` has run.
