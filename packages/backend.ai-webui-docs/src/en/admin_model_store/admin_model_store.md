@@ -56,7 +56,7 @@ A deleted model card cannot be restored. If you also delete the model folder, ev
 
 1. For one card, click the trash icon next to its name. For several, select them with the checkboxes and click the trash button above the list.
 2. Decide about the files. If you select **Also delete the associated model folder**, the folder moves to the trash. If not, it stays, and you can use it for another card.
-3. For one card, type its name. Then click **Delete**.
+3. Type the text shown in the dialog, which for one card is its name, and click **Delete**.
 
 ![=520px](../images/model_card_delete_with_folder.webp)
 

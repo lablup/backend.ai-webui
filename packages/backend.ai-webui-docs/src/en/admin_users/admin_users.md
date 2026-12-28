@@ -17,7 +17,7 @@ The **Users** tab lists the users of the domain you are signed in to, and the [*
 - **Active** and **Inactive** switch between the two lists. **Inactive** holds every account that is not active, including those waiting in **Before Verification**.
 - The filter beside them searches by email, name, project, role, creation date, and other properties. Several conditions can be combined.
 - To see one user's domain, projects, and settings, click the info icon next to the email address.
-- To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table.
+- To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the **Inactive** list, the file holds only accounts with the status **Inactive**; those in **Before Verification** or recorded as deleted are missing.
 
 A column with several values, such as **Allowed Client IPs**, shows the first one and a `+N` tag. Hover over the tag to see them all.
 
@@ -30,7 +30,7 @@ A column with several values, such as **Allowed Client IPs**, shows the first on
 1. Click **Create User**.
 2. Fill in the [fields](#user-fields). **Email**, **User Name**, **Password**, **Confirm Password**, and **Resource Policy** are required.
 3. Click **Create**. **Keypair for new users** opens with the access key and the secret key of the new account.
-4. Click **Download**, and pass the file to the user in a safe way.
+4. Give the user the email address and the password. The keys are for the command line and the API; if the user needs them, click **Download** and pass the file on in a safe way.
 
 ![](../images/create_user_dialog.webp)
 
@@ -65,7 +65,7 @@ To set a new password, fill in both **New Password** and **New password (again)*
 | **User Status** | Whether the user can log in | See [User status](#user-status) |
 | **Role** | `superadmin` can use the whole admin console | `user` or `superadmin` |
 | **Enable sudo session** | Lets the user run commands with `sudo` in their sessions | Allow it only for users who need root privileges |
-| **2FA Enabled** | Whether the login also asks for a one-time code | You can turn it off for other users, not on |
+| **2FA Enabled** | Whether the login also asks for a one-time code | You can only turn it off for other users. They turn it on themselves |
 | **Resource Policy** | The [user resource policy](#user-resource-policy) that limits the account | One policy |
 | **Projects** | The projects the user belongs to | The user's personal project cannot be removed. A new user always joins the Model Store project |
 | **Allowed client IPs** | The addresses the user can connect from | IP addresses or CIDR ranges such as `10.20.30.0/24`. Press `Enter` after each one. Empty allows every address |
@@ -82,8 +82,8 @@ To set a new password, fill in both **New Password** and **New password (again)*
 |---|---|
 | **Active** | The user can log in and use Backend.AI |
 | **Inactive** | The user cannot log in, and the server refuses their API requests |
-| **Inactive (include keypair)** | The same effect. The server records the account as deleted |
-| **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in |
+| **Inactive (include keypair)** | The same effect; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. **Inactive** is usually the better choice |
+| **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click [**Activate**](#inactivate-user-account) |
 
 None of these changes the user's keypairs. On the **Credentials** tab they stay active, but they do not work until the account is active again.
 
@@ -98,7 +98,7 @@ Use this when the accounts can have numbered names, for example for a class.
 3. Enter **Number of users**, from 1 to 100. The addresses that will be created appear under the field.
 4. Enter one **Password** for all accounts. **Password change required** is on by default.
 5. Set the other [fields](#user-fields) and click **Create**.
-6. In **Keypair for new users**, click **Download**.
+6. In **Keypair for new users**, click **Download**. The file holds the secret keys of all accounts, so do not pass it on as it is. Give each user only their own keys.
 
 ![](../images/bulk_create_user_dialog.webp)
 
@@ -111,7 +111,7 @@ The prefix `student`, the suffix `example.com`, and 10 users give these accounts
 | ... | ... |
 | `student10` | `student10@example.com` |
 
-**Full Name**, **2FA Enabled**, and the container IDs are not in this dialog. Set them afterwards by editing a user.
+**Full Name** and the container IDs are not in this dialog. Set them afterwards by editing a user.
 
 If some addresses or names are already taken, the other accounts are still created. A list shows which ones failed and why.
 
@@ -126,6 +126,7 @@ If some addresses or names are already taken, the other accounts are still creat
 5. Check the preview. A cell with an error turns red; hover over its icon to read the reason. To list only these rows, turn on **Only show errors**.
 6. Correct errors in the file and upload it again. A missing password can also come from **Defaults**; the preview updates at once.
 7. When no row has an error, click **Create N user(s)**.
+8. In **Keypair for new users**, click **Download**. This file also holds the secret keys of all accounts: give each user only their own.
 
 ![](../images/bulk_create_user_csv_modal.webp)
 
@@ -144,7 +145,7 @@ The file must be in UTF-8 with a header row. Upper and lower case in the header 
 | `resource_policy` | Name of a user resource policy | **User Resource Policy** under **Defaults**, at first `default` |
 | `project` | Name of one project in your domain | **Project** under **Defaults**, which takes several projects |
 
-The file accepts more roles and statuses than the **Create User** dialog offers.
+The file accepts two roles that the **Create User** dialog does not offer. Use `user` or `superadmin` unless you have a special reason: `admin` is a domain admin, and a `monitor` user cannot log in to the WebUI.
 
 A file exported from the user list can be uploaded as it is. It has no passwords, so enter one under **Defaults**.
 
@@ -192,7 +193,7 @@ Everything you do in that tab is done as the user. The audit log also records th
 
 ## Deactivate or reactivate a user
 
-Deactivate an account to stop its owner from logging in. Usage records, folders, and keypairs are kept.
+Deactivate an account to stop its owner from logging in. Usage records, folders, and keypairs are kept. Running sessions do not stop; if they should, [terminate them](#terminate-any-session) yourself.
 
 1. In the **Active** list, click **Deactivate** next to the user's email address.
 2. Click **Deactivate** again to confirm.
@@ -218,20 +219,22 @@ After repeated failed logins, an active user can be blocked for a while. To let 
 ## Permanently delete users
 
 :::danger
-This cannot be undone. The user's folders, session records, and keypairs are deleted with the account.
+This cannot be undone. The account is deleted with its session records, its keypairs, and every folder that is not shared with another user. You decide about shared folders in step 3.
 :::
 
-If you still need files in a folder the user shared, copy them to another folder first.
+If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.
+
+A user whose folders are mounted in a running session cannot be deleted. [Terminate the session](#terminate-any-session) first.
 
 Only accounts in the **Inactive** list can be deleted. The list also holds accounts in **Before Verification**, so check that you have not selected someone who is waiting for approval.
 
 1. Open the **Inactive** list.
 2. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
 3. Choose what happens to the things the users leave behind:
-   - **Delete shared virtual folders as well?** If you select it, folders shared with other users are deleted too. If not, they move to your account.
+   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, they move to your account.
    - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours.
 4. Type the phrase shown in the dialog and click **Permanently Delete**.
 
 ![=520px](../images/purge_users_modal.webp)
 
-A user whose folders are mounted in a running session cannot be deleted. If some users fail, a list shows their addresses and the reasons, and the others are deleted.
+If some users fail, a list shows their addresses and the reasons, and the others are deleted.
