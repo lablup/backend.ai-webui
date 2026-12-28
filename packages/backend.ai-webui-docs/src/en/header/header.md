@@ -136,7 +136,7 @@ To get the desktop app, which is the WebUI without a browser:
 To use Backend.AI from the command line, open the **CLI** tab and choose one of two ways:
 
 - **Download standalone executable** needs no Python. Select your operating system, click the button for your processor, then run the commands shown below the buttons.
-- **Install via pip** shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-keypair-information) before you run them.
+- **Install via pip** shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-keypair-information) before you run them. If you did not keep the secret key, [issue a new keypair](#issuing-a-new-keypair).
 
 <a id="session-monitor"></a>
 

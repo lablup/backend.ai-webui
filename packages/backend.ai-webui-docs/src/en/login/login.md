@@ -36,7 +36,7 @@ The WebUI remembers the address and skips this step next time. Addresses you use
 
 If your administrator allows it, the login form lets you choose between **Session** (email and password) and **API** (a keypair). You cannot select **API** when the WebUI connects through a Backend.AI Webserver.
 
-Your administrator can tell you the address of the Backend.AI Manager. Your keys are in [your keypairs](#my-keypair-information). If you cannot log in yet, ask your administrator for them.
+Your administrator can tell you the address of the Backend.AI Manager. The secret key is shown only once, when a keypair is issued. If you did not keep it, [issue a new keypair](#issuing-a-new-keypair). If you cannot log in yet, ask your administrator.
 
 1. Select **API**.
 2. In **Endpoint**, enter the address of the Manager. If you do not see the field, click **Advanced**.

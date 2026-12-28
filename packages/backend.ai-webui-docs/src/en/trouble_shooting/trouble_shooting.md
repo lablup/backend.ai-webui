@@ -53,9 +53,10 @@ The pages **Page not Found...** and **Unauthorized Access** have a button that t
 
 If other apps such as the terminal open, your own Jupyter may be in the way. This happens when you installed Jupyter with pip in a folder that is mounted at `/home/work/.local` in every session.
 
-1. Open the terminal of a session and run `pip uninstall jupyter notebook jupyterlab`. The other packages in the folder stay.
-2. Start a new session and open Jupyter Notebook there.
-3. If it still does not open, turn off the [auto-mount](#automount-folder) of that folder and start another session. Sessions then do not have any of the packages in it.
+1. Open the terminal of a session and run `pip list --user`. It lists the packages in the folder.
+2. Remove `notebook` and the packages whose names start with `jupyter`, but only those in the list. For example, run `pip uninstall jupyterlab`. The other packages stay.
+3. Start a new session and open Jupyter Notebook there.
+4. If it still does not open, turn off the [auto-mount](#automount-folder) of that folder and start another session. Sessions then do not have any of the packages in it.
 
 If you never installed Jupyter, or if other apps do not open either, tell your administrator.
 
