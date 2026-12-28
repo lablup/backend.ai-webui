@@ -4,9 +4,7 @@ import {
   type Cleanup,
   createProjectWithAdmin,
   imageId,
-  joinProject,
   listUrl,
-  myUserId,
   resourceGroupId,
   signIn,
   uniqueName,
@@ -38,7 +36,6 @@ const isStopped = async (id: string) => {
  */
 const prepare = async (cleanup: Cleanup, label: string) => {
   const { admin, project } = await createProjectWithAdmin(cleanup, label);
-  await joinProject(project.entityId, [await myUserId()]);
   const name = uniqueName(label);
   const { createDeployment } = await apiGql<{
     createDeployment: { entityId: string };

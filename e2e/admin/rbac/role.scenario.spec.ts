@@ -109,11 +109,12 @@ async function createRole(cleanup: Cleanup) {
  */
 async function createRolePreset(cleanup: Cleanup) {
   const name = uniqueName('rolepreset');
+  cleanup(() => removeRolePreset(name));
   const { adminCreateRolePreset } = await apiGql<{
-    adminCreateRolePreset: { id: string; entityId: string };
+    adminCreateRolePreset: { entityId: string };
   }>(
     `mutation ($input: CreateRolePresetInput!) {
-       adminCreateRolePreset(input: $input) { id entityId }
+       adminCreateRolePreset(input: $input) { entityId }
      }`,
     {
       input: {
@@ -124,18 +125,33 @@ async function createRolePreset(cleanup: Cleanup) {
       },
     },
   );
-  const id = adminCreateRolePreset.entityId;
-  cleanup(async () => {
+  return { entityId: adminCreateRolePreset.entityId, name };
+}
+
+async function removeRolePreset(name: string) {
+  const { adminRolePresets } = await apiGql<{
+    adminRolePresets: { items: { entityId: string; state: string }[] };
+  }>(
+    `query ($filter: AdminRolePresetFilter) {
+       adminRolePresets(filter: $filter, limit: 1) {
+         items { entityId state }
+       }
+     }`,
+    { filter: { name: { equals: name } } },
+  );
+  const preset = adminRolePresets.items[0];
+  if (!preset) return;
+  const variables = { id: preset.entityId };
+  if (preset.state !== 'DELETED') {
     await apiGql(
       `mutation ($id: UUID!) { deleteRolePreset(id: $id) { entityId } }`,
-      { id },
+      variables,
     );
-    await apiGql(
-      `mutation ($id: UUID!) { purgeRolePreset(id: $id) { entityId } }`,
-      { id },
-    );
-  });
-  return { entityId: id, name };
+  }
+  await apiGql(
+    `mutation ($id: UUID!) { purgeRolePreset(id: $id) { entityId } }`,
+    variables,
+  );
 }
 
 async function presetState(id: string) {
@@ -499,12 +515,16 @@ test.describe('Role scenarios', { tag: ['@role'] }, () => {
       const preset = await createRolePreset(cleanup);
       // The preset makes a system role for this domain.
       const domain = await createDomain(cleanup, 'preset-domain');
-      expect((await presetState(preset.entityId)).roles).toEqual([
-        {
-          name: `${preset.name}-${domain.name}`,
-          permissions: ['vfolder:READ'],
-        },
-      ]);
+      // Domains of other tests get a role from the preset too.
+      const roleName = `${preset.name}-${domain.name}`;
+      const roleOfDomain = async () =>
+        (await presetState(preset.entityId)).roles.find(
+          (role) => role.name === roleName,
+        );
+      expect(await roleOfDomain()).toEqual({
+        name: roleName,
+        permissions: ['vfolder:READ'],
+      });
 
       await loginAsAdmin(page, request);
       await openList(page, preset.name, 'presets');
@@ -527,7 +547,7 @@ test.describe('Role scenarios', { tag: ['@role'] }, () => {
       await expect
         .poll(async () => {
           const state = await presetState(preset.entityId);
-          return [state.permissions, state.roles[0]?.permissions];
+          return [state.permissions, (await roleOfDomain())?.permissions];
         })
         .toEqual([
           ['vfolder:READ', 'vfolder:UPDATE'],

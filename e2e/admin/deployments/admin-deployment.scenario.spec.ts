@@ -10,6 +10,7 @@ import {
   uniqueName,
 } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
+import { imageId } from '../../utils/scenario-project';
 import {
   loginAsCreatedAccount,
   navigateTo,
@@ -46,6 +47,18 @@ async function findDeployment(
   return adminDeployments.items[0];
 }
 
+const deploymentIdByName = async (name: string) =>
+  (
+    await apiGql<{ adminDeployments: { items: { entityId: string }[] } }>(
+      `query ($name: String!) {
+         adminDeployments(filter: { name: { equals: $name } }, limit: 1) {
+           items { entityId }
+         }
+       }`,
+      { name },
+    )
+  ).adminDeployments.items[0]?.entityId;
+
 async function removeDeployment(id: string) {
   const deployment = await findDeployment(id);
   if (!deployment) return;
@@ -64,13 +77,9 @@ async function removeDeployment(id: string) {
 
 /** The `default` project, its `default` resource group and a ready image. */
 async function deploymentParts() {
-  const { myProjects, adminImages } = await apiGql<{
+  const { myProjects } = await apiGql<{
     myProjects: { items: { entityId: string; name: string }[] };
-    adminImages: { items: { entityId: string }[] };
-  }>(`{ myProjects { items { entityId name } }
-        adminImages(filter: { state: { equals: READY } }, limit: 1) {
-          items { entityId }
-        } }`);
+  }>(`{ myProjects { items { entityId name } } }`);
   const projectId = myProjects.items.find(
     (p) => p.name === 'default',
   )!.entityId;
@@ -89,7 +98,7 @@ async function deploymentParts() {
     resourceGroupId: scopedResourceGroups.items.find(
       (group) => group.name === 'default',
     )!.entityId,
-    imageId: adminImages.items[0].entityId,
+    imageId: await imageId(),
   };
 }
 
@@ -121,6 +130,12 @@ async function createOtherAdmin(cleanup: Cleanup) {
 async function createDeployment(cleanup: Cleanup) {
   const { projectId, resourceGroupId, imageId } = await deploymentParts();
   const name = uniqueName('dep');
+  // By name until the id is known; a test may rename it later.
+  let id: string | undefined;
+  cleanup(async () => {
+    const made = id ?? (await deploymentIdByName(name));
+    if (made) await removeDeployment(made);
+  });
   const { createDeployment: created } = await apiGql<{
     createDeployment: { entityId: string };
   }>(
@@ -145,7 +160,7 @@ async function createDeployment(cleanup: Cleanup) {
       },
     },
   );
-  cleanup(() => removeDeployment(created.entityId));
+  id = created.entityId;
   return { entityId: created.entityId, name };
 }
 
@@ -219,9 +234,11 @@ test.describe(
         const viewer = await createOtherAdmin(cleanup);
         const deployment = await createDeployment(cleanup);
         const otherValue = await createDeployment(cleanup);
+        const otherKey = await createDeployment(cleanup);
         const key = uniqueName('label');
         await setLabel(deployment.entityId, key, 'alpha');
         await setLabel(otherValue.entityId, key, 'beta');
+        await setLabel(otherKey.entityId, uniqueName('label'), 'alpha');
         const filterByOwner = async (email: string) => {
           await openList(page);
           await pickFilterField(page, 'Owner');
@@ -249,6 +266,7 @@ test.describe(
         await filterByOwner(userInfo.admin.email);
         await expect(rowOf(page, deployment.name)).toBeVisible();
         await expect(rowOf(page, otherValue.name)).toBeVisible();
+        await expect(rowOf(page, otherKey.name)).toBeVisible();
 
         await pickFilterField(page, 'Label key');
         await page.getByRole('textbox', { name: 'Value' }).fill(key);
@@ -258,6 +276,7 @@ test.describe(
         await applyCondition(page);
 
         await expect(rowOf(page, otherValue.name)).toHaveCount(0);
+        await expect(rowOf(page, otherKey.name)).toHaveCount(0);
         await expect(rowOf(page, deployment.name)).toContainText(
           userInfo.admin.email,
         );

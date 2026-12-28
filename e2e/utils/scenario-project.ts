@@ -3,50 +3,47 @@
  * accounts, projects, sessions and deployments, all named `e2e-…` and made for
  * one test.
  */
+import { domainId, newPassword, uniqueName } from './scenario-admin';
 import { apiGql, purgeUser } from './scenario-api';
-import { loginAsCreatedAccount } from './test-util';
-import { type APIRequestContext, expect, type Page } from '@playwright/test';
-import { randomBytes } from 'crypto';
+import { expect } from '@playwright/test';
+
+export { signIn } from './scenario-account';
+export { domainId, uniqueName };
 
 export type Cleanup = (remove: () => Promise<unknown>) => void;
-
-export const uniqueName = (label: string) =>
-  `e2e-${label}-${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
-
-const newPassword = () => `E2e-${randomBytes(9).toString('hex')}!1`;
-
-export async function domainId(name = 'default'): Promise<string> {
-  const { adminDomains } = await apiGql<{
-    adminDomains: { items: { entityId: string; name: string }[] };
-  }>(`{ adminDomains(limit: 100) { items { entityId name } } }`);
-  const domain = adminDomains.items.find((d) => d.name === name);
-  if (!domain) throw new Error(`no domain named ${name}`);
-  return domain.entityId;
-}
 
 export async function resourceGroupId(): Promise<string> {
   const { adminResourceGroups } = await apiGql<{
     adminResourceGroups: { items: { entityId: string; name: string }[] };
-  }>(`{ adminResourceGroups { items { entityId name } } }`);
-  return adminResourceGroups.items.find((g) => g.name === 'default')!.entityId;
+  }>(
+    `{ adminResourceGroups(filter: { name: { equals: "default" } }) {
+         items { entityId name }
+       } }`,
+  );
+  return adminResourceGroups.items[0].entityId;
 }
 
 /**
  * An image an agent of the stack can run: READY, of the agents' architecture,
  * and not one a test registered (`e2e-`), which may be gone or unrunnable.
  */
-export async function imageId(): Promise<string> {
+export async function runnableImage() {
   const { adminAgents } = await apiGql<{
     adminAgents: { items: { architecture: string }[] };
   }>(`{ adminAgents { items { architecture } } }`);
   const architectures = adminAgents.items.map((agent) => agent.architecture);
   const { adminImages } = await apiGql<{
     adminImages: {
-      items: { entityId: string; name: string; architecture: string }[];
+      items: {
+        entityId: string;
+        name: string;
+        image: string;
+        architecture: string;
+      }[];
     };
   }>(
     `{ adminImages(filter: { state: { equals: READY } }, limit: 100) {
-         items { entityId name architecture }
+         items { entityId name image architecture }
        } }`,
   );
   const image = adminImages.items.find(
@@ -58,8 +55,10 @@ export async function imageId(): Promise<string> {
       `No READY image without "e2e-" in its name matches the agents' architecture (${architectures.join(', ')})`,
     );
   }
-  return image.entityId;
+  return image;
 }
+
+export const imageId = async () => (await runnableImage()).entityId;
 
 export async function myUserId(): Promise<string> {
   const { myUser } = await apiGql<{ myUser: { entityId: string } }>(
@@ -174,12 +173,6 @@ export async function createProjectWithAdmin(cleanup: Cleanup, label: string) {
   );
   return { admin, project };
 }
-
-export const signIn = (
-  page: Page,
-  request: APIRequestContext,
-  account: { email: string; password: string },
-) => loginAsCreatedAccount(page, request, account.email, account.password);
 
 /** More CPU than any agent of the stack has, so the session stays pending. */
 export const NO_ROOM = [

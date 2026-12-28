@@ -3,10 +3,15 @@ import {
   createAccount,
   signIn,
   uniqueName,
+  type Cleanup,
   type ScenarioAccount,
 } from '../../utils/scenario-account';
-import { apiGql, gql, test, type Cleanup } from '../../utils/scenario-api';
-import { navigateTo } from '../../utils/test-util';
+import { apiGql, gql, test } from '../../utils/scenario-api';
+import {
+  navigateTo,
+  webServerEndpoint,
+  webuiEndpoint,
+} from '../../utils/test-util';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 const ROUTE = {
@@ -342,9 +347,17 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
 
       const activity = card(page, 'myActivity');
       await activity.scrollIntoViewIfNeeded();
+      // The list is read from the start of the picked range.
+      const week = 7 * 24 * 60 * 60_000;
       const asked = page.waitForRequest((sent) => {
-        const body = sent.postData();
-        return !!body?.includes('AuditLog') && body.includes('after');
+        if (!sent.postData()?.includes('query AuditLogPanelScopedListQuery('))
+          return false;
+        const { filter } = sent.postDataJSON().variables;
+        const after = filter.AND.find((c: any) => c.createdAt?.after);
+        return (
+          Math.abs(Date.parse(after.createdAt.after) - (Date.now() - week)) <
+          10 * 60_000
+        );
       });
       await activity.getByRole('button', { name: /Last 24 hours/ }).click();
       await page
@@ -447,7 +460,10 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
       // repository answer and the session creation are mocked, so nothing
       // leaves the test server. The folders are made for real.
       await page.route(
-        (url) => !['127.0.0.1', 'localhost'].includes(url.hostname),
+        (url) =>
+          ![webuiEndpoint, webServerEndpoint].some(
+            (endpoint) => new URL(endpoint).hostname === url.hostname,
+          ),
         (route) => route.abort(),
       );
       await page.route('https://api.github.com/repos/**', (route) =>

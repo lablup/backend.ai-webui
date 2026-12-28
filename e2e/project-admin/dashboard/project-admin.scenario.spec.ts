@@ -90,9 +90,11 @@ test.describe('Project admin scenarios', { tag: ['@project-admin'] }, () => {
       await expect(audit).toBeChecked();
       await audit.click();
       await expect(card(page, 'projectAuditLog')).toHaveCount(0);
+      // The saved board holds the cards left on it, and not the removed one.
       await expect
         .poll(() => savedBoards(admin))
-        .not.toContain('"key":"projectAuditLog"');
+        .toContain('"key":"projectUsers"');
+      expect(await savedBoards(admin)).not.toContain('"key":"projectAuditLog"');
 
       await page.getByTestId('dashboard-reset-layout').click();
       await page.getByRole('button', { name: 'Confirm' }).click();

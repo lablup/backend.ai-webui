@@ -75,5 +75,5 @@ export async function createAccount(
 export const signIn = (
   page: Page,
   request: APIRequestContext,
-  { email, password }: ScenarioAccount,
+  { email, password }: Pick<ScenarioAccount, 'email' | 'password'>,
 ) => loginAsCreatedAccount(page, request, email, password);

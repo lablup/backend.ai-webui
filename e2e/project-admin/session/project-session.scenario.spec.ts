@@ -7,6 +7,7 @@ import {
   createUser,
   joinProject,
   listUrl,
+  NO_ROOM,
   sessionState,
   signIn,
   waitForSessionState,
@@ -54,8 +55,15 @@ test.describe(
           cleanup,
           'psd',
         );
+        // A second session of the project, which the filter must hide.
+        const other = await createSession(cleanup, project.entityId, 'other', {
+          userId: member.entityId,
+          resources: NO_ROOM,
+        });
         await signIn(page, request, admin);
         await navigateTo(page, `project/${project.name}/admin/session`);
+        await expect(rowOf(page, session.name)).toBeVisible();
+        await expect(rowOf(page, other.name)).toBeVisible();
 
         await page.getByRole('combobox', { name: 'Search filters' }).click();
         await page
@@ -67,6 +75,7 @@ test.describe(
         await page.getByRole('button', { name: 'Apply', exact: true }).click();
         await page.keyboard.press('Escape');
         const row = rowOf(page, session.name);
+        await expect(rowOf(page, other.name)).toHaveCount(0);
         await expect(row).toContainText(member.email);
         await row.getByText(member.email).click();
 

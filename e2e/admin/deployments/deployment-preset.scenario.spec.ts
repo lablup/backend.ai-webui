@@ -3,6 +3,7 @@
 import { resolveE2EParts } from '../../e2e-parts';
 import { uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
+import { runnableImage } from '../../utils/scenario-project';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { clickRowAction } from '../../utils/user-profile-util';
 import { expect, type Page } from '@playwright/test';
@@ -52,34 +53,32 @@ async function removePreset(name: string) {
 
 /** The `nim` runtime and a ready image no other test registered. */
 async function presetParts() {
-  const { adminRuntimeVariants, adminImages } = await apiGql<{
+  const { adminRuntimeVariants } = await apiGql<{
     adminRuntimeVariants: { items: { entityId: string }[] };
-    adminImages: { items: { entityId: string; image: string }[] };
   }>(`{ adminRuntimeVariants(filter: { name: { equals: "nim" } }) {
           items { entityId }
-        }
-        adminImages(filter: { state: { equals: READY } }, limit: 100) {
-          items { entityId image }
         } }`);
-  const image = adminImages.items.find((i) => !i.image.startsWith('e2e-'))!;
+  const image = await runnableImage();
   return {
     runtimeVariantId: adminRuntimeVariants.items[0].entityId,
     imageId: image.entityId,
     imageName: image.image,
+    architecture: image.architecture,
   };
 }
 
 async function createPreset(cleanup: Cleanup) {
   const name = uniqueName('preset');
   cleanup(() => removePreset(name));
-  const { imageName: _, ...ids } = await presetParts();
+  const { runtimeVariantId, imageId } = await presetParts();
   await apiGql(
     `mutation ($input: CreateDeploymentRevisionPresetInput!) {
        adminCreateDeploymentRevisionPreset(input: $input) { entityId }
      }`,
     {
       input: {
-        ...ids,
+        runtimeVariantId,
+        imageId,
         name,
         description: 'Before',
         clusterMode: 'SINGLE_NODE',
@@ -136,7 +135,7 @@ test.describe(
         ],
       },
       async ({ page, request, cleanup }) => {
-        const { imageName, ...parts } = await presetParts();
+        const { imageName, architecture, ...parts } = await presetParts();
         const name = uniqueName('preset');
         cleanup(() => removePreset(name));
 
@@ -164,8 +163,15 @@ test.describe(
         await picker
           .getByRole('combobox', { name: 'Search options' })
           .fill(imageName.split(':')[0]);
-        // Named, so the unfiltered list shown before the search answers is not picked.
-        await picker.getByRole('option', { name: shownName }).first().click();
+        // Named, so the unfiltered list shown before the search answers is not
+        // picked; its tag and architecture, so another test's image is not.
+        await picker
+          .getByRole('option', { name: shownName })
+          .filter({
+            has: page.getByText(imageName.split(':').pop()!, { exact: true }),
+          })
+          .filter({ has: page.getByText(architecture, { exact: true }) })
+          .click();
         await expect(picker).toBeHidden();
         await page
           .getByRole('spinbutton', { name: 'CPU', exact: true })
@@ -247,7 +253,10 @@ test.describe(
             resourceSlots: before!.resourceSlots,
           });
         await openList(page, name);
-        await expect(rowOf(page, name)).toBeVisible();
+        // The description column is hidden; the row shows the new replica count.
+        await expect(
+          rowOf(page, name).getByRole('cell', { name: '3', exact: true }),
+        ).toBeVisible();
       },
     );
 

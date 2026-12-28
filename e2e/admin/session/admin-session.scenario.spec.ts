@@ -80,9 +80,20 @@ test.describe('Admin session scenarios', { tag: ['@admin-session'] }, () => {
       annotation: [ROUTE],
     },
     async ({ page, request, cleanup }) => {
-      const { user, session } = await prepare(cleanup, uniqueName('avd'));
+      const { user, project, session } = await prepare(
+        cleanup,
+        uniqueName('avd'),
+      );
+      // A second session, which the filter must hide.
+      const other = await createSession(cleanup, project.entityId, 'other', {
+        userId: user.entityId,
+        resources: NO_ROOM,
+      });
       await loginAsAdmin(page, request);
-      await navigateTo(page, 'admin/session');
+      // Sessions of other tests share the list: hold both of these on a page.
+      await navigateTo(page, 'admin/session?pageSize=100');
+      await expect(rowOf(page, session.name)).toBeVisible();
+      await expect(rowOf(page, other.name)).toBeVisible();
 
       await page.getByRole('combobox', { name: 'Search filters' }).click();
       await page
@@ -93,6 +104,7 @@ test.describe('Admin session scenarios', { tag: ['@admin-session'] }, () => {
         .fill(session.name);
       await page.getByRole('button', { name: 'Apply', exact: true }).click();
       await page.keyboard.press('Escape');
+      await expect(rowOf(page, other.name)).toHaveCount(0);
       await rowOf(page, session.name).getByText(user.email).click();
 
       const drawer = page.getByRole('dialog', { name: 'Session Info' });

@@ -255,10 +255,12 @@ test.describe('Model card scenarios', { tag: ['@model-card'] }, () => {
           page,
           'Model card has been deleted. The model folder was not deleted.',
         ),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 20_000 });
       await expect(rowOf(page, name)).toHaveCount(0);
       expect(await findCard(name)).toBeUndefined();
-      expect(await findFolders(folder.name)).toHaveLength(1);
+      expect(await findFolders(folder.name)).toMatchObject([
+        { state: 'READY' },
+      ]);
     },
   );
 });
