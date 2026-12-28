@@ -2,7 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Form, type NamePath, type Store } from '../../form-engine';
+import {
+  Form,
+  type NamePath,
+  type Store,
+  useFormValidateMessages,
+} from '../../form-engine';
 import {
   getUnifiedSlotNameFromTag,
   isUnifiedAcceleratorSlot,
@@ -281,6 +286,7 @@ const ResourceAllocationFormItems: React.FC<
   }).map(toSessionResourcePreset);
 
   const [resourceSlots] = useResourceSlots();
+  const validateMessages = useFormValidateMessages();
 
   const { mergedResourceSlots, resourceSlotsInRG } = useResourceSlotsDetails(
     currentResourceGroupInForm || undefined,
@@ -482,6 +488,32 @@ const ResourceAllocationFormItems: React.FC<
                   preset.name ?? undefined,
                 );
                 if (message) return Promise.reject(message);
+              },
+            }),
+            // The CPU item is hidden in preset-only mode, so its minimum error shows here.
+            ({ getFieldValue }) => ({
+              validator: async (_rule, value: string) => {
+                const cpu = getFieldValue(['resource', 'cpu']);
+                const min = resourceLimits.cpu?.min;
+                if (
+                  mode === 'free' ||
+                  !value ||
+                  value === 'auto-select' ||
+                  !_.isNumber(cpu) ||
+                  !_.isNumber(min) ||
+                  cpu >= min
+                ) {
+                  return;
+                }
+                // `_.result` reads a template given as a function too.
+                return Promise.reject(
+                  _.result<string>(validateMessages.number, 'min')
+                    .replace(
+                      '${label}',
+                      mergedResourceSlots?.cpu?.human_readable_name || 'CPU',
+                    )
+                    .replace('${min}', String(min)),
+                );
               },
             }),
             ...(extraAcceleratorRulesTarget === 'preset'
