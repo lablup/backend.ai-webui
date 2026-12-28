@@ -537,6 +537,7 @@
         "chatui.Deployment",
         "chatui.DeploymentModels",
         "chatui.History",
+        "chatui.HistoryCannotBeStored",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",
         "chatui.SelectAgent",
@@ -603,7 +604,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -3846,6 +3848,7 @@
         "chatui.Deployment",
         "chatui.DeploymentModels",
         "chatui.History",
+        "chatui.HistoryCannotBeStored",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",
         "chatui.SelectAgent",
@@ -3912,7 +3915,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -4608,6 +4612,7 @@
         "chatui.Deployment",
         "chatui.DeploymentModels",
         "chatui.History",
+        "chatui.HistoryCannotBeStored",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",
         "chatui.SelectAgent",
@@ -4674,7 +4679,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {

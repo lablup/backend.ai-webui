@@ -115,9 +115,9 @@ The **Folder Info** section of the modal shows the folder's
 **Default mount permission**. Click **Edit** to change it.
 
 :::note
-Renaming the folder itself is available only for the owner, even if the user has been
-granted Read & Write permission. Please note that Read & Write permission does not
-include renaming the folder.
+A user who received the folder through sharing cannot rename the folder itself,
+even if the user has been granted Read & Write permission. Please note that
+Read & Write permission does not include renaming the folder.
 :::
 
 <a id="stop-sharing-a-folder"></a>

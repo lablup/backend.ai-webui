@@ -27,7 +27,9 @@ test.describe('Basic Chat Flow', { tag: ['@chat', '@functional'] }, () => {
     // Use addInitScript so localStorage is cleared before the page loads.
     // page.evaluate on about:blank would throw a SecurityError.
     await page.addInitScript(() => {
-      localStorage.removeItem('backendaiwebui.cache.chat_history');
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+        .forEach((key) => localStorage.removeItem(key));
     });
   });
 
@@ -149,7 +151,9 @@ test.describe('Basic Chat Flow', { tag: ['@chat', '@functional'] }, () => {
     // Setup with a slow streaming response
     await loginAsAdmin(page, request);
     await page.evaluate(() => {
-      localStorage.removeItem('backendaiwebui.cache.chat_history');
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+        .forEach((key) => localStorage.removeItem(key));
     });
 
     await setupGraphQLMocks(page, {
@@ -320,7 +324,9 @@ test.describe(
       // Use addInitScript so localStorage is cleared before the page loads.
       // page.evaluate on about:blank would throw a SecurityError.
       await page.addInitScript(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
     });
 
@@ -611,7 +617,9 @@ test.describe(
       // Use addInitScript so localStorage is cleared before the page loads.
       // page.evaluate on about:blank would throw a SecurityError.
       await page.addInitScript(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
     });
 
@@ -622,7 +630,9 @@ test.describe(
       // Setup base mocks first (without completions)
       await loginAsAdmin(page, request);
       await page.evaluate(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
 
       await setupGraphQLMocks(page, {
@@ -674,7 +684,9 @@ test.describe(
       // Set up GraphQL mocks so ChatCardQuery returns url: null
       await loginAsAdmin(page, request);
       await page.evaluate(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
 
       await setupGraphQLMocks(page, {
@@ -733,7 +745,9 @@ test.describe(
       // Setup base mocks
       await loginAsAdmin(page, request);
       await page.evaluate(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
 
       await setupGraphQLMocks(page, {
@@ -792,7 +806,9 @@ test.describe(
       // Use addInitScript so localStorage is cleared before the page loads.
       // page.evaluate on about:blank would throw a SecurityError.
       await page.addInitScript(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
     });
 
@@ -990,7 +1006,9 @@ test.describe('Chat Parameters', { tag: ['@chat', '@functional'] }, () => {
     // Use addInitScript so localStorage is cleared before the page loads.
     // page.evaluate on about:blank would throw a SecurityError.
     await page.addInitScript(() => {
-      localStorage.removeItem('backendaiwebui.cache.chat_history');
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+        .forEach((key) => localStorage.removeItem(key));
     });
   });
 

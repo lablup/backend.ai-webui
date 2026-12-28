@@ -48,6 +48,7 @@ import {
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   escapeLoginProbe,
@@ -58,8 +59,14 @@ import {
 } from '../helper/loginSessionAuth';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSTokenLogin } from '../hooks/useSToken';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -78,11 +85,14 @@ import {
   BAIAlert,
   BAIButton,
   BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
   BAIModal,
   useBAILogger,
 } from 'backend.ai-ui';
 import i18n from 'i18next';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { CircleAlert } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, {
   useCallback,
@@ -194,6 +204,8 @@ const LoginView: React.FC<{
   // form would only get "already logged in" back, so offer retry / log out.
   const [sessionLoadError, setSessionLoadError] = useState<string | null>(null);
   const [isSessionLogoutFailed, setIsSessionLogoutFailed] = useState(false);
+  const [unsupportedManager, setUnsupportedManager] =
+    useState<UnsupportedManagerVersionError | null>(null);
   // A silent login could not reach the manager, so whether the session is
   // live is unknown; offer retry instead of a login form that looks logged out.
   const [serverUnreachableRetry, setServerUnreachableRetry] = useState<
@@ -278,8 +290,6 @@ const LoginView: React.FC<{
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
-  // The typing-time preload starts once, not on every keystroke.
-  const hasPreloadedOnTypingRef = useRef(false);
 
   // Reset force-login approval when credentials or endpoint change
   const watchedUserId = Form.useWatch('user_id', form);
@@ -544,6 +554,20 @@ const LoginView: React.FC<{
     setServerUnreachableRetry(() => retry);
   };
 
+  const showUnsupportedManager = (err: UnsupportedManagerVersionError) => {
+    if (blockTimerRef.current) {
+      clearTimeout(blockTimerRef.current);
+      blockTimerRef.current = null;
+    }
+    setIsBlockPanelOpen(false);
+    setIsLoginPanelOpen(false);
+    setIsLoading(false);
+    setServerUnreachableRetry(null);
+    setSessionLoadError(null);
+    enterLoginBackdrop();
+    setUnsupportedManager(err);
+  };
+
   const clearSavedLoginInfo = useCallback(() => {
     localStorage.removeItem('backendaiwebui.login.api_key');
     localStorage.removeItem('backendaiwebui.login.secret_key');
@@ -593,6 +617,7 @@ const LoginView: React.FC<{
     ],
   );
 
+  /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = useCallback(
     async (
       client: ReturnType<typeof createBackendAIClient>['client'],
@@ -605,18 +630,29 @@ const LoginView: React.FC<{
       // hasn't re-rendered yet after the Jotai atom update.
       const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
-      const updatedEndpoints = await connectViaGQL(
-        client,
-        cfg,
-        endpoints,
-        bootstrap,
-        () => attempt !== loginAttemptRef.current,
-      );
+      let updatedEndpoints: string[];
+      try {
+        updatedEndpoints = await connectViaGQL(
+          client,
+          cfg,
+          endpoints,
+          bootstrap,
+          () => attempt !== loginAttemptRef.current,
+          // ADR 0052: the shell downloads only once the manager is supported.
+          waitForMainLayout ? preloadAfterSignIn : undefined,
+        );
+      } catch (err: unknown) {
+        if (!(err instanceof UnsupportedManagerVersionError)) throw err;
+        // No `backend-ai-connected`: the app stays closed behind this notice.
+        showUnsupportedManager(err);
+        return false;
+      }
       setEndpoints(updatedEndpoints);
 
       postConnectSetup(client);
+      return true;
     },
-    [endpoints, postConnectSetup],
+    [endpoints, postConnectSetup, waitForMainLayout],
   );
 
   /**
@@ -875,11 +911,23 @@ const LoginView: React.FC<{
     setIsLoading(false);
   };
 
+  const warnLogoutUnconfirmed = () =>
+    document.dispatchEvent(
+      new CustomEvent('add-bai-notification', {
+        detail: {
+          open: true,
+          type: 'warning',
+          message: t('webui.ServerLogoutFailed'),
+        },
+      }),
+    );
+
   const connectUsingSession = useCallback(
     async (
       showError = true,
       endpointOverride?: string,
       isReloginAfterPasswordChange = false,
+      continuesSession = !showError,
     ) => {
       const ep = (endpointOverride ?? apiEndpoint).trim();
       if (ep === '') {
@@ -887,16 +935,19 @@ const LoginView: React.FC<{
         open();
         return;
       }
-      // The shell and first page download during the sign-in round trips; a
-      // silent attempt starts them only once a live session is found below.
-      if (showError && waitForMainLayout) preloadAfterSignIn();
+      if (!showError && isLogoutUnconfirmed(ep)) {
+        setIsBlockPanelOpen(false);
+        open();
+        setIsLoading(false);
+        warnLogoutUnconfirmed();
+        return;
+      }
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
 
       const probed = probedSessionRef.current;
       probedSessionRef.current = null;
       if (!showError && probed?.endpoint === ep) {
-        if (waitForMainLayout) preloadAfterSignIn();
         clientRef.current = probed.client;
         try {
           await doGQLConnect(probed.client, probed.bootstrap, attempt);
@@ -916,7 +967,10 @@ const LoginView: React.FC<{
       // The session probe runs alongside the reachability check, which is
       // awaited first so Backspace can still abort it.
       const sessionProbe = probeLoginSession(client).catch((err: unknown) =>
-        err instanceof LoginBootstrapIncompleteError ? err : null,
+        err instanceof LoginBootstrapIncompleteError ||
+        err instanceof UnsupportedManagerVersionError
+          ? err
+          : null,
       );
       try {
         await probeManager(client);
@@ -937,34 +991,55 @@ const LoginView: React.FC<{
         return;
       }
 
-      let bootstrap = await sessionProbe;
+      const liveSession = await sessionProbe;
       if (isCancelled()) return;
-      if (bootstrap instanceof LoginBootstrapIncompleteError) {
-        showSessionLoadError(bootstrap);
+      if (liveSession instanceof UnsupportedManagerVersionError) {
+        showUnsupportedManager(liveSession);
         return;
       }
-      // A session a failed logout left on the server may belong to another
-      // account; sign in as the account typed in instead of reusing it (#10667).
-      // An act-as tab shares the super admin's cookie; never log it out.
-      if (bootstrap && showError && userId && !getActAsTarget()) {
-        // Exact match on email, as the manager looks a login account up.
-        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
-          await client.logout().catch(() => {});
-          if (isCancelled()) return;
-          client = createBackendAIClient(
-            userId,
-            password,
-            ep,
-            'SESSION',
-          ).client;
-          clientRef.current = client;
-          bootstrap = null;
+      let bootstrap: LoginBootstrap | null = null;
+      if (!(liveSession instanceof LoginBootstrapIncompleteError)) {
+        bootstrap = liveSession;
+      } else if (continuesSession) {
+        showSessionLoadError(liveSession);
+        return;
+      }
+      // End the current session first, so every sign-in from the panel is a new
+      // one (#10667).
+      if (!continuesSession && liveSession) {
+        // An act-as tab shares the super admin's cookie; never log it out.
+        if (getActAsTarget()) {
+          open();
+          setIsLoading(false);
+          // A page load does not continue an unconfirmed logout's session.
+          notification(
+            t(
+              isLogoutUnconfirmed(ep)
+                ? 'webui.ServerLogoutFailed'
+                : 'login.ReloadToContinue',
+            ),
+          );
+          return;
         }
+        markLogoutUnconfirmed(ep);
+        try {
+          await client.logout();
+          clearUnconfirmedLogout(ep);
+        } catch (err) {
+          // The sign-in below then reports the failure.
+          logger.error('[LoginView] logout before sign-in failed', err);
+        }
+        // Forgotten even when the password below is refused.
+        forgetSTokenLogin();
+        if (isCancelled()) return;
+        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+        clientRef.current = client;
+        bootstrap = null;
       }
       if (bootstrap) {
-        if (waitForMainLayout) preloadAfterSignIn();
         try {
           await doGQLConnect(client, bootstrap, attempt);
+          if (showError) clearUnconfirmedLogout(ep);
         } catch (err: unknown) {
           if (!isCancelled()) handleGQLError(err, showError);
         }
@@ -988,6 +1063,9 @@ const LoginView: React.FC<{
       // with structured info from _wrapWithPromise.
       try {
         await client.login(otp, forceLoginApprovedRef.current);
+        clearUnconfirmedLogout(ep);
+        // Not in postConnectSetup, which also runs when a live session is reopened.
+        forgetSTokenLogin();
         await doGQLConnect(client, undefined, attempt);
         return;
       } catch (err: unknown) {
@@ -1025,17 +1103,7 @@ const LoginView: React.FC<{
       setIsLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      apiEndpoint,
-      form,
-      endpoints,
-      doGQLConnect,
-      block,
-      open,
-      notification,
-      t,
-      waitForMainLayout,
-    ],
+    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
   );
   // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
   useEffect(
@@ -1051,9 +1119,6 @@ const LoginView: React.FC<{
       const apiKey = form.getFieldValue('api_key') || '';
       const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (waitForMainLayout && (_showError || (apiKey && secretKey))) {
-        preloadAfterSignIn();
-      }
       const { client } = createBackendAIClient(apiKey, secretKey, ep, 'API');
       clientRef.current = client;
       client.ready = false;
@@ -1061,7 +1126,8 @@ const LoginView: React.FC<{
 
       try {
         await probeManager(client);
-        await doGQLConnect(client, undefined, attempt);
+        const isConnected = await doGQLConnect(client, undefined, attempt);
+        if (isConnected) forgetSTokenLogin();
       } catch (err: unknown) {
         if (attempt !== loginAttemptRef.current) return;
         if (!(err instanceof LoginProbeCancelledError)) {
@@ -1070,7 +1136,7 @@ const LoginView: React.FC<{
         setIsLoading(false);
       }
     },
-    [apiEndpoint, form, doGQLConnect, notification, t, waitForMainLayout],
+    [apiEndpoint, form, doGQLConnect, notification, t],
   );
 
   const handleLogin = useCallback(async () => {
@@ -1164,6 +1230,11 @@ const LoginView: React.FC<{
     return ep.trim().replace(/\/+$/, '');
   }, [apiEndpoint]);
 
+  const openAfterPageLoad = () => {
+    open();
+    if (isLogoutUnconfirmed(resolveEndpoint())) warnLogoutUnconfirmed();
+  };
+
   // Login method: attempts silent or interactive login depending on mode.
   // Used by the orchestration hook as `onLogin`.
   const login = useCallback(
@@ -1192,7 +1263,9 @@ const LoginView: React.FC<{
 
   // Check if a session login exists on the server.
   // Used by the orchestration hook as `onCheckLogin`.
-  const checkLogin = useCallback(async (): Promise<boolean | 'unreachable'> => {
+  const checkLogin = async (): Promise<
+    boolean | 'unreachable' | 'unsupported'
+  > => {
     const ep = resolveEndpoint();
     if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
       await loadConfigFromWebServer(ep);
@@ -1219,19 +1292,29 @@ const LoginView: React.FC<{
           : null;
         return bootstrap !== null;
       } catch (err) {
+        if (err instanceof UnsupportedManagerVersionError) {
+          if (attempt !== loginAttemptRef.current) return false;
+          showUnsupportedManager(err);
+          return 'unsupported';
+        }
         // Live, only its user failed to load; the connect step shows the dialog.
         return err instanceof LoginBootstrapIncompleteError;
       }
     }
     return false;
-  }, [resolveEndpoint, usesEndpointStep, effectiveConnectionMode]);
+  };
 
   // Log out the current session on the server.
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = useCallback(async (): Promise<void> => {
     probedSessionRef.current = null;
+    // Whatever the server answers, as the menu's logout does.
+    forgetSTokenLogin();
     if (clientRef.current) {
+      const { endpoint } = clientRef.current._config;
+      markLogoutUnconfirmed(endpoint);
       await clientRef.current.logout();
+      clearUnconfirmedLogout(endpoint);
     }
   }, []);
 
@@ -1239,7 +1322,7 @@ const LoginView: React.FC<{
   // This replaces the Lit shell's firstUpdated() login orchestration.
   useLoginOrchestration({
     onLogin: login,
-    onOpen: open,
+    onOpen: openAfterPageLoad,
     onBlock: block,
     onCheckLogin: checkLogin,
     onServerUnreachable: showServerUnreachable,
@@ -1350,14 +1433,19 @@ const LoginView: React.FC<{
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 
+  const changeEndpoint = () => {
+    setLoginError(null);
+    setOtpRequired(false);
+    setNeedsOtpRegistration(false);
+    setNeedToResetPassword(false);
+    expiredCredentialsRef.current = null;
+    form.setFieldValue('otp', '');
+    endpointStep.changeEndpoint();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     // Buttons, links and list rows in the form keep Enter for their own action.
     if (!(e.target instanceof HTMLInputElement)) return;
-    // Typing credentials is intent enough; the download overlaps the typing.
-    if (waitForMainLayout && !hasPreloadedOnTypingRef.current) {
-      hasPreloadedOnTypingRef.current = true;
-      preloadAfterSignIn();
-    }
     // Safari reports the Enter that commits an IME composition with
     // `isComposing: false`; only its keyCode 229 marks it.
     const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
@@ -1367,17 +1455,35 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = useCallback(() => {
-    const ep = apiEndpoint.trim();
-    const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithSAML(client);
-  }, [apiEndpoint]);
+  // An SSO sign-in comes back as a page load, which an unconfirmed logout would
+  // stop at the login panel, so do not leave for one until it is confirmed.
+  const confirmLogoutBeforeSSO = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ): Promise<boolean> => {
+    const { endpoint } = client._config;
+    if (!isLogoutUnconfirmed(endpoint)) return true;
+    try {
+      await client.logout();
+      clearUnconfirmedLogout(endpoint);
+      return true;
+    } catch (err) {
+      logger.warn('[LoginView] logout before the SSO sign-in failed', err);
+      warnLogoutUnconfirmed();
+      return false;
+    }
+  };
 
-  const handleOpenIDLogin = useCallback(() => {
+  const handleSAMLLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithOpenID(client);
-  }, [apiEndpoint]);
+    if (await confirmLogoutBeforeSSO(client)) loginWithSAML(client);
+  };
+
+  const handleOpenIDLogin = async () => {
+    const ep = apiEndpoint.trim();
+    const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
+  };
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext
   // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
@@ -1454,19 +1560,7 @@ const LoginView: React.FC<{
             />
           ) : undefined
         }
-        onChangeEndpoint={
-          usesEndpointStep
-            ? () => {
-                setLoginError(null);
-                setOtpRequired(false);
-                setNeedsOtpRegistration(false);
-                setNeedToResetPassword(false);
-                expiredCredentialsRef.current = null;
-                form.setFieldValue('otp', '');
-                endpointStep.changeEndpoint();
-              }
-            : undefined
-        }
+        onChangeEndpoint={usesEndpointStep ? changeEndpoint : undefined}
         serverEndpoint={usesEndpointStep ? serverEndpoint : undefined}
         endpointNotice={
           usesEndpointStep && endpointStep.hasNoDomain
@@ -1528,7 +1622,7 @@ const LoginView: React.FC<{
               onClick={() => {
                 setSessionLoadError(null);
                 setIsLoading(true);
-                connectUsingSession(true);
+                connectUsingSession(true, undefined, false, true);
               }}
               label={t('button.Retry')}
             />
@@ -1593,6 +1687,56 @@ const LoginView: React.FC<{
         <Text as="p" display="block" style={{ margin: 0 }}>
           {t('login.CannotReachServerDesc')}
         </Text>
+      </BAIModal>
+
+      {/* ADR 0052: no way past this notice but another server. */}
+      <BAIModal
+        open={unsupportedManager !== null}
+        title={t('login.UnsupportedManagerVersion')}
+        footer={
+          usesEndpointStep ? (
+            <BAIFlex justify="end">
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setUnsupportedManager(null);
+                  changeEndpoint();
+                  open();
+                }}
+                label={t('login.ChangeEndpoint')}
+              />
+            </BAIFlex>
+          ) : null
+        }
+        closable={false}
+        mask={{ closable: false }}
+      >
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <Text as="p" display="block" style={{ margin: 0 }}>
+            {t('login.UnsupportedManagerVersionDesc', {
+              minVersion: unsupportedManager?.minManagerLine,
+            })}
+          </Text>
+          <BAIMetadataList columns="single" bordered size="small">
+            <BAIMetadataListItem label={t('login.WebUIVersion')}>
+              {globalThis.packageVersion}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('login.MinCompatibleBackendAIVersion')}
+            >
+              {unsupportedManager?.minManagerLine}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+              <BAIFlex gap="xs" align="center">
+                <CircleAlert
+                  size="1em"
+                  style={{ color: 'var(--color-error)' }}
+                />
+                {unsupportedManager?.managerVersion}
+              </BAIFlex>
+            </BAIMetadataListItem>
+          </BAIMetadataList>
+        </BAIFlex>
       </BAIModal>
     </>
   );

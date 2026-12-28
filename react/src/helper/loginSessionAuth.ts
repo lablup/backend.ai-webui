@@ -10,6 +10,8 @@
  */
 import { RelayEnvironment } from '../RelayEnvironment';
 import { loginSessionAuthMyUserQuery } from '../__generated__/loginSessionAuthMyUserQuery.graphql';
+import { removeSharedChatHistory } from '../components/Chat/chatHistoryStorage';
+import { recordSTokenLogin } from '../hooks/useSToken';
 import {
   fetchAndParseConfig,
   fetchAppConfigOnce,
@@ -19,6 +21,7 @@ import {
   bootstrapAccessKey,
   LoginBootstrapIncompleteError,
   type LoginBootstrap,
+  UnsupportedManagerVersionError,
 } from './loginBootstrap';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
 import {
@@ -26,10 +29,15 @@ import {
   PUBLIC_CONFIG_FETCH_TIMEOUT_MS,
   resolvePublicConfigTarget,
 } from './publicAppConfig';
+import { clearUnconfirmedLogout } from './unconfirmedLogout';
 import {
   readDomainWebUISettings,
   WEBUI_SETTINGS_CONFIG_KEY,
 } from './webuiSettings';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
@@ -257,6 +265,8 @@ export class LoginAttemptCancelledError extends Error {
   }
 }
 
+export { UnsupportedManagerVersionError };
+
 /**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, projects, and config.
@@ -264,6 +274,8 @@ export class LoginAttemptCancelledError extends Error {
  * its keypair under act-as.
  * A cancelled attempt (`isCancelled`) leaves the globals and the login
  * cookie untouched, since a newer attempt may already own them.
+ * `onManagerSupported` runs once the manager version passed the check, before
+ * the user query: the first point where code of the signed-in app may load.
  */
 export async function connectViaGQL(
   client: any,
@@ -271,6 +283,7 @@ export async function connectViaGQL(
   endpoints: string[],
   bootstrap?: LoginBootstrap | null,
   isCancelled?: () => boolean,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   // The login cookie is shared with the super admin's other tabs, so an act-as
   // tab must never log it out.
@@ -293,8 +306,19 @@ export async function connectViaGQL(
   try {
     // The manager tells its version only to an authenticated caller; the
     // Relay query needs it to keep version-gated fields.
-    await client.get_manager_version();
+    const managerVersion = await client.get_manager_version();
     if (isCancelled?.()) throw cancel();
+    if (!isSupportedManagerVersion(managerVersion)) {
+      // The app does not open on this manager, so its session ends here.
+      (globalThis as any).backendaiclient = previousClient;
+      if (!isActingAs && client._config.connectionMode === 'SESSION')
+        await client.logout().catch(() => {});
+      throw new UnsupportedManagerVersionError(
+        managerVersion,
+        MIN_SUPPORTED_MANAGER_LINE,
+      );
+    }
+    onManagerSupported?.();
     response = await fetchQuery<loginSessionAuthMyUserQuery>(
       RelayEnvironment,
       myUserQuery,
@@ -366,6 +390,7 @@ export async function connectViaGQL(
 
   (globalThis as any).backendaiclient.email = me.basicInfo.email;
   (globalThis as any).backendaiclient.user_uuid = me.entityId;
+  removeSharedChatHistory();
   (globalThis as any).backendaiclient.full_name = me.basicInfo.fullName;
   (globalThis as any).backendaiclient.is_admin = [
     'superadmin',
@@ -493,6 +518,7 @@ export async function tokenLogin(
   cfg: LoginConfigState,
   endpoints: string[],
   extraParams?: Record<string, string | boolean>,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   const sanitizedExtraParams = extraParams
     ? Object.fromEntries(
@@ -523,7 +549,15 @@ export async function tokenLogin(
       result,
     );
   }
-  return connectViaGQL(client, cfg, endpoints);
+  clearUnconfirmedLogout(client._config.endpoint);
+  return connectViaGQL(
+    client,
+    cfg,
+    endpoints,
+    undefined,
+    undefined,
+    onManagerSupported,
+  );
 }
 
 /**
@@ -536,6 +570,7 @@ export async function tokenLogin(
  *     signed-out sessions on this device
  *   - persist the resolved API endpoint into `localStorage` so the next
  *     cold start can re-use it
+ *   - on an http page, record which sToken logged in last (ADR 0065)
  *   - mark the client `ready` so `useLoginOrchestration` short-circuits on
  *     subsequent mounts within the same page load
  *
@@ -548,7 +583,11 @@ export async function tokenLogin(
  * non-authenticated paths (e.g. an already-logged-in session refresh) where
  * the credential-cleanup side effect would be incorrect.
  */
-export function persistPostLoginState(client: any): void {
+export function persistPostLoginState(
+  client: any,
+  sToken: string | null,
+): void {
+  if (sToken) recordSTokenLogin(sToken);
   localStorage.removeItem('backendaiwebui.login.api_key');
   localStorage.removeItem('backendaiwebui.login.secret_key');
   localStorage.removeItem('backendaiwebui.login.user_id');
