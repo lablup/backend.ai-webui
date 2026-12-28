@@ -174,6 +174,18 @@ describe('connectViaGQL', () => {
     });
   });
 
+  test('removes the chat history that names no account, and keeps the others', async () => {
+    const key = 'backendaiwebui.cache.chat_history';
+    localStorage.setItem(key, '[]');
+    localStorage.setItem(`${key}.account`, '[]');
+    queueResponses([meWith({ default: [[PROJECT_A, 'alpha']] })]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(localStorage.getItem(`${key}.account`)).toBe('[]');
+  });
+
   test.each([
     ['clears', { authenticated: true }, false],
     ['keeps', { fail_reason: 'expired' }, true],
