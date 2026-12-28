@@ -21,6 +21,7 @@ import {
   BAITagsInput,
   BAITextArea,
   BAITextInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
@@ -85,6 +86,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
 > = ({ presetFrgmt, initialValues, onRequestClose, ...baiModalProps }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const currentUserRole = useCurrentUserRole();
 
@@ -235,7 +237,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
               onRequestClose(true);
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
               // Keep modal open so the user can correct the input and retry
             },
           });
@@ -273,7 +275,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
             onRequestClose(true);
           },
           onError: (error) => {
-            message.error(error.message);
+            message.error(getErrorMessage(error));
             // Keep modal open so the user can correct the input and retry
           },
         });

@@ -28,6 +28,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
   convertToDecimalUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -116,6 +117,7 @@ const ProjectResourcePolicyV2 = ({
 }: ProjectResourcePolicyV2Props) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const relayEnvironment = useRelayEnvironment();
   const exportPagedCSV = usePagedCSVExport();
@@ -418,7 +420,7 @@ const ProjectResourcePolicyV2 = ({
                     resolve();
                   },
                   onError(err) {
-                    message.error(err?.message);
+                    message.error(getErrorMessage(err));
                     setDeletingPolicy(null);
                     resolve();
                   },

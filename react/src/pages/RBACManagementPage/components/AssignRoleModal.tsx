@@ -160,7 +160,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
         selectedUserIds.map((userId) => ({
           key: userId,
           userLabel: userLabelOf(userId),
-          message: reasonMessage(error),
+          message: reasonMessage(error, t('general.ErrorOccurred')),
         })),
       );
     }

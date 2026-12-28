@@ -82,8 +82,14 @@ export function useMutationWithPromise<T extends MutationParameters>(
         onCompleted: (response, errors) => {
           if (errors) {
             // A `data` + `errors` response: surface the GraphQL messages as an
-            // Error so `getErrorMessage` / `error.message` readers see them.
-            reject(new Error(errors.map((e) => e.message).join('\n')));
+            // Error so `getErrorMessage` / `error.message` readers see them, and
+            // keep them apart on `source`, as Relay's own error does.
+            reject(
+              Object.assign(
+                new Error(errors.map((e) => e.message).join('\n')),
+                { source: { errors } },
+              ),
+            );
           } else {
             resolve(response);
           }
