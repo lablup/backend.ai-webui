@@ -44,7 +44,8 @@ sections:
       - { title: ใช้หลายคอนเทนเนอร์กับงานเดียว, note: เซสชันคลัสเตอร์, link: cluster_session/cluster_session.md }
       - { title: ใช้แพ็กเกจที่ติดตั้งไว้ในเซสชันถัดไป, note: การเมาท์โฟลเดอร์จัดเก็บ, link: mount_vfolder/mount_vfolder.md }
       - { title: ให้เพื่อนร่วมทีมใช้โฟลเดอร์ของฉัน, note: การแชร์โฟลเดอร์จัดเก็บ, link: share_vfolder/share_vfolder.md }
-      - { title: ตั้งค่าคีย์ SSH และสคริปต์, note: ตั้งค่าผู้ใช้, link: user_settings/user_settings.md }
+      - { title: เปลี่ยนรหัสผ่านหรือคีย์ของฉัน, note: บัญชีและความปลอดภัย, link: my_account/my_account.md }
+      - { title: เปลี่ยนภาษา ธีม หรือสคริปต์ของฉัน, note: การตั้งค่าและบันทึก, link: user_settings/user_settings.md }
       - { title: แก้ปัญหา, note: FAQ และการแก้ไขปัญหา, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true

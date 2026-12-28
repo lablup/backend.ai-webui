@@ -44,7 +44,8 @@ sections:
       - { title: 한 작업에 여러 컨테이너를 쓰고 싶어요, note: 클러스터 세션, link: cluster_session/cluster_session.md }
       - { title: 설치한 패키지를 다음 세션에서도 쓰고 싶어요, note: 스토리지 폴더 마운트, link: mount_vfolder/mount_vfolder.md }
       - { title: 동료와 폴더를 함께 쓰고 싶어요, note: 스토리지 폴더 공유, link: share_vfolder/share_vfolder.md }
-      - { title: SSH 키와 스크립트를 설정하고 싶어요, note: 사용자 설정, link: user_settings/user_settings.md }
+      - { title: 비밀번호나 키를 바꾸고 싶어요, note: 계정과 보안, link: my_account/my_account.md }
+      - { title: 언어나 테마나 내 스크립트를 바꾸고 싶어요, note: 설정 및 로그, link: user_settings/user_settings.md }
       - { title: 문제를 해결하고 싶어요, note: FAQ 및 문제 해결, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true

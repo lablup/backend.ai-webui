@@ -402,9 +402,9 @@ export function showDocsSection(
   const cache = new Map<string, DocsPage | null>();
   const page = pages.find((entry) => entry.slug === slug);
   const knownIds = pages.flatMap((entry) =>
-    entry.parsed.headings
-      .filter((heading) => heading.level > 1)
-      .map((heading) => docsSectionId(entry.slug, heading.anchor)),
+    entry.parsed.headings.map((heading) =>
+      docsSectionId(entry.slug, heading.anchor),
+    ),
   );
   const notFound = (): CliError =>
     new CliError('not_found', `Unknown docs id: ${options.id}.`, {
