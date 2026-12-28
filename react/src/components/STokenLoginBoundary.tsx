@@ -16,10 +16,15 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useResolvedApiEndpoint } from '../hooks/useResolvedApiEndpoint';
 import {
   initializeConfigOnce,
@@ -31,8 +36,15 @@ import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
-import { BAICard, BAIFlex, useBAILogger } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
+  useBAILogger,
+} from 'backend.ai-ui';
 import { useAtomValue, useStore } from 'jotai';
+import { CircleAlert } from 'lucide-react';
 import {
   Suspense,
   useEffect,
@@ -71,6 +83,12 @@ export type STokenLoginError =
    * mirroring LoginView's `forceLoginApprovedRef`).
    */
   | { kind: 'concurrent-session'; cause: unknown }
+  /** The manager is below the supported line; a retry cannot help. */
+  | {
+      kind: 'unsupported-manager';
+      managerVersion: string;
+      minManagerLine: string;
+    }
   | { kind: 'unknown'; cause: unknown };
 
 /**
@@ -326,6 +344,18 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
 
+    // End a session whose logout was not confirmed instead of continuing it.
+    if (isLogoutUnconfirmed(apiEndpoint)) {
+      try {
+        await client.logout();
+        clearUnconfirmedLogout(apiEndpoint);
+      } catch (cause) {
+        logger.error('[STokenLoginBoundary] logout not confirmed', cause);
+        surfaceError({ kind: 'server-unreachable', cause });
+        return;
+      }
+    }
+
     try {
       await client.probeServer();
     } catch (cause) {
@@ -421,7 +451,15 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
       }
     } catch (cause) {
       logger.error('[STokenLoginBoundary] token_login failed', cause);
-      surfaceError(classifyTokenLoginFailure(cause, submittedOtp));
+      surfaceError(
+        cause instanceof UnsupportedManagerVersionError
+          ? {
+              kind: 'unsupported-manager',
+              managerVersion: cause.managerVersion,
+              minManagerLine: cause.minManagerLine,
+            }
+          : classifyTokenLoginFailure(cause, submittedOtp),
+      );
       return;
     }
 
@@ -592,8 +630,16 @@ const DefaultErrorCard: React.FC<{
   const { logger } = useBAILogger();
 
   const kindKey = kindToI18nKey(error.kind);
-  const title = t(`sTokenLoginBoundary.Error${kindKey}Title`);
-  const description = t(`sTokenLoginBoundary.Error${kindKey}Description`);
+  const title =
+    error.kind === 'unsupported-manager'
+      ? t('login.UnsupportedManagerVersion')
+      : t(`sTokenLoginBoundary.Error${kindKey}Title`);
+  const description =
+    error.kind === 'unsupported-manager'
+      ? t('login.UnsupportedManagerVersionDesc', {
+          minVersion: error.minManagerLine,
+        })
+      : t(`sTokenLoginBoundary.Error${kindKey}Description`);
   const causeDetail =
     'cause' in error && error.cause
       ? String((error.cause as Error)?.message ?? error.cause)
@@ -650,6 +696,27 @@ const DefaultErrorCard: React.FC<{
               {causeDetail}
             </Text>
           )}
+          {error.kind === 'unsupported-manager' && (
+            <BAIMetadataList columns="single" bordered size="small">
+              <BAIMetadataListItem label={t('login.WebUIVersion')}>
+                {globalThis.packageVersion}
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('login.MinCompatibleBackendAIVersion')}
+              >
+                {error.minManagerLine}
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+                <BAIFlex gap="xs" align="center">
+                  <CircleAlert
+                    size="1em"
+                    style={{ color: 'var(--color-error)' }}
+                  />
+                  {error.managerVersion}
+                </BAIFlex>
+              </BAIMetadataListItem>
+            </BAIMetadataList>
+          )}
           {error.kind === 'totp-required' ? (
             <TotpInlineForm
               invalidOtp={!!error.invalidOtp}
@@ -671,7 +738,7 @@ const DefaultErrorCard: React.FC<{
                 label={t('login.Login')}
               />
             </BAIFlex>
-          ) : (
+          ) : error.kind === 'unsupported-manager' ? null : (
             <BAIFlex direction="row" gap="sm" justify="end">
               <Button
                 clickAction={handleCopy}

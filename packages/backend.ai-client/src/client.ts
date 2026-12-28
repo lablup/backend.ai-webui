@@ -46,11 +46,12 @@ import CryptoES from 'crypto-es';
 
 /**
  * Key stems whose values may carry secrets (passwords, API secret keys,
- * tokens, one-time codes, etc.). Request bodies are persisted to localStorage
- * as part of the debug log (`backendaiwebui.logs`); any value stored under a
- * key containing one of these stems (case-insensitive) is masked first so
- * credentials are never written in clear text — covering snake_case and
- * camelCase spellings alike (`new_password2`, `refreshToken`, `clientSecret`).
+ * tokens, one-time codes, etc.). Request bodies and URLs are persisted to
+ * localStorage as part of the debug log (`backendaiwebui.logs`); any value
+ * stored under a key containing one of these stems (case-insensitive) is
+ * masked first so credentials are never written in clear text — covering
+ * snake_case and camelCase spellings alike (`new_password2`, `refreshToken`,
+ * `clientSecret`).
  */
 const SENSITIVE_LOG_KEY_STEMS = [
   'password',
@@ -61,9 +62,77 @@ const SENSITIVE_LOG_KEY_STEMS = [
   'passphrase',
   'private_key',
   'privatekey',
+  'verification_code',
 ];
 
 const REDACTED_PLACEHOLDER = '********';
+
+const isSensitiveLogKey = (key: string) => {
+  const lowerKey = key.toLowerCase();
+  return SENSITIVE_LOG_KEY_STEMS.some((stem) => lowerKey.includes(stem));
+};
+
+/** Body `getEncodedPayload()` makes: 16 characters, a colon, base64. */
+const ENCODED_BODY = /^[A-Za-z0-9]{16}:[A-Za-z0-9+/]+={0,2}$/;
+
+const isEnvironKey = (key: string) =>
+  key === 'env' || key === 'envs' || /environ$/i.test(key);
+
+const PAIR_NAME_KEYS = ['name', 'key', 'variable', 'presetId'];
+
+/** Replaces every value of a map, a list or a list of pairs; names stay. */
+function redactEveryValue(value: unknown, isListItem = false): unknown {
+  if (value === null || value === undefined) return value;
+  if (typeof value !== 'object') return REDACTED_PLACEHOLDER;
+  if (Array.isArray(value)) {
+    return value.map((item) => redactEveryValue(item, true));
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      isListItem && 'value' in value && PAIR_NAME_KEYS.includes(key)
+        ? item
+        : redactEveryValue(item),
+    ]),
+  );
+}
+
+/** Whether the whole value of `key` is content that the log does not need. */
+function isContentField(owner: Record<string, unknown>, key: string): boolean {
+  if (/script$/i.test(key)) return true;
+  if (key === 'data') return typeof owner.path === 'string';
+  return (
+    key === 'value' &&
+    PAIR_NAME_KEYS.some((name) => typeof owner[name] === 'string')
+  );
+}
+
+/** Applies the rules to JSON or a URL query kept as text; other text stays. */
+function redactText(text: string, key: string): string {
+  if (text.startsWith('?')) return redactRequestUrl(text);
+  if (!/^\s*[{[]/.test(text)) return text;
+  try {
+    return JSON.stringify(redactSensitiveValues(JSON.parse(text)));
+  } catch {
+    // A GraphQL document may start with a brace and is not JSON.
+    return key === 'query' ? text : REDACTED_PLACEHOLDER;
+  }
+}
+
+function redactField(
+  owner: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): unknown {
+  if (isSensitiveLogKey(key)) return REDACTED_PLACEHOLDER;
+  if (value === null || value === undefined) return value;
+  if (isContentField(owner, key)) return REDACTED_PLACEHOLDER;
+  if (isEnvironKey(key) || (key === 'args' && 'action' in owner)) {
+    return redactEveryValue(value);
+  }
+  if (typeof value === 'string') return redactText(value, key);
+  return redactSensitiveValues(value);
+}
 
 /**
  * Recursively replaces the values of sensitive keys with a placeholder.
@@ -73,7 +142,11 @@ const REDACTED_PLACEHOLDER = '********';
  */
 function redactSensitiveValues(value: unknown): unknown {
   if (Array.isArray(value)) {
-    return value.map((item) => redactSensitiveValues(item));
+    return value.map((item) =>
+      typeof item === 'string'
+        ? redactText(item, '')
+        : redactSensitiveValues(item),
+    );
   }
   if (value !== null && typeof value === 'object') {
     const redacted: Record<string, unknown> = {};
@@ -81,12 +154,7 @@ function redactSensitiveValues(value: unknown): unknown {
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
         continue;
       }
-      const lowerKey = key.toLowerCase();
-      redacted[key] = SENSITIVE_LOG_KEY_STEMS.some((stem) =>
-        lowerKey.includes(stem),
-      )
-        ? REDACTED_PLACEHOLDER
-        : redactSensitiveValues(val);
+      redacted[key] = redactField(value as Record<string, unknown>, key, val);
     }
     return redacted;
   }
@@ -97,7 +165,8 @@ function redactSensitiveValues(value: unknown): unknown {
  * Masks sensitive fields in a request-parameter payload before it is written
  * to the persisted debug log. Handles both already-parsed objects and JSON
  * string bodies (the common case, since signed requests stringify the body).
- * Non-JSON strings and primitives are returned unchanged.
+ * An encoded body becomes the placeholder; other non-JSON strings and
+ * primitives are returned unchanged.
  */
 export function redactRequestParameters(params: unknown): unknown {
   if (typeof params === 'string') {
@@ -109,9 +178,65 @@ export function redactRequestParameters(params: unknown): unknown {
     } catch {
       // Not JSON (e.g. a query string or opaque body) — leave as-is.
     }
-    return params;
+    return ENCODED_BODY.test(params) ? REDACTED_PLACEHOLDER : params;
   }
   return redactSensitiveValues(params);
+}
+
+/** Applies the rules for a body field to one `key=value` of a URL query. */
+function redactQueryPair(pair: string): string {
+  const keyEnd = pair.indexOf('=');
+  if (keyEnd < 1) return pair;
+  const rawKey = pair.slice(0, keyEnd);
+  const decode = (part: string) => decodeURIComponent(part.replace(/\+/g, ' '));
+  let key = rawKey;
+  try {
+    key = decode(rawKey);
+  } catch {
+    // Malformed escape: judge the key as written.
+  }
+  try {
+    const value = decode(pair.slice(keyEnd + 1));
+    const redacted = redactField({}, key, value) as string;
+    return redacted === value
+      ? pair
+      : `${rawKey}=${encodeURIComponent(redacted)}`;
+  } catch {
+    // The value cannot be decoded or is nested too deep.
+    return `${rawKey}=${REDACTED_PLACEHOLDER}`;
+  }
+}
+
+/**
+ * Applies the rules for body fields to the query of a request URL before it is
+ * written to the persisted debug log. Works on the text, not on `URL`, so a
+ * relative or malformed URL never throws and every other character is kept.
+ * A nested URL is looked into only when it starts with `?`.
+ */
+export function redactRequestUrl(url: string): string {
+  if (typeof url !== 'string') return url;
+  const queryStart = url.indexOf('?');
+  if (queryStart < 0) return url;
+  const query = url
+    .slice(queryStart + 1)
+    .split(/([&#])/)
+    .map(redactQueryPair)
+    .join('');
+  return `${url.slice(0, queryStart)}?${query}`;
+}
+
+/** Applies the same masking to the entries already in the log. */
+function redactStoredLogs(logs: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(logs)) return [];
+  return logs.map((log) =>
+    typeof log?.requestUrl === 'string'
+      ? {
+          ...log,
+          requestUrl: redactRequestUrl(log.requestUrl),
+          requestParameters: redactRequestParameters(log.requestParameters),
+        }
+      : log,
+  );
 }
 
 export class Client {
@@ -125,6 +250,7 @@ export class Client {
   public _apiVersion: string | null;
   public _apiVersionMajor: string | null;
   public _loginSessionId: string | null;
+  private _storedLogsRedacted = false;
   public is_admin: boolean;
   public is_superadmin: boolean;
   public kernelPrefix: string;
@@ -483,10 +609,12 @@ export class Client {
         isError: true,
         timestamp: new Date().toUTCString(),
         type: errorType,
-        requestUrl: rqst.uri,
-        requestMethod: rqst.method,
         // Re-thrown to consumers that may log it, so redact like the debug log.
-        requestParameters: redactRequestParameters(rqst.body),
+        requestUrl: redactRequestUrl(rqst.uri),
+        requestMethod: rqst.method,
+        requestParameters: redactRequestParameters(
+          rqst.loggedBody ?? rqst.body,
+        ),
         statusCode: respOverlay.status,
         statusText: respOverlay.statusText,
         title: errorTitle,
@@ -539,9 +667,9 @@ export class Client {
       isError: false,
       timestamp: new Date().toUTCString(),
       type: '',
-      requestUrl: rqst.uri,
+      requestUrl: redactRequestUrl(rqst.uri),
       requestMethod: rqst.method,
-      requestParameters: rqst.body,
+      requestParameters: rqst.loggedBody ?? rqst.body,
       statusCode: respView.status,
       statusText: respView.statusText,
       title: body?.title,
@@ -558,17 +686,25 @@ export class Client {
     log_stack.push(current_log);
 
     if (previous_log) {
-      log_stack = log_stack.concat(previous_log);
+      // Later entries are masked when written, so one pass per client is enough.
+      log_stack = log_stack.concat(
+        this._storedLogsRedacted
+          ? previous_log
+          : redactStoredLogs(previous_log),
+      );
     }
     try {
       safeStorage.setItem('backendaiwebui.logs', JSON.stringify(log_stack));
+      this._storedLogsRedacted = true;
     } catch (e) {
       // console.warn('Local storage is full. Clearing part of the logs.');
       // localStorage is full, we will keep the recent 2/3 of the logs.
       let webuiLogs = JSON.parse(
         safeStorage.getItem('backendaiwebui.logs') || '[]',
       );
-      webuiLogs = webuiLogs.slice(0, Math.round((webuiLogs.length * 2) / 3));
+      webuiLogs = redactStoredLogs(
+        webuiLogs.slice(0, Math.round((webuiLogs.length * 2) / 3)),
+      );
       safeStorage.setItem('backendaiwebui.logs', JSON.stringify(webuiLogs));
       // Will not throw exception here since the request should be proceeded
       // even if it is not possible to write log to localStorage.
@@ -2116,6 +2252,7 @@ export class Client {
       headers: hdrs,
       cache: 'default',
       body: requestBody,
+      ...(secure && { loggedBody: REDACTED_PLACEHOLDER }),
       uri: uri,
     };
     // return requestInfo;

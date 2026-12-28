@@ -184,7 +184,7 @@ export function useLoginOrchestration({
 
         if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
           // Stale session: logged in but window was closed more than 3s ago
-          await onLogoutSession();
+          await onLogoutSession().catch(() => {});
           onOpen();
         } else if (isLoggedIn) {
           // Recently closed window - try to re-login silently
