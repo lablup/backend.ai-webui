@@ -1825,7 +1825,7 @@
     "Username": "Nombre de usuario",
     "ValidationIssues": "Hay problemas de validación",
     "Value": "Valor",
-    "ValueRequired": "Por favor, introduzca {{ name }}",
+    "ValueRequired": "Por favor, introduzca {{ nombre }}",
     "validation": {
       "LetterNumber-_dot": "Permite letras, números y -_.",
       "NumbersOnly": "Permite solo números"

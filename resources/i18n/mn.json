@@ -1074,7 +1074,7 @@
       "InviteSentMountPermissionFailed": "Урилга илгээгдсэн ч mount эрхийг тохируулж чадсангүй тул хавтасны анхдагч mount эрх ({{permission}}) үйлчилнэ.",
       "InviteUsers": "Урих хэрэглэгч",
       "KickOut": "Хуваалцах гэж",
-      "KickOutConfirm": "{{email}} -тай хуваалцахаа болих уу?",
+      "KickOutConfirm": "{{Имэйл}} -тай хуваалцахаа болих уу?",
       "Location": "Байршил",
       "MaxFiles": "Файлын хамгийн их тоо",
       "MaxFolderQuota": "Фолдерын хамгийн их квот",
@@ -1141,7 +1141,7 @@
       "Invited": "Амжилттай урилаа",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ хавтас ‘{{projectName}}’ төслийн бүх гишүүдээс хасагдана. Гарах уу?",
       "LeaveSharedFolder": "Хуваалцсан фолдерыг орхи",
-      "LeaveSharedFolderDesc": "Та хуваалцсан фолдерын хавтасыг орхихыг хүсч байна уу? {{folderName}} '?",
+      "LeaveSharedFolderDesc": "Та хуваалцсан фолдерын хавтасыг орхихыг хүсч байна уу? {{Undername}}} '?",
       "NoMoreInvitation": "Хянах урилга байхгүй байна.",
       "NoPermissionToLeaveSharedFolder": "Танд энэ хуваалцсан хавтаснаас гарах зөвшөөрөл байхгүй байна.",
       "Pending": "Хүлээгдэж буй",
@@ -1825,7 +1825,7 @@
     "Username": "Хэрэглэгчийн нэр",
     "ValidationIssues": "Баталгаажуулалтын асуудал байна",
     "Value": "Утга",
-    "ValueRequired": "{{ name }}",
+    "ValueRequired": "{{Нэр}}}}",
     "validation": {
       "LetterNumber-_dot": "Үсэг, тоо, -_-ийг зөвшөөрдөг.",
       "NumbersOnly": "Дугаарыг л зөвшөөрдөг"

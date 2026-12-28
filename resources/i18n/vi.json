@@ -1141,7 +1141,7 @@
       "Invited": "Đã mời thành công",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ sẽ rời khỏi dự án ‘{{projectName}}’ đối với mọi thành viên. Bạn có muốn rời không?",
       "LeaveSharedFolder": "Để lại thư mục chia sẻ",
-      "LeaveSharedFolderDesc": "Bạn có muốn để lại thư mục được chia sẻ ‘{{folderName}}?",
+      "LeaveSharedFolderDesc": "Bạn có muốn để lại thư mục được chia sẻ ‘{{furderName}}?",
       "NoMoreInvitation": "Không có lời mời để xem xét.",
       "NoPermissionToLeaveSharedFolder": "Bạn không có quyền rời khỏi thư mục được chia sẻ này.",
       "Pending": "Đang chờ",

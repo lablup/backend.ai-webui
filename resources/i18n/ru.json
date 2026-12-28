@@ -1141,7 +1141,7 @@
       "Invited": "Успешно приглашен",
       "LeaveProjectSharedFolderDesc": "Папка ‘{{folderName}}’ будет удалена у всех участников проекта ‘{{projectName}}’. Выйти из неё?",
       "LeaveSharedFolder": "Оставьте общую папку",
-      "LeaveSharedFolderDesc": "Вы хотите оставить общую папку ‘{{folderName}}’?",
+      "LeaveSharedFolderDesc": "Вы хотите оставить общую папку ‘{{foldername}}’?",
       "NoMoreInvitation": "Приглашений к просмотру нет.",
       "NoPermissionToLeaveSharedFolder": "У вас нет разрешения на выход из этой общей папки.",
       "Pending": "Ожидает",
@@ -1496,7 +1496,7 @@
     "PleaseTypeToConfirm": "Пожалуйста, введите {{confirmText}}, чтобы подтвердить.",
     "ask": {
       "DoYouWantToDelete": "Вы уверены, что хотите удалить?",
-      "DoYouWantToDeleteSomething": "Вы уверены, что хотите удалить \"{{ name }}\"?",
+      "DoYouWantToDeleteSomething": "Вы уверены, что хотите удалить \"{{ имя }}\"?",
       "DoYouWantToProceed": "Вы хотите продолжить?",
       "DoYouWantToResetChanges": "Вы хотите сбросить изменения?"
     },
@@ -1825,7 +1825,7 @@
     "Username": "Имя пользователя",
     "ValidationIssues": "Обнаружены ошибки проверки",
     "Value": "Значение",
-    "ValueRequired": "Пожалуйста, введите {{ name }}",
+    "ValueRequired": "Пожалуйста, введите {{ имя }}",
     "validation": {
       "LetterNumber-_dot": "Позволяет письма, цифры и -_.",
       "NumbersOnly": "Позволяет только числа"
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Этот адрес возврата не разрешён. Можно использовать только адреса того же сайта, что и этот сервер.",
-    "ConfirmLoginMessage": "Вы хотите войти в систему под {{username}} ({{email}}) учетной записи?",
+    "ConfirmLoginMessage": "Вы хотите войти в систему под {{имя пользователя}} ({{email}}) учетной записи?",
     "InteractiveLoginWithBackendAI": "Войдите в систему под своей учетной записью Backend.AI",
     "RedirectDestination": "Адрес перенаправления",
     "ServiceName": "Название службы",

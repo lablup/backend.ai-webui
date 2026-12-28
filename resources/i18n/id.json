@@ -1496,7 +1496,7 @@
     "PleaseTypeToConfirm": "Harap ketik {{confirmText}} untuk mengonfirmasi.",
     "ask": {
       "DoYouWantToDelete": "Apakah Anda yakin ingin menghapus?",
-      "DoYouWantToDeleteSomething": "Apakah Anda yakin ingin menghapus \"{{ name }}\"?",
+      "DoYouWantToDeleteSomething": "Apakah Anda yakin ingin menghapus \"{{ nama }}\"?",
       "DoYouWantToProceed": "Apakah Anda ingin lanjut?",
       "DoYouWantToResetChanges": "Apakah Anda ingin mengatur ulang perubahan Anda?"
     },
@@ -1802,7 +1802,7 @@
     "LineNumberMessage": "Baris {{line}}: {{message}}",
     "Loading": "Memuat...",
     "Manual": "Manual",
-    "MaxValueNotification": "{{name}} harus maksimal {{max}}",
+    "MaxValueNotification": "{{nama}} harus maksimal {{max}}",
     "ModifiedAt": "Tanggal diubah",
     "NewPassword": "Kata Sandi Baru",
     "None": "Tidak ada",
@@ -1825,7 +1825,7 @@
     "Username": "Nama pengguna",
     "ValidationIssues": "Terdapat masalah validasi",
     "Value": "Nilai",
-    "ValueRequired": "Silakan masukkan {{ name }}",
+    "ValueRequired": "Silakan masukkan {{ nama }}",
     "validation": {
       "LetterNumber-_dot": "Memungkinkan huruf, angka, dan -_.",
       "NumbersOnly": "Memungkinkan angka saja"
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Alamat kembali ini tidak diizinkan. Hanya alamat di situs yang sama dengan server ini yang dapat digunakan.",
-    "ConfirmLoginMessage": "Apakah Anda ingin masuk dengan akun {{username}} ({{email}})?",
+    "ConfirmLoginMessage": "Apakah Anda ingin masuk dengan akun {{nama pengguna}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Login dengan akun Backend.AI Anda",
     "RedirectDestination": "Tujuan pengalihan",
     "ServiceName": "Nama Layanan",
@@ -2029,7 +2029,7 @@
     "UnsupportedManagerVersionDesc": "Versi WebUI ini kompatibel dengan Backend.AI {{minVersion}} atau yang lebih baru. Periksa versi Backend.AI Anda.",
     "WebUIVersion": "Versi WebUI",
     "singleSignOn": {
-      "LoginWithRealm": "Masuk dengan {{ realmName }}",
+      "LoginWithRealm": "Masuk dengan {{ namaRealm }}",
       "LoginWithRealmFailed": "Gagal masuk dengan {{ realmName }}",
       "LoginWithSAML": "Masuk dengan SAML",
       "OpenIDAccessDenied": "Proses masuk dibatalkan, atau izin yang diminta tidak diberikan. Silakan masuk lagi dan selesaikan semua langkah di halaman penyedia identitas. Jika organisasi Anda mewajibkan persetujuan administrator untuk aplikasi ini, hubungi administrator Anda.",
@@ -2547,7 +2547,7 @@
     "Inactive": "Tidak aktif",
     "LastUpdated": "Terakhir diperbarui",
     "Name": "Nama",
-    "PullLatestVersion": "Tarik versi terbaru ({{version}})",
+    "PullLatestVersion": "Tarik versi terbaru ({{{version}})",
     "PullSelectedVersions": "Tarik versi yang dipilih",
     "PullThisVersion": "Tarik versi ini",
     "PullingArtifact": "Menarik Artifact {{name}}: {{version}}",

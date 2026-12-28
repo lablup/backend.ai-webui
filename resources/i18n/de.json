@@ -1066,7 +1066,7 @@
       "FolderCreated": "Ordner erstellt",
       "FolderCreationFailed": "Ordner konnte nicht erstellt werden.",
       "FolderCreationOpenPersonalProject": "Zum Projekt",
-      "FolderDeleted": "Der Ordner {{ folderName }} wurde gelöscht.",
+      "FolderDeleted": "Der Ordner {{ FolderName }} wurde gelöscht.",
       "FolderDeletedForever": "Der Ordner {{ folderName }} wurde dauerhaft gelöscht.",
       "FolderRestored": "Der Ordner {{ folderName }} wurde wiederhergestellt.",
       "FolderSharePermission": "Ordner-Freigabeberechtigung",
@@ -1141,7 +1141,7 @@
       "Invited": "Erfolgreich eingeladen",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ wird für alle Mitglieder des Projekts ‘{{projectName}}’ entfernt. Möchten Sie den Ordner verlassen?",
       "LeaveSharedFolder": "Lassen Sie den gemeinsam genutzten Ordner",
-      "LeaveSharedFolderDesc": "Möchten Sie den freigegebenen Ordner \"{{folderName}}\" verlassen?",
+      "LeaveSharedFolderDesc": "Möchten Sie den freigegebenen Ordner \"{{Ordnername}}\" verlassen?",
       "NoMoreInvitation": "Es gibt keine Einladungen zur Rezension.",
       "NoPermissionToLeaveSharedFolder": "Sie haben keine Berechtigung, diesen freigegebenen Ordner zu verlassen.",
       "Pending": "Ausstehend",
@@ -1496,7 +1496,7 @@
     "PleaseTypeToConfirm": "Bitte geben Sie {{confirmText}} ein, um zu bestätigen.",
     "ask": {
       "DoYouWantToDelete": "Möchten Sie dies wirklich löschen?",
-      "DoYouWantToDeleteSomething": "Sind Sie sicher, dass Sie \"{{ name }}\" löschen wollen?",
+      "DoYouWantToDeleteSomething": "Sind Sie sicher, dass Sie \"{{ Name }}\" löschen wollen?",
       "DoYouWantToProceed": "Willst du fortfahren?",
       "DoYouWantToResetChanges": "Möchten Sie Ihre Änderungen zurücksetzen?"
     },
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Diese Rücksprungadresse ist nicht erlaubt. Nur Adressen auf derselben Site wie dieser Server sind zulässig.",
-    "ConfirmLoginMessage": "Möchten Sie sich mit {{username}} anmelden ({{email}}) Konto anmelden?",
+    "ConfirmLoginMessage": "Möchten Sie sich mit {{Benutzername}} anmelden ({{E-Mail}}) Konto anmelden?",
     "InteractiveLoginWithBackendAI": "Melden Sie sich mit Ihrem Backend.AI-Konto an",
     "RedirectDestination": "Weiterleitungsziel",
     "ServiceName": "Dienstname",
