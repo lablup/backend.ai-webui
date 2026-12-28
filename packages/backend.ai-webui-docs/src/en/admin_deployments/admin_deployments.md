@@ -9,8 +9,6 @@ navTitle: Deployments of All Projects
 
 Superadmins find, edit, and delete the deployments of every project here. In the admin console, open **Deployments**.
 
-![](../images/admin_serving_page.webp)
-
 The other tabs of this page prepare what users deploy with:
 
 | Tab | Use it to |
