@@ -2153,7 +2153,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
 
             {/* 2) The source selector — model folder or model card. */}
-            <BAIFormItem dependencies={['presetModelSource']} noStyle>
+            <BAIFormItem
+              shouldUpdate={(prev, next) =>
+                prev.presetModelSource !== next.presetModelSource
+              }
+              noStyle
+            >
               {(form) => {
                 // BAIFormItem render-prop children receive `unknown`
                 // (antd typed this as FormInstance); narrow it back.
@@ -2200,7 +2205,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['modelCardId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.modelCardId !== next.modelCardId
+                        }
+                        noStyle
+                      >
                         {(cardForm) => {
                           const { getFieldValue: getCardId } =
                             cardForm as FormInstance<PresetFormValues>;
@@ -2260,7 +2270,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['modelFolderId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.modelFolderId !== next.modelFolderId
+                        }
+                        noStyle
+                      >
                         {(folderForm) => {
                           const { getFieldValue: getModelFolderId } =
                             folderForm as FormInstance<PresetFormValues>;
@@ -2318,7 +2333,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             {/* 3) The preset selector for the chosen source. In card mode the
                 options are scoped to the card's compatible presets. */}
             <BAIFormItem
-              dependencies={['presetModelSource', 'modelCardId']}
+              shouldUpdate={(prev, next) =>
+                prev.presetModelSource !== next.presetModelSource ||
+                prev.modelCardId !== next.modelCardId
+              }
               noStyle
             >
               {(form) => {
@@ -2372,7 +2390,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['revisionPresetId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.revisionPresetId !== next.revisionPresetId
+                        }
+                        noStyle
+                      >
                         {(presetIdForm) => {
                           const { getFieldValue: getPresetId } =
                             presetIdForm as FormInstance<PresetFormValues>;
@@ -2468,7 +2491,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   />
                 </BAIFormItem>
               </Suspense>
-              <BAIFormItem dependencies={['modelFolderId']} noStyle>
+              <BAIFormItem
+                shouldUpdate={(prev, next) =>
+                  prev.modelFolderId !== next.modelFolderId
+                }
+                noStyle
+              >
                 {(form) => {
                   const { getFieldValue } = form as FormInstance<FormValues>;
                   const modelFolderId = getFieldValue('modelFolderId');
@@ -2583,7 +2611,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
           </Suspense>
 
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          <BAIFormItem
+            shouldUpdate={(prev, next) =>
+              prev.runtimeVariantId !== next.runtimeVariantId
+            }
+            noStyle
+          >
             {(form) => {
               const { getFieldValue } = form as FormInstance<FormValues>;
               const variantId = getFieldValue('runtimeVariantId');
@@ -2623,7 +2656,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             }}
           </BAIFormItem>
 
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          <BAIFormItem
+            shouldUpdate={(prev, next) =>
+              prev.runtimeVariantId !== next.runtimeVariantId
+            }
+            noStyle
+          >
             {(form) => {
               const { getFieldValue } = form as FormInstance<FormValues>;
               const variantId = getFieldValue('runtimeVariantId');
@@ -2722,7 +2760,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   />
                 </BAIFormItem>
               )}
-              <BAIFormItem noStyle dependencies={['modelFolderId']}>
+              <BAIFormItem
+                noStyle
+                shouldUpdate={(prev, next) =>
+                  prev.modelFolderId !== next.modelFolderId
+                }
+              >
                 {(form) => (
                   <ExtraVFolderMountsFormItem
                     project={deploymentProject}
