@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リビジョン設定" />
   <meta name="twitter:description" content="高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リビジョン設定","inLanguage":"ja","description":"高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。","dateModified":"2026-12-28T15:58:51.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リビジョン設定","inLanguage":"ja","description":"高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。","dateModified":"2026-12-28T16:06:18.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fcef4ea)">v26.11.0-alpha.0 (fcef4ea)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -297,8 +297,8 @@
 </tbody></table>
 <p data-bai-block="51">大きなモデルの読み込みに1分以上かかる場合は、<strong>起動猶予期間</strong>を長くします。<a href="./deployment_files.html#time-to-unhealthy">レプリカが異常とみなされるまでの時間</a>は、これらの値から計算できます。</p>
 <p><a id="pre-start-actions-field"></a></p>
-<h2 data-bai-block="52" id="deployment_settings-事前起動アクション">事前起動アクション<a class="hash-link" href="#deployment_settings-事前起動アクション" aria-label="Direct link to 事前起動アクション">#</a></h2>
-<p data-bai-block="53">フォルダの作成など、サーバーが起動する前に各レプリカで実行する処理です。</p>
+<h2 data-bai-block="52" id="deployment_settings-起動前アクション">起動前アクション<a class="hash-link" href="#deployment_settings-起動前アクション" aria-label="Direct link to 起動前アクション">#</a></h2>
+<p data-bai-block="53">フォルダの作成など、サーバーが起動する前に各レプリカで実行する処理です。フォームには<strong>事前起動アクション</strong>と表示されます。</p>
 <ol>
 <li data-bai-block="54"><strong>起動前アクションを追加</strong>をクリックします。</li>
 <li data-bai-block="55"><strong>アクション</strong>に、<code>mkdir</code>などの<a href="./deployment_files.html#prestart-actions">アクション</a>の名前を入力します。</li>
@@ -402,7 +402,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF" data-toc-target="deployment_settings-ランタイムパラメータ">ランタイムパラメータ</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%E5%BC%95%E7%94%A8%E7%AC%A6%E3%81%AE%E6%B8%A1%E3%81%95%E3%82%8C%E6%96%B9" data-toc-target="deployment_settings-引用符の渡され方">引用符の渡され方</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E3%83%98%E3%83%AB%E3%82%B9%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%92%E6%9C%89%E5%8A%B9%E5%8C%96" data-toc-target="deployment_settings-ヘルスチェックを有効化">ヘルスチェックを有効化</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E4%BA%8B%E5%89%8D%E8%B5%B7%E5%8B%95%E3%82%A2%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3" data-toc-target="deployment_settings-事前起動アクション">事前起動アクション</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E8%B5%B7%E5%8B%95%E5%89%8D%E3%82%A2%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3" data-toc-target="deployment_settings-起動前アクション">起動前アクション</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E7%92%B0%E5%A2%83" data-toc-target="deployment_settings-環境">環境</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%AE%E5%90%8D%E5%89%8D%E3%82%92%E8%87%AA%E5%88%86%E3%81%A7%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="deployment_settings-イメージの名前を自分で指定する">イメージの名前を自分で指定する</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%BC%E3%81%A8%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9" data-toc-target="deployment_settings-クラスターとリソース">クラスターとリソース</a></li>
