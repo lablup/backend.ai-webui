@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージフォルダのマウント" />
   <meta name="twitter:description" content="セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。","dateModified":"2026-12-28T16:35:30.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。","dateModified":"2026-12-28T16:55:53.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f9eb402)">v26.11.0-alpha.0 (f9eb402)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (117c1d2)">v26.11.0-alpha.0 (117c1d2)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,7 +160,7 @@
 </ol>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>図 22.1</figcaption></figure>
 </p>
-<p data-bai-block="9">フォルダは、フォルダと同じ名前のディレクトリにマウントされます。たとえば<code>test</code>というフォルダは<code>/home/work/test</code>にあります。確認するには、セッションでターミナルを開き、<code>ls</code>を実行します。</p>
+<p data-bai-block="9">フォルダは、同じ名前のディレクトリにマウントされます。たとえば<code>test</code>というフォルダは<code>/home/work/test</code>にあります。確認するには、セッションでターミナルを開き、<code>ls</code>を実行します。</p>
 <p><a id="change-what-is-mounted-and-where"></a></p>
 <h3 data-bai-block="10" id="mount_vfolder-パスを指定する">パスを指定する<a class="hash-link" href="#mount_vfolder-パスを指定する" aria-label="Direct link to パスを指定する">#</a></h3>
 <p data-bai-block="11">選択したフォルダごとに、次の2つの項目を入力できます。どちらも省略できます。</p>
@@ -174,7 +174,7 @@
 <p data-bai-block="16">自動マウントフォルダは、選択しなくても新しいセッションにマウントされます。どのセッションにマウントされるかは、フォルダが属するプロジェクトによって異なります。</p>
 <ul>
 <li data-bai-block="17"><strong>マイプロジェクト</strong>（個人プロジェクト）のフォルダは、どのプロジェクトでも、自分が作成するすべてのセッションにマウントされます。</li>
-<li data-bai-block="18">それ以外のプロジェクトのフォルダは、そのプロジェクトで作成されるすべてのセッションにマウントされます。設定するには、そのプロジェクトで自動マウントを設定する権限が必要です。権限は管理者に依頼してください。</li>
+<li data-bai-block="18">それ以外のプロジェクトのフォルダは、そのプロジェクトで作成されるすべてのセッションにマウントされます。設定するには、そのプロジェクトで自動マウントを設定する権限が必要です。権限がない場合は、管理者に依頼してください。</li>
 </ul>
 <p data-bai-block="19">既存のフォルダを自動マウントするには、次のように設定します。</p>
 <ol>
@@ -195,7 +195,7 @@
 <h3 data-bai-block="30" id="mount_vfolder-pipでpythonパッケージをインストールする">pipでPythonパッケージをインストールする<a class="hash-link" href="#mount_vfolder-pipでpythonパッケージをインストールする" aria-label="Direct link to pipでPythonパッケージをインストールする">#</a></h3>
 <p data-bai-block="31"><code>pip</code>は、ユーザーのパッケージを<code>/home/work/.local</code>にインストールします。</p>
 <ol>
-<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。自分のセッションにだけマウントされるように、<strong>対象プロジェクト</strong>で<strong>マイプロジェクト</strong>（個人プロジェクト）を選択します。</p>
+<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。自分のセッションにだけマウントされるように、<strong>対象プロジェクト</strong>で<strong>マイプロジェクト</strong>を選択します。</p>
 </li>
 <li data-bai-block="33"><p>同じダイアログで<strong>自動マウント設定</strong>をオンにし、<strong>マウントパス</strong>を<code>/home/work/.local</code>に設定します。<strong>マウント権限</strong>は<strong>読み書き可能</strong>のままにします。</p>
 </li>
@@ -210,7 +210,7 @@
 <h3 data-bai-block="38" id="mount_vfolder-homebrewでパッケージをインストールする">Homebrewでパッケージをインストールする<a class="hash-link" href="#mount_vfolder-homebrewでパッケージをインストールする" aria-label="Direct link to Homebrewでパッケージをインストールする">#</a></h3>
 <p data-bai-block="39"><code>apt</code>と<code>yum</code>には<code>sudo</code>が必要ですが、管理者が許可しない限り、セッションでは<code>sudo</code>を使えません。<a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a>は<code>sudo</code>なしで動作します。</p>
 <ol>
-<li data-bai-block="40"><p><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。自分のセッションにだけマウントされるように、<strong>対象プロジェクト</strong>で<strong>マイプロジェクト</strong>（個人プロジェクト）を選択します。</p>
+<li data-bai-block="40"><p><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。自分のセッションにだけマウントされるように、<strong>対象プロジェクト</strong>で<strong>マイプロジェクト</strong>を選択します。</p>
 </li>
 <li data-bai-block="41"><p>同じダイアログで<strong>自動マウント設定</strong>をオンにし、<strong>マウントパス</strong>を<code>/home/linuxbrew/.linuxbrew</code>に設定します。<strong>マウント権限</strong>は<strong>読み書き可能</strong>のままにします。</p>
 </li>
