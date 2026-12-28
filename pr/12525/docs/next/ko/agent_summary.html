@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="자원 요약" />
   <meta name="twitter:description" content="세션을 시작하기 전에 에이전트마다 CPU, 메모리, 가속기가 얼마나 남아 있는지 볼 수 있습니다. 에이전트는 세션을 실행하는 서버입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 요약","inLanguage":"ko","description":"세션을 시작하기 전에 에이전트마다 CPU, 메모리, 가속기가 얼마나 남아 있는지 볼 수 있습니다. 에이전트는 세션을 실행하는 서버입니다.","dateModified":"2026-12-28T15:52:22.000Z","url":"https://webui.docs.backend.ai/next/ko/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 요약","inLanguage":"ko","description":"세션을 시작하기 전에 에이전트마다 CPU, 메모리, 가속기가 얼마나 남아 있는지 볼 수 있습니다. 에이전트는 세션을 실행하는 서버입니다.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/ko/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/agent_summary.html" />
   <link rel="alternate" hreflang="en" href="../en/agent_summary.html" />
   <link rel="alternate" hreflang="ja" href="../ja/agent_summary.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -163,13 +163,13 @@
 <p data-bai-block="2">이 페이지는 처음에는 숨겨져 있습니다. 관리자가 설정에서 켤 수 있습니다.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/agent_summary.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 19.1</figcaption></figure>
 </p>
-<p data-bai-block="4">목록에는 내가 쓸 수 있는 에이전트가 나옵니다. 파일 전송에만 쓰는 에이전트는 나오지 않습니다. 연결이 끊긴 에이전트를 보려면 <strong>종료됨</strong>을 선택합니다.</p>
+<p data-bai-block="4">목록에는 내가 쓸 수 있는 에이전트가 나옵니다. 현재 프로젝트에서 파일 전송에만 쓰는 에이전트는 나오지 않습니다. 종료한 에이전트를 보려면 <strong>종료됨</strong>을 선택합니다. 연결이 끊긴 에이전트는 어느 쪽에도 나오지 않습니다.</p>
 <p><a id="columns"></a></p>
 <h2 data-bai-block="5" id="agent_summary-자원이-남은-에이전트-찾기">자원이 남은 에이전트 찾기<a class="hash-link" href="#agent_summary-자원이-남은-에이전트-찾기" aria-label="Direct link to 자원이 남은 에이전트 찾기">#</a></h2>
 <ol>
-<li data-bai-block="6"><strong>할당 정보</strong>를 봅니다. 자원마다 얼마나 쓰고 있는지 나오며, 80%를 넘으면 막대가 빨간색이 됩니다.</li>
+<li data-bai-block="6"><strong>할당 정보</strong>를 봅니다. 자원마다 세션에 이미 할당된 양이 나오며, 80%를 넘으면 막대가 빨간색이 됩니다.</li>
 <li data-bai-block="7"><strong>스케줄링 가능</strong>에 체크 표시가 있는지 확인합니다. 표시가 없는 에이전트는 새 세션을 받지 않습니다.</li>
-<li data-bai-block="8">에이전트의 <strong>자원 그룹</strong>을 기억해 두었다가 <a href="./sessions_all.html#start-a-new-session">세션을 시작</a>할 때 선택합니다.</li>
+<li data-bai-block="8">에이전트의 <strong>자원 그룹</strong>을 기억해 두었다가 <a href="./sessions_all.html#start-a-new-session">세션을 시작</a>할 때 선택합니다. 세션 시작 화면에 그 자원 그룹이 없다면 내가 속한 다른 프로젝트의 자원 그룹입니다. 프로젝트를 먼저 바꾸세요.</li>
 </ol>
 
 </section>

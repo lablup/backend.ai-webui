@@ -14,7 +14,7 @@ navTitle: 통계
 
 ![](images/usage_panel.webp)
 
-끝난 세션만 집계합니다. 계정을 만든 지 일주일이 안 되었다면 **1주**에 아무것도 나오지 않을 수 있습니다. [분할 GPU](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation)를 쓰면 GPU 수가 물리 GPU의 수와 다를 수 있습니다.
+끝난 세션만 집계합니다. [분할 GPU](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation)를 쓰면 GPU 수가 물리 GPU의 수와 다를 수 있습니다.
 
 <a id="user-session-history"></a>
 
@@ -22,14 +22,14 @@ navTitle: 통계
 
 **사용자 세션 기록**에서는 자원마다 할당받은 양과 쓴 양을 비교할 수 있습니다.
 
-- `capacity`: 할당받은 양
-- `used`: 쓴 양
-- `Avg Used`(빨간 점선): 기간 전체의 평균 사용량
+- **capacity**: 할당받은 양
+- **used**: 쓴 양
+- **Avg Used** (빨간 점선): 기간 전체의 평균 사용량. **CPU Util**에서는 이 선이 맞지 않습니다.
 
-기간은 왼쪽 위에서 정합니다. 30일이 넘는 기간에서는 사용량이 적은 날의 데이터가 빠질 수 있습니다. 그럴 때는 기간을 줄여 보세요.
+처음에는 오늘 하루만 나옵니다. 다른 기간은 왼쪽 위에서 정합니다. 30일이 넘는 기간에서는 사용량이 적은 날의 데이터가 빠질 수 있습니다. 그럴 때는 기간을 줄여 보세요.
 
 ![](images/user_session_history.webp)
 
-**CPU Util**은 코어 하나를 100%로 셉니다. 코어 네 개를 모두 쓰면 400%가 됩니다. **Net Rx**와 **Net Tx**는 컨테이너가 받고 보내는 네트워크 데이터의 양입니다. 그 밖에 어떤 그래프가 나오는지는 시스템의 자원에 따라 다릅니다.
+**CPU Util**은 코어 하나를 100%로 셉니다. 코어 네 개를 모두 쓰면 400%가 됩니다. **Net Rx**와 **Net Tx**는 컨테이너가 네트워크로 데이터를 받고 보내는 속도입니다. 그 밖에 어떤 그래프가 나오는지는 시스템의 자원에 따라 다릅니다.
 
 그래프는 끌어서 옮기거나 크기를 바꿀 수 있습니다.

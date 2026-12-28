@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="세션에서 앱 사용" />
   <meta name="twitter:description" content="실행 중인 세션에서 Jupyter, 터미널 같은 앱을 브라우저로 열어 쓸 수 있습니다. 코드는 세션의 패키지와 자원으로 실행되므로 내 컴퓨터에는 아무것도 설치하지 않아도 됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션에서 앱 사용","inLanguage":"ko","description":"실행 중인 세션에서 Jupyter, 터미널 같은 앱을 브라우저로 열어 쓸 수 있습니다. 코드는 세션의 패키지와 자원으로 실행되므로 내 컴퓨터에는 아무것도 설치하지 않아도 됩니다.","dateModified":"2026-12-28T15:52:22.000Z","url":"https://webui.docs.backend.ai/next/ko/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션에서 앱 사용","inLanguage":"ko","description":"실행 중인 세션에서 Jupyter, 터미널 같은 앱을 브라우저로 열어 쓸 수 있습니다. 코드는 세션의 패키지와 자원으로 실행되므로 내 컴퓨터에는 아무것도 설치하지 않아도 됩니다.","dateModified":"2026-12-28T16:02:28.000Z","url":"https://webui.docs.backend.ai/next/ko/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_apps.html" />
   <link rel="alternate" hreflang="en" href="../en/session_apps.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_apps.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -164,7 +164,7 @@
 <h2 data-bai-block="2" id="session_apps-앱-열기">앱 열기<a class="hash-link" href="#session_apps-앱-열기" aria-label="Direct link to 앱 열기">#</a></h2>
 <ol>
 <li data-bai-block="3"><strong>세션</strong> 페이지에서 세션 이름을 클릭합니다.</li>
-<li data-bai-block="4">패널 오른쪽 위의 첫 번째 버튼인 <strong>앱 다이얼로그 보기</strong>를 클릭합니다.</li>
+<li data-bai-block="4">패널 오른쪽 위의 첫 번째 아이콘인 <strong>앱 다이얼로그 보기</strong>를 클릭합니다. 실행 중인 내 세션에서 쓸 수 있고, 업로드 세션에는 없습니다.</li>
 <li data-bai-block="5">앱을 클릭합니다. 새 탭에서 앱이 열립니다.</li>
 </ol>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>그림 11.1</figcaption></figure>
@@ -172,103 +172,109 @@
 <p data-bai-block="7">어떤 앱이 나오는지는 세션의 실행 환경에 따라 다릅니다. <a href="./sessions_all.html#set-preopen-ports">사전 개방 포트</a>로 추가한 포트는 앱 아래에 나옵니다.</p>
 <p data-bai-block="8">준비가 더 필요한 앱도 있습니다.</p>
 <ul>
-<li data-bai-block="9"><strong>TensorBoard</strong>: 로그가 있는 폴더를 입력해야 합니다. 이미 있는 폴더여야 합니다.</li>
-<li data-bai-block="10"><strong>MLFlow UI</strong>, <strong>NNI Board</strong>: 터미널에서 먼저 실행해 두어야 열립니다. <a href="#using-mlflow">MLFlow로 실험 기록하기</a>에 예가 있습니다.</li>
-<li data-bai-block="11"><strong>SSH / SFTP</strong>, <strong>Visual Studio Code (Desktop)</strong>: 내 컴퓨터의 프로그램을 세션에 연결합니다. 방법은 <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP 연결</a>에 있습니다.</li>
+<li data-bai-block="9"><strong>TensorBoard</strong>: 로그가 있는 폴더를 입력합니다. 기본값은 <code>/home/work/logs</code>이며 이미 있는 폴더여야 합니다. 세션에서 실행 중이던 TensorBoard는 다시 시작됩니다.</li>
+<li data-bai-block="10"><strong>MLFlow UI</strong>, <strong>NNI Board</strong>: 터미널에서 먼저 실행해 두어야 쓸 수 있습니다. <a href="#using-mlflow">MLFlow로 실험 기록하기</a>에 예가 있습니다.</li>
+<li data-bai-block="11"><strong>SSH / SFTP</strong>, <strong>Visual Studio Code (Desktop)</strong>, VNC, RDP: 내 컴퓨터의 프로그램을 세션에 연결합니다. 방법은 <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP 연결</a>에 있습니다.</li>
 </ul>
+<p data-bai-block="12">브라우저에서는 관리자가 <strong>TCP 앱 표시</strong>를 켠 경우에만 <strong>SSH / SFTP</strong>와 <strong>Visual Studio Code (Desktop)</strong> 앱이 나옵니다. 데스크톱 앱에는 항상 나옵니다.</p>
 <p><a id="open-app-to-public"></a></p>
-<h3 data-bai-block="12" id="session_apps-다른-사람도-앱을-열게-하기">다른 사람도 앱을 열게 하기<a class="hash-link" href="#session_apps-다른-사람도-앱을-열게-하기" aria-label="Direct link to 다른 사람도 앱을 열게 하기">#</a></h3>
-<p data-bai-block="13">내 세션의 앱은 보통 나만 열 수 있습니다.</p>
+<h3 data-bai-block="13" id="session_apps-다른-사람도-앱을-열게-하기">다른 사람도 앱을 열게 하기<a class="hash-link" href="#session_apps-다른-사람도-앱을-열게-하기" aria-label="Direct link to 다른 사람도 앱을 열게 하기">#</a></h3>
+<p data-bai-block="14">내 세션의 앱은 보통 나만 열 수 있습니다.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div data-bai-block="15" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="15">외부에 공개한 앱은 네트워크에서 주소를 아는 사람이면 누구나 쓸 수 있고, 앱에서 세션의 파일과 터미널에도 접근할 수 있습니다. 허용할 클라이언트 IP 주소를 쉼표로 구분해 입력하세요.</p>
-</div></div>
-
-
-<p data-bai-block="16">다른 사람에게도 열어 주려면 앱을 클릭하기 전에 <strong>앱을 외부에 공개</strong>를 선택하고, 앱의 주소를 알려 줍니다.</p>
-<h3 data-bai-block="17" id="session_apps-포트를-직접-정하기">포트를 직접 정하기<a class="hash-link" href="#session_apps-포트를-직접-정하기" aria-label="Direct link to 포트를 직접 정하기">#</a></h3>
-<p data-bai-block="18">앱의 포트는 보통 무작위로 정해집니다. 특정 포트를 쓰려면 앱을 클릭하기 전에 <strong>선호 포트</strong>를 선택하고 1025~65534 사이의 포트를 입력합니다. 그 포트를 쓸 수 없으면 다른 포트가 무작위로 정해집니다.</p>
-<p data-bai-block="19"><strong>앱을 외부에 공개</strong>와 <strong>선호 포트</strong>가 보이는지는 관리자 설정에 달려 있습니다.</p>
-<p><a id="use-jupyter-notebook"></a></p>
-<h2 data-bai-block="20" id="session_apps-jupyter-notebook에서-코드-쓰기">Jupyter Notebook에서 코드 쓰기<a class="hash-link" href="#session_apps-jupyter-notebook에서-코드-쓰기" aria-label="Direct link to Jupyter Notebook에서 코드 쓰기">#</a></h2>
-<div class="admonition admonition-warning">
-<div data-bai-block="21" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
-<div class="admonition-content">
-
-<p data-bai-block="22">새 노트북은 Jupyter에서 열어 둔 폴더에 저장됩니다. 그 폴더가 <a href="./sessions_all.html#data-and-storage">마운트한 폴더</a>가 아니면 세션이 끝날 때 노트북도 삭제됩니다.</p>
+<p data-bai-block="16">외부에 공개한 앱은 네트워크에서 주소를 아는 사람이면 누구나 쓸 수 있고, 앱에서 세션의 파일과 터미널에도 접근할 수 있습니다. 주소 입력란을 비워 두면 모든 IP 주소에서 접근할 수 있습니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="23">앱 런처에서 <strong>Jupyter Notebook</strong>을 클릭합니다.</li>
-<li data-bai-block="24">Jupyter의 <strong>New</strong> 메뉴에서 세션의 실행 환경을 선택합니다. 빈 노트북이 열립니다.</li>
-<li data-bai-block="25">코드를 입력하고 실행합니다.</li>
+<li data-bai-block="17">앱 런처에서 <strong>앱을 외부에 공개</strong>를 선택합니다.</li>
+<li data-bai-block="18">허용할 클라이언트 IP 주소나 <code>10.0.0.0/24</code> 같은 대역을 쉼표로 구분해 입력합니다.</li>
+<li data-bai-block="19">앱을 클릭하고, 열린 앱의 주소를 다른 사람에게 알려 줍니다.</li>
+</ol>
+<h3 data-bai-block="20" id="session_apps-포트를-직접-정하기">포트를 직접 정하기<a class="hash-link" href="#session_apps-포트를-직접-정하기" aria-label="Direct link to 포트를 직접 정하기">#</a></h3>
+<p data-bai-block="21">앱의 포트는 보통 무작위로 정해집니다. 특정 포트를 쓰려면 앱을 클릭하기 전에 <strong>선호 포트</strong>를 선택하고 1025~65534 사이의 포트를 입력합니다. 그 포트를 쓸 수 없으면 앱이 열리지 않습니다. 다른 포트를 입력하거나, <strong>선호 포트</strong> 선택을 해제하고 무작위 포트로 여세요.</p>
+<p data-bai-block="22">포트는 앱을 처음 열 때만 적용됩니다. 이미 열려 있는 앱은 쓰던 포트를 그대로 씁니다.</p>
+<p data-bai-block="23"><strong>앱을 외부에 공개</strong>와 <strong>선호 포트</strong>가 보이는지는 관리자 설정에 달려 있습니다. 데스크톱 앱에는 <strong>앱을 외부에 공개</strong>가 나오지 않습니다.</p>
+<p><a id="use-jupyter-notebook"></a></p>
+<h2 data-bai-block="24" id="session_apps-jupyter-notebook에서-코드-쓰기">Jupyter Notebook에서 코드 쓰기<a class="hash-link" href="#session_apps-jupyter-notebook에서-코드-쓰기" aria-label="Direct link to Jupyter Notebook에서 코드 쓰기">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="26">새 노트북은 Jupyter에서 열어 둔 폴더에 저장됩니다. 그 폴더가 <a href="./sessions_all.html#data-and-storage">마운트한 폴더</a>가 아니면 세션이 끝날 때 노트북도 삭제됩니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="27">앱 런처에서 <strong>Jupyter Notebook</strong>을 클릭합니다.</li>
+<li data-bai-block="28">Jupyter의 <strong>New</strong> 메뉴에서 세션의 실행 환경을 선택합니다. 빈 노트북이 열립니다.</li>
+<li data-bai-block="29">코드를 입력하고 실행합니다.</li>
 </ol>
 <p><a id="use-web-terminal"></a></p>
-<h2 data-bai-block="26" id="session_apps-웹-터미널-쓰기">웹 터미널 쓰기<a class="hash-link" href="#session_apps-웹-터미널-쓰기" aria-label="Direct link to 웹 터미널 쓰기">#</a></h2>
-<p data-bai-block="27">세션 패널 오른쪽 위의 <strong>터미널 앱 실행하기</strong>나 앱 런처의 <strong>Console</strong>을 클릭합니다. 터미널과 Jupyter는 같은 파일을 봅니다.</p>
-<p data-bai-block="28">이 터미널은 <a href="https://github.com/tmux/tmux/wiki">tmux</a>로 실행되므로 복사와 스크롤 방법이 보통 터미널과 다릅니다.</p>
+<h2 data-bai-block="30" id="session_apps-웹-터미널-쓰기">웹 터미널 쓰기<a class="hash-link" href="#session_apps-웹-터미널-쓰기" aria-label="Direct link to 웹 터미널 쓰기">#</a></h2>
+<p data-bai-block="31">세션 패널 오른쪽 위의 <strong>터미널 앱 실행하기</strong>나 앱 런처의 <strong>Console</strong>을 클릭합니다. 터미널과 Jupyter는 같은 파일을 봅니다. 터미널을 공개하거나 포트를 고르려면 <strong>Console</strong>을 쓰세요.</p>
+<p data-bai-block="32">이 터미널은 <a href="https://github.com/tmux/tmux/wiki">tmux</a>로 실행되므로 복사와 스크롤 방법이 보통 터미널과 다릅니다.</p>
 <p><a id="advanced-web-terminal-usage"></a>
 <a id="copy-terminal-contents"></a></p>
-<h3 data-bai-block="29" id="session_apps-터미널의-글자-복사하기">터미널의 글자 복사하기<a class="hash-link" href="#session_apps-터미널의-글자-복사하기" aria-label="Direct link to 터미널의 글자 복사하기">#</a></h3>
-<p data-bai-block="30">tmux에서 복사한 글자는 tmux 안에서만 붙여넣을 수 있습니다. 내 컴퓨터의 클립보드로 복사하려면 먼저 마우스 지원을 꺼야 합니다.</p>
+<h3 data-bai-block="33" id="session_apps-터미널의-글자-복사하기">터미널의 글자 복사하기<a class="hash-link" href="#session_apps-터미널의-글자-복사하기" aria-label="Direct link to 터미널의 글자 복사하기">#</a></h3>
+<p data-bai-block="34">tmux에서 복사한 글자는 tmux 안에서만 붙여넣을 수 있습니다. 내 컴퓨터의 클립보드로 복사하려면 먼저 마우스 지원을 꺼야 합니다.</p>
 <ol>
-<li data-bai-block="31"><code>Ctrl-B</code>를 누르고 <code>:set -g mouse off</code>를 입력한 뒤 <code>Enter</code>를 누릅니다. 입력하는 글자는 화면 맨 아래에 나옵니다.</li>
-<li data-bai-block="32">마우스로 글자를 선택하고 <code>Ctrl-C</code>를 누릅니다. Mac에서는 <code>Cmd-C</code>입니다.</li>
-<li data-bai-block="33">마우스 휠로 다시 스크롤하려면 <code>Ctrl-B</code>를 누르고 <code>:set -g mouse on</code>을 입력한 뒤 <code>Enter</code>를 누릅니다.</li>
+<li data-bai-block="35"><code>Ctrl+B</code>를 누르고 <code>:set -g mouse off</code>를 입력한 뒤 <code>Enter</code>를 누릅니다. 입력하는 글자는 화면 맨 아래에 나옵니다.</li>
+<li data-bai-block="36">마우스로 글자를 선택하고 <code>Ctrl+C</code>를 누릅니다. Mac에서는 <code>Cmd+C</code>입니다.</li>
+<li data-bai-block="37">마우스 휠로 다시 스크롤하려면 <code>Ctrl+B</code>를 누르고 <code>:set -g mouse on</code>을 입력한 뒤 <code>Enter</code>를 누릅니다.</li>
 </ol>
-<p data-bai-block="34">Windows에는 더 간단한 방법이 있습니다. <code>Shift</code>를 누른 채 마우스 오른쪽 버튼으로 끌면 복사되고, <code>Ctrl-Shift-V</code>를 누르면 붙여넣어집니다.</p>
+<p data-bai-block="38">Windows에는 더 간단한 방법이 있습니다. <code>Shift</code>를 누른 채 마우스 오른쪽 버튼으로 끌면 복사되고, <code>Ctrl+Shift+V</code>를 누르면 붙여넣어집니다.</p>
 <p><a id="check-the-terminal-history-using-keyboard"></a></p>
-<h3 data-bai-block="35" id="session_apps-키보드로-스크롤하기">키보드로 스크롤하기<a class="hash-link" href="#session_apps-키보드로-스크롤하기" aria-label="Direct link to 키보드로 스크롤하기">#</a></h3>
-<p data-bai-block="36"><code>Ctrl-B</code>를 누른 뒤 <code>Page Up</code>이나 <code>Page Down</code>을 누릅니다. 마우스 지원을 꺼 두었을 때도 됩니다. <code>q</code>를 누르면 명령을 입력하는 곳으로 돌아갑니다.</p>
+<h3 data-bai-block="39" id="session_apps-키보드로-스크롤하기">키보드로 스크롤하기<a class="hash-link" href="#session_apps-키보드로-스크롤하기" aria-label="Direct link to 키보드로 스크롤하기">#</a></h3>
+<p data-bai-block="40"><code>Ctrl+B</code>를 누른 뒤 <code>Page Up</code>이나 <code>Page Down</code>을 누릅니다. 마우스 지원을 꺼 두었을 때도 됩니다. <code>q</code>를 누르면 명령을 입력하는 곳으로 돌아갑니다.</p>
 <p><a id="tmux_guide"></a></p>
-<h3 data-bai-block="37" id="session_apps-셸-여러-개-쓰기">셸 여러 개 쓰기<a class="hash-link" href="#session_apps-셸-여러-개-쓰기" aria-label="Direct link to 셸 여러 개 쓰기">#</a></h3>
-<p data-bai-block="38">터미널 하나에서 셸을 여러 개 열 수 있습니다. 화면에 보이지 않는 셸도 계속 실행됩니다.</p>
+<h3 data-bai-block="41" id="session_apps-셸-여러-개-쓰기">셸 여러 개 쓰기<a class="hash-link" href="#session_apps-셸-여러-개-쓰기" aria-label="Direct link to 셸 여러 개 쓰기">#</a></h3>
+<p data-bai-block="42">터미널 하나에서 셸을 여러 개 열 수 있습니다. 화면에 보이지 않는 셸도 계속 실행됩니다.</p>
 <table>
 <thead>
-<tr data-bai-block="39">
+<tr data-bai-block="43">
 <th>키</th>
 <th>동작</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="40">
-<td><code>Ctrl-B</code>, <code>c</code></td>
+<tbody><tr data-bai-block="44">
+<td><code>Ctrl+B</code>, <code>c</code></td>
 <td>새 셸을 엽니다.</td>
 </tr>
-<tr data-bai-block="41">
-<td><code>Ctrl-B</code>, <code>w</code></td>
+<tr data-bai-block="45">
+<td><code>Ctrl+B</code>, <code>w</code></td>
 <td>셸 목록을 봅니다. 화살표 키로 고르고 <code>Enter</code>를 누릅니다.</td>
 </tr>
-<tr data-bai-block="42">
-<td><code>Ctrl-B</code>, <code>x</code>, <code>y</code></td>
+<tr data-bai-block="46">
+<td><code>Ctrl+B</code>, <code>x</code>, <code>y</code></td>
 <td>셸을 닫습니다. <code>exit</code>를 입력해도 됩니다.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>그림 11.2</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>그림 11.2</figcaption></figure>
 </p>
-<p data-bai-block="44"><code>.tmux.conf</code>에서 접두 키를 바꿨다면 <code>Ctrl-B</code> 대신 그 키를 누릅니다.</p>
+<p data-bai-block="48"><code>.tmux.conf</code>에서 접두 키를 바꿨다면 <code>Ctrl+B</code> 대신 그 키를 누릅니다.</p>
 <p><a id="integration-examples"></a>
 <a id="using-mlflow"></a></p>
-<h2 data-bai-block="45" id="session_apps-mlflow로-실험-기록하기">MLFlow로 실험 기록하기<a class="hash-link" href="#session_apps-mlflow로-실험-기록하기" aria-label="Direct link to MLFlow로 실험 기록하기">#</a></h2>
-<p data-bai-block="46">세션의 실행 환경에 MLFlow가 들어 있으면 학습할 때마다 쓴 파라미터와 결과를 <strong>MLFlow UI</strong>에서 비교할 수 있습니다.</p>
+<h2 data-bai-block="49" id="session_apps-mlflow로-실험-기록하기">MLFlow로 실험 기록하기<a class="hash-link" href="#session_apps-mlflow로-실험-기록하기" aria-label="Direct link to MLFlow로 실험 기록하기">#</a></h2>
+<p data-bai-block="50">세션의 실행 환경에 MLFlow가 들어 있으면 학습할 때마다 쓴 파라미터와 결과를 <strong>MLFlow UI</strong>에서 비교할 수 있습니다.</p>
 <ol>
-<li data-bai-block="47"><p>터미널을 열고 MLFlow 서버를 실행합니다.</p>
-<div data-bai-block="48" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
+<li data-bai-block="51"><p>터미널을 열고 MLFlow 서버를 실행합니다.</p>
+<div data-bai-block="52" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
 </li>
-<li data-bai-block="49"><p>앱 런처에서 <strong>MLFlow UI</strong>를 클릭합니다. 새 탭에서 MLFlow 화면이 열립니다.</p>
+<li data-bai-block="53"><p>앱 런처에서 <strong>MLFlow UI</strong>를 클릭하고 <strong>확인했으며 시작하겠습니다</strong>를 클릭합니다. 새 탭에서 MLFlow 화면이 열립니다. 오류 페이지가 나오면 MLFlow 서버가 실행 중이 아닌 것입니다.</p>
 </li>
-<li data-bai-block="50"><p><code>Ctrl-B</code>, <code>c</code>로 셸을 하나 더 열고 MLFlow의 학습 예제를 실행합니다.</p>
-<div data-bai-block="51" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
+<li data-bai-block="54"><p><code>Ctrl+B</code>, <code>c</code>로 셸을 하나 더 열고 MLFlow의 학습 예제를 실행합니다.</p>
+<div data-bai-block="55" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
 <span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span></span></code></pre></div>
 </li>
-<li data-bai-block="52"><p>파라미터를 바꿔 다시 실행합니다.</p>
-<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
+<li data-bai-block="56"><p>파라미터를 바꿔 다시 실행합니다.</p>
+<div data-bai-block="57" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="54">실행할 때마다 <strong>MLFlow UI</strong>에 행이 하나씩 생깁니다. 여러 행을 선택하면 비교할 수 있습니다.</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>그림 11.3</figcaption></figure>
+<p data-bai-block="58">실행할 때마다 <strong>MLFlow UI</strong>에 행이 하나씩 생깁니다. 여러 행을 선택하면 비교할 수 있습니다.</p>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>그림 11.3</figcaption></figure>
 </p>
 
 </section>

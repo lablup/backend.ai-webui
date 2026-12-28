@@ -10,12 +10,12 @@ The page is hidden by default. Your administrator can turn it on.
 
 ![](images/agent_summary.webp)
 
-The list shows the agents you can use. Agents that only transfer files are left out. To see agents that are no longer connected, select **Terminated**.
+The list shows the agents you can use. Agents that only transfer files for the current project are left out. To see agents that were shut down, select **Terminated**. An agent that lost its connection is in neither list.
 
 <a id="columns"></a>
 
 ## Find an agent with free resources
 
-1. Look at **Allocation**. It shows how much of each resource is in use. The bar turns red above 80%.
+1. Look at **Allocation**. It shows how much of each resource is already allocated to sessions. The bar turns red above 80%.
 2. Check that **Schedulable** has a check mark. An agent without one takes no new sessions.
-3. Note the **Resource Group** of the agent, and select it when you [start your session](sessions_all.md#start-a-new-session).
+3. Note the **Resource Group** of the agent, and select it when you [start your session](sessions_all.md#start-a-new-session). If the launcher does not offer it, the group belongs to another of your projects: switch the project first.

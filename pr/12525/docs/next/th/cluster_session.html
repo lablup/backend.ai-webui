@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI รองรับเซสชันการคำนวณคลัสเตอร์เพื่อสนับสนุนงานคำนวณ/การฝึกสอนแบบกระจาย เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลายรายการ…" />
+  <meta name="description" content="เซสชันคลัสเตอร์รันหนึ่งเซสชันบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณด้วยทรัพยากรที่มากกว่าคอนเทนเนอร์เดียวมีได้…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/cluster_session.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="เซสชันคลัสเตอร์" />
-  <meta property="og:description" content="Backend.AI รองรับเซสชันการคำนวณคลัสเตอร์เพื่อสนับสนุนงานคำนวณ/การฝึกสอนแบบกระจาย เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลายรายการ…" />
+  <meta property="og:description" content="เซสชันคลัสเตอร์รันหนึ่งเซสชันบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณด้วยทรัพยากรที่มากกว่าคอนเทนเนอร์เดียวมีได้…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/cluster_session.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="เซสชันคลัสเตอร์" />
-  <meta name="twitter:description" content="Backend.AI รองรับเซสชันการคำนวณคลัสเตอร์เพื่อสนับสนุนงานคำนวณ/การฝึกสอนแบบกระจาย เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลายรายการ…" />
+  <meta name="twitter:description" content="เซสชันคลัสเตอร์รันหนึ่งเซสชันบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณด้วยทรัพยากรที่มากกว่าคอนเทนเนอร์เดียวมีได้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"Backend.AI รองรับเซสชันการคำนวณคลัสเตอร์เพื่อสนับสนุนงานคำนวณ/การฝึกสอนแบบกระจาย เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลายรายการ…","dateModified":"2026-12-28T02:30:26.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์รันหนึ่งเซสชันบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณด้วยทรัพยากรที่มากกว่าคอนเทนเนอร์เดียวมีได้…","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -158,87 +158,87 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-cluster_session">
-<h1 data-bai-block="0" id="cluster_session-เซสชนการคอมพวเตอรคลสเตอร-backendai">เซสชันการคอมพิวเตอร์คลัสเตอร์ Backend.AI<a class="hash-link" href="#cluster_session-เซสชนการคอมพวเตอรคลสเตอร-backendai" aria-label="Direct link to เซสชันการคอมพิวเตอร์คลัสเตอร์ Backend.AI">#</a></h1>
 <p><a id="backendai-cluster-compute-session"></a></p>
-<h3 data-bai-block="1" id="cluster_session-ภาพรวมของเซสชนการคำนวณคลสเตอร-backendai">ภาพรวมของเซสชันการคำนวณคลัสเตอร์ Backend.AI<a class="hash-link" href="#cluster_session-ภาพรวมของเซสชนการคำนวณคลสเตอร-backendai" aria-label="Direct link to ภาพรวมของเซสชันการคำนวณคลัสเตอร์ Backend.AI">#</a></h3>
-<p data-bai-block="2">Backend.AI รองรับเซสชันการคำนวณคลัสเตอร์เพื่อสนับสนุนงานคำนวณ/การฝึกสอนแบบกระจาย เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลายรายการ ซึ่งแต่ละรายการจะถูกสร้างข้ามโหนดกายภาพหลายโหนด คอนเทนเนอร์ภายใต้เซสชันคลัสเตอร์จะเชื่อมต่อกันโดยอัตโนมัติผ่านเครือข่ายส่วนตัวที่ถูกสร้างขึ้นแบบไดนามิก นอกจากนี้ยังมีการกำหนดชื่อโดเมนชั่วคราว (<code>main1</code>, <code>sub1</code>, <code>sub2</code> ฯลฯ) ให้ด้วย ทำให้การทำงานด้านเครือข่าย เช่น การเชื่อมต่อ SSH เป็นเรื่องง่าย คีย์ลับและการตั้งค่าต่าง ๆ ที่จำเป็นสำหรับการเชื่อมต่อ SSH ระหว่างคอนเทนเนอร์จะถูกสร้างขึ้นโดยอัตโนมัติ</p>
-<p data-bai-block="3">สำหรับรายละเอียดเกี่ยวกับเซสชันของคลัสเตอร์ Backend.AI โปรดดูที่ด้านล่างนี้</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/overview_cluster_session.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1736" height="762" /><figcaption>รูปที่ 14.1</figcaption></figure>
+<h1 data-bai-block="0" id="cluster_session-เซสชนคลสเตอร">เซสชันคลัสเตอร์<a class="hash-link" href="#cluster_session-เซสชนคลสเตอร" aria-label="Direct link to เซสชันคลัสเตอร์">#</a></h1>
+<p data-bai-block="1">เซสชันคลัสเตอร์รันหนึ่งเซสชันบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณด้วยทรัพยากรที่มากกว่าคอนเทนเนอร์เดียวมีได้ คอนเทนเนอร์เหล่านี้ใช้เครือข่ายส่วนตัวและโฟลเดอร์ที่เมานต์ร่วมกัน และเข้าสู่ระบบหากันผ่าน SSH ได้โดยไม่ต้องตั้งค่า</p>
+<p data-bai-block="2">คอนเทนเนอร์หนึ่งเป็นคอนเทนเนอร์หลัก ชื่อ <code>main1</code> คอนเทนเนอร์อื่นมีหมายเลขกำกับ ได้แก่ <code>sub1</code>, <code>sub2</code>, <code>sub3</code></p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/overview_cluster_session.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1736" height="762" /><figcaption>รูปที่ 14.1</figcaption></figure>
 </p>
-<ul>
-<li data-bai-block="5"><p>คอนเทนเนอร์ภายใต้เซสชันคลัสเตอร์จะถูกสร้างขึ้นข้ามโหนดกายภาพหนึ่งหรือหลายโหนดที่สังกัดอยู่ในกลุ่มทรัพยากร</p>
-</li>
-<li data-bai-block="6"><p>เซสชันคลัสเตอร์ประกอบด้วยคอนเทนเนอร์หลักหนึ่งตัว (<code>main1</code>) และคอนเทนเนอร์ย่อย (<code>subX</code>) อีกหนึ่งหรือหลายตัว</p>
-</li>
-<li data-bai-block="7"><p>ทุกคอนเทนเนอร์ภายใต้เซสชันคลัสเตอร์ถูกสร้างขึ้นโดยการจัดสรรทรัพยากรในปริมาณที่เท่ากัน ในรูปภาพข้างต้น คอนเทนเนอร์ทั้งสี่ของเซสชัน X ถูกสร้างขึ้นด้วยทรัพยากรในปริมาณที่เท่ากัน</p>
-</li>
-<li data-bai-block="8"><p>ทุกคอนเทนเนอร์ภายใต้เซสชันคลัสเตอร์จะทำการเชื่อมต่อโฟลเดอร์จัดเก็บเดียวกันที่กำหนดไว้เมื่อสร้างเซสชันการคำนวณ</p>
-</li>
-<li data-bai-block="9"><p>คอนเทนเนอร์ทั้งหมดภายใต้เซสชันคลัสเตอร์เชื่อมโยงกับเครือข่ายส่วนบุคคล</p>
-<ul>
-<li data-bai-block="10">ชื่อของคอนเทนเนอร์หลักคือ <code>main1</code></li>
-<li data-bai-block="11">คอนเทนเนอร์ย่อยจะถูกตั้งชื่อเป็น <code>sub1</code>, <code>sub2</code>, ... ตามลำดับเพิ่มขึ้น</li>
-<li data-bai-block="12">ไม่มีไฟร์วอลล์ระหว่างคอนเทนเนอร์ที่ประกอบเป็นเซสชันคลัสเตอร์</li>
-<li data-bai-block="13">ผู้ใช้สามารถเชื่อมต่อกับคอนเทนเนอร์หลักได้โดยตรง และคอนเทนเนอร์ย่อยสามารถเชื่อมต่อได้เฉพาะจากคอนเทนเนอร์หลักเท่านั้น</li>
-</ul>
-</li>
-<li data-bai-block="14"><p>มีสองโหมด/ประเภทของเซสชันคลัสเตอร์</p>
-<ul>
-<li data-bai-block="15">เซสชันคลัสเตอร์แบบโหนดเดียว: เซสชันคลัสเตอร์ที่ประกอบด้วยสองหรือมากกว่าคอนเทนเนอร์บนโหนดกายภาพเดียวกัน ในภาพด้านบน นี่คือเซสชัน Z ซึ่งถูกผูกกับเครือข่ายสะพานท้องถิ่น</li>
-<li data-bai-block="16">เซสชันคลัสเตอร์หลายโหนด: เซสชันคลัสเตอร์ที่ประกอบด้วยสองหรือมากกว่าคอนเทนเนอร์ต่างโหนดกายภาพ ในภาพด้านบน นี่คือเซสชัน X ซึ่งผูกติดกับเครือข่ายแบบโอเวอร์เลย์</li>
-<li data-bai-block="17">เซสชันการคอมพิวเตอร์ที่มีเพียงหนึ่งคอนเทนเนอร์จะถูกจำแนกเป็นเซสชันคอมพิวเตอร์ปกติ ไม่ใช่เซสชันคลัสเตอร์ ในรูปด้านบน เซสชันนี้คือเซสชัน Y.</li>
-</ul>
-</li>
-<li data-bai-block="18"><p>เซสชันคลัสเตอร์โหนดเดียวจะสร้างขึ้นในกรณีต่อไปนี้</p>
-<ul>
-<li data-bai-block="19">เมื่อเลือก &quot;โหนดเดี่ยว&quot; (Single Node) ในช่องโหมดคลัสเตอร์ในขณะสร้างเซสชันการคำนวณ หากไม่มีเอเจนต์ใดเลยที่มีทรัพยากรเพียงพอต่อการสร้างคอนเทนเนอร์ทั้งหมดในเวลาเดียวกัน เซสชันจะยังคงอยู่ในสถานะรอดำเนินการ (<code>PENDING</code>)</li>
-<li data-bai-block="20">เมื่อเลือก &quot;หลายโหนด&quot; (Multi Node) เป็นโหมดคลัสเตอร์ แต่มีเอเจนต์เดียวที่มีทรัพยากรเพียงพอที่สามารถสร้างคอนเทนเนอร์ทั้งหมดได้พร้อมกัน ในกรณีนี้คอนเทนเนอร์ทั้งหมดจะถูกปรับใช้บนเอเจนต์นั้น เพื่อลดความหน่วงของเครือข่ายให้มากที่สุดโดยการหลีกเลี่ยงการเข้าถึงเครือข่ายภายนอก</li>
-</ul>
-</li>
-</ul>
-<p data-bai-block="21">แต่ละคอนเทนเนอร์ในเซสชันคลัสเตอร์มีตัวแปรสภาพแวดล้อมดังต่อไปนี้ คุณสามารถอ้างถึงมันเพื่อตรวจสอบการกำหนดค่าคลัสเตอร์และข้อมูลคอนเทนเนอร์ที่เชื่อมต่ออยู่ในปัจจุบัน</p>
-<ul>
-<li data-bai-block="22"><code>BACKENDAI_CLUSTER_HOST</code>: ชื่อของคอนเทนเนอร์ปัจจุบัน (เช่น <code>main1</code>)</li>
-<li data-bai-block="23"><code>BACKENDAI_CLUSTER_HOSTS</code>: ชื่อของคอนเทนเนอร์ทั้งหมดที่สังกัดอยู่ในเซสชันคลัสเตอร์
-ปัจจุบัน (เช่น <code>main1,sub1,sub2</code>)</li>
-<li data-bai-block="24"><code>BACKENDAI_CLUSTER_IDX</code>: ดัชนีตัวเลขของคอนเทนเนอร์ปัจจุบัน (เช่น <code>1</code>)</li>
-<li data-bai-block="25"><code>BACKENDAI_CLUSTER_MODE</code>: โหมด/ประเภทของเซสชันคลัสเตอร์ (เช่น <code>single-node</code>)</li>
-<li data-bai-block="26"><code>BACKENDAI_CLUSTER_ROLE</code>: ประเภทของคอนเทนเนอร์ปัจจุบัน (เช่น <code>main</code>)</li>
-<li data-bai-block="27"><code>BACKENDAI_CLUSTER_SIZE</code>: จำนวนคอนเทนเนอร์ทั้งหมดที่สังกัดอยู่ใน
-เซสชันคลัสเตอร์ปัจจุบัน (เช่น <code>4</code>)</li>
-<li data-bai-block="28"><code>BACKENDAI_KERNEL_ID</code>: ID ของคอนเทนเนอร์ปัจจุบัน
-(เช่น <code>3614fdf3-0e04-...</code>)</li>
-<li data-bai-block="29"><code>BACKENDAI_SESSION_ID</code>: ID ของเซสชันคลัสเตอร์ที่คอนเทนเนอร์ปัจจุบัน
-สังกัดอยู่ (เช่น <code>3614fdf3-0e04-...</code>) โดย <code>BACKENDAI_KERNEL_ID</code> ของ
-คอนเทนเนอร์หลักจะเหมือนกับ <code>BACKENDAI_SESSION_ID</code></li>
-</ul>
+<p data-bai-block="4">ในภาพ เซสชัน X กระจายอยู่บนหลายเอเจนต์ เซสชัน Z ทำงานบนเอเจนต์เดียว ส่วนเซสชัน Y มีเพียงคอนเทนเนอร์เดียว จึงไม่ใช่เซสชันคลัสเตอร์</p>
+<p data-bai-block="5">เซสชันคลัสเตอร์เตรียมคอนเทนเนอร์และเครือข่ายให้ ส่วนการแบ่งงานเป็นหน้าที่ของโค้ด โดยใช้ไลบรารี เช่น การฝึกแบบกระจายของ PyTorch หรือ TensorFlow หรือ Horovod</p>
 <p><a id="use-of-backendai-cluster-compute-session"></a></p>
-<h3 data-bai-block="30" id="cluster_session-การใชเซสชนการคอมพวเตอรของคลสเตอร-backendai">การใช้เซสชันการคอมพิวเตอร์ของคลัสเตอร์ Backend.AI<a class="hash-link" href="#cluster_session-การใชเซสชนการคอมพวเตอรของคลสเตอร-backendai" aria-label="Direct link to การใช้เซสชันการคอมพิวเตอร์ของคลัสเตอร์ Backend.AI">#</a></h3>
-<p data-bai-block="31">ในส่วนนี้ เราจะดูว่าจริง ๆ แล้วจะสร้างและใช้เซสชันการคำนวณคลัสเตอร์ผ่าน GUI ของผู้ใช้ได้อย่างไร</p>
-<p data-bai-block="32">ในหน้าเซสชัน ให้คลิกปุ่ม &#39;เริ่มเซสชัน&#39; และตั้งค่าในลักษณะเดียวกับการสร้างเซสชันการคอมพิวเตอร์ปกติ จำนวนทรัพยากรที่ตั้งค่าในครั้งนี้คือจำนวนที่จัดสรรให้กับ <strong>หนึ่งคอนเทนเนอร์</strong> ตัวอย่างเช่น หากคุณตั้งค่า 4 CPUs จะมีการจัดสรร 4 คอร์ให้กับแต่ละคอนเทนเนอร์ภายใต้เซสชันคลัสเตอร์ โปรดทราบว่านี่ไม่ใช่จำนวนทรัพยากรที่จัดสรรให้กับเซสชันการคอมพิวเตอร์คลัสเตอร์ทั้งหมด สำหรับการสร้างเซสชันการคอมพิวเตอร์คลัสเตอร์ ต้องการทรัพยากรเซิร์ฟเวอร์เท่ากับ N เท่าของจำนวนทรัพยากรที่ตั้งค่าไว้ที่นี่ (N คือขนาดของคลัสเตอร์) นอกจากนี้ยังอย่าลืมเชื่อมต่อโฟลเดอร์จัดเก็บสำหรับการเก็บรักษาข้อมูลอีกด้วย</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/session_launch_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3370" /><figcaption>รูปที่ 14.2</figcaption></figure>
-</p>
-<p data-bai-block="34">ในฟิลด์ <strong>โหมดคลัสเตอร์</strong> ของการตั้งค่า<a href="./sessions_all.html#environments-and-resource-allocation">การจัดสรรทรัพยากร</a> คุณสามารถเลือกประเภทของคลัสเตอร์ที่คุณต้องการสร้างได้</p>
-<ul>
-<li data-bai-block="35">โหนดเดี่ยว (Single Node): คอนเทนเนอร์ทั้งหมดจะถูกสร้างขึ้นบนโหนดกายภาพเดียว</li>
-<li data-bai-block="36">หลายโหนด (Multi Node): คอนเทนเนอร์จะถูกสร้างขึ้นกระจายไปทั่วโหนดกายภาพหลายโหนดภายในกลุ่มทรัพยากร อย่างไรก็ตาม หากคอนเทนเนอร์ทั้งหมดสามารถสร้างขึ้นในโหนดกายภาพเดียวได้ คอนเทนเนอร์ทั้งหมดจะถูกสร้างในโหนดนั้น ทั้งนี้เพื่อลดความหน่วงของเครือข่ายระหว่างคอนเทนเนอร์ให้น้อยที่สุด</li>
+<h2 data-bai-block="6" id="cluster_session-เรมเซสชนคลสเตอร">เริ่มเซสชันคลัสเตอร์<a class="hash-link" href="#cluster_session-เรมเซสชนคลสเตอร" aria-label="Direct link to เริ่มเซสชันคลัสเตอร์">#</a></h2>
+<ol>
+<li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">เริ่มเซสชันใหม่</a>ตามปกติ และเมานต์โฟลเดอร์สำหรับข้อมูล</li>
+<li data-bai-block="8">ใน <strong>การจัดสรรทรัพยากร</strong> กำหนดทรัพยากรของหนึ่งคอนเทนเนอร์ ทุกคอนเทนเนอร์จะได้เท่ากัน หากกำหนด CPU 4 คอร์และใช้สามคอนเทนเนอร์ เซสชันจะใช้ 12 คอร์ ตัวเร่งกำหนดได้เฉพาะจำนวนเต็ม</li>
+<li data-bai-block="9">ใน <strong>โหมดคลัสเตอร์</strong> เลือกโหมด<ul>
+<li data-bai-block="10"><strong>โหนดเดี่ยว</strong>: ทุกคอนเทนเนอร์ทำงานบนเอเจนต์เดียว จึงแลกเปลี่ยนข้อมูลกันได้เร็ว หากไม่มีเอเจนต์ใดมีที่ว่างพอสำหรับทุกคอนเทนเนอร์ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong></li>
+<li data-bai-block="11"><strong>หลายโหนด</strong>: ระบบจะจัดวางแต่ละคอนเทนเนอร์แยกกัน บนเอเจนต์เดียวหรือหลายเอเจนต์ เลือกโหมดนี้เมื่อเอเจนต์เดียวเล็กเกินไป โหมดนี้เลือกไว้ตั้งแต่แรก</li>
 </ul>
-<p data-bai-block="37">จากนั้นตั้งค่า <strong>ขนาดคลัสเตอร์</strong> หากตั้งค่าเป็น 3 จะมีการสร้างคอนเทนเนอร์ทั้งหมดสามตัวรวมถึงคอนเทนเนอร์หลัก คอนเทนเนอร์ทั้งสามนี้จะถูกผูกไว้ภายใต้เครือข่ายส่วนตัวเพื่อสร้างเซสชันการคำนวณหนึ่งเซสชัน</p>
-<p data-bai-block="38">คลิกปุ่ม &quot;เริ่ม&quot; เพื่อส่งคำขอสร้างเซสชันการคำนวณ และรอสักครู่เพื่อให้ได้เซสชันคลัสเตอร์ หลังจากเซสชันถูกสร้างขึ้นแล้ว คุณสามารถดูคอนเทนเนอร์ที่ถูกสร้างขึ้นได้ในแท็บ <strong>เมล็ด</strong> ของแผงรายละเอียดเซสชัน</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/cluster_session_created.webp" alt="" class="doc-image" style="width:751px" loading="lazy" decoding="async" width="1502" height="438" /><figcaption>รูปที่ 14.3</figcaption></figure>
+</li>
+<li data-bai-block="12">ใต้ <strong>โหมดคลัสเตอร์</strong> กำหนดจำนวนคอนเทนเนอร์ โดยนับรวมคอนเทนเนอร์หลัก หากกำหนดเป็น 1 จะได้เซสชันปกติ ผู้ดูแลระบบเป็นผู้กำหนดจำนวนสูงสุด หากเปลี่ยนจำนวนไม่ได้ แสดงว่าใช้ได้เพียงคอนเทนเนอร์เดียว</li>
+<li data-bai-block="13">เริ่มเซสชัน</li>
+</ol>
+<p data-bai-block="14">คอนเทนเนอร์จะแสดงใน <strong>เมล็ด</strong> ในแผงรายละเอียดของเซสชัน</p>
+<h2 data-bai-block="15" id="cluster_session-ทำงานในคอนเทนเนอร">ทำงานในคอนเทนเนอร์<a class="hash-link" href="#cluster_session-ทำงานในคอนเทนเนอร" aria-label="Direct link to ทำงานในคอนเทนเนอร์">#</a></h2>
+<p data-bai-block="16">แอปและเทอร์มินัลจะเปิดใน <code>main1</code> จากที่นั่น เข้าสู่ระบบคอนเทนเนอร์อื่นได้ด้วยชื่อของคอนเทนเนอร์</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>รูปที่ 14.2</figcaption></figure>
 </p>
-<p data-bai-block="40">ให้เราเปิดแอปเทอร์มินัลในเซสชันการคำนวณที่เพิ่งสร้างขึ้น หากคุณตรวจสอบตัวแปรสภาพแวดล้อม คุณจะเห็นว่าตัวแปร <code>BACKENDAI_CLUSTER_*</code> ที่ระบุไว้ในหัวข้อด้านบนถูกตั้งค่าไว้ ลองเปรียบเทียบความหมายและค่าของตัวแปรสภาพแวดล้อมแต่ละตัวกับคำอธิบายข้างต้น</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/terminal_on_main_container.webp" alt="" class="doc-image" style="width:404px" loading="lazy" decoding="async" width="808" height="240" /><figcaption>รูปที่ 14.4</figcaption></figure>
-</p>
-<p data-bai-block="42">คุณยังสามารถ SSH เข้าไปยังคอนเทนเนอร์ <code>sub1</code> ได้ โดยไม่ต้องตั้งค่า SSH แยกต่างหาก เพียงแค่รันคำสั่ง <code>ssh sub1</code> ก็เสร็จเรียบร้อย คุณจะเห็นว่าชื่อโฮสต์หลัง <code>work@</code> เปลี่ยนไป ซึ่งบ่งชี้ว่าเชลล์ของคอนเทนเนอร์ย่อยกำลังแสดงอยู่</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>รูปที่ 14.5</figcaption></figure>
-</p>
-<p data-bai-block="44">ด้วยวิธีนี้ Backend.AI ทำให้การสร้างเซสชันการคอมพิวเตอร์แบบคลัสเตอร์เป็นเรื่องง่าย เพื่อให้สามารถดำเนินการเรียนรู้และการคำนวณแบบกระจายผ่านเซสชันการคำนวณแบบคลัสเตอร์ จำเป็นต้องใช้โมดูลการเรียนรู้แบบกระจายที่จัดเตรียมโดยไลบรารี ML เช่น TensorFlow/PyTorch หรือซอฟต์แวร์สนับสนุนเพิ่มเติม เช่น Horovod, NNI, MLFlow เป็นต้น และต้องเขียนโค้ดในลักษณะที่สามารถใช้ซอฟต์แวร์ได้อย่างระมัดระวัง Backend.AI มีภาพเคอร์เนลที่มีซอฟต์แวร์ที่จำเป็นสำหรับการเรียนรู้แบบกระจาย ดังนั้นคุณจึงสามารถใช้ภาพนั้นในการสร้างอัลกอริธึมการเรียนรู้แบบกระจายที่ดีได้</p>
+<p data-bai-block="19">ระหว่างคอนเทนเนอร์ไม่มีไฟร์วอลล์</p>
+<p data-bai-block="20">โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมต่อไปนี้</p>
+<table>
+<thead>
+<tr data-bai-block="21">
+<th>ตัวแปร</th>
+<th>ค่า</th>
+<th>ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="22">
+<td><code>BACKENDAI_CLUSTER_HOST</code></td>
+<td>ชื่อของคอนเทนเนอร์นี้</td>
+<td><code>main1</code></td>
+</tr>
+<tr data-bai-block="23">
+<td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
+<td>ชื่อของทุกคอนเทนเนอร์</td>
+<td><code>main1,sub1,sub2</code></td>
+</tr>
+<tr data-bai-block="24">
+<td><code>BACKENDAI_CLUSTER_IDX</code></td>
+<td>หมายเลขของคอนเทนเนอร์นี้ภายในบทบาทเดียวกัน ทั้ง <code>main1</code> และ <code>sub1</code> มีค่าเป็น <code>1</code> จึงใช้เป็น rank ไม่ได้</td>
+<td><code>1</code></td>
+</tr>
+<tr data-bai-block="25">
+<td><code>BACKENDAI_CLUSTER_MODE</code></td>
+<td>โหมดคลัสเตอร์</td>
+<td><code>single-node</code></td>
+</tr>
+<tr data-bai-block="26">
+<td><code>BACKENDAI_CLUSTER_ROLE</code></td>
+<td>บทบาทของคอนเทนเนอร์นี้</td>
+<td><code>main</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>BACKENDAI_CLUSTER_SIZE</code></td>
+<td>จำนวนคอนเทนเนอร์</td>
+<td><code>3</code></td>
+</tr>
+<tr data-bai-block="28">
+<td><code>BACKENDAI_KERNEL_ID</code></td>
+<td>ID ของคอนเทนเนอร์นี้</td>
+<td><code>3614fdf3-0e04-...</code></td>
+</tr>
+<tr data-bai-block="29">
+<td><code>BACKENDAI_SESSION_ID</code></td>
+<td>ID ของเซสชัน ซึ่งตรงกับ ID ของคอนเทนเนอร์หลัก</td>
+<td><code>3614fdf3-0e04-...</code></td>
+</tr>
+</tbody></table>
 <p><a id="see-logs-per-container"></a></p>
-<h3 data-bai-block="45" id="cluster_session-ดบนทกตอคอนเทนเนอร">ดูบันทึกต่อคอนเทนเนอร์<a class="hash-link" href="#cluster_session-ดบนทกตอคอนเทนเนอร" aria-label="Direct link to ดูบันทึกต่อคอนเทนเนอร์">#</a></h3>
-<p data-bai-block="46">คุณสามารถตรวจสอบบันทึก (log) ของแต่ละคอนเทนเนอร์ได้ในโมดัลบันทึก ซึ่งจะช่วยให้คุณเข้าใจว่ากำลังเกิดอะไรขึ้น ไม่เฉพาะในคอนเทนเนอร์ <code>main</code> เท่านั้น แต่รวมถึงคอนเทนเนอร์ <code>sub</code> ด้วย</p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/log_modal_per_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2856" height="1712" /><figcaption>รูปที่ 14.6</figcaption></figure>
-</p>
+<h2 data-bai-block="30" id="cluster_session-อานบนทกของคอนเทนเนอรเดยว">อ่านบันทึกของคอนเทนเนอร์เดียว<a class="hash-link" href="#cluster_session-อานบนทกของคอนเทนเนอรเดยว" aria-label="Direct link to อ่านบันทึกของคอนเทนเนอร์เดียว">#</a></h2>
+<p data-bai-block="31">ในแผงรายละเอียดของเซสชัน คลิก <strong>ดูบันทึกคอนเทนเนอร์</strong> แล้วเลือกคอนเทนเนอร์ที่ด้านบนของกล่องโต้ตอบ จะคลิกไอคอนบันทึกข้างชื่อโฮสต์ใน <strong>เมล็ด</strong> ก็ได้</p>
 
 </section>
     <div class="page-footer">
@@ -262,9 +262,9 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%A3%E0%B8%A7%E0%B8%A1%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%84%E0%B8%A5%E0%B8%AA%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3-backendai" data-toc-target="cluster_session-ภาพรวมของเซสชนการคำนวณคลสเตอร-backendai">ภาพรวมของเซสชันการคำนวณคลัสเตอร์ Backend.AI</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%84%E0%B8%AD%E0%B8%A1%E0%B8%9E%E0%B8%A7%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%A5%E0%B8%AA%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3-backendai" data-toc-target="cluster_session-การใชเซสชนการคอมพวเตอรของคลสเตอร-backendai">การใช้เซสชันการคอมพิวเตอร์ของคลัสเตอร์ Backend.AI</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-%E0%B8%94%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%81%E0%B8%95%E0%B8%AD%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%97%E0%B8%99%E0%B9%80%E0%B8%99%E0%B8%AD%E0%B8%A3" data-toc-target="cluster_session-ดบนทกตอคอนเทนเนอร">ดูบันทึกต่อคอนเทนเนอร์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%84%E0%B8%A5%E0%B8%AA%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3" data-toc-target="cluster_session-เรมเซสชนคลสเตอร">เริ่มเซสชันคลัสเตอร์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%E0%B8%97%E0%B8%B3%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B9%83%E0%B8%99%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%97%E0%B8%99%E0%B9%80%E0%B8%99%E0%B8%AD%E0%B8%A3" data-toc-target="cluster_session-ทำงานในคอนเทนเนอร">ทำงานในคอนเทนเนอร์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%E0%B8%AD%E0%B8%B2%E0%B8%99%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%81%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%97%E0%B8%99%E0%B9%80%E0%B8%99%E0%B8%AD%E0%B8%A3%E0%B9%80%E0%B8%94%E0%B8%A2%E0%B8%A7" data-toc-target="cluster_session-อานบนทกของคอนเทนเนอรเดยว">อ่านบันทึกของคอนเทนเนอร์เดียว</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -314,5 +314,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"cluster_session-ภาพรวมของเซสชนการคำนวณคลสเตอร-backendai":"#backendai-cluster-compute-session","cluster_session-การใชเซสชนการคอมพวเตอรของคลสเตอร-backendai":"#use-of-backendai-cluster-compute-session","cluster_session-ดบนทกตอคอนเทนเนอร":"#see-logs-per-container"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

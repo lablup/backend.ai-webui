@@ -14,10 +14,12 @@ You need an SSH keypair whose public key is registered in the [user settings](my
 
 ## Open the connection
 
-1. On the **Sessions** page, click the session name, then click **See App Dialog**.
-2. Click **SSH / SFTP**. A dialog shows the **User**, **Host** and **Port** of the connection, with ready-made `sftp`, `scp` and `rsync` commands.
+In a browser, **SSH / SFTP** and **Visual Studio Code (Desktop)** appear only if your administrator turned on **Show TCP apps**. The desktop app always shows them.
 
-The connection exists only after you click **SSH / SFTP**. Always take the host and port from the dialog: they can change when you open the connection again. To ask for the same port each time, use [**Try preferred port**](session_apps.md#use_session).
+1. On the **Sessions** page, click the session name, then click **See App Dialog**. In an upload session, click **Run SFTP server** instead and skip the next step.
+2. Click **SSH / SFTP**. A dialog shows the **User**, **Host** and **Port** of the connection, and `sftp`, `scp` and `rsync` commands. Replace the paths of the private key and of the files before you run them.
+
+The connection exists only after you click **SSH / SFTP**. Always take the host and port from the dialog: they can change when you open the connection again. To ask for the same port each time, use [**Try preferred port**](session_apps.md#use_session), if your administrator allows it. The connection fails if that port is taken.
 
 If no dialog opens, see [Connection errors](#connection-errors).
 
@@ -36,11 +38,11 @@ ssh -i ~/.ssh/id_ed25519 -p "$SESSION_PORT" \
   "work@$SESSION_HOST"
 ```
 
-`work` is the usual account in a session. If yours uses another one, change it.
+`work` is the usual account in a session, and the dialog always shows it. If the image of your session uses another account, change it.
 
 If SSH warns that the permissions of the key file are too open, run `chmod 600 ~/.ssh/id_ed25519` and connect again.
 
-To log in with further keys, create a user folder named `.ssh` and add their public keys to a file named `authorized_keys` in it.
+To log in with further keys, create a user folder named `.ssh` and add their public keys to a file named `authorized_keys` in it. Add the public key from your user settings too: a session that uses this folder does not get it by itself.
 
 <a id="for-windows-filezilla"></a>
 
@@ -85,7 +87,7 @@ If the password does not load, run `cat /home/work/.password` in the terminal of
 1. In the same dialog, copy the block that starts with `Host bai-vscode`.
 2. Paste it into the file `~/.ssh/config`, or `C:\Users\<user name>\.ssh\config` on Windows.
 3. In Visual Studio Code, open **View**, **Command Palette...** and run **Remote-SSH: Connect to Host...**.
-4. Select `bai-vscode`.
+4. Select `bai-vscode`. If it asks for a password, use the one from the dialog.
 
 ![](images/vscode_remote_ssh_select_host.webp)
 
@@ -105,7 +107,8 @@ If the connection cannot be opened, a notification says why. Wait a moment and c
 | **Proxy is not ready yet.** | The App Proxy gave no usable connection. In the desktop app, the proxy inside the app may still be starting. | In the desktop app, wait a few seconds or restart it. Otherwise ask your administrator to check the App Proxy. |
 | **Proxy direct TCP connection is not supported yet** | The App Proxy of this resource group cannot relay SSH. Jupyter and the terminal still work. | Ask your administrator for an App Proxy that supports TCP. |
 | **The app cannot be launched due to an invalid URL.** | The App Proxy returned an address the WebUI cannot read. | Tell your administrator. |
-| **Failed to start the app service.** | The session could not start the SSH service. | Tell your administrator. |
+| **Failed to start the app service.** | The session could not start the SSH service. Often the message of the server is shown instead of this one. | Tell your administrator. |
+| **Worker not available.** | The App Proxy has no free connection left for SSH. | Terminate sessions you do not need, or tell your administrator. |
 | **This session is not accessible under the current access key.** | The session has ended, or it was started with another access key. | Check that the session is still running. If it is, switch to the access key that started it. |
 
 The first three messages can also appear while the session is being [saved as an image](my_environments.md#save-session-commit). Try again when that has finished.

@@ -12,13 +12,13 @@ navTitle: 클라이언트 패키지로 SSH 접속
 
 ## 클라이언트 설치하기
 
-클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 사용자 아이콘을 클릭하고 **Backend.AI에 대하여**를 클릭하면 나옵니다.
+클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 내 이름을 클릭하고 **Backend.AI에 대하여**를 클릭하면 나옵니다. Web UI 버전이 아니라 **Backend.AI Cluster** 뒤의 번호입니다.
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 ### pip로 설치하기
 
-지금 클라이언트에는 Python 3.13이 필요합니다. 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
+최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
 
 ```bash
 export VERSION="<서버 버전>"
@@ -29,7 +29,9 @@ pip install "backend.ai-client==${VERSION}"
 backend.ai --help
 ```
 
-관리자가 허용했다면 WebUI의 사용자 메뉴에 **다운로드**가 있습니다. **CLI** 탭에 서버 버전이 채워진 명령이 나오고, Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다.
+관리자가 끄지 않았다면 WebUI의 사용자 메뉴에 **다운로드**가 있습니다. **CLI** 탭에 서버 버전이 채워진 설치 명령이 나옵니다. 그 아래의 `export` 줄은 액세스 키로 로그인하는 방법이므로, 이 페이지의 순서를 따를 때는 빼세요.
+
+이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple Silicon Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요.
 
 <a id="prepare-with-docker-image"></a>
 
@@ -74,7 +76,7 @@ backend.ai ssh my-session
 
 ### SSH와 SCP 명령을 직접 쓰기
 
-개인 키는 [사용자 설정](my_account.md#user-ssh-keypair-management)에 등록한 공개 키와 짝이어야 합니다.
+개인 키는 [사용자 설정](my_account.md#user-ssh-keypair-management)에 등록한 공개 키와 짝이어야 합니다. 키는 세션을 시작하기 전에 등록해야 합니다.
 
 1. 내 컴퓨터의 9922번 포트를 세션에 연결하고, 명령을 실행한 채로 둡니다.
 
@@ -100,4 +102,4 @@ backend.ai ssh my-session
      test_file.xlsx work@127.0.0.1:/home/work/myfolder/
    ```
 
-4. 다 쓰면 첫 번째 터미널에서 `Ctrl-C`를 눌러 연결을 닫습니다.
+4. 다 쓰면 첫 번째 터미널에서 `Ctrl+C`를 눌러 연결을 닫습니다.

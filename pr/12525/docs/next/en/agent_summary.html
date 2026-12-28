@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Agent Summary" />
   <meta name="twitter:description" content="You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent Summary","inLanguage":"en","description":"You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions.","dateModified":"2026-12-28T15:52:22.000Z","url":"https://webui.docs.backend.ai/next/en/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent Summary","inLanguage":"en","description":"You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/agent_summary.html" />
   <link rel="alternate" hreflang="en" href="../en/agent_summary.html" />
   <link rel="alternate" hreflang="ja" href="../ja/agent_summary.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -163,13 +163,13 @@
 <p data-bai-block="2">The page is hidden by default. Your administrator can turn it on.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/agent_summary.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 19.1</figcaption></figure>
 </p>
-<p data-bai-block="4">The list shows the agents you can use. Agents that only transfer files are left out. To see agents that are no longer connected, select <strong>Terminated</strong>.</p>
+<p data-bai-block="4">The list shows the agents you can use. Agents that only transfer files for the current project are left out. To see agents that were shut down, select <strong>Terminated</strong>. An agent that lost its connection is in neither list.</p>
 <p><a id="columns"></a></p>
 <h2 data-bai-block="5" id="agent_summary-find-an-agent-with-free-resources">Find an agent with free resources<a class="hash-link" href="#agent_summary-find-an-agent-with-free-resources" aria-label="Direct link to Find an agent with free resources">#</a></h2>
 <ol>
-<li data-bai-block="6">Look at <strong>Allocation</strong>. It shows how much of each resource is in use. The bar turns red above 80%.</li>
+<li data-bai-block="6">Look at <strong>Allocation</strong>. It shows how much of each resource is already allocated to sessions. The bar turns red above 80%.</li>
 <li data-bai-block="7">Check that <strong>Schedulable</strong> has a check mark. An agent without one takes no new sessions.</li>
-<li data-bai-block="8">Note the <strong>Resource Group</strong> of the agent, and select it when you <a href="./sessions_all.html#start-a-new-session">start your session</a>.</li>
+<li data-bai-block="8">Note the <strong>Resource Group</strong> of the agent, and select it when you <a href="./sessions_all.html#start-a-new-session">start your session</a>. If the launcher does not offer it, the group belongs to another of your projects: switch the project first.</li>
 </ol>
 
 </section>

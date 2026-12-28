@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="GPU Sharing and Scheduling" />
   <meta name="twitter:description" content="You can run a small job on a part of a GPU, and start more sessions than there are free resources: the scheduler runs them one after another." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPU Sharing and Scheduling","inLanguage":"en","description":"You can run a small job on a part of a GPU, and start more sessions than there are free resources: the scheduler runs them one after another.","dateModified":"2026-12-28T15:52:22.000Z","url":"https://webui.docs.backend.ai/next/en/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPU Sharing and Scheduling","inLanguage":"en","description":"You can run a small job on a part of a GPU, and start more sessions than there are free resources: the scheduler runs them one after another.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -162,26 +162,27 @@
 <p data-bai-block="1">You can run a small job on a part of a GPU, and start more sessions than there are free resources: the scheduler runs them one after another.</p>
 <p><a id="gpu-virtualization-and-fractional-gpu-allocation"></a></p>
 <h2 data-bai-block="2" id="resource_sharing-use-a-part-of-a-gpu">Use a part of a GPU<a class="hash-link" href="#resource_sharing-use-a-part-of-a-gpu" aria-label="Direct link to Use a part of a GPU">#</a></h2>
-<p data-bai-block="3">If your administrator divided the GPUs, the launcher offers <strong>fGPU</strong> (fractional GPU) under <strong>AI Accelerator</strong>. Enter the amount you need, such as <code>0.5</code>.</p>
-<p data-bai-block="4">How much one fGPU is depends on the settings of your administrator. If a GPU is divided into 2 fGPU, 0.5 fGPU is a quarter of it. On a GPU with 8 GB, your session then gets about 2 GB of GPU memory and a quarter of its computing units.</p>
-<p data-bai-block="5">To check what your session got, run this command in its terminal:</p>
-<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>Figure 18.1</figcaption></figure>
+<p data-bai-block="3">If your administrator divided the GPUs, the launcher offers <strong>fGPU</strong> (fractional GPU) under <strong>AI Accelerator</strong>. Enter the amount you need, such as <code>0.5</code>. Your administrator may allow only certain steps, and a <a href="./cluster_session.html#backendai-cluster-compute-session">cluster session</a> takes whole numbers only.</p>
+<p data-bai-block="4">If you see no <strong>AI Accelerator</strong> field, choose a resource preset with fGPU.</p>
+<p data-bai-block="5">How much one fGPU is depends on the settings of your administrator. If a GPU is divided into 2 fGPU, 0.5 fGPU is a quarter of it. On a GPU with 8 GB, your session then gets about 2 GB of GPU memory and a quarter of its computing units.</p>
+<p data-bai-block="6">To check what your session got, run this command in its terminal:</p>
+<div data-bai-block="7" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>Figure 18.1</figcaption></figure>
 </p>
-<p data-bai-block="8">The output shows only the part your session got, 2 GB in this example.</p>
+<p data-bai-block="9">The output shows only the part your session got, 2 GB in this example.</p>
 <p><a id="automated-job-scheduling"></a></p>
-<h2 data-bai-block="9" id="resource_sharing-let-sessions-wait-for-free-resources">Let sessions wait for free resources<a class="hash-link" href="#resource_sharing-let-sessions-wait-for-free-resources" aria-label="Direct link to Let sessions wait for free resources">#</a></h2>
-<p data-bai-block="10">You do not have to wait for resources before you start a session. If they are short, the session stays <strong>PENDING</strong>, and the scheduler starts it when enough resources are free.</p>
-<p data-bai-block="11">For example, there are 2 fGPU free and you start three sessions with 1 fGPU each:</p>
+<h2 data-bai-block="10" id="resource_sharing-let-sessions-wait-for-free-resources">Let sessions wait for free resources<a class="hash-link" href="#resource_sharing-let-sessions-wait-for-free-resources" aria-label="Direct link to Let sessions wait for free resources">#</a></h2>
+<p data-bai-block="11">You do not have to wait for resources before you start a session. If they are short, the session stays <strong>PENDING</strong>, and the scheduler starts it when enough resources are free. Your administrator can limit how long a session may wait.</p>
+<p data-bai-block="12">For example, there are 2 fGPU free and you start three sessions with 1 fGPU each:</p>
 <ol>
-<li data-bai-block="12"><p>Two sessions are <strong>RUNNING</strong>. The third one is <strong>PENDING</strong>.</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>Figure 18.2</figcaption></figure>
+<li data-bai-block="13"><p>Two sessions are <strong>RUNNING</strong>. The third one is <strong>PENDING</strong>.</p>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>Figure 18.2</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="14"><p>When you terminate one of the two, the third one starts by itself.</p>
+<li data-bai-block="15"><p>When you terminate one of the two, the third one starts by itself.</p>
 </li>
 </ol>
-<p data-bai-block="15">If a session waits longer than you expect, its <a href="./session_page.html#session-scheduling-history">scheduling history</a> tells you why.</p>
+<p data-bai-block="16">If a session waits longer than you expect, its <a href="./session_page.html#session-scheduling-history">scheduling history</a> tells you why.</p>
 
 </section>
     <div class="page-footer">

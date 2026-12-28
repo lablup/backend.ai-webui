@@ -18,8 +18,8 @@ The page lists only your own sessions in the project selected in the top bar, wh
 
 The panel at the top shows the CPU, memory and AI accelerators in use. To choose what it counts, click the gear icon on the panel and select a view:
 
-- **My Total Resource Usage**: what you use in all projects together. Hover over the bar below a number to see your limit. If a domain, a project and a keypair limit all apply, the strictest one counts.
-- **My Resources in Resource Group**: what you use in one resource group.
+- **My Total Resource Usage**: what you use in all projects together. Hover over the bar below a number to see your limit. If a domain, a project and a keypair limit all apply, the strictest one counts, so the limit can differ from project to project.
+- **My Resources in Resource Group**: what you use in one resource group of the selected project.
 - **Total Resources in Resource Group**: what everyone uses in that group. Your administrator decides whether you see it.
 
 The [dashboard](dashboard.md#dashboard) explains the numbers.
@@ -43,7 +43,7 @@ To show, hide or reorder columns, click **Table Settings** below the table.
 
 ### Export the list to a CSV file
 
-Click **Export CSV** below the table. The file holds your own sessions of the open tab. To export past sessions, select **Finished** first.
+Click **Export CSV** below the table. The file holds your own sessions of the selected type, **Running** or **Finished**. It ignores the selected project and the filters above the list. To export past sessions, select **Finished** first.
 
 <a id="session-resource-grid"></a>
 
@@ -53,7 +53,7 @@ The grid shows at a glance which sessions use their resources and which sit idle
 
 ![](images/session_resource_grid.webp)
 
-Each session is a block of cells. The color shows how busy it is: neutral below 50%, warning colors from 50%, red from 80%. A dashed outline means the resources are requested but not allocated yet. Hover over a block for a summary, or click it to open the session.
+Each session is a block of cells. The color shows how busy it is: neutral below 50%, warning colors from 50%, red from 80%. Gray means that there is no data. A dashed outline means the resources are requested but not allocated yet. Hover over a block for a summary, or click it to open the session.
 
 | Control | What it changes |
 |---|---|
@@ -73,7 +73,7 @@ Click a session name. The panel shows the environment, the mounted folders, the 
 
 ![=799px](images/session_detail.webp)
 
-The buttons at the top right [open apps](session_apps.md#use_session), show the logs and terminate the session. **Reclamation Status** tells you when an [idleness check](session_idle_checks.md#idleness-checks) will end it. A warning appears if the session got fewer resources than you requested.
+The buttons at the top right [open apps](session_apps.md#use_session), show the logs and terminate the session. While an [idleness check](session_idle_checks.md#idleness-checks) applies to a running session, **Reclamation Status** tells you when the check will end it. A warning appears if the session got fewer resources than you requested.
 
 <a id="session-scheduling-history"></a>
 
@@ -99,12 +99,12 @@ A session that stays in **PENDING** or fails to start leaves the reason in its s
 
 <a id="preemption-statuses"></a>
 
-### Sessions that give way to others
+### Sessions that give or take resources by priority
 
-When a job with a higher priority needs resources, the scheduler can take them from a running session. You then see one of these statuses:
+When a job with a higher priority needs resources, the scheduler can take them from a running session. You then see these statuses on the sessions involved:
 
-- **RESERVED**: the session has reserved resources and waits until they are free.
-- **PREEMPTED**: the session was chosen to give up its resources.
+- **RESERVED**: this session has the higher priority. It has reserved resources and waits until the other sessions release them.
+- **PREEMPTED**: the session was chosen to give up its resources. Depending on the server settings, it is then terminated or put back in the queue.
 - **RESCHEDULING**: the session gave up its resources and is back in the queue. It is scheduled again automatically.
 
 These sessions are listed under **Running**. Hover over the status to read the reason.
@@ -115,31 +115,31 @@ These sessions are listed under **Running**. Hover over the status to read the r
 
 The **Audit Log** tab at the bottom of the panel lists the actions on the session: when they happened, who triggered them, from which IP address, and the result. **Denied** means that a policy refused the action, not that it failed.
 
-You can filter the list by result, operation, action, account ID and time. A part of the IP address can be hidden if your administrator set it so.
+You can filter the list by **Result**, **Action**, **Operation**, **Triggered By** (the ID of the user) and **Time**. Depending on the settings of your administrator, the IP address is partly hidden or missing.
 
-:::note
-The server may show these records only to superadmins. The list is then empty for you.
-:::
+You need read permission for the session to see these records. By default you have it for your own sessions.
 
 <a id="query-compute-session-log"></a>
 
 ## Read the logs
 
 1. In the session detail panel, click **See Container Logs**.
-2. If the session has several containers, select one at the top of the window.
+2. If the session has several containers, select one at the top of the dialog.
 
 ![](images/session_log.webp)
 
 You can search in the log and download it as a text file. The log refreshes every 10 seconds until you choose another interval. To go straight to the log of one container, click the log icon beside its hostname under **Kernels**.
 
+There is no log until the resources of the session are allocated and its containers start. To see why it does not start, read its [scheduling history](#session-scheduling-history).
+
 <a id="rename-running-session"></a>
 
 ## Rename a session
 
-You can rename your own sessions, except while they are being prepared or restarted.
+You can rename your own sessions, except while they are being prepared or restarted, and after they have ended.
 
 1. In the session detail panel, click the pencil icon next to the name.
-2. Enter a name that follows the [naming rule](sessions_all.md#session-naming-rule).
+2. Enter a name that follows the [naming rule](sessions_all.md#session-naming-rule) and press `Enter`. To cancel, press `Esc`.
 
 <a id="delete_session"></a>
 
@@ -149,9 +149,22 @@ You can rename your own sessions, except while they are being prepared or restar
 Files outside mounted folders are deleted when the session ends. Move what you want to keep to a [mounted folder](sessions_all.md#data-and-storage) first.
 :::
 
-1. Select the sessions in the list and click **Terminate Session** above it. For a single session, you can also click the power button in its detail panel.
+1. Select the sessions in the list, then click the power icon (**Terminate Session**) that appears above it. For a single session, you can also click the power button in its detail panel.
 2. In the dialog, click **Terminate**.
 
 ![=520px](images/session_destroy_dialog.webp)
 
-Select **Force Terminate** in the dialog only when the status of a session has not changed for an unusually long time. The session is then ended whatever its status is, but its containers can stay on the agent. An administrator may have to remove them by hand.
+<a id="force-terminate-a-session"></a>
+
+### Force a stuck session to end
+
+Do this only when the status of a session has not changed for an unusually long time.
+
+:::warning
+The session is ended without waiting for its containers, which can stay on the agent. An administrator may have to remove them by hand.
+:::
+
+1. Select the session in the list and click the power icon above it. If the session is stuck in **TERMINATING**, the button in its detail panel is disabled.
+2. In the dialog, select the **Force Terminate** checkbox and click **Force Terminate**.
+
+This does not work for a session in **ERROR**.

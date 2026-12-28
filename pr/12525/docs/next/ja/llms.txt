@@ -16,15 +16,15 @@
 ## セッション
 
 - [新規セッション開始](sessions_all.md)
-- [セッションページ](session_page.md)
+- [セッション](session_page.md)
 - [セッション内のアプリ](session_apps.md)
-- [コンピュートセッションへのSFTP接続](sftp_to_container.md)
+- [SSH / SFTP接続](sftp_to_container.md)
 - [クライアントパッケージでSSH接続](ssh_client_package.md)
 - [クラスターセッション](cluster_session.md)
-- [アイドルセッションの回収](session_idle_checks.md)
+- [アイドルセッション](session_idle_checks.md)
 - [利用環境](my_environments.md)
 - [URLから開始](start_from_url.md)
-- [GPUの分割とスケジューリング](resource_sharing.md)
+- [GPUの共有とスケジューリング](resource_sharing.md)
 - [リソース概要](agent_summary.md)
 - [統計](statistics.md)
 

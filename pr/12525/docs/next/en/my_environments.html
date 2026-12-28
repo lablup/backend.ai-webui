@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="My Environments" />
   <meta name="twitter:description" content="You can save a running session as an image, with every package you installed, and start new sessions from it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"My Environments","inLanguage":"en","description":"You can save a running session as an image, with every package you installed, and start new sessions from it.","dateModified":"2026-12-28T15:49:32.000Z","url":"https://webui.docs.backend.ai/next/en/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"My Environments","inLanguage":"en","description":"You can save a running session as an image, with every package you installed, and start new sessions from it.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/my_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,8 +160,8 @@
     <section class="chapter" id="chapter-my_environments">
 <p><a id="my-environments"></a></p>
 <h1 data-bai-block="0" id="my_environments-my-environments">My Environments<a class="hash-link" href="#my_environments-my-environments" aria-label="Direct link to My Environments">#</a></h1>
-<p data-bai-block="1">You can save a running session as an image, with every package you installed, and start new sessions from it. Your images are listed on the <strong>My Environments</strong> page. Only you can see them.</p>
-<p data-bai-block="2">Saving a session is off by default. If the button described below is missing, ask your administrator to turn on <strong>Enable container commit</strong> in the <a href="./admin_system_settings.html#system-settings">system settings</a>. They can also save the session for you and send you the full image name.</p>
+<p data-bai-block="1">You can save a running session as an image, with every package you installed, and start new sessions from it. Your images are listed on the <strong>My Environments</strong> page. Other users cannot see them, but administrators can.</p>
+<p data-bai-block="2">Saving a session is off by default. If the button described below is missing, ask your administrator to turn on <strong>Enable container commit</strong> in the <a href="./admin_system_settings.html#system-settings">system settings</a>. They cannot save your session for you in the WebUI.</p>
 <p><a id="save-session-commit"></a>
 <a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
 <h2 data-bai-block="3" id="my_environments-save-a-session-as-an-image">Save a session as an image<a class="hash-link" href="#my_environments-save-a-session-as-an-image" aria-label="Direct link to Save a session as an image">#</a></h2>
@@ -182,7 +182,7 @@
 </ol>
 <p><figure data-bai-block="11" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>Figure 16.1</figcaption></figure>
 </p>
-<p data-bai-block="12">Until the image is finished, you may not be able to terminate the session. To stop the commit, <a href="./session_page.html#delete_session">force-terminate the session</a>.</p>
+<p data-bai-block="12">Until the image is finished, you may not be able to terminate the session. To stop saving, <a href="./session_page.html#delete_session">force-terminate the session</a>.</p>
 <p data-bai-block="13">The number of images you can have may be limited. If you reach the limit, <a href="#delete-customized-image">delete an image</a> you no longer need.</p>
 <p><a id="utilizing-converted-images-of-ongoing-sessions"></a></p>
 <h2 data-bai-block="14" id="my_environments-start-a-session-from-your-image">Start a session from your image<a class="hash-link" href="#my_environments-start-a-session-from-your-image" aria-label="Direct link to Start a session from your image">#</a></h2>
@@ -209,7 +209,7 @@
 
 
 <ol>
-<li data-bai-block="25">On the <strong>My Environments</strong> page, find the image. The search field looks through all columns.</li>
+<li data-bai-block="25">On the <strong>My Environments</strong> page, find the image by the name in the <strong>Tags</strong> column. The search field does not find this name; search for a part of the image path instead.</li>
 <li data-bai-block="26">In the <strong>Control</strong> column, click the trash icon.</li>
 <li data-bai-block="27">Type <code>Permanently Delete</code> and click <strong>Delete</strong>.</li>
 </ol>

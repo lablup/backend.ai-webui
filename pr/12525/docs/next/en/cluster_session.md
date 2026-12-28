@@ -21,11 +21,11 @@ A cluster session gives you the containers and the network. Your code has to div
 ## Start a cluster session
 
 1. [Start a new session](sessions_all.md#start-a-new-session) as usual and mount a folder for your data.
-2. In **Resource Allocation**, set the resources of **one** container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
+2. In **Resource Allocation**, set the resources of one container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
 3. In **Cluster Mode**, select a mode:
    - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**.
-   - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small.
-4. Below **Cluster Mode**, set the number of containers, including the main one. With 1, you get a normal session.
+   - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small. It is selected at first.
+4. Below **Cluster Mode**, set the number of containers, including the main one. With 1, you get a normal session. Your administrator sets the maximum. If you cannot change the number, only one container is allowed.
 5. Launch the session.
 
 The containers are listed under **Kernels** in the session detail panel.
@@ -40,7 +40,7 @@ ssh sub1
 
 ![=427px](images/terminal_on_sub1_container.webp)
 
-You can reach the sub containers only from the main one. There is no firewall between the containers.
+There is no firewall between the containers.
 
 Your program can read the shape of the cluster from these environment variables:
 
@@ -48,7 +48,7 @@ Your program can read the shape of the cluster from these environment variables:
 |---|---|---|
 | `BACKENDAI_CLUSTER_HOST` | Name of this container | `main1` |
 | `BACKENDAI_CLUSTER_HOSTS` | Names of all containers | `main1,sub1,sub2` |
-| `BACKENDAI_CLUSTER_IDX` | Number of this container | `1` |
+| `BACKENDAI_CLUSTER_IDX` | Number of this container within its role. `main1` and `sub1` both have `1`, so do not use it as a rank. | `1` |
 | `BACKENDAI_CLUSTER_MODE` | Cluster mode | `single-node` |
 | `BACKENDAI_CLUSTER_ROLE` | Role of this container | `main` |
 | `BACKENDAI_CLUSTER_SIZE` | Number of containers | `3` |
@@ -59,4 +59,4 @@ Your program can read the shape of the cluster from these environment variables:
 
 ## Read the log of one container
 
-In the session detail panel, click **See Container Logs** and select the container at the top of the window. You can also click the log icon beside a hostname under **Kernels**.
+In the session detail panel, click **See Container Logs** and select the container at the top of the dialog. You can also click the log icon beside a hostname under **Kernels**.

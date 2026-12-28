@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="แอปในเซสชัน" />
   <meta name="twitter:description" content="เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แอปในเซสชัน","inLanguage":"th","description":"เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…","dateModified":"2026-12-28T15:56:17.000Z","url":"https://webui.docs.backend.ai/next/th/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แอปในเซสชัน","inLanguage":"th","description":"เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_apps.html" />
   <link rel="alternate" hreflang="en" href="../en/session_apps.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_apps.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -164,7 +164,7 @@
 <h2 data-bai-block="2" id="session_apps-เปดแอป">เปิดแอป<a class="hash-link" href="#session_apps-เปดแอป" aria-label="Direct link to เปิดแอป">#</a></h2>
 <ol>
 <li data-bai-block="3">ในหน้า <strong>เซสชัน</strong> คลิกชื่อเซสชัน</li>
-<li data-bai-block="4">คลิก <strong>ดูกล่องโต้ตอบแอป</strong> ซึ่งเป็นปุ่มแรกที่มุมขวาบนของแผง</li>
+<li data-bai-block="4">คลิก <strong>ดูกล่องโต้ตอบแอป</strong> ซึ่งเป็นไอคอนแรกที่มุมขวาบนของแผง ใช้ได้กับเซสชันของคุณเองขณะที่กำลังทำงาน แต่ใช้กับเซสชันอัปโหลดไม่ได้</li>
 <li data-bai-block="5">คลิกแอป แอปจะเปิดในแท็บใหม่</li>
 </ol>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>รูปที่ 11.1</figcaption></figure>
@@ -172,103 +172,109 @@
 <p data-bai-block="7">แอปที่แสดงขึ้นอยู่กับสภาพแวดล้อมของเซสชัน พอร์ตที่เพิ่มไว้เป็น<a href="./sessions_all.html#set-preopen-ports">พอร์ตที่เปิดล่วงหน้า</a>จะแสดงใต้แอป</p>
 <p data-bai-block="8">บางแอปต้องทำอีกหนึ่งขั้นตอน</p>
 <ul>
-<li data-bai-block="9"><strong>TensorBoard</strong> จะถามหาโฟลเดอร์ที่มีบันทึก โฟลเดอร์นั้นต้องมีอยู่แล้ว</li>
-<li data-bai-block="10"><strong>MLFlow UI</strong> และ <strong>NNI Board</strong> จะเปิดได้หลังจากเริ่มแอปในเทอร์มินัลแล้วเท่านั้น ดู<a href="#using-mlflow">ติดตามการทดลองด้วย MLFlow</a></li>
-<li data-bai-block="11"><strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> ใช้เชื่อมต่อจากโปรแกรมในคอมพิวเตอร์ของคุณ ดู<a href="./sftp_to_container.html#ssh-sftp-container">การเชื่อมต่อ SSH / SFTP</a></li>
+<li data-bai-block="9"><strong>TensorBoard</strong> จะถามหาโฟลเดอร์ที่มีบันทึก และเสนอ <code>/home/work/logs</code> ไว้ให้ โฟลเดอร์นั้นต้องมีอยู่แล้ว หากมี TensorBoard ทำงานอยู่ในเซสชันแล้ว ระบบจะรีสตาร์ท TensorBoard นั้น</li>
+<li data-bai-block="10"><strong>MLFlow UI</strong> และ <strong>NNI Board</strong> จะใช้ได้หลังจากเริ่มแอปในเทอร์มินัลแล้วเท่านั้น ดู<a href="#using-mlflow">ติดตามการทดลองด้วย MLFlow</a></li>
+<li data-bai-block="11"><strong>SSH / SFTP</strong>, <strong>Visual Studio Code (Desktop)</strong>, VNC และ RDP ใช้เชื่อมต่อจากโปรแกรมในคอมพิวเตอร์ของคุณ ดู<a href="./sftp_to_container.html#ssh-sftp-container">การเชื่อมต่อ SSH / SFTP</a></li>
 </ul>
+<p data-bai-block="12">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปจะแสดงเสมอ</p>
 <p><a id="open-app-to-public"></a></p>
-<h3 data-bai-block="12" id="session_apps-ใหผอนเปดแอป">ให้ผู้อื่นเปิดแอป<a class="hash-link" href="#session_apps-ใหผอนเปดแอป" aria-label="Direct link to ให้ผู้อื่นเปิดแอป">#</a></h3>
-<p data-bai-block="13">โดยปกติคุณเท่านั้นที่เปิดแอปในเซสชันของคุณได้</p>
+<h3 data-bai-block="13" id="session_apps-ใหผอนเปดแอป">ให้ผู้อื่นเปิดแอป<a class="hash-link" href="#session_apps-ใหผอนเปดแอป" aria-label="Direct link to ให้ผู้อื่นเปิดแอป">#</a></h3>
+<p data-bai-block="14">โดยปกติคุณเท่านั้นที่เปิดแอปในเซสชันของคุณได้</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="15" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="15">ทุกคนในเครือข่ายที่รู้ที่อยู่ของแอปสาธารณะจะใช้แอปนั้นได้ รวมถึงไฟล์และเทอร์มินัลของเซสชัน ให้ป้อนที่อยู่ IP ของไคลเอนต์ที่จะอนุญาต โดยคั่นด้วยจุลภาค</p>
-</div></div>
-
-
-<p data-bai-block="16">หากต้องการแชร์แอป ให้เลือก <strong>เปิดแอปให้สาธารณะ</strong> ก่อนคลิกแอป แล้วส่งที่อยู่ของแอปให้ผู้อื่น</p>
-<h3 data-bai-block="17" id="session_apps-เลอกพอรตเอง">เลือกพอร์ตเอง<a class="hash-link" href="#session_apps-เลอกพอรตเอง" aria-label="Direct link to เลือกพอร์ตเอง">#</a></h3>
-<p data-bai-block="18">โดยปกติแอปจะได้พอร์ตแบบสุ่ม หากต้องการพอร์ตใดโดยเฉพาะ ให้เลือก <strong>ลองใช้พอร์ตที่ต้องการ</strong> แล้วป้อนพอร์ตตั้งแต่ 1025 ถึง 65534 ก่อนคลิกแอป หากพอร์ตนั้นมีผู้ใช้อยู่หรือใช้ไม่ได้ แอปจะได้พอร์ตแบบสุ่มแทน</p>
-<p data-bai-block="19">ผู้ดูแลระบบเป็นผู้กำหนดว่าจะแสดง <strong>เปิดแอปให้สาธารณะ</strong> และ <strong>ลองใช้พอร์ตที่ต้องการ</strong> หรือไม่</p>
-<p><a id="use-jupyter-notebook"></a></p>
-<h2 data-bai-block="20" id="session_apps-เขยนโคดใน-jupyter-notebook">เขียนโค้ดใน Jupyter Notebook<a class="hash-link" href="#session_apps-เขยนโคดใน-jupyter-notebook" aria-label="Direct link to เขียนโค้ดใน Jupyter Notebook">#</a></h2>
-<div class="admonition admonition-warning">
-<div data-bai-block="21" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
-<div class="admonition-content">
-
-<p data-bai-block="22">โน้ตบุ๊กใหม่จะบันทึกในโฟลเดอร์ที่เปิดอยู่ใน Jupyter หากไม่ใช่<a href="./sessions_all.html#data-and-storage">โฟลเดอร์ที่เมานต์</a> โน้ตบุ๊กจะหายไปเมื่อเซสชันจบลง</p>
+<p data-bai-block="16">ทุกคนในเครือข่ายที่รู้ที่อยู่ของแอปสาธารณะจะใช้แอปนั้นได้ รวมถึงไฟล์และเทอร์มินัลของเซสชัน หากเว้นช่องที่อยู่ว่างไว้ ทุกที่อยู่ IP จะเข้าถึงได้</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="23">ในตัวเปิดแอป คลิก <strong>Jupyter Notebook</strong></li>
-<li data-bai-block="24">ใน Jupyter เปิดเมนู <strong>New</strong> แล้วเลือกสภาพแวดล้อมของเซสชัน โน้ตบุ๊กว่างจะเปิดขึ้น</li>
-<li data-bai-block="25">เขียนโค้ดแล้วรัน</li>
+<li data-bai-block="17">ในตัวเปิดแอป เลือก <strong>เปิดแอปให้สาธารณะ</strong></li>
+<li data-bai-block="18">ป้อนที่อยู่ IP หรือช่วงที่อยู่ของไคลเอนต์ที่จะอนุญาต โดยคั่นด้วยจุลภาค เช่น <code>10.0.0.0/24</code></li>
+<li data-bai-block="19">คลิกแอป แล้วส่งที่อยู่ของแอปให้ผู้อื่น</li>
+</ol>
+<h3 data-bai-block="20" id="session_apps-เลอกพอรตเอง">เลือกพอร์ตเอง<a class="hash-link" href="#session_apps-เลอกพอรตเอง" aria-label="Direct link to เลือกพอร์ตเอง">#</a></h3>
+<p data-bai-block="21">โดยปกติแอปจะได้พอร์ตแบบสุ่ม หากต้องการพอร์ตใดโดยเฉพาะ ให้เลือก <strong>ลองใช้พอร์ตที่ต้องการ</strong> แล้วป้อนพอร์ตตั้งแต่ 1025 ถึง 65534 ก่อนคลิกแอป หากพอร์ตนั้นมีผู้ใช้อยู่หรือไม่ได้รับอนุญาต แอปจะไม่เปิด ให้ลองพอร์ตอื่น หรือยกเลิกการเลือก <strong>ลองใช้พอร์ตที่ต้องการ</strong> เพื่อใช้พอร์ตแบบสุ่ม</p>
+<p data-bai-block="22">พอร์ตจะมีผลเฉพาะเมื่อเปิดแอปครั้งแรก แอปที่เปิดอยู่แล้วจะใช้พอร์ตเดิม</p>
+<p data-bai-block="23">ผู้ดูแลระบบเป็นผู้กำหนดว่าจะแสดง <strong>เปิดแอปให้สาธารณะ</strong> และ <strong>ลองใช้พอร์ตที่ต้องการ</strong> หรือไม่ ส่วนแอปเดสก์ท็อปจะไม่แสดง <strong>เปิดแอปให้สาธารณะ</strong></p>
+<p><a id="use-jupyter-notebook"></a></p>
+<h2 data-bai-block="24" id="session_apps-เขยนโคดใน-jupyter-notebook">เขียนโค้ดใน Jupyter Notebook<a class="hash-link" href="#session_apps-เขยนโคดใน-jupyter-notebook" aria-label="Direct link to เขียนโค้ดใน Jupyter Notebook">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="26">โน้ตบุ๊กใหม่จะบันทึกในโฟลเดอร์ที่เปิดอยู่ใน Jupyter หากไม่ใช่<a href="./sessions_all.html#data-and-storage">โฟลเดอร์ที่เมานต์</a> โน้ตบุ๊กจะหายไปเมื่อเซสชันจบลง</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="27">ในตัวเปิดแอป คลิก <strong>Jupyter Notebook</strong></li>
+<li data-bai-block="28">ใน Jupyter เปิดเมนู <strong>New</strong> แล้วเลือกสภาพแวดล้อมของเซสชัน โน้ตบุ๊กว่างจะเปิดขึ้น</li>
+<li data-bai-block="29">เขียนโค้ดแล้วรัน</li>
 </ol>
 <p><a id="use-web-terminal"></a></p>
-<h2 data-bai-block="26" id="session_apps-ใชเวบเทอรมนล">ใช้เว็บเทอร์มินัล<a class="hash-link" href="#session_apps-ใชเวบเทอรมนล" aria-label="Direct link to ใช้เว็บเทอร์มินัล">#</a></h2>
-<p data-bai-block="27">คลิก <strong>เรียกใช้แอปเทอร์มินัล</strong> ที่มุมขวาบนของแผงเซสชัน หรือ <strong>Console</strong> ในตัวเปิดแอป เทอร์มินัลและ Jupyter ใช้ไฟล์ชุดเดียวกัน</p>
-<p data-bai-block="28">เทอร์มินัลใช้ <a href="https://github.com/tmux/tmux/wiki">tmux</a> วิธีคัดลอกและเลื่อนดูจึงต่างจากปกติ</p>
+<h2 data-bai-block="30" id="session_apps-ใชเวบเทอรมนล">ใช้เว็บเทอร์มินัล<a class="hash-link" href="#session_apps-ใชเวบเทอรมนล" aria-label="Direct link to ใช้เว็บเทอร์มินัล">#</a></h2>
+<p data-bai-block="31">คลิก <strong>เรียกใช้แอปเทอร์มินัล</strong> ที่มุมขวาบนของแผงเซสชัน หรือ <strong>Console</strong> ในตัวเปิดแอป เทอร์มินัลและ Jupyter ใช้ไฟล์ชุดเดียวกัน หากต้องการแชร์เทอร์มินัลหรือเลือกพอร์ต ให้ใช้ <strong>Console</strong></p>
+<p data-bai-block="32">เทอร์มินัลใช้ <a href="https://github.com/tmux/tmux/wiki">tmux</a> วิธีคัดลอกและเลื่อนดูจึงต่างจากปกติ</p>
 <p><a id="advanced-web-terminal-usage"></a>
 <a id="copy-terminal-contents"></a></p>
-<h3 data-bai-block="29" id="session_apps-คดลอกขอความจากเทอรมนล">คัดลอกข้อความจากเทอร์มินัล<a class="hash-link" href="#session_apps-คดลอกขอความจากเทอรมนล" aria-label="Direct link to คัดลอกข้อความจากเทอร์มินัล">#</a></h3>
-<p data-bai-block="30">tmux เก็บข้อความที่คัดลอกไว้ในตัวเอง หากต้องการคัดลอกไปยังคลิปบอร์ดของคอมพิวเตอร์ ให้ปิดการรองรับเมาส์ก่อน</p>
+<h3 data-bai-block="33" id="session_apps-คดลอกขอความจากเทอรมนล">คัดลอกข้อความจากเทอร์มินัล<a class="hash-link" href="#session_apps-คดลอกขอความจากเทอรมนล" aria-label="Direct link to คัดลอกข้อความจากเทอร์มินัล">#</a></h3>
+<p data-bai-block="34">tmux เก็บข้อความที่คัดลอกไว้ในตัวเอง หากต้องการคัดลอกไปยังคลิปบอร์ดของคอมพิวเตอร์ ให้ปิดการรองรับเมาส์ก่อน</p>
 <ol>
-<li data-bai-block="31">กด <code>Ctrl-B</code> พิมพ์ <code>:set -g mouse off</code> แล้วกด <code>Enter</code> ข้อความที่พิมพ์จะแสดงที่ด้านล่างของหน้าจอ</li>
-<li data-bai-block="32">ลากเมาส์เลือกข้อความ แล้วกด <code>Ctrl-C</code> หรือ <code>Cmd-C</code> บน Mac</li>
-<li data-bai-block="33">หากต้องการเลื่อนด้วยล้อเมาส์อีกครั้ง ให้กด <code>Ctrl-B</code> พิมพ์ <code>:set -g mouse on</code> แล้วกด <code>Enter</code></li>
+<li data-bai-block="35">กด <code>Ctrl+B</code> พิมพ์ <code>:set -g mouse off</code> แล้วกด <code>Enter</code> ข้อความที่พิมพ์จะแสดงที่ด้านล่างของหน้าจอ</li>
+<li data-bai-block="36">ลากเมาส์เลือกข้อความ แล้วกด <code>Ctrl+C</code> หรือ <code>Cmd+C</code> บน Mac</li>
+<li data-bai-block="37">หากต้องการเลื่อนด้วยล้อเมาส์อีกครั้ง ให้กด <code>Ctrl+B</code> พิมพ์ <code>:set -g mouse on</code> แล้วกด <code>Enter</code></li>
 </ol>
-<p data-bai-block="34">บน Windows มีวิธีที่สั้นกว่า หากต้องการคัดลอก ให้กด <code>Shift</code> ค้างไว้แล้วลากด้วยปุ่มเมาส์ขวา หากต้องการวาง ให้กด <code>Ctrl-Shift-V</code></p>
+<p data-bai-block="38">บน Windows มีวิธีที่สั้นกว่า หากต้องการคัดลอก ให้กด <code>Shift</code> ค้างไว้แล้วลากด้วยปุ่มเมาส์ขวา หากต้องการวาง ให้กด <code>Ctrl+Shift+V</code></p>
 <p><a id="check-the-terminal-history-using-keyboard"></a></p>
-<h3 data-bai-block="35" id="session_apps-เลอนดดวยแปนพมพ">เลื่อนดูด้วยแป้นพิมพ์<a class="hash-link" href="#session_apps-เลอนดดวยแปนพมพ" aria-label="Direct link to เลื่อนดูด้วยแป้นพิมพ์">#</a></h3>
-<p data-bai-block="36">กด <code>Ctrl-B</code> แล้วกด <code>Page Up</code> หรือ <code>Page Down</code> วิธีนี้ใช้ได้แม้ปิดการรองรับเมาส์อยู่ กด <code>q</code> เพื่อกลับไปยังพรอมต์</p>
+<h3 data-bai-block="39" id="session_apps-เลอนดดวยแปนพมพ">เลื่อนดูด้วยแป้นพิมพ์<a class="hash-link" href="#session_apps-เลอนดดวยแปนพมพ" aria-label="Direct link to เลื่อนดูด้วยแป้นพิมพ์">#</a></h3>
+<p data-bai-block="40">กด <code>Ctrl+B</code> แล้วกด <code>Page Up</code> หรือ <code>Page Down</code> วิธีนี้ใช้ได้แม้ปิดการรองรับเมาส์อยู่ กด <code>q</code> เพื่อกลับไปยังพรอมต์</p>
 <p><a id="tmux_guide"></a></p>
-<h3 data-bai-block="37" id="session_apps-ทำงานในหลายเชลล">ทำงานในหลายเชลล์<a class="hash-link" href="#session_apps-ทำงานในหลายเชลล" aria-label="Direct link to ทำงานในหลายเชลล์">#</a></h3>
-<p data-bai-block="38">เทอร์มินัลหนึ่งมีได้หลายเชลล์ เชลล์ที่ไม่ได้แสดงอยู่จะยังทำงานต่อ</p>
+<h3 data-bai-block="41" id="session_apps-ทำงานในหลายเชลล">ทำงานในหลายเชลล์<a class="hash-link" href="#session_apps-ทำงานในหลายเชลล" aria-label="Direct link to ทำงานในหลายเชลล์">#</a></h3>
+<p data-bai-block="42">เทอร์มินัลหนึ่งมีได้หลายเชลล์ เชลล์ที่ไม่ได้แสดงอยู่จะยังทำงานต่อ</p>
 <table>
 <thead>
-<tr data-bai-block="39">
+<tr data-bai-block="43">
 <th>ปุ่ม</th>
 <th>ใช้ทำอะไร</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="40">
-<td><code>Ctrl-B</code> แล้ว <code>c</code></td>
+<tbody><tr data-bai-block="44">
+<td><code>Ctrl+B</code> แล้ว <code>c</code></td>
 <td>เปิดเชลล์ใหม่</td>
 </tr>
-<tr data-bai-block="41">
-<td><code>Ctrl-B</code> แล้ว <code>w</code></td>
+<tr data-bai-block="45">
+<td><code>Ctrl+B</code> แล้ว <code>w</code></td>
 <td>แสดงรายการเชลล์ เลือกด้วยปุ่มลูกศรแล้วกด <code>Enter</code></td>
 </tr>
-<tr data-bai-block="42">
-<td><code>Ctrl-B</code> แล้ว <code>x</code> แล้ว <code>y</code></td>
+<tr data-bai-block="46">
+<td><code>Ctrl+B</code> แล้ว <code>x</code> แล้ว <code>y</code></td>
 <td>ปิดเชลล์ พิมพ์ <code>exit</code> ก็ได้ผลเหมือนกัน</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>รูปที่ 11.2</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>รูปที่ 11.2</figcaption></figure>
 </p>
-<p data-bai-block="44">หากตั้งปุ่มนำหน้าอื่นไว้ใน <code>.tmux.conf</code> ให้กดปุ่มนั้นแทน <code>Ctrl-B</code></p>
+<p data-bai-block="48">หากตั้งปุ่มนำหน้าอื่นไว้ใน <code>.tmux.conf</code> ให้กดปุ่มนั้นแทน <code>Ctrl+B</code></p>
 <p><a id="integration-examples"></a>
 <a id="using-mlflow"></a></p>
-<h2 data-bai-block="45" id="session_apps-ตดตามการทดลองดวย-mlflow">ติดตามการทดลองด้วย MLFlow<a class="hash-link" href="#session_apps-ตดตามการทดลองดวย-mlflow" aria-label="Direct link to ติดตามการทดลองด้วย MLFlow">#</a></h2>
-<p data-bai-block="46">หากสภาพแวดล้อมของเซสชันมี MLFlow จะเปรียบเทียบพารามิเตอร์และผลของการฝึกแต่ละครั้งได้ใน <strong>MLFlow UI</strong></p>
+<h2 data-bai-block="49" id="session_apps-ตดตามการทดลองดวย-mlflow">ติดตามการทดลองด้วย MLFlow<a class="hash-link" href="#session_apps-ตดตามการทดลองดวย-mlflow" aria-label="Direct link to ติดตามการทดลองด้วย MLFlow">#</a></h2>
+<p data-bai-block="50">หากสภาพแวดล้อมของเซสชันมี MLFlow จะเปรียบเทียบพารามิเตอร์และผลของการฝึกแต่ละครั้งได้ใน <strong>MLFlow UI</strong></p>
 <ol>
-<li data-bai-block="47"><p>เปิดเทอร์มินัลแล้วเริ่มเซิร์ฟเวอร์ MLFlow</p>
-<div data-bai-block="48" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
+<li data-bai-block="51"><p>เปิดเทอร์มินัลแล้วเริ่มเซิร์ฟเวอร์ MLFlow</p>
+<div data-bai-block="52" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
 </li>
-<li data-bai-block="49"><p>ในตัวเปิดแอป คลิก <strong>MLFlow UI</strong> หน้าของ MLFlow จะเปิดในแท็บใหม่</p>
+<li data-bai-block="53"><p>ในตัวเปิดแอป คลิก <strong>MLFlow UI</strong> แล้วคลิก <strong>ฉันได้ตรวจสอบแล้วและจะเริ่มต้น</strong> หน้าของ MLFlow จะเปิดในแท็บใหม่ หากเห็นหน้าข้อผิดพลาด แสดงว่าเซิร์ฟเวอร์ MLFlow ไม่ได้ทำงานอยู่</p>
 </li>
-<li data-bai-block="50"><p>เปิดเชลล์ที่สองด้วย <code>Ctrl-B</code> แล้ว <code>c</code> จากนั้นรันตัวอย่างการฝึกของ MLFlow</p>
-<div data-bai-block="51" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
+<li data-bai-block="54"><p>เปิดเชลล์ที่สองด้วย <code>Ctrl+B</code> แล้ว <code>c</code> จากนั้นรันตัวอย่างการฝึกของ MLFlow</p>
+<div data-bai-block="55" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
 <span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span></span></code></pre></div>
 </li>
-<li data-bai-block="52"><p>รันอีกครั้งด้วยพารามิเตอร์อื่น</p>
-<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
+<li data-bai-block="56"><p>รันอีกครั้งด้วยพารามิเตอร์อื่น</p>
+<div data-bai-block="57" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="54">การรันแต่ละครั้งเป็นแถวใหม่ใน <strong>MLFlow UI</strong> เลือกหลายแถวเพื่อเปรียบเทียบกัน</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>รูปที่ 11.3</figcaption></figure>
+<p data-bai-block="58">การรันแต่ละครั้งเป็นแถวใหม่ใน <strong>MLFlow UI</strong> เลือกหลายแถวเพื่อเปรียบเทียบกัน</p>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>รูปที่ 11.3</figcaption></figure>
 </p>
 
 </section>

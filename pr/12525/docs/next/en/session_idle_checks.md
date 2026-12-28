@@ -13,23 +13,25 @@ When a session ends, files outside your [mounted folders](sessions_all.md#data-a
 ## See when your session will end
 
 1. On the [Sessions page](session_page.md#session-page), click the name of a running session.
-2. Look at **Reclamation Status**. It lists the checks that apply to the session, each with the time left. If no check has a time left, the row is not shown.
+2. Look at **Reclamation Status**. It shows the checks that apply to the session and the time left. If no check applies, the row is not shown.
+
+The first two checks below are listed by name. The **Utilization Checker** is shown by its [level](#reclamation-status), such as **Safe**.
 
 | Check | When the session is terminated | What you can do |
 |---|---|---|
-| **Max Session Lifetime** | It has existed for the set time, whatever it is doing. | Save your work and start a new session. |
-| **Network Idle Timeout** | No data went between you and the session for the set time, even if a program is still running in it. | Use an app of the session, such as Jupyter or the terminal. |
+| **Max Session Lifetime** | It has been running for the set time, whatever it is doing. | Save your work and start a new session. |
+| **Network Idle Timeout** | No app of the session was connected for the set time, even if a program is still running in it. Batch sessions are not checked. | Open an app of the session, such as Jupyter or the terminal, and keep it open. |
 | **Utilization Checker** | The average use of its resources stayed below the threshold. | Use the resources, or start a session with fewer of them. |
 
-The time left for the first two checks is orange below 4 hours and red below 1 hour.
+The time left for the first two checks is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the [session monitor](header.md#session-monitor).
 
 ## How use of resources is measured
 
 A new session has a **Grace Period**. The **Utilization Checker** does not terminate it during this time, even if it is idle.
 
-After that, the checker looks at the average use over a recent period that your administrator sets. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold are not checked.
+After that, the checker looks at the average use over a recent period that your administrator sets. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.
 
-**Checking reclamation status** appears instead of a time while the check is being made.
+This check has no countdown after the grace period. You see **Checking reclamation status** as long as the session runs, and the [level](#reclamation-status) tells you how safe it is.
 
 <a id="reclamation-status"></a>
 

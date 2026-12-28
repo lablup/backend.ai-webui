@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Cluster Sessions" />
   <meta name="twitter:description" content="A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T15:52:22.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -170,13 +170,13 @@
 <h2 data-bai-block="6" id="cluster_session-start-a-cluster-session">Start a cluster session<a class="hash-link" href="#cluster_session-start-a-cluster-session" aria-label="Direct link to Start a cluster session">#</a></h2>
 <ol>
 <li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">Start a new session</a> as usual and mount a folder for your data.</li>
-<li data-bai-block="8">In <strong>Resource Allocation</strong>, set the resources of <strong>one</strong> container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.</li>
+<li data-bai-block="8">In <strong>Resource Allocation</strong>, set the resources of one container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.</li>
 <li data-bai-block="9">In <strong>Cluster Mode</strong>, select a mode:<ul>
 <li data-bai-block="10"><strong>Single Node</strong>: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays <strong>PENDING</strong>.</li>
-<li data-bai-block="11"><strong>Multi Node</strong>: each container is placed by itself, on one or several agents. Choose this when one agent is too small.</li>
+<li data-bai-block="11"><strong>Multi Node</strong>: each container is placed by itself, on one or several agents. Choose this when one agent is too small. It is selected at first.</li>
 </ul>
 </li>
-<li data-bai-block="12">Below <strong>Cluster Mode</strong>, set the number of containers, including the main one. With 1, you get a normal session.</li>
+<li data-bai-block="12">Below <strong>Cluster Mode</strong>, set the number of containers, including the main one. With 1, you get a normal session. Your administrator sets the maximum. If you cannot change the number, only one container is allowed.</li>
 <li data-bai-block="13">Launch the session.</li>
 </ol>
 <p data-bai-block="14">The containers are listed under <strong>Kernels</strong> in the session detail panel.</p>
@@ -185,7 +185,7 @@
 <div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>Figure 14.2</figcaption></figure>
 </p>
-<p data-bai-block="19">You can reach the sub containers only from the main one. There is no firewall between the containers.</p>
+<p data-bai-block="19">There is no firewall between the containers.</p>
 <p data-bai-block="20">Your program can read the shape of the cluster from these environment variables:</p>
 <table>
 <thead>
@@ -207,7 +207,7 @@
 </tr>
 <tr data-bai-block="24">
 <td><code>BACKENDAI_CLUSTER_IDX</code></td>
-<td>Number of this container</td>
+<td>Number of this container within its role. <code>main1</code> and <code>sub1</code> both have <code>1</code>, so do not use it as a rank.</td>
 <td><code>1</code></td>
 </tr>
 <tr data-bai-block="25">
@@ -238,7 +238,7 @@
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>
 <h2 data-bai-block="30" id="cluster_session-read-the-log-of-one-container">Read the log of one container<a class="hash-link" href="#cluster_session-read-the-log-of-one-container" aria-label="Direct link to Read the log of one container">#</a></h2>
-<p data-bai-block="31">In the session detail panel, click <strong>See Container Logs</strong> and select the container at the top of the window. You can also click the log icon beside a hostname under <strong>Kernels</strong>.</p>
+<p data-bai-block="31">In the session detail panel, click <strong>See Container Logs</strong> and select the container at the top of the dialog. You can also click the log icon beside a hostname under <strong>Kernels</strong>.</p>
 
 </section>
     <div class="page-footer">

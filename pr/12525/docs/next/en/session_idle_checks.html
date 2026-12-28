@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Idle Sessions" />
   <meta name="twitter:description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T15:53:51.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T16:02:28.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,69 +165,70 @@
 <h2 data-bai-block="3" id="session_idle_checks-see-when-your-session-will-end">See when your session will end<a class="hash-link" href="#session_idle_checks-see-when-your-session-will-end" aria-label="Direct link to See when your session will end">#</a></h2>
 <ol>
 <li data-bai-block="4">On the <a href="./session_page.html#session-page">Sessions page</a>, click the name of a running session.</li>
-<li data-bai-block="5">Look at <strong>Reclamation Status</strong>. It lists the checks that apply to the session, each with the time left. If no check has a time left, the row is not shown.</li>
+<li data-bai-block="5">Look at <strong>Reclamation Status</strong>. It shows the checks that apply to the session and the time left. If no check applies, the row is not shown.</li>
 </ol>
+<p data-bai-block="6">The first two checks below are listed by name. The <strong>Utilization Checker</strong> is shown by its <a href="#reclamation-status">level</a>, such as <strong>Safe</strong>.</p>
 <table>
 <thead>
-<tr data-bai-block="6">
+<tr data-bai-block="7">
 <th>Check</th>
 <th>When the session is terminated</th>
 <th>What you can do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="7">
+<tbody><tr data-bai-block="8">
 <td><strong>Max Session Lifetime</strong></td>
-<td>It has existed for the set time, whatever it is doing.</td>
+<td>It has been running for the set time, whatever it is doing.</td>
 <td>Save your work and start a new session.</td>
 </tr>
-<tr data-bai-block="8">
-<td><strong>Network Idle Timeout</strong></td>
-<td>No data went between you and the session for the set time, even if a program is still running in it.</td>
-<td>Use an app of the session, such as Jupyter or the terminal.</td>
-</tr>
 <tr data-bai-block="9">
+<td><strong>Network Idle Timeout</strong></td>
+<td>No app of the session was connected for the set time, even if a program is still running in it. Batch sessions are not checked.</td>
+<td>Open an app of the session, such as Jupyter or the terminal, and keep it open.</td>
+</tr>
+<tr data-bai-block="10">
 <td><strong>Utilization Checker</strong></td>
 <td>The average use of its resources stayed below the threshold.</td>
 <td>Use the resources, or start a session with fewer of them.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="10">The time left for the first two checks is orange below 4 hours and red below 1 hour.</p>
-<h2 data-bai-block="11" id="session_idle_checks-how-use-of-resources-is-measured">How use of resources is measured<a class="hash-link" href="#session_idle_checks-how-use-of-resources-is-measured" aria-label="Direct link to How use of resources is measured">#</a></h2>
-<p data-bai-block="12">A new session has a <strong>Grace Period</strong>. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
-<p data-bai-block="13">After that, the checker looks at the average use over a recent period that your administrator sets. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold are not checked.</p>
-<p data-bai-block="14"><strong>Checking reclamation status</strong> appears instead of a time while the check is being made.</p>
+<p data-bai-block="11">The time left for the first two checks is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the <a href="./header.html#session-monitor">session monitor</a>.</p>
+<h2 data-bai-block="12" id="session_idle_checks-how-use-of-resources-is-measured">How use of resources is measured<a class="hash-link" href="#session_idle_checks-how-use-of-resources-is-measured" aria-label="Direct link to How use of resources is measured">#</a></h2>
+<p data-bai-block="13">A new session has a <strong>Grace Period</strong>. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
+<p data-bai-block="14">After that, the checker looks at the average use over a recent period that your administrator sets. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.</p>
+<p data-bai-block="15">This check has no countdown after the grace period. You see <strong>Checking reclamation status</strong> as long as the session runs, and the <a href="#reclamation-status">level</a> tells you how safe it is.</p>
 <p><a id="reclamation-status"></a></p>
-<h2 data-bai-block="15" id="session_idle_checks-see-how-close-a-session-is-to-the-threshold">See how close a session is to the threshold<a class="hash-link" href="#session_idle_checks-see-how-close-a-session-is-to-the-threshold" aria-label="Direct link to See how close a session is to the threshold">#</a></h2>
-<p data-bai-block="16">The <strong>Reclamation Status</strong> column of the session list shows one of three levels. A session without the <strong>Utilization Checker</strong>, or without a measurement yet, shows <code>-</code>.</p>
+<h2 data-bai-block="16" id="session_idle_checks-see-how-close-a-session-is-to-the-threshold">See how close a session is to the threshold<a class="hash-link" href="#session_idle_checks-see-how-close-a-session-is-to-the-threshold" aria-label="Direct link to See how close a session is to the threshold">#</a></h2>
+<p data-bai-block="17">The <strong>Reclamation Status</strong> column of the session list shows one of three levels. A session without the <strong>Utilization Checker</strong>, or without a measurement yet, shows <code>-</code>.</p>
 <table>
 <thead>
-<tr data-bai-block="17">
+<tr data-bai-block="18">
 <th>Level</th>
 <th>Average use</th>
 <th>With a threshold of 5%</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="18">
+<tbody><tr data-bai-block="19">
 <td><strong>Safe</strong></td>
 <td>10 times the threshold or more</td>
 <td>50% or more</td>
 </tr>
-<tr data-bai-block="19">
+<tr data-bai-block="20">
 <td><strong>Warning</strong></td>
 <td>From 2 to 10 times the threshold</td>
 <td>From 10% to 50%</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td><strong>At risk</strong></td>
 <td>Less than 2 times the threshold</td>
 <td>Below 10%</td>
 </tr>
 </tbody></table>
-<p data-bai-block="21"><strong>At risk</strong> is an early warning. The average can still be above the threshold, so you have time to act.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>Figure 15.1</figcaption></figure>
+<p data-bai-block="22"><strong>At risk</strong> is an early warning. The average can still be above the threshold, so you have time to act.</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>Figure 15.1</figcaption></figure>
 </p>
-<p data-bai-block="23">To see each resource, hover over the information icon next to the level. For example, <code>(current 12% | threshold 5%)</code> means that the average use is 12% and the session can be terminated below 5%. The first sentence tells you whether one resource below its threshold is enough, or whether all of them must be.</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:649px" loading="lazy" decoding="async" width="1298" height="434" /><figcaption>Figure 15.2</figcaption></figure>
+<p data-bai-block="24">To see each resource, hover over the information icon next to the level. For example, <code>(current 12% | threshold 5%)</code> means that the average use is 12% and the session can be terminated below 5%. The first sentence tells you whether one resource below its threshold is enough, or whether all of them must be.</p>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:649px" loading="lazy" decoding="async" width="1298" height="434" /><figcaption>Figure 15.2</figcaption></figure>
 </p>
 
 </section>

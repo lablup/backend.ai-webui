@@ -21,7 +21,7 @@ A compute session is a container that runs your code with the CPU, memory and ac
 
 If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. To go on, click **Start**.
 
-A notification at the bottom right shows the status of the session until you close it or the session ends. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the header.
+A notification at the bottom right shows the status of the session until you close it or the session ends. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
 
 ![=384px](images/session_notification.webp)
 

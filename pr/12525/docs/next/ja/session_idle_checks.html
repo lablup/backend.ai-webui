@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>アイドルセッションの回収 - Backend.AI WebUI User Guide - 日本語</title>
+  <title>アイドルセッション - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AIは、コンピュートセッションの自動ガベージコレクションのために、 3種類の非アクティブ（アイドル）基準をサポートしています。 最大セッション寿命時間、ネットワークトラフィックに基づくアイドル時間、使用量ベースの資源回収です。" />
+  <meta name="description" content="長時間実行しているセッションや、ほとんど使われていないセッションを、Backend.AIがいつ終了するかを確認し、その前に対処できます。どのチェックを使うかと、その上限は管理者が決めます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/session_idle_checks.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="アイドルセッションの回収" />
-  <meta property="og:description" content="Backend.AIは、コンピュートセッションの自動ガベージコレクションのために、 3種類の非アクティブ（アイドル）基準をサポートしています。 最大セッション寿命時間、ネットワークトラフィックに基づくアイドル時間、使用量ベースの資源回収です。" />
+  <meta property="og:title" content="アイドルセッション" />
+  <meta property="og:description" content="長時間実行しているセッションや、ほとんど使われていないセッションを、Backend.AIがいつ終了するかを確認し、その前に対処できます。どのチェックを使うかと、その上限は管理者が決めます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/session_idle_checks.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="アイドルセッションの回収" />
-  <meta name="twitter:description" content="Backend.AIは、コンピュートセッションの自動ガベージコレクションのために、 3種類の非アクティブ（アイドル）基準をサポートしています。 最大セッション寿命時間、ネットワークトラフィックに基づくアイドル時間、使用量ベースの資源回収です。" />
+  <meta name="twitter:title" content="アイドルセッション" />
+  <meta name="twitter:description" content="長時間実行しているセッションや、ほとんど使われていないセッションを、Backend.AIがいつ終了するかを確認し、その前に対処できます。どのチェックを使うかと、その上限は管理者が決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"アイドルセッションの回収","inLanguage":"ja","description":"Backend.AIは、コンピュートセッションの自動ガベージコレクションのために、 3種類の非アクティブ（アイドル）基準をサポートしています。 最大セッション寿命時間、ネットワークトラフィックに基づくアイドル時間、使用量ベースの資源回収です。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"アイドルセッション","inLanguage":"ja","description":"長時間実行しているセッションや、ほとんど使われていないセッションを、Backend.AIがいつ終了するかを確認し、その前に対処できます。どのチェックを使うかと、その上限は管理者が決めます。","dateModified":"2026-12-28T16:05:07.000Z","url":"https://webui.docs.backend.ai/next/ja/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5bf643b)">v26.11.0-alpha.0 (5bf643b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6084978)">v26.11.0-alpha.0 (6084978)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -127,19 +127,19 @@
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
       <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html" aria-current="page">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html" aria-current="page">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -154,106 +154,81 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">セッション</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">アイドルセッションの回収</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">アイドルセッション</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-session_idle_checks">
 <p><a id="idleness-checks"></a></p>
-<h1 data-bai-block="0" id="session_idle_checks-アイドル状態チェック">アイドル状態チェック<a class="hash-link" href="#session_idle_checks-アイドル状態チェック" aria-label="Direct link to アイドル状態チェック">#</a></h1>
-<p data-bai-block="1">Backend.AIは、コンピュートセッションの自動ガベージコレクションのために、
-3種類の非アクティブ（アイドル）基準をサポートしています。
-最大セッション寿命時間、ネットワークトラフィックに基づくアイドル時間、使用量ベースの資源回収です。</p>
-<p data-bai-block="2">実行中のセッションに適用される基準は、セッション詳細パネルの <strong>リクレイム状態</strong> 項目に、
-それぞれの基準がセッションを終了するまでの残り時間とともに表示されます。この項目は、
-セッションが実行中で、いずれかのアイドルチェックに残り時間が表示されているときに現れます。
-残り時間が数日でも数分でも同じように表示されます。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/idle_checks_column.webp" alt="" class="doc-image" style="width:718px" loading="lazy" decoding="async" width="1436" height="324" /><figcaption>図 15.1</figcaption></figure>
-</p>
-<p data-bai-block="4">各アイドルチェッカーの意味は次のとおりです。<strong>リクレイム状態</strong> ラベルの横にある疑問符（<code>?</code>）
-アイコンをクリックすると、各項目の詳細な説明が記載されたダイアログが開きます。</p>
-<ul>
-<li data-bai-block="5"><p>最大セッション寿命時間: 作成からこの時間が経過したセッションを強制終了します。
-これにより、セッションが無限に実行されることを防ぎます。</p>
-</li>
-<li data-bai-block="6"><p>ネットワークトラフィックに基づくアイドル時間: この時間の間、ユーザー（ブラウザまたはWebアプリ）と
-データのやり取りがないセッションを強制終了します。
-ユーザーとコンピュートセッション間のトラフィックは、ユーザーがターミナルやJupyterなどのアプリと
-キーボード入力やJupyterセル作成などで対話する際に継続的に発生します。
-一定期間対話がない場合、ガベージコレクションの条件が満たされます。
-コンピュートセッション内でジョブを実行しているプロセスがあっても、
-ユーザーの対話がなければ終了の対象となります。</p>
-</li>
-<li data-bai-block="7"><p>使用量ベースの資源回収: コンピュートセッションに割り当てられたリソースは、
-そのリソースの使用状況に基づいて回収されます。
-削除の判断は、次の2つの要素に基づいて行われます。</p>
-<ul>
-<li data-bai-block="8">猶予期間: 使用量ベースの資源回収が非アクティブな期間です。
-使用率が低くても、この期間中はコンピュートセッションは終了されません。
-ただし、猶予期間が終了すると、設定されたアイドルタイムアウト期間中の平均利用率が
-しきい値を下回った場合、システムはいつでもセッションを終了できます。
-猶予期間は、単に終了が発生しないことが保証される期間に過ぎません。
-これは主に、使用率の低いGPUリソースを効率的に管理するための措置です。</li>
-<li data-bai-block="9">資源使用量基準: コンピュートセッションのリソース利用率が一定期間（アイドルタイムアウト）内に
-設定されたしきい値を超えない場合、そのセッションは自動的に終了されます。
-たとえば、アクセラレータ利用率のしきい値が1%に設定されていて、アイドルタイムアウト期間中の
-コンピュートセッションの利用率が1%未満であれば、終了の対象となります。
-値が空のリソースは、ガベージコレクションの基準から除外されます。</li>
-</ul>
-</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="11">猶予期間が経過した後は、利用率が低い状態が続く場合、いつでもセッションが終了される可能性があります。
-リソースを短時間使用しても、猶予期間は延長されません。
-直近のアイドルタイムアウト期間における平均利用率のみが考慮されます。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="12" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="13">環境設定によっては、適用されるアイドルチェッカーや、使用量ベースの資源回収に表示される
-リソース種別が異なる場合があります。</p>
-</div></div>
-
-
+<h1 data-bai-block="0" id="session_idle_checks-アイドルセッション">アイドルセッション<a class="hash-link" href="#session_idle_checks-アイドルセッション" aria-label="Direct link to アイドルセッション">#</a></h1>
+<p data-bai-block="1">長時間実行しているセッションや、ほとんど使われていないセッションを、Backend.AIがいつ終了するかを確認し、その前に対処できます。どのチェックを使うかと、その上限は管理者が決めます。</p>
+<p data-bai-block="2">セッションが終了すると、<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>の外にあるファイルは削除されます。</p>
+<h2 data-bai-block="3" id="session_idle_checks-セッションがいつ終了するかを確認する">セッションがいつ終了するかを確認する<a class="hash-link" href="#session_idle_checks-セッションがいつ終了するかを確認する" aria-label="Direct link to セッションがいつ終了するかを確認する">#</a></h2>
+<ol>
+<li data-bai-block="4"><a href="./session_page.html#session-page">セッションページ</a>で、実行中のセッションの名前をクリックします。</li>
+<li data-bai-block="5"><strong>リクレイム状態</strong>を見ます。セッションに適用されるチェックと残り時間が表示されます。適用されるチェックがない場合、この行は表示されません。</li>
+</ol>
+<p data-bai-block="6">次の表の最初の2つのチェックは、名前で表示されます。<strong>使用量ベースの資源回収</strong>は、<strong>安全</strong>などの<a href="#reclamation-status">段階</a>で表示されます。</p>
+<table>
+<thead>
+<tr data-bai-block="7">
+<th>チェック</th>
+<th>終了する条件</th>
+<th>できること</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="8">
+<td><strong>最大セッション寿命時間</strong></td>
+<td>何をしているかに関係なく、決められた時間、実行し続けたとき。</td>
+<td>作業を保存し、新しいセッションを開始します。</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>ネットワークトラフィックに基づくアイドル時間</strong></td>
+<td>セッションのどのアプリにも、決められた時間、接続がなかったとき。中でプログラムが実行中でも終了します。バッチセッションは対象外です。</td>
+<td>Jupyterやターミナルなど、セッションのアプリを開き、開いたままにします。</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>使用量ベースの資源回収</strong></td>
+<td>リソースの平均使用率が、しきい値を下回ったままのとき。</td>
+<td>リソースを使うか、リソースの少ないセッションを開始します。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="11">最初の2つのチェックの残り時間は、4時間未満でオレンジ色、1時間未満で赤色になります。自分のセッションが終了する30分前と10分前に通知を受け取るには、<a href="./header.html#session-monitor">セッションモニター</a>をオンにします。</p>
+<h2 data-bai-block="12" id="session_idle_checks-使用率の測り方">使用率の測り方<a class="hash-link" href="#session_idle_checks-使用率の測り方" aria-label="Direct link to 使用率の測り方">#</a></h2>
+<p data-bai-block="13">新しいセッションには<strong>猶予期間</strong>があります。この間は、リソースが使われていなくても、<strong>使用量ベースの資源回収</strong>によって終了することはありません。</p>
+<p data-bai-block="14">猶予期間が過ぎると、管理者が決めた直近の期間の平均使用率が確認されます。GPUを一瞬だけ使っても、猶予期間は始まり直しません。判断に使われるのは平均だけです。しきい値のないリソースや、セッションにないリソースは確認されません。</p>
+<p data-bai-block="15">猶予期間が過ぎると、このチェックには残り時間が表示されません。セッションの実行中は<strong>回収するかどうかを確認中</strong>と表示されるので、どれだけ安全かは<a href="#reclamation-status">段階</a>で確認します。</p>
 <p><a id="reclamation-status"></a></p>
-<h2 data-bai-block="14" id="session_idle_checks-リクレイム状態">リクレイム状態<a class="hash-link" href="#session_idle_checks-リクレイム状態" aria-label="Direct link to リクレイム状態">#</a></h2>
-<p data-bai-block="15">セッションリストには、各セッションが使用量ベースの資源回収の対象にどれだけ近づいているかを
-一目で把握できる <strong>リクレイム状態</strong> カラムがあります。セッション詳細パネルの
-<strong>リクレイム状態</strong> 項目でも、使用量ベースの資源回収の項目名に代わって同じバッジが表示されます。</p>
-<p data-bai-block="16">バッジには次の3つのレベルがあり、ポップオーバーの凡例にも同じ説明が表示されます。</p>
-<ul>
-<li data-bai-block="17"><strong>安全</strong>: 現在の平均使用率がしきい値を十分に上回っています。</li>
-<li data-bai-block="18"><strong>警告</strong>: 現在の平均使用率はしきい値を上回っていますが、しきい値に近づいています。</li>
-<li data-bai-block="19"><strong>リスクあり</strong>: 現在の平均使用率がしきい値を下回っています。</li>
-</ul>
-<p data-bai-block="20">バッジは、平均使用率が実際にしきい値を下回る前にレベルが上がるため、現在の平均使用率が
-まだしきい値を上回っている状態でも <strong>リスクあり</strong> と表示されることがあります。しきい値を
-超えたことを知らせる表示ではなく、対応する時間を残して前もって知らせる警告と考えてください。</p>
-<p data-bai-block="21">使用量ベースの資源回収が適用されないセッションや、まだ測定値がないセッションでは、カラムに
-<code>-</code> が表示されます。セッション詳細パネルでは、最初のリクレイム判定がまだ行われていない項目に、
-残り時間のタグの代わりに <strong>回収するかどうかを確認中</strong> と表示されます。</p>
-<p data-bai-block="22">バッジの横にある情報（i）アイコンにマウスを合わせると、レベル判定の根拠を示すポップオーバーが
-開きます。</p>
-<ul>
-<li data-bai-block="23">列挙された条件の <strong>いずれか</strong> がリスクあり状態のままのときにリソースが回収されるのか、
-それとも <strong>すべて</strong> がリスクあり状態のときにのみ回収されるのかを示す条件文。どちらの文が
-表示されるかは、管理者がチェッカーをどう設定したかによって異なります。</li>
-<li data-bai-block="24">測定されたリソースごとの行。各行にはそのリソースのレベルバッジと、現在の平均使用率および
-設定されたしきい値が <code>(現在 12% | 閾値 5%)</code> の形式で表示されます。</li>
-<li data-bai-block="25">3つのレベルそれぞれの判定基準を説明する凡例。</li>
-</ul>
-<p data-bai-block="26">測定値のないリソースはダッシュで表示され、全体のレベル判定には影響しません。</p>
-<p data-bai-block="27">使用量ベースの資源回収の項目は、残り時間が少なくなると、その横に表示される残り時間のタグが
-バッジと同じ色になります。残り時間のタグが赤いセッションが、まさに回収の対象です。一方、残り時間に十分な余裕がある間は、バッジがすでにリスクのある
-レベルを示していてもタグには色が付きません。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>図 15.2</figcaption></figure>
+<h2 data-bai-block="16" id="session_idle_checks-しきい値にどれだけ近いかを確認する">しきい値にどれだけ近いかを確認する<a class="hash-link" href="#session_idle_checks-しきい値にどれだけ近いかを確認する" aria-label="Direct link to しきい値にどれだけ近いかを確認する">#</a></h2>
+<p data-bai-block="17">セッション一覧の<strong>リクレイム状態</strong>列には、3つの段階のどれかが表示されます。<strong>使用量ベースの資源回収</strong>が適用されないセッションや、まだ測定されていないセッションでは、<code>-</code>と表示されます。</p>
+<table>
+<thead>
+<tr data-bai-block="18">
+<th>段階</th>
+<th>平均使用率</th>
+<th>しきい値が5%の場合</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="19">
+<td><strong>安全</strong></td>
+<td>しきい値の10倍以上</td>
+<td>50%以上</td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>警告</strong></td>
+<td>しきい値の2倍以上、10倍未満</td>
+<td>10%以上、50%未満</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>リスクあり</strong></td>
+<td>しきい値の2倍未満</td>
+<td>10%未満</td>
+</tr>
+</tbody></table>
+<p data-bai-block="22"><strong>リスクあり</strong>は早めの警告です。平均がまだしきい値を上回っていることもあるので、対処する時間があります。</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>図 15.1</figcaption></figure>
 </p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:683px" loading="lazy" decoding="async" width="1366" height="434" /><figcaption>図 15.3</figcaption></figure>
+<p data-bai-block="24">リソースごとに確認するには、段階の横の情報アイコンにポインターを合わせます。たとえば<code>(現在 12% | 閾値 5%)</code>は、平均使用率が12%で、5%を下回るとセッションが終了する可能性があることを示します。1つのリソースがしきい値を下回るだけで終了するのか、すべてが下回ったときに終了するのかは、最初の文に書かれています。</p>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:683px" loading="lazy" decoding="async" width="1366" height="434" /><figcaption>図 15.2</figcaption></figure>
 </p>
 
 </section>
@@ -278,7 +253,9 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-%E3%83%AA%E3%82%AF%E3%83%AC%E3%82%A4%E3%83%A0%E7%8A%B6%E6%85%8B" data-toc-target="session_idle_checks-リクレイム状態">リクレイム状態</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%8C%E3%81%84%E3%81%A4%E7%B5%82%E4%BA%86%E3%81%99%E3%82%8B%E3%81%8B%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="session_idle_checks-セッションがいつ終了するかを確認する">セッションがいつ終了するかを確認する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-%E4%BD%BF%E7%94%A8%E7%8E%87%E3%81%AE%E6%B8%AC%E3%82%8A%E6%96%B9" data-toc-target="session_idle_checks-使用率の測り方">使用率の測り方</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-%E3%81%97%E3%81%8D%E3%81%84%E5%80%A4%E3%81%AB%E3%81%A9%E3%82%8C%E3%81%A0%E3%81%91%E8%BF%91%E3%81%84%E3%81%8B%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="session_idle_checks-しきい値にどれだけ近いかを確認する">しきい値にどれだけ近いかを確認する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

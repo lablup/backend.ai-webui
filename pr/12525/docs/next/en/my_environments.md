@@ -6,9 +6,9 @@ navTitle: My Environments
 
 # My Environments
 
-You can save a running session as an image, with every package you installed, and start new sessions from it. Your images are listed on the **My Environments** page. Only you can see them.
+You can save a running session as an image, with every package you installed, and start new sessions from it. Your images are listed on the **My Environments** page. Other users cannot see them, but administrators can.
 
-Saving a session is off by default. If the button described below is missing, ask your administrator to turn on **Enable container commit** in the [system settings](admin_system_settings.md#system-settings). They can also save the session for you and send you the full image name.
+Saving a session is off by default. If the button described below is missing, ask your administrator to turn on **Enable container commit** in the [system settings](admin_system_settings.md#system-settings). They cannot save your session for you in the WebUI.
 
 <a id="save-session-commit"></a>
 <a id="convert-a-compute-session-to-a-new-private-docker-image"></a>
@@ -28,7 +28,7 @@ Your administrator decides whether you can use `sudo` in a session. If you canno
 
 ![](images/push_session_to_customized_image.webp)
 
-Until the image is finished, you may not be able to terminate the session. To stop the commit, [force-terminate the session](session_page.md#delete_session).
+Until the image is finished, you may not be able to terminate the session. To stop saving, [force-terminate the session](session_page.md#delete_session).
 
 The number of images you can have may be limited. If you reach the limit, [delete an image](#delete-customized-image) you no longer need.
 
@@ -59,6 +59,6 @@ If **Image Name (Manual)** is shown in the launcher, you can also enter the full
 A deleted image cannot be restored. You can no longer start sessions from it.
 :::
 
-1. On the **My Environments** page, find the image. The search field looks through all columns.
+1. On the **My Environments** page, find the image by the name in the **Tags** column. The search field does not find this name; search for a part of the image path instead.
 2. In the **Control** column, click the trash icon.
 3. Type `Permanently Delete` and click **Delete**.
