@@ -49,8 +49,9 @@ test.describe(
       // per-test timeout. Give the hook its own generous budget.
       test.setTimeout(300_000);
 
-      // Catch-all: purge any disposable user leaked by a previously
-      // hard-killed run (where afterAll could not fire) before creating ours.
+      // Catch-all: purge the disposable users more than a day old that a
+      // hard-killed run left behind (its afterAll could not fire); a newer one
+      // may belong to another run that is still going.
       // Done over the admin GraphQL API — the credential UI is paginated
       // (100 rows/page) and silently misses off-page leftovers, which is the
       // bug that motivated FR-3138. The API user list is pagination-immune.
@@ -73,14 +74,14 @@ test.describe(
 
     test.afterAll(async () => {
       // Guaranteed teardown: purge the disposable user over the admin GraphQL
-      // API, then sweep anything else matching the pattern. The API path is
+      // API, then sweep the old ones earlier runs left behind. The API path is
       // fast, deterministic, and pagination-immune, so the created account is
       // always removed regardless of how the tests above ended (FR-3138).
       //
       // Teardown must never mask the real test result: a transient
       // GraphQL/network error here (or in the admin login) is logged and
       // swallowed instead of being allowed to fail an otherwise-green spec.
-      // The next run's beforeAll sweep is the safety net for anything left.
+      // A later run's beforeAll sweep is the safety net for anything left.
       try {
         const api = await createAdminApiContext();
         try {
@@ -91,7 +92,7 @@ test.describe(
         }
       } catch (e) {
         console.warn(
-          `Profile-test teardown failed (non-fatal; next run's sweep will reclaim): ${
+          `Profile-test teardown failed (non-fatal; a later run's sweep will reclaim): ${
             e instanceof Error ? e.message : String(e)
           }`,
         );
@@ -678,7 +679,7 @@ test.describe(
           }
         } catch (e) {
           console.warn(
-            `Password-change teardown failed (non-fatal; next run's sweep will reclaim): ${
+            `Password-change teardown failed (non-fatal; a later run's sweep will reclaim): ${
               e instanceof Error ? e.message : String(e)
             }`,
           );

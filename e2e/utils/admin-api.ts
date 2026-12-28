@@ -135,6 +135,21 @@ export async function gqlAdmin<T = any>(
   return json.data as T;
 }
 
+/** Ends a sweep before the teardown's 600s timeout would fail the whole run. */
+const SWEEP_BUDGET_MS = 8 * 60 * 1000;
+
+/**
+ * True only when `createdAt` is a readable time more than `minAgeMs` ago. A
+ * missing or unreadable time counts as new, so a sweep keeps what it cannot date.
+ */
+function isOlderThan(
+  createdAt: string | null | undefined,
+  minAgeMs: number,
+): boolean {
+  const created = new Date(createdAt ?? NaN).getTime();
+  return Number.isFinite(created) && Date.now() - created > minAgeMs;
+}
+
 /**
  * Lists every user whose email matches `pattern`, across all statuses
  * (`is_active: null` returns active + inactive). Pagination-immune.
@@ -142,11 +157,10 @@ export async function gqlAdmin<T = any>(
 export async function listUsersByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-): Promise<Array<{ email: string }>> {
-  const data = await gqlAdmin<{ users: Array<{ email: string }> }>(
-    api,
-    `query { users(is_active: null) { email } }`,
-  );
+): Promise<Array<{ email: string; created_at: string | null }>> {
+  const data = await gqlAdmin<{
+    users: Array<{ email: string; created_at: string | null }>;
+  }>(api, `query { users(is_active: null) { email created_at } }`);
   return (data.users ?? []).filter((u) => pattern.test(u.email));
 }
 
@@ -206,24 +220,41 @@ export async function purgeUserViaApi(
 }
 
 /**
- * Sweep-purges every disposable profile-test user whose email matches
- * `pattern`. Used both as a `beforeAll` catch-all (so a previous hard-killed
- * run cannot leak its `e2e-profile-<id>@lablup.com` account) and as an
- * `afterAll` belt-and-suspenders. Returns the number of accounts purged.
- *
- * Because the admin `users` query is not paginated, this finds *every* match
- * on the deployment regardless of how many users exist — the UI-pagination
- * blind spot that motivated FR-3138 cannot occur here.
+ * Purges the users whose email matches `pattern` and that are older than
+ * `minAgeMs`. A purge cannot be undone, so the gate is a day: no run lasts that
+ * long, and another run's account is never taken while it is in use.
+ */
+export async function sweepStaleUsersViaApi(
+  api: APIRequestContext,
+  pattern: RegExp,
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  const stale = (await listUsersByPattern(api, pattern)).filter((user) =>
+    isOlderThan(user.created_at, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
+  let purged = 0;
+  for (const [index, { email }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepStaleUsers] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
+    if (await purgeUserViaApi(api, email)) purged++;
+  }
+  return purged;
+}
+
+/**
+ * Purges the profile-test users a hard-killed run left behind. Only those past
+ * the age limit: a newer one may belong to another run that is still going.
  */
 export async function sweepProfileTestUsersViaApi(
   api: APIRequestContext,
   pattern: RegExp = /^e2e-profile-[a-z0-9]+@lablup\.com$/i,
 ): Promise<number> {
-  const matches = await listUsersByPattern(api, pattern);
-  let purged = 0;
-  for (const { email } of matches) {
-    if (await purgeUserViaApi(api, email)) purged++;
-  }
+  const purged = await sweepStaleUsersViaApi(api, pattern);
   if (purged > 0) {
     console.log(
       `Swept ${purged} stale profile-test user(s) matching ${pattern}`,
@@ -634,12 +665,18 @@ export async function sweepLeftoverDeploymentsViaApi(
   const matches = await listDeploymentsByPattern(api, pattern, {
     liveOnly: true,
   });
-  const stale = matches.filter(({ createdAt }) => {
-    const created = new Date(createdAt).getTime();
-    return Number.isFinite(created) && Date.now() - created > minAgeMs;
-  });
+  const stale = matches.filter(({ createdAt }) =>
+    isOlderThan(createdAt, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
   let deleted = 0;
-  for (const { id } of stale) {
+  for (const [index, { id }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepLeftoverDeployments] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
     if (await deleteDeploymentViaApi(api, id)) deleted++;
   }
   if (deleted > 0) {
@@ -872,10 +909,13 @@ async function listVFoldersByName(
 async function purgeVFolderViaApi(
   api: APIRequestContext,
   name: string,
+  // Limits the purge to these ids among the folders of that name.
+  onlyIds?: Set<string>,
 ): Promise<void> {
   const listRemaining = async () =>
     (await listVFoldersByName(api, name)).filter(
-      ({ status }) => !PURGED_VFOLDER_STATUSES.has(status),
+      ({ id, status }) =>
+        !PURGED_VFOLDER_STATUSES.has(status) && (!onlyIds || onlyIds.has(id)),
     );
   const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
   let lastFailure = '';
@@ -940,6 +980,62 @@ export async function purgeVFoldersByNameViaApi(
   if (failures.length > 0) {
     throw new Error(`Folder cleanup failed:\n${failures.join('\n')}`);
   }
+}
+
+/**
+ * Permanently deletes the `e2e-*` / `.e2e-*` folders older than `minAgeMs`: the
+ * leftovers of an earlier run. A day, because no spec keeps a folder that long.
+ * Best-effort: a folder the manager refuses (still mounted) is skipped.
+ */
+export async function sweepE2EVFoldersViaApi(
+  api: APIRequestContext,
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  const data = await gqlAdmin<{
+    vfolder_list: {
+      items: Array<{
+        id: string;
+        name: string;
+        status: string;
+        created_at: string | null;
+      }>;
+    };
+  }>(
+    api,
+    `query($filter: String) {
+      vfolder_list(limit: 500, offset: 0, filter: $filter) {
+        items { id name status created_at }
+      }
+    }`,
+    {
+      filter:
+        '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
+    },
+  );
+  const stale = data.vfolder_list.items.filter(
+    ({ status, created_at }) =>
+      !PURGED_VFOLDER_STATUSES.has(status) && isOlderThan(created_at, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
+  let removed = 0;
+  for (const [index, { id, name }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepE2EVFolders] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
+    try {
+      // By id: a folder of the same name may be another run's.
+      await purgeVFolderViaApi(api, name, new Set([id]));
+      removed++;
+    } catch (error) {
+      console.warn(
+        `[sweepE2EVFolders] could not remove "${name}" (skipping): ${String(error).slice(0, 300)}`,
+      );
+    }
+  }
+  return removed;
 }
 
 interface PrometheusQueryPresetRow {
