@@ -62,7 +62,8 @@ const USER_CREATION =
 export function recordCreatedUsers(requestBody: string | null): void {
   const file = registryFile('created-users.txt');
   if (!file || !requestBody || !USER_CREATION.test(requestBody)) return;
-  const emails = requestBody.match(/\be2e-[\w.-]+@[\w.-]+/gi) ?? [];
+  // The exact domain: some specs use passwords like `e2e-<id>@Pw`.
+  const emails = requestBody.match(/\be2e-[\w.-]+@lablup\.com\b/gi) ?? [];
   new Set(emails).forEach((email) => append(file, email.toLowerCase()));
 }
 
