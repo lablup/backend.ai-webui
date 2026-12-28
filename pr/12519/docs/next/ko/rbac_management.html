@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="RBAC 관리" />
   <meta name="twitter:description" content="사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC 관리","inLanguage":"ko","description":"사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다.","dateModified":"2026-12-28T19:28:07.000Z","url":"https://webui.docs.backend.ai/next/ko/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC 관리","inLanguage":"ko","description":"사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다.","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/ko/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -259,111 +259,113 @@
 <p data-bai-block="32">시스템 역할에서는 이 탭이 읽기 전용입니다. <strong>프리셋 확인</strong>을 클릭하면 역할의 바탕이 된 프리셋으로 이동합니다.</p>
 <p><a id="permission-examples"></a></p>
 <h3 data-bai-block="33" id="rbac_management-예시">예시<a class="hash-link" href="#rbac_management-예시" aria-label="Direct link to 예시">#</a></h3>
+<p data-bai-block="34">기본 설정에서는 프로젝트 구성원이 이미 그 프로젝트에 폴더, 세션, 배포를 만들 수 있습니다. 이를 위한 역할은 따로 필요하지 않습니다.</p>
 <table>
 <thead>
-<tr data-bai-block="34">
+<tr data-bai-block="35">
 <th>목적</th>
 <th>역할의 적용 범위</th>
 <th>행</th>
 <th>체크박스</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="35">
-<td>한 프로젝트에서 스토리지 폴더 만들기</td>
+<tbody><tr data-bai-block="36">
+<td>프로젝트로 온 폴더 초대에 응답하기</td>
 <td>프로젝트</td>
-<td><strong>폴더</strong></td>
-<td><strong>조회</strong>, <strong>생성</strong></td>
+<td><strong>엔티티 공유</strong></td>
+<td><strong>조회</strong>, <strong>수정</strong></td>
 </tr>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <td>도메인의 모든 세션 보기</td>
 <td>도메인</td>
 <td><strong>세션</strong></td>
 <td><strong>조회</strong></td>
 </tr>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <td>도메인의 배포 관리하기</td>
 <td>도메인</td>
 <td><strong>배포</strong></td>
 <td><strong>조회</strong>, <strong>생성</strong>, <strong>수정</strong></td>
 </tr>
 </tbody></table>
+<p data-bai-block="39">WebUI의 <strong>세션</strong>과 <strong>배포</strong> 페이지에는 이런 역할이 있어도 자신의 세션과 배포만 나옵니다. 도메인에 대한 두 역할은 API와 명령줄 클라이언트에서 쓸 수 있습니다.</p>
 <p><a id="manage-user-assignments"></a></p>
-<h2 data-bai-block="38" id="rbac_management-사용자에게-역할-주기">사용자에게 역할 주기<a class="hash-link" href="#rbac_management-사용자에게-역할-주기" aria-label="Direct link to 사용자에게 역할 주기">#</a></h2>
+<h2 data-bai-block="40" id="rbac_management-사용자에게-역할-주기">사용자에게 역할 주기<a class="hash-link" href="#rbac_management-사용자에게-역할-주기" aria-label="Direct link to 사용자에게 역할 주기">#</a></h2>
 <p><a id="add-users-to-a-role"></a></p>
-<h3 data-bai-block="39" id="rbac_management-사용자-추가하기">사용자 추가하기<a class="hash-link" href="#rbac_management-사용자-추가하기" aria-label="Direct link to 사용자 추가하기">#</a></h3>
+<h3 data-bai-block="41" id="rbac_management-사용자-추가하기">사용자 추가하기<a class="hash-link" href="#rbac_management-사용자-추가하기" aria-label="Direct link to 사용자 추가하기">#</a></h3>
 <ol>
-<li data-bai-block="40"><strong>역할</strong> 탭에서 역할의 이름을 클릭합니다.</li>
-<li data-bai-block="41"><strong>역할 할당</strong> 탭에서 <strong>사용자 추가</strong>를 클릭합니다.</li>
-<li data-bai-block="42">사용자를 검색해 선택합니다.</li>
-<li data-bai-block="43"><strong>추가</strong>를 클릭합니다.</li>
+<li data-bai-block="42"><strong>역할</strong> 탭에서 역할의 이름을 클릭합니다.</li>
+<li data-bai-block="43"><strong>역할 할당</strong> 탭에서 <strong>사용자 추가</strong>를 클릭합니다.</li>
+<li data-bai-block="44">사용자를 검색해 선택합니다.</li>
+<li data-bai-block="45"><strong>추가</strong>를 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 52.4</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 52.4</figcaption></figure>
 </p>
-<p data-bai-block="45">이미 이 역할을 가진 사용자는 건너뜁니다. 추가하지 못한 사용자가 있으면 이유와 함께 목록이 나옵니다. 선택은 그대로 남으므로 <strong>추가</strong>를 다시 클릭하면 됩니다.</p>
-<p data-bai-block="46">역할은 바로 효력이 생깁니다. 그 사용자의 화면에 메뉴나 버튼이 아직 없으면 페이지를 새로고침하면 됩니다. 프로젝트의 역할을 받은 사용자는 그 프로젝트의 구성원도 되므로, 프로젝트와 같은 도메인의 사용자만 추가할 수 있습니다.</p>
+<p data-bai-block="47">이미 이 역할을 가진 사용자는 건너뜁니다. 추가하지 못한 사용자가 있으면 이유와 함께 목록이 나옵니다. 선택은 그대로 남으므로 <strong>추가</strong>를 다시 클릭하면 됩니다.</p>
+<p data-bai-block="48">역할은 바로 효력이 생깁니다. 그 사용자의 화면에 메뉴나 버튼이 아직 없으면 페이지를 새로고침하면 됩니다. 프로젝트의 역할을 받은 사용자는 그 프로젝트의 구성원도 되므로, 프로젝트와 같은 도메인의 사용자만 추가할 수 있습니다.</p>
 <p><a id="revoke-users-from-a-role"></a></p>
-<h3 data-bai-block="47" id="rbac_management-역할-해제하기">역할 해제하기<a class="hash-link" href="#rbac_management-역할-해제하기" aria-label="Direct link to 역할 해제하기">#</a></h3>
+<h3 data-bai-block="49" id="rbac_management-역할-해제하기">역할 해제하기<a class="hash-link" href="#rbac_management-역할-해제하기" aria-label="Direct link to 역할 해제하기">#</a></h3>
 <ol>
-<li data-bai-block="48"><strong>역할 할당</strong> 탭에서 사용자 옆의 휴지통 아이콘을 클릭합니다. 여러 명이면 사용자를 선택하고 표 위의 휴지통 아이콘을 클릭합니다.</li>
-<li data-bai-block="49">이름을 확인하고 <strong>사용자 해제</strong>를 클릭합니다.</li>
+<li data-bai-block="50"><strong>역할 할당</strong> 탭에서 사용자 옆의 휴지통 아이콘을 클릭합니다. 여러 명이면 사용자를 선택하고 표 위의 휴지통 아이콘을 클릭합니다.</li>
+<li data-bai-block="51">이름을 확인하고 <strong>사용자 해제</strong>를 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>그림 52.5</figcaption></figure>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>그림 52.5</figcaption></figure>
 </p>
-<p data-bai-block="51">그 사용자는 이 역할의 권한을 바로 잃습니다. 역할 자체와 역할을 가진 다른 사용자는 그대로입니다. 사용자를 프로젝트에서도 빼려면 <a href="./admin_users.html#create-and-update-users">사용자</a>의 <strong>프로젝트</strong>를 바꿉니다.</p>
+<p data-bai-block="53">그 사용자는 이 역할의 권한을 바로 잃습니다. 역할 자체와 역할을 가진 다른 사용자는 그대로입니다. 사용자를 프로젝트에서도 빼려면 <a href="./admin_users.html#create-and-update-users">사용자</a>의 <strong>프로젝트</strong>를 바꿉니다.</p>
 <p><a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a></p>
-<h3 data-bai-block="52" id="rbac_management-프로젝트의-관리자-역할">프로젝트의 관리자 역할<a class="hash-link" href="#rbac_management-프로젝트의-관리자-역할" aria-label="Direct link to 프로젝트의 관리자 역할">#</a></h3>
-<p data-bai-block="53">프로젝트의 관리자 역할은 시스템 역할입니다. 여기에서는 누가 이 역할을 가졌는지 볼 수만 있고, 사용자를 추가하거나 해제할 수 없습니다. 추가와 해제는 <strong>프로젝트</strong> 페이지의 <a href="./project_admin.html#set-project-admin">프로젝트 관리자 권한 설정</a>에서 합니다.</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>그림 52.6</figcaption></figure>
+<h3 data-bai-block="54" id="rbac_management-프로젝트의-관리자-역할">프로젝트의 관리자 역할<a class="hash-link" href="#rbac_management-프로젝트의-관리자-역할" aria-label="Direct link to 프로젝트의 관리자 역할">#</a></h3>
+<p data-bai-block="55">프로젝트의 관리자 역할은 시스템 역할입니다. 여기에서는 누가 이 역할을 가졌는지 볼 수만 있고, 사용자를 추가하거나 해제할 수 없습니다. 추가와 해제는 <strong>프로젝트</strong> 페이지의 <a href="./project_admin.html#set-project-admin">프로젝트 관리자 권한 설정</a>에서 합니다.</p>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>그림 52.6</figcaption></figure>
 </p>
 <p><a id="edit-a-role"></a></p>
-<h2 data-bai-block="55" id="rbac_management-역할-수정하기">역할 수정하기<a class="hash-link" href="#rbac_management-역할-수정하기" aria-label="Direct link to 역할 수정하기">#</a></h2>
-<p data-bai-block="56">사용자 정의 역할의 이름, 설명, <strong>자동 할당</strong>을 바꿀 수 있습니다.</p>
+<h2 data-bai-block="57" id="rbac_management-역할-수정하기">역할 수정하기<a class="hash-link" href="#rbac_management-역할-수정하기" aria-label="Direct link to 역할 수정하기">#</a></h2>
+<p data-bai-block="58">사용자 정의 역할의 이름, 설명, <strong>자동 할당</strong>을 바꿀 수 있습니다.</p>
 <ol>
-<li data-bai-block="57"><strong>역할</strong> 탭에서 역할의 이름을 클릭합니다.</li>
-<li data-bai-block="58">위쪽의 연필 아이콘 <strong>역할 수정</strong>을 클릭합니다.</li>
-<li data-bai-block="59">내용을 바꾸고 <strong>OK</strong>를 클릭합니다.</li>
+<li data-bai-block="59"><strong>역할</strong> 탭에서 역할의 이름을 클릭합니다.</li>
+<li data-bai-block="60">위쪽의 연필 아이콘 <strong>역할 수정</strong>을 클릭합니다.</li>
+<li data-bai-block="61">내용을 바꾸고 <strong>OK</strong>를 클릭합니다.</li>
 </ol>
 <p><a id="deactivate-activate-purge-role"></a></p>
-<h2 data-bai-block="60" id="rbac_management-역할-비활성화하거나-삭제하기">역할 비활성화하거나 삭제하기<a class="hash-link" href="#rbac_management-역할-비활성화하거나-삭제하기" aria-label="Direct link to 역할 비활성화하거나 삭제하기">#</a></h2>
-<p data-bai-block="61">역할을 쓰지 않게 하려면 그 행의 <strong>비활성화</strong>를 클릭하고 확인합니다. 역할을 가진 사용자는 이 역할의 권한을 바로 잃고, 역할은 <strong>비활성</strong> 목록으로 옮겨집니다. 거기에서 <strong>활성화</strong>를 클릭하면 사용자와 권한도 그대로 돌아옵니다. 다만 <a href="./admin_maintenance.html#data-retention">데이터 보존 정책</a>이 이미 삭제한 역할은 되살릴 수 없습니다. 시스템 역할은 비활성화하거나 삭제할 수 없습니다.</p>
-<p data-bai-block="62">삭제는 비활성 역할만 할 수 있습니다.</p>
+<h2 data-bai-block="62" id="rbac_management-역할-비활성화하거나-삭제하기">역할 비활성화하거나 삭제하기<a class="hash-link" href="#rbac_management-역할-비활성화하거나-삭제하기" aria-label="Direct link to 역할 비활성화하거나 삭제하기">#</a></h2>
+<p data-bai-block="63">역할을 쓰지 않게 하려면 그 행의 <strong>비활성화</strong>를 클릭하고 확인합니다. 역할을 가진 사용자는 이 역할의 권한을 바로 잃고, 역할은 <strong>비활성</strong> 목록으로 옮겨집니다. 거기에서 <strong>활성화</strong>를 클릭하면 사용자와 권한도 그대로 돌아옵니다. 다만 <a href="./admin_maintenance.html#data-retention">데이터 보존 정책</a>이 이미 삭제한 역할은 되살릴 수 없습니다. 시스템 역할은 비활성화하거나 삭제할 수 없습니다. 그 행의 <strong>비활성화</strong>를 클릭하면 오류가 나옵니다.</p>
+<p data-bai-block="64">삭제는 비활성 역할만 할 수 있습니다.</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="65" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="64">영구 삭제한 역할은 되돌릴 수 없습니다.</p>
+<p data-bai-block="66">영구 삭제한 역할은 되돌릴 수 없습니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="65"><strong>역할</strong> 탭에서 <strong>비활성</strong>을 선택합니다.</li>
-<li data-bai-block="66">역할의 행에서 <strong>역할 영구 삭제</strong>를 클릭합니다.</li>
-<li data-bai-block="67">역할의 이름을 입력하고 확인합니다.</li>
+<li data-bai-block="67"><strong>역할</strong> 탭에서 <strong>비활성</strong>을 선택합니다.</li>
+<li data-bai-block="68">역할의 행에서 <strong>역할 영구 삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="69">역할의 이름을 입력하고 확인합니다.</li>
 </ol>
 <p><a id="role-presets"></a></p>
-<h2 data-bai-block="68" id="rbac_management-시스템-역할의-권한-바꾸기">시스템 역할의 권한 바꾸기<a class="hash-link" href="#rbac_management-시스템-역할의-권한-바꾸기" aria-label="Direct link to 시스템 역할의 권한 바꾸기">#</a></h2>
-<p data-bai-block="69"><strong>프리셋</strong> 탭에는 Backend.AI가 시스템 역할을 만들 때 쓰는 틀이 있습니다. 여기에서 프리셋의 권한은 바꿀 수 있지만, 프리셋을 만들거나 삭제할 수는 없습니다.</p>
+<h2 data-bai-block="70" id="rbac_management-시스템-역할의-권한-바꾸기">시스템 역할의 권한 바꾸기<a class="hash-link" href="#rbac_management-시스템-역할의-권한-바꾸기" aria-label="Direct link to 시스템 역할의 권한 바꾸기">#</a></h2>
+<p data-bai-block="71"><strong>프리셋</strong> 탭에는 Backend.AI가 시스템 역할을 만들 때 쓰는 틀이 있습니다. 여기에서 프리셋의 권한은 바꿀 수 있지만, 프리셋을 만들거나 삭제할 수는 없습니다.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div data-bai-block="72" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="71">바꾼 권한은 그 프리셋으로 만든 모든 시스템 역할에 적용됩니다.</p>
+<p data-bai-block="73">바꾼 권한은 그 프리셋으로 만든 모든 시스템 역할에 적용됩니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="72"><strong>프리셋</strong> 탭에서 프리셋의 이름을 클릭합니다.</li>
-<li data-bai-block="73">체크박스를 선택하거나 해제합니다.</li>
-<li data-bai-block="74"><strong>저장</strong>을 클릭합니다.</li>
+<li data-bai-block="74"><strong>프리셋</strong> 탭에서 프리셋의 이름을 클릭합니다.</li>
+<li data-bai-block="75">체크박스를 선택하거나 해제합니다.</li>
+<li data-bai-block="76"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="75" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 52.7</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 52.7</figcaption></figure>
 </p>
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>
-<h2 data-bai-block="76" id="rbac_management-역할-찾기">역할 찾기<a class="hash-link" href="#rbac_management-역할-찾기" aria-label="Direct link to 역할 찾기">#</a></h2>
-<p data-bai-block="77"><strong>역할</strong> 탭에는 활성 역할이 나옵니다. 나머지를 보려면 <strong>비활성</strong>을 선택합니다. 목록을 좁히려면 <strong>역할 이름</strong>(일부만 입력해도 됩니다), <strong>소스</strong>, <strong>적용 범위</strong>로 거릅니다. <strong>할당된 사용자</strong>로는 특정 사용자가 가진 역할을, <strong>적용 범위 ID</strong>로는 특정 도메인, 프로젝트, 사용자 하나에 적용되는 역할을 찾습니다.</p>
-<p data-bai-block="78">시스템 역할이면 <strong>역할 프리셋</strong> 열에 바탕이 된 프리셋이 나옵니다. 역할의 이름을 클릭하면 상세 정보와 권한, 사용자를 볼 수 있습니다.</p>
+<h2 data-bai-block="78" id="rbac_management-역할-찾기">역할 찾기<a class="hash-link" href="#rbac_management-역할-찾기" aria-label="Direct link to 역할 찾기">#</a></h2>
+<p data-bai-block="79"><strong>역할</strong> 탭에는 활성 역할이 나옵니다. 나머지를 보려면 <strong>비활성</strong>을 선택합니다. 목록을 좁히려면 <strong>역할 이름</strong>(일부만 입력해도 됩니다), <strong>소스</strong>, <strong>적용 범위</strong>로 거릅니다. <strong>할당된 사용자</strong>로는 특정 사용자가 가진 역할을, <strong>적용 범위 ID</strong>로는 특정 도메인, 프로젝트, 사용자 하나에 적용되는 역할을 찾습니다.</p>
+<p data-bai-block="80">시스템 역할이면 <strong>역할 프리셋</strong> 열에 바탕이 된 프리셋이 나옵니다. 역할의 이름을 클릭하면 상세 정보와 권한, 사용자를 볼 수 있습니다.</p>
 
 </section>
     <div class="page-footer">

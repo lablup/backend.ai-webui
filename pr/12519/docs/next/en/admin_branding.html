@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Branding" />
   <meta name="twitter:description" content="Give the WebUI the colors, logos and font of your organization." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"Give the WebUI the colors, logos and font of your organization.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"Give the WebUI the colors, logos and font of your organization.","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_branding.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_branding.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_branding.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,14 +192,14 @@
 <p data-bai-block="4">Before a larger change, keep a copy of the theme: click <strong>JSON Config</strong>, then <strong>Export JSON</strong>.</p>
 <ol>
 <li data-bai-block="5">Change the <a href="#branding-settings">settings</a> you want. The changes are a draft that only you see.</li>
-<li data-bai-block="6">Click <strong>Preview</strong>. A new tab opens the WebUI with your draft.</li>
+<li data-bai-block="6">Click <strong>Preview</strong>. A new tab opens the admin console with your draft. To see the colors that users see, click <strong>Switch to User Console</strong> in the user menu of that tab.</li>
 <li data-bai-block="7">In the first tab, click <strong>Apply</strong> and confirm. The theme is saved for the domain, and the page reloads. Other users get it the next time they load the page.</li>
 </ol>
 <p data-bai-block="8">If you leave the page before you apply, a dialog asks whether to discard the draft.</p>
-<p data-bai-block="9">To undo a change in the draft, use the reset button of the setting, or <strong>Reset</strong> for all settings. Both go back to the theme that is applied now, not to the original theme. To get the original back, open <code>&lt;WebUI address&gt;/resources/theme.json</code> in the browser, save it as a file, and <a href="#theme-json">load that file</a>.</p>
+<p data-bai-block="9">To undo a change in the draft, move the pointer over the setting and click the gear icon next to its name (<strong>Reset</strong>). For all settings, click <strong>Reset</strong> at the top of the page. Both go back to the theme that is applied now, not to the original theme. To get the original back, open <code>&lt;WebUI address&gt;/resources/theme.json</code> in the browser, save it as a file, and <a href="#theme-json">load that file</a>.</p>
 <p><a id="theme-json"></a></p>
 <h2 data-bai-block="10" id="admin_branding-load-a-theme-from-a-file">Load a theme from a file<a class="hash-link" href="#admin_branding-load-a-theme-from-a-file" aria-label="Direct link to Load a theme from a file">#</a></h2>
-<p data-bai-block="11">You can go back to an exported theme later, or use it in another domain. For another domain, log in with a superadmin account of that domain first.</p>
+<p data-bai-block="11">You can go back to an exported theme later, or use it in another domain. For another domain, first open the WebUI address of that domain and log in with a superadmin account of that domain.</p>
 <ol>
 <li data-bai-block="12">Click <strong>JSON Config</strong>.</li>
 <li data-bai-block="13">Click <strong>Import JSON</strong> and select the file.</li>
@@ -220,12 +220,12 @@
 <tbody><tr data-bai-block="19">
 <td><strong>Theme</strong></td>
 <td><strong>Primary Color</strong></td>
-<td>Main buttons, highlighted text and the logo area at the top of the sidebar</td>
+<td>In the user console: main buttons, highlighted text and the logo area at the top of the sidebar</td>
 </tr>
 <tr data-bai-block="20">
 <td></td>
 <td><strong>Header Background Color</strong></td>
-<td>The top bar, except the logo area</td>
+<td>The top bar of the user console, except the logo area</td>
 </tr>
 <tr data-bai-block="21">
 <td></td>
@@ -235,7 +235,7 @@
 <tr data-bai-block="22">
 <td></td>
 <td><strong>Info Color</strong></td>
-<td>Notes</td>
+<td>Notes. In the admin console also the main buttons, links, icons and the logo area</td>
 </tr>
 <tr data-bai-block="23">
 <td></td>

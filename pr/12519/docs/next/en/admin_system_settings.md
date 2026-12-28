@@ -8,7 +8,7 @@ navTitle: System Settings
 
 Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click **System Settings** in the sidebar.
 
-The page has two tabs. **System Settings** holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, log in with a superadmin account of that domain. **Configurations** holds [settings of the Backend.AI server](#server-configuration).
+The page has two tabs. **System Settings** holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, open the WebUI address of that domain and log in with a superadmin account of that domain. Each web server accepts only the accounts of one domain. **Configurations** holds [settings of the Backend.AI server](#server-configuration).
 
 ![](images/system_settings_page.webp)
 
@@ -33,7 +33,7 @@ In an installation with several domains, everything that shows before login foll
 **Reset** deletes every value saved for the domain. To be able to go back, export the settings first. The system announcement is kept.
 :::
 
-- To reset one setting, click the reset button in its row.
+- To reset one setting, move the pointer over it, click the gear icon next to its name (**Reset**), and confirm.
 - To see what differs from the defaults, select **Display Only Changes**.
 - To reset everything, click **Reset**, type the confirmation text, and confirm.
 
@@ -166,7 +166,7 @@ A copy of the manual on your own server needs the same layout as the original, `
 | **Show CLI downloads** | Shows the command-line client in **Downloads**. | On, off | On |
 | **CLI download URL** | Where the command-line client files are. | URL | The latest Backend.AI release on GitHub |
 
-If both are off, **Downloads** leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row. If you only empty the field, no address is set.
+If both are off, **Downloads** leaves the user menu. To go back to GitHub after entering an address, [reset the setting](#reset-system-settings). If you only empty the field, no address is set.
 
 Files on your own server need these names under the address:
 

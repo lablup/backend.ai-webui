@@ -68,11 +68,15 @@ For a system role, the tab is read-only. Click **View Presets** to go to the pre
 
 ### Examples
 
+By default, members of a project can already create folders, sessions and deployments in it. They need no extra role for that.
+
 | Goal | Scope of the role | Row | Boxes |
 |---|---|---|---|
-| Create storage folders in one project | Project | **Folder** | **Read**, **Create** |
+| Answer folder invitations sent to a project | Project | **Entity Share** | **Read**, **Update** |
 | See all sessions of a domain | Domain | **Session** | **Read** |
 | Manage the deployments of a domain | Domain | **Deployment** | **Read**, **Create**, **Update** |
+
+In the WebUI, the **Sessions** and **Deployments** pages still show only the user's own sessions and deployments. The two roles for a domain work through the API and the command-line client.
 
 <a id="manage-user-assignments"></a>
 
@@ -127,7 +131,7 @@ You can change the name, the description and **Auto Assign** of a custom role.
 
 ## Deactivate or delete a role
 
-To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions of the role at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions, as long as no [retention policy](admin_maintenance.md#data-retention) has deleted it. System roles cannot be deactivated or deleted.
+To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions of the role at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions, as long as no [retention policy](admin_maintenance.md#data-retention) has deleted it. System roles cannot be deactivated or deleted: **Deactivate** in their row ends with an error.
 
 Only an inactive role can be deleted.
 

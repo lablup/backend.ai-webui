@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T18:20:30.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-system-settings">System Settings<a class="hash-link" href="#admin_system_settings-system-settings" aria-label="Direct link to System Settings">#</a></h1>
 <p data-bai-block="1">Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click <strong>System Settings</strong> in the sidebar.</p>
-<p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, log in with a superadmin account of that domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
+<p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, open the WebUI address of that domain and log in with a superadmin account of that domain. Each web server accepts only the accounts of one domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -208,7 +208,7 @@
 
 
 <ul>
-<li data-bai-block="13">To reset one setting, click the reset button in its row.</li>
+<li data-bai-block="13">To reset one setting, move the pointer over it, click the gear icon next to its name (<strong>Reset</strong>), and confirm.</li>
 <li data-bai-block="14">To see what differs from the defaults, select <strong>Display Only Changes</strong>.</li>
 <li data-bai-block="15">To reset everything, click <strong>Reset</strong>, type the confirmation text, and confirm.</li>
 </ul>
@@ -595,7 +595,7 @@
 <td>The latest Backend.AI release on GitHub</td>
 </tr>
 </tbody></table>
-<p data-bai-block="90">If both are off, <strong>Downloads</strong> leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row. If you only empty the field, no address is set.</p>
+<p data-bai-block="90">If both are off, <strong>Downloads</strong> leaves the user menu. To go back to GitHub after entering an address, <a href="#reset-system-settings">reset the setting</a>. If you only empty the field, no address is set.</p>
 <p data-bai-block="91">Files on your own server need these names under the address:</p>
 <ul>
 <li data-bai-block="92">Desktop app: <code>/v&lt;version&gt;/backend.ai-desktop-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;extension&gt;</code>. <code>&lt;version&gt;</code> is the version of the WebUI, <code>&lt;os&gt;</code> is <code>linux</code>, <code>macos</code> or <code>win</code>, and <code>&lt;arch&gt;</code> is <code>arm64</code> or <code>x64</code>. <code>&lt;extension&gt;</code> is <code>dmg</code> for macOS and <code>zip</code> for the others.</li>

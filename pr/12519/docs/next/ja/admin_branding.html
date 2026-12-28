@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ブランディング" />
   <meta name="twitter:description" content="WebUIの色、ロゴ、フォントを、組織に合わせて変更できます。テーマは、現在のドメイン、つまり自分のアカウントが属するドメインのすべてのユーザーに適用されます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでブランディングをクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ブランディング","inLanguage":"ja","description":"WebUIの色、ロゴ、フォントを、組織に合わせて変更できます。テーマは、現在のドメイン、つまり自分のアカウントが属するドメインのすべてのユーザーに適用されます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでブランディングをクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ブランディング","inLanguage":"ja","description":"WebUIの色、ロゴ、フォントを、組織に合わせて変更できます。テーマは、現在のドメイン、つまり自分のアカウントが属するドメインのすべてのユーザーに適用されます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでブランディングをクリックします。","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_branding.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_branding.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_branding.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,14 +192,14 @@
 <p data-bai-block="4">大きく変更する前に、テーマの控えを残します。<strong>JSON設定</strong>をクリックし、<strong>JSON をエクスポート</strong>をクリックします。</p>
 <ol>
 <li data-bai-block="5">変更したい<a href="#branding-settings">設定</a>を変更します。変更は、自分にだけ見える下書きになります。</li>
-<li data-bai-block="6"><strong>プレビュー</strong>をクリックします。新しいタブで、下書きを適用したWebUIが開きます。</li>
+<li data-bai-block="6"><strong>プレビュー</strong>をクリックします。新しいタブで、下書きを適用した管理者コンソールが開きます。ユーザーに表示される色を確認するには、そのタブのユーザーメニューで<strong>ユーザーコンソールに切り替え</strong>をクリックします。</li>
 <li data-bai-block="7">元のタブで<strong>適用</strong>をクリックし、確定します。テーマがドメインに保存され、ページが再読み込みされます。ほかのユーザーには、次にページを読み込んだときに反映されます。</li>
 </ol>
 <p data-bai-block="8">適用する前にページを離れると、下書きを破棄するかどうかを確認するダイアログが表示されます。</p>
-<p data-bai-block="9">下書きの変更を取り消すには、設定ごとの初期化ボタンを使います。すべての設定を取り消すには、<strong>初期化</strong>を使います。どちらも、最初のテーマではなく、現在適用されているテーマに戻ります。最初のテーマに戻すには、ブラウザで<code>&lt;WebUIのアドレス&gt;/resources/theme.json</code>を開いてファイルに保存し、<a href="#theme-json">そのファイルを読み込みます</a>。</p>
+<p data-bai-block="9">下書きの変更を取り消すには、その設定にマウスポインターを合わせ、名前の横の歯車アイコン（<strong>初期化</strong>）をクリックします。すべての設定を取り消すには、ページ上部の<strong>初期化</strong>をクリックします。どちらも、最初のテーマではなく、現在適用されているテーマに戻ります。最初のテーマに戻すには、ブラウザで<code>&lt;WebUIのアドレス&gt;/resources/theme.json</code>を開いてファイルに保存し、<a href="#theme-json">そのファイルを読み込みます</a>。</p>
 <p><a id="theme-json"></a></p>
 <h2 data-bai-block="10" id="admin_branding-ファイルからテーマを読み込む">ファイルからテーマを読み込む<a class="hash-link" href="#admin_branding-ファイルからテーマを読み込む" aria-label="Direct link to ファイルからテーマを読み込む">#</a></h2>
-<p data-bai-block="11">エクスポートしたテーマがあれば、後で元に戻したり、別のドメインで使ったりできます。別のドメインで使う場合は、先にそのドメインのスーパー管理者のアカウントでログインします。</p>
+<p data-bai-block="11">エクスポートしたテーマがあれば、後で元に戻したり、別のドメインで使ったりできます。別のドメインで使う場合は、先にそのドメインのWebUIのアドレスを開き、そのドメインのスーパー管理者のアカウントでログインします。</p>
 <ol>
 <li data-bai-block="12"><strong>JSON設定</strong>をクリックします。</li>
 <li data-bai-block="13"><strong>JSON をインポート</strong>をクリックし、ファイルを選択します。</li>
@@ -220,12 +220,12 @@
 <tbody><tr data-bai-block="19">
 <td><strong>テーマ</strong></td>
 <td><strong>原色</strong></td>
-<td>主なボタン、強調された文字、サイドバーの上部にあるロゴの領域</td>
+<td>ユーザーコンソールで使われる色。主なボタン、強調された文字、サイドバーの上部にあるロゴの領域が変わります。</td>
 </tr>
 <tr data-bai-block="20">
 <td></td>
 <td><strong>ヘッダーの背景色</strong></td>
-<td>ロゴの領域を除くトップバー</td>
+<td>ユーザーコンソールのトップバー（ロゴの領域を除く）</td>
 </tr>
 <tr data-bai-block="21">
 <td></td>
@@ -235,7 +235,7 @@
 <tr data-bai-block="22">
 <td></td>
 <td><strong>情報の色</strong></td>
-<td>案内のメッセージ</td>
+<td>案内のメッセージ。管理者コンソールでは、主なボタン、リンク、アイコン、ロゴの領域にも使われます。</td>
 </tr>
 <tr data-bai-block="23">
 <td></td>

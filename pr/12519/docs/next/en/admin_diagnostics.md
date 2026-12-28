@@ -13,7 +13,7 @@ Check whether the WebUI and the server are set up correctly, and look up version
 The checks run when you open **Diagnostics**. Most of them also run when you log in. The icon in the sidebar then shows the result: a red dot means that something is broken, a yellow dot is a warning. Problems in **App Config** show only on the page.
 
 1. Open **Diagnostics**.
-2. Turn on **Show only failed items**. Warnings are shown too. If nothing is wrong, you see "No failed items. All diagnostics passed."
+2. Turn on **Show only failed items**. Warnings and blue notes are shown too. A blue note is only information. If there is nothing to show, you see "No failed items. All diagnostics passed."
 3. Read the failed item. It says what is wrong and how to fix it.
 4. After you have fixed it, click **Re-run Diagnostics**.
 

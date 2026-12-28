@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T18:20:00.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-システム設定">システム設定<a class="hash-link" href="#admin_system_settings-システム設定" aria-label="Direct link to システム設定">#</a></h1>
 <p data-bai-block="1">ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで<strong>システム設定</strong>をクリックします。</p>
-<p data-bai-block="2">このページには2つのタブがあります。<strong>システム設定</strong>はWebUIのオプションで、ドメインごとに保存されます。変更されるのは現在のドメイン、つまり自分のアカウントが属するドメインの値です。別のドメインの値を変更するには、そのドメインのスーパー管理者のアカウントでログインします。<strong>構成</strong>は<a href="#server-configuration">Backend.AIサーバーの設定</a>です。</p>
+<p data-bai-block="2">このページには2つのタブがあります。<strong>システム設定</strong>はWebUIのオプションで、ドメインごとに保存されます。変更されるのは現在のドメイン、つまり自分のアカウントが属するドメインの値です。別のドメインの値を変更するには、そのドメインのWebUIのアドレスを開き、そのドメインのスーパー管理者のアカウントでログインします。1つのWebサーバーにログインできるのは、1つのドメインのアカウントだけです。<strong>構成</strong>は<a href="#server-configuration">Backend.AIサーバーの設定</a>です。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -208,7 +208,7 @@
 
 
 <ul>
-<li data-bai-block="13">1つの設定を初期化するには、その行の初期化ボタンをクリックします。</li>
+<li data-bai-block="13">1つの設定を初期化するには、その設定にマウスポインターを合わせ、名前の横の歯車アイコン（<strong>初期化</strong>）をクリックし、確認のダイアログで確定します。</li>
 <li data-bai-block="14">デフォルトと違うものを見るには、<strong>変更された項目のみ表示</strong>を選択します。</li>
 <li data-bai-block="15">すべてを初期化するには、<strong>初期化</strong>をクリックし、確認用の文字を入力して確定します。</li>
 </ul>
@@ -595,7 +595,7 @@
 <td>GitHubのBackend.AIの最新リリース</td>
 </tr>
 </tbody></table>
-<p data-bai-block="90">両方をオフにすると、ユーザーメニューから<strong>ダウンロード</strong>が消えます。アドレスを入力した後でGitHubに戻すには、その行の初期化ボタンを使います。入力欄を空にすると、アドレスがない状態になります。</p>
+<p data-bai-block="90">両方をオフにすると、ユーザーメニューから<strong>ダウンロード</strong>が消えます。アドレスを入力した後でGitHubに戻すには、<a href="#reset-system-settings">その設定を初期化します</a>。入力欄を空にすると、アドレスがない状態になります。</p>
 <p data-bai-block="91">自分のサーバーにファイルを置く場合は、アドレスの下に次の名前で置きます。</p>
 <ul>
 <li data-bai-block="92">デスクトップアプリ: <code>/v&lt;バージョン&gt;/backend.ai-desktop-&lt;バージョン&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;拡張子&gt;</code>。バージョンはWebUIのもの、OSは<code>linux</code>、<code>macos</code>、<code>win</code>、アーキテクチャは<code>arm64</code>、<code>x64</code>です。拡張子は、macOSでは<code>dmg</code>、それ以外では<code>zip</code>です。</li>

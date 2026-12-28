@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การจัดการ RBAC" />
   <meta name="twitter:description" content="ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการ RBAC","inLanguage":"th","description":"ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…","dateModified":"2026-12-28T19:28:07.000Z","url":"https://webui.docs.backend.ai/next/th/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการ RBAC","inLanguage":"th","description":"ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/th/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -259,111 +259,113 @@
 <p data-bai-block="32">สำหรับบทบาทของระบบ แท็บนี้อ่านได้อย่างเดียว คลิก <strong>ดูพรีเซ็ต</strong> เพื่อไปยังพรีเซ็ตที่ใช้สร้างบทบาท</p>
 <p><a id="permission-examples"></a></p>
 <h3 data-bai-block="33" id="rbac_management-ตวอยาง">ตัวอย่าง<a class="hash-link" href="#rbac_management-ตวอยาง" aria-label="Direct link to ตัวอย่าง">#</a></h3>
+<p data-bai-block="34">ตามค่าเริ่มต้น สมาชิกของโปรเจกต์สร้างโฟลเดอร์ เซสชัน และการปรับใช้ในโปรเจกต์นั้นได้อยู่แล้ว โดยไม่ต้องมีบทบาทเพิ่ม</p>
 <table>
 <thead>
-<tr data-bai-block="34">
+<tr data-bai-block="35">
 <th>เป้าหมาย</th>
 <th>ขอบเขตของบทบาท</th>
 <th>แถว</th>
 <th>ช่อง</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="35">
-<td>สร้างโฟลเดอร์จัดเก็บในโปรเจกต์เดียว</td>
+<tbody><tr data-bai-block="36">
+<td>ตอบคำเชิญโฟลเดอร์ที่ส่งถึงโปรเจกต์</td>
 <td>โปรเจกต์</td>
-<td><strong>โฟลเดอร์</strong></td>
-<td><strong>อ่าน</strong>, <strong>สร้าง</strong></td>
+<td><strong>การแชร์เอนทิตี</strong></td>
+<td><strong>อ่าน</strong>, <strong>แก้ไข</strong></td>
 </tr>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <td>ดูเซสชันทั้งหมดของโดเมน</td>
 <td>โดเมน</td>
 <td><strong>เซสชัน</strong></td>
 <td><strong>อ่าน</strong></td>
 </tr>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <td>จัดการการปรับใช้ของโดเมน</td>
 <td>โดเมน</td>
 <td><strong>การปรับใช้</strong></td>
 <td><strong>อ่าน</strong>, <strong>สร้าง</strong>, <strong>แก้ไข</strong></td>
 </tr>
 </tbody></table>
+<p data-bai-block="39">ใน WebUI หน้า <strong>เซสชัน</strong> และ <strong>การปรับใช้</strong> ยังคงแสดงเฉพาะเซสชันและการปรับใช้ของผู้ใช้เองเท่านั้น บทบาททั้งสองแบบที่มีขอบเขตเป็นโดเมนจะมีผลเมื่อใช้ผ่าน API และไคลเอนต์บรรทัดคำสั่ง</p>
 <p><a id="manage-user-assignments"></a></p>
-<h2 data-bai-block="38" id="rbac_management-ใหบทบาทแกผใช">ให้บทบาทแก่ผู้ใช้<a class="hash-link" href="#rbac_management-ใหบทบาทแกผใช" aria-label="Direct link to ให้บทบาทแก่ผู้ใช้">#</a></h2>
+<h2 data-bai-block="40" id="rbac_management-ใหบทบาทแกผใช">ให้บทบาทแก่ผู้ใช้<a class="hash-link" href="#rbac_management-ใหบทบาทแกผใช" aria-label="Direct link to ให้บทบาทแก่ผู้ใช้">#</a></h2>
 <p><a id="add-users-to-a-role"></a></p>
-<h3 data-bai-block="39" id="rbac_management-เพมผใช">เพิ่มผู้ใช้<a class="hash-link" href="#rbac_management-เพมผใช" aria-label="Direct link to เพิ่มผู้ใช้">#</a></h3>
+<h3 data-bai-block="41" id="rbac_management-เพมผใช">เพิ่มผู้ใช้<a class="hash-link" href="#rbac_management-เพมผใช" aria-label="Direct link to เพิ่มผู้ใช้">#</a></h3>
 <ol>
-<li data-bai-block="40">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
-<li data-bai-block="41">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิก <strong>เพิ่มผู้ใช้</strong></li>
-<li data-bai-block="42">ค้นหาและเลือกผู้ใช้</li>
-<li data-bai-block="43">คลิก <strong>มอบหมาย</strong></li>
+<li data-bai-block="42">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
+<li data-bai-block="43">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิก <strong>เพิ่มผู้ใช้</strong></li>
+<li data-bai-block="44">ค้นหาและเลือกผู้ใช้</li>
+<li data-bai-block="45">คลิก <strong>มอบหมาย</strong></li>
 </ol>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.4</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.4</figcaption></figure>
 </p>
-<p data-bai-block="45">ระบบจะข้ามผู้ใช้ที่มีบทบาทนี้อยู่แล้ว หากเพิ่มผู้ใช้บางคนไม่ได้ ระบบจะแสดงรายชื่อพร้อมเหตุผล ผู้ใช้เหล่านั้นยังเลือกอยู่ จึงคลิก <strong>มอบหมาย</strong> อีกครั้งได้</p>
-<p data-bai-block="46">บทบาทมีผลทันที หากผู้ใช้ยังไม่เห็นเมนูหรือปุ่ม ให้ผู้ใช้โหลดหน้าเว็บใหม่ หากเป็นบทบาทของโปรเจกต์ ผู้ใช้จะเป็นสมาชิกของโปรเจกต์ด้วย จึงเพิ่มได้เฉพาะผู้ใช้ในโดเมนของโปรเจกต์</p>
+<p data-bai-block="47">ระบบจะข้ามผู้ใช้ที่มีบทบาทนี้อยู่แล้ว หากเพิ่มผู้ใช้บางคนไม่ได้ ระบบจะแสดงรายชื่อพร้อมเหตุผล ผู้ใช้เหล่านั้นยังเลือกอยู่ จึงคลิก <strong>มอบหมาย</strong> อีกครั้งได้</p>
+<p data-bai-block="48">บทบาทมีผลทันที หากผู้ใช้ยังไม่เห็นเมนูหรือปุ่ม ให้ผู้ใช้โหลดหน้าเว็บใหม่ หากเป็นบทบาทของโปรเจกต์ ผู้ใช้จะเป็นสมาชิกของโปรเจกต์ด้วย จึงเพิ่มได้เฉพาะผู้ใช้ในโดเมนของโปรเจกต์</p>
 <p><a id="revoke-users-from-a-role"></a></p>
-<h3 data-bai-block="47" id="rbac_management-นำบทบาทออกจากผใช">นำบทบาทออกจากผู้ใช้<a class="hash-link" href="#rbac_management-นำบทบาทออกจากผใช" aria-label="Direct link to นำบทบาทออกจากผู้ใช้">#</a></h3>
+<h3 data-bai-block="49" id="rbac_management-นำบทบาทออกจากผใช">นำบทบาทออกจากผู้ใช้<a class="hash-link" href="#rbac_management-นำบทบาทออกจากผใช" aria-label="Direct link to นำบทบาทออกจากผู้ใช้">#</a></h3>
 <ol>
-<li data-bai-block="48">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิกไอคอนถังขยะข้างผู้ใช้ หากมีหลายคน ให้เลือกผู้ใช้แล้วคลิกไอคอนถังขยะเหนือตาราง</li>
-<li data-bai-block="49">ตรวจดูรายชื่อ แล้วคลิก <strong>นำผู้ใช้ออกจากบทบาท</strong></li>
+<li data-bai-block="50">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิกไอคอนถังขยะข้างผู้ใช้ หากมีหลายคน ให้เลือกผู้ใช้แล้วคลิกไอคอนถังขยะเหนือตาราง</li>
+<li data-bai-block="51">ตรวจดูรายชื่อ แล้วคลิก <strong>นำผู้ใช้ออกจากบทบาท</strong></li>
 </ol>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>รูปที่ 52.5</figcaption></figure>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>รูปที่ 52.5</figcaption></figure>
 </p>
-<p data-bai-block="51">ผู้ใช้จะเสียสิทธิ์ของบทบาทนี้ทันที ตัวบทบาทและผู้ใช้คนอื่นของบทบาทจะไม่เปลี่ยนแปลง หากต้องการนำผู้ใช้ออกจากโปรเจกต์ด้วย ให้เปลี่ยน <strong>โปรเจกต์</strong> ของ<a href="./admin_users.html#create-and-update-users">ผู้ใช้</a></p>
+<p data-bai-block="53">ผู้ใช้จะเสียสิทธิ์ของบทบาทนี้ทันที ตัวบทบาทและผู้ใช้คนอื่นของบทบาทจะไม่เปลี่ยนแปลง หากต้องการนำผู้ใช้ออกจากโปรเจกต์ด้วย ให้เปลี่ยน <strong>โปรเจกต์</strong> ของ<a href="./admin_users.html#create-and-update-users">ผู้ใช้</a></p>
 <p><a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a></p>
-<h3 data-bai-block="52" id="rbac_management-บทบาทผดแลของโปรเจกต">บทบาทผู้ดูแลของโปรเจกต์<a class="hash-link" href="#rbac_management-บทบาทผดแลของโปรเจกต" aria-label="Direct link to บทบาทผู้ดูแลของโปรเจกต์">#</a></h3>
-<p data-bai-block="53">บทบาทผู้ดูแลของโปรเจกต์เป็นบทบาทของระบบ ในหน้านี้ดูได้ว่าใครมีบทบาทนี้ แต่เพิ่มหรือนำผู้ใช้ออกไม่ได้ หากต้องการเปลี่ยน ให้ใช้<a href="./project_admin.html#set-project-admin">ตั้งค่าผู้ดูแลโปรเจกต์</a>ในหน้า <strong>โครงการ</strong></p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 52.6</figcaption></figure>
+<h3 data-bai-block="54" id="rbac_management-บทบาทผดแลของโปรเจกต">บทบาทผู้ดูแลของโปรเจกต์<a class="hash-link" href="#rbac_management-บทบาทผดแลของโปรเจกต" aria-label="Direct link to บทบาทผู้ดูแลของโปรเจกต์">#</a></h3>
+<p data-bai-block="55">บทบาทผู้ดูแลของโปรเจกต์เป็นบทบาทของระบบ ในหน้านี้ดูได้ว่าใครมีบทบาทนี้ แต่เพิ่มหรือนำผู้ใช้ออกไม่ได้ หากต้องการเปลี่ยน ให้ใช้<a href="./project_admin.html#set-project-admin">ตั้งค่าผู้ดูแลโปรเจกต์</a>ในหน้า <strong>โครงการ</strong></p>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 52.6</figcaption></figure>
 </p>
 <p><a id="edit-a-role"></a></p>
-<h2 data-bai-block="55" id="rbac_management-แกไขบทบาท">แก้ไขบทบาท<a class="hash-link" href="#rbac_management-แกไขบทบาท" aria-label="Direct link to แก้ไขบทบาท">#</a></h2>
-<p data-bai-block="56">บทบาทที่กำหนดเองเปลี่ยนชื่อ คำอธิบาย และ <strong>กำหนดอัตโนมัติ</strong> ได้</p>
+<h2 data-bai-block="57" id="rbac_management-แกไขบทบาท">แก้ไขบทบาท<a class="hash-link" href="#rbac_management-แกไขบทบาท" aria-label="Direct link to แก้ไขบทบาท">#</a></h2>
+<p data-bai-block="58">บทบาทที่กำหนดเองเปลี่ยนชื่อ คำอธิบาย และ <strong>กำหนดอัตโนมัติ</strong> ได้</p>
 <ol>
-<li data-bai-block="57">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
-<li data-bai-block="58">คลิก <strong>แก้ไขบทบาท</strong> ซึ่งเป็นไอคอนดินสอด้านบน</li>
-<li data-bai-block="59">เปลี่ยนค่าในช่องที่ต้องการ แล้วคลิก <strong>OK</strong></li>
+<li data-bai-block="59">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
+<li data-bai-block="60">คลิก <strong>แก้ไขบทบาท</strong> ซึ่งเป็นไอคอนดินสอด้านบน</li>
+<li data-bai-block="61">เปลี่ยนค่าในช่องที่ต้องการ แล้วคลิก <strong>OK</strong></li>
 </ol>
 <p><a id="deactivate-activate-purge-role"></a></p>
-<h2 data-bai-block="60" id="rbac_management-ปดใชงานหรอลบบทบาท">ปิดใช้งานหรือลบบทบาท<a class="hash-link" href="#rbac_management-ปดใชงานหรอลบบทบาท" aria-label="Direct link to ปิดใช้งานหรือลบบทบาท">#</a></h2>
-<p data-bai-block="61">หากต้องการหยุดใช้บทบาท ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของบทบาทแล้วยืนยัน ผู้ใช้ของบทบาทจะเสียสิทธิ์ของบทบาทนี้ทันที และบทบาทจะย้ายไปยังรายการ <strong>ไม่ได้ใช้งาน</strong> หากต้องการนำกลับมาใช้พร้อมผู้ใช้และสิทธิ์เดิม ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น แต่บทบาทที่<a href="./admin_maintenance.html#data-retention">นโยบายการเก็บรักษาข้อมูล</a>ลบไปแล้วจะนำกลับมาไม่ได้ บทบาทของระบบปิดใช้งานหรือลบไม่ได้</p>
-<p data-bai-block="62">ลบได้เฉพาะบทบาทที่ปิดใช้งานแล้ว</p>
+<h2 data-bai-block="62" id="rbac_management-ปดใชงานหรอลบบทบาท">ปิดใช้งานหรือลบบทบาท<a class="hash-link" href="#rbac_management-ปดใชงานหรอลบบทบาท" aria-label="Direct link to ปิดใช้งานหรือลบบทบาท">#</a></h2>
+<p data-bai-block="63">หากต้องการหยุดใช้บทบาท ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของบทบาทแล้วยืนยัน ผู้ใช้ของบทบาทจะเสียสิทธิ์ของบทบาทนี้ทันที และบทบาทจะย้ายไปยังรายการ <strong>ไม่ได้ใช้งาน</strong> หากต้องการนำกลับมาใช้พร้อมผู้ใช้และสิทธิ์เดิม ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น แต่บทบาทที่<a href="./admin_maintenance.html#data-retention">นโยบายการเก็บรักษาข้อมูล</a>ลบไปแล้วจะนำกลับมาไม่ได้ บทบาทของระบบปิดใช้งานหรือลบไม่ได้ หากคลิก <strong>ปิดใช้งาน</strong> ในแถวของบทบาทนั้น จะมีข้อผิดพลาดแสดงขึ้น</p>
+<p data-bai-block="64">ลบได้เฉพาะบทบาทที่ปิดใช้งานแล้ว</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div data-bai-block="65" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="64">บทบาทที่ลบถาวรแล้วกู้คืนไม่ได้</p>
+<p data-bai-block="66">บทบาทที่ลบถาวรแล้วกู้คืนไม่ได้</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="65">ในแท็บ <strong>บทบาท</strong> เลือก <strong>ไม่ได้ใช้งาน</strong></li>
-<li data-bai-block="66">ในแถวของบทบาท คลิก <strong>ลบบทบาทอย่างถาวร</strong></li>
-<li data-bai-block="67">พิมพ์ชื่อบทบาทแล้วยืนยัน</li>
+<li data-bai-block="67">ในแท็บ <strong>บทบาท</strong> เลือก <strong>ไม่ได้ใช้งาน</strong></li>
+<li data-bai-block="68">ในแถวของบทบาท คลิก <strong>ลบบทบาทอย่างถาวร</strong></li>
+<li data-bai-block="69">พิมพ์ชื่อบทบาทแล้วยืนยัน</li>
 </ol>
 <p><a id="role-presets"></a></p>
-<h2 data-bai-block="68" id="rbac_management-เปลยนสทธของบทบาทของระบบ">เปลี่ยนสิทธิ์ของบทบาทของระบบ<a class="hash-link" href="#rbac_management-เปลยนสทธของบทบาทของระบบ" aria-label="Direct link to เปลี่ยนสิทธิ์ของบทบาทของระบบ">#</a></h2>
-<p data-bai-block="69">แท็บ <strong>พรีเซ็ต</strong> แสดงแม่แบบที่ Backend.AI ใช้สร้างบทบาทของระบบ เปลี่ยนสิทธิ์ในพรีเซ็ตได้ แต่สร้างหรือลบพรีเซ็ตที่นี่ไม่ได้</p>
+<h2 data-bai-block="70" id="rbac_management-เปลยนสทธของบทบาทของระบบ">เปลี่ยนสิทธิ์ของบทบาทของระบบ<a class="hash-link" href="#rbac_management-เปลยนสทธของบทบาทของระบบ" aria-label="Direct link to เปลี่ยนสิทธิ์ของบทบาทของระบบ">#</a></h2>
+<p data-bai-block="71">แท็บ <strong>พรีเซ็ต</strong> แสดงแม่แบบที่ Backend.AI ใช้สร้างบทบาทของระบบ เปลี่ยนสิทธิ์ในพรีเซ็ตได้ แต่สร้างหรือลบพรีเซ็ตที่นี่ไม่ได้</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="72" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="71">การเปลี่ยนแปลงมีผลกับบทบาทของระบบทุกรายการที่สร้างจากพรีเซ็ตนี้</p>
+<p data-bai-block="73">การเปลี่ยนแปลงมีผลกับบทบาทของระบบทุกรายการที่สร้างจากพรีเซ็ตนี้</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="72">ในแท็บ <strong>พรีเซ็ต</strong> คลิกชื่อพรีเซ็ต</li>
-<li data-bai-block="73">เลือกหรือยกเลิกการเลือกช่อง</li>
-<li data-bai-block="74">คลิก <strong>บันทึก</strong></li>
+<li data-bai-block="74">ในแท็บ <strong>พรีเซ็ต</strong> คลิกชื่อพรีเซ็ต</li>
+<li data-bai-block="75">เลือกหรือยกเลิกการเลือกช่อง</li>
+<li data-bai-block="76">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="75" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.7</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.7</figcaption></figure>
 </p>
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>
-<h2 data-bai-block="76" id="rbac_management-คนหาบทบาท">ค้นหาบทบาท<a class="hash-link" href="#rbac_management-คนหาบทบาท" aria-label="Direct link to ค้นหาบทบาท">#</a></h2>
-<p data-bai-block="77">แท็บ <strong>บทบาท</strong> แสดงบทบาทที่ใช้งานอยู่ หากต้องการดูบทบาทอื่น ให้เลือก <strong>ไม่ได้ใช้งาน</strong> หากต้องการกรองรายการ ให้ใช้ <strong>ชื่อบทบาท</strong> (ป้อนเพียงบางส่วนของชื่อก็ได้) <strong>แหล่งที่มา</strong> หรือ <strong>ประเภทขอบเขต</strong> ส่วน <strong>ผู้ใช้ที่ถูกมอบหมาย</strong> ใช้ค้นหาบทบาทของผู้ใช้คนใดคนหนึ่ง และ <strong>รหัสขอบเขต</strong> ใช้ค้นหาบทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้ที่มี ID ตรงกันเท่านั้น</p>
-<p data-bai-block="78">สำหรับบทบาทของระบบ คอลัมน์ <strong>พรีเซ็ตบทบาท</strong> จะแสดงพรีเซ็ตที่ใช้สร้างบทบาท คลิกชื่อบทบาทเพื่อดูรายละเอียด สิทธิ์ และผู้ใช้</p>
+<h2 data-bai-block="78" id="rbac_management-คนหาบทบาท">ค้นหาบทบาท<a class="hash-link" href="#rbac_management-คนหาบทบาท" aria-label="Direct link to ค้นหาบทบาท">#</a></h2>
+<p data-bai-block="79">แท็บ <strong>บทบาท</strong> แสดงบทบาทที่ใช้งานอยู่ หากต้องการดูบทบาทอื่น ให้เลือก <strong>ไม่ได้ใช้งาน</strong> หากต้องการกรองรายการ ให้ใช้ <strong>ชื่อบทบาท</strong> (ป้อนเพียงบางส่วนของชื่อก็ได้) <strong>แหล่งที่มา</strong> หรือ <strong>ประเภทขอบเขต</strong> ส่วน <strong>ผู้ใช้ที่ถูกมอบหมาย</strong> ใช้ค้นหาบทบาทของผู้ใช้คนใดคนหนึ่ง และ <strong>รหัสขอบเขต</strong> ใช้ค้นหาบทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้ที่มี ID ตรงกันเท่านั้น</p>
+<p data-bai-block="80">สำหรับบทบาทของระบบ คอลัมน์ <strong>พรีเซ็ตบทบาท</strong> จะแสดงพรีเซ็ตที่ใช้สร้างบทบาท คลิกชื่อบทบาทเพื่อดูรายละเอียด สิทธิ์ และผู้ใช้</p>
 
 </section>
     <div class="page-footer">
